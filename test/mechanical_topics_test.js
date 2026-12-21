@@ -2486,3 +2486,192 @@ test("independently derived I-section web shear-flow fixture preserves symmetric
   close(convertUnitValue(averageUS, "ksi", "MPa"), averageSI,
     "I-section average shear SI/US equivalence");
 });
+
+
+test("Straight bevel gear equations reproduce an independent fixed right-angle design oracle", async () => {
+  const topic = await loadTopic("bevel_gears");
+  const state = {
+    sys: "SI",
+    T_1: 20, T_2: 60, m: 3, Sigma: 90, phi: 20, M_t: 100,
+    _u: {
+      T_1: "teeth", T_2: "teeth", m: "mm", Sigma: "deg", phi: "deg",
+      M_t: "N*m", delta1: "deg", delta2: "deg",
+      D_P1: "mm", D_P2: "mm", R: "mm", b: "mm",
+      D_m1: "m", D_m2: "m", W_t: "N", W_r: "N", W_a: "N"
+    }
+  };
+  const evaluate = (id, target) => {
+    const relation = topic.equations.find(item => item.id === id);
+    assert.ok(relation, "missing bevel relation " + id);
+    const rhs = relation.baseFormula.slice(relation.baseFormula.indexOf("=") + 1).trim();
+    const result = evaluatePhysicalAST(
+      parseMathAST(rhs), state, target, topic.varsDb, relation.requiredUnits
+    );
+    assert.ok(Number.isFinite(result.value), id + " must evaluate finitely");
+    state[target] = result.value;
+    return result.value;
+  };
+
+  close(evaluate("eq_bevel_pitch_angle_1", "delta1"), 18.43494882292201, "independent pinion cone angle");
+  close(evaluate("eq_bevel_pitch_angle_2", "delta2"), 71.56505117707799, "independent gear cone angle");
+  close(evaluate("eq_bevel_pitch_diameter_1", "D_P1"), 60, "independent pinion outer pitch diameter");
+  close(evaluate("eq_bevel_pitch_diameter_2", "D_P2"), 180, "independent gear outer pitch diameter");
+  close(evaluate("eq_bevel_cone_distance_1", "R"), 94.86832980505137, "independent outer cone distance");
+  state.b = Math.min(state.R / 4, 8 * state.m);
+  close(state.b, 23.717082451262844, "project conservative face-width bound");
+  state._u.D_m1 = "m";
+  state._u.D_m2 = "m";
+  close(evaluate("eq_bevel_mean_diameter_1", "D_m1"), 0.0525, "independent mean pinion pitch diameter");
+  close(evaluate("eq_bevel_mean_diameter_2", "D_m2"), 0.1575, "independent mean gear pitch diameter");
+
+  // Independent torque balance: W_t = 2 M_t / D_m1.
+  state.W_t = 2 * state.M_t / state.D_m1;
+  close(state.W_t, 3809.5238095238096, "independent tangential tooth load");
+  close(evaluate("eq_bevel_tangential_load", "M_t"), 100, "torque reconstructed from tangential load");
+  close(evaluate("eq_bevel_radial_load", "W_r"), 1315.399932327158, "independent radial tooth load");
+  close(evaluate("eq_bevel_axial_load", "W_a"), 438.46664410905265, "independent axial thrust");
+});
+
+test("Straight bevel gear oracle preserves the same physical design in US units", async () => {
+  const topic = await loadTopic("bevel_gears");
+  const state = {
+    sys: "US",
+    T_1: 20, T_2: 60,
+    P_d: convertUnitValue(1 / 3, "teeth/mm", "teeth/in"),
+    Sigma: 90, phi: 20,
+    M_t: convertUnitValue(100, "N*m", "lb-in"),
+    _u: {
+      T_1: "teeth", T_2: "teeth", P_d: "teeth/in",
+      Sigma: "deg", phi: "deg", M_t: "lb-in",
+      delta1: "deg", delta2: "deg", D_P1: "in", D_P2: "in",
+      R: "in", b: "in", D_m1: "in", D_m2: "in",
+      W_t: "lb", W_r: "lb", W_a: "lb"
+    }
+  };
+  const evaluate = (id, target) => {
+    const relation = topic.equations.find(item => item.id === id);
+    assert.ok(relation, "missing bevel relation " + id);
+    const active = relation.variants?.US || relation;
+    const rhs = active.baseFormula.slice(active.baseFormula.indexOf("=") + 1).trim();
+    const result = evaluatePhysicalAST(
+      parseMathAST(rhs), state, target, topic.varsDb, active.requiredUnits || relation.requiredUnits
+    );
+    assert.ok(Number.isFinite(result.value), id + " US must evaluate finitely");
+    state[target] = result.value;
+    return result.value;
+  };
+
+  close(evaluate("eq_bevel_pitch_angle_1", "delta1"), 18.43494882292201, "US pinion cone angle");
+  close(evaluate("eq_bevel_pitch_angle_2", "delta2"), 71.56505117707799, "US gear cone angle");
+  close(convertUnitValue(evaluate("eq_bevel_pitch_diameter_1", "D_P1"), "in", "mm"), 60, "US pinion diameter in SI");
+  close(convertUnitValue(evaluate("eq_bevel_pitch_diameter_2", "D_P2"), "in", "mm"), 180, "US gear diameter in SI");
+  close(convertUnitValue(evaluate("eq_bevel_cone_distance_1", "R"), "in", "mm"), 94.86832980505137, "US cone distance in SI");
+  state.b = Math.min(state.R / 4, convertUnitValue(24, "mm", "in"));
+  close(convertUnitValue(state.b, "in", "mm"), 23.717082451262844, "US conservative face-width bound in SI");
+  close(convertUnitValue(evaluate("eq_bevel_mean_diameter_1", "D_m1"), "in", "m"), 0.0525, "US mean pinion diameter in SI");
+  close(convertUnitValue(evaluate("eq_bevel_mean_diameter_2", "D_m2"), "in", "m"), 0.1575, "US mean gear diameter in SI");
+
+  state.W_t = 2 * state.M_t / state.D_m1;
+  close(convertUnitValue(state.W_t, "lb", "N"), 3809.5238095238096, "US tangential load in SI");
+  close(convertUnitValue(evaluate("eq_bevel_tangential_load", "M_t"), "lb-in", "N*m"), 100, "US torque reconstruction in SI");
+  close(convertUnitValue(evaluate("eq_bevel_radial_load", "W_r"), "lb", "N"), 1315.399932327158, "US radial load in SI");
+  close(convertUnitValue(evaluate("eq_bevel_axial_load", "W_a"), "lb", "N"), 438.46664410905265, "US axial thrust in SI");
+});
+
+
+test("Lewis factor interpolation preserves finite-source and rack-limit boundaries", () => {
+  // Interpolation is explicit between finite source rows; the rack row is
+  // separate and must not be smoothed into the final finite-tooth entry.
+  close(lookupLewisFormFactor(14.5, 21), 0.2875, "14.5° midpoint interpolation 20–22");
+  close(lookupLewisFormFactor(20, 21), 0.325, "20° midpoint interpolation 20–22");
+  close(lookupLewisFormFactor(14.5, 300), 0.382, "14.5° finite 300-tooth source row");
+  close(lookupLewisFormFactor(20, 300), 0.471, "20° finite 300-tooth source row");
+  close(lookupLewisFormFactor(14.5, 300.001), 0.390, "14.5° separate rack-limit row");
+  close(lookupLewisFormFactor(20, 300.001), 0.484, "20° separate rack-limit row");
+  assert.throws(() => lookupLewisFormFactor(25, 20), RangeError);
+  assert.throws(() => lookupLewisFormFactor(20, 15), RangeError);
+  assert.throws(() => minimumFullDepthPinionTeeth(0), RangeError);
+  assert.throws(() => minimumFullDepthPinionTeeth(90), RangeError);
+});
+
+
+test("Shigley preloaded-joint relations preserve the before-separation and proof-load boundaries", async () => {
+  const topic = await loadTopic("threaded_bolted_joints_preload");
+  // Shigley, Mechanical Engineering Design, 10th ed., Ch. 8 §8-4:
+  // C = kb/(kb+km), Fb = Fi + CP, Fm = Fi - (1-C)P.
+  // This deliberately synthetic one-bolt fixture isolates the boundary
+  // algebra; it does not assert a bolt grade, thread size, or universal preload.
+  const state = {
+    ...topic.createSystem({ sys: "SI" }),
+    k_b: 200000,
+    k_m: 800000,
+    C: 0.2,
+    F_i: 9000,
+    P: 0,
+    A_t: 100,
+    S_p: 100,
+    F_p: 10000
+  };
+  const separationLoad = state.F_i / (1 - state.C);
+  const proofLoad = (state.F_p - state.F_i) / state.C;
+
+  close(evaluateTopicRelation(topic, "eq_thread_joint_stiffness_constant", state), 0.2,
+    "Shigley joint stiffness constant");
+  close(evaluateTopicRelation(topic, "eq_thread_joint_separation_load", state), separationLoad,
+    "Shigley separation load");
+  assert.ok(proofLoad < separationLoad,
+    "the synthetic proof-load boundary is reached before joint separation");
+
+  state.P = proofLoad;
+  state.F_b = state.F_i + state.C * state.P;
+  close(evaluateTopicRelation(topic, "eq_thread_joint_bolt_load", state), state.F_p,
+    "bolt load at proof boundary");
+  close(evaluateTopicRelation(topic, "eq_thread_joint_proof_factor", state), 1,
+    "factor against proof load at boundary");
+  assert.ok(state.F_i - (1 - state.C) * state.P > 0,
+    "member clamp remains positive at the selected proof boundary");
+
+  state.P = proofLoad + 1;
+  state.F_b = state.F_i + state.C * state.P;
+  assert.ok(evaluateTopicRelation(topic, "eq_thread_joint_proof_factor", state) < 1,
+    "proof factor falls below one immediately beyond the proof boundary");
+
+  state.P = separationLoad;
+  state.F_m = state.F_i - (1 - state.C) * state.P;
+  close(evaluateTopicRelation(topic, "eq_thread_joint_member_clamp", state), 0,
+    "member clamp at separation");
+  state.P = separationLoad + 1;
+  state.F_m = state.F_i - (1 - state.C) * state.P;
+  assert.ok(evaluateTopicRelation(topic, "eq_thread_joint_member_clamp", state) < 0,
+    "negative clamp marks the algebraic post-separation region outside the model's pre-separation validity");
+});
+
+test("Shigley square-thread self-locking margin changes sign at mu = tan(lambda)", async () => {
+  const topic = await loadTopic("threaded_power_screws_square");
+  // Shigley, Mechanical Engineering Design, 10th ed., §8-2, Eqs. 8-1–8-4.
+  // Collar friction is intentionally excluded; mu is a synthetic scenario input.
+  assert.equal(Object.hasOwn(topic.varsDb, "mu_collar"), false);
+  assert.equal(Object.hasOwn(topic.varsDb, "T_collar"), false);
+  const state = { ...topic.createSystem({ sys: "SI" }) };
+  const d_m = 20;
+  const lead = 4;
+  const tangentLeadAngle = lead / (Math.PI * d_m);
+  const lambdaRad = Math.atan(tangentLeadAngle);
+  const lambdaDeg = lambdaRad * 180 / Math.PI;
+  state.d_o = 22;
+  state.p = 4;
+  state.d_m = d_m;
+  state.n_starts = 1;
+  state.lead = lead;
+  state.lambda = lambdaDeg;
+
+  state.mu = tangentLeadAngle + 0.01;
+  assert.ok(evaluateTopicRelation(topic, "eq_thread_power_locking_margin", state) > 0,
+    "friction above tan(lambda) is self-locking");
+  state.mu = tangentLeadAngle;
+  close(evaluateTopicRelation(topic, "eq_thread_power_locking_margin", state), 0,
+    "self-locking boundary");
+  state.mu = tangentLeadAngle - 0.01;
+  assert.ok(evaluateTopicRelation(topic, "eq_thread_power_locking_margin", state) < 0,
+    "friction below tan(lambda) is overhauling");
+});
