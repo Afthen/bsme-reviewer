@@ -58,7 +58,7 @@ export interface RelationSpec {
   readonly requiredUnits?: UnitMap;
   readonly classification?: string;
   readonly variants?: Readonly<Record<string, RelationVariantSpec>>;
-  readonly derivation?: DerivationDefinition;
+  readonly derivation?: DerivationDefinition | null;
   readonly constraints?: readonly RelationConstraint[];
   readonly [key: string]: unknown;
 }
