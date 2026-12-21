@@ -21,7 +21,8 @@ function fail(message) {
 
 function normalizeRepoPath(value, label) {
   if (typeof value !== "string" || value.length === 0) fail(label + " must be a non-empty relative path.");
-  if (value.includes("\\") || value.includes("\n") || value.includes("\r") || value.includes("\0") || value.startsWith("/") || /^[A-Za-z]:/.test(value)) fail(label + " must use a repository-relative POSIX path.");
+  if (value.includes("\\") || value.startsWith("/") || /^[A-Za-z]:/.test(value)) fail(label + " must use a repository-relative POSIX path.");
+  if (/[\0\r\n]/.test(value)) fail(label + " cannot contain control characters.");
   const segments = value.split("/");
   if (segments.some(segment => segment === "" || segment === "." || segment === "..")) fail(label + " contains an unsafe path segment.");
   const normalized = path.posix.normalize(value);

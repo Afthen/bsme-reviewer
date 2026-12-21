@@ -175,14 +175,15 @@ test("trusted TypeScript build scripts and dependency lock cannot be changed by 
 });
 
 test("git status parser reads NUL-delimited tracked and untracked paths, including spaces", () => {
-  assert.deepEqual(validator.parseGitStatusPaths(" M src/changed.js\\0?? src/new file.js\\0"), [
+  assert.deepEqual(validator.parseGitStatusPaths(" M src/changed.js\0?? src/new file.js\0"), [
     "src/changed.js",
     "src/new file.js"
   ]);
 });
 
-test("git status parser rejects rename, copy, unmerged, and newline-containing paths", () => {
-  assert.throws(() => validator.parseGitStatusPaths("R  src/new.js\\0src/old.js\\0"), /Unsupported/);
-  assert.throws(() => validator.parseGitStatusPaths("?? src/conflict.js\\0"), /Unsupported/);
-  assert.throws(() => validator.parseGitStatusPaths("?? src/bad\\nname.js\\0"), /newline/);
+test("git status parser rejects rename, copy, unmerged, and control-character paths", () => {
+  assert.throws(() => validator.parseGitStatusPaths("R  src/new.js\0src/old.js\0"), /Unsupported/);
+  assert.throws(() => validator.parseGitStatusPaths("C  src/copied.js\0src/source.js\0"), /Unsupported/);
+  assert.throws(() => validator.parseGitStatusPaths("UU src/conflict.js\0"), /Unsupported/);
+  assert.throws(() => validator.parseGitStatusPaths("?? src/bad\nname.js\0"), /control characters/);
 });
