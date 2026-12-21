@@ -263,7 +263,7 @@ function displayFor(variable: string, meta: StatementVariableMetadata, displayMe
 }
 
 function makeCollectionFacts(givenFacts: readonly GivenFact[], varsDb: MetadataDatabase, constantsDb: MetadataDatabase): CollectionFactsResult {
-  const groups = new Map();
+  const groups = new Map<string, CollectionGroup>();
   let supported = true;
   const reasons = [];
   const collectionFactIds = [];
@@ -343,7 +343,7 @@ function makeCollectionFacts(givenFacts: readonly GivenFact[], varsDb: MetadataD
     };
   }
 
-  const collections = [];
+  const collections: CollectionFact[] = [];
   for (const group of groups.values()) {
     const columns = [...group.columns.values()].sort((a, b) => a.order - b.order || a.id.localeCompare(b.id));
     if (new Set(columns.map(column => column.order)).size !== columns.length) {
@@ -464,7 +464,7 @@ export function buildStatementIR({
 
   let metadataSupported = true;
   const metadataReasons = [];
-  const occurrenceByVariable = new Map();
+  const occurrenceByVariable = new Map<string, number>();
   const givenFacts = givens.map(variable => {
     if (typeof variable !== "string" || !variable.trim()) {
       throw new TypeError("Every explicit given must identify a canonical variable key.");
@@ -501,7 +501,7 @@ export function buildStatementIR({
 
   const collectionResult = makeCollectionFacts(givenFacts, varsDb, constantsDb);
   const collectionFacts = collectionResult.collections;
-  const goalOccurrence = new Map();
+  const goalOccurrence = new Map<string, number>();
   const goalFacts = visibleGoals.map(variable => {
     if (typeof variable !== "string" || !variable.trim()) {
       throw new TypeError("Every visible goal must identify a canonical variable key.");
@@ -549,7 +549,7 @@ export function buildStatementIR({
     }
   }
   const selectedFacts = selected.facts;
-  const facts = [systemFact, ...givenFacts, ...collectionFacts, ...goalFacts, ...selectedFacts];
+  const facts: StatementFact[] = [systemFact, ...givenFacts, ...collectionFacts, ...goalFacts, ...selectedFacts];
   const visibleFactIds = facts.filter(fact => fact.visibility).map(fact => fact.id);
   const ir = {
     version: 1,
@@ -583,7 +583,7 @@ export function buildStatementIR({
 }
 
 export function validateStatementIR(input: unknown): ValidationResult {\n  const ir = input as StatementIR;
-  const errors = [];
+  const errors: string[] = [];
   if (!ir || ir.version !== 1 || !Array.isArray(ir.facts) || !Array.isArray(ir.visibleFactIds)) {
     return { valid: false, errors: ["invalid-ir-envelope"] };
   }
@@ -785,14 +785,14 @@ export function asFact(ir: StatementIR, factId: string): FactNode {
 }
 
 export function paragraphOf(id: string, children: readonly (CompositionNode | null | undefined)[], role: string | null = null): ParagraphNode {
-  return { id, kind: "paragraph", role, children: children.filter(Boolean) };
+  return { id, kind: "paragraph", role, children: children.filter(Boolean) as CompositionNode[] };
 }
 
 export function groupExplicit(ir: StatementIR, collectionId: string, rowIndex: number): GroupNode {
   const collection = ir.collections.find(item => item.id === collectionId);
   const row = collection?.rows.find(item => item.index === rowIndex);
   if (!row) throw new RangeError("Cannot group facts without an explicit collection row.");
-  const factIds = row.cellFactIds.filter(Boolean);
+  const factIds = row.cellFactIds.filter((factId): factId is string => Boolean(factId));
   return {
     id: "node:group:" + collectionId + ":" + rowIndex,
     kind: "group",
@@ -827,21 +827,21 @@ export function sequenceOf(ir: StatementIR, factIds: readonly string[], orderSou
 }
 
 export function validateStatementComposition(ir: StatementIR, candidate: unknown): ValidationResult {
-  const errors = [];
-  const nodeIds = new Set();
-  const active = new Set();
-  const seenFacts = [];
-  const byId = new Map(ir.facts.map(fact => [fact.id, fact]));
-  const availableVariables = new Set();
-  const collectionById = new Map((ir.collections || []).map(collection => [collection.id, collection]));
-
+  const errors: string[] = [];
+  const nodeIds = new Set<string>();
+  const active = new Set<object>();
+  const seenFacts: string[] = [];
+  const byId = new Map<string, StatementFact>(ir.facts.map(fact => [fact.id, fact]));
+  const availableVariables = new Set<string>();
+  const collectionById = new Map<string, CollectionIndex>(ir.collections.map(collection => [collection.id, collection]));
   let selectedSequenceCount = 0;
-  function visit(node: unknown, insideSelectedSequence: boolean = false): void {
-    if (!node || typeof node !== "object" || !NODE_KINDS.has((node as { kind?: NodeKind }).kind as NodeKind) || typeof (node as { id?: unknown }).id !== "string") {
+
+  function visit(node: CompositionNode, insideSelectedSequence: boolean = false): void {
+    if (!node || typeof node !== "object" || !NODE_KINDS.has(node.kind) || typeof node.id !== "string") {
       errors.push("invalid-composition-node");
       return;
     }
-    const current = node as CompositionNode;\n    if (active.has(node as object)) {
+    if (active.has(node)) {
       errors.push("composition-cycle:" + node.id);
       return;
     }
@@ -849,7 +849,7 @@ export function validateStatementComposition(ir: StatementIR, candidate: unknown
     nodeIds.add(node.id);
     active.add(node);
 
-    if (current.kind === "fact") {
+    if (node.kind === "fact") {
       const fact = byId.get(node.factId);
       if (!fact || !fact.visibility) {
         errors.push("composition-dangling-or-hidden-fact:" + node.factId);
@@ -866,7 +866,7 @@ export function validateStatementComposition(ir: StatementIR, candidate: unknown
           availableVariables.add(fact.payload.target);
         }
       }
-    } else if (current.kind === "table") {
+    } else if (node.kind === "table") {
       const fact = byId.get(node.collectionFactId);
       if (!fact || fact.kind !== "collection" || !fact.visibility) {
         errors.push("composition-invalid-table-fact:" + node.collectionFactId);
@@ -878,43 +878,45 @@ export function validateStatementComposition(ir: StatementIR, candidate: unknown
         errors.push("composition-invalid-table-rows:" + node.id);
       } else {
         node.rows.forEach((rowNode, index) => {
-          if (rowNode?.kind !== "group" || rowNode.collectionId !== collection.id ||
-              rowNode.rowIndex !== collection.rows[index].index) {
+          const expectedRow = collection.rows[index];
+          if (!expectedRow || rowNode?.kind !== "group" || rowNode.collectionId !== collection.id ||
+              rowNode.rowIndex !== expectedRow.index) {
             errors.push("composition-table-row-order:" + node.id);
           }
           visit(rowNode);
         });
       }
-    } else if (current.kind === "group") {
+    } else if (node.kind === "group") {
       const collection = collectionById.get(node.collectionId);
       const row = collection?.rows.find(item => item.index === node.rowIndex);
-      const actualIds = (node.children || []).map(child => child?.factId);
-      const expectedIds = row?.cellFactIds.filter(Boolean) || [];
+      const actualIds = node.children.map(child => child.factId);
+      const expectedIds = row?.cellFactIds.filter((id): id is string => Boolean(id)) || [];
       if (!row || node.groupId !== node.collectionId + ":" + node.rowIndex || JSON.stringify(actualIds) !== JSON.stringify(expectedIds)) {
         errors.push("composition-group-not-explicit:" + node.groupId);
       }
-      for (const child of node.children || []) visit(child, insideSelectedSequence);
-    } else if (current.kind === "sequence") {
+      for (const child of node.children) visit(child, insideSelectedSequence);
+    } else if (node.kind === "sequence") {
       selectedSequenceCount += 1;
       if (insideSelectedSequence) errors.push("composition-nested-selected-sequence:" + node.id);
       if (node.orderSource !== "selectedPath") errors.push("composition-sequence-without-order-source:" + node.id);
-      const actualIds = (node.children || []).map(child => child?.factId);
+      const actualIds = node.children.map(child => child.factId);
       if (JSON.stringify(actualIds) !== JSON.stringify(ir.selectedRelationFactIds)) {
         errors.push("composition-selected-path-order-mismatch");
       }
-      for (const child of node.children || []) visit(child, true);
+      for (const child of node.children) visit(child, true);
     } else {
       if (!Array.isArray(node.children)) errors.push("composition-children-missing:" + node.id);
-      for (const child of node.children || []) visit(child, insideSelectedSequence);
+      for (const child of node.children) visit(child, insideSelectedSequence);
     }
-    active.delete(node as object);
+    active.delete(node);
   }
 
-  const composition = candidate as StatementCompositionCandidate | null;\n  if (!composition || !["narrative", "specification", "question-first"].includes(composition.layout)) {
+  const composition = candidate as StatementCompositionCandidate | null;
+  if (!composition || !["narrative", "specification", "question-first"].includes(composition.layout)) {
     errors.push("composition-layout-unsupported");
   }
-  if (!candidate?.root) errors.push("composition-root-missing");
-  else visit(candidate.root);
+  if (!composition?.root) errors.push("composition-root-missing");
+  else visit(composition.root);
   if (ir.selectedRelationFactIds.length && selectedSequenceCount !== 1) {
     errors.push("composition-selected-sequence-count-invalid");
   }
