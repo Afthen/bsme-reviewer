@@ -205,7 +205,7 @@ function childProbabilities(children:readonly TopicSelectionNode[]):number[] {
 
 function sampleChild(children:readonly TopicSelectionNode[],rng:TopicSelectionRandomSource):TopicSelectionNode|null {
   if (!children.length) return null;
-  if (children.length === 1) return children[0];
+  if (children.length === 1) return children[0] ?? null;
   const index = sampleCategoricalIndex(childProbabilities(children), rng);
   return index >= 0 ? (children[index] ?? null) : null;
 }
