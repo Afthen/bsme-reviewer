@@ -76,7 +76,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          runs="$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/429662238/runs?head_sha=${CANDIDATE_SHA}&branch=main&per_page=20")"
+          runs="$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/429662238/runs?head_sha=${CANDIDATE_SHA}&branch=main&status=success&per_page=100")"
           if ! jq -e --arg sha "$CANDIDATE_SHA" '.workflow_runs | any(.[]; .head_sha == $sha and .conclusion == "success")' <<< "$runs" >/dev/null; then
             echo "No successful BSME Reviewer Tests run exists for this exact main SHA." >&2
             exit 1
