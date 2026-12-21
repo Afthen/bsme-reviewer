@@ -13,6 +13,8 @@ import { tokenizeExpr, parseMathAST, astToExprStr, getAstIdentifiers, astHasVari
 import { isReservedMathToken, resolveCanonicalKey, flattenFractions, isolateVariable } from "../src/cas/algebra.js";
 import { toLatexSymbol, stripOuterParens, astToLatex, casToTex } from "../src/cas/latex.js";
 import { auditExpressionDimensions, auditEquationDimensions, auditEquationEntity } from "../src/cas/units/dimensional_analysis.js";
+import { analyzeTempAST, solveUnitAlgebra } from "../src/cas/units/analysis.js";
+import { evaluatePhysicalAST, isExpressionInDegrees } from "../src/cas/units/evaluator.js";
 import { convertUnitValue, getUnitAtomBag, getUnitKind, getUnitQuantityKind } from "../src/cas/units/definitions.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -331,4 +333,45 @@ test("dimensional audit preserves mismatch, consistency, and equation-variant di
   assert.equal(entity.base.status, "consistent");
   assert.equal(entity.variants.valid?.status, "consistent");
   assert.equal(entity.variants.invalid?.status, "mismatch");
+});
+
+
+test("generated unit analysis JavaScript matches its strict TypeScript source", () => {
+  const sourcePath = path.join(root, "src/cas/units/analysis.ts");
+  const outputPath = path.join(root, "src/cas/units/analysis.js");
+  const source = readFileSync(sourcePath, "utf8");
+  const expected = ts.transpileModule(source, {
+    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext }
+  }).outputText.trim();
+  const actual = readFileSync(outputPath, "utf8").trim();
+  assert.equal(actual, expected, "Generated unit analysis runtime must match TypeScript source.");
+});
+
+test("generated physical evaluator JavaScript matches its strict TypeScript source", () => {
+  const sourcePath = path.join(root, "src/cas/units/evaluator.ts");
+  const outputPath = path.join(root, "src/cas/units/evaluator.js");
+  const source = readFileSync(sourcePath, "utf8");
+  const expected = ts.transpileModule(source, {
+    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext }
+  }).outputText.trim();
+  const actual = readFileSync(outputPath, "utf8").trim();
+  assert.equal(actual, expected, "Generated physical evaluator runtime must match TypeScript source.");
+});
+
+test("unit analysis and physical evaluator retain coherent-unit evaluation behavior", () => {
+  const varsDb = {
+    x: { dimension: DIMENSIONS.LENGTH, unit: "m" },
+    a: { dimension: DIMENSIONS.LENGTH, unit: "m" },
+    b: { dimension: DIMENSIONS.LENGTH, unit: "m" }
+  };
+  const state = { a: 2, b: 3, _u: { x: "m", a: "m", b: "m" } };
+  const ast = parseMathAST("a + b");
+  const temperature = analyzeTempAST(ast, key => state._u[key], varsDb);
+  assert.equal(temperature.tempState, "none");
+  const analysis = solveUnitAlgebra(ast, state, "x", "m", varsDb);
+  assert.equal(analysis.resultUnit, "m");
+  const evaluated = evaluatePhysicalAST(ast, state, "x", varsDb);
+  assert.equal(evaluated.value, 5);
+  assert.equal(evaluated.dimensionalAudit?.status, "consistent");
+  assert.equal(isExpressionInDegrees(parseMathAST("a"), state, varsDb), false);
 });
