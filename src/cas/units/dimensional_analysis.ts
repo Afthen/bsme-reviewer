@@ -26,8 +26,8 @@ export interface DimensionalAuditResult {
   readonly reason?: string;
   readonly errors?: readonly string[];
   readonly unresolved?: readonly string[];
-  readonly inferredDimension?: DimensionMap;
-  readonly declaredDimension?: DimensionMap;
+  readonly inferredDimension?: Readonly<DimensionMap>;
+  readonly declaredDimension?: Readonly<DimensionMap>;
 }
 export interface EquationVariant {
   readonly requiredUnits?: UnitOverrideMap;
@@ -246,7 +246,7 @@ function inferNode(node: MathAst | null | undefined, varsDb: VariableDatabase, u
         right.dimensions,
         node.op === "*" ? 1 : -1
       );
-      let temperatureKind = null;
+      let temperatureKind: TemperatureKind = null;
       if (isTemperatureDimension(dimensions)) {
         if (isTemperatureDimension(left.dimensions) && isDimensionless(right.dimensions)) {
           temperatureKind = left.temperatureKind;
