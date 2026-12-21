@@ -43,3 +43,11 @@ const shaftVariable: TopicVariableDefinition = SHAFT_BASE_VARS.d;
 const psychrometricRelations: number = PSYCHROMETRIC_BASE_RELATIONS.length;
 const gearRelations: number = BASE_GEAR_RELATIONS.length;
 void [hvacVariable, gearVariable, stressVariable, shaftVariable, psychrometricRelations, gearRelations];
+
+import { pureOutsideAirTopic } from "../../src/topics/hvac/air_handling/pure_outside_air/index.js";
+import { mixedAirTopic } from "../../src/topics/hvac/air_handling/outside_air_with_return/index.js";
+import { bypassAirTopic } from "../../src/topics/hvac/air_handling/outside_air_with_return_and_bypass/index.js";
+const pureAirId: string = pureOutsideAirTopic.id;
+const mixedAirId: string = mixedAirTopic.id;
+const bypassAirId: string = bypassAirTopic.id;
+void [pureAirId, mixedAirId, bypassAirId];

@@ -63,6 +63,18 @@
     "src/topics/hvac/air_properties/schema.ts",
     "src/topics/hvac/air_properties/relations.ts",
     "src/topics/hvac/air_properties/system.ts",
-    "src/topics/hvac/air_properties/index.ts"
+    "src/topics/hvac/air_properties/index.ts",
+    "src/topics/hvac/air_handling/pure_outside_air/index.ts",
+    "src/topics/hvac/air_handling/pure_outside_air/relations.ts",
+    "src/topics/hvac/air_handling/pure_outside_air/schema.ts",
+    "src/topics/hvac/air_handling/pure_outside_air/system.ts",
+    "src/topics/hvac/air_handling/outside_air_with_return/index.ts",
+    "src/topics/hvac/air_handling/outside_air_with_return/relations.ts",
+    "src/topics/hvac/air_handling/outside_air_with_return/schema.ts",
+    "src/topics/hvac/air_handling/outside_air_with_return/system.ts",
+    "src/topics/hvac/air_handling/outside_air_with_return_and_bypass/index.ts",
+    "src/topics/hvac/air_handling/outside_air_with_return_and_bypass/relations.ts",
+    "src/topics/hvac/air_handling/outside_air_with_return_and_bypass/schema.ts",
+    "src/topics/hvac/air_handling/outside_air_with_return_and_bypass/system.ts"
   ]
 }

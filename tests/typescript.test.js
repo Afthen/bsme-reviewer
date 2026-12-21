@@ -26,6 +26,12 @@ import { solveDAG } from "../src/core/graph_solver.js";
 import { HVAC_BASE_VARS } from "../src/topics/hvac/common/hvac_base_schema.js";
 import { saturationPressurePa, dewFrostPointFromPressurePa } from "../src/topics/hvac/common/saturation_pressure.js";
 import { AIR_PROPERTIES_VARS_DB } from "../src/topics/hvac/air_properties/schema.js";
+import { pureOutsideAirTopic } from "../src/topics/hvac/air_handling/pure_outside_air/index.js";
+import { createPureAirSystem } from "../src/topics/hvac/air_handling/pure_outside_air/system.js";
+import { mixedAirTopic } from "../src/topics/hvac/air_handling/outside_air_with_return/index.js";
+import { createMixedAirSystem } from "../src/topics/hvac/air_handling/outside_air_with_return/system.js";
+import { bypassAirTopic } from "../src/topics/hvac/air_handling/outside_air_with_return_and_bypass/index.js";
+import { createBypassAirSystem } from "../src/topics/hvac/air_handling/outside_air_with_return_and_bypass/system.js";
 import { AIR_PROPERTIES_RELATIONS } from "../src/topics/hvac/air_properties/relations.js";
 import { airPropertiesTopic } from "../src/topics/hvac/air_properties/index.js";
 import { createAirPropertiesSystem } from "../src/topics/hvac/air_properties/system.js";
@@ -859,6 +865,52 @@ for (const relativePath of [
   "src/topics/hvac/air_properties/relations.ts",
   "src/topics/hvac/air_properties/system.ts",
   "src/topics/hvac/air_properties/index.ts"
+]) {
+  test("generated " + relativePath + " matches strict TypeScript source", () => {
+    const source = readFileSync(path.join(root, relativePath), "utf8");
+    const expected = ts.transpileModule(source, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext } }).outputText.trim();
+    const actual = readFileSync(path.join(root, relativePath.replace(/\.ts$/, ".js")), "utf8").trim();
+    assert.equal(actual, expected);
+  });
+  test("strict " + relativePath + " has no explicit any or compiler escape hatch", () => {
+    const source = readFileSync(path.join(root, relativePath), "utf8");
+    assert.doesNotMatch(source, /:\s*any\b|\bas\s+any\b|<any>/);
+    assert.doesNotMatch(source, /@ts-(?:ignore|nocheck)/);
+  });
+}
+
+test("HVAC Air Handling variants preserve mass, energy, and bypass balances in SI and US", () => {
+  for (const sys of ["SI", "US"]) {
+    const pure = createPureAirSystem({ sys, rng: () => 0.5 });
+    assert.ok(Math.abs(pure.q_c - pure.m_o * (pure.h_o - pure.h_s)) < 1e-8);
+    const mixed = createMixedAirSystem({ sys, rng: () => 0.5 });
+    assert.ok(Math.abs(mixed.m_m - (mixed.m_o + mixed.m_r)) < 1e-10);
+    assert.ok(Math.abs(mixed.y - mixed.m_o / mixed.m_m) < 1e-10);
+    assert.ok(Math.abs(mixed.h_m - (mixed.m_o * mixed.h_o + mixed.m_r * mixed.h_r) / mixed.m_m) < 1e-8);
+    const bypass = createBypassAirSystem({ sys, rng: () => 0.5 });
+    assert.ok(Math.abs(bypass.CF - (1 - bypass.BF)) < 1e-10);
+    assert.ok(Math.abs(bypass.t_s - (bypass.t_adp + bypass.BF * (bypass.t_m - bypass.t_adp))) < 1e-8);
+    assert.ok(Math.abs(bypass.h_s - (bypass.h_adp + bypass.BF * (bypass.h_m - bypass.h_adp))) < 1e-8);
+    assert.ok(Math.abs(bypass.q_c - bypass.m_m * (bypass.h_m - bypass.h_s)) < 1e-7);
+    assert.ok(Math.abs(bypass.q_rh - bypass.m_m * bypass.c_pa * (bypass.t_rh - bypass.t_s)) < 1e-7);
+  }
+  assert.equal(pureOutsideAirTopic.id, "hvac_pure_outside_air");
+  assert.equal(mixedAirTopic.id, "hvac_mixed_air");
+  assert.equal(bypassAirTopic.id, "hvac_bypass_air");
+});
+for (const relativePath of [
+  "src/topics/hvac/air_handling/pure_outside_air/index.ts",
+  "src/topics/hvac/air_handling/pure_outside_air/relations.ts",
+  "src/topics/hvac/air_handling/pure_outside_air/schema.ts",
+  "src/topics/hvac/air_handling/pure_outside_air/system.ts",
+  "src/topics/hvac/air_handling/outside_air_with_return/index.ts",
+  "src/topics/hvac/air_handling/outside_air_with_return/relations.ts",
+  "src/topics/hvac/air_handling/outside_air_with_return/schema.ts",
+  "src/topics/hvac/air_handling/outside_air_with_return/system.ts",
+  "src/topics/hvac/air_handling/outside_air_with_return_and_bypass/index.ts",
+  "src/topics/hvac/air_handling/outside_air_with_return_and_bypass/relations.ts",
+  "src/topics/hvac/air_handling/outside_air_with_return_and_bypass/schema.ts",
+  "src/topics/hvac/air_handling/outside_air_with_return_and_bypass/system.ts"
 ]) {
   test("generated " + relativePath + " matches strict TypeScript source", () => {
     const source = readFileSync(path.join(root, relativePath), "utf8");
