@@ -362,7 +362,6 @@ export function formatComponentMismatch(unitA: string, unitB: string, dimA: stri
         tex: steps.join(""),
         scalar: scalars[0] ?? null,
         scalars,
-        isDecomposed: false,
         isComponentBijection: true
       };
     }
