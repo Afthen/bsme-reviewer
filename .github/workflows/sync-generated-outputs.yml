@@ -142,19 +142,14 @@ jobs:
           const { execFileSync } = require("node:child_process");
           const validator = require(process.env.TRUSTED_VALIDATOR_PATH);
           const status = execFileSync("git", ["status", "--porcelain=v1", "--untracked-files=all", "-z"], { encoding: "utf8" });
-          const changed = status.split("\\0").filter(Boolean).map(entry => {
-            if (entry.length < 4 || entry.slice(0, 2).includes("R") || entry.slice(0, 2).includes("C")) {
-              throw new Error("Unsupported generated-output working-tree status: " + JSON.stringify(entry));
-            }
-            return entry.slice(3);
-          });
+          const changed = validator.parseGitStatusPaths(status);
           const expected = JSON.parse(process.env.EXPECTED_OUTPUT_PATHS_JSON);
           const validated = validator.validateGeneratedWriteSet(changed, expected, {
             sourceDerived: process.env.SOURCE_DERIVED === "true",
             root: process.cwd()
           });
           fs.mkdirSync("tmp", { recursive: true });
-          fs.writeFileSync("tmp/generated-output-sync-paths.txt", validated.join("\\n") + "\\n");
+          fs.writeFileSync("tmp/generated-output-sync-paths.txt", validated.join("\n") + "\n");
           console.log("Validated generated outputs: " + validated.join(", "));
           NODE
 

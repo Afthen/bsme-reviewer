@@ -173,3 +173,16 @@ test("trusted TypeScript build scripts and dependency lock cannot be changed by 
   }, trusted, lock, sha), /changed trusted TypeScript build script/);
   assert.throws(() => validator.validateTrustedBuildContract({ scripts: trusted.scripts }, trusted, Buffer.from("altered lock"), sha), /changed package-lock/);
 });
+
+test("git status parser reads NUL-delimited tracked and untracked paths, including spaces", () => {
+  assert.deepEqual(validator.parseGitStatusPaths(" M src/changed.js\\0?? src/new file.js\\0"), [
+    "src/changed.js",
+    "src/new file.js"
+  ]);
+});
+
+test("git status parser rejects rename, copy, unmerged, and newline-containing paths", () => {
+  assert.throws(() => validator.parseGitStatusPaths("R  src/new.js\\0src/old.js\\0"), /Unsupported/);
+  assert.throws(() => validator.parseGitStatusPaths("?? src/conflict.js\\0"), /Unsupported/);
+  assert.throws(() => validator.parseGitStatusPaths("?? src/bad\\nname.js\\0"), /newline/);
+});

@@ -21,7 +21,7 @@ function fail(message) {
 
 function normalizeRepoPath(value, label) {
   if (typeof value !== "string" || value.length === 0) fail(label + " must be a non-empty relative path.");
-  if (value.includes("\\") || value.startsWith("/") || /^[A-Za-z]:/.test(value)) fail(label + " must use a repository-relative POSIX path.");
+  if (value.includes("\\") || value.includes("\n") || value.includes("\r") || value.includes("\0") || value.startsWith("/") || /^[A-Za-z]:/.test(value)) fail(label + " must use a repository-relative POSIX path.");
   const segments = value.split("/");
   if (segments.some(segment => segment === "" || segment === "." || segment === "..")) fail(label + " contains an unsafe path segment.");
   const normalized = path.posix.normalize(value);
@@ -170,6 +170,18 @@ function validateTrustedBuildContract(targetPackage, trustedPackage, targetPacka
   return true;
 }
 
+
+function parseGitStatusPaths(status) {
+  if (typeof status !== "string") fail("Git status output must be a string.");
+  return status.split("\0").filter(Boolean).map(entry => {
+    const statusCode = entry.slice(0, 2);
+    if (entry.length < 4 || statusCode.includes("R") || statusCode.includes("C") || statusCode.includes("U")) {
+      fail("Unsupported generated-output working-tree status: " + JSON.stringify(entry));
+    }
+    return normalizeRepoPath(entry.slice(3), "git status path");
+  });
+}
+
 function validateGeneratedWriteSet(changedPaths, outputPaths, options = {}) {
   if (!Array.isArray(changedPaths) || !Array.isArray(outputPaths)) fail("Changed and expected output paths must be arrays.");
   const changed = changedPaths.map((value, index) => normalizeRepoPath(value, "changedPaths[" + index + "]"));
@@ -204,5 +216,6 @@ module.exports = {
   parseGeneratedOutputRequest,
   validateSourcePaths,
   validateTrustedBuildContract,
+  parseGitStatusPaths,
   validateGeneratedWriteSet
 };
