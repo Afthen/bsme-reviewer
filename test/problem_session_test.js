@@ -265,3 +265,23 @@ test("restored problem sessions require an enabled topic and a matching topic re
   assert.equal(restoreProblemSession([topic], ["another_topic"], storage), null);
   assert.equal(restoreProblemSession([], [problem.topicId], storage), null);
 });
+
+
+test("persisted problem validation does not require generator-only metadata", () => {
+  const values = new Map();
+  const storage = {
+    setItem(key, value) { values.set(key, value); },
+    getItem(key) { return values.get(key) ?? null; },
+    removeItem(key) { values.delete(key); }
+  };
+  const problem = {
+    topicId: "minimal_persisted_problem",
+    statement: "A legacy-compatible persisted problem",
+    solution: [],
+    equations: [],
+    solverRelations: [],
+    system: {}
+  };
+  assert.equal(saveProblemSession(problem.topicId, problem, storage), true);
+  assert.deepEqual(loadProblemSession(storage), { topicId: problem.topicId, problem });
+});
