@@ -104,7 +104,7 @@ function topicMaterial(topic:TopicSelectionTopic,weightsByTopic:ReadonlyMap<stri
   return (Array.isArray(topic.equations) ? topic.equations : [])
     .filter(equation => equation && equation.mastery !== false)
     .map(equation => {
-      const key = equation.masteryId || equation.id;
+      const key = equation.masteryId || equation.id || "";
       const projectedWeight = weights?.get(key);
       return {
         equation,
@@ -124,7 +124,7 @@ function buildSelectionTree(topics:readonly (TopicSelectionTopic|null|undefined)
   const manifestById = new Map<string,TopicSelectionManifestEntry>(
     (Array.isArray(manifest) ? manifest : [])
       .filter(entry => entry && typeof entry.id === "string")
-      .map(entry => [entry.id, entry])
+      .map((entry):[string,TopicSelectionManifestEntry] => [entry.id, entry])
   );
   const weightsByTopic = metadataWeights(materialManifest);
   const resolvers = new Map<string,TopicMasteryResolver>();
