@@ -44,7 +44,7 @@ export interface SolutionStep {
   fadedAncestorFeedback?: FadedAncestorFeedback[];
   fadedAncestorEqIds?: string[];
 }
-export type MasteryLookup = (equation: EquationEntityLike) => number;
+export type MasteryLookup = (equation: Pick<EquationEntityLike, "id"> & Partial<EquationEntityLike>) => number;
 
 export function solveDAG(
   givensArray: readonly string[],
@@ -78,7 +78,7 @@ export function solveDAG(
     for (const eq of sortedRelations) {
       if (usedEquations.has(eq.id)) continue;
 
-      const activeVariant = (eq.variants && S && S.sys && eq.variants[S.sys]) ? eq.variants[S.sys] : null;
+      const activeVariant: EquationVariantLike | null = (eq.variants && S.sys && eq.variants[S.sys]) ? eq.variants[S.sys] ?? null : null;
       const eqNodes = activeVariant?.nodes || eq.nodes || [];
       const unknowns = eqNodes.filter(n => !known.has(n));
 
@@ -201,7 +201,7 @@ export function pruneSolutionPath(
   const terminalSet = new Set<string>(
     Array.isArray(terminalGoals) && terminalGoals.length > 0
       ? terminalGoals
-      : (solution.length > 0 ? [solution[solution.length - 1].targetVar] : [])
+      : (solution.length > 0 && solution[solution.length - 1] ? [solution[solution.length - 1].targetVar] : [])
   );
 
   const stepByIndex = new Map<number, SolutionStep>(solution.map(step => [step.stepIdx, step]));
@@ -227,7 +227,7 @@ export function pruneSolutionPath(
     const stack: Array<{ index: number; depth: number }> = (step.parentIndices || []).map(index => ({ index, depth: 1 }));
 
     while (stack.length > 0) {
-      const { index, depth } = stack.pop();
+      const current = stack.pop();\n      if (!current) continue;\n      const { index, depth } = current;
       const priorDepth = bestDepthByIndex.get(index);
       if (priorDepth !== undefined && priorDepth <= depth) continue;
       bestDepthByIndex.set(index, depth);
