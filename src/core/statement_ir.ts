@@ -186,6 +186,33 @@ export interface StatementComposition {
   readonly selected: StatementCompositionCandidate;
 }
 
+interface CollectionGroupRow {
+  readonly index: number;
+  readonly rowName: string | null;
+  readonly cells: Map<string, string>;
+}
+interface CollectionGroup {
+  readonly id: string;
+  readonly title: string;
+  readonly rowLabel: string;
+  readonly columns: Map<string, CollectionColumn>;
+  readonly rows: Map<number, CollectionGroupRow>;
+  readonly factIds: string[];
+}
+interface CollectionFactsResult {
+  readonly supported: boolean;
+  readonly reasons: readonly string[];
+  readonly collections: readonly CollectionFact[];
+  readonly collectionFactIds: readonly string[];
+  readonly scalarGivenFactIds: readonly string[];
+}
+interface SelectedPathResult {
+  readonly supported: boolean;
+  readonly reasons: readonly string[];
+  readonly facts: readonly SelectedRelationFact[];
+  readonly factIds: readonly string[];
+}
+
 const FACT_KINDS = new Set<FactKind>(["system", "given", "goal", "collection", "selectedRelation"]);
 const NODE_KINDS = new Set<NodeKind>(["fact", "group", "paragraph", "table", "sequence"]);
 
@@ -419,7 +446,7 @@ export function buildStatementIR({
   topicConfig = {},
   displayMeta = {},
   selectedPath
-} = {}) {
+}: StatementIRInput = {}): StatementIR {
   if (!Array.isArray(givens) || !Array.isArray(visibleGoals) || !system || typeof system !== "object") {
     throw new TypeError("Statement IR requires given/goal arrays and a system value object.");
   }
@@ -560,7 +587,7 @@ export function validateStatementIR(input: unknown): ValidationResult {\n  const
   if (!ir || ir.version !== 1 || !Array.isArray(ir.facts) || !Array.isArray(ir.visibleFactIds)) {
     return { valid: false, errors: ["invalid-ir-envelope"] };
   }
-  const byId = new Map();
+  const byId = new Map<string, StatementFact>();
   for (const fact of ir.facts) {
     if (!fact || typeof fact.id !== "string" || !fact.id ||
         !FACT_KINDS.has(fact.kind) || typeof fact.visibility !== "boolean" ||
@@ -809,12 +836,12 @@ export function validateStatementComposition(ir: StatementIR, candidate: unknown
   const collectionById = new Map((ir.collections || []).map(collection => [collection.id, collection]));
 
   let selectedSequenceCount = 0;
-  function visit(node, insideSelectedSequence = false) {
-    if (!node || typeof node !== "object" || !NODE_KINDS.has(node.kind) || typeof node.id !== "string") {
+  function visit(node: unknown, insideSelectedSequence: boolean = false): void {
+    if (!node || typeof node !== "object" || !NODE_KINDS.has((node as { kind?: NodeKind }).kind as NodeKind) || typeof (node as { id?: unknown }).id !== "string") {
       errors.push("invalid-composition-node");
       return;
     }
-    if (active.has(node)) {
+    const current = node as CompositionNode;\n    if (active.has(node as object)) {
       errors.push("composition-cycle:" + node.id);
       return;
     }
@@ -822,7 +849,7 @@ export function validateStatementComposition(ir: StatementIR, candidate: unknown
     nodeIds.add(node.id);
     active.add(node);
 
-    if (node.kind === "fact") {
+    if (current.kind === "fact") {
       const fact = byId.get(node.factId);
       if (!fact || !fact.visibility) {
         errors.push("composition-dangling-or-hidden-fact:" + node.factId);
@@ -839,7 +866,7 @@ export function validateStatementComposition(ir: StatementIR, candidate: unknown
           availableVariables.add(fact.payload.target);
         }
       }
-    } else if (node.kind === "table") {
+    } else if (current.kind === "table") {
       const fact = byId.get(node.collectionFactId);
       if (!fact || fact.kind !== "collection" || !fact.visibility) {
         errors.push("composition-invalid-table-fact:" + node.collectionFactId);
@@ -858,7 +885,7 @@ export function validateStatementComposition(ir: StatementIR, candidate: unknown
           visit(rowNode);
         });
       }
-    } else if (node.kind === "group") {
+    } else if (current.kind === "group") {
       const collection = collectionById.get(node.collectionId);
       const row = collection?.rows.find(item => item.index === node.rowIndex);
       const actualIds = (node.children || []).map(child => child?.factId);
@@ -867,7 +894,7 @@ export function validateStatementComposition(ir: StatementIR, candidate: unknown
         errors.push("composition-group-not-explicit:" + node.groupId);
       }
       for (const child of node.children || []) visit(child, insideSelectedSequence);
-    } else if (node.kind === "sequence") {
+    } else if (current.kind === "sequence") {
       selectedSequenceCount += 1;
       if (insideSelectedSequence) errors.push("composition-nested-selected-sequence:" + node.id);
       if (node.orderSource !== "selectedPath") errors.push("composition-sequence-without-order-source:" + node.id);
@@ -880,10 +907,10 @@ export function validateStatementComposition(ir: StatementIR, candidate: unknown
       if (!Array.isArray(node.children)) errors.push("composition-children-missing:" + node.id);
       for (const child of node.children || []) visit(child, insideSelectedSequence);
     }
-    active.delete(node);
+    active.delete(node as object);
   }
 
-  if (!["narrative", "specification", "question-first"].includes(candidate?.layout)) {
+  const composition = candidate as StatementCompositionCandidate | null;\n  if (!composition || !["narrative", "specification", "question-first"].includes(composition.layout)) {
     errors.push("composition-layout-unsupported");
   }
   if (!candidate?.root) errors.push("composition-root-missing");
@@ -971,7 +998,7 @@ export function composeStatementIR(ir: StatementIR, chooser: () => number = crea
   return freezeDeep({ candidates, selectedIndex, selected: candidates[selectedIndex] });
 }
 
-export type StatementDocument = CompositionNode[] & { readonly statementIR?: StatementIR; readonly statementComposition?: StatementComposition };\nexport function attachStatementMetadata<T extends CompositionNode[]>(document: T, ir: StatementIR, composition: StatementComposition): T & StatementDocument {
+export type StatementDocument = unknown[] & { readonly statementIR?: StatementIR; readonly statementComposition?: StatementComposition };\nexport function attachStatementMetadata<T extends unknown[]>(document: T, ir: StatementIR, composition: StatementComposition): T & StatementDocument {
   if (!Array.isArray(document)) throw new TypeError("Statement metadata can only be attached to a block array.");
   Object.defineProperties(document, {
     statementIR: { value: ir, enumerable: false, configurable: false, writable: false },
