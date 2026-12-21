@@ -1,0 +1,15 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "noEmitOnError": true
+  },
+  "include": [
+    "src/mcq/mcq_types.d.ts",
+    "src/mcq/index.d.ts",
+    "src/mcq/engine.ts",
+    "src/mcq/custom_store.ts",
+    "src/mcq/zip_reader.ts",
+    "tests/types/mcq.contract.ts"
+  ]
+}

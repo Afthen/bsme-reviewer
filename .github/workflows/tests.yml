@@ -121,6 +121,13 @@ jobs:
                 selected["test/topic_system_contract_test.js"]=1 ;;
               src/core/topic_system_projection.js|src/topics/*/system.js|test/validator.js|test/topic_system_contract_test.js)
                 selected["test/topic_system_contract_test.js"]=1 ;;
+              src/mcq/**)
+                selected["test/run_test.js"]=1
+                selected["test/mcq_mastery_storage_test.js"]=1
+                selected["test/mcq_launcher_activity_test.js"]=1
+                selected["test/mcq_question_media_test.js"]=1
+                selected["test/mcq_setup_view_test.js"]=1
+                selected["test/mcq_timer_test.js"]=1 ;;
               # MCQ assertions are exported as a helper and executed by run_test.js.
               test/mcq_test.js)
                 selected["test/run_test.js"]=1 ;;
