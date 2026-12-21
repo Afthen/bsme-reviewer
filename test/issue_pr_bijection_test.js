@@ -1,0 +1,39 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createRequire } from "node:module";
+
+const require = createRequire(import.meta.url);
+const { closingReferences, validateIssuePrBijection } = require("../scripts/issue-pr-bijection.cjs");
+
+test("accepts a strict one-to-one open issue and PR mapping", () => {
+  const report = validateIssuePrBijection({
+    issues: [{ number: 10, state: "open" }, { number: 11, state: "open" }, { number: 90, state: "open", pull_request: {} }],
+    pullRequests: [
+      { number: 20, state: "open", body: "Implements the outcome. Closes #10" },
+      { number: 21, state: "open", body: "Implements the other outcome. Fixes #11" }
+    ]
+  });
+  assert.equal(report.ok, true);
+  assert.equal(report.openIssueCount, 2);
+  assert.equal(report.openPullRequestCount, 2);
+});
+
+test("rejects orphan issues, orphan PRs, duplicate ownership, and multiple closing references", () => {
+  const report = validateIssuePrBijection({
+    issues: [{ number: 10, state: "open" }, { number: 11, state: "open" }, { number: 12, state: "open" }],
+    pullRequests: [
+      { number: 20, state: "open", body: "Closes #10 and closes #11" },
+      { number: 21, state: "open", body: "Closes #10" },
+      { number: 22, state: "open", body: "No issue reference" }
+    ]
+  });
+  assert.equal(report.ok, false);
+  assert.ok(report.errors.some(error => error.includes("exactly one closing reference")));
+  assert.ok(report.errors.some(error => error.includes("multiple open PRs")));
+  assert.ok(report.errors.some(error => error.includes("no unique owning PR")));
+  assert.ok(report.errors.some(error => error.includes("counts differ")));
+});
+
+test("closing references are case-insensitive and count each GitHub closing keyword", () => {
+  assert.deepEqual(closingReferences("CLOSES #3; fixes #4; resolves #5"), [3, 4, 5]);
+});
