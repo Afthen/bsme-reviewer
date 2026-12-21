@@ -34,6 +34,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      actions: read
     outputs:
       candidate_sha: ${{ steps.candidate.outputs.sha }}
       current: ${{ steps.candidate.outputs.current == 'true' && steps.assemble.outcome == 'success' && steps.freshness.outputs.current == 'true' }}
@@ -66,6 +67,20 @@ jobs:
           fi
           echo "sha=$candidate" >> "$GITHUB_OUTPUT"
           echo "current=true" >> "$GITHUB_OUTPUT"
+
+      - name: Require successful exact-head CI for manual recovery
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CANDIDATE_SHA: ${{ steps.candidate.outputs.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          runs="$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/429662238/runs?head_sha=${CANDIDATE_SHA}&branch=main&per_page=20")"
+          if ! jq -e --arg sha "$CANDIDATE_SHA" '.workflow_runs | any(.[]; .head_sha == $sha and .conclusion == "success")' <<< "$runs" >/dev/null; then
+            echo "No successful BSME Reviewer Tests run exists for this exact main SHA." >&2
+            exit 1
+          fi
 
       - name: Check out exact tested production source
         if: steps.candidate.outputs.current == 'true'
