@@ -186,6 +186,8 @@ jobs:
                 selected["test/unit_conversion_view_test.js"]=1 ;;
               src/ui/xmb_model.js)
                 selected["test/xmb_model_test.js"]=1 ;;
+              src/ui/unit_dial_model.js)
+                selected["test/unit_forms_test.js"]=1 ;;
               src/*)
                 selected["test/run_test.js"]=1 ;;
               *)

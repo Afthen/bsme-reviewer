@@ -45,6 +45,8 @@
     "src/core/unit_catalog.ts",
     "tests/types/unit-catalog.contract.ts",
     "src/core/unit_conversion_activity.ts",
-    "tests/types/unit-conversion-core.contract.ts"
+    "tests/types/unit-conversion-core.contract.ts",
+    "src/core/unit_forms.ts",
+    "tests/types/unit-forms.contract.ts"
   ]
 }
