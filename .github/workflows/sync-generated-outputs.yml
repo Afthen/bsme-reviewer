@@ -1,0 +1,120 @@
+name: Sync Generated Outputs
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  actions: read
+  contents: write
+  issues: write
+
+concurrency:
+  group: generated-output-sync-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: >-
+      github.repository == 'Afthen/bsme-reviewer' &&
+      github.actor == github.repository_owner &&
+      github.event.issue.user.login == github.repository_owner &&
+      startsWith(github.event.issue.title, '[SYNC GENERATED OUTPUTS]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Validate promotion request
+        id: request
+        env:
+          ISSUE_BODY: ${{ github.event.issue.body }}
+        run: |
+          node --input-type=module <<'NODE'
+          const body = process.env.ISSUE_BODY || "";
+          const marker = "<!-- generated-output-sync:v1 -->";
+          if (!body.includes(marker)) throw new Error("Missing generated-output-sync marker.");
+          const match = body.match(/```json\s*([\s\S]*?)\s*```/);
+          if (!match) throw new Error("Missing JSON request block.");
+          const request = JSON.parse(match[1]);
+          if (typeof request.targetBranch !== "string" ||
+              !/^(fix|migration)\/[a-z0-9-]+$/.test(request.targetBranch)) {
+            throw new Error("Target branch must be a fix/* or migration/* branch.");
+          }
+          if (typeof request.expectedHeadSha !== "string" ||
+              !/^[0-9a-f]{40}$/.test(request.expectedHeadSha)) {
+            throw new Error("Expected head SHA must be a full 40-character SHA.");
+          }
+          coreOutput("target_branch", request.targetBranch);
+          coreOutput("expected_head_sha", request.expectedHeadSha);
+          coreOutput("issue_number", String(${{ github.event.issue.number }}));
+          function coreOutput(key, value) {
+            require("node:fs").appendFileSync(process.env.GITHUB_OUTPUT, `${key}=${value}\n`);
+          }
+          NODE
+
+      - name: Check out exact target branch head
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.request.outputs.target_branch }}
+          fetch-depth: 0
+          persist-credentials: true
+
+      - name: Generate and verify committed outputs
+        env:
+          EXPECTED_HEAD_SHA: ${{ steps.request.outputs.expected_head_sha }}
+        run: |
+          actual="$(git rev-parse HEAD)"
+          test "$actual" = "$EXPECTED_HEAD_SHA" || {
+            echo "Target branch moved: expected $EXPECTED_HEAD_SHA, got $actual" >&2
+            exit 1
+          }
+          npm ci
+          npm run build:types
+          npm run gen:registry
+          npm run verify:types
+          npm run audit
+
+      - name: Validate generated write set
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from "node:fs";
+          import { execFileSync } from "node:child_process";
+          const tasks = JSON.parse(fs.readFileSync("scripts/agent-workspace/tasks.json", "utf8"));
+          const allowed = new Set(tasks.tasks["full-verification"].outputPaths);
+          const changed = execFileSync("git", ["diff", "--name-only"], { encoding: "utf8" })
+            .split("\n").filter(Boolean);
+          if (!changed.length) throw new Error("No generated outputs changed.");
+          const rejected = changed.filter(path => !allowed.has(path));
+          if (rejected.length) throw new Error(`Generated write set escaped allowlist:\n${rejected.join("\n")}`);
+          for (const path of changed) {
+            if (!fs.existsSync(path)) throw new Error(`Generated output was deleted: ${path}`);
+          }
+          fs.writeFileSync("tmp/generated-output-sync-paths.txt", changed.join("\n") + "\n");
+          console.log(`Validated ${changed.length} generated output paths.`);
+          NODE
+
+      - name: Commit generated outputs to the target branch
+        env:
+          TARGET_BRANCH: ${{ steps.request.outputs.target_branch }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mapfile -t changed < tmp/generated-output-sync-paths.txt
+          git add -- "${changed[@]}"
+          git commit -m "build: synchronize generated runtime and registries"
+          git push origin "HEAD:$TARGET_BRANCH"
+
+      - name: Trigger exact-branch regression workflow
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TARGET_BRANCH: ${{ steps.request.outputs.target_branch }}
+        run: gh workflow run tests.yml --ref "$TARGET_BRANCH" -f test_files=""
+
+      - name: Record promotion receipt
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE_NUMBER: ${{ steps.request.outputs.issue_number }}
+          TARGET_BRANCH: ${{ steps.request.outputs.target_branch }}
+          JOB_STATUS: ${{ job.status }}
+        run: |
+          gh issue comment "$ISSUE_NUMBER" --body "Generated-output synchronization workflow: **$JOB_STATUS**. Target branch: `$TARGET_BRANCH`. See this workflow run for the exact generated-file diff and verification results."
