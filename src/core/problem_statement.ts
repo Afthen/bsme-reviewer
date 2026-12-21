@@ -262,7 +262,7 @@ function formatGivenFactContent(fact: GivenFact, includeName: boolean = true): I
     isConstant: payload.isConstant,
     display: payload.display,
     unit: payload.unit,
-    dimension: payload.dimension
+    dimension: typeof payload.dimension === "string" ? payload.dimension : undefined
   };
   const formattedValue = formatGivenValue(
     payload.value as number,
@@ -387,7 +387,7 @@ function renderGoalsParagraph(goalFacts: readonly GoalFact[], systemFact: System
 
 function renderCollectionNode(ir: StatementIR, collectionFact: CollectionFact, node: TableNode): StatementBlock[] {
   const payload = collectionFact.payload;
-  const byId = new Map(ir.facts.map(fact => [fact.id, fact]));
+  const byId = new Map<string, StatementFact>(ir.facts.map(fact => [fact.id, fact]));
   const columns = payload.columns;
   const rows = payload.rows;
   const sourceFactIds = [collectionFact.id, ...payload.cellFactIds];
@@ -458,7 +458,7 @@ export function renderProblemStatementComposition(ir: StatementIR, candidate: St
     }
 
     if (node.kind === "paragraph") {
-      const facts = node.children.flatMap(child => child.kind === "fact" ? [byId.get(child.factId)] : []);
+      const facts: Array<StatementFact | undefined> = node.children.flatMap(child => child.kind === "fact" ? [byId.get(child.factId)] : []);
       if (node.role === "givens") {
         const givenFacts = facts.filter((fact): fact is GivenFact => fact?.kind === "given");
         const content = joinInlineGroups(givenFacts.map(fact => formatGivenFactContent(fact, true)));
@@ -470,7 +470,7 @@ export function renderProblemStatementComposition(ir: StatementIR, candidate: St
         const fact = facts.find((candidate): candidate is GivenFact => candidate?.kind === "given");
         if (!fact) throw new TypeError("A given paragraph requires a given fact.");
         blocks.push(paragraphBlock(
-          [...formatGivenFactContent(fact, true), { type: "text", text: "." }],
+          [...formatGivenFactContent(fact, true), { type: "text", text: "." } as const],
           [fact.id],
           "given"
         ));
