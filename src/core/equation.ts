@@ -209,7 +209,7 @@ export function applyDimensionalSolverAdmission(equation: EquationEntityLike | n
     audits.push(Object.freeze({ ...dimensionalAudit.base, surface: "base" }));
   }
 
-  for (const [system, variant] of Object.entries(equation.variants || {})) {
+  for (const [system, variant] of Object.entries(equation.variants || {}) as Array<[string, EquationVariantLike]>) {
     const variantIsStrict = variant?.requiredUnits != null ||
       variant?.unitContract?.strict === true || baseIsStrict;
     const variantAudit = dimensionalAudit.variants[system] ||
