@@ -28,7 +28,8 @@ import type { EquationEntityLike } from "./equation.js";
 import type { MasteryLookup, SolutionStep } from "./graph_solver.js";
 import type { VariableDatabase as AlgebraVariableDatabase } from "../cas/algebra.js";
 import type { GeneratedProblem, ProblemStep, ProblemSystem, ProblemTopic } from "./problem_types.js";
-import type { PhysicalConstraint, PhysicalDomain, PhysicalTopic } from "./physical_constraints.js";
+import type { PhysicalConstraint, PhysicalDomain, PhysicalTopic, PhysicalRelation } from "./physical_constraints.js";
+import type { SolutionStep } from "./graph_solver.js";
 
 
 type DynamicRecord = Record<string, any>;
@@ -40,14 +41,17 @@ type VariableMetadata = NonNullable<AlgebraVariableDatabase[string]> & {
   readonly snap?: boolean;
   readonly domain?: import("./physical_constraints.js").PhysicalDomain;
   readonly goalEligibility?: "never" | "sampled-only";
+  readonly nameAliases?: readonly string[];
+  readonly symbol?: string;
+  readonly symbolAliases?: readonly string[];
 };
-type VariableDatabase = Readonly<Record<string, VariableMetadata | undefined>>;
+type VariableDatabase = Readonly<Record<string, VariableMetadata>>;
 type RelationRecord = EquationEntityLike & {
   readonly nodes: readonly string[];
   readonly constraints?: readonly PhysicalConstraint[];
 };
 interface MutableSystem extends Record<string, unknown> {
-  _u?: Record<string, string>;
+  _u: Record<string, string>;
   _names?: Record<string, string>;
   _displayNames?: Record<string, string>;
   _displaySymbols?: Record<string, string>;
@@ -192,18 +196,18 @@ function givensConstraintsHold(state: MutableSystem, varsDb: VariableDatabase, t
     // cross-variable invariants against a recomputed state, not stale outputs
     // left over from before the candidate was snapped.
     let constraintState = state;
-    let steps: MutableStep[] = [];
+    let steps: SolutionStep[] = [];
     if (path) {
-      steps = solveDAG(path.givens, state, relations as EquationEntityLike[], varsDb, () => 0) as MutableStep[];
+      steps = solveDAG(path.givens, state, relations, varsDb, () => 0);
       if (steps.length) {
-        const recomputed = recomputeSolutionState(state, path, steps as unknown as ProblemStep[], relations, varsDb, () => 0);
+        const recomputed = recomputeSolutionState(state, path, steps, relations, varsDb, () => 0);
         if (!recomputed.ok) return false;
         constraintState = recomputed.S_truth;
       }
     }
 
     const topicConstraints = topic?.constraints
-      ? topic.constraints.filter(constraint => constraintAppliesOnlyToGivens(constraint as unknown as DynamicRecord, givenKeys, constraintState))
+      ? topic.constraints.filter(constraint => constraintAppliesOnlyToGivens(constraint, givenKeys, constraintState))
       : [];
     if (topic && topicConstraints.length) {
       validateRelationConstraints(constraintState, {
@@ -535,7 +539,7 @@ function buildSingleGraphPath(targetNode: RelationRecord, goalVar: string, relat
       return !isAlternative;
     });
     if (candidateDistractors.length > 0) {
-      distractors = [candidateDistractors[Math.floor(Math.random() * candidateDistractors.length)]];
+      const distractor = candidateDistractors[Math.floor(Math.random() * candidateDistractors.length)];\n      if (distractor) distractors = [distractor];
     }
   }
 
@@ -669,7 +673,7 @@ function recomputeSolutionState(S_input: MutableSystem, path: GraphPath, allStep
     S_display[g] = meta.isInteger ? Math.round(val) : parseFloat(val.toPrecision(6));
   });
 
-  const unifiedUnits = new Map<string, string>();
+  const truthUnits = S_truth._u;\n  const displayUnits = S_display._u;\n  const unifiedUnits = new Map<ReadonlySet<string>, string>();
   solution.forEach(step => {
     if (!step.isFaded) {
       const canonicalTarget = resolveCanonicalKey(step.targetVar, varsDb);
@@ -690,7 +694,7 @@ function recomputeSolutionState(S_input: MutableSystem, path: GraphPath, allStep
 
           if (currentUnit !== targetUnit) {
             const meta = varsDb[step.targetVar] || {};
-            const newVal = convertUnitValue(step.expectedVal, currentUnit, targetUnit, meta.dimension);
+            if (typeof step.expectedVal !== "number") continue;\n            const newVal = convertUnitValue(step.expectedVal, currentUnit, targetUnit, meta.dimension);
             S_truth[step.targetVar] = newVal;
             truthUnits[step.targetVar] = targetUnit;
             S_display[step.targetVar] = newVal;
@@ -858,7 +862,7 @@ function tryBacksolve(state: RecomputedState, item: FailingVariable, path: Graph
   if (!nextState.ok) return null;
 
   const newTargetVal = nextState.S_truth[key];
-  if (valueFailsDisplayTest(newTargetVal, meta)) return null;
+  if (typeof newTargetVal !== "number" || valueFailsDisplayTest(newTargetVal, meta)) return null;
   return nextState;
 }
 
@@ -1013,7 +1017,7 @@ function buildProblemOnce(topic: TopicRecord, getMastery: MasteryResolver = () =
   S_truth = snapProblemGivens(S_truth, path.givens, varsDb, topic, relations, path);
   validatePhysicalState(S_truth, varsDb, path.givens);
   const targetRel = relations.find(r => r.id === path.targetEqId) || relations[relations.length - 1];
-  const problemTitle = targetRel?.name || `${title} Problem`;
+  const problemTitle = targetRel?.name || `${title || topic.id} Problem`;
 
   const initialSteps = solveDAG(path.givens, S_truth, relations, varsDb, () => 0);
   const fadingMastery = generationProfile.disableFading === true ? () => 0 : getMastery;
