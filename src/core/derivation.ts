@@ -444,7 +444,7 @@ export function buildAlignedDerivationWithAnalysis(
             const pointFrame: string | null = sameDimAsTarget ? toPointUnit(targetUnit) : (firstPointUnit || null);
             const deltaFrame = toDeltaUnit(pointFrame || units[0] || "");
             leaves.forEach((l, i) => {
-              const kind = leafBags[i].kind;
+              const kind = leafBags[i]?.kind || "linear";
               const frame = kind === "point" ? pointFrame
                 : kind === "delta" ? deltaFrame
                 : (sameDimAsTarget ? targetUnit : (units[0] || null));
@@ -453,7 +453,6 @@ export function buildAlignedDerivationWithAnalysis(
             return;
           }
         }
-      }
 
       alignAdditiveGroups(node.left);
       alignAdditiveGroups(node.right);
@@ -805,8 +804,10 @@ export function buildAlignedDerivationWithAnalysis(
   if (!suppressTargetResult) rows.push(finalLine);
 
   const outputConversionFactor: number | undefined = unitAnalysis?.numericConversionFactor;
-  const outputConversionScalars: number[] = Number.isFinite(outputConversionFactor) &&
-      outputConversionFactor > 0 && Math.abs(outputConversionFactor - 1) > 1e-12
+  const outputConversionScalars: number[] = typeof outputConversionFactor === "number"
+      && Number.isFinite(outputConversionFactor)
+      && outputConversionFactor > 0
+      && Math.abs(outputConversionFactor - 1) > 1e-12
     ? [outputConversionFactor < 1 ? 1 / outputConversionFactor : outputConversionFactor]
     : [];
   const allScalars: number[] = [
