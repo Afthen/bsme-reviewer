@@ -275,9 +275,9 @@ function renderSystemFact(fact, layout, hasGivens) {
     const noun = fact.payload.noun || fact.payload.title || "system";
     if (!hasGivens) {
         return paragraphBlock([{
-            type: "text",
-            text: "This problem concerns " + noun + "."
-        }], [fact.id], "system");
+                type: "text",
+                text: "This problem concerns " + noun + "."
+            }], [fact.id], "system");
     }
     const article = "aeiou".includes((noun[0] || "").toLowerCase()) ? "An" : "A";
     const text = layout === "specification"
