@@ -114,7 +114,7 @@ jobs:
 
       - name: Generate production registries
         if: steps.candidate.outputs.current == 'true'
-        run: npm run gen:registry --prefix main-source
+        run: npm run gen:registry --prefix main-source -- --check
 
       - name: Reject generated-output drift
         if: steps.candidate.outputs.current == 'true'
@@ -160,7 +160,7 @@ jobs:
           set -euo pipefail
           npm ci --prefix dev-source
           npm run verify:types --prefix dev-source
-          npm run gen:registry --prefix dev-source
+          npm run gen:registry --prefix dev-source -- --check
           if [[ -n "$(git -C dev-source status --porcelain)" ]]; then
             git -C dev-source status --short
             echo "Development preview has generated-output drift." >&2
