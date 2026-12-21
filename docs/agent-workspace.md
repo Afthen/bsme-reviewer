@@ -130,3 +130,27 @@ The profile—not the request—owns the command list, timeout, output paths, ev
 ## Cache permissions
 
 The workspace has no Actions write permission. npm and Playwright caches are therefore restore-only lookups (`lookup-only: true`); a cache miss falls through to the ordinary locked install. The workspace must not request broader workflow permissions merely to save a performance cache. Any cache-writing workflow must be a separate trusted control-plane job with a narrowly scoped permission and an independently justified key.
+
+
+## Generated-output synchronization for new TypeScript sources
+
+The owner-triggered `[SYNC GENERATED OUTPUTS]` workflow supports two request forms:
+
+- **Legacy profile-only:** provide `targetBranch`, `expectedHeadSha`, and a trusted `profile`. The workflow uses that profile's pre-registered `outputPaths`.
+- **Source-derived:** use the trusted `typescript-focused` profile and provide `sourcePaths` instead of `outputPaths`. Each path must be a regular `src/**/*.ts` implementation file included in an emitting TypeScript build project. The workflow derives its sibling `.js` output path and rejects any generated diff outside that exact set.
+
+Example request:
+
+```json
+{
+  "targetBranch": "migration/example-typescript-slice",
+  "expectedHeadSha": "0123456789abcdef0123456789abcdef01234567",
+  "profile": "typescript-focused",
+  "sourcePaths": [
+    "src/topics/example/index.ts",
+    "src/topics/example/system.ts"
+  ]
+}
+```
+
+This removes the need to merge a separate trusted-main output allowlist before every new TypeScript slice. The workflow still checks out the exact requested branch head, validates sources against the emitting TypeScript projects, runs the trusted compiler profile, requires the changed JavaScript set to equal the derived outputs exactly, and commits only compiler-produced siblings. Existing profile-only requests remain compatible.

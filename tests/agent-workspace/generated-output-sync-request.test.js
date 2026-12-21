@@ -1,0 +1,199 @@
+import test from "node:test";
+import crypto from "node:crypto";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { createRequire } from "node:module";
+
+const requireFromRepository = createRequire(path.join(process.cwd(), "package.json"));
+const ts = requireFromRepository("typescript");
+const validatorPath = process.env.TRUSTED_VALIDATOR_PATH || path.join(process.cwd(), "scripts/validate-generated-output-request.cjs");
+const validator = requireFromRepository(validatorPath);
+
+const tasks = {
+  tasks: {
+    "typescript-focused": {
+      commands: [{ id: "build-types", argv: ["npm", "run", "build:types"] }],
+      outputPaths: ["src/core/existing.js"]
+    },
+    "full-verification": {
+      commands: [{ id: "full", argv: ["npm", "run", "build:types"] }],
+      outputPaths: ["src/core/existing.js", "src/topics/index.js"]
+    },
+    "repository-checks": {
+      commands: [{ id: "test", argv: ["npm", "test"] }],
+      outputPaths: ["src/core/existing.js"]
+    }
+  }
+};
+
+function body(request) {
+  const fence = String.fromCharCode(96).repeat(3);
+  return "<!-- generated-output-sync:v1 -->\n\n" + fence + "json\n" + JSON.stringify(request, null, 2) + "\n" + fence + "\n";
+}
+
+test("source-derived requests map only strict TypeScript sources to sibling JavaScript outputs", () => {
+  const parsed = validator.parseGeneratedOutputRequest(body({
+    targetBranch: "migration/hvac-family",
+    expectedHeadSha: "a".repeat(40),
+    profile: "typescript-focused",
+    sourcePaths: ["src/topics/hvac/cooling_tower/index.ts", "src/topics/hvac/dryers/system.ts"]
+  }), tasks);
+  assert.equal(parsed.sourceDerived, true);
+  assert.deepEqual(parsed.outputPaths, [
+    "src/topics/hvac/cooling_tower/index.js",
+    "src/topics/hvac/dryers/system.js"
+  ]);
+});
+
+test("feature branches are valid generated-output targets", () => {
+  const parsed = validator.parseGeneratedOutputRequest(body({
+    targetBranch: "feat/752-machine-design-springs-typescript",
+    expectedHeadSha: "e".repeat(40),
+    profile: "typescript-focused",
+    sourcePaths: ["src/topics/machine_design/springs/helical_coil/system.ts"]
+  }), tasks);
+  assert.equal(parsed.targetBranch, "feat/752-machine-design-springs-typescript");
+});
+
+test("legacy profile-only requests retain their trusted output allowlist", () => {
+  const parsed = validator.parseGeneratedOutputRequest(body({
+    targetBranch: "fix/legacy-generated-output",
+    expectedHeadSha: "b".repeat(40),
+    profile: "full-verification"
+  }), tasks);
+  assert.equal(parsed.sourceDerived, false);
+  assert.deepEqual(parsed.outputPaths, ["src/core/existing.js", "src/topics/index.js"]);
+});
+
+test("source-derived requests reject profiles without the trusted TypeScript build", () => {
+  assert.throws(() => validator.parseGeneratedOutputRequest(body({
+    targetBranch: "migration/hvac-family",
+    expectedHeadSha: "c".repeat(40),
+    profile: "repository-checks",
+    sourcePaths: ["src/topics/hvac/dryers/index.ts"]
+  }), tasks), /typescript-focused/);
+});
+
+test("source-derived requests reject traversal, absolute, vendor, invalid-extension, reserved, and duplicate paths", () => {
+  const invalid = [
+    ["../src/topic.ts"],
+    ["/src/topic.ts"],
+    ["src/../topic.ts"],
+    ["src\\topics\\hvac\\topic.ts"],
+    ["src/topics/hvac/topic.js"],
+    ["scripts/topic.ts"],
+    ["src/vendor/library/topic.ts"],
+    ["src/topics/index.ts"],
+    ["src/topics/hvac/topic.d.ts"],
+    ["src/topics/hvac/topic.ts", "src/topics/hvac/topic.ts"]
+  ];
+  for (const sourcePaths of invalid) {
+    assert.throws(() => validator.deriveOutputPaths(sourcePaths));
+  }
+});
+
+test("request parser rejects unknown fields, malformed SHAs, and untrusted output overrides", () => {
+  const base = {
+    targetBranch: "migration/hvac-family",
+    expectedHeadSha: "d".repeat(40),
+    profile: "typescript-focused",
+    sourcePaths: ["src/topics/hvac/dryers/index.ts"]
+  };
+  assert.throws(() => validator.parseGeneratedOutputRequest(body({ ...base, outputPaths: ["src/evil.js"] }), tasks), /Do not supply outputPaths/);
+  assert.throws(() => validator.parseGeneratedOutputRequest(body({ ...base, expectedHeadSha: "short" }), tasks), /40-character/);
+  assert.throws(() => validator.parseGeneratedOutputRequest(body({ ...base, arbitrary: true }), tasks), /Unsupported/);
+});
+
+test("source validation requires an existing source included in an emitting TypeScript project", () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "generated-sync-"));
+  try {
+    fs.mkdirSync(path.join(root, "src/core"), { recursive: true });
+    fs.writeFileSync(path.join(root, "src/core/included.ts"), "export const included: number = 1;\n");
+    fs.writeFileSync(path.join(root, "src/core/excluded.ts"), "export const excluded: number = 2;\n");
+    fs.writeFileSync(path.join(root, "tsconfig.physical-domain.json"), JSON.stringify({
+      compilerOptions: { target: "ES2022", module: "ESNext", noEmit: false, strict: true },
+      include: ["src/core/included.ts"]
+    }));
+    const outputPaths = validator.validateSourcePaths(["src/core/included.ts"], {
+      root,
+      ts,
+      tsconfigPaths: ["tsconfig.physical-domain.json"]
+    });
+    assert.deepEqual(outputPaths, ["src/core/included.js"]);
+    assert.throws(() => validator.validateSourcePaths(["src/core/excluded.ts"], {
+      root,
+      ts,
+      tsconfigPaths: ["tsconfig.physical-domain.json"]
+    }), /not included/);
+    assert.throws(() => validator.validateSourcePaths(["src/core/missing.ts"], {
+      root,
+      ts,
+      tsconfigPaths: ["tsconfig.physical-domain.json"]
+    }), /does not exist/);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("generated write-set validation requires exact source-derived outputs and rejects unrelated files", () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "generated-write-set-"));
+  try {
+    fs.mkdirSync(path.join(root, "src/core"), { recursive: true });
+    fs.writeFileSync(path.join(root, "src/core/a.js"), "export const a = 1;\n");
+    fs.writeFileSync(path.join(root, "src/core/b.js"), "export const b = 2;\n");
+    assert.deepEqual(validator.validateGeneratedWriteSet(["src/core/a.js"], ["src/core/a.js"], {
+      sourceDerived: true,
+      root
+    }), ["src/core/a.js"]);
+    assert.throws(() => validator.validateGeneratedWriteSet(["src/core/a.js"], ["src/core/a.js", "src/core/b.js"], {
+      sourceDerived: true,
+      root
+    }), /missing requested compiler outputs/);
+    assert.throws(() => validator.validateGeneratedWriteSet(["src/core/a.js", "src/core/b.js"], ["src/core/a.js"], {
+      sourceDerived: true,
+      root
+    }), /outside the approved output set/);
+    assert.deepEqual(validator.validateGeneratedWriteSet(["src/core/a.js"], ["src/core/a.js", "src/core/b.js"], {
+      sourceDerived: false,
+      root
+    }), ["src/core/a.js"]);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+
+test("trusted TypeScript build scripts and dependency lock cannot be changed by a target branch", () => {
+  const trusted = { scripts: {
+    "build:types": "npm run build:physical-domain",
+    "build:physical-domain": "tsc -p tsconfig.physical-domain.json",
+    "build:study": "tsc -p tsconfig.study.json",
+    "build:derivation": "tsc -p tsconfig.derivation.json",
+    "build:mcq": "tsc -p tsconfig.mcq.json",
+    "verify:types": "npm run typecheck && node --test tests/typescript.test.js",
+    "typecheck": "tsc --noEmit"
+  }};
+  const lock = Buffer.from("trusted lock");
+  const sha = crypto.createHash("sha256").update(lock).digest("hex");
+  assert.equal(validator.validateTrustedBuildContract({ scripts: { ...trusted.scripts, "test:governance": "node --test" } }, trusted, lock, sha), true);
+  assert.throws(() => validator.validateTrustedBuildContract({
+    scripts: { ...trusted.scripts, "build:types": "node malicious.js" }
+  }, trusted, lock, sha), /changed trusted TypeScript build script/);
+  assert.throws(() => validator.validateTrustedBuildContract({ scripts: trusted.scripts }, trusted, Buffer.from("altered lock"), sha), /changed package-lock/);
+});
+
+test("git status parser reads NUL-delimited tracked and untracked paths, including spaces", () => {
+  assert.deepEqual(validator.parseGitStatusPaths(" M src/changed.js\0?? src/new file.js\0"), [
+    "src/changed.js",
+    "src/new file.js"
+  ]);
+});
+
+test("git status parser rejects rename, copy, unmerged, and control-character paths", () => {
+  assert.throws(() => validator.parseGitStatusPaths("R  src/new.js\0src/old.js\0"), /Unsupported/);
+  assert.throws(() => validator.parseGitStatusPaths("C  src/copied.js\0src/source.js\0"), /Unsupported/);
+  assert.throws(() => validator.parseGitStatusPaths("UU src/conflict.js\0"), /Unsupported/);
+  assert.throws(() => validator.parseGitStatusPaths("?? src/bad\nname.js\0"), /control characters/);
+});

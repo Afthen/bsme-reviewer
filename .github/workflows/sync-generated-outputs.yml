@@ -27,42 +27,41 @@ jobs:
         with:
           ref: main
           fetch-depth: 0
-          persist-credentials: true
+          persist-credentials: false
+
+
+      - name: Preserve trusted output validator
+        run: cp scripts/validate-generated-output-request.cjs "$RUNNER_TEMP/validate-generated-output-request.cjs"
+
+
+      - name: Preserve trusted generated-output request tests
+        run: cp tests/agent-workspace/generated-output-sync-request.test.js "$RUNNER_TEMP/generated-output-sync-request.test.js"
 
       - name: Validate promotion request
         id: request
         env:
           ISSUE_BODY: ${{ github.event.issue.body }}
         run: |
-          node --input-type=module <<'NODE'
-          import fs from "node:fs";
-          import { execFileSync } from "node:child_process";
-          const body = process.env.ISSUE_BODY || "";
-          const marker = "<!-- generated-output-sync:v1 -->";
-          if (!body.includes(marker)) throw new Error("Missing generated-output-sync marker.");
-          const match = body.match(/```json\s*([\s\S]*?)\s*```/);
-          if (!match) throw new Error("Missing JSON request block.");
-          const request = JSON.parse(match[1]);
-          if (typeof request.targetBranch !== "string" ||
-              !/^(fix|migration)\/[a-z0-9-]+$/.test(request.targetBranch)) {
-            throw new Error("Target branch must be a fix/* or migration/* branch.");
-          }
-          const profile = request.profile ?? "full-verification";
-          const trustedTasks = JSON.parse(execFileSync("git", ["show", "origin/main:scripts/agent-workspace/tasks.json"], { encoding: "utf8" }));
-          const task = trustedTasks.tasks?.[profile];
-          if (typeof profile !== "string" || !/^[a-z0-9-]+$/.test(profile) ||
-              !task || !Array.isArray(task.commands) || !Array.isArray(task.outputPaths)) {
-            throw new Error("Profile must reference a trusted task definition with commands and output paths.");
-          }
-          if (typeof request.expectedHeadSha !== "string" ||
-              !/^[0-9a-f]{40}$/.test(request.expectedHeadSha)) {
-            throw new Error("Expected head SHA must be a full 40-character SHA.");
-          }
-          coreOutput("target_branch", request.targetBranch);
-          coreOutput("expected_head_sha", request.expectedHeadSha);
-          coreOutput("profile", profile);
-          function coreOutput(key, value) {
-            fs.appendFileSync(process.env.GITHUB_OUTPUT, `${key}=${value}\n`);
+          node --input-type=commonjs <<'NODE'
+          const fs = require("node:fs");
+          const crypto = require("node:crypto");
+          const validator = require("./scripts/validate-generated-output-request.cjs");
+          const trustedTasks = JSON.parse(fs.readFileSync("scripts/agent-workspace/tasks.json", "utf8"));
+          const trustedPackage = JSON.parse(fs.readFileSync("package.json", "utf8"));
+          const trustedLockSha = crypto.createHash("sha256").update(fs.readFileSync("package-lock.json")).digest("hex");
+          const request = validator.parseGeneratedOutputRequest(process.env.ISSUE_BODY || "", trustedTasks);
+          const outputs = {
+            target_branch: request.targetBranch,
+            expected_head_sha: request.expectedHeadSha,
+            profile: request.profile,
+            source_paths_json: JSON.stringify(request.sourcePaths),
+            output_paths_json: JSON.stringify(request.outputPaths),
+            source_derived: String(request.sourceDerived),
+            trusted_package_json: JSON.stringify(trustedPackage),
+            trusted_package_lock_sha256: trustedLockSha
+          };
+          for (const [key, value] of Object.entries(outputs)) {
+            fs.appendFileSync(process.env.GITHUB_OUTPUT, key + "=" + value + "\n");
           }
           NODE
 
@@ -71,7 +70,7 @@ jobs:
         with:
           ref: ${{ steps.request.outputs.target_branch }}
           fetch-depth: 0
-          persist-credentials: true
+          persist-credentials: false
 
       - name: Set up Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -80,54 +79,86 @@ jobs:
           cache: npm
           cache-dependency-path: package-lock.json
 
+
+
       - name: Generate and verify committed outputs
         env:
-          EXPECTED_HEAD_SHA: ${{ steps.request.outputs.expected_head_sha }}
           PROFILE: ${{ steps.request.outputs.profile }}
+          SOURCE_PATHS_JSON: ${{ steps.request.outputs.source_paths_json }}
+          SOURCE_DERIVED: ${{ steps.request.outputs.source_derived }}
+          TRUSTED_VALIDATOR_PATH: ${{ runner.temp }}/validate-generated-output-request.cjs
+          TRUSTED_PACKAGE_JSON: ${{ steps.request.outputs.trusted_package_json }}
+          TRUSTED_PACKAGE_LOCK_SHA256: ${{ steps.request.outputs.trusted_package_lock_sha256 }}
         run: |
-          actual="$(git rev-parse HEAD)"
-          test "$actual" = "$EXPECTED_HEAD_SHA" || {
-            echo "Target branch moved: expected $EXPECTED_HEAD_SHA, got $actual" >&2
-            exit 1
-          }
-          npm ci
-          if [[ "$PROFILE" == "full-verification" ]]; then
-            npm run build:types
-            npm run gen:registry
-            npm run verify:types
-            npm run audit
-          else
-            git show origin/main:.github/scripts/run-generated-output-profile.mjs > "$RUNNER_TEMP/run-generated-output-profile.mjs"
-            node "$RUNNER_TEMP/run-generated-output-profile.mjs" "$PROFILE"
+          node --input-type=commonjs <<'NODE'
+          const fs = require("node:fs");
+          const validator = require(process.env.TRUSTED_VALIDATOR_PATH);
+          const trustedPackage = JSON.parse(process.env.TRUSTED_PACKAGE_JSON);
+          const targetPackage = JSON.parse(fs.readFileSync("package.json", "utf8"));
+          validator.validateTrustedBuildContract(
+            targetPackage,
+            trustedPackage,
+            fs.readFileSync("package-lock.json"),
+            process.env.TRUSTED_PACKAGE_LOCK_SHA256
+          );
+          NODE
+          npm ci --ignore-scripts
+          TRUSTED_VALIDATOR_PATH="$RUNNER_TEMP/validate-generated-output-request.cjs" \
+            node --test "$RUNNER_TEMP/generated-output-sync-request.test.js"
+          if [[ "$SOURCE_DERIVED" == "true" ]]; then
+            node --input-type=commonjs <<'NODE'
+            const validator = require(process.env.TRUSTED_VALIDATOR_PATH);
+            const ts = require("typescript");
+            const sourcePaths = JSON.parse(process.env.SOURCE_PATHS_JSON);
+            validator.validateSourcePaths(sourcePaths, {
+              root: process.cwd(),
+              ts,
+              tsconfigPaths: [
+                "tsconfig.physical-domain.json",
+                "tsconfig.study.json",
+                "tsconfig.derivation.json",
+                "tsconfig.mcq.json"
+              ]
+            });
+            NODE
           fi
+          git show origin/main:.github/scripts/run-generated-output-profile.mjs > "$RUNNER_TEMP/run-generated-output-profile.mjs"
+          node "$RUNNER_TEMP/run-generated-output-profile.mjs" "$PROFILE"
+
 
       - name: Validate generated write set
         env:
-          PROFILE: ${{ steps.request.outputs.profile }}
+          EXPECTED_OUTPUT_PATHS_JSON: ${{ steps.request.outputs.output_paths_json }}
+          SOURCE_DERIVED: ${{ steps.request.outputs.source_derived }}
+          EXPECTED_HEAD_SHA: ${{ steps.request.outputs.expected_head_sha }}
+          TRUSTED_VALIDATOR_PATH: ${{ runner.temp }}/validate-generated-output-request.cjs
         run: |
-          node --input-type=module <<'NODE'
-          import fs from "node:fs";
-          import { execFileSync } from "node:child_process";
-          const profile = process.env.PROFILE;
-          const trustedTasks = JSON.parse(execFileSync("git", ["show", "origin/main:scripts/agent-workspace/tasks.json"], { encoding: "utf8" }));
-          const allowed = new Set(trustedTasks.tasks[profile].outputPaths);
-          const changed = execFileSync("git", ["diff", "--name-only"], { encoding: "utf8" })
-            .split("\n").filter(Boolean);
-          if (!changed.length) throw new Error("No generated outputs changed.");
-          const rejected = changed.filter(path => !allowed.has(path));
-          if (rejected.length) throw new Error(`Generated write set escaped allowlist:\n${rejected.join("\n")}`);
-          for (const path of changed) {
-            if (!fs.existsSync(path)) throw new Error(`Generated output was deleted: ${path}`);
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD_SHA" || {
+            echo "Target branch moved during generation; refusing to promote stale outputs."
+            exit 1
           }
+          node --input-type=commonjs <<'NODE'
+          const fs = require("node:fs");
+          const { execFileSync } = require("node:child_process");
+          const validator = require(process.env.TRUSTED_VALIDATOR_PATH);
+          const status = execFileSync("git", ["status", "--porcelain=v1", "--untracked-files=all", "-z"], { encoding: "utf8" });
+          const changed = validator.parseGitStatusPaths(status);
+          const expected = JSON.parse(process.env.EXPECTED_OUTPUT_PATHS_JSON);
+          const validated = validator.validateGeneratedWriteSet(changed, expected, {
+            sourceDerived: process.env.SOURCE_DERIVED === "true",
+            root: process.cwd()
+          });
           fs.mkdirSync("tmp", { recursive: true });
-          fs.writeFileSync("tmp/generated-output-sync-paths.txt", changed.join("\n") + "\n");
-          console.log(`Validated ${changed.length} generated output paths.`);
+          fs.writeFileSync("tmp/generated-output-sync-paths.txt", validated.join("\n") + "\n");
+          console.log("Validated generated outputs: " + validated.join(", "));
           NODE
 
       - name: Commit generated outputs to the target branch
         env:
           TARGET_BRANCH: ${{ steps.request.outputs.target_branch }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          gh auth setup-git
           git config user.name "github-actions[bot]"
           git config user.email "41898282+Afthen@users.noreply.github.com"
           mapfile -t changed < tmp/generated-output-sync-paths.txt
