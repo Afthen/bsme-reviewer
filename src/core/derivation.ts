@@ -426,7 +426,7 @@ export function buildAlignedDerivationWithAnalysis(
         walk(node);
         const units = leaves.map(l => unitOfKey(l.key));
           const firstBag = getUnitAtomBag(units[0] || "");
-          const allShareUnit = units.every(u => {
+          const allShareUnit = pureIds && leaves.length > 1 && units.every(u => {
             if (u && units[0] && getUnitAtomBag(u).kind !== firstBag.kind) return false;
             if (!u && !units[0]) return true;
             if (!u || !units[0]) return false;
