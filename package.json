@@ -22,7 +22,7 @@
     "bench:baseline": "node scripts/benchmark_generation.js",
     "bench:app": "node scripts/benchmark_app_hotspots.js",
     "typecheck": "tsc --noEmit --pretty false",
-    "verify:types": "npm run typecheck && node --test tests/typescript.test.js",
+    "verify:types": "npm run typecheck && node --test tests/typescript.test.js tests/pages-release-manifest.test.js",
     "build:types": "npm run build:physical-domain && npm run build:study && npm run build:derivation && npm run build:mcq",
     "browser:e2e": "node scripts/verify_browser_harness.js && node scripts/verify_learner_journeys_browser.js && node scripts/verify_equation_selection_browser.js && node scripts/verify_study_persistence_browser.js && node scripts/verify_pressure_unit_browser.js && node scripts/verify_github_interface.js && node scripts/benchmark_browser_startup.js",
     "ui:quality": "npm run check:contrast && npm run audit:a11y && node scripts/verify_github_interface.js",
