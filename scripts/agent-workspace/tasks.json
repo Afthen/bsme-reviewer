@@ -246,7 +246,11 @@
         "src/mastery/engine.js",
         "src/mastery/aggregation.js",
         "src/mastery/unit_conversion.js",
-        "src/mastery/index.js"
+        "src/mastery/index.js",
+        "src/core/problem_session.js",
+        "src/core/equation_path.js",
+        "src/core/learner_knowledge.js",
+        "src/core/solution_derivation.js"
       ],
       "writePaths": [
         "src",
