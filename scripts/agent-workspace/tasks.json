@@ -265,7 +265,8 @@
         "src/core/learner_knowledge.js",
         "src/core/solution_derivation.js",
         "src/core/study_commands.js",
-        "src/core/study_types.js"
+        "src/core/study_types.js",
+        "src/core/study_session.js"
       ],
       "writePaths": [
         "src",
