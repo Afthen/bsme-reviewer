@@ -361,7 +361,7 @@ function makeCollectionFacts(givenFacts: readonly GivenFact[], varsDb: MetadataD
       cellFactIds: columns.map(column => row.cells.get(column.id) || null)
     }));
     const factId = "collection:" + group.id;
-    const collectionFact = {
+    const collectionFact: CollectionFact = {
       id: factId,
       kind: "collection",
       factClass: "explicit",
@@ -453,7 +453,7 @@ export function buildStatementIR({
 
   const systemFactId = "system:" + (topicConfig.id || topicConfig.title || "system");
   const systemNoun = topicConfig.noun || (topicConfig.title || "Mechanical") + " system";
-  const systemFact = {
+  const systemFact: SystemFact = {
     id: systemFactId,
     kind: "system",
     factClass: "explicit",
@@ -463,9 +463,9 @@ export function buildStatementIR({
   };
 
   let metadataSupported = true;
-  const metadataReasons = [];
+  const metadataReasons: string[] = [];
   const occurrenceByVariable = new Map<string, number>();
-  const givenFacts = givens.map(variable => {
+  const givenFacts: GivenFact[] = givens.map((variable): GivenFact => {
     if (typeof variable !== "string" || !variable.trim()) {
       throw new TypeError("Every explicit given must identify a canonical variable key.");
     }
@@ -502,7 +502,7 @@ export function buildStatementIR({
   const collectionResult = makeCollectionFacts(givenFacts, varsDb, constantsDb);
   const collectionFacts = collectionResult.collections;
   const goalOccurrence = new Map<string, number>();
-  const goalFacts = visibleGoals.map(variable => {
+  const goalFacts: GoalFact[] = visibleGoals.map((variable): GoalFact => {
     if (typeof variable !== "string" || !variable.trim()) {
       throw new TypeError("Every visible goal must identify a canonical variable key.");
     }
@@ -530,7 +530,7 @@ export function buildStatementIR({
     };
   });
 
-  let selected = normalizeSelectedPath(selectedPath, varsDb, constantsDb);
+  let selected: SelectedPathResult = normalizeSelectedPath(selectedPath, varsDb, constantsDb);
   if (selected.supported) {
     const availableOperands = new Set(givenFacts.map(fact => fact.payload.variable));
     for (const fact of selected.facts) {
@@ -548,7 +548,7 @@ export function buildStatementIR({
       availableOperands.add(fact.payload.target);
     }
   }
-  const selectedFacts = selected.facts;
+  const selectedFacts: readonly SelectedRelationFact[] = selected.facts;
   const facts: StatementFact[] = [systemFact, ...givenFacts, ...collectionFacts, ...goalFacts, ...selectedFacts];
   const visibleFactIds = facts.filter(fact => fact.visibility).map(fact => fact.id);
   const ir = {
@@ -711,7 +711,7 @@ export function validateStatementIR(input: unknown): ValidationResult {
       errors.push("invalid-fact-index:" + field);
       continue;
     }
-    for (const id of ir[field]) {
+    for (const id of ids) {
       const fact = byId.get(id);
       if (!fact || fact.kind !== kind || (kind === "selectedRelation" && !fact.visibility)) {
         errors.push("dangling-or-mistyped-fact-index:" + field + ":" + id);
@@ -720,7 +720,7 @@ export function validateStatementIR(input: unknown): ValidationResult {
   }
 
   const allGivenIds = ir.facts.filter(fact => fact && fact.kind === "given").map(fact => fact.id).sort();
-  const collectionList = Array.isArray(ir.collections) ? ir.collections : [];
+  const collectionList: readonly CollectionIndex[] = Array.isArray(ir.collections) ? ir.collections : [];
   const scalarGivenIds = Array.isArray(ir.scalarGivenFactIds) ? ir.scalarGivenFactIds : [];
   const collectionCellIds = collectionList.flatMap(collection =>
     collection && Array.isArray(collection.rows)
@@ -733,22 +733,22 @@ export function validateStatementIR(input: unknown): ValidationResult {
   if (JSON.stringify(allGivenIds) !== JSON.stringify(coveredGivenIds)) {
     errors.push("given-fact-coverage-mismatch");
   }
-  const collectionFacts = ir.facts.filter(fact => fact && fact.kind === "collection").map(fact => fact.id).sort();
+  const collectionFacts = ir.facts.filter((fact): fact is CollectionFact => fact.kind === "collection").map(fact => fact.id).sort();
   const collectionIndexIds = Array.isArray(ir.collectionFactIds) ? ir.collectionFactIds : [];
   if (JSON.stringify(collectionFacts) !== JSON.stringify([...collectionIndexIds].sort())) {
     errors.push("collection-fact-index-mismatch");
   }
-  const goalFacts = ir.facts.filter(fact => fact && fact.kind === "goal").map(fact => fact.id).sort();
+  const goalFacts = ir.facts.filter((fact): fact is GoalFact => fact.kind === "goal").map(fact => fact.id).sort();
   const goalIndexIds = Array.isArray(ir.goalFactIds) ? ir.goalFactIds : [];
   if (JSON.stringify(goalFacts) !== JSON.stringify([...goalIndexIds].sort())) {
     errors.push("goal-fact-index-mismatch");
   }
-  const selectedFacts = ir.facts.filter(fact => fact && fact.kind === "selectedRelation" && fact.visibility).map(fact => fact.id);
+  const selectedFacts = ir.facts.filter((fact): fact is SelectedRelationFact => fact.kind === "selectedRelation" && fact.visibility).map(fact => fact.id);
   const selectedIndexIds = Array.isArray(ir.selectedRelationFactIds) ? ir.selectedRelationFactIds : [];
   if (JSON.stringify(selectedFacts) !== JSON.stringify(selectedIndexIds)) {
     errors.push("selected-relation-index-mismatch");
   }
-  const availableOperandVariables = new Set(
+  const availableOperandVariables = new Set<string>(
     ir.facts.filter(fact => fact && fact.kind === "given" && fact.visibility && fact.payload)
       .map(fact => fact.payload.variable)
   );
@@ -968,8 +968,8 @@ export function composeAlternatives(ir: StatementIR): StatementCompositionCandid
     }] : [])
   ];
 
-  const candidates = [];
-  const signatures = new Set();
+  const candidates: StatementCompositionCandidate[] = [];
+  const signatures = new Set<string>();
   for (const layout of layouts) {
     const root = paragraphOf("node:root:" + layout.id, layout.children, "root");
     const signature = JSON.stringify({
@@ -984,7 +984,7 @@ export function composeAlternatives(ir: StatementIR): StatementCompositionCandid
     });
     if (signatures.has(signature)) continue;
     signatures.add(signature);
-    const candidate = freezeDeep({ id: layout.id, layout: layout.id, root });
+    const candidate = freezeDeep({ id: layout.id, layout: layout.id as StatementLayout, root });
     if (validateStatementComposition(ir, candidate).valid) candidates.push(candidate);
     if (candidates.length >= 8) break;
   }
@@ -998,7 +998,7 @@ export function composeStatementIR(ir: StatementIR, chooser: () => number = crea
     throw new RangeError("A statement composition choice must be in the interval [0, 1).");
   }
   const selectedIndex = Math.min(candidates.length - 1, Math.floor(choice * candidates.length));
-  return freezeDeep({ candidates, selectedIndex, selected: candidates[selectedIndex] });
+  return freezeDeep({ candidates, selectedIndex, selected: candidates[selectedIndex] as StatementCompositionCandidate });
 }
 
 export type StatementDocument = unknown[] & { readonly statementIR?: StatementIR; readonly statementComposition?: StatementComposition };
@@ -1008,5 +1008,5 @@ export function attachStatementMetadata<T extends unknown[]>(document: T, ir: St
     statementIR: { value: ir, enumerable: false, configurable: false, writable: false },
     statementComposition: { value: composition, enumerable: false, configurable: false, writable: false }
   });
-  return document;
+  return document as T & StatementDocument;
 }
