@@ -31,6 +31,7 @@
     "src/mastery/engine.ts",
     "src/mastery/aggregation.ts",
     "src/mastery/unit_conversion.ts",
-    "src/mastery/index.ts"
+    "src/mastery/index.ts",
+    "src/core/problem_session.ts"
   ]
 }
