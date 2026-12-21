@@ -21,6 +21,8 @@ import { convertUnitValue, getUnitAtomBag, getUnitKind, getUnitQuantityKind } fr
 import * as masteryConstants from "../src/mastery/constants.js";
 import { betaVariance, normalizeSelectionMasses, sampleBetaPosterior, sampleCategoricalIndex, samplePosteriorMastery, weightedSampleOrder } from "../src/mastery/statistics.js";
 import { buildEquationMaterialProjection, formulaComplexity } from "../src/mastery/material.js";
+import { defineEquation, getSolverRelations } from "../src/core/equation.js";
+import { solveDAG } from "../src/core/graph_solver.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 test("strict TypeScript domain contracts compile without diagnostics", () => {
@@ -498,4 +500,18 @@ test("unit analysis and physical evaluator retain coherent-unit evaluation behav
   assert.equal(evaluated.value, 5);
   assert.equal(evaluated.dimensionalAudit?.status, "consistent");
   assert.equal(isExpressionInDegrees(parseMathAST("a"), state, varsDb), false);
+});
+
+test("DAG solver emits a concrete equation rendering for isolated target variables", () => {
+  const equation = defineEquation({
+    id: "typescript_solver_rendering",
+    name: "Newton's second law",
+    canonicalTex: "F = ma",
+    formula: "F = m * a"
+  });
+  const relations = getSolverRelations([equation]);
+  const steps = solveDAG(["m", "a"], { m: 2, a: 3, F: 6 }, relations);
+  assert.equal(steps.length, 1);
+  assert.equal(steps[0]?.targetVar, "F");
+  assert.equal(steps[0]?.equationTex, "F = m * a");
 });
