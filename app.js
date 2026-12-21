@@ -308,12 +308,7 @@ function initWorkspaceNavigation() {
   studyLink?.addEventListener("click", event => {
     event.preventDefault();
     setSidebarNavSelection("study");
-    if (studyState?.status === "active" && studyActivePanel) {
-      setActivePanel(studyActivePanel);
-      renderStudySessionBar();
-    } else {
-      renderStudyHome();
-    }
+    applyAppMode();
   });
 
   const curriculumLink = document.querySelector('[data-sidebar-nav="curriculum"]');
@@ -1176,7 +1171,8 @@ function applyAppMode() {
   document.getElementById("study-activity-selector")?.removeAttribute("hidden");
   document.getElementById("sidebar-scope-toggle-bar")?.remove();
   const sidebarTitle = document.querySelector("#sidebar-drawer .sidebar-title");
-  if (sidebarTitle) sidebarTitle.textContent = "Curriculum & Mastery";
+  if (sidebarTitle) sidebarTitle.textContent = "Topics & Mastery";
+  setSidebarNavSelection("study");
   if (studyState?.status === "active" && studyCurrentActivity && studyActivePanel) {
     setActivePanel(studyActivePanel);
     renderStudySessionBar();
