@@ -582,7 +582,8 @@ export function buildStatementIR({
   return freezeDeep(ir);
 }
 
-export function validateStatementIR(input: unknown): ValidationResult {\n  const ir = input as StatementIR;
+export function validateStatementIR(input: unknown): ValidationResult {
+  const ir = input as StatementIR;
   const errors: string[] = [];
   if (!ir || ir.version !== 1 || !Array.isArray(ir.facts) || !Array.isArray(ir.visibleFactIds)) {
     return { valid: false, errors: ["invalid-ir-envelope"] };
@@ -1000,7 +1001,8 @@ export function composeStatementIR(ir: StatementIR, chooser: () => number = crea
   return freezeDeep({ candidates, selectedIndex, selected: candidates[selectedIndex] });
 }
 
-export type StatementDocument = unknown[] & { readonly statementIR?: StatementIR; readonly statementComposition?: StatementComposition };\nexport function attachStatementMetadata<T extends unknown[]>(document: T, ir: StatementIR, composition: StatementComposition): T & StatementDocument {
+export type StatementDocument = unknown[] & { readonly statementIR?: StatementIR; readonly statementComposition?: StatementComposition };
+export function attachStatementMetadata<T extends unknown[]>(document: T, ir: StatementIR, composition: StatementComposition): T & StatementDocument {
   if (!Array.isArray(document)) throw new TypeError("Statement metadata can only be attached to a block array.");
   Object.defineProperties(document, {
     statementIR: { value: ir, enumerable: false, configurable: false, writable: false },
