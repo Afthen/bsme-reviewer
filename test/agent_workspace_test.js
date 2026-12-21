@@ -4,6 +4,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import crypto from "node:crypto";
+import { execFileSync } from "node:child_process";
 import request from "../scripts/agent-workspace/request.cjs";
 import prepare from "../scripts/agent-workspace/prepare.cjs";
 import executor from "../scripts/agent-workspace/execute.cjs";
@@ -245,4 +246,74 @@ test("request schema and trusted task registry expose the same fixed profiles", 
   assert.deepEqual(requestSchema.properties.taskId.enum.sort(), Object.keys(tasks.tasks).sort());
   assert.equal(requestSchema.properties.writeSet.type, "array");
   assert.equal(requestSchema.allOf[0].then.required.includes("writeSet"), true);
+});
+
+
+test("workspace file budget counts actual changed paths, not the full output allowlist", () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "bsme-workspace-output-budget-"));
+  const output = path.join(root, "output");
+  fs.mkdirSync(output);
+  try {
+    execFileSync("git", ["init"], { cwd: root, stdio: "ignore" });
+    execFileSync("git", ["config", "user.name", "Workspace Test"], { cwd: root });
+    execFileSync("git", ["config", "user.email", "workspace@example.invalid"], { cwd: root });
+    fs.mkdirSync(path.join(root, "src/generated"), { recursive: true });
+    const outputPaths = Array.from({ length: 83 }, (_, index) => "src/generated/output-" + index + ".js");
+    for (const outputPath of outputPaths) fs.writeFileSync(path.join(root, outputPath), "export const value = 0;\\n");
+    execFileSync("git", ["add", "-A"], { cwd: root });
+    execFileSync("git", ["commit", "-m", "base"], { cwd: root, stdio: "ignore" });
+    fs.writeFileSync(path.join(root, outputPaths[0]), "export const value = 1;\\n");
+    const result = executor.collectPatch(root, output, [], outputPaths, 1);
+    assert.deepEqual(result.changedPaths, [outputPaths[0]]);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+  assert.throws(() => executor.validatePatchBudget([
+    "src/ui/curriculum_explorer_view.js",
+    "tests/agent-workspace-roundtrip.fixture.json"
+  ], 1), /exceeds the declared file budget/);
+});
+
+test("workspace write-set collection includes exact generated files but ignores directory scopes", () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "bsme-workspace-write-set-"));
+  try {
+    fs.mkdirSync(path.join(root, "src/ui"), { recursive: true });
+    fs.mkdirSync(path.join(root, "tests"), { recursive: true });
+    fs.writeFileSync(path.join(root, "src/ui/curriculum_explorer_view.js"), "export const ready = true;\\n");
+    assert.deepEqual(
+      executor.existingWriteSetFiles(root, ["src", "tests", "src/ui/curriculum_explorer_view.js"]),
+      ["src/ui/curriculum_explorer_view.js"]
+    );
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("workspace patch collector returns generated outputs named only in the request write set", () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "bsme-workspace-patch-"));
+  const output = path.join(root, "output");
+  fs.mkdirSync(output);
+  try {
+    execFileSync("git", ["init"], { cwd: root, stdio: "ignore" });
+    execFileSync("git", ["config", "user.name", "Workspace Test"], { cwd: root });
+    execFileSync("git", ["config", "user.email", "workspace@example.invalid"], { cwd: root });
+    fs.mkdirSync(path.join(root, "src/ui"), { recursive: true });
+    fs.mkdirSync(path.join(root, "tests"), { recursive: true });
+    fs.writeFileSync(path.join(root, "README.md"), "base\\n");
+    execFileSync("git", ["add", "-A"], { cwd: root });
+    execFileSync("git", ["commit", "-m", "base"], { cwd: root, stdio: "ignore" });
+    fs.writeFileSync(path.join(root, "src/ui/curriculum_explorer_view.js"), "export const ready = true;\\n");
+    fs.writeFileSync(path.join(root, "tests/agent-workspace-roundtrip.fixture.json"), JSON.stringify({ synthetic: true }, null, 2) + "\\n");
+    const result = executor.collectPatch(root, output, [
+      "src/ui/curriculum_explorer_view.js",
+      "tests/agent-workspace-roundtrip.fixture.json"
+    ], []);
+    assert.deepEqual(result.changedPaths, [
+      "src/ui/curriculum_explorer_view.js",
+      "tests/agent-workspace-roundtrip.fixture.json"
+    ]);
+    assert.match(fs.readFileSync(path.join(output, "workspace.patch"), "utf8"), /curriculum_explorer_view.js/);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
 });
