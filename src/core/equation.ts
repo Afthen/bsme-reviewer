@@ -105,7 +105,7 @@ export function defineEquation(spec: EquationSpec = {}, options: RelationOptions
       derivation
     };
     delete relationSpec.solver;
-    const compiled = defineRelation(relationSpec, options);
+    const compiled = defineRelation(relationSpec as RelationSpec, options);
     const relations = Array.isArray(compiled) ? compiled : [compiled];
     const entities = relations.map(relation => Object.freeze({
       ...relation, kind, mastery: spec.mastery ?? true, solverCapable: true,
