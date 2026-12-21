@@ -34,11 +34,12 @@ for (const item of commands) {
   }
 }
 
-if (failed) process.exit(process.exitCode ?? 1);
-const after = trackedStatus();
-if (before !== after) {
-  const changed = after.split("\n").filter(Boolean);
-  process.stderr.write("Read-only audit changed tracked files; refusing success.\n");
-  process.stderr.write(changed.join("\n") + "\n");
-  process.exit(1);
+if (!failed) {
+  const after = trackedStatus();
+  if (before !== after) {
+    const changed = after.split("\n").filter(Boolean);
+    process.stderr.write("Read-only audit changed tracked files; refusing success.\n");
+    process.stderr.write(changed.join("\n") + "\n");
+    process.exitCode = 1;
+  }
 }
