@@ -1,0 +1,79 @@
+"use strict";
+
+const OWNER = "Afthen";
+const REPO = "bsme-reviewer";
+const API = "https://api.github.com";
+
+function closingReferences(body) {
+  const matches = [...String(body || "").matchAll(/\\b(?:close[sd]?|fix(?:es|ed)?|resolve[sd]?)\\s+#(\\d+)\\b/gi)];
+  return matches.map(match => Number(match[1]));
+}
+
+function validateIssuePrBijection({ issues, pullRequests }) {
+  const errors = [];
+  const openIssues = (issues || []).filter(item => item.state === "open" && !item.pull_request);
+  const openPrs = (pullRequests || []).filter(item => item.state === "open");
+  const issueByNumber = new Map(openIssues.map(item => [item.number, item]));
+  const prByIssue = new Map();
+  const issueByPr = new Map();
+
+  for (const pr of openPrs) {
+    const refs = closingReferences(pr.body);
+    if (refs.length !== 1) {
+      errors.push(`PR #${pr.number} must contain exactly one closing reference; found ${refs.length}`);
+      continue;
+    }
+    const issueNumber = refs[0];
+    if (!issueByNumber.has(issueNumber)) {
+      errors.push(`PR #${pr.number} closes #${issueNumber}, which is not an open issue`);
+      continue;
+    }
+    if (prByIssue.has(issueNumber)) {
+      errors.push(`issue #${issueNumber} is owned by multiple open PRs: #${prByIssue.get(issueNumber)} and #${pr.number}`);
+    } else {
+      prByIssue.set(issueNumber, pr.number);
+      issueByPr.set(pr.number, issueNumber);
+    }
+  }
+
+  for (const issue of openIssues) {
+    const owner = prByIssue.get(issue.number);
+    if (!owner) errors.push(`open issue #${issue.number} has no unique owning PR`);
+    const competing = openPrs.filter(pr => closingReferences(pr.body).includes(issue.number));
+    if (competing.length > 1) errors.push(`open issue #${issue.number} has ${competing.length} owning PRs`);
+  }
+
+  for (const pr of openPrs) {
+    if (!issueByPr.has(pr.number)) errors.push(`open PR #${pr.number} has no unique open issue owner`);
+  }
+
+  if (openIssues.length !== openPrs.length) {
+    errors.push(`open issue/PR counts differ: ${openIssues.length} issues, ${openPrs.length} PRs`);
+  }
+  return { ok: errors.length === 0, openIssueCount: openIssues.length, openPullRequestCount: openPrs.length, errors };
+}
+
+async function githubList(path, token) {
+  const result = [];
+  for (let page = 1; ; page += 1) {
+    const response = await fetch(`${API}/repos/${OWNER}/${REPO}/${path}?state=open&per_page=100&page=${page}`, {
+      headers: { authorization: `Bearer ${token}`, accept: "application/vnd.github+json", "x-github-api-version": "2022-11-28" }
+    });
+    if (!response.ok) throw new Error(`GitHub API ${response.status} for ${path}: ${await response.text()}`);
+    const rows = await response.json();
+    result.push(...rows);
+    if (rows.length < 100) return result;
+  }
+}
+
+async function main() {
+  const token = process.env.GITHUB_TOKEN;
+  if (!token) throw new Error("GITHUB_TOKEN is required");
+  const [issues, pulls] = await Promise.all([githubList("issues", token), githubList("pulls", token)]);
+  const report = validateIssuePrBijection({ issues, pullRequests: pulls });
+  process.stdout.write(JSON.stringify(report, null, 2) + "\\n");
+  if (!report.ok) process.exitCode = 1;
+}
+
+if (require.main === module) main().catch(error => { process.stderr.write(error.stack + "\\n"); process.exitCode = 2; });
+module.exports = { closingReferences, validateIssuePrBijection };
