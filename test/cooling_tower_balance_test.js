@@ -112,3 +112,23 @@ test("cooling tower COC relation explicitly includes drift in the concentrated o
   assert.equal(drift.baseFormula, "m_drift = f_drift * m_w");
   assert.ok(relation.nodes.includes("m_drift"));
 });
+
+
+test("cooling-tower sample selection remains defined at both random-source endpoints", () => {
+  for (const mode of ["SI", "US", "MIXED"]) {
+    for (const endpoint of [-1, 1]) {
+      let system;
+      try {
+        system = createCoolingTowerSystem({ sys: mode, rng: () => endpoint });
+      } catch (error) {
+        throw new Error(`${mode} endpoint=${endpoint}: ${error instanceof Error ? error.message : String(error)}`, { cause: error });
+      }
+      for (const [key, value] of Object.entries(system)) {
+        if (typeof value === "number") assert.ok(Number.isFinite(value), `${mode} endpoint=${endpoint}: ${key} must be finite`);
+      }
+      assert.ok(system.m_bd >= 0, `${mode} endpoint=${endpoint}: blowdown must be non-negative`);
+      close(system.COC, 1 + system.m_evap / (system.m_bd + system.m_drift), `${mode} endpoint=${endpoint}: achieved COC`);
+      close(system.m_mu, system.m_evap + system.m_bd + system.m_drift, `${mode} endpoint=${endpoint}: make-up balance`);
+    }
+  }
+});

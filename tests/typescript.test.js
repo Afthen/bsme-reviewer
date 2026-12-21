@@ -954,7 +954,16 @@ const HVAC_AIR_HANDLING_TYPESCRIPT = [
   "src/topics/hvac/air_handling/outside_air_with_return_and_bypass/schema.ts",
   "src/topics/hvac/air_handling/outside_air_with_return_and_bypass/relations.ts",
   "src/topics/hvac/air_handling/outside_air_with_return_and_bypass/system.ts",
-  "src/topics/hvac/air_handling/outside_air_with_return_and_bypass/index.ts"
+  "src/topics/hvac/air_handling/outside_air_with_return_and_bypass/index.ts",
+  "src/topics/hvac/cooling_tower/assumptions.ts",
+  "src/topics/hvac/cooling_tower/schema.ts",
+  "src/topics/hvac/cooling_tower/relations.ts",
+  "src/topics/hvac/cooling_tower/system.ts",
+  "src/topics/hvac/cooling_tower/index.ts",
+  "src/topics/hvac/dryers/schema.ts",
+  "src/topics/hvac/dryers/relations.ts",
+  "src/topics/hvac/dryers/system.ts",
+  "src/topics/hvac/dryers/index.ts"
 ];
 for (const relativePath of HVAC_AIR_HANDLING_TYPESCRIPT) {
   test("generated " + relativePath + " matches strict TypeScript source", () => {
