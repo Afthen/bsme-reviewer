@@ -146,6 +146,7 @@
         "src/core/study_activity_recipe.js",
         "src/core/study_commands.js",
         "src/core/study_types.js",
+        "src/core/study_session.js",
         "src/mastery/aggregation.js",
         "src/mastery/engine.js",
         "src/mastery/index.js",
