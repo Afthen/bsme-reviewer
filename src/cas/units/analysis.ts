@@ -3,7 +3,7 @@
  * AST-Driven Unit Analysis, In-Situ Conversion, and Factor-Label Markup Engine.
  */
 
-import type { MathAst, EvaluationState } from "../ast.js";
+import type { MathAst } from "../ast.js";
 import type { VariableDatabase } from "../algebra.js";
 import type { DimensionMap, UnitOverrideMap } from "./dimensional_analysis.js";
 import { parseMathAST, evalAST, getAstIdentifiers, astHasVariable, countVariableOccurrences } from "../ast.js";
@@ -38,8 +38,9 @@ type ComponentMismatch = ReturnType<typeof formatComponentMismatch>;
 type CompoundConversionResult = ReturnType<typeof buildCompoundTokenConversions>;
 type TemperatureState = "none" | "point" | "delta" | "abs";
 
-export interface PhysicalEvaluationState extends EvaluationState {
-  readonly _u?: UnitOverrideMap;
+export interface PhysicalEvaluationState {
+  [key: string]: unknown;
+  _u?: UnitOverrideMap;
 }
 export interface TemperatureAnalysis {
   dimMap: DimensionMap;
@@ -70,20 +71,20 @@ export interface UnitAnalysisResult {
 }
 interface TokenBag {
   uName: string;
-  dim?: string;
+  dim: string | undefined;
   exp: number;
   bag: UnitAtomBag;
 }
 interface CompoundTokenEntry {
   tok: string;
   uName: string;
-  dim?: string;
+  dim: string | undefined;
   exp: number;
 }
 interface Counterpart {
   tok: string;
   uName: string;
-  dim?: string;
+  dim: string | undefined;
 }
 interface UnfactoredSum {
   firstTerm: MathAst;
@@ -105,7 +106,7 @@ function getFormulaFractionDepth(node: MathAst | null | undefined, targetName: s
   return null;
 }
 
-function isUnaryMinusNode(n: MathAst | null | undefined): boolean {
+function isUnaryMinusNode(n: MathAst | null | undefined): n is Extract<MathAst, { type: "binary" }> {
   return !!(n && n.type === "binary" && n.op === "-" && n.left?.type === "num" && n.left.val === "0");
 }
 
@@ -129,7 +130,7 @@ function combineDimMaps(a: DimensionMap = {}, b: DimensionMap = {}, sign = 1): D
 }
 
 function scaleDimMapLocal(d: DimensionMap = {}, p = 1): DimensionMap {
-  const out = {};
+  const out: DimensionMap = {};
   for (const [k, v] of Object.entries(d)) {
     const next = v * p;
     if (Math.abs(next) >= 1e-9) out[k] = next;
@@ -142,7 +143,7 @@ function scaleDimMapLocal(d: DimensionMap = {}, p = 1): DimensionMap {
  * differences (L = P - P or Δ units), and expressions requiring absolute frames (abs).
  */
 export function analyzeTempAST(node: MathAst | null | undefined, unitOfKey: (key: string) => string | undefined, varsDb: VariableDatabase = {}): TemperatureAnalysis {
-  const empty = () => ({ dimMap: {}, tempState: "none", hasAbs: false, liftTokens: new Set(), pointTokens: new Set() });
+  const empty = (): TemperatureAnalysis => ({ dimMap: {}, tempState: "none", hasAbs: false, liftTokens: new Set<string>(), pointTokens: new Set<string>() });
 
   function walk(n: MathAst | null | undefined): TemperatureAnalysis {
     if (!n) return empty();
@@ -152,10 +153,10 @@ export function analyzeTempAST(node: MathAst | null | undefined, unitOfKey: (key
     if (n.type === "id") {
       if (isReservedMathToken(n.name)) return empty();
       const cKey = resolveCanonicalKey(n.name, varsDb);
-      const meta = varsDb[cKey] || varsDb[n.name] || {};
-      const uName = unitOfKey(n.name) || unitOfKey(cKey) || meta.unit || "";
+      const meta = varsDb[cKey] || varsDb[n.name];
+      const uName = unitOfKey(n.name) || unitOfKey(cKey) || meta?.unit || "";
       if (!uName || uName === "dimless" || uName === "ratio") return empty();
-      const bag = getUnitAtomBag(uName, meta.dimension);
+      const bag = getUnitAtomBag(uName, meta?.dimension);
       if (bag.kind === "point") {
         return { dimMap: bag.dimMap, tempState: "point", hasAbs: false, liftTokens: new Set(), pointTokens: new Set([n.name]) };
       }
@@ -280,16 +281,16 @@ export function solveUnitAlgebra(
       const cKey = resolveCanonicalKey(tok, varsDb);
       const reqU = requiredUnits[cKey] || requiredUnits[tok];
       const meta = varsDb[cKey] || varsDb[tok];
-      const currU = S._u?.[cKey] || S._u?.[tok] || meta.unit || "";
+      const currU = S._u?.[cKey] || S._u?.[tok] || meta?.unit || "";
       const effectiveU = reqU || currU;
-      if (effectiveU && getUnitAtomBag(effectiveU, meta.dimension).dimMap?.Ang === 1) {
-        tokenMarkup[tok] = unitToTex(effectiveU, false, meta.dimension);
+      if (effectiveU && getUnitAtomBag(effectiveU, meta?.dimension).dimMap?.Ang === 1) {
+        tokenMarkup[tok] = unitToTex(effectiveU, false, meta?.dimension);
       }
       if (!reqU) return;
 
       if (currU && reqU && currU !== reqU) {
-        const currBag = getUnitAtomBag(currU, meta.dimension);
-        const reqBag = getUnitAtomBag(reqU, meta.dimension);
+        const currBag = getUnitAtomBag(currU, meta?.dimension);
+        const reqBag = getUnitAtomBag(reqU, meta?.dimension);
         if (currBag.scale && reqBag.scale) {
               const rawValue = S[cKey] !== undefined ? S[cKey] : S[tok];
           if (typeof rawValue !== "number") return;
@@ -432,14 +433,14 @@ export function solveUnitAlgebra(
 
   function unitForExpression(exprNode: MathAst | null | undefined): string {
     const subExps = collectTokenExponents(exprNode, 1, {});
-    const numParts = [];
-    const denParts = [];
+    const numParts: string[] = [];
+    const denParts: string[] = []
     for (const [tok, power] of Object.entries(subExps)) {
       const cKey = resolveCanonicalKey(tok, varsDb);
       const meta = varsDb[cKey] || varsDb[tok];
-      const unit = resolvedUnitByTok[tok] || S._u?.[cKey] || S._u?.[tok] || meta.unit || "";
+      const unit = resolvedUnitByTok[tok] || S._u?.[cKey] || S._u?.[tok] || meta?.unit || "";
       if (!unit || unit === "dimless" || unit === "ratio") continue;
-      for (const factor of parseUnitToSemanticAST(unit, meta.dimension)) {
+      for (const factor of parseUnitToSemanticAST(unit, meta?.dimension)) {
         const netPower = factor.power * power;
         if (Math.abs(netPower) < 1e-9) continue;
         const baseSymbol = BASE_UNITS[factor.base]?.symbol || factor.base;
@@ -459,7 +460,7 @@ export function solveUnitAlgebra(
   // from ordinary dimensionless units in the semantic unit registry.
   function isDimensionlessBranch(branchAst: MathAst | null | undefined): boolean {
     const exps = collectTokenExponents(branchAst);
-    const dimensions = {};
+    const dimensions: DimensionMap = {};
 
     for (const [tok, exp] of Object.entries(exps)) {
       const cKey = resolveCanonicalKey(tok, varsDb);
@@ -467,7 +468,7 @@ export function solveUnitAlgebra(
       const uName = S._u?.[cKey] || S._u?.[tok] || meta?.unit || "";
       if (!uName || uName === "dimless" || uName === "ratio") continue;
 
-      const dimMap = getUnitAtomBag(uName, meta.dimension).dimMap || {};
+      const dimMap = getUnitAtomBag(uName, meta?.dimension).dimMap || {};
       for (const [dim, power] of Object.entries(dimMap)) {
         dimensions[dim] = (dimensions[dim] || 0) + power * exp;
       }
@@ -484,7 +485,7 @@ export function solveUnitAlgebra(
     for (const tok of branchTokens) {
       if (exps[tok] === undefined) continue;
       const cKey = resolveCanonicalKey(tok, varsDb);
-      const meta = varsDb[cKey] || varsDb[tok] || {};
+      const meta = varsDb[cKey] || varsDb[tok];
       const uName = S._u?.[cKey] || S._u?.[tok] || meta?.unit || "";
       if (!uName || uName === "dimless" || uName === "ratio" || uName === "%" || uName === "\\%") continue;
       tokenBags[tok] = { uName, dim: meta.dimension, exp: exps[tok], bag: getUnitAtomBag(uName, meta.dimension) };
@@ -639,9 +640,10 @@ export function solveUnitAlgebra(
     if (remainingTokens.length > 0) {
       let effectiveDTarget = effectiveBranchTarget;
       let effectiveDBag = branchTargetBag;
-      if (hasExplicitTarget && remainingTokens.length === 1 && !cancelTokSet.has(remainingTokens[0])) {
-        const onlyInfo = tokenBags[remainingTokens[0]];
-        if (Math.abs(onlyInfo.exp) > 1 && isDimEqual(scaleDimMapLocal(onlyInfo.bag.dimMap, onlyInfo.exp), branchTargetBag.dimMap)) {
+      const onlyToken = remainingTokens[0];
+      if (hasExplicitTarget && remainingTokens.length === 1 && onlyToken && !cancelTokSet.has(onlyToken)) {
+        const onlyInfo = tokenBags[onlyToken];
+        if (onlyInfo && effectiveDBag && Math.abs(onlyInfo.exp) > 1 && isDimEqual(scaleDimMapLocal(onlyInfo.bag.dimMap, onlyInfo.exp), effectiveDBag.dimMap)) {
           const targetAst = parseUnitToSemanticAST(effectiveBranchTarget, targetDim);
           if (targetAst.length > 0 && targetAst.every(f => Math.abs(f.power / onlyInfo.exp - Math.round(f.power / onlyInfo.exp)) < 1e-6)) {
             const pSym = PREFIX_SYMBOLS;
@@ -665,24 +667,29 @@ export function solveUnitAlgebra(
       }
 
       const isSingleDimRemaining = !!effectiveDBag
-        && remainingTokens.every(tok => isDimEqual(tokenBags[tok].bag.dimMap, effectiveDBag.dimMap));
+        && remainingTokens.every(tok => { const info = tokenBags[tok]; return !!info && isDimEqual(info.bag.dimMap, effectiveDBag.dimMap); });
 
       // The pairwise shortcut is valid only when every token converts by registered ratios.
       // Atom-soup targets (e.g. kg*m*m/(h*h^2)) and outer-cancelled sibling terms route to compound builder.
       const pairwiseIsCanonical = hasExplicitTarget && isSingleDimRemaining
         && remainingTokens.every(tok => {
           if (cancelTokSet.has(tok)) return false;
-          const { uName, dim } = tokenBags[tok];
+          const info = tokenBags[tok];
+          if (!info) return false;
+          const { uName, dim } = info;
           return formatPairConversion(uName, effectiveDTarget, dim, targetDim, "whole").scalars.every(isCanonicalScaleFactor);
         });
 
       if (pairwiseIsCanonical) {
-        const mismatchingCount = remainingTokens.filter(tok =>
-          Math.abs(tokenBags[tok].bag.scale / effectiveDBag.scale - 1) >= 1e-6
-        ).length;
+        const mismatchingCount = remainingTokens.filter(tok => {
+          const info = tokenBags[tok];
+          return !!info && !!effectiveDBag && Math.abs(info.bag.scale / effectiveDBag.scale - 1) >= 1e-6;
+        }).length;
 
         for (const tok of remainingTokens) {
-          const { uName, dim: tokDim, exp: tokExp } = tokenBags[tok];
+          const info = tokenBags[tok];
+          if (!info) continue;
+          const { uName, dim: tokDim, exp: tokExp } = info;
           const fDepth = getFormulaFractionDepth(branchAst, tok) || 0;
           const useInlineUnit = fDepth >= 2;
           const inAdditive = forceInSitu || isMultiBranch || isTokenInAdditiveSubtree(branchAst, tok);
@@ -713,12 +720,10 @@ export function solveUnitAlgebra(
           }
         }
       } else {
-        const entries: CompoundTokenEntry[] = remainingTokens.map(tok => ({
-          tok,
-          uName: tokenBags[tok].uName,
-          dim: tokenBags[tok].dim,
-          exp: tokenBags[tok].exp
-        }));
+        const entries: CompoundTokenEntry[] = remainingTokens.flatMap(tok => {
+          const info = tokenBags[tok];
+          return info ? [{ tok, uName: info.uName, dim: info.dim, exp: info.exp }] : [];
+        });
         const compoundTarget = (targetDim === DIMENSIONS.PERCENTAGE && isDimensionlessBranch(branchAst))
           ? "dimless"
           : (effectiveBranchTarget || "dimless");
@@ -735,16 +740,16 @@ export function solveUnitAlgebra(
         for (const [k, idxSet] of Object.entries(cancelledIndicesByToken || {})) {
           if (tokenMarkup[k] !== undefined) continue;
           const kCanon = resolveCanonicalKey(k, varsDb);
-          const kMeta = varsDb[kCanon] || varsDb[k] || {};
-          const kU = S._u?.[kCanon] || S._u?.[k] || kMeta.unit || "";
+          const kMeta = varsDb[kCanon] || varsDb[k];
+          const kU = S._u?.[kCanon] || S._u?.[k] || kMeta?.unit || "";
           const kDepth = getFormulaFractionDepth(branchAst, k) || 0;
-          const kAst = parseUnitToSemanticAST(kU, kMeta.dimension);
+          const kAst = parseUnitToSemanticAST(kU, kMeta?.dimension);
           const hasConvs = (tokenConversions[k] || []).length > 0;
           if (kAst.length > 0 && idxSet.size === kAst.length) {
             fullyCancelledTokens.add(k);
           }
           const mode = (!hasConvs && kAst.length > 0 && idxSet.size === kAst.length) ? "whole" : idxSet;
-          tokenMarkup[k] = unitToCancelledTex(kU, kDepth >= 2, kMeta.dimension, mode);
+          tokenMarkup[k] = unitToCancelledTex(kU, kDepth >= 2, kMeta?.dimension, mode);
         }
         Object.assign(resolvedUnitByTok, resolvedUnitsByToken || {});
         if (globalConvTex) {
@@ -767,10 +772,12 @@ export function solveUnitAlgebra(
         conversionScalars.push(...scalars);
 
         for (const tok of remainingTokens) {
-          const { uName, dim: tokDim } = tokenBags[tok];
+          const info = tokenBags[tok];
+          if (!info) continue;
+          const { uName, dim: tokDim } = info;
           const fDepth = getFormulaFractionDepth(branchAst, tok) || 0;
           if (tokenMarkup[tok] === undefined) {
-            tokenMarkup[tok] = unitToCancelledTex(uName, fDepth >= 2, tokDim, new Set());
+            tokenMarkup[tok] = unitToCancelledTex(uName, fDepth >= 2, tokDim, new Set<number>());
           }
           if (resolvedUnitByTok[tok] === undefined) {
             resolvedUnitByTok[tok] = uName;
@@ -787,10 +794,10 @@ export function solveUnitAlgebra(
       const denParts = [];
       for (const [t, p] of Object.entries(subExps)) {
         const cK = resolveCanonicalKey(t, varsDb);
-        const m = varsDb[cK] || varsDb[t] || {};
-        const u = resolvedUnitByTok[t] || S._u?.[cK] || S._u?.[t] || m.unit || "";
+        const m = varsDb[cK] || varsDb[t];
+        const u = resolvedUnitByTok[t] || S._u?.[cK] || S._u?.[t] || m?.unit || "";
         if (!u || u === "dimless" || u === "ratio") continue;
-        for (const f of parseUnitToSemanticAST(u, m.dimension)) {
+        for (const f of parseUnitToSemanticAST(u, m?.dimension)) {
           const netP = f.power * p;
           if (Math.abs(netP) < 1e-9) continue;
           const bSym = BASE_UNITS[f.base]?.symbol || f.base;
@@ -813,19 +820,19 @@ export function solveUnitAlgebra(
       const e = exps[k];
       if (forceInSitu || !subUnit || !e || !Number.isInteger(e)) return;
       const cK = resolveCanonicalKey(k, varsDb);
-      const m = varsDb[cK] || varsDb[k] || {};
-      const mainUnit = resolvedUnitByTok[k] || S._u?.[cK] || S._u?.[k] || m.unit || "";
+      const m = varsDb[cK] || varsDb[k];
+      const mainUnit = resolvedUnitByTok[k] || S._u?.[cK] || S._u?.[k] || m?.unit || "";
       if (!mainUnit || mainUnit === subUnit) return;
-      const single = (u) => {
-        const atoms = parseUnitToSemanticAST(u, m.dimension);
-        return atoms.length === 1 && atoms[0].power === 1;
+      const single = (u: string): boolean => {
+        const atoms = parseUnitToSemanticAST(u, m?.dimension);
+        return atoms.length === 1 && atoms[0]?.power === 1;
       };
       if (!single(mainUnit) || !single(subUnit)) return;
-      const sMain = getUnitAtomBag(mainUnit, m.dimension).scale;
-      const sSub = getUnitAtomBag(subUnit, m.dimension).scale;
+      const sMain = getUnitAtomBag(mainUnit, m?.dimension).scale;
+      const sSub = getUnitAtomBag(subUnit, m?.dimension).scale;
       if (!(sMain > 0) || !(sSub > 0) || Math.abs(sSub / sMain - 1) < 1e-6) return;
       const n = Math.abs(e);
-      const pw = (u) => (n === 1 ? u : `${u}^${n}`);
+      const pw = (u: string): string => (n === 1 ? u : `${u}^${n}`);
       const [from, to] = e > 0 ? [subUnit, mainUnit] : [mainUnit, subUnit];
       const conv = formatPairConversion(pw(from), pw(to), m.dimension, m.dimension, "whole");
       if (!conv.tex) return;
@@ -850,7 +857,7 @@ export function solveUnitAlgebra(
     };
 
     const unfactoredSums: UnfactoredSum[] = [];
-    const transcendentalArgs: MathAst[] = [];
+    const transcendentalArgs: Array<MathAst | null> = [];
     (function scanNested(n: MathAst | null | undefined): void {
       if (!n) return;
       if (n.type === "group") { scanNested(n.expr); return; }
@@ -865,10 +872,10 @@ export function solveUnitAlgebra(
           return;
         }
         if (n.op === "+" || n.op === "-") {
-          const flat = [];
+          const flat: Array<MathAst | null> = [];
           (function collectTerms(t: MathAst | null | undefined): void {
             const u = t && t.type === "group" ? t.expr : t;
-            if (isUnaryMinusNode(u)) {
+            if (u && isUnaryMinusNode(u)) {
               flat.push(u.right);
               return;
             }
@@ -879,9 +886,11 @@ export function solveUnitAlgebra(
               flat.push(u);
             }
           })(n);
-          if (flat.length > 1) {
-            unfactoredSums.push({ firstTerm: flat[0], siblingTerms: flat.slice(1) });
-            scanNested(flat[0]);
+          const firstTerm = flat[0];
+          if (flat.length > 1 && firstTerm) {
+            const siblingTerms = flat.slice(1).filter((term): term is MathAst => term !== null);
+            unfactoredSums.push({ firstTerm, siblingTerms });
+            scanNested(firstTerm);
             return;
           }
         }
