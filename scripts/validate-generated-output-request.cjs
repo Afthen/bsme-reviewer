@@ -67,7 +67,11 @@ function parseGeneratedOutputRequest(body, trustedTasks) {
   }
   if (!request || typeof request !== "object" || Array.isArray(request)) fail("Generated-output request must be an object.");
   const allowedKeys = new Set(["targetBranch", "expectedHeadSha", "profile", "sourcePaths"]);
-  for (const key of Object.keys(request)) if (!allowedKeys.has(key)) fail("Unsupported generated-output request field: " + key);
+  for (const key of Object.keys(request)) {
+    if (!allowedKeys.has(key) && !(key === "outputPaths" && Object.prototype.hasOwnProperty.call(request, "sourcePaths"))) {
+      fail("Unsupported generated-output request field: " + key);
+    }
+  }
   if (typeof request.targetBranch !== "string" || !TARGET_BRANCH_PATTERN.test(request.targetBranch)) {
     fail("targetBranch must use the fix/* or migration/* branch convention.");
   }
