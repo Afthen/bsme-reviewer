@@ -50,6 +50,7 @@
     "tests/types/unit-forms.contract.ts",
     "src/core/topic_mix.ts",
     "src/core/topic_system_projection.ts",
-    "tests/types/topic-selection-projection.contract.ts"
+    "tests/types/topic-selection-projection.contract.ts",
+    "src/topics/hvac/common/hvac_base_schema.ts"
   ]
 }

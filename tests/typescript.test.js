@@ -23,6 +23,7 @@ import { betaVariance, normalizeSelectionMasses, sampleBetaPosterior, sampleCate
 import { buildEquationMaterialProjection, formulaComplexity } from "../src/mastery/material.js";
 import { defineEquation, getSolverRelations } from "../src/core/equation.js";
 import { solveDAG } from "../src/core/graph_solver.js";
+import { HVAC_BASE_VARS } from "../src/topics/hvac/common/hvac_base_schema.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 test("strict TypeScript domain contracts compile without diagnostics", () => {
@@ -768,3 +769,20 @@ for (const item of topicCoreGeneratedPairs) {
     assert.doesNotMatch(source, /@ts-(?:ignore|nocheck)/);
   });
 }
+
+test("HVAC base schema preserves pressure, temperature, and constant metadata", () => {
+  assert.equal(HVAC_BASE_VARS.P_v.dimension, DIMENSIONS.PRESSURE);
+  assert.equal(HVAC_BASE_VARS.t_db.domain.min, -273.15);
+  assert.equal(HVAC_BASE_VARS.c_pa.valueSI, CONSTANTS_DB.c_pa.valueSI);
+});
+test("generated HVAC base schema matches strict TypeScript source", () => {
+  const source = readFileSync(path.join(root, "src/topics/hvac/common/hvac_base_schema.ts"), "utf8");
+  const expected = ts.transpileModule(source, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext } }).outputText.trim();
+  const actual = readFileSync(path.join(root, "src/topics/hvac/common/hvac_base_schema.js"), "utf8").trim();
+  assert.equal(actual, expected);
+});
+test("strict HVAC base schema contains no explicit any or compiler escape hatch", () => {
+  const source = readFileSync(path.join(root, "src/topics/hvac/common/hvac_base_schema.ts"), "utf8");
+  assert.doesNotMatch(source, /:\s*any\b|\bas\s+any\b|<any>/);
+  assert.doesNotMatch(source, /@ts-(?:ignore|nocheck)/);
+});
