@@ -73,6 +73,7 @@ const availableTestFiles = [
   "test/mechanical_topics_test.js",
   "test/taxonomy_test.js",
   "test/curriculum_catalog_test.js",
+  "test/curriculum_explorer_view_test.js",
   "test/couplings_test.js",
   "test/run_hygiene_test.js",
   "test/skeleton_test.js",
