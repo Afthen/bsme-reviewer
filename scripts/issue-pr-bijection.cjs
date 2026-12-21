@@ -5,7 +5,7 @@ const REPO = "bsme-reviewer";
 const API = "https://api.github.com";
 
 function closingReferences(body) {
-  const matches = [...String(body || "").matchAll(/\b(?:close[sd]?|fix(?:es|ed)?|resolve[sd]?)\s+#(\d+)\b/gi)];
+  const matches = [...String(body || "").matchAll(/\b(close[sd]?|fix(?:es|ed)?|resolve[sd]?)\s+#(\d+)\b/gi)];
   return matches.map(match => ({ keyword: match[1].toLowerCase(), issueNumber: Number(match[2]) }));
 }
 
