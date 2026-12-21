@@ -1122,3 +1122,17 @@ for (const relativePath of POWERPLANT_DIESEL_TYPESCRIPT) {
     assert.equal(actual, expected, "Generated Diesel runtime must match TypeScript source: " + relativePath);
   });
 }
+
+
+test("Diesel topic contracts expose explicit idealized-versus-synthetic model boundaries", () => {
+  const cycle = readFileSync(path.join(root, "src/topics/powerplant_design/internal_combustion_engines/diesel_cycle/index.ts"), "utf8");
+  const engine = readFileSync(path.join(root, "src/topics/powerplant_design/internal_combustion_engines/diesel_engine/index.ts"), "utf8");
+  const heatBalance = readFileSync(path.join(root, "src/topics/powerplant_design/internal_combustion_engines/diesel_heat_balance/index.ts"), "utf8");
+  assert.match(cycle, /modelClassification: "idealized-teaching-model"/);
+  assert.match(engine, /modelClassification: "synthetic-teaching-model"/);
+  assert.match(heatBalance, /modelClassification: "synthetic-teaching-model"/);
+  for (const source of [cycle, engine, heatBalance]) {
+    assert.match(source, /empiricalValidation: false/);
+    assert.match(source, /modelAssumptions: Object\.freeze/);
+  }
+});
