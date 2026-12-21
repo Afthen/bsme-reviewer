@@ -75,7 +75,7 @@ export interface StatementGoalFact extends StatementFactBase<"goal", {
   readonly name: string;
   readonly symbol: string;
   readonly unit: string;
-  readonly dimension: unknown;
+  readonly dimension: string | null;
 }> {}
 
 export interface StatementCollectionColumn {
