@@ -876,7 +876,13 @@ for (const relativePath of [
   });
 }
 
-test("HVAC air-handling variants preserve their topic and SI/US system contracts", () => {
+test("HVAC air-handling variants preserve mass/energy balances and SI/US projection", () => {
+  const assertClose = (actual, expected, label) => {
+    assert.ok(
+      Math.abs(actual - expected) <= Math.max(1, Math.abs(expected)) * 1e-9,
+      `${label}: expected ${expected}, received ${actual}`
+    );
+  };
   const topics = [
     [pureOutsideAirTopic, "hvac_pure_outside_air"],
     [mixedAirTopic, "hvac_mixed_air"],
@@ -888,11 +894,32 @@ test("HVAC air-handling variants preserve their topic and SI/US system contracts
     const us = topic.createSystem({ sys: "US", rng: () => 0.5 });
     assert.equal(si.sys, "SI");
     assert.equal(us.sys, "US");
-    for (const key of Object.keys(topic.varsDb)) {
+    for (const [key, metadata] of Object.entries(topic.varsDb)) {
       assert.ok(Number.isFinite(si[key]), `${topic.id} SI ${key} must be finite`);
       assert.ok(Number.isFinite(us[key]), `${topic.id} US ${key} must be finite`);
+      const projected = convertUnitValue(us[key], us._u[key], si._u[key], metadata.dimension);
+      assertClose(projected, si[key], `${topic.id} SI/US projection for ${key}`);
     }
   }
+
+  const pure = pureOutsideAirTopic.createSystem({ sys: "SI", rng: () => 0.5 });
+  assertClose(pure.q_c, pure.m_o * (pure.h_o - pure.h_s), "pure outside-air cooling load");
+
+  const mixed = mixedAirTopic.createSystem({ sys: "SI", rng: () => 0.5 });
+  assertClose(mixed.m_m, mixed.m_o + mixed.m_r, "mixed-air mass balance");
+  assertClose(mixed.m_m * mixed.h_m, mixed.m_o * mixed.h_o + mixed.m_r * mixed.h_r, "mixed-air enthalpy balance");
+  assertClose(mixed.m_m * mixed.t_m, mixed.m_o * mixed.t_o + mixed.m_r * mixed.t_r, "mixed-air temperature balance");
+  assertClose(mixed.q_c, mixed.m_m * (mixed.h_m - mixed.h_s), "mixed-air cooling load");
+
+  const bypass = bypassAirTopic.createSystem({ sys: "SI", rng: () => 0.5 });
+  assertClose(bypass.m_m, bypass.m_o + bypass.m_r, "bypass-system mixed-air mass balance");
+  assertClose(bypass.m_m * bypass.h_m, bypass.m_o * bypass.h_o + bypass.m_r * bypass.h_r, "bypass-system mixed-air enthalpy balance");
+  assertClose(bypass.CF, 1 - bypass.BF, "contact factor definition");
+  assertClose(bypass.BF, (bypass.h_s - bypass.h_adp) / (bypass.h_m - bypass.h_adp), "enthalpy bypass factor");
+  assertClose(bypass.BF, (bypass.t_s - bypass.t_adp) / (bypass.t_m - bypass.t_adp), "temperature bypass factor");
+  assertClose(bypass.q_c, bypass.m_m * (bypass.h_m - bypass.h_s), "bypass-system cooling load");
+  assertClose(bypass.q_rh, bypass.m_m * bypass.c_pa * (bypass.t_rh - bypass.t_s), "reheater sensible heat");
+  assertClose(bypass.q_rh, bypass.m_m * (bypass.h_rh - bypass.h_s), "reheater enthalpy balance");
 });
 
 const HVAC_AIR_HANDLING_TYPESCRIPT = [
