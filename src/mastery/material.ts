@@ -10,6 +10,7 @@ const SEP = "\u0000";
 export interface MaterialEquation {
   readonly id?: string;
   readonly masteryId?: string;
+  readonly eqId?: string;
   readonly mastery?: boolean;
   readonly complexity?: number;
   readonly baseFormula?: string;
@@ -53,7 +54,10 @@ export interface ProjectedTopic {
   readonly id: string;
   readonly equations: readonly ProjectedEquation[];
 }
-interface ConfiguredMaterialModel extends MaterialScale {
+interface ConfiguredMaterialModel {
+  materialMass: number;
+  materialCount: number;
+  meanComplexity: number;
   readonly complexityByKey: Map<string, number>;
   readonly masteryKeyById: Map<string, string>;
   readonly knownMasteryKeys: Set<string>;
@@ -157,7 +161,6 @@ export function buildEquationMaterialProjection(topics: readonly MaterialTopic[]
           : family.complexity / family.contexts.size;
         const admission = equation.id ? topic.equationAdmissions?.[equation.id] || null : null;
         return Object.freeze({
-          ...equation,
           id: equation.id,
           masteryId: key || undefined,
           name: equation.name || equation.id || "Unnamed formula",
@@ -246,7 +249,7 @@ export function resolveMasteryKey(value: string | null | undefined): string | nu
 export function isMasteryEligible(value: string | MaterialEquation | null | undefined): boolean {
   const raw = typeof value === "string"
     ? value
-    : (value?.masteryId || value?.id || null);
+    : (value?.masteryId || value?.eqId || value?.id || null);
   if (!raw) return false;
   const key = resolveMasteryKey(raw);
   if (value && typeof value === "object" && value.mastery === false &&
