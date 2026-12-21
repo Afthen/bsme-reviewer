@@ -28,7 +28,7 @@ import type { VariableDatabase as AlgebraVariableDatabase } from "../cas/algebra
 import type { EquationEntityLike } from "./equation.js";
 import type { GeneratedProblem, ProblemStep, ProblemSystem, ProblemTopic } from "./problem_types.js";
 
-type DynamicRecord = Record<string, any>;
+type DynamicRecord = Record<string, unknown>;
 type VariableMetadata = DynamicRecord & {
   unit?: string;
   dimension?: string | null;
@@ -36,7 +36,7 @@ type VariableMetadata = DynamicRecord & {
   isInteger?: boolean;
   isConstant?: boolean;
   snap?: boolean;
-  domain?: { integer?: boolean; [key: string]: any };
+  domain?: { integer?: boolean; [key: string]: unknown };
 };
 type VariableDatabase = AlgebraVariableDatabase;
 type RelationRecord = EquationEntityLike & DynamicRecord;
