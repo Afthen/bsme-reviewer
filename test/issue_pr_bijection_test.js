@@ -20,7 +20,7 @@ test("accepts a strict one-to-one open issue and PR mapping", () => {
 
 test("rejects orphan issues, orphan PRs, duplicate ownership, and multiple closing references", () => {
   const report = validateIssuePrBijection({
-    issues: [{ number: 10, state: "open" }, { number: 11, state: "open" }, { number: 12, state: "open" }],
+    issues: [{ number: 10, state: "open" }, { number: 11, state: "open" }, { number: 12, state: "open" }, { number: 13, state: "open" }],
     pullRequests: [
       { number: 20, state: "open", body: "Closes #10 and closes #11" },
       { number: 21, state: "open", body: "Closes #10" },
