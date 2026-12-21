@@ -212,7 +212,7 @@ test("Pages deployment is gated by exact successful main CI and strict TypeScrip
   assert.match(workflow, /workflow_run:/);
   assert.match(workflow, /workflows:\s*\n\s*- BSME Reviewer Tests/);
   assert.match(workflow, /head_branch == 'main'/);
-  assert.match(workflow, /workflow\.run\.conclusion == 'success'/);
+  assert.match(workflow, /workflow_run\\.conclusion == 'success'/);
   assert.match(workflow, /workflow_dispatch:/);
   assert.match(workflow, /github\.actor == github\.repository_owner/);
   assert.match(workflow, /WORKFLOW_SHA:/);
