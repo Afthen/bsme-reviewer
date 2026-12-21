@@ -250,9 +250,24 @@ test("request schema and trusted task registry expose the same fixed profiles", 
 
 
 test("workspace file budget counts actual changed paths, not the full output allowlist", () => {
-  const allowedOutputs = Array.from({ length: 83 }, (_, index) => "src/generated/output-" + index + ".js");
-  assert.equal(allowedOutputs.length, 83);
-  assert.equal(executor.validatePatchBudget(["src/ui/curriculum_explorer_view.js"], 1), true);
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "bsme-workspace-output-budget-"));
+  const output = path.join(root, "output");
+  fs.mkdirSync(output);
+  try {
+    execFileSync("git", ["init"], { cwd: root, stdio: "ignore" });
+    execFileSync("git", ["config", "user.name", "Workspace Test"], { cwd: root });
+    execFileSync("git", ["config", "user.email", "workspace@example.invalid"], { cwd: root });
+    fs.mkdirSync(path.join(root, "src/generated"), { recursive: true });
+    const outputPaths = Array.from({ length: 83 }, (_, index) => "src/generated/output-" + index + ".js");
+    for (const outputPath of outputPaths) fs.writeFileSync(path.join(root, outputPath), "export const value = 0;\\n");
+    execFileSync("git", ["add", "-A"], { cwd: root });
+    execFileSync("git", ["commit", "-m", "base"], { cwd: root, stdio: "ignore" });
+    fs.writeFileSync(path.join(root, outputPaths[0]), "export const value = 1;\\n");
+    const result = executor.collectPatch(root, output, [], outputPaths, 1);
+    assert.deepEqual(result.changedPaths, [outputPaths[0]]);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
   assert.throws(() => executor.validatePatchBudget([
     "src/ui/curriculum_explorer_view.js",
     "tests/agent-workspace-roundtrip.fixture.json"
