@@ -1,0 +1,2472 @@
+{
+  "schemaVersion": 1,
+  "title": "Philippine BSME curriculum and MELE coverage catalog",
+  "scope": {
+    "purpose": "Shared classification and curriculum-to-licensure crosswalk for BSME Reviewer.",
+    "nonClaims": [
+      "Not a complete institutional curriculum for every Philippine HEI; CHED sample curriculum and elective slots allow institutional variation.",
+      "Not a claim that every catalog entry has lessons, questions, or validated assessments.",
+      "CHED academic courses and PRC licensure examination groups are distinct structures.",
+      "Supplemental foundations and external assessment banks are explicitly distinguished from official CHED/PRC requirements.",
+      "Prerequisite edges are a proposed learning sequence for the reviewer, not a substitute for official CHED course prerequisites or an HEI's approved curriculum."
+    ]
+  },
+  "sources": [
+    {
+      "id": "ched-cmo-97-2017",
+      "authority": "CHED",
+      "title": "CHED Memorandum Order No. 97, s. 2017 — PSG for the BS Mechanical Engineering Program",
+      "url": "https://legacy.ched.gov.ph/wp-content/uploads/2018/08/CMO-97-s.-2017-BS-Mechanical-Engineering-program.pdf",
+      "sections": [
+        "Article V, Section 10 (Curriculum Description)",
+        "Article V, Section 11 (Sample Curriculum)",
+        "Suggested Elective Courses"
+      ],
+      "notes": "Sample curriculum/course groups; HEIs may use institutional variations and electives."
+    },
+    {
+      "id": "prc-resolution-57-2013",
+      "authority": "PRC Board of Mechanical Engineering",
+      "title": "Resolution No. 57, s. 2013 — Tables of Specifications for the Registered Mechanical Engineer Licensure Examination",
+      "url": "https://www.prc.gov.ph/sites/default/files/Board%20of%20Mechanical%20Engineering%20-%20Syllabi_0.pdf",
+      "sections": [
+        "Annex A-3: Mathematics, Engineering Economics and Basic Engineering Sciences (35%)",
+        "Annex A-3: Machine Design, Materials and Shop Practice (30%)",
+        "Annex A-3: Power Plant Engineering (35%)"
+      ],
+      "notes": "Official PRC Board TOS currently identified by PRC as the ongoing TOS; retain source revision metadata and revalidate if PRC issues a replacement."
+    }
+  ],
+  "curriculum": {
+    "sourceId": "ched-cmo-97-2017",
+    "groups": [
+      {
+        "id": "mathematics",
+        "title": "Mathematics",
+        "sourceStatus": "ched-sample-core",
+        "programSection": "technical"
+      },
+      {
+        "id": "physical-natural-sciences",
+        "title": "Physical and Natural Sciences",
+        "sourceStatus": "ched-sample-core",
+        "programSection": "technical"
+      },
+      {
+        "id": "basic-engineering-sciences",
+        "title": "Basic Engineering Sciences",
+        "sourceStatus": "ched-sample-core",
+        "programSection": "technical"
+      },
+      {
+        "id": "allied",
+        "title": "Allied Courses",
+        "sourceStatus": "ched-sample-core",
+        "programSection": "technical"
+      },
+      {
+        "id": "fundamental-me",
+        "title": "Fundamental Mechanical Engineering Courses",
+        "sourceStatus": "ched-sample-core",
+        "programSection": "technical"
+      },
+      {
+        "id": "professional-me",
+        "title": "Professional Mechanical Engineering Courses",
+        "sourceStatus": "ched-sample-core",
+        "programSection": "technical"
+      },
+      {
+        "id": "technical-electives",
+        "title": "Technical Electives",
+        "sourceStatus": "ched-elective-slots",
+        "programSection": "technical"
+      },
+      {
+        "id": "supplemental",
+        "title": "Supplemental / External Assessment",
+        "sourceStatus": "repository-supplemental",
+        "programSection": "supplemental"
+      },
+      {
+        "id": "general-education",
+        "title": "General Education Courses",
+        "sourceStatus": "ched-sample-nontechnical",
+        "programSection": "nontechnical"
+      },
+      {
+        "id": "pe-nstp",
+        "title": "Physical Education and National Service Training Program",
+        "sourceStatus": "ched-sample-nontechnical",
+        "programSection": "nontechnical"
+      }
+    ],
+    "courses": [
+      {
+        "id": "calculus-1",
+        "title": "Calculus 1",
+        "groupId": "mathematics",
+        "sourceStatus": "ched-sample-curriculum-course",
+        "prerequisiteIds": [],
+        "units": 3,
+        "prerequisiteStatus": "not-specified-in-this-catalog"
+      },
+      {
+        "id": "calculus-2",
+        "title": "Calculus 2",
+        "groupId": "mathematics",
+        "sourceStatus": "ched-sample-curriculum-course",
+        "prerequisiteIds": [
+          "calculus-1"
+        ],
+        "units": 3,
+        "prerequisiteStatus": "reviewer-recommended"
+      },
+      {
+        "id": "differential-equations",
+        "title": "Differential Equations",
+        "groupId": "mathematics",
+        "sourceStatus": "ched-sample-curriculum-course",
+        "prerequisiteIds": [
+          "calculus-2"
+        ],
+        "units": 3,
+        "prerequisiteStatus": "reviewer-recommended"
+      },
+      {
+        "id": "engineering-data-analysis",
+        "title": "Engineering Data Analysis",
+        "groupId": "mathematics",
+        "sourceStatus": "ched-sample-curriculum-course",
+        "prerequisiteIds": [
+          "calculus-2"
+        ],
+        "units": 3,
+        "prerequisiteStatus": "reviewer-recommended"
+      },
+      {
+        "id": "chemistry-for-engineers",
+        "title": "Chemistry for Engineers",
+        "groupId": "physical-natural-sciences",
+        "sourceStatus": "ched-sample-curriculum-course",
+        "prerequisiteIds": [],
+        "units": 4,
+        "prerequisiteStatus": "not-specified-in-this-catalog"
+      },
+      {
+        "id": "physics-for-engineers",
+        "title": "Physics for Engineers",
+        "groupId": "physical-natural-sciences",
+        "sourceStatus": "ched-sample-curriculum-course",
+        "prerequisiteIds": [],
+        "units": 4,
+        "prerequisiteStatus": "not-specified-in-this-catalog"
+      },
+      {
+        "id": "engineering-drawing",
+        "title": "Engineering Drawing",
+        "groupId": "basic-engineering-sciences",
+        "sourceStatus": "ched-sample-curriculum-course",
+        "prerequisiteIds": [],
+        "units": 1,
+        "prerequisiteStatus": "not-specified-in-this-catalog"
+      },
+      {
+        "id": "computer-aided-drafting",
+        "title": "Computer-Aided Drafting",
+        "groupId": "basic-engineering-sciences",
+        "sourceStatus": "ched-sample-curriculum-course",
+        "prerequisiteIds": [],
+        "units": 1,
+        "prerequisiteStatus": "not-specified-in-this-catalog"
+      },
+      {
+        "id": "computer-fundamentals-programming",
+        "title": "Computer Fundamentals & Programming",
+        "groupId": "basic-engineering-sciences",
+        "sourceStatus": "ched-sample-curriculum-course",
+        "prerequisiteIds": [],
+        "units": 1,
+        "prerequisiteStatus": "not-specified-in-this-catalog"
+      },
+      {
+        "id": "statics-rigid-bodies",
+        "title": "Statics of Rigid Bodies",
+        "groupId": "basic-engineering-sciences",
+        "sourceStatus": "ched-sample-curriculum-course",
+        "prerequisiteIds": [],
+        "units": 3,
+        "prerequisiteStatus": "not-specified-in-this-catalog"
+      },
+      {
+        "id": "dynamics-rigid-bodies",
+        "title": "Dynamics of Rigid Bodies",
+        "groupId": "basic-engineering-sciences",
+        "sourceStatus": "ched-sample-curriculum-course",
+        "prerequisiteIds": [
+          "statics-rigid-bodies"
+        ],
+        "units": 2,
+        "prerequisiteStatus": "reviewer-recommended"
+      },
+      {
+        "id": "mechanics-deformable-bodies",
+        "title": "Mechanics of Deformable Bodies",
+        "groupId": "basic-engineering-sciences",
+        "sourceStatus": "ched-sample-curriculum-course",
+        "prerequisiteIds": [
+          "statics-rigid-bodies"
+        ],
+        "units": 3,
+        "prerequisiteStatus": "reviewer-recommended"
+      },
+      {
+        "id": "engineering-economics",
+        "title": "Engineering Economics",
+        "groupId": "basic-engineering-sciences",
+        "sourceStatus": "ched-sample-curriculum-course",
+        "prerequisiteIds": [],
+        "units": 3,
+        "prerequisiteStatus": "not-specified-in-this-catalog"
+      },
+      {
+        "id": "engineering-management",
+        "title": "Engineering Management",
+        "groupId": "basic-engineering-sciences",
+        "sourceStatus": "ched-sample-curriculum-course",
+        "prerequisiteIds": [],
+        "units": 2,
+        "prerequisiteStatus": "not-specified-in-this-catalog"
+      },
+      {
+        "id": "basic-electrical-engineering",
+        "title": "Basic Electrical Engineering",
+        "groupId": "allied",
+        "sourceStatus": "ched-sample-curriculum-course",
+        "prerequisiteIds": [],
+        "units": 3,
+        "prerequisiteStatus": "not-specified-in-this-catalog"
+      },
+      {
+        "id": "basic-electronics",
+        "title": "Basic Electronics",
+        "groupId": "allied",
+        "sourceStatus": "ched-sample-curriculum-course",
+        "prerequisiteIds": [],
+        "units": 3,
+        "prerequisiteStatus": "not-specified-in-this-catalog"
+      },
+      {
+        "id": "dc-ac-machinery",
+        "title": "DC and AC Machinery",
+        "groupId": "allied",
+        "sourceStatus": "ched-sample-curriculum-course",
+        "prerequisiteIds": [
+          "basic-electrical-engineering"
+        ],
+        "units": 3,
+        "prerequisiteStatus": "reviewer-recommended"
+      },
+      {
+        "id": "technopreneurship",
+        "title": "Technopreneurship 101",
+        "groupId": "basic-engineering-sciences",
+        "sourceStatus": "ched-sample-curriculum-course",
+        "prerequisiteIds": [],
+        "units": 3,
+        "prerequisiteStatus": "not-specified-in-this-catalog"
+      },
+      {
+        "id": "me-orientation",
+        "title": "Mechanical Engineering Orientation",
+        "groupId": "fundamental-me",
+        "sourceStatus": "ched-sample-curriculum-course",
+        "prerequisiteIds": [],
+        "units": 1,
+        "prerequisiteStatus": "not-specified-in-this-catalog"
+      },
+      {
+        "id": "workshop-theory-practice",
+        "title": "Workshop Theory and Practice",
+        "groupId": "fundamental-me",
+        "sourceStatus": "ched-sample-curriculum-course",
+        "prerequisiteIds": [],
+        "units": 1,
+        "prerequisiteStatus": "not-specified-in-this-catalog"
+      },
+      {
+        "id": "machine-shop-theory",
+        "title": "Machine Shop Theory",
+        "groupId": "fundamental-me",
+        "sourceStatus": "ched-sample-curriculum-course",
+        "prerequisiteIds": [],
+        "units": 2,
+        "prerequisiteStatus": "not-specified-in-this-catalog"
+      },
+      {
+        "id": "thermodynamics-1",
+        "title": "Thermodynamics 1",
+        "groupId": "fundamental-me",
+        "sourceStatus": "ched-sample-curriculum-course",
+        "prerequisiteIds": [],
+        "units": 3,
+        "prerequisiteStatus": "not-specified-in-this-catalog"
+      },
+      {
+        "id": "thermodynamics-2",
+        "title": "Thermodynamics 2",
+        "groupId": "fundamental-me",
+        "sourceStatus": "ched-sample-curriculum-course",
+        "prerequisiteIds": [
+          "thermodynamics-1"
+        ],
+        "units": 3,
+        "prerequisiteStatus": "reviewer-recommended"
+      },
+      {
+        "id": "advanced-mathematics-me",
+        "title": "Advanced Mathematics for ME",
+        "groupId": "fundamental-me",
+        "sourceStatus": "ched-sample-curriculum-course",
+        "prerequisiteIds": [],
+        "units": 3,
+        "prerequisiteStatus": "not-specified-in-this-catalog"
+      },
+      {
+        "id": "heat-transfer",
+        "title": "Heat Transfer",
+        "groupId": "fundamental-me",
+        "sourceStatus": "ched-sample-curriculum-course",
+        "prerequisiteIds": [
+          "thermodynamics-1",
+          "calculus-2"
+        ],
+        "units": 2,
+        "prerequisiteStatus": "reviewer-recommended"
+      },
+      {
+        "id": "fluid-mechanics",
+        "title": "Fluid Mechanics",
+        "groupId": "fundamental-me",
+        "sourceStatus": "ched-sample-curriculum-course",
+        "prerequisiteIds": [
+          "calculus-1",
+          "physics-for-engineers"
+        ],
+        "units": 3,
+        "prerequisiteStatus": "reviewer-recommended"
+      },
+      {
+        "id": "vibration-engineering",
+        "title": "Vibration Engineering",
+        "groupId": "fundamental-me",
+        "sourceStatus": "ched-sample-curriculum-course",
+        "prerequisiteIds": [
+          "dynamics-rigid-bodies",
+          "differential-equations"
+        ],
+        "units": 2,
+        "prerequisiteStatus": "reviewer-recommended"
+      },
+      {
+        "id": "machine-elements",
+        "title": "Machine Elements",
+        "groupId": "fundamental-me",
+        "sourceStatus": "ched-sample-curriculum-course",
+        "prerequisiteIds": [
+          "mechanics-deformable-bodies",
+          "dynamics-rigid-bodies"
+        ],
+        "units": 3,
+        "prerequisiteStatus": "reviewer-recommended"
+      },
+      {
+        "id": "methods-research-me",
+        "title": "Methods of Research for ME",
+        "groupId": "fundamental-me",
+        "sourceStatus": "ched-sample-curriculum-course",
+        "prerequisiteIds": [],
+        "units": 1,
+        "prerequisiteStatus": "not-specified-in-this-catalog"
+      },
+      {
+        "id": "refrigeration-systems",
+        "title": "Refrigeration Systems",
+        "groupId": "fundamental-me",
+        "sourceStatus": "ched-sample-curriculum-course",
+        "prerequisiteIds": [
+          "thermodynamics-2",
+          "fluid-mechanics"
+        ],
+        "units": 3,
+        "prerequisiteStatus": "reviewer-recommended"
+      },
+      {
+        "id": "airconditioning-ventilation-systems",
+        "title": "Airconditioning and Ventilation Systems",
+        "groupId": "fundamental-me",
+        "sourceStatus": "ched-sample-curriculum-course",
+        "prerequisiteIds": [
+          "thermodynamics-2",
+          "fluid-mechanics",
+          "heat-transfer"
+        ],
+        "units": 3,
+        "prerequisiteStatus": "reviewer-recommended"
+      },
+      {
+        "id": "fluid-machineries",
+        "title": "Fluid Machineries",
+        "groupId": "fundamental-me",
+        "sourceStatus": "ched-sample-curriculum-course",
+        "prerequisiteIds": [
+          "fluid-mechanics"
+        ],
+        "units": 3,
+        "prerequisiteStatus": "reviewer-recommended"
+      },
+      {
+        "id": "combustion-engineering",
+        "title": "Combustion Engineering",
+        "groupId": "fundamental-me",
+        "sourceStatus": "ched-sample-curriculum-course",
+        "prerequisiteIds": [
+          "thermodynamics-1"
+        ],
+        "units": 2,
+        "prerequisiteStatus": "reviewer-recommended"
+      },
+      {
+        "id": "materials-science-engineering-me",
+        "title": "Materials Science and Engineering for ME",
+        "groupId": "fundamental-me",
+        "sourceStatus": "ched-sample-curriculum-course",
+        "prerequisiteIds": [],
+        "units": 3,
+        "prerequisiteStatus": "not-specified-in-this-catalog"
+      },
+      {
+        "id": "computer-applications-me",
+        "title": "Computer Applications for ME",
+        "groupId": "fundamental-me",
+        "sourceStatus": "ched-sample-curriculum-course",
+        "prerequisiteIds": [],
+        "units": 1,
+        "prerequisiteStatus": "not-specified-in-this-catalog"
+      },
+      {
+        "id": "me-laboratory-1",
+        "title": "ME Laboratory 1",
+        "groupId": "fundamental-me",
+        "sourceStatus": "ched-sample-curriculum-course",
+        "prerequisiteIds": [],
+        "units": 1,
+        "prerequisiteStatus": "not-specified-in-this-catalog"
+      },
+      {
+        "id": "me-laboratory-2",
+        "title": "ME Laboratory 2",
+        "groupId": "fundamental-me",
+        "sourceStatus": "ched-sample-curriculum-course",
+        "prerequisiteIds": [
+          "me-laboratory-1"
+        ],
+        "units": 2,
+        "prerequisiteStatus": "reviewer-recommended"
+      },
+      {
+        "id": "control-engineering",
+        "title": "Control Engineering",
+        "groupId": "fundamental-me",
+        "sourceStatus": "ched-sample-curriculum-course",
+        "prerequisiteIds": [
+          "differential-equations",
+          "basic-electronics"
+        ],
+        "units": 3,
+        "prerequisiteStatus": "reviewer-recommended"
+      },
+      {
+        "id": "manufacturing-industrial-processes",
+        "title": "Manufacturing and Industrial Processes with Plant Visits",
+        "groupId": "fundamental-me",
+        "sourceStatus": "ched-sample-curriculum-course",
+        "prerequisiteIds": [],
+        "units": 2,
+        "prerequisiteStatus": "not-specified-in-this-catalog"
+      },
+      {
+        "id": "basic-occupational-safety-health",
+        "title": "Basic Occupational Safety and Health",
+        "groupId": "fundamental-me",
+        "sourceStatus": "ched-sample-curriculum-course",
+        "prerequisiteIds": [],
+        "units": 3,
+        "prerequisiteStatus": "not-specified-in-this-catalog"
+      },
+      {
+        "id": "me-project-study-1",
+        "title": "ME Project Study 1",
+        "groupId": "professional-me",
+        "sourceStatus": "ched-sample-curriculum-course",
+        "prerequisiteIds": [],
+        "units": 1,
+        "prerequisiteStatus": "not-specified-in-this-catalog"
+      },
+      {
+        "id": "me-project-study-2",
+        "title": "ME Project Study 2",
+        "groupId": "professional-me",
+        "sourceStatus": "ched-sample-curriculum-course",
+        "prerequisiteIds": [],
+        "units": 1,
+        "prerequisiteStatus": "not-specified-in-this-catalog"
+      },
+      {
+        "id": "machine-design-1",
+        "title": "Machine Design 1",
+        "groupId": "professional-me",
+        "sourceStatus": "ched-sample-curriculum-course",
+        "prerequisiteIds": [
+          "machine-elements",
+          "mechanics-deformable-bodies"
+        ],
+        "units": 3,
+        "prerequisiteStatus": "reviewer-recommended"
+      },
+      {
+        "id": "machine-design-2",
+        "title": "Machine Design 2",
+        "groupId": "professional-me",
+        "sourceStatus": "ched-sample-curriculum-course",
+        "prerequisiteIds": [
+          "machine-design-1"
+        ],
+        "units": 3,
+        "prerequisiteStatus": "reviewer-recommended"
+      },
+      {
+        "id": "industrial-plant-engineering",
+        "title": "Industrial Plant Engineering",
+        "groupId": "professional-me",
+        "sourceStatus": "ched-sample-curriculum-course",
+        "prerequisiteIds": [
+          "engineering-economics",
+          "engineering-management",
+          "manufacturing-industrial-processes"
+        ],
+        "units": 4,
+        "prerequisiteStatus": "reviewer-recommended"
+      },
+      {
+        "id": "power-plant-design-renewable-energy",
+        "title": "Power Plant Design with Renewable Energy",
+        "groupId": "professional-me",
+        "sourceStatus": "ched-sample-curriculum-course",
+        "prerequisiteIds": [
+          "thermodynamics-2",
+          "heat-transfer",
+          "fluid-machineries",
+          "combustion-engineering"
+        ],
+        "units": 4,
+        "prerequisiteStatus": "reviewer-recommended"
+      },
+      {
+        "id": "me-laboratory-3",
+        "title": "ME Laboratory 3",
+        "groupId": "professional-me",
+        "sourceStatus": "ched-sample-curriculum-course",
+        "prerequisiteIds": [
+          "me-laboratory-2"
+        ],
+        "units": 2,
+        "prerequisiteStatus": "reviewer-recommended"
+      },
+      {
+        "id": "me-laws-ethics-codes-standards",
+        "title": "ME Laws, Ethics, Codes and Standards",
+        "groupId": "professional-me",
+        "sourceStatus": "ched-sample-curriculum-course",
+        "prerequisiteIds": [],
+        "units": 2,
+        "prerequisiteStatus": "not-specified-in-this-catalog"
+      },
+      {
+        "id": "supplemental-general-education",
+        "title": "Supplemental General-Education Assessment (not a BSME technical course)",
+        "groupId": "supplemental",
+        "sourceStatus": "supplemental-not-ched-core",
+        "prerequisiteIds": [],
+        "units": 0,
+        "prerequisiteStatus": "not-specified-in-this-catalog"
+      },
+      {
+        "id": "purposive-communication",
+        "title": "Purposive Communication",
+        "groupId": "general-education",
+        "sourceStatus": "ched-sample-nontechnical-course",
+        "prerequisiteIds": [],
+        "units": 3,
+        "prerequisiteStatus": "not-specified-in-this-catalog"
+      },
+      {
+        "id": "mathematics-modern-world",
+        "title": "Mathematics in the Modern World",
+        "groupId": "general-education",
+        "sourceStatus": "ched-sample-nontechnical-course",
+        "prerequisiteIds": [],
+        "units": 3,
+        "prerequisiteStatus": "not-specified-in-this-catalog"
+      },
+      {
+        "id": "life-works-rizal",
+        "title": "Life and Works of Rizal",
+        "groupId": "general-education",
+        "sourceStatus": "ched-sample-nontechnical-course",
+        "prerequisiteIds": [],
+        "units": 3,
+        "prerequisiteStatus": "not-specified-in-this-catalog"
+      },
+      {
+        "id": "understanding-self",
+        "title": "Understanding the Self",
+        "groupId": "general-education",
+        "sourceStatus": "ched-sample-nontechnical-course",
+        "prerequisiteIds": [],
+        "units": 3,
+        "prerequisiteStatus": "not-specified-in-this-catalog"
+      },
+      {
+        "id": "arts-appreciation",
+        "title": "Art Appreciation",
+        "groupId": "general-education",
+        "sourceStatus": "ched-sample-nontechnical-course",
+        "prerequisiteIds": [],
+        "units": 3,
+        "prerequisiteStatus": "not-specified-in-this-catalog"
+      },
+      {
+        "id": "ethics-general-education",
+        "title": "Ethics",
+        "groupId": "general-education",
+        "sourceStatus": "ched-sample-nontechnical-course",
+        "prerequisiteIds": [],
+        "units": 3,
+        "prerequisiteStatus": "not-specified-in-this-catalog"
+      },
+      {
+        "id": "readings-philippine-history",
+        "title": "Readings in Philippine History",
+        "groupId": "general-education",
+        "sourceStatus": "ched-sample-nontechnical-course",
+        "prerequisiteIds": [],
+        "units": 3,
+        "prerequisiteStatus": "not-specified-in-this-catalog"
+      },
+      {
+        "id": "contemporary-world",
+        "title": "The Contemporary World",
+        "groupId": "general-education",
+        "sourceStatus": "ched-sample-nontechnical-course",
+        "prerequisiteIds": [],
+        "units": 3,
+        "prerequisiteStatus": "not-specified-in-this-catalog"
+      },
+      {
+        "id": "science-technology-society",
+        "title": "Science, Technology and Society",
+        "groupId": "general-education",
+        "sourceStatus": "ched-sample-nontechnical-course",
+        "prerequisiteIds": [],
+        "units": 3,
+        "prerequisiteStatus": "not-specified-in-this-catalog"
+      },
+      {
+        "id": "ge-elective-1",
+        "title": "General Education Elective 1",
+        "groupId": "general-education",
+        "sourceStatus": "ched-sample-nontechnical-course",
+        "prerequisiteIds": [],
+        "units": 3,
+        "prerequisiteStatus": "not-specified-in-this-catalog"
+      },
+      {
+        "id": "ge-elective-2",
+        "title": "General Education Elective 2",
+        "groupId": "general-education",
+        "sourceStatus": "ched-sample-nontechnical-course",
+        "prerequisiteIds": [],
+        "units": 3,
+        "prerequisiteStatus": "not-specified-in-this-catalog"
+      },
+      {
+        "id": "ge-elective-3",
+        "title": "General Education Elective 3",
+        "groupId": "general-education",
+        "sourceStatus": "ched-sample-nontechnical-course",
+        "prerequisiteIds": [],
+        "units": 3,
+        "prerequisiteStatus": "not-specified-in-this-catalog"
+      },
+      {
+        "id": "physical-education-1",
+        "title": "Physical Education 1",
+        "groupId": "pe-nstp",
+        "sourceStatus": "ched-sample-nontechnical-course",
+        "prerequisiteIds": [],
+        "units": 2,
+        "prerequisiteStatus": "not-specified-in-this-catalog"
+      },
+      {
+        "id": "physical-education-2",
+        "title": "Physical Education 2",
+        "groupId": "pe-nstp",
+        "sourceStatus": "ched-sample-nontechnical-course",
+        "prerequisiteIds": [],
+        "units": 2,
+        "prerequisiteStatus": "not-specified-in-this-catalog"
+      },
+      {
+        "id": "physical-education-3",
+        "title": "Physical Education 3",
+        "groupId": "pe-nstp",
+        "sourceStatus": "ched-sample-nontechnical-course",
+        "prerequisiteIds": [],
+        "units": 2,
+        "prerequisiteStatus": "not-specified-in-this-catalog"
+      },
+      {
+        "id": "physical-education-4",
+        "title": "Physical Education 4",
+        "groupId": "pe-nstp",
+        "sourceStatus": "ched-sample-nontechnical-course",
+        "prerequisiteIds": [],
+        "units": 2,
+        "prerequisiteStatus": "not-specified-in-this-catalog"
+      },
+      {
+        "id": "nstp-1",
+        "title": "National Service Training Program 1",
+        "groupId": "pe-nstp",
+        "sourceStatus": "ched-sample-nontechnical-course",
+        "prerequisiteIds": [],
+        "units": 3,
+        "prerequisiteStatus": "not-specified-in-this-catalog"
+      },
+      {
+        "id": "nstp-2",
+        "title": "National Service Training Program 2",
+        "groupId": "pe-nstp",
+        "sourceStatus": "ched-sample-nontechnical-course",
+        "prerequisiteIds": [],
+        "units": 3,
+        "prerequisiteStatus": "not-specified-in-this-catalog"
+      },
+      {
+        "id": "me-electives",
+        "title": "ME Electives",
+        "groupId": "technical-electives",
+        "sourceStatus": "ched-sample-curriculum-course",
+        "prerequisiteIds": [],
+        "units": 4,
+        "prerequisiteStatus": "not-specified-in-this-catalog"
+      }
+    ],
+    "foundationalSupplement": [
+      {
+        "id": "algebra",
+        "title": "Algebra",
+        "classification": "supplemental-foundation",
+        "notes": "Useful prerequisite or supporting coverage; not asserted as a separately named CHED CMO 97 sample course or PRC TOS examination group."
+      },
+      {
+        "id": "advanced-algebra",
+        "title": "Advanced Algebra",
+        "classification": "supplemental-foundation",
+        "notes": "Useful prerequisite or supporting coverage; not asserted as a separately named CHED CMO 97 sample course or PRC TOS examination group."
+      },
+      {
+        "id": "plane-trigonometry",
+        "title": "Plane Trigonometry",
+        "classification": "supplemental-foundation",
+        "notes": "Useful prerequisite or supporting coverage; not asserted as a separately named CHED CMO 97 sample course or PRC TOS examination group."
+      },
+      {
+        "id": "spherical-trigonometry",
+        "title": "Spherical Trigonometry",
+        "classification": "supplemental-foundation",
+        "notes": "Useful prerequisite or supporting coverage; not asserted as a separately named CHED CMO 97 sample course or PRC TOS examination group."
+      },
+      {
+        "id": "plane-solid-geometry",
+        "title": "Plane and Solid Geometry",
+        "classification": "supplemental-foundation",
+        "notes": "Useful prerequisite or supporting coverage; not asserted as a separately named CHED CMO 97 sample course or PRC TOS examination group."
+      },
+      {
+        "id": "analytic-geometry",
+        "title": "Analytic Geometry",
+        "classification": "supplemental-foundation",
+        "notes": "Useful prerequisite or supporting coverage; not asserted as a separately named CHED CMO 97 sample course or PRC TOS examination group."
+      },
+      {
+        "id": "differential-calculus",
+        "title": "Differential Calculus",
+        "classification": "supplemental-foundation",
+        "notes": "Useful prerequisite or supporting coverage; not asserted as a separately named CHED CMO 97 sample course or PRC TOS examination group."
+      },
+      {
+        "id": "integral-calculus",
+        "title": "Integral Calculus",
+        "classification": "supplemental-foundation",
+        "notes": "Useful prerequisite or supporting coverage; not asserted as a separately named CHED CMO 97 sample course or PRC TOS examination group."
+      },
+      {
+        "id": "statistics-probability",
+        "title": "Statistics and Probability",
+        "classification": "supplemental-foundation",
+        "notes": "Useful prerequisite or supporting coverage; not asserted as a separately named CHED CMO 97 sample course or PRC TOS examination group."
+      },
+      {
+        "id": "vector-analysis",
+        "title": "Vector Analysis",
+        "classification": "supplemental-foundation",
+        "notes": "Useful prerequisite or supporting coverage; not asserted as a separately named CHED CMO 97 sample course or PRC TOS examination group."
+      },
+      {
+        "id": "linear-algebra",
+        "title": "Linear Algebra",
+        "classification": "supplemental-foundation",
+        "notes": "Useful prerequisite or supporting coverage; not asserted as a separately named CHED CMO 97 sample course or PRC TOS examination group."
+      },
+      {
+        "id": "complex-numbers",
+        "title": "Complex Numbers",
+        "classification": "supplemental-foundation",
+        "notes": "Useful prerequisite or supporting coverage; not asserted as a separately named CHED CMO 97 sample course or PRC TOS examination group."
+      },
+      {
+        "id": "numerical-methods",
+        "title": "Numerical Methods",
+        "classification": "supplemental-foundation",
+        "notes": "Useful prerequisite or supporting coverage; not asserted as a separately named CHED CMO 97 sample course or PRC TOS examination group."
+      },
+      {
+        "id": "laplace-transforms",
+        "title": "Laplace Transforms",
+        "classification": "supplemental-foundation",
+        "notes": "Useful prerequisite or supporting coverage; not asserted as a separately named CHED CMO 97 sample course or PRC TOS examination group."
+      },
+      {
+        "id": "fourier-series",
+        "title": "Fourier Series",
+        "classification": "supplemental-foundation",
+        "notes": "Useful prerequisite or supporting coverage; not asserted as a separately named CHED CMO 97 sample course or PRC TOS examination group."
+      },
+      {
+        "id": "vector-calculus",
+        "title": "Vector Calculus",
+        "classification": "supplemental-foundation",
+        "notes": "Useful prerequisite or supporting coverage; not asserted as a separately named CHED CMO 97 sample course or PRC TOS examination group."
+      },
+      {
+        "id": "engineering-mathematics",
+        "title": "Engineering Mathematics",
+        "classification": "supplemental-foundation",
+        "notes": "Useful prerequisite or supporting coverage; not asserted as a separately named CHED CMO 97 sample course or PRC TOS examination group."
+      },
+      {
+        "id": "solid-mensuration",
+        "title": "Solid Mensuration",
+        "classification": "supplemental-foundation",
+        "notes": "Useful prerequisite or supporting coverage; not asserted as a separately named CHED CMO 97 sample course or PRC TOS examination group."
+      }
+    ],
+    "creditUnitSummary": {
+      "totalMinimumUnits": 172,
+      "technicalUnits": 122,
+      "nontechnicalUnits": 50,
+      "groupUnits": [
+        {
+          "groupId": "mathematics",
+          "units": 12
+        },
+        {
+          "groupId": "physical-natural-sciences",
+          "units": 8
+        },
+        {
+          "groupId": "basic-engineering-sciences",
+          "units": 19
+        },
+        {
+          "groupId": "allied",
+          "units": 9
+        },
+        {
+          "groupId": "fundamental-me",
+          "units": 50
+        },
+        {
+          "groupId": "professional-me",
+          "units": 20
+        },
+        {
+          "groupId": "technical-electives",
+          "units": 4
+        },
+        {
+          "groupId": "general-education",
+          "units": 36
+        },
+        {
+          "groupId": "pe-nstp",
+          "units": 14
+        },
+        {
+          "groupId": "supplemental",
+          "units": 0
+        }
+      ],
+      "notes": [
+        "The 172-unit values reproduce the CHED CMO 97 s. 2017 sample curriculum; they are not a universal term-by-term plan for every HEI.",
+        "The 4-unit ME Electives slot is a required curriculum allocation; the suggested elective subjects are choices, not additional required courses.",
+        "The 36 General Education units and 14 PE/NSTP units are non-technical curriculum components."
+      ]
+    },
+    "electiveOptions": [
+      {
+        "id": "mechatronics-engineering",
+        "title": "Mechatronics Engineering",
+        "options": [
+          "Mechatronics",
+          "Introduction to Robotics",
+          "Industrial Robots"
+        ]
+      },
+      {
+        "id": "automotive-engineering",
+        "title": "Automotive Engineering",
+        "options": [
+          "Automotive Control",
+          "Safety of Motor Vehicles",
+          "Engine Fuel Control Systems",
+          "Engine Emission and Control",
+          "Engine Friction and Lubrication"
+        ]
+      },
+      {
+        "id": "energy-engineering-management",
+        "title": "Energy Engineering and Management",
+        "options": [
+          "Nuclear Energy",
+          "Solar Energy and Wind Energy Utilization",
+          "Micro-hydro-electric Power",
+          "Energy Management in Buildings"
+        ]
+      },
+      {
+        "id": "computers-computational-science",
+        "title": "Computers and Computational Science",
+        "options": [
+          "Computer-Aided Design and Manufacturing",
+          "Finite Element Method",
+          "Computational Fluid Dynamics"
+        ]
+      },
+      {
+        "id": "hvacr",
+        "title": "Heating, Ventilating, Air-Conditioning and Refrigeration",
+        "options": [
+          "Design of Thermal Systems",
+          "Indoor Environmental Quality in Buildings",
+          "Design of Building Piping System and Air-Conditioning Ductworks"
+        ]
+      }
+    ],
+    "programChoices": [
+      "HEIs may offer Plant Visits or On-the-Job Training; OJT has a minimum of 240 hours.",
+      "The capstone design project may use Power Plant Design or Industrial Plant Design.",
+      "ME Project Study 1 and 2 may be utilized for a thesis course."
+    ],
+    "prerequisitePolicy": {
+      "basis": "reviewer-recommended-learning-sequence",
+      "statement": "The prerequisiteIds express a pedagogical dependency graph for navigation and sequencing. They are not asserted as the official course prerequisites in CHED Annex III or any specific HEI's curriculum.",
+      "officialReference": "CHED CMO No. 97, s. 2017, Annex III course specifications"
+    },
+    "integrativeScopes": [
+      {
+        "id": "mesl-bsme-integrative",
+        "title": "MESL / BSME Integrative",
+        "provenance": "owner-supplied-subject-scope",
+        "notes": "This preserves the MESL subject list supplied for BSME Integrative. It is a local integrative-study grouping, not an official CHED curriculum group or PRC examination subject.",
+        "foundationIds": [
+          "algebra",
+          "advanced-algebra",
+          "plane-trigonometry",
+          "spherical-trigonometry",
+          "plane-solid-geometry",
+          "statistics-probability",
+          "analytic-geometry",
+          "differential-calculus",
+          "integral-calculus",
+          "engineering-mathematics"
+        ],
+        "courseIds": [
+          "differential-equations",
+          "advanced-mathematics-me",
+          "statics-rigid-bodies",
+          "dynamics-rigid-bodies",
+          "mechanics-deformable-bodies",
+          "engineering-economics",
+          "me-laws-ethics-codes-standards"
+        ],
+        "professionalPracticeTopicIds": [
+          "philippine-mechanical-engineering-act",
+          "code-of-ethics-mechanical-engineers",
+          "obligations-and-contracts",
+          "mechanical-engineering-code"
+        ]
+      }
+    ]
+  },
+  "licensure": {
+    "sourceId": "prc-resolution-57-2013",
+    "examinationGroups": [
+      {
+        "id": "prc-mathematics-economics-basic-sciences",
+        "title": "Mathematics, Engineering Economics and Basic Engineering Sciences",
+        "weightPercent": 35,
+        "sourceId": "prc-resolution-57-2013",
+        "competencies": [
+          {
+            "id": "mathematics",
+            "title": "Mathematics",
+            "weightPercentWithinGroup": 24
+          },
+          {
+            "id": "analytic-geometry",
+            "title": "Analytic Geometry",
+            "weightPercentWithinGroup": 8
+          },
+          {
+            "id": "engineering-economics-me-law-code-ethics",
+            "title": "Engineering Economics, ME Law and Code of Ethics",
+            "weightPercentWithinGroup": 14
+          },
+          {
+            "id": "chemistry",
+            "title": "Chemistry",
+            "weightPercentWithinGroup": 8
+          },
+          {
+            "id": "physics",
+            "title": "Physics",
+            "weightPercentWithinGroup": 10
+          },
+          {
+            "id": "strength-of-materials",
+            "title": "Strength of Materials",
+            "weightPercentWithinGroup": 14
+          },
+          {
+            "id": "thermodynamics",
+            "title": "Thermodynamics",
+            "weightPercentWithinGroup": 12
+          },
+          {
+            "id": "fluid-mechanics",
+            "title": "Fluid Mechanics",
+            "weightPercentWithinGroup": 10
+          }
+        ],
+        "sourceTableTitle": "Mathematics, Engineering Economics and Basic Economics"
+      },
+      {
+        "id": "prc-machine-design-materials-shop-practice",
+        "title": "Machine Design, Materials and Shop Practice",
+        "weightPercent": 30,
+        "sourceId": "prc-resolution-57-2013",
+        "competencies": [
+          {
+            "id": "kinematics",
+            "title": "Kinematics"
+          },
+          {
+            "id": "machine-design",
+            "title": "Machine Design"
+          },
+          {
+            "id": "stress-analysis",
+            "title": "Stress Analysis"
+          },
+          {
+            "id": "materials-properties",
+            "title": "Materials and Their Properties"
+          },
+          {
+            "id": "tolerances-allowances",
+            "title": "Tolerances and Allowances"
+          },
+          {
+            "id": "shop-practice",
+            "title": "Shop Practice"
+          }
+        ]
+      },
+      {
+        "id": "prc-power-plant-engineering",
+        "title": "Power Plant Engineering",
+        "weightPercent": 35,
+        "sourceId": "prc-resolution-57-2013",
+        "competencies": [
+          {
+            "id": "power-plant-elements",
+            "title": "Power Plant Elements"
+          },
+          {
+            "id": "fuels-combustion",
+            "title": "Fuels and Combustion"
+          },
+          {
+            "id": "variable-load-problems",
+            "title": "Variable Load Problems"
+          },
+          {
+            "id": "thermodynamics",
+            "title": "Thermodynamics"
+          },
+          {
+            "id": "internal-combustion-engines",
+            "title": "Internal Combustion Engines"
+          },
+          {
+            "id": "heat-transfer",
+            "title": "Heat Transfer"
+          },
+          {
+            "id": "power-plant-design",
+            "title": "Power Plant Design"
+          },
+          {
+            "id": "industrial-plant-engineering",
+            "title": "Industrial Plant Engineering"
+          },
+          {
+            "id": "project-feasibility",
+            "title": "Project Feasibility Study"
+          },
+          {
+            "id": "piping-insulation",
+            "title": "Piping System and Insulation"
+          },
+          {
+            "id": "instrumentation-control",
+            "title": "Instrumentation and Control"
+          },
+          {
+            "id": "refrigeration-engineering-application",
+            "title": "Refrigeration Engineering and Its Application"
+          },
+          {
+            "id": "air-conditioning",
+            "title": "Air Conditioning"
+          }
+        ]
+      }
+    ],
+    "professionalPracticeTopics": [
+      {
+        "id": "philippine-mechanical-engineering-act",
+        "title": "Philippine Mechanical Engineering Act of 1998 (RA 8495)",
+        "sourceStatus": "prc-tos-me-law",
+        "prcGroupId": "prc-mathematics-economics-basic-sciences"
+      },
+      {
+        "id": "ra-8495-implementing-rules",
+        "title": "Implementing Rules and Regulations of RA 8495",
+        "sourceStatus": "supporting-law-reference",
+        "prcGroupId": "prc-mathematics-economics-basic-sciences"
+      },
+      {
+        "id": "code-of-ethics-mechanical-engineers",
+        "title": "Code of Ethics for Mechanical Engineers",
+        "sourceStatus": "prc-tos-code-of-ethics",
+        "prcGroupId": "prc-mathematics-economics-basic-sciences"
+      },
+      {
+        "id": "obligations-and-contracts",
+        "title": "Obligations and Contracts",
+        "sourceStatus": "prc-tos-law-competency",
+        "prcGroupId": "prc-mathematics-economics-basic-sciences"
+      },
+      {
+        "id": "mechanical-engineering-codes-standards",
+        "title": "Mechanical Engineering Codes and Standards",
+        "sourceStatus": "ched-professional-course",
+        "prcGroupId": "prc-mathematics-economics-basic-sciences"
+      },
+      {
+        "id": "mechanical-engineering-code",
+        "title": "Mechanical Engineering Code",
+        "sourceStatus": "prc-tos-me-code",
+        "prcGroupId": "prc-mathematics-economics-basic-sciences"
+      }
+    ],
+    "engineeringEconomicsTopics": [
+      {
+        "id": "interest-annuities-depreciation",
+        "title": "Interest, Annuities and Depreciation",
+        "sourceStatus": "prc-tos",
+        "prcGroupId": "prc-mathematics-economics-basic-sciences"
+      },
+      {
+        "id": "engineering-accounting",
+        "title": "Principles of Engineering Accounting",
+        "sourceStatus": "prc-tos",
+        "prcGroupId": "prc-mathematics-economics-basic-sciences"
+      },
+      {
+        "id": "alternative-investments",
+        "title": "Alternative Investments",
+        "sourceStatus": "prc-tos",
+        "prcGroupId": "prc-mathematics-economics-basic-sciences"
+      },
+      {
+        "id": "replacement-analysis",
+        "title": "Replacement Analysis",
+        "sourceStatus": "prc-tos",
+        "prcGroupId": "prc-mathematics-economics-basic-sciences"
+      },
+      {
+        "id": "break-even-analysis",
+        "title": "Break-even Analysis",
+        "sourceStatus": "prc-tos",
+        "prcGroupId": "prc-mathematics-economics-basic-sciences"
+      }
+    ]
+  },
+  "contentCrosswalk": {
+    "generatedProblemTopics": [
+      {
+        "contentId": "bevel_gears",
+        "title": "Bevel Gears",
+        "primaryCourseId": "machine-elements",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-machine-design-materials-shop-practice"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "couplings_flexible_bushed_pin",
+        "title": "Bushed-Pin Flexible Couplings",
+        "primaryCourseId": "machine-elements",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-machine-design-materials-shop-practice"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "couplings_flexible_torsional_behavior",
+        "title": "Flexible Coupling Torsional Behavior",
+        "primaryCourseId": "machine-elements",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-machine-design-materials-shop-practice"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "couplings_flexible_universal_joint",
+        "title": "Universal (Hooke's) Joint Kinematics",
+        "primaryCourseId": "machine-elements",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-machine-design-materials-shop-practice"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "couplings_rigid_flange",
+        "title": "Flange Couplings",
+        "primaryCourseId": "machine-elements",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-machine-design-materials-shop-practice"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "couplings_rigid_sleeve",
+        "title": "Sleeve (Muff) Couplings",
+        "primaryCourseId": "machine-elements",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-machine-design-materials-shop-practice"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "helical_gears",
+        "title": "Helical Gears",
+        "primaryCourseId": "machine-elements",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-machine-design-materials-shop-practice"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "hvac_air_properties",
+        "title": "Air Properties",
+        "primaryCourseId": "airconditioning-ventilation-systems",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "hvac_bypass_air",
+        "title": "Coil with Bypass",
+        "primaryCourseId": "airconditioning-ventilation-systems",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "hvac_cooling_tower",
+        "title": "Cooling Towers",
+        "primaryCourseId": "airconditioning-ventilation-systems",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "hvac_dryers",
+        "title": "Dryers",
+        "primaryCourseId": "airconditioning-ventilation-systems",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "hvac_mixed_air",
+        "title": "Outside Air with Return",
+        "primaryCourseId": "airconditioning-ventilation-systems",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "hvac_pure_outside_air",
+        "title": "Pure Outside Air",
+        "primaryCourseId": "airconditioning-ventilation-systems",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "keys_shaft_keys",
+        "title": "Shaft Keys",
+        "primaryCourseId": "machine-elements",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-machine-design-materials-shop-practice"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "powerplant_design_actual_brayton",
+        "title": "Actual Brayton Cycle",
+        "primaryCourseId": "thermodynamics-2",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-mathematics-economics-basic-sciences",
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "powerplant_design_boiler",
+        "title": "Boiler Performance",
+        "primaryCourseId": "power-plant-design-renewable-energy",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "powerplant_design_brayton_ideal",
+        "title": "Ideal Brayton Cycle",
+        "primaryCourseId": "thermodynamics-2",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-mathematics-economics-basic-sciences",
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "powerplant_design_chimney",
+        "title": "Chimney Draft",
+        "primaryCourseId": "thermodynamics-2",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-mathematics-economics-basic-sciences",
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "powerplant_design_closed_feedwater_heater",
+        "title": "Closed Feedwater Heater",
+        "primaryCourseId": "thermodynamics-2",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-mathematics-economics-basic-sciences",
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "powerplant_design_combustion",
+        "title": "Combustion Stoichiometry and Flue-Gas Analysis",
+        "primaryCourseId": "combustion-engineering",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "powerplant_design_diesel_cycle",
+        "title": "Diesel Cycle (Ideal)",
+        "primaryCourseId": "thermodynamics-2",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-mathematics-economics-basic-sciences",
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "powerplant_design_diesel_engine",
+        "title": "Diesel Engine Machinery",
+        "primaryCourseId": "power-plant-design-renewable-energy",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "powerplant_design_diesel_heat_balance",
+        "title": "Diesel Heat Balance",
+        "primaryCourseId": "power-plant-design-renewable-energy",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "powerplant_design_energy_balance",
+        "title": "Powerplant Energy Balance",
+        "primaryCourseId": "power-plant-design-renewable-energy",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "powerplant_design_flat_plate_solar_collector",
+        "title": "Flat-Plate Solar Collector",
+        "primaryCourseId": "power-plant-design-renewable-energy",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "powerplant_design_open_feedwater_heater",
+        "title": "Open Feedwater Heater",
+        "primaryCourseId": "thermodynamics-2",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-mathematics-economics-basic-sciences",
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "powerplant_design_rankine_cycle",
+        "title": "Ideal Simple Rankine Cycle",
+        "primaryCourseId": "thermodynamics-2",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-mathematics-economics-basic-sciences",
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "powerplant_design_solar_photovoltaic",
+        "title": "Solar Photovoltaic Powerplant",
+        "primaryCourseId": "power-plant-design-renewable-energy",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "powerplant_design_variable_loads",
+        "title": "Variable Loads and Plant Performance",
+        "primaryCourseId": "power-plant-design-renewable-energy",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "powerplant_design_wind_powerplant",
+        "title": "Wind Powerplant",
+        "primaryCourseId": "power-plant-design-renewable-energy",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "pv_asme_shells_and_heads",
+        "title": "ASME Section VIII Pressure Vessel Design",
+        "primaryCourseId": "machine-design-2",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-machine-design-materials-shop-practice"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "pv_thick_walled_cylinders",
+        "title": "Thick-Walled Cylinders & Lamé Theory",
+        "primaryCourseId": "machine-design-2",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-machine-design-materials-shop-practice"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "pv_thin_walled_cylinders",
+        "title": "Thin-Walled Cylindrical Vessels",
+        "primaryCourseId": "machine-design-2",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-machine-design-materials-shop-practice"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "pv_thin_walled_spheres",
+        "title": "Thin-Walled Spherical Vessels",
+        "primaryCourseId": "machine-design-2",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-machine-design-materials-shop-practice"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "shafting_asme_design",
+        "title": "Legacy ASA B17C Transmission Shafting Method (1927)",
+        "primaryCourseId": "machine-elements",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-machine-design-materials-shop-practice"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "shafting_critical_speed",
+        "title": "Lateral Critical Speed & Whirling Unbalance",
+        "primaryCourseId": "machine-elements",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-machine-design-materials-shop-practice"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "shafting_fatigue_design",
+        "title": "Rotating Shaft Fatigue & Stress Concentration",
+        "primaryCourseId": "machine-elements",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-machine-design-materials-shop-practice"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "shafting_overhung_design",
+        "title": "Overhung Shaft: Strength, Rigidity & Dynamics",
+        "primaryCourseId": "machine-elements",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-machine-design-materials-shop-practice"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "shafting_power_and_loads",
+        "title": "Power, Transmission Loads & Bearing Reactions",
+        "primaryCourseId": "machine-elements",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-machine-design-materials-shop-practice"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "shafting_rigidity_deflection",
+        "title": "Lateral Rigidity: Deflection, Slope & Alignment",
+        "primaryCourseId": "machine-elements",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-machine-design-materials-shop-practice"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "shafting_rigidity_torsion",
+        "title": "Torsional Rigidity & Stepped Shaft Twist",
+        "primaryCourseId": "machine-elements",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-machine-design-materials-shop-practice"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "shafting_static_combined_strength",
+        "title": "Static Combined Strength & Hollow Sizing",
+        "primaryCourseId": "machine-elements",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-machine-design-materials-shop-practice"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "shafting_torsional_vibration",
+        "title": "Torsional Vibration & Multi-Rotor Dynamics",
+        "primaryCourseId": "machine-elements",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-machine-design-materials-shop-practice"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "springs_cantilever_leaf",
+        "title": "Cantilever Leaf Springs",
+        "primaryCourseId": "machine-elements",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-machine-design-materials-shop-practice"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "springs_helical_coil",
+        "title": "Helical Coil Springs",
+        "primaryCourseId": "machine-elements",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-machine-design-materials-shop-practice"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "springs_parallel",
+        "title": "Springs in Parallel",
+        "primaryCourseId": "machine-elements",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-machine-design-materials-shop-practice"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "springs_period_frequency",
+        "title": "Spring Period & Frequency",
+        "primaryCourseId": "machine-elements",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-machine-design-materials-shop-practice"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "springs_series",
+        "title": "Springs in Series",
+        "primaryCourseId": "machine-elements",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-machine-design-materials-shop-practice"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "spur_gears",
+        "title": "Spur Gears",
+        "primaryCourseId": "machine-elements",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-machine-design-materials-shop-practice"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "stress_axial_members",
+        "title": "Axial Stress & Indeterminate Bars",
+        "primaryCourseId": "mechanics-deformable-bodies",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-mathematics-economics-basic-sciences",
+          "prc-machine-design-materials-shop-practice"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "stress_beam_bending_shear",
+        "title": "Beam Bending & Transverse Shear",
+        "primaryCourseId": "mechanics-deformable-bodies",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-mathematics-economics-basic-sciences",
+          "prc-machine-design-materials-shop-practice"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "stress_combined_loading",
+        "title": "Combined Axial, Bending & Torsion",
+        "primaryCourseId": "mechanics-deformable-bodies",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-mathematics-economics-basic-sciences",
+          "prc-machine-design-materials-shop-practice"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "stress_concentration",
+        "title": "Stress Concentration & Notch Sensitivity",
+        "primaryCourseId": "mechanics-deformable-bodies",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-mathematics-economics-basic-sciences",
+          "prc-machine-design-materials-shop-practice"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "stress_fatigue",
+        "title": "Fatigue, Marin & Fluctuating Stress",
+        "primaryCourseId": "mechanics-deformable-bodies",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-mathematics-economics-basic-sciences",
+          "prc-machine-design-materials-shop-practice"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "stress_material_properties",
+        "title": "Material Properties & Elastic Constants",
+        "primaryCourseId": "materials-science-engineering-me",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-machine-design-materials-shop-practice"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "stress_shear_and_bearing",
+        "title": "Direct Shear, Bearing & Connections",
+        "primaryCourseId": "mechanics-deformable-bodies",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-mathematics-economics-basic-sciences",
+          "prc-machine-design-materials-shop-practice"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "stress_static_failure",
+        "title": "Static Failure Theories & Design",
+        "primaryCourseId": "mechanics-deformable-bodies",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-mathematics-economics-basic-sciences",
+          "prc-machine-design-materials-shop-practice"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "stress_thermal_stress",
+        "title": "Thermal Stress & Restrained Expansion",
+        "primaryCourseId": "mechanics-deformable-bodies",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-mathematics-economics-basic-sciences",
+          "prc-machine-design-materials-shop-practice"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "stress_torsion",
+        "title": "Torsion of Circular Members",
+        "primaryCourseId": "mechanics-deformable-bodies",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-mathematics-economics-basic-sciences",
+          "prc-machine-design-materials-shop-practice"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "stress_transformation_mohr",
+        "title": "Stress Transformation & Mohr's Circle",
+        "primaryCourseId": "mechanics-deformable-bodies",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-mathematics-economics-basic-sciences",
+          "prc-machine-design-materials-shop-practice"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "threaded_bolted_joints_preload",
+        "title": "Preloaded Bolted Joints",
+        "primaryCourseId": "machine-elements",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-machine-design-materials-shop-practice"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "threaded_power_screws_square",
+        "title": "Square-Thread Power Screws",
+        "primaryCourseId": "machine-elements",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-machine-design-materials-shop-practice"
+        ],
+        "classification": "repository-topic"
+      }
+    ],
+    "multipleChoiceBanks": [
+      {
+        "contentId": "mcq_control_engineering_block_diagrams_01",
+        "title": "Block Diagrams in Control Systems",
+        "primaryCourseId": "control-engineering",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-mcq-bank"
+      },
+      {
+        "contentId": "mcq_control_engineering_foundations_01",
+        "title": "Introduction to Control Engineering",
+        "primaryCourseId": "control-engineering",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-mcq-bank"
+      },
+      {
+        "contentId": "mcq_control_engineering_plc_01",
+        "title": "Programmable Logic Controllers",
+        "primaryCourseId": "control-engineering",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-mcq-bank"
+      },
+      {
+        "contentId": "mcq_cse_analogy_01",
+        "title": "Verbal Analogy",
+        "primaryCourseId": "supplemental-general-education",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [],
+        "classification": "external-supplemental-bank"
+      },
+      {
+        "contentId": "mcq_cse_clerical_01",
+        "title": "Clerical Operations",
+        "primaryCourseId": "supplemental-general-education",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [],
+        "classification": "external-supplemental-bank"
+      },
+      {
+        "contentId": "mcq_cse_gen_info_01",
+        "title": "General Information (Constitution, RA 6713 & Environment)",
+        "primaryCourseId": "supplemental-general-education",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [],
+        "classification": "external-supplemental-bank"
+      },
+      {
+        "contentId": "mcq_cse_grammar_01",
+        "title": "Grammar & Correct Usage",
+        "primaryCourseId": "supplemental-general-education",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [],
+        "classification": "external-supplemental-bank"
+      },
+      {
+        "contentId": "mcq_cse_logic_01",
+        "title": "Logic & Analytical Reasoning",
+        "primaryCourseId": "supplemental-general-education",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [],
+        "classification": "external-supplemental-bank"
+      },
+      {
+        "contentId": "mcq_cse_math_01",
+        "title": "Quantitative Reasoning & Word Problems",
+        "primaryCourseId": "supplemental-general-education",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [],
+        "classification": "external-supplemental-bank"
+      },
+      {
+        "contentId": "mcq_cse_num_series_01",
+        "title": "Number Analogy & Series",
+        "primaryCourseId": "supplemental-general-education",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [],
+        "classification": "external-supplemental-bank"
+      },
+      {
+        "contentId": "mcq_cse_paragraph_01",
+        "title": "Paragraph Organization",
+        "primaryCourseId": "supplemental-general-education",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [],
+        "classification": "external-supplemental-bank"
+      },
+      {
+        "contentId": "mcq_cse_reading_01",
+        "title": "Reading Comprehension",
+        "primaryCourseId": "supplemental-general-education",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [],
+        "classification": "external-supplemental-bank"
+      },
+      {
+        "contentId": "mcq_cse_vocab_01",
+        "title": "Vocabulary & Sentence Completion",
+        "primaryCourseId": "supplemental-general-education",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [],
+        "classification": "external-supplemental-bank"
+      },
+      {
+        "contentId": "mcq_pipe_cns_01_hydropower",
+        "title": "Hydropower & Hydraulic Turbines",
+        "primaryCourseId": "fluid-mechanics",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-mathematics-economics-basic-sciences"
+        ],
+        "classification": "repository-mcq-bank"
+      },
+      {
+        "contentId": "mcq_pipe_cns_01_power_systems",
+        "title": "Power Systems, IC Engines, Geothermal & Nuclear",
+        "primaryCourseId": "power-plant-design-renewable-energy",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-mcq-bank"
+      },
+      {
+        "contentId": "mcq_pipe_cns_01_psychrometrics",
+        "title": "Psychrometrics & Air Conditioning",
+        "primaryCourseId": "airconditioning-ventilation-systems",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-mcq-bank"
+      },
+      {
+        "contentId": "mcq_pipe_cns_01_pumps_cooling_towers",
+        "title": "Pumps, Fluid Flow & Cooling Towers",
+        "primaryCourseId": "fluid-mechanics",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-mathematics-economics-basic-sciences"
+        ],
+        "classification": "repository-mcq-bank"
+      },
+      {
+        "contentId": "mcq_pipe_cns_01_refrigeration",
+        "title": "Refrigeration & Phase Change",
+        "primaryCourseId": "refrigeration-systems",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-mcq-bank"
+      },
+      {
+        "contentId": "mcq_pipe_cns_01_steam_thermo",
+        "title": "Steam Plants, Thermodynamics & Heat Transfer",
+        "primaryCourseId": "heat-transfer",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-mathematics-economics-basic-sciences",
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-mcq-bank"
+      },
+      {
+        "contentId": "mcq_pipe_cns_02_ashrae15",
+        "title": "Refrigeration Safety Code & Piping (ASHRAE 15)",
+        "primaryCourseId": "refrigeration-systems",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-mcq-bank"
+      },
+      {
+        "contentId": "mcq_pipe_cns_02_engines_geothermal",
+        "title": "IC Engines, Gas Turbines & Geothermal Power",
+        "primaryCourseId": "power-plant-design-renewable-energy",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-mcq-bank"
+      },
+      {
+        "contentId": "mcq_pipe_cns_02_fluids_hydropower",
+        "title": "Fluid Mechanics, Hydraulics & Hydropower",
+        "primaryCourseId": "fluid-mechanics",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-mathematics-economics-basic-sciences"
+        ],
+        "classification": "repository-mcq-bank"
+      },
+      {
+        "contentId": "mcq_pipe_cns_02_fuels_water",
+        "title": "Fuels, Combustion & Water Treatment",
+        "primaryCourseId": "combustion-engineering",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-mcq-bank"
+      },
+      {
+        "contentId": "mcq_pipe_cns_02_psychrometrics",
+        "title": "Psychrometrics, Air Conditioning & Dryers",
+        "primaryCourseId": "airconditioning-ventilation-systems",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-mcq-bank"
+      },
+      {
+        "contentId": "mcq_pipe_cns_02_refrigeration",
+        "title": "Refrigeration Cycles, Components & Compressors",
+        "primaryCourseId": "refrigeration-systems",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-mcq-bank"
+      },
+      {
+        "contentId": "mcq_pipe_cns_02_steam_power",
+        "title": "Steam Boilers, Turbines & Power Plant Cycles",
+        "primaryCourseId": "power-plant-design-renewable-energy",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-mcq-bank"
+      },
+      {
+        "contentId": "mcq_pipe_cns_02_thermodynamics",
+        "title": "Thermodynamics & Heat Transfer",
+        "primaryCourseId": "heat-transfer",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-mathematics-economics-basic-sciences",
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-mcq-bank"
+      },
+      {
+        "contentId": "mcq_pipe_cns_03_boilers_psme_code",
+        "title": "Boilers, Power Plant Operations & PSME Code",
+        "primaryCourseId": "power-plant-design-renewable-energy",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-mcq-bank"
+      },
+      {
+        "contentId": "mcq_pipe_cns_03_engines_misc",
+        "title": "IC Engines, Machine Foundations & Geothermal",
+        "primaryCourseId": "power-plant-design-renewable-energy",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-mcq-bank"
+      },
+      {
+        "contentId": "mcq_pipe_cns_03_fluids_hydropower",
+        "title": "Fluid Mechanics, Pumps, Fans & Hydropower",
+        "primaryCourseId": "fluid-mechanics",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-mathematics-economics-basic-sciences"
+        ],
+        "classification": "repository-mcq-bank"
+      },
+      {
+        "contentId": "mcq_pipe_cns_03_fuels_lubricants_water",
+        "title": "Fuels, Lubricants & Water Treatment",
+        "primaryCourseId": "combustion-engineering",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-mcq-bank"
+      },
+      {
+        "contentId": "mcq_pipe_cns_03_heat_transfer",
+        "title": "Heat Transfer & Heat Exchangers",
+        "primaryCourseId": "heat-transfer",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-mathematics-economics-basic-sciences",
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-mcq-bank"
+      },
+      {
+        "contentId": "mcq_pipe_cns_03_psychrometrics_hvac",
+        "title": "Psychrometrics, HVAC & Dryers",
+        "primaryCourseId": "airconditioning-ventilation-systems",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-mcq-bank"
+      },
+      {
+        "contentId": "mcq_pipe_cns_03_refrigeration",
+        "title": "Refrigeration Systems, Controls & Calculations",
+        "primaryCourseId": "refrigeration-systems",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-mcq-bank"
+      },
+      {
+        "contentId": "mcq_pipe_cns_03_thermodynamics",
+        "title": "Thermodynamics, Cycles & Gas Mixtures",
+        "primaryCourseId": "thermodynamics-1",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-mathematics-economics-basic-sciences",
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-mcq-bank"
+      },
+      {
+        "contentId": "mcq_pipe_cns_03_traps_controls",
+        "title": "Steam Traps, Instrumentation & Process Controls",
+        "primaryCourseId": "control-engineering",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-mcq-bank"
+      },
+      {
+        "contentId": "mcq_pipe_cns_04_fluids_pumps_fans",
+        "title": "Fluid Mechanics, Pumps & Fans",
+        "primaryCourseId": "fluid-mechanics",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-mathematics-economics-basic-sciences"
+        ],
+        "classification": "repository-mcq-bank"
+      },
+      {
+        "contentId": "mcq_pipe_cns_04_fuels_lubricants",
+        "title": "Fuels, Combustion & Lubricants",
+        "primaryCourseId": "combustion-engineering",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-mcq-bank"
+      },
+      {
+        "contentId": "mcq_pipe_cns_04_hydropower",
+        "title": "Hydropower & Hydraulic Turbines",
+        "primaryCourseId": "fluid-mechanics",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-mathematics-economics-basic-sciences"
+        ],
+        "classification": "repository-mcq-bank"
+      },
+      {
+        "contentId": "mcq_pipe_cns_04_ic_engines",
+        "title": "IC Engines & Engine Testing",
+        "primaryCourseId": "power-plant-design-renewable-energy",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-mcq-bank"
+      },
+      {
+        "contentId": "mcq_pipe_cns_04_power_plants_boilers",
+        "title": "Power Plants, Boilers & Renewable/Nuclear Energy",
+        "primaryCourseId": "power-plant-design-renewable-energy",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-mcq-bank"
+      },
+      {
+        "contentId": "mcq_pipe_cns_04_psychrometrics",
+        "title": "Psychrometrics, Air Conditioning & Cooling Towers",
+        "primaryCourseId": "airconditioning-ventilation-systems",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-mcq-bank"
+      },
+      {
+        "contentId": "mcq_pipe_cns_04_refrigeration",
+        "title": "Refrigeration Systems & Refrigerants",
+        "primaryCourseId": "refrigeration-systems",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-mcq-bank"
+      },
+      {
+        "contentId": "mcq_pipe_cns_04_thermo_laws_properties",
+        "title": "Thermodynamic Laws, Systems & Properties",
+        "primaryCourseId": "thermodynamics-1",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-mathematics-economics-basic-sciences",
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-mcq-bank"
+      },
+      {
+        "contentId": "mcq_pipe_cns_04_thermo_processes_cycles",
+        "title": "Thermodynamic Processes & Power Cycles",
+        "primaryCourseId": "thermodynamics-1",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-mathematics-economics-basic-sciences",
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-mcq-bank"
+      },
+      {
+        "contentId": "mcq_pipe_cns_05_boilers_power_plants",
+        "title": "Boilers, Steam Turbines & Power Plants",
+        "primaryCourseId": "power-plant-design-renewable-energy",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-mcq-bank"
+      },
+      {
+        "contentId": "mcq_pipe_cns_05_fluids_pumps",
+        "title": "Hydropower, Fluid Mechanics & Pumps",
+        "primaryCourseId": "fluid-mechanics",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-mathematics-economics-basic-sciences"
+        ],
+        "classification": "repository-mcq-bank"
+      },
+      {
+        "contentId": "mcq_pipe_cns_05_fuels_water",
+        "title": "Fuels, Combustion & Water Treatment",
+        "primaryCourseId": "combustion-engineering",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-mcq-bank"
+      },
+      {
+        "contentId": "mcq_pipe_cns_05_gt_compressors_nuclear",
+        "title": "Gas Turbines, Compressors, IC Engines & Nuclear",
+        "primaryCourseId": "power-plant-design-renewable-energy",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-mcq-bank"
+      },
+      {
+        "contentId": "mcq_pipe_cns_05_heat_transfer",
+        "title": "Heat Transfer & Insulation",
+        "primaryCourseId": "heat-transfer",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-mathematics-economics-basic-sciences",
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-mcq-bank"
+      },
+      {
+        "contentId": "mcq_pipe_cns_05_psychrometrics_hvac",
+        "title": "Psychrometrics, Air Conditioning & Dryers",
+        "primaryCourseId": "airconditioning-ventilation-systems",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-mcq-bank"
+      },
+      {
+        "contentId": "mcq_pipe_cns_05_refrigeration",
+        "title": "Refrigeration Systems, Controls & Calculations",
+        "primaryCourseId": "refrigeration-systems",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-mcq-bank"
+      },
+      {
+        "contentId": "mcq_pipe_cns_05_thermodynamics",
+        "title": "Thermodynamics & Cycles",
+        "primaryCourseId": "thermodynamics-1",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-mathematics-economics-basic-sciences",
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-mcq-bank"
+      },
+      {
+        "contentId": "mcq_pipe_cns_06_boilers_power",
+        "title": "Boilers & Steam Power Generation",
+        "primaryCourseId": "power-plant-design-renewable-energy",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-mcq-bank"
+      },
+      {
+        "contentId": "mcq_pipe_cns_06_fuels_combustion",
+        "title": "Fuels, Combustion & Chemical Properties",
+        "primaryCourseId": "combustion-engineering",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-mcq-bank"
+      },
+      {
+        "contentId": "mcq_pipe_cns_06_gas_dynamics",
+        "title": "Gas Dynamics, Nozzles & Diffusers",
+        "primaryCourseId": "thermodynamics-1",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-mathematics-economics-basic-sciences",
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-mcq-bank"
+      },
+      {
+        "contentId": "mcq_pipe_cns_06_gas_turbines_engines",
+        "title": "Gas Turbines, IC Engines & Propulsion",
+        "primaryCourseId": "power-plant-design-renewable-energy",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-mcq-bank"
+      },
+      {
+        "contentId": "mcq_pipe_cns_06_refrigeration_trends",
+        "title": "Refrigeration, Heat Pumps & Cycle Trends",
+        "primaryCourseId": "refrigeration-systems",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-mcq-bank"
+      },
+      {
+        "contentId": "mcq_pipe_cns_06_thermo_review",
+        "title": "Thermodynamics & Fluid Fundamentals Review",
+        "primaryCourseId": "fluid-mechanics",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-mathematics-economics-basic-sciences"
+        ],
+        "classification": "repository-mcq-bank"
+      }
+    ]
+  }
+}

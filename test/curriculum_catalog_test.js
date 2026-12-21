@@ -1,0 +1,167 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { TOPIC_MANIFEST } from "../src/topics/index.js";
+import { MCQ_MANIFEST } from "../src/mcq/index.js";
+
+const catalog = JSON.parse(readFileSync(
+  new URL("../src/curriculum/catalog.json", import.meta.url),
+  "utf8"
+));
+
+function uniqueIds(items, label) {
+  const ids = items.map(item => item.id);
+  assert.equal(new Set(ids).size, ids.length, `${label} IDs must be unique`);
+  return new Set(ids);
+}
+
+function assertAcyclic(courses) {
+  const byId = new Map(courses.map(course => [course.id, course]));
+  const visiting = new Set();
+  const visited = new Set();
+  function visit(id) {
+    assert.ok(byId.has(id), `prerequisite references unknown course: ${id}`);
+    if (visiting.has(id)) throw new Error(`prerequisite cycle includes ${id}`);
+    if (visited.has(id)) return;
+    visiting.add(id);
+    for (const prerequisiteId of byId.get(id).prerequisiteIds ?? []) visit(prerequisiteId);
+    visiting.delete(id);
+    visited.add(id);
+  }
+  for (const course of courses) visit(course.id);
+}
+
+function assertExactCrosswalk(entries, manifest, label) {
+  const ids = new Set(entries.map(item => item.contentId));
+  assert.equal(ids.size, entries.length, `${label} crosswalk IDs must be unique`);
+  const expected = new Set(manifest.map(item => item.id));
+  assert.deepEqual([...ids].sort(), [...expected].sort(),
+    `${label} crosswalk must classify every current registry entry exactly once`);
+}
+
+test("BSME curriculum catalog has unique IDs and valid source provenance", () => {
+  assert.equal(catalog.schemaVersion, 1);
+  const sourceIds = uniqueIds(catalog.sources, "source");
+  const groupIds = uniqueIds(catalog.curriculum.groups, "curriculum group");
+  const courseIds = uniqueIds(catalog.curriculum.courses, "curriculum course");
+  const foundationIds = uniqueIds(catalog.curriculum.foundationalSupplement, "foundation");
+  const prcGroupIds = uniqueIds(catalog.licensure.examinationGroups, "PRC examination group");
+  const professionalPracticeIds = uniqueIds(catalog.licensure.professionalPracticeTopics, "professional-practice topic");
+  const economicsTopicIds = uniqueIds(catalog.licensure.engineeringEconomicsTopics, "engineering-economics topic");
+
+  assert.ok(sourceIds.has(catalog.curriculum.sourceId));
+  assert.ok(sourceIds.has(catalog.licensure.sourceId));
+  assert.ok(groupIds.has("mathematics"));
+  assert.ok(courseIds.has("calculus-1"));
+  assert.ok(foundationIds.has("algebra"));
+  assert.ok(prcGroupIds.has("prc-mathematics-economics-basic-sciences"));
+  assert.ok(professionalPracticeIds.has("philippine-mechanical-engineering-act"));
+  assert.ok(professionalPracticeIds.has("obligations-and-contracts"));
+  assert.ok(professionalPracticeIds.has("code-of-ethics-mechanical-engineers"));
+  assert.ok(professionalPracticeIds.has("mechanical-engineering-code"));
+  assert.ok(economicsTopicIds.has("interest-annuities-depreciation"));
+  const mesl = catalog.curriculum.integrativeScopes.find(scope => scope.id === "mesl-bsme-integrative");
+  assert.ok(mesl);
+  assert.equal(mesl.provenance, "owner-supplied-subject-scope");
+  for (const id of mesl.foundationIds) assert.ok(foundationIds.has(id), `unknown MESL foundation ${id}`);
+  for (const id of mesl.courseIds) assert.ok(courseIds.has(id), `unknown MESL course ${id}`);
+  for (const id of mesl.professionalPracticeTopicIds) {
+    assert.ok(professionalPracticeIds.has(id), `unknown MESL professional-practice topic ${id}`);
+  }
+  assert.equal(
+    catalog.licensure.examinationGroups[0].competencies
+      .reduce((sum, competency) => sum + competency.weightPercentWithinGroup, 0),
+    100,
+    "PRC Mathematics/Economics/Basic Sciences competency weights must total 100%"
+  );
+  assert.ok(catalog.scope.nonClaims.length >= 3);
+  assert.match(catalog.sources.find(source => source.id === "ched-cmo-97-2017").url, /legacy\.ched\.gov\.ph/);
+  const creditSummary = catalog.curriculum.creditUnitSummary;
+  assert.equal(creditSummary.totalMinimumUnits, 172);
+  assert.equal(creditSummary.technicalUnits, 122);
+  assert.equal(creditSummary.nontechnicalUnits, 50);
+  assert.equal(
+    catalog.curriculum.prerequisitePolicy.basis,
+    "reviewer-recommended-learning-sequence"
+  );
+  const declaredUnits = new Map(creditSummary.groupUnits.map(group => [group.groupId, group.units]));
+  for (const group of catalog.curriculum.groups) {
+    const computed = catalog.curriculum.courses
+      .filter(course => course.groupId === group.id)
+      .reduce((sum, course) => sum + course.units, 0);
+    assert.equal(computed, declaredUnits.get(group.id), `credit-unit total mismatch for ${group.id}`);
+  }
+  assert.equal(
+    catalog.curriculum.courses.reduce((sum, course) => sum + course.units, 0),
+    creditSummary.totalMinimumUnits
+  );
+  assert.equal(catalog.curriculum.courses.filter(course => course.id === "me-electives").length, 1);
+  assert.equal(catalog.curriculum.courses.some(course => course.id === "me-elective-1" || course.id === "me-elective-2"), false);
+  assert.equal(catalog.curriculum.electiveOptions.length, 5);
+  assert.equal(catalog.curriculum.programChoices.length, 3);
+  for (const topic of [
+    ...catalog.licensure.professionalPracticeTopics,
+    ...catalog.licensure.engineeringEconomicsTopics
+  ]) {
+    assert.ok(prcGroupIds.has(topic.prcGroupId), `unknown PRC group for ${topic.id}`);
+  }
+
+  for (const course of catalog.curriculum.courses) {
+    assert.ok(groupIds.has(course.groupId), `unknown group for course ${course.id}`);
+    assert.ok(Array.isArray(course.prerequisiteIds));
+    assert.ok(["reviewer-recommended", "not-specified-in-this-catalog"].includes(course.prerequisiteStatus));
+  }
+  assertAcyclic(catalog.curriculum.courses);
+});
+
+test("CHED courses and PRC examination groups remain distinct and correctly weighted", () => {
+  const groups = catalog.licensure.examinationGroups;
+  assert.equal(groups.length, 3);
+  assert.equal(groups.reduce((sum, group) => sum + group.weightPercent, 0), 100);
+  for (const group of groups) {
+    assert.ok(group.competencies.length > 0);
+    uniqueIds(group.competencies, `PRC competency in ${group.id}`);
+  }
+  assert.ok(catalog.curriculum.courses.some(course => course.id === "calculus-1"));
+  assert.ok(catalog.curriculum.courses.some(course => course.id === "machine-design-1"));
+  assert.ok(catalog.curriculum.courses.some(course => course.id === "power-plant-design-renewable-energy"));
+  const powerPlantCompetencies = new Set(
+    catalog.licensure.examinationGroups[2].competencies.map(competency => competency.id)
+  );
+  assert.ok(powerPlantCompetencies.has("refrigeration-engineering-application"));
+  assert.ok(powerPlantCompetencies.has("air-conditioning"));
+  assert.notEqual(
+    catalog.curriculum.groups.map(group => group.id).join("|"),
+    groups.map(group => group.id).join("|")
+  );
+});
+
+test("every generated-problem topic and MCQ bank has exactly one primary classification", () => {
+  const courseIds = new Set(catalog.curriculum.courses.map(course => course.id));
+  const prcIds = new Set(catalog.licensure.examinationGroups.map(group => group.id));
+  const allEntries = [
+    ...catalog.contentCrosswalk.generatedProblemTopics,
+    ...catalog.contentCrosswalk.multipleChoiceBanks
+  ];
+  for (const entry of allEntries) {
+    assert.ok(courseIds.has(entry.primaryCourseId), `${entry.contentId} has unknown primary course`);
+    assert.ok(Array.isArray(entry.secondaryCourseIds));
+    assert.ok(Array.isArray(entry.prcGroupIds));
+    for (const id of entry.secondaryCourseIds) assert.ok(courseIds.has(id));
+    for (const id of entry.prcGroupIds) assert.ok(prcIds.has(id));
+  }
+  assertExactCrosswalk(catalog.contentCrosswalk.generatedProblemTopics, TOPIC_MANIFEST, "topic");
+  assertExactCrosswalk(catalog.contentCrosswalk.multipleChoiceBanks, MCQ_MANIFEST, "MCQ bank");
+});
+
+test("Civil Service Exam banks remain supplemental, not falsely labeled as BSME or MELE coverage", () => {
+  const cseBanks = catalog.contentCrosswalk.multipleChoiceBanks.filter(
+    entry => entry.contentId.startsWith("mcq_cse_")
+  );
+  assert.ok(cseBanks.length > 0);
+  for (const entry of cseBanks) {
+    assert.equal(entry.classification, "external-supplemental-bank");
+    assert.equal(entry.primaryCourseId, "supplemental-general-education");
+    assert.deepEqual(entry.prcGroupIds, []);
+  }
+});
