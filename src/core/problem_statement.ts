@@ -20,6 +20,7 @@ import type {
   StatementBlockRenderer,
   StatementCollectionFact,
   StatementComposition,
+  StatementDisplayMeta,
   StatementFact,
   StatementGivenFact,
   StatementGoalFact,
@@ -291,7 +292,7 @@ function joinInlineGroups(groups: StatementInlineSegment[][]): StatementInlineSe
 }
 
 function joinGoalGroups(groups: StatementInlineSegment[][]): StatementInlineSegment[] {
-  const result = [];
+  const result: StatementInlineSegment[] = [];
   groups.forEach((group, index) => {
     if (index) {
       const separator = groups.length === 2
@@ -374,7 +375,7 @@ function renderCollectionNode(ir: StatementIR, collectionFact: StatementCollecti
   }
 
   return rows.map((row, rowIndex) => {
-    const content = [{
+    const content: StatementInlineSegment[] = [{
       type: "text",
       text: (rowIndex === 0 ? payload.title + " — " : "") + payload.rowLabel + " " + (row.rowName || String(row.index)) + ": "
     }];
