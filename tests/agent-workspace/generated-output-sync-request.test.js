@@ -47,6 +47,16 @@ test("source-derived requests map only strict TypeScript sources to sibling Java
   ]);
 });
 
+test("feature branches are valid generated-output targets", () => {
+  const parsed = validator.parseGeneratedOutputRequest(body({
+    targetBranch: "feat/752-machine-design-springs-typescript",
+    expectedHeadSha: "e".repeat(40),
+    profile: "typescript-focused",
+    sourcePaths: ["src/topics/machine_design/springs/helical_coil/system.ts"]
+  }), tasks);
+  assert.equal(parsed.targetBranch, "feat/752-machine-design-springs-typescript");
+});
+
 test("legacy profile-only requests retain their trusted output allowlist", () => {
   const parsed = validator.parseGeneratedOutputRequest(body({
     targetBranch: "fix/legacy-generated-output",
