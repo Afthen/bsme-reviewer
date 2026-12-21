@@ -603,7 +603,9 @@ export function validateStatementIR(value: unknown): StatementValidationResult {
         errors.push("selected-relation-index-mismatch");
     }
     const availableOperandVariables = new Set<string>(
-        ir.facts.flatMap(fact => fact.kind === "given" && fact.visibility ? [fact.payload.variable] : [])
+        ir.facts
+            .filter((fact): fact is StatementGivenFact => Boolean(fact && fact.kind === "given" && fact.visibility && fact.payload))
+            .map(fact => fact.payload.variable)
     );
     for (const id of selectedIndexIds) {
         const relationFact = byId.get(id);
