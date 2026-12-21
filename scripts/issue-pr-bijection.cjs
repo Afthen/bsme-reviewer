@@ -6,7 +6,7 @@ const API = "https://api.github.com";
 
 function closingReferences(body) {
   const matches = [...String(body || "").matchAll(/\b(?:close[sd]?|fix(?:es|ed)?|resolve[sd]?)\s+#(\d+)\b/gi)];
-  return matches.map(match => Number(match[1]));
+  return matches.map(match => ({ keyword: match[1].toLowerCase(), issueNumber: Number(match[2]) }));
 }
 
 function validateIssuePrBijection({ issues, pullRequests }) {
@@ -19,11 +19,11 @@ function validateIssuePrBijection({ issues, pullRequests }) {
 
   for (const pr of openPrs) {
     const refs = closingReferences(pr.body);
-    if (refs.length !== 1) {
+    if (refs.length !== 1 || refs[0]?.keyword !== "closes") {
       errors.push(`PR #${pr.number} must contain exactly one closing reference; found ${refs.length}`);
       continue;
     }
-    const issueNumber = refs[0];
+    const issueNumber = refs[0].issueNumber;
     if (!issueByNumber.has(issueNumber)) {
       errors.push(`PR #${pr.number} closes #${issueNumber}, which is not an open issue`);
       continue;
@@ -39,7 +39,7 @@ function validateIssuePrBijection({ issues, pullRequests }) {
   for (const issue of openIssues) {
     const owner = prByIssue.get(issue.number);
     if (!owner) errors.push(`open issue #${issue.number} has no unique owning PR`);
-    const competing = openPrs.filter(pr => closingReferences(pr.body).includes(issue.number));
+    const competing = openPrs.filter(pr => closingReferences(pr.body).some(reference => reference.issueNumber === issue.number));
     if (competing.length > 1) errors.push(`open issue #${issue.number} has ${competing.length} owning PRs`);
   }
 
