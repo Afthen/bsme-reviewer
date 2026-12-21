@@ -331,7 +331,19 @@
         "src/topics/hvac/air_properties/schema.js",
         "src/topics/hvac/air_properties/relations.js",
         "src/topics/hvac/air_properties/system.js",
-        "src/topics/hvac/air_properties/index.js"
+        "src/topics/hvac/air_properties/index.js",
+        "src/topics/hvac/air_handling/pure_outside_air/schema.js",
+        "src/topics/hvac/air_handling/pure_outside_air/relations.js",
+        "src/topics/hvac/air_handling/pure_outside_air/system.js",
+        "src/topics/hvac/air_handling/pure_outside_air/index.js",
+        "src/topics/hvac/air_handling/outside_air_with_return/schema.js",
+        "src/topics/hvac/air_handling/outside_air_with_return/relations.js",
+        "src/topics/hvac/air_handling/outside_air_with_return/system.js",
+        "src/topics/hvac/air_handling/outside_air_with_return/index.js",
+        "src/topics/hvac/air_handling/outside_air_with_return_and_bypass/schema.js",
+        "src/topics/hvac/air_handling/outside_air_with_return_and_bypass/relations.js",
+        "src/topics/hvac/air_handling/outside_air_with_return_and_bypass/system.js",
+        "src/topics/hvac/air_handling/outside_air_with_return_and_bypass/index.js"
       ],
       "writePaths": [
         "src",
