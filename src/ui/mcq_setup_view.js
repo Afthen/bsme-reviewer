@@ -63,7 +63,7 @@ export function renderMcqBatchCountSection(context, onAnyChange = () => { }) {
 function createTimerInputBlock(mode, getTimerSeconds, setTimerSeconds, labelOverride = null) {
     const wrap = document.createElement("div");
     wrap.className = "mcq-timer-field-wrap";
-    const getSeconds = () => getTimerSeconds();
+    const getSeconds = () => getTimerSeconds(mode);
     const setSeconds = (value) => {
         const maximum = mode === "study" ? 5999 : 359999;
         setTimerSeconds(mode, Math.max(0, Math.min(maximum, value)));
