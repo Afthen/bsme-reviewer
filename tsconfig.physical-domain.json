@@ -18,6 +18,13 @@
     "src/cas/units/dimensional_analysis.ts",
     "src/cas/units/analysis.ts",
     "src/cas/units/evaluator.ts",
-    "src/cas/units/index.ts"
+    "src/cas/units/index.ts",
+    "src/core/unit_sampler.ts",
+    "src/core/relation_builder.ts",
+    "src/core/equation.ts",
+    "src/core/graph_solver.ts",
+    "src/mastery/constants.ts",
+    "src/mastery/statistics.ts",
+    "src/mastery/material.ts"
   ]
 }
