@@ -135,7 +135,8 @@ const requestedTestFiles = parseTestFileList(process.env.BSME_TEST_FILES);
 const excludedTestFiles = parseTestFileList(process.env.BSME_EXCLUDE_TEST_FILES);
 const testFiles = selectTestFiles(availableTestFiles, {
   requestedTestFiles: requestedTestFiles.length > 0 ? requestedTestFiles : null,
-  excludedTestFiles
+  excludedTestFiles,
+  helperTestFiles
 });
 
 const extraArgs = process.argv.slice(2);
