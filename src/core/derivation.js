@@ -326,50 +326,52 @@ export function buildAlignedDerivationWithAnalysis(step, S = {}, allSteps = [], 
                 const leaves = [];
                 let pureIds = true;
                 const walk = (current) => {
-                    const u = current?.type === "group" ? current.expr : current;
-                    if (u?.type === "binary" && (u.op === "+" || u.op === "-")) {
-                        walk(u.left);
-                        walk(u.right);
+                    const unwrapped = current?.type === "group" ? current.expr : current;
+                    if (unwrapped?.type === "binary" && (unwrapped.op === "+" || unwrapped.op === "-")) {
+                        walk(unwrapped.left);
+                        walk(unwrapped.right);
                         return;
                     }
-                    if (u?.type === "id" && typeof evalState[u.name] === "number") {
-                        leaves.push({ key: u.name });
+                    if (unwrapped?.type === "id" && typeof evalState[unwrapped.name] === "number") {
+                        leaves.push({ key: unwrapped.name });
                     }
                     else {
                         pureIds = false;
                     }
                 };
                 walk(node);
-                const units = leaves.map(l => unitOfKey(l.key));
-                const firstBag = getUnitAtomBag(units[0] || "");
-                const allShareUnit = pureIds && leaves.length > 1 && units.every(u => {
-                    if (u && units[0] && getUnitAtomBag(u).kind !== firstBag.kind)
-                        return false;
-                    if (!u && !units[0])
-                        return true;
-                    if (!u || !units[0])
-                        return false;
-                    const b = getUnitAtomBag(u);
-                    return isDimEqual(firstBag.dimMap, b.dimMap)
-                        && Math.abs(firstBag.scale - b.scale) < 1e-9
-                        && Math.abs(firstBag.offset - b.offset) < 1e-9;
-                });
-                if (!allShareUnit) {
-                    const targetBag = targetUnit ? getUnitAtomBag(targetUnit, targetMeta.dimension || null) : null;
-                    const leafBags = units.map(u => getUnitAtomBag(u || ""));
-                    const sameDimAsTarget = !!targetBag && isDimEqual(firstBag.dimMap, targetBag.dimMap);
-                    const firstPointUnit = units.find((u, i) => leafBags[i]?.kind === "point");
-                    const pointFrame = sameDimAsTarget ? toPointUnit(targetUnit) : (firstPointUnit || null);
-                    const deltaFrame = toDeltaUnit(pointFrame || units[0] || "");
-                    leaves.forEach((l, i) => {
-                        const kind = leafBags[i]?.kind || "linear";
-                        const frame = kind === "point" ? pointFrame
-                            : kind === "delta" ? deltaFrame
-                                : (sameDimAsTarget ? targetUnit : (units[0] || null));
-                        if (frame)
-                            alignLeafToUnit(l.key, frame);
+                if (pureIds && leaves.length > 1) {
+                    const units = leaves.map(leaf => unitOfKey(leaf.key));
+                    const firstBag = getUnitAtomBag(units[0] || "");
+                    const allShareUnit = units.every(unit => {
+                        if (unit && units[0] && getUnitAtomBag(unit).kind !== firstBag.kind)
+                            return false;
+                        if (!unit && !units[0])
+                            return true;
+                        if (!unit || !units[0])
+                            return false;
+                        const bag = getUnitAtomBag(unit);
+                        return isDimEqual(firstBag.dimMap, bag.dimMap)
+                            && Math.abs(firstBag.scale - bag.scale) < 1e-9
+                            && Math.abs(firstBag.offset - bag.offset) < 1e-9;
                     });
-                    return;
+                    if (!allShareUnit) {
+                        const targetBag = targetUnit ? getUnitAtomBag(targetUnit, targetMeta.dimension || null) : null;
+                        const leafBags = units.map(unit => getUnitAtomBag(unit || ""));
+                        const sameDimAsTarget = !!targetBag && isDimEqual(firstBag.dimMap, targetBag.dimMap);
+                        const firstPointUnit = units.find((unit, index) => leafBags[index]?.kind === "point");
+                        const pointFrame = sameDimAsTarget ? toPointUnit(targetUnit) : (firstPointUnit || null);
+                        const deltaFrame = toDeltaUnit(pointFrame || units[0] || "");
+                        leaves.forEach((leaf, index) => {
+                            const kind = leafBags[index]?.kind || "linear";
+                            const frame = kind === "point" ? pointFrame
+                                : kind === "delta" ? deltaFrame
+                                    : (sameDimAsTarget ? targetUnit : (units[0] || null));
+                            if (frame)
+                                alignLeafToUnit(leaf.key, frame);
+                        });
+                        return;
+                    }
                 }
             }
             alignAdditiveGroups(node.left);
@@ -395,76 +397,77 @@ export function buildAlignedDerivationWithAnalysis(step, S = {}, allSteps = [], 
                 return { ...node, arg: factorAdditiveGroups(node.arg) };
             if (node.type !== "binary")
                 return node;
-            const transformed = {
+            if (node.op === "+" || node.op === "-") {
+                const leaves = [];
+                let pureIds = true;
+                const walk = (current, sign) => {
+                    const unwrapped = current?.type === "group" ? current.expr : current;
+                    if (unwrapped?.type === "binary" && (unwrapped.op === "+" || unwrapped.op === "-")) {
+                        walk(unwrapped.left, sign);
+                        walk(unwrapped.right, unwrapped.op === "+" ? sign : -sign);
+                        return;
+                    }
+                    if (unwrapped?.type === "id" && typeof evalState[unwrapped.name] === "number") {
+                        leaves.push({ key: unwrapped.name, sign });
+                    }
+                    else {
+                        pureIds = false;
+                    }
+                };
+                walk(node, 1);
+                if (pureIds && leaves.length > 1) {
+                    const units = leaves.map(leaf => unitOfKey(leaf.key));
+                    const sharedUnit = units[0] || "";
+                    const firstBag = getUnitAtomBag(sharedUnit);
+                    const allShareUnit = units.every(unit => {
+                        if (unit && sharedUnit && getUnitAtomBag(unit).kind !== firstBag.kind)
+                            return false;
+                        if (!unit && !sharedUnit)
+                            return true;
+                        if (!unit || !sharedUnit)
+                            return false;
+                        const bag = getUnitAtomBag(unit);
+                        return isDimEqual(firstBag.dimMap, bag.dimMap)
+                            && Math.abs(firstBag.scale - bag.scale) < 1e-9
+                            && Math.abs(firstBag.offset - bag.offset) < 1e-9;
+                    });
+                    if (allShareUnit) {
+                        const firstLeaf = leaves[0];
+                        if (firstLeaf) {
+                            const meta0 = workingVarsDb[firstLeaf.key] || EMPTY_META;
+                            const inner = leaves.map((leaf, index) => {
+                                const leafMeta = workingVarsDb[leaf.key] || meta0;
+                                const leafUnit = unitOfKey(leaf.key);
+                                const rawValue = evalState[leaf.key];
+                                if (typeof rawValue !== "number")
+                                    return "";
+                                let valueText = formatGivenValue(rawValue, getDisplayMetadata(leafMeta), true, leafUnit, sciOptsFor(leaf.key, rawValue, leafMeta));
+                                let effectiveSign = leaf.sign;
+                                if (valueText.startsWith("-")) {
+                                    valueText = valueText.slice(1);
+                                    effectiveSign = -effectiveSign;
+                                }
+                                const signText = index === 0 ? (effectiveSign < 0 ? "-" : "") : (effectiveSign < 0 ? " - " : " + ");
+                                return `${signText}${valueText}`;
+                            }).join("");
+                            const factoredId = `__factored_${leaves.map(leaf => leaf.key).join("_")}`;
+                            const groupTemp = analyzeTempAST(node, unitOfKey, workingVarsDb);
+                            const factoredUnit = groupTemp.tempState === "delta" && getUnitKind(sharedUnit, meta0.dimension || null) === "point"
+                                ? toDeltaUnit(sharedUnit)
+                                : sharedUnit;
+                            factoredInfo[factoredId] = { inner, unit: factoredUnit, dimension: meta0.dimension || null };
+                            activeUnitMap[factoredId] = factoredUnit;
+                            workingVarsDb[factoredId] = { unit: factoredUnit, ...(meta0.dimension ? { dimension: meta0.dimension } : {}) };
+                            return { type: "id", name: factoredId };
+                        }
+                    }
+                }
+            }
+            return {
                 ...node,
                 left: factorAdditiveGroups(node.left),
                 right: factorAdditiveGroups(node.right)
             };
-            if (node.op !== "+" && node.op !== "-")
-                return transformed;
-            const leaves = [];
-            let pureIds = true;
-            const walk = (current, sign) => {
-                const unwrapped = current?.type === "group" ? current.expr : current;
-                if (unwrapped?.type === "binary" && (unwrapped.op === "+" || unwrapped.op === "-")) {
-                    walk(unwrapped.left, sign);
-                    walk(unwrapped.right, unwrapped.op === "+" ? sign : -sign);
-                    return;
-                }
-                if (unwrapped?.type === "id" && typeof evalState[unwrapped.name] === "number") {
-                    leaves.push({ key: unwrapped.name, sign });
-                }
-                else {
-                    pureIds = false;
-                }
-            };
-            walk(transformed, 1);
-            const units = leaves.map(leaf => unitOfKey(leaf.key));
-            const firstUnit = units[0] || "";
-            const firstBag = getUnitAtomBag(firstUnit);
-            const allShareUnit = pureIds && leaves.length > 1 && units.every(unit => {
-                if (unit && firstUnit && getUnitAtomBag(unit).kind !== firstBag.kind)
-                    return false;
-                if (!unit && !firstUnit)
-                    return true;
-                if (!unit || !firstUnit)
-                    return false;
-                const bag = getUnitAtomBag(unit);
-                return isDimEqual(firstBag.dimMap, bag.dimMap)
-                    && Math.abs(firstBag.scale - bag.scale) < 1e-9
-                    && Math.abs(firstBag.offset - bag.offset) < 1e-9;
-            });
-            if (!allShareUnit)
-                return transformed;
-            const firstLeaf = leaves[0];
-            if (!firstLeaf)
-                return transformed;
-            const meta0 = workingVarsDb[firstLeaf.key] || EMPTY_META;
-            const inner = leaves.map((leaf, index) => {
-                const leafMeta = workingVarsDb[leaf.key] || meta0;
-                const leafUnit = unitOfKey(leaf.key);
-                const rawValue = evalState[leaf.key];
-                if (typeof rawValue !== "number")
-                    return "";
-                let valueText = formatGivenValue(rawValue, getDisplayMetadata(leafMeta), true, leafUnit, sciOptsFor(leaf.key, rawValue, leafMeta));
-                let effectiveSign = leaf.sign;
-                if (valueText.startsWith("-")) {
-                    valueText = valueText.slice(1);
-                    effectiveSign = -effectiveSign;
-                }
-                const signText = index === 0 ? (effectiveSign < 0 ? "-" : "") : (effectiveSign < 0 ? " - " : " + ");
-                return `${signText}${valueText}`;
-            }).join("");
-            const factoredId = `__factored_${leaves.map(leaf => leaf.key).join("_")}`;
-            const sharedUnit = firstUnit;
-            const groupTemp = analyzeTempAST(transformed, unitOfKey, workingVarsDb);
-            const factoredUnit = groupTemp.tempState === "delta" && getUnitKind(sharedUnit, meta0.dimension || null) === "point"
-                ? toDeltaUnit(sharedUnit)
-                : sharedUnit;
-            factoredInfo[factoredId] = { inner, unit: factoredUnit, dimension: meta0.dimension || null };
-            activeUnitMap[factoredId] = factoredUnit;
-            workingVarsDb[factoredId] = { unit: factoredUnit, ...(meta0.dimension ? { dimension: meta0.dimension } : {}) };
-            return { type: "id", name: factoredId };
         };
         rhsAst = factorAdditiveGroups(rhsAst);
         // 3. Unit Algebra & Constant System Equivalence Insight (targeting rowTargetUnit)
