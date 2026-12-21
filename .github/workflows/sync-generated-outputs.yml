@@ -149,11 +149,15 @@ jobs:
             root: process.cwd()
           });
           fs.mkdirSync("tmp", { recursive: true });
-          fs.writeFileSync("tmp/generated-output-sync-paths.txt", validated.join("\n") + "\n");
-          console.log("Validated generated outputs: " + validated.join(", "));
+          fs.writeFileSync("tmp/generated-output-sync-paths.txt", validated.join("\n") + (validated.length > 0 ? "\n" : ""));
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, "changed=" + (validated.length > 0 ? "true" : "false") + "\n");
+          console.log(validated.length > 0
+            ? "Validated generated outputs: " + validated.join(", ")
+            : "All requested generated outputs already match their TypeScript sources; no commit is required.");
           NODE
 
       - name: Commit generated outputs to the target branch
+        if: steps.validate-outputs.outputs.changed == 'true'
         env:
           TARGET_BRANCH: ${{ steps.request.outputs.target_branch }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

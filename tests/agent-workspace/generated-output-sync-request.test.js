@@ -137,20 +137,30 @@ test("source validation requires an existing source included in an emitting Type
   }
 });
 
-test("generated write-set validation requires exact source-derived outputs and rejects unrelated files", () => {
+test("generated write-set validation is idempotent and rejects unrelated or missing outputs", () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "generated-write-set-"));
   try {
     fs.mkdirSync(path.join(root, "src/core"), { recursive: true });
     fs.writeFileSync(path.join(root, "src/core/a.js"), "export const a = 1;\n");
     fs.writeFileSync(path.join(root, "src/core/b.js"), "export const b = 2;\n");
-    assert.deepEqual(validator.validateGeneratedWriteSet(["src/core/a.js"], ["src/core/a.js"], {
+    assert.deepEqual(validator.validateGeneratedWriteSet(["src/core/a.js"], ["src/core/a.js", "src/core/b.js"], {
       sourceDerived: true,
       root
     }), ["src/core/a.js"]);
-    assert.throws(() => validator.validateGeneratedWriteSet(["src/core/a.js"], ["src/core/a.js", "src/core/b.js"], {
+    assert.deepEqual(validator.validateGeneratedWriteSet([], ["src/core/a.js", "src/core/b.js"], {
       sourceDerived: true,
       root
-    }), /missing requested compiler outputs/);
+    }), []);
+    assert.throws(() => validator.validateGeneratedWriteSet([], ["src/core/a.js", "src/core/b.js"], {
+      sourceDerived: false,
+      root
+    }), /No generated JavaScript outputs changed/);
+    fs.rmSync(path.join(root, "src/core/b.js"));
+    assert.throws(() => validator.validateGeneratedWriteSet([], ["src/core/a.js", "src/core/b.js"], {
+      sourceDerived: true,
+      root
+    }), /Expected compiler output is missing/);
+    fs.writeFileSync(path.join(root, "src/core/b.js"), "export const b = 2;\n");
     assert.throws(() => validator.validateGeneratedWriteSet(["src/core/a.js", "src/core/b.js"], ["src/core/a.js"], {
       sourceDerived: true,
       root
