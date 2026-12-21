@@ -81,6 +81,19 @@
         "eventId": "evt-794-issue",
         "runId": null
       }
+    },
+    {
+      "pullRequest": 793,
+      "mergeCommitSha": "5a08ee9a745c72daac68756f84413928166451f0",
+      "source": "pull-request-event-record",
+      "reason": "Preserve the exact immutable PR event envelope; the merge commit was created before task/execution/event trailers were propagated.",
+      "eventMetadata": {
+        "schemaVersion": 3,
+        "taskId": "issue-792",
+        "executionId": "exec-792-workspace-budget",
+        "eventId": "evt-792-pr",
+        "runId": null
+      }
     }
   ]
 }
