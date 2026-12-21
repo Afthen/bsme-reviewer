@@ -199,10 +199,11 @@ export function pruneSolutionPath(
 
   // Terminal goals: never faded. If terminalGoals is provided, use it;
   // otherwise, the final step in the solution represents the terminal goal.
+  const lastSolutionStep = solution.at(-1);
   const terminalSet = new Set<string>(
     Array.isArray(terminalGoals) && terminalGoals.length > 0
       ? terminalGoals
-      : (solution.length > 0 && solution[solution.length - 1] ? [solution[solution.length - 1].targetVar] : [])
+      : (lastSolutionStep ? [lastSolutionStep.targetVar] : [])
   );
 
   const stepByIndex = new Map<number, SolutionStep>(solution.map(step => [step.stepIdx, step]));
