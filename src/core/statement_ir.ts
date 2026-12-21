@@ -102,10 +102,10 @@ function metaFor(variable: string, varsDb: StatementVariableDatabase, constantsD
 }
 
 function displayFor(variable: string, meta: StatementVariableMeta, displayMeta: Record<string, StatementDisplayMeta>): StatementDisplayMeta {
-  const display = displayMeta?.[variable] || {};
+  const display = displayMeta?.[variable];
   return {
-    name: display.name || meta.name || variable,
-    symbol: display.symbol || meta.symbol || variable
+    name: display?.name || meta.name || variable,
+    symbol: display?.symbol || meta.symbol || variable
   };
 }
 
