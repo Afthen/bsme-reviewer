@@ -21,7 +21,7 @@ export interface ProblemStep extends Omit<Partial<EquationEntityLike>, "derivati
   readonly rhsExpr?: string;
   readonly equationTex?: string;
   readonly nodes?: readonly string[];
-  readonly requiredUnits?: UnitMap | null;
+  readonly requiredUnits?: UnitMap | null;\n  readonly unitContract?: { readonly strict?: boolean; readonly units?: UnitMap };
   readonly baseFormula?: string;
   readonly formula?: string;
   readonly canonicalTex?: string;
