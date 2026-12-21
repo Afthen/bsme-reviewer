@@ -2,7 +2,7 @@ name: Sync Generated Outputs
 
 on:
   issues:
-    types: [opened]
+    types: [opened, reopened]
 
 permissions:
   contents: write
@@ -71,8 +71,8 @@ jobs:
 
       - name: Generate and verify committed outputs
         env:
-          EXPECTED_HEAD_SHA: \${{ steps.request.outputs.expected_head_sha }}
-          PROFILE: \${{ steps.request.outputs.profile }}
+          EXPECTED_HEAD_SHA: ${{ steps.request.outputs.expected_head_sha }}
+          PROFILE: ${{ steps.request.outputs.profile }}
         run: |
           actual="$(git rev-parse HEAD)"
           test "$actual" = "$EXPECTED_HEAD_SHA" || {
@@ -91,7 +91,7 @@ jobs:
 
       - name: Validate generated write set
         env:
-          PROFILE: \${{ steps.request.outputs.profile }}
+          PROFILE: ${{ steps.request.outputs.profile }}
         run: |
           node --input-type=module <<'NODE'
           import fs from "node:fs";
@@ -131,4 +131,4 @@ jobs:
           TARGET_BRANCH: ${{ steps.request.outputs.target_branch }}
           JOB_STATUS: ${{ job.status }}
         run: |
-          gh issue comment "$ISSUE_NUMBER" --body "Generated-output synchronization workflow: **$JOB_STATUS**. Target branch: `$TARGET_BRANCH`. See this workflow run for the exact generated-file diff and verification results."
+          gh issue comment "$ISSUE_NUMBER" --body "Generated-output synchronization workflow: **$JOB_STATUS**. Target branch: **$TARGET_BRANCH**. See this workflow run for the exact generated-file diff and verification results."
