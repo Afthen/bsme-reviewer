@@ -278,7 +278,16 @@ function validateWorkflowEvidence(snapshot, errors) {
 
 const REMEDIATION_CUTOFF = "2026-12-21T00:00:00Z";
 const HISTORICAL_REMEDIATION_ALLOWLIST = new Map();
-const POST_MIGRATION_REMEDIATION_ALLOWLIST = new Map();
+// Exact source-backed records for merges whose immutable PR event envelopes
+// survived but whose merge mechanism did not propagate commit trailers.
+const POST_MIGRATION_REMEDIATION_ALLOWLIST = new Map([
+  [757, "ece3d7fec921ec2102aeb6f46ce06dfec62fd29f"],
+  [758, "0659bbe45bef7e578a584cc2dfef16d244407a22"],
+  [767, "b36a14b93b43beb722d24a65706ec285dec31655"],
+  [773, "fd388b79be6e7e7141727da079bf441a024e4918"],
+  [774, "4b21eb1619b8b6b49fccd762ef2b503c732170a3"],
+  [794, "1caba03c55bd343721513f0c53f4141587112b48"]
+]);
 const SOURCE_COMMIT_REMEDIATION_CUTOFF = "2026-12-21T00:00:00Z";
 const SOURCE_COMMIT_REMEDIATION_ALLOWLIST = new Map();
 const PR513_SOURCE_COMMIT_REMEDIATION_CUTOFF = "2026-12-21T00:00:00Z";
