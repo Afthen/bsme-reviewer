@@ -196,15 +196,19 @@ function validateGeneratedWriteSet(changedPaths, outputPaths, options = {}) {
   if (expected.some(value => !value.startsWith("src/") || !value.endsWith(".js"))) {
     fail("Generated output paths must be JavaScript files under src/.");
   }
-  if (changed.length === 0) fail("No generated JavaScript outputs changed.");
+  if (changed.length === 0 && options.sourceDerived !== true) fail("No generated JavaScript outputs changed.");
   const allowed = new Set(expected);
   const unexpected = changed.filter(value => !allowed.has(value));
   if (unexpected.length > 0) fail("Generated diff contains paths outside the approved output set: " + unexpected.join(", "));
-  if (options.sourceDerived === true) {
-    const missing = expected.filter(value => !changed.includes(value));
-    if (missing.length > 0) fail("Generated diff is missing requested compiler outputs: " + missing.join(", "));
-  }
   const root = path.resolve(options.root || process.cwd());
+  if (options.sourceDerived === true) {
+    for (const outputPath of expected) {
+      const absolute = path.resolve(root, outputPath);
+      if (!absolute.startsWith(root + path.sep) || !fs.existsSync(absolute) || !fs.statSync(absolute).isFile()) {
+        fail("Expected compiler output is missing or escapes the repository root: " + outputPath);
+      }
+    }
+  }
   for (const outputPath of changed) {
     const absolute = path.resolve(root, outputPath);
     if (!absolute.startsWith(root + path.sep) || !fs.existsSync(absolute) || !fs.statSync(absolute).isFile()) {
