@@ -211,7 +211,7 @@ function givensConstraintsHold(state: MutableSystem, varsDb: VariableDatabase, t
         name: topic.title || topic.id,
         nodes: [],
         constraints: topicConstraints
-      } as unknown as PhysicalRelation, varsDb);
+      } as unknown as Parameters<typeof validateRelationConstraints>[1], varsDb);
     }
     for (const relation of relations || []) {
       const applicable = (relation.constraints || [])
