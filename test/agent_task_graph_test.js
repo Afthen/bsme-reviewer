@@ -70,3 +70,16 @@ test("push audits inspect the exact commit from trusted default-branch history w
   assert.doesNotMatch(workflow, /contents:\s*write/);
   assert.doesNotMatch(workflow, /init\.defaultObjectFormat sha256/);
 });
+
+
+test("post-CI caller grants Actions cache writes only to audit and completion jobs", () => {
+  const workflow = readFileSync(path.join(root, ".github/workflows/agent-task-graph-workflow-run.yml"), "utf8");
+  const preflight = workflow.split("  preflight:")[1].split("  audit:")[0];
+  const audit = workflow.split("  audit:")[1].split("  mark-complete:")[0];
+  const completion = workflow.split("  mark-complete:")[1];
+  assert.match(workflow, /^permissions:[\s\S]*?actions: write/m);
+  assert.match(preflight, /actions: read/);
+  assert.match(audit, /actions: write/);
+  assert.match(completion, /actions: write/);
+  assert.doesNotMatch(workflow, /contents:\s*write|issues:\s*write|pull-requests:\s*write/);
+});
