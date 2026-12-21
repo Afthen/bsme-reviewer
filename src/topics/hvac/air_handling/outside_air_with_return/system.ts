@@ -6,8 +6,12 @@ import { MIXED_AIR_VARS_DB } from "./schema.js";
 import { projectTopicSystem } from "../../../../core/topic_system_projection.js";
 
 export function createMixedAirSystem({ sys = "SI", rng = Math.random }: { sys?: TopicSystem; rng?: () => number } = {}): ProjectedTopicSystem {
-  const m_o = [1.5, 2.0, 2.5][Math.floor(rng() * 3)];
-  const m_r = [6.0, 7.5, 8.0][Math.floor(rng() * 3)];
+  const choose = <T>(values: readonly T[]): T => {
+    const index = Math.max(0, Math.min(values.length - 1, Math.floor(rng() * values.length)));
+    return values[index]!;
+  };
+  const m_o = choose([1.5, 2.0, 2.5]);
+  const m_r = choose([6.0, 7.5, 8.0]);
   const m_m = m_o + m_r;
   const y = m_o / m_m;
 
