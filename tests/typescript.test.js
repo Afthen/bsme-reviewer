@@ -606,7 +606,6 @@ for (const moduleName of ["study_types", "study_activity_recipe", "study_command
     const source = readFileSync(path.join(root, `src/core/${moduleName}.ts`), "utf8");
     assert.doesNotMatch(source, /:\\s*any\\b|Record<[^>]+,\\s*any>|\bas\s+any\\b|<any>/);
     assert.doesNotMatch(source, /@ts-(?:ignore|nocheck)/);
-    assert.doesNotMatch(source, /\bas\s+(?:any|unknown|HTMLElement|MathRendererWindow|Readonly<Record)/);
   });
 }
 
@@ -744,5 +743,6 @@ for (const item of unitDialGeneratedPairs) {
     const source = readFileSync(path.join(root, item.source), "utf8");
     assert.doesNotMatch(source, /:\s*any\b|Record<[^>]+,\s*any>|\bas\s+any\b|<any>/);
     assert.doesNotMatch(source, /@ts-(?:ignore|nocheck)/);
+    assert.doesNotMatch(source, /\bas\s+(?:any|unknown|HTMLElement|MathRendererWindow|Readonly<Record)/);
   });
 }
