@@ -243,5 +243,5 @@ test("deployment and browser performance verify generated registries without mut
   assert.match(browser, /npm run gen:registry -- --check/);
   assert.match(browser, /src\/cas\/\*\*/);
   assert.match(browser, /src\/topics\/index\.js/);
-  assert.match(browser, /src\/mcq\/index\.js/);
+  assert.match(browser, /src\/mcq\/\*\*/);
 });

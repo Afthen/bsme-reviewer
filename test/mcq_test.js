@@ -14,6 +14,7 @@ import {
 } from "../src/mcq/engine.js";
 import { readMcqMasteryStore, writeMcqMasteryStore } from "../src/mastery/storage.js";
 import { parseZipArchive } from "../src/mcq/zip_reader.js";
+import { listCustomManifests, loadCustomSet, deleteCustomSet } from "../src/mcq/custom_store.js";
 import { MATH_DELIMITERS, typesetMath } from "../src/ui/math_typesetting.js";
 import { createControlEngineeringDiagramView } from "../src/mcq/control_engineering/spatial_diagram.js";
 
@@ -62,6 +63,117 @@ function buildTestZip(entries) {
 
   const full = Buffer.concat([...localParts, cdBuf, eocd]);
   return full.buffer.slice(full.byteOffset, full.byteOffset + full.byteLength);
+}
+
+
+
+async function withFakeIndexedDb(records, run) {
+  const original = globalThis.indexedDB;
+  const hadOwnProperty = Object.hasOwn(globalThis, "indexedDB");
+  const data = new Map(records.map(record => [record.id, record]));
+  const database = {
+    objectStoreNames: { contains: () => true },
+    transaction() {
+      const transaction = {
+        objectStore() {
+          return {
+            getAll() {
+              const request = {};
+              queueMicrotask(() => {
+                request.result = [...data.values()];
+                request.onsuccess?.();
+              });
+              return request;
+            },
+            get(id) {
+              const request = {};
+              queueMicrotask(() => {
+                request.result = data.get(id);
+                request.onsuccess?.();
+              });
+              return request;
+            },
+            delete(id) {
+              data.delete(id);
+              queueMicrotask(() => transaction.oncomplete?.());
+            }
+          };
+        }
+      };
+      return transaction;
+    }
+  };
+  globalThis.indexedDB = {
+    open() {
+      const request = {};
+      queueMicrotask(() => {
+        request.result = database;
+        request.onsuccess?.();
+      });
+      return request;
+    }
+  };
+  try {
+    await run(data);
+  } finally {
+    if (hadOwnProperty) globalThis.indexedDB = original;
+    else delete globalThis.indexedDB;
+  }
+}
+
+async function runCustomStoreTests() {
+  const original = globalThis.indexedDB;
+  const hadOwnProperty = Object.hasOwn(globalThis, "indexedDB");
+  globalThis.indexedDB = undefined;
+  try {
+    assert.deepEqual(await listCustomManifests(), []);
+    assert.equal(await loadCustomSet("missing"), null);
+    await deleteCustomSet("missing");
+  } finally {
+    if (hadOwnProperty) globalThis.indexedDB = original;
+    else delete globalThis.indexedDB;
+  }
+
+  const records = [
+    {
+      id: "custom-set",
+      title: "Custom Set",
+      subject: "Thermodynamics",
+      category: "Cycles",
+      count: 12,
+      isCustom: true,
+      questions: [{ id: "q1" }]
+    },
+    {
+      id: 42,
+      title: null,
+      subject: 7,
+      category: null,
+      count: Number.NaN,
+      isCustom: 0
+    }
+  ];
+  await withFakeIndexedDb(records, async data => {
+    assert.deepEqual(await listCustomManifests(), [
+      {
+        id: "custom-set",
+        title: "Custom Set",
+        subject: "Thermodynamics",
+        category: "Cycles",
+        count: 12,
+        isCustom: true
+      },
+      {
+        id: "",
+        title: "",
+        count: 0,
+        isCustom: false
+      }
+    ]);
+    assert.deepEqual(await loadCustomSet("custom-set"), records[0]);
+    await deleteCustomSet("custom-set");
+    assert.equal(data.has("custom-set"), false);
+  });
 }
 
 export async function runMcqTests() {
@@ -479,4 +591,6 @@ export async function runMcqTests() {
     Object.assign(current, previous);
     writeMcqMasteryStore(current);
   }
+
+  await runCustomStoreTests();
 }
