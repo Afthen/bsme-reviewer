@@ -11,7 +11,11 @@ const constantClass: ConstantClass = gravity.constantClass;
 const eligibility: GoalEligibility = gravity.goalEligibility;
 const si: number = getConstantValue("g");
 const us: number = getConstantValue("g", "US");
-void [constantClass, eligibility, si, us];
+const aliases: readonly string[] = CONSTANTS_DB.g.aliases;
+void [constantClass, eligibility, si, us, aliases];
+
+// @ts-expect-error Registry keys are exact; unknown keys are rejected at compile time.
+const missingConstant = CONSTANTS_DB.not_a_constant;
 
 // @ts-expect-error Unknown constant classes are rejected.
 const invalidClass: ConstantClass = "misc";
