@@ -178,7 +178,12 @@
         "src/topics/machine_design/common/stress_base_schema.js",
         "src/topics/machine_design/common/stress_base_relations.js",
         "src/topics/machine_design/common/shaft_base_schema.js",
-        "src/topics/machine_design/common/shaft_base_relations.js"
+        "src/topics/machine_design/common/shaft_base_relations.js",
+        "src/topics/hvac/common/saturation_pressure.js",
+        "src/topics/hvac/air_properties/schema.js",
+        "src/topics/hvac/air_properties/relations.js",
+        "src/topics/hvac/air_properties/system.js",
+        "src/topics/hvac/air_properties/index.js"
       ],
       "writePaths": [
         "src",
@@ -321,7 +326,12 @@
         "src/topics/machine_design/common/stress_base_schema.js",
         "src/topics/machine_design/common/stress_base_relations.js",
         "src/topics/machine_design/common/shaft_base_schema.js",
-        "src/topics/machine_design/common/shaft_base_relations.js"
+        "src/topics/machine_design/common/shaft_base_relations.js",
+        "src/topics/hvac/common/saturation_pressure.js",
+        "src/topics/hvac/air_properties/schema.js",
+        "src/topics/hvac/air_properties/relations.js",
+        "src/topics/hvac/air_properties/system.js",
+        "src/topics/hvac/air_properties/index.js"
       ],
       "writePaths": [
         "src",

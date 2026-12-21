@@ -58,6 +58,11 @@
     "src/topics/machine_design/common/stress_base_schema.ts",
     "src/topics/machine_design/common/stress_base_relations.ts",
     "src/topics/machine_design/common/shaft_base_schema.ts",
-    "src/topics/machine_design/common/shaft_base_relations.ts"
+    "src/topics/machine_design/common/shaft_base_relations.ts",
+    "src/topics/hvac/common/saturation_pressure.ts",
+    "src/topics/hvac/air_properties/schema.ts",
+    "src/topics/hvac/air_properties/relations.ts",
+    "src/topics/hvac/air_properties/system.ts",
+    "src/topics/hvac/air_properties/index.ts"
   ]
 }
