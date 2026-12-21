@@ -4,7 +4,7 @@
  * dimensional inference and unit-frame analysis.
  */
 
-import type { MathAst, UnitResolver } from "../ast.js";
+import type { MathAst, UnitResolver } from "../ast";
 import type { VariableDatabase } from "../algebra.js";
 import type { DimensionalAuditResult, UnitOverrideMap } from "./dimensional_analysis.js";
 import type { PhysicalEvaluationState, UnitAnalysisResult } from "./analysis.js";
