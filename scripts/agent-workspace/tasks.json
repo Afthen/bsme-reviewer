@@ -74,15 +74,6 @@
           "timeoutSeconds": 300
         },
         {
-          "id": "build-types",
-          "argv": [
-            "npm",
-            "run",
-            "build:types"
-          ],
-          "timeoutSeconds": 300
-        },
-        {
           "id": "strict-types",
           "argv": [
             "npm",
@@ -207,15 +198,6 @@
       "commands": [
         {
           "id": "build-typescript-runtime",
-          "argv": [
-            "npm",
-            "run",
-            "build:types"
-          ],
-          "timeoutSeconds": 300
-        },
-        {
-          "id": "build-types",
           "argv": [
             "npm",
             "run",
