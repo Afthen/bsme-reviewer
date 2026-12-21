@@ -650,7 +650,7 @@ export function validateStatementIR(input: unknown): ValidationResult {
       const validRows = rows.every(row => row && typeof row === "object" &&
         Number.isSafeInteger(row.index) && (row.rowName === null || typeof row.rowName === "string"));
       if (!validRows) errors.push("invalid-collection-row-metadata:" + fact.id);
-      const rowIndexes = rows.filter(Boolean).map(row => row.index);
+      const rowIndexes = rows.map(row => row.index);
       if (new Set(rowIndexes).size !== rowIndexes.length) errors.push("duplicate-collection-row:" + fact.id);
       const flattenedCells: string[] = [];
       for (const row of rows) {
