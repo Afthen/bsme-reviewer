@@ -302,7 +302,7 @@ function derivationEdges(derivation: DerivationDefinition | null | undefined, no
   if (Array.isArray(derivation?.edges)) return [...derivation.edges];
   if (!Array.isArray(derivation?.steps)) return [];
   return nodes.slice(1).map((node, index) => ({
-    from: nodes[index]?.id ?? "",
+    from: nodes[index]!.id,
     to: node.id,
     operation: "continues"
   }));
