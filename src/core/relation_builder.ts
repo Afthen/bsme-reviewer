@@ -488,10 +488,10 @@ export function expandIndexedVarsDb(templateDb: VariableDatabase, count: number 
       out[concreteKey] = {
         ...meta,
         name: replaceIdx(meta.name, index),
-        symbol: replaceIdx(meta.symbol, index),
+        ...(typeof meta.symbol === "string" ? { symbol: String(replaceIdx(meta.symbol, index)) } : {}),
         ...(meta.aliases ? { aliases: meta.aliases.map(alias => String(replaceIdx(alias, index))) } : {}),
-        ...(Array.isArray(meta.nameAliases) ? { nameAliases: meta.nameAliases.map((alias: unknown) => replaceIdx(alias, index)) } : {}),
-        ...(Array.isArray(meta.symbolAliases) ? { symbolAliases: meta.symbolAliases.map((alias: unknown) => replaceIdx(alias, index)) } : {})
+        ...(Array.isArray(meta.nameAliases) ? { nameAliases: meta.nameAliases.map((alias: unknown) => String(replaceIdx(alias, index))) } : {}),
+        ...(Array.isArray(meta.symbolAliases) ? { symbolAliases: meta.symbolAliases.map((alias: unknown) => String(replaceIdx(alias, index))) } : {})
       };
     }
   }
