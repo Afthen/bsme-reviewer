@@ -37,12 +37,6 @@ interface ProblemSessionProblem extends DataRecord {
   _measurementProblemId?: string;
 }
 
-interface PersistedProblemSession {
-  version: number;
-  topicId: string;
-  problem: DataRecord;
-}
-
 interface LoadedProblemSession {
   topicId: string;
   problem: DataRecord;
@@ -50,10 +44,6 @@ interface LoadedProblemSession {
 
 interface TopicReference {
   id: string;
-}
-
-function isRecord(value: unknown): value is DataRecord {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 export function ensureProblemMeasurementId(problem: MeasurementProblem): string {
@@ -104,8 +94,8 @@ function resolveStorage(storage?: StorageLike | null): StorageLike | null {
   }
 }
 
-function sessionReplacer(_key: string, value: unknown): unknown {
-  if (_key === "openedBy") return undefined;
+function sessionReplacer(key: string, value: unknown): unknown {
+  if (key === "openedBy") return undefined;
   if (value instanceof Set) {
     return { [SET_TAG]: "Set", values: [...value] };
   }
@@ -113,18 +103,18 @@ function sessionReplacer(_key: string, value: unknown): unknown {
 }
 
 function sessionReviver(_key: string, value: unknown): unknown {
-  if (isRecord(value) && value[SET_TAG] === "Set" && Array.isArray(value.values)) {
-    return new Set(value.values);
+  if (value && (value as DataRecord)[SET_TAG] === "Set" && Array.isArray((value as DataRecord).values)) {
+    return new Set((value as DataRecord).values as unknown[]);
   }
   return value;
 }
 
-function migrateProblemSession(value: unknown): unknown {
-  if (!isRecord(value) || value.version !== LEGACY_SESSION_VERSION) return value;
-  const problem = value.problem;
-  if (!isRecord(problem)) return value;
+function migrateProblemSession(session: DataRecord | null | undefined): DataRecord | null | undefined {
+  if (session?.version !== LEGACY_SESSION_VERSION) return session;
+  const problem = session.problem as DataRecord | null | undefined;
+  if (!problem || typeof problem !== "object" || Array.isArray(problem)) return session;
   if (Object.prototype.hasOwnProperty.call(problem, "spatialModel")) {
-    if (Object.prototype.hasOwnProperty.call(problem, "spatialView")) return value;
+    if (Object.prototype.hasOwnProperty.call(problem, "spatialView")) return session;
     problem.spatialView = problem.spatialModel
       ? { kind: "legacy-model", model: problem.spatialModel }
       : null;
@@ -132,22 +122,27 @@ function migrateProblemSession(value: unknown): unknown {
   } else if (!Object.prototype.hasOwnProperty.call(problem, "spatialView")) {
     problem.spatialView = null;
   }
-  value.version = SESSION_VERSION;
-  return value;
+  session.version = SESSION_VERSION;
+  return session;
 }
 
-function isValidProblemSession(value: unknown): value is PersistedProblemSession {
-  if (!isRecord(value) || !isRecord(value.problem)) return false;
-  const problem = value.problem;
-  return value.version === SESSION_VERSION &&
-    typeof value.topicId === "string" &&
-    value.topicId.length > 0 &&
-    problem.topicId === value.topicId &&
+function isValidProblemSession(session: DataRecord | null | undefined): session is DataRecord & {
+  version: number;
+  topicId: string;
+  problem: DataRecord;
+} {
+  const problem = session?.problem as DataRecord | null | undefined;
+  return session?.version === SESSION_VERSION &&
+    typeof session.topicId === "string" &&
+    session.topicId.length > 0 &&
+    problem &&
+    problem.topicId === session.topicId &&
     typeof problem.statement === "string" &&
     Array.isArray(problem.solution) &&
     Array.isArray(problem.equations) &&
     Array.isArray(problem.solverRelations) &&
-    isRecord(problem.system);
+    problem.system &&
+    typeof problem.system === "object";
 }
 
 export function saveProblemSession(
