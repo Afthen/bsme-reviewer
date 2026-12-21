@@ -12,6 +12,8 @@
     "src/cas/ast.ts",
     "src/cas/units/ast.ts",
     "src/cas/units/definitions.ts",
-    "src/cas/units/scales.ts"
+    "src/cas/units/scales.ts",
+    "src/cas/algebra.ts",
+    "src/cas/latex.ts"
   ]
 }
