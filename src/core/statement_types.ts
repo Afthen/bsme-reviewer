@@ -160,21 +160,32 @@ export interface StatementTopicConfig extends Record<string, unknown> {
   readonly statementComposer?: (...args: unknown[]) => unknown;
 }
 
-export interface StatementFactNode {
+export interface StatementCompositionNodeBase extends Record<string, unknown> {
   readonly id: string;
+  readonly kind: "fact" | "paragraph" | "group" | "table" | "sequence";
+  readonly factId?: string;
+  readonly role?: string | null;
+  readonly groupId?: string;
+  readonly collectionId?: string;
+  readonly rowIndex?: number;
+  readonly collectionFactId?: string;
+  readonly orderSource?: "selectedPath";
+  readonly children?: StatementCompositionNode[];
+  readonly rows?: StatementGroupNode[];
+}
+
+export interface StatementFactNode extends StatementCompositionNodeBase {
   readonly kind: "fact";
   readonly factId: string;
 }
 
-export interface StatementParagraphNode {
-  readonly id: string;
+export interface StatementParagraphNode extends StatementCompositionNodeBase {
   readonly kind: "paragraph";
   readonly role: string | null;
   readonly children: StatementCompositionNode[];
 }
 
-export interface StatementGroupNode {
-  readonly id: string;
+export interface StatementGroupNode extends StatementCompositionNodeBase {
   readonly kind: "group";
   readonly groupId: string;
   readonly collectionId: string;
@@ -182,15 +193,13 @@ export interface StatementGroupNode {
   readonly children: StatementFactNode[];
 }
 
-export interface StatementTableNode {
-  readonly id: string;
+export interface StatementTableNode extends StatementCompositionNodeBase {
   readonly kind: "table";
   readonly collectionFactId: string;
   readonly rows: StatementGroupNode[];
 }
 
-export interface StatementSequenceNode {
-  readonly id: string;
+export interface StatementSequenceNode extends StatementCompositionNodeBase {
   readonly kind: "sequence";
   readonly orderSource: "selectedPath";
   readonly children: StatementFactNode[];
