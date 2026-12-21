@@ -365,7 +365,7 @@ test("unit-system public barrel exposes the complete typed unit API", () => {
     "formatPairConversion", "buildCompoundTokenConversions",
     "auditExpressionDimensions", "auditEquationDimensions",
     "analyzeTempAST", "solveUnitAlgebra", "evaluatePhysicalAST"
-  ]) assert.equal(typeof unitSystem[name], "function" === typeof unitSystem[name] ? "function" : typeof unitSystem[name]);
+  ]) assert.equal(typeof unitSystem[name], "function", `${name} must be publicly exported.`);
   assert.ok(unitSystem.BASE_UNITS);
 });
 
