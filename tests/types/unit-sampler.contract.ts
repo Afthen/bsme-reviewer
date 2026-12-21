@@ -11,3 +11,18 @@ const state = applyProblemUnitSampling({ length: 2, _u: { length: "m" } }, {
   length: { dimension: "Length", unit: "m" }
 }, "SI");
 void [mode, firstUnit, draw, constant, group, ordered, state];
+
+import { expandIndexedVarsDb } from "../../src/core/relation_builder.js";
+import type { VariableDatabase } from "../../src/cas/algebra.js";
+
+const indexedVariables: VariableDatabase = expandIndexedVarsDb({
+  force_i: {
+    name: "Force {i}",
+    symbol: "F_{i}",
+    unit: "N",
+    aliases: ["F_i"],
+    nameAliases: ["force {i}"],
+    symbolAliases: ["F_i"]
+  }
+}, 2);
+void indexedVariables;

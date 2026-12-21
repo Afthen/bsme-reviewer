@@ -15,7 +15,10 @@ import {
 
 export interface VariableMetadata {
   readonly aliases?: readonly string[];
+  readonly name?: string;
+  readonly nameAliases?: readonly string[];
   readonly symbol?: string;
+  readonly symbolAliases?: readonly string[];
   readonly unit?: string;
   readonly dimension?: string;
   readonly [key: string]: unknown;
