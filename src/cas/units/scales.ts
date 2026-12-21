@@ -571,7 +571,7 @@ export function buildCompoundTokenConversions(tokenEntries: readonly UnitTokenEn
       const timeSquared = `${tStr}^2`;
       const s2Tex = targetHasTime ? unitToTex(timeSquared) : unitToCancelledTex(timeSquared);
 
-      conversionsByToken[entry.tok].push(
+      (conversionsByToken[entry.tok] ??= []).push(
         ` \\cdot ${fmtScale(gc)} \\, \\cfrac{${mTex} \\cdot ${lTex}}{\\cancel{${unitToTex(baseForceStr)}} \\cdot ${s2Tex}}`
       );
 
@@ -743,21 +743,21 @@ export function buildCompoundTokenConversions(tokenEntries: readonly UnitTokenEn
           } else if (prod < 1) {
             const factor = 1 / prod;
             scalars.push(parseFloat(factor.toPrecision(6)));
-            conversionsByToken[src.tok].push(` \\cdot \\cfrac{1}{${fmtScale(factor)} \\, ${unitToTex(tgtStr)} \\cdot \\cancel{${unitToTex(srcStr)}}}`);
+            (conversionsByToken[src.tok] ??= []).push(` \\cdot \\cfrac{1}{${fmtScale(factor)} \\, ${unitToTex(tgtStr)} \\cdot \\cancel{${unitToTex(srcStr)}}}`);
           } else {
             scalars.push(parseFloat(prod.toPrecision(6)));
-            conversionsByToken[src.tok].push(` \\cdot \\cfrac{${fmtScale(prod)}}{${unitToTex(tgtStr)} \\cdot \\cancel{${unitToTex(srcStr)}}}`);
+            (conversionsByToken[src.tok] ??= []).push(` \\cdot \\cfrac{${fmtScale(prod)}}{${unitToTex(tgtStr)} \\cdot \\cancel{${unitToTex(srcStr)}}}`);
           }
         } else {
           if (Math.abs(prod - 1) < 1e-6) {
-            conversionsByToken[src.tok].push(` \\cdot ${unitToTex(tgtStr)} \\cdot \\cancel{${unitToTex(srcStr)}}`);
+            (conversionsByToken[src.tok] ??= []).push(` \\cdot ${unitToTex(tgtStr)} \\cdot \\cancel{${unitToTex(srcStr)}}`);
           } else if (prod < 1) {
             const factor = 1 / prod;
             scalars.push(parseFloat(factor.toPrecision(6)));
-            conversionsByToken[src.tok].push(` \\cdot ${fmtScale(factor)} \\, ${unitToTex(tgtStr)} \\cdot \\cancel{${unitToTex(srcStr)}}`);
+            (conversionsByToken[src.tok] ??= []).push(` \\cdot ${fmtScale(factor)} \\, ${unitToTex(tgtStr)} \\cdot \\cancel{${unitToTex(srcStr)}}`);
           } else {
             scalars.push(parseFloat(prod.toPrecision(6)));
-            conversionsByToken[src.tok].push(` \\cdot \\cfrac{${unitToTex(tgtStr)} \\cdot \\cancel{${unitToTex(srcStr)}}}{${fmtScale(prod)}}`);
+            (conversionsByToken[src.tok] ??= []).push(` \\cdot \\cfrac{${unitToTex(tgtStr)} \\cdot \\cancel{${unitToTex(srcStr)}}}{${fmtScale(prod)}}`);
           }
         }
       }
@@ -953,9 +953,9 @@ export function buildCompoundTokenConversions(tokenEntries: readonly UnitTokenEn
         scalars.push(...Array(absPower).fill(parseFloat(r.toPrecision(6))));
         markCancelled(src.tok, src.origIndex);
         if (src.atom.power > 0) {
-          conversionsByToken[src.tok].push(` \\cdot ${scaleTex} \\, \\cfrac{${unitToTex(expandedUnit, true)}}{\\cancel{${unitToTex(srcStr)}}}`);
+          (conversionsByToken[src.tok] ??= []).push(` \\cdot ${scaleTex} \\, \\cfrac{${unitToTex(expandedUnit, true)}}{\\cancel{${unitToTex(srcStr)}}}`);
         } else {
-          conversionsByToken[src.tok].push(` \\cdot \\cfrac{\\cancel{${unitToTex(srcStr)}}}{${scaleTex} \\, ${unitToTex(expandedUnit, true)}}`);
+          (conversionsByToken[src.tok] ??= []).push(` \\cdot \\cfrac{\\cancel{${unitToTex(srcStr)}}}{${scaleTex} \\, ${unitToTex(expandedUnit, true)}}`);
         }
       }
 
