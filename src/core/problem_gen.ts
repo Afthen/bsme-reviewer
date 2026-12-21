@@ -165,7 +165,9 @@ function cleanGridCandidates(value: number, meta: VariableMetadata = {}, display
     const candidate = Number(((center + offset) * step).toPrecision(3));
     if (!Number.isFinite(candidate) || candidate === 0 ||
         Math.sign(candidate) !== Math.sign(value)) continue;
-    if (typicalBounds && (candidate < typicalBounds[0] || candidate > typicalBounds[1])) continue;
+    const lowerBound = typicalBounds?.[0];
+    const upperBound = typicalBounds?.[1];
+    if (lowerBound !== undefined && upperBound !== undefined && (candidate < lowerBound || candidate > upperBound)) continue;
     if (meta.domain && inspectPhysicalDomain(candidate, meta as Parameters<typeof inspectPhysicalDomain>[1], displayUnit)) continue;
     candidates.push(candidate);
   }
@@ -197,7 +199,7 @@ function givensConstraintsHold(state: MutableSystem, varsDb: VariableDatabase, t
     let constraintState = state;
     let steps: SolutionStep[] = [];
     if (path) {
-      steps = solveDAG(path.givens, state, relations, varsDb, () => 0);
+      steps = solveDAG(path.givens, state, relations as EquationEntityLike[], varsDb, () => 0) as MutableStep[];
       if (steps.length) {
         const recomputed = recomputeSolutionState(state, path, steps, relations, varsDb, () => 0);
         if (!recomputed.ok) return false;
@@ -206,7 +208,7 @@ function givensConstraintsHold(state: MutableSystem, varsDb: VariableDatabase, t
     }
 
     const topicConstraints = topic?.constraints
-      ? topic.constraints.filter(constraint => constraintAppliesOnlyToGivens(constraint, givenKeys, constraintState))
+      ? topic.constraints.filter(constraint => constraintAppliesOnlyToGivens(constraint as unknown as DynamicRecord, givenKeys, constraintState))
       : [];
     if (topic && topicConstraints.length) {
       validateRelationConstraints(constraintState, {
@@ -257,7 +259,7 @@ export function snapProblemGivens(system: MutableSystem, givens: string[] = [], 
   const pending: Array<{ key: string; candidates: number[] }> = [];
   for (const key of Array.isArray(givens) ? givens : []) {
     const constants = CONSTANTS_DB as unknown as VariableDatabase;
-  const meta = varsDb[key] || constants[key] || {};
+  const meta = (varsDb[key] || constants[key] || {}) as VariableMetadata;
     const value = system[key];
     if (typeof value !== "number" || !Number.isFinite(value) || meta.snap === false || meta.isInteger || meta.domain?.integer || meta.isConstant) continue;
     const displayUnit = system._u?.[key] || meta.unit;
@@ -435,9 +437,9 @@ export function generateAutonomousProblem(
 
   const fallback = orderedNodes[0]?.node;
   if (!fallback) return null;
-  const goalVar = fallback.nodes.find(n => isGoalEligibleParameter(n, varsDb, S));
+  const goalVar = fallback.nodes.find((n: string) => isGoalEligibleParameter(n, varsDb, S));
   if (!goalVar) return null;
-  const givens = fallback.nodes.filter(n => n !== goalVar);
+  const givens = fallback.nodes.filter((n: string) => n !== goalVar);
   return { goalVar, givens, distractors: [], targetEqId: fallback.id, hopDistance: 0 };
 }
 
@@ -473,7 +475,7 @@ function buildSingleGraphPath(targetNode: RelationRecord, goalVar: string, relat
           const testRequired = pruneSolutionPath(testSteps, goalVar);
 
           if (testRequired.length > currentRequired.length) {
-            const isLHS = (nRel.baseFormula && nRel.baseFormula.split("=")[0].trim() === g) ? 1 : 0;
+            const isLHS = (typeof nRel.baseFormula === "string" && nRel.baseFormula.split("=")[0].trim() === g) ? 1 : 0;
             expansions.push({
               candidateSet,
               required: testRequired,
@@ -538,7 +540,8 @@ function buildSingleGraphPath(targetNode: RelationRecord, goalVar: string, relat
       return !isAlternative;
     });
     if (candidateDistractors.length > 0) {
-      const distractor = candidateDistractors[Math.floor(Math.random() * candidateDistractors.length)];\n      if (distractor) distractors = [distractor];
+      const distractor = candidateDistractors[Math.floor(Math.random() * candidateDistractors.length)];
+      if (distractor) distractors = [distractor];
     }
   }
 
@@ -617,9 +620,9 @@ function cloneSteps(steps: readonly SolutionStep[]): MutableStep[] {
       ancestorIndices: Array.isArray(source.ancestorIndices) ? [...source.ancestorIndices] : [],
       fadedAncestorEqIds: Array.isArray(source.fadedAncestorEqIds) ? [...source.fadedAncestorEqIds] : [],
       fadedAncestorFeedback: Array.isArray(source.fadedAncestorFeedback)
-        ? source.fadedAncestorFeedback.map((entry: DynamicRecord) => ({ ...entry }))
+        ? source.fadedAncestorFeedback.map(entry => ({ ...entry }))
         : []
-    } as MutableStep;
+    } as unknown as MutableStep;
   });
 }
 
