@@ -15,6 +15,12 @@
     "src/ui/study_activity_selector.ts",
     "src/ui/study_launcher_view.ts",
     "src/ui/study_topic_tags.ts",
-    "tests/types/study.contract.ts"
+    "tests/types/study.contract.ts",
+    "src/core/study_preferences.ts",
+    "src/ui/octicons.d.ts",
+    "src/ui/mcq_setup_view.d.ts",
+    "src/ui/study_activity_selector.ts",
+    "src/ui/study_launcher_view.ts",
+    "src/ui/study_topic_tags.ts"
   ]
 }
