@@ -217,7 +217,7 @@ function givensConstraintsHold(state: MutableSystem, varsDb: VariableDatabase, t
       const applicable = (relation.constraints || [])
         .filter(constraint => constraintAppliesOnlyToGivens(constraint as unknown as DynamicRecord, givenKeys, constraintState));
       if (applicable.length) {
-        validateRelationConstraints(constraintState, relation as unknown as PhysicalRelation, varsDb);
+        validateRelationConstraints(constraintState, relation as unknown as Parameters<typeof validateRelationConstraints>[1], varsDb);
       }
     }
 
@@ -351,7 +351,7 @@ function isRelSolvableFor(rel: RelationRecord, varKey: string, varsDb: VariableD
 }
 
 export function generateAutonomousProblem(
-  relations: RelationRecord[],
+  relations: readonly RelationRecord[],
   S: MutableSystem,
   varsDb: VariableDatabase = {},
   getMastery: MasteryResolver = () => 0,
@@ -372,11 +372,7 @@ export function generateAutonomousProblem(
   const scoredNodes = sourceRelations.map((node, index) => {
     const key = node.masteryId || node.id || `anonymous:${index}`;
     const rawMastery = getMastery(node);
-    const mastery = typeof rawMastery === "number"
-      ? Math.max(0, Math.min(1, rawMastery))
-      : (Number.isFinite(rawMastery?.score)
-        ? Math.max(0, Math.min(1, rawMastery.score))
-        : 0.5);
+    const mastery = Math.max(0, Math.min(1, rawMastery));
     const materialMass = getMaterialWeight(node, topic);
     const variantShare = materialMass / (variantCounts.get(key) || 1);
 
@@ -580,7 +576,7 @@ function collectFailingVars(state: RecomputedState, varsDb: VariableDatabase, gi
   const seen = new Set<string>();
   for (const g of givens) {
     const constants = CONSTANTS_DB as unknown as VariableDatabase;
-  const meta = varsDb[g] || constants[g] || {};
+  const meta = (varsDb[g] || constants[g] || {}) as VariableMetadata;
     const value = state.S_display[g];
     if (typeof value === "number" && valueFailsDisplayTest(value, meta)) {
       failing.push({ key: g, val: value, isGiven: true, meta });
@@ -589,7 +585,7 @@ function collectFailingVars(state: RecomputedState, varsDb: VariableDatabase, gi
   }
   for (const s of state.solution) {
     if (!includeFaded && s.isFaded) continue;
-    const meta = varsDb[s.targetVar] || {};
+    const meta = (varsDb[s.targetVar] || {}) as VariableMetadata;
     if (!seen.has(s.targetVar) && typeof s.expectedVal === "number" && valueFailsDisplayTest(s.expectedVal, meta)) {
       failing.push({ key: s.targetVar, val: s.expectedVal, isGiven: false, meta });
       seen.add(s.targetVar);
@@ -660,7 +656,7 @@ function recomputeSolutionState(S_input: MutableSystem, path: GraphPath, allStep
     step.expectedVal = value;
   }
 
-  const solution = pruneSolutionPath(allSteps, path.goalVar, getMastery);
+  const solution = pruneSolutionPath(allSteps, path.goalVar, getMastery) as MutableStep[];
 
   const S_display = cloneSystemState(S_truth);
   path.givens.forEach(g => {
@@ -960,7 +956,7 @@ function buildProblemOnce(topic: TopicRecord, getMastery: MasteryResolver = () =
   const systemOptions = options?.systemOptions ?? {};
   let { title, varsDb, createSystem, createSpatialView } = topic;
   let equations = topic.equations || [];
-  let relations = getSolverRelations(topic.solverRelations || equations, varsDb);
+  let relations = getSolverRelations(topic.solverRelations || equations, varsDb) as unknown as RelationRecord[];
   if (typeof topic.instantiate === "function" &&
       (Array.isArray(topic.countRange) || typeof topic.countRange === "function")) {
     let n;
@@ -982,8 +978,8 @@ function buildProblemOnce(topic: TopicRecord, getMastery: MasteryResolver = () =
     }
     varsDb = inst.varsDb;
     equations = inst.equations || equations;
-    validateEquationDerivations(equations);
-    relations = getSolverRelations(inst.solverRelations || equations, varsDb);
+    validateEquationDerivations(equations as Parameters<typeof validateEquationDerivations>[0]);
+    relations = getSolverRelations(inst.solverRelations || equations, varsDb) as unknown as RelationRecord[];
     createSystem = inst.createSystem;
     createSpatialView = inst.createSpatialView || createSpatialView;
   }
@@ -992,7 +988,9 @@ function buildProblemOnce(topic: TopicRecord, getMastery: MasteryResolver = () =
   // Build the physical scenario first. Display units are sampled only after
   // every source value and dependent quantity has been calculated.
   let S_truth = createSystem({ ...systemOptions, sys: targetMode === "MIXED" ? "SI" : targetMode });
-  S_truth = applyProblemUnitSampling(S_truth, varsDb, targetMode);
+  const sampledState = applyProblemUnitSampling(S_truth, varsDb, targetMode);
+  if (!sampledState) return null;
+  S_truth = sampledState as MutableSystem;
   // Reject physically impossible source states before they can become givens.
   validatePhysicalState(S_truth, varsDb);
   validateTopicConstraints(S_truth, topic, varsDb);
