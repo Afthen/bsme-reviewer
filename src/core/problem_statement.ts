@@ -407,7 +407,7 @@ function renderCollectionNode(ir: StatementIR, collectionFact: CollectionFact, n
           ...columns.map(column => {
             const factId = row.cellFactIds[columns.findIndex(item => item.id === column.id)];
             const fact = factId ? byId.get(factId) : null;
-            return fact ? { content: formatGivenFactContent(fact, false) } : { text: "—" };
+            return fact?.kind === "given" ? { content: formatGivenFactContent(fact, false) } : { text: "—" };
           })
         ]
       })),
