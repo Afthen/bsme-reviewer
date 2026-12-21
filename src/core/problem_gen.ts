@@ -25,9 +25,10 @@ import { inspectPhysicalDomain, validatePhysicalState, validateRelationConstrain
 import { CONSTANTS_DB } from "./constants_registry.js";
 
 import type { EquationEntityLike } from "./equation.js";
+import type { VariableDatabase as AlgebraVariableDatabase } from "../cas/algebra.js";
 import type { GeneratedProblem, ProblemStep, ProblemSystem, ProblemTopic } from "./problem_types.js";
 import type { PhysicalConstraint, PhysicalDomain, PhysicalTopic } from "./physical_constraints.js";
-import type { SolutionStep } from "./graph_solver.js";
+
 
 type DynamicRecord = Record<string, unknown>;
 type SystemMode = "SI" | "US" | "MIXED";
@@ -41,7 +42,8 @@ type VariableMetadata = NonNullable<AlgebraVariableDatabase[string]> & {
 };
 type VariableDatabase = Readonly<Record<string, VariableMetadata | undefined>>;
 type RelationRecord = EquationEntityLike & {
-  readonly constraints?: readonly import("./physical_constraints.js").PhysicalConstraint[];
+  readonly nodes: readonly string[];
+  readonly constraints?: readonly PhysicalConstraint[];
 };
 interface MutableSystem extends Record<string, unknown> {
   _u?: Record<string, string>;
@@ -52,8 +54,8 @@ interface MutableSystem extends Record<string, unknown> {
   _sciVars?: Set<string>;
   sys?: SystemMode;
 }
-type MutableStep = Omit<import("./graph_solver.js").SolutionStep, "expectedVal"> & {
-  expectedVal: number;
+type MutableStep = ProblemStep & {
+  isFaded?: boolean;
   isAnswered?: boolean;
   isRevealed?: boolean;
   userVal?: number;
@@ -103,7 +105,7 @@ interface GenerationProfile {
 interface ProblemGenerationOptions {
   systemOptions?: DynamicRecord;
   generationProfile?: GenerationProfile;
-  mode?: string | null;
+  mode?: SystemMode | null;
   statementSeed?: string | number;
   [key: string]: unknown;
 }
