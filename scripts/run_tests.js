@@ -1,7 +1,7 @@
 /**
  * scripts/run_tests.js
  * Cross-platform test runner for Windows, macOS, Linux, and GitHub Codespaces.
- * Runs prerequisite generators, executes the test suite with quiet_reporter,
+ * Verifies generated registries, executes the test suite with quiet_reporter,
  * and provides true real-time streaming tee to terminal and tmp/test_out.txt.
  */
 
