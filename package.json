@@ -32,7 +32,7 @@
     "build:mcq": "tsc -p tsconfig.mcq.json --pretty false",
     "validate:task-graph": "node scripts/validate-agent-task-graph.cjs test/fixtures/agent-task-graph/valid-disjoint.json -",
     "validate:branch-lifecycle": "node scripts/branch-lifecycle-report.cjs test/fixtures/branch-lifecycle/representative.json",
-    "test:governance": "node --test test/agent_task_graph_test.js test/branch_lifecycle_report_test.js test/audit_workflow_coalescing_test.js test/agent_ready_queue_test.js test/github_api_budget_test.js test/github_task_snapshot_test.js test/agent_event_audit_test.js test/generated_output_sync_request_test.js",
+    "test:governance": "node --test test/agent_task_graph_test.js test/branch_lifecycle_report_test.js test/audit_workflow_coalescing_test.js test/agent_ready_queue_test.js test/github_api_budget_test.js test/github_task_snapshot_test.js test/agent_event_audit_test.js test/generated_output_sync_request_test.js test/issue_pr_bijection_test.js",
     "bench:mastery-history": "node scripts/benchmark_mastery_history.js"
   },
   "devDependencies": {
