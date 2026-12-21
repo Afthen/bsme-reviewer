@@ -9,7 +9,7 @@ permissions:
   issues: write
 
 concurrency:
-  group: generated-output-sync-${{ github.event.issue.number }}
+  group: generated-output-sync
   cancel-in-progress: false
 
 jobs:
