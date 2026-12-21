@@ -224,11 +224,23 @@ test("Pages deployment is gated by exact successful main CI and strict TypeScrip
   assert.match(workflow, /actions\/workflows\/429662238\/runs/);
   assert.match(workflow, /git ls-remote/);
   assert.match(workflow, /npm run verify:types --prefix main-source/);
-  assert.match(workflow, /npm run gen:registry --prefix main-source/);
+  assert.match(workflow, /npm run gen:registry --prefix main-source -- --check/);
+  assert.match(workflow, /npm run gen:registry --prefix dev-source -- --check/);
   assert.match(workflow, /persist-credentials: false/);
   assert.match(workflow, /actions\/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa/);
   assert.match(workflow, /actions\/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e/);
   assert.doesNotMatch(workflow, /npm test --prefix main-source/);
   assert.match(workflow, /Revalidate exact main head immediately before deployment/);
   assert.match(workflow, /Main advanced during the build; refusing to promote this artifact/);
+});
+
+
+test("deployment and browser performance verify generated registries without mutating them", async () => {
+  const deploy = await fs.readFile(new URL("../.github/workflows/deploy.yml", import.meta.url), "utf8");
+  const browser = await fs.readFile(new URL("../.github/workflows/browser-performance.yml", import.meta.url), "utf8");
+  assert.match(deploy, /npm run gen:registry --prefix main-source -- --check/);
+  assert.match(deploy, /npm run gen:registry --prefix dev-source -- --check/);
+  assert.match(browser, /npm run gen:registry -- --check/);
+  assert.match(browser, /src\/topics\/index\.js/);
+  assert.match(browser, /src\/mcq\/index\.js/);
 });
