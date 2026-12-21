@@ -20,7 +20,7 @@ function validateIssuePrBijection({ issues, pullRequests }) {
   for (const pr of openPrs) {
     const refs = closingReferences(pr.body);
     if (refs.length !== 1 || refs[0]?.keyword !== "closes") {
-      errors.push(`PR #${pr.number} must contain exactly one literal Closes reference; found ${refs.length}`);
+      errors.push(`PR #${pr.number} must contain exactly one closing reference (literal Closes); found ${refs.length}`);
     }
 
     const validRefs = refs.filter(reference => issueByNumber.has(reference.issueNumber));
