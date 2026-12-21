@@ -138,7 +138,19 @@
         "src/core/unit_catalog.js",
         "src/core/problem_gen.js",
         "src/topics/index.js",
-        "src/mcq/index.js"
+        "src/mcq/index.js",
+        "src/core/equation_path.js",
+        "src/core/learner_knowledge.js",
+        "src/core/problem_session.js",
+        "src/core/solution_derivation.js",
+        "src/core/study_activity_recipe.js",
+        "src/core/study_commands.js",
+        "src/core/study_types.js",
+        "src/mastery/aggregation.js",
+        "src/mastery/engine.js",
+        "src/mastery/index.js",
+        "src/mastery/storage.js",
+        "src/mastery/unit_conversion.js"
       ],
       "writePaths": [
         "src",
@@ -250,7 +262,10 @@
         "src/core/problem_session.js",
         "src/core/equation_path.js",
         "src/core/learner_knowledge.js",
-        "src/core/solution_derivation.js"
+        "src/core/solution_derivation.js",
+        "src/core/study_activity_recipe.js",
+        "src/core/study_commands.js",
+        "src/core/study_types.js"
       ],
       "writePaths": [
         "src",
