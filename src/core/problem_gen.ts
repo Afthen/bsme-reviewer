@@ -694,7 +694,7 @@ function recomputeSolutionState(S_input: MutableSystem, path: GraphPath, allStep
           else if (curKind === "point" && tgtKind === "delta") targetUnit = toPointUnit(rawTargetUnit);
 
           if (currentUnit !== targetUnit) {
-            const meta = varsDb[step.targetVar] || {};
+            const meta = (varsDb[step.targetVar] || {}) as VariableMetadata;
             if (typeof step.expectedVal !== "number" || typeof meta.dimension !== "string") return;
             const newVal = convertUnitValue(step.expectedVal, currentUnit, targetUnit, meta.dimension);
             S_truth[step.targetVar] = newVal;
