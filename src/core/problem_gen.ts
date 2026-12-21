@@ -58,8 +58,8 @@ interface MutableSystem extends Record<string, unknown> {
   _sciVars?: Set<string>;
   sys?: SystemMode;
 }
-type MutableStep = { -readonly [K in keyof ProblemStep]: ProblemStep[K] } & {
-  isFaded?: boolean;
+type MutableStep = SolutionStep & {
+  readonly [key: string]: unknown;
   isAnswered?: boolean;
   isRevealed?: boolean;
   userVal?: number;
