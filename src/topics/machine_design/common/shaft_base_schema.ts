@@ -5,7 +5,7 @@
  */
 
 import { DIMENSIONS } from "../../../core/dimensions.js";
-import type { TopicVariableDefinition } from "../../../types/engineering.js";
+import type { TopicVariableDefinition } from "../../../../types/engineering.js";
 import { STRESS_BASE_VARS } from "./stress_base_schema.js";
 
 export const SHAFT_BASE_VARS = Object.freeze({

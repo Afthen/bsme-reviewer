@@ -5,7 +5,7 @@
  */
 
 import { DIMENSIONS } from "../../../core/dimensions.js";
-import type { TopicVariableDefinition } from "../../../types/engineering.js";
+import type { TopicVariableDefinition } from "../../../../types/engineering.js";
 
 export const STRESS_BASE_VARS = Object.freeze({
   "F": {

@@ -4,7 +4,7 @@
  */
 
 import { DIMENSIONS } from "../../../core/dimensions.js";
-import type { TopicVariableDefinition } from "../../../types/engineering.js";
+import type { TopicVariableDefinition } from "../../../../types/engineering.js";
 
 export const BASE_GEAR_VARS = Object.freeze({
   "D_P":  { name: "Pitch Diameter", symbol: "D", dimension: DIMENSIONS.LENGTH, isAbstract: true, baseVar: "D_P", aliases: ["Pitch Diameter", "Pitch Circle Diameter", "Pitch Line Diameter"] },

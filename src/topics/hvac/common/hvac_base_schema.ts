@@ -4,7 +4,7 @@
  */
 
 import { DIMENSIONS } from "../../../core/dimensions.js";
-import type { TopicVariableDefinition } from "../../../types/engineering.js";
+import type { TopicVariableDefinition } from "../../../../types/engineering.js";
 
 
 import { CONSTANTS_DB } from "../../../core/constants_registry.js";
