@@ -136,27 +136,27 @@ const isNegZeroSub = (n: MathAst | null | undefined): boolean => {
   return u?.type === "binary" && u.op === "-" && isZeroNode(u.left);
 };
 
-const wrapBinary = (n: MathAst | null | undefined): MathAst | null | undefined => (n && n.type === "binary" ? { type: "group", expr: n } : n);
+const wrapBinary = (n: MathAst | null | undefined): MathAst | null => (n && n.type === "binary" ? { type: "group", expr: n } : n ?? null);
 
-const wrapAddSub = (n: MathAst | null | undefined): MathAst | null | undefined => {
+const wrapAddSub = (n: MathAst | null | undefined): MathAst | null => {
   const u = unwrapGroup(n);
-  return u && u.type === "binary" && (u.op === "+" || u.op === "-") ? { type: "group", expr: u } : n;
+  return u && u.type === "binary" && (u.op === "+" || u.op === "-") ? { type: "group", expr: u } : n ?? null;
 };
 
-function addNodes(A: MathAst | null | undefined, B: MathAst | null | undefined): MathAst | null | undefined {
-  if (!A || !B) return A || B;
+function addNodes(A: MathAst | null | undefined, B: MathAst | null | undefined): MathAst | null {
+  if (!A || !B) return A ?? B ?? null;
   if (isZeroNode(A)) return B;
   if (isZeroNode(B)) return A;
-  if (isNegZeroSub(B)) return subNodes(A, unwrapGroup(B).right);
-  if (isNegZeroSub(A)) return subNodes(B, unwrapGroup(A).right);
+  if (isNegZeroSub(B)) { const negative = unwrapGroup(B); if (negative?.type === "binary") return subNodes(A, negative.right); }
+  if (isNegZeroSub(A)) { const negative = unwrapGroup(A); if (negative?.type === "binary") return subNodes(B, negative.right); }
   return { type: "binary", op: "+", left: wrapAddSub(A), right: wrapAddSub(B) };
 }
 
-function subNodes(A: MathAst | null | undefined, B: MathAst | null | undefined): MathAst | null | undefined {
-  if (!A || !B) return A || B;
+function subNodes(A: MathAst | null | undefined, B: MathAst | null | undefined): MathAst | null {
+  if (!A || !B) return A ?? B ?? null;
   if (isZeroNode(B)) return A;
   if (isZeroNode(A)) return negateNode(B);
-  if (isNegZeroSub(B)) return addNodes(A, unwrapGroup(B).right);
+  if (isNegZeroSub(B)) { const negative = unwrapGroup(B); if (negative?.type === "binary") return addNodes(A, negative.right); }
   return { type: "binary", op: "-", left: wrapAddSub(A), right: wrapAddSub(B) };
 }
 
@@ -209,7 +209,7 @@ function collectTerms(node: MathAst | null | undefined, targetVar: string): Line
       if (astHasVariable(n.right, targetVar)) return null;
       const sub = collectTerms(n.left, targetVar);
       if (!sub) return null;
-      const invB = { type: "binary", op: "^", left: wrapBinary(n.right), right: { type: "num", val: "-1" } };
+      const invB: MathAst = { type: "binary", op: "^", left: wrapBinary(n.right), right: { type: "num", val: "-1" } };
       return {
         coeff: multiplyNode(sub.coeff, invB),
         constant: multiplyNode(sub.constant, invB)
@@ -245,10 +245,10 @@ function buildOrderedProduct(factors: Array<MathAst | null>): MathAst | null {
  */
 function isolateOrderedMultiplicativeChain(expression: MathAst | null, oppositeSide: MathAst | null, targetVar: string): MathAst | null {
   const operations: MultiplicativeOperation[] = [];
-  let cursor = expression;
+  let cursor: MathAst | null = expression;
 
   while (true) {
-    cursor = unwrapGroup(cursor);
+    cursor = unwrapGroup(cursor) ?? null;
     if (cursor?.type === "id" && cursor.name === targetVar) break;
     if (cursor?.type !== "binary" || (cursor.op !== "*" && cursor.op !== "/")) return null;
 
@@ -290,8 +290,8 @@ export function invertEquationAST(lhsNode: MathAst | null, rhsNode: MathAst | nu
 
   // TIER 1: Single-occurrence "Onion Peeler"
   if (totalCount === 1) {
-    let E = leftCount === 1 ? lhsNode : rhsNode;
-    let Y = leftCount === 1 ? rhsNode : lhsNode;
+    let E: MathAst | null = leftCount === 1 ? lhsNode : rhsNode;
+    let Y: MathAst | null = leftCount === 1 ? rhsNode : lhsNode;
 
     const orderedProduct = isolateOrderedMultiplicativeChain(E, Y, targetVar);
     if (orderedProduct) {
@@ -299,7 +299,7 @@ export function invertEquationAST(lhsNode: MathAst | null, rhsNode: MathAst | nu
     }
 
     while (true) {
-      E = unwrapGroup(E);
+      E = unwrapGroup(E) ?? null;
       if (!E) return { success: false };
       if (E.type === "id" && E.name === targetVar) return { success: true, isolatedAST: flattenFractions(Y) };
 
@@ -368,7 +368,8 @@ export function invertEquationAST(lhsNode: MathAst | null, rhsNode: MathAst | nu
     let numerator = negateNode(lin.constant);
     let denominator = lin.coeff;
     if (isNegZeroSub(numerator)) {
-      numerator = unwrapGroup(numerator).right;
+      const negative = unwrapGroup(numerator);
+      if (negative?.type === "binary") numerator = negative.right;
       denominator = negateNode(denominator);
     }
     const rawAst: MathAst | null = isOneNode(denominator)
@@ -388,8 +389,8 @@ function multiplyNode(A: MathAst | null, B: MathAst | null): MathAst | null {
   if (isOneNode(B)) return A;
   const uA = unwrapGroup(A);
   const uB = unwrapGroup(B);
-  if (isNegZeroSub(uA) && isOneNode(uA.right)) return negateNode(B);
-  if (isNegZeroSub(uB) && isOneNode(uB.right)) return negateNode(A);
+  if (uA?.type === "binary" && isNegZeroSub(uA) && isOneNode(uA.right)) return negateNode(B);
+  if (uB?.type === "binary" && isNegZeroSub(uB) && isOneNode(uB.right)) return negateNode(A);
   return { type: "binary", op: "*", left: wrapBinary(A), right: wrapBinary(B) };
 }
 
@@ -403,6 +404,7 @@ function divideNode(A: MathAst | null, B: MathAst | null): MathAst | null {
 function negateNode(A: MathAst | null): MathAst | null {
   if (!A) return null;
   const u = unwrapGroup(A);
+  if (!u) return null;
   if (isZeroNode(u)) return u;
   if (u.type === "binary" && u.op === "-") {
     if (isZeroNode(u.left)) return u.right;
@@ -462,7 +464,8 @@ export function solveLinearRationalAST(lhsNode: MathAst | null, rhsNode: MathAst
   let denominator = lin.coeff;
 
   if (isNegZeroSub(numerator)) {
-    numerator = unwrapGroup(numerator).right;
+    const negative = unwrapGroup(numerator);
+    if (negative?.type === "binary") numerator = negative.right;
     denominator = negateNode(denominator);
   }
 
