@@ -303,7 +303,7 @@ test("workspace patch collector returns generated outputs named only in the requ
     execFileSync("git", ["add", "-A"], { cwd: root });
     execFileSync("git", ["commit", "-m", "base"], { cwd: root, stdio: "ignore" });
     fs.writeFileSync(path.join(root, "src/ui/curriculum_explorer_view.js"), "export const ready = true;\\n");
-    fs.writeFileSync(path.join(root, "tests/agent-workspace-roundtrip.fixture.json"), "{\\n  \\"synthetic\\": true\\n}\\n");
+    fs.writeFileSync(path.join(root, "tests/agent-workspace-roundtrip.fixture.json"), JSON.stringify({ synthetic: true }, null, 2) + "\\n");
     const result = executor.collectPatch(root, output, [
       "src/ui/curriculum_explorer_view.js",
       "tests/agent-workspace-roundtrip.fixture.json"
