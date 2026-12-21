@@ -24,6 +24,13 @@ import { buildEquationMaterialProjection, formulaComplexity } from "../src/maste
 import { defineEquation, getSolverRelations } from "../src/core/equation.js";
 import { solveDAG } from "../src/core/graph_solver.js";
 import { HVAC_BASE_VARS } from "../src/topics/hvac/common/hvac_base_schema.js";
+import { PSYCHROMETRIC_BASE_RELATIONS } from "../src/topics/hvac/common/psychrometric_base_relations.js";
+import { BASE_GEAR_VARS } from "../src/topics/machine_design/common/gear_base_schema.js";
+import { BASE_GEAR_RELATIONS } from "../src/topics/machine_design/common/gear_base_relations.js";
+import { STRESS_BASE_VARS } from "../src/topics/machine_design/common/stress_base_schema.js";
+import { SHAFT_BASE_VARS } from "../src/topics/machine_design/common/shaft_base_schema.js";
+import { EQ_BASE_HOOKES_AXIAL } from "../src/topics/machine_design/common/stress_base_relations.js";
+import { EQ_BASE_SHAFT_POWER } from "../src/topics/machine_design/common/shaft_base_relations.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 test("strict TypeScript domain contracts compile without diagnostics", () => {
@@ -786,3 +793,36 @@ test("strict HVAC base schema contains no explicit any or compiler escape hatch"
   assert.doesNotMatch(source, /:\s*any\b|\bas\s+any\b|<any>/);
   assert.doesNotMatch(source, /@ts-(?:ignore|nocheck)/);
 });
+
+test("shared psychrometric and Machine Design foundations preserve canonical definitions", () => {
+  assert.equal(PSYCHROMETRIC_BASE_RELATIONS.length, 11);
+  assert.equal(PSYCHROMETRIC_BASE_RELATIONS[0]?.classification, "historical");
+  assert.equal(BASE_GEAR_VARS.D_P1.baseVar, "D_P");
+  assert.equal(BASE_GEAR_VARS.T_1.domain.integer, true);
+  assert.equal(BASE_GEAR_RELATIONS.length, 8);
+  assert.equal(STRESS_BASE_VARS.sigma.dimension, DIMENSIONS.STRESS);
+  assert.equal(SHAFT_BASE_VARS.d.dimension, DIMENSIONS.LENGTH);
+  assert.equal(EQ_BASE_HOOKES_AXIAL.id, "eq_base_hookes_axial");
+  assert.equal(EQ_BASE_SHAFT_POWER.id, "eq_base_shaft_power");
+});
+for (const relativePath of [
+  "src/topics/hvac/common/psychrometric_base_relations.ts",
+  "src/topics/machine_design/common/gear_base_schema.ts",
+  "src/topics/machine_design/common/gear_base_relations.ts",
+  "src/topics/machine_design/common/stress_base_schema.ts",
+  "src/topics/machine_design/common/stress_base_relations.ts",
+  "src/topics/machine_design/common/shaft_base_schema.ts",
+  "src/topics/machine_design/common/shaft_base_relations.ts"
+]) {
+  test("generated " + relativePath + " matches strict TypeScript source", () => {
+    const source = readFileSync(path.join(root, relativePath), "utf8");
+    const expected = ts.transpileModule(source, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext } }).outputText.trim();
+    const actual = readFileSync(path.join(root, relativePath.replace(/\.ts$/, ".js")), "utf8").trim();
+    assert.equal(actual, expected);
+  });
+  test("strict " + relativePath + " has no explicit any or compiler escape hatch", () => {
+    const source = readFileSync(path.join(root, relativePath), "utf8");
+    assert.doesNotMatch(source, /:\s*any\b|\bas\s+any\b|<any>/);
+    assert.doesNotMatch(source, /@ts-(?:ignore|nocheck)/);
+  });
+}
