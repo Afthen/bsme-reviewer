@@ -31,7 +31,7 @@ import type { GeneratedProblem, ProblemStep, ProblemSystem, ProblemTopic } from 
 import type { PhysicalConstraint, PhysicalDomain, PhysicalTopic } from "./physical_constraints.js";
 
 
-type DynamicRecord = Record<string, unknown>;
+type DynamicRecord = Record<string, any>;
 type SystemMode = "SI" | "US" | "MIXED";
 type VariableMetadata = NonNullable<AlgebraVariableDatabase[string]> & {
   readonly typical?: readonly [number, number];
