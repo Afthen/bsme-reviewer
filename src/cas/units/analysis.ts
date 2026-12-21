@@ -78,7 +78,7 @@ interface TokenBag {
 interface CompoundTokenEntry {
   tok: string;
   uName: string;
-  dim: string | undefined;
+  dim: string | null;
   exp: number;
 }
 interface Counterpart {
@@ -106,7 +106,7 @@ function getFormulaFractionDepth(node: MathAst | null | undefined, targetName: s
   return null;
 }
 
-function isUnaryMinusNode(n: MathAst | null | undefined): n is Extract<MathAst, { type: "binary" }> {
+function isUnaryMinusNode(n: MathAst | null | undefined): boolean {
   return !!(n && n.type === "binary" && n.op === "-" && n.left?.type === "num" && n.left.val === "0");
 }
 
@@ -722,7 +722,7 @@ export function solveUnitAlgebra(
       } else {
         const entries: CompoundTokenEntry[] = remainingTokens.flatMap(tok => {
           const info = tokenBags[tok];
-          return info ? [{ tok, uName: info.uName, dim: info.dim, exp: info.exp }] : [];
+          return info ? [{ tok, uName: info.uName, dim: info.dim ?? null, exp: info.exp }] : [];
         });
         const compoundTarget = (targetDim === DIMENSIONS.PERCENTAGE && isDimensionlessBranch(branchAst))
           ? "dimless"
@@ -875,7 +875,7 @@ export function solveUnitAlgebra(
           const flat: Array<MathAst | null> = [];
           (function collectTerms(t: MathAst | null | undefined): void {
             const u = t && t.type === "group" ? t.expr : t;
-            if (u && isUnaryMinusNode(u)) {
+            if (u && u.type === "binary" && isUnaryMinusNode(u)) {
               flat.push(u.right);
               return;
             }
