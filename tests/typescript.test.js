@@ -596,7 +596,7 @@ test("generated graph problem-generator JavaScript matches its strict TypeScript
 
 test("strict problem-generator source contains no explicit any or TypeScript escape hatch", () => {
   const source = readFileSync(path.join(root, "src/core/problem_gen.ts"), "utf8");
-  assert.doesNotMatch(source, /:\\s*any\\b|Record<[^>]+,\\s*any>|\\bas\\s+any\\b|<any>/);
+  assert.doesNotMatch(source, /:\\s*any\\b|Record<[^>]+,\\s*any>|\bas\s+any\\b|<any>/);
   assert.doesNotMatch(source, /@ts-(?:ignore|nocheck)/);
 });
 
@@ -604,16 +604,16 @@ test("strict problem-generator source contains no explicit any or TypeScript esc
 for (const moduleName of ["study_types", "study_activity_recipe", "study_commands", "study_session", "study_preferences"]) {
   test(`strict ${moduleName} source contains no explicit any or TypeScript escape hatch`, () => {
     const source = readFileSync(path.join(root, `src/core/${moduleName}.ts`), "utf8");
-    assert.doesNotMatch(source, /:\\s*any\\b|Record<[^>]+,\\s*any>|\\bas\\s+any\\b|<any>/);
+    assert.doesNotMatch(source, /:\\s*any\\b|Record<[^>]+,\\s*any>|\bas\s+any\\b|<any>/);
     assert.doesNotMatch(source, /@ts-(?:ignore|nocheck)/);
-    assert.doesNotMatch(source, /\\bas\\s+(?:any|unknown|HTMLElement|MathRendererWindow|Readonly<Record)/);
+    assert.doesNotMatch(source, /\bas\s+(?:any|unknown|HTMLElement|MathRendererWindow|Readonly<Record)/);
   });
 }
 
 for (const moduleName of ["study_activity_selector", "study_launcher_view", "study_topic_tags"]) {
   test(`strict ${moduleName} source contains no explicit any or TypeScript escape hatch`, () => {
     const source = readFileSync(path.join(root, `src/ui/${moduleName}.ts`), "utf8");
-    assert.doesNotMatch(source, /:\\s*any\\b|Record<[^>]+,\\s*any>|\\bas\\s+any\\b|<any>/);
+    assert.doesNotMatch(source, /:\\s*any\\b|Record<[^>]+,\\s*any>|\bas\s+any\\b|<any>/);
     assert.doesNotMatch(source, /@ts-(?:ignore|nocheck)/);
   });
 }
