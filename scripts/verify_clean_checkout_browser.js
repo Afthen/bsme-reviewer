@@ -55,6 +55,7 @@ try {
   diagnostics.appReady = true;
   assert.match(diagnostics.title, /Engineering Reviewer/i);
   assert.deepEqual(diagnostics.pageErrors, []);
+  assert.deepEqual(diagnostics.consoleErrors, []);
   assert.deepEqual(diagnostics.httpErrors, []);
   assert.deepEqual(diagnostics.failedRequests, []);
   console.log(JSON.stringify({
