@@ -28,6 +28,7 @@ export interface CourseModel {
   groupId: string;
   groupTitle: string;
   units: number;
+  prerequisiteIds: string[];
   prerequisiteTitles: string[];
   topicItems: CurriculumCatalog["contentCrosswalk"]["generatedProblemTopics"];
   mcqItems: CurriculumCatalog["contentCrosswalk"]["multipleChoiceBanks"];
