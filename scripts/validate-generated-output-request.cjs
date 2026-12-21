@@ -5,7 +5,7 @@ const path = require("node:path");
 const crypto = require("node:crypto");
 
 const REQUEST_MARKER = "<!-- generated-output-sync:v1 -->";
-const TARGET_BRANCH_PATTERN = /^(?:feat|fix|migration)\/[a-z0-9-]+$/;
+const TARGET_BRANCH_PATTERN = /^(?:feat|fix|migration|test)\/[a-z0-9-]+$/;
 const SHA1_PATTERN = /^[0-9a-f]{40}$/;
 const DEFAULT_TSCONFIG_PATHS = Object.freeze([
   "tsconfig.physical-domain.json",
