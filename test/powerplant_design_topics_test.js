@@ -19,6 +19,8 @@ import { createDemandHierarchyVarsDb } from "../src/topics/powerplant_design/pla
 import { closeEnergyRateBalance } from "../src/topics/powerplant_design/common/energy_rate_balance.js";
 import { buildProblemStatementDocument } from "../src/core/problem_statement.js";
 import { snapProblemGivens } from "../src/core/problem_gen.js";
+import { createDieselEngineSystem } from "../src/topics/powerplant_design/internal_combustion_engines/diesel_engine/system.js";
+import { createDieselHeatBalanceSystem } from "../src/topics/powerplant_design/internal_combustion_engines/diesel_heat_balance/system.js";
 
 const IDS = [
   "powerplant_design_combustion",
@@ -1260,4 +1262,126 @@ test("Cengel Problem 9-50E independently validates the cold-air-standard Diesel 
   assert.ok(T_3 > T_2 && T_4 > T_1, "state temperatures follow the stated heat-addition/rejection sequence");
   assert.ok(Q_A > Q_R && W_net > 0 && e_th > 0 && e_th < 1,
     "cold-air-standard Diesel cycle has positive net work and bounded efficiency");
+});
+
+
+function sequenceRng(indices, lengths) {
+  let cursor = 0;
+  return () => (indices[cursor] + 0.25) / lengths[cursor++];
+}
+
+function assertDieselRelations(topic, state, expectedTargets) {
+  const relations = new Map(topic.equations.map(relation => [relation.id, relation]));
+  for (const [id, target, expected] of expectedTargets) {
+    const relation = relations.get(id);
+    assert.ok(relation, `Missing Diesel relation ${id}`);
+    const rhs = relation.baseFormula.split("=")[1]?.trim();
+    assert.ok(rhs, `Malformed Diesel relation ${id}`);
+    const evaluated = evaluatePhysicalAST(
+      parseMathAST(rhs), state, target, topic.varsDb, relation.requiredUnits || null
+    );
+    assert.ok(Number.isFinite(evaluated.value), `${id} must evaluate to a finite value`);
+    assert.ok(
+      Math.abs(evaluated.value - expected) <= Math.max(1, Math.abs(expected)) * 1e-9,
+      `${id}: expected ${expected}, received ${evaluated.value}`
+    );
+    assert.notEqual(evaluated.dimensionalAudit?.status, "inconsistent",
+      `${id} must not contradict its declared physical dimensions`);
+  }
+}
+
+function assertSameDieselPhysicalState(topic, si, us) {
+  for (const [key, meta] of Object.entries(topic.varsDb)) {
+    const projected = convertUnitValue(us[key], us._u[key], si._u[key], meta.dimension ?? null);
+    assert.ok(
+      Math.abs(projected - si[key]) <= Math.max(1, Math.abs(si[key])) * 1e-9,
+      `${key} SI/US projection mismatch: ${projected} vs ${si[key]}`
+    );
+  }
+}
+
+test("stationary Diesel engine power, fuel-energy, and efficiency balances close independently", async () => {
+  const topic = await loadTopic("powerplant_design_diesel_engine");
+  assert.match(topic.noun, /diesel engine/i);
+  const rng = sequenceRng([2, 2, 2, 1, 2], [5, 4, 4, 4, 4]);
+  const si = createDieselEngineSystem({ sys: "SI", rng });
+  const us = createDieselEngineSystem({
+    sys: "US",
+    rng: sequenceRng([2, 2, 2, 1, 2], [5, 4, 4, 4, 4])
+  });
+
+  // Recompute from the declared synthetic exercise inputs using independent
+  // balance identities; do not reuse the generator's derived fields.
+  const expected = {
+    IP: si.BP / si.eta_m,
+    FP: si.BP / si.eta_m - si.BP,
+    Q_f: si.BP / si.eta_th,
+    m_f: (si.BP / si.eta_th) / si.HV,
+    eta_ith: (si.BP / si.eta_m) / (si.BP / si.eta_th),
+    bsfc: (((si.BP / si.eta_th) / si.HV) * 3600) / si.BP,
+    isfc: (((si.BP / si.eta_th) / si.HV) * 3600) / (si.BP / si.eta_m),
+    EP: si.BP * si.eta_g
+  };
+  for (const [key, value] of Object.entries(expected)) {
+    assert.ok(Math.abs(si[key] - value) <= Math.max(1, Math.abs(value)) * 1e-9,
+      `${key} independent balance mismatch`);
+  }
+  assertDieselRelations(topic, si, [
+    ["eq_de_power_bal", "IP", expected.IP],
+    ["eq_de_etam", "eta_m", si.BP / expected.IP],
+    ["eq_base_powerplant_fuel_energy_rate", "Q_f", expected.Q_f],
+    ["eq_de_etath", "eta_th", si.BP / expected.Q_f],
+    ["eq_de_etaith", "eta_ith", expected.eta_ith],
+    ["eq_de_bsfc", "bsfc", expected.bsfc],
+    ["eq_de_isfc", "isfc", expected.isfc],
+    ["eq_de_ep", "EP", expected.EP]
+  ]);
+  assert.ok(si.IP > si.BP && si.FP > 0);
+  assert.ok(si.eta_m > 0 && si.eta_m < 1);
+  assert.ok(si.eta_th > 0 && si.eta_th < 1);
+  assert.ok(si.eta_ith > si.eta_th && si.eta_ith < 1);
+  assert.ok(si.EP > 0 && si.EP < si.BP);
+  assertSameDieselPhysicalState(topic, si, us);
+});
+
+test("Diesel heat balance closes fuel-energy fractions and cooling-water heat transfer", async () => {
+  const topic = await loadTopic("powerplant_design_diesel_heat_balance");
+  const si = createDieselHeatBalanceSystem({
+    sys: "SI",
+    rng: sequenceRng([1, 1, 1, 1, 1], [4, 4, 4, 4, 4])
+  });
+  const us = createDieselHeatBalanceSystem({
+    sys: "US",
+    rng: sequenceRng([1, 1, 1, 1, 1], [4, 4, 4, 4, 4])
+  });
+
+  const heatFractions = {
+    Q_ip: si.Q_f * si.pct_ip / 100,
+    Q_cw: si.Q_f * si.pct_cw / 100,
+    Q_exh: si.Q_f * si.pct_exh / 100,
+    Q_rad: si.Q_f * (100 - si.pct_ip - si.pct_cw - si.pct_exh) / 100
+  };
+  const percentageTotal = si.pct_ip + si.pct_cw + si.pct_exh + si.pct_rad;
+  assert.equal(percentageTotal, 100);
+  for (const [key, value] of Object.entries(heatFractions)) {
+    assert.ok(Math.abs(si[key] - value) <= Math.max(1, Math.abs(value)) * 1e-9,
+      `${key} independent heat-fraction mismatch`);
+    assert.ok(value >= 0, `${key} must be nonnegative`);
+  }
+  assert.ok(Math.abs(
+    si.Q_f - (si.Q_ip + si.Q_cw + si.Q_exh + si.Q_rad)
+  ) <= si.Q_f * 1e-12, "fuel input must close against all heat destinations");
+  const coolingWaterHeat = si.m_cw * si.cp_w * si.dT_cw;
+  assert.ok(Math.abs(si.Q_cw - coolingWaterHeat) <= si.Q_cw * 1e-9,
+    "cooling-water m_dot cp delta-T must independently close");
+
+  assertDieselRelations(topic, si, [
+    ["eq_dhb_balance", "Q_f", si.Q_ip + si.Q_cw + si.Q_exh + si.Q_rad],
+    ["eq_dhb_cw", "Q_cw", coolingWaterHeat],
+    ["eq_dhb_pct_ip", "pct_ip", si.Q_ip / si.Q_f * 100],
+    ["eq_dhb_pct_cw", "pct_cw", si.Q_cw / si.Q_f * 100],
+    ["eq_dhb_pct_exh", "pct_exh", si.Q_exh / si.Q_f * 100],
+    ["eq_dhb_pct_rad", "pct_rad", si.Q_rad / si.Q_f * 100]
+  ]);
+  assertSameDieselPhysicalState(topic, si, us);
 });
