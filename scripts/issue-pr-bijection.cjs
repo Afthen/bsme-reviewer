@@ -20,19 +20,24 @@ function validateIssuePrBijection({ issues, pullRequests }) {
   for (const pr of openPrs) {
     const refs = closingReferences(pr.body);
     if (refs.length !== 1 || refs[0]?.keyword !== "closes") {
-      errors.push(`PR #${pr.number} must contain exactly one closing reference; found ${refs.length}`);
-      continue;
+      errors.push(`PR #${pr.number} must contain exactly one literal Closes reference; found ${refs.length}`);
     }
-    const issueNumber = refs[0].issueNumber;
-    if (!issueByNumber.has(issueNumber)) {
-      errors.push(`PR #${pr.number} closes #${issueNumber}, which is not an open issue`);
-      continue;
+
+    const validRefs = refs.filter(reference => issueByNumber.has(reference.issueNumber));
+    for (const reference of refs) {
+      if (!issueByNumber.has(reference.issueNumber)) {
+        errors.push(`PR #${pr.number} closes #${reference.issueNumber}, which is not an open issue`);
+        continue;
+      }
+      const issueNumber = reference.issueNumber;
+      if (prByIssue.has(issueNumber) && prByIssue.get(issueNumber) !== pr.number) {
+        errors.push(`issue #${issueNumber} is owned by multiple open PRs: #${prByIssue.get(issueNumber)} and #${pr.number}`);
+      } else {
+        prByIssue.set(issueNumber, pr.number);
+      }
     }
-    if (prByIssue.has(issueNumber)) {
-      errors.push(`issue #${issueNumber} is owned by multiple open PRs: #${prByIssue.get(issueNumber)} and #${pr.number}`);
-    } else {
-      prByIssue.set(issueNumber, pr.number);
-      issueByPr.set(pr.number, issueNumber);
+    if (refs.length === 1 && refs[0].keyword === "closes" && validRefs.length === 1) {
+      issueByPr.set(pr.number, refs[0].issueNumber);
     }
   }
 
