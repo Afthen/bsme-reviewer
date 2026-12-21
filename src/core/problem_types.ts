@@ -53,10 +53,15 @@ export interface ProblemStorageLike {
   removeItem(key: string): void;
 }
 
+export interface PersistedProblem extends Omit<GeneratedProblem, "varsDb" | "givens"> {
+  readonly varsDb?: VariableDatabase;
+  readonly givens?: readonly string[];
+}
+
 export interface ProblemSession {
   readonly version: 3;
   readonly topicId: string;
-  readonly problem: GeneratedProblem;
+  readonly problem: PersistedProblem;
 }
 
 export interface ProblemMeasurementTarget {
