@@ -38,7 +38,7 @@ export interface McqSetupContext extends McqBatchCountContext {
   averageMasteryPercent: number;
   unseen: number;
   getSelectedQuestionCount: () => number;
-  getTimerSeconds: () => number;
+  getTimerSeconds: (mode: McqMode) => number;
   setTimerSeconds: (mode: McqMode, value: number) => void;
   onModeChange?: (mode: McqMode) => void;
   onStart?: () => void;
@@ -104,11 +104,11 @@ export function renderMcqBatchCountSection(context: McqBatchCountContext, onAnyC
   return wrap;
 }
 
-function createTimerInputBlock(mode: McqMode, getTimerSeconds: () => number, setTimerSeconds: (mode: McqMode, value: number) => void, labelOverride: string | null = null): HTMLDivElement {
+function createTimerInputBlock(mode: McqMode, getTimerSeconds: (mode: McqMode) => number, setTimerSeconds: (mode: McqMode, value: number) => void, labelOverride: string | null = null): HTMLDivElement {
   const wrap = document.createElement("div");
   wrap.className = "mcq-timer-field-wrap";
 
-  const getSeconds = () => getTimerSeconds();
+  const getSeconds = () => getTimerSeconds(mode);
   const setSeconds = (value: number): void => {
     const maximum = mode === "study" ? 5999 : 359999;
     setTimerSeconds(mode, Math.max(0, Math.min(maximum, value)));
