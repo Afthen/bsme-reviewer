@@ -296,3 +296,16 @@ test("incidental compiler siblings are removed without disturbing requested outp
     fs.rmSync(root, { recursive: true, force: true });
   }
 });
+
+
+test("successful generated-output promotion dispatches and verifies exact-head CI", () => {
+  const workflowPath = process.env.TRUSTED_SYNC_WORKFLOW_PATH || path.join(process.cwd(), ".github/workflows/sync-generated-outputs.yml");
+  const workflow = fs.readFileSync(workflowPath, "utf8");
+  assert.match(workflow, /^  actions: write$/m);
+  assert.match(workflow, /PROMOTED_HEAD_SHA:/);
+  assert.match(workflow, /gh workflow run tests\.yml --ref "\$TARGET_BRANCH" -f test_files=/);
+  assert.match(workflow, /gh workflow run ui-quality\.yml --ref "\$TARGET_BRANCH"/);
+  assert.match(workflow, /gh workflow run browser-performance\.yml --ref "\$TARGET_BRANCH"/);
+  assert.match(workflow, /gh run watch "\$run_id" --exit-status/);
+  assert.match(workflow, /\$PROMOTED_HEAD_SHA\|success/);
+});

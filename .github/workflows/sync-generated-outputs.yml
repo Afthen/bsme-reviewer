@@ -5,6 +5,7 @@ on:
     types: [opened, reopened]
 
 permissions:
+  actions: write
   contents: write
   issues: write
 
@@ -20,7 +21,7 @@ jobs:
       github.event.issue.user.login == github.repository_owner &&
       startsWith(github.event.issue.title, '[SYNC GENERATED OUTPUTS]')
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - name: Check out trusted main policy
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -168,7 +169,8 @@ jobs:
             : "All requested generated outputs already match their TypeScript sources; no commit is required.");
           NODE
 
-      - name: Commit generated outputs to the target branch
+      - id: commit_outputs
+        name: Commit generated outputs to the target branch
         if: steps.validate_outputs.outputs.changed == 'true'
         env:
           TARGET_BRANCH: ${{ steps.request.outputs.target_branch }}
@@ -181,6 +183,47 @@ jobs:
           git add -- "${changed[@]}"
           git commit -m "build: synchronize generated runtime and registries"
           git push origin "HEAD:$TARGET_BRANCH"
+          echo "head_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: Dispatch and verify exact-head CI
+        if: steps.validate_outputs.outcome == 'success' && (steps.commit_outputs.outcome == 'success' || steps.commit_outputs.outcome == 'skipped')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TARGET_BRANCH: ${{ steps.request.outputs.target_branch }}
+          PROMOTED_HEAD_SHA: ${{ steps.commit_outputs.outputs.head_sha || steps.request.outputs.expected_head_sha }}
+        run: |
+          set -euo pipefail
+          workflows=(tests.yml ui-quality.yml browser-performance.yml)
+          declare -A previous_run_ids
+          for workflow in "${workflows[@]}"; do
+            previous_run_ids["$workflow"]="$(gh run list --workflow "$workflow" --branch "$TARGET_BRANCH" --event workflow_dispatch --limit 1 --json databaseId --jq '.[0].databaseId // 0')"
+          done
+
+          gh workflow run tests.yml --ref "$TARGET_BRANCH" -f test_files=""
+          gh workflow run ui-quality.yml --ref "$TARGET_BRANCH"
+          gh workflow run browser-performance.yml --ref "$TARGET_BRANCH"
+
+          for workflow in "${workflows[@]}"; do
+            run_id=""
+            for attempt in $(seq 1 30); do
+              latest_run_id="$(gh run list --workflow "$workflow" --branch "$TARGET_BRANCH" --event workflow_dispatch --limit 10 --json databaseId,headSha | jq -r --arg sha "$PROMOTED_HEAD_SHA" 'map(select(.headSha == $sha))[0].databaseId // empty')"
+              if [[ -n "$latest_run_id" && "$latest_run_id" != "${previous_run_ids[$workflow]}" ]]; then
+                run_id="$latest_run_id"
+                break
+              fi
+              sleep 2
+            done
+            if [[ -z "$run_id" ]]; then
+              echo "No new $workflow run was created for exact head $PROMOTED_HEAD_SHA."
+              exit 1
+            fi
+            timeout 8m gh run watch "$run_id" --exit-status
+            result="$(gh run view "$run_id" --json headSha,conclusion --jq '.headSha + "|" + .conclusion')"
+            if [[ "$result" != "$PROMOTED_HEAD_SHA|success" ]]; then
+              echo "$workflow did not pass on the promoted head: $result"
+              exit 1
+            fi
+          done
 
       - name: Record promotion receipt
         if: always()
