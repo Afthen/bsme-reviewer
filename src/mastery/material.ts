@@ -148,9 +148,10 @@ export function buildEquationMaterialProjection(topics: readonly MaterialTopic[]
   const projectedTopics = source.map((topic, index): ProjectedTopic => {
     const topicId = typeof topic.id === "string" ? topic.id : `topic:${index}`;
     const seenMaterial = new Set<string>();
-    const equations = (Array.isArray(topic.equations) ? topic.equations : [])
-      .filter((equation): equation is MaterialEquation => Boolean(equation && typeof equation === "object"))
-      .map((equation): ProjectedEquation => {
+    const topicEquations: readonly MaterialEquation[] = Array.isArray(topic.equations) ? topic.equations : [];
+    const equations = topicEquations
+      .filter((equation: MaterialEquation) => Boolean(equation && typeof equation === "object"))
+      .map((equation: MaterialEquation): ProjectedEquation => {
         const key = equation.masteryId || equation.id || "";
         const family = families.get(key);
         const complexity = family?.complexity ?? formulaComplexity(equation);
