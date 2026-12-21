@@ -525,7 +525,9 @@ export function validateStatementIR(value) {
     if (JSON.stringify(selectedFacts) !== JSON.stringify(selectedIndexIds)) {
         errors.push("selected-relation-index-mismatch");
     }
-    const availableOperandVariables = new Set(ir.facts.flatMap(fact => fact.kind === "given" && fact.visibility ? [fact.payload.variable] : []));
+    const availableOperandVariables = new Set(ir.facts
+        .filter((fact) => Boolean(fact && fact.kind === "given" && fact.visibility && fact.payload))
+        .map(fact => fact.payload.variable));
     for (const id of selectedIndexIds) {
         const relationFact = byId.get(id);
         if (!relationFact || relationFact.kind !== "selectedRelation")
