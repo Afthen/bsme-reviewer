@@ -209,7 +209,7 @@ function givensConstraintsHold(state: MutableSystem, varsDb: VariableDatabase, t
     }
 
     const topicConstraints = topic?.constraints
-      ? topic.constraints.filter(constraint => constraintAppliesOnlyToGivens(constraint as unknown as DynamicRecord, givenKeys, constraintState))
+      ? topic.constraints.filter(constraint => constraintAppliesOnlyToGivens(constraint, givenKeys, constraintState))
       : [];
     if (topic && topicConstraints.length) {
       validateRelationConstraints(constraintState, {
@@ -221,7 +221,7 @@ function givensConstraintsHold(state: MutableSystem, varsDb: VariableDatabase, t
     }
     for (const relation of relations || []) {
       const applicable = (relation.constraints || [])
-        .filter(constraint => constraintAppliesOnlyToGivens(constraint as unknown as DynamicRecord, givenKeys, constraintState));
+        .filter(constraint => constraintAppliesOnlyToGivens(constraint, givenKeys, constraintState));
       if (applicable.length) {
         validateRelationConstraints(constraintState, relation as unknown as Parameters<typeof validateRelationConstraints>[1], varsDb);
       }
