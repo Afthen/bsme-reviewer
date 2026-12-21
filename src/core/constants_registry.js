@@ -141,7 +141,7 @@ export const CONSTANTS_DB = Object.freeze({
 });
 
 export function getConstantValue(constKey, sys = "SI") {
-  const meta = CONSTANTS_DB[constKey];
+  const meta = CONSTANTS_BY_KEY[constKey];
   if (!meta) return 0;
   return sys === "US" ? meta.valueUS : meta.valueSI;
 }
