@@ -695,14 +695,15 @@ export function validateStatementIR(input: unknown): ValidationResult {
   const actualVisible = [...ir.visibleFactIds].sort();
   if (JSON.stringify(expectedVisible) !== JSON.stringify(actualVisible)) errors.push("visible-fact-index-mismatch");
 
-  const indexKinds = [
+  const indexKinds: readonly [keyof StatementIR, FactKind][] = [
     ["scalarGivenFactIds", "given"],
     ["collectionFactIds", "collection"],
     ["goalFactIds", "goal"],
     ["selectedRelationFactIds", "selectedRelation"]
   ];
   for (const [field, kind] of indexKinds) {
-    if (!Array.isArray(ir[field])) {
+    const ids = ir[field] as readonly string[];
+    if (!Array.isArray(ids)) {
       errors.push("invalid-fact-index:" + field);
       continue;
     }
