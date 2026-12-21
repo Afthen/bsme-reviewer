@@ -36,7 +36,14 @@ export interface ScaleConversionResult {
   readonly isDecomposed: boolean;
   readonly cancelledIndices?: Set<number> | null;
 };
-export interface ComponentMismatchResult extends ScaleConversionResult { readonly isComponentBijection: boolean }
+export interface ComponentMismatchResult {
+  readonly tex: string;
+  readonly scalar: number | null;
+  readonly scalars: number[];
+  readonly isComponentBijection: boolean;
+  readonly isDecomposed?: boolean;
+  readonly cancelledIndices?: Set<number> | null;
+}
 export interface CompoundTokenConversionResult {
   readonly conversionsByToken: Record<string, string[]>;
   readonly scalars: number[];
@@ -44,6 +51,7 @@ export interface CompoundTokenConversionResult {
   readonly globalConvTex: string;
   readonly resolvedUnitsByToken: Record<string, string>;
 };
+type IndexedUnitFactor = UnitFactor & { readonly origIndex: number | null };
 type SourceAtom = {
   tok: string;
   atom: UnitFactor;
@@ -101,8 +109,10 @@ function splitRateParts(unitStr: string): { num: string; den: string } | null {
     else if (c === "/" && depth === 0) cuts.push(i);
   }
   if (depth !== 0 || cuts.length !== 1) return null;
-  const num = stripWrappingParens(unitStr.slice(0, cuts[0]));
-  const den = stripWrappingParens(unitStr.slice(cuts[0] + 1));
+  const cut = cuts[0];
+  if (cut === undefined) return null;
+  const num = stripWrappingParens(unitStr.slice(0, cut));
+  const den = stripWrappingParens(unitStr.slice(cut + 1));
   if (!num || !den) return null;
   if (unitStr.includes("(") && num === "1") return null;
   return { num, den };
@@ -114,8 +124,8 @@ function matchesDecompositionEdge(edge: UnitDecomposition, atom: UnitFactor, pee
   const conditions = edge.when || {};
   if (conditions.peerHasDimension &&
       !peerDimensionMaps.some(dimMap => isDimEqual(dimMap, conditions.peerHasDimension))) return false;
-  if (conditions.peerHasAnyBase &&
-      !peerAtoms.some(peer => conditions.peerHasAnyBase.includes(peer.base))) return false;
+  const peerBases = conditions.peerHasAnyBase;
+  if (peerBases && !peerAtoms.some(peer => peerBases.includes(peer.base))) return false;
   return true;
 }
 
@@ -136,10 +146,11 @@ function selectDecompositionEdge(atom: UnitFactor, peerAtoms: readonly UnitFacto
 
 function expandRegisteredRate(unitStr: string, peerUnit: string, unitDim: string | null, peerDim: string | null): ScaleExpansion | null {
   const factors = parseUnitToSemanticAST(unitStr, unitDim);
-  if (factors.length !== 1 || Math.abs(factors[0].power) !== 1) return null;
+  const factor = factors[0];
+  if (!factor || factors.length !== 1 || Math.abs(factor.power) !== 1) return null;
   const peerAtoms = parseUnitToSemanticAST(peerUnit, peerDim);
   const peerBag = getUnitAtomBag(peerUnit, peerDim);
-  const edge = selectDecompositionEdge(factors[0], peerAtoms, [peerBag.dimMap]);
+  const edge = selectDecompositionEdge(factor, peerAtoms, [peerBag.dimMap]);
   if (!edge || !splitRateParts(edge.unit)) return null;
   const edgeScale = getUnitAtomBag(edge.unit).scale;
   return {
@@ -186,7 +197,7 @@ export function formatPairConversion(fromUnit: string, toUnit: string, fromDim: 
   const fParts = decomposedFrom ? splitRateParts(decomposedFrom.unit) : null;
   const tParts = decomposedTo ? splitRateParts(decomposedTo.unit) : null;
 
-  if (fParts && tParts) {
+  if (fParts && tParts && decomposedFrom && decomposedTo) {
       const fNumBag = getUnitAtomBag(fParts.num, fromDim);
       const tNumBag = getUnitAtomBag(tParts.num, toDim);
       const fDenBag = getUnitAtomBag(fParts.den, fromDim);
@@ -244,10 +255,11 @@ export function formatPairConversion(fromUnit: string, toUnit: string, fromDim: 
           if (!rawFromParts) {
             cancelledIndices = new Set([0]);
           } else if (!(numMismatch && denMismatch)) {
-            cancelledIndices = new Set();
+            const indices = new Set<number>();
+            cancelledIndices = indices;
             parseUnitToSemanticAST(fromUnit, fromDim).forEach((f, idx) => {
               if ((f.power > 0 && numMismatch) || (f.power < 0 && denMismatch)) {
-                cancelledIndices.add(idx);
+                indices.add(idx);
               }
             });
           }
@@ -302,7 +314,7 @@ export function formatComponentMismatch(unitA: string, unitB: string, dimA: stri
     });
     if (idxB >= 0) {
       usedB.add(idxB);
-      pairs.push([fA, astB[idxB]]);
+      pairs.push([fA, astB[idxB]!]);
     }
   }
 
@@ -350,6 +362,7 @@ export function formatComponentMismatch(unitA: string, unitB: string, dimA: stri
         tex: steps.join(""),
         scalar: scalars[0] ?? null,
         scalars,
+        isDecomposed: false,
         isComponentBijection: true
       };
     }
@@ -386,7 +399,7 @@ function isOppositeDimMap(aMap: DimensionVector = {}, bMap: DimensionVector = {}
 
 function getBaseFamilyKey(dimMap: DimensionVector = {}): string {
   const keys = Object.keys(dimMap).sort();
-  if (keys.length === 1) return keys[0];
+  if (keys.length === 1) return keys[0] ?? "";
   return keys.map(k => `${k}:${dimMap[k]}`).join(",");
 }
 
@@ -407,8 +420,8 @@ function atomToPoweredUnitString(atom: UnitFactor, pow = Math.abs(atom.power)): 
  * factor-label steps attached in-situ to each token.
  */
 export function buildCompoundTokenConversions(tokenEntries: readonly UnitTokenEntry[], targetUnit: string, targetDim: string | null = null, cancelTokens: ReadonlySet<string> | null = null): CompoundTokenConversionResult {
-  const ENERGY_DIM = BASE_UNITS.Joule.dimMap;
-  const astHasDim = (ast: readonly UnitFactor[], dMap: DimensionVector): boolean => ast.some(a => isDimEqual(BASE_UNITS[a.base]?.dimMap, dMap));
+  const ENERGY_DIM = BASE_UNITS.Joule?.dimMap ?? {};
+  const astHasDim = (ast: readonly UnitFactor[], dMap: DimensionVector): boolean => ast.some(a => isDimEqual(BASE_UNITS[a.base]?.dimMap ?? {}, dMap));
 
   const rawTargetAst = parseUnitToSemanticAST(targetUnit, targetDim);
   // Remember one working atom per dimension family from the ORIGINAL target, before the
@@ -457,7 +470,7 @@ export function buildCompoundTokenConversions(tokenEntries: readonly UnitTokenEn
       return { unit: baseForceUnit, scale: prefixScale, rank: 2 };
     }
     const massMeta = BASE_UNITS[meta.massCompanion];
-    const massPrefix = PREFIX_SYMBOLS[meta.massCompanionPrefix] || "";
+    const massPrefix = PREFIX_SYMBOLS[meta.massCompanionPrefix ?? ""] || "";
     const massUnit = `${massPrefix}${massMeta.symbol}`;
     const lengthKeys = [bridge.lengthUnit, ...(bridge.alternateLengthUnits || [])];
     const peerLength = peerAst.find(factor => lengthKeys.includes(factor.base));
@@ -492,7 +505,7 @@ export function buildCompoundTokenConversions(tokenEntries: readonly UnitTokenEn
 
   // Target-side mirror of the source g_c bridge below: a surviving gravitational-force
   // target atom (lb_f, kg_f) unpacks to mass*length/time^2 with g_c as the scale.
-  function expandTargetForce(atom) {
+  function expandTargetForce(atom: UnitFactor): ScaleExpansion | null {
     return forceBridgeExpansion(atom, targetAst.filter((_, index) => !usedTargetIndices.has(index)));
   }
 
@@ -501,7 +514,7 @@ export function buildCompoundTokenConversions(tokenEntries: readonly UnitTokenEn
   for (const entry of tokenEntries) {
     if (!cancelledIndicesByToken[entry.tok]) cancelledIndicesByToken[entry.tok] = new Set();
 
-    let ast = parseUnitToSemanticAST(entry.uName, entry.dim).map((atom, idx) => ({
+    let ast: IndexedUnitFactor[] = parseUnitToSemanticAST(entry.uName, entry.dim).map((atom, idx) => ({
       ...atom,
       origIndex: idx
     }));
@@ -512,18 +525,24 @@ export function buildCompoundTokenConversions(tokenEntries: readonly UnitTokenEn
 
     if (gravForceIdx >= 0) {
       const fAtom = ast[gravForceIdx];
+      if (!fAtom) continue;
       const forceMeta = BASE_UNITS[fAtom.base];
+      if (!forceMeta?.forceBridge || !forceMeta.massCompanion) continue;
       const bridge = forceMeta.forceBridge;
       const fStr = atomToUnitString(fAtom);
       const baseForceStr = forceMeta.symbol;
       const massMeta = BASE_UNITS[forceMeta.massCompanion];
-      const massPrefix = PREFIX_SYMBOLS[forceMeta.massCompanionPrefix] || "";
+      if (!massMeta) continue;
+      const massPrefix = PREFIX_SYMBOLS[forceMeta.massCompanionPrefix ?? ""] || "";
       const mStr = `${massPrefix}${massMeta.symbol}`;
       const lengthKeys = [bridge.lengthUnit, ...(bridge.alternateLengthUnits || [])];
       const lenAtom = ast.find(a => a !== fAtom && lengthKeys.includes(a.base));
       const lenAtomStr = lenAtom ? atomToUnitString(lenAtom) : null;
-      const lStr = BASE_UNITS[lenAtom?.base || bridge.lengthUnit].symbol;
-      const tStr = BASE_UNITS.second.symbol;
+      const lengthMeta = BASE_UNITS[lenAtom?.base || bridge.lengthUnit];
+      const secondMeta = BASE_UNITS.second;
+      if (!lengthMeta || !secondMeta) continue;
+      const lStr = lengthMeta.symbol;
+      const tStr = secondMeta.symbol;
 
       if (!conversionsByToken[entry.tok]) conversionsByToken[entry.tok] = [];
 
@@ -559,20 +578,21 @@ export function buildCompoundTokenConversions(tokenEntries: readonly UnitTokenEn
       }
 
       // Rebuild remaining AST after replacing gravitational force with mStr * lStr / s^2
-      const nextFactors = [];
+      const nextFactors: IndexedUnitFactor[] = [];
       for (let idx = 0; idx < ast.length; idx++) {
         if (idx === gravForceIdx) continue;
         if (tokenHasMatchingLen && ast[idx] === lenAtom) continue;
-        nextFactors.push(ast[idx]);
+        const remainingFactor = ast[idx];
+        if (remainingFactor) nextFactors.push(remainingFactor);
       }
       const mResolved = resolveUnitToken(mStr, DIMENSIONS.MASS);
-      nextFactors.push({ prefix: mResolved.prefix, base: mResolved.base, power: 1, origIndex: null });
+      nextFactors.push({ prefix: mResolved.prefix ?? null, base: mResolved.base ?? mStr, power: 1, origIndex: null });
       if (!tokenHasMatchingLen) {
         const lResolved = resolveUnitToken(lStr, DIMENSIONS.LENGTH);
-        nextFactors.push({ prefix: lResolved.prefix, base: lResolved.base, power: 1, origIndex: null });
+        nextFactors.push({ prefix: lResolved.prefix ?? null, base: lResolved.base ?? lStr, power: 1, origIndex: null });
       }
       const timeResolved = resolveUnitToken(tStr, DIMENSIONS.TIME);
-      nextFactors.push({ prefix: timeResolved.prefix, base: timeResolved.base, power: -2, origIndex: null });
+      nextFactors.push({ prefix: timeResolved.prefix ?? null, base: timeResolved.base ?? tStr, power: -2, origIndex: null });
       ast = nextFactors;
     }
 
@@ -607,9 +627,11 @@ export function buildCompoundTokenConversions(tokenEntries: readonly UnitTokenEn
       const srcAst = parseUnitToSemanticAST(srcStr);
       const tgtAst = parseUnitToSemanticAST(tgtStr);
       if (srcAst.length === 1 && tgtAst.length === 1 && srcAst[0].base !== tgtAst[0].base && (srcAst[0].prefix || tgtAst[0].prefix)) {
-        const bareSrc = atomToPoweredUnitString({ prefix: null, base: srcAst[0].base, power: 1 }, Math.abs(srcAst[0].power));
-        const bareTgt = atomToPoweredUnitString({ prefix: null, base: tgtAst[0].base, power: 1 }, Math.abs(tgtAst[0].power));
-        const steps = [];
+        const sourceAtom = srcAst[0]!;
+        const targetAtom = tgtAst[0]!;
+        const bareSrc = atomToPoweredUnitString({ prefix: null, base: sourceAtom.base, power: 1 }, Math.abs(sourceAtom.power));
+        const bareTgt = atomToPoweredUnitString({ prefix: null, base: targetAtom.base, power: 1 }, Math.abs(targetAtom.power));
+        const steps: Array<[string, string, boolean]> = [];
         if (srcStr !== bareSrc) steps.push([srcStr, bareSrc, true]);
         if (bareSrc !== bareTgt) steps.push([bareSrc, bareTgt, tgtStr !== bareTgt || cancelBoth]);
         if (bareTgt !== tgtStr) steps.push([bareTgt, tgtStr, cancelBoth]);
@@ -658,16 +680,17 @@ export function buildCompoundTokenConversions(tokenEntries: readonly UnitTokenEn
   };
 
   function coalesceUnusedTargetAtoms(): void {
-    const kept = [];
-    const merged = new Map();
+    const kept: UnitFactor[] = [];
+    const merged = new Map<string, { prefix: string | null; base: string; power: number }>();
     for (let idx = 0; idx < targetAst.length; idx++) {
-      const t = targetAst[idx];
+      const t = targetAst[idx]!;
       if (usedTargetIndices.has(idx)) {
         kept.push(t);
       } else {
         const key = `${t.prefix || ""}|${t.base}`;
-        if (!merged.has(key)) merged.set(key, { prefix: t.prefix, base: t.base, power: 0 });
-        merged.get(key).power += t.power;
+        const existing = merged.get(key);
+        if (existing) existing.power += t.power;
+        else merged.set(key, { prefix: t.prefix, base: t.base, power: t.power });
       }
     }
     targetAst = kept;
@@ -703,7 +726,7 @@ export function buildCompoundTokenConversions(tokenEntries: readonly UnitTokenEn
         usedTargetIndices.add(tIdx);
         src.matched = true;
         markCancelled(src.tok, src.origIndex);
-        const tAtom = targetAst[tIdx];
+        const tAtom = targetAst[tIdx]!;
         const srcStr = atomToUnitString(src.atom);
         const tgtStr = atomToUnitString(tAtom);
         const sSrc = getUnitAtomBag(srcStr).scale;
@@ -773,7 +796,7 @@ export function buildCompoundTokenConversions(tokenEntries: readonly UnitTokenEn
     // 2. Pair remaining unmatched source atoms that cancel each other across tokens (e.g. min vs h, gal vs ft^3)
     const unmatched = sourceAtoms.filter(s => !s.matched);
     for (let i = 0; i < unmatched.length; i++) {
-      const a = unmatched[i];
+      const a = unmatched[i]!;
       if (a.matched) continue;
       const partner = unmatched.find((b, j) => {
         if (j <= i || b.matched || !isOppositeDimMap(a.netDimVec, b.netDimVec)) return false;
@@ -832,6 +855,7 @@ export function buildCompoundTokenConversions(tokenEntries: readonly UnitTokenEn
       if (Math.abs(netPower) > 1e-6) continue;
 
       const canonical = entries.find(entry => !entry.atom.prefix) || entries[0];
+      if (!canonical) continue;
       const canonicalDim = BASE_UNITS[canonical.atom.base]?.dimMap || {};
       const canonicalAtom = { prefix: canonical.atom.prefix, base: canonical.atom.base, power: 1 };
 
@@ -868,7 +892,7 @@ export function buildCompoundTokenConversions(tokenEntries: readonly UnitTokenEn
     }
     for (let idx = 0; idx < targetAst.length; idx++) {
       if (usedTargetIndices.has(idx)) continue;
-      const t = targetAst[idx];
+      const t = targetAst[idx]!;
       if (Math.abs(t.power) < 1 || !Number.isInteger(t.power)) continue;
       maxRank = Math.max(maxRank, getAtomUnpackRank(t, expandDerivedAtom(t) || expandTargetForce(t)));
     }
@@ -884,6 +908,7 @@ export function buildCompoundTokenConversions(tokenEntries: readonly UnitTokenEn
           const canonForce = forceUnmatched.find(s => !s.atom.prefix && !BASE_UNITS[s.atom.base]?.massCompanion)
             || forceUnmatched.find(s => !s.atom.prefix)
             || forceUnmatched[0];
+          if (!canonForce) continue;
           const canonAtom = { prefix: canonForce.atom.prefix, base: canonForce.atom.base, power: 1 };
           for (const src of forceUnmatched) {
             markCancelled(src.tok, src.origIndex);
@@ -900,10 +925,10 @@ export function buildCompoundTokenConversions(tokenEntries: readonly UnitTokenEn
     }
 
     for (let i = sourceAtoms.length - 1; i >= 0; i--) {
-      const src = sourceAtoms[i];
+      const src = sourceAtoms[i]!;
       if (src.matched) continue;
       const expRes = expandDerivedAtom(src.atom);
-      if (getAtomUnpackRank(src.atom, expRes) !== maxRank) continue;
+      if (!expRes || getAtomUnpackRank(src.atom, expRes) !== maxRank) continue;
 
       unpackedAny = true;
       sourceAtoms.splice(i, 1);
@@ -951,10 +976,10 @@ export function buildCompoundTokenConversions(tokenEntries: readonly UnitTokenEn
 
     for (let idx = targetAst.length - 1; idx >= 0; idx--) {
       if (usedTargetIndices.has(idx)) continue;
-      const tAtom = targetAst[idx];
+      const tAtom = targetAst[idx]!;
       if (Math.abs(tAtom.power) < 1 || !Number.isInteger(tAtom.power)) continue;
       const expRes = expandDerivedAtom(tAtom) || expandTargetForce(tAtom);
-      if (getAtomUnpackRank(tAtom, expRes) !== maxRank) continue;
+      if (!expRes || getAtomUnpackRank(tAtom, expRes) !== maxRank) continue;
 
       unpackedAny = true;
       usedTargetIndices.add(idx);
@@ -996,8 +1021,9 @@ export function buildCompoundTokenConversions(tokenEntries: readonly UnitTokenEn
 
       if (tgtMatches.length > 0) {
         const preferred = tgtMatches.find(({ tAtom }) =>
-          list.some(src => src.atom.base === tAtom.base && src.atom.prefix === tAtom.prefix)
+          list.some((src: SourceAtom) => src.atom.base === tAtom.base && src.atom.prefix === tAtom.prefix)
         ) || tgtMatches[0];
+        if (!preferred) continue;
         const tgtMatch = preferred.tAtom;
         const tgtBaseDim = BASE_UNITS[tgtMatch.base]?.dimMap || {};
         const tgtUnitAtom = { prefix: tgtMatch.prefix, base: tgtMatch.base, power: 1 };
@@ -1057,7 +1083,7 @@ export function buildCompoundTokenConversions(tokenEntries: readonly UnitTokenEn
           }
         }
       } else {
-        const netFamPower = list.reduce((s, x) => s + x.netPower, 0);
+        const netFamPower = list.reduce((sum: number, x: SourceAtom) => sum + x.netPower, 0);
         const remembered = targetFamilyAtom.get(fam);
         if (remembered) {
           // Target owns this family: align every residual source to the target's atom (even
@@ -1082,7 +1108,8 @@ export function buildCompoundTokenConversions(tokenEntries: readonly UnitTokenEn
           }
         } else if (Math.abs(netFamPower) < 1e-6) {
           // Family sums to zero across unmatched sources: align all to the first/canonical unit in family
-          const canonSrc = list.find(s => !s.atom.prefix) || list[0];
+          const canonSrc = list.find((s: SourceAtom) => !s.atom.prefix) || list[0];
+          if (!canonSrc) continue;
           const canonBaseDim = BASE_UNITS[canonSrc.atom.base]?.dimMap || {};
           const canonAtom = { prefix: canonSrc.atom.prefix, base: canonSrc.atom.base, power: 1 };
           for (const src of list) {
@@ -1109,16 +1136,20 @@ export function buildCompoundTokenConversions(tokenEntries: readonly UnitTokenEn
   const unusedTargetsByFam = new Map<string, Array<{ tAtom: UnitFactor; idx: number }>>();
   for (let idx = 0; idx < targetAst.length; idx++) {
     if (usedTargetIndices.has(idx)) continue;
-    const tAtom = targetAst[idx];
+    const tAtom = targetAst[idx]!;
     const fam = getBaseFamilyKey(BASE_UNITS[tAtom.base]?.dimMap || {}) || tAtom.base;
     if (!unusedTargetsByFam.has(fam)) unusedTargetsByFam.set(fam, []);
-    unusedTargetsByFam.get(fam).push({ tAtom, idx });
+    const targetGroup = unusedTargetsByFam.get(fam);
+    if (targetGroup) targetGroup.push({ tAtom, idx });
+    else unusedTargetsByFam.set(fam, [{ tAtom, idx }]);
   }
   for (const tList of unusedTargetsByFam.values()) {
     if (tList.length < 2) continue;
     const netPow = tList.reduce((s, x) => s + x.tAtom.power, 0);
     if (Math.abs(netPow) >= 1e-6) continue;
-    const ref = tList[0].tAtom;
+    const firstTarget = tList[0];
+    if (!firstTarget) continue;
+    const ref = firstTarget.tAtom;
     const refUnitAtom = { prefix: ref.prefix, base: ref.base, power: 1 };
     for (const { tAtom: otherTgt, idx: otherIdx } of tList) {
       usedTargetIndices.add(otherIdx);
@@ -1185,7 +1216,7 @@ let cachedRatios: number[] | null = null;
 
 function getRegisteredPairwiseRatios(): number[] {
   if (cachedRatios) return cachedRatios;
-  const ratios = new Set();
+  const ratios = new Set<number>();
   const references = getRegisteredUnitReferences();
   const resolved: Array<UnitReference & { bag: UnitAtomBag }> = [];
 
@@ -1193,7 +1224,8 @@ function getRegisteredPairwiseRatios(): number[] {
     // Pairwise canonical factors are atomic relationships. Compound unit forms
     // remain valid representations, but their ratios decompose through atoms.
     const factors = parseUnitToSemanticAST(reference.unit, reference.dimension);
-    const isAtomic = factors.length === 1 && Math.abs(factors[0].power) === 1;
+    const firstFactor = factors[0];
+    const isAtomic = factors.length === 1 && !!firstFactor && Math.abs(firstFactor.power) === 1;
     if (!isAtomic && !reference.roles?.includes("factor")) continue;
     const bag = getUnitAtomBag(reference.unit, reference.dimension);
     if (bag.isUnknown || bag.kind === "point") continue;
@@ -1202,8 +1234,10 @@ function getRegisteredPairwiseRatios(): number[] {
 
   for (let i = 0; i < resolved.length; i++) {
     for (let j = i + 1; j < resolved.length; j++) {
-      const left = resolved[i].bag;
-      const right = resolved[j].bag;
+      const leftEntry = resolved[i]!;
+      const rightEntry = resolved[j]!;
+      const left = leftEntry.bag;
+      const right = rightEntry.bag;
       if (left.kind !== right.kind || !isDimEqual(left.dimMap, right.dimMap)) continue;
       if (!Number.isFinite(left.scale) || !Number.isFinite(right.scale) || left.scale <= 0 || right.scale <= 0) continue;
       const ratio = left.scale / right.scale;
@@ -1222,7 +1256,9 @@ function getRegisteredPairwiseRatios(): number[] {
     for (const lengthKey of [meta.forceBridge.lengthUnit, ...(meta.forceBridge.alternateLengthUnits || [])]) {
       const lengthMeta = BASE_UNITS[lengthKey];
       if (!lengthMeta) continue;
-      const bridgeUnit = `${massPrefix}${massMeta.symbol}*${lengthMeta.symbol}/${BASE_UNITS.second.symbol}^2`;
+      const secondMeta = BASE_UNITS.second;
+      if (!secondMeta) continue;
+      const bridgeUnit = `${massPrefix}${massMeta.symbol}*${lengthMeta.symbol}/${secondMeta.symbol}^2`;
       const forceScale = getUnitAtomBag(meta.symbol).scale;
       const bridgeScale = getUnitAtomBag(bridgeUnit).scale;
       const ratio = forceScale / bridgeScale;
@@ -1232,8 +1268,9 @@ function getRegisteredPairwiseRatios(): number[] {
     }
   }
 
-  cachedRatios = Array.from(ratios);
-  return cachedRatios;
+  const result = Array.from(ratios);
+  cachedRatios = result;
+  return result;
 }
 
 /**
