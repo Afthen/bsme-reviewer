@@ -8,8 +8,8 @@ import type { MathAst } from "../cas/ast.js";
 const SEP = "\u0000";
 
 export interface MaterialEquation {
-  readonly id?: string;
-  readonly masteryId?: string;
+  readonly id?: string | undefined;
+  readonly masteryId?: string | undefined;
   readonly eqId?: string;
   readonly mastery?: boolean;
   readonly complexity?: number;
