@@ -159,6 +159,7 @@ export const CONSTANTS_DB = Object.freeze({
     aliases: ["Gravity", "Acceleration Due to Gravity", "g"]
   }
 } satisfies Readonly<Record<string, ConstantMetadata>>);
+const CONSTANTS_BY_KEY: Readonly<Record<string, ConstantMetadata>> = CONSTANTS_DB;
 
 export function getConstantValue(constKey: string, sys = "SI"): number {
   const meta = CONSTANTS_BY_KEY[constKey];
