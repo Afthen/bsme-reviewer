@@ -39,12 +39,17 @@ jobs:
               !/^(fix|migration)\/[a-z0-9-]+$/.test(request.targetBranch)) {
             throw new Error("Target branch must be a fix/* or migration/* branch.");
           }
+          const profile = request.profile ?? "full-verification";
+          if (!["typescript-focused", "full-verification"].includes(profile)) {
+            throw new Error("Profile must be typescript-focused or full-verification.");
+          }
           if (typeof request.expectedHeadSha !== "string" ||
               !/^[0-9a-f]{40}$/.test(request.expectedHeadSha)) {
             throw new Error("Expected head SHA must be a full 40-character SHA.");
           }
           coreOutput("target_branch", request.targetBranch);
           coreOutput("expected_head_sha", request.expectedHeadSha);
+          coreOutput("profile", profile);
           function coreOutput(key, value) {
             fs.appendFileSync(process.env.GITHUB_OUTPUT, `${key}=${value}\n`);
           }
@@ -66,7 +71,8 @@ jobs:
 
       - name: Generate and verify committed outputs
         env:
-          EXPECTED_HEAD_SHA: ${{ steps.request.outputs.expected_head_sha }}
+          EXPECTED_HEAD_SHA: \${{ steps.request.outputs.expected_head_sha }}
+          PROFILE: \${{ steps.request.outputs.profile }}
         run: |
           actual="$(git rev-parse HEAD)"
           test "$actual" = "$EXPECTED_HEAD_SHA" || {
@@ -75,17 +81,24 @@ jobs:
           }
           npm ci
           npm run build:types
-          npm run gen:registry
+          if [[ "$PROFILE" == "full-verification" ]]; then
+            npm run gen:registry
+          fi
           npm run verify:types
-          npm run audit
+          if [[ "$PROFILE" == "full-verification" ]]; then
+            npm run audit
+          fi
 
       - name: Validate generated write set
+        env:
+          PROFILE: \${{ steps.request.outputs.profile }}
         run: |
           node --input-type=module <<'NODE'
           import fs from "node:fs";
           import { execFileSync } from "node:child_process";
+          const profile = process.env.PROFILE;
           const trustedTasks = JSON.parse(execFileSync("git", ["show", "origin/main:scripts/agent-workspace/tasks.json"], { encoding: "utf8" }));
-          const allowed = new Set(trustedTasks.tasks["full-verification"].outputPaths);
+          const allowed = new Set(trustedTasks.tasks[profile].outputPaths);
           const changed = execFileSync("git", ["diff", "--name-only"], { encoding: "utf8" })
             .split("\n").filter(Boolean);
           if (!changed.length) throw new Error("No generated outputs changed.");
