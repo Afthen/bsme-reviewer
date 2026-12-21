@@ -8,6 +8,7 @@ import { DIMENSIONS, DISPLAY_SIG_FIGS, DISPLAY_MAX_DECIMALS, MIN_DISPLAY_MAGNITU
 import { fileURLToPath } from "node:url";
 import { CONSTANTS_DB, getConstantValue } from "../src/core/constants_registry.js";
 import { tokenizeUnitExpr, parseUnitAST, flattenUnitAST } from "../src/cas/units/ast.js";
+import { convertUnitValue, getUnitAtomBag, getUnitKind, getUnitQuantityKind } from "../src/cas/units/definitions.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 test("strict TypeScript domain contracts compile without diagnostics", () => {
@@ -176,4 +177,25 @@ test("unit AST lexer, precedence, grouping, and denominator flattening remain st
     { prefix: null, base: "meter", power: 2 },
     { prefix: null, base: "second", power: -2 }
   ]);
+});
+
+test("generated unit definitions JavaScript matches its strict TypeScript source", () => {
+  const sourcePath = path.join(root, "src/cas/units/definitions.ts");
+  const outputPath = path.join(root, "src/cas/units/definitions.js");
+  const source = readFileSync(sourcePath, "utf8");
+  const expected = ts.transpileModule(source, {
+    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext }
+  }).outputText.trim();
+  const actual = readFileSync(outputPath, "utf8").trim();
+  assert.equal(actual, expected, "Generated unit definitions runtime must match TypeScript source.");
+});
+
+test("typed unit registry preserves representative conversion and affine metadata", () => {
+  assert.equal(convertUnitValue(1, "m", "cm"), 100);
+  assert.equal(convertUnitValue(1, "kg", "g"), 1000);
+  assert.equal(getUnitKind("°C"), "point");
+  assert.equal(getUnitKind("Δ°C"), "delta");
+  assert.equal(getUnitQuantityKind("rpm"), "cyclic-frequency");
+  assert.equal(getUnitAtomBag("m/s^2").dimMap.L, 1);
+  assert.equal(getUnitAtomBag("m/s^2").dimMap.T, -2);
 });

@@ -1,5 +1,5 @@
 /**
- * src/cas/units/definitions.js
+ * src/cas/units/definitions.ts
  * Semantic Unit AST Registry with Explicit Force/Mass Distinction,
  * Dimension-Aware Token Resolution, and Beautification Translation Layer.
  */
@@ -206,7 +206,7 @@ for (const [key, meta] of Object.entries(RAW_BASE_UNITS)) {
   BUILT_UNITS[deltaKey] = Object.freeze({
     baseScale: meta.baseScale,
     symbol: `Δ${meta.symbol}`,
-    prefixes: meta.prefixes,
+    prefixes: meta.prefixes ?? [],
     dimMap: { ...meta.dimMap },
     isDelta: true,
     pointCompanion: key,
@@ -1104,7 +1104,7 @@ function unitAtomSymbolTex(baseKey, prefixSymbol = "") {
     case "subscript-text":
       return `${prefixTex}${TEX_BACKSLASH}text{${prefixText}${symbol}}_{${render.subscript}}`;
     case "delta":
-      return `${prefixTex}${prefixText}${TEX_BACKSLASH}Delta${unitAtomSymbolTex(render.pointCompanion)}`;
+      return `${prefixTex}${prefixText}${TEX_BACKSLASH}Delta${unitAtomSymbolTex(render.pointCompanion ?? baseKey)}`;
     default:
       return `${prefixTex}${TEX_BACKSLASH}text{${prefixText}${symbol}}`;
   }
