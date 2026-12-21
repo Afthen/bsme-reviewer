@@ -229,6 +229,6 @@ test("post-CI waits for spatial visual verification when topic index paths trigg
     shouldRun: true,
     reason: "latest-open-pr-head-has-all-required-ci-runs"
   });
-  input.workflowRuns[2].conclusion = "failure";
+  input.workflowRuns[1].conclusion = "failure";
   assert.equal(selectPostCiAudit(input).shouldRun, false, "failed spatial visual attempt must defer the audit");
 });
