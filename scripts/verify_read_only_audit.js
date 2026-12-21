@@ -23,18 +23,18 @@ for (const item of commands) {
     stdio: ["inherit", "pipe", "pipe"]
   });
   if (result.error || result.status !== 0) {
-    process.stderr.write(`Audit failed: ${item.label}.\\n`);
+    process.stderr.write(`Audit failed: ${item.label}.\n`);
     if (result.stdout) process.stdout.write(result.stdout);
     if (result.stderr) process.stderr.write(result.stderr);
-    if (result.error) process.stderr.write(result.error.message + "\\n");
+    if (result.error) process.stderr.write(result.error.message + "\n");
     process.exit(result.status ?? 1);
   }
 }
 
 const after = trackedStatus();
 if (before !== after) {
-  const changed = after.split("\\n").filter(Boolean);
-  process.stderr.write("Read-only audit changed tracked files; refusing success.\\n");
-  process.stderr.write(changed.join("\\n") + "\\n");
+  const changed = after.split("\n").filter(Boolean);
+  process.stderr.write("Read-only audit changed tracked files; refusing success.\n");
+  process.stderr.write(changed.join("\n") + "\n");
   process.exit(1);
 }
