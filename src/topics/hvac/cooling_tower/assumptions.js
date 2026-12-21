@@ -12,8 +12,8 @@
  * temperature-dependent property evaluation is outside this model's scope.
  */
 export const COOLING_TOWER_SYNTHETIC_ASSUMPTIONS = Object.freeze({
-  driftFractionPercent: 0.2,
-  waterReferenceTemperatureC: 25,
-  waterDensityKgPerM3: 997.047013,
-  waterSpecificHeatKJPerKgK: 4.18144618
+    driftFractionPercent: 0.2,
+    waterReferenceTemperatureC: 25,
+    waterDensityKgPerM3: 997.047013,
+    waterSpecificHeatKJPerKgK: 4.18144618
 });
