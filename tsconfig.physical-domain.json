@@ -8,6 +8,7 @@
     "src/core/physical-domain.ts",
     "src/core/physical_constraints.ts",
     "src/core/dimensions.ts",
-    "src/core/constants_registry.ts"
+    "src/core/constants_registry.ts",
+    "src/cas/units/ast.ts"
   ]
 }

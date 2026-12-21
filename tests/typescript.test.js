@@ -7,6 +7,7 @@ import { inspectCanonicalPhysicalDomain } from "../src/core/physical-domain.js";
 import { DIMENSIONS, DISPLAY_SIG_FIGS, DISPLAY_MAX_DECIMALS, MIN_DISPLAY_MAGNITUDE, MIN_DISPLAY_FLOOR, displayFloorOk, addSeparators, formatScientific, fmtSigFig, formatGivenValue, targetLabel } from "../src/core/dimensions.js";
 import { fileURLToPath } from "node:url";
 import { CONSTANTS_DB, getConstantValue } from "../src/core/constants_registry.js";
+import { tokenizeUnitExpr, parseUnitAST, flattenUnitAST } from "../src/cas/units/ast.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 test("strict TypeScript domain contracts compile without diagnostics", () => {
@@ -144,4 +145,35 @@ test("engineering constants preserve registry metadata and SI/US lookup semantic
   assert.equal(getConstantValue("P_ref", "US"), 14.5037738);
   assert.equal(getConstantValue("not-a-constant"), 0);
   assert.equal(getConstantValue("g", "unexpected-system"), 9.81);
+});
+
+test("generated unit AST JavaScript matches its strict TypeScript source", () => {
+  const sourcePath = path.join(root, "src/cas/units/ast.ts");
+  const outputPath = path.join(root, "src/cas/units/ast.js");
+  const source = readFileSync(sourcePath, "utf8");
+  const expected = ts.transpileModule(source, {
+    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext }
+  }).outputText.trim();
+  const actual = readFileSync(outputPath, "utf8").trim();
+  assert.equal(actual, expected, "Generated unit AST runtime must match TypeScript source.");
+});
+
+test("unit AST lexer, precedence, grouping, and denominator flattening remain stable", () => {
+  assert.deepEqual(tokenizeUnitExpr("kg*m/s^2").map(token => token.type), ["id", "op", "id", "op", "id", "op", "num"]);
+  const factors = flattenUnitAST(parseUnitAST("kg*m/s^2"));
+  assert.deepEqual(factors, [
+    { prefix: "kilo", base: "gram", power: 1 },
+    { prefix: null, base: "meter", power: 1 },
+    { prefix: null, base: "second", power: -2 }
+  ]);
+  const grouped = flattenUnitAST(parseUnitAST("kg/(m*s)"));
+  assert.deepEqual(grouped, [
+    { prefix: "kilo", base: "gram", power: 1 },
+    { prefix: null, base: "meter", power: -1 },
+    { prefix: null, base: "second", power: -1 }
+  ]);
+  assert.deepEqual(flattenUnitAST(parseUnitAST("m^2/s^2")), [
+    { prefix: null, base: "meter", power: 2 },
+    { prefix: null, base: "second", power: -2 }
+  ]);
 });
