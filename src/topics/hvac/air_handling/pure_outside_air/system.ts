@@ -6,7 +6,11 @@ import { PURE_AIR_VARS_DB } from "./schema.js";
 import { projectTopicSystem } from "../../../../core/topic_system_projection.js";
 
 export function createPureAirSystem({ sys = "SI", rng = Math.random }: { sys?: TopicSystem; rng?: () => number } = {}): ProjectedTopicSystem {
-  const m_o = [2.5, 3.0, 4.0, 5.0, 6.0][Math.floor(rng() * 5)];
+  const choose = <T>(values: readonly T[]): T => {
+    const index = Math.max(0, Math.min(values.length - 1, Math.floor(rng() * values.length)));
+    return values[index]!;
+  };
+  const m_o = choose([2.5, 3.0, 4.0, 5.0, 6.0]);
   const h_o = 85.0;
   const h_s = 40.0;
   const q_c = m_o * (h_o - h_s);
