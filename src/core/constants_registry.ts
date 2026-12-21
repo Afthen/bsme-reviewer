@@ -161,7 +161,7 @@ export const CONSTANTS_DB = Object.freeze({
 } satisfies Readonly<Record<string, ConstantMetadata>>);
 
 export function getConstantValue(constKey: string, sys = "SI"): number {
-  const meta = CONSTANTS_DB[constKey];
+  const meta = CONSTANTS_BY_KEY[constKey];
   if (!meta) return 0;
   return sys === "US" ? meta.valueUS : meta.valueSI;
 }
