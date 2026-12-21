@@ -3,7 +3,7 @@
  * AST-Driven Unit Analysis, In-Situ Conversion, and Factor-Label Markup Engine.
  */
 
-import type { MathAst } from "../ast.js";
+import type { MathAst } from "../ast";
 import type { VariableDatabase } from "../algebra.js";
 import type { DimensionMap, UnitOverrideMap } from "./dimensional_analysis.js";
 import { parseMathAST, evalAST, getAstIdentifiers, astHasVariable, countVariableOccurrences } from "../ast.js";
