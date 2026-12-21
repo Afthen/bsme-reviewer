@@ -109,15 +109,22 @@ jobs:
               output.write(f"artifact_dir={artifact_dir.as_posix()}\n")
           PY
 
-      - name: Confirm main has not advanced and apply deterministic patch
+      - name: Confirm only this workflow advanced main and apply deterministic patch
+        id: apply
         env:
           BASE_SHA: ${{ steps.request.outputs.base_sha }}
           ARTIFACT_DIR: ${{ steps.evidence.outputs.artifact_dir }}
         run: |
-          current_main="$(git ls-remote origin refs/heads/main | cut -f1)"
-          test "$current_main" = "$BASE_SHA"
+          git fetch origin main
+          current_main="$(git rev-parse origin/main)"
+          git merge-base --is-ancestor "$BASE_SHA" "$current_main"
+          changed_since_base="$(git diff --name-only "$BASE_SHA" "$current_main" | sort)"
+          expected_since_base=".github/workflows/promote-generated-output-patch.yml"
+          test "$changed_since_base" = "$expected_since_base"
+          git switch --detach "$current_main"
           git apply --check "$ARTIFACT_DIR/workspace.patch"
           git apply "$ARTIFACT_DIR/workspace.patch"
+          echo "promotion_base_sha=$current_main" >> "$GITHUB_OUTPUT"
           expected="$(printf '%s\n' \
             src/core/constants_registry.js \
             src/core/physical-domain.js \
@@ -131,6 +138,7 @@ jobs:
         id: commit
         env:
           BASE_SHA: ${{ steps.request.outputs.base_sha }}
+          PROMOTION_BASE_SHA: ${{ steps.apply.outputs.promotion_base_sha }}
         run: |
           branch="chore/generated-output-sync-${BASE_SHA:0:8}"
           git config user.name "github-actions[bot]"
@@ -138,6 +146,7 @@ jobs:
           git switch -c "$branch"
           git add -- src/core/constants_registry.js src/core/physical-domain.js src/mcq/index.js src/topics/index.js
           git commit -m "build: synchronize generated outputs"
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$PROMOTION_BASE_SHA"
           git push origin "HEAD:refs/heads/$branch"
           echo "branch=$branch" >> "$GITHUB_OUTPUT"
           echo "commit_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
