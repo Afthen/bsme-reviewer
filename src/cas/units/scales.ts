@@ -22,17 +22,22 @@ import { fmtSigFig, DISPLAY_SIG_FIGS } from "../../core/dimensions.js";
 import type { UnitFactor } from "./ast.js";
 import type { DimensionVector, UnitAtomBag, UnitDecomposition, UnitDefinition, UnitReference } from "./definitions.js";
 
-type UnitTokenEntry = { readonly tok: string; readonly uName: string; readonly dim?: string | null; readonly exp: number };
+export interface UnitTokenEntry {
+  readonly tok: string;
+  readonly uName: string;
+  readonly dim?: string | null;
+  readonly exp: number;
+}
 type ScaleExpansion = { readonly unit: string; readonly scale: number; readonly rank?: number };
-type ScaleConversionResult = {
+export interface ScaleConversionResult {
   readonly tex: string;
   readonly scalar: number | null;
   readonly scalars: number[];
   readonly isDecomposed: boolean;
   readonly cancelledIndices?: Set<number> | null;
 };
-type ComponentMismatchResult = ScaleConversionResult & { readonly isComponentBijection: boolean };
-type CompoundTokenConversionResult = {
+export interface ComponentMismatchResult extends ScaleConversionResult { readonly isComponentBijection: boolean }
+export interface CompoundTokenConversionResult {
   readonly conversionsByToken: Record<string, string[]>;
   readonly scalars: number[];
   readonly cancelledIndicesByToken: Record<string, Set<number>>;
