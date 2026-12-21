@@ -23,11 +23,12 @@
     "bench:app": "node scripts/benchmark_app_hotspots.js",
     "typecheck": "tsc --noEmit --pretty false",
     "verify:types": "npm run typecheck && node --test tests/typescript.test.js",
-    "build:types": "npm run build:physical-domain && npm run build:study",
+    "build:types": "npm run build:physical-domain && npm run build:study && npm run build:mcq",
     "browser:e2e": "node scripts/verify_browser_harness.js && node scripts/verify_learner_journeys_browser.js && node scripts/verify_equation_selection_browser.js && node scripts/verify_study_persistence_browser.js && node scripts/verify_pressure_unit_browser.js && node scripts/verify_github_interface.js && node scripts/benchmark_browser_startup.js",
     "ui:quality": "npm run check:contrast && npm run audit:a11y && node scripts/verify_github_interface.js",
     "build:physical-domain": "tsc -p tsconfig.physical-domain.json --pretty false",
-    "build:study": "tsc -p tsconfig.study.json --pretty false"
+    "build:study": "tsc -p tsconfig.study.json --pretty false",
+    "build:mcq": "tsc -p tsconfig.mcq.json --pretty false"
   },
   "devDependencies": {
     "axe-core": "4.10.3",
