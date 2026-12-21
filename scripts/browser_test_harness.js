@@ -1,7 +1,7 @@
 import { createServer } from "node:http";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { chromium } from "playwright";
+import { chromium } from "playwright-core";
 
 const CONTENT_TYPES = new Map([
   [".css", "text/css; charset=utf-8"],

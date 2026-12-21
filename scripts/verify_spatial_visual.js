@@ -1,6 +1,6 @@
 import { spawn } from "node:child_process";
 import { mkdir, writeFile } from "node:fs/promises";
-import { chromium } from "playwright";
+import { chromium } from "playwright-core";
 import { generateProblem } from "../src/core/problem_gen.js";
 import { PROBLEM_SESSION_STORAGE_KEY, saveProblemSession } from "../src/core/problem_session.js";
 import { loadTopic } from "../src/topics/index.js";

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import { spawn } from "node:child_process";
 import { setTimeout as delay } from "node:timers/promises";
-import { chromium } from "playwright";
+import { chromium } from "playwright-core";
 
 const port = Number(process.env.CLEAN_CHECKOUT_PORT || 4179);
 const baseUrl = `http://127.0.0.1:${port}/`;

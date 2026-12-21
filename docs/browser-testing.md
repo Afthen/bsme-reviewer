@@ -9,12 +9,11 @@ Use the repository Node version from `.nvmrc` (currently Node 22.16.0), then:
 ```sh
 npm ci
 npm run gen:registry
-npm install --no-save --no-package-lock playwright@<workflow-pinned-version>
-npx playwright install chromium
+node node_modules/playwright-core/cli.js install chromium
 node scripts/verify_browser_harness.js
 ```
 
-The workflow's `PLAYWRIGHT_VERSION` environment value is the single version authority; substitute that value for `<workflow-pinned-version>` in the local install command. The Chromium build is the one installed by that Playwright CLI version. The package is intentionally not added to the product dependency graph in this phase; the existing browser workflow is the single version authority while the harness and journey coverage are consolidated. Do not independently upgrade the package or browser cache key.
+`playwright-core` is a pinned development dependency in `package.json` and `package-lock.json`; the browser CLI and Node API therefore use the same version after `npm ci`. The package is development-only and is not part of the product bundle. Browser cache keys include the lockfile hash so an API/browser version change invalidates the cache together.
 
 ## Shared harness
 
