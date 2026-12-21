@@ -6,6 +6,10 @@ import type { SubstitutionMap } from "../../src/cas/latex.js";
 import { astToLatex, casToTex } from "../../src/cas/latex.js";
 import type { DimensionalAuditResult, EquationEntity, EquationEntityAudit, UnitOverrideMap } from "../../src/cas/units/dimensional_analysis.js";
 import { auditEquationDimensions, auditEquationEntity, auditExpressionDimensions } from "../../src/cas/units/dimensional_analysis.js";
+import type { PhysicalEvaluationState, TemperatureAnalysis, UnitAnalysisResult } from "../../src/cas/units/analysis.js";
+import { analyzeTempAST, solveUnitAlgebra } from "../../src/cas/units/analysis.js";
+import type { PhysicalEvaluationResult } from "../../src/cas/units/evaluator.js";
+import { evaluatePhysicalAST, isExpressionInDegrees } from "../../src/cas/units/evaluator.js";
 
 const expression: MathAst = {
   type: "binary",
@@ -36,3 +40,10 @@ const equationResult: DimensionalAuditResult = auditEquationDimensions("x = a + 
 const equationEntity: EquationEntity = { baseFormula: "x = a + b", requiredUnits };
 const equationAudit: EquationEntityAudit = auditEquationEntity(equationEntity, varsDb);
 void [dimensionalResult, equationResult, equationAudit];
+
+const physicalState: PhysicalEvaluationState = { x: 2, _u: { x: "m" } };
+const temperatureAnalysis: TemperatureAnalysis = analyzeTempAST(parseMathAST("x"), key => physicalState._u?.[key], varsDb);
+const unitAnalysis: UnitAnalysisResult = solveUnitAlgebra(parseMathAST("x"), physicalState, "x", "m", varsDb);
+const physicalResult: PhysicalEvaluationResult = evaluatePhysicalAST(parseMathAST("x"), physicalState, "x", varsDb);
+const angleCheck: boolean = isExpressionInDegrees(parseMathAST("x"), physicalState, varsDb);
+void [temperatureAnalysis, unitAnalysis, physicalResult, angleCheck];
