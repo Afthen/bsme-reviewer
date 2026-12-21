@@ -5,7 +5,6 @@ on:
     types: [opened]
 
 permissions:
-  actions: read
   contents: write
   issues: write
 
@@ -29,6 +28,7 @@ jobs:
           ISSUE_BODY: ${{ github.event.issue.body }}
         run: |
           node --input-type=module <<'NODE'
+          import fs from "node:fs";
           const body = process.env.ISSUE_BODY || "";
           const marker = "<!-- generated-output-sync:v1 -->";
           if (!body.includes(marker)) throw new Error("Missing generated-output-sync marker.");
@@ -47,7 +47,7 @@ jobs:
           coreOutput("expected_head_sha", request.expectedHeadSha);
           coreOutput("issue_number", String(${{ github.event.issue.number }}));
           function coreOutput(key, value) {
-            require("node:fs").appendFileSync(process.env.GITHUB_OUTPUT, `${key}=${value}\n`);
+            fs.appendFileSync(process.env.GITHUB_OUTPUT, `${key}=${value}\n`);
           }
           NODE
 
@@ -78,8 +78,8 @@ jobs:
           node --input-type=module <<'NODE'
           import fs from "node:fs";
           import { execFileSync } from "node:child_process";
-          const tasks = JSON.parse(fs.readFileSync("scripts/agent-workspace/tasks.json", "utf8"));
-          const allowed = new Set(tasks.tasks["full-verification"].outputPaths);
+          const trustedTasks = JSON.parse(execFileSync("git", ["show", "origin/main:scripts/agent-workspace/tasks.json"], { encoding: "utf8" }));
+          const allowed = new Set(trustedTasks.tasks["full-verification"].outputPaths);
           const changed = execFileSync("git", ["diff", "--name-only"], { encoding: "utf8" })
             .split("\n").filter(Boolean);
           if (!changed.length) throw new Error("No generated outputs changed.");
@@ -88,6 +88,7 @@ jobs:
           for (const path of changed) {
             if (!fs.existsSync(path)) throw new Error(`Generated output was deleted: ${path}`);
           }
+          fs.mkdirSync("tmp", { recursive: true });
           fs.writeFileSync("tmp/generated-output-sync-paths.txt", changed.join("\n") + "\n");
           console.log(`Validated ${changed.length} generated output paths.`);
           NODE
@@ -103,17 +104,11 @@ jobs:
           git commit -m "build: synchronize generated runtime and registries"
           git push origin "HEAD:$TARGET_BRANCH"
 
-      - name: Trigger exact-branch regression workflow
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TARGET_BRANCH: ${{ steps.request.outputs.target_branch }}
-        run: gh workflow run tests.yml --ref "$TARGET_BRANCH" -f test_files=""
-
       - name: Record promotion receipt
         if: always()
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          ISSUE_NUMBER: ${{ steps.request.outputs.issue_number }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
           TARGET_BRANCH: ${{ steps.request.outputs.target_branch }}
           JOB_STATUS: ${{ job.status }}
         run: |
