@@ -24,7 +24,7 @@ jobs:
         with:
           script: |
             const body = context.payload.issue.body || "";
-            const match = body.match(/<!-- generated-output-sync:v1 -->\\s*```json\\s*([\\s\\S]*?)\\s*```/);
+            const match = body.match(/<!-- generated-output-sync:v1 -->\s*```json\s*([\s\\S]*?)\s*```/);
             if (!match) core.setFailed("Missing generated-output-sync:v1 JSON payload.");
             const request = JSON.parse(match[1]);
             if (!Number.isSafeInteger(request.runId) || request.runId <= 0) core.setFailed("Invalid source workflow run ID.");
@@ -51,7 +51,7 @@ jobs:
             const { data: run } = await github.rest.actions.getWorkflowRun({
               owner: context.repo.owner, repo: context.repo.repo, run_id: runId
             });
-            if (run.head_sha !== baseSha || run.event !== "issues" || run.conclusion !== "success" ||
+            if (run.head_sha !== baseSha || run.head_branch !== "main" || run.event !== "issues" || run.conclusion !== "success" ||
                 !String(run.path || "").endsWith("/agent-workspace.yml")) {
               core.setFailed("Source run is not a successful Agent Workspace run on the requested base SHA.");
             }
@@ -106,7 +106,7 @@ jobs:
           if set(changed) != allowed or len(changed) != len(allowed):
               raise SystemExit(f"Patch paths do not match the exact allowlist: {changed}")
           with open(os.environ["GITHUB_OUTPUT"], "a") as output:
-              output.write(f"artifact_dir={artifact_dir.as_posix()}\\n")
+              output.write(f"artifact_dir={artifact_dir.as_posix()}\n")
           PY
 
       - name: Confirm main has not advanced and apply deterministic patch
@@ -118,7 +118,7 @@ jobs:
           test "$current_main" = "$BASE_SHA"
           git apply --check "$ARTIFACT_DIR/workspace.patch"
           git apply "$ARTIFACT_DIR/workspace.patch"
-          expected="$(printf '%s\\n' \
+          expected="$(printf '%s\n' \
             src/core/constants_registry.js \
             src/core/physical-domain.js \
             src/mcq/index.js \
