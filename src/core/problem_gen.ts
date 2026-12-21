@@ -201,7 +201,7 @@ function givensConstraintsHold(state: MutableSystem, varsDb: VariableDatabase, t
     let constraintState = state;
     let steps: SolutionStep[] = [];
     if (path) {
-      steps = solveDAG(path.givens, state, relations as EquationEntityLike[], varsDb, () => 0) as MutableStep[];
+      steps = solveDAG(path.givens, state, relations as EquationEntityLike[], varsDb, () => 0) as unknown as MutableStep[];
       if (steps.length) {
         const recomputed = recomputeSolutionState(state, path, steps, relations, varsDb, () => 0);
         if (!recomputed.ok) return false;
