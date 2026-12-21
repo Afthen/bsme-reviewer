@@ -29,6 +29,7 @@ jobs:
         run: |
           node --input-type=module <<'NODE'
           import fs from "node:fs";
+          import { execFileSync } from "node:child_process";
           const body = process.env.ISSUE_BODY || "";
           const marker = "<!-- generated-output-sync:v1 -->";
           if (!body.includes(marker)) throw new Error("Missing generated-output-sync marker.");
@@ -40,8 +41,11 @@ jobs:
             throw new Error("Target branch must be a fix/* or migration/* branch.");
           }
           const profile = request.profile ?? "full-verification";
-          if (!["typescript-focused", "full-verification"].includes(profile)) {
-            throw new Error("Profile must be typescript-focused or full-verification.");
+          const trustedTasks = JSON.parse(execFileSync("git", ["show", "origin/main:scripts/agent-workspace/tasks.json"], { encoding: "utf8" }));
+          const task = trustedTasks.tasks?.[profile];
+          if (typeof profile !== "string" || !/^[a-z0-9-]+$/.test(profile) ||
+              !task || !Array.isArray(task.commands) || !Array.isArray(task.outputPaths)) {
+            throw new Error("Profile must reference a trusted task definition with commands and output paths.");
           }
           if (typeof request.expectedHeadSha !== "string" ||
               !/^[0-9a-f]{40}$/.test(request.expectedHeadSha)) {
@@ -80,13 +84,32 @@ jobs:
             exit 1
           }
           npm ci
-          npm run build:types
           if [[ "$PROFILE" == "full-verification" ]]; then
+            npm run build:types
             npm run gen:registry
-          fi
-          npm run verify:types
-          if [[ "$PROFILE" == "full-verification" ]]; then
+            npm run verify:types
             npm run audit
+          else
+            node --input-type=module <<'NODE'
+            import { execFileSync, spawnSync } from "node:child_process";
+            const profile = process.env.PROFILE;
+            const trustedTasks = JSON.parse(execFileSync("git", ["show", "origin/main:scripts/agent-workspace/tasks.json"], { encoding: "utf8" }));
+            const commands = trustedTasks.tasks[profile].commands;
+            for (const command of commands) {
+              if (!Array.isArray(command.argv) || command.argv.length === 0) {
+                throw new Error(`Invalid command definition: ${command.id}`);
+              }
+              const [program, ...args] = command.argv;
+              const result = spawnSync(program, args, {
+                stdio: "inherit",
+                timeout: (command.timeoutSeconds || 300) * 1000
+              });
+              if (result.error) throw result.error;
+              if (result.status !== 0) {
+                throw new Error(`Command ${command.id} failed with status ${result.status}.`);
+              }
+            }
+            NODE
           fi
 
       - name: Validate generated write set
