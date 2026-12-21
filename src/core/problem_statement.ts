@@ -177,7 +177,8 @@ registerProblemStatementBlockRenderer("paragraph", value => {
   return '<p class="statement-paragraph">' + renderInlineContent(block.content || []) + "</p>";
 });
 
-registerProblemStatementBlockRenderer("table", value => {\n  const block = value as TableBlock;
+registerProblemStatementBlockRenderer("table", value => {
+  const block = value as TableBlock;
   if (!Array.isArray(block.columns) || block.columns.length === 0 ||
       !Array.isArray(block.rows) || block.rows.length === 0) {
     throw new TypeError("A statement table requires at least one column and one row.");
@@ -459,7 +460,8 @@ export function renderProblemStatementComposition(ir: StatementIR, candidate: St
     if (node.kind === "paragraph") {
       const facts = node.children.flatMap(child => child.kind === "fact" ? [byId.get(child.factId)] : []);
       if (node.role === "givens") {
-        const givenFacts = facts.filter((fact): fact is GivenFact => fact?.kind === "given");\n        const content = joinInlineGroups(givenFacts.map(fact => formatGivenFactContent(fact, true)));
+        const givenFacts = facts.filter((fact): fact is GivenFact => fact?.kind === "given");
+        const content = joinInlineGroups(givenFacts.map(fact => formatGivenFactContent(fact, true)));
         if (content.length) {
           content.push({ type: "text", text: "." });
           blocks.push(paragraphBlock(content, givenFacts.map(fact => fact.id), "givens"));
@@ -537,13 +539,16 @@ export function buildProblemStatementDocument(
   }
 
   function getPolymorphicMeta(variable: string): StatementDisplay {
-    const constantsDb = CONSTANTS_DB as unknown as MetadataDatabase;\n    const meta = varsDb[variable] || constantsDb[variable] || {};
+    const constantsDb = CONSTANTS_DB as unknown as MetadataDatabase;
+    const meta = varsDb[variable] || constantsDb[variable] || {};
     if (!system._displayNames[variable]) {
-      const nameAliases = Array.isArray(meta.nameAliases) ? meta.nameAliases : [];\n      const names: readonly string[] = nameAliases.length ? nameAliases : [meta.name || variable];
+      const nameAliases = Array.isArray(meta.nameAliases) ? meta.nameAliases : [];
+      const names: readonly string[] = nameAliases.length ? nameAliases : [meta.name || variable];
       system._displayNames[variable] = names[chooseIndex(names.length)];
     }
     if (!system._displaySymbols[variable]) {
-      const symbolAliases = Array.isArray(meta.symbolAliases) ? meta.symbolAliases : [];\n      const symbols: readonly string[] = symbolAliases.length ? symbolAliases : [meta.symbol || variable];
+      const symbolAliases = Array.isArray(meta.symbolAliases) ? meta.symbolAliases : [];
+      const symbols: readonly string[] = symbolAliases.length ? symbolAliases : [meta.symbol || variable];
       system._displaySymbols[variable] = symbols[chooseIndex(symbols.length)];
     }
     return { name: system._displayNames[variable], symbol: system._displaySymbols[variable] };
