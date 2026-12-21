@@ -1095,3 +1095,44 @@ for (const relativePath of MACHINE_DESIGN_SPRINGS_TYPESCRIPT) {
     assert.doesNotMatch(source, /@ts-(?:ignore|nocheck)/);
   });
 }
+
+
+const POWERPLANT_DIESEL_TYPESCRIPT = [
+  "src/topics/powerplant_design/internal_combustion_engines/diesel_cycle/diagram.ts",
+  "src/topics/powerplant_design/internal_combustion_engines/diesel_cycle/index.ts",
+  "src/topics/powerplant_design/internal_combustion_engines/diesel_cycle/relations.ts",
+  "src/topics/powerplant_design/internal_combustion_engines/diesel_cycle/schema.ts",
+  "src/topics/powerplant_design/internal_combustion_engines/diesel_cycle/system.ts",
+  "src/topics/powerplant_design/internal_combustion_engines/diesel_engine/index.ts",
+  "src/topics/powerplant_design/internal_combustion_engines/diesel_engine/relations.ts",
+  "src/topics/powerplant_design/internal_combustion_engines/diesel_engine/schema.ts",
+  "src/topics/powerplant_design/internal_combustion_engines/diesel_engine/system.ts",
+  "src/topics/powerplant_design/internal_combustion_engines/diesel_heat_balance/index.ts",
+  "src/topics/powerplant_design/internal_combustion_engines/diesel_heat_balance/relations.ts",
+  "src/topics/powerplant_design/internal_combustion_engines/diesel_heat_balance/schema.ts",
+  "src/topics/powerplant_design/internal_combustion_engines/diesel_heat_balance/system.ts"
+];
+for (const relativePath of POWERPLANT_DIESEL_TYPESCRIPT) {
+  test("generated " + relativePath + " matches strict TypeScript source", () => {
+    const source = readFileSync(path.join(root, relativePath), "utf8");
+    const expected = ts.transpileModule(source, {
+      compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext }
+    }).outputText.trim();
+    const actual = readFileSync(path.join(root, relativePath.replace(/\.ts$/, ".js")), "utf8").trim();
+    assert.equal(actual, expected, "Generated Diesel runtime must match TypeScript source: " + relativePath);
+  });
+}
+
+
+test("Diesel topic contracts expose explicit idealized-versus-synthetic model boundaries", () => {
+  const cycle = readFileSync(path.join(root, "src/topics/powerplant_design/internal_combustion_engines/diesel_cycle/index.ts"), "utf8");
+  const engine = readFileSync(path.join(root, "src/topics/powerplant_design/internal_combustion_engines/diesel_engine/index.ts"), "utf8");
+  const heatBalance = readFileSync(path.join(root, "src/topics/powerplant_design/internal_combustion_engines/diesel_heat_balance/index.ts"), "utf8");
+  assert.match(cycle, /modelClassification: "idealized-teaching-model"/);
+  assert.match(engine, /modelClassification: "synthetic-teaching-model"/);
+  assert.match(heatBalance, /modelClassification: "synthetic-teaching-model"/);
+  for (const source of [cycle, engine, heatBalance]) {
+    assert.match(source, /empiricalValidation: false/);
+    assert.match(source, /modelAssumptions: Object\.freeze/);
+  }
+});
