@@ -25,7 +25,7 @@ export interface ProblemStep extends Partial<EquationEntityLike> {
   readonly baseFormula?: string;
   readonly formula?: string;
   readonly canonicalTex?: string;
-  readonly derivation?: DerivationDefinition;
+  readonly derivation?: DerivationDefinition | null;
   readonly principle?: string | null;
   readonly application?: string | null;
   readonly [key: string]: unknown;
