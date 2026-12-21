@@ -473,6 +473,33 @@ describe("CI test partition contracts", () => {
     );
   });
 
+  test("helper test-file requests resolve to their owning runner suite", () => {
+    const available = ["test/run_test.js", "test/a.js"];
+    const helpers = { "test/topic_mix_test.js": "test/run_test.js" };
+    assert.deepEqual(
+      selectTestFiles(available, {
+        requestedTestFiles: ["test/topic_mix_test.js"],
+        helperTestFiles: helpers
+      }),
+      ["test/run_test.js"]
+    );
+    assert.deepEqual(
+      selectTestFiles(available, {
+        requestedTestFiles: ["test/topic_mix_test.js", "test/run_test.js"],
+        helperTestFiles: helpers
+      }),
+      ["test/run_test.js"]
+    );
+    assert.deepEqual(
+      selectTestFiles(available, {
+        requestedTestFiles: ["test/a.js", "test/topic_mix_test.js"],
+        excludedTestFiles: ["test/topic_mix_test.js"],
+        helperTestFiles: helpers
+      }),
+      ["test/a.js"]
+    );
+  });
+
   test("matrix work-item builder covers each target/system and generator mode/seed exactly once", () => {
     const topics = Array.from({ length: 37 }, (_, index) => ({
       id: `topic-${index}`,
