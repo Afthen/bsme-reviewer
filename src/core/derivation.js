@@ -11,7 +11,7 @@
 import { parseMathAST, getAstIdentifiers, countVariableOccurrences, unwrapGroup } from "../cas/ast.js";
 import { resolveCanonicalKey, isReservedMathToken } from "../cas/algebra.js";
 import { casToTex, astToLatex, toLatexSymbol } from "../cas/latex.js";
-import { solveUnitAlgebra, analyzeTempAST, toPointUnit, getUnitAtomBag, getUnitOffset, getUnitKind, getAbsoluteCompanionUnit, toDeltaUnit, parseUnitToSemanticAST, buildCompoundTokenConversions, isDimEqual, unitToTex, unitToCancelledTex, formatPairConversion, fmtScale, convertUnitValue, valueToCoherentBase, formatValueInUnit } from "../cas/units/index.js";
+import { solveUnitAlgebra, analyzeTempAST, toPointUnit, getUnitAtomBag, getUnitOffset, getUnitKind, getAbsoluteCompanionUnit, toDeltaUnit, parseUnitToSemanticAST, buildCompoundTokenConversions, isCanonicalScaleFactor, isDimEqual, unitToTex, unitToCancelledTex, formatPairConversion, fmtScale, convertUnitValue, valueToCoherentBase, formatValueInUnit } from "../cas/units/index.js";
 import { CONSTANTS_DB } from "./constants_registry.js";
 import { DIMENSIONS, fmtSigFig, formatGivenValue, displayFloorOk } from "./dimensions.js";
 const EMPTY_META = Object.freeze({});
@@ -472,6 +472,79 @@ export function buildAlignedDerivationWithAnalysis(step, S = {}, allSteps = [], 
         rhsAst = factorAdditiveGroups(rhsAst);
         // 3. Unit Algebra & Constant System Equivalence Insight (targeting rowTargetUnit)
         unitAnalysis = solveUnitAlgebra(rhsAst, { ...evalState, _u: activeUnitMap }, targetVar, rowTargetUnit, workingVarsDb);
+        // Infer a stable composite RHS frame for linear quantities whose canonical
+        // target differs by a recognized scale. Affine temperature frames are excluded:
+        // their point/delta semantics are handled by the temperature-alignment path.
+        const originalAnalysis = unitAnalysis;
+        const originalRowTargetUnit = rowTargetUnit;
+        const inferredResultUnit = unitAnalysis.resultUnit;
+        const targetDimension = targetMeta.dimension || null;
+        const frameSignature = (unit) => {
+            if (!unit)
+                return null;
+            const bag = getUnitAtomBag(unit, targetDimension);
+            if (bag.isUnknown || !Number.isFinite(bag.scale) || bag.scale <= 0)
+                return null;
+            return JSON.stringify([
+                bag.kind,
+                bag.quantityKind || null,
+                Object.entries(bag.dimMap || {}).sort(([a], [b]) => a.localeCompare(b)),
+                Number(bag.scale.toPrecision(12)),
+                Number((bag.offset || 0).toPrecision(12))
+            ]);
+        };
+        const isEligibleResultFrame = (unit) => {
+            if (!unit || !targetUnit || unit === "dimless" || unit === "ratio")
+                return false;
+            const resultBag = getUnitAtomBag(unit, targetDimension);
+            const targetBag = getUnitAtomBag(targetUnit, targetDimension);
+            const resultAtoms = parseUnitToSemanticAST(unit, targetDimension);
+            if (resultBag.isUnknown || targetBag.isUnknown
+                || resultBag.kind !== "linear" || targetBag.kind !== "linear"
+                || !resultFrameQuantityCompatible(resultBag, targetBag, targetDimension)
+                || resultAtoms.length <= 1
+                || (!isDimEqual(resultBag.dimMap, targetBag.dimMap)
+                    && !isAngleEquivalentFrame(unit, targetUnit, targetDimension))
+                || !(resultBag.scale > 0) || !(targetBag.scale > 0)) {
+                return false;
+            }
+            const ratio = resultBag.scale / targetBag.scale;
+            const magnitude = ratio >= 1 ? ratio : 1 / ratio;
+            return isCanonicalScaleFactor(magnitude);
+        };
+        // Never infer a linear frame for temperature: Celsius/Fahrenheit/Kelvin
+        // point conversions require affine offsets and must remain explicit.
+        if (targetKind !== "point"
+            && targetDimension !== DIMENSIONS.TEMPERATURE
+            && isEligibleResultFrame(inferredResultUnit)) {
+            const visitedFrames = new Set();
+            let candidateUnit = inferredResultUnit;
+            let stableAnalysis = null;
+            while (candidateUnit) {
+                const candidateSignature = frameSignature(candidateUnit);
+                if (!candidateSignature || visitedFrames.has(candidateSignature))
+                    break;
+                visitedFrames.add(candidateSignature);
+                const candidateAnalysis = solveUnitAlgebra(rhsAst, { ...evalState, _u: activeUnitMap }, targetVar, candidateUnit, workingVarsDb);
+                const nextUnit = candidateAnalysis.resultUnit;
+                if (frameSignature(nextUnit) === candidateSignature) {
+                    stableAnalysis = candidateAnalysis;
+                    rowTargetUnit = candidateUnit;
+                    break;
+                }
+                if (!isEligibleResultFrame(nextUnit))
+                    break;
+                candidateUnit = nextUnit;
+            }
+            if (stableAnalysis) {
+                unitAnalysis = stableAnalysis;
+            }
+            else {
+                // On a cycle or unstable frame, retain the original analysis and target.
+                unitAnalysis = originalAnalysis;
+                rowTargetUnit = originalRowTargetUnit;
+            }
+        }
         const activeTokens = Array.from(new Set(getAstIdentifiers(rhsAst).filter(t => !isReservedMathToken(t) && !factoredInfo[t])));
         let baselineItems = countConversionItems(unitAnalysis);
         for (const tok of activeTokens) {
