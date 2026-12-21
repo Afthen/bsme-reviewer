@@ -45,18 +45,24 @@ jobs:
           }
           coreOutput("target_branch", request.targetBranch);
           coreOutput("expected_head_sha", request.expectedHeadSha);
-          coreOutput("issue_number", String(${{ github.event.issue.number }}));
           function coreOutput(key, value) {
             fs.appendFileSync(process.env.GITHUB_OUTPUT, `${key}=${value}\n`);
           }
           NODE
 
       - name: Check out exact target branch head
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ steps.request.outputs.target_branch }}
           fetch-depth: 0
           persist-credentials: true
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: package-lock.json
 
       - name: Generate and verify committed outputs
         env:
