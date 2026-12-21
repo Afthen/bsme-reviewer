@@ -1,0 +1,1268 @@
+{
+  "schemaVersion": 1,
+  "id": "activity-5-block-diagram",
+  "title": "Activity 5 control-system block diagram",
+  "description": "Reference input R enters two summing points. The forward path passes through gain K and then a first-order block 1 over s plus 1 to output C. Two feedback branches return through first-order blocks, one with gain s and one with gain 0.1.",
+  "caption": "Schematic topology only. Component placement is illustrative and is not to scale.",
+  "source": {
+    "file": "control systems/Block Diagrams in Control systems.pdf",
+    "pages": [
+      17
+    ],
+    "questionIds": [
+      39
+    ]
+  },
+  "composition": {
+    "schemaVersion": 1,
+    "id": "activity-5-block-diagram",
+    "definitions": [
+      {
+        "id": "component-block",
+        "domain": {
+          "id": "control-engineering.block",
+          "representation": "schematic-topology"
+        },
+        "frame": {
+          "dimension": 2,
+          "coordinateSystem": "cartesian",
+          "unit": "diagram-unit",
+          "handedness": "right"
+        },
+        "parameters": [
+          {
+            "id": "label",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "entities": [
+          {
+            "id": "body",
+            "kind": "block",
+            "data": {
+              "geometry": {
+                "kind": "rectangle",
+                "x": -85,
+                "y": -40,
+                "width": 170,
+                "height": 80
+              }
+            }
+          }
+        ],
+        "ports": [
+          {
+            "id": "in",
+            "typeId": "control.signal",
+            "direction": "in",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-input"
+            }
+          },
+          {
+            "id": "out",
+            "typeId": "control.signal",
+            "direction": "out",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-output"
+            }
+          }
+        ]
+      },
+      {
+        "id": "component-gain",
+        "domain": {
+          "id": "control-engineering.gain",
+          "representation": "schematic-topology"
+        },
+        "frame": {
+          "dimension": 2,
+          "coordinateSystem": "cartesian",
+          "unit": "diagram-unit",
+          "handedness": "right"
+        },
+        "parameters": [
+          {
+            "id": "label",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "entities": [
+          {
+            "id": "body",
+            "kind": "gain",
+            "data": {
+              "geometry": {
+                "kind": "rectangle",
+                "x": -70,
+                "y": -35,
+                "width": 140,
+                "height": 70
+              }
+            }
+          }
+        ],
+        "ports": [
+          {
+            "id": "in",
+            "typeId": "control.signal",
+            "direction": "in",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-input"
+            }
+          },
+          {
+            "id": "out",
+            "typeId": "control.signal",
+            "direction": "out",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-output"
+            }
+          }
+        ]
+      },
+      {
+        "id": "component-input",
+        "domain": {
+          "id": "control-engineering.input",
+          "representation": "schematic-topology"
+        },
+        "frame": {
+          "dimension": 2,
+          "coordinateSystem": "cartesian",
+          "unit": "diagram-unit",
+          "handedness": "right"
+        },
+        "parameters": [
+          {
+            "id": "label",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "entities": [
+          {
+            "id": "body",
+            "kind": "input",
+            "data": {
+              "geometry": {
+                "kind": "rectangle",
+                "x": -55,
+                "y": -28,
+                "width": 110,
+                "height": 56
+              }
+            }
+          }
+        ],
+        "ports": [
+          {
+            "id": "in",
+            "typeId": "control.signal",
+            "direction": "in",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-input"
+            }
+          },
+          {
+            "id": "out",
+            "typeId": "control.signal",
+            "direction": "out",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-output"
+            }
+          }
+        ]
+      },
+      {
+        "id": "component-junction",
+        "domain": {
+          "id": "control-engineering.junction",
+          "representation": "schematic-topology"
+        },
+        "frame": {
+          "dimension": 2,
+          "coordinateSystem": "cartesian",
+          "unit": "diagram-unit",
+          "handedness": "right"
+        },
+        "parameters": [
+          {
+            "id": "label",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "entities": [
+          {
+            "id": "body",
+            "kind": "junction",
+            "data": {
+              "geometry": {
+                "kind": "circle",
+                "center": {
+                  "x": 0,
+                  "y": 0
+                },
+                "radius": 8
+              }
+            }
+          }
+        ],
+        "ports": [
+          {
+            "id": "in",
+            "typeId": "control.signal",
+            "direction": "in",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-input"
+            }
+          },
+          {
+            "id": "out",
+            "typeId": "control.signal",
+            "direction": "out",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-output"
+            }
+          }
+        ]
+      },
+      {
+        "id": "component-output",
+        "domain": {
+          "id": "control-engineering.output",
+          "representation": "schematic-topology"
+        },
+        "frame": {
+          "dimension": 2,
+          "coordinateSystem": "cartesian",
+          "unit": "diagram-unit",
+          "handedness": "right"
+        },
+        "parameters": [
+          {
+            "id": "label",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "entities": [
+          {
+            "id": "body",
+            "kind": "output",
+            "data": {
+              "geometry": {
+                "kind": "rectangle",
+                "x": -80,
+                "y": -40,
+                "width": 160,
+                "height": 80
+              }
+            }
+          }
+        ],
+        "ports": [
+          {
+            "id": "in",
+            "typeId": "control.signal",
+            "direction": "in",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-input"
+            }
+          },
+          {
+            "id": "out",
+            "typeId": "control.signal",
+            "direction": "out",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-output"
+            }
+          }
+        ]
+      },
+      {
+        "id": "component-sum",
+        "domain": {
+          "id": "control-engineering.sum",
+          "representation": "schematic-topology"
+        },
+        "frame": {
+          "dimension": 2,
+          "coordinateSystem": "cartesian",
+          "unit": "diagram-unit",
+          "handedness": "right"
+        },
+        "parameters": [
+          {
+            "id": "label",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "entities": [
+          {
+            "id": "body",
+            "kind": "sum",
+            "data": {
+              "geometry": {
+                "kind": "circle",
+                "center": {
+                  "x": 0,
+                  "y": 0
+                },
+                "radius": 36
+              }
+            }
+          }
+        ],
+        "ports": [
+          {
+            "id": "in",
+            "typeId": "control.signal",
+            "direction": "in",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-input"
+            }
+          },
+          {
+            "id": "out",
+            "typeId": "control.signal",
+            "direction": "out",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-output"
+            }
+          }
+        ]
+      },
+      {
+        "id": "diagram-root",
+        "domain": {
+          "id": "control-engineering.diagram",
+          "representation": "schematic-topology"
+        },
+        "frame": {
+          "dimension": 2,
+          "coordinateSystem": "cartesian",
+          "unit": "diagram-unit",
+          "handedness": "right"
+        },
+        "parameters": [],
+        "entities": [
+          {
+            "id": "anchor-r",
+            "kind": "component-instance-anchor",
+            "data": {
+              "instanceId": "r"
+            }
+          },
+          {
+            "id": "anchor-s1",
+            "kind": "component-instance-anchor",
+            "data": {
+              "instanceId": "s1"
+            }
+          },
+          {
+            "id": "anchor-s2",
+            "kind": "component-instance-anchor",
+            "data": {
+              "instanceId": "s2"
+            }
+          },
+          {
+            "id": "anchor-k",
+            "kind": "component-instance-anchor",
+            "data": {
+              "instanceId": "k"
+            }
+          },
+          {
+            "id": "anchor-plant",
+            "kind": "component-instance-anchor",
+            "data": {
+              "instanceId": "plant"
+            }
+          },
+          {
+            "id": "anchor-tap",
+            "kind": "component-instance-anchor",
+            "data": {
+              "instanceId": "tap"
+            }
+          },
+          {
+            "id": "anchor-c",
+            "kind": "component-instance-anchor",
+            "data": {
+              "instanceId": "c"
+            }
+          },
+          {
+            "id": "anchor-fs",
+            "kind": "component-instance-anchor",
+            "data": {
+              "instanceId": "fs"
+            }
+          },
+          {
+            "id": "anchor-fp1",
+            "kind": "component-instance-anchor",
+            "data": {
+              "instanceId": "fp1"
+            }
+          },
+          {
+            "id": "anchor-f01",
+            "kind": "component-instance-anchor",
+            "data": {
+              "instanceId": "f01"
+            }
+          },
+          {
+            "id": "anchor-fp2",
+            "kind": "component-instance-anchor",
+            "data": {
+              "instanceId": "fp2"
+            }
+          }
+        ],
+        "relationships": [
+          {
+            "id": "r-s1",
+            "kind": "control-signal-flow",
+            "from": {
+              "entityId": "anchor-r"
+            },
+            "to": {
+              "entityId": "anchor-s1"
+            },
+            "data": {
+              "route": [
+                {
+                  "x": 115,
+                  "y": 170
+                },
+                {
+                  "x": 159.5,
+                  "y": 170
+                },
+                {
+                  "x": 159.5,
+                  "y": 170
+                },
+                {
+                  "x": 204,
+                  "y": 170
+                }
+              ],
+              "label": ""
+            }
+          },
+          {
+            "id": "s1-s2",
+            "kind": "control-signal-flow",
+            "from": {
+              "entityId": "anchor-s1"
+            },
+            "to": {
+              "entityId": "anchor-s2"
+            },
+            "data": {
+              "route": [
+                {
+                  "x": 276,
+                  "y": 170
+                },
+                {
+                  "x": 340,
+                  "y": 170
+                },
+                {
+                  "x": 340,
+                  "y": 170
+                },
+                {
+                  "x": 404,
+                  "y": 170
+                }
+              ],
+              "label": ""
+            }
+          },
+          {
+            "id": "s2-k",
+            "kind": "control-signal-flow",
+            "from": {
+              "entityId": "anchor-s2"
+            },
+            "to": {
+              "entityId": "anchor-k"
+            },
+            "data": {
+              "route": [
+                {
+                  "x": 476,
+                  "y": 170
+                },
+                {
+                  "x": 523,
+                  "y": 170
+                },
+                {
+                  "x": 523,
+                  "y": 170
+                },
+                {
+                  "x": 570,
+                  "y": 170
+                }
+              ],
+              "label": ""
+            }
+          },
+          {
+            "id": "k-plant",
+            "kind": "control-signal-flow",
+            "from": {
+              "entityId": "anchor-k"
+            },
+            "to": {
+              "entityId": "anchor-plant"
+            },
+            "data": {
+              "route": [
+                {
+                  "x": 710,
+                  "y": 170
+                },
+                {
+                  "x": 742.5,
+                  "y": 170
+                },
+                {
+                  "x": 742.5,
+                  "y": 170
+                },
+                {
+                  "x": 775,
+                  "y": 170
+                }
+              ],
+              "label": ""
+            }
+          },
+          {
+            "id": "plant-tap",
+            "kind": "control-signal-flow",
+            "from": {
+              "entityId": "anchor-plant"
+            },
+            "to": {
+              "entityId": "anchor-tap"
+            },
+            "data": {
+              "route": [
+                {
+                  "x": 945,
+                  "y": 170
+                },
+                {
+                  "x": 1008.5,
+                  "y": 170
+                },
+                {
+                  "x": 1008.5,
+                  "y": 170
+                },
+                {
+                  "x": 1072,
+                  "y": 170
+                }
+              ],
+              "label": ""
+            }
+          },
+          {
+            "id": "tap-c",
+            "kind": "control-signal-flow",
+            "from": {
+              "entityId": "anchor-tap"
+            },
+            "to": {
+              "entityId": "anchor-c"
+            },
+            "data": {
+              "route": [
+                {
+                  "x": 1088,
+                  "y": 170
+                },
+                {
+                  "x": 1084,
+                  "y": 170
+                },
+                {
+                  "x": 1084,
+                  "y": 170
+                },
+                {
+                  "x": 1080,
+                  "y": 170
+                }
+              ],
+              "label": ""
+            }
+          },
+          {
+            "id": "tap-fs",
+            "kind": "control-signal-flow",
+            "from": {
+              "entityId": "anchor-tap"
+            },
+            "to": {
+              "entityId": "anchor-fs"
+            },
+            "data": {
+              "route": [
+                {
+                  "x": 1072,
+                  "y": 170
+                },
+                {
+                  "x": 1010,
+                  "y": 170
+                },
+                {
+                  "x": 1010,
+                  "y": 570
+                },
+                {
+                  "x": 1090,
+                  "y": 570
+                },
+                {
+                  "x": 1090,
+                  "y": 340
+                },
+                {
+                  "x": 1050,
+                  "y": 340
+                }
+              ],
+              "label": ""
+            }
+          },
+          {
+            "id": "fs-fp1",
+            "kind": "control-signal-flow",
+            "from": {
+              "entityId": "anchor-fs"
+            },
+            "to": {
+              "entityId": "anchor-fp1"
+            },
+            "data": {
+              "route": [
+                {
+                  "x": 910,
+                  "y": 340
+                },
+                {
+                  "x": 765,
+                  "y": 340
+                },
+                {
+                  "x": 765,
+                  "y": 250
+                },
+                {
+                  "x": 845,
+                  "y": 250
+                },
+                {
+                  "x": 845,
+                  "y": 340
+                },
+                {
+                  "x": 805,
+                  "y": 340
+                }
+              ],
+              "label": ""
+            }
+          },
+          {
+            "id": "fp1-s2",
+            "kind": "control-signal-flow",
+            "from": {
+              "entityId": "anchor-fp1"
+            },
+            "to": {
+              "entityId": "anchor-s2"
+            },
+            "data": {
+              "route": [
+                {
+                  "x": 635,
+                  "y": 340
+                },
+                {
+                  "x": 436,
+                  "y": 340
+                },
+                {
+                  "x": 436,
+                  "y": 520
+                },
+                {
+                  "x": 516,
+                  "y": 520
+                },
+                {
+                  "x": 516,
+                  "y": 170
+                },
+                {
+                  "x": 476,
+                  "y": 170
+                }
+              ],
+              "label": ""
+            }
+          },
+          {
+            "id": "tap-f01",
+            "kind": "control-signal-flow",
+            "from": {
+              "entityId": "anchor-tap"
+            },
+            "to": {
+              "entityId": "anchor-f01"
+            },
+            "data": {
+              "route": [
+                {
+                  "x": 1072,
+                  "y": 170
+                },
+                {
+                  "x": 1010,
+                  "y": 170
+                },
+                {
+                  "x": 1010,
+                  "y": 590
+                },
+                {
+                  "x": 1090,
+                  "y": 590
+                },
+                {
+                  "x": 1090,
+                  "y": 500
+                },
+                {
+                  "x": 1050,
+                  "y": 500
+                }
+              ],
+              "label": ""
+            }
+          },
+          {
+            "id": "f01-fp2",
+            "kind": "control-signal-flow",
+            "from": {
+              "entityId": "anchor-f01"
+            },
+            "to": {
+              "entityId": "anchor-fp2"
+            },
+            "data": {
+              "route": [
+                {
+                  "x": 910,
+                  "y": 500
+                },
+                {
+                  "x": 765,
+                  "y": 500
+                },
+                {
+                  "x": 765,
+                  "y": 410
+                },
+                {
+                  "x": 845,
+                  "y": 410
+                },
+                {
+                  "x": 845,
+                  "y": 500
+                },
+                {
+                  "x": 805,
+                  "y": 500
+                }
+              ],
+              "label": ""
+            }
+          },
+          {
+            "id": "fp2-s1",
+            "kind": "control-signal-flow",
+            "from": {
+              "entityId": "anchor-fp2"
+            },
+            "to": {
+              "entityId": "anchor-s1"
+            },
+            "data": {
+              "route": [
+                {
+                  "x": 635,
+                  "y": 500
+                },
+                {
+                  "x": 236,
+                  "y": 500
+                },
+                {
+                  "x": 236,
+                  "y": 610
+                },
+                {
+                  "x": 316,
+                  "y": 610
+                },
+                {
+                  "x": 316,
+                  "y": 170
+                },
+                {
+                  "x": 276,
+                  "y": 170
+                }
+              ],
+              "label": ""
+            }
+          }
+        ],
+        "instances": [
+          {
+            "id": "r",
+            "definitionId": "component-input",
+            "parameters": {
+              "label": {
+                "literal": "R"
+              }
+            },
+            "transform": {
+              "translation": {
+                "x": 60,
+                "y": 170,
+                "unit": "diagram-unit"
+              },
+              "rotationRadians": 0,
+              "scale": 1,
+              "reflection": "none"
+            }
+          },
+          {
+            "id": "s1",
+            "definitionId": "component-sum",
+            "parameters": {
+              "label": {
+                "literal": "Σ₁"
+              }
+            },
+            "transform": {
+              "translation": {
+                "x": 240,
+                "y": 170,
+                "unit": "diagram-unit"
+              },
+              "rotationRadians": 0,
+              "scale": 1,
+              "reflection": "none"
+            }
+          },
+          {
+            "id": "s2",
+            "definitionId": "component-sum",
+            "parameters": {
+              "label": {
+                "literal": "Σ₂"
+              }
+            },
+            "transform": {
+              "translation": {
+                "x": 440,
+                "y": 170,
+                "unit": "diagram-unit"
+              },
+              "rotationRadians": 0,
+              "scale": 1,
+              "reflection": "none"
+            }
+          },
+          {
+            "id": "k",
+            "definitionId": "component-gain",
+            "parameters": {
+              "label": {
+                "literal": "K"
+              }
+            },
+            "transform": {
+              "translation": {
+                "x": 640,
+                "y": 170,
+                "unit": "diagram-unit"
+              },
+              "rotationRadians": 0,
+              "scale": 1,
+              "reflection": "none"
+            }
+          },
+          {
+            "id": "plant",
+            "definitionId": "component-block",
+            "parameters": {
+              "label": {
+                "literal": "1/(s+1)"
+              }
+            },
+            "transform": {
+              "translation": {
+                "x": 860,
+                "y": 170,
+                "unit": "diagram-unit"
+              },
+              "rotationRadians": 0,
+              "scale": 1,
+              "reflection": "none"
+            }
+          },
+          {
+            "id": "tap",
+            "definitionId": "component-junction",
+            "parameters": {
+              "label": {
+                "literal": "●"
+              }
+            },
+            "transform": {
+              "translation": {
+                "x": 1080,
+                "y": 170,
+                "unit": "diagram-unit"
+              },
+              "rotationRadians": 0,
+              "scale": 1,
+              "reflection": "none"
+            }
+          },
+          {
+            "id": "c",
+            "definitionId": "component-output",
+            "parameters": {
+              "label": {
+                "literal": "C"
+              }
+            },
+            "transform": {
+              "translation": {
+                "x": 1160,
+                "y": 170,
+                "unit": "diagram-unit"
+              },
+              "rotationRadians": 0,
+              "scale": 1,
+              "reflection": "none"
+            }
+          },
+          {
+            "id": "fs",
+            "definitionId": "component-gain",
+            "parameters": {
+              "label": {
+                "literal": "s"
+              }
+            },
+            "transform": {
+              "translation": {
+                "x": 980,
+                "y": 340,
+                "unit": "diagram-unit"
+              },
+              "rotationRadians": 0,
+              "scale": 1,
+              "reflection": "none"
+            }
+          },
+          {
+            "id": "fp1",
+            "definitionId": "component-block",
+            "parameters": {
+              "label": {
+                "literal": "1/(s+1)"
+              }
+            },
+            "transform": {
+              "translation": {
+                "x": 720,
+                "y": 340,
+                "unit": "diagram-unit"
+              },
+              "rotationRadians": 0,
+              "scale": 1,
+              "reflection": "none"
+            }
+          },
+          {
+            "id": "f01",
+            "definitionId": "component-gain",
+            "parameters": {
+              "label": {
+                "literal": "0.1"
+              }
+            },
+            "transform": {
+              "translation": {
+                "x": 980,
+                "y": 500,
+                "unit": "diagram-unit"
+              },
+              "rotationRadians": 0,
+              "scale": 1,
+              "reflection": "none"
+            }
+          },
+          {
+            "id": "fp2",
+            "definitionId": "component-block",
+            "parameters": {
+              "label": {
+                "literal": "1/(s+1)"
+              }
+            },
+            "transform": {
+              "translation": {
+                "x": 720,
+                "y": 500,
+                "unit": "diagram-unit"
+              },
+              "rotationRadians": 0,
+              "scale": 1,
+              "reflection": "none"
+            }
+          }
+        ],
+        "connections": [
+          {
+            "id": "r-s1",
+            "from": {
+              "instanceId": "r",
+              "portId": "out"
+            },
+            "to": {
+              "instanceId": "s1",
+              "portId": "in"
+            }
+          },
+          {
+            "id": "s1-s2",
+            "from": {
+              "instanceId": "s1",
+              "portId": "out"
+            },
+            "to": {
+              "instanceId": "s2",
+              "portId": "in"
+            }
+          },
+          {
+            "id": "s2-k",
+            "from": {
+              "instanceId": "s2",
+              "portId": "out"
+            },
+            "to": {
+              "instanceId": "k",
+              "portId": "in"
+            }
+          },
+          {
+            "id": "k-plant",
+            "from": {
+              "instanceId": "k",
+              "portId": "out"
+            },
+            "to": {
+              "instanceId": "plant",
+              "portId": "in"
+            }
+          },
+          {
+            "id": "plant-tap",
+            "from": {
+              "instanceId": "plant",
+              "portId": "out"
+            },
+            "to": {
+              "instanceId": "tap",
+              "portId": "in"
+            }
+          },
+          {
+            "id": "tap-c",
+            "from": {
+              "instanceId": "tap",
+              "portId": "out"
+            },
+            "to": {
+              "instanceId": "c",
+              "portId": "in"
+            }
+          },
+          {
+            "id": "tap-fs",
+            "from": {
+              "instanceId": "tap",
+              "portId": "out"
+            },
+            "to": {
+              "instanceId": "fs",
+              "portId": "in"
+            }
+          },
+          {
+            "id": "fs-fp1",
+            "from": {
+              "instanceId": "fs",
+              "portId": "out"
+            },
+            "to": {
+              "instanceId": "fp1",
+              "portId": "in"
+            }
+          },
+          {
+            "id": "fp1-s2",
+            "from": {
+              "instanceId": "fp1",
+              "portId": "out"
+            },
+            "to": {
+              "instanceId": "s2",
+              "portId": "in"
+            }
+          },
+          {
+            "id": "tap-f01",
+            "from": {
+              "instanceId": "tap",
+              "portId": "out"
+            },
+            "to": {
+              "instanceId": "f01",
+              "portId": "in"
+            }
+          },
+          {
+            "id": "f01-fp2",
+            "from": {
+              "instanceId": "f01",
+              "portId": "out"
+            },
+            "to": {
+              "instanceId": "fp2",
+              "portId": "in"
+            }
+          },
+          {
+            "id": "fp2-s1",
+            "from": {
+              "instanceId": "fp2",
+              "portId": "out"
+            },
+            "to": {
+              "instanceId": "s1",
+              "portId": "in"
+            }
+          }
+        ],
+        "exposes": []
+      }
+    ],
+    "root": {
+      "id": "root",
+      "definitionId": "diagram-root",
+      "parameters": {}
+    }
+  }
+}

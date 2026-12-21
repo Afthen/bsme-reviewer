@@ -1,0 +1,737 @@
+{
+  "schemaVersion": 1,
+  "id": "cnc-machine-control",
+  "title": "Numerical control example",
+  "description": "Program instructions are processed and drive a machine tool.",
+  "caption": "Schematic topology only. Component placement is illustrative and is not to scale.",
+  "source": {
+    "file": "control systems/8404686 - Introduction to Control Engineering.pdf",
+    "pages": [
+      32
+    ],
+    "questionIds": [
+      124
+    ]
+  },
+  "composition": {
+    "schemaVersion": 1,
+    "id": "cnc-machine-control",
+    "definitions": [
+      {
+        "id": "component-actuator",
+        "domain": {
+          "id": "control-engineering.actuator",
+          "representation": "schematic-topology"
+        },
+        "frame": {
+          "dimension": 2,
+          "coordinateSystem": "cartesian",
+          "unit": "diagram-unit",
+          "handedness": "right"
+        },
+        "parameters": [
+          {
+            "id": "label",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "entities": [
+          {
+            "id": "body",
+            "kind": "actuator",
+            "data": {
+              "geometry": {
+                "kind": "rectangle",
+                "x": -70,
+                "y": -35,
+                "width": 140,
+                "height": 70
+              }
+            }
+          }
+        ],
+        "ports": [
+          {
+            "id": "in",
+            "typeId": "control.signal",
+            "direction": "in",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-input"
+            }
+          },
+          {
+            "id": "out",
+            "typeId": "control.signal",
+            "direction": "out",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-output"
+            }
+          }
+        ]
+      },
+      {
+        "id": "component-controller",
+        "domain": {
+          "id": "control-engineering.controller",
+          "representation": "schematic-topology"
+        },
+        "frame": {
+          "dimension": 2,
+          "coordinateSystem": "cartesian",
+          "unit": "diagram-unit",
+          "handedness": "right"
+        },
+        "parameters": [
+          {
+            "id": "label",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "entities": [
+          {
+            "id": "body",
+            "kind": "controller",
+            "data": {
+              "geometry": {
+                "kind": "rectangle",
+                "x": -75,
+                "y": -40,
+                "width": 150,
+                "height": 80
+              }
+            }
+          }
+        ],
+        "ports": [
+          {
+            "id": "in",
+            "typeId": "control.signal",
+            "direction": "in",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-input"
+            }
+          },
+          {
+            "id": "out",
+            "typeId": "control.signal",
+            "direction": "out",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-output"
+            }
+          }
+        ]
+      },
+      {
+        "id": "component-machine",
+        "domain": {
+          "id": "control-engineering.machine",
+          "representation": "schematic-topology"
+        },
+        "frame": {
+          "dimension": 2,
+          "coordinateSystem": "cartesian",
+          "unit": "diagram-unit",
+          "handedness": "right"
+        },
+        "parameters": [
+          {
+            "id": "label",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "entities": [
+          {
+            "id": "body",
+            "kind": "machine",
+            "data": {
+              "geometry": {
+                "kind": "rectangle",
+                "x": -90,
+                "y": -50,
+                "width": 180,
+                "height": 100
+              }
+            }
+          }
+        ],
+        "ports": [
+          {
+            "id": "in",
+            "typeId": "control.signal",
+            "direction": "in",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-input"
+            }
+          },
+          {
+            "id": "out",
+            "typeId": "control.signal",
+            "direction": "out",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-output"
+            }
+          }
+        ]
+      },
+      {
+        "id": "component-program",
+        "domain": {
+          "id": "control-engineering.program",
+          "representation": "schematic-topology"
+        },
+        "frame": {
+          "dimension": 2,
+          "coordinateSystem": "cartesian",
+          "unit": "diagram-unit",
+          "handedness": "right"
+        },
+        "parameters": [
+          {
+            "id": "label",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "entities": [
+          {
+            "id": "body",
+            "kind": "program",
+            "data": {
+              "geometry": {
+                "kind": "rectangle",
+                "x": -75,
+                "y": -40,
+                "width": 150,
+                "height": 80
+              }
+            }
+          }
+        ],
+        "ports": [
+          {
+            "id": "in",
+            "typeId": "control.signal",
+            "direction": "in",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-input"
+            }
+          },
+          {
+            "id": "out",
+            "typeId": "control.signal",
+            "direction": "out",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-output"
+            }
+          }
+        ]
+      },
+      {
+        "id": "component-sensor",
+        "domain": {
+          "id": "control-engineering.sensor",
+          "representation": "schematic-topology"
+        },
+        "frame": {
+          "dimension": 2,
+          "coordinateSystem": "cartesian",
+          "unit": "diagram-unit",
+          "handedness": "right"
+        },
+        "parameters": [
+          {
+            "id": "label",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "entities": [
+          {
+            "id": "body",
+            "kind": "sensor",
+            "data": {
+              "geometry": {
+                "kind": "rectangle",
+                "x": -65,
+                "y": -35,
+                "width": 130,
+                "height": 70
+              }
+            }
+          }
+        ],
+        "ports": [
+          {
+            "id": "in",
+            "typeId": "control.signal",
+            "direction": "in",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-input"
+            }
+          },
+          {
+            "id": "out",
+            "typeId": "control.signal",
+            "direction": "out",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-output"
+            }
+          }
+        ]
+      },
+      {
+        "id": "diagram-root",
+        "domain": {
+          "id": "control-engineering.diagram",
+          "representation": "schematic-topology"
+        },
+        "frame": {
+          "dimension": 2,
+          "coordinateSystem": "cartesian",
+          "unit": "diagram-unit",
+          "handedness": "right"
+        },
+        "parameters": [],
+        "entities": [
+          {
+            "id": "anchor-program",
+            "kind": "component-instance-anchor",
+            "data": {
+              "instanceId": "program"
+            }
+          },
+          {
+            "id": "anchor-controller",
+            "kind": "component-instance-anchor",
+            "data": {
+              "instanceId": "controller"
+            }
+          },
+          {
+            "id": "anchor-drive",
+            "kind": "component-instance-anchor",
+            "data": {
+              "instanceId": "drive"
+            }
+          },
+          {
+            "id": "anchor-machine",
+            "kind": "component-instance-anchor",
+            "data": {
+              "instanceId": "machine"
+            }
+          },
+          {
+            "id": "anchor-feedback",
+            "kind": "component-instance-anchor",
+            "data": {
+              "instanceId": "feedback"
+            }
+          },
+          {
+            "id": "annotation-feedback-note",
+            "kind": "diagram-annotation",
+            "data": {
+              "annotation": {
+                "id": "feedback-note",
+                "kind": "label",
+                "text": "Position / process feedback (conceptual)",
+                "position": {
+                  "x": 730,
+                  "y": 45
+                },
+                "fontSize": 15
+              }
+            }
+          }
+        ],
+        "relationships": [
+          {
+            "id": "program-controller",
+            "kind": "control-signal-flow",
+            "from": {
+              "entityId": "anchor-program"
+            },
+            "to": {
+              "entityId": "anchor-controller"
+            },
+            "data": {
+              "route": [
+                {
+                  "x": 215,
+                  "y": 300
+                },
+                {
+                  "x": 285,
+                  "y": 300
+                },
+                {
+                  "x": 285,
+                  "y": 300
+                },
+                {
+                  "x": 355,
+                  "y": 300
+                }
+              ],
+              "label": ""
+            }
+          },
+          {
+            "id": "controller-drive",
+            "kind": "control-signal-flow",
+            "from": {
+              "entityId": "anchor-controller"
+            },
+            "to": {
+              "entityId": "anchor-drive"
+            },
+            "data": {
+              "route": [
+                {
+                  "x": 505,
+                  "y": 300
+                },
+                {
+                  "x": 582.5,
+                  "y": 300
+                },
+                {
+                  "x": 582.5,
+                  "y": 300
+                },
+                {
+                  "x": 660,
+                  "y": 300
+                }
+              ],
+              "label": ""
+            }
+          },
+          {
+            "id": "drive-machine",
+            "kind": "control-signal-flow",
+            "from": {
+              "entityId": "anchor-drive"
+            },
+            "to": {
+              "entityId": "anchor-machine"
+            },
+            "data": {
+              "route": [
+                {
+                  "x": 800,
+                  "y": 300
+                },
+                {
+                  "x": 875,
+                  "y": 300
+                },
+                {
+                  "x": 875,
+                  "y": 300
+                },
+                {
+                  "x": 950,
+                  "y": 300
+                }
+              ],
+              "label": ""
+            }
+          },
+          {
+            "id": "machine-feedback",
+            "kind": "control-signal-flow",
+            "from": {
+              "entityId": "anchor-machine"
+            },
+            "to": {
+              "entityId": "anchor-feedback"
+            },
+            "data": {
+              "route": [
+                {
+                  "x": 950,
+                  "y": 300
+                },
+                {
+                  "x": 755,
+                  "y": 300
+                },
+                {
+                  "x": 755,
+                  "y": 70
+                },
+                {
+                  "x": 835,
+                  "y": 70
+                },
+                {
+                  "x": 835,
+                  "y": 120
+                },
+                {
+                  "x": 795,
+                  "y": 120
+                }
+              ],
+              "label": ""
+            }
+          },
+          {
+            "id": "feedback-controller",
+            "kind": "control-signal-flow",
+            "from": {
+              "entityId": "anchor-feedback"
+            },
+            "to": {
+              "entityId": "anchor-controller"
+            },
+            "data": {
+              "route": [
+                {
+                  "x": 665,
+                  "y": 120
+                },
+                {
+                  "x": 465,
+                  "y": 120
+                },
+                {
+                  "x": 465,
+                  "y": 80
+                },
+                {
+                  "x": 545,
+                  "y": 80
+                },
+                {
+                  "x": 545,
+                  "y": 300
+                },
+                {
+                  "x": 505,
+                  "y": 300
+                }
+              ],
+              "label": ""
+            }
+          }
+        ],
+        "instances": [
+          {
+            "id": "program",
+            "definitionId": "component-program",
+            "parameters": {
+              "label": {
+                "literal": "Part program"
+              }
+            },
+            "transform": {
+              "translation": {
+                "x": 140,
+                "y": 300,
+                "unit": "diagram-unit"
+              },
+              "rotationRadians": 0,
+              "scale": 1,
+              "reflection": "none"
+            }
+          },
+          {
+            "id": "controller",
+            "definitionId": "component-controller",
+            "parameters": {
+              "label": {
+                "literal": "CNC controller"
+              }
+            },
+            "transform": {
+              "translation": {
+                "x": 430,
+                "y": 300,
+                "unit": "diagram-unit"
+              },
+              "rotationRadians": 0,
+              "scale": 1,
+              "reflection": "none"
+            }
+          },
+          {
+            "id": "drive",
+            "definitionId": "component-actuator",
+            "parameters": {
+              "label": {
+                "literal": "Axis drive"
+              }
+            },
+            "transform": {
+              "translation": {
+                "x": 730,
+                "y": 300,
+                "unit": "diagram-unit"
+              },
+              "rotationRadians": 0,
+              "scale": 1,
+              "reflection": "none"
+            }
+          },
+          {
+            "id": "machine",
+            "definitionId": "component-machine",
+            "parameters": {
+              "label": {
+                "literal": "Machine tool"
+              }
+            },
+            "transform": {
+              "translation": {
+                "x": 1040,
+                "y": 300,
+                "unit": "diagram-unit"
+              },
+              "rotationRadians": 0,
+              "scale": 1,
+              "reflection": "none"
+            }
+          },
+          {
+            "id": "feedback",
+            "definitionId": "component-sensor",
+            "parameters": {
+              "label": {
+                "literal": "Position feedback"
+              }
+            },
+            "transform": {
+              "translation": {
+                "x": 730,
+                "y": 120,
+                "unit": "diagram-unit"
+              },
+              "rotationRadians": 0,
+              "scale": 1,
+              "reflection": "none"
+            }
+          }
+        ],
+        "connections": [
+          {
+            "id": "program-controller",
+            "from": {
+              "instanceId": "program",
+              "portId": "out"
+            },
+            "to": {
+              "instanceId": "controller",
+              "portId": "in"
+            }
+          },
+          {
+            "id": "controller-drive",
+            "from": {
+              "instanceId": "controller",
+              "portId": "out"
+            },
+            "to": {
+              "instanceId": "drive",
+              "portId": "in"
+            }
+          },
+          {
+            "id": "drive-machine",
+            "from": {
+              "instanceId": "drive",
+              "portId": "out"
+            },
+            "to": {
+              "instanceId": "machine",
+              "portId": "in"
+            }
+          },
+          {
+            "id": "machine-feedback",
+            "from": {
+              "instanceId": "machine",
+              "portId": "out"
+            },
+            "to": {
+              "instanceId": "feedback",
+              "portId": "in"
+            }
+          },
+          {
+            "id": "feedback-controller",
+            "from": {
+              "instanceId": "feedback",
+              "portId": "out"
+            },
+            "to": {
+              "instanceId": "controller",
+              "portId": "in"
+            }
+          }
+        ],
+        "exposes": []
+      }
+    ],
+    "root": {
+      "id": "root",
+      "definitionId": "diagram-root",
+      "parameters": {}
+    }
+  }
+}

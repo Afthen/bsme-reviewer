@@ -1,0 +1,440 @@
+{
+  "schemaVersion": 1,
+  "tasks": {
+    "repository-checks": {
+      "description": "Run strict TypeScript compilation, generated-output parity, focused semantics, full Node regression, and static repository audits.",
+      "requiresChromium": false,
+      "evidencePaths": [
+        "tmp/test_out.txt"
+      ],
+      "commands": [
+        {
+          "id": "strict-types",
+          "argv": [
+            "npm",
+            "run",
+            "verify:types"
+          ],
+          "timeoutSeconds": 300
+        },
+        {
+          "id": "node-regression-and-static-audits",
+          "argv": [
+            "npm",
+            "run",
+            "audit"
+          ],
+          "timeoutSeconds": 1800
+        }
+      ],
+      "outputPaths": [],
+      "writePaths": []
+    },
+    "browser-e2e": {
+      "description": "Run the canonical Chromium browser harness and learner journeys against the exact requested source.",
+      "requiresChromium": true,
+      "evidencePaths": [],
+      "commands": [
+        {
+          "id": "browser-e2e",
+          "argv": [
+            "npm",
+            "run",
+            "browser:e2e"
+          ],
+          "timeoutSeconds": 1800
+        }
+      ],
+      "outputPaths": [],
+      "writePaths": []
+    },
+    "full-verification": {
+      "description": "Run strict TypeScript, full regression/static audit, browser learner journeys, and deterministic app/browser benchmarks.",
+      "requiresChromium": true,
+      "evidencePaths": [
+        "tmp/test_out.txt"
+      ],
+      "commands": [
+        {
+          "id": "build-typescript-runtime",
+          "argv": [
+            "npm",
+            "run",
+            "build:types"
+          ],
+          "timeoutSeconds": 300
+        },
+        {
+          "id": "generate-registries",
+          "argv": [
+            "npm",
+            "run",
+            "gen:registry"
+          ],
+          "timeoutSeconds": 300
+        },
+        {
+          "id": "strict-types",
+          "argv": [
+            "npm",
+            "run",
+            "verify:types"
+          ],
+          "timeoutSeconds": 300
+        },
+        {
+          "id": "node-regression-and-static-audits",
+          "argv": [
+            "npm",
+            "run",
+            "audit"
+          ],
+          "timeoutSeconds": 1800
+        },
+        {
+          "id": "browser-e2e",
+          "argv": [
+            "npm",
+            "run",
+            "browser:e2e"
+          ],
+          "timeoutSeconds": 1800
+        },
+        {
+          "id": "app-hotspot-benchmark",
+          "argv": [
+            "npm",
+            "run",
+            "bench:app"
+          ],
+          "timeoutSeconds": 600
+        }
+      ],
+      "outputPaths": [
+        "src/core/physical-domain.js",
+        "src/core/dimensions.js",
+        "src/core/physical_constraints.js",
+        "src/core/constants_registry.js",
+        "src/cas/units/ast.js",
+        "src/cas/units/definitions.js",
+        "src/cas/units/scales.js",
+        "src/core/unit_sampler.js",
+        "src/core/statement_ir.js",
+        "src/core/problem_statement.js",
+        "src/cas/ast.js",
+        "src/cas/algebra.js",
+        "src/cas/latex.js",
+        "src/cas/units/dimensional_analysis.js",
+        "src/cas/units/analysis.js",
+        "src/cas/units/evaluator.js",
+        "src/cas/units/index.js",
+        "src/core/relation_builder.js",
+        "src/core/equation.js",
+        "src/core/graph_solver.js",
+        "src/mastery/constants.js",
+        "src/mastery/statistics.js",
+        "src/mastery/material.js",
+        "src/core/derivation.js",
+        "src/core/unit_catalog.js",
+        "src/core/problem_gen.js",
+        "src/topics/index.js",
+        "src/mcq/index.js",
+        "src/core/equation_path.js",
+        "src/core/learner_knowledge.js",
+        "src/core/problem_session.js",
+        "src/core/solution_derivation.js",
+        "src/core/study_activity_recipe.js",
+        "src/core/study_commands.js",
+        "src/core/study_types.js",
+        "src/core/study_session.js",
+        "src/mcq/custom_store.js",
+        "src/mcq/engine.js",
+        "src/mcq/zip_reader.js",
+        "src/core/study_preferences.js",
+        "src/ui/study_activity_selector.js",
+        "src/ui/study_launcher_view.js",
+        "src/ui/study_topic_tags.js",
+        "src/mastery/aggregation.js",
+        "src/mastery/engine.js",
+        "src/mastery/index.js",
+        "src/mastery/storage.js",
+        "src/mastery/unit_conversion.js",
+        "src/ui/mcq_setup_view.js",
+        "src/ui/mcq_timer.js",
+        "src/core/unit_conversion_activity.js",
+        "src/ui/unit_conversion_view.js",
+        "src/core/unit_forms.js",
+        "src/ui/unit_card_view.js",
+        "src/ui/unit_dial_model.js",
+        "src/ui/unit_dial_view.js",
+        "src/ui/unit_click_view.js",
+        "src/ui/xmb_model.js",
+        "src/core/topic_mix.js",
+        "src/core/topic_system_projection.js",
+        "src/topics/hvac/common/hvac_base_schema.js",
+        "src/topics/hvac/common/psychrometric_base_relations.js",
+        "src/topics/machine_design/common/gear_base_schema.js",
+        "src/topics/machine_design/common/gear_base_relations.js",
+        "src/topics/machine_design/common/stress_base_schema.js",
+        "src/topics/machine_design/common/stress_base_relations.js",
+        "src/topics/machine_design/common/shaft_base_schema.js",
+        "src/topics/machine_design/common/shaft_base_relations.js",
+        "src/topics/hvac/common/saturation_pressure.js",
+        "src/topics/hvac/air_properties/schema.js",
+        "src/topics/hvac/air_properties/relations.js",
+        "src/topics/hvac/air_properties/system.js",
+        "src/topics/hvac/air_properties/index.js",
+        "src/topics/hvac/air_handling/pure_outside_air/index.js",
+        "src/topics/hvac/air_handling/pure_outside_air/relations.js",
+        "src/topics/hvac/air_handling/pure_outside_air/schema.js",
+        "src/topics/hvac/air_handling/pure_outside_air/system.js",
+        "src/topics/hvac/air_handling/outside_air_with_return/index.js",
+        "src/topics/hvac/air_handling/outside_air_with_return/relations.js",
+        "src/topics/hvac/air_handling/outside_air_with_return/schema.js",
+        "src/topics/hvac/air_handling/outside_air_with_return/system.js",
+        "src/topics/hvac/air_handling/outside_air_with_return_and_bypass/index.js",
+        "src/topics/hvac/air_handling/outside_air_with_return_and_bypass/relations.js",
+        "src/topics/hvac/air_handling/outside_air_with_return_and_bypass/schema.js",
+        "src/topics/hvac/air_handling/outside_air_with_return_and_bypass/system.js"
+      ],
+      "writePaths": [
+        "src",
+        "test",
+        "tests",
+        "types",
+        "scripts",
+        "docs",
+        "README.md",
+        "package.json",
+        "package-lock.json",
+        "tsconfig.json",
+        "tsconfig.physical-domain.json",
+        "styles",
+        "assets",
+        "schemas",
+        "app.js",
+        ".nvmrc",
+        ".gitignore",
+        ".gitattributes",
+        ".jscpd.json",
+        "knip.json",
+        "index.html"
+      ]
+    },
+    "ui-quality": {
+      "description": "Run deterministic contrast, accessibility, and browser-interface checks.",
+      "requiresChromium": true,
+      "evidencePaths": [],
+      "commands": [
+        {
+          "id": "ui-quality",
+          "argv": [
+            "npm",
+            "run",
+            "ui:quality"
+          ],
+          "timeoutSeconds": 1200
+        }
+      ],
+      "outputPaths": [],
+      "writePaths": [
+        "src",
+        "test",
+        "tests",
+        "docs",
+        "styles",
+        "assets",
+        "app.js",
+        "index.html"
+      ]
+    },
+    "typescript-focused": {
+      "description": "Run strict TypeScript compilation, emit deterministic browser JavaScript, and verify type contracts plus generated-output parity without full audits or Chromium.",
+      "requiresChromium": false,
+      "evidencePaths": [],
+      "commands": [
+        {
+          "id": "build-typescript-runtime",
+          "argv": [
+            "npm",
+            "run",
+            "build:types"
+          ],
+          "timeoutSeconds": 300
+        },
+        {
+          "id": "strict-types",
+          "argv": [
+            "npm",
+            "run",
+            "verify:types"
+          ],
+          "timeoutSeconds": 300
+        }
+      ],
+      "outputPaths": [
+        "src/core/physical-domain.js",
+        "src/core/dimensions.js",
+        "src/core/physical_constraints.js",
+        "src/core/constants_registry.js",
+        "src/cas/units/ast.js",
+        "src/cas/units/definitions.js",
+        "src/cas/units/scales.js",
+        "src/core/unit_sampler.js",
+        "src/core/statement_ir.js",
+        "src/core/problem_statement.js",
+        "src/cas/ast.js",
+        "src/cas/algebra.js",
+        "src/cas/latex.js",
+        "src/cas/units/dimensional_analysis.js",
+        "src/cas/units/analysis.js",
+        "src/cas/units/evaluator.js",
+        "src/cas/units/index.js",
+        "src/core/relation_builder.js",
+        "src/core/equation.js",
+        "src/core/graph_solver.js",
+        "src/mastery/constants.js",
+        "src/mastery/statistics.js",
+        "src/mastery/material.js",
+        "src/core/derivation.js",
+        "src/core/unit_catalog.js",
+        "src/core/problem_gen.js",
+        "src/mastery/storage.js",
+        "src/mastery/engine.js",
+        "src/mastery/aggregation.js",
+        "src/mastery/unit_conversion.js",
+        "src/mastery/index.js",
+        "src/core/problem_session.js",
+        "src/core/equation_path.js",
+        "src/core/learner_knowledge.js",
+        "src/core/solution_derivation.js",
+        "src/core/study_commands.js",
+        "src/core/study_types.js",
+        "src/core/study_activity_recipe.js",
+        "src/core/study_session.js",
+        "src/mcq/custom_store.js",
+        "src/mcq/engine.js",
+        "src/mcq/zip_reader.js",
+        "src/core/study_preferences.js",
+        "src/ui/study_activity_selector.js",
+        "src/ui/study_launcher_view.js",
+        "src/ui/study_topic_tags.js",
+        "src/ui/mcq_setup_view.js",
+        "src/ui/mcq_timer.js",
+        "src/core/unit_conversion_activity.js",
+        "src/ui/unit_conversion_view.js",
+        "src/core/unit_forms.js",
+        "src/ui/unit_card_view.js",
+        "src/ui/unit_dial_model.js",
+        "src/ui/unit_dial_view.js",
+        "src/ui/unit_click_view.js",
+        "src/ui/xmb_model.js",
+        "src/core/topic_mix.js",
+        "src/core/topic_system_projection.js",
+        "src/topics/hvac/common/hvac_base_schema.js",
+        "src/topics/hvac/common/psychrometric_base_relations.js",
+        "src/topics/machine_design/common/gear_base_schema.js",
+        "src/topics/machine_design/common/gear_base_relations.js",
+        "src/topics/machine_design/common/stress_base_schema.js",
+        "src/topics/machine_design/common/stress_base_relations.js",
+        "src/topics/machine_design/common/shaft_base_schema.js",
+        "src/topics/machine_design/common/shaft_base_relations.js",
+        "src/topics/hvac/common/saturation_pressure.js",
+        "src/topics/hvac/air_properties/schema.js",
+        "src/topics/hvac/air_properties/relations.js",
+        "src/topics/hvac/air_properties/system.js",
+        "src/topics/hvac/air_properties/index.js",
+        "src/topics/hvac/air_handling/pure_outside_air/index.js",
+        "src/topics/hvac/air_handling/pure_outside_air/relations.js",
+        "src/topics/hvac/air_handling/pure_outside_air/schema.js",
+        "src/topics/hvac/air_handling/pure_outside_air/system.js",
+        "src/topics/hvac/air_handling/outside_air_with_return/index.js",
+        "src/topics/hvac/air_handling/outside_air_with_return/relations.js",
+        "src/topics/hvac/air_handling/outside_air_with_return/schema.js",
+        "src/topics/hvac/air_handling/outside_air_with_return/system.js",
+        "src/topics/hvac/air_handling/outside_air_with_return_and_bypass/index.js",
+        "src/topics/hvac/air_handling/outside_air_with_return_and_bypass/relations.js",
+        "src/topics/hvac/air_handling/outside_air_with_return_and_bypass/schema.js",
+        "src/topics/hvac/air_handling/outside_air_with_return_and_bypass/system.js"
+      ],
+      "writePaths": [
+        "src",
+        "tests",
+        "tsconfig.physical-domain.json",
+        "types"
+      ]
+    },
+    "derivation-focused": {
+      "description": "Build only the aligned-derivation runtime from its strict TypeScript entrypoint, then run repository-wide strict type and generated-output parity verification.",
+      "requiresChromium": false,
+      "evidencePaths": [],
+      "commands": [
+        {
+          "id": "build-derivation-runtime",
+          "argv": [
+            "npx",
+            "tsc",
+            "-p",
+            "tsconfig.derivation.json",
+            "--pretty",
+            "false"
+          ],
+          "timeoutSeconds": 300
+        },
+        {
+          "id": "strict-types",
+          "argv": [
+            "npm",
+            "run",
+            "verify:types"
+          ],
+          "timeoutSeconds": 300
+        }
+      ],
+      "outputPaths": [
+        "src/core/derivation.js"
+      ],
+      "writePaths": [
+        "src",
+        "tests",
+        "tsconfig.derivation.json"
+      ]
+    },
+    "governance-checks": {
+      "description": "Run repository-local task-graph, branch-lifecycle, API-budget, post-CI coalescing, and ready-queue contract checks without browser or write permissions.",
+      "requiresChromium": false,
+      "evidencePaths": [],
+      "commands": [
+        {
+          "id": "task-graph-contract",
+          "argv": [
+            "npm",
+            "run",
+            "validate:task-graph"
+          ],
+          "timeoutSeconds": 120
+        },
+        {
+          "id": "branch-lifecycle-contract",
+          "argv": [
+            "npm",
+            "run",
+            "validate:branch-lifecycle"
+          ],
+          "timeoutSeconds": 120
+        },
+        {
+          "id": "governance-regressions",
+          "argv": [
+            "npm",
+            "run",
+            "test:governance"
+          ],
+          "timeoutSeconds": 600
+        }
+      ],
+      "outputPaths": [],
+      "writePaths": []
+    }
+  }
+}

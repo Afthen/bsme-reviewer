@@ -1,0 +1,241 @@
+name: Build & Deploy to GitHub Pages
+
+on:
+  workflow_run:
+    workflows:
+      - BSME Reviewer Tests
+    types:
+      - completed
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      commit_sha:
+        description: Exact current main commit SHA to deploy for manual recovery
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    if: >-
+      (github.event_name == 'workflow_run' &&
+       github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.head_branch == 'main' &&
+       github.event.workflow_run.head_repository.full_name == github.repository) ||
+      (github.event_name == 'workflow_dispatch' &&
+       github.actor == github.repository_owner)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      candidate_sha: ${{ steps.candidate.outputs.sha }}
+      current: ${{ steps.candidate.outputs.current == 'true' && steps.assemble.outcome == 'success' && steps.freshness.outputs.current == 'true' }}
+    steps:
+      - name: Resolve and validate exact candidate SHA
+        id: candidate
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          WORKFLOW_SHA: ${{ github.event.workflow_run.head_sha }}
+          MANUAL_SHA: ${{ inputs.commit_sha }}
+        run: |
+          set -euo pipefail
+          if [[ "$EVENT_NAME" == "workflow_run" ]]; then
+            candidate="$WORKFLOW_SHA"
+          else
+            candidate="$MANUAL_SHA"
+          fi
+          if ! [[ "$candidate" =~ ^[a-fA-F0-9]{40}$ ]]; then
+            echo "Candidate must be a full 40-character commit SHA." >&2
+            exit 1
+          fi
+          candidate="${candidate,,}"
+          current_main="$(git ls-remote "https://github.com/${GITHUB_REPOSITORY}.git" refs/heads/main | awk '{print $1}')"
+          if [[ -z "$current_main" || "$candidate" != "$current_main" ]]; then
+            echo "Candidate is not the current main head; deployment is superseded."
+            echo "sha=$candidate" >> "$GITHUB_OUTPUT"
+            echo "current=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "sha=$candidate" >> "$GITHUB_OUTPUT"
+          echo "current=true" >> "$GITHUB_OUTPUT"
+
+      - name: Require successful exact-head CI for manual recovery
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CANDIDATE_SHA: ${{ steps.candidate.outputs.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          runs="$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/429662238/runs?head_sha=${CANDIDATE_SHA}&branch=main&status=success&per_page=100")"
+          if ! jq -e --arg sha "$CANDIDATE_SHA" '.workflow_runs | any(.[]; .head_sha == $sha and .conclusion == "success")' <<< "$runs" >/dev/null; then
+            echo "No successful BSME Reviewer Tests run exists for this exact main SHA." >&2
+            exit 1
+          fi
+
+      - name: Check out exact tested production source
+        if: steps.candidate.outputs.current == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ steps.candidate.outputs.sha }}
+          path: main-source
+          persist-credentials: false
+
+      - name: Verify checked-out production SHA
+        if: steps.candidate.outputs.current == 'true'
+        env:
+          EXPECTED_SHA: ${{ steps.candidate.outputs.sha }}
+        run: test "$(git -C main-source rev-parse HEAD)" = "$EXPECTED_SHA"
+
+      - name: Set up Node.js
+        if: steps.candidate.outputs.current == 'true'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: main-source/.nvmrc
+          cache: npm
+          cache-dependency-path: main-source/package-lock.json
+
+      - name: Install locked production dependencies
+        if: steps.candidate.outputs.current == 'true'
+        run: npm ci --prefix main-source
+
+      - name: Verify strict TypeScript and committed generated runtime
+        if: steps.candidate.outputs.current == 'true'
+        run: npm run verify:types --prefix main-source
+
+      - name: Generate production registries
+        if: steps.candidate.outputs.current == 'true'
+        run: npm run gen:registry --prefix main-source -- --check
+
+      - name: Reject generated-output drift
+        if: steps.candidate.outputs.current == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -n "$(git -C main-source status --porcelain)" ]]; then
+            git -C main-source status --short
+            echo "Production source contains uncommitted generated-output drift." >&2
+            exit 1
+          fi
+
+      - name: Resolve optional development preview revision
+        id: dev_ref
+        if: steps.candidate.outputs.current == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          dev_sha="$(git ls-remote "https://github.com/${GITHUB_REPOSITORY}.git" refs/heads/dev | awk '{print $1}')"
+          if [[ -n "$dev_sha" ]]; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "sha=$dev_sha" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Check out optional development source
+        id: dev_checkout
+        if: steps.dev_ref.outputs.exists == 'true'
+        continue-on-error: true
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ steps.dev_ref.outputs.sha }}
+          path: dev-source
+          persist-credentials: false
+
+      - name: Verify optional development build
+        id: dev_build
+        if: steps.dev_checkout.outcome == 'success'
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm ci --prefix dev-source
+          npm run verify:types --prefix dev-source
+          npm run gen:registry --prefix dev-source -- --check
+          if [[ -n "$(git -C dev-source status --porcelain)" ]]; then
+            git -C dev-source status --short
+            echo "Development preview has generated-output drift." >&2
+            exit 1
+          fi
+
+      - name: Assemble exact production site and optional isolated preview
+        id: assemble
+        if: steps.candidate.outputs.current == 'true'
+        env:
+          MAIN_SHA: ${{ steps.candidate.outputs.sha }}
+          DEV_EXISTS: ${{ steps.dev_build.outcome == 'success' }}
+          DEV_SHA: ${{ steps.dev_ref.outputs.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$DEV_EXISTS" == "true" ]]; then
+            node main-source/scripts/assemble_pages_preview.js main-source dev-source _site
+            test -f _site/previews/dev/index.html
+          else
+            node main-source/scripts/assemble_pages_preview.js main-source "" _site
+            test ! -e _site/previews/dev
+          fi
+          test -f _site/index.html
+          test -f _site/.nojekyll
+
+      - name: Revalidate production SHA before artifact promotion
+        id: freshness
+        if: always() && steps.candidate.outputs.sha != ''
+        env:
+          CANDIDATE_SHA: ${{ steps.candidate.outputs.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          current_main="$(git ls-remote "https://github.com/${GITHUB_REPOSITORY}.git" refs/heads/main | awk '{print $1}')"
+          if [[ "$CANDIDATE_SHA" == "$current_main" ]]; then
+            echo "current=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "current=false" >> "$GITHUB_OUTPUT"
+            echo "Main advanced during the build; refusing to promote this artifact."
+          fi
+
+      - name: Upload GitHub Pages artifact
+        if: steps.candidate.outputs.current == 'true' && steps.assemble.outcome == 'success' && steps.freshness.outputs.current == 'true'
+        uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # Wallet-reviewed upload-pages-artifact action
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    if: needs.build.outputs.current == 'true'
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    steps:
+      - name: Revalidate exact main head immediately before deployment
+        id: freshness
+        env:
+          CANDIDATE_SHA: ${{ needs.build.outputs.candidate_sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          current_main="$(git ls-remote "https://github.com/${GITHUB_REPOSITORY}.git" refs/heads/main | awk '{print $1}')"
+          if [[ "$CANDIDATE_SHA" == "$current_main" ]]; then
+            echo "current=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "current=false" >> "$GITHUB_OUTPUT"
+            echo "Main advanced after artifact creation; deployment skipped."
+          fi
+
+      - id: deployment
+        if: steps.freshness.outputs.current == 'true'
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e

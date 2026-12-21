@@ -1,0 +1,325 @@
+{
+  "schemaVersion": 1,
+  "id": "reduction-sequence",
+  "title": "Multi-loop reduction sequence",
+  "description": "The example combines cascade and parallel sections, reduces inner feedback loops, then combines remaining cascades.",
+  "caption": "Schematic topology only. Component placement is illustrative and is not to scale.",
+  "source": {
+    "file": "control systems/Block Diagrams in Control systems.pdf",
+    "pages": [
+      14,
+      15,
+      16
+    ],
+    "questionIds": [
+      50
+    ]
+  },
+  "composition": {
+    "schemaVersion": 1,
+    "id": "reduction-sequence",
+    "definitions": [
+      {
+        "id": "component-stage",
+        "domain": {
+          "id": "control-engineering.stage",
+          "representation": "schematic-topology"
+        },
+        "frame": {
+          "dimension": 2,
+          "coordinateSystem": "cartesian",
+          "unit": "diagram-unit",
+          "handedness": "right"
+        },
+        "parameters": [
+          {
+            "id": "label",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "entities": [
+          {
+            "id": "body",
+            "kind": "stage",
+            "data": {
+              "geometry": {
+                "kind": "rectangle",
+                "x": -90,
+                "y": -40,
+                "width": 180,
+                "height": 80
+              }
+            }
+          }
+        ],
+        "ports": [
+          {
+            "id": "in",
+            "typeId": "control.signal",
+            "direction": "in",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-input"
+            }
+          },
+          {
+            "id": "out",
+            "typeId": "control.signal",
+            "direction": "out",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-output"
+            }
+          }
+        ]
+      },
+      {
+        "id": "diagram-root",
+        "domain": {
+          "id": "control-engineering.diagram",
+          "representation": "schematic-topology"
+        },
+        "frame": {
+          "dimension": 2,
+          "coordinateSystem": "cartesian",
+          "unit": "diagram-unit",
+          "handedness": "right"
+        },
+        "parameters": [],
+        "entities": [
+          {
+            "id": "anchor-stage1",
+            "kind": "component-instance-anchor",
+            "data": {
+              "instanceId": "stage1"
+            }
+          },
+          {
+            "id": "anchor-stage2",
+            "kind": "component-instance-anchor",
+            "data": {
+              "instanceId": "stage2"
+            }
+          },
+          {
+            "id": "anchor-stage3",
+            "kind": "component-instance-anchor",
+            "data": {
+              "instanceId": "stage3"
+            }
+          },
+          {
+            "id": "annotation-step1",
+            "kind": "diagram-annotation",
+            "data": {
+              "annotation": {
+                "id": "step1",
+                "kind": "label",
+                "text": "Multiply serial blocks; add parallel paths",
+                "position": {
+                  "x": 180,
+                  "y": 390
+                },
+                "fontSize": 15
+              }
+            }
+          },
+          {
+            "id": "annotation-step2",
+            "kind": "diagram-annotation",
+            "data": {
+              "annotation": {
+                "id": "step2",
+                "kind": "label",
+                "text": "Apply feedback-reduction relation",
+                "position": {
+                  "x": 600,
+                  "y": 390
+                },
+                "fontSize": 15
+              }
+            }
+          },
+          {
+            "id": "annotation-step3",
+            "kind": "diagram-annotation",
+            "data": {
+              "annotation": {
+                "id": "step3",
+                "kind": "label",
+                "text": "Obtain final equivalent path",
+                "position": {
+                  "x": 1020,
+                  "y": 390
+                },
+                "fontSize": 15
+              }
+            }
+          }
+        ],
+        "relationships": [
+          {
+            "id": "stage1-stage2",
+            "kind": "control-signal-flow",
+            "from": {
+              "entityId": "anchor-stage1"
+            },
+            "to": {
+              "entityId": "anchor-stage2"
+            },
+            "data": {
+              "route": [
+                {
+                  "x": 270,
+                  "y": 280
+                },
+                {
+                  "x": 390,
+                  "y": 280
+                },
+                {
+                  "x": 390,
+                  "y": 280
+                },
+                {
+                  "x": 510,
+                  "y": 280
+                }
+              ],
+              "label": ""
+            }
+          },
+          {
+            "id": "stage2-stage3",
+            "kind": "control-signal-flow",
+            "from": {
+              "entityId": "anchor-stage2"
+            },
+            "to": {
+              "entityId": "anchor-stage3"
+            },
+            "data": {
+              "route": [
+                {
+                  "x": 690,
+                  "y": 280
+                },
+                {
+                  "x": 810,
+                  "y": 280
+                },
+                {
+                  "x": 810,
+                  "y": 280
+                },
+                {
+                  "x": 930,
+                  "y": 280
+                }
+              ],
+              "label": ""
+            }
+          }
+        ],
+        "instances": [
+          {
+            "id": "stage1",
+            "definitionId": "component-stage",
+            "parameters": {
+              "label": {
+                "literal": "1 · Combine cascade / parallel"
+              }
+            },
+            "transform": {
+              "translation": {
+                "x": 180,
+                "y": 280,
+                "unit": "diagram-unit"
+              },
+              "rotationRadians": 0,
+              "scale": 1,
+              "reflection": "none"
+            }
+          },
+          {
+            "id": "stage2",
+            "definitionId": "component-stage",
+            "parameters": {
+              "label": {
+                "literal": "2 · Reduce inner loops"
+              }
+            },
+            "transform": {
+              "translation": {
+                "x": 600,
+                "y": 280,
+                "unit": "diagram-unit"
+              },
+              "rotationRadians": 0,
+              "scale": 1,
+              "reflection": "none"
+            }
+          },
+          {
+            "id": "stage3",
+            "definitionId": "component-stage",
+            "parameters": {
+              "label": {
+                "literal": "3 · Combine remaining cascades"
+              }
+            },
+            "transform": {
+              "translation": {
+                "x": 1020,
+                "y": 280,
+                "unit": "diagram-unit"
+              },
+              "rotationRadians": 0,
+              "scale": 1,
+              "reflection": "none"
+            }
+          }
+        ],
+        "connections": [
+          {
+            "id": "stage1-stage2",
+            "from": {
+              "instanceId": "stage1",
+              "portId": "out"
+            },
+            "to": {
+              "instanceId": "stage2",
+              "portId": "in"
+            }
+          },
+          {
+            "id": "stage2-stage3",
+            "from": {
+              "instanceId": "stage2",
+              "portId": "out"
+            },
+            "to": {
+              "instanceId": "stage3",
+              "portId": "in"
+            }
+          }
+        ],
+        "exposes": []
+      }
+    ],
+    "root": {
+      "id": "root",
+      "definitionId": "diagram-root",
+      "parameters": {}
+    }
+  }
+}

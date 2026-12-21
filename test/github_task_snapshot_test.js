@@ -1,0 +1,84 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createRequire } from "node:module";
+
+const require = createRequire(import.meta.url);
+const {
+  buildTaskGraphSnapshot, buildBranchLifecycleSnapshot, parseTaskMetadata, buildCommentReviewPageQuery,
+  trackedPullRequestNumbers, eventTrackedPullRequestNumbers
+} = require("../scripts/github-task-snapshot.cjs");
+
+const task = {
+  schemaVersion: 1, issue: 10, parent: null, children: [], dependencies: [],
+  writeSet: ["src/topics/hvac/example.ts"], sharedResources: [],
+  readiness: "ready", blockers: [],
+  checkpoint: { state: "implementation", branch: "feat/task-10", base: "a".repeat(40), nextAction: "verify exact head" }
+};
+const body = ["<!-- agent-task:v1 -->", "```json", JSON.stringify(task), "```", "<!-- /agent-task:v1 -->"].join("\n");
+
+test("task metadata parsing and graph snapshots retain only canonical task records", () => {
+  assert.deepEqual(parseTaskMetadata(body), { found: true, metadata: task });
+  const snapshot = buildTaskGraphSnapshot({
+    issues: [{ number: 10, title: "Task", state: "OPEN", body }],
+    pullRequests: [
+      { number: 12, title: "ordinary PR", state: "OPEN", body: "ordinary" },
+      { number: 11, title: "task PR", state: "OPEN", body, draft: false, mergeable: true, headRef: "feat/task-10", headSha: "b".repeat(40), baseRef: "main", baseSha: "a".repeat(40) }
+    ],
+    targetBranchSha: "a".repeat(40)
+  });
+  assert.deepEqual(snapshot.issues.map(item => item.number), [10, 11]);
+  assert.deepEqual(snapshot.pullRequests.map(item => item.number), [11, 12]);
+  assert.equal(snapshot.targetBranchSha, "a".repeat(40));
+});
+
+test("branch snapshots preserve task ownership and real issue links", () => {
+  const snapshot = buildBranchLifecycleSnapshot({
+    repositoryFullName: "Afthen/bsme-reviewer",
+    defaultBranch: "main",
+    issues: [{ number: 10, title: "Task", state: "OPEN", body }],
+    pullRequests: [{
+      number: 11, state: "OPEN", mergedAt: null, headRef: "feat/task-10",
+      headSha: "b".repeat(40), headRepo: "Afthen/bsme-reviewer",
+      body: "Closes #10", closingIssueNumbers: [10]
+    }]
+  }, {
+    branches: [{ name: "main", sha: "a".repeat(40) }, { name: "feat/task-10", sha: "b".repeat(40) }],
+    comparisons: []
+  });
+  assert.deepEqual(snapshot.validIssueNumbers, [10]);
+  assert.deepEqual(snapshot.issues[0].taskMetadata, task);
+  assert.deepEqual(snapshot.pullRequests[0].linkedIssueNumbers, [10]);
+});
+
+test("event-tracked PR inventory starts at the repository adoption PR, not Wallet history", () => {
+  const prs = [
+    { number: 738, body: "<!-- authored-by:assistant -->", createdAt: "2026-12-20T00:00:00Z", mergedAt: "2026-12-20T01:00:00Z" },
+    { number: 739, body: "<!-- authored-by:assistant -->", createdAt: "2026-12-21T10:00:00Z", mergedAt: "2026-12-21T11:00:00Z" },
+    { number: 740, body: "<!-- authored-by:assistant -->", createdAt: "2026-12-21T12:00:00Z", mergedAt: "2026-12-21T13:00:00Z" },
+    { number: 741, body: "<!-- authored-by:assistant -->", createdAt: "2026-12-21T14:00:00Z", mergedAt: null }
+  ];
+  assert.deepEqual([...trackedPullRequestNumbers([], prs)], [738, 739, 740, 741]);
+  assert.deepEqual([...eventTrackedPullRequestNumbers([], prs)], [740, 741]);
+
+  const linkedTask = { ...task, integration: { pullRequest: 739 } };
+  const linkedBody = ["<!-- agent-task:v1 -->", "```json", JSON.stringify(linkedTask), "```", "<!-- /agent-task:v1 -->"].join("\n");
+  assert.ok(trackedPullRequestNumbers([{ body: linkedBody }], prs).has(739));
+  assert.deepEqual([...eventTrackedPullRequestNumbers([{ body: linkedBody }], prs)], [740, 741]);
+});
+
+
+test("comment and review pagination declares each GraphQL variable exactly once", () => {
+  const repositoryQuery = buildCommentReviewPageQuery([
+    { source: "issue", parentNumber: 145, kind: "issue_comment", cursor: "cursor-issue", page: 1 },
+    { source: "pull_request", parentNumber: 411, kind: "pull_request_review", cursor: "cursor-review", page: 1 }
+  ]);
+  const declarations = repositoryQuery.match(/^query\(([^)]*)\)/)?.[1]?.split(",") || [];
+  assert.equal(declarations.filter(item => item.startsWith("$owner:")).length, 1);
+  assert.equal(declarations.filter(item => item.startsWith("$repo:")).length, 1);
+  assert.equal(new Set(declarations).size, declarations.length);
+  const threadQuery = buildCommentReviewPageQuery([
+    { source: "thread", parentNumber: 411, kind: "pull_request_review_comment", threadId: "PRRT_123", cursor: "thread-cursor", page: 1 }
+  ]);
+  assert.doesNotMatch(threadQuery, /\$owner|\$repo/);
+  assert.equal((threadQuery.match(/\$cursor0:String/g) || []).length, 1);
+});

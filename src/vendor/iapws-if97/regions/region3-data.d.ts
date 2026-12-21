@@ -1,0 +1,60 @@
+/**
+ * Region 3 subregion coefficient data and aggregate lookup.
+ * Reference: Supplementary Release on Backward Equations for v(P,T) in Region 3
+ */
+import type { SubregionConfig } from './region3-eval.js';
+export declare const R3A: SubregionConfig;
+export declare const R3B: SubregionConfig;
+export declare const R3C: SubregionConfig;
+export declare const R3D: SubregionConfig;
+export declare const R3E: SubregionConfig;
+export declare const R3F: SubregionConfig;
+export declare const R3G: SubregionConfig;
+export declare const R3H: SubregionConfig;
+export declare const R3I: SubregionConfig;
+export declare const R3J: SubregionConfig;
+export declare const R3K: SubregionConfig;
+export declare const R3L: SubregionConfig;
+export declare const R3M: SubregionConfig;
+export declare const R3N: SubregionConfig;
+export declare const R3O: SubregionConfig;
+export declare const R3P: SubregionConfig;
+export declare const R3Q: SubregionConfig;
+export declare const R3R: SubregionConfig;
+export declare const R3S: SubregionConfig;
+export declare const R3T: SubregionConfig;
+export declare const R3U: SubregionConfig;
+export declare const R3V: SubregionConfig;
+export declare const R3W: SubregionConfig;
+export declare const R3X: SubregionConfig;
+export declare const R3Y: SubregionConfig;
+export declare const R3Z: SubregionConfig;
+export declare const REGION3_SUBREGIONS: {
+    readonly A: SubregionConfig;
+    readonly B: SubregionConfig;
+    readonly C: SubregionConfig;
+    readonly D: SubregionConfig;
+    readonly E: SubregionConfig;
+    readonly F: SubregionConfig;
+    readonly G: SubregionConfig;
+    readonly H: SubregionConfig;
+    readonly I: SubregionConfig;
+    readonly J: SubregionConfig;
+    readonly K: SubregionConfig;
+    readonly L: SubregionConfig;
+    readonly M: SubregionConfig;
+    readonly N: SubregionConfig;
+    readonly O: SubregionConfig;
+    readonly P: SubregionConfig;
+    readonly Q: SubregionConfig;
+    readonly R: SubregionConfig;
+    readonly S: SubregionConfig;
+    readonly T: SubregionConfig;
+    readonly U: SubregionConfig;
+    readonly V: SubregionConfig;
+    readonly W: SubregionConfig;
+    readonly X: SubregionConfig;
+    readonly Y: SubregionConfig;
+    readonly Z: SubregionConfig;
+};
+export type Region3SubregionName = keyof typeof REGION3_SUBREGIONS;

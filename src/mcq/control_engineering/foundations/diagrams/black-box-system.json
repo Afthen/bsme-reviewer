@@ -1,0 +1,417 @@
+{
+  "schemaVersion": 1,
+  "id": "black-box-system",
+  "title": "Black-box system",
+  "description": "A system is represented by its input and observed output response.",
+  "caption": "Schematic topology only. Component placement is illustrative and is not to scale.",
+  "source": {
+    "file": "control systems/8404686 - Introduction to Control Engineering.pdf",
+    "pages": [
+      25
+    ],
+    "questionIds": [
+      123
+    ]
+  },
+  "composition": {
+    "schemaVersion": 1,
+    "id": "black-box-system",
+    "definitions": [
+      {
+        "id": "component-input",
+        "domain": {
+          "id": "control-engineering.input",
+          "representation": "schematic-topology"
+        },
+        "frame": {
+          "dimension": 2,
+          "coordinateSystem": "cartesian",
+          "unit": "diagram-unit",
+          "handedness": "right"
+        },
+        "parameters": [
+          {
+            "id": "label",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "entities": [
+          {
+            "id": "body",
+            "kind": "input",
+            "data": {
+              "geometry": {
+                "kind": "rectangle",
+                "x": -55,
+                "y": -28,
+                "width": 110,
+                "height": 56
+              }
+            }
+          }
+        ],
+        "ports": [
+          {
+            "id": "in",
+            "typeId": "control.signal",
+            "direction": "in",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-input"
+            }
+          },
+          {
+            "id": "out",
+            "typeId": "control.signal",
+            "direction": "out",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-output"
+            }
+          }
+        ]
+      },
+      {
+        "id": "component-output",
+        "domain": {
+          "id": "control-engineering.output",
+          "representation": "schematic-topology"
+        },
+        "frame": {
+          "dimension": 2,
+          "coordinateSystem": "cartesian",
+          "unit": "diagram-unit",
+          "handedness": "right"
+        },
+        "parameters": [
+          {
+            "id": "label",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "entities": [
+          {
+            "id": "body",
+            "kind": "output",
+            "data": {
+              "geometry": {
+                "kind": "rectangle",
+                "x": -80,
+                "y": -40,
+                "width": 160,
+                "height": 80
+              }
+            }
+          }
+        ],
+        "ports": [
+          {
+            "id": "in",
+            "typeId": "control.signal",
+            "direction": "in",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-input"
+            }
+          },
+          {
+            "id": "out",
+            "typeId": "control.signal",
+            "direction": "out",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-output"
+            }
+          }
+        ]
+      },
+      {
+        "id": "component-process",
+        "domain": {
+          "id": "control-engineering.process",
+          "representation": "schematic-topology"
+        },
+        "frame": {
+          "dimension": 2,
+          "coordinateSystem": "cartesian",
+          "unit": "diagram-unit",
+          "handedness": "right"
+        },
+        "parameters": [
+          {
+            "id": "label",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "entities": [
+          {
+            "id": "body",
+            "kind": "process",
+            "data": {
+              "geometry": {
+                "kind": "rectangle",
+                "x": -95,
+                "y": -55,
+                "width": 190,
+                "height": 110
+              }
+            }
+          }
+        ],
+        "ports": [
+          {
+            "id": "in",
+            "typeId": "control.signal",
+            "direction": "in",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-input"
+            }
+          },
+          {
+            "id": "out",
+            "typeId": "control.signal",
+            "direction": "out",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-output"
+            }
+          }
+        ]
+      },
+      {
+        "id": "diagram-root",
+        "domain": {
+          "id": "control-engineering.diagram",
+          "representation": "schematic-topology"
+        },
+        "frame": {
+          "dimension": 2,
+          "coordinateSystem": "cartesian",
+          "unit": "diagram-unit",
+          "handedness": "right"
+        },
+        "parameters": [],
+        "entities": [
+          {
+            "id": "anchor-input",
+            "kind": "component-instance-anchor",
+            "data": {
+              "instanceId": "input"
+            }
+          },
+          {
+            "id": "anchor-system",
+            "kind": "component-instance-anchor",
+            "data": {
+              "instanceId": "system"
+            }
+          },
+          {
+            "id": "anchor-output",
+            "kind": "component-instance-anchor",
+            "data": {
+              "instanceId": "output"
+            }
+          },
+          {
+            "id": "annotation-abstracted",
+            "kind": "diagram-annotation",
+            "data": {
+              "annotation": {
+                "id": "abstracted",
+                "kind": "label",
+                "text": "Internal behavior abstracted",
+                "position": {
+                  "x": 620,
+                  "y": 420
+                },
+                "fontSize": 18
+              }
+            }
+          }
+        ],
+        "relationships": [
+          {
+            "id": "input-system",
+            "kind": "control-signal-flow",
+            "from": {
+              "entityId": "anchor-input"
+            },
+            "to": {
+              "entityId": "anchor-system"
+            },
+            "data": {
+              "route": [
+                {
+                  "x": 185,
+                  "y": 300
+                },
+                {
+                  "x": 355,
+                  "y": 300
+                },
+                {
+                  "x": 355,
+                  "y": 300
+                },
+                {
+                  "x": 525,
+                  "y": 300
+                }
+              ],
+              "label": ""
+            }
+          },
+          {
+            "id": "system-output",
+            "kind": "control-signal-flow",
+            "from": {
+              "entityId": "anchor-system"
+            },
+            "to": {
+              "entityId": "anchor-output"
+            },
+            "data": {
+              "route": [
+                {
+                  "x": 715,
+                  "y": 300
+                },
+                {
+                  "x": 852.5,
+                  "y": 300
+                },
+                {
+                  "x": 852.5,
+                  "y": 300
+                },
+                {
+                  "x": 990,
+                  "y": 300
+                }
+              ],
+              "label": ""
+            }
+          }
+        ],
+        "instances": [
+          {
+            "id": "input",
+            "definitionId": "component-input",
+            "parameters": {
+              "label": {
+                "literal": "Input"
+              }
+            },
+            "transform": {
+              "translation": {
+                "x": 130,
+                "y": 300,
+                "unit": "diagram-unit"
+              },
+              "rotationRadians": 0,
+              "scale": 1,
+              "reflection": "none"
+            }
+          },
+          {
+            "id": "system",
+            "definitionId": "component-process",
+            "parameters": {
+              "label": {
+                "literal": "SYSTEM"
+              }
+            },
+            "transform": {
+              "translation": {
+                "x": 620,
+                "y": 300,
+                "unit": "diagram-unit"
+              },
+              "rotationRadians": 0,
+              "scale": 1,
+              "reflection": "none"
+            }
+          },
+          {
+            "id": "output",
+            "definitionId": "component-output",
+            "parameters": {
+              "label": {
+                "literal": "Output"
+              }
+            },
+            "transform": {
+              "translation": {
+                "x": 1070,
+                "y": 300,
+                "unit": "diagram-unit"
+              },
+              "rotationRadians": 0,
+              "scale": 1,
+              "reflection": "none"
+            }
+          }
+        ],
+        "connections": [
+          {
+            "id": "input-system",
+            "from": {
+              "instanceId": "input",
+              "portId": "out"
+            },
+            "to": {
+              "instanceId": "system",
+              "portId": "in"
+            }
+          },
+          {
+            "id": "system-output",
+            "from": {
+              "instanceId": "system",
+              "portId": "out"
+            },
+            "to": {
+              "instanceId": "output",
+              "portId": "in"
+            }
+          }
+        ],
+        "exposes": []
+      }
+    ],
+    "root": {
+      "id": "root",
+      "definitionId": "diagram-root",
+      "parameters": {}
+    }
+  }
+}
