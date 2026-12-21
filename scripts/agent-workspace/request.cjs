@@ -157,4 +157,4 @@ function main(env=process.env){
  }
 }
 if(require.main===module){try{main();}catch(e){process.stderr.write(String(e.message||e)+"\n");process.exitCode=1;}}
-module.exports={MARKER,validateFilePath,extractIssueRequestText,dispatchPayload,shouldExecuteIssueEdit,parseIssueBody,normalizeExecution,canonicalJson,deriveRequestId,validateRequest,validateWriteSet,assertAuthorizedActor,main};
+module.exports={MARKER,validateFilePath,validateWriteSetPath,extractIssueRequestText,dispatchPayload,shouldExecuteIssueEdit,parseIssueBody,normalizeExecution,canonicalJson,deriveRequestId,validateRequest,validateWriteSet,assertAuthorizedActor,main};
