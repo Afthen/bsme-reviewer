@@ -14,12 +14,17 @@ const {
   UI_QUALITY_DIRECTORY_PREFIXES,
   requiresUiQuality,
   requiresBrowserPerformance,
+  SPATIAL_VISUAL_EXACT_PATHS,
+  SPATIAL_VISUAL_DIRECTORY_PREFIXES,
+  requiresSpatialVisualVerification,
+  hasSuccessfulPostCiAuditMarker,
   selectPostCiAudit
 } = require("../scripts/audit-workflow-coalescing.cjs");
 
 const uiWorkflow = fs.readFileSync(path.resolve(__dirname, "../.github/workflows/ui-quality.yml"), "utf8");
 const taskGraphWorkflow = fs.readFileSync(path.resolve(__dirname, "../.github/workflows/agent-task-graph-workflow-run.yml"), "utf8");
 const branchLifecycleWorkflow = fs.readFileSync(path.resolve(__dirname, "../.github/workflows/branch-lifecycle-audit.yml"), "utf8");
+const spatialVisualWorkflow = fs.readFileSync(path.resolve(__dirname, "../.github/workflows/spatial-visual.yml"), "utf8");
 
 function fixture({ uiQualityRequired = true, includeUiRun = true } = {}) {
   const headSha = "a".repeat(40);
@@ -119,7 +124,7 @@ test("failed required Regression and stale PR heads remain rejected", () => {
 test("default selection remains conservative and requires both workflows", () => {
   const input = fixture({ includeUiRun: false });
   delete input.uiQualityRequired;
-  assert.equal(REQUIRED_CI_WORKFLOWS.length, 3);
+  assert.equal(REQUIRED_CI_WORKFLOWS.length, 4);
   assert.equal(selectPostCiAudit(input).shouldRun, false);
 });
 
@@ -154,20 +159,28 @@ const taskProfiles = JSON.parse(fs.readFileSync(
 )).tasks;
 
 test("branch-lifecycle post-CI audit waits for all path-required BSME workflows", () => {
-  assert.match(branchLifecyclePostCiWorkflow, /workflows: \["BSME Reviewer Tests", "UI Quality", "Browser Performance Baseline"\]/);
+  assert.ok(branchLifecyclePostCiWorkflow.includes('workflows: ["BSME Reviewer Tests", "UI Quality", "Browser Performance Baseline", "Spatial Diagram Visual Verification"]'));
   assert.match(branchLifecyclePostCiWorkflow, /requiresUiQuality/);
   assert.match(branchLifecyclePostCiWorkflow, /requiresBrowserPerformance/);
+  assert.match(branchLifecyclePostCiWorkflow, /requiresSpatialVisualVerification/);
   assert.match(branchLifecyclePostCiWorkflow, /selectPostCiAudit/);
   assert.match(branchLifecyclePostCiWorkflow, /pr\.data\.head\?\.sha !== sourceRun\.head_sha/);
-  assert.match(branchLifecyclePostCiWorkflow, /post-ci-branch-lifecycle-v1-/);
+  assert.ok(branchLifecyclePostCiWorkflow.includes("branch-lifecycle-post-ci:"));
   assert.match(branchLifecyclePostCiWorkflow, /uses: \.\/\.github\/workflows\/branch-lifecycle-core\.yml/);
+  assert.ok(branchLifecyclePostCiWorkflow.includes("run-name: Branch lifecycle audit PR #"));
   const preflight = branchLifecyclePostCiWorkflow.split("  preflight:")[1].split("  audit:")[0];
   const audit = branchLifecyclePostCiWorkflow.split("  audit:")[1].split("  mark-complete:")[0];
   const marker = branchLifecyclePostCiWorkflow.split("  mark-complete:")[1];
   assert.match(preflight, /actions:\s*read/);
   assert.doesNotMatch(preflight, /actions:\s*write/);
   assert.match(audit, /actions:\s*write/);
-  assert.match(marker, /permissions:\s*actions:\s*write/);
+  assert.ok(branchLifecyclePostCiWorkflow.includes("checks.listForRef"));
+  assert.ok(branchLifecyclePostCiWorkflow.includes("hasSuccessfulPostCiAuditMarker"));
+  assert.ok(branchLifecyclePostCiWorkflow.includes("checks.create"));
+  assert.ok(branchLifecyclePostCiWorkflow.includes("external_id: markerId"));
+  assert.ok(!branchLifecyclePostCiWorkflow.includes("actions/cache/save"));
+  assert.match(marker, /permissions:\s*checks:\s*write/);
+  assert.doesNotMatch(marker, /actions:\s*write/);
 });
 
 test("manual workspace dispatch exposes every registered task profile exactly once", () => {
@@ -190,4 +203,56 @@ test("read-only workspace performs cache lookup without requesting cache-write a
   const cacheSteps = workspaceWorkflow.split(/(?=      - (?:name|uses):)/g).filter(step => step.includes("uses: actions/cache@"));
   assert.equal(cacheSteps.length, 2, "npm and Playwright caches are the only workspace caches");
   for (const step of cacheSteps) assert.ok(step.includes("lookup-only: true"));
+});
+
+
+test("spatial-visual matcher mirrors the workflow's exact and wildcard path contract", () => {
+  for (const filename of SPATIAL_VISUAL_EXACT_PATHS) {
+    assert.ok(spatialVisualWorkflow.includes('- "' + filename + '"') || spatialVisualWorkflow.includes("- '" + filename + "'"), "workflow path missing: " + filename);
+  }
+  for (const prefix of SPATIAL_VISUAL_DIRECTORY_PREFIXES) {
+    assert.ok(spatialVisualWorkflow.includes('"' + prefix + '**"'), "workflow directory path missing: " + prefix);
+  }
+  assert.ok(spatialVisualWorkflow.includes('"src/topics/**/index.js"'));
+  assert.ok(spatialVisualWorkflow.includes('"src/topics/**/spatial_composition.js"'));
+  assert.ok(spatialVisualWorkflow.includes('"src/topics/**/diagram.js"'));
+  assert.ok(spatialVisualWorkflow.includes('"test/spatial_*_test.js"'));
+  assert.equal(requiresSpatialVisualVerification(["src/topics/hvac/air_handling/pure_outside_air/index.js"]), true);
+  assert.equal(requiresSpatialVisualVerification(["src/topics/machine_design/spur_gears/diagram.js"]), true);
+  assert.equal(requiresSpatialVisualVerification(["docs/architecture.md"]), false);
+});
+
+test("post-CI waits for spatial visual verification when topic index paths trigger it", () => {
+  const input = fixture({ uiQualityRequired: false, includeUiRun: false });
+  input.spatialVisualRequired = true;
+  assert.equal(selectPostCiAudit(input).shouldRun, false, "missing spatial visual run must defer the audit");
+  const spatial = {
+    id: 104, name: "Spatial Diagram Visual Verification", event: "pull_request",
+    head_sha: input.sourceRun.head_sha, run_number: 13, run_attempt: 1,
+    status: "completed", conclusion: "success"
+  };
+  input.workflowRuns.push(spatial);
+  input.sourceRun = { ...spatial, pull_requests: [{ number: 42 }] };
+  assert.deepEqual(selectPostCiAudit(input), {
+    shouldRun: true,
+    reason: "latest-open-pr-head-has-all-required-ci-runs"
+  });
+  input.workflowRuns[1].conclusion = "failure";
+  assert.equal(selectPostCiAudit(input).shouldRun, false, "failed spatial visual attempt must defer the audit");
+});
+
+
+test("post-CI completion markers are exact-head successful check runs only", () => {
+  const markerId = "branch-lifecycle-post-ci:745:abc123:validator456";
+  const success = {
+    name: "Branch lifecycle audit completion marker",
+    external_id: markerId,
+    status: "completed",
+    conclusion: "success"
+  };
+  assert.equal(hasSuccessfulPostCiAuditMarker([success], markerId), true);
+  assert.equal(hasSuccessfulPostCiAuditMarker([{ ...success, conclusion: "failure" }], markerId), false);
+  assert.equal(hasSuccessfulPostCiAuditMarker([{ ...success, status: "in_progress" }], markerId), false);
+  assert.equal(hasSuccessfulPostCiAuditMarker([{ ...success, external_id: markerId + "-stale" }], markerId), false);
+  assert.equal(hasSuccessfulPostCiAuditMarker([], markerId), false);
 });
