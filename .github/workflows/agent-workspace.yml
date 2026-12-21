@@ -12,7 +12,7 @@ on:
         required: true
         default: full-verification
         type: choice
-        options: [repository-checks, browser-e2e, full-verification, ui-quality]
+        options: [repository-checks, browser-e2e, full-verification, ui-quality, typescript-focused, derivation-focused, governance-checks]
       execution_profile:
         description: Runner backend profile
         required: true
@@ -142,6 +142,7 @@ jobs:
         with:
           path: ~/.npm
           key: agent-workspace-npm-${{ runner.os }}-node22-${{ hashFiles('workspace/package-lock.json') }}
+          lookup-only: true
           restore-keys: |
             agent-workspace-npm-${{ runner.os }}-node22-
 
@@ -153,6 +154,7 @@ jobs:
         with:
           path: ~/.cache/ms-playwright
           key: agent-workspace-playwright-${{ runner.os }}-playwright-1.56.1-chromium-${{ hashFiles('workspace/package-lock.json') }}
+          lookup-only: true
           restore-keys: |
             agent-workspace-playwright-${{ runner.os }}-playwright-1.56.1-chromium-
 

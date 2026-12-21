@@ -97,3 +97,36 @@ If Actions is unavailable, queued beyond a useful time, or rate-limited, switch 
 ## Operational evidence
 
 The first end-to-end request must be a verification-only `repository-checks` dispatch against an exact current `main` SHA. After its artifact is verified, run a second controlled request that changes a disposable test fixture on an isolated branch and returns a patch. Do not declare Level 1 adopted until both round trips succeed and the workflow's permissions, path controls, artifact integrity, and no-write behavior are independently verified.
+
+
+## BSME profile registry and verification scope
+
+The committed registry is `scripts/agent-workspace/tasks.json`. The manual workflow-dispatch choices must remain exactly synchronized with its task keys; a profile that exists only in JSON but cannot be selected through the supported transport is not fully exposed. The current BSME profiles are:
+
+| Profile | Intended use | Browser requirement |
+|---|---|---|
+| `repository-checks` | Strict type verification, generated-output parity, Node regression, and static repository audits | No |
+| `browser-e2e` | Canonical Chromium learner journeys and browser harness | Yes |
+| `full-verification` | Build/generate, strict typing, full regression/audit, browser journeys, and deterministic application benchmark | Yes |
+| `ui-quality` | Contrast, accessibility, and browser-interface quality checks | Yes |
+| `typescript-focused` | Strict TypeScript build and generated-output verification for a focused migration slice | No |
+| `derivation-focused` | Focused derivation build plus strict type/parity verification | No |
+| `governance-checks` | Read-only task-graph, branch-lifecycle, rate-budget, event-audit, coalescing, and ready-queue contract checks | No |
+
+The profile—not the request—owns the command list, timeout, output paths, evidence paths, and permitted write paths. Keep profiles aligned with actual BSME npm scripts and generated-output mappings. Do not copy Wallet's Firefox/PWA profiles or wallet-specific generated-output paths into this repository.
+
+## Workspace execution and acceptance boundaries
+
+- Level 1 is the default execution environment when a registered profile can perform the required work. It is disposable compute, not a persistent terminal or autonomous reasoning agent.
+- The trusted controller checkout and requested source checkout are separate identities. Record and verify both; a request may not replace controller-owned identity or inject commands.
+- The runner has no repository write token, secrets, OIDC, deployment authority, or permission to commit, push, mutate PRs, or write to `main`. Accepted patches return through an isolated branch and ordinary PR.
+- Use only synthetic learner data. Never include real learner records, imported question banks, browser profiles, or personal data in requests, logs, screenshots, traces, fixtures, or artifacts.
+- Dispatch acceptance is not execution success. Execution success is not patch acceptance. Verify request/result/checkpoint correlation, artifact manifest digests, actual file inventory, and the returned patch independently.
+- A continuation is a new bounded execution against an exact source SHA. It must reference the prior execution and exact checkpoint digest; the checkpoint preserves recovery evidence but does not resume reasoning or create a persistent runner.
+- Before accepting a write-bearing patch, select a profile at least as strong as the changed paths require. Repository/tooling changes require repository checks; application behavior requires full verification; UI/runtime changes require full UI verification where that profile is available. Read-only governance checks must never be used to publish source changes.
+- If Actions is unavailable, rate-limited, or cannot safely perform the next operation, switch to Level 0 read-only inspection and continue analysis, diagnosis, architecture review, and patch design. Do not repeat an unchanged failed dispatch or claim unperformed execution.
+
+
+## Cache permissions
+
+The workspace has no Actions write permission. npm and Playwright caches are therefore restore-only lookups (`lookup-only: true`); a cache miss falls through to the ordinary locked install. The workspace must not request broader workflow permissions merely to save a performance cache. Any cache-writing workflow must be a separate trusted control-plane job with a narrowly scoped permission and an independently justified key.
