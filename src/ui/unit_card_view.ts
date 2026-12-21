@@ -15,7 +15,7 @@ export interface UnitCardOptions { varKey?:string; title?:string; unit?:string; 
 type UnitCardSide = "from" | "to";
 declare global {
   interface Window {
-    renderMathInElement?: (root:HTMLElement,options:{delimiters:Array<{left:string;right:string;display:boolean}>})=>void;
+    renderMathInElement?: (root:HTMLElement,options:{delimiters:Array<{left:string;right:string;display:boolean}>;throwOnError:boolean})=>void;
   }
 }
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = "", text?: string): HTMLElementTagNameMap[K] => {
@@ -116,7 +116,8 @@ export function openUnitCard({ varKey = "", title = "", unit = "", dimension = n
     if (!result.canonical) train.appendChild(el("div", "uc-warn", "This conversion uses a non-standard factor."));
     if (typeof window !== "undefined") {
       window.renderMathInElement?.(train, {
-      delimiters: [{ left: "$", right: "$", display: true }, { left: "$", right: "$", display: false }]
+      delimiters: [{ left: "$$", right: "$$", display: true }, { left: "$", right: "$", display: false }],
+      throwOnError: false
       });
     }
   }
