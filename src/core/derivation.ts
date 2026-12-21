@@ -330,7 +330,7 @@ export function buildAlignedDerivationWithAnalysis(
         const a = getAbsoluteCompanionUnit(unitOfKey(t));
         counts.set(a, (counts.get(a) || 0) + 1);
       }
-      absLiftTarget = [...counts.entries()].sort((a, b) => (b[1] - a[1]) || (a[0] === "K" ? -1 : 1))[0][0];
+      absLiftTarget = [...counts.entries()].sort((a, b) => (b[1] - a[1]) || (a[0] === "K" ? -1 : 1))[0]?.[0] || "K";
     }
     for (const tok of tempInfo.liftTokens) {
       if (typeof evalState[tok] === "number") {
@@ -355,8 +355,8 @@ export function buildAlignedDerivationWithAnalysis(
         const mostCommonPointFrame = [...counts.entries()].sort((a, b) => (b[1] - a[1]) || (getUnitOffset(a[0]) - getUnitOffset(b[0])))[0];
         rowPointFrame = mostCommonPointFrame?.[0] ?? null;
       }
-      for (const tok of unliftedPoints) {
-        alignLeafToUnit(tok, rowPointFrame);
+      if (rowPointFrame) {
+        for (const tok of unliftedPoints) alignLeafToUnit(tok, rowPointFrame);
       }
     }
 
@@ -371,8 +371,9 @@ export function buildAlignedDerivationWithAnalysis(
       const m: VariableMetadata = workingVarsDb[cK] || workingVarsDb[k] || EMPTY_META;
       const bag = getUnitAtomBag(u, m.dimension || null);
       const dKey = JSON.stringify(Object.entries(bag.dimMap).sort());
-      if (!dimPeers.has(dKey)) dimPeers.set(dKey, []);
-      dimPeers.get(dKey).push({ key: k, unit: u, bag, meta: m });
+      const peers = dimPeers.get(dKey) || [];
+      peers.push({ key: k, unit: u, bag, meta: m });
+      dimPeers.set(dKey, peers);
     }
     const tBagPre: UnitAtomBag | null = rowTargetUnit && rowTargetUnit !== "dimless" && rowTargetUnit !== "ratio"
       ? getUnitAtomBag(rowTargetUnit, targetMeta.dimension || null)
@@ -407,24 +408,23 @@ export function buildAlignedDerivationWithAnalysis(
       if (node.type !== "binary") return;
 
       if (node.op === "+" || node.op === "-") {
-        const leaves = [];
+        const leaves: Array<{ key: string }> = [];
         let pureIds = true;
-        (function walk(n) {
-          const u: MathAst | null = n?.type === "group" ? n.expr : n;
-          if (u && u.type === "binary" && (u.op === "+" || u.op === "-")) {
+        const walk = (current: MathAst | null): void => {
+          const u: MathAst | null = current?.type === "group" ? current.expr : current;
+          if (u?.type === "binary" && (u.op === "+" || u.op === "-")) {
             walk(u.left);
             walk(u.right);
             return;
           }
-          if (u && u.type === "id" && typeof evalState[u.name] === "number") {
+          if (u?.type === "id" && typeof evalState[u.name] === "number") {
             leaves.push({ key: u.name });
           } else {
             pureIds = false;
           }
-        })(node);
-
-        if (pureIds && leaves.length > 1) {
-          const units = leaves.map(l => unitOfKey(l.key));
+        };
+        walk(node);
+        const units = leaves.map(l => unitOfKey(l.key));
           const firstBag = getUnitAtomBag(units[0] || "");
           const allShareUnit = units.every(u => {
             if (u && units[0] && getUnitAtomBag(u).kind !== firstBag.kind) return false;
@@ -440,14 +440,14 @@ export function buildAlignedDerivationWithAnalysis(
             const targetBag = targetUnit ? getUnitAtomBag(targetUnit, targetMeta.dimension || null) : null;
             const leafBags = units.map(u => getUnitAtomBag(u || ""));
             const sameDimAsTarget = !!targetBag && isDimEqual(firstBag.dimMap, targetBag.dimMap);
-            const firstPointUnit = units.find((u, i) => leafBags[i].kind === "point");
+            const firstPointUnit = units.find((u, i) => leafBags[i]?.kind === "point");
             const pointFrame: string | null = sameDimAsTarget ? toPointUnit(targetUnit) : (firstPointUnit || null);
             const deltaFrame = toDeltaUnit(pointFrame || units[0] || "");
             leaves.forEach((l, i) => {
               const kind = leafBags[i].kind;
               const frame = kind === "point" ? pointFrame
                 : kind === "delta" ? deltaFrame
-                : (sameDimAsTarget ? targetUnit : units[0]);
+                : (sameDimAsTarget ? targetUnit : (units[0] || null));
               if (frame) alignLeafToUnit(l.key, frame);
             });
             return;
@@ -540,7 +540,7 @@ export function buildAlignedDerivationWithAnalysis(
         : sharedUnit;
       factoredInfo[factoredId] = { inner, unit: factoredUnit, dimension: meta0.dimension || null };
       activeUnitMap[factoredId] = factoredUnit;
-      workingVarsDb[factoredId] = { unit: factoredUnit, dimension: meta0.dimension || null };
+      workingVarsDb[factoredId] = { unit: factoredUnit, ...(meta0.dimension ? { dimension: meta0.dimension } : {}) };
       return { type: "id", name: factoredId };
     };
     rhsAst = factorAdditiveGroups(rhsAst);
