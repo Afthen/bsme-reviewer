@@ -166,7 +166,8 @@ export function weightedSampleOrder<T>(
     );
     const index = sampleCategoricalIndex(probabilities, rng);
     if (index < 0) break;
-    const selected = remaining.splice(index, 1)[0];\n    if (selected !== undefined) ordered.push(selected);
+    const selected = remaining.splice(index, 1)[0];
+    if (selected !== undefined) ordered.push(selected);
   }
   return ordered.concat(remaining);
 }
