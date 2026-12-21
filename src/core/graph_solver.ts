@@ -184,9 +184,10 @@ export function pruneSolutionPath(
     requiredIndices = new Set();
     goalList.forEach(g => {
       const idx = steps.findIndex(s => s.targetVar === g);
-      if (idx >= 0) {
+      const targetStep = idx >= 0 ? steps[idx] : undefined;
+      if (targetStep) {
         requiredIndices.add(idx);
-        (steps[idx].ancestorIndices || []).forEach(aIdx => requiredIndices.add(aIdx));
+        (targetStep.ancestorIndices || []).forEach(aIdx => requiredIndices.add(aIdx));
       }
     });
     if (requiredIndices.size === 0) {
