@@ -367,7 +367,7 @@ test("unit sampler preserves forced modes, deterministic injected draws, and dis
   const draw = makeDraw({ x: { typical: [10, 20] } }, () => 0.5);
   assert.equal(draw("x"), 15);
   const candidates = [{ unit: "m", tokens: 1 }, { unit: "km", tokens: 1 }];
-  assert.deepEqual(weightedCandidateOrder(candidates).sort((a, b) => a.unit.localeCompare(b.unit)), candidates);
+  assert.deepEqual(weightedCandidateOrder(candidates).map(candidate => candidate.unit).sort(), ["km", "m"]);
   assert.ok(candidateUnitsFor("SI", DIMENSIONS.LENGTH, "m").some(candidate => candidate.unit === "m"));
   const state = { x: 2, _u: { x: "m" } };
   const sampled = applyProblemUnitSampling(state, { x: { dimension: DIMENSIONS.LENGTH, unit: "m" } }, "SI");
