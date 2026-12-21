@@ -26,8 +26,9 @@ import { CONSTANTS_DB } from "./constants_registry.js";
 
 import type { EquationEntityLike } from "./equation.js";
 import type { VariableDatabase as AlgebraVariableDatabase } from "../cas/algebra.js";
+import type { VariableDatabase as AlgebraVariableDatabase } from "../cas/algebra.js";
 import type { GeneratedProblem, ProblemStep, ProblemSystem, ProblemTopic } from "./problem_types.js";
-import type { PhysicalConstraint, PhysicalDomain, PhysicalTopic } from "./physical_constraints.js";
+import type { PhysicalConstraint, PhysicalDomain, PhysicalTopic, PhysicalRelation, PhysicalVariableMetadata } from "./physical_constraints.js";
 
 
 type DynamicRecord = Record<string, unknown>;
@@ -40,7 +41,7 @@ type VariableMetadata = NonNullable<AlgebraVariableDatabase[string]> & {
   readonly domain?: import("./physical_constraints.js").PhysicalDomain;
   readonly goalEligibility?: "never" | "sampled-only";
 };
-type VariableDatabase = Readonly<Record<string, VariableMetadata | undefined>>;
+type VariableDatabase = AlgebraVariableDatabase;
 type RelationRecord = EquationEntityLike & {
   readonly nodes: readonly string[];
   readonly constraints?: readonly PhysicalConstraint[];
@@ -60,7 +61,7 @@ type MutableStep = ProblemStep & {
   isRevealed?: boolean;
   userVal?: number;
 };
-type MasteryResolver = (entry: unknown) => number | { score?: number };
+type MasteryResolver = MasteryLookup;
 type TopicRecord = Omit<ProblemTopic, "equations"> & import("./physical_constraints.js").PhysicalTopic & {
   readonly title?: string;
   readonly varsDb: VariableDatabase;
@@ -149,9 +150,12 @@ function cleanGridCandidates(value: number, meta: VariableMetadata = {}, display
   const magnitude = 10 ** Math.floor(Math.log10(Math.abs(value)));
   const step = magnitude / 20;
   const center = Math.round(value / step);
-  const typicalBounds = Array.isArray(meta.typical) && meta.unit && displayUnit && meta.dimension
-    ? meta.typical.map(bound => convertUnitValue(bound, meta.unit as string, displayUnit, meta.dimension as string))
-      .sort((a, b) => a - b)
+  const typical = meta.typical;
+  const sourceUnit = meta.unit;
+  const dimension = meta.dimension;
+  const typicalBounds = typical && sourceUnit && displayUnit && dimension
+    ? typical.map((bound: number) => convertUnitValue(bound, sourceUnit, displayUnit, dimension))
+      .sort((a: number, b: number) => a - b)
     : null;
   const candidates: number[] = [];
   for (let offset = -8; offset <= 8; offset++) {
@@ -240,7 +244,7 @@ function givensConstraintsHold(state: MutableSystem, varsDb: VariableDatabase, t
  * bounded fixed-point pass revisits values that were initially blocked by
  * another unsnapped given. Dependent answers are recomputed downstream.
  */
-export function snapProblemGivens(system: MutableSystem, givens: string[] = [], varsDb: VariableDatabase = {}, topic: TopicRecord | null = null, relations: RelationRecord[] = [], path: GraphPath | null = null): MutableSystem {
+export function snapProblemGivens(system: MutableSystem, givens: string[] = [], varsDb: VariableDatabase = {}, topic: TopicRecord | null = null, relations: readonly RelationRecord[] = [], path: GraphPath | null = null): MutableSystem {
   if (!system || typeof system !== "object") return system;
   const snapped = { ...system };
   const givenKeys = new Set(Array.isArray(givens) ? givens : []);
@@ -434,7 +438,7 @@ export function generateAutonomousProblem(
   return { goalVar, givens, distractors: [], targetEqId: fallback.id, hopDistance: 0 };
 }
 
-function buildSingleGraphPath(targetNode: RelationRecord, goalVar: string, relations: RelationRecord[], S: MutableSystem, targetMastery: number, varsDb: VariableDatabase = {}, minimumSteps = 1): GraphPath | null {
+function buildSingleGraphPath(targetNode: RelationRecord, goalVar: string, relations: readonly RelationRecord[], S: MutableSystem, targetMastery: number, varsDb: VariableDatabase = {}, minimumSteps = 1): GraphPath | null {
   let currentGivens = targetNode.nodes.filter(n => n !== goalVar);
   const desiredHops = Math.max(determineGraphDistance(targetMastery, relations.length), minimumSteps - 1);
 
@@ -543,7 +547,7 @@ function buildSingleGraphPath(targetNode: RelationRecord, goalVar: string, relat
   };
 }
 
-function buildGraphPath(targetNode: RelationRecord, goalVar: string, relations: RelationRecord[], S: MutableSystem, targetMastery: number, varsDb: VariableDatabase = {}, minimumSteps = 1): GraphPath | null {
+function buildGraphPath(targetNode: RelationRecord, goalVar: string, relations: readonly RelationRecord[], S: MutableSystem, targetMastery: number, varsDb: VariableDatabase = {}, minimumSteps = 1): GraphPath | null {
   // Always explore multiple candidate expansion paths rather than settling for dead-end 0-hop relations
   const TRIALS = Math.max(fib(4), targetMastery >= FADING_THRESHOLD ? fib(5) : fib(4));
   let bestOfAll = null;
@@ -598,7 +602,7 @@ function cloneSystemState(S: MutableSystem): MutableSystem {
   };
 }
 
-function cloneSteps(steps: readonly ProblemStep[]): MutableStep[] {
+function cloneSteps(steps: readonly SolutionStep[]): MutableStep[] {
   return steps.map(s => ({
     ...s,
     nodes: s.nodes ? [...s.nodes] : [],
@@ -611,7 +615,7 @@ function cloneSteps(steps: readonly ProblemStep[]): MutableStep[] {
   }));
 }
 
-function recomputeSolutionState(S_input: MutableSystem, path: GraphPath, allStepsTemplate: readonly ProblemStep[], relations: RelationRecord[], varsDb: VariableDatabase, getMastery: MasteryResolver): RecomputedState | RecomputeFailure {
+function recomputeSolutionState(S_input: MutableSystem, path: GraphPath, allStepsTemplate: readonly SolutionStep[], relations: readonly RelationRecord[], varsDb: VariableDatabase, getMastery: MasteryResolver): RecomputedState | RecomputeFailure {
   const S_truth = cloneSystemState(S_input);
   const allSteps = cloneSteps(allStepsTemplate);
   S_truth._u ||= {};
@@ -775,7 +779,7 @@ function liftTargetAboveFloor(currVal: number, meta: VariableMetadata = {}): num
   return lifted;
 }
 
-function backsolveVariableToGiven(S_work: MutableSystem, targetKey: string, targetVal: number, path: GraphPath, allSteps: readonly ProblemStep[], varsDb: VariableDatabase, activeChain: Set<string>): MutableSystem | null {
+function backsolveVariableToGiven(S_work: MutableSystem, targetKey: string, targetVal: number, path: GraphPath, allSteps: readonly SolutionStep[], varsDb: VariableDatabase, activeChain: Set<string>): MutableSystem | null {
   const constants = CONSTANTS_DB as unknown as VariableDatabase;
   const meta = varsDb[targetKey] || constants[targetKey] || {};
   // Backsolving must not turn a discrete count into a fractional value.
@@ -929,7 +933,7 @@ export function generateProblem(topic: TopicRecord, getMastery: MasteryResolver 
   throw lastError || new Error(`Failed to generate valid problem after ${MAX_DRAW_ATTEMPTS} draws (${topic.id})`);
 }
 
-export function projectSolutionPathForStatement(solution: readonly ProblemStep[] = []): readonly SelectedPathStep[] {
+export function projectSolutionPathForStatement(solution: readonly SolutionStep[] = []): readonly SelectedPathStep[] {
   if (!Array.isArray(solution)) {
     throw new TypeError("A statement selected-path projection requires a solution-step array.");
   }
