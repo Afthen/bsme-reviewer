@@ -41,6 +41,7 @@ export interface EquationEntityLike {
   readonly principle?: string | null;
   readonly application?: string | null;
   readonly provenance?: unknown;
+  readonly constraints?: readonly unknown[];
   readonly canonical?: { readonly lhs: string; readonly rhs: string; readonly tex?: string };
   readonly [key: string]: unknown;
 }
@@ -67,7 +68,7 @@ export interface SolverAdmissionResult {
   };
   readonly solverExclusion?: {
     readonly code: string;
-    readonly message: string;
+    readonly message: string | null;
     readonly failures: readonly SolverAuditSurface[];
   };
 }
@@ -98,7 +99,7 @@ export function defineEquation(spec: EquationSpec = {}, options: RelationOptions
   const kind = typeof spec.kind === "string" && spec.kind.trim() ? spec.kind : "principle";
 
   if (solverSpec) {
-    const relationSpec: RelationSpec = {
+    const relationSpec = {
       ...spec, ...solverSpec, id, name, canonicalTex,
       formula: solverSpec.formula || solverSpec.baseFormula,
       derivation
@@ -370,7 +371,7 @@ export function validateEquationDerivations(equations: readonly EquationEntityLi
 
   for (const equation of equations) {
     validateDerivation(equation.id, equation.derivation);
-    for (const [system, variant] of Object.entries(equation.variants || {})) {
+    for (const [system, variant] of Object.entries(equation.variants || {}) as Array<[string, EquationVariantLike]>) {
       if (variant?.derivation) validateDerivation(`${equation.id}[${system}]`, variant.derivation);
     }
   }
