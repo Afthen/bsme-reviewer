@@ -388,28 +388,28 @@ function normalizeSelectedPath(selectedPath: unknown, varsDb: MetadataDatabase, 
   if (!Array.isArray(selectedPath)) {
     return { supported: false, reasons: ["selected-path-not-array"], facts: [], factIds: [] };
   }
-  const facts = [];
+  const steps = selectedPath as readonly SelectedPathStep[];
+  const facts: SelectedRelationFact[] = [];
   let previousStepIndex = -1;
-  for (let index = 0; index < selectedPath.length; index++) {
-    const step = selectedPath[index];
-    const stepIndex = Number.isSafeInteger(step?.stepIndex) ? step.stepIndex : index;
+  for (let index = 0; index < steps.length; index++) {
+    const step = steps[index];
+    if (!step) return { supported: false, reasons: ["invalid-selected-path-step:" + index], facts: [], factIds: [] };
+    const stepIndex = Number.isSafeInteger(step.stepIndex) ? step.stepIndex as number : index;
     if (stepIndex <= previousStepIndex) {
       return { supported: false, reasons: ["selected-path-step-order-invalid:" + index], facts: [], factIds: [] };
     }
     previousStepIndex = stepIndex;
-    const relationId = step?.relationId;
-    const target = step?.target;
-    const nodes = step?.nodes;
+    const { relationId, target, nodes } = step;
     if (typeof relationId !== "string" || !relationId.trim() ||
         typeof target !== "string" || !target.trim() ||
         !Array.isArray(nodes) || nodes.length === 0 ||
         nodes.some(node => typeof node !== "string" || !node.trim()) ||
         new Set(nodes).size !== nodes.length || !nodes.includes(target) ||
-        nodes.some(node => !varsDb?.[node] && !constantsDb?.[node]) ||
-        typeof step?.visible !== "boolean") {
+        nodes.some(node => !varsDb[node] && !constantsDb[node]) ||
+        typeof step.visible !== "boolean") {
       return { supported: false, reasons: ["invalid-selected-path-step:" + index], facts: [], factIds: [] };
     }
-    facts.push({
+    const fact: SelectedRelationFact = {
       id: "selectedRelation:" + stepIndex + ":" + relationId,
       kind: "selectedRelation",
       factClass: "explicit",
@@ -421,7 +421,8 @@ function normalizeSelectedPath(selectedPath: unknown, varsDb: MetadataDatabase, 
         nodes: [...nodes],
         operands: nodes.filter(node => node !== target)
       }
-    });
+    };
+    facts.push(fact);
   }
   const visibleFacts = facts.filter(fact => fact.visibility);
   return {
