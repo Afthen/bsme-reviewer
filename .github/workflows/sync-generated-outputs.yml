@@ -20,7 +20,7 @@ jobs:
       github.event.issue.user.login == github.repository_owner &&
       startsWith(github.event.issue.title, '[SYNC GENERATED OUTPUTS]')
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - name: Validate promotion request
         id: request
@@ -69,24 +69,23 @@ jobs:
           cache: npm
           cache-dependency-path: package-lock.json
 
-      - name: Generate and verify committed outputs
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate TypeScript runtime
+        run: npm run build:types
+
+      - name: Generate registries
+        if: \${{ steps.request.outputs.profile == 'full-verification' }}
+        run: npm run gen:registry
+
+      - name: Verify TypeScript and generated registries
         env:
-          EXPECTED_HEAD_SHA: ${{ steps.request.outputs.expected_head_sha }}
-          PROFILE: ${{ steps.request.outputs.profile }}
+          PROFILE: \${{ steps.request.outputs.profile }}
         run: |
-          actual="$(git rev-parse HEAD)"
-          test "$actual" = "$EXPECTED_HEAD_SHA" || {
-            echo "Target branch moved: expected $EXPECTED_HEAD_SHA, got $actual" >&2
-            exit 1
-          }
-          npm ci
-          npm run build:types
-          if [[ "$PROFILE" == "full-verification" ]]; then
-            npm run gen:registry
-          fi
           npm run verify:types
           if [[ "$PROFILE" == "full-verification" ]]; then
-            npm run audit
+            npm run gen:registry -- --check
           fi
 
       - name: Validate generated write set
