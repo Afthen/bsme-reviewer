@@ -125,3 +125,8 @@ The profile—not the request—owns the command list, timeout, output paths, ev
 - A continuation is a new bounded execution against an exact source SHA. It must reference the prior execution and exact checkpoint digest; the checkpoint preserves recovery evidence but does not resume reasoning or create a persistent runner.
 - Before accepting a write-bearing patch, select a profile at least as strong as the changed paths require. Repository/tooling changes require repository checks; application behavior requires full verification; UI/runtime changes require full UI verification where that profile is available. Read-only governance checks must never be used to publish source changes.
 - If Actions is unavailable, rate-limited, or cannot safely perform the next operation, switch to Level 0 read-only inspection and continue analysis, diagnosis, architecture review, and patch design. Do not repeat an unchanged failed dispatch or claim unperformed execution.
+
+
+## Cache permissions
+
+The workspace has no Actions write permission. npm and Playwright caches are therefore restore-only lookups (`lookup-only: true`); a cache miss falls through to the ordinary locked install. The workspace must not request broader workflow permissions merely to save a performance cache. Any cache-writing workflow must be a separate trusted control-plane job with a narrowly scoped permission and an independently justified key.
