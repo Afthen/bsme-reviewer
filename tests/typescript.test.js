@@ -6,6 +6,7 @@ import ts from "typescript";
 import { inspectCanonicalPhysicalDomain } from "../src/core/physical-domain.js";
 import { DIMENSIONS, DISPLAY_SIG_FIGS, DISPLAY_MAX_DECIMALS, MIN_DISPLAY_MAGNITUDE, MIN_DISPLAY_FLOOR, displayFloorOk, addSeparators, formatScientific, fmtSigFig, formatGivenValue, targetLabel } from "../src/core/dimensions.js";
 import { fileURLToPath } from "node:url";
+import { CONSTANTS_DB, getConstantValue } from "../src/core/constants_registry.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 test("strict TypeScript domain contracts compile without diagnostics", () => {
@@ -120,4 +121,27 @@ test("target labels retain dimensionless, degree, percentage, TeX, and interacti
   assert.equal(targetLabel("Efficiency", "eta", "%"), "Efficiency (eta) in %");
   assert.equal(targetLabel("Length", "L", "m", "\\mathrm{m}"), "Length (L) in $\\mathrm{m}$");
   assert.equal(targetLabel("Length", "L", "m", "\\mathrm{m}", "L"), "Length (L) in <span class=\"interactive-unit\" data-var=\"L\">$\\mathrm{m}$</span>");
+});
+
+test("generated constants registry JavaScript matches its strict TypeScript source", () => {
+  const sourcePath = path.join(root, "src/core/constants_registry.ts");
+  const outputPath = path.join(root, "src/core/constants_registry.js");
+  const source = readFileSync(sourcePath, "utf8");
+  const expected = ts.transpileModule(source, {
+    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext }
+  }).outputText.trim();
+  const actual = readFileSync(outputPath, "utf8").trim();
+  assert.equal(actual, expected, "Generated constants registry must match TypeScript source.");
+});
+
+test("engineering constants preserve registry metadata and SI/US lookup semantics", () => {
+  assert.equal(Object.isFrozen(CONSTANTS_DB), true);
+  assert.equal(Object.keys(CONSTANTS_DB).length, 13);
+  assert.equal(CONSTANTS_DB.g.dimension, "Linear Acceleration");
+  assert.equal(CONSTANTS_DB.g.aliases.includes("Gravity"), true);
+  assert.equal(getConstantValue("g"), 9.81);
+  assert.equal(getConstantValue("g", "US"), 32.2);
+  assert.equal(getConstantValue("P_ref", "US"), 14.5037738);
+  assert.equal(getConstantValue("not-a-constant"), 0);
+  assert.equal(getConstantValue("g", "unexpected-system"), 9.81);
 });

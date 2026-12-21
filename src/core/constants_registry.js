@@ -1,10 +1,9 @@
 /**
- * src/core/constants_registry.js
+ * src/core/constants_registry.ts
  * Universal core engineering constants registry with memory mode flags.
  */
 
 import { DIMENSIONS } from "./dimensions.js";
-
 export const CONSTANTS_DB = Object.freeze({
   "c_pw": {
     name: "Specific Heat of Water",
@@ -140,9 +139,10 @@ export const CONSTANTS_DB = Object.freeze({
     aliases: ["Gravity", "Acceleration Due to Gravity", "g"]
   }
 });
+const CONSTANTS_BY_KEY = CONSTANTS_DB;
 
 export function getConstantValue(constKey, sys = "SI") {
-  const meta = CONSTANTS_DB[constKey];
+  const meta = CONSTANTS_BY_KEY[constKey];
   if (!meta) return 0;
   return sys === "US" ? meta.valueUS : meta.valueSI;
 }
