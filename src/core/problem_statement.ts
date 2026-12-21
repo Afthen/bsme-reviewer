@@ -288,7 +288,7 @@ function formatGivenFactContent(fact: GivenFact, includeName: boolean = true): I
       ? "\\%"
       : (payload.unit.startsWith("°")
         ? unitToTex(payload.unit, true, typeof payload.dimension === "string" ? payload.dimension : undefined)
-        : "\\," + unitToTex(payload.unit, true, payload.dimension));
+        : "\\," + unitToTex(payload.unit, true, typeof payload.dimension === "string" ? payload.dimension : undefined));
     assignment.push({ type: "unit", variable: payload.variable, tex: unitTex });
   }
 
@@ -446,12 +446,12 @@ export function renderProblemStatementComposition(ir: StatementIR, candidate: St
   }
   const byId = new Map(ir.facts.map(fact => [fact.id, fact]));
   const systemFact = byId.get(ir.systemFactId);
-  const blocks = [];
+  const blocks: StatementBlock[] = [];
 
   for (const node of candidate.root.children) {
     if (node.kind === "fact") {
       const fact = byId.get(node.factId);
-      if (fact.kind === "system" && candidate.layout !== "question-first") {
+      if (fact?.kind === "system" && candidate.layout !== "question-first") {
         blocks.push(renderSystemFact(fact, candidate.layout));
       }
       continue;
@@ -543,15 +543,18 @@ export function buildProblemStatementDocument(
     const meta = varsDb[variable] || constantsDb[variable] || {};
     if (!system._displayNames[variable]) {
       const nameAliases = Array.isArray(meta.nameAliases) ? meta.nameAliases : [];
-      const names: readonly string[] = nameAliases.length ? nameAliases : [meta.name || variable];
+      const names: readonly string[] = nameAliases.length ? nameAliases as string[] : [typeof meta.name === "string" ? meta.name : variable];
       system._displayNames[variable] = names[chooseIndex(names.length)];
     }
     if (!system._displaySymbols[variable]) {
       const symbolAliases = Array.isArray(meta.symbolAliases) ? meta.symbolAliases : [];
-      const symbols: readonly string[] = symbolAliases.length ? symbolAliases : [meta.symbol || variable];
+      const symbols: readonly string[] = symbolAliases.length ? symbolAliases as string[] : [meta.symbol || variable];
       system._displaySymbols[variable] = symbols[chooseIndex(symbols.length)];
     }
-    return { name: system._displayNames[variable], symbol: system._displaySymbols[variable] };
+    const name = system._displayNames[variable];
+    const symbol = system._displaySymbols[variable];
+    if (!name || !symbol) throw new TypeError("A display name and symbol must resolve for " + variable + ".");
+    return { name, symbol };
   }
 
   const displayMeta: Record<string, StatementDisplay> = {};
@@ -563,7 +566,7 @@ export function buildProblemStatementDocument(
     visibleGoals,
     system,
     varsDb,
-    constantsDb: CONSTANTS_DB,
+    constantsDb: CONSTANTS_DB as unknown as MetadataDatabase,
     topicConfig,
     displayMeta,
     selectedPath: statementContext.selectedPath
