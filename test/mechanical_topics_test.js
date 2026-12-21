@@ -2486,3 +2486,81 @@ test("independently derived I-section web shear-flow fixture preserves symmetric
   close(convertUnitValue(averageUS, "ksi", "MPa"), averageSI,
     "I-section average shear SI/US equivalence");
 });
+
+
+test("Shigley preloaded-joint relations preserve the before-separation and proof-load boundaries", async () => {
+  const topic = await loadTopic("threaded_bolted_joints_preload");
+  // Shigley, Mechanical Engineering Design, 10th ed., Ch. 8 §8-4:
+  // C = kb/(kb+km), Fb = Fi + CP, Fm = Fi - (1-C)P.
+  // This deliberately synthetic one-bolt fixture isolates the boundary
+  // algebra; it does not assert a bolt grade, thread size, or universal preload.
+  const state = {
+    ...topic.createSystem({ sys: "SI" }),
+    k_b: 200000,
+    k_m: 800000,
+    C: 0.2,
+    F_i: 9000,
+    P: 0,
+    A_t: 100,
+    S_p: 100,
+    F_p: 10000
+  };
+  const separationLoad = state.F_i / (1 - state.C);
+  const proofLoad = (state.F_p - state.F_i) / state.C;
+
+  close(evaluateTopicRelation(topic, "eq_thread_joint_stiffness_constant", state), 0.2,
+    "Shigley joint stiffness constant");
+  close(evaluateTopicRelation(topic, "eq_thread_joint_separation_load", state), separationLoad,
+    "Shigley separation load");
+  assert.ok(proofLoad < separationLoad,
+    "the synthetic proof-load boundary is reached before joint separation");
+
+  state.P = proofLoad;
+  close(evaluateTopicRelation(topic, "eq_thread_joint_bolt_load", state), state.F_p,
+    "bolt load at proof boundary");
+  close(evaluateTopicRelation(topic, "eq_thread_joint_proof_factor", state), 1,
+    "factor against proof load at boundary");
+  assert.ok(state.F_i - (1 - state.C) * state.P > 0,
+    "member clamp remains positive at the selected proof boundary");
+
+  state.P = proofLoad + 1;
+  assert.ok(evaluateTopicRelation(topic, "eq_thread_joint_proof_factor", state) < 1,
+    "proof factor falls below one immediately beyond the proof boundary");
+
+  state.P = separationLoad;
+  close(evaluateTopicRelation(topic, "eq_thread_joint_member_clamp", state), 0,
+    "member clamp at separation");
+  state.P = separationLoad + 1;
+  assert.ok(evaluateTopicRelation(topic, "eq_thread_joint_member_clamp", state) < 0,
+    "negative clamp marks the algebraic post-separation region outside the model's pre-separation validity");
+});
+
+test("Shigley square-thread self-locking margin changes sign at mu = tan(lambda)", async () => {
+  const topic = await loadTopic("threaded_power_screws_square");
+  // Shigley, Mechanical Engineering Design, 10th ed., §8-2, Eqs. 8-1–8-4.
+  // Collar friction is intentionally excluded; mu is a synthetic scenario input.
+  assert.equal(Object.hasOwn(topic.varsDb, "mu_collar"), false);
+  assert.equal(Object.hasOwn(topic.varsDb, "T_collar"), false);
+  const state = { ...topic.createSystem({ sys: "SI" }) };
+  const d_m = 20;
+  const lead = 4;
+  const tangentLeadAngle = lead / (Math.PI * d_m);
+  const lambdaRad = Math.atan(tangentLeadAngle);
+  const lambdaDeg = lambdaRad * 180 / Math.PI;
+  state.d_o = 22;
+  state.p = 4;
+  state.d_m = d_m;
+  state.n_starts = 1;
+  state.lead = lead;
+  state.lambda = lambdaDeg;
+
+  state.mu = tangentLeadAngle + 0.01;
+  assert.ok(evaluateTopicRelation(topic, "eq_thread_power_locking_margin", state) > 0,
+    "friction above tan(lambda) is self-locking");
+  state.mu = tangentLeadAngle;
+  close(evaluateTopicRelation(topic, "eq_thread_power_locking_margin", state), 0,
+    "self-locking boundary");
+  state.mu = tangentLeadAngle - 0.01;
+  assert.ok(evaluateTopicRelation(topic, "eq_thread_power_locking_margin", state) < 0,
+    "friction below tan(lambda) is overhauling");
+});
