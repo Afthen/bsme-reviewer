@@ -585,3 +585,10 @@ test("strict problem-generator source contains no explicit any or TypeScript esc
   assert.doesNotMatch(source, /:\\s*any\\b|Record<[^>]+,\\s*any>|\\bas\\s+any\\b|<any>/);
   assert.doesNotMatch(source, /@ts-(?:ignore|nocheck)/);
 });
+
+
+test("strict derivation source contains no explicit any or TypeScript escape hatch", () => {
+  const source = readFileSync(path.join(root, "src/core/derivation.ts"), "utf8");
+  assert.doesNotMatch(source, /:\\s*any\\b|Record<[^>]+,\\s*any>|\\bas\\s+any\\b|<any>/);
+  assert.doesNotMatch(source, /@ts-(?:ignore|nocheck)/);
+});
