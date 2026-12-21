@@ -77,11 +77,11 @@ function astMaterial(node: MathAst | null): number {
 
 function latexMaterial(source: string): number {
   const textFree = String(source || "")
-    .replace(/\\\\(?:text|textrm|textnormal|mbox)\\s*\\{(?:[^{}]|\\{[^{}]*\\})*\\}/g, "")
-    .replace(/\\\\(?:left|right|displaystyle|textstyle|scriptstyle|limits|nolimits|quad|qquad|,|;|!|:)/g, "")
-    .replace(/\\\\(?:mathrm|mathit|mathbf|boldsymbol|operatorname|overline|underline|hat|bar|vec)\\b/g, "");
+    .replace(/\\(?:text|textrm|textnormal|mbox)\s*\{(?:[^{}]|\{[^{}]*\})*\}/g, "")
+    .replace(/\\(?:left|right|displaystyle|textstyle|scriptstyle|limits|nolimits|quad|qquad|,|;|!|:)/g, "")
+    .replace(/\\(?:mathrm|mathit|mathbf|boldsymbol|operatorname|overline|underline|hat|bar|vec)\b/g, "");
   const tokens = textFree.match(
-    /\\\\[A-Za-z]+(?:_\\{[^{}]*\\})?|[A-Za-z]+(?:_\\{[^{}]*\\}|_[A-Za-z0-9]+)?|\\d+(?:\\.\\d+)?|[+\\-*/=^]/g
+    /\\[A-Za-z]+(?:_\{[^{}]*\})?|[A-Za-z]+(?:_\{[^{}]*\}|_[A-Za-z0-9]+)?|\d+(?:\.\d+)?|[+\-*/=^]/g
   ) || [];
   return Math.max(1, tokens.length);
 }
