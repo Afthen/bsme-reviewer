@@ -14,8 +14,8 @@ const EVENT_START = "<!-- agent-event:v1 -->";
 const EVENT_END = "<!-- /agent-event:v1 -->";
 const EVENT_V2_START = "<!-- agent-event:v2 -->";
 const EVENT_V2_END = "<!-- /agent-event:v2 -->";
-const EFFECTIVE_PR_NUMBER = 739;
-const TRAILER_EFFECTIVE_PR_NUMBER = 739;
+const EFFECTIVE_PR_NUMBER = 740;
+const TRAILER_EFFECTIVE_PR_NUMBER = 740;
 const REQUIRED_COMMIT_TRAILERS = ["Task-Id", "Execution-Id", "Event-Id"];
 const KNOWN_COMMIT_TRAILERS = new Set([...REQUIRED_COMMIT_TRAILERS, "Occurred-At", "Run-Id", "Run-Reference", "Recorded-At", "Agent-Id"]);
 
