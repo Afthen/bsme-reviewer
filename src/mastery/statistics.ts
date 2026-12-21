@@ -104,7 +104,7 @@ export function samplePosteriorMastery(observation: MasteryObservation, rng: Ran
  * reserved for the fully degenerate case where no material mass is available.
  */
 export function normalizeSelectionMasses(masses: readonly unknown[] = [], fallbackMasses: readonly unknown[] = []): number[] {
-  const normalize = values => {
+  const normalize = (values: readonly unknown[]): number[] | null => {
     const safe = values.map(value =>
       Number.isFinite(Number(value)) ? Math.max(0, Number(value)) : 0
     );
@@ -166,7 +166,7 @@ export function weightedSampleOrder<T>(
     );
     const index = sampleCategoricalIndex(probabilities, rng);
     if (index < 0) break;
-    ordered.push(remaining.splice(index, 1)[0]);
+    const selected = remaining.splice(index, 1)[0];\n    if (selected !== undefined) ordered.push(selected);
   }
   return ordered.concat(remaining);
 }
