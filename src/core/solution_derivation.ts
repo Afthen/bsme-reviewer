@@ -105,7 +105,7 @@ function mergeUnitRequirements(target: Record<string, string>, source: UnitMap |
   */
 export function buildSolutionDerivationLayers({
     step,
-    derivation = step?.derivation,
+    derivation = step?.derivation ?? undefined,
     equations = [],
     relations = [],
     system = {},

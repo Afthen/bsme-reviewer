@@ -477,7 +477,7 @@ function buildSingleGraphPath(targetNode: RelationRecord, goalVar: string, relat
           const testRequired = pruneSolutionPath(testSteps, goalVar);
 
           if (testRequired.length > currentRequired.length) {
-            const isLHS = (typeof nRel.baseFormula === "string" && nRel.baseFormula.split("=")[0].trim() === g) ? 1 : 0;
+            const isLHS = (typeof nRel.baseFormula === "string" && nRel.baseFormula.split("=")[0]?.trim() === g) ? 1 : 0;
             expansions.push({
               candidateSet,
               required: testRequired,
@@ -695,7 +695,7 @@ function recomputeSolutionState(S_input: MutableSystem, path: GraphPath, allStep
 
           if (currentUnit !== targetUnit) {
             const meta = varsDb[step.targetVar] || {};
-            if (typeof step.expectedVal !== "number" || typeof meta.dimension !== "string") continue;
+            if (typeof step.expectedVal !== "number" || typeof meta.dimension !== "string") return;
             const newVal = convertUnitValue(step.expectedVal, currentUnit, targetUnit, meta.dimension);
             S_truth[step.targetVar] = newVal;
             truthUnits[step.targetVar] = targetUnit;
