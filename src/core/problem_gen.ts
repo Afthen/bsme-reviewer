@@ -673,7 +673,7 @@ function recomputeSolutionState(S_input: MutableSystem, path: GraphPath, allStep
     S_display[g] = meta.isInteger ? Math.round(val) : parseFloat(val.toPrecision(6));
   });
 
-  const truthUnits = S_truth._u;\n  const displayUnits = S_display._u;\n  const unifiedUnits = new Map<ReadonlySet<string>, string>();
+  const unifiedUnits = new Map<ReadonlySet<string>, string>();
   solution.forEach(step => {
     if (!step.isFaded) {
       const canonicalTarget = resolveCanonicalKey(step.targetVar, varsDb);
@@ -694,7 +694,8 @@ function recomputeSolutionState(S_input: MutableSystem, path: GraphPath, allStep
 
           if (currentUnit !== targetUnit) {
             const meta = varsDb[step.targetVar] || {};
-            if (typeof step.expectedVal !== "number") continue;\n            const newVal = convertUnitValue(step.expectedVal, currentUnit, targetUnit, meta.dimension);
+            if (typeof step.expectedVal !== "number" || typeof meta.dimension !== "string") continue;
+            const newVal = convertUnitValue(step.expectedVal, currentUnit, targetUnit, meta.dimension);
             S_truth[step.targetVar] = newVal;
             truthUnits[step.targetVar] = targetUnit;
             S_display[step.targetVar] = newVal;
