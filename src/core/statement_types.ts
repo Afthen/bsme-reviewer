@@ -16,7 +16,7 @@ export interface StatementVariableMeta extends Record<string, unknown> {
   readonly name?: string;
   readonly symbol?: string;
   readonly unit?: string;
-  readonly dimension?: unknown;
+  readonly dimension?: string | null;
   readonly isConstant?: boolean;
   readonly display?: string | number | null;
   readonly nameAliases?: readonly string[];
@@ -61,9 +61,9 @@ export interface StatementGivenFact extends StatementFactBase<"given", {
   readonly variable: string;
   readonly name: string;
   readonly symbol: string;
-  readonly value: unknown;
+  readonly value: number;
   readonly unit: string;
-  readonly dimension: unknown;
+  readonly dimension: string | null;
   readonly isConstant: boolean;
   readonly display: string | number | null;
   readonly scientific: boolean;
