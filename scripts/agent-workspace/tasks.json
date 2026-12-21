@@ -76,6 +76,15 @@
       ],
       "commands": [
         {
+          "id": "build-types",
+          "argv": [
+            "npm",
+            "run",
+            "build:types"
+          ],
+          "timeoutSeconds": 300
+        },
+        {
           "id": "strict-types",
           "argv": [
             "npm",
@@ -184,6 +193,15 @@
       "evidencePaths": [],
       "commands": [
         {
+          "id": "build-types",
+          "argv": [
+            "npm",
+            "run",
+            "build:types"
+          ],
+          "timeoutSeconds": 300
+        },
+        {
           "id": "strict-types",
           "argv": [
             "npm",
@@ -194,6 +212,7 @@
         }
       ],
       "outputPaths": [
+        "src/core/physical-domain.js",
         "src/core/dimensions.js",
         "src/core/physical_constraints.js",
         "src/core/constants_registry.js",
