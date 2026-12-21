@@ -23,6 +23,8 @@ import { betaVariance, normalizeSelectionMasses, sampleBetaPosterior, sampleCate
 import { buildEquationMaterialProjection, formulaComplexity } from "../src/mastery/material.js";
 import { defineEquation, getSolverRelations } from "../src/core/equation.js";
 import { solveDAG } from "../src/core/graph_solver.js";
+import { buildStatementIR, createStatementChooser, composeStatementIR, validateStatementIR, validateStatementComposition } from "../src/core/statement_ir.js";
+import { buildProblemStatementDocument, buildProblemStatement } from "../src/core/problem_statement.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 test("strict TypeScript domain contracts compile without diagnostics", () => {
@@ -422,6 +424,52 @@ for (const [name, sourcePath, outputPath] of [
     assert.equal(actual, expected, `Generated ${name} runtime must match TypeScript source.`);
   });
 }
+
+for (const [name, sourcePath, outputPath] of [
+  ["statement IR", "src/core/statement_ir.ts", "src/core/statement_ir.js"],
+  ["problem statement", "src/core/problem_statement.ts", "src/core/problem_statement.js"]
+]) {
+  test(`generated ${name} JavaScript matches its strict TypeScript source`, () => {
+    const source = readFileSync(path.join(root, sourcePath), "utf8");
+    const expected = ts.transpileModule(source, {
+      compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext }
+    }).outputText.trim();
+    const actual = readFileSync(path.join(root, outputPath), "utf8").trim();
+    assert.equal(actual, expected, `Generated ${name} runtime must match TypeScript source.`);
+  });
+}
+
+test("statement IR and problem statement composition remain deterministic and fact-complete", () => {
+  const varsDb = {
+    force: { name: "Force", symbol: "F", unit: "N", dimension: DIMENSIONS.FORCE }
+  };
+  const system = { force: 12, _u: { force: "N" } };
+  const ir = buildStatementIR({
+    givens: ["force"],
+    visibleGoals: ["force"],
+    system,
+    varsDb,
+    topicConfig: { id: "typescript-topic", title: "Test system" }
+  });
+  assert.equal(validateStatementIR(ir).valid, true);
+  const composition = composeStatementIR(ir, createStatementChooser(42));
+  assert.equal(validateStatementComposition(ir, composition.selected).valid, true);
+  assert.equal(composition.selected.id, composeStatementIR(ir, createStatementChooser(42)).selected.id);
+
+  const document = buildProblemStatementDocument(
+    ["force"], ["force"], system, varsDb,
+    { id: "typescript-topic", title: "Test system" },
+    { seed: 42 }
+  );
+  assert.equal(document.statementIR?.validation.valid, true);
+  assert.equal(document.statementComposition?.selected.id, composition.selected.id);
+  assert.equal(Object.keys(document).length, document.length, "statement metadata stays non-enumerable");
+  assert.match(buildProblemStatement(
+    ["force"], ["force"], system, varsDb,
+    { id: "typescript-topic", title: "Test system" },
+    { seed: 42 }
+  ), /Force/);
+});
 
 test("mastery primitives preserve Fibonacci schedules, posterior bounds, and categorical selection", () => {
   assert.equal(masteryConstants.fib(8), 21);
