@@ -162,6 +162,30 @@
         "app.js",
         "index.html"
       ]
+    },
+    "typescript-focused": {
+      "description": "Run strict TypeScript compilation, emit deterministic browser JavaScript, and verify type contracts plus generated-output parity without full audits or Chromium.",
+      "requiresChromium": false,
+      "evidencePaths": [],
+      "commands": [
+        {
+          "id": "strict-types",
+          "argv": [
+            "npm",
+            "run",
+            "verify:types"
+          ],
+          "timeoutSeconds": 300
+        }
+      ],
+      "outputPaths": [
+        "src/core/dimensions.js"
+      ],
+      "writePaths": [
+        "src",
+        "tests",
+        "tsconfig.physical-domain.json"
+      ]
     }
   }
 }
