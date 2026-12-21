@@ -10,7 +10,7 @@ test("accepts a strict one-to-one open issue and PR mapping", () => {
     issues: [{ number: 10, state: "open" }, { number: 11, state: "open" }, { number: 90, state: "open", pull_request: {} }],
     pullRequests: [
       { number: 20, state: "open", body: "Implements the outcome. Closes #10" },
-      { number: 21, state: "open", body: "Implements the other outcome. Fixes #11" }
+      { number: 21, state: "open", body: "Implements the other outcome. Closes #11" }
     ]
   });
   assert.equal(report.ok, true);
@@ -35,6 +35,18 @@ test("rejects orphan issues, orphan PRs, duplicate ownership, and multiple closi
 });
 
 test("closing references are case-insensitive and distinguish GitHub closing keywords", () => {
-  assert.deepEqual(closingReferences("CLOSES #3; fixes #4; resolves #5"), [\n    { keyword: "closes", issueNumber: 3 },\n    { keyword: "fixes", issueNumber: 4 },\n    { keyword: "resolves", issueNumber: 5 }\n  ]);
+  assert.deepEqual(closingReferences("CLOSES #3; fixes #4; resolves #5"), [
+    { keyword: "closes", issueNumber: 3 },
+    { keyword: "fixes", issueNumber: 4 },
+    { keyword: "resolves", issueNumber: 5 }
+  ]);
 });
-\n\ntest("requires the literal Closes keyword rather than Fixes or Resolves", () => {\n  const report = validateIssuePrBijection({ issues: [{ number: 10, state: "open" }], pullRequests: [{ number: 20, state: "open", body: "Fixes #10" }] });\n  assert.equal(report.ok, false);\n  assert.ok(report.errors.some(error => error.includes("exactly one closing reference")));\n});\n
+
+test("requires the literal Closes keyword rather than Fixes or Resolves", () => {
+  const report = validateIssuePrBijection({
+    issues: [{ number: 10, state: "open" }],
+    pullRequests: [{ number: 20, state: "open", body: "Fixes #10" }]
+  });
+  assert.equal(report.ok, false);
+  assert.ok(report.errors.some(error => error.includes("exactly one closing reference")));
+});
