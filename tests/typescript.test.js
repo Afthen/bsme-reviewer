@@ -15,6 +15,7 @@ import { toLatexSymbol, stripOuterParens, astToLatex, casToTex } from "../src/ca
 import { auditExpressionDimensions, auditEquationDimensions, auditEquationEntity } from "../src/cas/units/dimensional_analysis.js";
 import { analyzeTempAST, solveUnitAlgebra } from "../src/cas/units/analysis.js";
 import { evaluatePhysicalAST, isExpressionInDegrees } from "../src/cas/units/evaluator.js";
+import * as unitSystem from "../src/cas/units/index.js";
 import { convertUnitValue, getUnitAtomBag, getUnitKind, getUnitQuantityKind } from "../src/cas/units/definitions.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -345,6 +346,27 @@ test("generated unit analysis JavaScript matches its strict TypeScript source", 
   }).outputText.trim();
   const actual = readFileSync(outputPath, "utf8").trim();
   assert.equal(actual, expected, "Generated unit analysis runtime must match TypeScript source.");
+});
+
+test("generated unit-system public barrel matches its strict TypeScript source", () => {
+  const sourcePath = path.join(root, "src/cas/units/index.ts");
+  const outputPath = path.join(root, "src/cas/units/index.js");
+  const source = readFileSync(sourcePath, "utf8");
+  const expected = ts.transpileModule(source, {
+    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext }
+  }).outputText.trim();
+  const actual = readFileSync(outputPath, "utf8").trim();
+  assert.equal(actual, expected, "Generated unit-system barrel must match TypeScript source.");
+});
+
+test("unit-system public barrel exposes the complete typed unit API", () => {
+  for (const name of [
+    "parseUnitAST", "flattenUnitAST", "getUnitAtomBag",
+    "formatPairConversion", "buildCompoundTokenConversions",
+    "auditExpressionDimensions", "auditEquationDimensions",
+    "analyzeTempAST", "solveUnitAlgebra", "evaluatePhysicalAST"
+  ]) assert.equal(typeof unitSystem[name], "function", `${name} must be publicly exported.`);
+  assert.equal(typeof unitSystem.BASE_UNITS, "object");
 });
 
 test("generated physical evaluator JavaScript matches its strict TypeScript source", () => {

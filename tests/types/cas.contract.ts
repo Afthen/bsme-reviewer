@@ -51,3 +51,15 @@ void [temperatureAnalysis, unitAnalysis, physicalResult, angleCheck];
 
 const partialCancellation: string = unitToCancelledTex("kg*m", false, null, new Set<number>([0]));
 void partialCancellation;
+
+import type { UnitFactor, UnitTokenEntry, ScaleConversionResult, DimensionalAuditResult as BarrelDimensionalAuditResult, UnitAnalysisResult as BarrelUnitAnalysisResult, PhysicalEvaluationResult as BarrelPhysicalEvaluationResult } from "../../src/cas/units/index.js";
+import { parseUnitAST as parseUnitASTFromBarrel, formatPairConversion as formatPairConversionFromBarrel, auditExpressionDimensions as auditExpressionDimensionsFromBarrel, solveUnitAlgebra as solveUnitAlgebraFromBarrel, evaluatePhysicalAST as evaluatePhysicalASTFromBarrel } from "../../src/cas/units/index.js";
+
+const barrelFactor: UnitFactor = { base: "meter", prefix: null, power: 1 };
+const barrelToken: UnitTokenEntry = { tok: "x", uName: "m", exp: 1 };
+const barrelScale: ScaleConversionResult = formatPairConversionFromBarrel("m", "cm");
+const barrelAudit: BarrelDimensionalAuditResult = auditExpressionDimensionsFromBarrel("a + b", "x", varsDb);
+const barrelAnalysis: BarrelUnitAnalysisResult = solveUnitAlgebraFromBarrel(parseMathAST("x"), physicalState, "x", "m", varsDb);
+const barrelEvaluation: BarrelPhysicalEvaluationResult = evaluatePhysicalASTFromBarrel(parseMathAST("x"), physicalState, "x", varsDb);
+const barrelAst = parseUnitASTFromBarrel("kg*m/s^2");
+void [barrelFactor, barrelToken, barrelScale, barrelAudit, barrelAnalysis, barrelEvaluation, barrelAst];
