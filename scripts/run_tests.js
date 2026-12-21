@@ -117,6 +117,7 @@ const availableTestFiles = [
   "test/agent_workspace_test.js",
   "test/agent_task_graph_test.js",
   "test/branch_lifecycle_report_test.js",
+  "test/issue_pr_bijection_test.js",
   "test/audit_workflow_coalescing_test.js",
   "test/agent_ready_queue_test.js",
   "test/github_api_budget_test.js",
