@@ -32,7 +32,7 @@ import type { PhysicalConstraint, PhysicalDomain, PhysicalTopic, PhysicalRelatio
 import type { SolutionStep } from "./graph_solver.js";
 
 
-type DynamicRecord = Record<string, any>;
+type DynamicRecord = Record<string, unknown>;
 type SystemMode = "SI" | "US" | "MIXED";
 type VariableMetadata = NonNullable<AlgebraVariableDatabase[string]> & {
   readonly typical?: readonly [number, number];
