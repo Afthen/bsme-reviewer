@@ -1,0 +1,150 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import ts from "typescript";
+import validator from "../scripts/validate-generated-output-request.cjs";
+
+const tasks = {
+  tasks: {
+    "typescript-focused": {
+      commands: [{ id: "build-types", argv: ["npm", "run", "build:types"] }],
+      outputPaths: ["src/core/existing.js"]
+    },
+    "full-verification": {
+      commands: [{ id: "full", argv: ["npm", "run", "build:types"] }],
+      outputPaths: ["src/core/existing.js", "src/topics/index.js"]
+    },
+    "repository-checks": {
+      commands: [{ id: "test", argv: ["npm", "test"] }],
+      outputPaths: ["src/core/existing.js"]
+    }
+  }
+};
+
+function body(request) {
+  const fence = String.fromCharCode(96).repeat(3);
+  return "<!-- generated-output-sync:v1 -->\n\n" + fence + "json\n" + JSON.stringify(request, null, 2) + "\n" + fence + "\n";
+}
+
+test("source-derived requests map only strict TypeScript sources to sibling JavaScript outputs", () => {
+  const parsed = validator.parseGeneratedOutputRequest(body({
+    targetBranch: "migration/hvac-family",
+    expectedHeadSha: "a".repeat(40),
+    profile: "typescript-focused",
+    sourcePaths: ["src/topics/hvac/cooling_tower/index.ts", "src/topics/hvac/dryers/system.ts"]
+  }), tasks);
+  assert.equal(parsed.sourceDerived, true);
+  assert.deepEqual(parsed.outputPaths, [
+    "src/topics/hvac/cooling_tower/index.js",
+    "src/topics/hvac/dryers/system.js"
+  ]);
+});
+
+test("legacy profile-only requests retain their trusted output allowlist", () => {
+  const parsed = validator.parseGeneratedOutputRequest(body({
+    targetBranch: "fix/legacy-generated-output",
+    expectedHeadSha: "b".repeat(40),
+    profile: "full-verification"
+  }), tasks);
+  assert.equal(parsed.sourceDerived, false);
+  assert.deepEqual(parsed.outputPaths, ["src/core/existing.js", "src/topics/index.js"]);
+});
+
+test("source-derived requests reject profiles without the trusted TypeScript build", () => {
+  assert.throws(() => validator.parseGeneratedOutputRequest(body({
+    targetBranch: "migration/hvac-family",
+    expectedHeadSha: "c".repeat(40),
+    profile: "repository-checks",
+    sourcePaths: ["src/topics/hvac/dryers/index.ts"]
+  }), tasks), /typescript-focused/);
+});
+
+test("source-derived requests reject traversal, absolute, vendor, invalid-extension, reserved, and duplicate paths", () => {
+  const invalid = [
+    ["../src/topic.ts"],
+    ["/src/topic.ts"],
+    ["src/../topic.ts"],
+    ["src\\topics\\hvac\\topic.ts"],
+    ["src/topics/hvac/topic.js"],
+    ["scripts/topic.ts"],
+    ["src/vendor/library/topic.ts"],
+    ["src/topics/index.ts"],
+    ["src/topics/hvac/topic.d.ts"],
+    ["src/topics/hvac/topic.ts", "src/topics/hvac/topic.ts"]
+  ];
+  for (const sourcePaths of invalid) {
+    assert.throws(() => validator.deriveOutputPaths(sourcePaths));
+  }
+});
+
+test("request parser rejects unknown fields, malformed SHAs, and untrusted output overrides", () => {
+  const base = {
+    targetBranch: "migration/hvac-family",
+    expectedHeadSha: "d".repeat(40),
+    profile: "typescript-focused",
+    sourcePaths: ["src/topics/hvac/dryers/index.ts"]
+  };
+  assert.throws(() => validator.parseGeneratedOutputRequest(body({ ...base, outputPaths: ["src/evil.js"] }), tasks), /Do not supply outputPaths/);
+  assert.throws(() => validator.parseGeneratedOutputRequest(body({ ...base, expectedHeadSha: "short" }), tasks), /40-character/);
+  assert.throws(() => validator.parseGeneratedOutputRequest(body({ ...base, arbitrary: true }), tasks), /Unsupported/);
+});
+
+test("source validation requires an existing source included in an emitting TypeScript project", () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "generated-sync-"));
+  try {
+    fs.mkdirSync(path.join(root, "src/core"), { recursive: true });
+    fs.writeFileSync(path.join(root, "src/core/included.ts"), "export const included: number = 1;\n");
+    fs.writeFileSync(path.join(root, "src/core/excluded.ts"), "export const excluded: number = 2;\n");
+    fs.writeFileSync(path.join(root, "tsconfig.physical-domain.json"), JSON.stringify({
+      compilerOptions: { target: "ES2022", module: "ESNext", noEmit: false, strict: true },
+      include: ["src/core/included.ts"]
+    }));
+    const outputPaths = validator.validateSourcePaths(["src/core/included.ts"], {
+      root,
+      ts,
+      tsconfigPaths: ["tsconfig.physical-domain.json"]
+    });
+    assert.deepEqual(outputPaths, ["src/core/included.js"]);
+    assert.throws(() => validator.validateSourcePaths(["src/core/excluded.ts"], {
+      root,
+      ts,
+      tsconfigPaths: ["tsconfig.physical-domain.json"]
+    }), /not included/);
+    assert.throws(() => validator.validateSourcePaths(["src/core/missing.ts"], {
+      root,
+      ts,
+      tsconfigPaths: ["tsconfig.physical-domain.json"]
+    }), /does not exist/);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("generated write-set validation requires exact source-derived outputs and rejects unrelated files", () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "generated-write-set-"));
+  try {
+    fs.mkdirSync(path.join(root, "src/core"), { recursive: true });
+    fs.writeFileSync(path.join(root, "src/core/a.js"), "export const a = 1;\n");
+    fs.writeFileSync(path.join(root, "src/core/b.js"), "export const b = 2;\n");
+    assert.deepEqual(validator.validateGeneratedWriteSet(["src/core/a.js"], ["src/core/a.js"], {
+      sourceDerived: true,
+      root
+    }), ["src/core/a.js"]);
+    assert.throws(() => validator.validateGeneratedWriteSet(["src/core/a.js"], ["src/core/a.js", "src/core/b.js"], {
+      sourceDerived: true,
+      root
+    }), /missing requested compiler outputs/);
+    assert.throws(() => validator.validateGeneratedWriteSet(["src/core/a.js", "src/core/b.js"], ["src/core/a.js"], {
+      sourceDerived: true,
+      root
+    }), /outside the approved output set/);
+    assert.deepEqual(validator.validateGeneratedWriteSet(["src/core/a.js"], ["src/core/a.js", "src/core/b.js"], {
+      sourceDerived: false,
+      root
+    }), ["src/core/a.js"]);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
