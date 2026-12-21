@@ -16,6 +16,7 @@ import { auditExpressionDimensions, auditEquationDimensions, auditEquationEntity
 import { analyzeTempAST, solveUnitAlgebra } from "../src/cas/units/analysis.js";
 import { evaluatePhysicalAST, isExpressionInDegrees } from "../src/cas/units/evaluator.js";
 import * as unitSystem from "../src/cas/units/index.js";
+import { applyProblemUnitSampling, candidateUnitsFor, makeDraw, sampleSystemMode, weightedCandidateOrder } from "../src/core/unit_sampler.js";
 import { convertUnitValue, getUnitAtomBag, getUnitKind, getUnitQuantityKind } from "../src/cas/units/definitions.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
