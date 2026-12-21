@@ -9,6 +9,7 @@ import { fileURLToPath } from "node:url";
 import { fmtScale, formatPairConversion, formatComponentMismatch, buildCompoundTokenConversions, isCanonicalScaleFactor } from "../src/cas/units/scales.js";
 import { CONSTANTS_DB, getConstantValue } from "../src/core/constants_registry.js";
 import { tokenizeUnitExpr, parseUnitAST, flattenUnitAST } from "../src/cas/units/ast.js";
+import { tokenizeExpr, parseMathAST, astToExprStr, getAstIdentifiers, astHasVariable, countVariableOccurrences, unwrapGroup, evalAST } from "../src/cas/ast.js";
 import { convertUnitValue, getUnitAtomBag, getUnitKind, getUnitQuantityKind } from "../src/cas/units/definitions.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -231,4 +232,30 @@ test("typed unit scale presentation preserves canonical factors and component co
   );
   assert.equal(typeof compound.globalConvTex, "string");
   assert.equal(typeof compound.resolvedUnitsByToken.v, "string");
+});
+
+
+test("generated CAS expression AST JavaScript matches its strict TypeScript source", () => {
+  const sourcePath = path.join(root, "src/cas/ast.ts");
+  const outputPath = path.join(root, "src/cas/ast.js");
+  const source = readFileSync(sourcePath, "utf8");
+  const expected = ts.transpileModule(source, {
+    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext }
+  }).outputText.trim();
+  const actual = readFileSync(outputPath, "utf8").trim();
+  assert.equal(actual, expected, "Generated CAS AST runtime must match TypeScript source.");
+});
+
+test("CAS expression AST preserves precedence, traversal, and numerical evaluation", () => {
+  assert.deepEqual(tokenizeExpr("2*x+pi").map(token => token.type), ["num", "op", "id", "op", "id"]);
+  assert.equal(astToExprStr(parseMathAST("A/(B*C)")), "A / (B * C)");
+  assert.equal(astToExprStr(parseMathAST("-(A+B)")), "-(A + B)");
+  const expression = parseMathAST("2*(A+B)-sin(theta)");
+  assert.deepEqual(getAstIdentifiers(expression), ["A", "B", "theta"]);
+  assert.equal(astHasVariable(expression, "theta"), true);
+  assert.equal(countVariableOccurrences(parseMathAST("x+x^2"), "x"), 2);
+  assert.equal(evalAST(parseMathAST("sqrt(x^2)+sin(theta)"), { x: 3, theta: 0 }), 3);
+  assert.equal(evalAST(parseMathAST("sin(theta)"), { theta: 90 }, () => Math.PI / 2), 1);
+  assert.equal(unwrapGroup(parseMathAST("(x)"))?.type, "id");
+  assert.equal(unwrapGroup(undefined), undefined);
 });
