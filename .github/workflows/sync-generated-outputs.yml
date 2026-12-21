@@ -126,7 +126,8 @@ jobs:
           node "$RUNNER_TEMP/run-generated-output-profile.mjs" "$PROFILE"
 
 
-      - name: Validate generated write set
+      - id: validate_outputs
+        name: Validate generated write set
         env:
           EXPECTED_OUTPUT_PATHS_JSON: ${{ steps.request.outputs.output_paths_json }}
           SOURCE_DERIVED: ${{ steps.request.outputs.source_derived }}
@@ -157,7 +158,7 @@ jobs:
           NODE
 
       - name: Commit generated outputs to the target branch
-        if: steps.validate-outputs.outputs.changed == 'true'
+        if: steps.validate_outputs.outputs.changed == 'true'
         env:
           TARGET_BRANCH: ${{ steps.request.outputs.target_branch }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
