@@ -156,9 +156,11 @@ function cleanGridCandidates(value: number, meta: VariableMetadata = {}, display
   const typical = meta.typical;
   const sourceUnit = meta.unit;
   const dimension = meta.dimension;
-  const typicalBounds = typical && sourceUnit && displayUnit && dimension
-    ? typical.map((bound: number) => convertUnitValue(bound, sourceUnit, displayUnit, dimension))
-      .sort((a: number, b: number) => a - b)
+  const typicalBounds: readonly [number, number] | null = typical && sourceUnit && displayUnit && dimension
+    ? [
+        convertUnitValue(typical[0], sourceUnit, displayUnit, dimension),
+        convertUnitValue(typical[1], sourceUnit, displayUnit, dimension)
+      ].sort((a, b) => a - b) as [number, number]
     : null;
   const candidates: number[] = [];
   for (let offset = -8; offset <= 8; offset++) {
@@ -176,15 +178,14 @@ function cleanGridCandidates(value: number, meta: VariableMetadata = {}, display
   );
 }
 
-function constraintAppliesOnlyToGivens(constraint: DynamicRecord | null | undefined, givenKeys: ReadonlySet<string>, state: MutableSystem): boolean {
-  if (Array.isArray(constraint?.terms)) {
-    const terms = constraint.terms as Array<{ variable?: unknown }>;
-    return terms.every(term => typeof term.variable === "string" && Number.isFinite(state[term.variable]));
+function constraintAppliesOnlyToGivens(constraint: PhysicalConstraint, givenKeys: ReadonlySet<string>, state: MutableSystem): boolean {
+  if ("terms" in constraint) {
+    return constraint.terms.every(term => Number.isFinite(state[term.variable]));
   }
-  if (typeof constraint?.variable === "string") return givenKeys.has(constraint.variable);
-  if (typeof constraint?.left === "string") {
+  if ("variable" in constraint) return givenKeys.has(constraint.variable);
+  if ("left" in constraint) {
     return givenKeys.has(constraint.left) &&
-      (typeof constraint.rightVariable !== "string" || givenKeys.has(constraint.rightVariable));
+      (!constraint.rightVariable || givenKeys.has(constraint.rightVariable));
   }
   return false;
 }
@@ -611,19 +612,16 @@ function cloneSystemState(S: MutableSystem): MutableSystem {
 }
 
 function cloneSteps(steps: readonly SolutionStep[]): MutableStep[] {
-  return steps.map(s => {
-    const source = s as SolutionStep & DynamicRecord;
-    return {
-      ...s,
-      nodes: s.nodes ? [...s.nodes] : [],
-      parentIndices: s.parentIndices ? [...s.parentIndices] : [],
-      ancestorIndices: Array.isArray(source.ancestorIndices) ? [...source.ancestorIndices] : [],
-      fadedAncestorEqIds: Array.isArray(source.fadedAncestorEqIds) ? [...source.fadedAncestorEqIds] : [],
-      fadedAncestorFeedback: Array.isArray(source.fadedAncestorFeedback)
-        ? source.fadedAncestorFeedback.map(entry => ({ ...entry }))
-        : []
-    } as unknown as MutableStep;
-  });
+  return steps.map(step => ({
+    ...step,
+    nodes: [...step.nodes],
+    parentIndices: [...step.parentIndices],
+    ancestorIndices: [...step.ancestorIndices],
+    fadedAncestorEqIds: step.fadedAncestorEqIds ? [...step.fadedAncestorEqIds] : [],
+    fadedAncestorFeedback: step.fadedAncestorFeedback
+      ? step.fadedAncestorFeedback.map(entry => ({ ...entry }))
+      : []
+  }));
 }
 
 function recomputeSolutionState(S_input: MutableSystem, path: GraphPath, allStepsTemplate: readonly SolutionStep[], relations: readonly RelationRecord[], varsDb: VariableDatabase, getMastery: MasteryResolver): RecomputedState | RecomputeFailure {
@@ -712,7 +710,7 @@ function recomputeSolutionState(S_input: MutableSystem, path: GraphPath, allStep
     if (step.isFaded) {
       step.isAnswered = true;
       step.isRevealed = true;
-      step.userVal = step.expectedVal;
+      if (typeof step.expectedVal === "number") step.userVal = step.expectedVal;
     }
   });
 
