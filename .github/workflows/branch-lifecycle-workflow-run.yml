@@ -1,5 +1,7 @@
 name: Branch lifecycle audit after PR checks
 
+run-name: Branch lifecycle audit PR #${{ github.event.workflow_run.pull_requests[0].number || 'unassociated' }} @ ${{ github.event.workflow_run.head_sha || 'unknown' }}
+
 on:
   workflow_run:
     workflows: ["BSME Reviewer Tests", "UI Quality", "Browser Performance Baseline", "Spatial Diagram Visual Verification"]
@@ -9,7 +11,7 @@ permissions:
   contents: read
   issues: read
   pull-requests: read
-  actions: write
+  actions: read
 
 concurrency:
   group: branch-lifecycle-post-ci-${{ github.repository }}-${{ github.event.workflow_run.pull_requests[0].number || 'unassociated' }}
@@ -35,13 +37,6 @@ jobs:
           fetch-depth: 1
           persist-credentials: false
 
-      - name: Restore successful audit marker for this exact PR head
-        id: marker
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
-        with:
-          path: /tmp/post-ci-branch-lifecycle-marker
-          key: post-ci-branch-lifecycle-v1-${{ github.event.workflow_run.pull_requests[0].number }}-${{ github.event.workflow_run.head_sha }}-${{ github.sha }}
-
       - name: Reject stale, failed, incomplete, and duplicate CI completions
         id: gate
         uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd
@@ -52,7 +47,6 @@ jobs:
           SOURCE_RUN_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
           SOURCE_HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
           SOURCE_PR_NUMBER: ${{ github.event.workflow_run.pull_requests[0].number }}
-          AUDIT_ALREADY_COMPLETED: ${{ steps.marker.outputs.cache-hit }}
         with:
           script: |
             const { selectPostCiAudit, requiresUiQuality, requiresBrowserPerformance, requiresSpatialVisualVerification } =
@@ -65,9 +59,7 @@ jobs:
               pull_number: pullRequestNumber
             });
             let decision;
-            if (process.env.AUDIT_ALREADY_COMPLETED === "true") {
-              decision = { shouldRun: false, reason: "audit-already-completed-for-this-pr-head" };
-            } else if (pr.data.state !== "open" || pr.data.head?.sha !== sourceRun.head_sha) {
+            if (pr.data.state !== "open" || pr.data.head?.sha !== sourceRun.head_sha) {
               decision = { shouldRun: false, reason: "pull-request-is-closed-or-source-head-is-stale" };
             } else {
               const changedFiles = await github.paginate(github.rest.pulls.listFiles, {
@@ -84,10 +76,30 @@ jobs:
                 event: "pull_request",
                 per_page: 100
               });
+              const workflow = await github.rest.actions.getWorkflow({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                workflow_id: "branch-lifecycle-workflow-run.yml"
+              });
+              const priorAudits = await github.paginate(github.rest.actions.listWorkflowRunsForRepo, {
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                workflow_id: workflow.data.id,
+                event: "workflow_run",
+                per_page: 100
+              });
+              const markerTitle = `Branch lifecycle audit PR #${pullRequestNumber} @ ${sourceRun.head_sha}`;
+              const alreadyCompleted = priorAudits.some(run =>
+                run.id !== context.runId &&
+                run.display_title === markerTitle &&
+                run.status === "completed" &&
+                run.conclusion === "success"
+              );
               decision = selectPostCiAudit({
                 sourceRun,
                 pullRequest: pr.data,
                 workflowRuns,
+                alreadyCompleted,
                 uiQualityRequired: requiresUiQuality(filenames),
                 browserPerformanceRequired: requiresBrowserPerformance(filenames),
                 spatialVisualRequired: requiresSpatialVisualVerification(filenames)
@@ -108,19 +120,3 @@ jobs:
       issues: read
       pull-requests: read
       actions: write
-
-  mark-complete:
-    needs: [preflight, audit]
-    if: needs.preflight.outputs.should_run == 'true' && needs.audit.result == 'success'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    permissions:
-      actions: write
-    steps:
-      - name: Write immutable successful audit marker
-        run: mkdir -p /tmp/post-ci-branch-lifecycle-marker && printf 'success\\n' > /tmp/post-ci-branch-lifecycle-marker/result
-      - name: Save successful audit marker for this exact PR head
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
-        with:
-          path: /tmp/post-ci-branch-lifecycle-marker
-          key: post-ci-branch-lifecycle-v1-${{ github.event.workflow_run.pull_requests[0].number }}-${{ github.event.workflow_run.head_sha }}-${{ github.sha }}

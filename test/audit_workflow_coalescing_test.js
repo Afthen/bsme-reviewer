@@ -166,13 +166,19 @@ test("branch-lifecycle post-CI audit waits for all path-required BSME workflows"
   assert.match(branchLifecyclePostCiWorkflow, /pr\.data\.head\?\.sha !== sourceRun\.head_sha/);
   assert.match(branchLifecyclePostCiWorkflow, /post-ci-branch-lifecycle-v1-/);
   assert.match(branchLifecyclePostCiWorkflow, /uses: \.\/\.github\/workflows\/branch-lifecycle-core\.yml/);
+  assert.ok(branchLifecyclePostCiWorkflow.includes("run-name: Branch lifecycle audit PR #"));
   const preflight = branchLifecyclePostCiWorkflow.split("  preflight:")[1].split("  audit:")[0];
   const audit = branchLifecyclePostCiWorkflow.split("  audit:")[1].split("  mark-complete:")[0];
   const marker = branchLifecyclePostCiWorkflow.split("  mark-complete:")[1];
   assert.match(preflight, /actions:\s*read/);
   assert.doesNotMatch(preflight, /actions:\s*write/);
   assert.match(audit, /actions:\s*write/);
-  assert.match(marker, /permissions:\s*actions:\s*write/);
+  assert.ok(branchLifecyclePostCiWorkflow.includes("getWorkflow"));
+  assert.ok(branchLifecyclePostCiWorkflow.includes("display_title === markerTitle"));
+  assert.ok(branchLifecyclePostCiWorkflow.includes("run.status === \"completed\""));
+  assert.ok(branchLifecyclePostCiWorkflow.includes("run.conclusion === \"success\""));
+  assert.ok(!branchLifecyclePostCiWorkflow.includes("actions/cache/save"));
+  assert.ok(!branchLifecyclePostCiWorkflow.includes("mark-complete:"));
 });
 
 test("manual workspace dispatch exposes every registered task profile exactly once", () => {
