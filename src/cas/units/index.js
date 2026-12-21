@@ -1,5 +1,6 @@
 /**
- * Generated from index.ts. Do not edit independently.
+ * Single-entry typed facade for the unit-system public API.
+ * JavaScript consumers continue importing index.js, emitted from this source.
  */
 export * from "./ast.js";
 export * from "./definitions.js";
