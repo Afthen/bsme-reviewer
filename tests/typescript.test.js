@@ -13,7 +13,6 @@ import { tokenizeExpr, parseMathAST, astToExprStr, getAstIdentifiers, astHasVari
 import { isReservedMathToken, resolveCanonicalKey, flattenFractions, isolateVariable } from "../src/cas/algebra.js";
 import { toLatexSymbol, stripOuterParens, astToLatex, casToTex } from "../src/cas/latex.js";
 import { auditExpressionDimensions, auditEquationDimensions, auditEquationEntity } from "../src/cas/units/dimensional_analysis.js";
-import { DIMENSIONS } from "../src/core/dimensions.js";
 import { convertUnitValue, getUnitAtomBag, getUnitKind, getUnitQuantityKind } from "../src/cas/units/definitions.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
