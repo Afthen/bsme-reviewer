@@ -15,7 +15,7 @@ export interface ProblemStep extends Partial<EquationEntityLike> {
   readonly masteryId?: string;
   readonly targetVar: string;
   readonly stepIdx?: number;
-  readonly expectedVal?: number;
+  readonly expectedVal?: unknown;
   readonly parentIndices?: readonly number[];
   readonly inputVars?: readonly string[];
   readonly rhsExpr?: string;
