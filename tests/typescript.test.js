@@ -566,3 +566,15 @@ for (const moduleName of ["statement_ir", "problem_statement"]) {
     assert.equal(actual, expected, `Generated ${moduleName} runtime must match TypeScript source.`);
   });
 }
+
+
+test("generated graph problem-generator JavaScript matches its strict TypeScript source", () => {
+  const sourcePath = path.join(root, "src/core/problem_gen.ts");
+  const outputPath = path.join(root, "src/core/problem_gen.js");
+  const source = readFileSync(sourcePath, "utf8");
+  const expected = ts.transpileModule(source, {
+    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext }
+  }).outputText.trim();
+  const actual = readFileSync(outputPath, "utf8").trim();
+  assert.equal(actual, expected, "Generated problem-generator runtime must match TypeScript source.");
+});
