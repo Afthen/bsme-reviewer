@@ -472,7 +472,7 @@ export function validateStatementIR(value: unknown): StatementValidationResult {
         errors.push("unresolved-given-source:" + fact.id);
       }
     } else if (fact.kind === "goal") {
-      const occurrence = fact.source.occurrence;
+      const occurrence = typeof fact.source.occurrence === "number" ? fact.source.occurrence : Number.NaN;
       if (Object.prototype.hasOwnProperty.call(fact.payload, "value") ||
           typeof fact.payload.variable !== "string" || typeof fact.payload.unit !== "string") {
         errors.push("goal-leaks-value-or-has-invalid-identity:" + fact.id);
