@@ -3,6 +3,7 @@ import type {
     ProblemMeasurementTarget,
     ProblemSession,
     ProblemStorageLike,
+    PersistedProblem,
     ProblemStep,
     ProblemTopic
 } from "./problem_types.js";
@@ -109,8 +110,6 @@ function isValidProblemSession(session: unknown): session is ProblemSession {
         Array.isArray(problem.solution) &&
         Array.isArray(problem.equations) &&
         Array.isArray(problem.solverRelations) &&
-        Array.isArray(problem.givens) &&
-        isRecord(problem.varsDb) &&
         isRecord(problem.system);
 }
 
@@ -133,7 +132,7 @@ export function saveProblemSession(topicId: string, problem: GeneratedProblem, s
     }
 }
 
-export function loadProblemSession(storage: ProblemStorageLike | null | undefined, storageKey = PROBLEM_SESSION_STORAGE_KEY): { topicId: string; problem: GeneratedProblem } | null {
+export function loadProblemSession(storage: ProblemStorageLike | null | undefined, storageKey = PROBLEM_SESSION_STORAGE_KEY): { topicId: string; problem: PersistedProblem } | null {
     const target = resolveStorage(storage);
     if (!target || typeof storageKey !== "string" || !storageKey.trim()) return null;
 
@@ -154,7 +153,7 @@ export function loadProblemSession(storage: ProblemStorageLike | null | undefine
     }
 }
 
-export function restoreProblemSession(topics: readonly ProblemTopic[], selectedTopicIds: readonly string[], storage: ProblemStorageLike | null | undefined, storageKey = PROBLEM_SESSION_STORAGE_KEY): { topic: ProblemTopic; problem: GeneratedProblem } | null {
+export function restoreProblemSession(topics: readonly ProblemTopic[], selectedTopicIds: readonly string[], storage: ProblemStorageLike | null | undefined, storageKey = PROBLEM_SESSION_STORAGE_KEY): { topic: ProblemTopic; problem: PersistedProblem } | null {
     const session = loadProblemSession(storage, storageKey);
     if (!session || !Array.isArray(selectedTopicIds) || !selectedTopicIds.includes(session.topicId)) {
         return null;
