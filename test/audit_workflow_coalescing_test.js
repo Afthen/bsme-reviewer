@@ -165,7 +165,7 @@ test("branch-lifecycle post-CI audit waits for all path-required BSME workflows"
   assert.match(branchLifecyclePostCiWorkflow, /requiresSpatialVisualVerification/);
   assert.match(branchLifecyclePostCiWorkflow, /selectPostCiAudit/);
   assert.match(branchLifecyclePostCiWorkflow, /pr\.data\.head\?\.sha !== sourceRun\.head_sha/);
-  assert.match(branchLifecyclePostCiWorkflow, /post-ci-branch-lifecycle-v1-/);
+  assert.ok(branchLifecyclePostCiWorkflow.includes("branch-lifecycle-post-ci:"));
   assert.match(branchLifecyclePostCiWorkflow, /uses: \.\/\.github\/workflows\/branch-lifecycle-core\.yml/);
   assert.ok(branchLifecyclePostCiWorkflow.includes("run-name: Branch lifecycle audit PR #"));
   const preflight = branchLifecyclePostCiWorkflow.split("  preflight:")[1].split("  audit:")[0];
@@ -179,6 +179,8 @@ test("branch-lifecycle post-CI audit waits for all path-required BSME workflows"
   assert.ok(branchLifecyclePostCiWorkflow.includes("checks.create"));
   assert.ok(branchLifecyclePostCiWorkflow.includes("external_id: markerId"));
   assert.ok(!branchLifecyclePostCiWorkflow.includes("actions/cache/save"));
+  assert.match(marker, /permissions:\s*checks:\s*write/);
+  assert.doesNotMatch(marker, /actions:\s*write/);
 });
 
 test("manual workspace dispatch exposes every registered task profile exactly once", () => {
