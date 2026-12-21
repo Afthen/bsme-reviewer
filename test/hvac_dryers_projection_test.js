@@ -114,3 +114,18 @@ test("industrial dryer preserves SI and US source cases while calculating all ba
 
   assert.throws(() => topic.createSystem({ sys: "metric" }), RangeError);
 });
+
+
+test("industrial dryer discrete samples remain defined at both random-source endpoints", async () => {
+  const topic = await loadTopic("hvac_dryers");
+  assert.ok(topic);
+  for (const sys of ["SI", "US"]) {
+    for (const endpoint of [-1, 1]) {
+      const system = topic.createSystem({ sys, rng: () => endpoint });
+      verifyDryerGroundTruth(system);
+      for (const [key, value] of Object.entries(system)) {
+        if (typeof value === "number") assert.ok(Number.isFinite(value), `${sys} endpoint=${endpoint}: ${key} must be finite`);
+      }
+    }
+  }
+});
