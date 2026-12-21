@@ -70,7 +70,7 @@ export interface ExplorerModel {
 
 const REPOSITORY_BANK = "repository-mcq-bank";
 const EXTERNAL_BANK = "external-supplemental-bank";
-const CHED_COURSE = "ched-sample-curriculum-course";
+const CHED_SAMPLE_PREFIX = "ched-sample-";
 
 export function buildCurriculumExplorerModel(catalog: CurriculumCatalog): ExplorerModel {
   const groupMap = new Map(catalog.curriculum.groups.map(group => [group.id, group]));
@@ -145,7 +145,7 @@ export function buildCurriculumExplorerModel(catalog: CurriculumCatalog): Explor
     totalUnits: catalog.curriculum.creditUnitSummary.totalMinimumUnits,
     technicalUnits: catalog.curriculum.creditUnitSummary.technicalUnits,
     nontechnicalUnits: catalog.curriculum.creditUnitSummary.nontechnicalUnits,
-    sampleCourseCount: courses.filter(course => course.sourceStatus.startsWith("ched-sample-")).length,
+    sampleCourseCount: courses.filter(course => course.sourceStatus.startsWith(CHED_SAMPLE_PREFIX)).length,
     generatedProblemTopicCount: catalog.contentCrosswalk.generatedProblemTopics.length,
     mcqBankCount: banks.length,
     externalSupplementalBankCount: external.length,
