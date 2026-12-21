@@ -488,7 +488,7 @@ export function solveUnitAlgebra(
       const meta = varsDb[cKey] || varsDb[tok];
       const uName = S._u?.[cKey] || S._u?.[tok] || meta?.unit || "";
       if (!uName || uName === "dimless" || uName === "ratio" || uName === "%" || uName === "\\%") continue;
-      tokenBags[tok] = { uName, dim: meta.dimension, exp: exps[tok], bag: getUnitAtomBag(uName, meta.dimension) };
+      tokenBags[tok] = { uName, dim: meta?.dimension, exp: exps[tok], bag: getUnitAtomBag(uName, meta?.dimension) };
     }
 
     const hasExplicitTarget = !!(targetUnit && targetUnit !== "dimless" && targetUnit !== "ratio");
@@ -496,8 +496,8 @@ export function solveUnitAlgebra(
     if (hasExplicitTarget && isMultiBranch && getUnitKind(targetUnit, targetDim) === "point") {
       const branchTemp = analyzeTempAST(branchAst, k => {
         const cK = resolveCanonicalKey(k, varsDb);
-        const m = varsDb[cK] || varsDb[k] || {};
-        return S._u?.[cK] || S._u?.[k] || m.unit || "";
+        const m = varsDb[cK] || varsDb[k];
+        return S._u?.[cK] || S._u?.[k] || m?.unit || "";
       }, varsDb);
       if (branchTemp.tempState === "delta") {
         effectiveBranchTarget = toDeltaUnit(targetUnit);
@@ -548,7 +548,7 @@ export function solveUnitAlgebra(
     for (const sameAdditiveOnly of [true, false]) {
       for (const tok of branchTokens) {
         const cKey = resolveCanonicalKey(tok, varsDb);
-        const meta = varsDb[cKey] || varsDb[tok] || {};
+        const meta = varsDb[cKey] || varsDb[tok];
         const uName = S._u?.[cKey] || S._u?.[tok] || meta?.unit || "";
         if (!uName || uName === "dimless" || uName === "ratio") continue;
 
@@ -557,7 +557,7 @@ export function solveUnitAlgebra(
 
         if (uName === "%" || uName === "\\%" || exps[tok] === undefined) {
           if (sameAdditiveOnly) {
-            tokenMarkup[tok] = unitToTex(uName, useInlineUnit, meta.dimension);
+            tokenMarkup[tok] = unitToTex(uName, useInlineUnit, meta?.dimension);
             if (exps[tok] === undefined && uName !== "%" && uName !== "\\%") placeholderMarkup.add(tok);
           }
           continue;
@@ -569,7 +569,7 @@ export function solveUnitAlgebra(
 
         // C. Counterpart with Matching Dimension Vector
         if (counterpart) {
-        const bagCurrent = getUnitAtomBag(uName, meta.dimension);
+        const bagCurrent = getUnitAtomBag(uName, meta?.dimension);
         const bagTarget = getUnitAtomBag(counterpart.uName, counterpart.dim);
         const scaleRatio = bagCurrent.scale / bagTarget.scale;
         const otherDepth = getFormulaFractionDepth(branchAst, counterpart.tok) || 0;
@@ -581,7 +581,7 @@ export function solveUnitAlgebra(
         fullyCancelledTokens.add(counterpart.tok);
 
         if (Math.abs(scaleRatio - 1) < 1e-6) {
-          tokenMarkup[tok] = unitToCancelledTex(uName, useInlineUnit, meta.dimension, "whole");
+          tokenMarkup[tok] = unitToCancelledTex(uName, useInlineUnit, meta?.dimension, "whole");
           tokenMarkup[counterpart.tok] = unitToCancelledTex(counterpart.uName, otherInline, counterpart.dim, "whole");
           resolvedUnitByTok[tok] = uName;
           resolvedUnitByTok[counterpart.tok] = counterpart.uName;
@@ -589,9 +589,9 @@ export function solveUnitAlgebra(
         }
 
         if (isDimEqual(bagCurrent.dimMap, bagTarget.dimMap)) {
-          const mismatch = formatComponentMismatch(uName, counterpart.uName, meta.dimension, counterpart.dim);
+          const mismatch = formatComponentMismatch(uName, counterpart.uName, meta?.dimension, counterpart.dim);
           const cancelMode = mismatch.isComponentBijection ? "component" : "whole";
-          tokenMarkup[tok] = unitToCancelledTex(uName, useInlineUnit, meta.dimension, cancelMode);
+          tokenMarkup[tok] = unitToCancelledTex(uName, useInlineUnit, meta?.dimension, cancelMode);
           tokenMarkup[counterpart.tok] = unitToCancelledTex(counterpart.uName, otherInline, counterpart.dim, cancelMode);
 
           const mTex = useInlineUnit ? mismatch.tex.replaceAll("\\cfrac", "\\tfrac") : mismatch.tex;
@@ -608,9 +608,9 @@ export function solveUnitAlgebra(
               resolvedUnitByTok[counterpart.tok] = counterpart.uName;
             }
           } else if (otherDepth <= 1) {
-            const revMismatch = formatComponentMismatch(counterpart.uName, uName, counterpart.dim, meta.dimension);
+            const revMismatch = formatComponentMismatch(counterpart.uName, uName, counterpart.dim, meta?.dimension);
             const revMode = revMismatch.isComponentBijection ? "component" : "whole";
-            tokenMarkup[tok] = unitToCancelledTex(uName, useInlineUnit, meta.dimension, revMode);
+            tokenMarkup[tok] = unitToCancelledTex(uName, useInlineUnit, meta?.dimension, revMode);
             tokenMarkup[counterpart.tok] = unitToCancelledTex(counterpart.uName, otherInline, counterpart.dim, revMode);
             const revTex = otherInline ? revMismatch.tex.replaceAll("\\cfrac", "\\tfrac") : revMismatch.tex;
             const revScalars = revMismatch.scalars || (revMismatch.scalar !== null ? [revMismatch.scalar] : []);
@@ -790,8 +790,8 @@ export function solveUnitAlgebra(
     const prefixSymbols = PREFIX_SYMBOLS;
     const unitForSubExpr = (exprNode: MathAst | null | undefined): string => {
       const subExps = collectTokenExponents(exprNode, 1, {});
-      const numParts = [];
-      const denParts = [];
+      const numParts: string[] = [];
+      const denParts: string[] = [];
       for (const [t, p] of Object.entries(subExps)) {
         const cK = resolveCanonicalKey(t, varsDb);
         const m = varsDb[cK] || varsDb[t];
@@ -834,7 +834,7 @@ export function solveUnitAlgebra(
       const n = Math.abs(e);
       const pw = (u: string): string => (n === 1 ? u : `${u}^${n}`);
       const [from, to] = e > 0 ? [subUnit, mainUnit] : [mainUnit, subUnit];
-      const conv = formatPairConversion(pw(from), pw(to), m.dimension, m.dimension, "whole");
+      const conv = formatPairConversion(pw(from), pw(to), m?.dimension, m?.dimension, "whole");
       if (!conv.tex) return;
       globalConversionTex += conv.tex;
       conversionScalars.push(...(conv.scalars || (conv.scalar !== null ? [conv.scalar] : [])));
