@@ -57,10 +57,9 @@ permissions:
 jobs:
   browser-baseline:
     runs-on: ubuntu-24.04
-    env:
-      PLAYWRIGHT_VERSION: 1.56.1
     timeout-minutes: 40
     env:
+      PLAYWRIGHT_VERSION: 1.56.1
       BROWSER_BENCH_REPETITIONS: 10
       BROWSER_INTERACTION_REPETITIONS: 20
     steps:
