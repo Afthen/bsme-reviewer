@@ -120,7 +120,7 @@ jobs:
                 "tsconfig.mcq.json"
               ]
             });
-            NODE
+          NODE
           fi
           git show origin/main:.github/scripts/run-generated-output-profile.mjs > "$RUNNER_TEMP/run-generated-output-profile.mjs"
           node "$RUNNER_TEMP/run-generated-output-profile.mjs" "$PROFILE"
