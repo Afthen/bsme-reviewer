@@ -50,8 +50,8 @@ export interface TableBlock {
   readonly role?: string;
 }
 export type StatementBlock = ParagraphBlock | TableBlock;
-export type InlineRenderer = (segment: InlineSegment, renderChildren: (segments: readonly InlineSegment[]) => string) => string;
-export type BlockRenderer = (block: StatementBlock) => string;
+export type InlineRenderer = (segment: unknown, renderChildren: (segments: readonly InlineSegment[]) => string) => string;
+export type BlockRenderer = (block: unknown) => string;
 export interface ProblemStatementSystem {
   [key: string]: unknown;
   _u?: Readonly<Record<string, string>>;
@@ -85,13 +85,10 @@ const BLOCK_RENDERERS = new Map<string, BlockRenderer>();
 const INLINE_RENDERERS = new Map<string, InlineRenderer>();
 
 function escapeHtml(value: unknown): string {
-  return String(value ?? "").replace(/[&<>"']/g, character => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
-  })[character]);
+  const entities: Readonly<Record<string, string>> = {
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  };
+  return String(value ?? "").replace(/[&<>"']/g, character => entities[character] ?? character);
 }
 
 function renderInlineContent(segments: readonly InlineSegment[] = []): string {
@@ -127,12 +124,14 @@ export function registerProblemStatementInlineRenderer(type: string, renderer: I
   };
 }
 
-registerProblemStatementInlineRenderer("text", segment => escapeHtml(segment.text));
-registerProblemStatementInlineRenderer("strong", (segment, renderChildren) => {
+registerProblemStatementInlineRenderer("text", value => escapeHtml((value as Extract<InlineSegment, { type: "text" }>).text));
+registerProblemStatementInlineRenderer("strong", (value, renderChildren) => {
+  const segment = value as Extract<InlineSegment, { type: "strong" }>;
   if (!Array.isArray(segment.children)) throw new TypeError("A strong segment requires child segments.");
   return "<strong>" + renderChildren(segment.children) + "</strong>";
 });
-registerProblemStatementInlineRenderer("variable", segment => {
+registerProblemStatementInlineRenderer("variable", value => {
+  const segment = value as Extract<InlineSegment, { type: "variable" }>;
   if (typeof segment.variable !== "string" || !segment.variable ||
       typeof segment.symbol !== "string" || !segment.symbol) {
     throw new TypeError("A variable segment requires a variable key and symbol.");
@@ -140,7 +139,8 @@ registerProblemStatementInlineRenderer("variable", segment => {
   return '<span class="interactive-var" data-var="' + escapeHtml(segment.variable) +
     '">$' + escapeHtml(segment.symbol) + "$</span>";
 });
-registerProblemStatementInlineRenderer("unit", segment => {
+registerProblemStatementInlineRenderer("unit", value => {
+  const segment = value as Extract<InlineSegment, { type: "unit" }>;
   if (typeof segment.variable !== "string" || !segment.variable ||
       typeof segment.tex !== "string" || !segment.tex) {
     throw new TypeError("A unit segment requires a variable key and TeX unit.");
@@ -148,11 +148,13 @@ registerProblemStatementInlineRenderer("unit", segment => {
   return '<span class="interactive-unit" data-var="' + escapeHtml(segment.variable) +
     '">$' + escapeHtml(segment.tex) + "$</span>";
 });
-registerProblemStatementInlineRenderer("tex", segment => {
+registerProblemStatementInlineRenderer("tex", value => {
+  const segment = value as Extract<InlineSegment, { type: "tex" }>;
   if (typeof segment.tex !== "string") throw new TypeError("A TeX segment requires a TeX string.");
   return "$" + escapeHtml(segment.tex) + "$";
 });
-registerProblemStatementInlineRenderer("math-group", (segment, renderChildren) => {
+registerProblemStatementInlineRenderer("math-group", (value, renderChildren) => {
+  const segment = value as Extract<InlineSegment, { type: "math-group" }>;
   if (!Array.isArray(segment.children)) throw new TypeError("A math-group segment requires child segments.");
   return '<span class="math-token">(' + renderChildren(segment.children) + ")</span>";
 });
