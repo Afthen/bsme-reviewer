@@ -34,6 +34,9 @@ jobs:
         run: cp scripts/validate-generated-output-request.cjs "$RUNNER_TEMP/validate-generated-output-request.cjs"
 
 
+      - name: Preserve trusted generated-output request tests
+        run: cp tests/agent-workspace/generated-output-sync-request.test.js "$RUNNER_TEMP/generated-output-sync-request.test.js"
+
       - name: Validate promotion request
         id: request
         env:
@@ -100,6 +103,8 @@ jobs:
           );
           NODE
           npm ci --ignore-scripts
+          TRUSTED_VALIDATOR_PATH="$RUNNER_TEMP/validate-generated-output-request.cjs" \
+            node --test "$RUNNER_TEMP/generated-output-sync-request.test.js"
           if [[ "$SOURCE_DERIVED" == "true" ]]; then
             node --input-type=commonjs <<'NODE'
             const validator = require(process.env.TRUSTED_VALIDATOR_PATH);

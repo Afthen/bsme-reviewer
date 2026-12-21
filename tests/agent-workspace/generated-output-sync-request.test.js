@@ -4,8 +4,12 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import ts from "typescript";
-import validator from "../scripts/validate-generated-output-request.cjs";
+import { createRequire } from "node:module";
+
+const requireFromRepository = createRequire(path.join(process.cwd(), "package.json"));
+const ts = requireFromRepository("typescript");
+const validatorPath = process.env.TRUSTED_VALIDATOR_PATH || path.join(process.cwd(), "scripts/validate-generated-output-request.cjs");
+const validator = requireFromRepository(validatorPath);
 
 const tasks = {
   tasks: {
