@@ -457,7 +457,8 @@ export function buildAlignedDerivationWithAnalysis(
 
       alignAdditiveGroups(node.left);
       alignAdditiveGroups(node.right);
-    };\n    alignAdditiveGroups(rhsAst);
+    };
+    alignAdditiveGroups(rhsAst);
 
     // 1c. Determine the frame in which the main numeric substitution row evaluates
     if (targetKind === "point") {
