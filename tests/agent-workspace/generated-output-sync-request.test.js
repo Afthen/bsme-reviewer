@@ -217,7 +217,7 @@ test("git status parser rejects rename, copy, unmerged, and control-character pa
 
 
 test("source-derived workflow heredoc terminator survives YAML block indentation", () => {
-  const workflowPath = path.join(process.cwd(), ".github/workflows/sync-generated-outputs.yml");
+  const workflowPath = process.env.TRUSTED_SYNC_WORKFLOW_PATH || path.join(process.cwd(), ".github/workflows/sync-generated-outputs.yml");
   const lines = fs.readFileSync(workflowPath, "utf8").split(/\r?\n/);
   const conditionalIndex = lines.findIndex(line => line.includes('if [[ "$SOURCE_DERIVED" == "true" ]]'));
   assert.notEqual(conditionalIndex, -1, "source-derived validation conditional must exist");
@@ -247,7 +247,7 @@ test("source-derived workflow heredoc terminator survives YAML block indentation
 
 test("generated-output promotions serialize on one shared branch-mutation queue", () => {
   const workflow = fs.readFileSync(
-    path.join(process.cwd(), ".github/workflows/sync-generated-outputs.yml"),
+    process.env.TRUSTED_SYNC_WORKFLOW_PATH || path.join(process.cwd(), ".github/workflows/sync-generated-outputs.yml"),
     "utf8"
   );
   assert.match(workflow, /^  group: generated-output-sync$/m);
