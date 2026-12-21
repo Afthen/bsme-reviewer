@@ -74,9 +74,6 @@ export interface SolverAdmissionResult {
 const DIMENSIONAL_ADMISSION_CACHE = new WeakMap<object, WeakMap<object, SolverAdmissionResult>>();
 
 
-const EMPTY_VARS_DB = Object.freeze({});
-const DIMENSIONAL_ADMISSION_CACHE = new WeakMap();
-
 function cacheDimensionalAdmission(equation: object, varsDb: object, result: SolverAdmissionResult): void {
   let bySchema = DIMENSIONAL_ADMISSION_CACHE.get(equation);
   if (!bySchema) {
