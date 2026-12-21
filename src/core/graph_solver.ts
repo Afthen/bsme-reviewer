@@ -83,7 +83,8 @@ export function solveDAG(
       const unknowns = eqNodes.filter(n => !known.has(n));
 
       if (unknowns.length === 1) {
-        const targetVar = unknowns[0];\n        if (!targetVar) continue;
+        const targetVar = unknowns[0];
+        if (!targetVar) continue;
 
         const inputVars = eqNodes.filter(n => n !== targetVar);
         const baseFormula = activeVariant?.baseFormula || eq.baseFormula || (eq.canonical ? `${eq.canonical.lhs} = ${eq.canonical.rhs}` : "");
