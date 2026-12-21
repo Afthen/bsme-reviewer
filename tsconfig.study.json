@@ -25,6 +25,7 @@
     "src/ui/unit_dial_view.ts",
     "src/ui/unit_card_view.ts",
     "src/ui/unit_click_view.ts",
-    "tests/types/unit-dial.contract.ts"
+    "tests/types/unit-dial.contract.ts",
+    "src/ui/curriculum_explorer_view.ts"
   ]
 }
