@@ -534,3 +534,21 @@ for (const relativePath of [
     assert.equal(actual, expected, `Generated runtime for ${relativePath} must match TypeScript source.`);
   });
 }
+
+for (const relativePath of [
+  "src/core/problem_session.ts",
+  "src/core/equation_path.ts",
+  "src/core/learner_knowledge.ts",
+  "src/core/solution_derivation.ts"
+]) {
+  test(`generated ${relativePath.replaceAll("/", " ")} matches its strict TypeScript source`, () => {
+    const sourcePath = path.join(root, relativePath);
+    const outputPath = sourcePath.replace(/\.ts$/, ".js");
+    const source = readFileSync(sourcePath, "utf8");
+    const expected = ts.transpileModule(source, {
+      compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext }
+    }).outputText.trim();
+    const actual = readFileSync(outputPath, "utf8").trim();
+    assert.equal(actual, expected, `Generated runtime for ${relativePath} must match TypeScript source.`);
+  });
+}
