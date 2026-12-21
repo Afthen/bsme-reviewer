@@ -1160,7 +1160,7 @@ export function unitToTex(unitName: string = "", inline = false, dimension: stri
   return semanticASTToTex(ast, inline, "none");
 }
 
-export function unitToCancelledTex(unitName: string = "", inline = false, dimension: string | null = null, mode: string = "whole"): string {
+export function unitToCancelledTex(unitName: string = "", inline = false, dimension: string | null = null, mode: string | Set<number> = "whole"): string {
   const ast = parseUnitToSemanticAST(unitName, dimension);
   return semanticASTToTex(ast, inline, mode);
 }
