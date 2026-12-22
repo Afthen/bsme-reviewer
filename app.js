@@ -10,7 +10,7 @@ import {
 } from "./src/mcq/custom_store.js";
 import { getMcqManifestReviewSummary, selectBatch } from "./src/mcq/engine.js";
 import { generateProblem } from "./src/core/problem_gen.js";
-import { pickWeakestTopic } from "./src/core/topic_mix.js";
+import { generateSelectedProblem } from "./src/core/problem_selection.js";
 import {
   loadMastery, configureMasteryModel, configureMasteryPool,
   buildEquationMaterialProjection, getDecayedMastery, getMasteryDetails,
@@ -1476,9 +1476,16 @@ async function generateNewProblem() {
   }
 
   clearSelectionPrompt();
-  const topic = pickWeakestTopic(pool, topicMasteryDetailsFor, TOPIC_MANIFEST, Math.random, selectionMaterialManifest) || pool[0];
-  currentTopic = topic;
-  currentProblem = generateProblem(topic, masteryFor(topic));
-  saveProblemSession(topic.id, currentProblem);
+  const selection = generateSelectedProblem(
+    pool,
+    masteryFor(null),
+    topicMasteryDetailsFor,
+    TOPIC_MANIFEST,
+    Math.random,
+    selectionMaterialManifest
+  );
+  currentTopic = selection.topic;
+  currentProblem = selection.problem;
+  saveProblemSession(selection.topic.id, currentProblem);
   renderCurrentProblem(pool);
 }
