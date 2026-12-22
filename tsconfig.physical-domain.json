@@ -127,6 +127,7 @@
     "src/topics/powerplant_design/internal_combustion_engines/diesel_heat_balance/schema.ts",
     "src/topics/powerplant_design/internal_combustion_engines/diesel_heat_balance/system.ts",
     "tests/types/powerplant-diesel.contract.ts",
+    "src/core/engineering_theory.ts",
     "src/core/topic_connections.ts",
     "tests/types/topic-connections.contract.ts",
     "src/core/problem_selection.ts",
