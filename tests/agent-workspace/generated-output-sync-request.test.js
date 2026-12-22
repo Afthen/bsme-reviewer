@@ -64,6 +64,17 @@ test("full-verification accepts new topic sources and retains all fixed outputs"
   assert.ok(parsed.outputPaths.includes("src/topics/manufacturing/machining/system.js"));
 });
 
+test("derived outputs that already belong to the trusted profile are deduplicated", () => {
+  const parsed = validator.parseGeneratedOutputRequest(body({
+    targetBranch: "feat/new-topic-generation",
+    expectedHeadSha: "a".repeat(40),
+    profile: "full-verification",
+    sourcePaths: ["src/core/existing.ts", "src/topics/manufacturing/machining/system.ts"]
+  }), tasks);
+  assert.equal(parsed.outputPaths.filter(output => output === "src/core/existing.js").length, 1);
+  assert.ok(parsed.outputPaths.includes("src/topics/manufacturing/machining/system.js"));
+});
+
 test("feature branches are valid generated-output targets", () => {
   const parsed = validator.parseGeneratedOutputRequest(body({
     targetBranch: "feat/752-machine-design-springs-typescript",
