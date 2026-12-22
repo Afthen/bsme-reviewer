@@ -147,24 +147,24 @@ export function createProportionalityMcq(
 }
 
 export const PROPORTIONALITY_TEMPLATES = Object.freeze({
-  direct: (variable = "x"): ProportionalityTemplate => Object.freeze({
+  direct: (variable = "x", change = 2): ProportionalityTemplate => Object.freeze({
     id: "direct_" + variable, title: "direct proportionality",
     expression: "y ∝ " + variable,
-    factors: Object.freeze([{ variable, change: 2, exponent: 1 }])
+    factors: Object.freeze([{ variable, change, exponent: 1 }])
   }),
-  inverse: (variable = "x"): ProportionalityTemplate => Object.freeze({
+  inverse: (variable = "x", change = 2): ProportionalityTemplate => Object.freeze({
     id: "inverse_" + variable, title: "inverse proportionality",
     expression: "y ∝ 1/" + variable,
-    factors: Object.freeze([{ variable, change: 2, exponent: -1 }])
+    factors: Object.freeze([{ variable, change, exponent: -1 }])
   }),
-  joint: (first = "x", second = "z"): ProportionalityTemplate => Object.freeze({
+  joint: (first = "x", second = "z", firstChange = 2, secondChange = 3): ProportionalityTemplate => Object.freeze({
     id: "joint_" + first + "_" + second, title: "joint proportionality",
     expression: "y ∝ " + first + second,
-    factors: Object.freeze([{ variable: first, change: 2, exponent: 1 }, { variable: second, change: 3, exponent: 1 }])
+    factors: Object.freeze([{ variable: first, change: firstChange, exponent: 1 }, { variable: second, change: secondChange, exponent: 1 }])
   }),
-  combined: (first = "x", second = "z"): ProportionalityTemplate => Object.freeze({
+  combined: (first = "x", second = "z", firstChange = 2, secondChange = 3): ProportionalityTemplate => Object.freeze({
     id: "combined_" + first + "_" + second, title: "combined proportionality",
     expression: "y ∝ " + first + "/" + second,
-    factors: Object.freeze([{ variable: first, change: 2, exponent: 1 }, { variable: second, change: 3, exponent: -1 }])
+    factors: Object.freeze([{ variable: first, change: firstChange, exponent: 1 }, { variable: second, change: secondChange, exponent: -1 }])
   })
 });

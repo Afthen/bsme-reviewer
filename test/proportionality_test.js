@@ -15,6 +15,13 @@ test("direct and inverse proportionality produce opposite changes", () => {
   assert.equal(inverse.finalDependentValue, 5);
 });
 
+test("decreases reverse the expected direction for direct and inverse relations", () => {
+  const directDecrease = solveProportionality(PROPORTIONALITY_TEMPLATES.direct("x", 0.5), 80);
+  const inverseDecrease = solveProportionality(PROPORTIONALITY_TEMPLATES.inverse("x", 0.5), 80);
+  assert.equal(directDecrease.finalDependentValue, 40);
+  assert.equal(inverseDecrease.finalDependentValue, 160);
+});
+
 test("joint and combined proportionality compose all variable changes", () => {
   const joint = solveProportionality(PROPORTIONALITY_TEMPLATES.joint(), 10);
   const combined = solveProportionality(PROPORTIONALITY_TEMPLATES.combined(), 10);
