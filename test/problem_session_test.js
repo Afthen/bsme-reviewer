@@ -285,3 +285,36 @@ test("persisted problem validation does not require generator-only metadata", ()
   assert.equal(saveProblemSession(problem.topicId, problem, storage), true);
   assert.deepEqual(loadProblemSession(storage), { topicId: problem.topicId, problem });
 });
+
+
+test("cross-subject problem sessions restore only while all source topics remain selected", () => {
+  const values = new Map();
+  const storage = {
+    setItem(key, value) { values.set(key, value); },
+    getItem(key) { return values.get(key) ?? null; },
+    removeItem(key) { values.delete(key); }
+  };
+  const problem = {
+    topicId: "cross_subject_drive_plant",
+    statement: "Integrated drive and plant problem",
+    solution: [],
+    equations: [],
+    solverRelations: [],
+    system: {},
+    crossSubject: true,
+    sourceTopicIds: ["drive", "plant"],
+    sourceTopicTitles: ["Drive design", "Power plant"]
+  };
+  assert.equal(saveProblemSession(problem.topicId, problem, storage), true);
+  const restored = restoreProblemSession(
+    [{ id: "drive" }, { id: "plant" }],
+    ["drive", "plant"],
+    storage
+  );
+  assert.ok(restored);
+  assert.equal(restored.topic.id, "cross_subject_drive_plant");
+  assert.equal(restored.topic.title, "Drive design + Power plant");
+  assert.equal(restored.topic.subject, "Cross-subject engineering");
+  assert.equal(restored.problem.statement, problem.statement);
+  assert.equal(restoreProblemSession([{ id: "drive" }], ["drive"], storage), null);
+});
