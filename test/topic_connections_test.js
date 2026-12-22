@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { generateSelectedProblem } from "../src/core/problem_selection.js";
 import {
   CrossSubjectGenerationError,
   discoverCrossSubjectConnections,
@@ -134,11 +135,22 @@ test("generates one solved problem whose selected path crosses both subject rela
     solverCapable: true
   }], { power: 6, efficiency: 0.5, outputPower: 3 });
 
-  const problem = generateCrossSubjectProblem([drive, plant], () => 0, {
-    mode: "SI",
-    generationProfile: { minimumSteps: 2, disableFading: true },
-    statementSeed: "cross-subject-deterministic"
-  });
+  const selection = generateSelectedProblem(
+    [drive, plant],
+    () => 0,
+    () => () => 0.5,
+    [],
+    () => 0,
+    [],
+    {
+      crossSubjectChance: 1,
+      mode: "SI",
+      generationProfile: { minimumSteps: 2, disableFading: true },
+      statementSeed: "cross-subject-deterministic"
+    }
+  );
+  const problem = selection.problem;
+  assert.equal(selection.generationMode, "cross-subject");
   assert.equal(problem.crossSubject, true);
   assert.deepEqual(problem.sourceTopicIds, ["drive", "plant"]);
   assert.ok(problem.solution.some(step => (step.eqId || "").startsWith("drive::")));
