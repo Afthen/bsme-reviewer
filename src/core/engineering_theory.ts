@@ -68,6 +68,7 @@ export interface KnowledgeAssumption {
   readonly modelId: string;
   readonly kind: string;
   readonly statement: string;
+  readonly relationId: string | null;
   readonly provenance: KnowledgeProvenance;
 }
 
@@ -123,6 +124,7 @@ export interface KnowledgeRelation {
   readonly unresolvedLocalKeys: readonly string[];
   readonly expression: KnowledgeRelationExpression;
   readonly constraints: readonly KnowledgeConstraint[];
+  readonly assumptions: readonly KnowledgeAssumption[];
   readonly provenance: KnowledgeProvenance;
 }
 
@@ -305,12 +307,14 @@ function normalizeProvenance(
   return Object.freeze({ modelId, sourceEntityId, sourceField, evidenceKind: "unknown" });
 }
 
-function normalizeAssumptions(modelId: string, topicId: string, raw: unknown): readonly KnowledgeAssumption[] {
-  const values = Array.isArray(raw)
-    ? raw
-    : isRecord(raw)
-      ? Object.entries(raw).map(([key, value]) => isRecord(value) ? { id: key, ...value } : { id: key, statement: value })
-      : [];
+function normalizeAssumptions(modelId: string, topicId: string, raw: unknown, relationId: string | null = null): readonly KnowledgeAssumption[] {
+  const values = typeof raw === "string"
+    ? [raw]
+    : Array.isArray(raw)
+      ? raw
+      : isRecord(raw)
+        ? Object.entries(raw).map(([key, value]) => isRecord(value) ? { id: key, ...value } : { id: key, statement: value })
+        : [];
   const assumptions: KnowledgeAssumption[] = [];
   values.forEach((value, index) => {
     const record = isRecord(value) ? value : null;
@@ -323,11 +327,12 @@ function normalizeAssumptions(modelId: string, topicId: string, raw: unknown): r
     const id = record ? readString(record, "id") ?? String(index) : String(index);
     const kind = record ? readString(record, "kind") ?? "unspecified" : "unspecified";
     assumptions.push(Object.freeze({
-      id: stableId("assumption", topicId, id),
+      id: stableId("assumption", topicId, relationId ?? "model", id),
       modelId,
       kind,
       statement,
-      provenance: normalizeProvenance(modelId, id, "assumptions[" + index + "]", record?.provenance)
+      relationId,
+      provenance: normalizeProvenance(modelId, id, (relationId ? "relations." + relationId : "topic") + ".assumptions[" + index + "]", record?.provenance)
     }));
   });
   return Object.freeze(assumptions);
@@ -624,11 +629,12 @@ function normalizeRelation(
     name: stringValue(relation.name) ?? localId,
     kind: stringValue(relation.kind) ?? "equation",
     classification: stringValue(relation.classification),
-    solverCapable: relation.solverCapable === true,
+    solverCapable: relation.solverCapable === true && expression.status === "parsed" && participants.unresolved.length === 0,
     quantityIds: participants.ids,
     unresolvedLocalKeys: participants.unresolved,
     expression,
     constraints: Object.freeze(constraints),
+    assumptions: normalizeAssumptions(modelId, topicId, relation.assumptions, id),
     provenance: normalizeProvenance(modelId, localId, "equations." + localId, relation.provenance)
   });
 }
@@ -677,6 +683,10 @@ export function createEngineeringKnowledgeTheory(topics: readonly KnowledgeTopic
     relations: Object.freeze(relations),
     constraints: Object.freeze(constraints)
   });
+}
+
+function positiveLimit(value: number | undefined, fallback: number): number {
+  return typeof value === "number" && Number.isFinite(value) ? Math.max(1, Math.floor(value)) : fallback;
 }
 
 function dimensionSignature(value: UnitSemantics): string | null {
@@ -755,8 +765,8 @@ export function discoverEngineeringKnowledgeStructures(
   theory: EngineeringKnowledgeTheory,
   options: { readonly maxComparisons?: number; readonly maxCandidates?: number } = {}
 ): KnowledgeDiscoveryResult {
-  const maxComparisons = Math.max(1, Math.floor(options.maxComparisons ?? DEFAULT_MAX_COMPARISONS));
-  const maxCandidates = Math.max(1, Math.floor(options.maxCandidates ?? DEFAULT_MAX_CANDIDATES));
+  const maxComparisons = positiveLimit(options.maxComparisons, DEFAULT_MAX_COMPARISONS);
+  const maxCandidates = positiveLimit(options.maxCandidates, DEFAULT_MAX_CANDIDATES);
   const relationsByQuantity = new Map<string, string[]>();
   for (const relation of theory.relations) {
     for (const quantityId of relation.quantityIds) {
