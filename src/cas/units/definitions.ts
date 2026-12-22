@@ -63,7 +63,6 @@ const RAW_BASE_UNITS: Record<string, UnitDefinition> = {
   "meter":          { baseScale: 1.0, symbol: "m", prefixes: SI_PREFIX_CODES, dimMap: { L: 1 } },
   "second":         { baseScale: 1.0, symbol: "s", prefixes: SI_PREFIX_CODES, pickerPrefixes: ["m"], dimMap: { T: 1 } },
   "percent":        { baseScale: 0.01, symbol: "%", texRender: { mode: "escaped-text" }, dimMap: { Pct: 1 } },
-  "philippine_peso": { baseScale: 1.0, symbol: "PHP", aliases: ["PHP", "peso", "Philippine peso"], dimMap: { Cur: 1 } },
   "Kelvin":         { baseScale: 1.0, symbol: "K", prefixes: SI_PREFIX_CODES, dimMap: { Th: 1 } },
   "Celsius":        { baseScale: 1.0, symbol: "°C", prefixes: SI_PREFIX_CODES, texRender: { mode: "raw", powerInsideCancellation: true }, dimMap: { Th: 1 }, offset: 273.15, absCompanion: "Kelvin" },
   "Fahrenheit":     { baseScale: 5/9, symbol: "°F", texRender: { mode: "raw", powerInsideCancellation: true }, dimMap: { Th: 1 }, offset: 459.67, absCompanion: "Rankine" },
@@ -1292,15 +1291,113 @@ export function isDimEqual(aMap: DimensionVector = {}, bMap: DimensionVector = {
   const keysA = Object.keys(aMap);
   const keysB = Object.keys(bMap);
   if (keysA.length !== keysB.length) return false;
-  return keysA.every(k => aMap[k] === bMap[k,
-  Object.freeze({
-    system: "SI",
-    dimension: DIMENSIONS.CURRENCY,
-    units: Object.freeze([{ unit: "PHP", tokens: 1, roles: ["picker", "sampler", "scale", "factor"] }])
-  }),
-  Object.freeze({
-    system: "US",
-    dimension: DIMENSIONS.CURRENCY,
-    units: Object.freeze([{ unit: "PHP", tokens: 1, roles: ["picker", "sampler", "scale", "factor"] }])
-  })
-]);
+  return keysA.every(k => aMap[k] === bMap[k]);
+}
+
+
+import type { UnitFactor } from "./ast.js";
+
+export type UnitRole = string;
+export type UnitKind = "linear" | "delta" | "point";
+export type DimensionVector = Record<string, number>;
+
+export interface PrefixDefinition {
+  readonly name: string;
+  readonly scale: number;
+  readonly symbol?: string;
+}
+export interface AliasToken {
+  readonly token: string;
+  readonly prefix?: string;
+  readonly dimensions?: readonly string[];
+}
+export interface TexRenderDefinition {
+  readonly mode: "raw" | "escaped-text" | "subscript-text" | "delta";
+  readonly symbol?: string;
+  readonly subscript?: string;
+  readonly powerInsideCancellation?: boolean;
+  readonly pointCompanion?: string;
+}
+export interface UnitDecompositionCondition {
+  readonly peerHasDimension?: DimensionVector;
+  readonly peerHasAnyBase?: readonly string[];
+}
+export interface UnitDecomposition {
+  readonly unit: string;
+  readonly rank: number;
+  readonly fallback?: boolean;
+  readonly sourcePrefix?: string | null;
+  readonly when?: UnitDecompositionCondition;
+}
+export interface UnitDefinition {
+  readonly baseScale: number;
+  readonly symbol: string;
+  readonly name?: string;
+  readonly aliases?: readonly (string | AliasToken)[];
+  readonly prefixes?: string | readonly string[];
+  readonly pickerPrefixes?: readonly string[];
+  readonly dimMap?: DimensionVector;
+  readonly forceCompanion?: string;
+  readonly massCompanion?: string;
+  readonly forceBridge?: { readonly lengthUnit: string; readonly alternateLengthUnits?: readonly string[] };
+  readonly massCompanionPrefix?: string;
+  readonly texRender?: TexRenderDefinition;
+  readonly decompositions?: readonly UnitDecomposition[];
+  readonly offset?: number;
+  readonly absCompanion?: string;
+  readonly deltaCompanion?: string;
+  readonly pointCompanion?: string;
+  readonly isDelta?: boolean;
+  readonly isDegree?: boolean;
+  readonly displaySymbol?: string;
+  readonly quantityKind?: string;
+  readonly reciprocalBridge?: { readonly partnerDimension: DimensionVector };
+}
+export interface UnitFormDefinition {
+  readonly unit: string;
+  readonly tokens?: number;
+  readonly roles?: readonly string[];
+  readonly expression?: string;
+}
+export interface UnitFormProfile {
+  readonly system: string;
+  readonly dimension: string;
+  readonly units: readonly (string | UnitFormDefinition)[];
+}
+export interface UnitFormRecord {
+  readonly unit: string;
+  readonly system: string;
+  readonly dimension: string;
+  roles: readonly string[];
+  readonly tokens: number;
+  expression: string | null;
+}
+export interface UnitReference {
+  readonly unit: string;
+  readonly dimension: string | null;
+  roles: string[];
+}
+export interface AliasReference extends AliasToken {
+  readonly base: string;
+}
+export interface ResolvedBase {
+  readonly prefix: string | null;
+  readonly base: string;
+}
+export type ResolvedUnitToken =
+  | { readonly expression: string; readonly prefix?: never; readonly base?: never }
+  | { readonly expression?: undefined; readonly prefix: string | null; readonly base: string };
+export interface UnitAtomBag {
+  readonly scale: number;
+  readonly dimMap: DimensionVector;
+  readonly kind: UnitKind;
+  readonly offset: number;
+  readonly quantityKind: string;
+  readonly isDegree: boolean;
+  readonly isDimensionless: boolean;
+  readonly isUnknown: boolean;
+}
+
+interface UnitFormTokenRecord extends Omit<UnitFormRecord, "expression"> {
+  readonly expression: string;
+}
