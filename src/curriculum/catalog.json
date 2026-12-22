@@ -1560,16 +1560,20 @@
               "id": "integral-theory",
               "title": "Antiderivatives and definite integrals",
               "topics": [
-                "Basic antiderivatives and integration rules",
-                "Riemann sums, definite integrals, and the fundamental theorem"
+                "Antiderivatives and basic integration rules",
+                "Definite integrals, Riemann sums, and net accumulation",
+                "Fundamental Theorem of Calculus, Parts 1 and 2",
+                "Properties of definite integrals and average value"
               ],
               "learningOutcomes": [
-                "Relate accumulation to signed area and change",
-                "Evaluate definite integrals with correct bounds"
+                "Interpret a definite integral as signed/net accumulation",
+                "Evaluate definite integrals using antiderivatives and the Fundamental Theorem",
+                "Apply integral properties and determine average function values"
               ],
               "assessmentPatterns": [
                 "Conceptual accumulation MCQ",
-                "Integral evaluation"
+                "Definite-integral evaluation MCQ",
+                "Average-value numerical question"
               ],
               "referenceIds": [
                 "openstax-calculus-volume-1",
@@ -1580,16 +1584,20 @@
               "id": "integration-applications",
               "title": "Techniques and engineering applications",
               "topics": [
-                "Substitution, parts, partial fractions, improper integrals",
-                "Area, volume, work, centroid, moments, numerical quadrature"
+                "Substitution and integration by parts",
+                "Area between curves and volume by slicing/disk methods",
+                "Work from variable force and arc length",
+                "Numerical integration and error-aware approximation"
               ],
               "learningOutcomes": [
-                "Select a technique based on integrand structure",
-                "Translate physical accumulation into an integral or numerical rule"
+                "Select an integration technique from the integrand structure",
+                "Translate geometric and mechanical accumulation into definite integrals",
+                "Apply numerical integration with stated assumptions and approximation limits"
               ],
               "assessmentPatterns": [
                 "Method-selection MCQ",
-                "Engineering accumulation problem"
+                "Area/volume/work structured numerical problem",
+                "Numerical quadrature question with independent oracle"
               ],
               "referenceIds": [
                 "openstax-calculus-volume-2"
