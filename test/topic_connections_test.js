@@ -163,8 +163,10 @@ test("generates one solved problem whose selected path crosses both subject rela
   assert.ok(problem.derivationEvidence.some(evidence =>
     evidence.boundaryRelationIds.length > 0
   ), "the selected derivation must retain its explicit boundary evidence");
-  assert.match(problem.statement, /scenario explicitly shares/i);
-  assert.match(problem.statement, /Transmitted power|Power supplied to plant/);
+  assert.match(problem.statement, /Transmitted power \/ Power supplied to plant/);
+  assert.match(problem.statement, /Machine Design: Drive power relation/);
+  assert.match(problem.statement, /Powerplant Design: Plant output relation/);
+  assert.match(problem.statement, /to determine Useful output/);
 });
 
 
@@ -265,10 +267,15 @@ test("generates a connected three-subject problem with namespaced occurrences an
   assert.ok(result.derivationEvidence.some(evidence =>
     ["machine", "thermal", "plant"].every(topicId => evidence.sourceTopicIds.includes(topicId))
   ), "the selected CAS derivation must span all three source topic models");
-  assert.match(result.statement, /scenario explicitly shares/i);
   assert.match(result.statement, /Machine Design/);
   assert.match(result.statement, /HVAC/);
   assert.match(result.statement, /Powerplant Design/);
+  assert.match(result.statement, /Heat input \/ Heat transfer/);
+  assert.match(result.statement, /Drive power \/ Thermal input rate/);
+  assert.match(result.statement, /Machine Design: Drive power/);
+  assert.match(result.statement, /HVAC: Heat transfer/);
+  assert.match(result.statement, /Powerplant Design: Useful energy/);
+  assert.match(result.statement, /to determine Useful energy/);
 });
 
 
