@@ -19,7 +19,7 @@ permissions:
 
 concurrency:
   # One run per branch: newer commits supersede checks for older heads, including draft PRs.
-  group: tests-${{ github.workflow }}-${{ github.head_ref || github.ref_name }}
+  group: tests-${{ github.workflow }}-${{ github.head_ref || github.ref_name }}-${{ github.event_name }}
   cancel-in-progress: true
 
 jobs:

@@ -45,7 +45,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: ui-quality-${{ github.workflow }}-${{ github.head_ref || github.ref_name }}
+  group: ui-quality-${{ github.workflow }}-${{ github.head_ref || github.ref_name }}-${{ github.event_name }}
   cancel-in-progress: true
 
 permissions:

@@ -155,11 +155,34 @@ export function loadProblemSession(storage: ProblemStorageLike | null | undefine
 
 export function restoreProblemSession(topics: readonly ProblemTopic[], selectedTopicIds: readonly string[], storage: ProblemStorageLike | null | undefined, storageKey = PROBLEM_SESSION_STORAGE_KEY): { topic: ProblemTopic; problem: PersistedProblem } | null {
     const session = loadProblemSession(storage, storageKey);
-    if (!session || !Array.isArray(selectedTopicIds) || !selectedTopicIds.includes(session.topicId)) {
+    if (!session || !Array.isArray(selectedTopicIds)) return null;
+
+    const topic = Array.isArray(topics) ? topics.find(item => item?.id === session.topicId) : null;
+    if (topic && selectedTopicIds.includes(session.topicId)) {
+        return { topic, problem: session.problem };
+    }
+
+    // A cross-subject problem is restorable only while every source topic
+    // remains selected. Its complete equation/schema snapshot is already
+    // persisted in the problem, so a lightweight presentation topic is enough.
+    const sourceTopicIds = Array.isArray(session.problem.sourceTopicIds)
+        ? session.problem.sourceTopicIds.filter((id): id is string => typeof id === "string")
+        : [];
+    if (session.problem.crossSubject !== true || sourceTopicIds.length < 2 ||
+        !sourceTopicIds.every(id => selectedTopicIds.includes(id))) {
         return null;
     }
-    const topic = Array.isArray(topics) ? topics.find(item => item?.id === session.topicId) : null;
-    return topic ? { topic, problem: session.problem } : null;
+    const sourceTopicTitles = Array.isArray(session.problem.sourceTopicTitles)
+        ? session.problem.sourceTopicTitles.filter((title): title is string => typeof title === "string")
+        : sourceTopicIds;
+    return {
+        topic: {
+            id: session.topicId,
+            title: sourceTopicTitles.join(" + "),
+            subject: "Cross-subject engineering"
+        } as ProblemTopic,
+        problem: session.problem
+    };
 }
 
 export function clearProblemSession(storage: ProblemStorageLike | null | undefined, storageKey = PROBLEM_SESSION_STORAGE_KEY): boolean {
