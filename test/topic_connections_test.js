@@ -155,8 +155,14 @@ test("generates one solved problem whose selected path crosses both subject rela
   assert.equal(selection.generationMode, "cross-subject", selection.crossSubjectFallbackReason);
   assert.equal(problem.crossSubject, true);
   assert.deepEqual(problem.sourceTopicIds, ["drive", "plant"]);
-  assert.ok(problem.solution.some(step => (step.eqId || "").startsWith("drive::")));
-  assert.ok(problem.solution.some(step => (step.eqId || "").startsWith("plant::")));
+  assert.ok(problem.derivationEvidence.some(evidence =>
+    evidence.sourceTopicIds.includes("drive") &&
+    evidence.sourceTopicIds.includes("plant") &&
+    evidence.sourceRelationIds.length >= 2
+  ), "CAS elimination must retain both source models and their relation provenance");
+  assert.ok(problem.derivationEvidence.some(evidence =>
+    evidence.boundaryRelationIds.length > 0
+  ), "the selected derivation must retain its explicit boundary evidence");
   assert.match(problem.statement, /scenario explicitly shares/i);
   assert.match(problem.statement, /Transmitted power|Power supplied to plant/);
 });
@@ -245,7 +251,7 @@ test("generates a connected three-subject problem with namespaced occurrences an
     () => 0,
     {
       mode: "SI",
-      generationProfile: { minimumSteps: 2, disableFading: true },
+      generationProfile: { minimumSteps: 1, disableFading: true },
       statementSeed: "three-subject-boundary-proof"
     }
   );
@@ -255,6 +261,10 @@ test("generates a connected three-subject problem with namespaced occurrences an
   assert.ok(result.compositionId.length > 0);
   assert.ok(result.boundaryAssumptionIds.length >= 2);
   assert.ok(result.solverIsolationCount >= result.boundaryAssumptionIds.length);
+  assert.ok(result.derivationEvidence.length > 0, "the generated problem must retain CAS derivation evidence");
+  assert.ok(result.derivationEvidence.some(evidence =>
+    ["machine", "thermal", "plant"].every(topicId => evidence.sourceTopicIds.includes(topicId))
+  ), "the selected CAS derivation must span all three source topic models");
   assert.match(result.statement, /scenario explicitly shares/i);
   assert.match(result.statement, /Machine Design/);
   assert.match(result.statement, /HVAC/);
