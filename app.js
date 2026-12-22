@@ -1486,6 +1486,6 @@ async function generateNewProblem() {
   );
   currentTopic = selection.topic;
   currentProblem = selection.problem;
-  saveProblemSession(topic.id, currentProblem);
+  saveProblemSession(selection.topic.id, currentProblem);
   renderCurrentProblem(pool);
 }
