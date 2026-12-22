@@ -266,7 +266,8 @@
         "src/core/contrast.js",
         "src/ui/mastery_events.js",
         "src/ui/math_typesetting.js",
-        "src/ui/mastery_colors.js"
+        "src/ui/mastery_colors.js",
+        "src/core/spatial_geometry.js"
       ],
       "writePaths": [
         "src",
@@ -497,7 +498,8 @@
         "src/core/contrast.js",
         "src/ui/mastery_events.js",
         "src/ui/math_typesetting.js",
-        "src/ui/mastery_colors.js"
+        "src/ui/mastery_colors.js",
+        "src/core/spatial_geometry.js"
       ],
       "writePaths": [
         "src",
