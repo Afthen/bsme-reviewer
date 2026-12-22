@@ -14,6 +14,7 @@ import checkpoint from "../scripts/agent-workspace/create-checkpoint.cjs";
 import checkpointVerifier from "../scripts/agent-workspace/verify-checkpoint.cjs";
 import finalizer from "../scripts/agent-workspace/finalize.cjs";
 import runtime from "../scripts/agent-workspace/execute-runtime.cjs";
+import { buildProfileCommands } from "../.github/scripts/generated-output-profile-commands.mjs";
 const tasks = JSON.parse(fs.readFileSync(new URL("../scripts/agent-workspace/tasks.json", import.meta.url), "utf8"));
 const workflowText = fs.readFileSync(new URL("../.github/workflows/agent-workspace.yml", import.meta.url), "utf8");
 const requestSchema = JSON.parse(fs.readFileSync(new URL("../schemas/agent-workspace/request.v1.schema.json", import.meta.url), "utf8"));
@@ -316,4 +317,21 @@ test("workspace patch collector returns generated outputs named only in the requ
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
+});
+
+test("trusted generated-output profiles install pinned Chromium before browser commands only when required", () => {
+  const full = executor.loadTask("full-verification");
+  const fullCommands = buildProfileCommands(full);
+  assert.deepEqual(fullCommands[0], {
+    id: "install-chromium",
+    argv: ["node", "node_modules/playwright-core/cli.js", "install", "--with-deps", "chromium"],
+    timeoutSeconds: 300
+  });
+  assert.ok(fullCommands.findIndex(command => command.id === "browser-e2e") > 0);
+
+  const browser = executor.loadTask("browser-e2e");
+  assert.equal(buildProfileCommands(browser)[0].id, "install-chromium");
+
+  const repository = executor.loadTask("repository-checks");
+  assert.deepEqual(buildProfileCommands(repository), repository.commands);
 });

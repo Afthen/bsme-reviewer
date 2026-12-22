@@ -48,7 +48,7 @@ The owner may also dispatch the workflow manually. Select a registered task prof
 
 ## Registered task profiles
 
-Task definitions live in `scripts/agent-workspace/tasks.json`, not in the request. The request cannot supply shell commands.
+Task definitions live in `scripts/agent-workspace/tasks.json`, not in the request. The request cannot supply shell commands. The trusted generated-output runner installs the lockfile-pinned Chromium binary before executing any profile whose trusted task declares `requiresChromium: true`; non-browser profiles do not install a browser.
 
 | Profile | Purpose | Chromium |
 |---|---|---|
