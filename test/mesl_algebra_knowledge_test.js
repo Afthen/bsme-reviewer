@@ -6,14 +6,14 @@ import { MESL_ALGEBRA_TOPICS } from "../src/curriculum/mesl/algebra.js";
 
 test("MESL algebra enters canonical knowledge as scoped, sourced relations", () => {
   const theory = createEngineeringKnowledgeTheory(MESL_ALGEBRA_TOPICS);
-  assert.equal(theory.models.length, 5);
-  assert.equal(theory.quantities.length, 16);
-  assert.equal(theory.relations.length, 5);
+  assert.equal(theory.models.length, 9);
+  assert.equal(theory.quantities.length, 33);
+  assert.equal(theory.relations.length, 11);
   assert.ok(theory.relations.every(relation => relation.expression.status === "parsed"));
   assert.ok(theory.relations.every(relation => relation.unresolvedLocalKeys.length === 0));
   assert.ok(theory.relations.every(relation => relation.provenance.evidenceKind === "authored"));
   assert.ok(theory.quantities.every(quantity => quantity.unitSemantics.status === "known"));
-  assert.equal(theory.constraints.length, 4);
+  assert.equal(theory.constraints.length, 11);
   assert.ok(theory.constraints.every(constraint => constraint.kind !== "opaque"));
 
   const additiveA = theory.quantities.find(quantity =>
@@ -37,7 +37,7 @@ test("MESL algebra enters canonical knowledge as scoped, sourced relations", () 
   const nonzeroDomains = theory.constraints.filter(constraint =>
     constraint.kind === "variable-domain" && constraint.domain.nonzero === true
   );
-  assert.equal(nonzeroDomains.length, 2);
+  assert.equal(nonzeroDomains.length, 4);
   const discovery = discoverEngineeringKnowledgeStructures(theory);
   assert.equal(discovery.version, 1);
   assert.equal(discovery.diagnostics.unsupportedRelationCount, 0);

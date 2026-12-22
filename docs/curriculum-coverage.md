@@ -102,6 +102,16 @@ The first authored MESL outline contains:
 Each outline has topic modules, observable learning outcomes, and objective assessment patterns. These are curriculum authoring records, not claims that generated question coverage is already validated. The professional-practice references distinguish enacted statutes, a PRC-hosted ethics document, and the 2012 Mechanical Engineering Code; clause-level code questions remain gated on the actual source text and edition.
 
 
+### MESL canonical knowledge progress — Algebra and Advanced Algebra
+
+The first two mathematical foundations now have an initial typed fact layer in `src/curriculum/mesl/algebra.ts`:
+
+- **Algebra:** additive composition, ratios/division, linear functions, quadratic equations, percentages/fractions, and linear-equation solving.
+- **Advanced Algebra:** laws of exponents, exponential growth/decay, the quadratic discriminant, and both real-root branches of the quadratic formula.
+- The models contain **33 scoped quantity occurrences, 11 parsed relations, and 11 machine-readable constraints**. Reused symbols are scoped to independent models rather than merged by name.
+- The ratio and percentage laws are solver-admitted monomial relations. The assessment regression verifies a deterministic conceptual MCQ generated from the sourced ratio relation.
+- OpenStax *Algebra and Trigonometry 2e* is attached as study provenance. This is initial fact/assessment coverage, not complete chapter/outcome coverage; further equation families, examples, misconceptions, independent numerical oracles, and learner journeys remain to be authored and validated.
+
 ### MESL mathematics study references
 
 The MESL foundation outline now links to recommended learning resources at module level. These are **study references**, not CHED curriculum authorities, PRC examination requirements, or evidence that a module is fully authored.
