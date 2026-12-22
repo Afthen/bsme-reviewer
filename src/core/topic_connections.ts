@@ -12,7 +12,7 @@ import type { PhysicalConstraint } from "./physical_constraints.js";
 import type { GeneratedProblem } from "./problem_types.js";
 import type { MasteryLookup } from "./graph_solver.js";
 import { generateProblem } from "./problem_gen.js";
-import { renderProblemStatementComposition } from "./statement_ir.js";
+import { renderProblemStatementComposition } from "./problem_statement.js";
 import type {
   StatementBlock,
   StatementComposition,
@@ -316,9 +316,9 @@ function buildCrossSubjectAdapter(
 
   const adapter = {
     id: "cross_subject_" + sourceTopicIds.join("_"),
-    title: sourceTopicIds.map((id, index) => topics[index].title || id).join(" + "),
+    title: [left.title || left.id, right.title || right.id].join(" + "),
     subject: "Cross-subject engineering",
-    noun: sourceTopicIds.map((id, index) => topics[index].title || id).join(" and ") + " system",
+    noun: [left.title || left.id, right.title || right.id].join(" and ") + " system",
     varsDb: Object.freeze(varsDb) as VariableDatabase,
     equations: Object.freeze(equations),
     solverRelations: Object.freeze(solverRelations),
