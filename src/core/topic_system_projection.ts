@@ -19,7 +19,7 @@ export interface TopicVariableMetadata {
 
 export interface TopicSystemProjection {
   readonly [key: string]: unknown;
-  readonly sys: TopicSystem;
+  readonly sys: TopicSystem | number;
   readonly _names: Readonly<Record<string, string | undefined>>;
   readonly _u: Readonly<Record<string, string>>;
 }
@@ -49,5 +49,5 @@ export function projectTopicSystem(
     names[key] = meta.nameAliases?.[0] || meta.aliases?.[0] || meta.name;
     units[key] = targetUnit;
   }
-  return { ...state, _names: names, _u: units };
+  return { ...state, _names: names, _u: units } as TopicSystemProjection;
 }

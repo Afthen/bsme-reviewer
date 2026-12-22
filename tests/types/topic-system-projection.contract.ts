@@ -6,7 +6,7 @@ const projected: TopicSystemProjection = projectTopicSystem(
   "US",
   { length: "ft" }
 );
-const system: "SI" | "US" = projected.sys;
+const system: "SI" | "US" | number = projected.sys;
 const displayUnit: string | undefined = projected._u.length;
 const displayName: string | undefined = projected._names.length;
 const displayedValue: unknown = projected.length;
