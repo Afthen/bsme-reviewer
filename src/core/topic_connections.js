@@ -285,6 +285,7 @@ export function generateCrossSubjectProblem(topics, getMastery = () => 0, option
                 crossSubject: true,
                 sourceTopicIds: Object.freeze([left.id, right.id]),
                 sourceSubjects: Object.freeze([left.subject || "General Engineering", right.subject || "General Engineering"]),
+                sourceTopicTitles: Object.freeze([left.title || left.id, right.title || right.id]),
                 connectionEvidence: Object.freeze([selectedShared])
             });
         }
