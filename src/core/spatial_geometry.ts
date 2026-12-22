@@ -89,7 +89,7 @@ export function transformSpatialGeometry(value: unknown, matrixValue: unknown, p
   const dot = a * c + b * d;
 
   if (geometry.kind === "point") {
-    return { ...geometry, position: transformPoint(matrix, geometry.position, `${path}.position`) };
+    return { ...geometry, position: transformPoint(matrix, geometry.position, `${path}.position`) } as SpatialGeometry;
   }
   if (geometry.kind === "circle") {
     if (Math.abs(xScale - yScale) > EPSILON || Math.abs(dot) > EPSILON || xScale <= EPSILON) {
@@ -103,7 +103,7 @@ export function transformSpatialGeometry(value: unknown, matrixValue: unknown, p
     if (!Number.isFinite(radius) || radius <= 0) fail(`${path}.radius`, "transformed radius must remain positive and finite");
     const center = transformPoint(matrix, geometry.center, `${path}.center`);
     checkedBounds({ x: center.x - radius, y: center.y - radius, width: radius * 2, height: radius * 2 }, path);
-    return { ...geometry, center, radius };
+    return { ...geometry, center, radius } as SpatialGeometry;
   }
   if (geometry.kind === "rectangle") {
     for (const key of ["x", "y", "width", "height"] as const) {
@@ -125,7 +125,7 @@ export function transformSpatialGeometry(value: unknown, matrixValue: unknown, p
     ].map((point, index) => transformPoint(matrix, point, `${path}.corners[${index}]`));
     if (Math.abs(b) <= EPSILON && Math.abs(c) <= EPSILON && a > 0 && d > 0) {
       const bounds = pointsBounds(corners, path);
-      return { ...geometry, x: bounds.x, y: bounds.y, width: bounds.width, height: bounds.height };
+      return { ...geometry, x: bounds.x, y: bounds.y, width: bounds.width, height: bounds.height } as SpatialGeometry;
     }
     const { x: _x, y: _y, width: _width, height: _height, ...rest } = geometry;
     return { ...rest, kind: "polygon", points: corners };
@@ -135,7 +135,7 @@ export function transformSpatialGeometry(value: unknown, matrixValue: unknown, p
       ...geometry,
       from: transformPoint(matrix, geometry.from, `${path}.from`),
       to: transformPoint(matrix, geometry.to, `${path}.to`)
-    };
+    } as SpatialGeometry;
   }
   if (geometry.kind === "polyline" || geometry.kind === "polygon") {
     const points = geometry.points;
@@ -145,7 +145,7 @@ export function transformSpatialGeometry(value: unknown, matrixValue: unknown, p
     return {
       ...geometry,
       points: points.map((point, index) => transformPoint(matrix, point, `${path}.points[${index}]`))
-    };
+    } as SpatialGeometry;
   }
   return fail(`${path}.kind`, `unsupported geometry kind [${String(geometry.kind)}]`);
 }
