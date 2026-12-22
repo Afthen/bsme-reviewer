@@ -44,7 +44,7 @@ A specific trigger regression is established by commit `62fccec5` (Dec 11, PR #5
 
 ### Commit fragmentation
 
-PR #879 reached 68 commits across 58 changed files before mainline reconciliation. Its history included small proportionality-engine adjustments, type refinements, generated-output promotion steps, and follow-up fixes. This caused avoidable commit-to-CI amplification. On 2026-12-22 the branch was rebuilt from the exact current main SHA, preserving main's versions of both overlapping files and transplanting the 56 non-conflicting implementation files as one aggregate commit. The PR now has two coherent commits: one mainline reconciliation aggregate and one test-runner/documentation batch. It has 56 changed files and GitHub reports it mergeable. Keep this cadence: one complete source + generated output + invariant test + docs/workflow write set per coherent outcome.
+PR #879's pre-reconciliation history reached a historical peak of 68 commits. That peak was reconciled, but the current branch has again accumulated **33 commits ahead of base** across **90 changed files** (base `7f79f430eb423283fc5bb20962be3f823cd70f0d`; zero commits behind at the latest comparison). The 33 commits span **1.91 hours**, with a **2.82-minute median inter-commit interval**; **9 commits** are generated-output synchronization commits. This is not the previously described two-commit aggregate state. The recent MESL Algebra increment itself took 9 commits, including 3 generated-output syncs, because project inclusion, output allowlisting/inventory, scoped symbol semantics, solver admission, and assessment testing were discovered sequentially. Do not rewrite shared history; stop repeating this pattern. The next curriculum outcome must be planned as one complete source + emitting-project + trusted-output allowlist + inventory + invariant/assessment test + docs write set, followed by one generated-output promotion.
 
 ## Test architecture target
 
@@ -81,9 +81,21 @@ Do not remove independent physical oracles, solver/domain boundaries, learner-da
 
 ## Follow-up evidence from the unified architecture branch (2026-12-22)
 
-### Commit-to-CI amplification
+### Commit-to-CI amplification — latest branch window (2026-12-22)
 
-PR #879 reached 68 commits. After opening, 20 distinct commit heads each triggered BSME Reviewer Tests, UI Quality, Browser Performance, and Statement Corpus Review wrappers: 82 workflow runs across those 20 pushes. UI/browser work was skipped on draft heads, but wrappers still ran. The draft BSME checks were targeted regression plus strict TypeScript, not the 16-shard full matrix. The original 68-commit history was collapsed into one mainline reconciliation aggregate; a second coherent test-runner/documentation batch followed. This removes the source of repeated per-commit CI churn going forward.
+The live compare reports 33 commits ahead of main. Those commits span 14:40:34–16:35:10 UTC (1.91 hours), with a 2.82-minute median interval. Nine are generated-output synchronization commits. The latest available Actions window over 14:40:34–16:36:44 UTC contained **96 workflow runs**:
+
+| Workflow | Runs | Conclusions observed |
+|---|---:|---|
+| BSME Reviewer Tests | 21 | 6 success, 10 failure, 4 action-required, 1 cancelled |
+| Sync Generated Outputs | 11 | 5 success, 4 failure, 2 skipped |
+| Publish agent ready-queue handoff | 24 | 24 success |
+| Agent task graph audit | 11 | 11 success |
+| Agent task graph audit after PR checks | 12 | 12 success |
+| Branch lifecycle audit PR | 12 | 12 success |
+| Issue-PR Bijection | 5 | 5 success |
+
+This is a bounded recent window, not the repository lifetime. The 10 failed BSME runs and 4 failed promotion runs include real compiler/test corrections and exact-head/promotion rework; action-required draft checks and cancellations are not test failures. The 24 ready-queue handoffs plus the two post-CI audit families show that workflow chaining is still a material source of automation volume. The latest branch cadence therefore contradicts the earlier claim that the reconciliation had removed commit-to-CI churn. Corrective action: finish coherent write sets before pushing, and investigate whether successful audit/ready-queue chains can be coalesced without weakening stale-head or lifecycle enforcement.
 
 ### Full-audit cost and failure quality
 
@@ -105,7 +117,7 @@ The full audit is not merely a collection of tiny source fragments: it exercised
 
 ### Promotion and issue governance
 
-Generated-output promotion now has a lightweight trusted profile for source/output synchronization. The sync workflow is being moved from temporary issue creation to an owner-authored request marker in the existing owning issue's canonical status comment. This preserves the strict one-open-issue/one-owning-PR invariant and avoids separate receipt comments.
+Generated-output promotion now uses a lightweight trusted profile for source/output synchronization and an owner-authored request marker in the existing owning issue's canonical status comment (#875). It preserves the strict one-open-issue/one-owning-PR invariant and avoids temporary issues or separate receipt comments.
 
 
 ### Draft-promotion fallback defect (verified and corrected)
@@ -139,24 +151,30 @@ The assessment core has one typed response evaluator for canonical single-choice
 
 ## Strict-TypeScript migration inventory (exact PR #879 head)
 
-The recursive Git tree at `43512d0a97d61d6e528099b6a79491a7bc4c45fc` contains:
+The recursive Git tree at `b7adfbb04bd23836695882f9f01557b9e4210977` contains:
 
-- `src/**/*.ts`: **206**
-- `src/**/*.js`: **456**
-- Same-path TypeScript/JavaScript pairs: **145**
-- JavaScript files without a same-path TypeScript source: **311**, including the two generated registry manifests (`src/topics/index.js` and `src/mcq/index.js`).
+- `src/**/*.ts`: **214**
+- `src/**/*.js`: **457**
+- Runtime TypeScript implementations with same-path JavaScript outputs: **153**
+- Type-only TypeScript modules: **4**
+- Declaration files: **57**
+- Legacy unpaired JavaScript sources: **252**
+- Vendored JavaScript: **50**
+- Generated registry manifests: **2**
 
-The 311 unpaired files are an inventory requiring classification, not a claim that all 311 are hand-authored application modules: generated manifests, data/build artifacts, and actual hand-authored runtime modules must be distinguished. Even after excluding the two generated manifests, at least **309 source-area JavaScript files lack a same-path TypeScript source**. The root `app.js` is still hand-authored JavaScript and remains a critical migration blocker. The current `tsconfig.json` has strict compiler options, but its presence does not establish repository-wide strictness while these modules are outside its checked source graph.
+The 252 unpaired sources remain to be migrated or explicitly classified; root `app.js` is still hand-authored JavaScript and remains a critical migration blocker. Strict compiler flags do not establish whole-application strictness while the remaining runtime modules are outside the emitting/checked TypeScript graph. The inventory test prevents new unpaired JavaScript from entering silently, but is a measurement and regression guard—not migration completion.
 
-The migration gate must therefore be a compiler/build invariant over the complete application source graph, not a count of TS files or a hand-curated allowlist. Generated JavaScript remains checked in for static hosting, but it must be emitted deterministically from strict TypeScript and rejected when stale. Do not bulk-rename JavaScript to TypeScript or add broad implicit-any suppressions to make the count look better.
+The migration gate remains a compiler/build invariant over the complete application source graph. Generated JavaScript remains checked in for static hosting and must be emitted deterministically from strict TypeScript and rejected when stale. Do not bulk-rename JavaScript or add broad implicit-any suppressions to make the count look better.
 
 ## Current PR #879 state
 
-- PR #879 was reconciled against current main as one aggregate implementation commit, followed by one coherent test-runner/documentation batch. It now contains **2 commits and 56 changed files**, is based on the current main SHA, and is mergeable. Continue with coherent source + emitted output + invariant test + docs batches; do not recreate micro-commit churn.
-- The structured multi-step UI is now implemented in `src/ui/structured_assessment_view.ts`, imported by the problem screen, and emitted as browser JavaScript. Its browser journey checks independent numeric fields, deterministic per-field evaluation, persisted evidence, and restoration after reload.
-- At head `467e847675b64990443de9cd2ef5bc2b5d543458`, the targeted set passed **643 tests / 0 failures** in **15.80 seconds**, strict TypeScript passed, spatial diagram visual verification passed, and trusted generated-output synchronization passed without needing another output commit. Full matrix/rest, learner-browser journeys, UI quality, and performance acceptance remain pending because the PR is draft.
+- PR #879 is open and remains **draft**. It is based on `main` at `7f79f430eb423283fc5bb20962be3f823cd70f0d`, is mergeable, and currently has **33 commits / 90 changed files**. The current head is `b7adfbb04bd23836695882f9f01557b9e4210977`.
+- The targeted regression and strict TypeScript/generated-output freshness passed at exact head in workflow-dispatch run [51111653482](https://github.com/Afthen/bsme-reviewer/actions/runs/51111653482). Matrix, REST, and full jobs were skipped by draft policy. Browser journeys, UI/accessibility, performance, statement corpus, and deployment verification remain outstanding.
+- The structured multi-step UI remains implemented in `src/ui/structured_assessment_view.ts`; its browser journey checks independent numeric fields, deterministic per-field evaluation, persisted evidence, and restoration after reload.
+- MESL Algebra now has five scoped canonical knowledge models and a deterministic conceptual-MCQ path from the ratio relation. The other nine foundations, seven MESL course entries, and four professional-practice areas remain at outline stage; no assessment coverage claim is made for them.
+- The current migration inventory is **214 TS / 457 JS / 153 paired runtime implementations / 252 unpaired legacy JS / 50 vendored JS / 2 generated manifests**. Root `app.js` remains hand-authored JavaScript.
 - The initial implementation failure was a missing `structured-multi-step` branch in the problem-provider dispatch guard. The guard was fixed; the earlier run also exposed a strict DOM math-renderer typing error, which was fixed. Keep these in the single failure/dead-end record on #875 rather than opening separate issue comments.
-- The PRC MELE TOS has now been verified directly from the official PRC PDF. The PRC FOI office explicitly confirmed on 2024-12-03 that Resolution No. 57 s. 2013 remains the ongoing MELE TOS. The source-backed scope is documented in `docs/curriculum-coverage.md`; no repository coverage percentage is claimed yet.
+- The PRC MELE TOS has been verified directly from the official PRC PDF; the PRC FOI office confirmed on 2024-12-03 that Resolution No. 57 s. 2013 remains the ongoing MELE TOS. The source-backed scope is documented in `docs/curriculum-coverage.md`; no repository coverage percentage is claimed yet.
 
 ## Failure/dead-end ledger
 
@@ -165,7 +183,7 @@ Maintain one canonical, diff-updated record in the #875 issue comment. Do not ap
 2. The draft promotion workflow omitted the `SOURCE_PATHS_JSON` environment binding; a workflow invariant now asserts its presence.
 3. The structured generation request was accepted but never dispatched to the problem provider because the provider-kind guard omitted `structured-multi-step`.
 4. The first structured UI strict-typecheck rejected an overly broad DOM KaTeX renderer option type; the adapter now declares only the supported option shape.
-5. PR #879's original 68-commit history demonstrated that repeated partial pushes are not an acceptable development cadence. It has been reconciled into one aggregate commit on current main. Do not reintroduce micro-commits.
+5. PR #879's historical 68-commit peak was reconciled, but the current branch has regressed to 33 commits ahead of base; nine are generated-output sync commits. The latest MESL Algebra outcome itself took nine commits. Do not rewrite shared history; batch the next complete curriculum outcome before pushing.
 
 ## Full-history throughput reconstruction (2026-12-22)
 
@@ -197,7 +215,7 @@ The largest workflow families in the enumerated history were BSME Reviewer Tests
 
 ### Current evidence boundary
 
-At head `467e847675b64990443de9cd2ef5bc2b5d543458`, strict TypeScript, generated-output parity, targeted regression (643/0 in 15.80s), and spatial diagram rendering passed. Full matrix/regression, actual learner-facing browser journeys, UI/accessibility, and performance checks have not yet run on a ready-for-review head. Do not mark #875 complete or merge #879 until the remaining acceptance evidence is produced and the deployed Pages artifact is checked against the exact merge.
+At head `b7adfbb04bd23836695882f9f01557b9e4210977`, strict TypeScript/generated-output freshness and targeted regression passed. Full matrix/REST, actual learner-facing browser journeys, UI/accessibility, performance, statement-corpus, and deployment checks have not yet run on a ready-for-review head. Do not mark #875 complete or merge #879 until the remaining acceptance evidence is produced and the deployed Pages artifact is checked against the exact merge.
 ### CI execution policy (2026-12-22)
 
 The user identified that CI should not repeatedly run the expensive full suite before every merge. Workflow triggers now follow a two-tier policy:
