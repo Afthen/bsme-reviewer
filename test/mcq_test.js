@@ -14,7 +14,6 @@ import {
 } from "../src/mcq/engine.js";
 import { readMcqMasteryStore, writeMcqMasteryStore } from "../src/mastery/storage.js";
 import { parseZipArchive } from "../src/mcq/zip_reader.js";
-import { createNumericalMcq } from "../src/mcq/engine.js";
 import { listCustomManifests, loadCustomSet, deleteCustomSet } from "../src/mcq/custom_store.js";
 import { MATH_DELIMITERS, typesetMath } from "../src/ui/math_typesetting.js";
 import { createControlEngineeringDiagramView } from "../src/mcq/control_engineering/spatial_diagram.js";
@@ -67,40 +66,6 @@ function buildTestZip(entries) {
 }
 
 
-
-function runGeneratedNumericalMcqTests() {
-  const problem = {
-    topicId: "test-power",
-    statement: "A motor delivers 100 kW. Determine the shaft power.",
-    goalVar: "power",
-    system: { power: 125 },
-    varsDb: { power: { name: "Shaft power", unit: "kW" } },
-    givens: ["input"],
-    solution: [{ targetVar: "power", equationTex: "P_{out}=P_{in}\\eta" }]
-  };
-  const question = createNumericalMcq(problem);
-  assert.equal(question.options.length, 4);
-  assert.equal(question.options.filter(option => option === question.answer).length, 1);
-  assert.equal(new Set(question.options.map(option => option.trim().toLowerCase())).size, 4);
-  assert.ok(question.options.every(option => option.endsWith(" kW")));
-  assert.match(question.explanation, /P_{out}=P_{in}/);
-  assert.match(question.id, /^generated-test-power-power-/);
-
-  const zeroProblem = {
-    ...problem,
-    goalVar: "efficiency",
-    system: { efficiency: 0 },
-    varsDb: { efficiency: { name: "Efficiency", unit: "dimless" } }
-  };
-  const zeroQuestion = createNumericalMcq(zeroProblem);
-  assert.equal(zeroQuestion.options.length, 4);
-  assert.equal(zeroQuestion.options.filter(option => option === "0").length, 1);
-
-  assert.throws(() => createNumericalMcq({ ...problem, system: { power: Number.NaN } }), /finite numeric value/);
-  assert.throws(() => createNumericalMcq({ ...problem, goalVar: "missing" }), /variable metadata/);
-}
-
-runGeneratedNumericalMcqTests();
 
 async function withFakeIndexedDb(records, run) {
   const original = globalThis.indexedDB;

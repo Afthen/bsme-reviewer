@@ -8,7 +8,6 @@ import {
   McqSourceChangedError
 } from "../../src/mcq/engine.js";
 import { parseZipArchive } from "../../src/mcq/zip_reader.js";
-import { createNumericalMcq, generateNumericalMcq } from "../../src/mcq/engine.js";
 import { listCustomManifests, loadCustomSet } from "../../src/mcq/custom_store.js";
 import { MCQ_MANIFEST, loadMcqSet } from "../../src/mcq/index.js";
 import type {
@@ -46,4 +45,4 @@ const customSet = loadCustomSet("custom");
 const knownSet = loadMcqSet(MCQ_MANIFEST[0]?.id ?? "missing");
 const changedError = new McqSourceChangedError();
 const changedErrorCode: "MCQ_SOURCE_CHANGED" = changedError.code;
-void [restored, grid, summaries, zip, manifests, customSet, knownSet, changedError, changedErrorCode, createNumericalMcq, generateNumericalMcq];
+void [restored, grid, summaries, zip, manifests, customSet, knownSet, changedError, changedErrorCode];

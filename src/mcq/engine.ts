@@ -635,7 +635,7 @@ export function createNumericalMcq(problem: GeneratedProblem): McqQuestion {
   return Object.freeze({
     id: `generated-${problem.topicId}-${problem.goalVar}-${numericalQuestionFingerprint(problem, target)}`,
     q: problem.statement,
-    options: Object.freeze([correct, ...distractors]),
+    options: [correct, ...distractors],
     answer: correct,
     explanation
   });
