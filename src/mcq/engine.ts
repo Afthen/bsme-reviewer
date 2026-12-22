@@ -7,6 +7,10 @@ import {
   phi, fib, MASTERY_PRIOR_MEAN, MASTERY_PRIOR_STRENGTH
 } from "../mastery/constants.js";
 import { readMcqMasteryStore, appendMcqMasteryAttempt } from "../mastery/storage.js";
+import { generateProblem } from "../core/problem_gen.js";
+import { fmtSigFig } from "../core/dimensions.js";
+import type { GeneratedProblem } from "../core/problem_types.js";
+
 import type {
   McqManifestEntry,
   McqManifestReviewSummary,
@@ -556,3 +560,92 @@ export function restoreSessionItems(packedList: readonly McqPackedQuestion[] = [
   });
 }
 
+
+
+export type NumericalMcqTopic = Parameters<typeof generateProblem>[0];
+export type NumericalMcqMastery = Parameters<typeof generateProblem>[1];
+export type NumericalMcqGenerationOptions = Parameters<typeof generateProblem>[2];
+
+function numericalOptionValue(value: number): string {
+  return fmtSigFig(value, 5, false);
+}
+
+function numericalQuestionFingerprint(problem: GeneratedProblem, target: number): string {
+  const source = JSON.stringify([
+    problem.topicId,
+    problem.goalVar,
+    problem.statement,
+    target,
+    problem.givens.map(key => [key, problem.system[key]])
+  ]);
+  let hash = 0x811c9dc5;
+  for (let index = 0; index < source.length; index++) {
+    hash ^= source.charCodeAt(index);
+    hash = Math.imul(hash, 0x01000193);
+  }
+  return (hash >>> 0).toString(36);
+}
+
+/**
+ * Project a physically validated generated problem into the ordinary MCQ
+ * question contract. The generator remains the only numerical oracle; MCQ
+ * scoring and persistence continue to use their existing independent ledger.
+ */
+export function createNumericalMcq(problem: GeneratedProblem): McqQuestion {
+  if (!problem || typeof problem !== "object" || !problem.goalVar) {
+    throw new TypeError("A generated problem with a goal variable is required.");
+  }
+  const target = problem.system[problem.goalVar];
+  if (typeof target !== "number" || !Number.isFinite(target)) {
+    throw new RangeError("The generated problem target must be a finite numeric value.");
+  }
+  const metadata = problem.varsDb[problem.goalVar];
+  if (!metadata) throw new RangeError("The generated problem target has no variable metadata.");
+
+  const unit = typeof metadata.unit === "string" && metadata.unit !== "dimless" && metadata.unit !== "ratio"
+    ? metadata.unit
+    : "";
+  const suffix = unit ? " " + unit : "";
+  const format = (value: number): string => numericalOptionValue(value) + suffix;
+  const correct = format(target);
+  const candidates = target === 0
+    ? [-1, 1, 2, -2, 5, -5]
+    : [0.5, 2, 0.1, 10, 1.5, 0.75, -1, 1.25, 0.8].map(multiplier => target * multiplier);
+  const distractors: string[] = [];
+  for (const candidate of candidates) {
+    if (!Number.isFinite(candidate) || candidate === target) continue;
+    const option = format(candidate);
+    if (option !== correct && !distractors.includes(option)) distractors.push(option);
+    if (distractors.length === 3) break;
+  }
+  if (distractors.length !== 3) {
+    throw new RangeError("Unable to construct three distinct numerical distractors for the generated target.");
+  }
+
+  const derivation = problem.solution.map((step, index) => {
+    const formula = step.equationTex || step.formula || step.baseFormula || step.principle;
+    return formula ? `${index + 1}. ${formula}` : "";
+  }).filter(Boolean);
+  const explanation = [
+    `Generated solution for ${metadata.name || problem.goalVar}:`,
+    ...derivation,
+    `Therefore, the correct value is ${correct}.`
+  ].join("\n");
+
+  return Object.freeze({
+    id: `generated-${problem.topicId}-${problem.goalVar}-${numericalQuestionFingerprint(problem, target)}`,
+    q: problem.statement,
+    options: Object.freeze([correct, ...distractors]),
+    answer: correct,
+    explanation
+  });
+}
+
+/** Generate a numerical MCQ by projecting the canonical engineering problem generator. */
+export function generateNumericalMcq(
+  topic: NumericalMcqTopic,
+  getMastery: NumericalMcqMastery = () => 0,
+  options: NumericalMcqGenerationOptions = {}
+): McqQuestion {
+  return createNumericalMcq(generateProblem(topic, getMastery, options));
+}
