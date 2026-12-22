@@ -128,6 +128,7 @@ jobs:
           NODE
           fi
           git show origin/main:.github/scripts/run-generated-output-profile.mjs > "$RUNNER_TEMP/run-generated-output-profile.mjs"
+          git show origin/main:.github/scripts/generated-output-profile-commands.mjs > "$RUNNER_TEMP/generated-output-profile-commands.mjs"
           node "$RUNNER_TEMP/run-generated-output-profile.mjs" "$PROFILE"
 
 

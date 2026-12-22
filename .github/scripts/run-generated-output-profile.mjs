@@ -1,4 +1,5 @@
 import { execFileSync, spawnSync } from "node:child_process";
+import { buildProfileCommands } from "./generated-output-profile-commands.mjs";
 
 const profile = process.argv[2];
 if (!profile || !/^[a-z0-9-]+$/.test(profile)) {
@@ -11,7 +12,7 @@ const task = trustedTasks.tasks?.[profile];
 if (!task || !Array.isArray(task.commands)) {
   throw new Error(`Unknown generated-output profile: ${profile}`);
 }
-for (const command of task.commands) {
+for (const command of buildProfileCommands(task)) {
   if (!Array.isArray(command.argv) || command.argv.length === 0) {
     throw new Error(`Invalid command definition: ${command.id}`);
   }
