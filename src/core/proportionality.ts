@@ -162,6 +162,12 @@ export const PROPORTIONALITY_TEMPLATES = Object.freeze({
     expression: "y ∝ " + first + second,
     factors: Object.freeze([{ variable: first, change: firstChange, exponent: 1 }, { variable: second, change: secondChange, exponent: 1 }])
   }),
+  powerLaw: (variable = "x", exponent = 2, change = 2): ProportionalityTemplate => Object.freeze({
+    id: "power_" + variable + "_" + formatMultiplier(exponent),
+    title: "power-law proportionality",
+    expression: "y ∝ " + variable + "^" + formatMultiplier(exponent),
+    factors: Object.freeze([{ variable, change, exponent }])
+  }),
   combined: (first = "x", second = "z", firstChange = 2, secondChange = 3): ProportionalityTemplate => Object.freeze({
     id: "combined_" + first + "_" + second, title: "combined proportionality",
     expression: "y ∝ " + first + "/" + second,

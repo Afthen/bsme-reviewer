@@ -29,6 +29,13 @@ test("joint and combined proportionality compose all variable changes", () => {
   assert.ok(Math.abs(combined.dependentMultiplier - 2 / 3) < 1e-12);
 });
 
+test("power-law templates preserve exponent sensitivity", () => {
+  const square = solveProportionality(PROPORTIONALITY_TEMPLATES.powerLaw("diameter", 2, 2), 10);
+  const inverseSquare = solveProportionality(PROPORTIONALITY_TEMPLATES.powerLaw("distance", -2, 2), 10);
+  assert.equal(square.dependentMultiplier, 4);
+  assert.equal(inverseSquare.dependentMultiplier, 0.25);
+});
+
 test("MCQ answer is derived from the same oracle as numerical problem generation", () => {
   const template = PROPORTIONALITY_TEMPLATES.combined("speed", "resistance");
   const problem = solveProportionality(template, 120);
