@@ -325,12 +325,12 @@ test("generated-output promotion reuses exact-head PR checks before dispatch fal
   assert.match(workflow, /PROMOTED_HEAD_SHA:/);
   assert.match(workflow, /\.event == "pull_request"/);
   assert.match(workflow, /\.event == "workflow_dispatch"/);
-  assert.match(workflow, /if \\[\\[ -z "\\$run_id" \\]\\]; then/);
-  assert.match(workflow, /gh workflow run tests\\.yml --ref "\\$TARGET_BRANCH" -f test_files=/);
-  assert.match(workflow, /gh workflow run ui-quality\\.yml --ref "\\$TARGET_BRANCH"/);
-  assert.match(workflow, /gh workflow run browser-performance\\.yml --ref "\\$TARGET_BRANCH"/);
-  assert.match(workflow, /gh run watch "\\$run_id" --exit-status/);
-  assert.match(workflow, /\\$PROMOTED_HEAD_SHA\\|success/);
+  assert.match(workflow, /if \[\[ -z "\$run_id" \]\]; then/);
+  assert.match(workflow, /gh workflow run tests\.yml --ref "\$TARGET_BRANCH" -f test_files=/);
+  assert.match(workflow, /gh workflow run ui-quality\.yml --ref "\$TARGET_BRANCH"/);
+  assert.match(workflow, /gh workflow run browser-performance\.yml --ref "\$TARGET_BRANCH"/);
+  assert.match(workflow, /gh run watch "\$run_id" --exit-status/);
+  assert.match(workflow, /\$PROMOTED_HEAD_SHA\|success/);
 });
 
 test("pull-request and standalone promotion CI runs do not cancel each other", () => {
