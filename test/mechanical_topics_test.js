@@ -2675,3 +2675,136 @@ test("Shigley square-thread self-locking margin changes sign at mu = tan(lambda)
   assert.ok(evaluateTopicRelation(topic, "eq_thread_power_locking_margin", state) < 0,
     "friction below tan(lambda) is overhauling");
 });
+
+test("Shigley round-wire helical spring oracle covers Wahl factors, stress, deflection, rate, energy, and end lengths", async () => {
+  const topic = await loadTopic("springs_helical_coil");
+  // Budynas & Nisbett, Shigley's Mechanical Engineering Design, 10th ed. (2015),
+  // Ch. 10 §§10-1–10-4, printed pp. 510–513, Eqs. (10-1)–(10-9), Table 10-1.
+  // C = D/d; preferred C range 4–12; Wahl/Bergsträsser factors correct
+  // direct shear and curvature; Eq. (10-8) includes a small direct-shear
+  // deflection term and Eq. (10-9) is the close-coiled approximation.
+  // The fixture uses squared-and-ground ends (two inactive end coils).
+  const makeState = (sys) => {
+    const si = sys === "SI";
+    const d_w = si ? 10 : convertUnitValue(10, "mm", "in");
+    const D_m = si ? 80 : convertUnitValue(80, "mm", "in");
+    const G = si ? 80 : convertUnitValue(80, "GPa", "psi");
+    const F = si ? 500 : convertUnitValue(500, "N", "lb");
+    const p = si ? 25 : convertUnitValue(25, "mm", "in");
+    const F_1 = si ? 300 : convertUnitValue(300, "N", "lb");
+    const F_2 = si ? 600 : convertUnitValue(600, "N", "lb");
+    const delta_1 = si ? 15.36 : convertUnitValue(15.36, "mm", "in");
+    const delta_2 = si ? 30.72 : convertUnitValue(30.72, "mm", "in");
+    const dF = F_2 - F_1;
+    const ddelta = delta_2 - delta_1;
+    return {
+      d_w, D_m, G, F, p, C: D_m / d_w, n_e: 10, n_dead: 2, k_end: 2,
+      F_1, F_2, dF, delta_1, delta_2, ddelta,
+      _u: {
+        d_w: si ? "mm" : "in", D_m: si ? "mm" : "in",
+        G: si ? "GPa" : "psi", F: si ? "N" : "lb",
+        p: si ? "mm" : "in", C: "dimless", n_e: "dimless",
+        n_dead: "dimless", k_end: "dimless",
+        F_1: si ? "N" : "lb", F_2: si ? "N" : "lb",
+        dF: si ? "N" : "lb",
+        delta_1: si ? "mm" : "in", delta_2: si ? "mm" : "in",
+        ddelta: si ? "mm" : "in"
+      }
+    };
+  };
+  const expectedBySystem = {};
+  for (const sys of ["SI", "US"]) {
+    const state = makeState(sys);
+    const C = state.D_m / state.d_w;
+    const K_w = (4 * C - 1) / (4 * C - 4) + 0.615 / C;
+    const K_b = (4 * C + 2) / (4 * C - 3);
+    const K_s = 1 + 1 / (2 * C);
+    const K_c = K_b / K_s;
+    const G_base = sys === "SI" ? convertUnitValue(state.G, "GPa", "MPa") : state.G;
+    state.K_w = K_w;
+    state.K_b = K_b;
+    state.K_s = K_s;
+    state._u.K_w = "dimless";
+    state._u.K_b = "dimless";
+    state._u.K_s = "dimless";
+    const deltaApprox = 8 * state.F * state.D_m ** 3 * state.n_e /
+      (G_base * state.d_w ** 4);
+    const deltaWithDirectShear = deltaApprox * (1 + 1 / (2 * C ** 2));
+    const springRate = state.F / deltaApprox;
+    const shearStressWahl = 8 * K_w * state.F * state.D_m /
+      (Math.PI * state.d_w ** 3);
+    const shearStressBergstrasser = 8 * K_b * state.F * state.D_m /
+      (Math.PI * state.d_w ** 3);
+    const solidLength = (state.n_e + state.k_end) * state.d_w;
+    const freeLength = state.n_e * state.p + state.k_end * state.d_w;
+    const wireLengthCloseCoiled = Math.PI * state.D_m * state.n_e;
+    const wireLengthHelical = state.n_e * Math.hypot(Math.PI * state.D_m, state.p);
+    const energy = sys === "SI" ? 0.5 * state.F * deltaApprox / 1000 : 0.5 * state.F * deltaApprox;
+    assert.ok(C >= 4 && C <= 12, sys + " spring index is within Shigley's preferred range");
+    close(K_w, (4 * C - 1) / (4 * C - 4) + 0.615 / C, sys + " Wahl factor");
+    close(K_b, (4 * C + 2) / (4 * C - 3), sys + " Bergstrasser factor");
+    close(K_s, 1 + 1 / (2 * C), sys + " direct-shear factor");
+    close(K_c, K_b / K_s, sys + " curvature correction");
+    assert.ok(Math.abs(shearStressWahl - shearStressBergstrasser) / shearStressBergstrasser < 0.02,
+      sys + " Wahl and Bergstrasser stress corrections remain close but distinct");
+    assert.ok(Math.abs(wireLengthHelical - wireLengthCloseCoiled) / wireLengthHelical < 0.01,
+      sys + " close-coiled wire-length approximation error is bounded for this low-pitch fixture");
+
+    close(evaluateTopicRelation(topic, "eq_spring_index", state), C, sys + " compiled spring index");
+    close(evaluateTopicRelation(topic, "eq_spring_wahl_factor", state), K_w, sys + " compiled Wahl factor");
+    close(evaluateTopicRelation(topic, "eq_spring_bergstrasser", state), K_b, sys + " compiled Bergstrasser factor");
+    close(evaluateTopicRelation(topic, "eq_spring_direct_shear", state), K_s, sys + " compiled direct-shear factor");
+    close(evaluateTopicRelation(topic, "eq_spring_curvature_factor", state), K_w / K_s,
+      sys + " compiled Wahl-based curvature factor");
+    close(evaluateTopicRelation(topic, "eq_spring_stress_dm", state),
+      sys === "SI" ? shearStressWahl : convertUnitValue(shearStressWahl, "psi", "MPa"),
+      sys + " compiled corrected shear stress in canonical MPa");
+    close(evaluateTopicRelation(topic, "eq_spring_deflection_dm", state),
+      sys === "SI" ? deltaApprox : convertUnitValue(deltaApprox, "in", "mm"),
+      sys + " compiled close-coiled deflection in canonical mm");
+    close(evaluateTopicRelation(topic, "eq_spring_rate_increment", state),
+      sys === "SI" ? state.dF / state.ddelta : convertUnitValue(state.dF / state.ddelta, "lb/in", "N/mm"),
+      sys + " incremental spring rate in canonical N/mm");
+    close(evaluateTopicRelation(topic, "eq_spring_solid_length", state),
+      sys === "SI" ? solidLength : convertUnitValue(solidLength, "in", "mm"),
+      sys + " squared-and-ground solid length in canonical mm");
+    close(evaluateTopicRelation(topic, "eq_spring_free_length_pitch", state),
+      sys === "SI" ? freeLength : convertUnitValue(freeLength, "in", "mm"),
+      sys + " free length from pitch in canonical mm");
+    close(state.dF / state.ddelta, springRate, sys + " multi-load rate consistency");
+    close(energy, sys === "SI" ? 0.5 * state.F * deltaApprox / 1000 : 0.5 * state.F * deltaApprox, sys + " elastic strain energy");
+    assert.ok(Math.abs(deltaWithDirectShear - deltaApprox) / deltaApprox < 0.01,
+      sys + " source Eq. (10-8) direct-shear correction is small but explicitly omitted by the simplified topic relation");
+
+    expectedBySystem[sys] = {
+      C, K_w, K_b, K_s, K_c, shearStressWahl,
+      deltaApprox, springRate, solidLength, freeLength, wireLengthCloseCoiled, energy
+    };
+  }
+  const si = expectedBySystem.SI;
+  const us = expectedBySystem.US;
+  close(convertUnitValue(us.shearStressWahl, "psi", "MPa"), si.shearStressWahl,
+    "same-state SI/US Wahl-corrected shear stress");
+  close(convertUnitValue(us.deltaApprox, "in", "mm"), si.deltaApprox,
+    "same-state SI/US deflection");
+  close(convertUnitValue(us.springRate, "lb/in", "N/mm"), si.springRate,
+    "same-state SI/US spring rate");
+  close(convertUnitValue(us.solidLength, "in", "mm"), si.solidLength,
+    "same-state SI/US solid length");
+  close(convertUnitValue(us.freeLength, "in", "mm"), si.freeLength,
+    "same-state SI/US free length");
+  close(convertUnitValue(us.energy, "in-lb", "J"), si.energy,
+    "same-state SI/US elastic energy");
+});
+
+test("helical coil spring fixture declares the close-coiled, static round-wire scope instead of implying omitted design checks", async () => {
+  const topic = await loadTopic("springs_helical_coil");
+  assert.equal(topic.noun, "helical coil spring (round wire)");
+  assert.ok(topic.solverRelations.some(relation => relation.id === "eq_spring_wire_length"));
+  assert.ok(topic.solverRelations.some(relation => relation.id === "eq_spring_wahl_factor"));
+  assert.ok(topic.solverRelations.some(relation => relation.id === "eq_spring_deflection_dm"));
+  for (const omitted of ["buckling_load", "critical_frequency", "fatigue_safety_factor", "coil_clash_margin"]) {
+    assert.equal(Object.hasOwn(topic.varsDb, omitted), false,
+      omitted + " is outside the current static close-coiled teaching model");
+  }
+});
