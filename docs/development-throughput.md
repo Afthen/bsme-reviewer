@@ -44,7 +44,7 @@ A specific trigger regression is established by commit `62fccec5` (Dec 11, PR #5
 
 ### Commit fragmentation
 
-PR #879's pre-reconciliation history reached a historical peak of 68 commits. That peak was reconciled, but the current branch has again accumulated **33 commits ahead of base** across **90 changed files** (base `7f79f430eb423283fc5bb20962be3f823cd70f0d`; zero commits behind at the latest comparison). The 33 commits span **1.91 hours**, with a **2.82-minute median inter-commit interval**; **9 commits** are generated-output synchronization commits. This is not the previously described two-commit aggregate state. The recent MESL Algebra increment itself took 9 commits, including 3 generated-output syncs, because project inclusion, output allowlisting/inventory, scoped symbol semantics, solver admission, and assessment testing were discovered sequentially. Do not rewrite shared history; stop repeating this pattern. The next curriculum outcome must be planned as one complete source + emitting-project + trusted-output allowlist + inventory + invariant/assessment test + docs write set, followed by one generated-output promotion.
+PR #879's pre-reconciliation history reached a historical peak of 68 commits. That peak was reconciled, but the current branch has again accumulated **35 commits ahead of base** across **90 changed files** (base `7f79f430eb423283fc5bb20962be3f823cd70f0d`; zero commits behind at the latest comparison). The 35 commits span **1.99 hours**, with a **2.82-minute median inter-commit interval**; **9 commits** are generated-output synchronization commits. This is not the previously described two-commit aggregate state. The recent MESL Algebra increment itself took 9 commits, including 3 generated-output syncs, because project inclusion, output allowlisting/inventory, scoped symbol semantics, solver admission, and assessment testing were discovered sequentially. Do not rewrite shared history; stop repeating this pattern. The next curriculum outcome must be planned as one complete source + emitting-project + trusted-output allowlist + inventory + invariant/assessment test + docs write set, followed by one generated-output promotion.
 
 ## Test architecture target
 
@@ -83,7 +83,7 @@ Do not remove independent physical oracles, solver/domain boundaries, learner-da
 
 ### Commit-to-CI amplification — latest branch window (2026-12-22)
 
-The live compare reports 33 commits ahead of main. Those commits span 14:40:34–16:35:10 UTC (1.91 hours), with a 2.82-minute median interval. Nine are generated-output synchronization commits. The latest available Actions window over 14:40:34–16:36:44 UTC contained **96 workflow runs**:
+The live compare reports 35 commits ahead of main. Those commits span 14:40:34–16:39:53 UTC (1.99 hours), with a 2.82-minute median interval. Nine are generated-output synchronization commits. The latest available Actions window over 14:40:34–16:36:44 UTC contained **96 workflow runs**:
 
 | Workflow | Runs | Conclusions observed |
 |---|---:|---|
@@ -167,7 +167,7 @@ The migration gate remains a compiler/build invariant over the complete applicat
 
 ## Current PR #879 state
 
-- PR #879 is open and remains **draft**. It is based on `main` at `7f79f430eb423283fc5bb20962be3f823cd70f0d`, is mergeable, and currently has **33 commits / 90 changed files**. The current head is `b7adfbb04bd23836695882f9f01557b9e4210977`.
+- PR #879 is open and remains **draft**. It is based on `main` at `7f79f430eb423283fc5bb20962be3f823cd70f0d`, is mergeable, and currently has **35 commits / 90 changed files**. The current head is `d100c0d439e6c356babe69ca75b72f106d153b50`.
 - The targeted regression and strict TypeScript/generated-output freshness passed at exact head in workflow-dispatch run [51111653482](https://github.com/Afthen/bsme-reviewer/actions/runs/51111653482). Matrix, REST, and full jobs were skipped by draft policy. Browser journeys, UI/accessibility, performance, statement corpus, and deployment verification remain outstanding.
 - The structured multi-step UI remains implemented in `src/ui/structured_assessment_view.ts`; its browser journey checks independent numeric fields, deterministic per-field evaluation, persisted evidence, and restoration after reload.
 - MESL Algebra now has five scoped canonical knowledge models and a deterministic conceptual-MCQ path from the ratio relation. The other nine foundations, seven MESL course entries, and four professional-practice areas remain at outline stage; no assessment coverage claim is made for them.
@@ -214,7 +214,7 @@ The largest workflow families in the enumerated history were BSME Reviewer Tests
 
 ### Current evidence boundary
 
-At head `b7adfbb04bd23836695882f9f01557b9e4210977`, strict TypeScript/generated-output freshness and targeted regression passed. Full matrix/REST, actual learner-facing browser journeys, UI/accessibility, performance, statement-corpus, and deployment checks have not yet run on a ready-for-review head. Do not mark #875 complete or merge #879 until the remaining acceptance evidence is produced and the deployed Pages artifact is checked against the exact merge.
+At code head `b7adfbb04bd23836695882f9f01557b9e4210977`, strict TypeScript/generated-output freshness and targeted regression passed; two later commits only corrected this evidence document. Exact-head verification of the docs-only successor is still required. Full matrix/REST, actual learner-facing browser journeys, UI/accessibility, performance, statement-corpus, and deployment checks have not yet run on a ready-for-review head. Do not mark #875 complete or merge #879 until the remaining acceptance evidence is produced and the deployed Pages artifact is checked against the exact merge.
 ### CI execution policy (2026-12-22)
 
 The user identified that CI should not repeatedly run the expensive full suite before every merge. Workflow triggers now follow a two-tier policy:
