@@ -8,7 +8,7 @@
 import { generateProblem } from "./problem_gen.js";
 import { generateCrossSubjectProblem } from "./topic_connections.js";
 import { pickWeakestTopic } from "./topic_mix.js";
-import type { MasteryLookup } from "../mastery/types.js";
+import type { MasteryLookup } from "./graph_solver.js";
 import type { GeneratedProblem, ProblemTopic } from "./problem_types.js";
 import type {
   TopicSelectionManifestEntry,
