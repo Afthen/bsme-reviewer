@@ -1,12 +1,25 @@
 # BSME Reviewer
 
-A browser-based study tool for engineering problem solving and multiple-choice review.
+A browser-based engineering learning system built around one unified, typed knowledge-to-assessment engine.
 
-The project has two independent learning engines coordinated by a unified Study experience:
+## Unified question architecture
 
-- **Generated Problems** — multi-step engineering problems built from topic equation inventories, shared algebra and unit engines, and independent numerical ground truth.
-- **Multiple-Choice Review** — repository question banks with separate study and exam workflows. Previously imported local banks remain available to existing users, but new bank uploads are no longer exposed in the student interface.
-- **Study activities** — independently multi-selectable modes orchestrated by one immutable, finite question queue. A deterministic round-robin planner allocates the session-wide question quota across eligible activity/topic/bank lanes; each generated problem, equation-identification task, unit-conversion prompt, and MCQ item counts as one learner-facing question. MCQ bank identities remain bank-scoped, and each activity retains its own engine, scoring, and mastery ledger.
+The active architectural migration and acceptance contract is tracked in [#875](https://github.com/Afthen/bsme-reviewer/issues/875). This README defines the intended direction; subsystem documents and implementation are being reconciled against it.
+
+**Generated Problems and MCQ Review are first-class assessment modes of one engineering-question system, not separate content engines.** The system discovers engineering knowledge and constructs assessable questions from shared typed domain models. Numerical problems, conceptual MCQs, word problems, proportionality questions, multi-step scenarios, and cross-subject assessments use the same canonical concepts, relations, constraints, validation, provenance, and solution evidence. Their presentation, response interaction, scoring policy, and mastery evidence may differ; their underlying engineering truth must not be duplicated.
+
+The architecture is compiler-oriented and TypeScript-first:
+
+- **Canonical source:** strict TypeScript defines domain concepts, quantities, relations, constraints, derivations, assessment contracts, and runtime services. Hand-authored JavaScript is not an application source of truth.
+- **Generated JavaScript:** browser-executable JavaScript is deterministic compiler output from TypeScript. Generated files are never edited manually; the checked-in/runtime-consumed output must be reproducible and verified against its TypeScript source.
+- **Discovered knowledge:** topic relationships, cross-topic connections, prerequisite paths, and multi-resolution knowledge/assessment DAGs are derived from canonical typed facts and constraints at runtime. Curated metadata may seed or constrain discovery, but manually maintained graph edges and duplicated topic maps are not authoritative.
+- **One question model:** a common typed question representation supports conceptual, qualitative, proportional, numerical, and scenario-based items. Response formats (MCQ, numeric entry, symbolic/structured response, and other supported interactions) are adapters over that representation.
+- **One physical truth pipeline:** generated problems and numerical MCQs share dimensional admission, quantity-kind validation, domain constraints, equation/relation selection, independent ground truth, and explainable solution paths. Distractors are generated from explicit misconception/error models and must never compromise the unique correct answer.
+- **First-class assessment modes:** MCQ and free-response remain independently configurable learner experiences with appropriate scoring, feedback, persistence, and mastery semantics. Shared knowledge does not imply that unlike evidence or denominators are blindly merged.
+- **Runtime composition:** the system can discover meaningful cross-subject relations and compose new problem premises and question variants without requiring a manually authored bank or graph for every combination. Discovery must be bounded, deterministic where required, explainable, provenance-bearing, and fail closed when evidence is insufficient.
+
+The migration is architectural, not a compatibility exercise. When an old boundary or duplicated representation conflicts with the unified model, replace it rather than preserving it indefinitely. Existing learner data must be handled through an explicit, tested migration policy; it must not dictate the new domain architecture.
+
 
 The application uses native browser ES modules. It is a local browser application; generated-problem progress is stored in `localStorage`. Previously imported MCQ banks remain on-device in `IndexedDB` for existing users; the student interface no longer offers bank uploads. Learner records are not uploaded to the KaTeX asset CDN. The three version-pinned KaTeX 0.19.1 assets use verified SRI, but their requests still disclose ordinary network metadata such as IP address and request timing to jsDelivr. If the CDN is unavailable, math is shown as literal TeX source; this is not full offline rendering.
 
@@ -20,7 +33,7 @@ The application uses native browser ES modules. It is a local browser applicatio
 | [Agent Workspace](docs/agent-workspace.md) | Exact-SHA ephemeral execution, registered task profiles, bounded requests, checkpoints, artifacts, and Level 0 fallback. |
 | [Agent Events](docs/agent-events.md) | Source-native event identity, versioned metadata, commit correlation, and audit boundaries. |
 | [Agent Responsibility Matrix](docs/agentic-responsibility-matrix.md) | Agent/system responsibility boundaries, enforcement paths, and verified adoption status. |
-| [Architecture](docs/architecture.md) | The two learning engines, Study orchestration, generated-problem pipeline, topic taxonomy, and persistence boundaries. |
+| [Architecture](docs/architecture.md) | Unified engineering knowledge and question generation, runtime discovery, assessment modes, TypeScript compilation, and persistence boundaries. |
 | [Local Data and Privacy](docs/local-data-and-privacy.md) | Browser storage inventory, portable mastery export/import scope, retention, deletion, and external asset privacy boundary. |
 | [Spatial Models](docs/spatial-models.md) | Physical 2D scene models, constraints, proportional projection, topic adapters, and visual verification. |
 | [Spatial Composition](docs/spatial-composition.md) | Renderer-independent recursive component definitions, parameterized instances, local frames, typed ports, connections, and validation boundaries. |
@@ -35,7 +48,7 @@ The application uses native browser ES modules. It is a local browser applicatio
 | [Mastery](docs/mastery.md) | Formula evidence, material-weighted aggregation, problem selection, and practice exposure. |
 | [Learning Design](docs/learning-design.md) | Normative pedagogical requirements: outcomes, retrieval, diagnosis, scaffolding, interleaving, conceptual learning, cross-domain knowledge, notation, analytics, validation, and accessibility. |
 | [Constant Classification](docs/constant-classification.md) | Scientific parameter classes, goal eligibility, and sampled physical values. |
-| [Multiple-Choice Review](docs/multiple-choice.md) | MCQ bank layout, imports, persistence, and separation from generated-problem mastery. |
+| [Multiple-Choice Review](docs/multiple-choice.md) | MCQ as a first-class response/assessment mode, bank import transition, distractor models, and assessment evidence. |
 
 ## Local static run
 
@@ -67,11 +80,11 @@ Interactive unit conversion uses an in-place dial over the fraction slot being e
 - Keep generated-problem ground truth independent of the solver.
 - Keep engineering diagrams derived from validated spatial models; SVG is a rendering output, never the physical source of truth.
 - Preserve planar proportions and topology; reject underdetermined or contradictory geometry rather than inventing plausible-looking coordinates.
-- Keep MCQ question-bank mastery and unit-conversion mastery separate from generated-problem formula mastery. Project every bank's denominator and ledger evidence independently of current selection; an unattempted populated bank is "Not assessed", not observed 0% mastery, and checkbox selection never changes the low-to-high mastery order.
+- Keep assessment evidence semantically typed. Shared question generation does not authorize merging unlike scoring denominators or mastery evidence; retain independent projections where their measurement semantics differ.
 - Keep internal activity-progress orchestration thin; visible Study Modes remain independent multi-select controls, while one bottom-of-launcher CTA creates a finite session over all selected modes and curriculum scope. The queue is orchestration only and never merges the engines or evidence ledgers.
 - Keep the Study/Test launch preference separate from selected Study activity types and Curriculum scope. Test presentation filters to selected Problem Generation and MCQ Review without clearing hidden activity selections.
 - Keep one session-level question-count preference independent of selected activity modes and curriculum scope. Study is untimed. Test alone has an optional whole-session deadline; zero disables it. Active session plans snapshot the quota, queue, and deadline so later launcher changes cannot mutate in-progress work.
-- Keep Study Modes selection independent from curriculum content selection; persist each state under its own owner. One typed curriculum projection displays generated-problem topic leaves and MCQ-bank leaves together, while their registries, IDs, and mastery ledgers remain separate. Modes are independent and can be selected together in user-defined order.
+- Keep Study Modes selection independent from curriculum scope. One discovered curriculum/knowledge projection can expose all eligible assessment modes without requiring parallel topic and bank taxonomies.
 - Enforce knowledge-state isolation with allow-listed exercise projections and unique visible prerequisite-chain inference; keep equation-identification candidates selectable and assess only after learner commitment. Reuse a problem snapshot only when a recipe explicitly declares a shared scenario bundle.
 - Preserve learner decision ownership: do not reveal the intended answer by disabling alternatives before the learner commits; assess explicit reasoning-bearing choices and give diagnostic feedback. Rejection feedback must not disclose the correct output variable or next equation; distinct equation/output hypotheses are separate evidence, while identical retries are idempotent.
 - Isolate learner knowledge from ground truth: learner-facing derivations and tools may use only givens and demonstrated answers; the unit converter always starts at 1 and cannot receive a hidden problem answer.

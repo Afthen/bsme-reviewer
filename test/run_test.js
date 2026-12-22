@@ -1732,7 +1732,7 @@ describe("Hierarchical & Recursive Display Floor Pipeline", () => {
 
 describe("MCQ Mode, Registry, Adaptive Grid & ZIP Unpacker", () => {
   test("Verify MCQ set registry, option sampling, adaptive grid, and ZIP unpacking", async () => {
-    await runMcqTests(TOPICS);
+    await runMcqTests();
   });
 });
 

@@ -10,7 +10,8 @@ import { MCQ_MANIFEST, loadMcqSet } from "../src/mcq/index.js";
 import {
   buildSessionItems, restoreSessionItems, McqSourceChangedError, classifyOptionsGrid, getQuestionMastery,
   recordQuestionAttempt, getSetMastery, getSetStats,
-  getSetsReviewSummary, getMcqManifestReviewSummary, selectBatch
+  getSetsReviewSummary, getMcqManifestReviewSummary, selectBatch,
+  createNumericalMcq, generateNumericalMcq
 } from "../src/mcq/engine.js";
 import { readMcqMasteryStore, writeMcqMasteryStore } from "../src/mastery/storage.js";
 import { parseZipArchive } from "../src/mcq/zip_reader.js";
