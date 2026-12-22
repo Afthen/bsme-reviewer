@@ -7,7 +7,7 @@ import {
   generateCrossSubjectProblem
 } from "../src/core/topic_connections.js";
 
-function topic(id, subject, varsDb, equations, system = {}) {
+function topic(id, subject, varsDb, equations, system = {}, sampledParameters = Object.keys(system)) {
   return {
     id,
     title: id.replaceAll("_", " "),
@@ -15,7 +15,7 @@ function topic(id, subject, varsDb, equations, system = {}) {
     varsDb,
     equations,
     solverRelations: equations,
-    createSystem: ({ sys }) => ({ ...system, sys, _u: Object.fromEntries(
+    createSystem: ({ sys }) => ({ ...system, sys, _sampledParameters: new Set(sampledParameters), _u: Object.fromEntries(
       Object.entries(varsDb).map(([key, meta]) => [key, meta.unit])
     ) })
   };
@@ -121,7 +121,7 @@ test("generates one solved problem whose selected path crosses both subject rela
     baseFormula: "power = torque * speed",
     nodes: ["power", "torque", "speed"],
     solverCapable: true
-  }], { power: 6, torque: 3, speed: 2 });
+  }], { power: 6, torque: 3, speed: 2 }, ["torque", "speed"]);
   const plant = topic("plant", "Powerplant Design", {
     power: { name: "Power supplied to plant", dimension: "Dimensionless", unit: "ratio", goalEligibility: "never", snap: false },
     efficiency: { name: "Plant efficiency", dimension: "Dimensionless", unit: "ratio", goalEligibility: "never", snap: false },
@@ -133,7 +133,7 @@ test("generates one solved problem whose selected path crosses both subject rela
     baseFormula: "outputPower = power * efficiency",
     nodes: ["outputPower", "power", "efficiency"],
     solverCapable: true
-  }], { power: 6, efficiency: 0.5, outputPower: 3 });
+  }], { power: 6, efficiency: 0.5, outputPower: 3 }, ["efficiency"]);
 
   const selection = generateSelectedProblem(
     [drive, plant],
