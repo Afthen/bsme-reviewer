@@ -129,7 +129,7 @@ The profile—not the request—owns the command list, timeout, output paths, ev
 - Dispatch acceptance is not execution success. Execution success is not patch acceptance. Verify request/result/checkpoint correlation, artifact manifest digests, actual file inventory, and the returned patch independently.
 - A continuation is a new bounded execution against an exact source SHA. It must reference the prior execution and exact checkpoint digest; the checkpoint preserves recovery evidence but does not resume reasoning or create a persistent runner.
 - Before accepting a write-bearing patch, select a profile at least as strong as the changed paths require. Repository/tooling changes require repository checks; application behavior requires full verification; UI/runtime changes require full UI verification where that profile is available. Read-only governance checks must never be used to publish source changes.
-- If Actions is unavailable, rate-limited, or cannot safely perform the next operation, switch to Level 0 read-only inspection and continue analysis, diagnosis, architecture review, and patch design. Do not repeat an unchanged failed dispatch or claim unperformed execution.
+- If Actions is unavailable, rate-limited, or cannot safely perform the next operation, switch to Level 0 write-capable GitHub-native execution. Continue authorized source/documentation edits, feature-branch commits, issue/PR maintenance, and ordinary PR workflows through the available APIs; trigger and inspect normal CI where available. If local shell/browser execution is unavailable, isolate that capability rather than downgrading all of Level 0 to read-only. Do not repeat an unchanged failed dispatch or claim unperformed execution.
 
 
 ## Cache permissions
