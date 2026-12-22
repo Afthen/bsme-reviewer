@@ -137,7 +137,7 @@ The workspace has no Actions write permission. npm and Playwright caches are the
 The owner-triggered `[SYNC GENERATED OUTPUTS]` workflow supports two request forms:
 
 - **Legacy profile-only:** provide `targetBranch`, `expectedHeadSha`, and a trusted `profile`. The workflow uses that profile's pre-registered `outputPaths`.
-- **Source-derived:** use any trusted profile that runs `npm run build:types` and provide `sourcePaths` instead of `outputPaths`. Each path must be a regular `src/**/*.ts` implementation file included in an emitting TypeScript build project. The workflow combines each derived sibling `.js` output with that profile's fixed, trusted `outputPaths`; request data cannot replace or widen the profile allowlist.
+- **Source-derived:** use the trusted `typescript-focused` profile and provide `sourcePaths` instead of `outputPaths`. Each path must be a regular `src/**/*.ts` implementation file included in an emitting TypeScript build project. The workflow derives its sibling `.js` output path and rejects any generated diff outside that exact set.
 
 Example request:
 
@@ -145,7 +145,7 @@ Example request:
 {
   "targetBranch": "migration/example-typescript-slice",
   "expectedHeadSha": "0123456789abcdef0123456789abcdef01234567",
-  "profile": "full-verification",
+  "profile": "typescript-focused",
   "sourcePaths": [
     "src/topics/example/index.ts",
     "src/topics/example/system.ts"
@@ -153,4 +153,4 @@ Example request:
 }
 ```
 
-The physical-domain TypeScript project includes all topic modules under `src/topics/**/*.ts`, so new topics need no per-file compiler-config edits. The workflow still checks out the exact requested branch head, validates sources against emitting TypeScript projects, runs the trusted compiler profile, requires the changed JavaScript set to equal the combined trusted-and-derived output set exactly, and commits only compiler-produced siblings. Existing profile-only requests remain compatible.
+This removes the need to merge a separate trusted-main output allowlist before every new TypeScript slice. The workflow still checks out the exact requested branch head, validates sources against the emitting TypeScript projects, runs the trusted compiler profile, requires the changed JavaScript set to equal the derived outputs exactly, and commits only compiler-produced siblings. Existing profile-only requests remain compatible.
