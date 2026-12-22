@@ -263,12 +263,12 @@ test("source-derived workflow heredoc terminator survives YAML block indentation
 });
 
 
-test("generated-output promotions serialize on one shared branch-mutation queue", () => {
+test("generated-output promotions serialize per issue without blocking independent outcomes", () => {
   const workflow = fs.readFileSync(
     process.env.TRUSTED_SYNC_WORKFLOW_PATH || path.join(process.cwd(), ".github/workflows/sync-generated-outputs.yml"),
     "utf8"
   );
-  assert.match(workflow, /^  group: generated-output-sync$/m);
+  assert.match(workflow, /^  group: generated-output-sync-\\$\\{\\{ github\\.event\\.issue\\.number \\}\\}$/m);
   assert.match(workflow, /^  cancel-in-progress: false$/m);
 });
 
