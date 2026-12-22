@@ -436,6 +436,10 @@ describe("CI changed-path existence semantics", () => {
     assert.ok(workflow.includes("node scripts/filter_existing_changed_paths.js"));
     assert.ok(workflow.includes('done < "$changed_paths_file"'));
     assert.ok(workflow.includes("while IFS= read -r -d '' file"));
+    assert.ok(workflow.includes("BASE_SHA: ${{ github.event.pull_request.base.sha }}"));
+    assert.ok(workflow.includes('git fetch --no-tags origin "$BASE_SHA"'));
+    assert.ok(workflow.includes('git merge-base "$BASE_SHA" HEAD'));
+    assert.ok(workflow.includes("exact pull-request base SHA"));
   });
 });
 
