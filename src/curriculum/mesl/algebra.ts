@@ -1,10 +1,9 @@
 /**
  * MESL mathematical-foundation knowledge: Algebra.
  *
- * This is canonical, typed fact input for runtime engineering-knowledge
- * discovery, not a duplicate lesson outline or a manually authored graph.
- * The accompanying curriculum catalog remains the source for study sequencing
- * and course grouping; relationships here come only from equations and domains.
+ * Canonical typed fact inputs for runtime knowledge discovery. Each relation
+ * gets its own model scope so a reused symbol (for example, "a") cannot
+ * silently merge an addend with a polynomial coefficient.
  */
 import { DIMENSIONS } from "../../core/dimensions.js";
 import type { KnowledgeTopicInput } from "../../core/engineering_theory.js";
@@ -14,88 +13,124 @@ const OPENSTAX_ALGEBRA = Object.freeze({
   url: "https://openstax.org/details/books/algebra-and-trigonometry-2e"
 });
 
-const DIMENSIONLESS = Object.freeze({
-  dimension: DIMENSIONS.DIMENSIONLESS,
-  unit: "dimless",
-  engineeringConceptId: "mathematics.real-scalar",
-  semanticRole: "real-scalar",
-  provenance: OPENSTAX_ALGEBRA
-});
+function scalar(name: string, symbol: string, aliases: readonly string[] = []) {
+  return Object.freeze({
+    name,
+    symbol,
+    aliases,
+    dimension: DIMENSIONS.DIMENSIONLESS,
+    unit: "dimless",
+    engineeringConceptId: "mathematics.real-scalar",
+    semanticRole: "real-scalar",
+    provenance: OPENSTAX_ALGEBRA
+  });
+}
+
+function algebraModel(input: KnowledgeTopicInput): KnowledgeTopicInput {
+  return Object.freeze({
+    subject: "Mathematical Foundations",
+    category: "MESL",
+    ...input
+  });
+}
 
 /**
- * Algebraic identities and model forms are represented as relations among
- * scoped scalar occurrences. No topic/prerequisite edges are authored here.
+ * These are independent scoped models, not one shared symbol table. A local
+ * symbol is meaningful only inside its source model; discovery may propose
+ * correspondences but does not assert equivalence between them.
  */
-export const MESL_ALGEBRA_TOPIC = Object.freeze({
-  id: "mesl-algebra-foundations",
-  title: "MESL — Algebraic Foundations",
-  subject: "Mathematical Foundations",
-  category: "MESL",
-  assumptions: [
-    {
-      id: "real-domain",
-      kind: "number-system",
-      statement: "Unless a relation states otherwise, scalar variables range over the real numbers."
+export const MESL_ALGEBRA_TOPICS: readonly KnowledgeTopicInput[] = Object.freeze([
+  algebraModel({
+    id: "mesl-algebra-addition",
+    title: "MESL — Additive Composition",
+    varsDb: {
+      a: scalar("First addend", "a", ["first addend"]),
+      b: scalar("Second addend", "b", ["second addend"]),
+      sum: scalar("Sum", "c", ["sum", "total"])
     },
-    {
-      id: "equivalence-preserving-operations",
-      kind: "algebraic-validity",
-      statement: "An equation transformation must preserve its solution set; division requires a proven nonzero divisor."
-    }
-  ],
-  varsDb: {
-    a: { ...DIMENSIONLESS, name: "First coefficient or addend", symbol: "a", aliases: ["first coefficient", "first addend"] },
-    b: { ...DIMENSIONLESS, name: "Second coefficient or divisor", symbol: "b", aliases: ["second coefficient", "second addend", "divisor"] },
-    c: { ...DIMENSIONLESS, name: "Constant or sum", symbol: "c", aliases: ["constant term", "sum"] },
-    x: { ...DIMENSIONLESS, name: "Independent scalar", symbol: "x", aliases: ["independent variable"] },
-    y: { ...DIMENSIONLESS, name: "Dependent scalar", symbol: "y", aliases: ["dependent variable"] },
-    m: { ...DIMENSIONLESS, name: "Linear coefficient", symbol: "m", aliases: ["slope", "rate of change"] },
-    p: { ...DIMENSIONLESS, name: "Percentage value", symbol: "p", aliases: ["percent value", "percentage"] },
-    r: { ...DIMENSIONLESS, name: "Ratio or fractional value", symbol: "r", aliases: ["ratio", "fraction"] }
-  },
-  equations: [
-    {
+    equations: [{
       id: "additive-composition",
       name: "Additive composition",
-      baseFormula: "a + b = c",
+      baseFormula: "a + b = sum",
       kind: "algebraic-identity",
       provenance: OPENSTAX_ALGEBRA
+    }]
+  }),
+  algebraModel({
+    id: "mesl-algebra-ratio",
+    title: "MESL — Ratios and Division",
+    varsDb: {
+      numerator: scalar("Ratio numerator", "n", ["numerator"]),
+      denominator: scalar("Ratio denominator", "d", ["denominator"]),
+      ratio: scalar("Ratio value", "r", ["ratio", "quotient"])
     },
-    {
+    equations: [{
       id: "ratio-definition",
       name: "Ratio definition",
-      baseFormula: "a / b = r",
+      baseFormula: "numerator / denominator = ratio",
       kind: "algebraic-definition",
-      assumptions: ["The divisor b must be nonzero."],
+      assumptions: ["The divisor must be nonzero."],
       provenance: OPENSTAX_ALGEBRA
+    }],
+    constraints: [
+      { variable: "denominator", nonzero: true, provenance: OPENSTAX_ALGEBRA }
+    ]
+  }),
+  algebraModel({
+    id: "mesl-algebra-linear-function",
+    title: "MESL — Linear Functions",
+    varsDb: {
+      x: scalar("Independent variable", "x", ["independent variable", "input"]),
+      m: scalar("Slope or rate of change", "m", ["slope", "rate of change"]),
+      intercept: scalar("Vertical intercept", "b", ["intercept", "constant term"]),
+      y: scalar("Dependent variable", "y", ["dependent variable", "output"])
     },
-    {
+    equations: [{
       id: "linear-function",
       name: "Linear function",
-      baseFormula: "y = m * x + c",
+      baseFormula: "y = m * x + intercept",
       kind: "function-model",
       provenance: OPENSTAX_ALGEBRA
+    }]
+  }),
+  algebraModel({
+    id: "mesl-algebra-quadratic-equation",
+    title: "MESL — Quadratic Equations",
+    varsDb: {
+      a: scalar("Quadratic leading coefficient", "a", ["leading coefficient"]),
+      b: scalar("Linear coefficient", "b", ["linear coefficient"]),
+      c: scalar("Constant coefficient", "c", ["constant coefficient"]),
+      x: scalar("Polynomial variable", "x", ["unknown", "root"])
     },
-    {
+    equations: [{
       id: "quadratic-polynomial",
       name: "Quadratic polynomial equation",
       baseFormula: "a * x^2 + b * x + c = 0",
       kind: "polynomial-equation",
-      assumptions: ["The leading coefficient a must be nonzero for the equation to be quadratic."],
+      assumptions: ["The leading coefficient must be nonzero for the polynomial to be quadratic."],
       provenance: OPENSTAX_ALGEBRA
+    }],
+    constraints: [
+      { variable: "a", nonzero: true, provenance: OPENSTAX_ALGEBRA }
+    ]
+  }),
+  algebraModel({
+    id: "mesl-algebra-percentage",
+    title: "MESL — Percentages and Fractions",
+    varsDb: {
+      percentage: scalar("Percentage value", "p", ["percent value", "percentage"]),
+      fraction: scalar("Fractional value", "r", ["fraction", "decimal equivalent"])
     },
-    {
+    equations: [{
       id: "percentage-as-fraction",
       name: "Percentage to fractional value",
-      baseFormula: "p / 100 = r",
+      baseFormula: "percentage / 100 = fraction",
       kind: "ratio-definition",
       provenance: OPENSTAX_ALGEBRA
-    }
-  ],
-  constraints: [
-    { variable: "b", nonzero: true, provenance: OPENSTAX_ALGEBRA },
-    { variable: "a", nonzero: true, provenance: OPENSTAX_ALGEBRA },
-    { left: "p", operator: ">=", right: 0, provenance: OPENSTAX_ALGEBRA },
-    { left: "p", operator: "<=", right: 100, provenance: OPENSTAX_ALGEBRA }
-  ]
-} satisfies KnowledgeTopicInput);
+    }],
+    constraints: [
+      { left: "percentage", operator: ">=", right: 0, provenance: OPENSTAX_ALGEBRA },
+      { left: "percentage", operator: "<=", right: 100, provenance: OPENSTAX_ALGEBRA }
+    ]
+  })
+]);
