@@ -1,0 +1,102 @@
+# Curriculum and licensure coverage evidence
+
+This document defines the external requirements against which the discovered engineering knowledge and generated assessment system is evaluated. It is deliberately **not** a manually maintained topic registry or a claim that every listed competency is already covered.
+
+## Authoritative sources
+
+1. **PRC Board of Mechanical Engineering, Resolution No. 57, s. 2013 — MELE Tables of Specifications (TOS).** Official PDF: <https://www.prc.gov.ph/uploaded/documents/Board%20of%20Mechanical%20Engineering-SB1.pdf>. The PRC's Mechanical Engineering board page lists Resolution No. 57 s. 2013 and the Tables of Specifications. The PRC also confirmed in its December 3, 2024 FOI response that this remains the ongoing TOS for MELE: <https://www.foi.gov.ph/agencies/prc/table-of-specifications-for-mele/>.
+2. **CHED Memorandum Order No. 97, s. 2017 — Policies, Standards and Guidelines for the BSME Program.** Copy of the official CMO: <https://www.ustp.edu.ph/wp-content/uploads/2023/07/BS-ME_CMO-97-s.-2017-BS-Mechanical-Engineering-program.pdf>. The order defines minimum BSME program outcomes and a sample 172-unit curriculum; HEIs may use a different curriculum route if they demonstrate attainment of the required outcomes.
+
+## MELE: official examination structure
+
+The PRC TOS has three examination subjects, each with 100 questions:
+
+| Subject | Examination weight | TOS item count | Difficulty distribution |
+|---|---:|---:|---|
+| Machine Design, Materials and Shop Practice | 30% | 100 | 63 easy, 19 moderate, 18 difficult |
+| Power Plant Engineering | 35% | 100 | 54 easy, 36 moderate, 10 difficult |
+| Mathematics, Engineering Economics and Basic Engineering Sciences | 35% | 100 | 50 easy, 31 moderate, 19 difficult |
+
+The six cognitive columns in the PRC TOS distinguish knowledge, comprehension/understanding, application, analysis, synthesis and evaluation. These are not interchangeable with difficulty labels; both distributions must be represented independently when generating assessments.
+
+### Machine Design, Materials and Shop Practice (30%)
+
+- Kinematics: displacement, velocity and acceleration analysis; mechanism analysis; cam mechanisms and gear trains (12 items).
+- Machine Design (81 items): simple stress analysis; materials and properties; tolerances and allowances; variable loads and stress concentration; columns and central loads; combined stresses; ball/roller and journal/plane-surface bearings; flexible transmission (flat belts, V-belts and chains); screw fastening and rivets; springs; shafts; keys and couplings; spur, helical, bevel and worm gears; brakes and clutches; welding; thin cylinders; steel tubes; flat plates; flywheels; punch presses; pipes and fittings; engineering drawing practices.
+- Shop machinery (3 items).
+- Shop practice (4 items).
+
+### Power Plant Engineering (35%)
+
+- Power plant elements (11 items): fuels and combustion; variable-load problems; thermodynamics; internal-combustion engines; heat transfer.
+- Power plant design (24 items): diesel, gas-turbine, combined-cycle, steam, hydro-electric, geothermal, nuclear and non-conventional energy plants; piping and insulation; instrumentation and control.
+- Industrial plant engineering (13 items): feasibility studies; industrial safety and accident prevention; heat-transfer modes and laws; fluid-machinery principles and operation; industrial lubrication; environmental engineering and pollution control.
+- Industrial plant design (24 items): dryers; fans and blowers; pumps; cooling towers and water-cooling equipment; gas compressors; chimney/smokestack and draft systems; heat-transfer equipment; conveyors/material handling; industrial instrumentation and control; machinery foundations; AC/DC machinery performance; industrial processes, manufacturing procedures and flow sheets.
+- Refrigeration engineering and applications (10 items): refrigeration systems; cooling-load determination; ice plants/cold storage/skating rinks; plant and equipment selection/specification; instrumentation and controls.
+- Air conditioning (18 items): psychrometric properties; air-conditioning processes; human comfort; air distribution and simple duct design; drying/heating/ventilation; cooling-load calculations; plant/component selection and specification; instrumentation and controls.
+
+### Mathematics, Engineering Economics and Basic Engineering Sciences (35%)
+
+- Mathematics (32 items): fundamental algebraic laws; polynomials; quadratic roots; exponents and radicals; logarithms; simultaneous linear equations; degrees/radians/plane angles; triangles and circular functions; trigonometric identities.
+- Analytic geometry (12): mensuration; straight lines; planes and conic sections; distances and angles between geometric figures.
+- Engineering economics, ME law and code of ethics (15): interest, annuities and depreciation; engineering accounting; alternative investments; replacement analysis; break-even analysis; Mechanical Engineering Law and Code; ethics; obligations and contracts.
+- Chemistry (12): atoms/molecules; chemical changes and energy; chemical bonding; nuclear chemistry.
+- Physics (10): waves; sound; heat; light; electricity and magnetism.
+- Strength of materials (9): stress and strain; torsion and bending; tensile/compressive stresses; combined stresses.
+- Thermodynamics (6).
+- Fluid mechanics (4).
+
+## BSME program outcomes and curriculum context
+
+CHED CMO No. 97, s. 2017 defines twelve minimum BSME program outcomes. The learning system must support evidence for the ability to:
+
+1. Apply mathematics and science to complex mechanical-engineering problems.
+2. Design and conduct experiments and interpret data.
+3. Design systems, components or processes within realistic constraints and standards.
+4. Function in multidisciplinary and multicultural teams.
+5. Identify, formulate and solve complex mechanical-engineering problems.
+6. Understand professional and ethical responsibility.
+7. Communicate effectively.
+8. Understand global, economic, environmental and societal impacts of engineering solutions.
+9. Recognize the need for and engage in lifelong learning.
+10. Know contemporary issues.
+11. Use techniques, skills and modern engineering tools.
+12. Apply engineering and management principles in teams and multidisciplinary projects.
+
+The sample curriculum has 172 credit units: 122 technical and 50 non-technical. Its technical components include mathematics (12), natural/physical sciences (8), basic engineering sciences (19), allied courses (9), fundamental mechanical-engineering courses (50), professional mechanical-engineering courses (20), and technical electives (4). The capstone design experience may be Power Plant Design **or** Industrial Plant Design. These are BSME program/curriculum requirements, not extra MELE examination subjects.
+
+## MESL and BSME Integrative scope
+
+- **BSME Integrative:** evaluate through cross-domain design and decision tasks tied to the CHED program outcomes and the institution's chosen capstone context. Do not treat this as a fourth PRC MELE examination subject.
+- **MESL:** the owner-supplied scope is now explicitly recorded as a local study curriculum: 10 mathematical foundations, 7 course entries, and 4 professional-practice areas. Its detailed initial module outlines and objective assessment patterns are authored in `src/curriculum/catalog.json`. This is not an official CHED curriculum group or PRC examination subject. Do not infer completeness beyond the owner-supplied scope or conflate it with the PRC MELE TOS.
+- **BSME Integrative:** remains a separate later authoring layer. Its capstone/design and program-outcome evidence will be developed after the MESL curriculum is completed; it is not included in the current MESL completion claim.
+
+## Evidence and status rules
+
+Coverage is evaluated from discovered, provenance-bearing knowledge and actual generated assessment evidence—not from folder names, the presence of a bank file, or a manually synchronized course/topic checklist.
+
+For each external competency, the eventual audit must distinguish:
+
+- **Unmapped:** no defensible discovered knowledge relation or source evidence currently matches the competency.
+- **Candidate:** a lexical/structural candidate exists but has not passed engineering-semantic review.
+- **Knowledge-backed:** typed quantities, relations, constraints/assumptions and source provenance support the competency.
+- **Assessment-backed:** reproducible generated questions exercise the competency with a valid oracle and deterministic response evaluation.
+- **Validated:** seeded learner journeys and independent physical/domain invariants verify the assessment and its evidence lifecycle.
+
+A course/topic title match alone never upgrades a competency to knowledge-backed. A question-bank count alone never upgrades it to assessment-backed. Difficulty/cognitive-level coverage must be reported separately from subject/topic coverage. The audit must expose gaps rather than filling them with fabricated content.
+
+## Current migration status
+
+The repository already has dynamically discovered typed engineering-theory structures and cross-subject relation-backed composition. The assessment engine now projects conceptual, numerical, proportionality, word/scenario and multi-step questions from shared knowledge, with an objectively graded structured multi-step learner view. However, the repository-wide strict-TypeScript migration and the complete source-backed competency-to-discovered-knowledge audit are **not complete**. No overall MELE, MESL or BSME Integrative coverage percentage is claimed here.
+
+The remaining work is owned by [architecture issue #875](https://github.com/Afthen/bsme-reviewer/issues/875) and its sole implementation PR [#879](https://github.com/Afthen/bsme-reviewer/pull/879).
+
+
+### MESL-first authoring status
+
+The first authored MESL outline contains:
+- Foundations: Algebra; Advanced Algebra; Plane Trigonometry; Spherical Trigonometry; Plane and Solid Geometry; Statistics and Probability; Analytic Geometry; Differential Calculus; Integral Calculus; Differential Equations.
+- Course entries: Advanced Mathematics; Statics of Rigid Bodies; Dynamics of Rigid Bodies; Strength of Materials; Engineering Economics; Contracts Laws and Ethics; BSME Code.
+- Professional practice: Philippine Mechanical Engineering Act of 1998 (RA 8495); Code of Ethics for Mechanical Engineers; Obligations and Contracts; Mechanical Engineering Code of the Philippines.
+
+Each outline has topic modules, observable learning outcomes, and objective assessment patterns. These are curriculum authoring records, not claims that generated question coverage is already validated. The professional-practice references distinguish enacted statutes, a PRC-hosted ethics document, and the 2012 Mechanical Engineering Code; clause-level code questions remain gated on the actual source text and edition.

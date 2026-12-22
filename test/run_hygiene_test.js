@@ -17,7 +17,7 @@ import { DIMENSIONS } from "../src/core/dimensions.js";
 import { getUnitAtomBag, hasPointTempInCompound } from "../src/cas/units/index.js";
 import { isReservedMathToken } from "../src/cas/algebra.js";
 import { selectTestFiles, filterExistingChangedPaths } from "../scripts/test_file_selection.js";
-import { validateTestInventory, validateHelperImports } from "../scripts/test_inventory.js";
+import { discoverTestFiles, validateTestInventory, validateHelperImports } from "../scripts/test_inventory.js";
 import {
   buildMatrixWorkItems,
   estimateMatrixWorkItemWeight,
@@ -353,7 +353,38 @@ describe("CI targeted source-to-test mappings", () => {
 // TEST INVENTORY AND CHANGED-PATH INTEGRITY
 // ============================================================================
 describe("CI test inventory integrity", () => {
+  test("default runner derives its suite from discovered test roots rather than a duplicated manual list", () => {
+    const runnerSource = fs.readFileSync(new URL("../scripts/run_tests.js", import.meta.url), "utf8");
+    assert.match(runnerSource, /const discoveredTestFiles = discoverTestFiles\(ROOT\)/);
+    assert.match(runnerSource, /const availableTestFiles = discoveredTestFiles\.filter/);
+    assert.doesNotMatch(runnerSource, /const availableTestFiles = \[/);
+  });
+
   const helpers = { "test/helper_test.js": "test/run_test.js" };
+
+  test("discovers nested test suites from both canonical roots in stable order", () => {
+    const fixtureRoot = fs.mkdtempSync(path.join(process.cwd(), "tmp", "test-discovery-"));
+    try {
+      fs.mkdirSync(path.join(fixtureRoot, "test", "nested"), { recursive: true });
+      fs.mkdirSync(path.join(fixtureRoot, "tests", "agent-workspace"), { recursive: true });
+      for (const file of [
+        "test/a_test.js",
+        "test/nested/b.test.js",
+        "tests/agent-workspace/c.test.js",
+        "test/not-a-test.js",
+        "tests/agent-workspace/ignored.ts"
+      ]) {
+        fs.writeFileSync(path.join(fixtureRoot, file), "");
+      }
+      assert.deepEqual(discoverTestFiles(fixtureRoot), [
+        "test/a_test.js",
+        "test/nested/b.test.js",
+        "tests/agent-workspace/c.test.js"
+      ]);
+    } finally {
+      fs.rmSync(fixtureRoot, { recursive: true, force: true });
+    }
+  });
 
   test("accepts a complete standalone inventory with explicitly owned helpers", () => {
     assert.deepEqual(
@@ -763,4 +794,20 @@ describe("Hygiene: TypeScript compiler-only JavaScript siblings", () => {
     ).sort();
     assert.deepEqual(sourceIgnores, expected);
   });
+});
+
+test("statement corpus review runs only after statement inputs reach main", () => {
+  const workflow = fs.readFileSync(path.resolve(".github/workflows/statement-review-corpus.yml"), "utf8");
+  assert.doesNotMatch(workflow, /docs\/architecture\.md/);
+  assert.match(workflow, /src\/core\/problem_statement\.ts/);
+  assert.match(workflow, /push:\n    branches: \[main\]/);
+  assert.doesNotMatch(workflow, /pull_request:/);
+  assert.match(workflow, /cancel-in-progress: true/);
+});
+
+test("TypeScript output freshness is checked at build level, not by per-module transpile snapshots", () => {
+  const workflow = fs.readFileSync(path.resolve(".github/workflows/tests.yml"), "utf8");
+  assert.match(workflow, /npm run build:types/);
+  assert.match(workflow, /git diff --exit-code -- src/);
+  assert.doesNotMatch(workflow, /git status --porcelain -- src/);
 });

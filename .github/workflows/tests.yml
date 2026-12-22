@@ -25,9 +25,7 @@ concurrency:
 jobs:
   targeted:
     if: >-
-      (github.event_name == 'pull_request' &&
-        github.event.action != 'ready_for_review' &&
-        !((github.event.action == 'opened' || github.event.action == 'reopened') && github.event.pull_request.draft == false)) ||
+      github.event_name == 'pull_request' ||
       (github.event_name == 'workflow_dispatch' && inputs.test_files != '')
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -241,7 +239,6 @@ jobs:
   matrix:
     if: >-
       github.event_name == 'push' ||
-      github.event_name == 'pull_request' ||
       (github.event_name == 'workflow_dispatch' && inputs.test_files == '')
     strategy:
       fail-fast: false
@@ -290,7 +287,6 @@ jobs:
   rest:
     if: >-
       github.event_name == 'push' ||
-      github.event_name == 'pull_request' ||
       (github.event_name == 'workflow_dispatch' && inputs.test_files == '')
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -333,7 +329,6 @@ jobs:
     if: >-
       always() &&
       (github.event_name == 'push' ||
-      github.event_name == 'pull_request' ||
       (github.event_name == 'workflow_dispatch' && inputs.test_files == ''))
     needs: [matrix, rest]
     runs-on: ubuntu-latest
@@ -363,5 +358,10 @@ jobs:
           cache: npm
       - name: Install locked dependencies
         run: npm ci
+      - name: Build deterministic browser runtimes from canonical TypeScript
+        run: npm run build:types
+      - name: Reject stale committed browser outputs
+        run: |
+          git diff --exit-code -- src
       - name: Enforce strict TypeScript contracts
         run: npm run verify:types

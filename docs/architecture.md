@@ -1,8 +1,16 @@
 # Architecture
 
-BSME Reviewer is a browser-based engineering learning system moving to one unified, strict-TypeScript engineering-knowledge and question-generation architecture. Generated Problems and MCQ Review are first-class assessment modes over shared knowledge and generation infrastructure, not independent content engines. Numerical problems, conceptual MCQs, word/scenario problems, proportionality questions, and multi-step assessments share typed concepts, quantities, relations, constraints, provenance, validation, and solution evidence. Response interaction, scoring, persistence, and mastery remain separately modeled where their measurement semantics differ.
+BSME Reviewer is a browser-based engineering learning system moving to one unified, strict-TypeScript engineering-knowledge and question-generation architecture. Generated Problems and MCQ Review are first-class assessment modes over shared knowledge and generation infrastructure, not independent content engines. Numerical problems, conceptual and scenario MCQs, word/scenario problems, proportionality questions, and multi-step assessments share typed concepts, quantities, relations, constraints, provenance, validation, and solution evidence. Only objectively gradable response modes are supported: single-choice, constrained numeric, exact accepted symbolic forms inside structured fields, and structured multi-step responses; open-ended prose and essay grading are out of scope. Response interaction, scoring, persistence, and mastery remain separately modeled where their measurement semantics differ.
 
 The target architecture derives topic relationships, cross-subject connections, prerequisite paths, and multi-resolution knowledge/assessment DAGs at runtime from canonical typed facts. Curated annotations may seed or constrain discovery but do not become manually synchronized graph truth. TypeScript is the only hand-authored application source; browser JavaScript is deterministic compiler output. The migration contract is tracked in [#875](https://github.com/Afthen/bsme-reviewer/issues/875). The sections below document existing subsystem mechanics during migration and must not be interpreted as preserving their current boundaries as permanent architecture.
+
+## Current implementation slice
+
+- `src/core/assessment_types.ts` defines the shared typed question contract and reasoning variants. `src/core/assessment_engine.ts` supports relation-derived conceptual and scenario MCQs, numerical MCQs, numeric proportionality questions, word problems, and multi-step MCQs built only from independently validated multi-step problem solutions. `src/core/assessment_generation.ts` owns shared adapters and misconception-backed distractor construction. `src/core/assessment_validation.ts` evaluates single-choice, unit-aware numeric, and structured responses. Symbolic responses are accepted only when they match an explicitly enumerated equivalent form; unsupported equivalence fails closed. `src/mcq/assessment_adapter.ts` projects canonical single-choice questions into MCQ Review, while `src/ui/assessment_sessions.ts` exposes the same runtime and response evaluator to generated MCQ, structured multi-step, and word-problem sessions. Generated problem payloads carry their canonical assessment question so the learner UI does not need to reconstruct or separately author answer semantics.
+- `src/core/proportionality.ts` evaluates signed rational proportionality laws, derives deterministic misconception distractors, and adapts complete four-choice sets into the shared MCQ response contract. `src/core/assessment_generation.ts` constructs the same knowledge-backed question as either a four-choice MCQ or numeric response, builds provenance-backed proportionality premises, generates relation-derived conceptual MCQs with explicit misconception distractors, and adapts existing `GeneratedProblem` output into the shared word-problem model only when the solver result and generated system state both agree with a separately supplied physical oracle result.
+- `src/core/engineering_theory.ts` remains the typed discovery foundation; `src/core/topic_connections.ts` is the typed N-topic composer (with deterministic emitted `.js` runtime output) with explicit boundary relations.
+- Generation now shares a canonical question contract across the generated MCQ adapter and problem provider, including multi-step MCQs and structured multi-step numeric responses. The shared response evaluator and session API are now available to all assessment modes, but the learner UI and persistence lifecycle are not yet fully unified: MCQ and problem-screen presentation still have legacy adapters, and structured multi-step generation is exposed through the session API and the problem screen, with unit-aware numeric fields, deterministic field-level feedback, persisted submissions/evaluations in `bsme.assessmentEvidence.v1`, and reload restoration. Premise generation across arbitrary topics and first-party JavaScript/legacy topic modules remain acceptance work under #875.
+
 
 
 ## Shared engineering truth pipeline (current generated-problem implementation)
@@ -11,13 +19,13 @@ The existing generated-problem pipeline is the strongest current source of physi
 
 ## Generated-problem pipeline
 
-- Each topic is a **leaf module** containing its variable schema, canonical equation inventory, and independent ground-truth generator.
+- The current topic-leaf modules are transitional authoring partitions containing variable schemas, canonical equation inventories, and physical oracles. They are migration inputs, not the canonical curriculum graph or permanent independent question engines.
 - Generated problem statements are ordered documents of semantic content blocks with typed inline segments, not monolithic topic-authored HTML. The shared composer derives tabular blocks from variable collection metadata and chooses a semantic insertion slot; renderers own presentation. Topic modules declare data meaning, never table markup or fixed layout.
 - The equation inventory includes solver-capable and derivation-only equations. The solver uses a derived projection; it does not replace or redefine the canonical inventory.
 - Every equation is dimensionally audited against its topic schema and active unit contract before numeric evaluation or solver admission. Known mismatches are retained in the canonical inventory with inspectable exclusion metadata, but cannot enter the solver projection; unknown legacy audits remain explicitly distinguishable from verified equations.
 - The shared AST-based formula and algebra engine handles symbolic operations. Do not use `eval`, `new Function`, regex-based formula rewriting, or a runtime CAS dependency.
 - The graph/problem engine selects reachable targets dynamically. Topics do not hardcode fixed givens, starting points, or goal lists.
-- `system.js` computes physical ground truth independently of the solver. It may use the unit converter at representation boundaries, but must not call the solver to calculate the physical result.
+- The current `system.js` modules compute physical ground truth independently of the solver; their strict-TypeScript replacements must preserve this oracle boundary, with `.js` retained only as compiler output. It may use the unit converter at representation boundaries, but must not call the solver to calculate the physical result.
 - `createSystem({ sys })` accepts `"SI"` or `"US"` and returns the selected system, unit map (`_u`), display names (`_names`), and values for every non-abstract schema variable.
 - Problem generation may pass validated topic-specific factory settings through `generateProblem(..., { systemOptions })`; the selected SI/US/MIXED mode always controls `sys` and cannot be overridden by those settings.
 - Generation order is physical values first, display-unit selection second, and neatification last. Source draws use canonical schema units without rounding; the completed state is projected into SI/US or mixed display units using the actual sampled magnitudes. Independent givens are then snapped to the nearest feasible clean-grid values in their selected units, except variables whose schema declares `snap: false` because independent neatification would break a coupled conservation invariant. `typical` ranges narrow candidates when present but are not required; declared physical domains and cross-variable topic/equation constraints are rechecked after each proposed snap, with bounded fixed-point retries for values initially blocked by another given. Dependent answers are recomputed from the snapped givens. Variables in conservation-coupled source states can opt out with `snap: false`; do not independently round them and then weaken or bypass the domain oracle.
@@ -45,19 +53,19 @@ Dimensional admission is topic-schema-specific metadata. Store it in the topic's
 
 ## Topics and taxonomy
 
-- Topic source folders are the canonical generated-problem curriculum structure. `scripts/gen_registry.js` generates runtime manifests. The Pages build and browser-performance workflow run it before serving/publishing, so the generated equation-material manifest is available at startup and the mastery sidebar does not need to dynamically import every topic leaf.
-- Topic leaves are the only places for topic `index.js` files. Do not add subject/category barrel files or edit generated indexes manually.
-- When `categoryPath` is declared, it must match the actual directory hierarchy.
-- Shared equations retain one canonical identity and remain topic-agnostic. Taxonomy metadata belongs to the generated topic manifest, not to equation objects.
-- Keep incompatible physical assumptions or operating regimes in separate topic leaves. A topic's single generated system must satisfy all solver-capable equations in its connected state.
+- The current generated topic manifest is produced by `scripts/gen_registry.js` and is a transitional startup optimization. Topic folders and this manifest are not the target curriculum/knowledge authority; the target projection is derived from runtime discovery over canonical typed facts.
+- Existing topic `index.js` files are legacy runtime modules. Do not add new hand-authored JavaScript; migrate first-party source to strict TypeScript and regenerate browser output.
+- `categoryPath` is legacy display metadata; it does not establish semantic relationships, prerequisite edges, or physical connections.
+- Shared equations retain one canonical identity and remain topic-agnostic. Taxonomy labels are generated presentation projections, not relation edges or equation authority.
+- Keep incompatible physical assumptions or operating regimes as separate model variants. Connect them only through explicit, validated boundary relations; do not force them into one equation system.
 
 ### Shared curriculum projection
 
-- `src/ui/topic_mastery_tree.js` is a presentation projection over the generated topic manifest and the independent MCQ bank manifest. It is the single user-facing curriculum selector.
-- Generated-problem topics and MCQ banks remain typed leaves with their original IDs. Each registry remains authoritative for its own content, taxonomy metadata, and persistence.
-- Internal projection keys are namespaced by node type, so independent topic IDs, MCQ bank IDs, and taxonomy labels cannot alias even when their literal strings match.
+- `src/ui/topic_mastery_tree.js` currently projects the generated topic manifest and MCQ bank manifest into one user-facing selector. It is a transitional projection; replace its dual-manifest inputs with the discovered shared curriculum/assessment projection.
+- The current generated-problem topics and MCQ banks retain separate legacy identities and registries. Preserve useful content/provenance during migration, but do not treat either registry as an authoritative knowledge taxonomy.
+- Current UI projection keys are namespaced by node type to prevent legacy identity collisions. The target projection uses typed knowledge/question identities and explicit provenance rather than duplicating taxonomy authorities.
 - Parent selection operates on the union of descendant topic IDs and MCQ bank IDs. A parent is checked only when all descendants are selected and indeterminate when only some are selected.
-- Topic IDs and MCQ bank IDs are persisted separately. The projection never writes MCQ content or mastery into the generated-problem topic registry.
+- Topic and bank identifiers are currently persisted separately. Keep that distinction where required by the migration policy, but do not use persistence boundaries to preserve separate content engines or registries.
 - Formula mastery aggregates only formula evidence. MCQ mastery is displayed on its MCQ-bank leaf and remains in the MCQ ledger; unlike evidence domains are never averaged together.
 - Legacy imported MCQ banks appear as leaves in this same tree and can be removed there; the student interface does not offer a new-bank importer. There is no second header dropdown or separate MCQ mastery sidebar.
 
@@ -123,3 +131,8 @@ Display-alias selection, composition selection, and legacy block placement use s
 The custom topic extension contract preserves its original first five arguments and adds optional context:
 `statementComposer(givens, visibleGoals, system, varsDb, composeBlocks, statementContext, statementIR, statementComposition, chooser)`.
 A custom composer remains authoritative and must return semantic blocks, not HTML. Existing composers that accept only the original five arguments remain compatible.
+
+
+## External curriculum and examination requirements
+
+The official PRC MELE TOS and CHED BSME program outcomes are recorded in [Curriculum and licensure coverage](curriculum-coverage.md). That document separates source requirements from discovered repository coverage and does not infer completion from topic titles, directory names, or MCQ bank counts.

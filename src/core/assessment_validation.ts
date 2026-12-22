@@ -1,0 +1,224 @@
+import { convertUnitValue } from "../cas/units/index.js";
+import type {
+  AssessmentQuestion,
+  NumericResponseSpec,
+  SingleChoiceResponseSpec,
+  StructuredResponseSpec,
+  SymbolicResponseSpec
+} from "./assessment_types.js";
+
+export type AssessmentStructuredFieldSubmission =
+  | { readonly kind: "numeric"; readonly value: number; readonly unit?: string }
+  | { readonly kind: "symbolic"; readonly expression: string };
+
+export type AssessmentResponseSubmission =
+  | { readonly kind: "single-choice"; readonly choiceId: string }
+  | { readonly kind: "numeric"; readonly value: number; readonly unit?: string }
+  | { readonly kind: "structured"; readonly fields: Readonly<Record<string, AssessmentStructuredFieldSubmission>> }
+
+export interface AssessmentFieldEvaluation {
+  readonly fieldId: string;
+  readonly status: "correct" | "incorrect" | "invalid" | "unsupported";
+  readonly isCorrect: boolean | null;
+  readonly feedback: string;
+}
+
+export interface AssessmentResponseEvaluation {
+  readonly status: "correct" | "incorrect" | "unsupported" | "invalid";
+  readonly isCorrect: boolean | null;
+  readonly score: number | null;
+  readonly feedback: string;
+  readonly fieldResults?: readonly AssessmentFieldEvaluation[];
+}
+
+function nonEmpty(value: unknown): value is string {
+  return typeof value === "string" && value.trim().length > 0;
+}
+
+function responseResult(
+  status: AssessmentResponseEvaluation["status"],
+  isCorrect: boolean | null,
+  score: number | null,
+  feedback: string,
+  extras: Pick<AssessmentResponseEvaluation, "fieldResults"> = {}
+): AssessmentResponseEvaluation {
+  return Object.freeze({ status, isCorrect, score, feedback, ...extras });
+}
+
+function evaluateNumeric(
+  spec: NumericResponseSpec,
+  value: number,
+  submittedUnit?: string
+): AssessmentResponseEvaluation {
+  if (!Number.isFinite(spec.expectedValue) || !nonEmpty(spec.unit) ||
+      !Number.isFinite(spec.absoluteTolerance) || spec.absoluteTolerance < 0 ||
+      !Number.isFinite(spec.relativeTolerance) || spec.relativeTolerance < 0) {
+    return responseResult("unsupported", null, null, "The question has an invalid numerical answer contract.");
+  }
+  if (!Number.isFinite(value)) return responseResult("invalid", null, null, "Enter a finite numerical answer.");
+
+  let normalizedValue = value;
+  const sourceUnit = submittedUnit ?? spec.unit;
+  if (!nonEmpty(sourceUnit)) return responseResult("invalid", null, null, "A valid answer unit is required.");
+  if (sourceUnit !== spec.unit) {
+    try {
+      normalizedValue = convertUnitValue(value, sourceUnit, spec.unit);
+    } catch {
+      return responseResult("invalid", null, null, "The submitted unit cannot be converted to the target unit.");
+    }
+  }
+  if (!Number.isFinite(normalizedValue)) {
+    return responseResult("invalid", null, null, "The converted answer is not finite.");
+  }
+
+  const tolerance = spec.absoluteTolerance + spec.relativeTolerance * Math.abs(spec.expectedValue);
+  const correct = Math.abs(normalizedValue - spec.expectedValue) <= tolerance;
+  return responseResult(
+    correct ? "correct" : "incorrect",
+    correct,
+    correct ? 1 : 0,
+    correct ? "Correct numerical result." : "Recheck the derivation and target unit (" + spec.unit + ")."
+  );
+}
+
+function normalizeSymbolicExpression(value: string): string {
+  return value.normalize("NFKC").toLowerCase()
+    .replace(/\\left|\\right/g, "")
+    .replace(/\\cdot|\\times/g, "*")
+    .replace(/[×·⋅]/g, "*")
+    .replace(/[÷]/g, "/")
+    .replace(/[−–]/g, "-")
+    .replace(/\s+/g, "")
+    .replace(/^\((.*)\)$/u, "$1");
+}
+
+function evaluateSymbolic(
+  spec: SymbolicResponseSpec,
+  expression: string
+): AssessmentResponseEvaluation {
+  if (!nonEmpty(spec.canonicalExpression)) {
+    return responseResult("unsupported", null, null, "The question has no canonical symbolic answer.");
+  }
+  if (!nonEmpty(expression)) return responseResult("invalid", null, null, "Enter a symbolic expression.");
+  const submitted = normalizeSymbolicExpression(expression);
+  const accepted = [spec.canonicalExpression, ...spec.equivalentForms]
+    .filter(nonEmpty)
+    .map(normalizeSymbolicExpression);
+  if (accepted.includes(submitted)) {
+    return responseResult("correct", true, 1, "The expression matches an accepted canonical form.");
+  }
+  return responseResult(
+    "unsupported",
+    null,
+    null,
+    "This expression is not an accepted form; algebraic equivalence is not auto-graded without a symbolic proof."
+  );
+}
+
+function evaluateStructured(
+  spec: StructuredResponseSpec,
+  submission: Extract<AssessmentResponseSubmission, { readonly kind: "structured" }>
+): AssessmentResponseEvaluation {
+  if (spec.fields.length === 0) {
+    return responseResult("unsupported", null, null, "The structured question has no response fields.");
+  }
+  const fieldIds = new Set(spec.fields.map(field => field.id));
+  const unknownFields = Object.keys(submission.fields).filter(fieldId => !fieldIds.has(fieldId));
+  if (unknownFields.length > 0) {
+    return responseResult("invalid", null, null, "The submission contains unknown response fields.");
+  }
+
+  const fieldResults: AssessmentFieldEvaluation[] = [];
+  for (const field of spec.fields) {
+    const raw = submission.fields[field.id];
+    if (!raw) {
+      fieldResults.push(Object.freeze({
+        fieldId: field.id,
+        status: "invalid",
+        isCorrect: null,
+        feedback: "A required response field is missing."
+      }));
+      continue;
+    }
+    if (raw.kind !== field.response.kind) {
+      fieldResults.push(Object.freeze({
+        fieldId: field.id,
+        status: "invalid",
+        isCorrect: null,
+        feedback: "The response type does not match this field."
+      }));
+      continue;
+    }
+
+    const evaluated = raw.kind === "numeric"
+      ? evaluateNumeric(field.response as NumericResponseSpec, raw.value, raw.unit)
+      : evaluateSymbolic(field.response as SymbolicResponseSpec, raw.expression);
+    fieldResults.push(Object.freeze({
+      fieldId: field.id,
+      status: evaluated.status === "correct" || evaluated.status === "incorrect" ||
+        evaluated.status === "invalid" || evaluated.status === "unsupported"
+        ? evaluated.status
+        : "unsupported",
+      isCorrect: evaluated.isCorrect,
+      feedback: evaluated.feedback
+    }));
+  }
+
+  const correctCount = fieldResults.filter(field => field.isCorrect === true).length;
+  const invalid = fieldResults.some(field => field.status === "invalid");
+  const unsupported = fieldResults.some(field => field.status === "unsupported");
+  const allCorrect = correctCount === spec.fields.length;
+  const status = invalid ? "invalid" : unsupported ? "unsupported" : allCorrect ? "correct" : "incorrect";
+  return responseResult(
+    status,
+    invalid || unsupported ? null : allCorrect,
+    correctCount / spec.fields.length,
+    correctCount + " of " + spec.fields.length + " response fields are correct.",
+    { fieldResults: Object.freeze(fieldResults) }
+  );
+}
+
+/** Evaluates every supported learner response through the shared assessment contract. */
+export function evaluateAssessmentResponse(
+  question: AssessmentQuestion,
+  submission: AssessmentResponseSubmission
+): AssessmentResponseEvaluation {
+  if (!question || !submission || question.response.kind !== submission.kind) {
+    return responseResult("invalid", null, null, "The submitted response does not match this question's response type.");
+  }
+
+  switch (submission.kind) {
+    case "single-choice": {
+      if (question.response.kind !== "single-choice") break;
+      const spec: SingleChoiceResponseSpec = question.response;
+      const correctChoices = spec.choices.filter(choice => choice.role === "correct");
+      const distractors = spec.choices.filter(choice => choice.role === "distractor");
+      const ids = new Set(spec.choices.map(choice => choice.id));
+      const texts = new Set(spec.choices.map(choice => choice.text));
+      if (spec.choices.length !== 4 || correctChoices.length !== 1 || distractors.length !== 3 ||
+          correctChoices[0]?.id !== spec.correctChoiceId || ids.size !== 4 || texts.size !== 4 ||
+          distractors.some(choice => !nonEmpty(choice.distractor?.misconceptionId) ||
+            !nonEmpty(choice.distractor?.diagnostic) || !nonEmpty(choice.distractor?.derivation))) {
+        return responseResult("unsupported", null, null, "The MCQ does not satisfy the canonical single-answer contract.");
+      }
+      if (!nonEmpty(submission.choiceId) || !spec.choices.some(choice => choice.id === submission.choiceId)) {
+        return responseResult("invalid", null, null, "Select one of the available choices.");
+      }
+      const correct = submission.choiceId === spec.correctChoiceId;
+      return responseResult(
+        correct ? "correct" : "incorrect",
+        correct,
+        correct ? 1 : 0,
+        correct ? "Correct choice." : "Review the governing relation and the selected distractor's misconception."
+      );
+    }
+    case "numeric":
+      if (question.response.kind === "numeric") return evaluateNumeric(question.response, submission.value, submission.unit);
+      break;
+    case "structured":
+      if (question.response.kind === "structured") return evaluateStructured(question.response, submission);
+      break;
+
+  }
+  return responseResult("invalid", null, null, "The submitted response does not match this question's response type.");
+}

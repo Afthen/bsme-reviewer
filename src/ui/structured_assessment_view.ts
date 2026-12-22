@@ -1,0 +1,310 @@
+import type { AssessmentQuestion, StructuredResponseSpec } from "../core/assessment_types.js";
+import { evaluateAssessmentResponse } from "../core/assessment_validation.js";
+import type {
+  AssessmentFieldEvaluation,
+  AssessmentResponseEvaluation,
+  AssessmentResponseSubmission,
+  AssessmentStructuredFieldSubmission
+} from "../core/assessment_validation.js";
+
+const EVIDENCE_STORAGE_KEY = "bsme.assessmentEvidence.v1";
+const MAX_STORED_ATTEMPTS = 200;
+
+interface PersistedAssessmentAttempt {
+  readonly version: 1;
+  readonly questionId: string;
+  readonly submittedAt: number;
+  readonly submission: AssessmentResponseSubmission;
+  readonly evaluation: AssessmentResponseEvaluation;
+}
+
+interface FieldControls {
+  readonly fieldId: string;
+  readonly valueInput: HTMLInputElement;
+  readonly unitInput?: HTMLInputElement;
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function readAttempts(): PersistedAssessmentAttempt[] {
+  try {
+    const raw = globalThis.localStorage?.getItem(EVIDENCE_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter((value): value is PersistedAssessmentAttempt =>
+      isRecord(value) &&
+      value.version === 1 &&
+      typeof value.questionId === "string" &&
+      typeof value.submittedAt === "number" &&
+      isRecord(value.submission) &&
+      isRecord(value.evaluation)
+    );
+  } catch {
+    return [];
+  }
+}
+
+function persistAttempt(attempt: PersistedAssessmentAttempt): boolean {
+  try {
+    const attempts = readAttempts();
+    attempts.push(attempt);
+    globalThis.localStorage?.setItem(
+      EVIDENCE_STORAGE_KEY,
+      JSON.stringify(attempts.slice(-MAX_STORED_ATTEMPTS))
+    );
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function latestAttempt(questionId: string): PersistedAssessmentAttempt | null {
+  const attempts = readAttempts();
+  for (let index = attempts.length - 1; index >= 0; index--) {
+    const attempt = attempts[index];
+    if (attempt?.questionId === questionId) return attempt;
+  }
+  return null;
+}
+
+function element<K extends keyof HTMLElementTagNameMap>(
+  tag: K,
+  className?: string,
+  text?: string
+): HTMLElementTagNameMap[K] {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+function renderMath(root: HTMLElement): void {
+  const renderer = (window as unknown as {
+    renderMathInElement?: (
+      target: HTMLElement,
+      options: {
+        delimiters: readonly { left: string; right: string; display: boolean }[];
+        throwOnError: boolean;
+      }
+    ) => void;
+  }).renderMathInElement;
+  if (typeof renderer !== "function") return;
+  renderer(root, {
+    delimiters: [
+      { left: "$$", right: "$$", display: true },
+      { left: "$", right: "$", display: false }
+    ],
+    throwOnError: false
+  });
+}
+
+function savedFieldSubmission(
+  attempt: PersistedAssessmentAttempt | null,
+  fieldId: string
+): AssessmentStructuredFieldSubmission | null {
+  if (attempt?.submission.kind !== "structured") return null;
+  const value = attempt.submission.fields[fieldId];
+  return value ?? null;
+}
+
+function renderEvaluation(
+  target: HTMLElement,
+  question: AssessmentQuestion,
+  evaluation: AssessmentResponseEvaluation,
+  saved: boolean
+): void {
+  target.replaceChildren();
+  const summary = element("p", "structured-assessment-summary");
+  if (evaluation.score !== null) {
+    summary.textContent = evaluation.status === "correct"
+      ? "All steps correct."
+      : Math.round(evaluation.score * 100) + "% of the required steps are correct.";
+  } else {
+    summary.textContent = evaluation.feedback;
+  }
+  target.append(summary);
+
+  if (evaluation.fieldResults && question.response.kind === "structured") {
+    const resultById = new Map(evaluation.fieldResults.map(result => [result.fieldId, result]));
+    const list = element("ul", "structured-assessment-results");
+    for (const field of question.response.fields) {
+      const result = resultById.get(field.id);
+      if (!result) continue;
+      const item = element("li", "structured-assessment-result");
+      item.dataset.status = result.status;
+      const label = element("strong", undefined, field.label);
+      const feedback = element("span", undefined, result.feedback);
+      item.append(label, feedback);
+      list.append(item);
+    }
+    target.append(list);
+  }
+
+  const persistence = element(
+    "p",
+    "structured-assessment-persistence",
+    saved ? "Attempt saved on this device." : "This attempt could not be saved locally."
+  );
+  target.append(persistence);
+}
+
+export function renderStructuredAssessmentView(
+  view: HTMLElement,
+  question: AssessmentQuestion
+): void {
+  if (question.kind !== "structured-multi-step" || question.response.kind !== "structured") {
+    throw new TypeError("The structured assessment view requires a structured multi-step question.");
+  }
+
+  const response: StructuredResponseSpec = question.response;
+  const previous = latestAttempt(question.id);
+  const title = view.querySelector<HTMLElement>("#p-title");
+  const statement = view.querySelector<HTMLElement>("#p-statement");
+  const diagram = view.querySelector<HTMLElement>("#p-spatial-diagram");
+  const section = view.querySelector<HTMLElement>(".solution-section");
+  const banner = view.querySelector<HTMLElement>("#distractor-banner");
+  if (!section || !statement) throw new Error("The problem view is missing its assessment mount points.");
+
+  if (title) title.textContent = "Structured multi-step problem";
+  statement.replaceChildren(element("p", undefined, question.prompt.stem));
+  for (const context of question.prompt.context) {
+    statement.append(element("p", "structured-assessment-context", context));
+  }
+  if (diagram) diagram.replaceChildren();
+
+  const solutionTitle = section.querySelector<HTMLElement>(".solution-title");
+  const toggle = section.querySelector<HTMLButtonElement>("#btn-toggle-all");
+  if (solutionTitle) solutionTitle.textContent = "Complete each derived quantity";
+  if (toggle) toggle.hidden = true;
+  if (banner) banner.hidden = true;
+
+  const flow = section.querySelector<HTMLElement>("#p-solution-flow");
+  if (!flow) throw new Error("The problem view is missing its response field container.");
+  flow.replaceChildren();
+
+  const instructions = element("ul", "structured-assessment-instructions");
+  for (const instruction of question.prompt.instructions) {
+    instructions.append(element("li", undefined, instruction));
+  }
+  flow.append(instructions);
+
+  if (question.premise.assumptions.length > 0) {
+    const assumptions = element("details", "structured-assessment-assumptions");
+    assumptions.append(element("summary", undefined, "Assumptions"));
+    const list = element("ul");
+    for (const assumption of question.premise.assumptions) {
+      list.append(element("li", undefined, assumption));
+    }
+    assumptions.append(list);
+    flow.append(assumptions);
+  }
+
+  const form = element("form", "structured-assessment-form");
+  form.noValidate = true;
+  const controls: FieldControls[] = [];
+  for (const field of response.fields) {
+    const fieldset = element("fieldset", "structured-assessment-field");
+    const legend = element("legend", undefined, field.label);
+    fieldset.append(legend);
+
+    const saved = savedFieldSubmission(previous, field.id);
+    const valueInput = element("input", "structured-assessment-value");
+    valueInput.id = "assessment-" + field.id;
+    valueInput.required = true;
+    valueInput.autocomplete = "off";
+    let unitInput: HTMLInputElement | undefined;
+
+    if (field.response.kind === "numeric") {
+      valueInput.type = "number";
+      valueInput.step = "any";
+      valueInput.inputMode = "decimal";
+      valueInput.setAttribute("aria-label", field.label + " value");
+      if (saved?.kind === "numeric") valueInput.value = String(saved.value);
+      unitInput = element("input", "structured-assessment-unit");
+      unitInput.type = "text";
+      unitInput.autocomplete = "off";
+      unitInput.value = saved?.kind === "numeric" ? saved.unit ?? field.response.unit : field.response.unit;
+      unitInput.setAttribute("aria-label", field.label + " unit");
+      const inputs = element("div", "structured-assessment-inputs");
+      inputs.append(valueInput, unitInput);
+      fieldset.append(inputs);
+    } else {
+      valueInput.type = "text";
+      valueInput.placeholder = field.response.canonicalExpression;
+      valueInput.setAttribute("aria-label", field.label);
+      if (saved?.kind === "symbolic") valueInput.value = saved.expression;
+      fieldset.append(valueInput);
+    }
+
+    controls.push({
+      fieldId: field.id,
+      valueInput,
+      ...(unitInput ? { unitInput } : {})
+    });
+    form.append(fieldset);
+  }
+
+  const submit = element("button", "btn structured-assessment-submit", "Check steps");
+  submit.type = "submit";
+  form.append(submit);
+  const feedback = element("section", "structured-assessment-feedback");
+  feedback.setAttribute("aria-live", "polite");
+  feedback.setAttribute("aria-atomic", "true");
+  form.append(feedback);
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    const fields: Record<string, AssessmentStructuredFieldSubmission> = {};
+    for (const field of response.fields) {
+      const control = controls.find(item => item.fieldId === field.id);
+      if (!control) continue;
+      if (field.response.kind === "numeric") {
+        const raw = control.valueInput.value.trim();
+        const unit = control.unitInput?.value.trim() ?? "";
+        fields[field.id] = {
+          kind: "numeric",
+          value: raw.length > 0 ? Number(raw) : Number.NaN,
+          ...(unit.length > 0 ? { unit } : {})
+        };
+      } else {
+        fields[field.id] = { kind: "symbolic", expression: control.valueInput.value };
+      }
+    }
+
+    const submission: AssessmentResponseSubmission = { kind: "structured", fields };
+    const evaluation = evaluateAssessmentResponse(question, submission);
+    const attempt: PersistedAssessmentAttempt = {
+      version: 1,
+      questionId: question.id,
+      submittedAt: Date.now(),
+      submission,
+      evaluation
+    };
+    const saved = persistAttempt(attempt);
+    renderEvaluation(feedback, question, evaluation, saved);
+    for (const control of controls) {
+      const result = evaluation.fieldResults?.find(item => item.fieldId === control.fieldId);
+      control.valueInput.classList.toggle("state-correct", result?.status === "correct");
+      control.valueInput.classList.toggle("state-wrong", result?.status === "incorrect");
+      control.valueInput.classList.toggle("state-partial", result?.status === "invalid");
+    }
+    view.dispatchEvent(new CustomEvent("bsme:assessment-evidence-changed", {
+      bubbles: true,
+      detail: { questionId: question.id, evaluation, saved }
+    }));
+  });
+
+  if (previous) {
+    renderEvaluation(feedback, question, previous.evaluation, true);
+    for (const control of controls) {
+      const result = previous.evaluation.fieldResults?.find(item => item.fieldId === control.fieldId);
+      control.valueInput.classList.toggle("state-correct", result?.status === "correct");
+      control.valueInput.classList.toggle("state-wrong", result?.status === "incorrect");
+      control.valueInput.classList.toggle("state-partial", result?.status === "invalid");
+    }
+  }
+  flow.append(form);
+  renderMath(statement);
+}

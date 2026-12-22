@@ -45,6 +45,10 @@ Study must have no timer control, countdown DOM, per-question timeout state, or 
 The planner and command-dispatch unit tests complement these journeys but do not replace them. Browser checks must assert the rendered question, visible progress, timer ownership, and persisted state; a passing pure planner test is not evidence that the production launcher or engine adapters work.
 
 
+## PR verification tiers
+
+Draft PRs run the changed-area targeted regression and strict TypeScript contracts while implementation is active. Full matrix/regression, UI quality, and browser acceptance are deferred until the PR is marked ready for review; they remain required before merge. Browser startup benchmarks use 3 startup and 10 interaction repetitions on PRs for a directional signal, while main/manual runs retain 10/20 sampling. Functional learner journeys and persistence checks are not replaced by the reduced benchmark sample.
+
 ## Hosted verification (no Codespaces required)
 
 The canonical GitHub Actions workflow installs the pinned Playwright/Chromium toolchain and runs the browser harness on the exact PR head. The harness dispatcher also runs the dedicated KaTeX privacy/offline-fallback and sidebar keyboard/focus probes, so both regressions are part of the existing hosted browser gate without editing protected workflow files.

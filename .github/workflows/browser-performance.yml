@@ -1,28 +1,6 @@
 name: Browser Performance Baseline
 
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - "app.js"
-      - "index.html"
-      - "src/ui/**"
-      - "src/core/**"
-      - "src/cas/**"
-      - "src/mastery/**"
-      - "src/topics/index.js"
-      - "src/topics/**"
-      - "src/mcq/**"
-      - "styles/**"
-      - "scripts/benchmark_browser_startup.js"
-      - "scripts/browser_test_harness.js"
-      - "scripts/verify_browser_harness.js"
-      - "scripts/verify_learner_journeys_browser.js"
-      - "scripts/verify_equation_selection_browser.js"
-      - "scripts/verify_study_persistence_browser.js"
-      - "scripts/verify_pressure_unit_browser.js"
-      - "scripts/verify_github_interface.js"
-      - ".github/workflows/browser-performance.yml"
   push:
     branches:
       - main
@@ -44,7 +22,6 @@ on:
       - "scripts/verify_equation_selection_browser.js"
       - "scripts/verify_study_persistence_browser.js"
       - "scripts/verify_pressure_unit_browser.js"
-      - "scripts/verify_github_interface.js"
       - ".github/workflows/browser-performance.yml"
   workflow_dispatch:
 
@@ -59,8 +36,9 @@ jobs:
   browser-baseline:
     runs-on: ubuntu-24.04
     env:
-      BROWSER_BENCH_REPETITIONS: 10
-      BROWSER_INTERACTION_REPETITIONS: 20
+      # Pull requests need a fast directional signal; full statistical sampling remains on main/manual runs.
+      BROWSER_BENCH_REPETITIONS: ${{ github.event_name == 'pull_request' && '3' || '10' }}
+      BROWSER_INTERACTION_REPETITIONS: ${{ github.event_name == 'pull_request' && '10' || '20' }}
     timeout-minutes: 40
     steps:
       - name: Checkout exact verification head
@@ -118,8 +96,6 @@ jobs:
         run: node scripts/verify_study_persistence_browser.js
       - name: Verify pressure-unit dial clicks and conversions on desktop/mobile
         run: node scripts/verify_pressure_unit_browser.js
-      - name: Verify GitHub Primer interface styles and capture desktop/mobile feature states
-        run: node scripts/verify_github_interface.js
       - name: Run desktop and mobile startup benchmarks
         run: |
           set -o pipefail

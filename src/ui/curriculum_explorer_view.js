@@ -7,7 +7,8 @@ export function buildCurriculumExplorerModel(catalog) {
     const prcMap = new Map(catalog.licensure.examinationGroups.map(group => [group.id, group]));
     const mappingMap = new Map(catalog.curriculumToLicensure.map(mapping => [mapping.courseId, mapping]));
     const mesl = catalog.curriculum.integrativeScopes.find(scope => scope.id === "mesl-bsme-integrative") ?? null;
-    const meslIds = new Set(mesl?.courseIds ?? []);
+    const meslCurriculum = catalog.curriculum.meslCurriculum;
+    const meslIds = new Set(meslCurriculum.courses.flatMap(course => course.relatedCatalogCourseIds));
     const titles = new Map(catalog.curriculum.courses.map(course => [course.id, course.title]));
     const topicsByCourse = new Map();
     const banksByCourse = new Map();
@@ -66,9 +67,9 @@ export function buildCurriculumExplorerModel(catalog) {
             mcqBankCount: banks.filter(item => item.prcGroupIds.includes(group.id)).length
         };
     });
-    const meslFoundations = mesl ? mesl.foundationIds.map(id => catalog.curriculum.foundationalSupplement.find(item => item.id === id)).filter((item) => item !== undefined) : [];
-    const meslCourses = mesl ? mesl.courseIds.map(id => coursesById.get(id)).filter((item) => item !== undefined) : [];
-    const meslPracticeTopics = mesl ? mesl.professionalPracticeTopicIds.map(id => catalog.licensure.professionalPracticeTopics.find(item => item.id === id)).filter((item) => item !== undefined) : [];
+    const meslFoundations = meslCurriculum.foundations;
+    const meslCourses = meslCurriculum.courses;
+    const meslPracticeTopics = meslCurriculum.professionalPracticeTopics;
     const officialMappings = catalog.curriculumToLicensure.filter(mapping => coursesById.has(mapping.courseId));
     return {
         totalUnits: catalog.curriculum.creditUnitSummary.totalMinimumUnits,
@@ -129,6 +130,61 @@ function list(container, items, empty = "No entries.") {
         ul.append(el("li", "", item));
     container.append(ul);
 }
+function renderMeslCurriculumSection(model) {
+    const section = el("section", "curriculum-reference-section");
+    section.id = "curriculum-mesl-scope";
+    section.append(el("h2", "curriculum-section-title", model.meslScope?.title ?? "MESL curriculum"), el("p", "curriculum-scope-note", model.meslScope?.notes ?? "Owner-supplied study scope; not an official CHED or PRC taxonomy."), el("p", "curriculum-scope-note", "Initial authored outline · 10 foundations · 7 course entries · 4 professional-practice areas. MESL is shown first; BSME Integrative capstone coverage is a separate later layer."));
+    const grid = el("div", "curriculum-reference-grid");
+    const renderModules = (container, modules, includeAssessment) => {
+        for (const module of modules) {
+            container.append(el("h4", "curriculum-detail-heading", module.title));
+            list(container, module.topics);
+            container.append(el("p", "curriculum-detail-heading", "Learning outcomes"));
+            list(container, module.learningOutcomes);
+            if (includeAssessment) {
+                container.append(el("p", "curriculum-detail-heading", "Assessment patterns"));
+                list(container, module.assessmentPatterns);
+            }
+        }
+    };
+    const foundationCard = el("article", "curriculum-reference-card");
+    foundationCard.append(el("h3", "", "Mathematical foundations"));
+    for (const foundation of model.meslFoundations) {
+        const details = el("details", "curriculum-course-row");
+        details.dataset.curriculumId = foundation.id;
+        details.append(el("summary", "curriculum-course-summary", foundation.title));
+        const body = el("div", "curriculum-course-details");
+        renderModules(body, foundation.modules, true);
+        details.append(body);
+        foundationCard.append(details);
+    }
+    const courseCard = el("article", "curriculum-reference-card");
+    courseCard.append(el("h3", "", "Engineering course entries"));
+    for (const course of model.meslCourses) {
+        const details = el("details", "curriculum-course-row");
+        details.dataset.curriculumId = course.id;
+        details.append(el("summary", "curriculum-course-summary", course.title));
+        const body = el("div", "curriculum-course-details");
+        renderModules(body, course.modules, true);
+        details.append(body);
+        courseCard.append(details);
+    }
+    const practiceCard = el("article", "curriculum-reference-card");
+    practiceCard.append(el("h3", "", "Professional practice"));
+    for (const topic of model.meslPracticeTopics) {
+        const details = el("details", "curriculum-course-row");
+        details.dataset.curriculumId = topic.id;
+        details.append(el("summary", "curriculum-course-summary", topic.title));
+        const body = el("div", "curriculum-course-details");
+        renderModules(body, topic.modules, false);
+        body.append(el("p", "curriculum-scope-note", "Source: " + topic.sourceId + " · " + topic.authorityType));
+        details.append(body);
+        practiceCard.append(details);
+    }
+    grid.append(foundationCard, courseCard, practiceCard);
+    section.append(grid);
+    return section;
+}
 function metric(id, label, value, detail) {
     const card = el("article", "curriculum-metric-card");
     card.dataset.metric = id;
@@ -180,6 +236,7 @@ export function renderCurriculumExplorerView(root, catalog, options = {}) {
         header.append(button);
     }
     page.append(header);
+    page.append(renderMeslCurriculumSection(model));
     const metrics = el("section", "curriculum-metrics");
     metrics.setAttribute("aria-label", "Curriculum summary");
     metrics.append(metric("units", "CHED sample curriculum", String(model.totalUnits), model.technicalUnits + " technical · " + model.nontechnicalUnits + " non-technical units"), metric("courses", "CHED course entries", String(model.sampleCourseCount), "Required sample curriculum entries"), metric("problem-topics", "Generated-problem topics", String(model.generatedProblemTopicCount), "Mapped to academic courses"), metric("mcq-banks", "BSME MCQ banks", String(model.mcqBankCount), model.externalSupplementalBankCount + " external CSE banks excluded"), metric("foundations", "Supplemental foundations", String(model.foundationCount), "Includes the owner-supplied MESL study scope"), metric("mele-mapping", "MELE course mappings", String(model.directPrcCourseCount + model.relatedPrcCourseCount), model.directPrcCourseCount + " direct · " + model.relatedPrcCourseCount + " supporting"));
@@ -228,22 +285,6 @@ export function renderCurriculumExplorerView(root, catalog, options = {}) {
     foundations.append(el("h2", "curriculum-section-title", "Supplemental mathematical foundations"), el("p", "curriculum-scope-note", "These foundations broaden the reviewer beyond the named CHED sample courses; they are not additional CHED credit-unit requirements."));
     list(foundations, model.foundations.map(item => item.title));
     page.append(foundations);
-    const mesl = el("section", "curriculum-reference-section");
-    mesl.id = "curriculum-mesl-scope";
-    mesl.append(el("h2", "curriculum-section-title", model.meslScope?.title ?? "MESL / BSME Integrative"), el("p", "curriculum-scope-note", model.meslScope?.notes ?? "Owner-supplied integrative-study grouping; not an official CHED or PRC taxonomy."));
-    const meslGrid = el("div", "curriculum-reference-grid");
-    const meslFoundations = el("article", "curriculum-reference-card");
-    meslFoundations.append(el("h3", "", "Mathematical foundations"));
-    list(meslFoundations, model.meslFoundations.map(item => item.title));
-    const meslCourses = el("article", "curriculum-reference-card");
-    meslCourses.append(el("h3", "", "Engineering courses"));
-    list(meslCourses, model.meslCourses.map(item => item.title));
-    const meslLaws = el("article", "curriculum-reference-card");
-    meslLaws.append(el("h3", "", "Professional practice"));
-    list(meslLaws, model.meslPracticeTopics.map(item => item.title));
-    meslGrid.append(meslFoundations, meslCourses, meslLaws);
-    mesl.append(meslGrid);
-    page.append(mesl);
     const prc = el("section", "curriculum-reference-section");
     prc.id = "curriculum-prc-groups";
     prc.append(el("h2", "curriculum-section-title", "MELE examination coverage"), el("p", "curriculum-scope-note", "PRC examination weights are shown separately from CHED academic credit units. Direct and supporting course mappings are distinguished."));

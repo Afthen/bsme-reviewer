@@ -1,0 +1,813 @@
+import { createProportionalityResponseSpec, evaluateProportionality } from "./proportionality.js";
+function nonEmpty(value) {
+    return typeof value === "string" && value.trim().length > 0;
+}
+/**
+ * Constructs a shared AssessmentQuestion from a discovered, independently
+ * validated proportionality relation. The same truth model supports MCQ and
+ * numeric response modes; it never fabricates missing MCQ distractors.
+ */
+export function createProportionalityAssessment(draft, responseMode) {
+    if (!draft || !nonEmpty(draft.id) || !nonEmpty(draft.prompt.stem) ||
+        !nonEmpty(draft.solution.oracleId) || draft.solution.independentlyValidated !== true ||
+        draft.premise.seed !== draft.generation.seed || draft.premise.facts.length === 0 ||
+        draft.premise.sourceModelIds.length === 0 || draft.knowledge.provenance.length === 0 ||
+        draft.premise.facts.some(fact => fact.provenance.length === 0) ||
+        draft.solution.steps.length === 0) {
+        return null;
+    }
+    const model = draft.model;
+    const evaluation = evaluateProportionality(model);
+    if (!evaluation.valid)
+        return null;
+    const quantityIds = new Set(draft.knowledge.quantityIds);
+    if (!draft.knowledge.relationIds.includes(model.relationId) ||
+        !draft.generation.selectedRelationIds.includes(model.relationId) ||
+        !draft.knowledge.modelId ||
+        !draft.generation.candidateModelIds.includes(draft.knowledge.modelId) ||
+        !draft.generation.selectedModelIds.includes(draft.knowledge.modelId) ||
+        !draft.premise.sourceModelIds.includes(draft.knowledge.modelId) ||
+        draft.premise.sourceModelIds.some(id => !draft.generation.selectedModelIds.includes(id)) ||
+        draft.generation.selectedModelIds.some(id => !draft.generation.candidateModelIds.includes(id)) ||
+        !draft.prompt.targetQuantityIds.includes(model.dependentQuantityId) ||
+        !draft.solution.finalQuantityIds.includes(model.dependentQuantityId) ||
+        !draft.solution.steps.some(step => step.relationId === model.relationId && step.targetQuantityId === model.dependentQuantityId) ||
+        !quantityIds.has(model.dependentQuantityId) ||
+        model.factors.some(factor => !quantityIds.has(factor.quantityId)) ||
+        model.changes.some(change => !quantityIds.has(change.quantityId))) {
+        return null;
+    }
+    let response;
+    if (responseMode === "single-choice") {
+        const choiceResponse = createProportionalityResponseSpec(evaluation);
+        if (!choiceResponse)
+            return null;
+        response = choiceResponse;
+    }
+    else if (responseMode === "numeric") {
+        const numericResponse = Object.freeze({
+            kind: "numeric",
+            targetQuantityId: model.dependentQuantityId,
+            expectedValue: evaluation.outputFactor,
+            unit: "ratio",
+            absoluteTolerance: 1e-10,
+            relativeTolerance: 1e-10
+        });
+        response = numericResponse;
+    }
+    else {
+        return null;
+    }
+    return Object.freeze({
+        id: draft.id,
+        version: 1,
+        kind: "proportionality",
+        difficulty: draft.difficulty,
+        response,
+        prompt: draft.prompt,
+        premise: draft.premise,
+        solution: draft.solution,
+        reasoning: Object.freeze({
+            kind: "proportionality",
+            model,
+            expectedOutputFactor: evaluation.outputFactor,
+            trend: evaluation.trend
+        }),
+        knowledge: draft.knowledge,
+        generation: draft.generation
+    });
+}
+function explanationForStep(step) {
+    return [step.principle, step.application, step.formula, step.rhsExpr, step.equationTex]
+        .filter((value) => typeof value === "string" && value.trim().length > 0)
+        .join(" ");
+}
+/**
+ * Adapts the existing physically validated numerical problem output into the
+ * shared question model. The system factory is checked against the solver's
+ * final step before numerical ground truth is accepted.
+ */
+export function adaptGeneratedProblemToAssessment(problem, context) {
+    if (!problem || !context || !nonEmpty(problem.topicId) || !nonEmpty(problem.statement) ||
+        !nonEmpty(context.oracleId) || !Number.isFinite(context.oracleExpectedValue) ||
+        !nonEmpty(context.generation.seed) || problem.givens.length === 0 || problem.solution.length === 0 ||
+        context.knowledge.modelId !== problem.topicId ||
+        !context.knowledge.provenance.length ||
+        (context.generation.compositionId !== problem.topicId && !context.generation.selectedModelIds.includes(problem.topicId)) ||
+        context.generation.selectedModelIds.some(id => !context.generation.candidateModelIds.includes(id))) {
+        return null;
+    }
+    const goalVar = problem.goalVar ?? problem.targets?.[0];
+    if (!nonEmpty(goalVar))
+        return null;
+    const truth = problem.system[goalVar];
+    if (typeof truth !== "number" || !Number.isFinite(truth))
+        return null;
+    const unit = problem.varsDb[goalVar]?.unit ?? problem.system._u?.[goalVar];
+    if (!nonEmpty(unit))
+        return null;
+    const quantityIds = new Set(context.knowledge.quantityIds);
+    if (!quantityIds.has(goalVar) || !context.knowledge.relationIds.length)
+        return null;
+    const stepIds = problem.solution.map((step, index) => nonEmpty(step.id) ? step.id : `${problem.topicId}:step:${index + 1}`);
+    const solutionSteps = problem.solution.map((step, index) => {
+        const relationId = step.eqId ?? step.masteryId;
+        const targetQuantityId = step.targetVar;
+        const inputQuantityIds = step.inputVars ?? step.nodes?.filter(id => id !== targetQuantityId) ?? [];
+        const dependsOnIndices = step.parentIndices ?? [];
+        const dependsOn = dependsOnIndices.map(parentIndex => stepIds[parentIndex] ?? "");
+        const explanation = explanationForStep(step);
+        if (!nonEmpty(relationId) || !nonEmpty(targetQuantityId) || !explanation ||
+            !context.knowledge.relationIds.includes(relationId) ||
+            !context.generation.selectedRelationIds.includes(relationId) ||
+            !quantityIds.has(targetQuantityId) ||
+            inputQuantityIds.some(id => !quantityIds.has(id)) ||
+            dependsOnIndices.some(parentIndex => !Number.isSafeInteger(parentIndex) || parentIndex < 0 || parentIndex >= index) ||
+            dependsOn.some(id => !nonEmpty(id))) {
+            return null;
+        }
+        return Object.freeze({
+            id: stepIds[index] ?? `${problem.topicId}:step:${index + 1}`,
+            relationId,
+            targetQuantityId,
+            inputQuantityIds: Object.freeze([...inputQuantityIds]),
+            explanation,
+            dependsOn: Object.freeze(dependsOn)
+        });
+    });
+    if (solutionSteps.some(step => step === null))
+        return null;
+    const finalStep = [...problem.solution].reverse().find(step => step.targetVar === goalVar);
+    if (!finalStep || typeof finalStep.expectedVal !== "number" || !Number.isFinite(finalStep.expectedVal))
+        return null;
+    const absoluteTolerance = context.absoluteTolerance ?? 1e-9;
+    const relativeTolerance = context.relativeTolerance ?? 1e-9;
+    if (!Number.isFinite(absoluteTolerance) || absoluteTolerance < 0 ||
+        !Number.isFinite(relativeTolerance) || relativeTolerance < 0 ||
+        Math.abs(finalStep.expectedVal - context.oracleExpectedValue) > absoluteTolerance + relativeTolerance * Math.abs(context.oracleExpectedValue) ||
+        Math.abs(truth - context.oracleExpectedValue) > absoluteTolerance + relativeTolerance * Math.abs(context.oracleExpectedValue)) {
+        return null;
+    }
+    const premiseFacts = problem.givens.map(given => {
+        const value = problem.system[given];
+        const givenUnit = problem.varsDb[given]?.unit ?? problem.system._u?.[given];
+        if (typeof value !== "number" || !Number.isFinite(value) || !nonEmpty(givenUnit) || !quantityIds.has(given))
+            return null;
+        const provenance = [{
+                modelId: problem.topicId,
+                sourceEntityId: problem.topicId,
+                sourceField: `system.${given}`,
+                evidenceKind: "derived"
+            }, ...context.knowledge.provenance];
+        return Object.freeze({
+            id: `given:${given}`,
+            role: "given",
+            text: `${given} = ${value} ${givenUnit}`,
+            quantityId: given,
+            value,
+            unit: givenUnit,
+            provenance: Object.freeze(provenance)
+        });
+    });
+    if (premiseFacts.some(fact => fact === null))
+        return null;
+    const response = Object.freeze({
+        kind: "numeric",
+        targetQuantityId: goalVar,
+        expectedValue: context.oracleExpectedValue,
+        unit,
+        absoluteTolerance,
+        relativeTolerance
+    });
+    const completeSolutionSteps = solutionSteps.filter((step) => step !== null);
+    const relationIds = [...new Set(completeSolutionSteps.map(step => step.relationId))];
+    const problemTitle = problem.title;
+    return Object.freeze({
+        id: `assessment:${problem.topicId}:${context.generation.seed}:${goalVar}`,
+        version: 1,
+        kind: "word-problem",
+        difficulty: context.difficulty,
+        response,
+        prompt: Object.freeze({
+            stem: problem.statement,
+            context: Object.freeze(nonEmpty(problemTitle) ? [problemTitle] : []),
+            instructions: Object.freeze([`Determine ${goalVar} and show the governing derivation.`]),
+            targetQuantityIds: Object.freeze([goalVar])
+        }),
+        premise: Object.freeze({
+            id: `premise:${problem.topicId}:${context.generation.seed}`,
+            version: 1,
+            facts: Object.freeze(premiseFacts.filter((fact) => fact !== null)),
+            assumptions: Object.freeze([...(context.assumptions ?? [])]),
+            constraints: Object.freeze([...(context.constraints ?? [])]),
+            sourceModelIds: Object.freeze([...context.generation.selectedModelIds]),
+            seed: context.generation.seed
+        }),
+        solution: Object.freeze({
+            steps: Object.freeze(completeSolutionSteps),
+            finalQuantityIds: Object.freeze([goalVar]),
+            oracleId: context.oracleId,
+            independentlyValidated: true
+        }),
+        reasoning: Object.freeze({ kind: "relation-chain", relationIds: Object.freeze(relationIds) }),
+        knowledge: context.knowledge,
+        generation: context.generation
+    });
+}
+/**
+ * Produces field-level numeric assessment only from the independent equation replay.
+ * Each intermediate/final value has its own unit-aware expected-value oracle.
+ */
+export function createStructuredMultiStepAssessment(question, problem, oracleStepValues) {
+    if (!question || question.kind !== "word-problem" || question.response.kind !== "numeric" ||
+        !problem || problem.solution.length < 2 || !oracleStepValues)
+        return null;
+    const fields = [];
+    const seen = new Set();
+    for (const step of question.solution.steps) {
+        const quantityId = step.targetQuantityId;
+        if (seen.has(quantityId))
+            continue;
+        const expectedValue = oracleStepValues[quantityId];
+        const unit = problem.varsDb[quantityId]?.unit ?? problem.system._u?.[quantityId];
+        if (typeof expectedValue !== "number" || !Number.isFinite(expectedValue) || !nonEmpty(unit))
+            return null;
+        const metadata = problem.varsDb[quantityId];
+        const label = nonEmpty(metadata?.name) ? metadata.name :
+            nonEmpty(metadata?.symbol) ? metadata.symbol : quantityId;
+        fields.push(Object.freeze({
+            id: "step:" + step.id,
+            label: label + " (" + unit + ")",
+            response: Object.freeze({
+                kind: "numeric",
+                targetQuantityId: quantityId,
+                expectedValue,
+                unit,
+                absoluteTolerance: 1e-8,
+                relativeTolerance: 1e-8
+            })
+        }));
+        seen.add(quantityId);
+    }
+    const targetQuantityIds = fields.map(field => field.response.kind === "numeric" ? field.response.targetQuantityId : "");
+    if (fields.length < 2 || targetQuantityIds.some(id => !nonEmpty(id)) ||
+        !targetQuantityIds.includes(question.response.targetQuantityId))
+        return null;
+    const response = Object.freeze({ kind: "structured", fields: Object.freeze(fields) });
+    return Object.freeze({
+        ...question,
+        id: question.id + ":structured-multi-step",
+        kind: "structured-multi-step",
+        response,
+        prompt: Object.freeze({
+            ...question.prompt,
+            stem: question.prompt.stem + " Enter each intermediate and final quantity in the fields below.",
+            instructions: Object.freeze([
+                "Complete every derivation step in order.",
+                "Enter each intermediate and final quantity using the unit shown."
+            ]),
+            targetQuantityIds: Object.freeze(targetQuantityIds)
+        })
+    });
+}
+function describeInputFactor(label, factor) {
+    const formatted = Number(factor.toPrecision(6)).toString();
+    if (factor > 1)
+        return `${label} increases to ${formatted}× its original value`;
+    if (factor < 1)
+        return `${label} decreases to ${formatted}× its original value`;
+    return `${label} remains unchanged`;
+}
+/** Builds a deterministic, provenance-backed premise from a discovered law and input changes. */
+export function buildProportionalityAssessmentDraft(model, context) {
+    if (!model || !context)
+        return null;
+    const tolerance = context.tolerance ?? 1e-9;
+    if (!nonEmpty(context.oracleId) || !nonEmpty(context.generation.seed) ||
+        !Number.isFinite(tolerance) || tolerance < 0 ||
+        !Number.isFinite(context.oracleExpectedOutputFactor) ||
+        !context.knowledge.provenance.length || !context.knowledge.modelId ||
+        !context.knowledge.relationIds.includes(model.relationId) ||
+        !context.generation.selectedRelationIds.includes(model.relationId) ||
+        !context.generation.selectedModelIds.includes(context.knowledge.modelId) ||
+        context.generation.selectedModelIds.length === 0 ||
+        context.generation.selectedModelIds.some(id => !context.generation.candidateModelIds.includes(id))) {
+        return null;
+    }
+    const evaluation = evaluateProportionality(model, tolerance);
+    if (!evaluation.valid ||
+        Math.abs(evaluation.outputFactor - context.oracleExpectedOutputFactor) >
+            tolerance * Math.max(1, Math.abs(context.oracleExpectedOutputFactor))) {
+        return null;
+    }
+    const quantityIds = new Set(context.knowledge.quantityIds);
+    if (!quantityIds.has(model.dependentQuantityId) ||
+        model.factors.some(factor => !quantityIds.has(factor.quantityId)) ||
+        model.changes.some(change => !quantityIds.has(change.quantityId))) {
+        return null;
+    }
+    const dependentLabel = context.quantityLabels[model.dependentQuantityId];
+    if (!nonEmpty(dependentLabel))
+        return null;
+    const changedInputs = model.changes.filter(change => Math.abs(change.factor - 1) > tolerance);
+    if (changedInputs.length === 0)
+        return null;
+    const descriptions = changedInputs.map(change => {
+        const label = context.quantityLabels[change.quantityId];
+        return nonEmpty(label) ? describeInputFactor(label, change.factor) : null;
+    });
+    if (descriptions.some(description => description === null))
+        return null;
+    const facts = changedInputs.map((change, index) => Object.freeze({
+        id: `condition:${change.quantityId}`,
+        role: "condition",
+        text: descriptions[index] ?? "",
+        quantityId: change.quantityId,
+        value: change.factor,
+        unit: "ratio",
+        provenance: Object.freeze([...context.knowledge.provenance])
+    }));
+    const solutionSteps = [];
+    for (const change of changedInputs) {
+        const factor = model.factors.find(item => item.quantityId === change.quantityId);
+        if (!factor)
+            return null;
+        solutionSteps.push(Object.freeze({
+            id: `step:${model.relationId}:${change.quantityId}`,
+            relationId: model.relationId,
+            targetQuantityId: model.dependentQuantityId,
+            inputQuantityIds: Object.freeze([change.quantityId]),
+            explanation: `Apply exponent ${factor.exponentNumerator}/${factor.exponentDenominator} to the ${change.quantityId} change factor ${change.factor}.`,
+            dependsOn: Object.freeze([])
+        }));
+    }
+    const seed = context.generation.seed;
+    const allAssumptions = [
+        "All unlisted independent quantities are held constant.",
+        ...(context.assumptions ?? [])
+    ];
+    const uniqueAssumptions = [...new Set(allAssumptions)];
+    const stem = `How does ${dependentLabel} change if ${descriptions.join(" and ")}? Assume all other independent quantities remain constant.`;
+    return Object.freeze({
+        id: `assessment:proportionality:${model.relationId}:${seed}`,
+        difficulty: context.difficulty,
+        model,
+        prompt: Object.freeze({
+            stem,
+            context: Object.freeze([]),
+            instructions: Object.freeze(["Apply the governing relation to determine the dependent-quantity change."]),
+            targetQuantityIds: Object.freeze([model.dependentQuantityId])
+        }),
+        premise: Object.freeze({
+            id: `premise:proportionality:${model.relationId}:${seed}`,
+            version: 1,
+            facts: Object.freeze(facts),
+            assumptions: Object.freeze(uniqueAssumptions),
+            constraints: Object.freeze([...(context.constraints ?? [])]),
+            sourceModelIds: Object.freeze([...context.generation.selectedModelIds]),
+            seed
+        }),
+        solution: Object.freeze({
+            steps: Object.freeze(solutionSteps),
+            finalQuantityIds: Object.freeze([model.dependentQuantityId]),
+            oracleId: context.oracleId,
+            independentlyValidated: true
+        }),
+        knowledge: context.knowledge,
+        generation: context.generation
+    });
+}
+/** Generates a complete proportionality question from a discovered law and validated oracle result. */
+export function generateProportionalityAssessment(model, context, responseMode) {
+    const draft = buildProportionalityAssessmentDraft(model, context);
+    return draft ? createProportionalityAssessment(draft, responseMode) : null;
+}
+/**
+ * Builds a concrete engineering scenario MCQ from a discovered law. The
+ * proportionality evaluator supplies misconception candidates, while the
+ * independently computed monomial oracle must agree before the question ships.
+ */
+export function createProportionalityScenarioAssessment(model, context) {
+    if (!context || !nonEmpty(context.scenarioTitle) ||
+        !Number.isFinite(context.scenarioChangeFactor) || context.scenarioChangeFactor <= 0 ||
+        !Number.isFinite(context.oracleExpectedOutputFactor) || context.oracleExpectedOutputFactor <= 0 ||
+        !Array.isArray(context.assumptionIds) ||
+        !context.relationValidated || !nonEmpty(context.oracleId) ||
+        !context.generation.seed || !context.knowledge.provenance.length ||
+        !context.knowledge.relationIds.includes(model.relationId) ||
+        !context.generation.selectedRelationIds.includes(model.relationId))
+        return null;
+    const factor = model.factors.find(item => item.quantityId === context.independentQuantityId);
+    const dependentLabel = context.quantityLabels[model.dependentQuantityId];
+    const independentLabel = context.quantityLabels[context.independentQuantityId];
+    if (!factor || !dependentLabel || !independentLabel ||
+        !context.knowledge.quantityIds.includes(model.dependentQuantityId) ||
+        !context.knowledge.quantityIds.includes(context.independentQuantityId))
+        return null;
+    const changes = Object.freeze([Object.freeze({
+            quantityId: context.independentQuantityId,
+            factor: context.scenarioChangeFactor
+        })]);
+    const scenarioModel = Object.freeze({ ...model, changes });
+    const evaluation = evaluateProportionality(scenarioModel);
+    if (!evaluation.valid ||
+        Math.abs(evaluation.outputFactor - context.oracleExpectedOutputFactor) >
+            1e-10 * Math.max(1, Math.abs(context.oracleExpectedOutputFactor)))
+        return null;
+    const formatFactor = (value) => Number(value.toPrecision(7)).toString() + " times its original value";
+    const correctChoiceId = "correct:scenario-output-factor";
+    const choices = [
+        Object.freeze({
+            id: correctChoiceId,
+            text: dependentLabel + " becomes " + formatFactor(context.oracleExpectedOutputFactor) + ".",
+            role: "correct"
+        })
+    ];
+    const seen = new Set([choices[0]?.text]);
+    for (const distractor of evaluation.distractors) {
+        const text = dependentLabel + " becomes " + formatFactor(distractor.outputFactor) + ".";
+        if (seen.has(text))
+            continue;
+        seen.add(text);
+        choices.push(Object.freeze({
+            id: "distractor:" + distractor.id,
+            text,
+            role: "distractor",
+            distractor: Object.freeze({
+                id: "distractor:" + distractor.id,
+                text,
+                misconceptionId: distractor.id,
+                diagnostic: distractor.diagnostic,
+                derivation: distractor.derivation
+            })
+        }));
+        if (choices.length === 4)
+            break;
+    }
+    if (choices.length !== 4 || new Set(choices.map(choice => choice.text)).size !== 4)
+        return null;
+    const scenarioId = "scenario:" + model.relationId + ":" + context.independentQuantityId + ":" + context.generation.seed;
+    const assumptions = [
+        "Only " + independentLabel + " changes; all other independent quantities remain constant.",
+        ...(context.assumptions ?? [])
+    ];
+    const relationText = "The " + context.scenarioTitle + " scenario is governed by relation " + model.relationId + ".";
+    const changeText = independentLabel + " changes by a factor of " + context.scenarioChangeFactor + ".";
+    const step = Object.freeze({
+        id: "step:" + scenarioId,
+        relationId: model.relationId,
+        targetQuantityId: model.dependentQuantityId,
+        inputQuantityIds: Object.freeze([context.independentQuantityId]),
+        explanation: "Apply the signed exponent " + factor.exponentNumerator + "/" + factor.exponentDenominator +
+            " to the input factor " + context.scenarioChangeFactor + "; the independent monomial oracle gives " +
+            context.oracleExpectedOutputFactor + ".",
+        dependsOn: Object.freeze([])
+    });
+    return Object.freeze({
+        id: "assessment:scenario:" + model.relationId + ":" + context.independentQuantityId + ":" + context.generation.seed,
+        version: 1,
+        kind: "scenario-mcq",
+        difficulty: context.difficulty,
+        response: Object.freeze({
+            kind: "single-choice",
+            choices: Object.freeze(choices),
+            correctChoiceId
+        }),
+        prompt: Object.freeze({
+            stem: "In a " + context.scenarioTitle + " system, " + independentLabel + " changes by a factor of " +
+                context.scenarioChangeFactor + ". With all other independent quantities held constant, what happens to " +
+                dependentLabel + "?",
+            context: Object.freeze([relationText, changeText]),
+            instructions: Object.freeze(["Choose the resulting factor relative to the original operating condition."]),
+            targetQuantityIds: Object.freeze([model.dependentQuantityId])
+        }),
+        premise: Object.freeze({
+            id: "premise:" + scenarioId,
+            version: 1,
+            facts: Object.freeze([
+                Object.freeze({
+                    id: "scenario:" + scenarioId,
+                    role: "context",
+                    text: relationText + " " + changeText,
+                    quantityId: model.dependentQuantityId,
+                    provenance: Object.freeze([...context.knowledge.provenance])
+                })
+            ]),
+            assumptions: Object.freeze([...new Set(assumptions)]),
+            constraints: Object.freeze([...(context.constraints ?? [])]),
+            sourceModelIds: Object.freeze([...context.generation.selectedModelIds]),
+            seed: context.generation.seed
+        }),
+        solution: Object.freeze({
+            steps: Object.freeze([step]),
+            finalQuantityIds: Object.freeze([model.dependentQuantityId]),
+            oracleId: context.oracleId,
+            independentlyValidated: true
+        }),
+        reasoning: Object.freeze({
+            kind: "scenario",
+            scenarioId,
+            sourceModelIds: Object.freeze([...context.generation.selectedModelIds]),
+            compositionId: context.generation.compositionId,
+            assumptionIds: Object.freeze([...context.assumptionIds])
+        }),
+        knowledge: context.knowledge,
+        generation: context.generation
+    });
+}
+function greatestCommonDivisor(left, right) {
+    let a = Math.abs(left);
+    let b = Math.abs(right);
+    while (b !== 0) {
+        const remainder = a % b;
+        a = b;
+        b = remainder;
+    }
+    return a || 1;
+}
+function proportionalityStatement(dependentLabel, independentLabel, exponentNumerator, exponentDenominator) {
+    const divisor = greatestCommonDivisor(exponentNumerator, exponentDenominator);
+    const magnitudeNumerator = Math.abs(exponentNumerator) / divisor;
+    const magnitudeDenominator = exponentDenominator / divisor;
+    const direction = exponentNumerator > 0 ? "directly" : "inversely";
+    let power = "";
+    if (magnitudeNumerator !== magnitudeDenominator) {
+        if (magnitudeDenominator === 1 && magnitudeNumerator === 2)
+            power = " squared";
+        else if (magnitudeDenominator === 1 && magnitudeNumerator === 3)
+            power = " cubed";
+        else
+            power = ` to the ${magnitudeNumerator}/${magnitudeDenominator} power`;
+    }
+    return `${dependentLabel} is ${direction} proportional to ${independentLabel}${power}`;
+}
+/** Generates a theoretical MCQ directly from one validated relation exponent. */
+export function createProportionalityConceptualAssessment(model, context) {
+    if (!model || !context || !context.relationValidated || !nonEmpty(context.oracleId) ||
+        !nonEmpty(context.generation.seed) || !nonEmpty(context.independentQuantityId) ||
+        !context.knowledge.provenance.length || !context.knowledge.modelId ||
+        !context.knowledge.relationIds.includes(model.relationId) ||
+        !context.generation.selectedRelationIds.includes(model.relationId) ||
+        !context.generation.selectedModelIds.includes(context.knowledge.modelId) ||
+        context.generation.selectedModelIds.length === 0 ||
+        context.generation.selectedModelIds.some(id => !context.generation.candidateModelIds.includes(id))) {
+        return null;
+    }
+    const law = evaluateProportionality({ ...model, changes: [] });
+    if (!law.valid)
+        return null;
+    const factor = model.factors.find(item => item.quantityId === context.independentQuantityId);
+    if (!factor || factor.exponentNumerator === 0)
+        return null;
+    const quantityIds = new Set(context.knowledge.quantityIds);
+    const dependentLabel = context.quantityLabels[model.dependentQuantityId];
+    const independentLabel = context.quantityLabels[context.independentQuantityId];
+    if (!quantityIds.has(model.dependentQuantityId) ||
+        !quantityIds.has(context.independentQuantityId) ||
+        !nonEmpty(dependentLabel) || !nonEmpty(independentLabel)) {
+        return null;
+    }
+    const correctText = proportionalityStatement(dependentLabel, independentLabel, factor.exponentNumerator, factor.exponentDenominator);
+    const unitMagnitude = Math.abs(factor.exponentNumerator) === factor.exponentDenominator;
+    const alternateNumerator = unitMagnitude ? Math.abs(factor.exponentNumerator) * 2 : 1;
+    const alternateDenominator = unitMagnitude ? factor.exponentDenominator : 1;
+    const sign = factor.exponentNumerator > 0 ? 1 : -1;
+    const alternateSameDirection = sign * alternateNumerator;
+    const alternateReverseDirection = -alternateSameDirection;
+    const distractorSpecs = [
+        {
+            id: "reverse-direction",
+            numerator: -factor.exponentNumerator,
+            denominator: factor.exponentDenominator,
+            diagnostic: "Reverses direct and inverse dependence while preserving the exponent magnitude.",
+            derivation: "Negate the relation exponent without changing its magnitude."
+        },
+        {
+            id: unitMagnitude ? "double-exponent" : "ignore-exponent",
+            numerator: alternateSameDirection,
+            denominator: alternateDenominator,
+            diagnostic: unitMagnitude
+                ? "Doubles the exponent magnitude."
+                : "Drops the exponent magnitude and assumes first-power dependence.",
+            derivation: unitMagnitude
+                ? "Multiply the exponent magnitude by two while keeping its direction."
+                : "Replace the exponent magnitude with one while keeping its direction."
+        },
+        {
+            id: unitMagnitude ? "reverse-and-double-exponent" : "reverse-and-ignore-exponent",
+            numerator: alternateReverseDirection,
+            denominator: alternateDenominator,
+            diagnostic: unitMagnitude
+                ? "Reverses the direction and doubles the exponent magnitude."
+                : "Reverses the direction and drops the exponent magnitude.",
+            derivation: unitMagnitude
+                ? "Negate the exponent and multiply its magnitude by two."
+                : "Negate the exponent direction and replace its magnitude with one."
+        }
+    ];
+    const correctChoiceId = "correct:relation-influence";
+    const choices = [
+        Object.freeze({ id: correctChoiceId, text: correctText, role: "correct" })
+    ];
+    for (const distractor of distractorSpecs) {
+        const text = proportionalityStatement(dependentLabel, independentLabel, distractor.numerator, distractor.denominator);
+        if (choices.some(choice => choice.text === text))
+            return null;
+        choices.push(Object.freeze({
+            id: `distractor:${distractor.id}`,
+            text,
+            role: "distractor",
+            distractor: Object.freeze({
+                id: `distractor:${distractor.id}`,
+                text,
+                misconceptionId: distractor.id,
+                diagnostic: distractor.diagnostic,
+                derivation: distractor.derivation
+            })
+        }));
+    }
+    if (choices.length !== 4)
+        return null;
+    const assumptions = [
+        "All other independent quantities are held constant.",
+        ...(context.assumptions ?? [])
+    ];
+    const uniqueAssumptions = [...new Set(assumptions)];
+    const relationText = `The governing relation ${model.relationId} connects ${dependentLabel} and ${independentLabel}.`;
+    const solutionStep = Object.freeze({
+        id: `step:${model.relationId}:${context.independentQuantityId}`,
+        relationId: model.relationId,
+        targetQuantityId: model.dependentQuantityId,
+        inputQuantityIds: Object.freeze([context.independentQuantityId]),
+        explanation: `The exponent of ${independentLabel} is ${factor.exponentNumerator}/${factor.exponentDenominator}; its sign determines direct or inverse proportionality.`,
+        dependsOn: Object.freeze([])
+    });
+    const response = Object.freeze({
+        kind: "single-choice",
+        choices: Object.freeze(choices),
+        correctChoiceId
+    });
+    return Object.freeze({
+        id: `assessment:conceptual:${model.relationId}:${context.independentQuantityId}:${context.generation.seed}`,
+        version: 1,
+        kind: "conceptual-mcq",
+        difficulty: context.difficulty,
+        response,
+        prompt: Object.freeze({
+            stem: `With all other quantities held constant, which statement correctly describes how ${dependentLabel} depends on ${independentLabel}?`,
+            context: Object.freeze([]),
+            instructions: Object.freeze(["Select the relationship implied by the governing equation."]),
+            targetQuantityIds: Object.freeze([model.dependentQuantityId])
+        }),
+        premise: Object.freeze({
+            id: `premise:conceptual:${model.relationId}:${context.generation.seed}`,
+            version: 1,
+            facts: Object.freeze([Object.freeze({
+                    id: `relation:${model.relationId}`,
+                    role: "context",
+                    text: relationText,
+                    quantityId: model.dependentQuantityId,
+                    provenance: Object.freeze([...context.knowledge.provenance])
+                })]),
+            assumptions: Object.freeze(uniqueAssumptions),
+            constraints: Object.freeze([...(context.constraints ?? [])]),
+            sourceModelIds: Object.freeze([...context.generation.selectedModelIds]),
+            seed: context.generation.seed
+        }),
+        solution: Object.freeze({
+            steps: Object.freeze([solutionStep]),
+            finalQuantityIds: Object.freeze([model.dependentQuantityId]),
+            oracleId: context.oracleId,
+            independentlyValidated: true
+        }),
+        reasoning: Object.freeze({
+            kind: "conceptual",
+            conceptIds: Object.freeze([...context.knowledge.conceptIds]),
+            evidenceRelationIds: Object.freeze([model.relationId]),
+            misconceptionModelIds: Object.freeze(distractorSpecs.map(item => item.id))
+        }),
+        knowledge: context.knowledge,
+        generation: context.generation
+    });
+}
+function formatAssessmentValue(value, unit) {
+    const formatted = Number(value.toPrecision(8)).toString();
+    return unit ? formatted + " " + unit : formatted;
+}
+/** Converts a multi-step, independently validated word problem into a misconception-backed MCQ. */
+export function createMultiStepNumericalMcq(question, problem) {
+    if (!question || !problem || question.kind !== "word-problem" ||
+        question.response.kind !== "numeric" ||
+        question.solution.independentlyValidated !== true ||
+        question.solution.steps.length < 2 ||
+        problem.solution.length < 2) {
+        return null;
+    }
+    const numeric = question.response;
+    if (!Number.isFinite(numeric.expectedValue) || numeric.expectedValue === 0)
+        return null;
+    const tolerance = numeric.absoluteTolerance + numeric.relativeTolerance * Math.abs(numeric.expectedValue);
+    const candidates = [];
+    const intermediate = problem.solution.slice(0, -1).find(step => {
+        const unit = problem.varsDb[step.targetVar]?.unit ?? problem.system._u?.[step.targetVar];
+        const value = problem.system[step.targetVar];
+        return unit === numeric.unit && typeof value === "number" &&
+            Number.isFinite(value) && Math.abs(value - numeric.expectedValue) > tolerance;
+    });
+    if (intermediate) {
+        const value = problem.system[intermediate.targetVar];
+        if (typeof value === "number") {
+            candidates.push({
+                value,
+                misconceptionId: "intermediate-value-substitution",
+                diagnostic: "An intermediate result was selected instead of the final target quantity.",
+                derivation: "Used the intermediate value for " + intermediate.targetVar + " as the final result."
+            });
+        }
+    }
+    candidates.push({
+        value: numeric.expectedValue * 2,
+        misconceptionId: "factor-of-two-overcount",
+        diagnostic: "A factor was applied twice during the multi-step derivation.",
+        derivation: "The final result was multiplied by an extra factor of two."
+    }, {
+        value: numeric.expectedValue / 2,
+        misconceptionId: "factor-of-two-omission",
+        diagnostic: "One factor of two was omitted during the multi-step derivation.",
+        derivation: "The final result was divided by two after evaluating the governing relations."
+    }, {
+        value: numeric.expectedValue * 10,
+        misconceptionId: "decimal-place-high",
+        diagnostic: "A decimal-place or unit-prefix conversion was applied in the wrong direction.",
+        derivation: "The final value was scaled upward by one order of magnitude."
+    }, {
+        value: numeric.expectedValue / 10,
+        misconceptionId: "decimal-place-low",
+        diagnostic: "A decimal-place or unit-prefix conversion was applied in the wrong direction.",
+        derivation: "The final value was scaled downward by one order of magnitude."
+    }, {
+        value: -numeric.expectedValue,
+        misconceptionId: "sign-inversion",
+        diagnostic: "The sign convention was reversed.",
+        derivation: "The final magnitude was retained but its sign was inverted."
+    });
+    const uniqueCandidates = [];
+    for (const candidate of candidates) {
+        if (!Number.isFinite(candidate.value) ||
+            Math.abs(candidate.value - numeric.expectedValue) <= tolerance ||
+            uniqueCandidates.some(existing => Math.abs(existing.value - candidate.value) <= tolerance)) {
+            continue;
+        }
+        uniqueCandidates.push(candidate);
+    }
+    if (uniqueCandidates.length < 3)
+        return null;
+    let hash = 0x811c9dc5;
+    for (const character of question.generation.seed) {
+        hash = Math.imul(hash ^ character.charCodeAt(0), 0x01000193) >>> 0;
+    }
+    const offset = hash % uniqueCandidates.length;
+    const distractors = [...uniqueCandidates.slice(offset), ...uniqueCandidates.slice(0, offset)].slice(0, 3);
+    const correctChoiceId = question.id + ":correct";
+    const choices = [
+        Object.freeze({
+            id: correctChoiceId,
+            text: formatAssessmentValue(numeric.expectedValue, numeric.unit),
+            role: "correct"
+        }),
+        ...distractors.map((candidate, index) => {
+            const id = question.id + ":distractor:" + (index + 1);
+            const text = formatAssessmentValue(candidate.value, numeric.unit);
+            return Object.freeze({
+                id,
+                text,
+                role: "distractor",
+                distractor: Object.freeze({
+                    id,
+                    text,
+                    misconceptionId: candidate.misconceptionId,
+                    diagnostic: candidate.diagnostic,
+                    derivation: candidate.derivation
+                })
+            });
+        })
+    ];
+    if (new Set(choices.map(choice => choice.text)).size !== 4)
+        return null;
+    const response = Object.freeze({
+        kind: "single-choice",
+        choices: Object.freeze(choices),
+        correctChoiceId
+    });
+    return Object.freeze({
+        ...question,
+        id: question.id + ":multi-step-mcq",
+        kind: "multi-step-mcq",
+        response,
+        prompt: Object.freeze({
+            ...question.prompt,
+            stem: question.prompt.stem + " Select the final result after completing every derivation step.",
+            instructions: Object.freeze([...question.prompt.instructions, "Select one answer."])
+        })
+    });
+}

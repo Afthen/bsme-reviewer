@@ -55,7 +55,7 @@ test("MESL, MELE, content, and search filters return the intended course sets", 
   assert.ok(mesl);
   assert.deepEqual(
     filterCurriculumCourses(model.courses, "mesl", "").map(course => course.id).sort(),
-    [...mesl.courseIds].sort()
+    [...new Set(catalog.curriculum.meslCurriculum.courses.flatMap(course => course.relatedCatalogCourseIds))].sort()
   );
   assert.ok(filterCurriculumCourses(model.courses, "mele-direct", "").every(course => course.prcStatus === "direct"));
   assert.ok(filterCurriculumCourses(model.courses, "mele-related", "").every(course => course.prcStatus === "related"));
@@ -69,7 +69,9 @@ test("MESL, MELE, content, and search filters return the intended course sets", 
 test("PRC weights, MESL scope, and recommended prerequisite labels remain coherent", () => {
   assert.equal(model.prcGroups.reduce((sum, group) => sum + group.weightPercent, 0), 100);
   assert.equal(model.meslFoundations.length, catalog.curriculum.integrativeScopes.find(scope => scope.id === "mesl-bsme-integrative").foundationIds.length);
-  assert.equal(model.meslCourses.length, catalog.curriculum.integrativeScopes.find(scope => scope.id === "mesl-bsme-integrative").courseIds.length);
+  assert.equal(model.meslCourses.length, catalog.curriculum.meslCurriculum.courses.length);
+  assert.equal(model.meslPracticeTopics.length, 4);
+  assert.equal(model.meslFoundations.length, 10);
   const course = model.courses.find(item => item.prerequisiteIds.length > 0);
   if (course) {
     const expected = course.prerequisiteIds.map(id => catalog.curriculum.courses.find(item => item.id === id)?.title ?? id);

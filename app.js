@@ -10,13 +10,14 @@ import {
 } from "./src/mcq/custom_store.js";
 import { getMcqManifestReviewSummary, selectBatch } from "./src/mcq/engine.js";
 import { generateProblem } from "./src/core/problem_gen.js";
-import { generateSelectedProblem } from "./src/core/problem_selection.js";
+import { createAssessmentSessionController } from "./src/ui/assessment_sessions.js";
 import {
   loadMastery, configureMasteryModel, configureMasteryPool,
   buildEquationMaterialProjection, getDecayedMastery, getMasteryDetails,
   exportMasteryJSON, importMasteryJSON, parseMasteryPayload, recordEquationSelectionAttempt, recordUnitConversionAttempt
 } from "./src/mastery/index.js";
 import { renderProblemView, PROBLEM_SESSION_CHANGED_EVENT } from "./src/ui/problem_view.js";
+import { renderStructuredAssessmentView } from "./src/ui/structured_assessment_view.js";
 import {
   saveProblemSession, restoreProblemSession, clearProblemSession, STUDY_PROBLEM_SESSION_STORAGE_KEY
 } from "./src/core/problem_session.js";
@@ -1103,13 +1104,19 @@ function renderCurrentProblem() {
   if (nextButton && studyCurrentActivity?.type === "problem") {
     nextButton.dataset.studyActivityId = studyCurrentActivity.activityId;
   }
-  renderProblemView(
-    currentProblem,
-    currentProblem.solverRelations || currentTopic.solverRelations,
-    currentTopic.id,
-    currentProblem.equations || currentTopic.equations,
-    currentTopic.applicationReference || null
-  );
+  const structuredQuestion = currentProblem.assessmentQuestion;
+  const problemView = document.getElementById("view-problem");
+  if (problemView && structuredQuestion?.kind === "structured-multi-step") {
+    renderStructuredAssessmentView(problemView, structuredQuestion);
+  } else {
+    renderProblemView(
+      currentProblem,
+      currentProblem.solverRelations || currentTopic.solverRelations,
+      currentTopic.id,
+      currentProblem.equations || currentTopic.equations,
+      currentTopic.applicationReference || null
+    );
+  }
   renderTopicBadge(currentTopic);
 }
 
@@ -1139,16 +1146,37 @@ function renderMcqEmptyPrompt() {
   view.appendChild(wrap);
 }
 
+const assessmentSessionController = createAssessmentSessionController({
+  getTopics: getSelectedTopics,
+  getMastery: masteryFor(null),
+  getTopicMastery: topicMasteryDetailsFor,
+  topicManifest: TOPIC_MANIFEST,
+  getMaterialManifest: () => selectionMaterialManifest,
+  mcq: {
+    eventName: MCQ_STUDY_STATE_CHANGED_EVENT,
+    renderMcqSets,
+    startMcqStudyActivity,
+    getMcqStudySnapshot,
+    restoreMcqStudyActivity
+  }
+});
+
 async function refreshMcqMode() {
+  if (assessmentSessionController.isActive()) return;
   const sets = await getSelectedMcqSets();
   const view = document.getElementById("view-mcq");
   if (!view) return;
+  if (assessmentSessionController.restoreMcqSession(sets)) {
+    refreshMcqMasteryProjection(sets);
+    return;
+  }
   if (sets.length === 0) {
     renderMcqEmptyPrompt();
   } else {
     view.classList.remove("is-empty");
     renderMcqSets(sets);
   }
+  assessmentSessionController.mountMcqLauncher(sets);
   refreshMcqMasteryProjection(sets);
 }
 
@@ -1476,14 +1504,22 @@ async function generateNewProblem() {
   }
 
   clearSelectionPrompt();
-  const selection = generateSelectedProblem(
-    pool,
-    masteryFor(null),
-    topicMasteryDetailsFor,
-    TOPIC_MANIFEST,
-    Math.random,
-    selectionMaterialManifest
-  );
+  const seed = `problem-${Date.now().toString(36)}-${Math.floor(Math.random() * 0xffffffff).toString(36)}`;
+  const artifact = assessmentSessionController.generateStructuredProblem(pool, seed, 2)
+    ?? assessmentSessionController.generateProblem(pool, seed, 2);
+  if (!artifact) {
+    console.warn("Unified assessment engine rejected all generated problem candidates.");
+    currentTopic = null;
+    currentProblem = null;
+    clearProblemSession();
+    renderSelectionPrompt();
+    return;
+  }
+  const selection = {
+    topic: artifact.topic,
+    problem: artifact.problem,
+    generationMode: artifact.generationMode
+  };
   currentTopic = selection.topic;
   currentProblem = selection.problem;
   saveProblemSession(selection.topic.id, currentProblem);

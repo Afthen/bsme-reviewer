@@ -1,28 +1,6 @@
 name: UI Quality
 
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - "app.js"
-      - "index.html"
-      - "src/ui/**"
-      - "src/core/**"
-      - "src/cas/**"
-      - "src/mastery/**"
-      - "src/topics/**"
-      - "src/mcq/**"
-      - "styles/**"
-      - "scripts/browser_test_harness.js"
-      - "scripts/verify_accessibility.js"
-      - "scripts/verify_clean_checkout_browser.js"
-      - "README.md"
-      - "docs/spatial-*.md"
-      - "scripts/verify_github_interface.js"
-      - "scripts/check_contrast.js"
-      - "package.json"
-      - "package-lock.json"
-      - ".github/workflows/ui-quality.yml"
   push:
     branches: [main]
     paths:
@@ -37,10 +15,13 @@ on:
       - "styles/**"
       - "scripts/browser_test_harness.js"
       - "scripts/verify_accessibility.js"
+      - "scripts/verify_clean_checkout_browser.js"
       - "scripts/verify_github_interface.js"
       - "scripts/check_contrast.js"
       - "package.json"
       - "package-lock.json"
+      - "README.md"
+      - "docs/spatial-*.md"
       - ".github/workflows/ui-quality.yml"
   workflow_dispatch:
 

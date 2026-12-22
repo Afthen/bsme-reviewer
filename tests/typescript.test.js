@@ -47,6 +47,85 @@ import { EQ_BASE_HOOKES_AXIAL } from "../src/topics/machine_design/common/stress
 import { EQ_BASE_SHAFT_POWER } from "../src/topics/machine_design/common/shaft_base_relations.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+
+test("all emitting application TypeScript projects reject explicit any and compiler suppression", () => {
+  const projectPaths = [
+    "tsconfig.physical-domain.json",
+    "tsconfig.study.json",
+    "tsconfig.derivation.json",
+    "tsconfig.mcq.json"
+  ];
+  const sourcePaths = new Set();
+  for (const relativeConfig of projectPaths) {
+    const configPath = path.join(root, relativeConfig);
+    const config = ts.readConfigFile(configPath, ts.sys.readFile);
+    assert.equal(config.error, undefined, relativeConfig + " must be readable");
+    const parsed = ts.parseJsonConfigFileContent(config.config, ts.sys, root, undefined, configPath);
+    assert.equal(parsed.errors.length, 0, relativeConfig + " must parse without diagnostics");
+    for (const fileName of parsed.fileNames) {
+      const relative = path.relative(path.join(root, "src"), fileName);
+      if (relative.startsWith("..") || path.isAbsolute(relative) || !relative.endsWith(".ts") || relative.endsWith(".d.ts")) continue;
+      sourcePaths.add(path.resolve(fileName));
+    }
+  }
+
+  const violations = [];
+  for (const fileName of [...sourcePaths].sort()) {
+    const text = readFileSync(fileName, "utf8");
+    const source = ts.createSourceFile(fileName, text, ts.ScriptTarget.Latest, true);
+    if (/@ts-(?:ignore|nocheck)\b/.test(text)) {
+      violations.push(path.relative(root, fileName) + ": compiler suppression directive");
+    }
+    const visit = node => {
+      if (node.kind === ts.SyntaxKind.AnyKeyword) {
+        const location = source.getLineAndCharacterOfPosition(node.getStart(source));
+        violations.push(path.relative(root, fileName) + ":" + (location.line + 1) + ": explicit any type");
+      }
+      ts.forEachChild(node, visit);
+    };
+    visit(source);
+  }
+  assert.ok(sourcePaths.size > 0, "strict TypeScript projects must contain application sources");
+  assert.deepEqual(violations, [], violations.join("\n"));
+});
+
+test("every emitted application TypeScript module is covered by trusted output-promotion profiles", () => {
+  const projectPaths = [
+    "tsconfig.physical-domain.json",
+    "tsconfig.study.json",
+    "tsconfig.derivation.json",
+    "tsconfig.mcq.json"
+  ];
+  const emittedOutputs = new Set();
+  for (const relativeConfig of projectPaths) {
+    const configPath = path.join(root, relativeConfig);
+    const config = ts.readConfigFile(configPath, ts.sys.readFile);
+    assert.equal(config.error, undefined, relativeConfig + " must be readable");
+    const parsed = ts.parseJsonConfigFileContent(config.config, ts.sys, root, undefined, configPath);
+    assert.equal(parsed.errors.length, 0, relativeConfig + " must parse without diagnostics");
+    if (parsed.options.noEmit) continue;
+    for (const fileName of parsed.fileNames) {
+      const sourcePath = path.relative(root, fileName).split(path.sep).join("/");
+      if (!sourcePath.startsWith("src/") || !sourcePath.endsWith(".ts") || sourcePath.endsWith(".d.ts")) continue;
+      for (const outputFile of ts.getOutputFileNames(parsed, fileName, false)) {
+        const outputPath = path.relative(root, outputFile).split(path.sep).join("/");
+        if (outputPath.startsWith("src/") && outputPath.endsWith(".js")) emittedOutputs.add(outputPath);
+      }
+    }
+  }
+
+  const tasks = JSON.parse(readFileSync(path.join(root, "scripts/agent-workspace/tasks.json"), "utf8"));
+  assert.ok(emittedOutputs.size > 0, "emitting TypeScript projects must produce application JavaScript outputs");
+  for (const profileName of ["typescript-focused", "full-verification"]) {
+    const profile = tasks.tasks[profileName];
+    assert.ok(profile, profileName + " trusted promotion profile must exist");
+    const allowlisted = new Set(profile.outputPaths);
+    const missing = [...emittedOutputs].filter(outputPath => !allowlisted.has(outputPath)).sort();
+    assert.deepEqual(missing, [], profileName + " must allowlist every emitted TypeScript output");
+    assert.equal(allowlisted.size, profile.outputPaths.length, profileName + " output allowlist must not contain duplicates");
+  }
+});
+
 test("strict TypeScript domain contracts compile without diagnostics", () => {
   const configPath = path.join(root, "tsconfig.json");
   const config = ts.readConfigFile(configPath, ts.sys.readFile);
@@ -62,16 +141,6 @@ test("strict TypeScript domain contracts compile without diagnostics", () => {
   assert.equal(diagnostics.length, 0, message);
 });
 
-test("generated physical-domain JavaScript matches its TypeScript source", () => {
-  const sourcePath = path.join(root, "src/core/physical-domain.ts");
-  const outputPath = path.join(root, "src/core/physical-domain.js");
-  const source = readFileSync(sourcePath, "utf8");
-  const expected = ts.transpileModule(source, {
-    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext }
-  }).outputText.trim();
-  const actual = readFileSync(outputPath, "utf8").trim();
-  assert.equal(actual, expected, "Generated browser runtime must match TypeScript source.");
-});
 
 test("compiled physical-domain evaluator preserves domain semantics", () => {
   assert.equal(inspectCanonicalPhysicalDomain(0, { positive: true }, {} )?.reason, "below-minimum");
@@ -82,27 +151,7 @@ test("compiled physical-domain evaluator preserves domain semantics", () => {
   assert.equal(inspectCanonicalPhysicalDomain(Number.NaN, {}, {})?.reason, "not-finite");
 });
 
-test("generated physical-constraints JavaScript matches its TypeScript source", () => {
-  const sourcePath = path.join(root, "src/core/physical_constraints.ts");
-  const outputPath = path.join(root, "src/core/physical_constraints.js");
-  const source = readFileSync(sourcePath, "utf8");
-  const expected = ts.transpileModule(source, {
-    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext }
-  }).outputText.trim();
-  const actual = readFileSync(outputPath, "utf8").trim();
-  assert.equal(actual, expected, "Generated physical-constraints runtime must match TypeScript source.");
-});
 
-test("generated dimensions JavaScript matches its strict TypeScript source", () => {
-  const sourcePath = path.join(root, "src/core/dimensions.ts");
-  const outputPath = path.join(root, "src/core/dimensions.js");
-  const source = readFileSync(sourcePath, "utf8");
-  const expected = ts.transpileModule(source, {
-    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext }
-  }).outputText.trim();
-  const actual = readFileSync(outputPath, "utf8").trim();
-  assert.equal(actual, expected, "Generated dimensions runtime must match TypeScript source.");
-});
 
 test("dimensions registry and formatter constants preserve their public contract", () => {
   assert.equal(DIMENSIONS.LENGTH, "Length");
@@ -161,16 +210,6 @@ test("target labels retain dimensionless, degree, percentage, TeX, and interacti
   assert.equal(targetLabel("Length", "L", "m", "\\mathrm{m}", "L"), "Length (L) in <span class=\"interactive-unit\" data-var=\"L\">$\\mathrm{m}$</span>");
 });
 
-test("generated constants registry JavaScript matches its strict TypeScript source", () => {
-  const sourcePath = path.join(root, "src/core/constants_registry.ts");
-  const outputPath = path.join(root, "src/core/constants_registry.js");
-  const source = readFileSync(sourcePath, "utf8");
-  const expected = ts.transpileModule(source, {
-    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext }
-  }).outputText.trim();
-  const actual = readFileSync(outputPath, "utf8").trim();
-  assert.equal(actual, expected, "Generated constants registry must match TypeScript source.");
-});
 
 test("engineering constants preserve registry metadata and SI/US lookup semantics", () => {
   assert.equal(Object.isFrozen(CONSTANTS_DB), true);
@@ -184,16 +223,6 @@ test("engineering constants preserve registry metadata and SI/US lookup semantic
   assert.equal(getConstantValue("g", "unexpected-system"), 9.81);
 });
 
-test("generated unit AST JavaScript matches its strict TypeScript source", () => {
-  const sourcePath = path.join(root, "src/cas/units/ast.ts");
-  const outputPath = path.join(root, "src/cas/units/ast.js");
-  const source = readFileSync(sourcePath, "utf8");
-  const expected = ts.transpileModule(source, {
-    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext }
-  }).outputText.trim();
-  const actual = readFileSync(outputPath, "utf8").trim();
-  assert.equal(actual, expected, "Generated unit AST runtime must match TypeScript source.");
-});
 
 test("unit AST lexer, precedence, grouping, and denominator flattening remain stable", () => {
   assert.deepEqual(tokenizeUnitExpr("kg*m/s^2").map(token => token.type), ["id", "op", "id", "op", "id", "op", "num"]);
@@ -215,16 +244,6 @@ test("unit AST lexer, precedence, grouping, and denominator flattening remain st
   ]);
 });
 
-test("generated unit definitions JavaScript matches its strict TypeScript source", () => {
-  const sourcePath = path.join(root, "src/cas/units/definitions.ts");
-  const outputPath = path.join(root, "src/cas/units/definitions.js");
-  const source = readFileSync(sourcePath, "utf8");
-  const expected = ts.transpileModule(source, {
-    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext }
-  }).outputText.trim();
-  const actual = readFileSync(outputPath, "utf8").trim();
-  assert.equal(actual, expected, "Generated unit definitions runtime must match TypeScript source.");
-});
 
 test("typed unit registry preserves representative conversion and affine metadata", () => {
   assert.equal(convertUnitValue(1, "m", "cm"), 100);
@@ -236,16 +255,6 @@ test("typed unit registry preserves representative conversion and affine metadat
   assert.equal(getUnitAtomBag("m/s^2").dimMap.T, -2);
 });
 
-test("generated unit scales JavaScript matches its strict TypeScript source", () => {
-  const sourcePath = path.join(root, "src/cas/units/scales.ts");
-  const outputPath = path.join(root, "src/cas/units/scales.js");
-  const source = readFileSync(sourcePath, "utf8");
-  const expected = ts.transpileModule(source, {
-    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext }
-  }).outputText.trim();
-  const actual = readFileSync(outputPath, "utf8").trim();
-  assert.equal(actual, expected, "Generated unit scales runtime must match TypeScript source.");
-});
 
 test("typed unit scale presentation preserves canonical factors and component conversion contracts", () => {
   assert.equal(fmtScale(0.000000123), "1.23 \\times 10^{-7}");
@@ -269,16 +278,6 @@ test("typed unit scale presentation preserves canonical factors and component co
 });
 
 
-test("generated CAS expression AST JavaScript matches its strict TypeScript source", () => {
-  const sourcePath = path.join(root, "src/cas/ast.ts");
-  const outputPath = path.join(root, "src/cas/ast.js");
-  const source = readFileSync(sourcePath, "utf8");
-  const expected = ts.transpileModule(source, {
-    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext }
-  }).outputText.trim();
-  const actual = readFileSync(outputPath, "utf8").trim();
-  assert.equal(actual, expected, "Generated CAS AST runtime must match TypeScript source.");
-});
 
 test("CAS expression AST preserves precedence, traversal, and numerical evaluation", () => {
   assert.deepEqual(tokenizeExpr("2*x+pi").map(token => token.type), ["num", "op", "id", "op", "id"]);
@@ -295,27 +294,7 @@ test("CAS expression AST preserves precedence, traversal, and numerical evaluati
 });
 
 
-test("generated CAS algebra JavaScript matches its strict TypeScript source", () => {
-  const sourcePath = path.join(root, "src/cas/algebra.ts");
-  const outputPath = path.join(root, "src/cas/algebra.js");
-  const source = readFileSync(sourcePath, "utf8");
-  const expected = ts.transpileModule(source, {
-    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext }
-  }).outputText.trim();
-  const actual = readFileSync(outputPath, "utf8").trim();
-  assert.equal(actual, expected, "Generated CAS algebra runtime must match TypeScript source.");
-});
 
-test("generated CAS LaTeX JavaScript matches its strict TypeScript source", () => {
-  const sourcePath = path.join(root, "src/cas/latex.ts");
-  const outputPath = path.join(root, "src/cas/latex.js");
-  const source = readFileSync(sourcePath, "utf8");
-  const expected = ts.transpileModule(source, {
-    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext }
-  }).outputText.trim();
-  const actual = readFileSync(outputPath, "utf8").trim();
-  assert.equal(actual, expected, "Generated CAS LaTeX runtime must match TypeScript source.");
-});
 
 test("CAS algebra and LaTeX preserve canonical symbols and equation rendering", () => {
   const varsDb = { velocity: { aliases: ["v"], symbol: "v" } };
@@ -333,16 +312,6 @@ test("CAS algebra and LaTeX preserve canonical symbols and equation rendering", 
 });
 
 
-test("generated dimensional audit JavaScript matches its strict TypeScript source", () => {
-  const sourcePath = path.join(root, "src/cas/units/dimensional_analysis.ts");
-  const outputPath = path.join(root, "src/cas/units/dimensional_analysis.js");
-  const source = readFileSync(sourcePath, "utf8");
-  const expected = ts.transpileModule(source, {
-    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext }
-  }).outputText.trim();
-  const actual = readFileSync(outputPath, "utf8").trim();
-  assert.equal(actual, expected, "Generated dimensional audit runtime must match TypeScript source.");
-});
 
 test("dimensional audit preserves mismatch, consistency, and equation-variant diagnostics", () => {
   const varsDb = {
@@ -365,27 +334,7 @@ test("dimensional audit preserves mismatch, consistency, and equation-variant di
 });
 
 
-test("generated unit analysis JavaScript matches its strict TypeScript source", () => {
-  const sourcePath = path.join(root, "src/cas/units/analysis.ts");
-  const outputPath = path.join(root, "src/cas/units/analysis.js");
-  const source = readFileSync(sourcePath, "utf8");
-  const expected = ts.transpileModule(source, {
-    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext }
-  }).outputText.trim();
-  const actual = readFileSync(outputPath, "utf8").trim();
-  assert.equal(actual, expected, "Generated unit analysis runtime must match TypeScript source.");
-});
 
-test("generated unit sampler JavaScript matches its strict TypeScript source", () => {
-  const sourcePath = path.join(root, "src/core/unit_sampler.ts");
-  const outputPath = path.join(root, "src/core/unit_sampler.js");
-  const source = readFileSync(sourcePath, "utf8");
-  const expected = ts.transpileModule(source, {
-    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext }
-  }).outputText.trim();
-  const actual = readFileSync(outputPath, "utf8").trim();
-  assert.equal(actual, expected, "Generated unit sampler runtime must match TypeScript source.");
-});
 
 test("unit sampler preserves forced modes, deterministic injected draws, and display-unit eligibility", () => {
   assert.equal(sampleSystemMode("SI"), "SI");
@@ -427,23 +376,6 @@ test("unit sampler preserves the random draw budget of each selection primitive"
   }
 });
 
-for (const [name, sourcePath, outputPath] of [
-  ["relation compiler", "src/core/relation_builder.ts", "src/core/relation_builder.js"],
-  ["equation model", "src/core/equation.ts", "src/core/equation.js"],
-  ["DAG solver", "src/core/graph_solver.ts", "src/core/graph_solver.js"],
-  ["mastery constants", "src/mastery/constants.ts", "src/mastery/constants.js"],
-  ["mastery statistics", "src/mastery/statistics.ts", "src/mastery/statistics.js"],
-  ["mastery material", "src/mastery/material.ts", "src/mastery/material.js"]
-]) {
-  test(`generated ${name} JavaScript matches its strict TypeScript source`, () => {
-    const source = readFileSync(path.join(root, sourcePath), "utf8");
-    const expected = ts.transpileModule(source, {
-      compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext }
-    }).outputText.trim();
-    const actual = readFileSync(path.join(root, outputPath), "utf8").trim();
-    assert.equal(actual, expected, `Generated ${name} runtime must match TypeScript source.`);
-  });
-}
 
 test("mastery primitives preserve Fibonacci schedules, posterior bounds, and categorical selection", () => {
   assert.equal(masteryConstants.fib(8), 21);
@@ -474,16 +406,6 @@ test("mastery material projection conserves shared equation identity across topi
   assert.equal(formulaComplexity(shared), projection.topics[0].equations[0].complexity);
 });
 
-test("generated unit-system public barrel matches its strict TypeScript source", () => {
-  const sourcePath = path.join(root, "src/cas/units/index.ts");
-  const outputPath = path.join(root, "src/cas/units/index.js");
-  const source = readFileSync(sourcePath, "utf8");
-  const expected = ts.transpileModule(source, {
-    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext }
-  }).outputText.trim();
-  const actual = readFileSync(outputPath, "utf8").trim();
-  assert.equal(actual, expected, "Generated unit-system barrel must match TypeScript source.");
-});
 
 test("unit-system public barrel exposes the complete typed unit API", () => {
   for (const name of [
@@ -495,16 +417,6 @@ test("unit-system public barrel exposes the complete typed unit API", () => {
   assert.equal(typeof unitSystem.BASE_UNITS, "object");
 });
 
-test("generated physical evaluator JavaScript matches its strict TypeScript source", () => {
-  const sourcePath = path.join(root, "src/cas/units/evaluator.ts");
-  const outputPath = path.join(root, "src/cas/units/evaluator.js");
-  const source = readFileSync(sourcePath, "utf8");
-  const expected = ts.transpileModule(source, {
-    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext }
-  }).outputText.trim();
-  const actual = readFileSync(outputPath, "utf8").trim();
-  assert.equal(actual, expected, "Generated physical evaluator runtime must match TypeScript source.");
-});
 
 test("unit analysis and physical evaluator retain coherent-unit evaluation behavior", () => {
   const varsDb = {
@@ -538,274 +450,40 @@ test("DAG solver emits a concrete equation rendering for isolated target variabl
   assert.equal(steps[0]?.equationTex, "F = m * a");
 });
 
-for (const relativePath of [
-  "src/mastery/storage.ts",
-  "src/mastery/engine.ts",
-  "src/mastery/aggregation.ts",
-  "src/mastery/unit_conversion.ts",
-  "src/mastery/index.ts"
-]) {
-  test(`generated ${relativePath.replaceAll("/", " ")} matches its strict TypeScript source`, () => {
-    const sourcePath = path.join(root, relativePath);
-    const outputPath = sourcePath.replace(/\.ts$/, ".js");
-    const source = readFileSync(sourcePath, "utf8");
-    const expected = ts.transpileModule(source, {
-      compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext }
-    }).outputText.trim();
-    const actual = readFileSync(outputPath, "utf8").trim();
-    assert.equal(actual, expected, `Generated runtime for ${relativePath} must match TypeScript source.`);
-  });
-}
-
-for (const relativePath of [
-  "src/core/problem_session.ts",
-  "src/core/equation_path.ts",
-  "src/core/learner_knowledge.ts",
-  "src/core/solution_derivation.ts"
-]) {
-  test(`generated ${relativePath.replaceAll("/", " ")} matches its strict TypeScript source`, () => {
-    const sourcePath = path.join(root, relativePath);
-    const outputPath = sourcePath.replace(/\.ts$/, ".js");
-    const source = readFileSync(sourcePath, "utf8");
-    const expected = ts.transpileModule(source, {
-      compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext }
-    }).outputText.trim();
-    const actual = readFileSync(outputPath, "utf8").trim();
-    assert.equal(actual, expected, `Generated runtime for ${relativePath} must match TypeScript source.`);
-  });
-}
-
-
-for (const moduleName of ["statement_ir", "problem_statement", "study_types", "study_activity_recipe", "study_commands", "study_session", "study_preferences"]) {
-  test(`generated ${moduleName} JavaScript matches its strict TypeScript source`, () => {
-    const sourcePath = path.join(root, `src/core/${moduleName}.ts`);
-    const outputPath = path.join(root, `src/core/${moduleName}.js`);
-    const source = readFileSync(sourcePath, "utf8");
-    const expected = ts.transpileModule(source, {
-      compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext }
-    }).outputText.trim();
-    const actual = readFileSync(outputPath, "utf8").trim();
-    assert.equal(actual, expected, `Generated ${moduleName} runtime must match TypeScript source.`);
-  });
-}
 
 
 
-for (const moduleName of ["study_activity_selector", "study_launcher_view", "study_topic_tags"]) {
-  test(`generated ${moduleName} JavaScript matches its strict TypeScript source`, () => {
-    const sourcePath = path.join(root, `src/ui/${moduleName}.ts`);
-    const outputPath = path.join(root, `src/ui/${moduleName}.js`);
-    const source = readFileSync(sourcePath, "utf8");
-    const expected = ts.transpileModule(source, {
-      compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext }
-    }).outputText.trim();
-    const actual = readFileSync(outputPath, "utf8").trim();
-    assert.equal(actual, expected, `Generated ${moduleName} runtime must match TypeScript source.`);
-  });
-}
-
-test("generated graph problem-generator JavaScript matches its strict TypeScript source", () => {
-  const sourcePath = path.join(root, "src/core/problem_gen.ts");
-  const outputPath = path.join(root, "src/core/problem_gen.js");
-  const source = readFileSync(sourcePath, "utf8");
-  const expected = ts.transpileModule(source, {
-    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext }
-  }).outputText.trim();
-  const actual = readFileSync(outputPath, "utf8").trim();
-  assert.equal(actual, expected, "Generated problem-generator runtime must match TypeScript source.");
-});
 
 
-test("strict problem-generator source contains no explicit any or TypeScript escape hatch", () => {
-  const source = readFileSync(path.join(root, "src/core/problem_gen.ts"), "utf8");
-  assert.doesNotMatch(source, /:\\s*any\\b|Record<[^>]+,\\s*any>|\bas\s+any\\b|<any>/);
-  assert.doesNotMatch(source, /@ts-(?:ignore|nocheck)/);
-});
 
 
-for (const moduleName of ["study_types", "study_activity_recipe", "study_commands", "study_session", "study_preferences"]) {
-  test(`strict ${moduleName} source contains no explicit any or TypeScript escape hatch`, () => {
-    const source = readFileSync(path.join(root, `src/core/${moduleName}.ts`), "utf8");
-    assert.doesNotMatch(source, /:\\s*any\\b|Record<[^>]+,\\s*any>|\bas\s+any\\b|<any>/);
-    assert.doesNotMatch(source, /@ts-(?:ignore|nocheck)/);
-  });
-}
-
-for (const moduleName of ["study_activity_selector", "study_launcher_view", "study_topic_tags"]) {
-  test(`strict ${moduleName} source contains no explicit any or TypeScript escape hatch`, () => {
-    const source = readFileSync(path.join(root, `src/ui/${moduleName}.ts`), "utf8");
-    assert.doesNotMatch(source, /:\\s*any\\b|Record<[^>]+,\\s*any>|\bas\s+any\\b|<any>/);
-    assert.doesNotMatch(source, /@ts-(?:ignore|nocheck)/);
-  });
-}
 
 
-test("generated unit catalog JavaScript matches its strict TypeScript source", () => {
-  const sourcePath = path.join(root, "src/core/unit_catalog.ts");
-  const outputPath = path.join(root, "src/core/unit_catalog.js");
-  const source = readFileSync(sourcePath, "utf8");
-  const expected = ts.transpileModule(source, {
-    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext }
-  }).outputText.trim();
-  const actual = readFileSync(outputPath, "utf8").trim();
-  assert.equal(actual, expected, "Generated unit catalog runtime must match TypeScript source.");
-});
-
-test("strict unit catalog source contains no explicit any or TypeScript escape hatch", () => {
-  const source = readFileSync(path.join(root, "src/core/unit_catalog.ts"), "utf8");
-  assert.doesNotMatch(source, /:\s*any\b|Record<[^>]+,\s*any>|\bas\s+any\b|<any>/);
-  assert.doesNotMatch(source, /@ts-(?:ignore|nocheck)/);
-  assert.doesNotMatch(source, /\bnew (?:Map|Set)\(\)/, "strict collection types must declare their key and value types");
-});
-
-for (const moduleName of ["engine", "custom_store", "zip_reader"]) {
-  test("generated MCQ " + moduleName + " JavaScript matches its strict TypeScript source", () => {
-    const sourcePath = path.join(root, "src/mcq/" + moduleName + ".ts");
-    const outputPath = path.join(root, "src/mcq/" + moduleName + ".js");
-    const source = readFileSync(sourcePath, "utf8");
-    const expected = ts.transpileModule(source, {
-      compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext }
-    }).outputText.trim();
-    const actual = readFileSync(outputPath, "utf8").trim();
-    assert.equal(actual, expected, "Generated MCQ " + moduleName + " runtime must match TypeScript source.");
-  });
-}
-
-for (const moduleName of ["engine", "custom_store", "zip_reader"]) {
-  test("strict MCQ " + moduleName + " source contains no explicit any or TypeScript escape hatch", () => {
-    const source = readFileSync(path.join(root, "src/mcq/" + moduleName + ".ts"), "utf8");
-    assert.doesNotMatch(source, /:\s*any\b|Record<[^>]+,\s*any>|\bas\s+any\b|<any>/);
-    assert.doesNotMatch(source, /@ts-(?:ignore|nocheck)/);
-  });
-}
-
-for (const moduleName of ["mcq_setup_view", "mcq_timer"]) {
-  test("generated MCQ UI " + moduleName + " JavaScript matches its strict TypeScript source", () => {
-    const sourcePath = path.join(root, "src/ui/" + moduleName + ".ts");
-    const outputPath = path.join(root, "src/ui/" + moduleName + ".js");
-    const source = readFileSync(sourcePath, "utf8");
-    const expected = ts.transpileModule(source, {
-      compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext }
-    }).outputText.trim();
-    const actual = readFileSync(outputPath, "utf8").trim();
-    assert.equal(actual, expected, "Generated MCQ UI " + moduleName + " runtime must match TypeScript source.");
-  });
-}
-
-for (const moduleName of ["mcq_setup_view", "mcq_timer"]) {
-  test("strict MCQ UI " + moduleName + " source contains no explicit any or TypeScript escape hatch", () => {
-    const source = readFileSync(path.join(root, "src/ui/" + moduleName + ".ts"), "utf8");
-    assert.doesNotMatch(source, /:\s*any\b|Record<[^>]+,\s*any>|\bas\s+any\b|<any>/);
-    assert.doesNotMatch(source, /@ts-(?:ignore|nocheck)/);
-  });
-}
 
 
-for (const moduleName of ["unit_conversion_activity"]) {
-  test("generated core " + moduleName + " JavaScript matches its strict TypeScript source", () => {
-    const sourcePath = path.join(root, "src/core/" + moduleName + ".ts");
-    const outputPath = path.join(root, "src/core/" + moduleName + ".js");
-    const source = readFileSync(sourcePath, "utf8");
-    const expected = ts.transpileModule(source, {
-      compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext }
-    }).outputText.trim();
-    const actual = readFileSync(outputPath, "utf8").trim();
-    assert.equal(actual, expected, "Generated core " + moduleName + " runtime must match TypeScript source.");
-  });
-}
-
-for (const moduleName of ["unit_conversion_view"]) {
-  test("generated UI " + moduleName + " JavaScript matches its strict TypeScript source", () => {
-    const sourcePath = path.join(root, "src/ui/" + moduleName + ".ts");
-    const outputPath = path.join(root, "src/ui/" + moduleName + ".js");
-    const source = readFileSync(sourcePath, "utf8");
-    const expected = ts.transpileModule(source, {
-      compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext }
-    }).outputText.trim();
-    const actual = readFileSync(outputPath, "utf8").trim();
-    assert.equal(actual, expected, "Generated UI " + moduleName + " runtime must match TypeScript source.");
-  });
-}
-
-for (const moduleName of ["unit_conversion_activity"]) {
-  test("strict core " + moduleName + " source contains no explicit any or TypeScript escape hatch", () => {
-    const source = readFileSync(path.join(root, "src/core/" + moduleName + ".ts"), "utf8");
-    assert.doesNotMatch(source, /:\s*any\b|Record<[^>]+,\s*any>|\bas\s+any\b|<any>/);
-    assert.doesNotMatch(source, /@ts-(?:ignore|nocheck)/);
-  });
-}
-
-for (const moduleName of ["unit_conversion_view"]) {
-  test("strict UI " + moduleName + " source contains no explicit any or TypeScript escape hatch", () => {
-    const source = readFileSync(path.join(root, "src/ui/" + moduleName + ".ts"), "utf8");
-    assert.doesNotMatch(source, /:\s*any\b|Record<[^>]+,\s*any>|\bas\s+any\b|<any>/);
-    assert.doesNotMatch(source, /@ts-(?:ignore|nocheck)/);
-  });
-}
-
-const unitDialGeneratedPairs = [
-  { label: "core unit_forms", source: "src/core/unit_forms.ts", output: "src/core/unit_forms.js" },
-  { label: "UI xmb_model", source: "src/ui/xmb_model.ts", output: "src/ui/xmb_model.js" },
-  { label: "UI unit_dial_model", source: "src/ui/unit_dial_model.ts", output: "src/ui/unit_dial_model.js" },
-  { label: "UI unit_dial_view", source: "src/ui/unit_dial_view.ts", output: "src/ui/unit_dial_view.js" },
-  { label: "UI unit_card_view", source: "src/ui/unit_card_view.ts", output: "src/ui/unit_card_view.js" },
-  { label: "UI unit_click_view", source: "src/ui/unit_click_view.ts", output: "src/ui/unit_click_view.js" }
-];
-
-for (const item of unitDialGeneratedPairs) {
-  test("generated " + item.label + " JavaScript matches its strict TypeScript source", () => {
-    const source = readFileSync(path.join(root, item.source), "utf8");
-    const expected = ts.transpileModule(source, {
-      compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext }
-    }).outputText.trim();
-    const actual = readFileSync(path.join(root, item.output), "utf8").trim();
-    assert.equal(actual, expected, "Generated " + item.label + " runtime must match TypeScript source.");
-  });
-  test("strict " + item.label + " source contains no explicit any or TypeScript escape hatch", () => {
-    const source = readFileSync(path.join(root, item.source), "utf8");
-    assert.doesNotMatch(source, /:\s*any\b|Record<[^>]+,\s*any>|\bas\s+any\b|<any>/);
-    assert.doesNotMatch(source, /@ts-(?:ignore|nocheck)/);
-    assert.doesNotMatch(source, /\bas\s+(?:any|unknown|HTMLElement|MathRendererWindow|Readonly<Record)/);
-  });
-}
 
 
-const topicCoreGeneratedPairs = [
-  { label: "topic_mix", source: "src/core/topic_mix.ts", output: "src/core/topic_mix.js" },
-  { label: "topic_system_projection", source: "src/core/topic_system_projection.ts", output: "src/core/topic_system_projection.js" }
-];
 
-for (const item of topicCoreGeneratedPairs) {
-  test("generated " + item.label + " JavaScript matches its strict TypeScript source", () => {
-    const source = readFileSync(path.join(root, item.source), "utf8");
-    const expected = ts.transpileModule(source, {
-      compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext }
-    }).outputText.trim();
-    const actual = readFileSync(path.join(root, item.output), "utf8").trim();
-    assert.equal(actual, expected, "Generated " + item.label + " runtime must match TypeScript source.");
-  });
-  test("strict " + item.label + " source contains no explicit any or unchecked type assertions", () => {
-    const source = readFileSync(path.join(root, item.source), "utf8");
-    assert.doesNotMatch(source, /:\s*any\b|Record<[^>]+,\s*any>|\bas\s+(?:any|unknown|Record)/);
-    assert.doesNotMatch(source, /@ts-(?:ignore|nocheck)/);
-  });
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 test("HVAC base schema preserves pressure, temperature, and constant metadata", () => {
   assert.equal(HVAC_BASE_VARS.P_v.dimension, DIMENSIONS.PRESSURE);
   assert.equal(HVAC_BASE_VARS.t_db.domain.min, -273.15);
   assert.equal(HVAC_BASE_VARS.c_pa.valueSI, CONSTANTS_DB.c_pa.valueSI);
-});
-test("generated HVAC base schema matches strict TypeScript source", () => {
-  const source = readFileSync(path.join(root, "src/topics/hvac/common/hvac_base_schema.ts"), "utf8");
-  const expected = ts.transpileModule(source, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext } }).outputText.trim();
-  const actual = readFileSync(path.join(root, "src/topics/hvac/common/hvac_base_schema.js"), "utf8").trim();
-  assert.equal(actual, expected);
-});
-test("strict HVAC base schema contains no explicit any or compiler escape hatch", () => {
-  const source = readFileSync(path.join(root, "src/topics/hvac/common/hvac_base_schema.ts"), "utf8");
-  assert.doesNotMatch(source, /:\s*any\b|\bas\s+any\b|<any>/);
-  assert.doesNotMatch(source, /@ts-(?:ignore|nocheck)/);
 });
 
 test("shared psychrometric and Machine Design foundations preserve canonical definitions", () => {
@@ -819,27 +497,6 @@ test("shared psychrometric and Machine Design foundations preserve canonical def
   assert.equal(EQ_BASE_HOOKES_AXIAL.id, "eq_base_hookes_axial");
   assert.equal(EQ_BASE_SHAFT_POWER.id, "eq_base_shaft_power");
 });
-for (const relativePath of [
-  "src/topics/hvac/common/psychrometric_base_relations.ts",
-  "src/topics/machine_design/common/gear_base_schema.ts",
-  "src/topics/machine_design/common/gear_base_relations.ts",
-  "src/topics/machine_design/common/stress_base_schema.ts",
-  "src/topics/machine_design/common/stress_base_relations.ts",
-  "src/topics/machine_design/common/shaft_base_schema.ts",
-  "src/topics/machine_design/common/shaft_base_relations.ts"
-]) {
-  test("generated " + relativePath + " matches strict TypeScript source", () => {
-    const source = readFileSync(path.join(root, relativePath), "utf8");
-    const expected = ts.transpileModule(source, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext } }).outputText.trim();
-    const actual = readFileSync(path.join(root, relativePath.replace(/\.ts$/, ".js")), "utf8").trim();
-    assert.equal(actual, expected);
-  });
-  test("strict " + relativePath + " has no explicit any or compiler escape hatch", () => {
-    const source = readFileSync(path.join(root, relativePath), "utf8");
-    assert.doesNotMatch(source, /:\s*any\b|\bas\s+any\b|<any>/);
-    assert.doesNotMatch(source, /@ts-(?:ignore|nocheck)/);
-  });
-}
 
 test("phase-aware saturation helper preserves physical validity and inverse behavior", () => {
   const icePressure = saturationPressurePa(263.15, "auto");
@@ -862,25 +519,6 @@ test("HVAC Air Properties topic preserves its schema, relation, and system contr
   assert.ok(Number.isFinite(si.t_dp));
   assert.ok(Number.isFinite(us.t_dp));
 });
-for (const relativePath of [
-  "src/topics/hvac/common/saturation_pressure.ts",
-  "src/topics/hvac/air_properties/schema.ts",
-  "src/topics/hvac/air_properties/relations.ts",
-  "src/topics/hvac/air_properties/system.ts",
-  "src/topics/hvac/air_properties/index.ts"
-]) {
-  test("generated " + relativePath + " matches strict TypeScript source", () => {
-    const source = readFileSync(path.join(root, relativePath), "utf8");
-    const expected = ts.transpileModule(source, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext } }).outputText.trim();
-    const actual = readFileSync(path.join(root, relativePath.replace(/\.ts$/, ".js")), "utf8").trim();
-    assert.equal(actual, expected);
-  });
-  test("strict " + relativePath + " has no explicit any or compiler escape hatch", () => {
-    const source = readFileSync(path.join(root, relativePath), "utf8");
-    assert.doesNotMatch(source, /:\s*any\b|\bas\s+any\b|<any>/);
-    assert.doesNotMatch(source, /@ts-(?:ignore|nocheck)/);
-  });
-}
 
 test("HVAC air-handling variants preserve mass/energy balances and SI/US projection", () => {
   const assertClose = (actual, expected, label) => {
@@ -948,42 +586,6 @@ test("HVAC air-handling variants preserve mass/energy balances and SI/US project
 
 });
 
-const HVAC_AIR_HANDLING_TYPESCRIPT = [
-  "src/topics/hvac/air_handling/pure_outside_air/schema.ts",
-  "src/topics/hvac/air_handling/pure_outside_air/relations.ts",
-  "src/topics/hvac/air_handling/pure_outside_air/system.ts",
-  "src/topics/hvac/air_handling/pure_outside_air/index.ts",
-  "src/topics/hvac/air_handling/outside_air_with_return/schema.ts",
-  "src/topics/hvac/air_handling/outside_air_with_return/relations.ts",
-  "src/topics/hvac/air_handling/outside_air_with_return/system.ts",
-  "src/topics/hvac/air_handling/outside_air_with_return/index.ts",
-  "src/topics/hvac/air_handling/outside_air_with_return_and_bypass/schema.ts",
-  "src/topics/hvac/air_handling/outside_air_with_return_and_bypass/relations.ts",
-  "src/topics/hvac/air_handling/outside_air_with_return_and_bypass/system.ts",
-  "src/topics/hvac/air_handling/outside_air_with_return_and_bypass/index.ts",
-  "src/topics/hvac/cooling_tower/assumptions.ts",
-  "src/topics/hvac/cooling_tower/schema.ts",
-  "src/topics/hvac/cooling_tower/relations.ts",
-  "src/topics/hvac/cooling_tower/system.ts",
-  "src/topics/hvac/cooling_tower/index.ts",
-  "src/topics/hvac/dryers/schema.ts",
-  "src/topics/hvac/dryers/relations.ts",
-  "src/topics/hvac/dryers/system.ts",
-  "src/topics/hvac/dryers/index.ts"
-];
-for (const relativePath of HVAC_AIR_HANDLING_TYPESCRIPT) {
-  test("generated " + relativePath + " matches strict TypeScript source", () => {
-    const source = readFileSync(path.join(root, relativePath), "utf8");
-    const expected = ts.transpileModule(source, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext } }).outputText.trim();
-    const actual = readFileSync(path.join(root, relativePath.replace(/\.ts$/, ".js")), "utf8").trim();
-    assert.equal(actual, expected);
-  });
-  test("strict " + relativePath + " has no explicit any or compiler escape hatch", () => {
-    const source = readFileSync(path.join(root, relativePath), "utf8");
-    assert.doesNotMatch(source, /:\s*any\b|\bas\s+any\b|<any>/);
-    assert.doesNotMatch(source, /@ts-(?:ignore|nocheck)/);
-  });
-}
 
 test("individual spring topics preserve their independent SI and US ground truths", () => {
   for (const sys of ["SI", "US"]) {
@@ -1055,73 +657,8 @@ test("indexed spring-system relations remain identity-stable across repeated ins
   }
 });
 
-const MACHINE_DESIGN_SPRINGS_TYPESCRIPT = [
-  "src/topics/machine_design/springs/common/schema.ts",
-  "src/topics/machine_design/springs/common/relations.ts",
-  "src/topics/machine_design/springs/cantilever_leaf/index.ts",
-  "src/topics/machine_design/springs/cantilever_leaf/relations.ts",
-  "src/topics/machine_design/springs/cantilever_leaf/schema.ts",
-  "src/topics/machine_design/springs/cantilever_leaf/system.ts",
-  "src/topics/machine_design/springs/helical_coil/index.ts",
-  "src/topics/machine_design/springs/helical_coil/relations.ts",
-  "src/topics/machine_design/springs/helical_coil/schema.ts",
-  "src/topics/machine_design/springs/helical_coil/system.ts",
-  "src/topics/machine_design/springs/period_frequency/index.ts",
-  "src/topics/machine_design/springs/period_frequency/relations.ts",
-  "src/topics/machine_design/springs/period_frequency/schema.ts",
-  "src/topics/machine_design/springs/period_frequency/system.ts",
-  "src/topics/machine_design/springs/systems/common/relations.ts",
-  "src/topics/machine_design/springs/systems/common/schema.ts",
-  "src/topics/machine_design/springs/systems/common/system_helper.ts",
-  "src/topics/machine_design/springs/systems/parallel/index.ts",
-  "src/topics/machine_design/springs/systems/parallel/relations.ts",
-  "src/topics/machine_design/springs/systems/parallel/schema.ts",
-  "src/topics/machine_design/springs/systems/parallel/system.ts",
-  "src/topics/machine_design/springs/systems/series/index.ts",
-  "src/topics/machine_design/springs/systems/series/relations.ts",
-  "src/topics/machine_design/springs/systems/series/schema.ts",
-  "src/topics/machine_design/springs/systems/series/system.ts"
-];
-for (const relativePath of MACHINE_DESIGN_SPRINGS_TYPESCRIPT) {
-  test("generated " + relativePath + " matches strict TypeScript source", () => {
-    const source = readFileSync(path.join(root, relativePath), "utf8");
-    const expected = ts.transpileModule(source, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext } }).outputText.trim();
-    const actual = readFileSync(path.join(root, relativePath.replace(/\.ts$/, ".js")), "utf8").trim();
-    assert.equal(actual, expected);
-  });
-  test("strict " + relativePath + " has no explicit any or compiler escape hatch", () => {
-    const source = readFileSync(path.join(root, relativePath), "utf8");
-    assert.doesNotMatch(source, /:\s*any\b|\bas\s+any\b|<any>/);
-    assert.doesNotMatch(source, /@ts-(?:ignore|nocheck)/);
-  });
-}
 
 
-const POWERPLANT_DIESEL_TYPESCRIPT = [
-  "src/topics/powerplant_design/internal_combustion_engines/diesel_cycle/diagram.ts",
-  "src/topics/powerplant_design/internal_combustion_engines/diesel_cycle/index.ts",
-  "src/topics/powerplant_design/internal_combustion_engines/diesel_cycle/relations.ts",
-  "src/topics/powerplant_design/internal_combustion_engines/diesel_cycle/schema.ts",
-  "src/topics/powerplant_design/internal_combustion_engines/diesel_cycle/system.ts",
-  "src/topics/powerplant_design/internal_combustion_engines/diesel_engine/index.ts",
-  "src/topics/powerplant_design/internal_combustion_engines/diesel_engine/relations.ts",
-  "src/topics/powerplant_design/internal_combustion_engines/diesel_engine/schema.ts",
-  "src/topics/powerplant_design/internal_combustion_engines/diesel_engine/system.ts",
-  "src/topics/powerplant_design/internal_combustion_engines/diesel_heat_balance/index.ts",
-  "src/topics/powerplant_design/internal_combustion_engines/diesel_heat_balance/relations.ts",
-  "src/topics/powerplant_design/internal_combustion_engines/diesel_heat_balance/schema.ts",
-  "src/topics/powerplant_design/internal_combustion_engines/diesel_heat_balance/system.ts"
-];
-for (const relativePath of POWERPLANT_DIESEL_TYPESCRIPT) {
-  test("generated " + relativePath + " matches strict TypeScript source", () => {
-    const source = readFileSync(path.join(root, relativePath), "utf8");
-    const expected = ts.transpileModule(source, {
-      compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext }
-    }).outputText.trim();
-    const actual = readFileSync(path.join(root, relativePath.replace(/\.ts$/, ".js")), "utf8").trim();
-    assert.equal(actual, expected, "Generated Diesel runtime must match TypeScript source: " + relativePath);
-  });
-}
 
 
 test("Diesel topic contracts expose explicit idealized-versus-synthetic model boundaries", () => {

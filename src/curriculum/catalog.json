@@ -28,13 +28,66 @@
       "id": "prc-resolution-57-2013",
       "authority": "PRC Board of Mechanical Engineering",
       "title": "Resolution No. 57, s. 2013 — Tables of Specifications for the Registered Mechanical Engineer Licensure Examination",
-      "url": "https://www.prc.gov.ph/sites/default/files/Board%20of%20Mechanical%20Engineering%20-%20Syllabi_0.pdf",
+      "url": "https://www.prc.gov.ph/uploaded/documents/Board%20of%20Mechanical%20Engineering-SB1.pdf",
       "sections": [
         "Annex A-3: Mathematics, Engineering Economics and Basic Engineering Sciences (35%)",
         "Annex A-3: Machine Design, Materials and Shop Practice (30%)",
         "Annex A-3: Power Plant Engineering (35%)"
       ],
-      "notes": "Official PRC Board TOS currently identified by PRC as the ongoing TOS; retain source revision metadata and revalidate if PRC issues a replacement."
+      "notes": "Official PRC Resolution No. 57, s. 2013 and Annexes A/B. The PRC landing page announces the adopted TOS and links this current official PDF; source checked 2026-12-22.",
+      "landingPageUrl": "https://www.prc.gov.ph/article/board-mechanical-engineering-adopts-new-syllabi/2933"
+    },
+    {
+      "id": "prc-ra-8495",
+      "authority": "Professional Regulation Commission",
+      "title": "Republic Act No. 8495 — Philippine Mechanical Engineering Act of 1998",
+      "url": "https://www.prc.gov.ph/sites/default/files/Mechanical%20Engineering%20-%20Board%20Law_1.PDF",
+      "sections": [
+        "Articles I–V",
+        "Professional practice and authorized fields of action"
+      ],
+      "notes": "PRC-hosted copy of the enacted law; use the statute text, not summaries, for legal question keys."
+    },
+    {
+      "id": "prc-code-me-ethics",
+      "authority": "Professional Regulation Commission / Board of Mechanical Engineering",
+      "title": "Code of Mechanical Engineering Ethics in the Philippines",
+      "url": "https://www.prc.gov.ph/uploaded/documents/Board%20of%20Mechanical%20Engineering-CE.pdf",
+      "sections": [
+        "General Principles",
+        "Rules governing professional conduct"
+      ],
+      "notes": "PRC-hosted Board document; preserve its stated legal basis and version metadata."
+    },
+    {
+      "id": "ra-386-civil-code",
+      "authority": "Official Gazette of the Republic of the Philippines",
+      "title": "Republic Act No. 386 — Civil Code of the Philippines",
+      "url": "https://officialgazette.gov.ph/1949/06/18/republic-act-no-386/",
+      "sections": [
+        "Book IV: Obligations and Contracts"
+      ],
+      "notes": "Primary statutory source for the obligations-and-contracts study area."
+    },
+    {
+      "id": "psme-me-code-2012",
+      "authority": "Philippine Society of Mechanical Engineers",
+      "title": "Philippine Mechanical Engineering Code, 2012 edition",
+      "url": "https://www.psme.org/product-page/philippine-mechanical-engineering-code-2012-hard-bound",
+      "sections": [
+        "2012 edition"
+      ],
+      "notes": "PRC's October 15, 2025 FOI response identifies this as the online source for the 2012 edition. Clause-level authoring requires access to the actual code text."
+    },
+    {
+      "id": "prc-foi-me-code",
+      "authority": "Professional Regulation Commission",
+      "title": "PRC FOI response: Mechanical Engineering Code of the Philippines",
+      "url": "https://www.foi.gov.ph/agencies/prc/mechanical-engineering-code-of-the-philippines/",
+      "sections": [
+        "PRC response dated October 15, 2025"
+      ],
+      "notes": "Confirms the requested code is available as the 2012 edition through PSME; the response is provenance for edition/source, not a substitute for the code text."
     }
   ],
   "curriculum": {
@@ -949,6 +1002,12 @@
         "title": "Solid Mensuration",
         "classification": "supplemental-foundation",
         "notes": "Useful prerequisite or supporting coverage; not asserted as a separately named CHED CMO 97 sample course or PRC TOS examination group."
+      },
+      {
+        "id": "differential-equations",
+        "title": "Differential Equations",
+        "classification": "supplemental-foundation",
+        "notes": "Owner-supplied MESL foundation; also appears as a CHED sample course. This cross-listing does not create a second academic course."
       }
     ],
     "creditUnitSummary": {
@@ -1079,16 +1138,16 @@
           "analytic-geometry",
           "differential-calculus",
           "integral-calculus",
-          "engineering-mathematics"
+          "differential-equations"
         ],
         "courseIds": [
-          "differential-equations",
-          "advanced-mathematics-me",
-          "statics-rigid-bodies",
-          "dynamics-rigid-bodies",
-          "mechanics-deformable-bodies",
-          "engineering-economics",
-          "me-laws-ethics-codes-standards"
+          "mesl-advanced-mathematics",
+          "mesl-statics",
+          "mesl-dynamics",
+          "mesl-strength-of-materials",
+          "mesl-engineering-economics",
+          "mesl-contracts-laws-ethics",
+          "mesl-bsme-code"
         ],
         "professionalPracticeTopicIds": [
           "philippine-mechanical-engineering-act",
@@ -1097,7 +1156,838 @@
           "mechanical-engineering-code"
         ]
       }
-    ]
+    ],
+    "meslCurriculum": {
+      "schemaVersion": 1,
+      "provenance": "owner-supplied-subject-scope",
+      "status": "authored-initial-outline",
+      "notes": "Local MESL study scope, not an official CHED curriculum group or PRC examination subject. The seven course entries map to BSME catalog courses where defensible. No prerequisite edges are authored here; learning relationships are discovered from typed engineering and mathematical facts.",
+      "foundations": [
+        {
+          "id": "algebra",
+          "title": "Algebra",
+          "modules": [
+            {
+              "id": "algebraic-operations",
+              "title": "Algebraic language and operations",
+              "topics": [
+                "Real numbers, order, absolute value, ratios, proportions, signed quantities",
+                "Algebraic expressions, substitution, evaluation, equivalent forms"
+              ],
+              "learningOutcomes": [
+                "Translate verbal conditions into algebraic expressions",
+                "Preserve equality and inequality under valid operations"
+              ],
+              "assessmentPatterns": [
+                "Conceptual operation-validity MCQ",
+                "Ratio and proportionality item"
+              ]
+            },
+            {
+              "id": "equations-polynomials",
+              "title": "Equations, polynomials, and radicals",
+              "topics": [
+                "Linear equations/inequalities and systems",
+                "Polynomials, factoring, rational expressions, exponents, radicals"
+              ],
+              "learningOutcomes": [
+                "Solve and verify equations while preserving domain restrictions",
+                "Rearrange formulas to isolate engineering variables"
+              ],
+              "assessmentPatterns": [
+                "Variable-isolation problem",
+                "Misconception-backed algebra distractors"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "advanced-algebra",
+          "title": "Advanced Algebra",
+          "modules": [
+            {
+              "id": "functions-polynomials",
+              "title": "Functions and polynomial equations",
+              "topics": [
+                "Function notation, domain, range, composition, inverse",
+                "Polynomial equations, roots, multiplicity, and factor ideas"
+              ],
+              "learningOutcomes": [
+                "Analyze function domains and behavior",
+                "Solve polynomial equations and check extraneous roots"
+              ],
+              "assessmentPatterns": [
+                "Function interpretation MCQ",
+                "Polynomial-root selection"
+              ]
+            },
+            {
+              "id": "exponential-complex",
+              "title": "Exponential, logarithmic, and complex models",
+              "topics": [
+                "Exponential/logarithmic laws and growth/decay",
+                "Complex arithmetic and polar form",
+                "Sequences and series"
+              ],
+              "learningOutcomes": [
+                "Transform between exponential and logarithmic forms",
+                "Perform complex arithmetic and interpret magnitude/phase"
+              ],
+              "assessmentPatterns": [
+                "Growth/decay proportionality MCQ",
+                "Complex-number conceptual MCQ"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "plane-trigonometry",
+          "title": "Plane Trigonometry",
+          "modules": [
+            {
+              "id": "angles-triangles",
+              "title": "Angles and triangles",
+              "topics": [
+                "Degree/radian measure and reference angles",
+                "Right-triangle ratios and inverse functions",
+                "Law of sines and law of cosines"
+              ],
+              "learningOutcomes": [
+                "Convert angle units and resolve planar vectors",
+                "Solve oblique triangles and detect ambiguous cases"
+              ],
+              "assessmentPatterns": [
+                "Angle/quadrant MCQ",
+                "Geometry word problem"
+              ]
+            },
+            {
+              "id": "identities-applications",
+              "title": "Identities and applications",
+              "topics": [
+                "Fundamental, reciprocal, and compound-angle identities",
+                "Trigonometric equations and solution intervals",
+                "Bearings, inclinations, and planar mechanisms"
+              ],
+              "learningOutcomes": [
+                "Select transformations that preserve equivalence",
+                "Use trigonometry to recover engineering dimensions"
+              ],
+              "assessmentPatterns": [
+                "Identity-equivalence MCQ",
+                "Mechanism/scenario problem"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "spherical-trigonometry",
+          "title": "Spherical Trigonometry",
+          "modules": [
+            {
+              "id": "spherical-geometry",
+              "title": "Spherical geometry",
+              "topics": [
+                "Spherical sides, arcs, angles, and great circles",
+                "Spherical excess and spherical-triangle conventions"
+              ],
+              "learningOutcomes": [
+                "Distinguish spherical from plane-triangle geometry",
+                "Interpret angular and arc measures on a sphere"
+              ],
+              "assessmentPatterns": [
+                "Plane-versus-spherical MCQ",
+                "Diagram interpretation"
+              ]
+            },
+            {
+              "id": "spherical-relations",
+              "title": "Spherical triangle relations",
+              "topics": [
+                "Spherical laws of sines and cosines",
+                "Right spherical triangles and navigation-style applications"
+              ],
+              "learningOutcomes": [
+                "Choose a valid relation for a spherical triangle",
+                "Check whether a planar approximation is justified"
+              ],
+              "assessmentPatterns": [
+                "Equation-selection MCQ",
+                "Structured spherical-triangle response"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "plane-solid-geometry",
+          "title": "Plane and Solid Geometry",
+          "modules": [
+            {
+              "id": "plane-geometry",
+              "title": "Plane geometry",
+              "topics": [
+                "Lines, angles, polygons, similarity, and congruence",
+                "Circles, chords, tangents, sectors, and arcs"
+              ],
+              "learningOutcomes": [
+                "Use geometric constraints to determine dimensions",
+                "Apply similarity and circle relations consistently"
+              ],
+              "assessmentPatterns": [
+                "Diagram-based MCQ",
+                "Geometry word problem"
+              ]
+            },
+            {
+              "id": "measurement-spatial",
+              "title": "Measurement and spatial geometry",
+              "topics": [
+                "Area, surface area, and volume of composite solids",
+                "3D coordinates, sections, projections, and spatial relationships"
+              ],
+              "learningOutcomes": [
+                "Compute geometric measures from dimensions",
+                "Translate physical shapes into defensible idealizations"
+              ],
+              "assessmentPatterns": [
+                "Composite-volume numerical MCQ",
+                "Spatial reasoning scenario"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "statistics-probability",
+          "title": "Statistics and Probability",
+          "modules": [
+            {
+              "id": "descriptive-data",
+              "title": "Descriptive statistics",
+              "topics": [
+                "Data types, tables, plots, and frequency distributions",
+                "Mean, median, variance, standard deviation, and quantiles"
+              ],
+              "learningOutcomes": [
+                "Summarize measured engineering data appropriately",
+                "Choose statistics consistent with data type and purpose"
+              ],
+              "assessmentPatterns": [
+                "Data interpretation MCQ",
+                "Measurement-data scenario"
+              ]
+            },
+            {
+              "id": "probability-inference",
+              "title": "Probability and inference",
+              "topics": [
+                "Conditional probability, random variables, and common distributions",
+                "Sampling, confidence intervals, hypothesis tests, and regression"
+              ],
+              "learningOutcomes": [
+                "Compute probabilities from stated assumptions",
+                "Distinguish sample evidence, correlation, and causal claims"
+              ],
+              "assessmentPatterns": [
+                "Reliability/quality scenario",
+                "Regression interpretation MCQ"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "analytic-geometry",
+          "title": "Analytic Geometry",
+          "modules": [
+            {
+              "id": "coordinates-lines",
+              "title": "Coordinates and lines",
+              "topics": [
+                "Cartesian coordinates, distance, midpoint, slope",
+                "Line equations, intersections, and angles"
+              ],
+              "learningOutcomes": [
+                "Translate geometric conditions into coordinate equations",
+                "Solve line and plane relationships analytically"
+              ],
+              "assessmentPatterns": [
+                "Coordinate interpretation MCQ",
+                "Line-intersection numerical item"
+              ]
+            },
+            {
+              "id": "conics-3d",
+              "title": "Conics and 3D analytic geometry",
+              "topics": [
+                "Circles, parabolas, ellipses, hyperbolas",
+                "Vectors, planes, lines, distances, and coordinate transformations"
+              ],
+              "learningOutcomes": [
+                "Identify conics from standard forms and parameters",
+                "Use vector/coordinate methods to solve spatial geometry"
+              ],
+              "assessmentPatterns": [
+                "Conic classification MCQ",
+                "3D vector problem"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "differential-calculus",
+          "title": "Differential Calculus",
+          "modules": [
+            {
+              "id": "limits-derivatives",
+              "title": "Limits and differentiation",
+              "topics": [
+                "Limit laws, continuity, and piecewise functions",
+                "Derivative definition and differentiation rules",
+                "Implicit, logarithmic, and higher derivatives"
+              ],
+              "learningOutcomes": [
+                "Evaluate limits using valid transformations",
+                "Differentiate composite engineering relationships and interpret derivative units"
+              ],
+              "assessmentPatterns": [
+                "Conceptual limit MCQ",
+                "Unit-aware rate question"
+              ]
+            },
+            {
+              "id": "derivative-applications",
+              "title": "Applications of derivatives",
+              "topics": [
+                "Related rates, linearization, and curve analysis",
+                "Monotonicity, extrema, and constrained optimization"
+              ],
+              "learningOutcomes": [
+                "Construct and solve optimization models",
+                "Interpret stationary points within physical constraints"
+              ],
+              "assessmentPatterns": [
+                "Optimization scenario MCQ",
+                "Structured maximum/minimum calculation"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "integral-calculus",
+          "title": "Integral Calculus",
+          "modules": [
+            {
+              "id": "integral-theory",
+              "title": "Antiderivatives and definite integrals",
+              "topics": [
+                "Basic antiderivatives and integration rules",
+                "Riemann sums, definite integrals, and the fundamental theorem"
+              ],
+              "learningOutcomes": [
+                "Relate accumulation to signed area and change",
+                "Evaluate definite integrals with correct bounds"
+              ],
+              "assessmentPatterns": [
+                "Conceptual accumulation MCQ",
+                "Integral evaluation"
+              ]
+            },
+            {
+              "id": "integration-applications",
+              "title": "Techniques and engineering applications",
+              "topics": [
+                "Substitution, parts, partial fractions, improper integrals",
+                "Area, volume, work, centroid, moments, numerical quadrature"
+              ],
+              "learningOutcomes": [
+                "Select a technique based on integrand structure",
+                "Translate physical accumulation into an integral or numerical rule"
+              ],
+              "assessmentPatterns": [
+                "Method-selection MCQ",
+                "Engineering accumulation problem"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "differential-equations",
+          "title": "Differential Equations",
+          "modules": [
+            {
+              "id": "first-order-odes",
+              "title": "First-order differential equations",
+              "topics": [
+                "Separable and first-order linear equations",
+                "Exact equations, integrating factors, and initial-value problems"
+              ],
+              "learningOutcomes": [
+                "Classify and solve first-order ODEs",
+                "Apply initial conditions and check units/physical meaning"
+              ],
+              "assessmentPatterns": [
+                "Equation-classification MCQ",
+                "Initial-value numerical response"
+              ]
+            },
+            {
+              "id": "higher-order-systems",
+              "title": "Higher-order equations and systems",
+              "topics": [
+                "Constant-coefficient homogeneous/nonhomogeneous ODEs",
+                "Coupled systems, Laplace transforms, and transient response"
+              ],
+              "learningOutcomes": [
+                "Choose a method consistent with forcing and initial conditions",
+                "Interpret characteristic roots and mechanical response"
+              ],
+              "assessmentPatterns": [
+                "Method-selection MCQ",
+                "Vibration scenario"
+              ]
+            }
+          ]
+        }
+      ],
+      "courses": [
+        {
+          "id": "mesl-advanced-mathematics",
+          "title": "Advanced Mathematics",
+          "relatedCatalogCourseIds": [
+            "advanced-mathematics-me"
+          ],
+          "modules": [
+            {
+              "id": "linear-algebra",
+              "title": "Linear algebra and matrices",
+              "topics": [
+                "Vectors, matrices, determinants, rank, linear systems",
+                "Eigenvalues/eigenvectors and coupled-system interpretation"
+              ],
+              "learningOutcomes": [
+                "Solve and interpret linear systems",
+                "Recognize eigenvalue problems in engineering models"
+              ],
+              "assessmentPatterns": [
+                "Matrix numerical MCQ",
+                "Eigenvalue concept MCQ"
+              ]
+            },
+            {
+              "id": "advanced-analysis",
+              "title": "Multivariable calculus and transforms",
+              "topics": [
+                "Partial derivatives, multiple integrals, vector calculus",
+                "Complex variables, Laplace transforms, Fourier series, numerical methods"
+              ],
+              "learningOutcomes": [
+                "Set up multivariable/vector calculations from physical descriptions",
+                "Select transforms/numerical methods consistent with model assumptions"
+              ],
+              "assessmentPatterns": [
+                "Vector-calculus scenario",
+                "Transform/method selection"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "mesl-statics",
+          "title": "Statics of Rigid Bodies",
+          "relatedCatalogCourseIds": [
+            "statics-rigid-bodies"
+          ],
+          "modules": [
+            {
+              "id": "force-equilibrium",
+              "title": "Force systems and equilibrium",
+              "topics": [
+                "Force/couple systems, moments, distributed loads",
+                "Free-body diagrams, support reactions, connected bodies"
+              ],
+              "learningOutcomes": [
+                "Construct complete free-body diagrams",
+                "Solve equilibrium equations and verify reaction directions"
+              ],
+              "assessmentPatterns": [
+                "FBD interpretation MCQ",
+                "Structured reaction calculation"
+              ]
+            },
+            {
+              "id": "structures-friction",
+              "title": "Structures, friction, and section properties",
+              "topics": [
+                "Trusses, frames, machines, dry friction",
+                "Centroids and area moments of inertia"
+              ],
+              "learningOutcomes": [
+                "Analyze determinate structures",
+                "Apply friction and section-property models within stated assumptions"
+              ],
+              "assessmentPatterns": [
+                "Member-force scenario",
+                "Composite-section calculation"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "mesl-dynamics",
+          "title": "Dynamics of Rigid Bodies",
+          "relatedCatalogCourseIds": [
+            "dynamics-rigid-bodies"
+          ],
+          "modules": [
+            {
+              "id": "kinematics",
+              "title": "Kinematics",
+              "topics": [
+                "Rectilinear/curvilinear motion and relative motion",
+                "Rigid-body translation and rotation"
+              ],
+              "learningOutcomes": [
+                "Select coordinates and sign conventions",
+                "Relate angular and linear kinematics"
+              ],
+              "assessmentPatterns": [
+                "Motion-graph MCQ",
+                "Kinematic scenario"
+              ]
+            },
+            {
+              "id": "kinetics-vibration",
+              "title": "Kinetics, energy, momentum, and vibration",
+              "topics": [
+                "Newton's laws, work-energy, impulse-momentum, impact",
+                "Single-degree-of-freedom vibration, damping, resonance"
+              ],
+              "learningOutcomes": [
+                "Select energy or momentum methods using valid system boundaries",
+                "Interpret vibration parameters and response regimes"
+              ],
+              "assessmentPatterns": [
+                "Method-selection MCQ",
+                "Vibration numerical problem"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "mesl-strength-of-materials",
+          "title": "Strength of Materials",
+          "relatedCatalogCourseIds": [
+            "mechanics-deformable-bodies"
+          ],
+          "modules": [
+            {
+              "id": "stress-deformation",
+              "title": "Stress, strain, and deformation",
+              "topics": [
+                "Normal/shear stress and strain, elastic constants",
+                "Axial members, thermal effects, composite members"
+              ],
+              "learningOutcomes": [
+                "Determine stress and deformation from loading and geometry",
+                "Check constitutive assumptions and units"
+              ],
+              "assessmentPatterns": [
+                "Stress concept MCQ",
+                "Axial deformation problem"
+              ]
+            },
+            {
+              "id": "torsion-bending-failure",
+              "title": "Torsion, bending, and failure",
+              "topics": [
+                "Shaft torsion, beam shear/moment, flexure, deflection",
+                "Combined stress, Mohr circle, columns, fatigue, stress concentration"
+              ],
+              "learningOutcomes": [
+                "Evaluate internal forces and critical stresses",
+                "Select failure criteria consistent with material and loading"
+              ],
+              "assessmentPatterns": [
+                "Diagram interpretation MCQ",
+                "Multi-step design check"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "mesl-engineering-economics",
+          "title": "Engineering Economics",
+          "relatedCatalogCourseIds": [
+            "engineering-economics"
+          ],
+          "modules": [
+            {
+              "id": "time-value",
+              "title": "Time value and depreciation",
+              "topics": [
+                "Cash-flow diagrams, interest conventions, equivalence",
+                "Uniform/gradient series and depreciation methods"
+              ],
+              "learningOutcomes": [
+                "Place cash flows on a consistent timeline",
+                "Compute worth and depreciation under stated conventions"
+              ],
+              "assessmentPatterns": [
+                "Interest-convention MCQ",
+                "Present/future worth problem"
+              ]
+            },
+            {
+              "id": "alternatives-risk",
+              "title": "Economic alternatives and decisions",
+              "topics": [
+                "Present/annual worth, rate of return, replacement",
+                "Break-even, sensitivity, risk, and uncertainty"
+              ],
+              "learningOutcomes": [
+                "Compare alternatives on consistent bases",
+                "Evaluate how changed assumptions affect an economic decision"
+              ],
+              "assessmentPatterns": [
+                "Alternative-selection MCQ",
+                "Increase/decrease break-even scenario"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "mesl-contracts-laws-ethics",
+          "title": "Contracts Laws and Ethics",
+          "relatedCatalogCourseIds": [
+            "me-laws-ethics-codes-standards"
+          ],
+          "modules": [
+            {
+              "id": "obligations-contracts",
+              "title": "Obligations and contracts",
+              "topics": [
+                "Sources and classifications of obligations",
+                "Contract requisites, performance, breach, damages, extinguishment, remedies"
+              ],
+              "learningOutcomes": [
+                "Identify legal relationships and sources of obligations",
+                "Analyze contract scenarios using only stated facts"
+              ],
+              "assessmentPatterns": [
+                "Case-based issue-spotting MCQ",
+                "Contract-performance scenario"
+              ]
+            },
+            {
+              "id": "professional-law-ethics",
+              "title": "Professional law and ethics",
+              "topics": [
+                "RA 8495 scope, licensing categories, and authorized practice",
+                "Public safety, competence, integrity, conflicts, truthful reporting"
+              ],
+              "learningOutcomes": [
+                "Distinguish professional roles and legally bounded practice",
+                "Select ethically defensible action under competing duties"
+              ],
+              "assessmentPatterns": [
+                "Statute-application scenario",
+                "Ethical dilemma MCQ"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "mesl-bsme-code",
+          "title": "BSME Code",
+          "relatedCatalogCourseIds": [
+            "me-laws-ethics-codes-standards"
+          ],
+          "modules": [
+            {
+              "id": "code-authority",
+              "title": "Code structure and authority",
+              "topics": [
+                "Purpose, scope, definitions, edition, and applicability",
+                "Distinguish statutes, regulations, professional codes, and standards"
+              ],
+              "learningOutcomes": [
+                "Identify the authority governing a stated decision",
+                "Record edition and clause rather than rely on memory"
+              ],
+              "assessmentPatterns": [
+                "Authority hierarchy MCQ",
+                "Code applicability scenario"
+              ]
+            },
+            {
+              "id": "compliance-practice",
+              "title": "Engineering compliance",
+              "topics": [
+                "Design documentation, installation, inspection, testing, commissioning",
+                "Operation, maintenance, safety, records, and professional accountability"
+              ],
+              "learningOutcomes": [
+                "Build a clause-traceable compliance decision",
+                "Fail closed when the applicable code text/edition is unavailable"
+              ],
+              "assessmentPatterns": [
+                "Compliance scenario MCQ",
+                "Evidence-backed structured decision"
+              ]
+            }
+          ]
+        }
+      ],
+      "professionalPracticeTopics": [
+        {
+          "id": "philippine-mechanical-engineering-act",
+          "title": "Philippine Mechanical Engineering Act of 1998 (RA 8495)",
+          "sourceId": "prc-ra-8495",
+          "authorityType": "enacted-law",
+          "modules": [
+            {
+              "id": "ra8495-framework",
+              "title": "Regulatory framework",
+              "topics": [
+                "Purpose, scope, definitions, Board of Mechanical Engineering, and PRC roles"
+              ],
+              "learningOutcomes": [
+                "Identify the Act's scope and regulatory actors",
+                "Distinguish license categories and professional privileges"
+              ],
+              "assessmentPatterns": [
+                "Statute interpretation MCQ"
+              ]
+            },
+            {
+              "id": "ra8495-practice",
+              "title": "Practice boundaries and accountability",
+              "topics": [
+                "Authorized fields of action, restrictions, supervision, plans, and plant personnel requirements"
+              ],
+              "learningOutcomes": [
+                "Determine whether an activity falls within a regulated professional role",
+                "Apply statutory requirements to bounded scenarios"
+              ],
+              "assessmentPatterns": [
+                "Professional-scope scenario"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "code-of-ethics-mechanical-engineers",
+          "title": "Code of Ethics for Mechanical Engineers",
+          "sourceId": "prc-code-me-ethics",
+          "authorityType": "professional-ethics-code",
+          "modules": [
+            {
+              "id": "ethics-principles",
+              "title": "Ethical principles",
+              "topics": [
+                "Public welfare, safety, environmental responsibility, competence, and integrity",
+                "Duties to clients, employers, colleagues, profession, and public"
+              ],
+              "learningOutcomes": [
+                "Prioritize public safety and truthful professional judgment",
+                "Recognize conflicts of interest and limits of competence"
+              ],
+              "assessmentPatterns": [
+                "Ethical dilemma MCQ"
+              ]
+            },
+            {
+              "id": "ethics-practice",
+              "title": "Ethics in practice",
+              "topics": [
+                "Confidentiality, disclosure, certification, supervision, continuing development"
+              ],
+              "learningOutcomes": [
+                "Choose defensible actions in realistic professional dilemmas",
+                "Explain why technically possible actions may be professionally unacceptable"
+              ],
+              "assessmentPatterns": [
+                "Professional conduct scenario"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "obligations-and-contracts",
+          "title": "Obligations and Contracts",
+          "sourceId": "ra-386-civil-code",
+          "authorityType": "enacted-civil-code",
+          "modules": [
+            {
+              "id": "civil-obligations",
+              "title": "Obligations",
+              "topics": [
+                "Sources, nature, and effects of obligations",
+                "Performance, breach, damages, and extinguishment"
+              ],
+              "learningOutcomes": [
+                "Classify obligations from facts",
+                "Determine consequences supported by the applicable Civil Code provisions"
+              ],
+              "assessmentPatterns": [
+                "Obligation classification MCQ"
+              ]
+            },
+            {
+              "id": "civil-contracts",
+              "title": "Contracts",
+              "topics": [
+                "Consent, object, cause, form, interpretation, performance, and remedies"
+              ],
+              "learningOutcomes": [
+                "Identify contract requisites and potential defects",
+                "Analyze engineering procurement/service contract scenarios"
+              ],
+              "assessmentPatterns": [
+                "Contract scenario MCQ"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "mechanical-engineering-code",
+          "title": "Mechanical Engineering Code of the Philippines",
+          "sourceId": "psme-me-code-2012",
+          "authorityType": "technical-professional-code",
+          "modules": [
+            {
+              "id": "code-use",
+              "title": "Code use and authority",
+              "topics": [
+                "Code scope, edition, definitions, and relationship to laws/regulations",
+                "Finding and interpreting applicable provisions"
+              ],
+              "learningOutcomes": [
+                "Identify applicable code edition and clause",
+                "Distinguish mandatory law from code provisions and referenced standards"
+              ],
+              "assessmentPatterns": [
+                "Edition/version MCQ"
+              ]
+            },
+            {
+              "id": "code-compliance",
+              "title": "Engineering compliance",
+              "topics": [
+                "Design, construction, installation, operation, inspection, and maintenance provisions",
+                "Documentation, safety, and professional accountability"
+              ],
+              "learningOutcomes": [
+                "Build a clause-traceable compliance decision",
+                "Escalate unresolved code conflicts instead of guessing"
+              ],
+              "assessmentPatterns": [
+                "Compliance scenario MCQ"
+              ]
+            }
+          ]
+        }
+      ]
+    }
   },
   "licensure": {
     "sourceId": "prc-resolution-57-2013",

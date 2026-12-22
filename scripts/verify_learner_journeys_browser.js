@@ -474,7 +474,7 @@ async function runEarlyEndJourney() {
 
 async function runProblemJourney() {
   return withBrowserCase({
-    name: "journey-generated-problem-desktop",
+    name: "journey-structured-multi-step-problem-desktop",
     viewport: { width: 1365, height: 900 },
     storageSeed,
     seed: 32011
@@ -484,32 +484,42 @@ async function runProblemJourney() {
     await waitForApp(page);
     await chooseActivity(page, "problem");
     await page.locator("#view-problem #p-title").waitFor({ state: "visible", timeout: 60000 });
+    await page.locator("#p-solution-flow .structured-assessment-form").waitFor({ state: "visible", timeout: 60000 });
     const title = (await page.locator("#p-title").innerText()).trim();
-    assert.ok(title.length > 0, "a generated problem title must be visible");
+    const fields = page.locator("#p-solution-flow .structured-assessment-field");
+    const fieldCount = await fields.count();
+    assert.ok(title.length > 0);
+    assert.ok(fieldCount >= 2, "a structured problem must expose at least two separately graded quantities");
+    assert.equal(await page.locator("#p-solution-flow .structured-assessment-field input[type=number]").count(), fieldCount);
 
-    const answer = page.locator("#p-solution-flow .step-ans-input").first();
-    await answer.waitFor({ state: "visible", timeout: 30000 });
-    await answer.fill("1e100");
-    await answer.press("Enter");
-    await page.waitForFunction(() => {
-      const input = document.querySelector("#p-solution-flow .step-ans-input");
-      return input?.classList.contains("state-wrong") ||
-        input?.classList.contains("state-partial");
-    }, null, { timeout: 30000 });
-    const feedbackState = await answer.evaluate(input => ({
-      wrong: input.classList.contains("state-wrong"),
-      partial: input.classList.contains("state-partial"),
-      value: input.value
-    }));
-    assert.equal(feedbackState.value, "1e100");
-    assert.ok(feedbackState.wrong || feedbackState.partial, "an invalid numerical answer must receive visible assessment");
+    for (let index = 0; index < fieldCount; index++) {
+      await fields.nth(index).locator("input[type=number]").fill("1e100");
+    }
+    await page.locator("#p-solution-flow .structured-assessment-submit").click();
+    await page.locator("#p-solution-flow .structured-assessment-summary").waitFor({ state: "visible", timeout: 30000 });
+    const evidence = await page.evaluate(() => {
+      const attempts = JSON.parse(localStorage.getItem("bsme.assessmentEvidence.v1") || "[]");
+      return attempts.at(-1);
+    });
+    assert.equal(evidence?.evaluation?.status, "incorrect");
+    assert.equal(evidence?.evaluation?.score, 0);
+    assert.equal(evidence?.evaluation?.fieldResults?.length, fieldCount);
+    assert.ok(evidence?.questionId);
 
-    await page.getByRole("button", { name: "Skip", exact: true }).click();
-    await page.locator("#view-study.study-summary h1").waitFor({ state: "visible", timeout: 30000 });
-    const summary = (await page.locator("#view-study.study-summary").innerText()).trim();
-    assert.match(summary, /Study session complete/);
-    assert.match(summary, /1 skipped/);
-    return { title, feedbackState, progression: "skipped activity and reached summary" };
+    await page.reload({ waitUntil: "load", timeout: 60000 });
+    await waitForApp(page);
+    await page.locator("#p-solution-flow .structured-assessment-form").waitFor({ state: "visible", timeout: 60000 });
+    const restored = await page.locator("#p-solution-flow .structured-assessment-field input[type=number]").evaluateAll(inputs =>
+      inputs.map(input => input.value)
+    );
+    assert.deepEqual(restored, Array.from({ length: fieldCount }, () => "1e100"));
+    const restoredEvidence = await page.evaluate(() => {
+      const attempts = JSON.parse(localStorage.getItem("bsme.assessmentEvidence.v1") || "[]");
+      return attempts.at(-1);
+    });
+    assert.equal(restoredEvidence?.questionId, evidence.questionId);
+    assert.equal(restoredEvidence?.evaluation?.score, 0);
+    return { title, fieldCount, evidence: evidence.evaluation, restored };
   });
 }
 
@@ -1044,6 +1054,65 @@ async function runMcqJourney({ name, viewport, mobile = false, seed }) {
 }
 
 
+async function runGeneratedMcqJourney() {
+  return withBrowserCase({
+    name: "journey-generated-unified-assessment-mcq",
+    viewport: { width: 1365, height: 900 },
+    storageSeed: {
+      ...storageSeed,
+      "bsme.selectedTopicIds": JSON.stringify(["powerplant_design_closed_feedwater_heater"]),
+      "bsme.studySessionSettings.v1": JSON.stringify({ questionCount: 2, testTimerSeconds: 0 })
+    },
+    seed: 32018
+  }, async ({ page }) => {
+    await waitForApp(page);
+    await chooseActivity(page, "mcq");
+    const generate = page.locator("#btn-generate-assessment-mcqs");
+    await generate.waitFor({ state: "visible", timeout: 30000 });
+    await generate.click();
+    await page.waitForFunction(() => {
+      const sets = JSON.parse(localStorage.getItem("bsme.generatedMcqSets.v1") || "null");
+      return Array.isArray(sets) && sets.some(set => Array.isArray(set.questions) && set.questions.length > 0);
+    }, null, { timeout: 60000 });
+    const generated = await page.evaluate(() => {
+      const sets = JSON.parse(localStorage.getItem("bsme.generatedMcqSets.v1") || "[]");
+      const questions = sets.flatMap(set => set.questions || []);
+      return {
+        count: questions.length,
+        scenarioIds: questions.filter(question => question.assessment?.kind === "scenario-mcq")
+          .map(question => question.id),
+        kinds: [...new Set(questions.map(question => question.assessment?.kind).filter(Boolean))]
+      };
+    });
+    assert.ok(generated.count > 0, "the unified assessment engine must populate the generated MCQ session");
+    assert.ok(generated.scenarioIds.length > 0, "scenario-based MCQs must be projected into the learner-facing MCQ mode");
+
+    const options = page.locator("#mcq-stage .mcq-option-btn");
+    await options.first().waitFor({ state: "visible", timeout: 30000 });
+    const prompt = (await page.locator("#mcq-stage .mcq-question-text").innerText()).trim();
+    await options.first().click();
+    await page.waitForFunction(() =>
+      [...document.querySelectorAll("#mcq-stage .mcq-option-btn")]
+        .some(button => button.classList.contains("correct") || button.classList.contains("wrong"))
+    );
+    const selectedLocator = async () => {
+      const wrong = page.locator("#mcq-stage .mcq-option-btn.wrong").first();
+      const correct = page.locator("#mcq-stage .mcq-option-btn.correct").first();
+      const selected = await wrong.count() ? wrong : correct;
+      return (await selected.locator(".mcq-option-key").innerText()).trim();
+    };
+    const selected = await selectedLocator();
+    await page.reload({ waitUntil: "load", timeout: 60000 });
+    await waitForApp(page);
+    await page.locator("#mcq-stage .mcq-option-btn.correct, #mcq-stage .mcq-option-btn.wrong")
+      .first().waitFor({ state: "visible", timeout: 30000 });
+    const restored = await selectedLocator();
+    assert.equal(restored, selected, "generated MCQ feedback and selected response must survive reload");
+    return { prompt, generatedCount: generated.count, scenarioCount: generated.scenarioIds.length, kinds: generated.kinds, restored };
+  });
+}
+
+
 async function runMcqMasterySelectionJourney() {
   const bankId = "mcq_pipe_cns_01_psychrometrics";
   const masterySeed = {
@@ -1176,6 +1245,7 @@ results.push(await runMcqJourney({
   mobile: true,
   seed: 32017
 }));
+results.push(await runGeneratedMcqJourney());
 results.push(await runMcqMasterySelectionJourney());
 
 console.log(JSON.stringify({ check: "real-learner-journeys", cases: results.length, results }));
