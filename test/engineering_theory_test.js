@@ -65,6 +65,8 @@ test("knowledge theory namespaces occurrences and discovers N-topic structural p
   assert.equal(powerCandidates.length, 3);
   assert.ok(powerCandidates.every(candidate => candidate.canUnify === false));
   assert.ok(powerCandidates.every(candidate => candidate.status === "candidate"));
+  assert.ok(powerCandidates.every(candidate => candidate.solverCapableOnBothSides));
+  assert.ok(powerCandidates.every(candidate => candidate.leftSolverRelationIds.length > 0 && candidate.rightSolverRelationIds.length > 0));
 });
 
 test("dimension compatibility alone never creates a quantity correspondence", () => {
@@ -201,4 +203,37 @@ test("empty provenance objects remain unknown rather than becoming invented evid
 
 test("invalid variable database input fails at the ingestion boundary", () => {
   assert.throws(() => createEngineeringKnowledgeTheory([{ id: "bad", varsDb: null }]), /variable database object/);
+});
+
+
+test("relations without source IDs are retained with deterministic occurrence IDs", () => {
+  const theory = createEngineeringKnowledgeTheory([{
+    id: "unkeyed-relation",
+    varsDb: { power: { name: "Power", symbol: "P", unit: "W", dimension: "Power" } },
+    equations: [{ name: "identity", baseFormula: "power = power", nodes: ["power"], solverCapable: true }]
+  }]);
+  assert.equal(theory.relations.length, 1);
+  assert.equal(theory.relations[0]?.sourceRelationId, "0");
+  assert.equal(theory.relations[0]?.expression.status, "parsed");
+});
+
+test("Unicode engineering aliases participate in correspondence discovery", () => {
+  const topics = [
+    makeTopic("greek-a", "A", { a: { name: "First coefficient", symbol: "x", unit: "W", dimension: "Power", aliases: ["β coefficient"] } }, "a = a", ["a"]),
+    makeTopic("greek-b", "B", { b: { name: "Second coefficient", symbol: "y", unit: "W", dimension: "Power", aliases: ["β-coefficient"] } }, "b = b", ["b"])
+  ];
+  const result = discoverEngineeringKnowledgeStructures(createEngineeringKnowledgeTheory(topics));
+  assert.equal(result.quantityCorrespondences.length, 1);
+  assert.ok(result.quantityCorrespondences[0]?.evidence.some(item => item.kind === "alias"));
+});
+
+test("correspondence candidates distinguish solver-capable from descriptive participation", () => {
+  const descriptive = makeTopic("descriptive", "A", { power: { name: "Power", symbol: "P", unit: "W", dimension: "Power" } }, "power = power", ["power"]);
+  descriptive.equations[0].solverCapable = false;
+  const solvable = makeTopic("solvable", "B", { power: { name: "Power", symbol: "P", unit: "W", dimension: "Power" } }, "power = power", ["power"]);
+  const result = discoverEngineeringKnowledgeStructures(createEngineeringKnowledgeTheory([descriptive, solvable]));
+  assert.equal(result.quantityCorrespondences.length, 1);
+  assert.equal(result.quantityCorrespondences[0]?.solverCapableOnBothSides, false);
+  assert.equal(result.quantityCorrespondences[0]?.leftSolverRelationIds.length, 0);
+  assert.equal(result.quantityCorrespondences[0]?.rightSolverRelationIds.length, 1);
 });
