@@ -175,3 +175,12 @@ The Wallet repository is the reference for how work is investigated, batched, ve
 7. **Review the complete final diff.** Remove duplicate abstractions, temporary compatibility paths, stale generated artifacts, unnecessary tests, and accidental scope. Verify the exact final PR head and current base before integration.
 
 A passing partial suite, an updated PR, a queued workflow, or a status report is not completion. Continue through newly exposed in-scope work, integration, exact-main audits, and production deployment evidence. Waiting for a workflow is an active execution state; continue independent work while it runs. Preserve only genuine blockers in the owning issue/PR and do not stop merely because an initial checklist is exhausted.
+
+
+## Discovery-first engineering knowledge architecture
+
+- Before changing equation reasoning, cross-subject discovery, generated engineering problems, or premise composition, read [the governing discovery-first architecture](docs/engineering-knowledge-discovery.md). It is durable architectural authority and applies to every agent and future session.
+- Treat typed, provenance-carrying constraints/relations and preservation of admissible-state semantics as the governing foundation: every accepted transformation must preserve the model's solution set or explicitly record its assumptions, guards, approximation, and resulting restriction. DAGs, CAS operations, topic maps, and problem statements are projections/components—not competing sources of truth.
+- New runtime logic is strict TypeScript only; JavaScript is trusted-compiler output. Problem generation includes numerical engineering problems and MCQs. Premise generation must be evidence-grounded, multi-relation, and multi-subject capable without topic-pair matrices or invented causality.
+- Backward compatibility is not a default constraint. Replace or delete legacy paths when a clearly better complete architecture is proven; preserve engineering semantics, learner-owned data, privacy, security, and externally meaningful behavior.
+- Agents must read the architecture and live owning issues/PRs before work, and leave decisions, evidence, and resumable checkpoints in durable repository artifacts. Chat summaries are not architectural memory.
