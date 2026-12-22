@@ -106,3 +106,43 @@ test("cross-subject generation fails closed when no relation-backed connection e
       error.code === "CROSS_SUBJECT_GENERATION_UNAVAILABLE"
   );
 });
+
+
+test("generates one solved problem whose selected path crosses both subject relation graphs", () => {
+  const drive = topic("drive", "Machine Design", {
+    power: { name: "Transmitted power", dimension: "Dimensionless", unit: "ratio", goalEligibility: "never", snap: false },
+    torque: { name: "Input torque", dimension: "Dimensionless", unit: "ratio", goalEligibility: "never", snap: false },
+    speed: { name: "Rotational speed", dimension: "Dimensionless", unit: "ratio", goalEligibility: "never", snap: false }
+  }, [{
+    id: "drive_relation",
+    name: "Drive power relation",
+    canonicalTex: "P = T n",
+    baseFormula: "power = torque * speed",
+    nodes: ["power", "torque", "speed"],
+    solverCapable: true
+  }], { power: 6, torque: 3, speed: 2 });
+  const plant = topic("plant", "Powerplant Design", {
+    power: { name: "Power supplied to plant", dimension: "Dimensionless", unit: "ratio", goalEligibility: "never", snap: false },
+    efficiency: { name: "Plant efficiency", dimension: "Dimensionless", unit: "ratio", goalEligibility: "never", snap: false },
+    outputPower: { name: "Useful output", dimension: "Dimensionless", unit: "ratio", snap: false }
+  }, [{
+    id: "plant_relation",
+    name: "Plant output relation",
+    canonicalTex: "P_o = P_i eta",
+    baseFormula: "outputPower = power * efficiency",
+    nodes: ["outputPower", "power", "efficiency"],
+    solverCapable: true
+  }], { power: 6, efficiency: 0.5, outputPower: 3 });
+
+  const problem = generateCrossSubjectProblem([drive, plant], () => 0, {
+    mode: "SI",
+    generationProfile: { minimumSteps: 2, disableFading: true },
+    statementSeed: "cross-subject-deterministic"
+  });
+  assert.equal(problem.crossSubject, true);
+  assert.deepEqual(problem.sourceTopicIds, ["drive", "plant"]);
+  assert.ok(problem.solution.some(step => (step.eqId || "").startsWith("drive::")));
+  assert.ok(problem.solution.some(step => (step.eqId || "").startsWith("plant::")));
+  assert.match(problem.statement, /integrated problem connects/i);
+  assert.match(problem.statement, /Transmitted power|Power supplied to plant/);
+});
