@@ -145,6 +145,7 @@ export type KnowledgeConstraint =
       readonly kind: "linear";
       readonly terms: readonly { readonly quantityId: string; readonly coefficient: number }[];
       readonly equals?: number;
+      readonly tolerance?: number;
       readonly provenance: KnowledgeProvenance;
     }
   | {
@@ -523,13 +524,19 @@ function normalizeConstraint(
   if (!record) return Object.freeze({ id, modelId, relationId, kind: "opaque", raw, reason: "constraint-is-not-an-object", provenance });
 
   const variable = readString(record, "variable");
-  if (variable && isRecord(record.domain)) {
+  if (variable) {
     const resolved = resolveLocalKey(variable, varsDb);
-    if (resolved.key) {
+    const domainSource = isRecord(record.domain) ? record.domain : record;
+    const domainKeys = ["min", "max", "minInclusive", "maxInclusive", "positive", "nonNegative", "nonzero", "integer", "oneOf"];
+    const domain: Record<string, unknown> = {};
+    for (const key of domainKeys) {
+      if (Object.hasOwn(domainSource, key)) domain[key] = domainSource[key];
+    }
+    if (resolved.key && Object.keys(domain).length > 0) {
       return Object.freeze({
         id, modelId, relationId, kind: "variable-domain",
         quantityId: quantityOccurrenceId(topicId, resolved.key),
-        domain: Object.freeze({ ...record.domain }),
+        domain: Object.freeze(domain),
         provenance
       });
     }
@@ -551,6 +558,7 @@ function normalizeConstraint(
         id, modelId, relationId, kind: "linear",
         terms: Object.freeze(terms),
         ...(equals !== null ? { equals } : {}),
+        ...(readNumber(record.tolerance) !== null ? { tolerance: readNumber(record.tolerance) as number } : {}),
         provenance
       });
     }
