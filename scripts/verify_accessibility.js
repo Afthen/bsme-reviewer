@@ -156,6 +156,29 @@ for (const viewport of viewports) {
       violationNodes: violations,
       incompleteRules: report.incomplete.length
     }));
+    if (scenario.id === "problem") {
+      console.log(JSON.stringify({
+        scenario: report.label,
+        accessibilityFindings: report.violations.map(item => ({
+          id: item.id,
+          impact: item.impact,
+          help: item.help,
+          nodes: item.nodes.map(node => ({
+            target: node.target,
+            failureSummary: node.failureSummary
+          }))
+        }))
+      }, null, 2));
+      const blockingFindings = report.violations.filter(item =>
+        item.impact === "critical" || item.impact === "serious"
+      );
+      if (blockingFindings.length > 0) {
+        throw new Error(
+          report.label + " has serious or critical accessibility findings: " +
+          blockingFindings.map(item => item.id).join(", ")
+        );
+      }
+    }
   }
 }
 

@@ -1,0 +1,34 @@
+name: Statement Corpus Review
+on:
+  pull_request:
+    paths:
+      - "src/core/problem_statement.js"
+      - "src/core/problem_statement.ts"
+      - "test/problem_statement_test.js"
+      - "scripts/render_statement_review_corpus.mjs"
+      - "docs/problem-statement-composition.md"
+      - "docs/architecture.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  review-corpus:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Render seeded statement corpus
+        run: node scripts/render_statement_review_corpus.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: statement-review-corpus
+          path: tmp/statement-review-corpus.md
+          if-no-files-found: error
+          retention-days: 14
