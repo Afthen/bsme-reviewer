@@ -89,15 +89,23 @@ function parseGeneratedOutputRequest(body, trustedTasks) {
   let sourcePaths = [];
   let outputPaths;
   if (sourceDerived) {
-    if (profile !== "typescript-focused") fail("sourcePaths promotion requires the trusted typescript-focused profile.");
-    if (Object.prototype.hasOwnProperty.call(request, "outputPaths")) fail("Do not supply outputPaths when sourcePaths are present; outputs are derived.");
+    if (Object.prototype.hasOwnProperty.call(request, "outputPaths")) fail("Do not supply outputPaths when sourcePaths are present; outputs are derived and combined with the trusted profile allowlist.");
     const hasTypeBuild = task.commands.some(command =>
       Array.isArray(command.argv) && command.argv[0] === "npm" &&
       command.argv[1] === "run" && command.argv[2] === "build:types"
     );
     if (!hasTypeBuild) fail("The selected trusted profile does not execute the TypeScript build.");
     sourcePaths = request.sourcePaths;
-    outputPaths = deriveOutputPaths(sourcePaths);
+    const trustedOutputs = task.outputPaths.map((value, index) =>
+      normalizeRepoPath(value, "trusted outputPaths[" + index + "]")
+    );
+    const derivedOutputs = deriveOutputPaths(sourcePaths);
+    outputPaths = [...new Set([...trustedOutputs, ...derivedOutputs])];
+    if (outputPaths.length !== trustedOutputs.length + derivedOutputs.length &&
+        derivedOutputs.some(output => !trustedOutputs.includes(output))) {
+      fail("Generated output paths collide after source derivation.");
+    }
+    if (outputPaths.length === 0) fail("The selected trusted profile has no generated output paths.");
   } else {
     outputPaths = task.outputPaths.map((value, index) => normalizeRepoPath(value, "trusted outputPaths[" + index + "]"));
     if (outputPaths.length === 0) fail("The selected trusted profile has no generated output paths.");

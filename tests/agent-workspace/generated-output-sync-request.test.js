@@ -34,7 +34,7 @@ function body(request) {
   return "<!-- generated-output-sync:v1 -->\n\n" + fence + "json\n" + JSON.stringify(request, null, 2) + "\n" + fence + "\n";
 }
 
-test("source-derived requests map only strict TypeScript sources to sibling JavaScript outputs", () => {
+test("source-derived requests combine compiler outputs with the trusted profile allowlist", () => {
   const parsed = validator.parseGeneratedOutputRequest(body({
     targetBranch: "migration/hvac-family",
     expectedHeadSha: "a".repeat(40),
@@ -43,9 +43,25 @@ test("source-derived requests map only strict TypeScript sources to sibling Java
   }), tasks);
   assert.equal(parsed.sourceDerived, true);
   assert.deepEqual(parsed.outputPaths, [
+    "src/core/existing.js",
+    "src/topics/index.js",
     "src/topics/hvac/cooling_tower/index.js",
     "src/topics/hvac/dryers/system.js"
   ]);
+});
+
+test("full-verification accepts new topic sources and retains all fixed outputs", () => {
+  const parsed = validator.parseGeneratedOutputRequest(body({
+    targetBranch: "feat/new-topic-generation",
+    expectedHeadSha: "a".repeat(40),
+    profile: "full-verification",
+    sourcePaths: ["src/topics/manufacturing/machining/index.ts", "src/topics/manufacturing/machining/system.ts"]
+  }), tasks);
+  assert.equal(parsed.sourceDerived, true);
+  assert.ok(parsed.outputPaths.includes("src/topics/index.js"));
+  assert.ok(parsed.outputPaths.includes("src/mcq/index.js") === false);
+  assert.ok(parsed.outputPaths.includes("src/topics/manufacturing/machining/index.js"));
+  assert.ok(parsed.outputPaths.includes("src/topics/manufacturing/machining/system.js"));
 });
 
 test("feature branches are valid generated-output targets", () => {
@@ -81,7 +97,7 @@ test("source-derived requests reject profiles without the trusted TypeScript bui
     expectedHeadSha: "c".repeat(40),
     profile: "repository-checks",
     sourcePaths: ["src/topics/hvac/dryers/index.ts"]
-  }), tasks), /typescript-focused/);
+  }), tasks), /does not execute the TypeScript build/);
 });
 
 test("source-derived requests reject traversal, absolute, vendor, invalid-extension, reserved, and duplicate paths", () => {
@@ -106,7 +122,7 @@ test("request parser rejects unknown fields, malformed SHAs, and untrusted outpu
   const base = {
     targetBranch: "migration/hvac-family",
     expectedHeadSha: "d".repeat(40),
-    profile: "typescript-focused",
+    profile: "full-verification",
     sourcePaths: ["src/topics/hvac/dryers/index.ts"]
   };
   assert.throws(() => validator.parseGeneratedOutputRequest(body({ ...base, outputPaths: ["src/evil.js"] }), tasks), /Do not supply outputPaths/);
@@ -117,25 +133,25 @@ test("request parser rejects unknown fields, malformed SHAs, and untrusted outpu
 test("source validation requires an existing source included in an emitting TypeScript project", () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "generated-sync-"));
   try {
-    fs.mkdirSync(path.join(root, "src/core"), { recursive: true });
-    fs.writeFileSync(path.join(root, "src/core/included.ts"), "export const included: number = 1;\n");
-    fs.writeFileSync(path.join(root, "src/core/excluded.ts"), "export const excluded: number = 2;\n");
+    fs.mkdirSync(path.join(root, "src/topics/example"), { recursive: true });
+    fs.writeFileSync(path.join(root, "src/topics/example/included.ts"), "export const included: number = 1;\n");
+    fs.writeFileSync(path.join(root, "src/topics/example/excluded.ts"), "export const excluded: number = 2;\n");
     fs.writeFileSync(path.join(root, "tsconfig.physical-domain.json"), JSON.stringify({
       compilerOptions: { target: "ES2022", module: "ESNext", noEmit: false, strict: true },
-      include: ["src/core/included.ts"]
+      include: ["src/topics/**/*.ts"]
     }));
-    const outputPaths = validator.validateSourcePaths(["src/core/included.ts"], {
+    const outputPaths = validator.validateSourcePaths(["src/topics/example/included.ts"], {
       root,
       ts,
       tsconfigPaths: ["tsconfig.physical-domain.json"]
     });
-    assert.deepEqual(outputPaths, ["src/core/included.js"]);
-    assert.throws(() => validator.validateSourcePaths(["src/core/excluded.ts"], {
+    assert.deepEqual(outputPaths, ["src/topics/example/included.js"]);
+    assert.throws(() => validator.validateSourcePaths(["src/topics/example/excluded.ts"], {
       root,
       ts,
       tsconfigPaths: ["tsconfig.physical-domain.json"]
     }), /not included/);
-    assert.throws(() => validator.validateSourcePaths(["src/core/missing.ts"], {
+    assert.throws(() => validator.validateSourcePaths(["src/topics/example/missing.ts"], {
       root,
       ts,
       tsconfigPaths: ["tsconfig.physical-domain.json"]
