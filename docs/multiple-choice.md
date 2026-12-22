@@ -1,6 +1,6 @@
 # Multiple-choice review
 
-Multiple-choice review remains an independent question-bank domain, not a generated-problem topic. Its source content, exam/study workflows, question grading, and mastery ledger are owned by the MCQ subsystem.
+MCQ Review is a first-class assessment and response mode within the unified engineering-question system. It is not intended to remain an independent knowledge or content engine. Existing bank files and workflows are migration inputs. The target system generates conceptual, word/scenario, proportionality, and numerical MCQs from the same typed knowledge, premise, validation, and provenance pipeline used for free-response problems. MCQ-specific presentation, option selection, grading, exam behavior, and mastery evidence remain explicit adapters/policies where their semantics differ. See architectural migration issue [#875](https://github.com/Afthen/bsme-reviewer/issues/875).
 
 ## Ownership and shared selection
 
@@ -13,7 +13,11 @@ Multiple-choice review remains an independent question-bank domain, not a genera
 - Previously imported banks appear in the same hierarchy and can still be removed from their leaf. Their existing local data is preserved; new uploads are not available.
 - MCQ mastery is shown on every bank leaf using the same student-facing row, percentage, and progress bar as generated-topic leaves, regardless of whether the bank is currently selected. The denominator comes from the manifest and observed attempts come from the MCQ ledger; a populated bank with no attempts displays **Not assessed · 0/n**. Pure-MCQ parent branches may aggregate their question-weighted MCQ evidence; mixed parents never average MCQ with formula evidence. It is never combined with formula mastery or unit-conversion mastery.
 
-## Engine boundaries
+## Assessment-mode boundaries (transitional implementation)
+
+The current MCQ engine and bank registry below describe legacy implementation details to be migrated. Do not extend the separation into a permanent architecture or add a second knowledge/relationship model. New capabilities should be designed against the unified contracts in README and issue #875.
+
+
 
 - Standalone MCQ Study and Exam workflows belong to the MCQ system.
 - A unified Study/Test session represents every selected-bank MCQ item as one question unit with a bank-scoped `(bankId, questionId)` identity. The session planner snapshots the unique selected MCQ references and allocates one MCQ question per lane turn. It does not own answer grading, scoring, or mastery.

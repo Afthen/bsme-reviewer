@@ -1,12 +1,13 @@
 # Architecture
 
-BSME Reviewer is a browser-based engineering study application with independent learning engines, a shared typed curriculum projection, and a unified Study-session orchestrator:
+BSME Reviewer is a browser-based engineering learning system moving to one unified, strict-TypeScript engineering-knowledge and question-generation architecture. Generated Problems and MCQ Review are first-class assessment modes over shared knowledge and generation infrastructure, not independent content engines. Numerical problems, conceptual MCQs, word/scenario problems, proportionality questions, and multi-step assessments share typed concepts, quantities, relations, constraints, provenance, validation, and solution evidence. Response interaction, scoring, persistence, and mastery remain separately modeled where their measurement semantics differ.
 
-- **Generated problems:** multi-step engineering problems built from topic equation inventories, a shared algebra/unit engine, and independently calculated ground truth.
-- **Multiple-choice review:** repository question banks, with separate study and exam workflows. Previously imported local banks remain readable/removable for existing users; new bank uploads are not exposed.
-- **Study activities:** one learner-controlled, finite session queue governed by a session-wide question quota. A deterministic round-robin planner allocates question units across eligible activity/topic/bank lanes and coordinates independent engines without merging scoring, evidence, or persistence domains.
+The target architecture derives topic relationships, cross-subject connections, prerequisite paths, and multi-resolution knowledge/assessment DAGs at runtime from canonical typed facts. Curated annotations may seed or constrain discovery but do not become manually synchronized graph truth. TypeScript is the only hand-authored application source; browser JavaScript is deterministic compiler output. The migration contract is tracked in [#875](https://github.com/Afthen/bsme-reviewer/issues/875). The sections below document existing subsystem mechanics during migration and must not be interpreted as preserving their current boundaries as permanent architecture.
 
-The generated-problem curriculum focuses on Mechanical Engineering subjects, including Machine Design, HVAC/Air Conditioning, and Powerplant Design. MCQ banks remain an independent registry and content domain; the user-facing curriculum projection composes both registries without inserting MCQ records into the generated-problem topic catalog.
+
+## Shared engineering truth pipeline (current generated-problem implementation)
+
+The existing generated-problem pipeline is the strongest current source of physical truth and is the migration foundation for all question forms. Numerical MCQs, conceptual items, and word/scenario questions must ultimately consume the same canonical typed knowledge and validation services. This section records current implementation details; its topic-leaf and registry organization is transitional, not the target authority.
 
 ## Generated-problem pipeline
 

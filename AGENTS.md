@@ -35,7 +35,7 @@
 Read the relevant product documentation before changing a subsystem.
 
 - The product is a static browser application using native ES modules and GitHub Pages; do not add a bundler or framework without a demonstrated product need.
-- Generated-problem and multiple-choice engines remain separate learning and evidence domains. Study coordinates them through a finite, deterministic question queue; it must not merge their scoring, mastery, or persistence models.
+- Generated Problems and MCQ Review are first-class assessment modes over one unified engineering-knowledge and question-generation system. They share typed concepts, relations, validation, provenance, and generation; response interaction and measurement semantics remain distinct where appropriate. Runtime discovery derives cross-topic relationships and multi-resolution DAG projections from canonical typed facts. Strict TypeScript is the only hand-authored application source; browser JavaScript is deterministic compiler output. See README and architecture migration issue #875.
 - Engineering correctness is non-negotiable: preserve dimensional analysis, quantity-kind and unit semantics, canonical equation identity, solver-admission boundaries, physical-domain constraints, and independently computed numerical ground truth.
 - The formula/algebra engine remains AST-based. Do not introduce `eval`, `new Function`, regex-based formula rewriting, or runtime CAS dependencies.
 - Learner progress and imported content remain local to the browser. Never place real learner records, imported question banks, browser profiles, or personal data in issues, logs, screenshots, test fixtures, or workflow artifacts. Use synthetic data only.
