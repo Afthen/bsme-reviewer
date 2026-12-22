@@ -147,6 +147,7 @@
     "src/core/numerical_quadrature.ts",
     "tests/types/numerical-quadrature.contract.ts",
     "src/core/contrast.ts",
-    "tests/types/contrast.contract.ts"
+    "tests/types/contrast.contract.ts",
+    "src/core/spatial_geometry.ts"
   ]
 }
