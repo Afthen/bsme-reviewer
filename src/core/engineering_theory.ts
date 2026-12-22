@@ -370,7 +370,7 @@ function aliasValues(meta: VariableMetadata): readonly string[] {
     ...(Array.isArray(meta.nameAliases) ? meta.nameAliases : []),
     ...(Array.isArray(meta.symbolAliases) ? meta.symbolAliases : [])
   ];
-  return Object.freeze([...new Set(values.filter((value): value is string => typeof value === "string" && value.trim()).map(value => value.trim()))].sort());
+  return Object.freeze([...new Set(values.filter((value): value is string => typeof value === "string" && value.trim().length > 0).map(value => value.trim()))].sort());
 }
 
 function quantityOccurrenceId(topicId: string, key: string): string {
