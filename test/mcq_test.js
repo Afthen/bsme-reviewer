@@ -592,5 +592,62 @@ export async function runMcqTests() {
     writeMcqMasteryStore(current);
   }
 
+  // Algebra / Advanced Algebra supplemental bank: source integrity, coverage,
+  // provenance, and independent numerical answer fixtures.
+  const algebraPath = new URL("../src/mcq/mathematics/algebra/set.json", import.meta.url);
+  const algebraBank = JSON.parse(fs.readFileSync(algebraPath, "utf8"));
+  assert.equal(algebraBank.id, "mcq_mathematics_algebra_01");
+  assert.equal(algebraBank.subject, "Mathematics");
+  assert.equal(algebraBank.category, "Algebra");
+  assert.equal(algebraBank.questions.length, 96);
+  assert.equal(new Set(algebraBank.questions.map(question => question.id)).size, 96,
+    "Algebra question IDs must be unique");
+  const algebraSections = new Map();
+  const algebraWording = new Set();
+  for (const question of algebraBank.questions) {
+    assert.ok(Number.isSafeInteger(question.id) && question.id > 0);
+    assert.ok(typeof question.section === "string" && question.section.trim());
+    algebraSections.set(question.section, (algebraSections.get(question.section) || 0) + 1);
+    assert.ok(typeof question.q === "string" && question.q.trim());
+    assert.equal(question.options.length, 4, `Question ${question.id} must have four options`);
+    assert.equal(new Set(question.options).size, 4, `Question ${question.id} has duplicate options`);
+    assert.equal(question.options.filter(option => option === question.answer).length, 1,
+      `Question ${question.id} must have exactly one keyed correct option`);
+    assert.ok(typeof question.explanation === "string" && question.explanation.trim(),
+      `Question ${question.id} needs a worked explanation`);
+    assert.equal(question.provenance, "supplemental_principles");
+    assert.deepEqual(question.sourcePage, [],
+      `Question ${question.id} must not claim a textbook PDF page`);
+    const normalized = question.q.replace(/\s+/g, " ").trim().toLowerCase();
+    assert.ok(!algebraWording.has(normalized), `Duplicate algebra question wording: ${question.q}`);
+    algebraWording.add(normalized);
+  }
+  assert.equal(algebraSections.size, 12, "Algebra coverage must retain all 12 declared sections");
+  assert.ok([...algebraSections.values()].every(count => count === 8),
+    "Each algebra foundation section must contain eight questions");
+  assert.ok(algebraBank.source?.references?.some(reference =>
+    reference.url === "https://openstax.org/details/books/college-algebra-2e"));
+  assert.ok(algebraBank.source?.references?.some(reference =>
+    reference.url === "https://openstax.org/details/books/algebra-and-trigonometry-2e"));
+  assert.match(algebraBank.source.coverage, /independently authored/i);
+  assert.match(algebraBank.source.coverage, /not copied/i);
+
+  // Independent spot oracles span the section families and guard against
+  // accidental answer-key drift in representative arithmetic/algebra items.
+  const algebraById = new Map(algebraBank.questions.map(question => [question.id, question]));
+  const algebraAnswerOracles = new Map([
+    [1, "0"], [2, "31"], [8, "2/3"], [9, "20 L"],
+    [10, "₱680"], [12, "25%"], [17, "5.6 × 10⁻⁴"],
+    [19, "6 × 10⁷"], [27, "12x"], [33, "4x² − 5x − 1"],
+    [41, "(x + 3)(x + 4)"], [49, "x + 3"],
+    [57, "5"], [59, "x < −3"], [65, "x = 6, y = 3"],
+    [73, "x = 2 or x = 3"], [81, "7"],
+    [89, "−1"], [90, "7 − 3i"], [91, "5"], [96, "80"]
+  ]);
+  for (const [questionId, expectedAnswer] of algebraAnswerOracles) {
+    assert.equal(algebraById.get(questionId)?.answer, expectedAnswer,
+      `Independent answer oracle failed for Algebra question ${questionId}`);
+  }
+
   await runCustomStoreTests();
 }

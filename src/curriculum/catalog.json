@@ -2067,6 +2067,14 @@
         "classification": "external-supplemental-bank"
       },
       {
+        "contentId": "mcq_mathematics_algebra_01",
+        "title": "Algebra and Advanced Algebra",
+        "primaryCourseId": "advanced-mathematics-me",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [],
+        "classification": "supplemental-foundation-bank"
+      },
+      {
         "contentId": "mcq_pipe_cns_01_hydropower",
         "title": "Hydropower & Hydraulic Turbines",
         "primaryCourseId": "fluid-mechanics",

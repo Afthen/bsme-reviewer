@@ -1,0 +1,1467 @@
+{
+  "id": "mcq_mathematics_algebra_01",
+  "title": "Algebra and Advanced Algebra",
+  "subject": "Mathematics",
+  "category": "Algebra",
+  "source": {
+    "title": "OpenStax College Algebra 2e; OpenStax Algebra and Trigonometry 2e",
+    "references": [
+      {
+        "title": "College Algebra 2e",
+        "url": "https://openstax.org/details/books/college-algebra-2e",
+        "publisher": "OpenStax",
+        "role": "Open reference for algebraic expressions, equations, functions, and modeling."
+      },
+      {
+        "title": "Algebra and Trigonometry 2e",
+        "url": "https://openstax.org/details/books/algebra-and-trigonometry-2e",
+        "publisher": "OpenStax",
+        "role": "Open reference for real numbers, exponents, polynomials, rational expressions, equations, functions, and sequences."
+      }
+    ],
+    "coverage": "Original practice questions mapped to the Algebra and Advanced Algebra supplemental foundations. References inform topic coverage and mathematical explanations; the questions are independently authored and are not copied textbook exercises or PRC examination questions.",
+    "note": "All questions are supplemental_principles and intentionally have empty sourcePage arrays because they are not attributed to a supplied paginated source."
+  },
+  "questions": [
+    {
+      "id": 1,
+      "q": "Evaluate 18 - 3(4 + 2).",
+      "options": [
+        "0",
+        "6",
+        "-6",
+        "-18"
+      ],
+      "answer": "0",
+      "explanation": "Evaluate the parentheses first: 4 + 2 = 6. Then 3 × 6 = 18, so 18 − 18 = 0.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles",
+      "section": "Real numbers and operations"
+    },
+    {
+      "id": 2,
+      "q": "Evaluate 7 + 2^3 × 3.",
+      "options": [
+        "27",
+        "45",
+        "729",
+        "31"
+      ],
+      "answer": "31",
+      "explanation": "Exponents precede multiplication: 2³ = 8, then 8 × 3 = 24, and 7 + 24 = 31.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles",
+      "section": "Real numbers and operations"
+    },
+    {
+      "id": 3,
+      "q": "Which property is illustrated by 5(3 + 8) = 5·3 + 5·8?",
+      "options": [
+        "Commutative property",
+        "Multiplicative identity",
+        "Distributive property",
+        "Associative property"
+      ],
+      "answer": "Distributive property",
+      "explanation": "Multiplication is distributed over each term inside the sum.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles",
+      "section": "Real numbers and operations"
+    },
+    {
+      "id": 4,
+      "q": "What is the additive inverse of -13?",
+      "options": [
+        "1/13",
+        "13",
+        "-13",
+        "0"
+      ],
+      "answer": "13",
+      "explanation": "An additive inverse sums with the original number to give zero: −13 + 13 = 0.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles",
+      "section": "Real numbers and operations"
+    },
+    {
+      "id": 5,
+      "q": "Which number is irrational?",
+      "options": [
+        "√7",
+        "0.125",
+        "-4",
+        "√81"
+      ],
+      "answer": "√7",
+      "explanation": "√7 is not the ratio of two integers; √81 = 9 and the other choices are rational.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles",
+      "section": "Real numbers and operations"
+    },
+    {
+      "id": 6,
+      "q": "Evaluate |−9| − |4 − 10|.",
+      "options": [
+        "-3",
+        "15",
+        "-15",
+        "3"
+      ],
+      "answer": "3",
+      "explanation": "|−9| = 9 and |4 − 10| = 6, so the difference is 3.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles",
+      "section": "Real numbers and operations"
+    },
+    {
+      "id": 7,
+      "q": "Which statement is true for every real number a?",
+      "options": [
+        "a ÷ 0 = a",
+        "a − a = 1",
+        "a + 0 = a",
+        "a × 0 = a"
+      ],
+      "answer": "a + 0 = a",
+      "explanation": "Zero is the additive identity: adding it leaves any real number unchanged.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles",
+      "section": "Real numbers and operations"
+    },
+    {
+      "id": 8,
+      "q": "Simplify (3/4) ÷ (9/8).",
+      "options": [
+        "8/27",
+        "2/3",
+        "27/32",
+        "3/2"
+      ],
+      "answer": "2/3",
+      "explanation": "Divide by multiplying by the reciprocal: (3/4)(8/9) = 24/36 = 2/3.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles",
+      "section": "Real numbers and operations"
+    },
+    {
+      "id": 9,
+      "q": "A mixture uses 3 parts concentrate for every 5 parts water. How much water is needed for 12 L of concentrate?",
+      "options": [
+        "20 L",
+        "15 L",
+        "8 L",
+        "24 L"
+      ],
+      "answer": "20 L",
+      "explanation": "The ratio is 3:5. Scaling 3 parts to 12 multiplies by 4, so water is 5 × 4 = 20 L.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles",
+      "section": "Ratios, proportions, and percentages"
+    },
+    {
+      "id": 10,
+      "q": "A ₱800 component is discounted by 15%. What is its sale price?",
+      "options": [
+        "₱720",
+        "₱785",
+        "₱920",
+        "₱680"
+      ],
+      "answer": "₱680",
+      "explanation": "The discount is 0.15 × 800 = ₱120; 800 − 120 = ₱680.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles",
+      "section": "Ratios, proportions, and percentages"
+    },
+    {
+      "id": 11,
+      "q": "If 4/7 = x/35, what is x?",
+      "options": [
+        "5",
+        "245",
+        "20",
+        "28"
+      ],
+      "answer": "20",
+      "explanation": "Cross-multiply: 7x = 4 × 35 = 140, hence x = 20.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles",
+      "section": "Ratios, proportions, and percentages"
+    },
+    {
+      "id": 12,
+      "q": "A reading increases from 40 to 50. What is the percentage increase?",
+      "options": [
+        "125%",
+        "25%",
+        "20%",
+        "10%"
+      ],
+      "answer": "25%",
+      "explanation": "The increase is 10 relative to the original 40: (10/40) × 100% = 25%.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles",
+      "section": "Ratios, proportions, and percentages"
+    },
+    {
+      "id": 13,
+      "q": "A machine completes 18 parts in 6 minutes. At the same rate, how many parts are completed in 25 minutes?",
+      "options": [
+        "75",
+        "54",
+        "90",
+        "108"
+      ],
+      "answer": "75",
+      "explanation": "The rate is 18/6 = 3 parts per minute; 3 × 25 = 75.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles",
+      "section": "Ratios, proportions, and percentages"
+    },
+    {
+      "id": 14,
+      "q": "A 12% solution contains 30 mL of solute. What is the total solution volume?",
+      "options": [
+        "360 mL",
+        "25 mL",
+        "2,500 mL",
+        "250 mL"
+      ],
+      "answer": "250 mL",
+      "explanation": "If 30 mL is 12% of the total V, then 0.12V = 30 and V = 250 mL.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles",
+      "section": "Ratios, proportions, and percentages"
+    },
+    {
+      "id": 15,
+      "q": "Two gears have a tooth-count ratio of 4:9. If the smaller gear has 28 teeth, how many teeth does the larger gear have?",
+      "options": [
+        "36",
+        "72",
+        "63",
+        "49"
+      ],
+      "answer": "63",
+      "explanation": "The scale factor is 28/4 = 7; the larger count is 9 × 7 = 63.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles",
+      "section": "Ratios, proportions, and percentages"
+    },
+    {
+      "id": 16,
+      "q": "A value is reduced by 20% and then increased by 20%. What is the net change from the original?",
+      "options": [
+        "20% decrease",
+        "4% decrease",
+        "No net change",
+        "4% increase"
+      ],
+      "answer": "4% decrease",
+      "explanation": "Starting from 100, the successive changes give 100 × 0.8 × 1.2 = 96, which is 4% lower.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles",
+      "section": "Ratios, proportions, and percentages"
+    },
+    {
+      "id": 17,
+      "q": "Write 0.00056 in scientific notation.",
+      "options": [
+        "5.6 × 10⁻⁴",
+        "5.6 × 10⁴",
+        "56 × 10⁻⁵",
+        "0.56 × 10⁻³"
+      ],
+      "answer": "5.6 × 10⁻⁴",
+      "explanation": "Move the decimal four places right to obtain 5.6, so the power is 10⁻⁴.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles",
+      "section": "Scientific notation"
+    },
+    {
+      "id": 18,
+      "q": "Write 7,200,000 in scientific notation.",
+      "options": [
+        "72 × 10⁵",
+        "7.2 × 10⁻⁶",
+        "0.72 × 10⁷",
+        "7.2 × 10⁶"
+      ],
+      "answer": "7.2 × 10⁶",
+      "explanation": "Move the decimal six places left to obtain 7.2.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles",
+      "section": "Scientific notation"
+    },
+    {
+      "id": 19,
+      "q": "Evaluate (3 × 10⁴)(2 × 10³).",
+      "options": [
+        "6 × 10¹²",
+        "6 × 10¹",
+        "6 × 10⁷",
+        "5 × 10⁷"
+      ],
+      "answer": "6 × 10⁷",
+      "explanation": "Multiply coefficients and add exponents: 3 × 2 = 6 and 10⁴ × 10³ = 10⁷.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles",
+      "section": "Scientific notation"
+    },
+    {
+      "id": 20,
+      "q": "Evaluate (8 × 10⁶)/(2 × 10²).",
+      "options": [
+        "4 × 10³",
+        "4 × 10⁴",
+        "4 × 10⁸",
+        "6 × 10⁴"
+      ],
+      "answer": "4 × 10⁴",
+      "explanation": "Divide coefficients and subtract exponents: 8/2 = 4 and 10⁶/10² = 10⁴.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles",
+      "section": "Scientific notation"
+    },
+    {
+      "id": 21,
+      "q": "Which is the ordinary decimal form of 2.35 × 10⁻³?",
+      "options": [
+        "0.00235",
+        "0.0235",
+        "2350",
+        "0.000235"
+      ],
+      "answer": "0.00235",
+      "explanation": "A negative exponent moves the decimal three places to the left.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles",
+      "section": "Scientific notation"
+    },
+    {
+      "id": 22,
+      "q": "Express 0.0048 + 0.0007 in scientific notation.",
+      "options": [
+        "5.5 × 10⁻⁴",
+        "4.1 × 10⁻³",
+        "5.5 × 10³",
+        "5.5 × 10⁻³"
+      ],
+      "answer": "5.5 × 10⁻³",
+      "explanation": "The sum is 0.0055, equal to 5.5 × 10⁻³.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles",
+      "section": "Scientific notation"
+    },
+    {
+      "id": 23,
+      "q": "Which quantity is greatest?",
+      "options": [
+        "4.7 × 10⁻²",
+        "9.5 × 10⁻³",
+        "6.1 × 10⁻²",
+        "8.9 × 10⁻³"
+      ],
+      "answer": "6.1 × 10⁻²",
+      "explanation": "Compare decimal values: 0.061 is greater than 0.047, 0.0095, and 0.0089.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles",
+      "section": "Scientific notation"
+    },
+    {
+      "id": 24,
+      "q": "A shaft is 2.4 × 10² mm long. What is its length in metres?",
+      "options": [
+        "0.024 m",
+        "0.24 m",
+        "2.4 m",
+        "24 m"
+      ],
+      "answer": "0.24 m",
+      "explanation": "2.4 × 10² mm = 240 mm; dividing by 1,000 gives 0.24 m.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles",
+      "section": "Scientific notation"
+    },
+    {
+      "id": 25,
+      "q": "Simplify x³ · x⁵ for nonzero real x.",
+      "options": [
+        "x⁸",
+        "x¹⁵",
+        "x²",
+        "2x⁸"
+      ],
+      "answer": "x⁸",
+      "explanation": "For equal bases, add exponents: x³ · x⁵ = x³⁺⁵ = x⁸.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles",
+      "section": "Exponents, radicals, and logarithms"
+    },
+    {
+      "id": 26,
+      "q": "Simplify (a⁴)³.",
+      "options": [
+        "a⁷",
+        "a⁶⁴",
+        "3a⁴",
+        "a¹²"
+      ],
+      "answer": "a¹²",
+      "explanation": "A power raised to a power multiplies exponents: 4 × 3 = 12.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles",
+      "section": "Exponents, radicals, and logarithms"
+    },
+    {
+      "id": 27,
+      "q": "Simplify √(144x²) for x ≥ 0.",
+      "options": [
+        "12x²",
+        "6x",
+        "12x",
+        "144x"
+      ],
+      "answer": "12x",
+      "explanation": "The principal square root gives √144 · √x² = 12x because x is nonnegative.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles",
+      "section": "Exponents, radicals, and logarithms"
+    },
+    {
+      "id": 28,
+      "q": "Evaluate 27^(2/3).",
+      "options": [
+        "3",
+        "9",
+        "6",
+        "18"
+      ],
+      "answer": "9",
+      "explanation": "Take the cube root first: 27^(1/3) = 3; square it to get 9.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles",
+      "section": "Exponents, radicals, and logarithms"
+    },
+    {
+      "id": 29,
+      "q": "Evaluate log₁₀(1000).",
+      "options": [
+        "3",
+        "2",
+        "10",
+        "100"
+      ],
+      "answer": "3",
+      "explanation": "The logarithm asks for the exponent on 10 that produces 1,000; that exponent is 3.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles",
+      "section": "Exponents, radicals, and logarithms"
+    },
+    {
+      "id": 30,
+      "q": "Solve log₂(x) = 5.",
+      "options": [
+        "10",
+        "25",
+        "64",
+        "32"
+      ],
+      "answer": "32",
+      "explanation": "Convert to exponential form: x = 2⁵ = 32.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles",
+      "section": "Exponents, radicals, and logarithms"
+    },
+    {
+      "id": 31,
+      "q": "Simplify √50.",
+      "options": [
+        "10√5",
+        "2√25",
+        "5√2",
+        "25√2"
+      ],
+      "answer": "5√2",
+      "explanation": "Factor 50 = 25 × 2; √50 = √25√2 = 5√2.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles",
+      "section": "Exponents, radicals, and logarithms"
+    },
+    {
+      "id": 32,
+      "q": "For positive x and y, simplify (x²y³)/(xy).",
+      "options": [
+        "x/y²",
+        "xy²",
+        "xy³",
+        "x²y²"
+      ],
+      "answer": "xy²",
+      "explanation": "Subtract exponents of like bases: x²⁻¹y³⁻¹ = xy².",
+      "sourcePage": [],
+      "provenance": "supplemental_principles",
+      "section": "Exponents, radicals, and logarithms"
+    },
+    {
+      "id": 33,
+      "q": "Simplify (3x² + 2x − 5) + (x² − 7x + 4).",
+      "options": [
+        "4x² − 5x − 1",
+        "4x² + 9x − 1",
+        "2x² − 5x − 9",
+        "4x² − 5x + 1"
+      ],
+      "answer": "4x² − 5x − 1",
+      "explanation": "Combine like terms: (3+1)x², (2−7)x, and −5+4.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles",
+      "section": "Polynomial operations"
+    },
+    {
+      "id": 34,
+      "q": "Simplify (5x² − 3x + 1) − (2x² + x − 4).",
+      "options": [
+        "3x² − 2x − 3",
+        "7x² − 4x + 5",
+        "3x² − 2x + 5",
+        "3x² − 4x + 5"
+      ],
+      "answer": "3x² − 4x + 5",
+      "explanation": "Distribute the minus sign, then combine: 5x²−2x², −3x−x, 1+4.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles",
+      "section": "Polynomial operations"
+    },
+    {
+      "id": 35,
+      "q": "Expand (x + 4)(x + 2).",
+      "options": [
+        "x² + 6x + 6",
+        "x² + 2x + 8",
+        "x² + 6x + 8",
+        "x² + 8x + 8"
+      ],
+      "answer": "x² + 6x + 8",
+      "explanation": "Multiply each term: x² + 2x + 4x + 8, then combine middle terms.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles",
+      "section": "Polynomial operations"
+    },
+    {
+      "id": 36,
+      "q": "What is the degree of 7x⁴ − 2x² + 9?",
+      "options": [
+        "9",
+        "4",
+        "2",
+        "7"
+      ],
+      "answer": "4",
+      "explanation": "The degree is the greatest exponent of the variable with a nonzero coefficient.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles",
+      "section": "Polynomial operations"
+    },
+    {
+      "id": 37,
+      "q": "Evaluate p(x) = 2x³ − x + 1 at x = −2.",
+      "options": [
+        "-13",
+        "-15",
+        "-7",
+        "13"
+      ],
+      "answer": "-13",
+      "explanation": "Substitute −2: 2(−8) − (−2) + 1 = −16 + 2 + 1 = −13.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles",
+      "section": "Polynomial operations"
+    },
+    {
+      "id": 38,
+      "q": "What is the leading coefficient of −6x⁵ + 3x² − 1?",
+      "options": [
+        "5",
+        "3",
+        "-1",
+        "-6"
+      ],
+      "answer": "-6",
+      "explanation": "The leading term is the term with the highest power, −6x⁵; its coefficient is −6.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles",
+      "section": "Polynomial operations"
+    },
+    {
+      "id": 39,
+      "q": "Expand 3x(2x² − 5x + 4).",
+      "options": [
+        "6x³ − 15x + 12",
+        "5x³ − 15x² + 12x",
+        "6x³ − 15x² + 12x",
+        "6x³ − 5x² + 4x"
+      ],
+      "answer": "6x³ − 15x² + 12x",
+      "explanation": "Multiply 3x by each term in the parentheses.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles",
+      "section": "Polynomial operations"
+    },
+    {
+      "id": 40,
+      "q": "Simplify (2x²)(−3x³).",
+      "options": [
+        "6x⁵",
+        "−6x⁵",
+        "−6x⁶",
+        "−x⁵"
+      ],
+      "answer": "−6x⁵",
+      "explanation": "Multiply coefficients and add exponents: 2(−3) = −6 and x²x³ = x⁵.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles",
+      "section": "Polynomial operations"
+    },
+    {
+      "id": 41,
+      "q": "Factor x² + 7x + 12.",
+      "options": [
+        "(x + 3)(x + 4)",
+        "(x + 2)(x + 6)",
+        "(x − 3)(x − 4)",
+        "(x + 1)(x + 12)"
+      ],
+      "answer": "(x + 3)(x + 4)",
+      "explanation": "The numbers 3 and 4 multiply to 12 and add to 7.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles",
+      "section": "Factoring and algebraic identities"
+    },
+    {
+      "id": 42,
+      "q": "Factor x² − 9.",
+      "options": [
+        "(x − 9)(x + 1)",
+        "(x − 3)²",
+        "(x + 9)(x − 1)",
+        "(x − 3)(x + 3)"
+      ],
+      "answer": "(x − 3)(x + 3)",
+      "explanation": "This is a difference of squares: x² − 3² = (x−3)(x+3).",
+      "sourcePage": [],
+      "provenance": "supplemental_principles",
+      "section": "Factoring and algebraic identities"
+    },
+    {
+      "id": 43,
+      "q": "Factor 6x² + 11x + 3.",
+      "options": [
+        "(3x + 3)(2x + 1)",
+        "(3x − 1)(2x − 3)",
+        "(3x + 1)(2x + 3)",
+        "(6x + 1)(x + 3)"
+      ],
+      "answer": "(3x + 1)(2x + 3)",
+      "explanation": "The factors expand to 6x² + 9x + 2x + 3 = 6x² + 11x + 3.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles",
+      "section": "Factoring and algebraic identities"
+    },
+    {
+      "id": 44,
+      "q": "Factor completely 4x² − 25.",
+      "options": [
+        "(4x + 5)(x − 5)",
+        "(2x − 5)(2x + 5)",
+        "(4x − 5)(x + 5)",
+        "(2x − 5)²"
+      ],
+      "answer": "(2x − 5)(2x + 5)",
+      "explanation": "Use the difference-of-squares identity (2x)² − 5².",
+      "sourcePage": [],
+      "provenance": "supplemental_principles",
+      "section": "Factoring and algebraic identities"
+    },
+    {
+      "id": 45,
+      "q": "Factor 3x² − 12x.",
+      "options": [
+        "3x(x − 4)",
+        "3x(x − 12)",
+        "x(3x − 12x)",
+        "3(x² − 4)"
+      ],
+      "answer": "3x(x − 4)",
+      "explanation": "The greatest common factor is 3x.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles",
+      "section": "Factoring and algebraic identities"
+    },
+    {
+      "id": 46,
+      "q": "Which is the factorization of x² + 10x + 25?",
+      "options": [
+        "(x − 5)²",
+        "(x + 25)(x + 1)",
+        "(x + 10)(x + 15)",
+        "(x + 5)²"
+      ],
+      "answer": "(x + 5)²",
+      "explanation": "This is a perfect-square trinomial: x² + 2(5)x + 5².",
+      "sourcePage": [],
+      "provenance": "supplemental_principles",
+      "section": "Factoring and algebraic identities"
+    },
+    {
+      "id": 47,
+      "q": "Factor x² − 2x − 15.",
+      "options": [
+        "(x − 15)(x + 1)",
+        "(x + 5)(x + 3)",
+        "(x − 5)(x + 3)",
+        "(x − 3)(x + 5)"
+      ],
+      "answer": "(x − 5)(x + 3)",
+      "explanation": "The pair −5 and 3 multiplies to −15 and sums to −2.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles",
+      "section": "Factoring and algebraic identities"
+    },
+    {
+      "id": 48,
+      "q": "If x² − 5x + 6 = 0, which pair gives its factorization?",
+      "options": [
+        "(x + 2)(x − 3) = 0",
+        "(x − 2)(x − 3) = 0",
+        "(x + 2)(x + 3) = 0",
+        "(x − 1)(x − 6) = 0"
+      ],
+      "answer": "(x − 2)(x − 3) = 0",
+      "explanation": "The factors −2 and −3 multiply to 6 and add to −5.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles",
+      "section": "Factoring and algebraic identities"
+    },
+    {
+      "id": 49,
+      "q": "Simplify (x² − 9)/(x − 3), where x ≠ 3.",
+      "options": [
+        "x + 3",
+        "x − 3",
+        "x² + 3",
+        "x + 9"
+      ],
+      "answer": "x + 3",
+      "explanation": "Factor the numerator as (x−3)(x+3), then cancel the common factor under the stated restriction.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles",
+      "section": "Rational expressions and equations"
+    },
+    {
+      "id": 50,
+      "q": "Simplify 2/x + 3/x, where x ≠ 0.",
+      "options": [
+        "5/(2x)",
+        "6/x",
+        "5x",
+        "5/x"
+      ],
+      "answer": "5/x",
+      "explanation": "The denominators are equal, so add numerators: (2+3)/x = 5/x.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles",
+      "section": "Rational expressions and equations"
+    },
+    {
+      "id": 51,
+      "q": "Solve 3/(x − 1) = 1, with x ≠ 1.",
+      "options": [
+        "3",
+        "−2",
+        "4",
+        "2"
+      ],
+      "answer": "4",
+      "explanation": "Multiply by x−1: 3 = x−1, hence x = 4.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles",
+      "section": "Rational expressions and equations"
+    },
+    {
+      "id": 52,
+      "q": "Simplify (x/4)/(3/8), where x is real.",
+      "options": [
+        "6x",
+        "2x/3",
+        "3x/2",
+        "x/6"
+      ],
+      "answer": "2x/3",
+      "explanation": "Divide by a fraction by multiplying by its reciprocal: (x/4)(8/3) = 2x/3.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles",
+      "section": "Rational expressions and equations"
+    },
+    {
+      "id": 53,
+      "q": "For which values is (x + 2)/(x² − 4) undefined?",
+      "options": [
+        "x = −2 and x = 2",
+        "x = 0 only",
+        "x = 2 only",
+        "all real x"
+      ],
+      "answer": "x = −2 and x = 2",
+      "explanation": "The denominator factors as (x−2)(x+2), so it is zero at x = ±2.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles",
+      "section": "Rational expressions and equations"
+    },
+    {
+      "id": 54,
+      "q": "Solve (x + 1)/3 = 2.",
+      "options": [
+        "6",
+        "3",
+        "7",
+        "5"
+      ],
+      "answer": "5",
+      "explanation": "Multiply both sides by 3: x + 1 = 6, so x = 5.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles",
+      "section": "Rational expressions and equations"
+    },
+    {
+      "id": 55,
+      "q": "Simplify (x² + 5x + 6)/(x + 2), where x ≠ −2.",
+      "options": [
+        "x + 6",
+        "x² + 3",
+        "x + 3",
+        "x + 2"
+      ],
+      "answer": "x + 3",
+      "explanation": "Factor the numerator: (x+2)(x+3); cancel x+2 under the restriction.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles",
+      "section": "Rational expressions and equations"
+    },
+    {
+      "id": 56,
+      "q": "Solve 1/x + 1/2 = 1, with x ≠ 0.",
+      "options": [
+        "4",
+        "2",
+        "1",
+        "−2"
+      ],
+      "answer": "2",
+      "explanation": "Subtract 1/2 to get 1/x = 1/2, therefore x = 2.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles",
+      "section": "Rational expressions and equations"
+    },
+    {
+      "id": 57,
+      "q": "Solve 5x − 7 = 18.",
+      "options": [
+        "5",
+        "4",
+        "11/5",
+        "25"
+      ],
+      "answer": "5",
+      "explanation": "Add 7 to both sides to get 5x = 25, then divide by 5.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles",
+      "section": "Linear equations, inequalities, and absolute value"
+    },
+    {
+      "id": 58,
+      "q": "Solve 3(x − 2) = 2x + 5.",
+      "options": [
+        "1",
+        "7",
+        "−11",
+        "11"
+      ],
+      "answer": "11",
+      "explanation": "Expand to 3x−6 = 2x+5; subtract 2x and add 6 to obtain x = 11.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles",
+      "section": "Linear equations, inequalities, and absolute value"
+    },
+    {
+      "id": 59,
+      "q": "Solve 4 − 2x > 10.",
+      "options": [
+        "x < 3",
+        "x > 3",
+        "x < −3",
+        "x > −3"
+      ],
+      "answer": "x < −3",
+      "explanation": "Subtract 4: −2x > 6. Dividing by −2 reverses the inequality, giving x < −3.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles",
+      "section": "Linear equations, inequalities, and absolute value"
+    },
+    {
+      "id": 60,
+      "q": "Solve |x − 4| = 3.",
+      "options": [
+        "x = 7 only",
+        "x = 1 or x = 7",
+        "x = −1 or x = 7",
+        "x = 1 only"
+      ],
+      "answer": "x = 1 or x = 7",
+      "explanation": "The expression inside the absolute value equals 3 or −3: x−4=3 or x−4=−3.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles",
+      "section": "Linear equations, inequalities, and absolute value"
+    },
+    {
+      "id": 61,
+      "q": "Solve 2x + 3 ≤ 11.",
+      "options": [
+        "x ≤ 4",
+        "x ≥ 4",
+        "x ≤ 7",
+        "x ≥ 7"
+      ],
+      "answer": "x ≤ 4",
+      "explanation": "Subtract 3 and divide by positive 2: 2x ≤ 8, so x ≤ 4.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles",
+      "section": "Linear equations, inequalities, and absolute value"
+    },
+    {
+      "id": 62,
+      "q": "What is the slope of the line through (2, 3) and (6, 11)?",
+      "options": [
+        "1/2",
+        "4",
+        "8",
+        "2"
+      ],
+      "answer": "2",
+      "explanation": "Slope is (11−3)/(6−2) = 8/4 = 2.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles",
+      "section": "Linear equations, inequalities, and absolute value"
+    },
+    {
+      "id": 63,
+      "q": "Which equation has slope −3 and y-intercept 5?",
+      "options": [
+        "y = −5x + 3",
+        "y = 5x − 3",
+        "y = −3x + 5",
+        "y = 3x + 5"
+      ],
+      "answer": "y = −3x + 5",
+      "explanation": "Slope-intercept form is y = mx + b, with m = −3 and b = 5.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles",
+      "section": "Linear equations, inequalities, and absolute value"
+    },
+    {
+      "id": 64,
+      "q": "Solve 7 − 3x = 1.",
+      "options": [
+        "−6",
+        "2",
+        "−2",
+        "6"
+      ],
+      "answer": "2",
+      "explanation": "Subtract 7: −3x = −6; divide by −3 to get x = 2.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles",
+      "section": "Linear equations, inequalities, and absolute value"
+    },
+    {
+      "id": 65,
+      "q": "Solve x + y = 9 and x − y = 3.",
+      "options": [
+        "x = 6, y = 3",
+        "x = 3, y = 6",
+        "x = 9, y = 3",
+        "x = 6, y = −3"
+      ],
+      "answer": "x = 6, y = 3",
+      "explanation": "Add the equations to obtain 2x = 12, so x = 6; substitute to get y = 3.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles",
+      "section": "Systems of linear equations"
+    },
+    {
+      "id": 66,
+      "q": "Solve 2x + y = 7 and x + y = 5.",
+      "options": [
+        "x = 3, y = 2",
+        "x = 2, y = 5",
+        "x = 1, y = 4",
+        "x = 2, y = 3"
+      ],
+      "answer": "x = 2, y = 3",
+      "explanation": "Subtract the second equation from the first: x = 2; then y = 3.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles",
+      "section": "Systems of linear equations"
+    },
+    {
+      "id": 67,
+      "q": "How many solutions do the equations y = 2x + 1 and y = 2x − 4 have?",
+      "options": [
+        "Infinitely many",
+        "Two",
+        "No solution",
+        "Exactly one"
+      ],
+      "answer": "No solution",
+      "explanation": "They have equal slopes but different intercepts, so the lines are distinct and parallel.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles",
+      "section": "Systems of linear equations"
+    },
+    {
+      "id": 68,
+      "q": "How many solutions do 3x + 6y = 12 and x + 2y = 4 have?",
+      "options": [
+        "Exactly two",
+        "Infinitely many",
+        "No solution",
+        "Exactly one"
+      ],
+      "answer": "Infinitely many",
+      "explanation": "The first equation is three times the second, so both describe the same line.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles",
+      "section": "Systems of linear equations"
+    },
+    {
+      "id": 69,
+      "q": "Solve x + 2y = 8 and x = 2.",
+      "options": [
+        "x = 2, y = 3",
+        "x = 3, y = 2",
+        "x = 2, y = 4",
+        "x = 8, y = 2"
+      ],
+      "answer": "x = 2, y = 3",
+      "explanation": "Substitute x = 2: 2 + 2y = 8, so y = 3.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles",
+      "section": "Systems of linear equations"
+    },
+    {
+      "id": 70,
+      "q": "A total of 12 items consists of bolts and nuts. There are twice as many bolts as nuts. How many bolts are there?",
+      "options": [
+        "4",
+        "6",
+        "10",
+        "8"
+      ],
+      "answer": "8",
+      "explanation": "Let nuts be n and bolts be 2n. Then 3n = 12, so n = 4 and bolts = 8.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles",
+      "section": "Systems of linear equations"
+    },
+    {
+      "id": 71,
+      "q": "Solve 3x + y = 10 and x − y = 2.",
+      "options": [
+        "x = 4, y = −2",
+        "x = 3, y = 2",
+        "x = 3, y = 1",
+        "x = 2, y = 4"
+      ],
+      "answer": "x = 3, y = 1",
+      "explanation": "Add equations: 4x = 12, so x = 3; then 3 − y = 2 gives y = 1.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles",
+      "section": "Systems of linear equations"
+    },
+    {
+      "id": 72,
+      "q": "At what point do y = x + 2 and y = −x + 6 intersect?",
+      "options": [
+        "(2, 6)",
+        "(2, 4)",
+        "(4, 2)",
+        "(−2, 4)"
+      ],
+      "answer": "(2, 4)",
+      "explanation": "Set x+2 = −x+6: 2x=4, x=2; then y=4.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles",
+      "section": "Systems of linear equations"
+    },
+    {
+      "id": 73,
+      "q": "Solve x² − 5x + 6 = 0.",
+      "options": [
+        "x = 2 or x = 3",
+        "x = −2 or x = −3",
+        "x = 1 or x = 6",
+        "x = −2 or x = 3"
+      ],
+      "answer": "x = 2 or x = 3",
+      "explanation": "Factor as (x−2)(x−3)=0 and set each factor equal to zero.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles",
+      "section": "Quadratic equations and functions"
+    },
+    {
+      "id": 74,
+      "q": "What is the vertex of y = (x − 3)² + 2?",
+      "options": [
+        "(−3, 2)",
+        "(3, −2)",
+        "(2, 3)",
+        "(3, 2)"
+      ],
+      "answer": "(3, 2)",
+      "explanation": "Vertex form y = (x−h)²+k has vertex (h,k), here (3,2).",
+      "sourcePage": [],
+      "provenance": "supplemental_principles",
+      "section": "Quadratic equations and functions"
+    },
+    {
+      "id": 75,
+      "q": "What is the discriminant of x² + 4x + 7 = 0?",
+      "options": [
+        "−4",
+        "44",
+        "−12",
+        "12"
+      ],
+      "answer": "−12",
+      "explanation": "For ax²+bx+c, D=b²−4ac = 16−28 = −12.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles",
+      "section": "Quadratic equations and functions"
+    },
+    {
+      "id": 76,
+      "q": "How many real roots does x² + 2x + 5 = 0 have?",
+      "options": [
+        "Infinitely many",
+        "Zero",
+        "One",
+        "Two distinct"
+      ],
+      "answer": "Zero",
+      "explanation": "The discriminant is 2²−4(1)(5)=−16, which is negative.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles",
+      "section": "Quadratic equations and functions"
+    },
+    {
+      "id": 77,
+      "q": "Solve x² = 49.",
+      "options": [
+        "x = −7 or x = 7",
+        "x = 7 only",
+        "x = −7 only",
+        "x = ±49"
+      ],
+      "answer": "x = −7 or x = 7",
+      "explanation": "Both −7 and 7 square to 49.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles",
+      "section": "Quadratic equations and functions"
+    },
+    {
+      "id": 78,
+      "q": "What is the axis of symmetry of y = x² − 8x + 3?",
+      "options": [
+        "x = −4",
+        "y = 4",
+        "x = 8",
+        "x = 4"
+      ],
+      "answer": "x = 4",
+      "explanation": "For ax²+bx+c, the axis is x = −b/(2a) = 8/2 = 4.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles",
+      "section": "Quadratic equations and functions"
+    },
+    {
+      "id": 79,
+      "q": "A projectile's height is h(t) = −5t² + 20t. At what positive time does it return to ground level?",
+      "options": [
+        "5 s",
+        "20 s",
+        "4 s",
+        "2 s"
+      ],
+      "answer": "4 s",
+      "explanation": "Set h(t)=0: −5t(t−4)=0, giving t=0 or t=4; the positive return time is 4 s.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles",
+      "section": "Quadratic equations and functions"
+    },
+    {
+      "id": 80,
+      "q": "Complete the square: x² + 6x + __ = (x + 3)².",
+      "options": [
+        "18",
+        "9",
+        "6",
+        "3"
+      ],
+      "answer": "9",
+      "explanation": "Expanding (x+3)² gives x²+6x+9.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles",
+      "section": "Quadratic equations and functions"
+    },
+    {
+      "id": 81,
+      "q": "If f(x) = 2x − 1, what is f(4)?",
+      "options": [
+        "7",
+        "8",
+        "6",
+        "9"
+      ],
+      "answer": "7",
+      "explanation": "Substitute x=4: f(4)=2(4)−1=7.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles",
+      "section": "Functions, domains, composition, and inverses"
+    },
+    {
+      "id": 82,
+      "q": "If f(x)=x² and g(x)=x+3, what is (f∘g)(2)?",
+      "options": [
+        "7",
+        "13",
+        "16",
+        "25"
+      ],
+      "answer": "25",
+      "explanation": "First g(2)=5, then f(5)=25.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles",
+      "section": "Functions, domains, composition, and inverses"
+    },
+    {
+      "id": 83,
+      "q": "What is the domain of f(x)=1/(x−5)?",
+      "options": [
+        "x > 5 only",
+        "x < 5 only",
+        "All real numbers except 5",
+        "All real numbers"
+      ],
+      "answer": "All real numbers except 5",
+      "explanation": "The denominator cannot equal zero, so x ≠ 5.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles",
+      "section": "Functions, domains, composition, and inverses"
+    },
+    {
+      "id": 84,
+      "q": "What is the range of f(x)=x² for real x?",
+      "options": [
+        "y ≤ 0",
+        "y ≥ 0",
+        "All real numbers",
+        "y > 0"
+      ],
+      "answer": "y ≥ 0",
+      "explanation": "A real square is never negative and can equal zero.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles",
+      "section": "Functions, domains, composition, and inverses"
+    },
+    {
+      "id": 85,
+      "q": "If f(x)=3x+6, what is f⁻¹(x)?",
+      "options": [
+        "(x − 6)/3",
+        "3x − 6",
+        "(x + 6)/3",
+        "6 − 3x"
+      ],
+      "answer": "(x − 6)/3",
+      "explanation": "Set y=3x+6, swap x and y, then solve x=3y+6 for y.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles",
+      "section": "Functions, domains, composition, and inverses"
+    },
+    {
+      "id": 86,
+      "q": "If f(x)=x−2 and g(x)=4x, what is (g∘f)(5)?",
+      "options": [
+        "18",
+        "20",
+        "3",
+        "12"
+      ],
+      "answer": "12",
+      "explanation": "First f(5)=3, then g(3)=4(3)=12.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles",
+      "section": "Functions, domains, composition, and inverses"
+    },
+    {
+      "id": 87,
+      "q": "Which test determines whether a graph represents y as a function of x?",
+      "options": [
+        "One-to-one test",
+        "Slope test",
+        "Vertical-line test",
+        "Horizontal-line test"
+      ],
+      "answer": "Vertical-line test",
+      "explanation": "A graph is a function of x if no vertical line intersects it more than once.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles",
+      "section": "Functions, domains, composition, and inverses"
+    },
+    {
+      "id": 88,
+      "q": "For f(x)=√(x−2), what is the real-valued domain?",
+      "options": [
+        "All real x",
+        "x ≥ 2",
+        "x > 2",
+        "x ≤ 2"
+      ],
+      "answer": "x ≥ 2",
+      "explanation": "The radicand must be nonnegative: x−2 ≥ 0, hence x ≥ 2.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles",
+      "section": "Functions, domains, composition, and inverses"
+    },
+    {
+      "id": 89,
+      "q": "Simplify i².",
+      "options": [
+        "−1",
+        "1",
+        "i",
+        "−i"
+      ],
+      "answer": "−1",
+      "explanation": "The imaginary unit is defined by i² = −1.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles",
+      "section": "Complex numbers and sequences"
+    },
+    {
+      "id": 90,
+      "q": "Simplify (3 + 2i) + (4 − 5i).",
+      "options": [
+        "7 + 7i",
+        "1 − 3i",
+        "7 + 3i",
+        "7 − 3i"
+      ],
+      "answer": "7 − 3i",
+      "explanation": "Add real parts and imaginary parts separately: 3+4=7 and 2i−5i=−3i.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles",
+      "section": "Complex numbers and sequences"
+    },
+    {
+      "id": 91,
+      "q": "Simplify (2 + i)(2 − i).",
+      "options": [
+        "4",
+        "5 + 4i",
+        "5",
+        "3"
+      ],
+      "answer": "5",
+      "explanation": "The factors are conjugates: (2+i)(2−i)=4−i²=4+1=5.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles",
+      "section": "Complex numbers and sequences"
+    },
+    {
+      "id": 92,
+      "q": "What is the 10th term of the arithmetic sequence 3, 7, 11, ...?",
+      "options": [
+        "43",
+        "39",
+        "35",
+        "40"
+      ],
+      "answer": "39",
+      "explanation": "The common difference is 4; a₁₀ = 3 + 9(4) = 39.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles",
+      "section": "Complex numbers and sequences"
+    },
+    {
+      "id": 93,
+      "q": "What is the 6th term of the geometric sequence 2, 6, 18, ...?",
+      "options": [
+        "486",
+        "162",
+        "384",
+        "729"
+      ],
+      "answer": "486",
+      "explanation": "The common ratio is 3; a₆ = 2 × 3⁵ = 486.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles",
+      "section": "Complex numbers and sequences"
+    },
+    {
+      "id": 94,
+      "q": "What is the common difference of 14, 9, 4, −1, ...?",
+      "options": [
+        "5",
+        "−4",
+        "−3",
+        "−5"
+      ],
+      "answer": "−5",
+      "explanation": "Subtract consecutive terms: 9−14 = −5, and the same difference continues.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles",
+      "section": "Complex numbers and sequences"
+    },
+    {
+      "id": 95,
+      "q": "What is the sum of the first five positive integers?",
+      "options": [
+        "20",
+        "25",
+        "15",
+        "10"
+      ],
+      "answer": "15",
+      "explanation": "1+2+3+4+5 = 15; equivalently n(n+1)/2 = 5·6/2.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles",
+      "section": "Complex numbers and sequences"
+    },
+    {
+      "id": 96,
+      "q": "Find the next term: 5, 10, 20, 40, ...",
+      "options": [
+        "100",
+        "80",
+        "60",
+        "45"
+      ],
+      "answer": "80",
+      "explanation": "Each term is multiplied by 2, so the next term is 40 × 2 = 80.",
+      "sourcePage": [],
+      "provenance": "supplemental_principles",
+      "section": "Complex numbers and sequences"
+    }
+  ]
+}

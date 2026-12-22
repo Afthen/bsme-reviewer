@@ -152,6 +152,15 @@ test("every generated-problem topic and MCQ bank has exactly one primary classif
   }
   assertExactCrosswalk(catalog.contentCrosswalk.generatedProblemTopics, TOPIC_MANIFEST, "topic");
   assertExactCrosswalk(catalog.contentCrosswalk.multipleChoiceBanks, MCQ_MANIFEST, "MCQ bank");
+  const algebraBank = catalog.contentCrosswalk.multipleChoiceBanks.find(
+    entry => entry.contentId === "mcq_mathematics_algebra_01"
+  );
+  assert.ok(algebraBank, "Algebra bank must be represented in the curriculum crosswalk");
+  assert.equal(algebraBank.primaryCourseId, "advanced-mathematics-me");
+  assert.equal(algebraBank.classification, "supplemental-foundation-bank");
+  assert.deepEqual(algebraBank.secondaryCourseIds, []);
+  assert.deepEqual(algebraBank.prcGroupIds, [],
+    "Supplemental Algebra practice must not be presented as an official PRC examination bank");
 });
 
 test("Civil Service Exam banks remain supplemental, not falsely labeled as BSME or MELE coverage", () => {
