@@ -20,7 +20,7 @@ export class SpatialGeometryError extends TypeError {
   readonly code = "invalid-spatial-geometry";
   constructor(readonly path: string, message: string) {
     super(`Invalid spatial geometry at ${path}: ${message}`);
-    this.name = "SpatialGeometryError";
+    this.name = "TypeError";
   }
 }
 
@@ -162,16 +162,18 @@ export function getSpatialGeometryBounds(value: unknown, path = "geometry"): Spa
   const geometry = record(value, path);
   const kind = geometry.kind;
   if (kind === "point") {
-    finitePoint(geometry.position, `${path}.position`);
-    return { x: geometry.position.x, y: geometry.position.y, width: 0, height: 0 };
+    const position = geometry.position;
+    finitePoint(position, `${path}.position`);
+    return { x: position.x, y: position.y, width: 0, height: 0 };
   }
   if (kind === "circle") {
-    finitePoint(geometry.center, `${path}.center`);
+    const center = geometry.center;
+    finitePoint(center, `${path}.center`);
     const radius = finiteNumber(geometry.radius, `${path}.radius`);
     if (radius <= 0) fail(`${path}.radius`, "radius must be positive");
     return checkedBounds({
-      x: geometry.center.x - radius,
-      y: geometry.center.y - radius,
+      x: center.x - radius,
+      y: center.y - radius,
       width: radius * 2,
       height: radius * 2
     }, path);
