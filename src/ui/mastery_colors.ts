@@ -180,7 +180,8 @@ function locatePerceptualPath(mastery: number): { segmentIndex: number; segmentF
 export function masteryToKelvin(mastery: number = 0): number {
   const { segmentIndex, segmentFraction } = locatePerceptualPath(mastery);
   const pathFraction = (segmentIndex + segmentFraction) / PERCEPTUAL_PATH_SEGMENTS;
-  return temperatureAtPathFraction(pathFraction);
+  const temperature = temperatureAtPathFraction(pathFraction);
+  return Math.min(MASTERY_TEMP_HIGH_K, Math.max(MASTERY_TEMP_LOW_K, temperature));
 }
 
 /** Oklab triple [L, a, b] for a mastery fraction in [0, 1]. */
