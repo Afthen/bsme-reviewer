@@ -1,0 +1,154 @@
+# Discovery-First Engineering Knowledge Architecture
+
+**Status:** Governing architectural direction  
+**Scope:** All engineering knowledge ingestion, equation/constraint reasoning, topic discovery, problem generation, premise generation, and learner-facing projections.
+
+## 1. Product objective
+
+BSME Reviewer is to evolve from a topic-organized question bank with a solver into a discovery-first engineering knowledge system.
+
+The system must accept new subjects, topic schemas, quantities, equations, constraints, and engineering models without requiring maintainers to enumerate topic pairs, manually author cross-subject links, or predefine every useful abstraction. It must discover reusable mathematical and engineering structure from the semantics of the supplied knowledge.
+
+The target is open-ended extensibility: adding a valid knowledge source should expand the structures the system can discover without requiring a corresponding hand-authored integration for every existing subject. This does not mean unbounded runtime, unchecked inference, or permission to invent physical laws.
+
+## 2. Governing invariant: semantic preservation under composition
+
+**Every accepted transformation or discovered structure must preserve the semantics of its evidence, including mathematical meaning, quantity identity, units/dimensions, assumptions, applicability conditions, constraints, and provenance.**
+
+A candidate may be mathematically derivable yet not be a valid engineering relationship in every physical context. The system must keep these claims separate:
+
+- **Syntactic similarity:** expressions or labels look alike. This is not proof of equivalence.
+- **Mathematical equivalence:** expressions or constraints are equivalent under stated domains and assumptions.
+- **Dimensional compatibility:** units/dimensions permit a comparison or operation. This is necessary in many cases, but not sufficient to establish physical identity.
+- **Engineering compatibility:** quantity kinds, physical roles, constitutive assumptions, operating domains, and constraints support the proposed connection.
+- **Causal or process interpretation:** requires explicit causal/process evidence. Algebraic participation alone never proves causality or physical sequence.
+- **Pedagogical suitability:** a valid derivation is not automatically a good problem premise or learner explanation.
+
+Never silently upgrade one level into another.
+
+## 3. Canonical knowledge substrate
+
+The architecture must converge on a typed, provenance-carrying constraint/relation substrate. It is the source from which solver graphs, dependency DAGs, topic maps, equation families, problem candidates, and explanatory structures are projected.
+
+A conceptual knowledge record includes:
+
+- **Entities and quantities:** canonical identity, quantity kind, aliases, semantic role where evidenced, and value/state identity.
+- **Types:** dimensions, units, quantity kinds, scalar/vector/tensor or other relevant mathematical structure, and admissible conversions.
+- **Relations and constraints:** equations, inequalities, constitutive relations, balances, definitions, boundary conditions, and other typed relationships.
+- **Assumptions and domains:** idealizations, operating ranges, sign conventions, model choices, applicability restrictions, and singularity/domain guards.
+- **Provenance:** source topic/document, source relation identity, derivation chain, transformations, and confidence/evidence classification.
+- **Context:** system/component identity, boundary membership, and process-stage information only when explicitly supported.
+
+The exact TypeScript schema is an implementation decision. Do not freeze this conceptual model into a premature universal ontology. Prefer a small compositional core and domain extensions with explicit contracts.
+
+## 4. Core reasoning operations
+
+The substrate must support independently testable operations:
+
+1. **Canonicalization:** normalize equivalent representations, aliases, units, and relation forms without conflating distinct physical quantities.
+2. **Equivalence:** identify expressions/relations that are equivalent under explicit assumptions and domains. Preserve proof obligations and rewrite provenance.
+3. **Composition/unification:** connect compatible relations through canonical quantities or compatible typed interfaces. Composition must not invent causality.
+4. **Elimination/projection:** eliminate intermediate variables to derive new constraints or relationships. Preserve guards, domains, and possible extraneous-solution conditions.
+5. **Invariant and pattern discovery:** detect conservation relations, symmetries, dimensionless groups, recurring algebraic forms, and reusable structural patterns where supported by evidence.
+6. **Decomposition:** factor complex relations or systems into reusable substructures without losing coupling constraints.
+7. **Projection:** derive useful views—DAGs, hypergraphs, solver frontiers, equation families, curriculum relationships, and problem-generation paths—from the same canonical source.
+
+These operations must be composable and incrementally extensible. A DAG is a useful projection for dependency and solution ordering; it is not the universal representation of engineering knowledge. A CAS is a reasoning component; it is not the complete semantic model.
+
+## 5. Existing system: reuse, replace, do not duplicate
+
+The repository already contains:
+- a formula/variable solver DAG and reachable-path selection;
+- a custom AST parser and bounded symbolic algebra/isolation implementation;
+- dimensional analysis and unit conversion/validation;
+- topic schemas and solver-relation inventories;
+- problem generation and selected solution-path projection;
+- semantic statement IR and renderer.
+
+These are existing assets, not proof that the discovery architecture is complete. Audit their actual contracts and limits before implementation. Extend them where they preserve the governing invariant. Replace them when their representation blocks the desired architecture. Do not build a parallel CAS, parallel graph, parallel quantity registry, or parallel statement system merely to avoid refactoring.
+
+The current graph solver is a solver-oriented projection, not a general knowledge graph. The current CAS is bounded custom symbolic algebra, not a general-purpose theorem prover. Do not assume it supports arbitrary elimination, proof-producing equivalence, or global invariant discovery until demonstrated by code and tests.
+
+## 6. Discovery must be runtime-driven
+
+- Discover relationships from loaded knowledge and typed relation participation, not a manually curated topic-pair matrix.
+- Do not hardcode subject names, discipline pairs, or lists of expected cross-subject connections into generic discovery logic.
+- A shared alias or matching display label is not canonical identity.
+- A shared canonical key alone is not sufficient: verify quantity kind, dimension, unit convertibility, relation participation, model assumptions, and context.
+- Where identity is uncertain, retain separate entities and expose a candidate mapping with evidence rather than merging them.
+- Support relations involving more than two subjects and arbitrary-length derivation chains. Avoid an architecture whose core type or algorithm assumes exactly two topics.
+- Use bounded, deterministic search strategies and explicit resource budgets. Open-ended extensibility must not become combinatorial explosion.
+
+## 7. Problem generation and premise generation
+
+Problem generation is a first-class product outcome, not an MCQ-only feature. The same knowledge substrate must support numerical engineering problems, symbolic derivations, conceptual questions, and MCQs.
+
+A generated problem must be grounded in a valid selected relation/constraint subgraph and a solvable target. Its givens, unknowns, goals, units, constraints, and solution path must be consistent with that selected structure.
+
+Premise generation must be a semantic planning process, not random block rearrangement, synonym substitution, topic-name concatenation, or free-form invention.
+
+A premise planner must:
+- select a coherent physical/system boundary and relevant evidence;
+- identify the actual roles of entities and quantities only where supported;
+- express the selected relations at the level the derivation proves;
+- preserve operating conditions, assumptions, domains, and units;
+- distinguish supplied facts, mathematically derived facts, safe structural groupings, and unsupported narrative claims;
+- compose multi-relation and multi-subject scenarios without assuming a two-topic ceiling;
+- choose a natural explanatory form (prose, structured givens, tables, diagrams, or mixed presentation) based on the information structure;
+- produce deterministic output from an explicit seed where reproducibility is required;
+- validate that rendering preserves every required fact and does not expose hidden answers or executable markup.
+
+When no coherent premise can be proven, fail closed with a clear structured statement. Do not fabricate a causal story to make a candidate sound natural. A technically correct but awkward premise is preferable to a polished false one; improve the planner rather than relaxing truth constraints.
+
+## 8. Strict TypeScript and generated artifacts
+
+- All newly authored runtime logic must be strict TypeScript.
+- TypeScript is the authoritative source. JavaScript siblings and browser runtime artifacts are generated only by the trusted compiler/build workflow.
+- Never hand-edit generated JavaScript to make a feature pass.
+- Enforce strict compiler settings, source/generated parity, and exact-head checks in automation.
+- No runtime eval/new Function or unsafe formula-string execution.
+- New types must encode invalid states out where practical; validate untrusted topic/problem data at runtime boundaries.
+
+## 9. Validation and acceptance
+
+Every discovery or generation capability must have deterministic tests for:
+
+- canonical identity versus aliases and false matches;
+- dimension, unit conversion, quantity-kind, and contextual incompatibility;
+- equation/relation participation and actual selected-path traversal;
+- multi-relation and multi-subject composition;
+- equivalence under assumptions, domain restrictions, and singularities;
+- elimination correctness and extraneous-solution guards;
+- conservation/invariant/pattern discovery with independent checks;
+- provenance completeness and reproducible derivation traces;
+- preservation of givens, goals, values, units, and answer isolation;
+- premise factuality, semantic coherence, and unsupported-causality rejection;
+- seeded determinism and adversarial/malformed inputs;
+- generated TypeScript/JavaScript parity and browser behavior.
+
+Use independent engineering oracles where a numerical/physical claim is material. Dimensional checks and internal solver agreement are not independent proof of physical correctness.
+
+Verify the actual learner flow, not just helper functions. Verify the deployed Pages artifact against the exact tested main SHA before calling the product outcome delivered.
+
+## 10. Architecture evolution and replacement policy
+
+Backward compatibility is not a default requirement. Do not preserve legacy data shapes, APIs, topic adapters, graph structures, generated artifacts, tests, or workflows solely because they already exist.
+
+When a clearly superior complete design is established:
+1. identify the authoritative replacement and migration/cutover boundary;
+2. update all consumers, schemas, fixtures, tests, generated artifacts, documentation, and workflows as one coherent change;
+3. remove obsolete paths rather than leaving permanent compatibility layers;
+4. preserve only externally meaningful semantics, learner-owned data, privacy, safety, and explicitly required product behavior;
+5. prove the replacement through focused, full, and end-to-end acceptance.
+
+Avoid speculative abstraction. Make the smallest core that supports general composition, then prove extensibility by adding previously unrelated knowledge families without adding pair-specific code.
+
+## 11. Execution continuity for disposable agents
+
+This document is durable architectural memory. Agents are replaceable; repository artifacts are authoritative.
+
+Before changing this subsystem, each agent must read this document, the root `AGENTS.md`, the current owning issues/PRs, and the relevant implementation. Do not rely on chat history or a previous agent's summary.
+
+Record decisions, rejected approaches, schema contracts, test evidence, blockers, and exact resumable checkpoints in the owning issue/PR and durable docs. Do not leave essential knowledge only in a conversation.
+
+Do not stop at a design report, issue creation, first passing test, or initial PR. Continue recursively through implementation, newly exposed work, integration, exact-head verification, and deployment. Preserve useful prior work, but discard or replace it when evidence shows a better complete design. Do not claim another agent was paused or terminated unless the platform confirms it.
