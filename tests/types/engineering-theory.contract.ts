@@ -1,5 +1,7 @@
 import type {
+  BoundaryEqualityAssertion,
   EngineeringKnowledgeTheory,
+  KnowledgeCompositionInput,
   KnowledgeTopicInput,
   QuantityCorrespondenceCandidate
 } from "../../src/core/engineering_theory.js";
@@ -15,8 +17,20 @@ const theory: EngineeringKnowledgeTheory = {
   models: [],
   quantities: [],
   relations: [],
-  constraints: []
+  constraints: [],
+  compositions: []
+};
+const assertion: BoundaryEqualityAssertion = {
+  id: "boundary",
+  leftQuantityId: "left",
+  rightQuantityId: "right",
+  evidence: { kind: "problem-assumption", assumptionId: "a", statement: "direct coupling", sourceEntityId: "premise", sourceField: "assumptions" }
+};
+const compositionInput: KnowledgeCompositionInput = {
+  id: "composite",
+  title: "Composite system",
+  assertions: [assertion]
 };
 declare const candidate: QuantityCorrespondenceCandidate;
 const cannotUnify: false = candidate.canUnify;
-void [topic, theory, cannotUnify];
+void [topic, theory, compositionInput, cannotUnify];
