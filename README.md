@@ -4,6 +4,8 @@ A browser-based engineering learning system built around one unified, typed know
 
 ## Unified question architecture
 
+The active architectural migration and acceptance contract is tracked in [#875](https://github.com/Afthen/bsme-reviewer/issues/875). This README defines the intended direction; subsystem documents and implementation are being reconciled against it.
+
 **Generated Problems and MCQ Review are first-class assessment modes of one engineering-question system, not separate content engines.** The system discovers engineering knowledge and constructs assessable questions from shared typed domain models. Numerical problems, conceptual MCQs, word problems, proportionality questions, multi-step scenarios, and cross-subject assessments use the same canonical concepts, relations, constraints, validation, provenance, and solution evidence. Their presentation, response interaction, scoring policy, and mastery evidence may differ; their underlying engineering truth must not be duplicated.
 
 The architecture is compiler-oriented and TypeScript-first:
