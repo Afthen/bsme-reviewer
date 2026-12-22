@@ -20,7 +20,7 @@ const tasks = {
     },
     "full-verification": {
       commands: [{ id: "full", argv: ["npm", "run", "build:types"] }],
-      outputPaths: ["src/core/existing.js", "src/topics/index.js"]
+      outputPaths: ["src/core/existing.js", "src/topics/index.js", "src/mcq/index.js"]
     },
     "repository-checks": {
       commands: [{ id: "test", argv: ["npm", "test"] }],
@@ -58,8 +58,9 @@ test("full-verification accepts new topic sources and retains all fixed outputs"
     sourcePaths: ["src/topics/manufacturing/machining/index.ts", "src/topics/manufacturing/machining/system.ts"]
   }), tasks);
   assert.equal(parsed.sourceDerived, true);
+  assert.ok(parsed.outputPaths.includes("src/core/existing.js"));
   assert.ok(parsed.outputPaths.includes("src/topics/index.js"));
-  assert.ok(parsed.outputPaths.includes("src/mcq/index.js") === false);
+  assert.ok(parsed.outputPaths.includes("src/mcq/index.js"));
   assert.ok(parsed.outputPaths.includes("src/topics/manufacturing/machining/index.js"));
   assert.ok(parsed.outputPaths.includes("src/topics/manufacturing/machining/system.js"));
 });

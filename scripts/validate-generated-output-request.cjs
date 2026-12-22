@@ -68,7 +68,7 @@ function parseGeneratedOutputRequest(body, trustedTasks) {
   }
   if (!request || typeof request !== "object" || Array.isArray(request)) fail("Generated-output request must be an object.");
   if (Object.hasOwn(request, "sourcePaths") && Object.hasOwn(request, "outputPaths")) {
-    fail("Do not supply outputPaths when sourcePaths are present; outputs are derived from TypeScript sources.");
+    fail("Do not supply outputPaths when sourcePaths are present; outputs are combined with the trusted profile allowlist.");
   }
 
   const allowedKeys = new Set(["targetBranch", "expectedHeadSha", "profile", "sourcePaths"]);
@@ -101,10 +101,6 @@ function parseGeneratedOutputRequest(body, trustedTasks) {
     );
     const derivedOutputs = deriveOutputPaths(sourcePaths);
     outputPaths = [...new Set([...trustedOutputs, ...derivedOutputs])];
-    if (outputPaths.length !== trustedOutputs.length + derivedOutputs.length &&
-        derivedOutputs.some(output => !trustedOutputs.includes(output))) {
-      fail("Generated output paths collide after source derivation.");
-    }
     if (outputPaths.length === 0) fail("The selected trusted profile has no generated output paths.");
   } else {
     outputPaths = task.outputPaths.map((value, index) => normalizeRepoPath(value, "trusted outputPaths[" + index + "]"));
