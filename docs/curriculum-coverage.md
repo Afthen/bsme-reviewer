@@ -112,6 +112,16 @@ The first two mathematical foundations now have an initial typed fact layer in `
 - The ratio and percentage laws are solver-admitted monomial relations. The assessment regression verifies a deterministic conceptual MCQ generated from the sourced ratio relation.
 - OpenStax *Algebra and Trigonometry 2e* is attached as study provenance. This is initial fact/assessment coverage, not complete chapter/outcome coverage; further equation families, examples, misconceptions, independent numerical oracles, and learner journeys remain to be authored and validated.
 
+### MESL plane and spherical trigonometry knowledge status
+
+The typed fact layer now also covers the Plane Trigonometry and Spherical Trigonometry foundations:
+
+- Plane trigonometry: right-triangle sine/cosine/tangent ratios, the fundamental Pythagorean identity, and the plane laws of sines and cosines.
+- Spherical trigonometry: spherical laws of sines and cosines, plus spherical excess.
+- The models distinguish side lengths in metres, plane angles in radians, spherical angular distances in radians, and dimensionless trigonometric ratios. Domain constraints and assumptions are explicit.
+- The plane models cite OpenStax *Precalculus 2e*; spherical models cite Todhunter's public-domain *Spherical Trigonometry*.
+- These are **knowledge-backed**, not yet assessment-backed: the current shared assessment strategy does not yet generate trigonometric relation questions. Do not count them as validated question coverage until deterministic assessment/oracle strategies and learner journeys exist.
+
 ### MESL mathematics study references
 
 The MESL foundation outline now links to recommended learning resources at module level. These are **study references**, not CHED curriculum authorities, PRC examination requirements, or evidence that a module is fully authored.

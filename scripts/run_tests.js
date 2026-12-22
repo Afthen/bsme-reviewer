@@ -28,7 +28,8 @@ const helperTestFiles = {
   "test/mcq_test.js": "test/run_test.js",
   "test/topic_mix_test.js": "test/run_test.js",
   "test/spatial_geometry_test.js": "test/run_test.js",
-  "test/mesl_algebra_knowledge_test.js": "test/run_test.js"
+  "test/mesl_algebra_knowledge_test.js": "test/run_test.js",
+  "test/mesl_trigonometry_knowledge_test.js": "test/run_test.js"
 };
 const discoveredTestFiles = discoverTestFiles(ROOT);
 const availableTestFiles = discoveredTestFiles.filter(file => !Object.hasOwn(helperTestFiles, file));
