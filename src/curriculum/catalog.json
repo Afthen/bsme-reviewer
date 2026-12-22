@@ -2534,6 +2534,98 @@
           "prc-mathematics-economics-basic-sciences"
         ],
         "classification": "repository-mcq-bank"
+      },
+      {
+        "contentId": "mcq_mele_calculus_foundations_01",
+        "title": "Calculus and Differential Equations",
+        "primaryCourseId": "calculus-1",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-mathematics-economics-basic-sciences"
+        ],
+        "classification": "repository-mcq-bank",
+        "foundationIds": [
+          "differential-calculus",
+          "integral-calculus"
+        ]
+      },
+      {
+        "contentId": "mcq_mele_engineering_economics_01",
+        "title": "Engineering Economics Fundamentals",
+        "primaryCourseId": "engineering-economics",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-mathematics-economics-basic-sciences"
+        ],
+        "classification": "repository-mcq-bank"
+      },
+      {
+        "contentId": "mcq_mele_engineering_chemistry_01",
+        "title": "Engineering Chemistry and Water Chemistry",
+        "primaryCourseId": "chemistry-for-engineers",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-mathematics-economics-basic-sciences"
+        ],
+        "classification": "repository-mcq-bank"
+      },
+      {
+        "contentId": "mcq_mele_engineering_physics_01",
+        "title": "Engineering Physics",
+        "primaryCourseId": "physics-for-engineers",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-mathematics-economics-basic-sciences"
+        ],
+        "classification": "repository-mcq-bank"
+      },
+      {
+        "contentId": "mcq_mele_strength_materials_01",
+        "title": "Strength of Materials Fundamentals",
+        "primaryCourseId": "mechanics-deformable-bodies",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-mathematics-economics-basic-sciences"
+        ],
+        "classification": "repository-mcq-bank"
+      },
+      {
+        "contentId": "mcq_mesl_integrative_mathematics_01",
+        "title": "MESL Integrative Mathematics Foundations",
+        "primaryCourseId": "advanced-mathematics-me",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-mathematics-economics-basic-sciences"
+        ],
+        "foundationIds": [
+          "plane-trigonometry",
+          "spherical-trigonometry",
+          "plane-solid-geometry",
+          "analytic-geometry",
+          "statistics-probability",
+          "vector-analysis",
+          "linear-algebra",
+          "complex-numbers",
+          "numerical-methods",
+          "laplace-transforms",
+          "fourier-series",
+          "differential-calculus",
+          "integral-calculus",
+          "engineering-mathematics",
+          "solid-mensuration",
+          "vector-calculus"
+        ],
+        "classification": "repository-mcq-bank"
+      },
+      {
+        "contentId": "mcq_mele_law_ethics_01",
+        "title": "Philippine Mechanical Engineering Law and Ethics",
+        "primaryCourseId": "me-laws-ethics-codes-standards",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-mathematics-economics-basic-sciences"
+        ],
+        "classification": "repository-mcq-bank"
       }
     ]
   },

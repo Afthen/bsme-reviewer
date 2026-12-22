@@ -1,0 +1,123 @@
+{
+  "id": "mcq_mele_engineering_economics_01",
+  "title": "Engineering Economics Fundamentals",
+  "subject": "MELE — Mathematics and Basic Engineering Sciences",
+  "category": "Engineering Economics",
+  "source": {
+    "kind": "original_authoring",
+    "references": [
+      "OpenStax Calculus Volume 1",
+      "OpenStax University Physics Volume 1",
+      "OpenStax Chemistry 2e",
+      "Engineering Economy: foundational factor and cash-flow methods",
+      "Mechanics of Materials: standard elastic stress/strain relations"
+    ],
+    "notes": "Questions are newly authored to assess standard concepts; references support scope and principles, not verbatim question reproduction."
+  },
+  "questions": [
+    {
+      "id": 1,
+      "q": "A present amount P earns compound interest at i per period for n periods. Its future worth is:",
+      "options": [
+        "F=P(1+i)ⁿ",
+        "F=P(1+ni)",
+        "F=P/(1+i)ⁿ",
+        "F=Pi/n"
+      ],
+      "answer": "F=P(1+i)ⁿ",
+      "explanation": "Compound interest reinvests each period's interest, so the balance is multiplied by (1+i) in each of n periods.",
+      "provenance": "original_authoring"
+    },
+    {
+      "id": 2,
+      "q": "A machine costs ₱500,000 and has a ₱50,000 salvage value after 5 years. Straight-line annual depreciation is:",
+      "options": [
+        "₱90,000",
+        "₱100,000",
+        "₱110,000",
+        "₱50,000"
+      ],
+      "answer": "₱90,000",
+      "explanation": "Annual straight-line depreciation=(cost−salvage)/life=(500,000−50,000)/5=₱90,000.",
+      "provenance": "original_authoring"
+    },
+    {
+      "id": 3,
+      "q": "For mutually exclusive alternatives with equal study periods and a common MARR, the preferred alternative under present-worth analysis is the one with:",
+      "options": [
+        "Highest present worth of net benefits",
+        "Lowest first cost only",
+        "Highest annual operating cost",
+        "Shortest equipment life"
+      ],
+      "answer": "Highest present worth of net benefits",
+      "explanation": "Convert all cash flows to the same present date and choose the alternative with the greatest net present worth, subject to the stated assumptions.",
+      "provenance": "original_authoring"
+    },
+    {
+      "id": 4,
+      "q": "A project has annual net receipts of ₱120,000 for 4 years and no salvage value. At 10% interest, its present worth uses which factor?",
+      "options": [
+        "P/A, 10%, 4",
+        "F/A, 10%, 4",
+        "A/P, 10%, 4",
+        "F/P, 10%, 4"
+      ],
+      "answer": "P/A, 10%, 4",
+      "explanation": "A uniform end-of-period annual series is converted to present worth with the present-worth-of-annuity factor P/A.",
+      "provenance": "original_authoring"
+    },
+    {
+      "id": 5,
+      "q": "Break-even quantity occurs where:",
+      "options": [
+        "Total revenue equals total cost",
+        "Fixed cost is zero",
+        "Variable cost equals profit",
+        "Revenue is maximized"
+      ],
+      "answer": "Total revenue equals total cost",
+      "explanation": "At break-even, contribution covers fixed costs and net profit is zero: TR=TC.",
+      "provenance": "original_authoring"
+    },
+    {
+      "id": 6,
+      "q": "A ₱200,000 loan is repaid by equal end-of-year payments over 5 years at 8%. The payment is found using:",
+      "options": [
+        "A=P(A/P,8%,5)",
+        "A=P(P/A,8%,5)",
+        "A=P(F/P,8%,5)",
+        "A=P(F/A,8%,5)"
+      ],
+      "answer": "A=P(A/P,8%,5)",
+      "explanation": "The capital-recovery factor A/P converts a present principal into an equivalent uniform annual payment.",
+      "provenance": "original_authoring"
+    },
+    {
+      "id": 7,
+      "q": "An asset's book value under straight-line depreciation after k years is:",
+      "options": [
+        "C−k(C−S)/N",
+        "S−k(C−S)/N",
+        "C(1+i)ᵏ",
+        "C−S/N"
+      ],
+      "answer": "C−k(C−S)/N",
+      "explanation": "Book value equals initial cost minus accumulated straight-line depreciation; annual depreciation is (C−S)/N.",
+      "provenance": "original_authoring"
+    },
+    {
+      "id": 8,
+      "q": "When comparing alternatives with different useful lives under a repeatability assumption, a common method is:",
+      "options": [
+        "Equivalent uniform annual worth",
+        "Simple payback only",
+        "First-cost comparison",
+        "Ignoring replacement costs"
+      ],
+      "answer": "Equivalent uniform annual worth",
+      "explanation": "Convert each alternative's full life-cycle cash flows to an equivalent annual amount; the repeatability assumption makes different lives comparable.",
+      "provenance": "original_authoring"
+    }
+  ]
+}

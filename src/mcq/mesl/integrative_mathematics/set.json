@@ -1,0 +1,216 @@
+{
+  "id": "mcq_mesl_integrative_mathematics_01",
+  "title": "MESL Integrative Mathematics Foundations",
+  "subject": "MESL / BSME Integrative",
+  "category": "Mathematical Foundations",
+  "source": {
+    "kind": "original_authoring",
+    "provenance": "owner-supplied-subject-scope",
+    "references": [
+      "OpenStax Precalculus",
+      "OpenStax Calculus Volume 1",
+      "OpenStax Introductory Statistics",
+      "standard engineering mathematics methods"
+    ],
+    "notes": "Original questions mapped to the owner-supplied MESL foundation list. This is a supplemental integrative bank, not a separately named CHED course or PRC examination group."
+  },
+  "questions": [
+    {
+      "id": 1,
+      "q": "In a right triangle, if the opposite side is 5 and the adjacent side is 12, then tan θ is:",
+      "options": [
+        "5/12",
+        "12/5",
+        "5/13",
+        "12/13"
+      ],
+      "answer": "5/12",
+      "explanation": "Tangent is opposite over adjacent, so tan θ=5/12.",
+      "provenance": "original_authoring",
+      "foundationIds": [
+        "plane-trigonometry"
+      ]
+    },
+    {
+      "id": 2,
+      "q": "The spherical law of cosines for sides a,b,c opposite angles A,B,C is:",
+      "options": [
+        "cos a=cos b cos c+sin b sin c cos A",
+        "cos A=cos B cos C+sin B sin C cos a",
+        "a²=b²+c²",
+        "sin A/a=sin B/b"
+      ],
+      "answer": "cos a=cos b cos c+sin b sin c cos A",
+      "explanation": "For a spherical triangle, the side form is cos a=cos b cos c+sin b sin c cos A.",
+      "provenance": "original_authoring",
+      "foundationIds": [
+        "spherical-trigonometry"
+      ]
+    },
+    {
+      "id": 3,
+      "q": "The distance between points (−2,3) and (4,−5) is:",
+      "options": [
+        "10",
+        "8",
+        "√52",
+        "14"
+      ],
+      "answer": "10",
+      "explanation": "Distance=√[(4−(−2))²+(−5−3)²]=√(36+64)=10.",
+      "provenance": "original_authoring",
+      "foundationIds": [
+        "analytic-geometry",
+        "plane-solid-geometry"
+      ]
+    },
+    {
+      "id": 4,
+      "q": "The mean of the data 4, 6, 8, and 10 is:",
+      "options": [
+        "7",
+        "6",
+        "8",
+        "28"
+      ],
+      "answer": "7",
+      "explanation": "The arithmetic mean is (4+6+8+10)/4=28/4=7.",
+      "provenance": "original_authoring",
+      "foundationIds": [
+        "statistics-probability"
+      ]
+    },
+    {
+      "id": 5,
+      "q": "The dot product of vectors a=(2,−1,3) and b=(1,4,2) is:",
+      "options": [
+        "4",
+        "8",
+        "−4",
+        "10"
+      ],
+      "answer": "4",
+      "explanation": "a·b=2(1)+(−1)(4)+3(2)=2−4+6=4.",
+      "provenance": "original_authoring",
+      "foundationIds": [
+        "vector-analysis",
+        "vector-calculus"
+      ]
+    },
+    {
+      "id": 6,
+      "q": "For the matrix [[2,1],[5,3]], the determinant is:",
+      "options": [
+        "1",
+        "6",
+        "11",
+        "−1"
+      ],
+      "answer": "1",
+      "explanation": "For a 2×2 matrix, det=ad−bc=2(3)−1(5)=1.",
+      "provenance": "original_authoring",
+      "foundationIds": [
+        "linear-algebra"
+      ]
+    },
+    {
+      "id": 7,
+      "q": "The complex number 3+4i has magnitude:",
+      "options": [
+        "5",
+        "7",
+        "1",
+        "25"
+      ],
+      "answer": "5",
+      "explanation": "The magnitude is √(3²+4²)=√25=5.",
+      "provenance": "original_authoring",
+      "foundationIds": [
+        "complex-numbers",
+        "advanced-algebra"
+      ]
+    },
+    {
+      "id": 8,
+      "q": "Using one Newton step for f(x)=x²−2 with x₀=1.5, the next estimate is:",
+      "options": [
+        "1.4167",
+        "1.5000",
+        "1.2500",
+        "1.3750"
+      ],
+      "answer": "1.4167",
+      "explanation": "Newton's method gives x₁=x₀−f(x₀)/f′(x₀)=1.5−0.25/3=1.4167.",
+      "provenance": "original_authoring",
+      "foundationIds": [
+        "numerical-methods"
+      ]
+    },
+    {
+      "id": 9,
+      "q": "The Laplace transform of the constant function f(t)=1 for t≥0 is:",
+      "options": [
+        "1/s",
+        "s",
+        "1/s²",
+        "e⁻ˢ"
+      ],
+      "answer": "1/s",
+      "explanation": "By definition, L{1}=∫₀∞e^(−st)dt=1/s for Re(s)>0.",
+      "provenance": "original_authoring",
+      "foundationIds": [
+        "laplace-transforms"
+      ]
+    },
+    {
+      "id": 10,
+      "q": "The first nonzero term in the Fourier series of an odd function contains:",
+      "options": [
+        "Sine terms only",
+        "Cosine terms only",
+        "A nonzero constant term only",
+        "No harmonic terms"
+      ],
+      "answer": "Sine terms only",
+      "explanation": "For an odd periodic function, the constant and cosine coefficients vanish by symmetry; only sine terms remain.",
+      "provenance": "original_authoring",
+      "foundationIds": [
+        "fourier-series"
+      ]
+    },
+    {
+      "id": 11,
+      "q": "For y=x², the differential dy at x=3 for dx=0.1 is:",
+      "options": [
+        "0.6",
+        "0.3",
+        "0.09",
+        "6.1"
+      ],
+      "answer": "0.6",
+      "explanation": "dy=y′dx=2x dx=2(3)(0.1)=0.6; this is the linear differential approximation to the change.",
+      "provenance": "original_authoring",
+      "foundationIds": [
+        "differential-calculus",
+        "engineering-mathematics"
+      ]
+    },
+    {
+      "id": 12,
+      "q": "The volume of a right circular cylinder of radius r and height h is:",
+      "options": [
+        "πr²h",
+        "2πrh",
+        "πrh²",
+        "(4/3)πr³"
+      ],
+      "answer": "πr²h",
+      "explanation": "Volume equals base area πr² multiplied by height h.",
+      "provenance": "original_authoring",
+      "foundationIds": [
+        "solid-mensuration",
+        "plane-solid-geometry"
+      ]
+    }
+  ]
+}

@@ -592,5 +592,32 @@ export async function runMcqTests() {
     writeMcqMasteryStore(current);
   }
 
+
+  // First original MELE Mathematics / Basic Engineering Sciences coverage slice.
+  const meleFoundations = [
+    "mcq_mele_calculus_foundations_01",
+    "mcq_mele_engineering_economics_01",
+    "mcq_mele_engineering_chemistry_01",
+    "mcq_mele_engineering_physics_01",
+    "mcq_mele_strength_materials_01"
+  ];
+  meleFoundations.push("mcq_mesl_integrative_mathematics_01", "mcq_mele_law_ethics_01");
+  for (const id of meleFoundations) {
+    const bank = await loadMcqSet(id);
+    assert.ok(bank, `Missing MELE foundation bank: ${id}`);
+    assert.equal(bank.questions.length, id === "mcq_mesl_integrative_mathematics_01" ? 12 : 8, `Unexpected question count in ${id}`);
+    const ids = new Set();
+    for (const question of bank.questions) {
+      assert.ok(!ids.has(question.id), `Duplicate question ID in ${id}`);
+      ids.add(question.id);
+      assert.equal(question.options.length, 4, `Question in ${id} must have four options`);
+      assert.equal(new Set(question.options.map(option => option.trim().toLowerCase())).size, 4,
+        `Question in ${id} has duplicate options`);
+      assert.ok(question.options.includes(question.answer), `Invalid answer in ${id}`);
+      assert.ok(question.explanation?.trim(), `Missing worked explanation in ${id}`);
+      assert.equal(question.provenance, "original_authoring");
+    }
+  }
+
   await runCustomStoreTests();
 }
