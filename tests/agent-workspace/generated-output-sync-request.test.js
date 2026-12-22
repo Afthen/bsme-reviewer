@@ -295,7 +295,7 @@ test("generated-output promotions serialize per issue without blocking independe
     process.env.TRUSTED_SYNC_WORKFLOW_PATH || path.join(process.cwd(), ".github/workflows/sync-generated-outputs.yml"),
     "utf8"
   );
-  assert.match(workflow, /^  group: generated-output-sync-\$\\{\\{ github\\.event\\.issue\\.number \\}\\}$/m);
+  assert.match(workflow, /^  group: generated-output-sync-\$\{\{ github\.event\.issue\.number \}\}$/m);
   assert.match(workflow, /^  cancel-in-progress: false$/m);
 });
 
