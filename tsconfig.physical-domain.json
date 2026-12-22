@@ -131,6 +131,7 @@
     "src/core/engineering_theory.ts",
     "src/curriculum/mesl/algebra.ts",
     "src/curriculum/mesl/trigonometry.ts",
+    "src/curriculum/mesl/geometry.ts",
     "src/core/engineering_theory_solver.ts",
     "src/core/topic_connections.ts",
     "tests/types/topic-connections.contract.ts",

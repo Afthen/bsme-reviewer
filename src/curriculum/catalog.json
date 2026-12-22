@@ -1356,38 +1356,40 @@
               "id": "plane-geometry",
               "title": "Plane geometry",
               "topics": [
-                "Lines, angles, polygons, similarity, and congruence",
-                "Circles, chords, tangents, sectors, and arcs"
+                "Pythagorean theorem",
+                "Circle geometry and area"
               ],
               "learningOutcomes": [
-                "Use geometric constraints to determine dimensions",
-                "Apply similarity and circle relations consistently"
+                "Use right-triangle relations with explicit side roles",
+                "Calculate circle area with dimensional consistency"
               ],
               "assessmentPatterns": [
-                "Diagram-based MCQ",
-                "Geometry word problem"
+                "Pythagorean relation MCQ",
+                "Circle-area numerical MCQ"
               ],
               "referenceIds": [
-                "euclid-first-six-books"
+                "euclid-first-six-books",
+                "openstax-prealgebra-2e"
               ]
             },
             {
               "id": "measurement-spatial",
               "title": "Measurement and spatial geometry",
               "topics": [
-                "Area, surface area, and volume of composite solids",
-                "3D coordinates, sections, projections, and spatial relationships"
+                "Rectangular-prism volume",
+                "Cylinder, cone, and sphere volume",
+                "Length, area, and volume unit semantics"
               ],
               "learningOutcomes": [
-                "Compute geometric measures from dimensions",
-                "Translate physical shapes into defensible idealizations"
+                "Select the correct solid-volume relation",
+                "Preserve cubic units through geometric calculations"
               ],
               "assessmentPatterns": [
-                "Composite-volume numerical MCQ",
-                "Spatial reasoning scenario"
+                "Solid-volume numerical MCQ",
+                "Geometry model-selection MCQ"
               ],
               "referenceIds": [
-                "openstax-precalculus-2e"
+                "openstax-prealgebra-2e"
               ]
             }
           ],
@@ -1447,16 +1449,17 @@
               "id": "coordinates-lines",
               "title": "Coordinates and lines",
               "topics": [
-                "Cartesian coordinates, distance, midpoint, slope",
-                "Line equations, intersections, and angles"
+                "Cartesian point coordinates",
+                "Distance between points",
+                "Slope and slope-intercept line equation"
               ],
               "learningOutcomes": [
-                "Translate geometric conditions into coordinate equations",
-                "Solve line and plane relationships analytically"
+                "Calculate coordinate distance and slope",
+                "Interpret slope and intercept in a line model"
               ],
               "assessmentPatterns": [
-                "Coordinate interpretation MCQ",
-                "Line-intersection numerical item"
+                "Coordinate-distance numerical MCQ",
+                "Line-relation MCQ"
               ],
               "referenceIds": [
                 "openstax-precalculus-2e"
@@ -1466,16 +1469,16 @@
               "id": "conics-3d",
               "title": "Conics and 3D analytic geometry",
               "topics": [
-                "Circles, parabolas, ellipses, hyperbolas",
-                "Vectors, planes, lines, distances, and coordinate transformations"
+                "Standard circle equation",
+                "Parabola, ellipse, and hyperbola equations"
               ],
               "learningOutcomes": [
-                "Identify conics from standard forms and parameters",
-                "Use vector/coordinate methods to solve spatial geometry"
+                "Identify standard conic forms",
+                "Interpret center, radius, focal parameter, and semi-axes"
               ],
               "assessmentPatterns": [
-                "Conic classification MCQ",
-                "3D vector problem"
+                "Conic-identification MCQ",
+                "Conic-parameter interpretation MCQ"
               ],
               "referenceIds": [
                 "openstax-precalculus-2e"
@@ -2179,6 +2182,18 @@
           "resourceType": "public-domain-text",
           "url": "https://www.gutenberg.org/ebooks/21076",
           "scope": "Classical Euclidean plane geometry; this edition covers Books I–VI and is not a complete solid-geometry reference.",
+          "authorityStatus": "recommended-study-resource-not-official-requirement"
+        },
+        {
+          "id": "openstax-prealgebra-2e",
+          "title": "Prealgebra 2e",
+          "authors": [
+            "OpenStax contributing authors"
+          ],
+          "publisher": "OpenStax",
+          "resourceType": "open-textbook",
+          "url": "https://openstax.org/details/books/prealgebra-2e",
+          "scope": "Foundational plane and solid geometry, circle area, and volume of rectangular solids, cylinders, cones, and spheres.",
           "authorityStatus": "recommended-study-resource-not-official-requirement"
         }
       ]

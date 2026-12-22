@@ -122,6 +122,16 @@ The typed fact layer now also covers the Plane Trigonometry and Spherical Trigon
 - The plane models cite OpenStax *Precalculus 2e*; spherical models cite Todhunter's public-domain *Spherical Trigonometry*.
 - These are **knowledge-backed**, not yet assessment-backed: the current shared assessment strategy does not yet generate trigonometric relation questions. Do not count them as validated question coverage until deterministic assessment/oracle strategies and learner journeys exist.
 
+### MESL plane/solid geometry and analytic geometry knowledge status
+
+The typed fact layer now covers the Plane and Solid Geometry and Analytic Geometry foundations:
+
+- Plane/solid geometry: Pythagorean theorem, circle area, and volume relations for rectangular prisms, cylinders, cones, and spheres.
+- Analytic geometry: Cartesian distance, slope, slope-intercept lines, and standard circle, parabola, ellipse, and hyperbola equations.
+- The models retain length in metres, area in square metres, volume in cubic metres, and dimensionless slope as separate semantics. Domain assumptions and positive dimensions are explicit.
+- Provenance: Euclid's *Elements*, OpenStax *Prealgebra 2e* section 9.6, and OpenStax *Precalculus 2e*.
+- These models are knowledge-backed but not yet assessment-backed; deterministic geometry question generation and independent numerical oracles remain open.
+
 ### MESL mathematics study references
 
 The MESL foundation outline now links to recommended learning resources at module level. These are **study references**, not CHED curriculum authorities, PRC examination requirements, or evidence that a module is fully authored.

@@ -270,7 +270,8 @@
         "src/core/spatial_geometry.js",
         "src/core/spatial_component_factory.js",
         "src/curriculum/mesl/algebra.js",
-        "src/curriculum/mesl/trigonometry.js"
+        "src/curriculum/mesl/trigonometry.js",
+        "src/curriculum/mesl/geometry.js"
       ],
       "writePaths": [
         "src",
@@ -505,7 +506,8 @@
         "src/core/spatial_geometry.js",
         "src/core/spatial_component_factory.js",
         "src/curriculum/mesl/algebra.js",
-        "src/curriculum/mesl/trigonometry.js"
+        "src/curriculum/mesl/trigonometry.js",
+        "src/curriculum/mesl/geometry.js"
       ],
       "writePaths": [
         "src",
