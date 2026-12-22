@@ -1,0 +1,122 @@
+{
+  "id": "mcq_mele_project_feasibility_01",
+  "title": "Power Project Feasibility and Economics",
+  "subject": "MELE — Power Plant Engineering",
+  "category": "Project Feasibility",
+  "source": {
+    "kind": "original_authoring",
+    "references": [
+      "Power Plant Engineering: standard plant operation and performance principles",
+      "Engineering Economy: standard feasibility and cash-flow methods",
+      "Fluid Mechanics: standard pipe-flow and hydraulic principles",
+      "Power Plant Engineering: standard load and dispatch terminology"
+    ],
+    "notes": "Newly authored assessment items; references ground subject scope and principles, not verbatim exam questions."
+  },
+  "questions": [
+    {
+      "id": 1,
+      "q": "A project's net present value is:",
+      "options": [
+        "Present worth of benefits minus present worth of costs",
+        "Annual revenue divided by fuel use",
+        "Initial cost plus undiscounted revenue",
+        "Salvage value only"
+      ],
+      "answer": "Present worth of benefits minus present worth of costs",
+      "explanation": "NPV discounts all relevant cash flows to a common base date and subtracts the present worth of costs from benefits.",
+      "provenance": "original_authoring"
+    },
+    {
+      "id": 2,
+      "q": "A positive NPV at the specified MARR generally indicates that a project:",
+      "options": [
+        "Meets the return requirement under the modeled assumptions",
+        "Has zero risk",
+        "Has no operating cost",
+        "Must be selected regardless of constraints"
+      ],
+      "answer": "Meets the return requirement under the modeled assumptions",
+      "explanation": "Positive NPV means the project exceeds the minimum attractive rate of return in the stated cash-flow model.",
+      "provenance": "original_authoring"
+    },
+    {
+      "id": 3,
+      "q": "A sensitivity analysis is used to determine:",
+      "options": [
+        "How results change when uncertain input assumptions vary",
+        "The exact future value of every input",
+        "Whether units can be ignored",
+        "The physical dimensions of a turbine"
+      ],
+      "answer": "How results change when uncertain input assumptions vary",
+      "explanation": "Sensitivity analysis tests how outcomes such as NPV respond to changes in fuel price, demand, capital cost or efficiency.",
+      "provenance": "original_authoring"
+    },
+    {
+      "id": 4,
+      "q": "The capacity factor of a power plant is:",
+      "options": [
+        "Actual energy generated divided by energy possible at rated output over the period",
+        "Rated output divided by fuel cost",
+        "Operating hours divided by maintenance hours",
+        "Peak demand divided by average demand"
+      ],
+      "answer": "Actual energy generated divided by energy possible at rated output over the period",
+      "explanation": "Capacity factor compares actual generation with the energy that would be produced continuously at rated capacity.",
+      "provenance": "original_authoring"
+    },
+    {
+      "id": 5,
+      "q": "A levelized cost of electricity calculation generally annualizes:",
+      "options": [
+        "Capital, operation, maintenance and fuel costs over lifetime generation",
+        "Only initial capital cost",
+        "Only labor cost",
+        "Only emissions cost"
+      ],
+      "answer": "Capital, operation, maintenance and fuel costs over lifetime generation",
+      "explanation": "LCOE relates discounted or annualized lifetime costs to lifetime electricity output; the precise convention must be stated.",
+      "provenance": "original_authoring"
+    },
+    {
+      "id": 6,
+      "q": "If fuel price rises while plant efficiency and output remain fixed, variable generation cost generally:",
+      "options": [
+        "Increases",
+        "Decreases",
+        "Remains zero",
+        "Becomes independent of heat rate"
+      ],
+      "answer": "Increases",
+      "explanation": "Fuel cost per unit electricity is proportional to fuel price and heat rate, so higher fuel price raises variable cost.",
+      "provenance": "original_authoring"
+    },
+    {
+      "id": 7,
+      "q": "A contingency allowance in a project estimate is intended to:",
+      "options": [
+        "Cover identified uncertainty and estimating risk within the defined scope",
+        "Replace all engineering design",
+        "Guarantee a profit",
+        "Hide omitted scope"
+      ],
+      "answer": "Cover identified uncertainty and estimating risk within the defined scope",
+      "explanation": "Contingency is a risk allowance for uncertainty in the estimate; it should not be used to conceal known scope omissions.",
+      "provenance": "original_authoring"
+    },
+    {
+      "id": 8,
+      "q": "The simple payback period ignores:",
+      "options": [
+        "Time value of money and cash flows after payback",
+        "Initial investment",
+        "Annual net cash flow",
+        "The number of years to recover cost"
+      ],
+      "answer": "Time value of money and cash flows after payback",
+      "explanation": "Simple payback is an undiscounted recovery-time metric and does not measure later cash flows or the time value of money.",
+      "provenance": "original_authoring"
+    }
+  ]
+}

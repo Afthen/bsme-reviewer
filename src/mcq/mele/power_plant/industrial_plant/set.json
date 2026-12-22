@@ -1,0 +1,122 @@
+{
+  "id": "mcq_mele_industrial_plant_01",
+  "title": "Industrial Plant Engineering and Maintenance",
+  "subject": "MELE — Power Plant Engineering",
+  "category": "Industrial Plant Engineering",
+  "source": {
+    "kind": "original_authoring",
+    "references": [
+      "Power Plant Engineering: standard plant operation and performance principles",
+      "Engineering Economy: standard feasibility and cash-flow methods",
+      "Fluid Mechanics: standard pipe-flow and hydraulic principles",
+      "Power Plant Engineering: standard load and dispatch terminology"
+    ],
+    "notes": "Newly authored assessment items; references ground subject scope and principles, not verbatim exam questions."
+  },
+  "questions": [
+    {
+      "id": 1,
+      "q": "The primary purpose of a plant layout is to:",
+      "options": [
+        "Arrange facilities to support safe and efficient flow of people, materials and work",
+        "Maximize travel distance",
+        "Eliminate all maintenance access",
+        "Place every machine against an exterior wall"
+      ],
+      "answer": "Arrange facilities to support safe and efficient flow of people, materials and work",
+      "explanation": "A good layout balances process flow, handling, safety, supervision, utilities and future flexibility.",
+      "provenance": "original_authoring"
+    },
+    {
+      "id": 2,
+      "q": "A preventive maintenance program is primarily intended to:",
+      "options": [
+        "Reduce failure likelihood through planned inspection and servicing",
+        "Repair only after catastrophic failure",
+        "Eliminate the need for operators",
+        "Increase unplanned downtime"
+      ],
+      "answer": "Reduce failure likelihood through planned inspection and servicing",
+      "explanation": "Preventive maintenance is scheduled by time or usage to reduce deterioration-related failures.",
+      "provenance": "original_authoring"
+    },
+    {
+      "id": 3,
+      "q": "For a critical pump, a condition-monitoring indicator of developing bearing damage is:",
+      "options": [
+        "A sustained change in vibration spectrum",
+        "Paint color",
+        "Ambient room lighting",
+        "Pipe label font"
+      ],
+      "answer": "A sustained change in vibration spectrum",
+      "explanation": "Bearing defects often produce characteristic vibration components; trend analysis helps identify degradation.",
+      "provenance": "original_authoring"
+    },
+    {
+      "id": 4,
+      "q": "A plant's availability is commonly defined as:",
+      "options": [
+        "Uptime divided by total required time",
+        "Downtime divided by uptime",
+        "Output divided by fuel input",
+        "Maintenance cost divided by capital cost"
+      ],
+      "answer": "Uptime divided by total required time",
+      "explanation": "Availability measures the fraction of required time that equipment is capable of operating.",
+      "provenance": "original_authoring"
+    },
+    {
+      "id": 5,
+      "q": "A bottleneck in a production system is the operation that:",
+      "options": [
+        "Limits the throughput of the overall system",
+        "Has the lowest purchase price",
+        "Uses the least floor area",
+        "Has the newest equipment"
+      ],
+      "answer": "Limits the throughput of the overall system",
+      "explanation": "The slowest capacity-constrained stage limits system throughput unless flow or capacity is changed.",
+      "provenance": "original_authoring"
+    },
+    {
+      "id": 6,
+      "q": "A lockout/tagout procedure is used to:",
+      "options": [
+        "Isolate hazardous energy before servicing",
+        "Increase machine speed",
+        "Verify product dimensions",
+        "Lubricate a running shaft"
+      ],
+      "answer": "Isolate hazardous energy before servicing",
+      "explanation": "Energy isolation prevents unexpected startup or release of stored electrical, mechanical, hydraulic, pneumatic or thermal energy.",
+      "provenance": "original_authoring"
+    },
+    {
+      "id": 7,
+      "q": "A reliability block diagram with two independent components in series has system reliability:",
+      "options": [
+        "R₁R₂",
+        "R₁+R₂",
+        "1−R₁R₂",
+        "R₁/R₂"
+      ],
+      "answer": "R₁R₂",
+      "explanation": "For a series system, both components must function; with independence, system reliability is the product.",
+      "provenance": "original_authoring"
+    },
+    {
+      "id": 8,
+      "q": "A planned shutdown is commonly scheduled to:",
+      "options": [
+        "Perform major inspection and maintenance while controlling production impact",
+        "Increase emergency failure frequency",
+        "Avoid all inspection work",
+        "Keep equipment operating beyond safe limits"
+      ],
+      "answer": "Perform major inspection and maintenance while controlling production impact",
+      "explanation": "A planned outage coordinates work scope, resources, spares, isolation and restart to reduce lifecycle risk.",
+      "provenance": "original_authoring"
+    }
+  ]
+}

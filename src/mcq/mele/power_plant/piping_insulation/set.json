@@ -1,0 +1,122 @@
+{
+  "id": "mcq_mele_piping_insulation_01",
+  "title": "Power Plant Piping and Insulation",
+  "subject": "MELE — Power Plant Engineering",
+  "category": "Piping and Insulation",
+  "source": {
+    "kind": "original_authoring",
+    "references": [
+      "Power Plant Engineering: standard plant operation and performance principles",
+      "Engineering Economy: standard feasibility and cash-flow methods",
+      "Fluid Mechanics: standard pipe-flow and hydraulic principles",
+      "Power Plant Engineering: standard load and dispatch terminology"
+    ],
+    "notes": "Newly authored assessment items; references ground subject scope and principles, not verbatim exam questions."
+  },
+  "questions": [
+    {
+      "id": 1,
+      "q": "For steady incompressible flow in a pipe, continuity requires:",
+      "options": [
+        "A₁V₁=A₂V₂",
+        "P₁V₁=P₂V₂",
+        "A₁/A₂=V₁/V₂",
+        "V₁+V₂=0"
+      ],
+      "answer": "A₁V₁=A₂V₂",
+      "explanation": "Conservation of mass for constant density gives constant volumetric flow rate Q=AV.",
+      "provenance": "original_authoring"
+    },
+    {
+      "id": 2,
+      "q": "For fully developed laminar flow in a circular pipe, the Darcy friction factor is:",
+      "options": [
+        "64/Re",
+        "0.316/Re^0.25",
+        "Re/64",
+        "64Re"
+      ],
+      "answer": "64/Re",
+      "explanation": "For laminar flow in a circular pipe, the Darcy friction factor is exactly 64/Re under the usual definition.",
+      "provenance": "original_authoring"
+    },
+    {
+      "id": 3,
+      "q": "The major head loss in a straight pipe using Darcy–Weisbach is:",
+      "options": [
+        "f(L/D)(V²/2g)",
+        "(D/L)(V²/2g)",
+        "f(D/L)(2g/V²)",
+        "LV/D"
+      ],
+      "answer": "f(L/D)(V²/2g)",
+      "explanation": "Darcy–Weisbach head loss is proportional to friction factor, length-to-diameter ratio and velocity head.",
+      "provenance": "original_authoring"
+    },
+    {
+      "id": 4,
+      "q": "Thermal expansion loops in hot piping are provided primarily to:",
+      "options": [
+        "Accommodate thermal movement and limit excessive stress",
+        "Increase fluid density",
+        "Prevent all pressure drop",
+        "Reduce pipe wall thickness"
+      ],
+      "answer": "Accommodate thermal movement and limit excessive stress",
+      "explanation": "Flexible routing or expansion devices accommodate temperature-driven length change and reduce loads on anchors and equipment.",
+      "provenance": "original_authoring"
+    },
+    {
+      "id": 5,
+      "q": "Insulation on a hot pipe primarily reduces:",
+      "options": [
+        "Heat loss to the surroundings",
+        "Fluid mass flow",
+        "Pipe internal pressure",
+        "Pump rotational speed"
+      ],
+      "answer": "Heat loss to the surroundings",
+      "explanation": "Thermal insulation increases thermal resistance between the hot fluid and ambient surroundings.",
+      "provenance": "original_authoring"
+    },
+    {
+      "id": 6,
+      "q": "A pressure-relief valve is installed to:",
+      "options": [
+        "Limit system pressure by discharging when set conditions are reached",
+        "Increase normal operating pressure without limit",
+        "Measure flow rate only",
+        "Remove dissolved oxygen"
+      ],
+      "answer": "Limit system pressure by discharging when set conditions are reached",
+      "explanation": "A relief device protects equipment from overpressure by opening at its set pressure under specified capacity and service conditions.",
+      "provenance": "original_authoring"
+    },
+    {
+      "id": 7,
+      "q": "Cavitation in a pump can occur when local pressure falls below:",
+      "options": [
+        "The liquid vapour pressure",
+        "Atmospheric pressure in every case",
+        "The discharge pressure",
+        "The pipe material yield stress"
+      ],
+      "answer": "The liquid vapour pressure",
+      "explanation": "When local static pressure falls below vapour pressure, vapour cavities form and can collapse as pressure recovers.",
+      "provenance": "original_authoring"
+    },
+    {
+      "id": 8,
+      "q": "A pipe support that allows axial movement while carrying vertical load is commonly a:",
+      "options": [
+        "Sliding support",
+        "Rigid anchor",
+        "Blind flange",
+        "Check valve"
+      ],
+      "answer": "Sliding support",
+      "explanation": "A sliding support carries vertical load while permitting thermal axial movement; anchors intentionally restrain movement.",
+      "provenance": "original_authoring"
+    }
+  ]
+}

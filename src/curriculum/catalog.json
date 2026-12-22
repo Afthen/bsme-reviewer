@@ -2534,6 +2534,46 @@
           "prc-mathematics-economics-basic-sciences"
         ],
         "classification": "repository-mcq-bank"
+      },
+      {
+        "contentId": "mcq_mele_industrial_plant_01",
+        "title": "Industrial Plant Engineering and Maintenance",
+        "primaryCourseId": "industrial-plant-engineering",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-mcq-bank"
+      },
+      {
+        "contentId": "mcq_mele_project_feasibility_01",
+        "title": "Power Project Feasibility and Economics",
+        "primaryCourseId": "me-project-study-2",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-mcq-bank"
+      },
+      {
+        "contentId": "mcq_mele_piping_insulation_01",
+        "title": "Power Plant Piping and Insulation",
+        "primaryCourseId": "fluid-mechanics",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-mcq-bank"
+      },
+      {
+        "contentId": "mcq_mele_variable_loads_01",
+        "title": "Power Plant Variable Loads and Performance",
+        "primaryCourseId": "power-plant-design-renewable-energy",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-mcq-bank"
       }
     ]
   },

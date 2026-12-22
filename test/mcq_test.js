@@ -592,5 +592,29 @@ export async function runMcqTests() {
     writeMcqMasteryStore(current);
   }
 
+
+  // Original MELE Power Plant competency-gap banks.
+  const melePowerPlantBanks = [
+    "mcq_mele_industrial_plant_01",
+    "mcq_mele_project_feasibility_01",
+    "mcq_mele_piping_insulation_01",
+    "mcq_mele_variable_loads_01"
+  ];
+  for (const id of melePowerPlantBanks) {
+    const bank = await loadMcqSet(id);
+    assert.ok(bank, `Missing MELE Power Plant bank: ${id}`);
+    assert.equal(bank.questions.length, 8);
+    const ids = new Set();
+    for (const question of bank.questions) {
+      assert.ok(!ids.has(question.id), `Duplicate question ID in ${id}`);
+      ids.add(question.id);
+      assert.equal(question.options.length, 4);
+      assert.equal(new Set(question.options.map(option => option.trim().toLowerCase())).size, 4);
+      assert.ok(question.options.includes(question.answer));
+      assert.ok(question.explanation?.trim());
+      assert.equal(question.provenance, "original_authoring");
+    }
+  }
+
   await runCustomStoreTests();
 }

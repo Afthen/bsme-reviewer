@@ -1,0 +1,122 @@
+{
+  "id": "mcq_mele_variable_loads_01",
+  "title": "Power Plant Variable Loads and Performance",
+  "subject": "MELE — Power Plant Engineering",
+  "category": "Variable Loads",
+  "source": {
+    "kind": "original_authoring",
+    "references": [
+      "Power Plant Engineering: standard plant operation and performance principles",
+      "Engineering Economy: standard feasibility and cash-flow methods",
+      "Fluid Mechanics: standard pipe-flow and hydraulic principles",
+      "Power Plant Engineering: standard load and dispatch terminology"
+    ],
+    "notes": "Newly authored assessment items; references ground subject scope and principles, not verbatim exam questions."
+  },
+  "questions": [
+    {
+      "id": 1,
+      "q": "A plant load factor is the ratio of:",
+      "options": [
+        "Average load to peak load over the same period",
+        "Peak load to installed capacity",
+        "Fuel input to heat rejected",
+        "Operating hours to calendar days"
+      ],
+      "answer": "Average load to peak load over the same period",
+      "explanation": "Load factor is average demand divided by maximum demand during the period.",
+      "provenance": "original_authoring"
+    },
+    {
+      "id": 2,
+      "q": "A load-duration curve is formed by arranging load values in:",
+      "options": [
+        "Descending order of magnitude",
+        "Chronological order only",
+        "Ascending order of fuel price",
+        "Order of generator age"
+      ],
+      "answer": "Descending order of magnitude",
+      "explanation": "A load-duration curve sorts demand from highest to lowest and shows the duration for which each load is equalled or exceeded.",
+      "provenance": "original_authoring"
+    },
+    {
+      "id": 3,
+      "q": "If a generator's output is reduced while its fixed losses remain nearly constant, its efficiency often:",
+      "options": [
+        "Decreases at sufficiently low load",
+        "Must increase linearly",
+        "Remains exactly constant",
+        "Becomes 100%"
+      ],
+      "answer": "Decreases at sufficiently low load",
+      "explanation": "Fixed losses become a larger fraction of output at part load, often reducing efficiency; actual behavior depends on the machine.",
+      "provenance": "original_authoring"
+    },
+    {
+      "id": 4,
+      "q": "The heat rate of a power plant is:",
+      "options": [
+        "Fuel energy input per unit electrical energy output",
+        "Electrical output per unit fuel mass only",
+        "Cooling-water flow per unit output",
+        "Stack temperature divided by pressure"
+      ],
+      "answer": "Fuel energy input per unit electrical energy output",
+      "explanation": "Heat rate is the inverse of thermal efficiency on a consistent energy basis, commonly expressed in kJ/kWh.",
+      "provenance": "original_authoring"
+    },
+    {
+      "id": 5,
+      "q": "A spinning reserve is:",
+      "options": [
+        "Synchronized capacity available to increase output promptly",
+        "Energy stored only in the fuel tank",
+        "A unit already disconnected from the grid",
+        "The annual average load"
+      ],
+      "answer": "Synchronized capacity available to increase output promptly",
+      "explanation": "Spinning reserve is online generation headroom that can respond to contingencies or load changes.",
+      "provenance": "original_authoring"
+    },
+    {
+      "id": 6,
+      "q": "For a plant with 40 MW average load and 50 MW peak load, the load factor is:",
+      "options": [
+        "0.80",
+        "1.25",
+        "0.20",
+        "90"
+      ],
+      "answer": "0.80",
+      "explanation": "Load factor=average/peak=40/50=0.80 or 80%.",
+      "provenance": "original_authoring"
+    },
+    {
+      "id": 7,
+      "q": "A two-part electricity tariff commonly includes:",
+      "options": [
+        "Demand and energy charges",
+        "Only a fixed tax",
+        "Only power factor",
+        "Only installed transformer mass"
+      ],
+      "answer": "Demand and energy charges",
+      "explanation": "A two-part tariff typically charges for maximum demand (kW or kVA) and energy consumed (kWh), subject to tariff design.",
+      "provenance": "original_authoring"
+    },
+    {
+      "id": 8,
+      "q": "When dispatching units to meet demand economically, operators generally consider:",
+      "options": [
+        "Incremental operating cost subject to operating and network constraints",
+        "Only the age of each generator",
+        "Only the colour of the generator",
+        "Ignoring ramp limits and minimum stable load"
+      ],
+      "answer": "Incremental operating cost subject to operating and network constraints",
+      "explanation": "Economic dispatch allocates output to minimize total operating cost while respecting unit, reserve and network constraints.",
+      "provenance": "original_authoring"
+    }
+  ]
+}
