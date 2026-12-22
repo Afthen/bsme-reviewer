@@ -202,7 +202,7 @@ jobs:
             # triggers it. Waiting here avoids duplicate dispatches and cross-event
             # concurrency cancellation.
             for attempt in $(seq 1 30); do
-              run_id="$(gh run list --workflow "$workflow" --branch "$TARGET_BRANCH" --limit 20 --json databaseId,headSha,event,status,conclusion,createdAt --jq --arg sha "$PROMOTED_HEAD_SHA" 'map(select(.headSha == $sha and .event == "pull_request" and .conclusion != "cancelled" and .conclusion != "action_required")) | sort_by(.createdAt) | last.databaseId // empty')"
+              run_id="$(gh run list --workflow "$workflow" --branch "$TARGET_BRANCH" --limit 20 --json databaseId,headSha,event,status,conclusion,createdAt | jq -r --arg sha "$PROMOTED_HEAD_SHA" 'map(select(.headSha == $sha and .event == "pull_request" and .conclusion != "cancelled" and .conclusion != "action_required")) | sort_by(.createdAt) | last.databaseId // empty')"
               if [[ -n "$run_id" ]]; then break; fi
               sleep 2
             done
@@ -210,7 +210,7 @@ jobs:
             # Standalone generated-output promotions without an open PR still
             # receive full verification through workflow_dispatch.
             if [[ -z "$run_id" ]]; then
-              run_id="$(gh run list --workflow "$workflow" --branch "$TARGET_BRANCH" --limit 20 --json databaseId,headSha,event,status,conclusion,createdAt --jq --arg sha "$PROMOTED_HEAD_SHA" 'map(select(.headSha == $sha and .event == "workflow_dispatch" and .conclusion != "cancelled" and .conclusion != "action_required")) | sort_by(.createdAt) | last.databaseId // empty')"
+              run_id="$(gh run list --workflow "$workflow" --branch "$TARGET_BRANCH" --limit 20 --json databaseId,headSha,event,status,conclusion,createdAt | jq -r --arg sha "$PROMOTED_HEAD_SHA" 'map(select(.headSha == $sha and .event == "workflow_dispatch" and .conclusion != "cancelled" and .conclusion != "action_required")) | sort_by(.createdAt) | last.databaseId // empty')"
             fi
 
             if [[ -z "$run_id" ]]; then
