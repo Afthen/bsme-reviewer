@@ -141,6 +141,12 @@ test("request parser rejects unknown fields, malformed SHAs, and untrusted outpu
   assert.throws(() => validator.parseGeneratedOutputRequest(body({ ...base, arbitrary: true }), tasks), /Unsupported/);
 });
 
+test("core proportionality templates belong to the trusted emitting project", () => {
+  const config = JSON.parse(fs.readFileSync(path.join(process.cwd(), "tsconfig.physical-domain.json"), "utf8"));
+  assert.ok(config.include.includes("src/core/proportionality.ts"));
+  assert.ok(config.include.includes("src/topics/**/*.ts"));
+});
+
 test("source validation requires an existing source included in an emitting TypeScript project", () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "generated-sync-"));
   try {

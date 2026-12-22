@@ -133,6 +133,7 @@
     "tests/types/topic-connections.contract.ts",
     "src/core/problem_selection.ts",
     "tests/types/problem-selection.contract.ts",
-    "src/topics/**/*.ts"
+    "src/topics/**/*.ts",
+    "src/core/proportionality.ts"
   ]
 }
