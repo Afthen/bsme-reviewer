@@ -951,48 +951,6 @@ export function generateProblem(topic: TopicRecord, getMastery: MasteryResolver 
   throw lastError || new Error(`Failed to generate valid problem after ${MAX_DRAW_ATTEMPTS} draws (${topic.id})`);
 }
 
-/**
- * Recompute a topic's dependent state from its declared sampled parameters and
- * an explicit set of shared boundary inputs. This is used by cross-topic
- * composition; stale derived values from the original independent draw are
- * never treated as givens.
- */
-export function recomputeTopicSystemFromGivens(
-  topic: TopicRecord,
-  system: MutableSystem,
-  givens: readonly string[]
-): MutableSystem {
-  if (!topic || !system || !Array.isArray(givens) || givens.length === 0) {
-    throw new TypeError("Topic-state recomposition requires a topic, system state, and explicit givens.");
-  }
-  const varsDb = topic.varsDb || {};
-  const equations = topic.solverRelations || topic.equations || [];
-  const relations = getSolverRelations(equations, varsDb) as unknown as RelationRecord[];
-  if (!relations.length) {
-    throw new TypeError(`Topic [${topic.id}] has no admitted relations for state recomposition.`);
-  }
-  const steps = solveDAG(givens, system, relations, varsDb, () => 0) as MutableStep[];
-  if (!steps.length) {
-    throw new TypeError(`Topic [${topic.id}] cannot recompute any dependent state from the supplied boundary givens.`);
-  }
-  const finalStep = steps[steps.length - 1];
-  if (!finalStep) throw new TypeError(`Topic [${topic.id}] produced no terminal recomposition step.`);
-  const path: GraphPath = {
-    goalVar: finalStep.targetVar,
-    givens: [...givens],
-    distractors: [],
-    targetEqId: finalStep.eqId || finalStep.id || "",
-    hopDistance: Math.max(0, steps.length - 1)
-  };
-  const recomputed = recomputeSolutionState(system, path, steps, relations, varsDb, () => 0);
-  if (!recomputed.ok) {
-    throw new TypeError(recomputed.invalidReason || `Topic [${topic.id}] rejected the recomposed boundary state.`);
-  }
-  validatePhysicalState(recomputed.S_truth, varsDb);
-  validateTopicConstraints(recomputed.S_truth, topic, varsDb);
-  return recomputed.S_truth;
-}
-
 export function projectSolutionPathForStatement(solution: readonly SolutionStep[] = []): readonly SelectedPathStep[] {
   if (!Array.isArray(solution)) {
     throw new TypeError("A statement selected-path projection requires a solution-step array.");
