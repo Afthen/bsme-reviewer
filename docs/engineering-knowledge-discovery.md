@@ -15,6 +15,21 @@ The target is open-ended extensibility: adding a valid knowledge source should e
 
 **Every accepted transformation or discovered structure must preserve the semantics of its evidence, including mathematical meaning, quantity identity, units/dimensions, assumptions, applicability conditions, constraints, and provenance.**
 
+A model theory denotes a set of admissible assignments. Let \(T=(X,D,R,C,A,P)\), where \(X\) is the set of quantity occurrences, \(D\) their typed domains, \(R\) the relations, \(C\) the constraints, \(A\) the scoped assumptions, and \(P\) the provenance. Its denotation is:
+
+\[
+\llbracket T \rrbracket_A = \{\sigma \in D^X \mid \sigma \text{ satisfies } R \land C \text{ under } A\}.
+\]
+
+This gives each operation a precise obligation:
+
+- A derived relation \(\phi\) is sound only when every admissible assignment satisfies it: \(\forall \sigma \in \llbracket T \rrbracket_A,\; \phi(\sigma)\).
+- Two theories are equivalent only when their denotations are equal under an explicit quantity mapping and the same assumptions/domains.
+- Composition with an explicit boundary condition \(B\) denotes the constrained product \(\{(\sigma_1,\sigma_2) \in \llbracket T_1 \rrbracket \times \llbracket T_2 \rrbracket \mid B(\sigma_1,\sigma_2)\}\). The boundary is an assumption/constraint, never an inferred identity.
+- Eliminating intermediate quantities is existential projection of the admissible-state set. It is not simply deleting variables from an equation; guards and domain restrictions must survive.
+- Approximate transformations must declare whether they over- or under-approximate the original set and state their error/domain conditions.
+- A structural analogy or correspondence candidate does not alter the denotation. It becomes a model relation only after a proof or explicit scoped assumption is supplied.
+
 A candidate may be mathematically derivable yet not be a valid engineering relationship in every physical context. The system must keep these claims separate:
 
 - **Syntactic similarity:** expressions or labels look alike. This is not proof of equivalence.
