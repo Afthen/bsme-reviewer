@@ -352,8 +352,8 @@ test("generated-output promotion reuses exact-head PR checks before dispatch fal
   const workflowPath = process.env.TRUSTED_SYNC_WORKFLOW_PATH || path.join(process.cwd(), ".github/workflows/sync-generated-outputs.yml");
   const workflow = fs.readFileSync(workflowPath, "utf8");
   assert.match(workflow, /^  actions: write$/m);
-  assert.match(workflow, /types: \[opened, reopened, edited\]/);
-  assert.match(workflow, /github\.event\.changes\.body != null/);
+  assert.match(workflow, /types: \[created, edited\]/);
+  assert.match(workflow, /contains\(github\.event\.comment\.body/);
   assert.match(workflow, /\.conclusion != "action_required"/);
   assert.match(workflow, /PROMOTED_HEAD_SHA:/);
   assert.match(workflow, /\.event == "pull_request"/);

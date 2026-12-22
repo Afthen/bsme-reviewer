@@ -1,13 +1,13 @@
 name: Sync Generated Outputs
 
 on:
-  issues:
-    types: [opened, reopened, edited]
+  issue_comment:
+    types: [created, edited]
 
 permissions:
   actions: write
   contents: write
-  issues: write
+  pull-requests: read
 
 concurrency:
   group: generated-output-sync-${{ github.event.issue.number }}
@@ -18,9 +18,11 @@ jobs:
     if: >-
       github.repository == 'Afthen/bsme-reviewer' &&
       github.actor == github.repository_owner &&
+      github.event.comment.user.login == github.repository_owner &&
       github.event.issue.user.login == github.repository_owner &&
-      startsWith(github.event.issue.title, '[SYNC GENERATED OUTPUTS]') &&
-      (github.event.action != 'edited' || github.event.changes.body != null)
+      github.event.issue.state == 'open' &&
+      github.event.issue.pull_request == null &&
+      contains(github.event.comment.body, '<!-- generated-output-sync:v1 -->')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -45,7 +47,7 @@ jobs:
       - name: Validate promotion request
         id: request
         env:
-          ISSUE_BODY: ${{ github.event.issue.body }}
+          ISSUE_BODY: ${{ github.event.comment.body }}
         run: |
           node --input-type=commonjs <<'NODE'
           const fs = require("node:fs");
@@ -195,7 +197,27 @@ jobs:
           PROMOTED_HEAD_SHA: ${{ steps.commit_outputs.outputs.head_sha || steps.request.outputs.expected_head_sha }}
         run: |
           set -euo pipefail
-          workflows=(tests.yml ui-quality.yml browser-performance.yml)
+          pr_json="$(gh pr list --head "$TARGET_BRANCH" --state open --json number,isDraft --jq '.[0] // empty')"
+          pr_is_draft="false"
+          if [[ -n "$pr_json" ]]; then
+            pr_is_draft="$(jq -r '.isDraft // false' <<< "$pr_json")"
+          fi
+
+          if [[ "$pr_is_draft" == "true" ]]; then
+            workflows=(tests.yml)
+            if [[ "$SOURCE_PATHS_JSON" == *"assessment_"* || "$SOURCE_PATHS_JSON" == *"assessment_adapter.ts"* ]]; then
+              test_files="test/assessment_generation_test.js"
+            else
+              test_files="test/run_test.js"
+            fi
+          elif [[ -n "$pr_json" ]]; then
+            workflows=(tests.yml ui-quality.yml browser-performance.yml)
+            test_files=""
+          else
+            workflows=(tests.yml)
+            test_files=""
+          fi
+
           for workflow in "${workflows[@]}"; do
             run_id=""
             # Prefer the PR's exact-head check; the generated-output push already
@@ -216,7 +238,7 @@ jobs:
             if [[ -z "$run_id" ]]; then
               previous_run_id="$(gh run list --workflow "$workflow" --branch "$TARGET_BRANCH" --event workflow_dispatch --limit 1 --json databaseId --jq '.[0].databaseId // 0')"
               case "$workflow" in
-                tests.yml) gh workflow run tests.yml --ref "$TARGET_BRANCH" -f test_files="" ;;
+                tests.yml) gh workflow run tests.yml --ref "$TARGET_BRANCH" -f test_files="$test_files" ;;
                 ui-quality.yml) gh workflow run ui-quality.yml --ref "$TARGET_BRANCH" ;;
                 browser-performance.yml) gh workflow run browser-performance.yml --ref "$TARGET_BRANCH" ;;
               esac
@@ -242,12 +264,3 @@ jobs:
             fi
           done
 
-      - name: Record promotion receipt
-        if: always()
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          ISSUE_NUMBER: ${{ github.event.issue.number }}
-          TARGET_BRANCH: ${{ steps.request.outputs.target_branch }}
-          JOB_STATUS: ${{ job.status }}
-        run: |
-          gh issue comment "$ISSUE_NUMBER" --body "Generated-output synchronization workflow: **$JOB_STATUS**. Target branch: **$TARGET_BRANCH**. See this workflow run for the exact generated-file diff and verification results."
