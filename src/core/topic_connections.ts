@@ -13,6 +13,9 @@ import type { GeneratedProblem } from "./problem_types.js";
 import type { MasteryLookup } from "./graph_solver.js";
 import { generateProblem } from "./problem_gen.js";
 import { renderProblemStatementComposition } from "./problem_statement.js";
+import { createEngineeringKnowledgeTheory, discoverEngineeringKnowledgeStructures } from "./engineering_theory.js";
+import type { KnowledgeDiscoveryResult, EngineeringKnowledgeTheory } from "./engineering_theory.js";
+
 import type {
   StatementBlock,
   StatementComposition,
@@ -439,4 +442,17 @@ export function generateCrossSubjectProblem(
     }
   }
   throw new CrossSubjectGenerationError(reasons.length ? reasons : ["no compatible candidate pair could be generated"]);
+}
+
+
+/**
+ * Build a discovery index over every loaded topic. Candidate correspondences
+ * are evidence-bearing hypotheses; they are never silently treated as equality.
+ */
+export function buildTopicKnowledgeDiscoveryIndex(
+  topics: readonly CrossSubjectTopic[],
+  options: { readonly maxComparisons?: number; readonly maxCandidates?: number } = {}
+): { readonly theory: EngineeringKnowledgeTheory; readonly discovery: KnowledgeDiscoveryResult } {
+  const theory = createEngineeringKnowledgeTheory(topics);
+  return Object.freeze({ theory, discovery: discoverEngineeringKnowledgeStructures(theory, options) });
 }
