@@ -170,12 +170,47 @@ export type KnowledgeConstraint =
       readonly provenance: KnowledgeProvenance;
     };
 
+export interface KnowledgeComposition {
+  readonly id: string;
+  readonly modelId: string;
+  readonly sourceModelIds: readonly string[];
+  readonly boundaryRelationIds: readonly string[];
+  readonly assumptionIds: readonly string[];
+  readonly semantics: "explicitly-constrained-product";
+  readonly provenance: KnowledgeProvenance;
+}
+
+export type BoundaryEqualityEvidence =
+  | { readonly kind: "declared-boundary"; readonly boundaryId: string }
+  | {
+      readonly kind: "problem-assumption";
+      readonly assumptionId: string;
+      readonly statement: string;
+      readonly sourceEntityId: string;
+      readonly sourceField: string;
+    };
+
+export interface BoundaryEqualityAssertion {
+  readonly id: string;
+  readonly name?: string;
+  readonly leftQuantityId: string;
+  readonly rightQuantityId: string;
+  readonly evidence: BoundaryEqualityEvidence;
+}
+
+export interface KnowledgeCompositionInput {
+  readonly id: string;
+  readonly title: string;
+  readonly assertions: readonly BoundaryEqualityAssertion[];
+}
+
 export interface EngineeringKnowledgeTheory {
   readonly version: 1;
   readonly models: readonly KnowledgeModelScope[];
   readonly quantities: readonly KnowledgeQuantityOccurrence[];
   readonly relations: readonly KnowledgeRelation[];
   readonly constraints: readonly KnowledgeConstraint[];
+  readonly compositions: readonly KnowledgeComposition[];
 }
 
 export interface CorrespondenceEvidence {
@@ -711,7 +746,8 @@ export function createEngineeringKnowledgeTheory(topics: readonly KnowledgeTopic
     models: Object.freeze(models),
     quantities: Object.freeze(quantities),
     relations: Object.freeze(relations),
-    constraints: Object.freeze(constraints)
+    constraints: Object.freeze(constraints),
+    compositions: Object.freeze([])
   });
 }
 
