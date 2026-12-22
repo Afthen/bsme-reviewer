@@ -129,6 +129,7 @@
     "tests/types/powerplant-diesel.contract.ts",
     "src/core/assessment_types.ts",
     "src/core/engineering_theory.ts",
+    "src/curriculum/mesl/algebra.ts",
     "src/core/engineering_theory_solver.ts",
     "src/core/topic_connections.ts",
     "tests/types/topic-connections.contract.ts",
