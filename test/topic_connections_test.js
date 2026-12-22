@@ -4,6 +4,7 @@ import { generateSelectedProblem } from "../src/core/problem_selection.js";
 import { loadAllTopics } from "../src/topics/index.js";
 import {
   CrossSubjectGenerationError,
+  buildTopicKnowledgeDiscoveryIndex,
   discoverCrossSubjectConnections,
   generateCrossSubjectProblem
 } from "../src/core/topic_connections.js";
@@ -173,4 +174,27 @@ test("discovers relation-backed connections across the registered topic inventor
       Object.keys(variable.relationIdsByTopic).length === 2
     )
   ));
+});
+
+
+test("topic pipeline exposes N-topic discovery structures without pair registries", () => {
+  const shaft = topic("shaft_pattern", "Machine Design", {
+    power: { name: "Power", symbol: "P", unit: "W", dimension: "Power" },
+    torque: { name: "Torque", symbol: "T", unit: "N*m", dimension: "Torque" },
+    speed: { name: "Angular speed", symbol: "omega", unit: "rad/s", dimension: "AngularVelocity" }
+  }, [{ ...relation("shaft-law", ["power", "torque", "speed"]), baseFormula: "power = torque * speed" }]);
+  const diesel = topic("diesel_pattern", "Powerplant", {
+    power: { name: "Power", symbol: "P", unit: "W", dimension: "Power" },
+    flow: { name: "Mass flow", symbol: "m_dot", unit: "kg/s", dimension: "MassFlow" },
+    enthalpy: { name: "Specific enthalpy", symbol: "h", unit: "J/kg", dimension: "SpecificEnergy" }
+  }, [{ ...relation("diesel-law", ["power", "flow", "enthalpy"]), baseFormula: "power = flow * enthalpy" }]);
+  const electric = topic("electric_pattern", "Electrical", {
+    power: { name: "Power", symbol: "P", unit: "W", dimension: "Power" },
+    voltage: { name: "Voltage", symbol: "V", unit: "V", dimension: "Voltage" },
+    current: { name: "Current", symbol: "I", unit: "A", dimension: "Current" }
+  }, [{ ...relation("electric-law", ["power", "voltage", "current"]), baseFormula: "power = voltage * current" }]);
+
+  const index = buildTopicKnowledgeDiscoveryIndex([shaft, diesel, electric]);
+  assert.equal(index.theory.models.length, 3);
+  assert.ok(index.discovery.structuralPatterns.some(pattern => pattern.modelIds.length === 3));
 });
