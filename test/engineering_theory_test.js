@@ -126,7 +126,7 @@ test("typed constraints are normalized and unknown constraint shapes are retaine
   const topic = {
     ...makeTopic("constraints", "Test", powerVars(), "power = power", ["power"]),
     constraints: [
-      { variable: "power", domain: { min: 0 } },
+      { variable: "power", positive: true },
       { terms: [{ variable: "power", coefficient: 1 }], equals: 10 },
       { left: "power", operator: ">=", right: 0 },
       { unsupportedConstraint: true }
@@ -148,4 +148,18 @@ test("discovery reports deterministic resource truncation rather than silently d
   const result = discoverEngineeringKnowledgeStructures(theory, { maxComparisons: 1 });
   assert.equal(result.diagnostics.truncated, true);
   assert.equal(result.diagnostics.maxComparisons, 1);
+});
+
+
+test("model and relation assumptions retain distinct scope and provenance", () => {
+  const base = makeTopic("assumptions", "Test", powerVars(), "power = power", ["power"]);
+  const topic = {
+    ...base,
+    assumptions: ["steady-state operation"],
+    equations: [{ ...base.equations[0], assumptions: [{ id: "ideal", kind: "idealization", statement: "losses are neglected" }] }]
+  };
+  const theory = createEngineeringKnowledgeTheory([topic]);
+  assert.equal(theory.models[0]?.assumptions[0]?.statement, "steady-state operation");
+  assert.equal(theory.relations[0]?.assumptions[0]?.statement, "losses are neglected");
+  assert.equal(theory.relations[0]?.assumptions[0]?.relationId, theory.relations[0]?.id);
 });
