@@ -993,7 +993,27 @@ export function generateCrossSubjectProblem(
     try {
       const composedTheory = buildComposedTheory(componentTopics, connection);
       const adapter = buildCrossSubjectAdapter(componentTopics, connection, composedTheory);
-      const problem = generateProblem(adapter, getMastery, options);
+      const derivedTargets = (adapter.solverRelations ?? []).filter(equation =>
+        equation.kind === "cross-model-elimination" &&
+        Array.isArray(equation.sourceTopicIds) &&
+        equation.sourceTopicIds.length >= 2
+      );
+      const maximumTopicCoverage = derivedTargets.reduce((maximum, equation) =>
+        Math.max(maximum, (equation.sourceTopicIds as readonly string[]).length), 0
+      );
+      const targetRelationIds = derivedTargets
+        .filter(equation => (equation.sourceTopicIds as readonly string[]).length === maximumTopicCoverage)
+        .map(equation => equation.id);
+      const generationOptions = targetRelationIds.length > 0
+        ? {
+            ...options,
+            generationProfile: {
+              ...(options.generationProfile ?? {}),
+              targetRelationIds
+            }
+          }
+        : options;
+      const problem = generateProblem(adapter, getMastery, generationOptions);
       const selectedIds = problem.solution.map(step => step.eqId || step.id || "");
       const adapterEquations = adapter.equations ?? [];
       const selectedDerived = selectedIds.map(id => adapterEquations.find(equation => equation.id === id))
