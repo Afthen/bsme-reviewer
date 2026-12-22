@@ -1,0 +1,122 @@
+{
+  "id": "mcq_mele_machine_design_elements_01",
+  "title": "Machine Design Elements",
+  "subject": "MELE — Machine Design, Materials and Shop Practice",
+  "category": "Machine Design",
+  "source": {
+    "kind": "original_authoring",
+    "references": [
+      "Shigley's Mechanical Engineering Design: standard machine-element design principles",
+      "Mechanics of Materials: standard stress and failure relations",
+      "Materials Science and Engineering: An Introduction: standard materials principles",
+      "Manufacturing Engineering and Technology: standard process principles"
+    ],
+    "notes": "Newly authored assessment items; references ground the subject matter and are not quoted exam questions."
+  },
+  "questions": [
+    {
+      "id": 1,
+      "q": "A solid circular shaft transmits torque T. If its diameter is doubled, its torsional section modulus increases by:",
+      "options": [
+        "8 times",
+        "4 times",
+        "2 times",
+        "16 times"
+      ],
+      "answer": "8 times",
+      "explanation": "For a solid circular shaft, polar section modulus is proportional to d³; doubling d multiplies it by 2³=8.",
+      "provenance": "original_authoring"
+    },
+    {
+      "id": 2,
+      "q": "A sunk key transmits torque primarily through:",
+      "options": [
+        "Shear and bearing pressure on its contact faces",
+        "Pure axial tension",
+        "Bending of the shaft only",
+        "Thermal expansion"
+      ],
+      "answer": "Shear and bearing pressure on its contact faces",
+      "explanation": "The key couples hub and shaft; tangential force creates shear across the key and compressive bearing pressure on its sides.",
+      "provenance": "original_authoring"
+    },
+    {
+      "id": 3,
+      "q": "The main purpose of a rolling-element bearing is to:",
+      "options": [
+        "Support relative motion with reduced friction",
+        "Increase shaft torque",
+        "Prevent all axial movement in every design",
+        "Convert rotation to reciprocation"
+      ],
+      "answer": "Support relative motion with reduced friction",
+      "explanation": "Rolling elements reduce sliding friction while supporting radial and/or axial loads according to bearing type.",
+      "provenance": "original_authoring"
+    },
+    {
+      "id": 4,
+      "q": "A helical compression spring is made from round wire. Increasing the wire diameter while holding other geometry fixed generally:",
+      "options": [
+        "Greatly increases spring stiffness",
+        "Decreases spring stiffness",
+        "Has no effect on stiffness",
+        "Makes stiffness inversely proportional to wire diameter"
+      ],
+      "answer": "Greatly increases spring stiffness",
+      "explanation": "For a close-coiled helical spring, k is proportional to d⁴/(D³N), so wire diameter has a fourth-power effect.",
+      "provenance": "original_authoring"
+    },
+    {
+      "id": 5,
+      "q": "A square-thread power screw has a lead of 4 mm and rotates 250 rpm. Its ideal axial travel rate is:",
+      "options": [
+        "1,000 mm/min",
+        "62.5 mm/min",
+        "250 mm/min",
+        "4,000 mm/min"
+      ],
+      "answer": "1,000 mm/min",
+      "explanation": "Travel per revolution equals lead; 4 mm/rev×250 rev/min=1,000 mm/min.",
+      "provenance": "original_authoring"
+    },
+    {
+      "id": 6,
+      "q": "A coupling is selected primarily to:",
+      "options": [
+        "Transmit torque between connected shafts",
+        "Increase fuel heating value",
+        "Measure shaft temperature only",
+        "Eliminate all bearing reactions"
+      ],
+      "answer": "Transmit torque between connected shafts",
+      "explanation": "Couplings join shafts to transmit power; flexible types can also accommodate limited misalignment or damp disturbances.",
+      "provenance": "original_authoring"
+    },
+    {
+      "id": 7,
+      "q": "For a spur gear pair with module m=3 mm and pinion teeth z=20, pinion pitch diameter is:",
+      "options": [
+        "60 mm",
+        "23 mm",
+        "6.67 mm",
+        "120 mm"
+      ],
+      "answer": "60 mm",
+      "explanation": "Pitch diameter d=mz=3×20=60 mm.",
+      "provenance": "original_authoring"
+    },
+    {
+      "id": 8,
+      "q": "A design factor of safety is 2 against a specified failure criterion. The allowable stress under a simple stress-based definition is:",
+      "options": [
+        "Half the corresponding failure strength",
+        "Twice the failure strength",
+        "Equal to the failure strength",
+        "Independent of failure strength"
+      ],
+      "answer": "Half the corresponding failure strength",
+      "explanation": "For a simple static check, n=criterion strength/working stress, so allowable working stress is strength/n.",
+      "provenance": "original_authoring"
+    }
+  ]
+}

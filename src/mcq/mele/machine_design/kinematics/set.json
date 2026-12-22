@@ -1,0 +1,122 @@
+{
+  "id": "mcq_mele_machine_kinematics_01",
+  "title": "Kinematics and Mechanisms",
+  "subject": "MELE — Machine Design, Materials and Shop Practice",
+  "category": "Kinematics",
+  "source": {
+    "kind": "original_authoring",
+    "references": [
+      "Shigley's Mechanical Engineering Design: standard machine-element design principles",
+      "Mechanics of Materials: standard stress and failure relations",
+      "Materials Science and Engineering: An Introduction: standard materials principles",
+      "Manufacturing Engineering and Technology: standard process principles"
+    ],
+    "notes": "Newly authored assessment items; references ground the subject matter and are not quoted exam questions."
+  },
+  "questions": [
+    {
+      "id": 1,
+      "q": "A wheel rotates at a constant 120 rpm. Its angular speed is:",
+      "options": [
+        "4π rad/s",
+        "2π rad/s",
+        "120π rad/s",
+        "π/2 rad/s"
+      ],
+      "answer": "4π rad/s",
+      "explanation": "Convert revolutions per minute to radians per second: 120×2π/60=4π rad/s.",
+      "provenance": "original_authoring"
+    },
+    {
+      "id": 2,
+      "q": "A gear with 20 teeth drives a 60-tooth gear. The driven-to-driver speed ratio in magnitude is:",
+      "options": [
+        "1/3",
+        "3",
+        "1",
+        "1/9"
+      ],
+      "answer": "1/3",
+      "explanation": "For external gears, speed is inversely proportional to tooth count: n₂/n₁=T₁/T₂=20/60=1/3.",
+      "provenance": "original_authoring"
+    },
+    {
+      "id": 3,
+      "q": "A slider-crank mechanism converts:",
+      "options": [
+        "Rotary motion to reciprocating motion",
+        "Linear motion to only rotary motion",
+        "Thermal energy to rotation",
+        "Torque to electrical current"
+      ],
+      "answer": "Rotary motion to reciprocating motion",
+      "explanation": "The crank rotates while the connecting rod drives the slider along a straight line.",
+      "provenance": "original_authoring"
+    },
+    {
+      "id": 4,
+      "q": "For a rigid body in planar motion, instantaneous centre velocity is:",
+      "options": [
+        "Zero at the instantaneous centre",
+        "Maximum at the instantaneous centre",
+        "Equal at every point",
+        "Always equal to angular velocity"
+      ],
+      "answer": "Zero at the instantaneous centre",
+      "explanation": "The instantaneous centre is the point with zero velocity at that instant, allowing other point velocities to be related by v=ωr.",
+      "provenance": "original_authoring"
+    },
+    {
+      "id": 5,
+      "q": "A belt drive has a 150 mm driver pulley at 900 rpm and a 300 mm driven pulley, neglecting slip. Driven speed is:",
+      "options": [
+        "450 rpm",
+        "1,800 rpm",
+        "900 rpm",
+        "225 rpm"
+      ],
+      "answer": "450 rpm",
+      "explanation": "Belt speed equality gives D₁n₁=D₂n₂, so n₂=150×900/300=450 rpm.",
+      "provenance": "original_authoring"
+    },
+    {
+      "id": 6,
+      "q": "A flywheel primarily reduces:",
+      "options": [
+        "Cyclic fluctuation of speed",
+        "Mean power required by the machine",
+        "Friction coefficient",
+        "Gear tooth count"
+      ],
+      "answer": "Cyclic fluctuation of speed",
+      "explanation": "A flywheel stores and releases kinetic energy to smooth cyclic differences between energy input and output.",
+      "provenance": "original_authoring"
+    },
+    {
+      "id": 7,
+      "q": "A simple gear train has an idler gear inserted between driver and driven gears. The idler changes:",
+      "options": [
+        "Direction relationship, not the overall magnitude ratio",
+        "Overall ratio magnitude only",
+        "The module of the gears",
+        "The driver torque source"
+      ],
+      "answer": "Direction relationship, not the overall magnitude ratio",
+      "explanation": "For a simple train, intermediate idlers affect rotation direction and spacing but cancel from the overall tooth-count ratio.",
+      "provenance": "original_authoring"
+    },
+    {
+      "id": 8,
+      "q": "A brake absorbs 5 kW at 1,000 rpm. The braking torque is approximately:",
+      "options": [
+        "47.7 N·m",
+        "5.0 N·m",
+        "477 N·m",
+        "9.55 N·m"
+      ],
+      "answer": "47.7 N·m",
+      "explanation": "Use P=Tω with ω=2π(1000)/60=104.72 rad/s; T=5000/104.72≈47.7 N·m.",
+      "provenance": "original_authoring"
+    }
+  ]
+}

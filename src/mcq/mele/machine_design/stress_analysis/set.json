@@ -1,0 +1,122 @@
+{
+  "id": "mcq_mele_machine_stress_analysis_01",
+  "title": "Machine Design Stress Analysis",
+  "subject": "MELE — Machine Design, Materials and Shop Practice",
+  "category": "Stress Analysis",
+  "source": {
+    "kind": "original_authoring",
+    "references": [
+      "Shigley's Mechanical Engineering Design: standard machine-element design principles",
+      "Mechanics of Materials: standard stress and failure relations",
+      "Materials Science and Engineering: An Introduction: standard materials principles",
+      "Manufacturing Engineering and Technology: standard process principles"
+    ],
+    "notes": "Newly authored assessment items; references ground the subject matter and are not quoted exam questions."
+  },
+  "questions": [
+    {
+      "id": 1,
+      "q": "A plane stress element has σx=80 MPa, σy=20 MPa and τxy=0. The maximum in-plane principal stress is:",
+      "options": [
+        "80 MPa",
+        "50 MPa",
+        "100 MPa",
+        "20 MPa"
+      ],
+      "answer": "80 MPa",
+      "explanation": "With zero shear and no coupling, the principal stresses are the normal stresses 80 MPa and 20 MPa.",
+      "provenance": "original_authoring"
+    },
+    {
+      "id": 2,
+      "q": "A member carries 30 kN axial tension over 600 mm². Average normal stress is:",
+      "options": [
+        "50 MPa",
+        "20 MPa",
+        "180 MPa",
+        "0.02 MPa"
+      ],
+      "answer": "50 MPa",
+      "explanation": "σ=P/A=30,000/600=50 N/mm²=50 MPa.",
+      "provenance": "original_authoring"
+    },
+    {
+      "id": 3,
+      "q": "For a simply supported beam with a uniformly distributed load w over span L, the maximum bending moment is:",
+      "options": [
+        "wL²/8",
+        "wL/2",
+        "wL²/2",
+        "wL/8"
+      ],
+      "answer": "wL²/8",
+      "explanation": "For a full-span UDL, reactions are wL/2 and the maximum midspan moment evaluates to wL²/8.",
+      "provenance": "original_authoring"
+    },
+    {
+      "id": 4,
+      "q": "The endurance limit of a material is used in fatigue design to characterize:",
+      "options": [
+        "Stress amplitude associated with long-life behavior under specified test conditions",
+        "Yield stress in pure compression",
+        "Elastic modulus",
+        "Thermal conductivity"
+      ],
+      "answer": "Stress amplitude associated with long-life behavior under specified test conditions",
+      "explanation": "An endurance limit is a fatigue strength measure, subject to material, surface, size, reliability and loading corrections.",
+      "provenance": "original_authoring"
+    },
+    {
+      "id": 5,
+      "q": "A stress concentration factor is defined as:",
+      "options": [
+        "Maximum local stress divided by nominal stress",
+        "Nominal stress divided by yield stress",
+        "Applied load divided by area",
+        "Alternating stress divided by mean stress"
+      ],
+      "answer": "Maximum local stress divided by nominal stress",
+      "explanation": "Geometric discontinuities amplify local stress; Kt is the elastic peak-to-nominal stress ratio.",
+      "provenance": "original_authoring"
+    },
+    {
+      "id": 6,
+      "q": "For a long slender column with pinned ends, Euler critical load is:",
+      "options": [
+        "π²EI/L²",
+        "πEI/L",
+        "EI/L²",
+        "2π²EI/L"
+      ],
+      "answer": "π²EI/L²",
+      "explanation": "Euler buckling load is π²EI/(KL)²; for pinned-pinned ends K=1.",
+      "provenance": "original_authoring"
+    },
+    {
+      "id": 7,
+      "q": "A thin-walled closed cylindrical pressure vessel has hoop stress approximately:",
+      "options": [
+        "pr/t",
+        "pr/(2t)",
+        "2pr/t",
+        "pt/r"
+      ],
+      "answer": "pr/t",
+      "explanation": "For a thin cylinder, circumferential membrane stress is pr/t, twice the longitudinal stress pr/(2t).",
+      "provenance": "original_authoring"
+    },
+    {
+      "id": 8,
+      "q": "The maximum shear stress for principal stresses σ₁=100 MPa and σ₂=−20 MPa in plane stress is:",
+      "options": [
+        "60 MPa",
+        "120 MPa",
+        "40 MPa",
+        "80 MPa"
+      ],
+      "answer": "60 MPa",
+      "explanation": "The in-plane maximum shear is (σ₁−σ₂)/2=(100−(−20))/2=60 MPa.",
+      "provenance": "original_authoring"
+    }
+  ]
+}

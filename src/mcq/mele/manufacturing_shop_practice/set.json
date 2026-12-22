@@ -1,0 +1,122 @@
+{
+  "id": "mcq_mele_shop_practice_01",
+  "title": "Manufacturing and Shop Practice",
+  "subject": "MELE — Machine Design, Materials and Shop Practice",
+  "category": "Shop Practice",
+  "source": {
+    "kind": "original_authoring",
+    "references": [
+      "Shigley's Mechanical Engineering Design: standard machine-element design principles",
+      "Mechanics of Materials: standard stress and failure relations",
+      "Materials Science and Engineering: An Introduction: standard materials principles",
+      "Manufacturing Engineering and Technology: standard process principles"
+    ],
+    "notes": "Newly authored assessment items; references ground the subject matter and are not quoted exam questions."
+  },
+  "questions": [
+    {
+      "id": 1,
+      "q": "In turning on a lathe, the workpiece primarily:",
+      "options": [
+        "Rotates while a cutting tool feeds along it",
+        "Remains stationary while the tool rotates",
+        "Moves only vertically",
+        "Is melted and poured"
+      ],
+      "answer": "Rotates while a cutting tool feeds along it",
+      "explanation": "Turning removes material from a rotating workpiece using a tool with controlled feed.",
+      "provenance": "original_authoring"
+    },
+    {
+      "id": 2,
+      "q": "The main purpose of cutting fluid in machining is to:",
+      "options": [
+        "Cool and lubricate the cutting zone and aid chip removal",
+        "Increase tool-work friction",
+        "Change the workpiece alloy",
+        "Replace the cutting tool"
+      ],
+      "answer": "Cool and lubricate the cutting zone and aid chip removal",
+      "explanation": "Cutting fluids can reduce heat and friction and help flush chips, depending on operation and material.",
+      "provenance": "original_authoring"
+    },
+    {
+      "id": 3,
+      "q": "A vernier caliper is commonly used to measure:",
+      "options": [
+        "External, internal and depth dimensions",
+        "Only surface roughness",
+        "Only temperature",
+        "Only electrical resistance"
+      ],
+      "answer": "External, internal and depth dimensions",
+      "explanation": "Different caliper features allow outside, inside and depth measurements within the instrument's range.",
+      "provenance": "original_authoring"
+    },
+    {
+      "id": 4,
+      "q": "In shielded metal arc welding, the electrode coating primarily provides:",
+      "options": [
+        "Shielding and slag-forming functions",
+        "A permanent dimensional gauge",
+        "Hydraulic pressure",
+        "A coolant flow path"
+      ],
+      "answer": "Shielding and slag-forming functions",
+      "explanation": "The flux coating generates shielding gases and slag that protect and shape the weld pool.",
+      "provenance": "original_authoring"
+    },
+    {
+      "id": 5,
+      "q": "A casting riser is provided mainly to:",
+      "options": [
+        "Feed molten metal to compensate for solidification shrinkage",
+        "Remove all dissolved gases",
+        "Increase mould hardness",
+        "Control cutting speed"
+      ],
+      "answer": "Feed molten metal to compensate for solidification shrinkage",
+      "explanation": "A riser acts as a reservoir that supplies liquid metal as the casting solidifies and contracts.",
+      "provenance": "original_authoring"
+    },
+    {
+      "id": 6,
+      "q": "The main purpose of a jig is to:",
+      "options": [
+        "Locate and hold a workpiece and guide the cutting tool",
+        "Only support the operator",
+        "Measure hardness",
+        "Heat-treat the workpiece"
+      ],
+      "answer": "Locate and hold a workpiece and guide the cutting tool",
+      "explanation": "A jig locates and clamps the work while also guiding the tool; a fixture generally locates and holds without tool guidance.",
+      "provenance": "original_authoring"
+    },
+    {
+      "id": 7,
+      "q": "A clearance fit always provides:",
+      "options": [
+        "Positive clearance between mating parts",
+        "Interference at all conditions",
+        "Zero tolerance",
+        "A press fit"
+      ],
+      "answer": "Positive clearance between mating parts",
+      "explanation": "In a clearance fit, the largest shaft is smaller than the smallest hole, leaving positive clearance.",
+      "provenance": "original_authoring"
+    },
+    {
+      "id": 8,
+      "q": "The most appropriate first response to an unexpected machine vibration is to:",
+      "options": [
+        "Stop safely and inspect the equipment and workholding",
+        "Increase feed immediately",
+        "Remove guards while running",
+        "Ignore it until the cut finishes"
+      ],
+      "answer": "Stop safely and inspect the equipment and workholding",
+      "explanation": "Unexpected vibration can indicate unsafe workholding, tool damage or machine faults; stop and isolate safely before inspection.",
+      "provenance": "original_authoring"
+    }
+  ]
+}
