@@ -32,7 +32,7 @@ export interface CrossSubjectTopic {
   readonly equations: readonly EquationEntityLike[];
   readonly solverRelations?: readonly EquationEntityLike[];
   readonly constraints?: readonly PhysicalConstraint[];
-  readonly createSystem: (options: { readonly sys: SystemMode; readonly [key: string]: unknown }) => SystemState;
+  readonly createSystem: (options: { readonly sys: SystemMode }) => SystemState;
   readonly instantiate?: unknown;
   readonly countRange?: unknown;
   readonly createSpatialModel?: unknown;
@@ -213,7 +213,7 @@ function prefixEquations(topic: CrossSubjectTopic): EquationEntityLike[] {
   }));
 }
 
-function mergeSystemStates(topics: readonly CrossSubjectTopic[], options: { readonly sys: SystemMode; readonly [key: string]: unknown }): SystemState {
+function mergeSystemStates(topics: readonly CrossSubjectTopic[], options: { readonly sys: SystemMode }): SystemState {
   const merged: SystemState = {};
   const nestedMaps = new Set(["_u", "_names", "_displayNames", "_displaySymbols"]);
   for (const topic of topics) {
@@ -324,7 +324,7 @@ function buildCrossSubjectAdapter(
     solverRelations: Object.freeze(solverRelations),
     constraints: Object.freeze(constraints),
     statementComposer,
-    createSystem: (options: { readonly sys: SystemMode; readonly [key: string]: unknown }) =>
+    createSystem: (options: { readonly sys: SystemMode }) =>
       mergeSystemStates(topics, options)
   };
   return adapter as unknown as Parameters<typeof generateProblem>[0];
