@@ -218,15 +218,17 @@ test("git status parser rejects rename, copy, unmerged, and control-character pa
 
 test("git status parser strips one benign leading dot segment but rejects traversal and reports the raw path", () => {
   assert.deepEqual(
-    validator.parseGitStatusPaths(" M ./src/changed.js\\0?? ./src/new file.js\\0"),
+    validator.parseGitStatusPaths(" M ./src/changed.js\0?? ./src/new file.js\0"),
     ["src/changed.js", "src/new file.js"]
   );
   assert.throws(
-    () => validator.parseGitStatusPaths(" M src/../outside.js\\0"),
-    /Invalid generated-output git status path "src\\/\\.\\.\\/outside\\.js"/
+    () => validator.parseGitStatusPaths(" M src/../outside.js\0"),
+    error =>
+      error.message.includes('Invalid generated-output git status path "src/../outside.js"') &&
+      error.message.includes("unsafe path segment")
   );
   assert.throws(
-    () => validator.parseGitStatusPaths(" M ../outside.js\\0"),
+    () => validator.parseGitStatusPaths(" M ../outside.js\0"),
     /unsafe path segment/
   );
 });
