@@ -11,7 +11,7 @@ import type { EquationEntityLike } from "./equation.js";
 import type { PhysicalConstraint } from "./physical_constraints.js";
 import type { GeneratedProblem } from "./problem_types.js";
 import type { MasteryLookup } from "./graph_solver.js";
-import { generateProblem, recomputeTopicSystemFromGivens } from "./problem_gen.js";
+import { generateProblem } from "./problem_gen.js";
 import { renderProblemStatementComposition } from "./problem_statement.js";
 import type {
   StatementBlock,
@@ -238,6 +238,9 @@ function mergeSystemStates(
     ? anchor._u as Record<string, string>
     : {};
 
+  // A shared quantity is one boundary value, not two independently sampled
+  // copies. Preserve the anchor value and project it into the dependent
+  // topic's canonical/display unit before the combined solver sees the graph.
   for (const key of sharedKeys) {
     const anchorValue = anchor[key];
     if (typeof anchorValue !== "number" || !Number.isFinite(anchorValue)) {
@@ -255,38 +258,15 @@ function mergeSystemStates(
   }
   dependent._u = dependentUnits;
 
-  const sampledRaw = dependentRaw._sampledParameters;
-  const sampled = sampledRaw instanceof Set
-    ? [...sampledRaw].filter((key): key is string => typeof key === "string" && !sharedKeys.has(key))
-    : [];
-  if (!(sampledRaw instanceof Set) || sampled.length === 0) {
-    throw new TypeError(`Topic [${dependentTopic.id}] does not expose sampled source parameters; dependent state cannot be safely recomposed.`);
-  }
-  const boundaryGivens = [...new Set([...sampled, ...sharedKeys])];
-  for (const key of boundaryGivens) {
-    if (typeof dependent[key] !== "number" || !Number.isFinite(dependent[key])) {
-      throw new TypeError(`Topic [${dependentTopic.id}] is missing finite boundary input [${key}].`);
-    }
-  }
-
-  // Recompute every reachable dependent value from sampled source parameters
-  // plus the shared boundary values. Values derived from the independent
-  // original draw are not silently retained as givens.
-  const recomposed = recomputeTopicSystemFromGivens(
-    dependentTopic as unknown as Parameters<typeof recomputeTopicSystemFromGivens>[0],
-    dependent as unknown as Parameters<typeof recomputeTopicSystemFromGivens>[1],
-    boundaryGivens
-  ) as SystemState;
-
   const merged: SystemState = { ...anchor };
   const nestedMaps = new Set(["_u", "_names", "_displayNames", "_displaySymbols"]);
   const mergedSampled = new Set<string>(
     anchor._sampledParameters instanceof Set
-      ? [...anchor._sampledParameters].filter(key => !sharedKeys.has(key))
+      ? [...anchor._sampledParameters].filter(key => typeof key === "string" && !sharedKeys.has(key))
       : []
   );
 
-  for (const [key, value] of Object.entries(recomposed)) {
+  for (const [key, value] of Object.entries(dependent)) {
     if (sharedKeys.has(key)) continue;
     if (key === "_sampledParameters") {
       if (value instanceof Set) {
@@ -320,10 +300,10 @@ function mergeSystemStates(
     if (typeof previous === "number" && typeof value === "number") {
       const tolerance = 1e-10 * Math.max(1, Math.abs(previous), Math.abs(value));
       if (Math.abs(previous - value) > tolerance) {
-        throw new RangeError(`Cross-subject recomposed states conflict at [${key}].`);
+        throw new RangeError(`Cross-subject source states conflict at non-shared variable [${key}].`);
       }
     } else if (previous !== value) {
-      throw new RangeError(`Cross-subject recomposed states conflict at [${key}].`);
+      throw new RangeError(`Cross-subject source states conflict at [${key}].`);
     }
   }
   merged._sampledParameters = mergedSampled;
