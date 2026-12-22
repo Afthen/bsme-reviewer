@@ -19,6 +19,7 @@ import { parseMathAST } from "../src/cas/ast.js";
 import { isolateVariable } from "../src/cas/algebra.js";
 import { casToTex } from "../src/cas/latex.js";
 import { runTopicMixTests } from "./topic_mix_test.js";
+import "./spatial_geometry_test.js";
 import {
   configureMasteryModel, recordAttempt, getDecayedMastery, getMasteryDetails, FADING_THRESHOLD
 } from "../src/mastery/index.js";
