@@ -280,7 +280,7 @@ function compareText(left: string, right: string): number {
 }
 
 function normalizeText(value: string): string {
-  return value.normalize("NFKC").trim().toLocaleLowerCase("en-US").replace(/[^\\p{L}\\p{N}]+/gu, " ").trim();
+  return value.normalize("NFKC").trim().toLocaleLowerCase("en-US").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 }
 
 function normalizeProvenance(
