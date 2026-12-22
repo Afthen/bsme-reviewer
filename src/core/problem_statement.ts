@@ -324,8 +324,8 @@ function renderSystemFact(fact: StatementSystemFact, layout: StatementLayout, ha
     }
     const article = "aeiou".includes((noun[0] || "").toLowerCase()) ? "An" : "A";
     const text = layout === "specification"
-        ? article + " " + noun + " is described by the following supplied quantities:"
-        : article + " " + noun + " operates with the following specifications:";
+        ? "The supplied quantities for " + article.toLowerCase() + " " + noun + " are:"
+        : "The supplied specifications for " + article.toLowerCase() + " " + noun + " are:";
     return paragraphBlock([{ type: "text", text }], [fact.id], "system");
 }
 
@@ -339,7 +339,7 @@ function renderGoalsParagraph(goalFacts: StatementGoalFact[], systemFact: Statem
         content.push(...joinGoalGroups(goalGroups));
         content.push({
             type: "text",
-            text: " for " + article + " " + noun + " under the following supplied conditions."
+            text: " for " + article + " " + noun + "."
         });
         return paragraphBlock(content, [systemFact.id, ...goalFacts.map(fact => fact.id)], "goals");
     }
@@ -484,8 +484,10 @@ function nextStatementSeed(topicConfig: StatementTopicConfig): string {
 export function buildProblemStatementDocument(
     givens: string[], visibleGoals: string[], system: StatementSystem, varsDb: StatementVariableDatabase = {}, topicConfig: StatementTopicConfig = {}, statementContext: StatementContext = {}
 ): StatementDocument {
-    system._displayNames = system._displayNames || {};
-    system._displaySymbols = system._displaySymbols || {};
+    const displayState = {
+        _displayNames: { ...(system?._displayNames ?? {}) },
+        _displaySymbols: { ...(system?._displaySymbols ?? {}) }
+    };
     const seed = statementContext.seed ?? nextStatementSeed(topicConfig);
     const displayChooser = createStatementChooser(String(seed) + ":display");
     const compositionChooser = typeof statementContext.chooseComposition === "function"
@@ -503,8 +505,8 @@ export function buildProblemStatementDocument(
     function getPolymorphicMeta(variable: string): StatementDisplayMeta {
         const constants = CONSTANTS_DB as unknown as StatementVariableDatabase;
         const meta = varsDb[variable] || constants[variable] || {};
-        const displayNames = system._displayNames ?? (system._displayNames = {});
-        const displaySymbols = system._displaySymbols ?? (system._displaySymbols = {});
+        const displayNames = displayState._displayNames;
+        const displaySymbols = displayState._displaySymbols;
         if (!displayNames[variable]) {
             const names = meta.nameAliases?.length ? meta.nameAliases : [meta.name || variable];
             displayNames[variable] = names[chooseIndex(names.length)] ?? variable;

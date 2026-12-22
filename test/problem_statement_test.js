@@ -479,10 +479,10 @@ test("selected semantic layouts render distinct expositions with identical fact 
 
   assert.notEqual(htmlByLayout.get("narrative"), htmlByLayout.get("specification"));
   assert.notEqual(htmlByLayout.get("narrative"), htmlByLayout.get("question-first"));
-  assert.match(htmlByLayout.get("narrative"), /An air system operates with the following specifications/);
-  assert.match(htmlByLayout.get("specification"), /is described by the following supplied quantities/);
+  assert.match(htmlByLayout.get("narrative"), /The supplied specifications for an air system are:/);
+  assert.match(htmlByLayout.get("specification"), /The supplied quantities for an air system are:/);
   assert.match(htmlByLayout.get("question-first"), /Determine/);
-  assert.match(htmlByLayout.get("question-first"), /for an air system under the following supplied conditions/);
+  assert.match(htmlByLayout.get("question-first"), /for an air system\./);
 });
 
 test("single-row collections render as ordered prose instead of an oversized table", () => {
@@ -755,4 +755,156 @@ test("cross-domain statement facts remain explicit and independent without a sel
   assert.match(html, /Compression Ratio/i);
   assert.match(html, /Net Work/i);
   assert.doesNotMatch(html, /selectedRelation|eq_diesel|eq_psychrometric/);
+});
+
+
+test("duplicate explicit givens retain distinct occurrence identities without mutating source values", () => {
+  const varsDb = {
+    length: { name: "Length", symbol: "L", unit: "m", dimension: "Length" }
+  };
+  const system = { length: 2.5, _u: { length: "m" } };
+  const document = buildProblemStatementDocument(
+    ["length", "length"], [], system, varsDb,
+    { noun: "duplicate-input test assembly" },
+    { seed: "duplicate-explicit-givens" }
+  );
+  const facts = document.statementIR.facts.filter(fact => fact.kind === "given");
+  assert.deepEqual(facts.map(fact => fact.id), ["given:length:0", "given:length:1"]);
+  assert.deepEqual(facts.map(fact => fact.payload.value), [2.5, 2.5]);
+  assert.equal(new Set(facts.map(fact => fact.id)).size, 2);
+  assert.equal(system.length, 2.5);
+});
+
+test("hostile topic prose is escaped at the semantic rendering boundary", () => {
+  const hostileNoun = '<img src=x onerror="alert(1)">';
+  const document = buildProblemStatementDocument(
+    [], [], {}, {}, { noun: hostileNoun },
+    { seed: "hostile-topic-prose" }
+  );
+  const html = renderProblemStatementDocument(document);
+  assert.doesNotMatch(html, /<img\s/i);
+  assert.match(html, /&lt;img/);
+  assert.match(html, /&quot;alert\(1\)&quot;/);
+});
+
+test("unselected topic relations are not narrated as if they were selected solution steps", () => {
+  const varsDb = {
+    force: { name: "Force", symbol: "F", unit: "N", dimension: "Force" },
+    area: { name: "Area", symbol: "A", unit: "m^2", dimension: "Area" }
+  };
+  const document = buildProblemStatementDocument(
+    ["force"], ["area"],
+    { force: 20, area: 2, _u: { force: "N", area: "m^2" } },
+    varsDb,
+    {
+      noun: "test assembly",
+      relations: [{
+        id: "inventory_only_relation",
+        name: "Inventory-only relation",
+        target: "area",
+        nodes: ["force", "area"],
+        baseFormula: "area = force / 10"
+      }]
+    },
+    { seed: "unselected-topic-relation" }
+  );
+  assert.deepEqual(document.statementIR.selectedRelationFactIds, []);
+  const html = renderProblemStatementDocument(document);
+  assert.doesNotMatch(html, /inventory_only_relation|Inventory-only relation|force \/ 10/);
+});
+
+
+test("unselected system variables are not promoted into narrated givens", () => {
+  const varsDb = {
+    length: { name: "Length", symbol: "L", unit: "m", dimension: "Length" },
+    mass: { name: "Mass", symbol: "m", unit: "kg", dimension: "Mass" },
+    temperature: { name: "Temperature", symbol: "T", unit: "K", dimension: "Temperature" }
+  };
+  const system = {
+    length: 2.5, mass: 4, temperature: 350,
+    _u: { length: "m", mass: "kg", temperature: "K" }
+  };
+  const document = buildProblemStatementDocument(
+    ["length"], ["mass"], system, varsDb,
+    { noun: "selected-input test assembly" },
+    { seed: "selected-input-boundary" }
+  );
+  const givenVariables = document.statementIR.facts
+    .filter(fact => fact.kind === "given")
+    .map(fact => fact.payload.variable);
+  assert.deepEqual(givenVariables, ["length"]);
+  assert.ok(document.statementIR.facts.some(fact =>
+    fact.kind === "goal" && fact.payload.variable === "mass"));
+  const html = renderProblemStatementDocument(document);
+  assert.match(html, /2\.5/);
+  assert.doesNotMatch(html, /350/);
+});
+
+test("recursive statement composition is deterministic for a fixed semantic input and seed", () => {
+  const varsDb = {
+    force: { name: "Force", symbol: "F", unit: "N", dimension: "Force" },
+    area: { name: "Area", symbol: "A", unit: "m^2", dimension: "Area" }
+  };
+  const system = Object.freeze({ force: 20, area: 2, _u: Object.freeze({ force: "N", area: "m^2" }) });
+  const topicConfig = { noun: "test assembly", context: { location: "laboratory", stage: "static loading" } };
+  const options = { seed: "recursive-statement-determinism" };
+  const first = buildProblemStatementDocument(["force"], ["area"], system, varsDb, topicConfig, options);
+  const second = buildProblemStatementDocument(["force"], ["area"], system, varsDb, topicConfig, options);
+  assert.deepEqual(second.statementIR, first.statementIR);
+  assert.equal(renderProblemStatementDocument(second), renderProblemStatementDocument(first));
+  assert.deepEqual(system, { force: 20, area: 2, _u: { force: "N", area: "m^2" } });
+});
+
+
+test("one and many givens/goals preserve exact fact counts and keep goal answers isolated", () => {
+  const varsDb = {
+    x: { name: "Distance", symbol: "x", unit: "m", dimension: "Length" },
+    y: { name: "Time", symbol: "y", unit: "s", dimension: "Time" },
+    z: { name: "Speed", symbol: "z", unit: "m/s", dimension: "Velocity" }
+  };
+  const system = { x: 12, y: 4, z: 3, _u: { x: "m", y: "s", z: "m/s" } };
+  const one = buildProblemStatementDocument(
+    ["x"], ["y"], system, varsDb, { noun: "single-fact test" },
+    { seed: "one-given-one-goal" }
+  );
+  assert.deepEqual(one.statementIR.facts.filter(fact => fact.kind === "given")
+    .map(fact => fact.payload.variable), ["x"]);
+  assert.deepEqual(one.statementIR.facts.filter(fact => fact.kind === "goal")
+    .map(fact => fact.payload.variable), ["y"]);
+  assert.doesNotMatch(renderProblemStatementDocument(one), /\b4\s*s\b/);
+
+  const many = buildProblemStatementDocument(
+    ["x", "y"], ["z"], system, varsDb, { noun: "multi-fact test" },
+    { seed: "many-givens-one-goal" }
+  );
+  assert.deepEqual(many.statementIR.facts.filter(fact => fact.kind === "given")
+    .map(fact => fact.payload.variable), ["x", "y"]);
+  assert.deepEqual(many.statementIR.facts.filter(fact => fact.kind === "goal")
+    .map(fact => fact.payload.variable), ["z"]);
+  assert.equal(many.statementIR.facts.filter(fact => fact.kind === "given").length, 2);
+  assert.equal(many.statementIR.facts.filter(fact => fact.kind === "goal").length, 1);
+});
+
+
+test("system introductions avoid repeating process verbs and prepositions from topic nouns", () => {
+  const varsDb = {
+    p_ac: { name: "Delivered AC Power", symbol: "P_{AC}", unit: "kW", dimension: "Power" }
+  };
+  const noun = "grid-connected solar photovoltaic array operating under a time-varying plane-of-array irradiance profile";
+  const outputs = [1, 2, 3, 4, 5, 6, 7, 8].map(seed => renderProblemStatementDocument(
+    buildProblemStatementDocument(
+      ["p_ac"], ["p_ac"],
+      { p_ac: 11.5, _u: { p_ac: "kW" } },
+      varsDb,
+      { noun },
+      { seed }
+    )
+  ));
+  for (const html of outputs) {
+    assert.doesNotMatch(html, /operating under[^.]*operates with the following specifications/);
+    assert.doesNotMatch(html, /operating under[^.]*under the following supplied conditions/);
+  }
+  assert.ok(outputs.some(html =>
+    /The supplied (?:quantities|specifications) for a grid-connected solar photovoltaic array operating under a time-varying plane-of-array irradiance profile are:/.test(html)
+  ));
 });

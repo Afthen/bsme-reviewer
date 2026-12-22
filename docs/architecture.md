@@ -103,6 +103,7 @@ For the rationale behind these boundaries, see [Engineering Philosophy](engineer
 - The shared composer chooses an insertion position for semantic content blocks between the opening context and requested task. Tests can inject a deterministic position chooser; topic modules do not hardcode page placement.
 - Block and inline renderers are registered centrally. New statement content types extend the renderer contract without adding topic-specific markup to the problem view.
 - Inline segment renderers are registered by semantic type and may be unregistered by their owner. Unknown segment types fail explicitly instead of silently disappearing.
+- The supported fact classes, fail-closed behavior, deterministic variation rules, collection constraints, and topic-composer extension contract are specified in [Semantic problem-statement composition](problem-statement-composition.md).
 
 
 ## Spatial extension proof
