@@ -71,12 +71,14 @@ test("dimension compatibility alone never creates a quantity correspondence", ()
   const topics = [
     makeTopic("torque-model", "Machine Design", {
       torque: { name: "Torque", symbol: "T", unit: "N*m", dimension: "Torque" },
+      force: { name: "Force", symbol: "F", unit: "N", dimension: "Force" },
       radius: { name: "Radius", symbol: "r", unit: "m", dimension: "Length" }
-    }, "torque = radius * radius", ["torque", "radius"]),
+    }, "torque = force * radius", ["torque", "force", "radius"]),
     makeTopic("energy-model", "Powerplant", {
       energy: { name: "Energy", symbol: "E", unit: "J", dimension: "Energy" },
+      force: { name: "Force", symbol: "F", unit: "N", dimension: "Force" },
       distance: { name: "Distance", symbol: "s", unit: "m", dimension: "Length" }
-    }, "energy = distance * distance", ["energy", "distance"])
+    }, "energy = force * distance", ["energy", "force", "distance"])
   ];
   const theory = createEngineeringKnowledgeTheory(topics);
   const result = discoverEngineeringKnowledgeStructures(theory);
