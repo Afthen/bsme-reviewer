@@ -12,56 +12,40 @@ export interface SpatialBounds {
   readonly height: number;
 }
 
-export type SpatialGeometryKind = "point" | "circle" | "rectangle" | "line" | "arrow" | "polyline" | "polygon";
-export type SpatialGeometry = Readonly<Record<string, unknown>> & { readonly kind: SpatialGeometryKind };
+export type SpatialGeometry = Readonly<Record<string, unknown>> & { readonly kind: string };
 export type AffineMatrix = readonly [number, number, number, number, number, number];
 
-export class SpatialGeometryError extends TypeError {
-  readonly code = "invalid-spatial-geometry";
-  constructor(readonly path: string, message: string) {
-    super(`Invalid spatial geometry at ${path}: ${message}`);
-    this.name = "TypeError";
-  }
-}
-
 function fail(path: string, message: string): never {
-  throw new SpatialGeometryError(path, message);
+  const error = new TypeError(`Invalid spatial geometry at ${path}: ${message}`) as TypeError & {
+    code: string;
+    path: string;
+  };
+  error.code = "invalid-spatial-geometry";
+  error.path = path;
+  throw error;
 }
 
-function record(value: unknown, path: string): Record<string, unknown> {
-  if (!value || typeof value !== "object" || Array.isArray(value)) {
-    return fail(path, "expected an object");
+function finitePoint(point: unknown, path: string): asserts point is SpatialPoint {
+  if (!point || typeof point !== "object" ||
+      !Number.isFinite((point as Record<string, unknown>).x) ||
+      !Number.isFinite((point as Record<string, unknown>).y)) {
+    fail(path, "expected a point with finite x and y coordinates");
   }
-  return value as Record<string, unknown>;
 }
 
-function finiteNumber(value: unknown, path: string): number {
-  if (typeof value !== "number" || !Number.isFinite(value)) {
-    return fail(path, "expected a finite number");
-  }
-  return value;
-}
-
-function finitePoint(value: unknown, path: string): asserts value is SpatialPoint {
-  const point = record(value, path);
-  finiteNumber(point.x, `${path}.x`);
-  finiteNumber(point.y, `${path}.y`);
-}
-
-function transformPoint(matrix: AffineMatrix, value: unknown, path: string): SpatialPoint {
-  finitePoint(value, path);
+function transformPoint(matrix: AffineMatrix, point: unknown, path: string): SpatialPoint {
+  finitePoint(point, path);
   const [a, b, c, d, e, f] = matrix;
   const transformed = {
-    x: a * value.x + c * value.y + e,
-    y: b * value.x + d * value.y + f
+    x: a * point.x + c * point.y + e,
+    y: b * point.x + d * point.y + f
   };
   finitePoint(transformed, path);
   return transformed;
 }
 
 function validateMatrix(value: unknown, path: string): asserts value is AffineMatrix {
-  if (!Array.isArray(value) || value.length !== 6 ||
-      !value.every(entry => typeof entry === "number" && Number.isFinite(entry))) {
+  if (!Array.isArray(value) || value.length !== 6 || value.some(entry => !Number.isFinite(entry))) {
     fail(path, "expected a finite six-value affine matrix");
   }
 }
@@ -93,35 +77,45 @@ function pointsBounds(values: readonly unknown[], path: string): SpatialBounds {
  * transform because an affine ellipse is a distinct geometry primitive.
  */
 export function transformSpatialGeometry(value: unknown, matrixValue: unknown, path = "geometry"): SpatialGeometry {
-  const geometry = record(value, path);
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    fail(path, "expected a geometry object");
+  }
+  const geometry = value as Record<string, unknown> & { readonly kind?: unknown };
   validateMatrix(matrixValue, `${path}.matrix`);
   const matrix = matrixValue;
   const [a, b, c, d] = matrix;
   const xScale = Math.hypot(a, b);
   const yScale = Math.hypot(c, d);
   const dot = a * c + b * d;
-  const kind = geometry.kind;
 
-  if (kind === "point") {
-    return { ...geometry, kind, position: transformPoint(matrix, geometry.position, `${path}.position`) } as SpatialGeometry;
+  if (geometry.kind === "point") {
+    return { ...geometry, position: transformPoint(matrix, geometry.position, `${path}.position`) };
   }
-  if (kind === "circle") {
+  if (geometry.kind === "circle") {
     if (Math.abs(xScale - yScale) > EPSILON || Math.abs(dot) > EPSILON || xScale <= EPSILON) {
       fail(path, "circle geometry requires a nonzero uniform orthogonal transform");
     }
-    const sourceRadius = finiteNumber(geometry.radius, `${path}.radius`);
-    if (sourceRadius <= 0) fail(`${path}.radius`, "radius must be positive");
-    const radius = sourceRadius * xScale;
+    const radiusValue = geometry.radius;
+    if (typeof radiusValue !== "number" || !Number.isFinite(radiusValue) || radiusValue <= 0) {
+      fail(`${path}.radius`, "radius must be positive");
+    }
+    const radius = radiusValue * xScale;
     if (!Number.isFinite(radius) || radius <= 0) fail(`${path}.radius`, "transformed radius must remain positive and finite");
     const center = transformPoint(matrix, geometry.center, `${path}.center`);
     checkedBounds({ x: center.x - radius, y: center.y - radius, width: radius * 2, height: radius * 2 }, path);
-    return { ...geometry, kind, center, radius } as SpatialGeometry;
+    return { ...geometry, center, radius };
   }
-  if (kind === "rectangle") {
-    const x = finiteNumber(geometry.x, `${path}.x`);
-    const y = finiteNumber(geometry.y, `${path}.y`);
-    const width = finiteNumber(geometry.width, `${path}.width`);
-    const height = finiteNumber(geometry.height, `${path}.height`);
+  if (geometry.kind === "rectangle") {
+    for (const key of ["x", "y", "width", "height"] as const) {
+      const coordinate = geometry[key];
+      if (typeof coordinate !== "number" || !Number.isFinite(coordinate)) {
+        fail(`${path}.${key}`, "rectangle coordinates and dimensions must be finite");
+      }
+    }
+    const x = geometry.x as number;
+    const y = geometry.y as number;
+    const width = geometry.width as number;
+    const height = geometry.height as number;
     if (width <= 0 || height <= 0) fail(path, "rectangle dimensions must be positive");
     const corners = [
       { x, y },
@@ -131,58 +125,64 @@ export function transformSpatialGeometry(value: unknown, matrixValue: unknown, p
     ].map((point, index) => transformPoint(matrix, point, `${path}.corners[${index}]`));
     if (Math.abs(b) <= EPSILON && Math.abs(c) <= EPSILON && a > 0 && d > 0) {
       const bounds = pointsBounds(corners, path);
-      return { ...geometry, kind, x: bounds.x, y: bounds.y, width: bounds.width, height: bounds.height } as SpatialGeometry;
+      return { ...geometry, x: bounds.x, y: bounds.y, width: bounds.width, height: bounds.height };
     }
     const { x: _x, y: _y, width: _width, height: _height, ...rest } = geometry;
     return { ...rest, kind: "polygon", points: corners };
   }
-  if (kind === "line" || kind === "arrow") {
+  if (geometry.kind === "line" || geometry.kind === "arrow") {
     return {
       ...geometry,
-      kind,
       from: transformPoint(matrix, geometry.from, `${path}.from`),
       to: transformPoint(matrix, geometry.to, `${path}.to`)
-    } as SpatialGeometry;
+    };
   }
-  if (kind === "polyline" || kind === "polygon") {
+  if (geometry.kind === "polyline" || geometry.kind === "polygon") {
     const points = geometry.points;
-    if (!Array.isArray(points) || points.length < (kind === "polygon" ? 3 : 2)) {
-      fail(`${path}.points`, `${kind} geometry has too few points`);
+    if (!Array.isArray(points) || points.length < (geometry.kind === "polygon" ? 3 : 2)) {
+      fail(`${path}.points`, geometry.kind + " geometry has too few points");
     }
     return {
       ...geometry,
-      kind,
-      points: points.map((point: unknown, index: number) => transformPoint(matrix, point, `${path}.points[${index}]`))
-    } as SpatialGeometry;
+      points: points.map((point, index) => transformPoint(matrix, point, `${path}.points[${index}]`))
+    };
   }
-  return fail(`${path}.kind`, `unsupported geometry kind [${String(kind)}]`);
+  return fail(`${path}.kind`, `unsupported geometry kind [${String(geometry.kind)}]`);
 }
 
 export function getSpatialGeometryBounds(value: unknown, path = "geometry"): SpatialBounds {
-  const geometry = record(value, path);
-  const kind = geometry.kind;
-  if (kind === "point") {
-    const position = geometry.position;
-    finitePoint(position, `${path}.position`);
-    return { x: position.x, y: position.y, width: 0, height: 0 };
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    fail(path, "expected a geometry object");
   }
-  if (kind === "circle") {
-    const center = geometry.center;
-    finitePoint(center, `${path}.center`);
-    const radius = finiteNumber(geometry.radius, `${path}.radius`);
-    if (radius <= 0) fail(`${path}.radius`, "radius must be positive");
+  const geometry = value as Record<string, unknown> & { readonly kind?: unknown };
+  if (geometry.kind === "point") {
+    finitePoint(geometry.position, `${path}.position`);
+    return { x: geometry.position.x, y: geometry.position.y, width: 0, height: 0 };
+  }
+  if (geometry.kind === "circle") {
+    finitePoint(geometry.center, `${path}.center`);
+    const radius = geometry.radius;
+    if (typeof radius !== "number" || !Number.isFinite(radius) || radius <= 0) {
+      fail(`${path}.radius`, "radius must be positive");
+    }
     return checkedBounds({
-      x: center.x - radius,
-      y: center.y - radius,
+      x: geometry.center.x - radius,
+      y: geometry.center.y - radius,
       width: radius * 2,
       height: radius * 2
     }, path);
   }
-  if (kind === "rectangle") {
-    const x = finiteNumber(geometry.x, `${path}.x`);
-    const y = finiteNumber(geometry.y, `${path}.y`);
-    const width = finiteNumber(geometry.width, `${path}.width`);
-    const height = finiteNumber(geometry.height, `${path}.height`);
+  if (geometry.kind === "rectangle") {
+    for (const key of ["x", "y", "width", "height"] as const) {
+      const coordinate = geometry[key];
+      if (typeof coordinate !== "number" || !Number.isFinite(coordinate)) {
+        fail(`${path}.${key}`, "rectangle coordinates and dimensions must be finite");
+      }
+    }
+    const x = geometry.x as number;
+    const y = geometry.y as number;
+    const width = geometry.width as number;
+    const height = geometry.height as number;
     if (width <= 0 || height <= 0) fail(path, "rectangle dimensions must be positive");
     return pointsBounds([
       { x, y },
@@ -191,15 +191,15 @@ export function getSpatialGeometryBounds(value: unknown, path = "geometry"): Spa
       { x, y: y + height }
     ], path);
   }
-  if (kind === "line" || kind === "arrow") {
+  if (geometry.kind === "line" || geometry.kind === "arrow") {
     return pointsBounds([geometry.from, geometry.to], path);
   }
-  if (kind === "polyline" || kind === "polygon") {
+  if (geometry.kind === "polyline" || geometry.kind === "polygon") {
     const points = geometry.points;
-    if (!Array.isArray(points) || points.length < (kind === "polygon" ? 3 : 2)) {
-      fail(`${path}.points`, `${kind} geometry has too few points`);
+    if (!Array.isArray(points) || points.length < (geometry.kind === "polygon" ? 3 : 2)) {
+      fail(`${path}.points`, geometry.kind + " geometry has too few points");
     }
     return pointsBounds(points, `${path}.points`);
   }
-  return fail(`${path}.kind`, `unsupported geometry kind [${String(kind)}]`);
+  return fail(`${path}.kind`, `unsupported geometry kind [${String(geometry.kind)}]`);
 }
