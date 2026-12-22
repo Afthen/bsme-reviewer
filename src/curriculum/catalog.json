@@ -1503,16 +1503,23 @@
               "title": "Limits and differentiation",
               "topics": [
                 "Limit laws, continuity, and piecewise functions",
-                "Derivative definition and differentiation rules",
+                "Derivative definition and interpretation as an instantaneous rate",
+                "Constant, power, constant-multiple, sum, and difference rules",
+                "Product and quotient rules",
+                "Trigonometric, exponential, and logarithmic derivatives",
+                "Chain rule and composite functions",
                 "Implicit, logarithmic, and higher derivatives"
               ],
               "learningOutcomes": [
-                "Evaluate limits using valid transformations",
-                "Differentiate composite engineering relationships and interpret derivative units"
+                "Explain a derivative as the limiting instantaneous rate of change",
+                "Differentiate elementary functions using the basic differentiation rules",
+                "Apply product, quotient, and chain rules to composite expressions",
+                "Preserve and interpret the physical units of derivatives"
               ],
               "assessmentPatterns": [
-                "Conceptual limit MCQ",
-                "Unit-aware rate question"
+                "Conceptual derivative-rule MCQ",
+                "Differentiation numerical MCQ",
+                "Unit-aware rate-of-change question"
               ],
               "referenceIds": [
                 "openstax-calculus-volume-1"
@@ -1522,16 +1529,21 @@
               "id": "derivative-applications",
               "title": "Applications of derivatives",
               "topics": [
-                "Related rates, linearization, and curve analysis",
-                "Monotonicity, extrema, and constrained optimization"
+                "Related rates and implicit differentiation",
+                "Linearization and differentials",
+                "Monotonicity, concavity, and curve analysis",
+                "Critical points, local/global extrema, and constrained optimization"
               ],
               "learningOutcomes": [
-                "Construct and solve optimization models",
-                "Interpret stationary points within physical constraints"
+                "Translate changing physical quantities into related-rate models",
+                "Use derivatives to analyze monotonicity, concavity, and local behavior",
+                "Construct and solve constrained optimization models",
+                "Interpret stationary points within physical and domain constraints"
               ],
               "assessmentPatterns": [
-                "Optimization scenario MCQ",
-                "Structured maximum/minimum calculation"
+                "Related-rates scenario MCQ",
+                "Linearization numerical MCQ",
+                "Optimization scenario with independently checked numerical oracle"
               ],
               "referenceIds": [
                 "openstax-calculus-volume-1"

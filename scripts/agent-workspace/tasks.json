@@ -272,7 +272,8 @@
         "src/curriculum/mesl/algebra.js",
         "src/curriculum/mesl/trigonometry.js",
         "src/curriculum/mesl/geometry.js",
-        "src/curriculum/mesl/statistics.js"
+        "src/curriculum/mesl/statistics.js",
+        "src/curriculum/mesl/differential_calculus.js"
       ],
       "writePaths": [
         "src",
@@ -509,7 +510,8 @@
         "src/curriculum/mesl/algebra.js",
         "src/curriculum/mesl/trigonometry.js",
         "src/curriculum/mesl/geometry.js",
-        "src/curriculum/mesl/statistics.js"
+        "src/curriculum/mesl/statistics.js",
+        "src/curriculum/mesl/differential_calculus.js"
       ],
       "writePaths": [
         "src",

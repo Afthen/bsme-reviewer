@@ -24,6 +24,7 @@ import "./mesl_algebra_knowledge_test.js";
 import "./mesl_trigonometry_knowledge_test.js";
 import "./mesl_geometry_knowledge_test.js";
 import "./mesl_statistics_knowledge_test.js";
+import "./mesl_differential_calculus_knowledge_test.js";
 import {
   configureMasteryModel, recordAttempt, getDecayedMastery, getMasteryDetails, FADING_THRESHOLD
 } from "../src/mastery/index.js";

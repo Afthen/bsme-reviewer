@@ -132,6 +132,15 @@ The typed fact layer now covers the Plane and Solid Geometry and Analytic Geomet
 - Provenance: Euclid's *Elements*, OpenStax *Prealgebra 2e* section 9.6, and OpenStax *Precalculus 2e*.
 - These models are knowledge-backed but not yet assessment-backed; deterministic geometry question generation and independent numerical oracles remain open.
 
+### MESL Differential Calculus knowledge status
+
+Differential Calculus now has 14 scoped canonical models covering the constant, power, constant-multiple, sum, difference, product, quotient, and chain rules; sine, cosine, exponential, and logarithmic derivatives; and velocity/acceleration as time derivatives.
+
+- The module contains **41 quantity occurrences, 14 parsed relations, and 2 machine-readable domain constraints**. Provenance links to OpenStax *Calculus Volume 1*, especially §§3.3, 3.5, 3.6, and 3.9.
+- Kinematics preserves dimensions: position differential in m, time differential in s, velocity in m/s, and acceleration in m/s².
+- Strict build/output inventory and regression checks cover parsing, unit semantics, constraints, provenance, and discovery diagnostics.
+- This is foundational rule coverage, not complete limit theory, implicit differentiation, higher derivatives, related rates, linearization, curve analysis, optimization, or numerical-oracle coverage.
+
 ### MESL Statistics and Probability knowledge status
 
 The Statistics and Probability foundation now has 13 scoped canonical models covering arithmetic/weighted means, sample variance, standard deviation, complement and addition rules, conditional probability, independence, Bayes' theorem, z-scores, standard error, and simple linear regression.
