@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  composeEngineeringKnowledgeTheory,
   createEngineeringKnowledgeTheory,
   discoverEngineeringKnowledgeStructures
 } from "../src/core/engineering_theory.js";
@@ -236,4 +237,166 @@ test("correspondence candidates distinguish solver-capable from descriptive part
   assert.equal(result.quantityCorrespondences[0]?.solverCapableOnBothSides, false);
   assert.equal(result.quantityCorrespondences[0]?.leftSolverRelationIds.length, 0);
   assert.equal(result.quantityCorrespondences[0]?.rightSolverRelationIds.length, 1);
+});
+
+
+test("solver relations augment rather than replace descriptive equations", () => {
+  const base = makeTopic("mixed", "Machine Design", {
+    power: { name: "Power", symbol: "P", unit: "W", dimension: "Power" }
+  }, "power = power", ["power"]);
+  const descriptive = {
+    ...base.equations[0],
+    id: "descriptive-law",
+    name: "Descriptive power relationship",
+    solverCapable: false
+  };
+  const topic = {
+    ...base,
+    equations: [base.equations[0], descriptive],
+    solverRelations: [{ ...base.equations[0], solverCapable: true }]
+  };
+  const theory = createEngineeringKnowledgeTheory([topic]);
+  assert.equal(theory.relations.length, 2);
+  assert.equal(theory.relations.filter(relation => relation.solverCapable).length, 1);
+  assert.equal(theory.relations.filter(relation => !relation.solverCapable).length, 1);
+});
+
+test("an empty solver subset does not discard authored equations", () => {
+  const topic = makeTopic("empty-solver", "Powerplant", {
+    power: { name: "Power", symbol: "P", unit: "W", dimension: "Power" }
+  }, "power = power", ["power"]);
+  topic.solverRelations = [];
+  const theory = createEngineeringKnowledgeTheory([topic]);
+  assert.equal(theory.relations.length, 1);
+});
+
+test("explicit theory composition preserves occurrences and converts units", () => {
+  const topics = [
+    makeTopic("shaft", "Machine Design", {
+      power: { name: "Shaft power", symbol: "P_s", unit: "W", dimension: "Power" }
+    }, "power = power", ["power"]),
+    makeTopic("generator", "Powerplant", {
+      power: { name: "Generator input power", symbol: "P_g", unit: "kW", dimension: "Power" }
+    }, "power = power", ["power"])
+  ];
+  const theory = createEngineeringKnowledgeTheory(topics);
+  const left = theory.quantities.find(quantity => quantity.modelId === theory.models[0]?.id);
+  const right = theory.quantities.find(quantity => quantity.modelId === theory.models[1]?.id);
+  assert.ok(left && right);
+  const composed = composeEngineeringKnowledgeTheory(theory, {
+    id: "shaft-generator-train",
+    title: "Shaft-to-generator power train",
+    assertions: [{
+      id: "direct-power-coupling",
+      leftQuantityId: left.id,
+      rightQuantityId: right.id,
+      evidence: {
+        kind: "problem-assumption",
+        assumptionId: "ideal-coupling",
+        statement: "The shaft output is directly coupled to the generator input; losses are neglected.",
+        sourceEntityId: "problem-premise-1",
+        sourceField: "assumptions.power-boundary"
+      }
+    }]
+  });
+  assert.equal(composed.quantities.length, theory.quantities.length);
+  assert.notEqual(composed.quantities[0]?.id, composed.quantities[1]?.id);
+  assert.equal(composed.models.length, theory.models.length + 1);
+  assert.equal(composed.relations.length, theory.relations.length + 1);
+  assert.equal(composed.compositions.length, 1);
+  const boundary = composed.relations.find(relation => relation.kind === "boundary-equality");
+  assert.equal(boundary?.solverCapable, true);
+  assert.equal(boundary?.expression.status, "parsed");
+  assert.equal(boundary?.quantityIds.length, 2);
+  assert.equal(boundary?.assumptions[0]?.kind, "problem-assumption");
+  assert.equal(boundary?.expression.status === "parsed" ? boundary.expression.equalities[0]?.right?.kind : null, "binary");
+  assert.equal(composed.compositions[0]?.semantics, "explicitly-constrained-product");
+  assert.equal(theory.compositions.length, 0);
+});
+
+test("declared boundary composition requires matching source boundary IDs", () => {
+  const topics = [
+    makeTopic("boundary-a", "Machine Design", {
+      power: { name: "Power", symbol: "P_a", unit: "W", dimension: "Power", boundaryId: "shaft-port" }
+    }, "power = power", ["power"]),
+    makeTopic("boundary-b", "Powerplant", {
+      power: { name: "Power", symbol: "P_b", unit: "kW", dimension: "Power", boundaryId: "shaft-port" }
+    }, "power = power", ["power"])
+  ];
+  const theory = createEngineeringKnowledgeTheory(topics);
+  const left = theory.quantities[0];
+  const right = theory.quantities[1];
+  assert.ok(left && right);
+  const input = {
+    id: "declared-shaft-boundary",
+    title: "Declared shaft boundary",
+    assertions: [{
+      id: "same-shaft-port",
+      leftQuantityId: left.id,
+      rightQuantityId: right.id,
+      evidence: { kind: "declared-boundary", boundaryId: "shaft-port" }
+    }]
+  };
+  assert.equal(composeEngineeringKnowledgeTheory(theory, input).compositions.length, 1);
+  assert.throws(() => composeEngineeringKnowledgeTheory(theory, {
+    ...input,
+    id: "wrong-boundary",
+    assertions: [{ ...input.assertions[0], evidence: { kind: "declared-boundary", boundaryId: "other-port" } }]
+  }), /match the boundary id/);
+});
+
+test("composition rejects unknown or dimensionally incompatible boundary units", () => {
+  const topics = [
+    makeTopic("power-source", "Machine Design", {
+      power: { name: "Power", symbol: "P", unit: "W", dimension: "Power" }
+    }, "power = power", ["power"]),
+    makeTopic("force-sink", "Machine Design", {
+      force: { name: "Force", symbol: "F", unit: "N", dimension: "Force" }
+    }, "force = force", ["force"])
+  ];
+  const theory = createEngineeringKnowledgeTheory(topics);
+  assert.throws(() => composeEngineeringKnowledgeTheory(theory, {
+    id: "invalid-power-force",
+    title: "Invalid power-force composition",
+    assertions: [{
+      id: "invalid-boundary",
+      leftQuantityId: theory.quantities[0].id,
+      rightQuantityId: theory.quantities[1].id,
+      evidence: {
+        kind: "problem-assumption",
+        assumptionId: "invalid",
+        statement: "Treat power as force.",
+        sourceEntityId: "bad-premise",
+        sourceField: "assumptions"
+      }
+    }]
+  }), /compatible dimensions/);
+});
+
+test("composition requires connected source models and explicit evidence", () => {
+  const topics = ["a", "b", "c", "d"].map(id => makeTopic(id, id, {
+    power: { name: "Power", symbol: "P", unit: "W", dimension: "Power" }
+  }, "power = power", ["power"]));
+  const theory = createEngineeringKnowledgeTheory(topics);
+  const q = theory.quantities;
+  const evidence = {
+    kind: "problem-assumption",
+    assumptionId: "connection",
+    statement: "The connected components share the same power flow.",
+    sourceEntityId: "premise",
+    sourceField: "assumptions"
+  };
+  assert.throws(() => composeEngineeringKnowledgeTheory(theory, {
+    id: "disconnected",
+    title: "Disconnected",
+    assertions: [
+      { id: "ab", leftQuantityId: q[0].id, rightQuantityId: q[1].id, evidence },
+      { id: "cd", leftQuantityId: q[2].id, rightQuantityId: q[3].id, evidence }
+    ]
+  }), /connect every source model/);
+  assert.throws(() => composeEngineeringKnowledgeTheory(theory, {
+    id: "inferred-only",
+    title: "Inferred only",
+    assertions: [{ id: "ab", leftQuantityId: q[0].id, rightQuantityId: q[1].id }]
+  }), /explicit evidence/);
 });
