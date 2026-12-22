@@ -89,6 +89,7 @@ export function buildCurriculumExplorerModel(catalog) {
         meslFoundations,
         meslCourses,
         meslPracticeTopics,
+        meslStudyReferences: meslCurriculum.studyReferences,
         prcGroups,
         electiveOptions: catalog.curriculum.electiveOptions,
         programChoices: catalog.curriculum.programChoices
@@ -133,8 +134,9 @@ function list(container, items, empty = "No entries.") {
 function renderMeslCurriculumSection(model) {
     const section = el("section", "curriculum-reference-section");
     section.id = "curriculum-mesl-scope";
-    section.append(el("h2", "curriculum-section-title", model.meslScope?.title ?? "MESL curriculum"), el("p", "curriculum-scope-note", model.meslScope?.notes ?? "Owner-supplied study scope; not an official CHED or PRC taxonomy."), el("p", "curriculum-scope-note", "Initial authored outline · 10 foundations · 7 course entries · 4 professional-practice areas. MESL is shown first; BSME Integrative capstone coverage is a separate later layer."));
+    section.append(el("h2", "curriculum-section-title", model.meslScope?.title ?? "MESL curriculum"), el("p", "curriculum-scope-note", model.meslScope?.notes ?? "Owner-supplied study scope; not an official CHED or PRC taxonomy."), el("p", "curriculum-scope-note", "Initial authored outline · 10 foundations · 7 course entries · 4 professional-practice areas. Recommended study references are learning resources, not official CHED or PRC requirements. BSME Integrative capstone coverage is a separate later layer."));
     const grid = el("div", "curriculum-reference-grid");
+    const referenceById = new Map(model.meslStudyReferences.map(reference => [reference.id, reference]));
     const renderModules = (container, modules, includeAssessment) => {
         for (const module of modules) {
             container.append(el("h4", "curriculum-detail-heading", module.title));
@@ -145,6 +147,24 @@ function renderMeslCurriculumSection(model) {
                 container.append(el("p", "curriculum-detail-heading", "Assessment patterns"));
                 list(container, module.assessmentPatterns);
             }
+            const references = (module.referenceIds ?? []).flatMap(id => {
+                const reference = referenceById.get(id);
+                return reference ? [reference] : [];
+            });
+            if (references.length) {
+                container.append(el("p", "curriculum-detail-heading", "Recommended study references"));
+                const referenceList = el("ul", "curriculum-detail-list");
+                for (const reference of references) {
+                    const item = el("li");
+                    const anchor = el("a", "curriculum-reference-link", reference.title);
+                    anchor.href = reference.url;
+                    anchor.target = "_blank";
+                    anchor.rel = "noopener noreferrer";
+                    item.append(anchor);
+                    referenceList.append(item);
+                }
+                container.append(referenceList);
+            }
         }
     };
     const foundationCard = el("article", "curriculum-reference-card");
@@ -154,6 +174,8 @@ function renderMeslCurriculumSection(model) {
         details.dataset.curriculumId = foundation.id;
         details.append(el("summary", "curriculum-course-summary", foundation.title));
         const body = el("div", "curriculum-course-details");
+        if (foundation.referenceCoverageNote)
+            body.append(el("p", "curriculum-scope-note", foundation.referenceCoverageNote));
         renderModules(body, foundation.modules, true);
         details.append(body);
         foundationCard.append(details);
