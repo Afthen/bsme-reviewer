@@ -55,6 +55,7 @@ export interface CrossSubjectProblem extends GeneratedProblem {
   readonly crossSubject: true;
   readonly sourceTopicIds: readonly string[];
   readonly sourceSubjects: readonly string[];
+  readonly sourceTopicTitles: readonly string[];
   readonly connectionEvidence: readonly SharedVariableEvidence[];
 }
 
@@ -375,6 +376,7 @@ export function generateCrossSubjectProblem(
         crossSubject: true,
         sourceTopicIds: Object.freeze([left.id, right.id]),
         sourceSubjects: Object.freeze([left.subject || "General Engineering", right.subject || "General Engineering"]),
+        sourceTopicTitles: Object.freeze([left.title || left.id, right.title || right.id]),
         connectionEvidence: Object.freeze([selectedShared])
       });
     } catch (error) {
