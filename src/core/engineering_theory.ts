@@ -532,6 +532,57 @@ function flattenRelationInputs(value: unknown, output: RelationInput[]): void {
   if (isRecord(value)) output.push(value as RelationInput);
 }
 
+function relationInputKey(relation: RelationInput, index: number, source: string): string {
+  const id = readString(relation, "id");
+  if (id) return "id:" + id;
+  const formula = readString(relation, "baseFormula") ?? readString(relation, "formula") ?? "";
+  const nodes = readArray(relation.nodes)
+    .filter((node): node is string => typeof node === "string")
+    .map(node => node.trim())
+    .filter(Boolean)
+    .sort();
+  if (!formula && nodes.length === 0) return source + ":anonymous:" + index;
+  return "signature:" + JSON.stringify([formula, nodes]);
+}
+
+function mergeRelationInputs(equations: unknown, solverRelations: unknown): RelationInput[] {
+  const equationInputs: RelationInput[] = [];
+  const solverInputs: RelationInput[] = [];
+  flattenRelationInputs(equations, equationInputs);
+  flattenRelationInputs(solverRelations, solverInputs);
+  const result: RelationInput[] = [];
+  const indexByKey = new Map<string, number>();
+
+  equationInputs.forEach((relation, index) => {
+    const key = relationInputKey(relation, index, "equation");
+    if (indexByKey.has(key)) {
+      result.push(relation);
+      return;
+    }
+    indexByKey.set(key, result.length);
+    result.push(relation);
+  });
+
+  solverInputs.forEach((relation, index) => {
+    const key = relationInputKey(relation, index, "solver");
+    const existingIndex = indexByKey.get(key);
+    if (existingIndex === undefined) {
+      indexByKey.set(key, result.length);
+      result.push({ ...relation, solverCapable: relation.solverCapable === false ? false : true });
+      return;
+    }
+    const existing = result[existingIndex];
+    if (!existing) return;
+    const merged: Record<string, unknown> = { ...existing, ...relation };
+    if (!readString(merged, "baseFormula") && readString(existing, "baseFormula")) merged.baseFormula = existing.baseFormula;
+    if (!readString(merged, "formula") && readString(existing, "formula")) merged.formula = existing.formula;
+    if (!Array.isArray(merged.nodes) || merged.nodes.length === 0) merged.nodes = existing.nodes;
+    merged.solverCapable = relation.solverCapable === false ? false : true;
+    result[existingIndex] = merged as RelationInput;
+  });
+  return result;
+}
+
 function relationQuantityIds(relation: RelationInput, expression: KnowledgeRelationExpression, topicId: string, varsDb: VariableDatabase): { ids: readonly string[]; unresolved: readonly string[] } {
   const ids = new Set<string>();
   const unresolved = new Set<string>();
