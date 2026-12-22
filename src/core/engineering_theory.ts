@@ -201,6 +201,9 @@ export interface QuantityCorrespondenceCandidate {
   readonly evidence: readonly CorrespondenceEvidence[];
   readonly leftRelationIds: readonly string[];
   readonly rightRelationIds: readonly string[];
+  readonly leftSolverRelationIds: readonly string[];
+  readonly rightSolverRelationIds: readonly string[];
+  readonly solverCapableOnBothSides: boolean;
 }
 
 export interface StructuralRelationPattern {
@@ -272,8 +275,12 @@ function stableId(...parts: readonly string[]): string {
   return JSON.stringify(parts);
 }
 
+function compareText(left: string, right: string): number {
+  return left < right ? -1 : left > right ? 1 : 0;
+}
+
 function normalizeText(value: string): string {
-  return value.normalize("NFKC").trim().toLocaleLowerCase("en-US").replace(/[^a-z0-9]+/g, " ").trim();
+  return value.normalize("NFKC").trim().toLocaleLowerCase("en-US").replace(/[^\\p{L}\\p{N}]+/gu, " ").trim();
 }
 
 function normalizeProvenance(
@@ -356,7 +363,7 @@ function unitSemanticsFor(meta: VariableMetadata): UnitSemantics {
     const bag = getUnitAtomBag(unit, dimension);
     if (bag.isUnknown) return Object.freeze({ status: "unknown", reason: "unknown-unit" });
     const dimensionVector = Object.freeze(
-      Object.fromEntries(Object.entries(bag.dimMap).sort(([left], [right]) => left.localeCompare(right)))
+      Object.fromEntries(Object.entries(bag.dimMap).sort(([left], [right]) => compareText(left, right)))
     );
     return Object.freeze({
       status: "known",
@@ -487,7 +494,7 @@ function flattenRelationInputs(value: unknown, output: RelationInput[]): void {
     for (const item of value) flattenRelationInputs(item, output);
     return;
   }
-  if (isRecord(value) && stringValue(value.id)) output.push(value as RelationInput);
+  if (isRecord(value)) output.push(value as RelationInput);
 }
 
 function relationQuantityIds(relation: RelationInput, expression: KnowledgeRelationExpression, topicId: string, varsDb: VariableDatabase): { ids: readonly string[]; unresolved: readonly string[] } {
@@ -791,11 +798,17 @@ export function discoverEngineeringKnowledgeStructures(
   const maxComparisons = positiveLimit(options.maxComparisons, DEFAULT_MAX_COMPARISONS);
   const maxCandidates = positiveLimit(options.maxCandidates, DEFAULT_MAX_CANDIDATES);
   const relationsByQuantity = new Map<string, string[]>();
+  const solverRelationsByQuantity = new Map<string, string[]>();
   for (const relation of theory.relations) {
     for (const quantityId of relation.quantityIds) {
       const values = relationsByQuantity.get(quantityId) ?? [];
       values.push(relation.id);
       relationsByQuantity.set(quantityId, values);
+      if (relation.solverCapable) {
+        const solverValues = solverRelationsByQuantity.get(quantityId) ?? [];
+        solverValues.push(relation.id);
+        solverRelationsByQuantity.set(quantityId, solverValues);
+      }
     }
   }
 
@@ -813,9 +826,9 @@ export function discoverEngineeringKnowledgeStructures(
   const candidates: QuantityCorrespondenceCandidate[] = [];
   let comparisons = 0;
   let truncated = false;
-  const orderedBuckets = [...buckets.entries()].sort(([left], [right]) => left.localeCompare(right));
+  const orderedBuckets = [...buckets.entries()].sort(([left], [right]) => compareText(left, right));
   outer: for (const [, bucket] of orderedBuckets) {
-    const ordered = [...bucket].sort((left, right) => left.id.localeCompare(right.id));
+    const ordered = [...bucket].sort((left, right) => compareText(left.id, right.id));
     for (let leftIndex = 0; leftIndex < ordered.length; leftIndex += 1) {
       const left = ordered[leftIndex];
       if (!left) continue;
@@ -838,6 +851,8 @@ export function discoverEngineeringKnowledgeStructures(
             : "structural-candidate";
         const leftRelationIds = Object.freeze([...(relationsByQuantity.get(left.id) ?? [])].sort());
         const rightRelationIds = Object.freeze([...(relationsByQuantity.get(right.id) ?? [])].sort());
+        const leftSolverRelationIds = Object.freeze([...(solverRelationsByQuantity.get(left.id) ?? [])].sort());
+        const rightSolverRelationIds = Object.freeze([...(solverRelationsByQuantity.get(right.id) ?? [])].sort());
         candidates.push(Object.freeze({
           id: stableId("correspondence-candidate", left.id, right.id),
           leftQuantityId: left.id,
@@ -848,7 +863,10 @@ export function discoverEngineeringKnowledgeStructures(
           score,
           evidence,
           leftRelationIds,
-          rightRelationIds
+          rightRelationIds,
+          leftSolverRelationIds,
+          rightSolverRelationIds,
+          solverCapableOnBothSides: leftSolverRelationIds.length > 0 && rightSolverRelationIds.length > 0
         }));
         if (candidates.length > maxCandidates) {
           candidates.pop();
@@ -868,7 +886,7 @@ export function discoverEngineeringKnowledgeStructures(
     patternGroups.set(signature, group);
   }
   const structuralPatterns: StructuralRelationPattern[] = [];
-  for (const [signature, group] of [...patternGroups.entries()].sort(([left], [right]) => left.localeCompare(right))) {
+  for (const [signature, group] of [...patternGroups.entries()].sort(([left], [right]) => compareText(left, right))) {
     const modelIds = [...new Set(group.map(relation => relation.modelId))].sort();
     if (modelIds.length < 2) continue;
     const relationIds = group.map(relation => relation.id).sort();
@@ -886,7 +904,7 @@ export function discoverEngineeringKnowledgeStructures(
 
   return Object.freeze({
     version: 1,
-    quantityCorrespondences: Object.freeze(candidates.sort((left, right) => right.score - left.score || left.id.localeCompare(right.id))),
+    quantityCorrespondences: Object.freeze(candidates.sort((left, right) => right.score - left.score || compareText(left.id, right.id))),
     structuralPatterns: Object.freeze(structuralPatterns),
     diagnostics: Object.freeze({
       comparisons,
