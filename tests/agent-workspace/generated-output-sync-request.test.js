@@ -64,6 +64,17 @@ test("full-verification accepts new topic sources and retains all fixed outputs"
   assert.ok(parsed.outputPaths.includes("src/topics/manufacturing/machining/system.js"));
 });
 
+test("derived outputs that already belong to the trusted profile are deduplicated", () => {
+  const parsed = validator.parseGeneratedOutputRequest(body({
+    targetBranch: "feat/new-topic-generation",
+    expectedHeadSha: "a".repeat(40),
+    profile: "full-verification",
+    sourcePaths: ["src/core/existing.ts", "src/topics/manufacturing/machining/system.ts"]
+  }), tasks);
+  assert.equal(parsed.outputPaths.filter(output => output === "src/core/existing.js").length, 1);
+  assert.ok(parsed.outputPaths.includes("src/topics/manufacturing/machining/system.js"));
+});
+
 test("feature branches are valid generated-output targets", () => {
   const parsed = validator.parseGeneratedOutputRequest(body({
     targetBranch: "feat/752-machine-design-springs-typescript",
@@ -88,7 +99,7 @@ test("legacy profile-only requests retain their trusted output allowlist", () =>
     profile: "full-verification"
   }), tasks);
   assert.equal(parsed.sourceDerived, false);
-  assert.deepEqual(parsed.outputPaths, ["src/core/existing.js", "src/topics/index.js"]);
+  assert.deepEqual(parsed.outputPaths, ["src/core/existing.js", "src/topics/index.js", "src/mcq/index.js"]);
 });
 
 test("source-derived requests reject profiles without the trusted TypeScript build", () => {
@@ -138,7 +149,7 @@ test("source validation requires an existing source included in an emitting Type
     fs.writeFileSync(path.join(root, "src/topics/example/excluded.ts"), "export const excluded: number = 2;\n");
     fs.writeFileSync(path.join(root, "tsconfig.physical-domain.json"), JSON.stringify({
       compilerOptions: { target: "ES2022", module: "ESNext", noEmit: false, strict: true },
-      include: ["src/topics/**/*.ts"]
+      include: ["src/topics/example/included.ts"]
     }));
     const outputPaths = validator.validateSourcePaths(["src/topics/example/included.ts"], {
       root,
