@@ -99,7 +99,7 @@ test("legacy profile-only requests retain their trusted output allowlist", () =>
     profile: "full-verification"
   }), tasks);
   assert.equal(parsed.sourceDerived, false);
-  assert.deepEqual(parsed.outputPaths, ["src/core/existing.js", "src/topics/index.js"]);
+  assert.deepEqual(parsed.outputPaths, ["src/core/existing.js", "src/topics/index.js", "src/mcq/index.js"]);
 });
 
 test("source-derived requests reject profiles without the trusted TypeScript build", () => {
@@ -149,7 +149,7 @@ test("source validation requires an existing source included in an emitting Type
     fs.writeFileSync(path.join(root, "src/topics/example/excluded.ts"), "export const excluded: number = 2;\n");
     fs.writeFileSync(path.join(root, "tsconfig.physical-domain.json"), JSON.stringify({
       compilerOptions: { target: "ES2022", module: "ESNext", noEmit: false, strict: true },
-      include: ["src/topics/**/*.ts"]
+      include: ["src/topics/example/included.ts"]
     }));
     const outputPaths = validator.validateSourcePaths(["src/topics/example/included.ts"], {
       root,
