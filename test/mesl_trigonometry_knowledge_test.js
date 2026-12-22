@@ -8,7 +8,7 @@ test("MESL plane and spherical trigonometry enter the canonical knowledge model 
   assert.equal(theory.models.length, 9);
   assert.equal(theory.quantities.length, 31);
   assert.equal(theory.relations.length, 9);
-  assert.equal(theory.constraints.length, 23);
+  assert.equal(theory.constraints.length, 26);
   assert.ok(theory.relations.every(relation => relation.expression.status === "parsed"));
   assert.ok(theory.relations.every(relation => relation.unresolvedLocalKeys.length === 0));
   assert.ok(theory.relations.every(relation => relation.provenance.evidenceKind === "authored"));
