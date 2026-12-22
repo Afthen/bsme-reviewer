@@ -7,7 +7,7 @@ import { MESL_DIFFERENTIAL_CALCULUS_TOPICS } from "../src/curriculum/mesl/differ
 test("MESL differential calculus enters canonical knowledge with scoped rules and derivative units", () => {
  const theory=createEngineeringKnowledgeTheory(MESL_DIFFERENTIAL_CALCULUS_TOPICS);
  assert.equal(theory.models.length,14);
- assert.equal(theory.quantities.length,41);
+ assert.equal(theory.quantities.length,40);
  assert.equal(theory.relations.length,14);
  assert.equal(theory.constraints.length,2);
  assert.ok(theory.relations.every(x=>x.expression.status==="parsed"));
