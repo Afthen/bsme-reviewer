@@ -181,10 +181,16 @@ function parseGitStatusPaths(status) {
   if (typeof status !== "string") fail("Git status output must be a string.");
   return status.split("\0").filter(Boolean).map(entry => {
     const statusCode = entry.slice(0, 2);
-    if (entry.length < 4 || statusCode.includes("R") || statusCode.includes("C") || statusCode.includes("U")) {
+    if (entry.length < 4 || entry[2] !== " " || statusCode.includes("R") || statusCode.includes("C") || statusCode.includes("U")) {
       fail("Unsupported generated-output working-tree status: " + JSON.stringify(entry));
     }
-    return normalizeRepoPath(entry.slice(3), "git status path");
+    const rawPath = entry.slice(3);
+    const repositoryPath = rawPath.startsWith("./") ? rawPath.slice(2) : rawPath;
+    try {
+      return normalizeRepoPath(repositoryPath, "git status path");
+    } catch (error) {
+      fail("Invalid generated-output git status path " + JSON.stringify(rawPath) + ": " + error.message);
+    }
   });
 }
 
