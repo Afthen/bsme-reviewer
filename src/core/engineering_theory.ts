@@ -801,6 +801,236 @@ export function createEngineeringKnowledgeTheory(topics: readonly KnowledgeTopic
   });
 }
 
+function affineQuantityExpression(quantityId: string, scale: number, offset: number): KnowledgeExpression {
+  if (!Number.isFinite(scale) || scale === 0 || !Number.isFinite(offset)) {
+    throw new Error("Boundary unit conversion must have finite, non-zero scale and finite offset.");
+  }
+  const quantity: KnowledgeExpression = Object.freeze({ kind: "quantity", quantityId });
+  const scaled: KnowledgeExpression = scale === 1
+    ? quantity
+    : Object.freeze({
+        kind: "binary",
+        operator: "*",
+        left: Object.freeze({ kind: "number", value: String(scale) }),
+        right: quantity
+      });
+  return offset === 0
+    ? scaled
+    : Object.freeze({
+        kind: "binary",
+        operator: "+",
+        left: scaled,
+        right: Object.freeze({ kind: "number", value: String(offset) })
+      });
+}
+
+export function composeEngineeringKnowledgeTheory(
+  theory: EngineeringKnowledgeTheory,
+  input: KnowledgeCompositionInput
+): EngineeringKnowledgeTheory {
+  if (!input || typeof input.id !== "string" || !input.id.trim()) {
+    throw new Error("A composition requires a non-empty id.");
+  }
+  if (typeof input.title !== "string" || !input.title.trim()) {
+    throw new Error("A composition requires a non-empty title.");
+  }
+  if (!Array.isArray(input.assertions) || input.assertions.length === 0) {
+    throw new Error("A composition requires at least one explicit boundary assertion.");
+  }
+
+  const compositionKey = input.id.trim();
+  const compositionId = stableId("composition", compositionKey);
+  if (theory.compositions.some(composition => composition.id === compositionId)) {
+    throw new Error("Duplicate knowledge composition id: " + compositionKey);
+  }
+
+  const quantityById = new Map(theory.quantities.map(quantity => [quantity.id, quantity]));
+  const modelIds = new Set(theory.models.map(model => model.id));
+  const sourceModelIds = new Set<string>();
+  const adjacency = new Map<string, Set<string>>();
+  const assertionIds = new Set<string>();
+  const quantityPairs = new Set<string>();
+  const boundaryRelations: KnowledgeRelation[] = [];
+  const assumptions: KnowledgeAssumption[] = [];
+
+  for (const assertion of input.assertions) {
+    if (!assertion || typeof assertion.id !== "string" || !assertion.id.trim()) {
+      throw new Error("Every boundary assertion requires a non-empty id.");
+    }
+    const assertionId = assertion.id.trim();
+    if (assertionIds.has(assertionId)) throw new Error("Duplicate boundary assertion id: " + assertionId);
+    assertionIds.add(assertionId);
+
+    const left = quantityById.get(assertion.leftQuantityId);
+    const right = quantityById.get(assertion.rightQuantityId);
+    if (!left || !right) throw new Error("Boundary assertion references an unknown quantity occurrence.");
+    if (left.id === right.id || left.modelId === right.modelId) {
+      throw new Error("A boundary equality must connect distinct quantity occurrences from different source models.");
+    }
+    if (!modelIds.has(left.modelId) || !modelIds.has(right.modelId)) {
+      throw new Error("Boundary assertion references a quantity outside the source theory.");
+    }
+    if (left.unitSemantics.status !== "known" || right.unitSemantics.status !== "known") {
+      throw new Error("Boundary equality requires known unit semantics on both quantity occurrences.");
+    }
+    if (!unitSemanticsCompatible(left.unitSemantics, right.unitSemantics)) {
+      throw new Error("Boundary equality requires compatible dimensions, quantity kinds, and unit kinds.");
+    }
+
+    const pairKey = stableId(...[left.id, right.id].sort(compareText));
+    if (quantityPairs.has(pairKey)) throw new Error("Duplicate boundary equality for the same quantity pair.");
+    quantityPairs.add(pairKey);
+
+    sourceModelIds.add(left.modelId);
+    sourceModelIds.add(right.modelId);
+    const leftNeighbors = adjacency.get(left.modelId) ?? new Set<string>();
+    const rightNeighbors = adjacency.get(right.modelId) ?? new Set<string>();
+    leftNeighbors.add(right.modelId);
+    rightNeighbors.add(left.modelId);
+    adjacency.set(left.modelId, leftNeighbors);
+    adjacency.set(right.modelId, rightNeighbors);
+
+    const evidence = assertion.evidence;
+    if (!evidence || typeof evidence !== "object") {
+      throw new Error("Boundary equality requires explicit evidence; discovered correspondence candidates are not assertions.");
+    }
+
+    let assumptionKind: string;
+    let assumptionStatement: string;
+    let assumptionProvenance: KnowledgeProvenance;
+    if (evidence.kind === "declared-boundary") {
+      const boundaryId = typeof evidence.boundaryId === "string" ? evidence.boundaryId.trim() : "";
+      if (!boundaryId || left.boundaryId !== boundaryId || right.boundaryId !== boundaryId) {
+        throw new Error("Declared-boundary evidence must match the boundary id on both quantity occurrences.");
+      }
+      assumptionKind = "declared-boundary";
+      assumptionStatement = "Both quantity occurrences are explicitly declared at boundary " + boundaryId + ".";
+      assumptionProvenance = Object.freeze({
+        modelId: stableId("composition-model", compositionKey),
+        sourceEntityId: assertionId,
+        sourceField: "evidence.boundaryId",
+        evidenceKind: "derived",
+        description: assumptionStatement
+      });
+    } else if (evidence.kind === "problem-assumption") {
+      const assumptionId = typeof evidence.assumptionId === "string" ? evidence.assumptionId.trim() : "";
+      const statement = typeof evidence.statement === "string" ? evidence.statement.trim() : "";
+      const sourceEntityId = typeof evidence.sourceEntityId === "string" ? evidence.sourceEntityId.trim() : "";
+      const sourceField = typeof evidence.sourceField === "string" ? evidence.sourceField.trim() : "";
+      if (!assumptionId || !statement || !sourceEntityId || !sourceField) {
+        throw new Error("Problem-assumption evidence requires an id, statement, source entity, and source field.");
+      }
+      assumptionKind = "problem-assumption";
+      assumptionStatement = statement;
+      assumptionProvenance = Object.freeze({
+        modelId: stableId("composition-model", compositionKey),
+        sourceEntityId,
+        sourceField,
+        evidenceKind: "authored",
+        description: statement
+      });
+    } else {
+      throw new Error("Unsupported boundary evidence kind.");
+    }
+
+    const relationId = stableId("relation", compositionKey, assertionId);
+    const assumption: KnowledgeAssumption = Object.freeze({
+      id: stableId("assumption", compositionKey, assertionId, assumptionKind),
+      modelId: stableId("composition-model", compositionKey),
+      kind: assumptionKind,
+      statement: assumptionStatement,
+      relationId,
+      provenance: assumptionProvenance
+    });
+    const leftExpression = affineQuantityExpression(left.id, left.unitSemantics.scale, left.unitSemantics.offset);
+    const rightExpression = affineQuantityExpression(right.id, right.unitSemantics.scale, right.unitSemantics.offset);
+    const relationProvenance: KnowledgeProvenance = Object.freeze({
+      ...assumptionProvenance,
+      modelId: stableId("composition-model", compositionKey)
+    });
+    const relation: KnowledgeRelation = Object.freeze({
+      id: relationId,
+      modelId: stableId("composition-model", compositionKey),
+      sourceRelationId: assertionId,
+      name: typeof assertion.name === "string" && assertion.name.trim()
+        ? assertion.name.trim()
+        : "Boundary equality " + assertionId,
+      kind: "boundary-equality",
+      classification: "explicit-composition-assumption",
+      solverCapable: true,
+      quantityIds: Object.freeze([left.id, right.id].sort(compareText)),
+      unresolvedLocalKeys: Object.freeze([]),
+      expression: Object.freeze({
+        status: "parsed",
+        equalities: Object.freeze([Object.freeze({
+          left: leftExpression,
+          right: rightExpression,
+          segmentIndex: 0
+        })])
+      }),
+      constraints: Object.freeze([]),
+      assumptions: Object.freeze([assumption]),
+      provenance: relationProvenance
+    });
+    assumptions.push(assumption);
+    boundaryRelations.push(relation);
+  }
+
+  const orderedSourceModelIds = [...sourceModelIds].sort(compareText);
+  if (orderedSourceModelIds.length < 2) {
+    throw new Error("A composed theory must span at least two source models.");
+  }
+  const visited = new Set<string>();
+  const pending = [orderedSourceModelIds[0] as string];
+  while (pending.length > 0) {
+    const current = pending.pop();
+    if (!current || visited.has(current)) continue;
+    visited.add(current);
+    for (const neighbor of adjacency.get(current) ?? []) {
+      if (!visited.has(neighbor)) pending.push(neighbor);
+    }
+  }
+  if (visited.size !== orderedSourceModelIds.length) {
+    throw new Error("Boundary assertions must connect every source model in one composition.");
+  }
+
+  const modelId = stableId("composition-model", compositionKey);
+  const provenance: KnowledgeProvenance = Object.freeze({
+    modelId,
+    sourceEntityId: compositionKey,
+    sourceField: "composition",
+    evidenceKind: "derived",
+    description: "Composite theory formed from source models through explicit boundary assertions."
+  });
+  const model: KnowledgeModelScope = Object.freeze({
+    id: modelId,
+    topicId: "composition:" + compositionKey,
+    title: input.title.trim(),
+    subject: null,
+    category: "composed-system",
+    assumptions: Object.freeze(assumptions),
+    provenance
+  });
+  const composition: KnowledgeComposition = Object.freeze({
+    id: compositionId,
+    modelId,
+    sourceModelIds: Object.freeze(orderedSourceModelIds),
+    boundaryRelationIds: Object.freeze(boundaryRelations.map(relation => relation.id).sort(compareText)),
+    assumptionIds: Object.freeze(assumptions.map(assumption => assumption.id).sort(compareText)),
+    semantics: "explicitly-constrained-product",
+    provenance
+  });
+
+  return Object.freeze({
+    version: theory.version,
+    models: Object.freeze([...theory.models, model]),
+    quantities: theory.quantities,
+    relations: Object.freeze([...theory.relations, ...boundaryRelations]),
+    constraints: theory.constraints,
+    compositions: Object.freeze([...theory.compositions, composition])
+  });
+}
+
 function positiveLimit(value: number | undefined, fallback: number): number {
   return typeof value === "number" && Number.isFinite(value) ? Math.max(1, Math.floor(value)) : fallback;
 }
