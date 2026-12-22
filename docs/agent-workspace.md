@@ -153,4 +153,4 @@ Example request:
 }
 ```
 
-The physical-domain TypeScript project includes all topic modules under `src/topics/**/*.ts`, so new topics need no per-file compiler-config edits. The workflow still checks out the exact requested branch head, validates sources against emitting TypeScript projects, runs the trusted compiler profile, requires the changed JavaScript set to equal the combined trusted-and-derived output set exactly, and commits only compiler-produced siblings. Existing profile-only requests remain compatible.
+The physical-domain TypeScript project includes all topic modules under `src/topics/**/*.ts`. Reusable core modules outside that topic tree must be explicitly included in the emitting project and covered by the generated-output contract test before source-derived promotion. The workflow still checks out the exact requested branch head, validates sources against emitting TypeScript projects, runs the trusted compiler profile, requires the changed JavaScript set to equal the combined trusted-and-derived output set exactly, and commits only compiler-produced siblings. Existing profile-only requests remain compatible.
