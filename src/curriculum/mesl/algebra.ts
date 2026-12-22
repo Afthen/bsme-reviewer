@@ -69,6 +69,7 @@ export const MESL_ALGEBRA_TOPICS: readonly KnowledgeTopicInput[] = Object.freeze
       name: "Ratio definition",
       baseFormula: "numerator / denominator = ratio",
       kind: "algebraic-definition",
+      solverCapable: true,
       assumptions: ["The divisor must be nonzero."],
       provenance: OPENSTAX_ALGEBRA
     }],
@@ -126,6 +127,7 @@ export const MESL_ALGEBRA_TOPICS: readonly KnowledgeTopicInput[] = Object.freeze
       name: "Percentage to fractional value",
       baseFormula: "percentage / 100 = fraction",
       kind: "ratio-definition",
+      solverCapable: true,
       provenance: OPENSTAX_ALGEBRA
     }],
     constraints: [

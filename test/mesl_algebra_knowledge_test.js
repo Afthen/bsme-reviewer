@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createEngineeringKnowledgeTheory, discoverEngineeringKnowledgeStructures } from "../src/core/engineering_theory.js";
+import { createAssessmentEngine } from "../src/core/assessment_engine.js";
 import { MESL_ALGEBRA_TOPICS } from "../src/curriculum/mesl/algebra.js";
 
 test("MESL algebra enters canonical knowledge as scoped, sourced relations", () => {
@@ -43,4 +44,16 @@ test("MESL algebra enters canonical knowledge as scoped, sourced relations", () 
   assert.equal(discovery.diagnostics.opaqueConstraintCount, 0);
   assert.equal(discovery.diagnostics.unknownUnitQuantityCount, 0);
   assert.ok(discovery.quantityCorrespondences.every(candidate => candidate.canUnify === false));
+
+  const generated = createAssessmentEngine().generate(theory, {
+    count: 1,
+    kinds: ["conceptual-mcq"],
+    seed: "mesl-algebra-conceptual-v1",
+    maxCompositionDepth: 0,
+    maxCandidateEvaluations: 20
+  });
+  assert.equal(generated.questions.length, 1,
+    "a sourced ratio law must support at least one deterministic conceptual assessment");
+  assert.equal(generated.questions[0]?.kind, "conceptual-mcq");
+  assert.equal(generated.questions[0]?.knowledge.modelId, generated.questions[0]?.generation.modelIds[0]);
 });
