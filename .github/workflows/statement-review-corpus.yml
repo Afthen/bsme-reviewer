@@ -1,32 +1,48 @@
 name: Statement Corpus Review
+
 on:
-  pull_request:
+  push:
+    branches: [main]
     paths:
       - "src/core/problem_statement.js"
       - "src/core/problem_statement.ts"
       - "test/problem_statement_test.js"
       - "scripts/render_statement_review_corpus.mjs"
       - "docs/problem-statement-composition.md"
-      - "docs/architecture.md"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/statement-review-corpus.yml"
   workflow_dispatch:
+
+concurrency:
+  group: statement-corpus-${{ github.event.pull_request.number || github.ref_name }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
 
 jobs:
   review-corpus:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: Checkout exact review head
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          node-version: 22
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Verify checked-out SHA
+        env:
+          EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
           cache: npm
       - name: Install locked dependencies
         run: npm ci
       - name: Render seeded statement corpus
         run: node scripts/render_statement_review_corpus.mjs
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
         with:
           name: statement-review-corpus
           path: tmp/statement-review-corpus.md
