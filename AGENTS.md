@@ -81,19 +81,24 @@ The runner receives no secrets, repository write token, deployment credential, o
 
 The Level 1 workspace is not yet considered adopted merely because a workflow file exists. Its request-to-run-to-artifact-to-verified-patch round trip must be demonstrated on this repository before it is treated as the default implementation environment.
 
-## Level 0 — read-only fallback
+## Level 0 — write-capable GitHub-native fallback
 
-When Level 1 is unavailable, rate-limited, quota-exhausted, or unable to make progress:
+When Level 1 is unavailable, rate-limited, quota-exhausted, or unable to make progress, switch to Level 0 and continue the same task through the lowest available authorized GitHub-native execution path. **Level 0 is not read-only.** Read-only inspection is only one capability within it, not its definition.
 
-- Switch immediately to Level 0 instead of retrying the same failed Level 1 operation unchanged.
-- Use read-only GitHub inspection and Firecrawl research to reconcile issues, PRs, branches, commits, source files, workflow runs, checks, review threads, artifacts, and deployments.
-- Continue all work that can be completed without mutation: root-cause analysis, dependency and conflict inspection, test-gap discovery, architecture review, migration planning, patch design, CI diagnosis, and verification-evidence assessment.
-- Preserve the exact failure evidence and identify which Level 1 capability is unavailable.
-- Do not use Level 0 as a way to bypass approval, branch, review, validation, or exact-head requirements. Do not claim that source changes, tests, browser checks, or deployments were executed when they were not.
-- Resume Level 1 only after its availability is confirmed and it materially improves the next operation. If Level 0 cannot perform a required operation, isolate that specific residual blocker and continue independent work.
+Level 0 may use the connected GitHub REST and Git Data APIs to perform ordinary, authorized repository work, including:
 
-Fallback changes the execution mechanism, never the task scope, correctness standard, privacy boundary, or authorization.
+- Inspect repository files, commits, branches, issues, PRs, workflow runs, checks, review threads, artifacts, releases, and deployments.
+- Create short-lived branches from an exact commit; create blobs, trees, and commits; and advance a feature-branch ref using an expected-head check.
+- Create and update source, tests, and documentation through GitHub's Contents or Git Data APIs. Keep generated files within the repository's declared generation/promotion contract.
+- Create, update, comment on, label, assign, reopen, or close issues and PRs as appropriate to the active task and repository rules.
+- Open and maintain ordinary feature-branch PRs, inspect exact-head checks and reviews, diagnose failures, revise the branch, and merge only after all required gates pass.
+- Trigger available verification through normal branch/PR events and inspect the resulting Actions runs and artifacts. Use any separately available supported execution mechanism when it is genuinely available.
 
+Level 0 does not imply a local filesystem, shell, package manager, browser, or arbitrary remote command executor. Do not pretend GitHub API access can execute local commands. When direct execution is unavailable, use GitHub-native source mutations and repository automation to make progress; isolate only the capability that cannot be performed. A failed clone or DNS lookup does not disable GitHub API writes.
+
+All Level 0 operations remain subject to the same authority and safety boundaries as Level 1: exact source/head reconciliation, bounded write sets, branch protections, I-01–I-10, privacy, E-21 issue/PR bijection, independent verification, and deployment requirements. Use short-lived feature branches and reviewable PRs. Never use fallback as a bypass for protected changes, required checks, reviews, approval gates, or default-branch integration controls. Never force-push, rewrite history, or directly mutate `main` outside the repository's proven trusted integration controller. Do not claim tests, browser checks, or deployment verification that were not actually performed.
+
+Fallback changes the execution mechanism, never the task scope, correctness standard, verification standard, or authorization. Resume Level 1 only after its availability is confirmed and it materially improves the next operation. If neither path can perform a specific required operation, record that residual blocker and continue all independent executable work.
 ## Governance bootstrap mode
 
 Governance automation and rules are themselves ordinary engineering outcomes while they are being built. When the active owner-authorized task is explicitly to implement, repair, migrate, or simplify this repository's governance system:
