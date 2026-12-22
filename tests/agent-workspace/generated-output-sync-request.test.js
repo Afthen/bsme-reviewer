@@ -325,6 +325,8 @@ test("generated-output promotion reuses exact-head PR checks before dispatch fal
   assert.match(workflow, /PROMOTED_HEAD_SHA:/);
   assert.match(workflow, /\.event == "pull_request"/);
   assert.match(workflow, /\.event == "workflow_dispatch"/);
+  assert.match(workflow, /gh run list[^\n]*\| jq -r --arg sha "\$PROMOTED_HEAD_SHA"/);
+  assert.doesNotMatch(workflow, /gh run list[^\n]*--jq --arg/);
   assert.match(workflow, /if \[\[ -z "\$run_id" \]\]; then/);
   assert.match(workflow, /gh workflow run tests\.yml --ref "\$TARGET_BRANCH" -f test_files=/);
   assert.match(workflow, /gh workflow run ui-quality\.yml --ref "\$TARGET_BRANCH"/);
