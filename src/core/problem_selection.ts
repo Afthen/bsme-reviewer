@@ -18,7 +18,7 @@ import type {
 } from "./topic_mix.js";
 import type { CrossSubjectTopic } from "./topic_connections.js";
 
-type GenerationOptions = Parameters<typeof generateProblem>[2];
+type GenerationOptions = NonNullable<Parameters<typeof generateProblem>[2]>;
 
 export interface SelectedProblemResult {
   readonly topic: ProblemTopic;
@@ -27,9 +27,9 @@ export interface SelectedProblemResult {
   readonly crossSubjectFallbackReason?: string;
 }
 
-export interface ProblemSelectionOptions extends GenerationOptions {
+export type ProblemSelectionOptions = GenerationOptions & {
   readonly crossSubjectChance?: number;
-}
+};
 
 /**
  * Attempt a cross-subject problem with the requested probability, then retain
@@ -38,7 +38,7 @@ export interface ProblemSelectionOptions extends GenerationOptions {
 export function generateSelectedProblem(
   topics: readonly CrossSubjectTopic[],
   getMastery: MasteryLookup = () => 0,
-  getTopicMastery: TopicResolver = () => getMastery,
+  getTopicMastery: TopicResolver = () => () => 0.5,
   manifest: readonly TopicSelectionManifestEntry[] = [],
   rng: () => number = Math.random,
   materialManifest: readonly TopicMaterialManifestEntry[] = [],
@@ -47,6 +47,7 @@ export function generateSelectedProblem(
   if (!Array.isArray(topics) || topics.length === 0) {
     throw new RangeError("Problem selection requires at least one loaded topic.");
   }
+  const { crossSubjectChance: _crossSubjectChance, ...generationOptions } = options;
   const chance = options.crossSubjectChance ?? 0.25;
   if (!Number.isFinite(chance) || chance < 0 || chance > 1) {
     throw new RangeError("crossSubjectChance must be between zero and one.");
@@ -55,7 +56,7 @@ export function generateSelectedProblem(
   let fallbackReason: string | undefined;
   if (topics.length > 1 && chance > 0 && rng() < chance) {
     try {
-      const problem = generateCrossSubjectProblem(topics, getMastery, options);
+      const problem = generateCrossSubjectProblem(topics, getMastery, generationOptions);
       const topic: ProblemTopic = Object.freeze({
         id: problem.topicId,
         title: problem.sourceTopicTitles.join(" + "),
@@ -79,7 +80,7 @@ export function generateSelectedProblem(
   const problem = generateProblem(
     topic as unknown as Parameters<typeof generateProblem>[0],
     getMastery,
-    options
+    generationOptions
   );
   return Object.freeze({
     topic: topic as unknown as ProblemTopic,
