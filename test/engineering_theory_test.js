@@ -99,6 +99,7 @@ test("unknown units and unreferenced quantities are excluded from correspondence
   const result = discoverEngineeringKnowledgeStructures(theory);
   assert.equal(result.quantityCorrespondences.length, 0);
   assert.ok(theory.quantities.every(quantity => quantity.unitSemantics.status === "unknown"));
+  assert.equal(result.diagnostics.unknownUnitQuantityCount, 2);
 });
 
 test("ambiguous aliases fail closed while equality chains remain explicit", () => {
@@ -118,6 +119,7 @@ test("ambiguous aliases fail closed while equality chains remain explicit", () =
   const chainRelation = theory.relations.find(relation => relation.modelId.includes("chain"));
   assert.equal(ambiguousRelation?.expression.status, "unsupported");
   assert.match(ambiguousRelation?.expression.status === "unsupported" ? ambiguousRelation.expression.reason : "", /ambiguous-identifier/);
+  assert.equal(discoverEngineeringKnowledgeStructures(theory).diagnostics.unsupportedRelationCount, 1);
   assert.equal(chainRelation?.expression.status, "parsed");
   assert.equal(chainRelation?.expression.status === "parsed" ? chainRelation.expression.equalities.length : 0, 2);
 });
@@ -136,6 +138,7 @@ test("typed constraints are normalized and unknown constraint shapes are retaine
   assert.deepEqual(theory.constraints.map(constraint => constraint.kind), [
     "variable-domain", "linear", "relational", "opaque"
   ]);
+  assert.equal(discoverEngineeringKnowledgeStructures(theory).diagnostics.opaqueConstraintCount, 1);
 });
 
 test("discovery reports deterministic resource truncation rather than silently dropping candidates", () => {
@@ -155,8 +158,8 @@ test("model and relation assumptions retain distinct scope and provenance", () =
   const base = makeTopic("assumptions", "Test", powerVars(), "power = power", ["power"]);
   const topic = {
     ...base,
-    assumptions: ["steady-state operation"],
-    equations: [{ ...base.equations[0], assumptions: [{ id: "ideal", kind: "idealization", statement: "losses are neglected" }] }]
+    assumptions: { id: "steady", kind: "operating-condition", statement: "steady-state operation" },
+    equations: [{ ...base.equations[0], assumptions: { id: "ideal", kind: "idealization", statement: "losses are neglected" } }]
   };
   const theory = createEngineeringKnowledgeTheory([topic]);
   assert.equal(theory.models[0]?.assumptions[0]?.statement, "steady-state operation");
@@ -175,4 +178,27 @@ test("convertible units permit concept candidates without merging occurrences", 
   assert.equal(result.quantityCorrespondences.length, 1);
   assert.equal(result.quantityCorrespondences[0]?.canUnify, false);
   assert.equal(result.quantityCorrespondences[0]?.evidence.some(item => item.kind === "display-name"), true);
+});
+
+
+test("an exact candidate cap is not reported as truncation", () => {
+  const topics = [
+    makeTopic("a", "A", { power: { name: "Power", symbol: "P", unit: "W", dimension: "Power" } }, "power = power", ["power"]),
+    makeTopic("b", "B", { power: { name: "Power", symbol: "P", unit: "W", dimension: "Power" } }, "power = power", ["power"])
+  ];
+  const result = discoverEngineeringKnowledgeStructures(createEngineeringKnowledgeTheory(topics), { maxCandidates: 1 });
+  assert.equal(result.quantityCorrespondences.length, 1);
+  assert.equal(result.diagnostics.truncated, false);
+});
+
+test("empty provenance objects remain unknown rather than becoming invented evidence", () => {
+  const topic = makeTopic("provenance", "Test", {
+    power: { name: "Power", symbol: "P", unit: "W", dimension: "Power", provenance: {} }
+  }, "power = power", ["power"]);
+  const theory = createEngineeringKnowledgeTheory([topic]);
+  assert.equal(theory.quantities[0]?.provenance.evidenceKind, "unknown");
+});
+
+test("invalid variable database input fails at the ingestion boundary", () => {
+  assert.throws(() => createEngineeringKnowledgeTheory([{ id: "bad", varsDb: null }]), /variable database object/);
 });
