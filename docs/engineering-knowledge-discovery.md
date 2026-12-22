@@ -165,3 +165,73 @@ Do not design as though the repository has only the basic CAS and solver DAG. Th
 - The recursive spatial composition platform demonstrates a useful architectural pattern: separate authoritative domain semantics from recursive composition, typed interfaces, projections, strategy/layout, and rendering; preserve one-way data flow and source identity; allow reusable definitions and N-level composition without a closed diagram-family catalogue. See `docs/spatial-composition.md` and `docs/spatial-domain-semantics.md`. Reuse this separation/composition principle where useful, but do not mistake the spatial graph for an equation/constraint theory or route engineering inference through rendering structures.
 
 **Critical integration rule:** a TypeScript interface existing in the repository does not prove that production topic data conforms to it. The migration must consolidate duplicate metadata/constraint contracts, validate actual loaded data at runtime boundaries, and ensure the generated browser path consumes the canonical typed source. Do not create a parallel quantity registry or a second unit/dimension system.
+
+
+## 13. Semantic identity is not dimensional identity
+
+The architecture must distinguish at least three different notions that are easy to conflate:
+
+1. **Unit semantics:** how a value behaves under conversion and arithmetic (dimension vector, unit role, quantity kind such as absolute temperature versus temperature interval, scale, and offset).
+2. **Engineering quantity concept:** what physical quantity the symbol represents (for example, torque, energy, pressure, enthalpy, mass flow, or angular velocity), including its role in a model.
+3. **Quantity occurrence:** one variable in one model/system scope, with its own identity, state, unit, assumptions, and provenance.
+
+Equal dimensions and convertible units establish neither equal engineering concepts nor equal physical occurrences. Torque and energy share dimensions but are not interchangeable; inlet and outlet pressure may be the same engineering concept but are distinct occurrences; two uses of the word “power” may represent different boundaries or model roles.
+
+Therefore:
+
+- Never merge quantity occurrences because keys, aliases, symbols, labels, dimensions, or units happen to match.
+- Use the unit registry for unit semantics, not as a complete engineering ontology.
+- Model candidate cross-source correspondences explicitly. A candidate correspondence must carry its evidence (semantic metadata, relation-role signature, model boundary, constraints, and source provenance) and a status such as declared, proven, inferred-candidate, or rejected.
+- Only a correspondence with sufficient evidence may become an equality/unification constraint in a composed model. A structural analogy may be retained as an analogy, but must not be used as physical equality.
+- Keep model scope and boundary identity in the relation. The same quantity concept can have multiple occurrences in a system, and those occurrences can be connected by a relation (for example, a loss or efficiency relation) rather than collapsed into one value.
+- If the source schemas do not contain enough evidence, expose a candidate or leave the models separate. Do not guess.
+
+## 14. Canonical theory and proof-carrying transformations
+
+Use the following as the conceptual shape of the canonical substrate. This is a semantic contract, not a mandate to use these exact interface names:
+
+- **Model scope:** stable identity for a physical system/model, its domain, boundary, assumptions, operating regime, and source topic(s).
+- **Symbol occurrence:** a model-local quantity occurrence with stable local identity, display notation, engineering concept classification (when known), unit semantics, admissible domain, and source metadata.
+- **Relation hyperedge:** a typed n-ary relation over symbol occurrences. It may be an equality, inequality, balance, constitutive law, definition, empirical correlation, boundary condition, or other explicitly classified relation. It carries its AST/predicate, solver capability, assumptions, constraints, and provenance.
+- **Correspondence:** an evidence-bearing mapping between occurrences or concepts. Equality, unit conversion, shared boundary, structural analogy, and causal connection are different correspondence kinds.
+- **Derivation record:** an immutable proof/evidence trace identifying parent relations, transformation operation/version, symbol substitutions, assumptions used, guards discharged, and resulting relation.
+- **Projection:** a derived view for target-solving DAGs, equation-selection activities, curriculum maps, diagrams, premise plans, and question generation. A projection may omit detail but cannot add truth.
+
+Every derived relation must have a derivation record. Every operation must declare its proof strength and obligations. A transformation that cannot discharge its obligations must return an explicit unknown/rejected result, not a plausible-looking relation.
+
+Relations form a hypergraph/factor graph, not necessarily a DAG. Physical systems may contain cycles, feedback, recirculation, and coupled balances. A target-specific solver may derive an acyclic solution plan from a cyclic theory; do not force the underlying physical model to be acyclic.
+
+### Minimum proof/guard obligations
+
+- Algebraic rearrangement: preserve equivalence only over the original expression domain; record nonzero-denominator and inverse-function restrictions.
+- Unit conversion: preserve dimension, unit role, quantity kind, and affine offsets; point and interval values are not interchangeable.
+- Variable substitution/unification: prove or explicitly declare the correspondence and preserve scope/boundary distinctions.
+- Relation composition: verify shared symbols and compatible assumptions/constraints; never infer causal direction from shared variables.
+- Elimination: preserve excluded values, domain restrictions, and possible extraneous solutions; independently validate the resulting relation.
+- Empirical relation use: preserve calibration range, source, uncertainty, and model classification; never promote it to a universal law.
+- Invariant discovery: provide a reproducible derivation and a check against independent fixtures or model invariants.
+
+## 15. Premise planning as a proof-constrained projection
+
+The premise planner consumes a selected derivation subgraph plus the generated problem's visible givens/goals and model-scope facts. It must not operate on the full equation inventory as though every relation were active.
+
+A candidate premise plan should be an immutable typed structure containing:
+
+- the represented system/model scopes and any proven boundary connections;
+- visible facts and their source identities;
+- selected relations and derivation IDs that justify each relationship statement;
+- explicit assumptions and applicable operating conditions;
+- requested outputs, without hidden answer values;
+- presentation choices (prose groups, tables, diagrams, or neutral structured fallback).
+
+Validate the plan before rendering:
+
+1. Every engineering claim resolves to an explicit source fact or a derived relation with a complete proof trace.
+2. Every selected relation belongs to the actual selected derivation path or a separately proven, explicitly admitted context relation.
+3. No relation is described as causal, temporal, or process-ordered unless its typed semantics establish that interpretation.
+4. All visible givens/goals and units are preserved exactly; hidden answers and faded solution details remain excluded.
+5. Every cross-model connection is justified by a correspondence record, not a shared display string.
+6. The premise does not imply that two systems are physically integrated merely because their equations can be algebraically composed.
+7. If a coherent scenario cannot be proven, render a neutral, well-structured problem statement rather than fabricating a narrative.
+
+The planner may discover a more natural presentation from the structure of the selected subgraph, but presentation quality is subordinate to proof fidelity. Deterministic planning and rendering must be testable without a language model.
