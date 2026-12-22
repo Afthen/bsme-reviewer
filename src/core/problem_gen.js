@@ -251,6 +251,17 @@ export function generateAutonomousProblem(relations, S, varsDb = {}, getMastery 
     const sourceRelations = Array.isArray(relations) ? relations : [];
     if (sourceRelations.length === 0)
         return null;
+    const requestedTargets = generationProfile.targetRelationIds;
+    let candidateRelations = sourceRelations;
+    if (requestedTargets !== undefined) {
+        if (!Array.isArray(requestedTargets) ||
+            requestedTargets.some(id => typeof id !== "string" || !id.trim()))
+            return null;
+        const targetIds = new Set(requestedTargets);
+        candidateRelations = sourceRelations.filter(relation => targetIds.has(relation.id));
+        if (targetIds.size === 0 || candidateRelations.length !== targetIds.size)
+            return null;
+    }
     // Equivalent solver variants share one canonical mastery identity and one
     // conserved material share. Split that share across candidate variants.
     const variantCounts = new Map();
@@ -259,7 +270,7 @@ export function generateAutonomousProblem(relations, S, varsDb = {}, getMastery 
         if (key)
             variantCounts.set(key, (variantCounts.get(key) || 0) + 1);
     }
-    const scoredNodes = sourceRelations.map((node, index) => {
+    const scoredNodes = candidateRelations.map((node, index) => {
         const key = node.masteryId || node.id || `anonymous:${index}`;
         const rawMastery = getMastery(node);
         const mastery = Math.max(0, Math.min(1, rawMastery));
@@ -282,7 +293,7 @@ export function generateAutonomousProblem(relations, S, varsDb = {}, getMastery 
     const requestedMinimumSteps = typeof generationProfile.minimumSteps === "number" && Number.isSafeInteger(generationProfile.minimumSteps)
         ? Math.max(1, generationProfile.minimumSteps)
         : 1;
-    const desiredHops = Math.max(determineGraphDistance(meanMastery, sourceRelations.length), requestedMinimumSteps - 1);
+    const desiredHops = Math.max(determineGraphDistance(meanMastery, candidateRelations.length), requestedMinimumSteps - 1);
     const bestCandidates = [];
     for (const { node: targetNode, mastery } of orderedNodes) {
         const candidateGoals = [...targetNode.nodes].sort(() => Math.random() - 0.5);
@@ -883,7 +894,16 @@ function buildProblemOnce(topic, getMastery = () => 0, options = {}) {
     const minimumSteps = typeof generationProfile.minimumSteps === "number" && Number.isSafeInteger(generationProfile.minimumSteps)
         ? Math.max(1, generationProfile.minimumSteps)
         : 1;
-    const path = generateAutonomousProblem(relations, S_truth, varsDb, getMastery, topic, { minimumSteps });
+    const targetRelationIds = generationProfile.targetRelationIds;
+    if (targetRelationIds !== undefined &&
+        (!Array.isArray(targetRelationIds) ||
+            targetRelationIds.some(id => typeof id !== "string" || !id.trim()))) {
+        throw new TypeError("generationProfile.targetRelationIds must be an array of non-empty relation IDs.");
+    }
+    const path = generateAutonomousProblem(relations, S_truth, varsDb, getMastery, topic, {
+        minimumSteps,
+        ...(targetRelationIds !== undefined ? { targetRelationIds } : {})
+    });
     if (!path || path.hopDistance + 1 < minimumSteps)
         return null;
     // Snap only the independent givens first. Derived state still contains the

@@ -137,146 +137,248 @@ function isolateRelationQuantity(relation, quantityId, symbols) {
     }
     return null;
 }
+function sortedUnique(values) {
+    return Object.freeze([...new Set(values)].sort());
+}
+function mergeProvenance(left, right) {
+    const byKey = new Map();
+    for (const item of [...left, ...right]) {
+        byKey.set(JSON.stringify([
+            item.modelId, item.sourceEntityId, item.sourceField, item.evidenceKind
+        ]), item);
+    }
+    return Object.freeze([...byKey.values()].sort((a, b) => JSON.stringify([a.modelId, a.sourceEntityId, a.sourceField, a.evidenceKind])
+        .localeCompare(JSON.stringify([b.modelId, b.sourceEntityId, b.sourceField, b.evidenceKind]))));
+}
 function deriveCrossModelEliminations(theory, relations, symbols, quantityById, modelById, constraintIdsByQuantity, maxEliminations) {
-    const derived = [];
-    let count = 0;
-    let truncated = false;
     const sourceRelations = relations.filter(relation => relation.kind !== "boundary-equality" && relation.solverCapable &&
         relation.expression.status === "parsed");
     const boundaries = relations.filter(relation => relation.kind === "boundary-equality" && relation.solverCapable &&
         relation.expression.status === "parsed");
-    for (const boundary of boundaries) {
-        const equality = boundary.expression.status === "parsed"
-            ? boundary.expression.equalities[0]
-            : undefined;
-        if (!equality)
-            continue;
-        const leftIds = new Set();
-        const rightIds = new Set();
-        collectExpressionQuantityIds(equality.left, leftIds);
-        collectExpressionQuantityIds(equality.right, rightIds);
-        if (leftIds.size !== 1 || rightIds.size !== 1)
-            continue;
-        const leftQuantityId = [...leftIds][0];
-        const rightQuantityId = [...rightIds][0];
-        if (!leftQuantityId || !rightQuantityId)
-            continue;
-        const leftQuantity = quantityById.get(leftQuantityId);
-        const rightQuantity = quantityById.get(rightQuantityId);
-        const leftSymbol = symbols.get(leftQuantityId);
-        const rightSymbol = symbols.get(rightQuantityId);
-        if (!leftQuantity || !rightQuantity || !leftSymbol || !rightSymbol ||
-            leftQuantity.modelId === rightQuantity.modelId)
-            continue;
-        const boundaryLeft = convertExpression(equality.left, symbols);
-        const boundaryRight = convertExpression(equality.right, symbols);
-        if (!boundaryLeft || !boundaryRight)
-            continue;
-        const boundaryIsolation = solveLinearRationalAST(boundaryLeft, boundaryRight, leftSymbol);
-        if (!boundaryIsolation.success || !boundaryIsolation.isolatedAST ||
-            !astHasVariable(boundaryIsolation.isolatedAST, rightSymbol))
-            continue;
-        const boundaryGuards = new Set();
-        collectNonZeroGuards(boundaryLeft, boundaryGuards);
-        collectNonZeroGuards(boundaryRight, boundaryGuards);
-        collectNonZeroGuards(boundaryIsolation.isolatedAST, boundaryGuards);
-        const leftRelations = sourceRelations.filter(relation => relation.modelId === leftQuantity.modelId && relation.quantityIds.includes(leftQuantityId));
-        const rightRelations = sourceRelations.filter(relation => relation.modelId === rightQuantity.modelId && relation.quantityIds.includes(rightQuantityId));
-        for (const leftRelation of leftRelations) {
-            const leftIsolation = isolateRelationQuantity(leftRelation, leftQuantityId, symbols);
-            if (!leftIsolation)
+    const candidates = [];
+    const candidateKeys = new Set();
+    for (const relation of sourceRelations) {
+        for (const quantityId of relation.quantityIds) {
+            const isolation = isolateRelationQuantity(relation, quantityId, symbols);
+            if (!isolation)
                 continue;
-            for (const rightRelation of rightRelations) {
-                const rightIsolation = isolateRelationQuantity(rightRelation, rightQuantityId, symbols);
-                if (!rightIsolation)
-                    continue;
-                const convertedRight = substituteAst(boundaryIsolation.isolatedAST, rightSymbol, rightIsolation.ast);
-                if (astHasVariable(convertedRight, rightSymbol) || astHasVariable(convertedRight, leftSymbol))
-                    continue;
-                const sourceQuantityIds = [...new Set([
-                        ...leftRelation.quantityIds,
-                        ...rightRelation.quantityIds
-                    ])].filter(id => id !== leftQuantityId && id !== rightQuantityId).sort();
-                const sourceModels = [leftRelation.modelId, rightRelation.modelId].sort();
-                const modelAssumptions = sourceModels.flatMap(id => modelById.get(id)?.assumptions.map(item => item.id) ?? []);
-                const assumptions = [
-                    ...modelAssumptions,
-                    ...leftRelation.assumptions.map(item => item.id),
-                    ...rightRelation.assumptions.map(item => item.id),
-                    ...boundary.assumptions.map(item => item.id)
-                ];
-                const constraintIds = new Set();
-                for (const id of [...sourceQuantityIds, leftQuantityId, rightQuantityId]) {
-                    for (const constraintId of constraintIdsByQuantity.get(id) ?? [])
-                        constraintIds.add(constraintId);
-                }
-                for (const item of [...leftRelation.constraints, ...rightRelation.constraints, ...boundary.constraints]) {
-                    constraintIds.add(item.id);
-                }
-                const guards = new Set([
-                    ...leftIsolation.guards,
-                    ...rightIsolation.guards,
-                    ...boundaryGuards
-                ]);
-                for (const targetQuantityId of sourceQuantityIds) {
-                    if (count >= maxEliminations) {
-                        truncated = true;
-                        return Object.freeze({ isolations: Object.freeze(derived), count, truncated });
-                    }
-                    const targetSymbol = symbols.get(targetQuantityId);
-                    const target = quantityById.get(targetQuantityId);
-                    if (!targetSymbol || !target)
+            const constraintIds = new Set();
+            for (const id of relation.quantityIds) {
+                for (const constraintId of constraintIdsByQuantity.get(id) ?? [])
+                    constraintIds.add(constraintId);
+            }
+            for (const item of relation.constraints)
+                constraintIds.add(item.id);
+            const candidate = Object.freeze({
+                targetQuantityId: quantityId,
+                ast: isolation.ast,
+                segmentIndex: isolation.segmentIndex,
+                sourceRelationIds: Object.freeze([relation.id]),
+                sourceModelIds: Object.freeze([relation.modelId]),
+                sourceQuantityIds: Object.freeze([...relation.quantityIds].sort()),
+                boundaryRelationIds: Object.freeze([]),
+                eliminatedQuantityIds: Object.freeze([]),
+                assumptions: Object.freeze([
+                    ...(modelById.get(relation.modelId)?.assumptions.map(item => item.id) ?? []),
+                    ...relation.assumptions.map(item => item.id)
+                ].sort()),
+                constraintIds: Object.freeze([...constraintIds].sort()),
+                nonZeroGuards: isolation.guards,
+                provenance: Object.freeze([relation.provenance])
+            });
+            const key = JSON.stringify([
+                candidate.targetQuantityId, candidate.sourceRelationIds,
+                candidate.boundaryRelationIds, candidate.segmentIndex
+            ]);
+            if (!candidateKeys.has(key)) {
+                candidateKeys.add(key);
+                candidates.push(candidate);
+            }
+        }
+    }
+    const derived = [];
+    let count = 0;
+    let truncated = false;
+    let changed = true;
+    // Each pass may extend a proof through one additional explicit boundary.
+    // Candidate source relations and boundaries are never reused within a proof,
+    // so the search is finite even when the topic graph contains cycles.
+    while (changed) {
+        changed = false;
+        const available = [...candidates];
+        for (const boundary of boundaries) {
+            const equality = boundary.expression.status === "parsed"
+                ? boundary.expression.equalities[0]
+                : undefined;
+            if (!equality)
+                continue;
+            const leftIds = new Set();
+            const rightIds = new Set();
+            collectExpressionQuantityIds(equality.left, leftIds);
+            collectExpressionQuantityIds(equality.right, rightIds);
+            if (leftIds.size !== 1 || rightIds.size !== 1)
+                continue;
+            const leftQuantityId = [...leftIds][0];
+            const rightQuantityId = [...rightIds][0];
+            if (!leftQuantityId || !rightQuantityId)
+                continue;
+            const leftQuantity = quantityById.get(leftQuantityId);
+            const rightQuantity = quantityById.get(rightQuantityId);
+            const leftSymbol = symbols.get(leftQuantityId);
+            const rightSymbol = symbols.get(rightQuantityId);
+            if (!leftQuantity || !rightQuantity || !leftSymbol || !rightSymbol ||
+                leftQuantity.modelId === rightQuantity.modelId)
+                continue;
+            const boundaryLeft = convertExpression(equality.left, symbols);
+            const boundaryRight = convertExpression(equality.right, symbols);
+            if (!boundaryLeft || !boundaryRight)
+                continue;
+            const boundaryIsolation = solveLinearRationalAST(boundaryLeft, boundaryRight, leftSymbol);
+            if (!boundaryIsolation.success || !boundaryIsolation.isolatedAST ||
+                !astHasVariable(boundaryIsolation.isolatedAST, rightSymbol))
+                continue;
+            const boundaryGuards = new Set();
+            collectNonZeroGuards(boundaryLeft, boundaryGuards);
+            collectNonZeroGuards(boundaryRight, boundaryGuards);
+            collectNonZeroGuards(boundaryIsolation.isolatedAST, boundaryGuards);
+            const leftCandidates = available.filter(candidate => candidate.targetQuantityId === leftQuantityId &&
+                !candidate.boundaryRelationIds.includes(boundary.id));
+            const rightCandidates = available.filter(candidate => candidate.targetQuantityId === rightQuantityId &&
+                !candidate.boundaryRelationIds.includes(boundary.id));
+            for (const leftCandidate of leftCandidates) {
+                for (const rightCandidate of rightCandidates) {
+                    // A source relation cannot be counted twice in one derivation.
+                    const leftRelations = new Set(leftCandidate.sourceRelationIds);
+                    if (rightCandidate.sourceRelationIds.some(id => leftRelations.has(id)))
                         continue;
-                    const result = solveLinearRationalAST(leftIsolation.ast, convertedRight, targetSymbol);
-                    if (!result.success || !result.isolatedAST || astHasVariable(result.isolatedAST, targetSymbol))
-                        continue;
-                    const outputGuards = new Set(guards);
-                    collectNonZeroGuards(result.isolatedAST, outputGuards);
-                    const provenanceItems = [
-                        leftRelation.provenance,
-                        rightRelation.provenance,
-                        boundary.provenance
-                    ];
-                    const id = JSON.stringify([
-                        "cross-model-elimination",
-                        boundary.id,
-                        leftRelation.id,
-                        rightRelation.id,
-                        targetQuantityId,
-                        leftIsolation.segmentIndex,
-                        rightIsolation.segmentIndex
+                    const sourceRelationIds = sortedUnique([
+                        ...leftCandidate.sourceRelationIds, ...rightCandidate.sourceRelationIds
                     ]);
-                    derived.push(Object.freeze({
-                        id,
-                        status: "exact-isolation",
-                        targetQuantityId,
-                        targetSymbol,
-                        expression: astToExprStr(result.isolatedAST),
-                        expressionAst: result.isolatedAST,
-                        sourceRelationIds: Object.freeze([leftRelation.id, rightRelation.id]),
-                        sourceModelIds: Object.freeze(sourceModels),
-                        sourceQuantityIds: Object.freeze(sourceQuantityIds),
-                        derivationKind: "cross-model-elimination",
-                        boundaryRelationIds: Object.freeze([boundary.id]),
-                        eliminatedQuantityIds: Object.freeze([leftQuantityId, rightQuantityId]),
-                        assumptions: Object.freeze([...new Set(assumptions)].sort()),
-                        constraintIds: Object.freeze([...constraintIds].sort()),
-                        nonZeroGuards: Object.freeze([...outputGuards].sort()),
-                        targetUnit: target.unit,
-                        targetDimension: target.dimensionLabel,
-                        provenance: Object.freeze(provenanceItems.map((item) => Object.freeze({
-                            modelId: item.modelId,
-                            sourceEntityId: item.sourceEntityId,
-                            sourceField: item.sourceField,
-                            evidenceKind: item.evidenceKind
-                        })))
-                    }));
-                    count += 1;
+                    const sourceModelIds = sortedUnique([
+                        ...leftCandidate.sourceModelIds, ...rightCandidate.sourceModelIds
+                    ]);
+                    if (sourceModelIds.length < 2)
+                        continue;
+                    const convertedRight = substituteAst(boundaryIsolation.isolatedAST, rightSymbol, rightCandidate.ast);
+                    if (astHasVariable(convertedRight, rightSymbol) ||
+                        astHasVariable(convertedRight, leftSymbol))
+                        continue;
+                    const sourceQuantityIds = sortedUnique([
+                        ...leftCandidate.sourceQuantityIds, ...rightCandidate.sourceQuantityIds
+                    ]);
+                    const eliminatedQuantityIds = sortedUnique([
+                        ...leftCandidate.eliminatedQuantityIds,
+                        ...rightCandidate.eliminatedQuantityIds,
+                        leftQuantityId,
+                        rightQuantityId
+                    ]);
+                    const eliminated = new Set(eliminatedQuantityIds);
+                    const targetQuantityIds = sourceQuantityIds.filter(id => !eliminated.has(id) && id !== leftQuantityId && id !== rightQuantityId);
+                    const boundaryRelationIds = sortedUnique([
+                        ...leftCandidate.boundaryRelationIds,
+                        ...rightCandidate.boundaryRelationIds,
+                        boundary.id
+                    ]);
+                    const assumptions = sortedUnique([
+                        ...leftCandidate.assumptions,
+                        ...rightCandidate.assumptions,
+                        ...(modelById.get(boundary.modelId)?.assumptions.map(item => item.id) ?? []),
+                        ...boundary.assumptions.map(item => item.id)
+                    ]);
+                    const constraintIds = sortedUnique([
+                        ...leftCandidate.constraintIds,
+                        ...rightCandidate.constraintIds,
+                        ...(boundary.constraints.map(item => item.id)),
+                        ...sourceQuantityIds.flatMap(id => [...(constraintIdsByQuantity.get(id) ?? [])])
+                    ]);
+                    const guards = new Set([
+                        ...leftCandidate.nonZeroGuards,
+                        ...rightCandidate.nonZeroGuards,
+                        ...boundaryGuards
+                    ]);
+                    const provenance = mergeProvenance(leftCandidate.provenance, [...rightCandidate.provenance, boundary.provenance]);
+                    for (const targetQuantityId of targetQuantityIds) {
+                        if (count >= maxEliminations) {
+                            truncated = true;
+                            return Object.freeze({ isolations: Object.freeze(derived), count, truncated });
+                        }
+                        const targetSymbol = symbols.get(targetQuantityId);
+                        const target = quantityById.get(targetQuantityId);
+                        if (!targetSymbol || !target)
+                            continue;
+                        const result = solveLinearRationalAST(leftCandidate.ast, convertedRight, targetSymbol);
+                        if (!result.success || !result.isolatedAST ||
+                            astHasVariable(result.isolatedAST, targetSymbol))
+                            continue;
+                        const outputGuards = new Set(guards);
+                        collectNonZeroGuards(result.isolatedAST, outputGuards);
+                        const id = JSON.stringify([
+                            "cross-model-elimination",
+                            boundaryRelationIds,
+                            sourceRelationIds,
+                            targetQuantityId,
+                            leftCandidate.segmentIndex,
+                            rightCandidate.segmentIndex
+                        ]);
+                        const key = JSON.stringify([
+                            targetQuantityId, sourceRelationIds, boundaryRelationIds,
+                            leftCandidate.segmentIndex, rightCandidate.segmentIndex
+                        ]);
+                        if (candidateKeys.has(key))
+                            continue;
+                        candidateKeys.add(key);
+                        const candidate = Object.freeze({
+                            targetQuantityId,
+                            ast: result.isolatedAST,
+                            segmentIndex: Math.max(leftCandidate.segmentIndex, rightCandidate.segmentIndex),
+                            sourceRelationIds,
+                            sourceModelIds,
+                            sourceQuantityIds,
+                            boundaryRelationIds,
+                            eliminatedQuantityIds,
+                            assumptions,
+                            constraintIds,
+                            nonZeroGuards: Object.freeze([...outputGuards].sort()),
+                            provenance
+                        });
+                        candidates.push(candidate);
+                        changed = true;
+                        derived.push(Object.freeze({
+                            id,
+                            status: "exact-isolation",
+                            targetQuantityId,
+                            targetSymbol,
+                            expression: astToExprStr(result.isolatedAST),
+                            expressionAst: result.isolatedAST,
+                            sourceRelationIds,
+                            sourceModelIds,
+                            sourceQuantityIds,
+                            derivationKind: "cross-model-elimination",
+                            boundaryRelationIds,
+                            eliminatedQuantityIds,
+                            assumptions,
+                            constraintIds,
+                            nonZeroGuards: candidate.nonZeroGuards,
+                            targetUnit: target.unit,
+                            targetDimension: target.dimensionLabel,
+                            provenance: Object.freeze(provenance.map(item => Object.freeze({
+                                modelId: item.modelId,
+                                sourceEntityId: item.sourceEntityId,
+                                sourceField: item.sourceField,
+                                evidenceKind: item.evidenceKind
+                            })))
+                        }));
+                        count += 1;
+                    }
                 }
             }
         }
     }
-    return Object.freeze({ isolations: Object.freeze(derived), count, truncated });
+    return Object.freeze({
+        isolations: Object.freeze(derived),
+        count,
+        truncated
+    });
 }
 /**
  * Adapt every admitted relation in a theory/composition to the existing CAS.
