@@ -129,7 +129,7 @@ export function createProportionalityMcq(
     fallback /= 2;
   }
   const options = unique.slice(0, 4).map(value => value + "× the original value");
-  const answer = correct + "× the original value";
+  const answer = formatMultiplier(correct) + "× the original value";
   const q = "For " + template.expression + ", the changed quantities are " +
     template.factors.map(factor => factor.variable + " × " + formatMultiplier(factor.change)).join(" and ") +
     ". By " + template.title.toLowerCase() + ", what is the new dependent quantity relative to its original value?";
