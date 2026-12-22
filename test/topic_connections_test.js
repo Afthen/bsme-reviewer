@@ -322,5 +322,7 @@ test("problem generation can consume proof-carrying CAS eliminations", () => {
     item.assumptionIds.length > 0
   ));
   assert.deepEqual(new Set(result.sourceTopicIds), new Set(["drive", "plant"]));
-  assert.match(result.statement, /scenario explicitly shares/i);
+  assert.match(result.statement, /Machine Design: Drive power/);
+  assert.match(result.statement, /Powerplant Design: Useful output/);
+  assert.match(result.statement, /to determine Useful output/);
 });
