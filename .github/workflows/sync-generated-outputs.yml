@@ -195,6 +195,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TARGET_BRANCH: ${{ steps.request.outputs.target_branch }}
           PROMOTED_HEAD_SHA: ${{ steps.commit_outputs.outputs.head_sha || steps.request.outputs.expected_head_sha }}
+          SOURCE_PATHS_JSON: ${{ steps.request.outputs.source_paths_json }}
         run: |
           set -euo pipefail
           pr_json="$(gh pr list --head "$TARGET_BRANCH" --state open --json number,isDraft --jq '.[0] // empty')"
