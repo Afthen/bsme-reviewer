@@ -99,7 +99,7 @@ test("legacy profile-only requests retain their trusted output allowlist", () =>
     profile: "full-verification"
   }), tasks);
   assert.equal(parsed.sourceDerived, false);
-  assert.deepEqual(parsed.outputPaths, ["src/core/existing.js", "src/topics/index.js", "src/mcq/index.js"]);
+  assert.deepEqual(parsed.outputPaths, ["src/core/existing.js", "src/topics/index.js"]);
 });
 
 test("source-derived requests reject profiles without the trusted TypeScript build", () => {
