@@ -592,30 +592,5 @@ export async function runMcqTests() {
     writeMcqMasteryStore(current);
   }
 
-
-  // Original MELE Machine Design / Materials / Shop Practice coverage.
-  const meleMachineBanks = [
-    "mcq_mele_machine_kinematics_01",
-    "mcq_mele_machine_design_elements_01",
-    "mcq_mele_machine_stress_analysis_01",
-    "mcq_mele_materials_properties_01",
-    "mcq_mele_shop_practice_01"
-  ];
-  for (const id of meleMachineBanks) {
-    const bank = await loadMcqSet(id);
-    assert.ok(bank, `Missing MELE machine-design bank: ${id}`);
-    assert.equal(bank.questions.length, 8, `Unexpected question count in ${id}`);
-    const ids = new Set();
-    for (const question of bank.questions) {
-      assert.ok(!ids.has(question.id), `Duplicate question ID in ${id}`);
-      ids.add(question.id);
-      assert.equal(question.options.length, 4);
-      assert.equal(new Set(question.options.map(option => option.trim().toLowerCase())).size, 4);
-      assert.ok(question.options.includes(question.answer));
-      assert.ok(question.explanation?.trim());
-      assert.equal(question.provenance, "original_authoring");
-    }
-  }
-
   await runCustomStoreTests();
 }

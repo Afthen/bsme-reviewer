@@ -2534,56 +2534,6 @@
           "prc-mathematics-economics-basic-sciences"
         ],
         "classification": "repository-mcq-bank"
-      },
-      {
-        "contentId": "mcq_mele_machine_kinematics_01",
-        "title": "Kinematics and Mechanisms",
-        "primaryCourseId": "dynamics-rigid-bodies",
-        "secondaryCourseIds": [],
-        "prcGroupIds": [
-          "prc-machine-design-materials-shop-practice"
-        ],
-        "classification": "repository-mcq-bank"
-      },
-      {
-        "contentId": "mcq_mele_machine_design_elements_01",
-        "title": "Machine Design Elements",
-        "primaryCourseId": "machine-elements",
-        "secondaryCourseIds": [],
-        "prcGroupIds": [
-          "prc-machine-design-materials-shop-practice"
-        ],
-        "classification": "repository-mcq-bank"
-      },
-      {
-        "contentId": "mcq_mele_machine_stress_analysis_01",
-        "title": "Machine Design Stress Analysis",
-        "primaryCourseId": "mechanics-deformable-bodies",
-        "secondaryCourseIds": [],
-        "prcGroupIds": [
-          "prc-machine-design-materials-shop-practice"
-        ],
-        "classification": "repository-mcq-bank"
-      },
-      {
-        "contentId": "mcq_mele_materials_properties_01",
-        "title": "Engineering Materials and Properties",
-        "primaryCourseId": "materials-science-engineering-me",
-        "secondaryCourseIds": [],
-        "prcGroupIds": [
-          "prc-machine-design-materials-shop-practice"
-        ],
-        "classification": "repository-mcq-bank"
-      },
-      {
-        "contentId": "mcq_mele_shop_practice_01",
-        "title": "Manufacturing and Shop Practice",
-        "primaryCourseId": "workshop-theory-practice",
-        "secondaryCourseIds": [],
-        "prcGroupIds": [
-          "prc-machine-design-materials-shop-practice"
-        ],
-        "classification": "repository-mcq-bank"
       }
     ]
   },
