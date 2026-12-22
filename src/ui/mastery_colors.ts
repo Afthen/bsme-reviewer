@@ -134,7 +134,7 @@ const PERCEPTUAL_PATH: PerceptualPath = (() => {
     coordinates[offset + 2] = point[2];
 
     if (previous) {
-      cumulativeDistance[i] = cumulativeDistance[i - 1]
+      cumulativeDistance[i] = cumulativeDistance[i - 1]!
         + distanceInPerceptualCoordinates(previous, point);
     }
     previous = point;
@@ -192,11 +192,11 @@ export function getMasteryOklab(mastery: number = 0): Lab {
 
   // Interpolate in ΔEOKr2 coordinates, then invert its lightness toe.
   const toedL = PERCEPTUAL_PATH.coordinates[offset]!
-    + t * (PERCEPTUAL_PATH.coordinates[nextOffset]! - PERCEPTUAL_PATH.coordinates[offset]);
+    + t * (PERCEPTUAL_PATH.coordinates[nextOffset]! - PERCEPTUAL_PATH.coordinates[offset]!);
   const a = (PERCEPTUAL_PATH.coordinates[offset + 1]!
-    + t * (PERCEPTUAL_PATH.coordinates[nextOffset + 1]! - PERCEPTUAL_PATH.coordinates[offset + 1])) / 2;
+    + t * (PERCEPTUAL_PATH.coordinates[nextOffset + 1]! - PERCEPTUAL_PATH.coordinates[offset + 1]!)) / 2;
   const b = (PERCEPTUAL_PATH.coordinates[offset + 2]!
-    + t * (PERCEPTUAL_PATH.coordinates[nextOffset + 2]! - PERCEPTUAL_PATH.coordinates[offset + 2])) / 2;
+    + t * (PERCEPTUAL_PATH.coordinates[nextOffset + 2]! - PERCEPTUAL_PATH.coordinates[offset + 2]!)) / 2;
 
   return [inverseOklabLightnessToe(toedL), a, b];
 }
