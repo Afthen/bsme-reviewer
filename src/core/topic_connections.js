@@ -780,19 +780,66 @@ function buildCrossSubjectAdapter(topics, connection, composedTheory) {
             throw new Error("The selected solution path has no evidence-backed multi-subject boundary.");
         }
         const boundaryNames = selectedBoundaries.map(shared => {
-            const topic = topics.find(item => item.id === Object.keys(shared.relationIdsByTopic)[0]);
-            const metadata = topic?.varsDb[shared.key];
-            return metadata?.name || shared.key;
+            const labels = connection.topicIds
+                .filter(topicId => (shared.relationIdsByTopic[topicId]?.length ?? 0) > 0)
+                .map(topicId => {
+                const topic = topics.find(item => item.id === topicId);
+                return topic?.varsDb[shared.key]?.name || shared.key;
+            });
+            const uniqueLabels = [...new Set(labels)];
+            return uniqueLabels.length > 1
+                ? uniqueLabels.join(" / ")
+                : uniqueLabels[0] || shared.key;
         });
         const topicNames = usedTopics.map(topic => topic.subject || topic.title || topic.id);
+        const relationByTheoryId = new Map(composedTheory.theory.relations.map(relation => [relation.id, relation]));
+        const modelById = new Map(composedTheory.theory.models.map(model => [model.id, model]));
+        const relationLabels = [];
+        const seenRelationLabels = new Set();
+        const addRelationLabel = (subject, name) => {
+            const label = subject + ": " + name;
+            if (seenRelationLabels.has(label))
+                return;
+            seenRelationLabels.add(label);
+            relationLabels.push(label);
+        };
+        for (const relationId of selectedRelationIds) {
+            const derived = derivedById.get(relationId);
+            if (derived) {
+                const sourceIds = Array.isArray(derived.sourceRelationIds)
+                    ? derived.sourceRelationIds.filter((id) => typeof id === "string")
+                    : [];
+                for (const sourceId of sourceIds) {
+                    const source = relationByTheoryId.get(sourceId);
+                    if (!source)
+                        continue;
+                    const model = modelById.get(source.modelId);
+                    const topic = model ? topics.find(item => item.id === model.topicId) : undefined;
+                    const subject = topic?.subject || topic?.title || topic?.id || model?.topicId || "Source model";
+                    addRelationLabel(subject, source.name || source.sourceRelationId || source.id);
+                }
+                continue;
+            }
+            const source = equations.find(equation => equation.id === relationId);
+            if (!source || source.kind === "boundary-equality")
+                continue;
+            const topic = topics.find(item => relationId.startsWith(item.id + "::"));
+            const subject = topic?.subject || topic?.title || topic?.id || "Source model";
+            addRelationLabel(subject, source.name || source.id);
+        }
+        const goalNames = ir.facts.flatMap(fact => fact.kind === "goal" ? [fact.payload.name] : []);
+        if (relationLabels.length === 0 || goalNames.length === 0) {
+            throw new Error("The selected cross-subject path is missing source relation names or explicit goal facts.");
+        }
         const premise = {
             type: "paragraph",
             role: "cross-subject-premise",
             content: [{
                     type: "text",
-                    text: "This scenario explicitly shares " + boundaryNames.join(", ") +
-                        " across " + topicNames.join(", ") +
-                        ". The selected source relations define the calculation path."
+                    text: "The selected models from " + topicNames.join(", ") +
+                        " share " + boundaryNames.join(", ") +
+                        " as explicit problem boundaries. The calculation follows " +
+                        relationLabels.join("; ") + " to determine " + goalNames.join(", ") + "."
                 }],
             sourceFactIds: selectedFacts.map(fact => fact.id)
         };
