@@ -1,3 +1,4 @@
+import { composeEngineeringKnowledgeTheory } from "../../src/core/engineering_theory.js";
 import type {
   BoundaryEqualityAssertion,
   EngineeringKnowledgeTheory,
@@ -33,4 +34,5 @@ const compositionInput: KnowledgeCompositionInput = {
 };
 declare const candidate: QuantityCorrespondenceCandidate;
 const cannotUnify: false = candidate.canUnify;
-void [topic, theory, compositionInput, cannotUnify];
+const compose: typeof composeEngineeringKnowledgeTheory = composeEngineeringKnowledgeTheory;
+void [topic, theory, compositionInput, cannotUnify, compose];
