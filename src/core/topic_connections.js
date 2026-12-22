@@ -145,45 +145,93 @@ function prefixEquations(topic) {
         id: topic.id + "::" + equation.id
     }));
 }
-function mergeSystemStates(topics, options) {
-    const merged = {};
-    const nestedMaps = new Set(["_u", "_names", "_displayNames", "_displaySymbols"]);
-    for (const topic of topics) {
-        const state = topic.createSystem(options);
-        if (!state || typeof state !== "object" || Array.isArray(state)) {
-            throw new TypeError(`Topic [${topic.id}] returned an invalid system state.`);
+function mergeSystemStates(topics, options, connection) {
+    const [anchorTopic, dependentTopic] = topics;
+    const anchor = anchorTopic.createSystem(options);
+    const dependentRaw = dependentTopic.createSystem(options);
+    if (!anchor || typeof anchor !== "object" || Array.isArray(anchor) ||
+        !dependentRaw || typeof dependentRaw !== "object" || Array.isArray(dependentRaw)) {
+        throw new TypeError("A cross-subject topic returned an invalid system state.");
+    }
+    const sharedKeys = new Set(connection.sharedVariables.map(item => item.key));
+    const dependent = { ...dependentRaw };
+    const dependentUnits = {
+        ...((dependentRaw._u && typeof dependentRaw._u === "object")
+            ? dependentRaw._u
+            : {})
+    };
+    const anchorUnits = (anchor._u && typeof anchor._u === "object")
+        ? anchor._u
+        : {};
+    // A shared quantity is one boundary value, not two independently sampled
+    // copies. Preserve the anchor value and project it into the dependent
+    // topic's canonical/display unit before the combined solver sees the graph.
+    for (const key of sharedKeys) {
+        const anchorValue = anchor[key];
+        if (typeof anchorValue !== "number" || !Number.isFinite(anchorValue)) {
+            throw new TypeError(`Anchor topic [${anchorTopic.id}] has no finite shared boundary value for [${key}].`);
         }
-        for (const [key, value] of Object.entries(state)) {
-            if (nestedMaps.has(key) && value && typeof value === "object" && !Array.isArray(value)) {
-                const previous = (merged[key] && typeof merged[key] === "object")
-                    ? merged[key]
-                    : {};
-                const next = value;
-                for (const [nestedKey, nestedValue] of Object.entries(next)) {
-                    if (Object.prototype.hasOwnProperty.call(previous, nestedKey) &&
-                        previous[nestedKey] !== nestedValue) {
-                        throw new RangeError(`Cross-subject state metadata conflicts for [${nestedKey}] in [${key}].`);
-                    }
+        const fromUnit = anchorUnits[key] || anchorTopic.varsDb[key]?.unit;
+        const toUnit = dependentUnits[key] || dependentTopic.varsDb[key]?.unit;
+        if (!fromUnit || !toUnit) {
+            throw new TypeError(`Shared boundary [${key}] has no explicit source and target unit.`);
+        }
+        dependent[key] = fromUnit === toUnit
+            ? anchorValue
+            : convertUnitValue(anchorValue, fromUnit, toUnit, anchorTopic.varsDb[key]?.dimension ?? null);
+        dependentUnits[key] = toUnit;
+    }
+    dependent._u = dependentUnits;
+    const merged = { ...anchor };
+    const nestedMaps = new Set(["_u", "_names", "_displayNames", "_displaySymbols"]);
+    const mergedSampled = new Set(anchor._sampledParameters instanceof Set
+        ? [...anchor._sampledParameters].filter(key => typeof key === "string" && !sharedKeys.has(key))
+        : []);
+    for (const [key, value] of Object.entries(dependent)) {
+        if (sharedKeys.has(key))
+            continue;
+        if (key === "_sampledParameters") {
+            if (value instanceof Set) {
+                for (const sampledKey of value) {
+                    if (typeof sampledKey === "string" && !sharedKeys.has(sampledKey))
+                        mergedSampled.add(sampledKey);
                 }
-                merged[key] = { ...previous, ...next };
-                continue;
             }
-            if (!Object.prototype.hasOwnProperty.call(merged, key)) {
-                merged[key] = value;
-                continue;
-            }
-            const previous = merged[key];
-            if (typeof previous === "number" && typeof value === "number") {
-                const tolerance = 1e-10 * Math.max(1, Math.abs(previous), Math.abs(value));
-                if (Math.abs(previous - value) > tolerance) {
-                    throw new RangeError(`Cross-subject source states disagree on shared variable [${key}].`);
+            continue;
+        }
+        if (nestedMaps.has(key) && value && typeof value === "object" && !Array.isArray(value)) {
+            const previous = (merged[key] && typeof merged[key] === "object")
+                ? merged[key]
+                : {};
+            const next = value;
+            for (const [nestedKey, nestedValue] of Object.entries(next)) {
+                if (sharedKeys.has(nestedKey))
+                    continue;
+                if (Object.prototype.hasOwnProperty.call(previous, nestedKey) &&
+                    previous[nestedKey] !== nestedValue) {
+                    throw new RangeError(`Cross-subject state metadata conflicts for [${nestedKey}] in [${key}].`);
                 }
+                previous[nestedKey] = nestedValue;
             }
-            else if (previous !== value) {
-                throw new RangeError(`Cross-subject source states conflict at [${key}].`);
+            merged[key] = previous;
+            continue;
+        }
+        if (!Object.prototype.hasOwnProperty.call(merged, key)) {
+            merged[key] = value;
+            continue;
+        }
+        const previous = merged[key];
+        if (typeof previous === "number" && typeof value === "number") {
+            const tolerance = 1e-10 * Math.max(1, Math.abs(previous), Math.abs(value));
+            if (Math.abs(previous - value) > tolerance) {
+                throw new RangeError(`Cross-subject source states conflict at non-shared variable [${key}].`);
             }
+        }
+        else if (previous !== value) {
+            throw new RangeError(`Cross-subject source states conflict at [${key}].`);
         }
     }
+    merged._sampledParameters = mergedSampled;
     return merged;
 }
 function buildCrossSubjectAdapter(topics, connection) {
@@ -241,7 +289,7 @@ function buildCrossSubjectAdapter(topics, connection) {
         solverRelations: Object.freeze(solverRelations),
         constraints: Object.freeze(constraints),
         statementComposer,
-        createSystem: (options) => mergeSystemStates(topics, options)
+        createSystem: (options) => mergeSystemStates(topics, options, connection)
     };
     return adapter;
 }
