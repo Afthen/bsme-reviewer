@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { generateSelectedProblem } from "../src/core/problem_selection.js";
+import { loadAllTopics } from "../src/topics/index.js";
 import {
   CrossSubjectGenerationError,
   discoverCrossSubjectConnections,
@@ -157,4 +158,19 @@ test("generates one solved problem whose selected path crosses both subject rela
   assert.ok(problem.solution.some(step => (step.eqId || "").startsWith("plant::")));
   assert.match(problem.statement, /integrated problem connects/i);
   assert.match(problem.statement, /Transmitted power|Power supplied to plant/);
+});
+
+
+test("discovers relation-backed connections across the registered topic inventory", async () => {
+  const topics = await loadAllTopics();
+  const connections = discoverCrossSubjectConnections(topics);
+  assert.ok(topics.length > 1, "the registered curriculum must expose multiple topic families");
+  assert.ok(connections.length > 0, "the live topic inventory must contain discoverable cross-subject links");
+  assert.ok(connections.every(connection =>
+    connection.subjects[0] !== connection.subjects[1] &&
+    connection.sharedVariables.length > 0 &&
+    connection.sharedVariables.every(variable =>
+      Object.keys(variable.relationIdsByTopic).length === 2
+    )
+  ));
 });
