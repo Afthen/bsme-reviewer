@@ -46,12 +46,12 @@ export const MESL_ALGEBRA_TOPICS: readonly KnowledgeTopicInput[] = Object.freeze
     varsDb: {
       a: scalar("First addend", "a", ["first addend"]),
       b: scalar("Second addend", "b", ["second addend"]),
-      sum: scalar("Sum", "c", ["sum", "total"])
+      c: scalar("Sum", "c", ["sum", "total"])
     },
     equations: [{
       id: "additive-composition",
       name: "Additive composition",
-      baseFormula: "a + b = sum",
+      baseFormula: "a + b = c",
       kind: "algebraic-identity",
       provenance: OPENSTAX_ALGEBRA
     }]
@@ -60,21 +60,21 @@ export const MESL_ALGEBRA_TOPICS: readonly KnowledgeTopicInput[] = Object.freeze
     id: "mesl-algebra-ratio",
     title: "MESL — Ratios and Division",
     varsDb: {
-      numerator: scalar("Ratio numerator", "n", ["numerator"]),
-      denominator: scalar("Ratio denominator", "d", ["denominator"]),
-      ratio: scalar("Ratio value", "r", ["ratio", "quotient"])
+      n: scalar("Ratio numerator", "n", ["numerator"]),
+      d: scalar("Ratio denominator", "d", ["denominator"]),
+      r: scalar("Ratio value", "r", ["ratio", "quotient"])
     },
     equations: [{
       id: "ratio-definition",
       name: "Ratio definition",
-      baseFormula: "numerator / denominator = ratio",
+      baseFormula: "n / d = r",
       kind: "algebraic-definition",
       solverCapable: true,
       assumptions: ["The divisor must be nonzero."],
       provenance: OPENSTAX_ALGEBRA
     }],
     constraints: [
-      { variable: "denominator", nonzero: true, provenance: OPENSTAX_ALGEBRA }
+      { variable: "d", nonzero: true, provenance: OPENSTAX_ALGEBRA }
     ]
   }),
   algebraModel({
@@ -83,13 +83,13 @@ export const MESL_ALGEBRA_TOPICS: readonly KnowledgeTopicInput[] = Object.freeze
     varsDb: {
       x: scalar("Independent variable", "x", ["independent variable", "input"]),
       m: scalar("Slope or rate of change", "m", ["slope", "rate of change"]),
-      intercept: scalar("Vertical intercept", "b", ["intercept", "constant term"]),
+      b: scalar("Vertical intercept", "b", ["intercept", "constant term"]),
       y: scalar("Dependent variable", "y", ["dependent variable", "output"])
     },
     equations: [{
       id: "linear-function",
       name: "Linear function",
-      baseFormula: "y = m * x + intercept",
+      baseFormula: "y = m * x + b",
       kind: "function-model",
       provenance: OPENSTAX_ALGEBRA
     }]
@@ -119,20 +119,20 @@ export const MESL_ALGEBRA_TOPICS: readonly KnowledgeTopicInput[] = Object.freeze
     id: "mesl-algebra-percentage",
     title: "MESL — Percentages and Fractions",
     varsDb: {
-      percentage: scalar("Percentage value", "p", ["percent value", "percentage"]),
-      fraction: scalar("Fractional value", "r", ["fraction", "decimal equivalent"])
+      p: scalar("Percentage value", "p", ["percent value", "percentage"]),
+      r: scalar("Fractional value", "r", ["fraction", "decimal equivalent"])
     },
     equations: [{
       id: "percentage-as-fraction",
       name: "Percentage to fractional value",
-      baseFormula: "percentage / 100 = fraction",
+      baseFormula: "p / 100 = r",
       kind: "ratio-definition",
       solverCapable: true,
       provenance: OPENSTAX_ALGEBRA
     }],
     constraints: [
-      { left: "percentage", operator: ">=", right: 0, provenance: OPENSTAX_ALGEBRA },
-      { left: "percentage", operator: "<=", right: 100, provenance: OPENSTAX_ALGEBRA }
+      { left: "p", operator: ">=", right: 0, provenance: OPENSTAX_ALGEBRA },
+      { left: "p", operator: "<=", right: 100, provenance: OPENSTAX_ALGEBRA }
     ]
   })
 ]);

@@ -55,5 +55,5 @@ test("MESL algebra enters canonical knowledge as scoped, sourced relations", () 
   assert.equal(generated.questions.length, 1,
     "a sourced ratio law must support at least one deterministic conceptual assessment");
   assert.equal(generated.questions[0]?.kind, "conceptual-mcq");
-  assert.equal(generated.questions[0]?.knowledge.modelId, generated.questions[0]?.generation.modelIds[0]);
+  assert.equal(generated.questions[0]?.knowledge.modelId, generated.questions[0]?.generation.selectedModelIds[0]);
 });
