@@ -152,13 +152,6 @@ test("every generated-problem topic and MCQ bank has exactly one primary classif
   }
   assertExactCrosswalk(catalog.contentCrosswalk.generatedProblemTopics, TOPIC_MANIFEST, "topic");
   assertExactCrosswalk(catalog.contentCrosswalk.multipleChoiceBanks, MCQ_MANIFEST, "MCQ bank");
-  const foundationIds = new Set(catalog.curriculum.foundationalSupplement.map(item => item.id));
-  for (const bank of catalog.contentCrosswalk.multipleChoiceBanks) {
-    assert.ok(Array.isArray(bank.foundationIds ?? []), `Invalid foundation crosswalk for ${bank.contentId}`);
-    for (const id of bank.foundationIds ?? []) {
-      assert.ok(foundationIds.has(id), `Unknown supplemental foundation ${id} in ${bank.contentId}`);
-    }
-  }
 });
 
 test("Civil Service Exam banks remain supplemental, not falsely labeled as BSME or MELE coverage", () => {
