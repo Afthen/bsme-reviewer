@@ -19,6 +19,7 @@ import { createDemandHierarchyVarsDb } from "../src/topics/powerplant_design/pla
 import { closeEnergyRateBalance } from "../src/topics/powerplant_design/common/energy_rate_balance.js";
 import { buildProblemStatementDocument } from "../src/core/problem_statement.js";
 import { snapProblemGivens } from "../src/core/problem_gen.js";
+import { createDieselCycleSystem } from "../src/topics/powerplant_design/internal_combustion_engines/diesel_cycle/system.js";
 import { createDieselEngineSystem } from "../src/topics/powerplant_design/internal_combustion_engines/diesel_engine/system.js";
 import { createDieselHeatBalanceSystem } from "../src/topics/powerplant_design/internal_combustion_engines/diesel_heat_balance/system.js";
 
@@ -1384,4 +1385,76 @@ test("Diesel heat balance closes fuel-energy fractions and cooling-water heat tr
     ["eq_dhb_pct_rad", "pct_rad", si.Q_rad / si.Q_f * 100]
   ]);
   assertSameDieselPhysicalState(topic, si, us);
+});
+
+test("Diesel topic metadata distinguishes idealized and synthetic teaching models from empirical data", async () => {
+  const cycle = await loadTopic("powerplant_design_diesel_cycle");
+  const engine = await loadTopic("powerplant_design_diesel_engine");
+  const heatBalance = await loadTopic("powerplant_design_diesel_heat_balance");
+  assert.equal(cycle.modelClassification, "idealized-teaching-model");
+  assert.equal(engine.modelClassification, "synthetic-teaching-model");
+  assert.equal(heatBalance.modelClassification, "synthetic-teaching-model");
+  for (const topic of [cycle, engine, heatBalance]) {
+    assert.equal(topic.empiricalValidation, false);
+    assert.ok(Object.isFrozen(topic.modelAssumptions));
+    assert.ok(topic.modelAssumptions.length >= 2);
+  }
+  assert.match(cycle.modelAssumptions.join(" "), /constant specific heats/i);
+  assert.match(engine.modelAssumptions.join(" "), /not measured/i);
+  assert.match(heatBalance.modelAssumptions.join(" "), /constant/i);
+});
+
+
+function mixDieselProjection(topic, si, us, excludedTargets = []) {
+  const mixed = { ...si, _u: { ...si._u } };
+  const candidates = Object.keys(topic.varsDb).filter(key =>
+    typeof si[key] === "number" &&
+    typeof us[key] === "number" &&
+    si._u?.[key] &&
+    us._u?.[key] &&
+    si._u[key] !== us._u[key] &&
+    !excludedTargets.includes(key)
+  );
+  candidates.forEach((key, index) => {
+    if (index % 2 === 0) {
+      mixed[key] = us[key];
+      mixed._u[key] = us._u[key];
+    }
+  });
+  assert.ok(candidates.length >= 2, "mixed projection must actually contain alternate-unit variables");
+  return mixed;
+}
+
+test("all three Diesel leaves preserve physical results under mixed-unit projections", async () => {
+  const cycleTopic = await loadTopic("powerplant_design_diesel_cycle");
+  const cycleSi = createDieselCycleSystem({ sys: "SI", rng: () => 0.5 });
+  const cycleUs = createDieselCycleSystem({ sys: "US", rng: () => 0.5 });
+  const cycleMixed = mixDieselProjection(cycleTopic, cycleSi, cycleUs, ["T_2", "T_4", "W_net"]);
+  assertSameDieselPhysicalState(cycleTopic, cycleSi, cycleMixed);
+  assertDieselRelations(cycleTopic, cycleMixed, [
+    ["eq_diesel_t2", "T_2", cycleSi.T_2],
+    ["eq_diesel_t4", "T_4", cycleSi.T_4],
+    ["eq_diesel_wnet", "W_net", cycleSi.W_net]
+  ]);
+
+  const engineTopic = await loadTopic("powerplant_design_diesel_engine");
+  const engineSi = createDieselEngineSystem({ sys: "SI", rng: () => 0.5 });
+  const engineUs = createDieselEngineSystem({ sys: "US", rng: () => 0.5 });
+  const engineMixed = mixDieselProjection(engineTopic, engineSi, engineUs, ["IP", "Q_f", "EP"]);
+  assertSameDieselPhysicalState(engineTopic, engineSi, engineMixed);
+  assertDieselRelations(engineTopic, engineMixed, [
+    ["eq_de_power_bal", "IP", engineSi.IP],
+    ["eq_base_powerplant_fuel_energy_rate", "Q_f", engineSi.Q_f],
+    ["eq_de_ep", "EP", engineSi.EP]
+  ]);
+
+  const heatTopic = await loadTopic("powerplant_design_diesel_heat_balance");
+  const heatSi = createDieselHeatBalanceSystem({ sys: "SI", rng: () => 0.5 });
+  const heatUs = createDieselHeatBalanceSystem({ sys: "US", rng: () => 0.5 });
+  const heatMixed = mixDieselProjection(heatTopic, heatSi, heatUs, ["Q_f", "Q_cw"]);
+  assertSameDieselPhysicalState(heatTopic, heatSi, heatMixed);
+  assertDieselRelations(heatTopic, heatMixed, [
+    ["eq_dhb_balance", "Q_f", heatSi.Q_f],
+    ["eq_dhb_cw", "Q_cw", heatSi.Q_cw]
+  ]);
 });
