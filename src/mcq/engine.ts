@@ -602,8 +602,9 @@ export function createNumericalMcq(problem: GeneratedProblem): McqQuestion {
   const metadata = problem.varsDb[problem.goalVar];
   if (!metadata) throw new RangeError("The generated problem target has no variable metadata.");
 
-  const unit = typeof metadata.unit === "string" && metadata.unit !== "dimless" && metadata.unit !== "ratio"
-    ? metadata.unit
+  const activeUnit = problem.system._u?.[problem.goalVar] || metadata.unit;
+  const unit = typeof activeUnit === "string" && activeUnit !== "dimless" && activeUnit !== "ratio"
+    ? activeUnit
     : "";
   const suffix = unit ? " " + unit : "";
   const format = (value: number): string => numericalOptionValue(value) + suffix;

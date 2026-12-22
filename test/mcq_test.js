@@ -176,7 +176,17 @@ async function runCustomStoreTests() {
   });
 }
 
-export async function runMcqTests() {
+export async function runMcqTests(topics = {}) {
+  const coolingTower = topics.hvac_cooling_tower;
+  assert.ok(coolingTower, "Cooling-tower topic is available for generator-backed MCQ coverage");
+  const generatedNumericalQuestion = generateNumericalMcq(coolingTower, () => 0, {
+    generationProfile: { minimumSteps: 1 }
+  });
+  assert.equal(generatedNumericalQuestion.options.length, 4);
+  assert.ok(generatedNumericalQuestion.options.includes(generatedNumericalQuestion.answer));
+  assert.equal(new Set(generatedNumericalQuestion.options).size, 4);
+  assert.ok(generatedNumericalQuestion.explanation?.includes("Generated solution"));
+
   {
     const element = {};
     let received = null;
