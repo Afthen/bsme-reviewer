@@ -389,6 +389,21 @@ function buildSingleGraphPath(targetNode, goalVar, relations, S, targetMastery, 
             i--;
         }
     }
+    // Only sampled variables (plus declared constants) may become learner givens.
+    // Numeric values retained in the system state are reference/evaluation data,
+    // not implicit permission to skip upstream relations in the selected path.
+    const sampledParameters = S._sampledParameters;
+    if (sampledParameters instanceof Set) {
+        const constants = CONSTANTS_DB;
+        const permittedGivens = minimalGivens.filter(key => sampledParameters.has(key) ||
+            varsDb[key]?.isConstant === true ||
+            constants[key]?.isConstant === true);
+        if (permittedGivens.length !== minimalGivens.length) {
+            if (!canSolveTarget(permittedGivens, goalVar, relations, S, varsDb))
+                return null;
+            minimalGivens = permittedGivens;
+        }
+    }
     const finalSteps = solveDAG(minimalGivens, S, relations, varsDb, () => 0);
     const finalRequired = pruneSolutionPath(finalSteps, goalVar);
     const finalUsedVars = new Set(finalRequired.flatMap(s => s.nodes || [s.targetVar]));
@@ -853,6 +868,10 @@ function buildProblemOnce(topic, getMastery = () => 0, options = {}) {
     // Build the physical scenario first. Display units are sampled only after
     // every source value and dependent quantity has been calculated.
     let S_truth = createSystem({ ...systemOptions, sys: targetMode === "MIXED" ? "SI" : targetMode });
+    const disabledSolverRelations = S_truth._disabledSolverRelationIds;
+    if (disabledSolverRelations instanceof Set) {
+        relations = relations.filter(relation => !disabledSolverRelations.has(relation.id));
+    }
     const sampledState = applyProblemUnitSampling(S_truth, varsDb, targetMode);
     if (!sampledState)
         return null;
