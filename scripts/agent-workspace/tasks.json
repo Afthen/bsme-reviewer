@@ -267,7 +267,8 @@
         "src/ui/mastery_events.js",
         "src/ui/math_typesetting.js",
         "src/ui/mastery_colors.js",
-        "src/core/spatial_geometry.js"
+        "src/core/spatial_geometry.js",
+        "src/core/spatial_component_factory.js"
       ],
       "writePaths": [
         "src",
@@ -499,7 +500,8 @@
         "src/ui/mastery_events.js",
         "src/ui/math_typesetting.js",
         "src/ui/mastery_colors.js",
-        "src/core/spatial_geometry.js"
+        "src/core/spatial_geometry.js",
+        "src/core/spatial_component_factory.js"
       ],
       "writePaths": [
         "src",
