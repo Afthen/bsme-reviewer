@@ -186,7 +186,7 @@ jobs:
           git push origin "HEAD:$TARGET_BRANCH"
           echo "head_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
-      - name: Dispatch and verify exact-head CI
+      - name: Reuse or dispatch exact-head CI
         if: steps.validate_outputs.outcome == 'success' && (steps.commit_outputs.outcome == 'success' || steps.commit_outputs.outcome == 'skipped')
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -195,27 +195,42 @@ jobs:
         run: |
           set -euo pipefail
           workflows=(tests.yml ui-quality.yml browser-performance.yml)
-          declare -A previous_run_ids
-          for workflow in "${workflows[@]}"; do
-            previous_run_ids["$workflow"]="$(gh run list --workflow "$workflow" --branch "$TARGET_BRANCH" --event workflow_dispatch --limit 1 --json databaseId --jq '.[0].databaseId // 0')"
-          done
-
-          gh workflow run tests.yml --ref "$TARGET_BRANCH" -f test_files=""
-          gh workflow run ui-quality.yml --ref "$TARGET_BRANCH"
-          gh workflow run browser-performance.yml --ref "$TARGET_BRANCH"
-
           for workflow in "${workflows[@]}"; do
             run_id=""
+            # Prefer the PR's exact-head check; the generated-output push already
+            # triggers it. Waiting here avoids duplicate dispatches and cross-event
+            # concurrency cancellation.
             for attempt in $(seq 1 30); do
-              latest_run_id="$(gh run list --workflow "$workflow" --branch "$TARGET_BRANCH" --event workflow_dispatch --limit 10 --json databaseId,headSha | jq -r --arg sha "$PROMOTED_HEAD_SHA" 'map(select(.headSha == $sha))[0].databaseId // empty')"
-              if [[ -n "$latest_run_id" && "$latest_run_id" != "${previous_run_ids[$workflow]}" ]]; then
-                run_id="$latest_run_id"
-                break
-              fi
+              run_id="$(gh run list --workflow "$workflow" --branch "$TARGET_BRANCH" --limit 20 --json databaseId,headSha,event,status,conclusion,createdAt --jq --arg sha "$PROMOTED_HEAD_SHA" 'map(select(.headSha == $sha and .event == "pull_request" and .conclusion != "cancelled")) | sort_by(.createdAt) | last.databaseId // empty')"
+              if [[ -n "$run_id" ]]; then break; fi
               sleep 2
             done
+
+            # Standalone generated-output promotions without an open PR still
+            # receive full verification through workflow_dispatch.
             if [[ -z "$run_id" ]]; then
-              echo "No new $workflow run was created for exact head $PROMOTED_HEAD_SHA."
+              run_id="$(gh run list --workflow "$workflow" --branch "$TARGET_BRANCH" --limit 20 --json databaseId,headSha,event,status,conclusion,createdAt --jq --arg sha "$PROMOTED_HEAD_SHA" 'map(select(.headSha == $sha and .event == "workflow_dispatch" and .conclusion != "cancelled")) | sort_by(.createdAt) | last.databaseId // empty')"
+            fi
+
+            if [[ -z "$run_id" ]]; then
+              previous_run_id="$(gh run list --workflow "$workflow" --branch "$TARGET_BRANCH" --event workflow_dispatch --limit 1 --json databaseId --jq '.[0].databaseId // 0')"
+              case "$workflow" in
+                tests.yml) gh workflow run tests.yml --ref "$TARGET_BRANCH" -f test_files="" ;;
+                ui-quality.yml) gh workflow run ui-quality.yml --ref "$TARGET_BRANCH" ;;
+                browser-performance.yml) gh workflow run browser-performance.yml --ref "$TARGET_BRANCH" ;;
+              esac
+              for attempt in $(seq 1 30); do
+                latest_run_id="$(gh run list --workflow "$workflow" --branch "$TARGET_BRANCH" --event workflow_dispatch --limit 10 --json databaseId,headSha | jq -r --arg sha "$PROMOTED_HEAD_SHA" 'map(select(.headSha == $sha))[0].databaseId // empty')"
+                if [[ -n "$latest_run_id" && "$latest_run_id" != "$previous_run_id" ]]; then
+                  run_id="$latest_run_id"
+                  break
+                fi
+                sleep 2
+              done
+            fi
+
+            if [[ -z "$run_id" ]]; then
+              echo "No $workflow run was created for exact head $PROMOTED_HEAD_SHA."
               exit 1
             fi
             timeout 8m gh run watch "$run_id" --exit-status
