@@ -1404,16 +1404,20 @@
               "id": "descriptive-data",
               "title": "Descriptive statistics",
               "topics": [
-                "Data types, tables, plots, and frequency distributions",
-                "Mean, median, variance, standard deviation, and quantiles"
+                "Arithmetic and weighted means",
+                "Sample variance and standard deviation",
+                "Z-scores and standard error",
+                "Simple linear regression"
               ],
               "learningOutcomes": [
-                "Summarize measured engineering data appropriately",
-                "Choose statistics consistent with data type and purpose"
+                "Calculate descriptive statistics from normalized observations",
+                "Interpret standardized values and sampling variability",
+                "Interpret the slope and intercept of a simple regression model"
               ],
               "assessmentPatterns": [
-                "Data interpretation MCQ",
-                "Measurement-data scenario"
+                "Descriptive-statistics numerical MCQ",
+                "Z-score interpretation MCQ",
+                "Regression-parameter MCQ"
               ],
               "referenceIds": [
                 "openstax-introductory-statistics-2e"
@@ -1423,16 +1427,19 @@
               "id": "probability-inference",
               "title": "Probability and inference",
               "topics": [
-                "Conditional probability, random variables, and common distributions",
-                "Sampling, confidence intervals, hypothesis tests, and regression"
+                "Complement and addition rules",
+                "Conditional probability and independence",
+                "Bayes' theorem"
               ],
               "learningOutcomes": [
-                "Compute probabilities from stated assumptions",
-                "Distinguish sample evidence, correlation, and causal claims"
+                "Apply probability rules to unions, complements, and intersections",
+                "Distinguish conditional probability from independence",
+                "Apply Bayes' theorem to update event probabilities"
               ],
               "assessmentPatterns": [
-                "Reliability/quality scenario",
-                "Regression interpretation MCQ"
+                "Probability-rule MCQ",
+                "Conditional-probability numerical MCQ",
+                "Independence conceptual MCQ"
               ],
               "referenceIds": [
                 "openstax-introductory-statistics-2e"

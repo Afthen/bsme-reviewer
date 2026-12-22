@@ -132,6 +132,15 @@ The typed fact layer now covers the Plane and Solid Geometry and Analytic Geomet
 - Provenance: Euclid's *Elements*, OpenStax *Prealgebra 2e* section 9.6, and OpenStax *Precalculus 2e*.
 - These models are knowledge-backed but not yet assessment-backed; deterministic geometry question generation and independent numerical oracles remain open.
 
+### MESL Statistics and Probability knowledge status
+
+The Statistics and Probability foundation now has 13 scoped canonical models covering arithmetic/weighted means, sample variance, standard deviation, complement and addition rules, conditional probability, independence, Bayes' theorem, z-scores, standard error, and simple linear regression.
+
+- The models contain **41 quantity occurrences, 13 parsed relations, and 25 machine-readable domain constraints**, with OpenStax *Introductory Statistics 2e* provenance.
+- The independence multiplication rule is solver-admitted and now generates a deterministic conceptual MCQ through the shared assessment engine. The regression checks this question path, as well as model ingestion, domains, provenance, and discovery diagnostics.
+- Statistical observations are represented as normalized dimensionless values; measurement applications must preserve common compatible units across additive terms.
+- This is initial fact and assessment coverage, not complete topic/outcome coverage or validated learner journeys.
+
 ### MESL mathematics study references
 
 The MESL foundation outline now links to recommended learning resources at module level. These are **study references**, not CHED curriculum authorities, PRC examination requirements, or evidence that a module is fully authored.
