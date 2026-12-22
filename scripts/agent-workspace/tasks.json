@@ -268,7 +268,8 @@
         "src/ui/math_typesetting.js",
         "src/ui/mastery_colors.js",
         "src/core/spatial_geometry.js",
-        "src/core/spatial_component_factory.js"
+        "src/core/spatial_component_factory.js",
+        "src/curriculum/mesl/algebra.js"
       ],
       "writePaths": [
         "src",
@@ -501,7 +502,8 @@
         "src/ui/math_typesetting.js",
         "src/ui/mastery_colors.js",
         "src/core/spatial_geometry.js",
-        "src/core/spatial_component_factory.js"
+        "src/core/spatial_component_factory.js",
+        "src/curriculum/mesl/algebra.js"
       ],
       "writePaths": [
         "src",
