@@ -222,6 +222,9 @@ export interface KnowledgeDiscoveryResult {
     readonly truncated: boolean;
     readonly maxComparisons: number;
     readonly maxCandidates: number;
+    readonly unsupportedRelationCount: number;
+    readonly opaqueConstraintCount: number;
+    readonly unknownUnitQuantityCount: number;
   };
 }
 
@@ -294,11 +297,12 @@ function normalizeProvenance(
     const url = readString(raw, "url");
     const page = typeof raw.page === "string" || typeof raw.page === "number" ? raw.page : undefined;
     const kind = readString(raw, "kind");
+    const hasDeclaredEvidence = Boolean(description || citation || url || page !== undefined || kind);
     return Object.freeze({
       modelId,
       sourceEntityId,
       sourceField,
-      evidenceKind: kind === "derived" || kind === "computed" ? "derived" : "authored",
+      evidenceKind: !hasDeclaredEvidence ? "unknown" : kind === "derived" || kind === "computed" ? "derived" : "authored",
       ...(description ? { description } : {}),
       ...(citation ? { citation } : {}),
       ...(url ? { url } : {}),
@@ -309,13 +313,18 @@ function normalizeProvenance(
 }
 
 function normalizeAssumptions(modelId: string, topicId: string, raw: unknown, relationId: string | null = null): readonly KnowledgeAssumption[] {
+  const isSingleAssumption = isRecord(raw) && Boolean(
+    readString(raw, "statement") || readString(raw, "description") || readString(raw, "note")
+  );
   const values = typeof raw === "string"
     ? [raw]
     : Array.isArray(raw)
       ? raw
-      : isRecord(raw)
-        ? Object.entries(raw).map(([key, value]) => isRecord(value) ? { id: key, ...value } : { id: key, statement: value })
-        : [];
+      : isSingleAssumption
+        ? [raw]
+        : isRecord(raw)
+          ? Object.entries(raw).map(([key, value]) => isRecord(value) ? { id: key, ...value } : { id: key, statement: value })
+          : [];
   const assumptions: KnowledgeAssumption[] = [];
   values.forEach((value, index) => {
     const record = isRecord(value) ? value : null;
@@ -656,32 +665,38 @@ export function createEngineeringKnowledgeTheory(topics: readonly KnowledgeTopic
 
   for (const topic of topics) {
     if (!topic || typeof topic.id !== "string" || !topic.id.trim()) throw new Error("Every knowledge topic requires a non-empty id.");
-    if (topicIds.has(topic.id)) throw new Error("Duplicate knowledge topic id: " + topic.id);
-    topicIds.add(topic.id);
-    const modelId = stableId("model", topic.id);
-    const assumptions = normalizeAssumptions(modelId, topic.id, topic.assumptions);
+    const topicId = topic.id.trim();
+    if (topicIds.has(topicId)) throw new Error("Duplicate knowledge topic id: " + topicId);
+    if (!isRecord(topic.varsDb)) throw new Error("Knowledge topic " + topicId + " requires a variable database object.");
+    topicIds.add(topicId);
+    const varsDb = topic.varsDb;
+    const modelId = stableId("model", topicId);
+    const assumptions = normalizeAssumptions(modelId, topicId, topic.assumptions);
     models.push(Object.freeze({
       id: modelId,
-      topicId: topic.id,
-      title: stringValue(topic.title) ?? topic.id,
+      topicId,
+      title: stringValue(topic.title) ?? topicId,
       subject: stringValue(topic.subject),
       category: stringValue(topic.category),
       assumptions,
-      provenance: normalizeProvenance(modelId, topic.id, "topic", undefined)
+      provenance: normalizeProvenance(modelId, topicId, "topic", undefined)
     }));
 
-    for (const [key, meta] of Object.entries(topic.varsDb ?? {})) {
-      if (meta) quantities.push(normalizeQuantity(topic.id, modelId, key, meta));
+    for (const [key, meta] of Object.entries(varsDb)) {
+      if (meta) quantities.push(normalizeQuantity(topicId, modelId, key, meta));
     }
 
     const relationSource: RelationInput[] = [];
     flattenRelationInputs(topic.solverRelations ?? topic.equations ?? [], relationSource);
-    relationSource.forEach((relation, index) => relations.push(normalizeRelation(topic.id, modelId, relation, index, topic.varsDb ?? {})));
+    relationSource.forEach((relation, index) => {
+      const normalized = normalizeRelation(topicId, modelId, relation, index, varsDb);
+      relations.push(normalized);
+      constraints.push(...normalized.constraints);
+    });
 
     readArray(topic.constraints).forEach((constraint, index) => {
-      constraints.push(normalizeConstraint(constraint, modelId, topic.id, topic.varsDb ?? {}, null, index));
+      constraints.push(normalizeConstraint(constraint, modelId, topicId, varsDb, null, index));
     });
-    for (const relation of relations.filter(item => item.modelId === modelId)) constraints.push(...relation.constraints);
   }
 
   return Object.freeze({
@@ -835,7 +850,8 @@ export function discoverEngineeringKnowledgeStructures(
           leftRelationIds,
           rightRelationIds
         }));
-        if (candidates.length >= maxCandidates) {
+        if (candidates.length > maxCandidates) {
+          candidates.pop();
           truncated = true;
           break outer;
         }
@@ -872,6 +888,14 @@ export function discoverEngineeringKnowledgeStructures(
     version: 1,
     quantityCorrespondences: Object.freeze(candidates.sort((left, right) => right.score - left.score || left.id.localeCompare(right.id))),
     structuralPatterns: Object.freeze(structuralPatterns),
-    diagnostics: Object.freeze({ comparisons, truncated, maxComparisons, maxCandidates })
+    diagnostics: Object.freeze({
+      comparisons,
+      truncated,
+      maxComparisons,
+      maxCandidates,
+      unsupportedRelationCount: theory.relations.filter(relation => relation.expression.status === "unsupported").length,
+      opaqueConstraintCount: theory.constraints.filter(constraint => constraint.kind === "opaque").length,
+      unknownUnitQuantityCount: theory.quantities.filter(quantity => quantity.unitSemantics.status === "unknown").length
+    })
   });
 }
