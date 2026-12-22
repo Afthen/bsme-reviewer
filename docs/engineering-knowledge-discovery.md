@@ -63,7 +63,7 @@ The repository already contains:
 - dimensional analysis and unit conversion/validation;
 - topic schemas and solver-relation inventories;
 - problem generation and selected solution-path projection;
-- semantic statement IR and renderer.
+- semantic statement IR and renderer, with seeded cross-domain corpus and adversarial/editorial/accessibility hardening from merged #819 (including shafting, HVAC psychrometrics, Diesel cycle, solar PV, and actual Brayton examples). Treat this as the premise-rendering baseline to extend, not a parallel system to replace.
 
 These are existing assets, not proof that the discovery architecture is complete. Audit their actual contracts and limits before implementation. Extend them where they preserve the governing invariant. Replace them when their representation blocks the desired architecture. Do not build a parallel CAS, parallel graph, parallel quantity registry, or parallel statement system merely to avoid refactoring.
 
