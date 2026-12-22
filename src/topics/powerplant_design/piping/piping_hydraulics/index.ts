@@ -2,13 +2,13 @@ import { PIPING_HYDRAULICS_VARS_DB } from "./schema.js";
 import { PIPING_HYDRAULICS_RELATIONS } from "./relations.js";
 import { createPipingHydraulicsSystem } from "./system.js";
 import type { TopicVariableDefinition } from "../../../../../types/engineering.js";
-import type { RelationSpec } from "../../../../core/relation_builder.js";
+import type { CompiledRelation } from "../../../../core/relation_builder.js";
 import type { ProjectedTopicSystem, TopicSystem } from "../../../../core/topic_system_projection.js";
 interface PipingHydraulicsTopicDefinition {
  readonly id:string; readonly title:string; readonly subject:string; readonly category:string; readonly categoryPath:readonly string[];
  readonly noun:string; readonly modelClassification:"synthetic-teaching-model"; readonly empiricalValidation:false;
  readonly modelAssumptions:readonly string[]; readonly varsDb:Readonly<Record<string,TopicVariableDefinition>>;
- readonly equations:readonly RelationSpec[];
+ readonly equations:readonly (CompiledRelation | CompiledRelation[])[];
  readonly createSystem:(options?:{readonly sys?:TopicSystem;readonly rng?:()=>number})=>ProjectedTopicSystem;
 }
 export const pipingHydraulicsTopic=Object.freeze({
