@@ -1181,6 +1181,9 @@
               "assessmentPatterns": [
                 "Conceptual operation-validity MCQ",
                 "Ratio and proportionality item"
+              ],
+              "referenceIds": [
+                "openstax-algebra-trigonometry-2e"
               ]
             },
             {
@@ -1197,9 +1200,13 @@
               "assessmentPatterns": [
                 "Variable-isolation problem",
                 "Misconception-backed algebra distractors"
+              ],
+              "referenceIds": [
+                "openstax-algebra-trigonometry-2e"
               ]
             }
-          ]
+          ],
+          "referenceCoverageStatus": "provisional"
         },
         {
           "id": "advanced-algebra",
@@ -1219,6 +1226,9 @@
               "assessmentPatterns": [
                 "Function interpretation MCQ",
                 "Polynomial-root selection"
+              ],
+              "referenceIds": [
+                "openstax-precalculus-2e"
               ]
             },
             {
@@ -1236,9 +1246,13 @@
               "assessmentPatterns": [
                 "Growth/decay proportionality MCQ",
                 "Complex-number conceptual MCQ"
+              ],
+              "referenceIds": [
+                "openstax-precalculus-2e"
               ]
             }
-          ]
+          ],
+          "referenceCoverageStatus": "provisional"
         },
         {
           "id": "plane-trigonometry",
@@ -1259,6 +1273,10 @@
               "assessmentPatterns": [
                 "Angle/quadrant MCQ",
                 "Geometry word problem"
+              ],
+              "referenceIds": [
+                "openstax-algebra-trigonometry-2e",
+                "openstax-precalculus-2e"
               ]
             },
             {
@@ -1276,9 +1294,14 @@
               "assessmentPatterns": [
                 "Identity-equivalence MCQ",
                 "Mechanism/scenario problem"
+              ],
+              "referenceIds": [
+                "openstax-algebra-trigonometry-2e",
+                "openstax-precalculus-2e"
               ]
             }
-          ]
+          ],
+          "referenceCoverageStatus": "provisional"
         },
         {
           "id": "spherical-trigonometry",
@@ -1298,6 +1321,9 @@
               "assessmentPatterns": [
                 "Plane-versus-spherical MCQ",
                 "Diagram interpretation"
+              ],
+              "referenceIds": [
+                "todhunter-spherical-trigonometry"
               ]
             },
             {
@@ -1314,9 +1340,13 @@
               "assessmentPatterns": [
                 "Equation-selection MCQ",
                 "Structured spherical-triangle response"
+              ],
+              "referenceIds": [
+                "todhunter-spherical-trigonometry"
               ]
             }
-          ]
+          ],
+          "referenceCoverageStatus": "provisional"
         },
         {
           "id": "plane-solid-geometry",
@@ -1336,6 +1366,9 @@
               "assessmentPatterns": [
                 "Diagram-based MCQ",
                 "Geometry word problem"
+              ],
+              "referenceIds": [
+                "euclid-first-six-books"
               ]
             },
             {
@@ -1352,9 +1385,14 @@
               "assessmentPatterns": [
                 "Composite-volume numerical MCQ",
                 "Spatial reasoning scenario"
+              ],
+              "referenceIds": [
+                "openstax-precalculus-2e"
               ]
             }
-          ]
+          ],
+          "referenceCoverageStatus": "partial",
+          "referenceCoverageNote": "Classical plane geometry is referenced through Euclid Books I–VI; coordinate and vector geometry is supported by Precalculus 2e. A dedicated, source-verified solid-geometry reference remains unassigned, so this foundation's reference coverage is partial."
         },
         {
           "id": "statistics-probability",
@@ -1374,6 +1412,9 @@
               "assessmentPatterns": [
                 "Data interpretation MCQ",
                 "Measurement-data scenario"
+              ],
+              "referenceIds": [
+                "openstax-introductory-statistics-2e"
               ]
             },
             {
@@ -1390,9 +1431,13 @@
               "assessmentPatterns": [
                 "Reliability/quality scenario",
                 "Regression interpretation MCQ"
+              ],
+              "referenceIds": [
+                "openstax-introductory-statistics-2e"
               ]
             }
-          ]
+          ],
+          "referenceCoverageStatus": "provisional"
         },
         {
           "id": "analytic-geometry",
@@ -1412,6 +1457,9 @@
               "assessmentPatterns": [
                 "Coordinate interpretation MCQ",
                 "Line-intersection numerical item"
+              ],
+              "referenceIds": [
+                "openstax-precalculus-2e"
               ]
             },
             {
@@ -1428,9 +1476,13 @@
               "assessmentPatterns": [
                 "Conic classification MCQ",
                 "3D vector problem"
+              ],
+              "referenceIds": [
+                "openstax-precalculus-2e"
               ]
             }
-          ]
+          ],
+          "referenceCoverageStatus": "provisional"
         },
         {
           "id": "differential-calculus",
@@ -1451,6 +1503,9 @@
               "assessmentPatterns": [
                 "Conceptual limit MCQ",
                 "Unit-aware rate question"
+              ],
+              "referenceIds": [
+                "openstax-calculus-volume-1"
               ]
             },
             {
@@ -1467,9 +1522,13 @@
               "assessmentPatterns": [
                 "Optimization scenario MCQ",
                 "Structured maximum/minimum calculation"
+              ],
+              "referenceIds": [
+                "openstax-calculus-volume-1"
               ]
             }
-          ]
+          ],
+          "referenceCoverageStatus": "provisional"
         },
         {
           "id": "integral-calculus",
@@ -1489,6 +1548,10 @@
               "assessmentPatterns": [
                 "Conceptual accumulation MCQ",
                 "Integral evaluation"
+              ],
+              "referenceIds": [
+                "openstax-calculus-volume-1",
+                "openstax-calculus-volume-2"
               ]
             },
             {
@@ -1505,9 +1568,13 @@
               "assessmentPatterns": [
                 "Method-selection MCQ",
                 "Engineering accumulation problem"
+              ],
+              "referenceIds": [
+                "openstax-calculus-volume-2"
               ]
             }
-          ]
+          ],
+          "referenceCoverageStatus": "provisional"
         },
         {
           "id": "differential-equations",
@@ -1527,6 +1594,9 @@
               "assessmentPatterns": [
                 "Equation-classification MCQ",
                 "Initial-value numerical response"
+              ],
+              "referenceIds": [
+                "openstax-calculus-volume-2"
               ]
             },
             {
@@ -1543,9 +1613,13 @@
               "assessmentPatterns": [
                 "Method-selection MCQ",
                 "Vibration scenario"
+              ],
+              "referenceIds": [
+                "openstax-calculus-volume-3"
               ]
             }
-          ]
+          ],
+          "referenceCoverageStatus": "provisional"
         }
       ],
       "courses": [
@@ -1570,6 +1644,9 @@
               "assessmentPatterns": [
                 "Matrix numerical MCQ",
                 "Eigenvalue concept MCQ"
+              ],
+              "referenceIds": [
+                "mit-18-06sc-linear-algebra"
               ]
             },
             {
@@ -1586,6 +1663,10 @@
               "assessmentPatterns": [
                 "Vector-calculus scenario",
                 "Transform/method selection"
+              ],
+              "referenceIds": [
+                "openstax-calculus-volume-2",
+                "openstax-calculus-volume-3"
               ]
             }
           ]
@@ -1985,6 +2066,120 @@
               ]
             }
           ]
+        }
+      ],
+      "studyReferences": [
+        {
+          "id": "openstax-algebra-trigonometry-2e",
+          "title": "Algebra and Trigonometry 2e",
+          "authors": [
+            "Jay Abramson and contributing authors"
+          ],
+          "publisher": "OpenStax",
+          "resourceType": "open-textbook",
+          "url": "https://openstax.org/details/books/algebra-and-trigonometry-2e",
+          "scope": "Real-number operations, equations, inequalities, polynomials, exponents and radicals, functions, trigonometric functions, identities and applications.",
+          "authorityStatus": "recommended-study-resource-not-official-requirement"
+        },
+        {
+          "id": "openstax-precalculus-2e",
+          "title": "Precalculus 2e",
+          "authors": [
+            "OpenStax contributing authors"
+          ],
+          "publisher": "OpenStax",
+          "resourceType": "open-textbook",
+          "url": "https://openstax.org/details/books/precalculus-2e",
+          "scope": "Functions, polynomial and rational models, exponential/logarithmic functions, trigonometry, analytic geometry and introductory calculus.",
+          "authorityStatus": "recommended-study-resource-not-official-requirement"
+        },
+        {
+          "id": "openstax-introductory-statistics-2e",
+          "title": "Introductory Statistics 2e",
+          "authors": [
+            "OpenStax contributing authors"
+          ],
+          "publisher": "OpenStax",
+          "resourceType": "open-textbook",
+          "url": "https://openstax.org/details/books/introductory-statistics-2e",
+          "scope": "Descriptive statistics, probability, distributions, sampling, confidence intervals, hypothesis tests and regression.",
+          "authorityStatus": "recommended-study-resource-not-official-requirement"
+        },
+        {
+          "id": "openstax-calculus-volume-1",
+          "title": "Calculus Volume 1",
+          "authors": [
+            "Gilbert Strang",
+            "Edwin (Jed) Herman and contributing authors"
+          ],
+          "publisher": "OpenStax",
+          "resourceType": "open-textbook",
+          "url": "https://openstax.org/details/books/calculus-volume-1",
+          "scope": "Functions, limits, continuity, derivatives, derivative applications and introductory integration.",
+          "authorityStatus": "recommended-study-resource-not-official-requirement"
+        },
+        {
+          "id": "openstax-calculus-volume-2",
+          "title": "Calculus Volume 2",
+          "authors": [
+            "Gilbert Strang",
+            "Edwin (Jed) Herman and contributing authors"
+          ],
+          "publisher": "OpenStax",
+          "resourceType": "open-textbook",
+          "url": "https://openstax.org/details/books/calculus-volume-2",
+          "scope": "Integration techniques and applications, differential equations, sequences and series, parametric equations and polar coordinates.",
+          "authorityStatus": "recommended-study-resource-not-official-requirement"
+        },
+        {
+          "id": "openstax-calculus-volume-3",
+          "title": "Calculus Volume 3",
+          "authors": [
+            "Gilbert Strang",
+            "Edwin (Jed) Herman and contributing authors"
+          ],
+          "publisher": "OpenStax",
+          "resourceType": "open-textbook",
+          "url": "https://openstax.org/details/books/calculus-volume-3",
+          "scope": "Vectors, functions of several variables, multiple integration and second-order differential equations.",
+          "authorityStatus": "recommended-study-resource-not-official-requirement"
+        },
+        {
+          "id": "mit-18-06sc-linear-algebra",
+          "title": "18.06SC Linear Algebra",
+          "authors": [
+            "Gilbert Strang"
+          ],
+          "publisher": "MIT OpenCourseWare",
+          "resourceType": "open-course",
+          "url": "https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/",
+          "scope": "Undergraduate linear algebra: vectors, matrices, linear systems, subspaces, eigenvalues and eigenvectors; includes lecture materials, problem sets and exams.",
+          "authorityStatus": "recommended-study-resource-not-official-requirement"
+        },
+        {
+          "id": "todhunter-spherical-trigonometry",
+          "title": "Spherical Trigonometry: For the Use of Colleges and Schools",
+          "authors": [
+            "I. Todhunter"
+          ],
+          "publisher": "Project Gutenberg",
+          "resourceType": "public-domain-text",
+          "url": "https://www.gutenberg.org/ebooks/19770",
+          "scope": "Dedicated spherical-triangle geometry, spherical laws and spherical-trigonometry methods.",
+          "authorityStatus": "recommended-study-resource-not-official-requirement"
+        },
+        {
+          "id": "euclid-first-six-books",
+          "title": "The First Six Books of the Elements of Euclid",
+          "authors": [
+            "Euclid",
+            "John Casey (editor)"
+          ],
+          "publisher": "Project Gutenberg",
+          "resourceType": "public-domain-text",
+          "url": "https://www.gutenberg.org/ebooks/21076",
+          "scope": "Classical Euclidean plane geometry; this edition covers Books I–VI and is not a complete solid-geometry reference.",
+          "authorityStatus": "recommended-study-resource-not-official-requirement"
         }
       ]
     }

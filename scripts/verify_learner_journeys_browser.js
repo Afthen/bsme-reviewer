@@ -34,6 +34,40 @@ async function waitForApp(page) {
   );
 }
 
+async function runMeslReferenceJourney() {
+  return withBrowserCase({
+    name: "journey-mesl-reference-provenance",
+    viewport: { width: 1365, height: 900 },
+    storageSeed,
+    seed: 32023
+  }, async ({ page }) => {
+    await waitForApp(page);
+    await page.locator('[data-sidebar-nav="curriculum"]').click();
+    const section = page.locator("#view-curriculum #curriculum-mesl-scope");
+    await section.waitFor({ state: "visible", timeout: 30000 });
+    const links = section.locator("a.curriculum-reference-link");
+    await links.first().waitFor({ state: "visible", timeout: 30000 });
+    const linkData = await links.evaluateAll(anchors => anchors.map(anchor => ({
+      href: anchor.href,
+      target: anchor.target,
+      rel: anchor.rel,
+      title: anchor.textContent?.trim() ?? ""
+    })));
+    assert.ok(linkData.length >= 20, "MESL modules must expose their mapped study references");
+    assert.ok(linkData.every(link => link.href.startsWith("https://") &&
+      link.target === "_blank" && link.rel.includes("noopener") && link.title.length > 0),
+    "external study links must be HTTPS and opened safely");
+    assert.ok(linkData.some(link => link.href.includes("openstax.org")));
+    assert.ok(linkData.some(link => link.href.includes("ocw.mit.edu")));
+    assert.ok(linkData.some(link => link.href.includes("gutenberg.org")));
+    const geometryNote = await page.locator(
+      '[data-curriculum-id="plane-solid-geometry"] .curriculum-scope-note'
+    ).innerText();
+    assert.match(geometryNote, /solid-geometry reference remains unassigned/i);
+    return { referenceLinkCount: linkData.length, publishers: [...new Set(linkData.map(link => new URL(link.href).hostname))], geometryCoverage: "partial" };
+  });
+}
+
 async function runProductionStudyDispatcherJourney() {
   return withBrowserCase({
     name: "journey-production-study-command-dispatch",
@@ -1200,6 +1234,7 @@ async function runMcqMasterySelectionJourney() {
 }
 
 const results = [];
+results.push(await runMeslReferenceJourney());
 results.push(await runCorrectProblemGradingJourney());
 results.push(await runPartialProblemGradingJourney());
 results.push(await runRatioPercentagePartialFeedbackJourney("light"));

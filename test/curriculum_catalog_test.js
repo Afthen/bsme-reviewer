@@ -69,6 +69,26 @@ test("BSME curriculum catalog has unique IDs and valid source provenance", () =>
   assert.equal(meslCurriculum.foundations.length, 10);
   assert.equal(meslCurriculum.courses.length, 7);
   assert.equal(meslCurriculum.professionalPracticeTopics.length, 4);
+  const studyReferenceIds = uniqueIds(meslCurriculum.studyReferences, "MESL study reference");
+  const usedStudyReferenceIds = new Set();
+  for (const reference of meslCurriculum.studyReferences) {
+    assert.match(reference.url, /^https:\/\//, "study references must use HTTPS");
+    assert.equal(reference.authorityStatus, "recommended-study-resource-not-official-requirement");
+    assert.ok(reference.scope.length > 20, "study reference scope must be explicit");
+  }
+  for (const item of [...meslCurriculum.foundations, ...meslCurriculum.courses]) {
+    for (const module of item.modules) {
+      for (const referenceId of module.referenceIds ?? []) {
+        assert.ok(studyReferenceIds.has(referenceId), `unknown MESL study reference ${referenceId}`);
+        usedStudyReferenceIds.add(referenceId);
+      }
+    }
+  }
+  assert.deepEqual([...usedStudyReferenceIds].sort(), [...studyReferenceIds].sort(),
+    "every MESL study reference must be mapped to an authored module");
+  const geometryFoundation = meslCurriculum.foundations.find(item => item.id === "plane-solid-geometry");
+  assert.equal(geometryFoundation.referenceCoverageStatus, "partial");
+  assert.match(geometryFoundation.referenceCoverageNote, /solid-geometry reference remains unassigned/i);
   assert.deepEqual(mesl.foundationIds, meslCurriculum.foundations.map(item => item.id));
   assert.deepEqual(mesl.courseIds, meslCurriculum.courses.map(item => item.id));
   assert.deepEqual(mesl.professionalPracticeTopicIds, meslCurriculum.professionalPracticeTopics.map(item => item.id));

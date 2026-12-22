@@ -100,3 +100,18 @@ The first authored MESL outline contains:
 - Professional practice: Philippine Mechanical Engineering Act of 1998 (RA 8495); Code of Ethics for Mechanical Engineers; Obligations and Contracts; Mechanical Engineering Code of the Philippines.
 
 Each outline has topic modules, observable learning outcomes, and objective assessment patterns. These are curriculum authoring records, not claims that generated question coverage is already validated. The professional-practice references distinguish enacted statutes, a PRC-hosted ethics document, and the 2012 Mechanical Engineering Code; clause-level code questions remain gated on the actual source text and edition.
+
+
+### MESL mathematics study references
+
+The MESL foundation outline now links to recommended learning resources at module level. These are **study references**, not CHED curriculum authorities, PRC examination requirements, or evidence that a module is fully authored.
+
+- **Algebra and plane trigonometry:** OpenStax *Algebra and Trigonometry 2e* and *Precalculus 2e*.
+- **Advanced algebra and analytic geometry:** OpenStax *Precalculus 2e*.
+- **Spherical trigonometry:** I. Todhunter, *Spherical Trigonometry: For the Use of Colleges and Schools* (Project Gutenberg).
+- **Plane geometry:** Euclid, *The First Six Books of the Elements* (Project Gutenberg).
+- **Statistics and probability:** OpenStax *Introductory Statistics 2e*.
+- **Differential and integral calculus:** OpenStax *Calculus*, Volumes 1–3.
+- **Advanced mathematics:** MIT OpenCourseWare 18.06SC *Linear Algebra* and OpenStax *Calculus*, Volumes 2–3.
+
+The curriculum explorer displays the references on the corresponding MESL modules. Reference coverage is provisional until chapters/sections are mapped to each outcome and the exercises are independently checked. The plane-and-solid-geometry foundation is explicitly marked **partial**: the current public-domain Euclid edition covers Books I–VI (plane geometry), and a dedicated source-verified solid-geometry text remains unassigned. Do not infer full solid-geometry coverage from the current links.

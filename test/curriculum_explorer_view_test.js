@@ -72,6 +72,10 @@ test("PRC weights, MESL scope, and recommended prerequisite labels remain cohere
   assert.equal(model.meslCourses.length, catalog.curriculum.meslCurriculum.courses.length);
   assert.equal(model.meslPracticeTopics.length, 4);
   assert.equal(model.meslFoundations.length, 10);
+  assert.equal(model.meslStudyReferences.length, catalog.curriculum.meslCurriculum.studyReferences.length);
+  assert.ok(model.meslStudyReferences.some(reference => reference.publisher === "OpenStax"));
+  assert.ok(model.meslStudyReferences.some(reference => reference.publisher === "MIT OpenCourseWare"));
+  assert.ok(model.meslFoundations.find(item => item.id === "plane-solid-geometry").referenceCoverageNote.includes("solid-geometry"));
   const course = model.courses.find(item => item.prerequisiteIds.length > 0);
   if (course) {
     const expected = course.prerequisiteIds.map(id => catalog.curriculum.courses.find(item => item.id === id)?.title ?? id);
