@@ -92,8 +92,13 @@ Do not treat dispatch acceptance as execution success. Verify the artifact manif
 
 ## Level 0 fallback
 
-If Actions is unavailable, queued beyond a useful time, or rate-limited, switch to Level 0: read-only GitHub and Firecrawl inspection. Continue issue/PR/branch reconciliation, source analysis, test-gap discovery, CI diagnosis, architecture review, and patch design. Do not bypass the read-only fallback by claiming unperformed writes or tests. Resume Level 1 when it is available and materially advances the task.
+If the Level 1 Actions workspace is unavailable, rate-limited, queued beyond a useful time, or cannot make progress, switch to Level 0: the lowest available authorized GitHub-native execution path. **Level 0 is write-capable, not read-only.**
 
+Level 0 may inspect repository state and use GitHub REST/Git Data APIs to create short-lived branches, blobs, trees, commits, expected-head feature-branch ref updates, source/documentation edits, and ordinary issue/PR maintenance. Continue implementation through these operations rather than stopping at analysis or patch design. Use normal branch/PR events to trigger repository Actions checks when available, then inspect their exact-head results and artifacts.
+
+Level 0 does not imply a local shell, package manager, browser, or arbitrary remote command runner. If those are unavailable, use GitHub-native writes and repository automation, and isolate only the specific operation that still cannot be performed. A failed clone or DNS lookup does not disable GitHub API access.
+
+The same authorization and verification rules apply: use exact source and expected head SHAs, bounded write sets, short-lived branches, one owning issue/PR under E-21, ordinary PR integration, required CI, independent verification, and I-10 approval gates. Never bypass branch protection, push directly to main, force-push, rewrite history, or claim unperformed tests. The Level 1 runner remains a disposable read-only executor; accepted source changes are integrated through normal PRs.
 ## Operational evidence
 
 The first end-to-end request must be a verification-only `repository-checks` dispatch against an exact current `main` SHA. After its artifact is verified, run a second controlled request that changes a disposable test fixture on an isolated branch and returns a patch. Do not declare Level 1 adopted until both round trips succeed and the workflow's permissions, path controls, artifact integrity, and no-write behavior are independently verified.
