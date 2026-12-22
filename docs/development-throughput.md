@@ -101,15 +101,14 @@ This is a bounded recent window, not the repository lifetime. The 10 failed BSME
 
 The first generated-output promotion mistakenly used the full-verification profile. Its node audit took **289.47 seconds** and reported **1,588 passing tests and one failing assertion**. The sole failure was an unsupported-mode assertion made stale by a transient free-response implementation. The product decision recorded in #875 now explicitly excludes free-form text/essay grading; the current question-kind and response contracts contain no free-response mode. The workflow stopped at the audit, so browser E2E and benchmarks did not run. Source-only output promotion uses the `typescript-focused` profile (build:types + verify:types); full verification is reserved for ready-for-review acceptance.
 
-### Strict source/output inventory
+### Strict source/output inventory (current PR head)
 
-At the audited branch head:
+At head `b7adfbb04bd23836695882f9f01557b9e4210977`:
 
-- 149 implementation TypeScript files and 57 declaration files exist under `src/`.
-- 454 JavaScript files exist under `src/`; 311 have no same-path implementation TypeScript source.
-- Four emitting TypeScript projects now include the 149 implementation TypeScript files represented in the current branch inventory.
-- Before this batch, only 84 of the 146 corresponding JavaScript outputs were covered by the `typescript-focused` and `full-verification` allowlists.
-- Both trusted profiles now enumerate every emitted application JavaScript output, and a compiler-API invariant test verifies that coverage. This makes missing promotion paths a build-contract failure rather than an inventory-only warning.
+- 214 implementation/declaration TypeScript files exist under `src/`: 153 runtime implementations, 4 type-only modules, and 57 declaration files.
+- 457 JavaScript files exist under `src/`; 252 first-party files lack a same-path TypeScript implementation, alongside 50 vendored files and 2 generated registry manifests.
+- Four emitting TypeScript projects are used for deterministic browser-runtime builds. The `typescript-focused` and `full-verification` output profiles now enumerate the current emitted outputs; a compiler-API invariant test verifies that no emitting source is missing from those profiles.
+- The output allowlist is an integrity gate, not proof that the 252 remaining JavaScript sources have been migrated. Root `app.js` is still outside the `src/` inventory and remains hand-authored.
 
 ### Test strategy interpretation
 
@@ -204,7 +203,7 @@ The largest workflow families in the enumerated history were BSME Reviewer Tests
 ### Commit and PR churn
 
 - The latest 1,000 commit records span 2026-11-30 to 2026-12-22: **860 in December** and **140 in November**. Daily peaks include 239 commits on Dec 4, 147 on Dec 1, 140 on Nov 30, 118 on Dec 11, and 112 on Dec 3.
-- The 513 pull requests in the available PR history comprise 352 merged, 160 closed without merge, and one open at the time of the audit. Median merge time was about **9.3 minutes**; p90 was about **3.4 hours**. The unified architecture PR's 68-commit history was an extreme local example of churn; it was collapsed into one main-based aggregate commit, followed by one coherent test-runner/documentation batch.
+- The 513 pull requests in the available PR history comprise 352 merged, 160 closed without merge, and one open at the time of the audit. Median merge time was about **9.3 minutes**; p90 was about **3.4 hours**. The unified architecture PR's historical 68-commit peak was collapsed into a main-based aggregate at one point, but subsequent work regrew the branch to 33 commits ahead with 9 generated-output sync commits. The prior consolidation therefore did not establish a durable batching discipline.
 - The issue API returned 365 issue records: 364 closed and one open. Close reasons were 256 completed, 73 duplicate, 35 not planned, and one reopened. This shows substantial issue lifecycle churn as well as PR churn; issue count alone is not a measure of product delivery.
 
 ### Test execution and targeted feedback
