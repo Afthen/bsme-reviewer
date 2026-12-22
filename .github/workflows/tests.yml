@@ -19,7 +19,7 @@ permissions:
 
 concurrency:
   # One run per branch: newer commits supersede checks for older heads, including draft PRs.
-  group: tests-${{ github.workflow }}-${{ github.head_ref || github.ref_name }}
+  group: tests-${{ github.workflow }}-${{ github.head_ref || github.ref_name }}-${{ github.event_name }}
   cancel-in-progress: true
 
 jobs:
@@ -40,6 +40,7 @@ jobs:
         id: targets
         env:
           REQUESTED_TEST_FILES: ${{ inputs.test_files }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
         shell: bash
         run: |
           if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
@@ -49,8 +50,12 @@ jobs:
 
           git fetch --no-tags origin "+refs/heads/${GITHUB_BASE_REF}:refs/remotes/origin/${GITHUB_BASE_REF}"
           merge_base="$(git merge-base "origin/$GITHUB_BASE_REF" HEAD || true)"
+          if [[ -z "$merge_base" && -n "$BASE_SHA" ]]; then
+            git fetch --no-tags origin "$BASE_SHA"
+            merge_base="$(git merge-base "$BASE_SHA" HEAD || true)"
+          fi
           if [[ -z "$merge_base" ]]; then
-            echo "::error::No merge base found after fetching full base-branch history."
+            echo "::error::No merge base found from the base branch or exact pull-request base SHA."
             exit 1
           fi
           echo "Resolved merge base: $merge_base"

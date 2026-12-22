@@ -436,6 +436,10 @@ describe("CI changed-path existence semantics", () => {
     assert.ok(workflow.includes("node scripts/filter_existing_changed_paths.js"));
     assert.ok(workflow.includes('done < "$changed_paths_file"'));
     assert.ok(workflow.includes("while IFS= read -r -d '' file"));
+    assert.ok(workflow.includes("BASE_SHA: ${{ github.event.pull_request.base.sha }}"));
+    assert.ok(workflow.includes('git fetch --no-tags origin "$BASE_SHA"'));
+    assert.ok(workflow.includes('git merge-base "$BASE_SHA" HEAD'));
+    assert.ok(workflow.includes("exact pull-request base SHA"));
   });
 });
 
@@ -741,5 +745,22 @@ describe("Hygiene: E-18 write-set collision preflight", () => {
     }]);
     assert.equal(result.ok, false);
     assert.ok(result.errors.some(item => item === "peer-write-set-missing: PR #2"));
+  });
+});
+
+
+describe("Hygiene: TypeScript compiler-only JavaScript siblings", () => {
+  test("Knip excludes only the four known type-only compiler siblings", () => {
+    const config = JSON.parse(fs.readFileSync(path.resolve("knip.json"), "utf8"));
+    const expected = [
+      "src/core/problem_types.js",
+      "src/core/statement_types.js",
+      "src/mastery/types.js",
+      "src/topics/machine_design/springs/types.js"
+    ].sort();
+    const sourceIgnores = config.ignore.filter(entry =>
+      typeof entry === "string" && entry.startsWith("src/") && !entry.startsWith("src/vendor/")
+    ).sort();
+    assert.deepEqual(sourceIgnores, expected);
   });
 });

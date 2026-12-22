@@ -315,14 +315,29 @@ test("incidental compiler siblings are removed without disturbing requested outp
 });
 
 
-test("successful generated-output promotion dispatches and verifies exact-head CI", () => {
+test("generated-output promotion reuses exact-head PR checks before dispatch fallback", () => {
   const workflowPath = process.env.TRUSTED_SYNC_WORKFLOW_PATH || path.join(process.cwd(), ".github/workflows/sync-generated-outputs.yml");
   const workflow = fs.readFileSync(workflowPath, "utf8");
   assert.match(workflow, /^  actions: write$/m);
+  assert.match(workflow, /types: \[opened, reopened, edited\]/);
+  assert.match(workflow, /github\.event\.changes\.body != null/);
+  assert.match(workflow, /\.conclusion != "action_required"/);
   assert.match(workflow, /PROMOTED_HEAD_SHA:/);
+  assert.match(workflow, /\.event == "pull_request"/);
+  assert.match(workflow, /\.event == "workflow_dispatch"/);
+  assert.match(workflow, /gh run list[^\n]*\| jq -r --arg sha "\$PROMOTED_HEAD_SHA"/);
+  assert.doesNotMatch(workflow, /gh run list[^\n]*--jq --arg/);
+  assert.match(workflow, /if \[\[ -z "\$run_id" \]\]; then/);
   assert.match(workflow, /gh workflow run tests\.yml --ref "\$TARGET_BRANCH" -f test_files=/);
   assert.match(workflow, /gh workflow run ui-quality\.yml --ref "\$TARGET_BRANCH"/);
   assert.match(workflow, /gh workflow run browser-performance\.yml --ref "\$TARGET_BRANCH"/);
   assert.match(workflow, /gh run watch "\$run_id" --exit-status/);
   assert.match(workflow, /\$PROMOTED_HEAD_SHA\|success/);
+});
+
+test("pull-request and standalone promotion CI runs do not cancel each other", () => {
+  for (const workflowName of ["tests.yml", "ui-quality.yml", "browser-performance.yml"]) {
+    const workflow = fs.readFileSync(path.join(process.cwd(), ".github/workflows", workflowName), "utf8");
+    assert.match(workflow, /github\.event_name/);
+  }
 });
