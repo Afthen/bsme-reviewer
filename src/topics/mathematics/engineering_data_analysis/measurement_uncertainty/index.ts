@@ -2,9 +2,9 @@ import { MEASUREMENT_UNCERTAINTY_VARS_DB } from "./schema.js";
 import { MEASUREMENT_UNCERTAINTY_RELATIONS } from "./relations.js";
 import { createMeasurementUncertaintySystem } from "./system.js";
 import type { TopicVariableDefinition } from "../../../../../types/engineering.js";
-import type { RelationSpec } from "../../../../core/relation_builder.js";
+import type { CompiledRelation } from "../../../../core/relation_builder.js";
 import type { ProjectedTopicSystem, TopicSystem } from "../../../../core/topic_system_projection.js";
-interface MeasurementTopicDefinition {readonly id:string;readonly title:string;readonly subject:string;readonly category:string;readonly categoryPath:readonly string[];readonly noun:string;readonly modelClassification:"synthetic-teaching-model";readonly empiricalValidation:false;readonly modelAssumptions:readonly string[];readonly varsDb:Readonly<Record<string,TopicVariableDefinition>>;readonly equations:readonly RelationSpec[];readonly createSystem:(options?:{readonly sys?:TopicSystem;readonly rng?:()=>number})=>ProjectedTopicSystem;}
+interface MeasurementTopicDefinition {readonly id:string;readonly title:string;readonly subject:string;readonly category:string;readonly categoryPath:readonly string[];readonly noun:string;readonly modelClassification:"synthetic-teaching-model";readonly empiricalValidation:false;readonly modelAssumptions:readonly string[];readonly varsDb:Readonly<Record<string,TopicVariableDefinition>>;readonly equations:readonly (CompiledRelation | CompiledRelation[])[];readonly createSystem:(options?:{readonly sys?:TopicSystem;readonly rng?:()=>number})=>ProjectedTopicSystem;}
 export const measurementUncertaintyTopic=Object.freeze({
  id:"mathematics_measurement_uncertainty",title:"Engineering Measurement Error and Uncertainty",subject:"Mathematics",
  category:"Engineering Data Analysis",categoryPath:Object.freeze(["Engineering Data Analysis"]),
