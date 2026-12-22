@@ -779,8 +779,7 @@ export function createEngineeringKnowledgeTheory(topics: readonly KnowledgeTopic
       if (meta) quantities.push(normalizeQuantity(topicId, modelId, key, meta));
     }
 
-    const relationSource: RelationInput[] = [];
-    flattenRelationInputs(topic.solverRelations ?? topic.equations ?? [], relationSource);
+    const relationSource = mergeRelationInputs(topic.equations ?? [], topic.solverRelations ?? []);
     relationSource.forEach((relation, index) => {
       const normalized = normalizeRelation(topicId, modelId, relation, index, varsDb);
       relations.push(normalized);
