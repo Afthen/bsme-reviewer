@@ -44,7 +44,6 @@ test("source-derived requests combine compiler outputs with the trusted profile 
   assert.equal(parsed.sourceDerived, true);
   assert.deepEqual(parsed.outputPaths, [
     "src/core/existing.js",
-    "src/topics/index.js",
     "src/topics/hvac/cooling_tower/index.js",
     "src/topics/hvac/dryers/system.js"
   ]);
