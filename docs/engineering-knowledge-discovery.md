@@ -235,3 +235,38 @@ Validate the plan before rendering:
 7. If a coherent scenario cannot be proven, render a neutral, well-structured problem statement rather than fabricating a narrative.
 
 The planner may discover a more natural presentation from the structure of the selected subgraph, but presentation quality is subordinate to proof fidelity. Deterministic planning and rendering must be testable without a language model.
+
+
+## 16. The deeper mathematical invariant: preserve admissible-state semantics
+
+The most fundamental representation is not a graph. It is a typed relation over admissible engineering states.
+
+For a model (M), let (X={x_1,ldots,x_n}) be its quantity occurrences, let each (x_i) have an admissible domain (D_i), and let (C) be the set of declared constraints under assumptions (A). The model denotes the set:
+
+[
+\operatorname{Sol}(M;A)=
+\left\{x\in\prod_i D_i\;\middle|\;\bigwedge_{c\in C}c(x;A)\right\}.
+]
+
+An equation, inequality, balance, constitutive law, or boundary condition is therefore a relation over its participating quantities—not merely a string or a recipe for calculating one selected variable.
+
+**The governing mathematical invariant is that every accepted transformation preserves the admissible-state set, or explicitly records how and why it changes that set.** This refines the semantic-preservation rule into a testable contract.
+
+### Consequences for the core operations
+
+- **Equivalent rewriting:** preserve the same solution set over the same declared domain. If dividing by a variable, applying a non-injective function, or inverting a function changes the domain or introduces/excludes roots, record and validate the guard conditions.
+- **Composition:** combine models by conjunction of their constraints after applying an explicit, justified correspondence between quantity occurrences. Composition is not automatic equality of same-named variables. The resulting solution set is the intersection/join induced by that correspondence.
+- **Elimination:** remove intermediate variables by existential projection. A derived relation over remaining variables is correct only if its solution set equals the projection of the original model's solution set, subject to declared assumptions. Preserve excluded values and domain restrictions.
+- **Assumption refinement:** adding an operating condition or idealization intentionally restricts the admissible-state set. Record it as a new scoped assumption; never silently treat the refined model as equivalent to the original.
+- **Approximation:** represent the approximation and its validity/error bounds explicitly. Do not encode an approximate model as an exact equality.
+- **Invariant discovery:** a candidate invariant must hold for every admissible state in the model (or in an explicitly scoped subset), not merely for sampled examples.
+- **Equivalence discovery:** compare relation semantics under an explicit mapping of quantity occurrences and assumptions. Similar formulas, matching units, or matching graph shapes are candidate evidence, not proof.
+- **Projection:** a solver DAG, hypergraph, curriculum map, diagram, or premise plan is a view of the same model. It may omit details for a declared purpose, but it must not imply a larger or different admissible-state set.
+
+This gives the architecture one compositional mathematical basis for topics, systems, equations, constraints, and derived structures. A dependency DAG remains useful for one target-solving strategy; the underlying theory may contain cycles and multiple simultaneous constraints.
+
+### Generation contract
+
+A generated problem selects a scoped model slice (M'), supplies visible givens that constrain its admissible states, and selects one or more target quantities. Before delivery, the system must establish that the givens and assumptions admit at least one valid state and that the requested target is derivable/identifiable under the selected relations. If multiple values remain possible, the generator must either add justified givens or choose a different target; it must not present an underdetermined problem as uniquely solvable.
+
+A cross-subject problem composes model slices only through justified correspondences and explicit boundary assumptions. The premise planner then projects that composed slice into learner-visible facts while preserving the same physical and mathematical meaning. This is the common foundation for numerical problems, symbolic derivations, conceptual questions, and MCQs.
