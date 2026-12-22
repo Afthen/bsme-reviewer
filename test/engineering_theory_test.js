@@ -163,3 +163,16 @@ test("model and relation assumptions retain distinct scope and provenance", () =
   assert.equal(theory.relations[0]?.assumptions[0]?.statement, "losses are neglected");
   assert.equal(theory.relations[0]?.assumptions[0]?.relationId, theory.relations[0]?.id);
 });
+
+
+test("convertible units permit concept candidates without merging occurrences", () => {
+  const topics = [
+    makeTopic("si", "Machine Design", { power: { name: "Power", symbol: "P", unit: "W", dimension: "Power" } }, "power = power", ["power"]),
+    makeTopic("metric", "Powerplant", { power: { name: "Power", symbol: "P", unit: "kW", dimension: "Power" } }, "power = power", ["power"])
+  ];
+  const theory = createEngineeringKnowledgeTheory(topics);
+  const result = discoverEngineeringKnowledgeStructures(theory);
+  assert.equal(result.quantityCorrespondences.length, 1);
+  assert.equal(result.quantityCorrespondences[0]?.canUnify, false);
+  assert.equal(result.quantityCorrespondences[0]?.evidence.some(item => item.kind === "display-name"), true);
+});
