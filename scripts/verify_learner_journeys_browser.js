@@ -888,6 +888,14 @@ function inertiaFromMillimetres4(value, unit) {
   assert.fail("Independent oracle does not support response inertia unit [" + unit + "]");
 }
 
+function angleToRadians(quantity) {
+  const unit = normalizeDisplayedUnit(quantity.unit);
+  if (unit === "rad") return quantity.value;
+  if (unit === "mrad") return quantity.value / 1000;
+  if (unit === "deg" || unit === "degree" || unit === "degrees") return quantity.value * Math.PI / 180;
+  assert.fail("Independent shaft oracle does not support angle unit [" + quantity.unit + "]");
+}
+
 function valueInResponseUnit(target, value, unit) {
   if (["L", "a", "b", "d", "d_rig", "d_str", "delta_v", "delta_h", "delta"].includes(target)) {
     return lengthFromMillimetres(value, unit);
@@ -929,7 +937,7 @@ async function readDisplayedQuantityIfPresent(page, variable) {
 async function shaftRigidityOracleFromVisibleGivens(page, target) {
   // Independent calculations use only learner-visible givens and canonical
   // beam/shaft relations, never the generated answer values.
-  const [E_plain, E_y, Fv_display, Fh_display, L_display, a_display, b_display, d_display, I_plain, I_x, deltaAllow_display, thetaAllow_display] = await Promise.all([
+  const [E_plain, E_y, Fv_display, Fh_display, L_display, a_display, b_display, d_display, I_plain, I_x, deltaAllow_display, thetaAllow_display, thetaB_display] = await Promise.all([
     readDisplayedQuantityIfPresent(page, "E"),
     readDisplayedQuantityIfPresent(page, "E_y"),
     readDisplayedQuantityIfPresent(page, "F_v"),
@@ -941,7 +949,8 @@ async function shaftRigidityOracleFromVisibleGivens(page, target) {
     readDisplayedQuantityIfPresent(page, "I"),
     readDisplayedQuantityIfPresent(page, "I_x"),
     readDisplayedQuantityIfPresent(page, "delta_allow"),
-    readDisplayedQuantityIfPresent(page, "theta_allow")
+    readDisplayedQuantityIfPresent(page, "theta_allow"),
+    readDisplayedQuantityIfPresent(page, "theta_B")
   ]);
   const E_display = E_plain ?? E_y;
   const I_display = I_plain ?? I_x;
@@ -954,11 +963,23 @@ async function shaftRigidityOracleFromVisibleGivens(page, target) {
   const F_h = Fh_display ? forceToNewtons(Fh_display) : null;
   const F = F_v !== null && F_h !== null ? Math.hypot(F_v, F_h) : null;
 
+  const L_for_inertia = L_display ? lengthToMillimetres(L_display) : null;
+  const b_for_inertia = b_display ? lengthToMillimetres(b_display) : null;
+  const a_for_inertia = a_display ? lengthToMillimetres(a_display)
+    : L_for_inertia !== null && b_for_inertia !== null ? L_for_inertia - b_for_inertia : null;
+  const thetaB_rad = thetaB_display
+    ? angleToRadians(thetaB_display)
+    : null;
+  const I_from_bearing_slope = thetaB_rad !== null && F !== null && E_display && L_for_inertia !== null &&
+      a_for_inertia !== null && b_for_inertia !== null
+    ? F * a_for_inertia * b_for_inertia * (L_for_inertia + a_for_inertia) /
+      (6 * modulusToMPa(E_display) * L_for_inertia * thetaB_rad)
+    : null;
   const I = I_display
     ? inertiaToMillimetres4(I_display)
     : d_display
       ? Math.PI * lengthToMillimetres(d_display) ** 4 / 64
-      : null;
+      : I_from_bearing_slope;
   if (target === "I" || target === "I_x") {
     assert.ok(Number.isFinite(I),
       "Independent shaft oracle requires visible I or d; target=" + target +
@@ -993,8 +1014,7 @@ async function shaftRigidityOracleFromVisibleGivens(page, target) {
     const L = lengthToMillimetres(L_display);
     const a = lengthToMillimetres(a_display);
     const b = lengthToMillimetres(b_display);
-    const thetaAllow = normalizeDisplayedUnit(thetaAllow_display.unit) === "deg"
-      ? thetaAllow_display.value * Math.PI / 180 : thetaAllow_display.value;
+    const thetaAllow = angleToRadians(thetaAllow_display);
     const I_slope = F * a * b * (L + a) / (6 * E * L * thetaAllow);
     return { I_slope };
   }
