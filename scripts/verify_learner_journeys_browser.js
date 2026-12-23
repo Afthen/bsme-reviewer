@@ -711,10 +711,9 @@ async function runProblemJourney() {
     viewport: { width: 1365, height: 900 },
     storageSeed: {
       ...storageSeed,
-      // Rankine-cycle models provide a deterministic multi-relation path, so this
-      // journey exercises the real structured-problem dispatch rather than a
-      // random one-step legacy problem from the shaft-deflection topic.
-      "bsme.selectedTopicIds": JSON.stringify(["powerplant_design_rankine_cycle"])
+      // The open feedwater-heater topic is covered by a runtime integration test
+      // that proves structured multi-step generation and independent replay.
+      "bsme.selectedTopicIds": JSON.stringify(["powerplant_design_open_feedwater_heater"])
     },
     seed: 32011
   }, async ({ page }) => {
