@@ -98,7 +98,6 @@ export function updateStudyProblemContinueButton(services) {
         ? "Continue your Study session"
         : "Complete the visible solution steps, or use Skip";
 }
-
 /** Render the canonical problem view and preserve the Study queue's activity identity. */
 export function renderCurrentProblemView(services) {
     const topic = services.getTopic();

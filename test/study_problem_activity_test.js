@@ -150,7 +150,7 @@ test("current problem view preserves queue identity and renders structured asses
 test("current problem view falls back to the canonical problem renderer and topic metadata", async () => {
   const { renderCurrentProblemView } = await import("../src/ui/study_problem_activity.js");
   const topic = { id: "topic-a", solverRelations: ["topic-relation"], equations: ["topic-equation"], applicationReference: null };
-  const problem = { assessmentQuestion: null, solverRelations: [], equations: [] };
+  const problem = { assessmentQuestion: null, solverRelations: null, equations: null };
   const calls = [];
   renderCurrentProblemView({
     getTopic: () => topic,
