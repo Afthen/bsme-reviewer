@@ -147,6 +147,8 @@ jobs:
                 selected["test/physical_constraints_test.js"]=1 ;;
               test/fixtures/*)
                 selected["test/powerplant_design_topics_test.js"]=1 ;;
+              scripts/agent-workspace/tasks.json)
+                selected["test/typescript_output_allowlist_test.js"]=1 ;;
               scripts/merged_branch_cleanup.js|test/merged_branch_cleanup_test.js)
                 selected["test/merged_branch_cleanup_test.js"]=1 ;;
               test/*.js)
