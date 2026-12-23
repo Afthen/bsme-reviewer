@@ -882,18 +882,17 @@ try {
     const { context, page, errors } = await createStudyPage();
     await startRecipe(page, "equation-selection");
     await page.locator("#view-study .equation-selection-choice").first().waitFor({ state: "visible", timeout: 60000 });
-    const selectionResult = await page.evaluate(() => {
-      const root = document.querySelector("#view-study");
-      const progress = root?.querySelector(".equation-selection-progress");
-      const choices = [...(root?.querySelectorAll(".equation-selection-choice") || [])];
-      for (let index = 0; index < choices.length; index++) {
-        choices[index].click();
-        if (/1 equation step selected/.test(progress?.textContent || "")) {
-          return { accepted: true, index, count: choices.length };
-        }
+    const progress = page.locator("#view-study .equation-selection-progress");
+    const choices = page.locator("#view-study .equation-selection-choice");
+    const choiceCount = await choices.count();
+    let selectionResult = { accepted: false, count: choiceCount };
+    for (let index = 0; index < choiceCount; index++) {
+      await choices.nth(index).click();
+      if (/1 equation step selected/.test(await progress.textContent() || "")) {
+        selectionResult = { accepted: true, index, count: choiceCount };
+        break;
       }
-      return { accepted: false, count: choices.length };
-    });
+    }
     if (!selectionResult.accepted) {
       throw new Error(`No valid first equation choice found: ${JSON.stringify(selectionResult)}`);
     }
@@ -1045,17 +1044,18 @@ try {
       throw new Error("Skipping MCQ did not advance to Equation Identification: " + JSON.stringify(afterEquation));
     }
 
-    const firstStep = await page.evaluate(() => {
-      const root = document.querySelector("#view-study");
-      const progress = root?.querySelector(".equation-selection-progress");
-      const initial = progress?.textContent || "";
-      const choices = [...(root?.querySelectorAll(".equation-selection-choice") || [])];
-      for (let index = 0; index < choices.length; index++) {
-        choices[index].click();
-        if ((progress?.textContent || "") !== initial) return { accepted: true, index };
+    const mixedProgress = page.locator("#view-study .equation-selection-progress");
+    const initialProgress = await mixedProgress.textContent() || "";
+    const mixedChoices = page.locator("#view-study .equation-selection-choice");
+    const mixedChoiceCount = await mixedChoices.count();
+    let firstStep = { accepted: false, count: mixedChoiceCount };
+    for (let index = 0; index < mixedChoiceCount; index++) {
+      await mixedChoices.nth(index).click();
+      if ((await mixedProgress.textContent() || "") !== initialProgress) {
+        firstStep = { accepted: true, index };
+        break;
       }
-      return { accepted: false, count: choices.length };
-    });
+    }
     if (!firstStep.accepted) throw new Error("No valid first equation choice: " + JSON.stringify(firstStep));
     await resumeAfterRefresh(page);
     await page.waitForFunction(

@@ -47,6 +47,11 @@ function fixture({ uiQualityRequired = true, includeUiRun = true } = {}) {
 }
 
 test("UI-quality matcher mirrors the workflow's path-scoped contract", () => {
+  assert.match(uiWorkflow, /push:\n    branches: \[main\]/);
+  assert.match(uiWorkflow, /pull_request:/);
+  assert.ok(uiWorkflow.includes('branches: ["**"]'));
+  assert.match(uiWorkflow, /types: \[opened, synchronize, reopened, ready_for_review\]/);
+  assert.match(uiWorkflow, /if: github\.event_name != 'pull_request' \|\| !github\.event\.pull_request\.draft/);
   for (const filename of UI_QUALITY_EXACT_PATHS) {
     assert.ok(uiWorkflow.includes('- "' + filename + '"') || uiWorkflow.includes("- '" + filename + "'"), "workflow path missing: " + filename);
   }
@@ -58,7 +63,8 @@ test("UI-quality matcher mirrors the workflow's path-scoped contract", () => {
 
 test("post-CI task graph audit is coalesced and branch lifecycle audit is event-driven", () => {
   assert.match(taskGraphWorkflow, /require\('\.\/scripts\/audit-workflow-coalescing\.cjs'\)/);
-  assert.match(taskGraphWorkflow, /requiresBrowserPerformance/);
+  assert.match(taskGraphWorkflow, /workflows: \["BSME Reviewer Tests"\]/);
+  assert.doesNotMatch(taskGraphWorkflow, /changedFiles|requiresUiQuality|requiresBrowserPerformance/);
   assert.match(taskGraphWorkflow, /pr\.data\.head\?\.sha !== sourceRun\.head_sha/);
   assert.match(branchLifecycleWorkflow, /uses: \.\/\.github\/workflows\/branch-lifecycle-core\.yml/);
   assert.match(branchLifecycleWorkflow, /schedule:/);
@@ -105,6 +111,15 @@ test("non-required UI workflow completion does not independently trigger a non-U
   assert.deepEqual(selectPostCiAudit(input), {
     shouldRun: false,
     reason: "source-workflow-is-not-required-for-this-pr"
+  });
+});
+
+test("draft PRs retain fast feedback without triggering expensive post-CI repository audits", () => {
+  const input = fixture({ uiQualityRequired: false, includeUiRun: false });
+  input.pullRequest.draft = true;
+  assert.deepEqual(selectPostCiAudit(input), {
+    shouldRun: false,
+    reason: "pull-request-is-draft"
   });
 });
 
@@ -158,11 +173,9 @@ const taskProfiles = JSON.parse(fs.readFileSync(
   path.resolve(__dirname, "../scripts/agent-workspace/tasks.json"), "utf8"
 )).tasks;
 
-test("branch-lifecycle post-CI audit waits for all path-required BSME workflows", () => {
-  assert.ok(branchLifecyclePostCiWorkflow.includes('workflows: ["BSME Reviewer Tests", "UI Quality", "Browser Performance Baseline", "Spatial Diagram Visual Verification"]'));
-  assert.match(branchLifecyclePostCiWorkflow, /requiresUiQuality/);
-  assert.match(branchLifecyclePostCiWorkflow, /requiresBrowserPerformance/);
-  assert.match(branchLifecyclePostCiWorkflow, /requiresSpatialVisualVerification/);
+test("branch-lifecycle post-CI audit follows the lightweight exact-head regression tier", () => {
+  assert.ok(branchLifecyclePostCiWorkflow.includes('workflows: ["BSME Reviewer Tests"]'));
+  assert.doesNotMatch(branchLifecyclePostCiWorkflow, /requiresUiQuality|requiresBrowserPerformance|requiresSpatialVisualVerification|changedFiles|pulls\\.listFiles/);
   assert.match(branchLifecyclePostCiWorkflow, /selectPostCiAudit/);
   assert.match(branchLifecyclePostCiWorkflow, /pr\.data\.head\?\.sha !== sourceRun\.head_sha/);
   assert.ok(branchLifecyclePostCiWorkflow.includes("branch-lifecycle-post-ci:"));

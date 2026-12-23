@@ -370,3 +370,70 @@
     justify-content: flex-start;
   }
 }
+.curriculum-knowledge-graph {
+  margin: 1.5rem 0;
+  padding: 1rem;
+  border: 1px solid var(--borderColor-default);
+  border-radius: 0.75rem;
+  background: var(--bgColor-default);
+}
+
+.curriculum-knowledge-graph-description,
+.curriculum-knowledge-graph-status,
+.curriculum-knowledge-graph-summary {
+  color: var(--fgColor-muted);
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.curriculum-knowledge-graph-load {
+  margin-top: 0.9rem;
+}
+
+.curriculum-knowledge-graph-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.9rem 0;
+}
+
+.curriculum-knowledge-graph-tab[aria-pressed="true"] {
+  border-color: var(--focus-outlineColor, var(--fgColor-accent));
+  color: var(--fgColor-accent);
+}
+
+.curriculum-knowledge-graph-search {
+  margin: 0.4rem 0 0.8rem;
+}
+
+.curriculum-knowledge-graph-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 0.75rem;
+}
+
+.curriculum-knowledge-graph-column {
+  min-width: 0;
+  padding: 0.75rem;
+  border: 1px solid var(--borderColor-muted);
+  border-radius: 0.6rem;
+  background: var(--bgColor-muted);
+}
+
+.curriculum-knowledge-graph-list {
+  max-height: 18rem;
+  overflow: auto;
+  margin: 0.35rem 0 0;
+  padding-left: 1.2rem;
+  font-size: 0.8rem;
+  line-height: 1.55;
+}
+
+.curriculum-knowledge-graph-list li {
+  padding: 0.12rem 0;
+  overflow-wrap: anywhere;
+}
+
+.curriculum-knowledge-graph [hidden] {
+  display: none !important;
+}
