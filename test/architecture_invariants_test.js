@@ -198,7 +198,7 @@ test("Study Modes toggle immediately and launch through one continuous session",
   assert.doesNotMatch(html, /id="app-mode-switch"/);
   assert.doesNotMatch(app, /app-mode-switch|renderStudySetupView|study-session-setup/);
   const sessionLauncher = read("../src/core/study_session_launcher.ts");
-  assert.match(app, /launchStudySession\\(/);
+  assert.ok(app.includes("launchStudySession({"));
   assert.ok(sessionLauncher.includes("buildStudyActivityRecipe(launchSnapshot.activityTypes, {"));
   assert.ok(sessionLauncher.includes("topicIds: launchSnapshot.topicIds"));
   assert.ok(sessionLauncher.includes("services.getSelectedMcqSets(launchSnapshot.selectedMcqIds)"));
