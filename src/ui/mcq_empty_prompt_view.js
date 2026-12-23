@@ -10,7 +10,8 @@ export function renderMcqEmptyPrompt(view, onChooseBanks) {
     const heading = document.createElement("h2");
     heading.textContent = "No question banks selected";
     const body = document.createElement("p");
-    body.textContent = "Open the shared curriculum hierarchy to select one or more available question banks.";
+    body.textContent =
+        "Open the shared curriculum hierarchy to select one or more available question banks.";
     const button = document.createElement("button");
     button.type = "button";
     button.className = "btn";
