@@ -33,7 +33,7 @@ import { initSidebarView, openSidebar, initWorkspaceNavigation, setActivePanel, 
 import { MASTERY_CHANGED_EVENT } from "./src/ui/mastery_events.js";
 import { initMasteryTransfer } from "./src/ui/mastery_transfer_view.js";
 import { renderMcqEmptyPrompt as renderMcqEmptyPromptView } from "./src/ui/mcq_empty_prompt_view.js";
-import { applyStudyWorkspaceMode, renderStudyHomeView } from "./src/ui/study_workspace_view.js";
+import { applyStudyWorkspaceMode, renderStudyActivityErrorView, renderStudyHomeView } from "./src/ui/study_workspace_view.js";
 import {
   createStudyPlan, materializeStudyQueue, createStudySessionState, createStudySeededRandom,
   markStudyActivityPresented, recordStudyPreparationFailure, STUDY_ACTIVITY_PREPARATION_RETRY_LIMIT,
@@ -333,29 +333,14 @@ function renderStudySessionBar() {
   });
 }
 function renderStudyActivityError(error, retry = renderCurrentStudyActivity) {
-  const root = document.getElementById("view-study");
-  if (!root) return;
-  root.replaceChildren();
-  root.classList.remove("study-launcher", "equation-selection-activity", "unit-conversion-activity", "study-summary");
-  root.classList.add("study-activity-error");
-  const title = document.createElement("h2");
-  title.textContent = "This activity could not be prepared";
-  const message = document.createElement("p");
-  message.textContent = error?.message || "An unexpected error occurred while preparing this activity.";
-  const actions = document.createElement("div");
-  actions.className = "study-activity-error-actions";
-  if (typeof retry === "function") {
-    const retryButton = document.createElement("button");
-    retryButton.type = "button";
-    retryButton.className = "btn";
-    retryButton.textContent = "Retry activity";
-    retryButton.addEventListener("click", retry);
-    actions.appendChild(retryButton);
-  }
-  root.append(title, message, actions);
-  studyActivePanel = "view-study";
-  setActivePanel("view-study");
-  renderStudySessionBar();
+  renderStudyActivityErrorView({
+    root: document.getElementById("view-study"),
+    error,
+    retry: () => { void retry(); },
+    onRendered: () => { studyActivePanel = "view-study"; },
+    setActivePanel,
+    renderSessionBar
+  });
 }
 
 function persistStudyState() {

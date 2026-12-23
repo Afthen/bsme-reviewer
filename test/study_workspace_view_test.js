@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { applyStudyWorkspaceMode, renderStudyHomeView } from "../src/ui/study_workspace_view.js";
+import { applyStudyWorkspaceMode, renderStudyActivityErrorView, renderStudyHomeView } from "../src/ui/study_workspace_view.js";
 
 class FakeElement {
   constructor() {
@@ -133,4 +133,80 @@ test("Study mode activation renders the launcher when no active activity can be 
   assert.deepEqual(calls, [
     ["mode", "study"], ["sidebar", "study"], ["home"], ["curriculum-refresh"]
   ]);
+});
+
+class ErrorViewElement {
+  constructor(tagName, ownerDocument) {
+    this.tagName = tagName.toUpperCase();
+    this.ownerDocument = ownerDocument;
+    this.children = [];
+    this.listeners = new Map();
+    this.removedClasses = [];
+    this.addedClasses = [];
+    this.classList = {
+      remove: (...names) => this.removedClasses.push(...names),
+      add: (...names) => this.addedClasses.push(...names)
+    };
+    this.textContent = "";
+  }
+  replaceChildren(...children) { this.children = [...children]; }
+  append(...children) { this.children.push(...children); }
+  appendChild(child) { this.children.push(child); return child; }
+  addEventListener(type, callback) {
+    const listeners = this.listeners.get(type) ?? [];
+    listeners.push(callback);
+    this.listeners.set(type, listeners);
+  }
+  click() { for (const callback of this.listeners.get("click") ?? []) callback({ target: this }); }
+}
+
+function createErrorViewRoot() {
+  const document = { createElement: tag => new ErrorViewElement(tag, document) };
+  return new ErrorViewElement("section", document);
+}
+
+test("Study activity preparation errors preserve session controls and offer retry", () => {
+  const root = createErrorViewRoot();
+  const calls = [];
+  renderStudyActivityErrorView({
+    root,
+    error: new Error("The activity could not be loaded."),
+    retry: () => calls.push("retry"),
+    onRendered: () => calls.push("rendered"),
+    setActivePanel: panel => calls.push(["panel", panel]),
+    renderSessionBar: () => calls.push("session-bar")
+  });
+  assert.equal(root.children.length, 3);
+  assert.equal(root.children[0].textContent, "This activity could not be prepared");
+  assert.equal(root.children[1].textContent, "The activity could not be loaded.");
+  assert.equal(root.children[2].className, "study-activity-error-actions");
+  assert.equal(root.children[2].children[0].textContent, "Retry activity");
+  assert.deepEqual(root.removedClasses, [
+    "study-launcher", "equation-selection-activity", "unit-conversion-activity", "study-summary"
+  ]);
+  assert.deepEqual(root.addedClasses, ["study-activity-error"]);
+  root.children[2].children[0].click();
+  assert.deepEqual(calls, ["rendered", ["panel", "view-study"], "session-bar", "retry"]);
+});
+
+test("Study activity error view handles unknown errors and an unavailable root", () => {
+  const root = createErrorViewRoot();
+  renderStudyActivityErrorView({
+    root,
+    error: { message: "Remote activity data is unavailable." },
+    retry: null,
+    onRendered: () => {},
+    setActivePanel: () => {},
+    renderSessionBar: () => {}
+  });
+  assert.equal(root.children[1].textContent, "Remote activity data is unavailable.");
+  assert.equal(root.children[2].children.length, 0);
+  assert.doesNotThrow(() => renderStudyActivityErrorView({
+    root: null,
+    error: null,
+    retry: null,
+    onRendered: () => {},
+    setActivePanel: () => {},
+    renderSessionBar: () => {}
+  }));
 });

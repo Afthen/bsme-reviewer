@@ -96,3 +96,55 @@ export function applyStudyWorkspaceMode(services: ApplyStudyWorkspaceModeService
   }
   services.refreshCurriculumSelector();
 }
+
+export interface StudyActivityErrorViewServices {
+  readonly root: HTMLElement | null;
+  readonly error: unknown;
+  readonly retry: (() => unknown) | null;
+  readonly onRendered: () => void;
+  readonly setActivePanel: (panel: string) => void;
+  readonly renderSessionBar: () => void;
+}
+
+function studyActivityErrorMessage(error: unknown): string {
+  if (error instanceof Error && error.message) return error.message;
+  if (typeof error === "object" && error !== null && "message" in error) {
+    const message = error.message;
+    if (typeof message === "string" && message) return message;
+  }
+  return "An unexpected error occurred while preparing this activity.";
+}
+
+/** Render a recoverable preparation failure without losing the session controls. */
+export function renderStudyActivityErrorView(services: StudyActivityErrorViewServices): void {
+  const { root } = services;
+  if (!root) return;
+  const document = root.ownerDocument;
+  root.replaceChildren();
+  root.classList.remove(
+    "study-launcher",
+    "equation-selection-activity",
+    "unit-conversion-activity",
+    "study-summary"
+  );
+  root.classList.add("study-activity-error");
+
+  const title = document.createElement("h2");
+  title.textContent = "This activity could not be prepared";
+  const message = document.createElement("p");
+  message.textContent = studyActivityErrorMessage(services.error);
+  const actions = document.createElement("div");
+  actions.className = "study-activity-error-actions";
+  if (services.retry) {
+    const retryButton = document.createElement("button");
+    retryButton.type = "button";
+    retryButton.className = "btn";
+    retryButton.textContent = "Retry activity";
+    retryButton.addEventListener("click", () => { void services.retry?.(); });
+    actions.appendChild(retryButton);
+  }
+  root.append(title, message, actions);
+  services.onRendered();
+  services.setActivePanel("view-study");
+  services.renderSessionBar();
+}
