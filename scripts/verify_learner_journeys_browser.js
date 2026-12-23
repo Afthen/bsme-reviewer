@@ -803,6 +803,28 @@ async function readDisplayedQuantity(page, variable) {
   return result;
 }
 
+function extractDisplayedUnit(unitText) {
+  const fraction = unitText.match(/\\frac\\{(\\\\(?:text|mathrm)\\{[^}]+\\}(?:[_^]\\{[^}]+\\})?)\\}\\{(\\\\(?:text|mathrm)\\{[^}]+\\}(?:[_^]\\{[^}]+\\})?)\\}/i);
+  if (fraction) return `${fraction[1]}/${fraction[2]}`;
+  const tex = unitText.match(/\\\\(?:text|mathrm)\\{[^}]+\\}(?:[_^]\\{[^}]+\\})?(?:\\s*(?:\\/|\\\\cdot|\\\\,)\\s*\\\\(?:text|mathrm)\\{[^}]+\\}(?:[_^]\\{[^}]+\\})?)*/i);
+  return tex?.[0] || unitText;
+}
+
+function normalizeDisplayedUnit(unit) {
+  return String(unit || "")
+    .replace(/\\\\(?:text|mathrm|operatorname)\\{([^{}]*)\\}/gi, "$1")
+    .replace(/\\\\(?:cdot|times)/gi, "*")
+    .replace(/\\\\[,;!]/g, "")
+    .replace(/\\\\(?:left|right)/g, "")
+    .replace(/[\\u2000-\\u200f\\u202f\\u2060]/g, "")
+    .replace(/[{}\\\\]/g, "")
+    .replace(/[_^]/g, "")
+    .replace(/⁴/g, "4")
+    .replace(/²/g, "2")
+    .replace(/\\s/g, "")
+    .toLowerCase();
+}
+
 function lengthToMillimetres(quantity) {
   const unit = quantity.unit.replace(/\s/g, "").toLowerCase();
   const factors = { mm: 1, cm: 10, m: 1000, in: 25.4, ft: 304.8, ftm: 1828.8, yd: 914.4, mi: 1609344, nmi: 1852000, ftus: 304.8006096012192 };
@@ -894,8 +916,9 @@ async function readDisplayedQuantityIfPresent(page, variable) {
     const wrapper = element.closest(".math-token");
     const text = wrapper?.textContent || "";
     const match = text.match(/=\s*([+-]?[0-9][0-9,]*(?:\.[0-9]+)?(?:e[+-]?[0-9]+)?)\s*(.*)$/i);
-    const unit = wrapper?.querySelector(`.interactive-unit[data-var="${variable}"]`)?.textContent || "";
-    return match ? { value: Number(match[1].replaceAll(",", "")), unit: unit || match[2] } : null;
+    const unitText = wrapper?.querySelector(`.interactive-unit[data-var="${variable}"]`)?.textContent || "";
+    const unit = unitText ? extractDisplayedUnit(unitText) : match?.[2] || "";
+    return match ? { value: Number(match[1].replaceAll(",", "")), unit } : null;
   }, variable);
 }
 
