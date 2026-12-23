@@ -29,16 +29,19 @@ export function completeStudyActivityLifecycle(
   services: StudySessionCompletionServices
 ): StudyTransitionResult {
   const state = services.getState();
-  const current = state ? getCurrentStudyActivity(state) : null;
+  if (!state) return { success: false, reason: "activity_mismatch" };
+  const current = getCurrentStudyActivity(state);
   if (!current || current.activityId !== activityId) {
-    return { success: false, reason: "activity_mismatch", state: state ?? undefined };
+    return { success: false, reason: "activity_mismatch", state };
   }
   if (current.type === "mcq") services.cancelMcq();
 
-  const outcomeDetails = status === "skipped" && state?.currentActivityState !== null
-    ? { ...details, partialState: state?.currentActivityState }
+  const outcomeDetails = status === "skipped" &&
+    state.currentActivityState !== null &&
+    state.currentActivityState !== undefined
+    ? { ...details, partialState: state.currentActivityState }
     : details;
-  const transition = completeStudyActivity(state as StudySessionState, {
+  const transition = completeStudyActivity(state, {
     ...outcomeDetails,
     activityId: current.activityId,
     type: current.type,
