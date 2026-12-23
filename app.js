@@ -929,20 +929,21 @@ async function renderCurrentStudyActivityUnsafe() {
   if (requiresBundleSnapshot && !restoredProblem) {
     throw new Error("The linked scenario for this Study bundle could not be restored. The exercise was not regenerated.");
   }
-  const structuredArtifact = !restoredProblem && ["problem", "equation-selection"].includes(activity.type)
+  const structuredArtifact = !restoredProblem && activity.type === "problem"
     ? assessmentSessionController.generateStructuredProblem([currentTopic], activity.activityId, 1)
     : null;
-  if (structuredArtifact?.topic) currentTopic = structuredArtifact.topic;
+  const equationProblemArtifact = !restoredProblem && activity.type === "equation-selection"
+    ? assessmentSessionController.generateProblem([currentTopic], activity.activityId, 1)
+    : null;
+  const assessmentArtifact = structuredArtifact ?? equationProblemArtifact;
   if (restoredProblem) {
     currentProblem = restoredProblem.problem;
   } else {
-    const assessment = structuredArtifact
-      ?? assessmentSessionController.generateProblem([currentTopic], activity.activityId, 1);
-    if (!assessment) {
+    if (!assessmentArtifact) {
       throw new Error("The unified assessment engine could not generate a validated problem for this Study activity.");
     }
-    currentTopic = assessment.topic;
-    currentProblem = assessment.problem;
+    currentTopic = assessmentArtifact.topic;
+    currentProblem = assessmentArtifact.problem;
     saveProblemSession(currentTopic.id, currentProblem, undefined, problemStorageKey);
   }
   const checkpoint = checkpointStudyCommand({
