@@ -274,7 +274,9 @@ test("git status parser strips one benign leading dot segment but rejects traver
 
 
 test("source-derived workflow maps TypeScript paths to JavaScript paths with the extension separator", () => {
-  const workflow = fs.readFileSync(path.join(ROOT, ".github/workflows/sync-generated-outputs.yml"), "utf8");
+  const workflowPath = process.env.TRUSTED_SYNC_WORKFLOW_PATH ||
+    path.join(process.cwd(), ".github/workflows/sync-generated-outputs.yml");
+  const workflow = fs.readFileSync(workflowPath, "utf8");
   assert.ok(workflow.includes('source.slice(0, -3) + ".js"'));
 });
 
