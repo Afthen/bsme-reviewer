@@ -9,6 +9,7 @@
     "src/core/study_activity_recipe.ts",
     "src/core/study_commands.ts",
     "src/core/study_session.ts",
+    "src/core/study_session_format.ts",
     "src/core/study_preferences.ts",
     "src/ui/octicons.ts",
     "src/ui/mcq_study_view.ts",

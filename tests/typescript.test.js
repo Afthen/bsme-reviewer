@@ -48,6 +48,7 @@ import { EQ_BASE_SHAFT_POWER } from "../src/topics/machine_design/common/shaft_b
 import { dieselCycleTopic } from "../src/topics/powerplant_design/internal_combustion_engines/diesel_cycle/index.js";
 import { dieselEngineTopic } from "../src/topics/powerplant_design/internal_combustion_engines/diesel_engine/index.js";
 import { dieselHeatBalanceTopic } from "../src/topics/powerplant_design/internal_combustion_engines/diesel_heat_balance/index.js";
+import { formatStudySessionTime } from "../src/core/study_session_format.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -683,4 +684,13 @@ test("Diesel topic runtime models preserve idealized and synthetic evidence boun
     assert.ok(topic.modelAssumptions.length > 0);
     assert.ok(topic.modelAssumptions.every(assumption => assumption.trim().length > 0));
   }
+});
+
+test("study session time formatting preserves elapsed-time boundaries", () => {
+  assert.equal(formatStudySessionTime(-5), "00:00");
+  assert.equal(formatStudySessionTime(0), "00:00");
+  assert.equal(formatStudySessionTime(65.9), "01:05");
+  assert.equal(formatStudySessionTime(3599), "59:59");
+  assert.equal(formatStudySessionTime(3600), "01:00:00");
+  assert.equal(formatStudySessionTime(3661), "01:01:01");
 });

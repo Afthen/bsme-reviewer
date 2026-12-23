@@ -11,6 +11,7 @@ import {
 import { getMcqManifestReviewSummary, selectBatch } from "./src/mcq/engine.js";
 import { generateProblem } from "./src/core/problem_gen.js";
 import { createAssessmentSessionController } from "./src/ui/assessment_sessions.js";
+import { formatStudySessionTime } from "./src/core/study_session_format.js";
 import {
   loadMastery, configureMasteryModel, configureMasteryPool,
   buildEquationMaterialProjection, getDecayedMastery, getMasteryDetails,
@@ -474,16 +475,6 @@ function markCurrentStudyActivityPresented(activityId) {
   persistStudyState();
   renderStudySessionBar();
   return true;
-}
-
-function formatStudySessionTime(seconds) {
-  const safe = Math.max(0, Math.floor(seconds));
-  const hours = Math.floor(safe / 3600);
-  const minutes = Math.floor((safe % 3600) / 60);
-  const remainder = safe % 60;
-  return hours > 0
-    ? [hours, minutes, remainder].map(value => String(value).padStart(2, "0")).join(":")
-    : [minutes, remainder].map(value => String(value).padStart(2, "0")).join(":");
 }
 
 function stopStudySessionTimer() {
