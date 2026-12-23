@@ -1,20 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createEngineeringKnowledgeTheory, discoverEngineeringKnowledgeStructures } from "../src/core/engineering_theory.js";
+import { assertCanonicalKnowledge } from "./mesl_knowledge_invariants.js";
+import { createEngineeringKnowledgeTheory } from "../src/core/engineering_theory.js";
 import { DIMENSIONS } from "../src/core/dimensions.js";
 import { MESL_DIFFERENTIAL_CALCULUS_TOPICS } from "../src/curriculum/mesl/differential_calculus.js";
 
 test("MESL differential calculus enters canonical knowledge with scoped rules and derivative units", () => {
  const theory=createEngineeringKnowledgeTheory(MESL_DIFFERENTIAL_CALCULUS_TOPICS);
- assert.equal(theory.models.length,14);
- assert.equal(theory.quantities.length,40);
- assert.equal(theory.relations.length,14);
- assert.equal(theory.constraints.length,2);
- assert.ok(theory.relations.every(x=>x.expression.status==="parsed"));
- assert.ok(theory.relations.every(x=>x.unresolvedLocalKeys.length===0));
- assert.ok(theory.relations.every(x=>x.provenance.evidenceKind==="authored"));
- assert.ok(theory.quantities.every(x=>x.unitSemantics.status==="known"));
- assert.ok(theory.constraints.every(x=>x.kind!=="opaque"));
+ const d = assertCanonicalKnowledge(theory, {});
  const q=(topicId,key)=>{const m=theory.models.find(x=>x.topicId===topicId);return m?theory.quantities.find(x=>x.modelId===m.id&&x.localKey===key):undefined;};
  assert.equal(q("mesl-calculus-position-rate","dx")?.dimensionLabel,DIMENSIONS.LENGTH);
  assert.equal(q("mesl-calculus-position-rate","dt")?.dimensionLabel,DIMENSIONS.TIME);
@@ -22,9 +15,4 @@ test("MESL differential calculus enters canonical knowledge with scoped rules an
  assert.equal(q("mesl-calculus-position-rate","v")?.unit,"m/s");
  assert.equal(q("mesl-calculus-velocity-rate","a")?.dimensionLabel,DIMENSIONS.ACCELERATION);
  assert.equal(q("mesl-calculus-velocity-rate","a")?.unit,"m/s^2");
- const d=discoverEngineeringKnowledgeStructures(theory);
- assert.equal(d.version,1);
- assert.equal(d.diagnostics.unsupportedRelationCount,0);
- assert.equal(d.diagnostics.opaqueConstraintCount,0);
- assert.equal(d.diagnostics.unknownUnitQuantityCount,0);
 });

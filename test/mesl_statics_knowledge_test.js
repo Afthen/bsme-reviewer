@@ -1,15 +1,14 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createEngineeringKnowledgeTheory, discoverEngineeringKnowledgeStructures } from "../src/core/engineering_theory.js";
+import { assertCanonicalKnowledge } from "./mesl_knowledge_invariants.js";
+import { createEngineeringKnowledgeTheory } from "../src/core/engineering_theory.js";
 import { createAssessmentEngine } from "../src/core/assessment_engine.js";
 import { evaluateAssessmentResponse } from "../src/core/assessment_validation.js";
 import { DIMENSIONS } from "../src/core/dimensions.js";
 import { MESL_STATICS_TOPICS } from "../src/curriculum/mesl/courses/statics.js";
 test("MESL Statics enters canonical knowledge with force, moment, equilibrium, friction, and section-property units",()=>{
  const t=createEngineeringKnowledgeTheory(MESL_STATICS_TOPICS);
- assert.equal(t.models.length,12);assert.equal(t.quantities.length,51);assert.equal(t.relations.length,21);assert.equal(t.constraints.length,14);
- assert.ok(t.relations.every(x=>x.expression.status==="parsed"));assert.ok(t.relations.every(x=>x.unresolvedLocalKeys.length===0));assert.ok(t.relations.every(x=>x.provenance.evidenceKind==="authored"));
- assert.ok(t.quantities.every(x=>x.unitSemantics.status==="known"));assert.ok(t.constraints.every(x=>x.kind!=="opaque"));
+ const d = assertCanonicalKnowledge(t, {});
  const q=(id,key)=>{const m=t.models.find(x=>x.topicId===id);return m?t.quantities.find(x=>x.modelId===m.id&&x.localKey===key):undefined;};
  assert.equal(q("mesl-statics-planar-equilibrium","sumM")?.dimensionLabel,DIMENSIONS.TORQUE);
  assert.equal(q("mesl-statics-uniform-distributed-load","w")?.dimensionLabel,DIMENSIONS.FORCE_PER_LENGTH);
@@ -20,7 +19,6 @@ test("MESL Statics enters canonical knowledge with force, moment, equilibrium, f
  assert.equal(q("mesl-statics-rectangular-area-moments","Ix")?.unit,"m^4");
  const beam={P:1000,L:4,a:1};const RB=beam.P*beam.a/beam.L;const RA=beam.P-RB;
  assert.equal(RA,750);assert.equal(RB,250);
- const d=discoverEngineeringKnowledgeStructures(t);assert.equal(d.version,1);assert.equal(d.diagnostics.unsupportedRelationCount,0);assert.equal(d.diagnostics.opaqueConstraintCount,0);assert.equal(d.diagnostics.unknownUnitQuantityCount,0);
 });
 
 test("MESL moment of force is assessment-backed by the shared engine with misconception provenance",()=>{

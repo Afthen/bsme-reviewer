@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createEngineeringKnowledgeTheory, discoverEngineeringKnowledgeStructures } from "../src/core/engineering_theory.js";
+import { assertCanonicalKnowledge } from "./mesl_knowledge_invariants.js";
+import { createEngineeringKnowledgeTheory } from "../src/core/engineering_theory.js";
 import { createAssessmentEngine } from "../src/core/assessment_engine.js";
 import { evaluateAssessmentResponse } from "../src/core/assessment_validation.js";
 import { MESL_ADVANCED_LINEAR_ALGEBRA_TOPICS } from "../src/curriculum/mesl/courses/linear_algebra.js";
@@ -9,22 +10,9 @@ import { MESL_ADVANCED_ANALYSIS_TOPICS } from "../src/curriculum/mesl/courses/mu
 test("MESL Advanced Mathematics models parse, preserve units, and pass independent oracles", () => {
   const topics = [...MESL_ADVANCED_LINEAR_ALGEBRA_TOPICS, ...MESL_ADVANCED_ANALYSIS_TOPICS];
   const theory = createEngineeringKnowledgeTheory(topics);
-  assert.equal(theory.models.length, 8);
-  assert.equal(theory.relations.length, 17);
-  assert.ok(theory.relations.every(relation => relation.expression.status === "parsed"),
-    JSON.stringify(theory.relations.filter(relation => relation.expression.status !== "parsed")
-      .map(relation => ({ id: relation.sourceRelationId, expression: relation.expression }))));
-  assert.ok(theory.relations.every(relation => relation.unresolvedLocalKeys.length === 0));
-  assert.ok(theory.relations.every(relation => relation.provenance.evidenceKind === "authored"));
-  assert.ok(theory.quantities.every(quantity => quantity.unitSemantics.status === "known"),
-    JSON.stringify(theory.quantities.filter(quantity => quantity.unitSemantics.status !== "known")
-      .map(quantity => ({ symbol: quantity.symbol, unit: quantity.unit }))));
-  assert.ok(theory.constraints.every(constraint => constraint.kind !== "opaque"));
+  const discovered = assertCanonicalKnowledge(theory, {});
   assert.ok(theory.constraints.some(constraint => constraint.kind === "relational" && constraint.operator === "!=" && constraint.rightQuantityId),
     "distinct-eigenvalue constraints must resolve both canonical quantity occurrences");
-  const discovered = discoverEngineeringKnowledgeStructures(theory);
-  assert.equal(discovered.diagnostics.unsupportedRelationCount, 0);
-  assert.equal(discovered.diagnostics.unknownUnitQuantityCount, 0);
   assert.equal(discovered.diagnostics.opaqueConstraintCount, 0);
 
   const determinant = 3 * 5 - 2 * 7;

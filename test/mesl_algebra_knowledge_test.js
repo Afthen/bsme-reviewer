@@ -1,20 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createEngineeringKnowledgeTheory, discoverEngineeringKnowledgeStructures } from "../src/core/engineering_theory.js";
+import { assertCanonicalKnowledge } from "./mesl_knowledge_invariants.js";
+import { createEngineeringKnowledgeTheory } from "../src/core/engineering_theory.js";
 import { createAssessmentEngine } from "../src/core/assessment_engine.js";
 import { MESL_ALGEBRA_TOPICS } from "../src/curriculum/mesl/algebra.js";
 
 test("MESL algebra enters canonical knowledge as scoped, sourced relations", () => {
   const theory = createEngineeringKnowledgeTheory(MESL_ALGEBRA_TOPICS);
-  assert.equal(theory.models.length, 9);
-  assert.equal(theory.quantities.length, 33);
-  assert.equal(theory.relations.length, 11);
-  assert.ok(theory.relations.every(relation => relation.expression.status === "parsed"));
-  assert.ok(theory.relations.every(relation => relation.unresolvedLocalKeys.length === 0));
-  assert.ok(theory.relations.every(relation => relation.provenance.evidenceKind === "authored"));
-  assert.ok(theory.quantities.every(quantity => quantity.unitSemantics.status === "known"));
-  assert.equal(theory.constraints.length, 11);
-  assert.ok(theory.constraints.every(constraint => constraint.kind !== "opaque"));
+  const discovery = assertCanonicalKnowledge(theory, {});
 
   const additiveA = theory.quantities.find(quantity =>
     quantity.modelId === theory.models.find(model => model.topicId === "mesl-algebra-addition")?.id &&
@@ -38,11 +31,6 @@ test("MESL algebra enters canonical knowledge as scoped, sourced relations", () 
     constraint.kind === "variable-domain" && constraint.domain.nonzero === true
   );
   assert.equal(nonzeroDomains.length, 4);
-  const discovery = discoverEngineeringKnowledgeStructures(theory);
-  assert.equal(discovery.version, 1);
-  assert.equal(discovery.diagnostics.unsupportedRelationCount, 0);
-  assert.equal(discovery.diagnostics.opaqueConstraintCount, 0);
-  assert.equal(discovery.diagnostics.unknownUnitQuantityCount, 0);
   assert.ok(discovery.quantityCorrespondences.every(candidate => candidate.canUnify === false));
 
   const generated = createAssessmentEngine().generate(theory, {
