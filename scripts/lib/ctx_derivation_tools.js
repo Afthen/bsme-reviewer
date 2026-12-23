@@ -231,7 +231,7 @@ export async function handleAuditLatex(arg, { remaining }) {
   } else {
     const topics = await getTopics();
     const topic = findTopic(topics, arg.trim());
-    if (!topic) return { text: `[ERROR: Unknown topic "${arg.trim()}"]\\n`, lines: 1 };
+    if (!topic) return { text: "[ERROR: Unknown topic \"" + arg.trim() + "\"]" + String.fromCharCode(10), lines: 1 };
 
     const S = topic.createSystem({ sys: "SI" });
     for (const step of collectSteps(topic, "SI", S)) {

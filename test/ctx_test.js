@@ -405,9 +405,9 @@ describe("fulfill new context tools", () => {
     const escapedPercent = await fulfill("AUDIT-LATEX " + slash + "text{" + slash + "%}");
     assert.ok(circ.includes("Forbidden " + slash + "circ"));
     assert.ok(!longerCommand.includes("Forbidden " + slash + "circ"));
-    assert.ok((await fulfill("AUDIT-LATEX 50%")).includes("Raw '%' symbol"));
+    assert.ok((await fulfill("AUDIT-LATEX " + slash + "text{50%}")).includes("Raw '%' symbol"));
     assert.ok(escapedPercent.includes("Audit Status: PASSED"));
-    assert.ok((await fulfill("AUDIT-LATEX 1,000 N")).includes("Bare unbracketed comma"));
+    assert.ok((await fulfill("AUDIT-LATEX " + slash + "text{1,000 N}")).includes("Bare unbracketed comma"));
     assert.ok((await fulfill("AUDIT-LATEX , " + slash + "text{kg}")).includes("Forbidden literal comma preceding unit"));
   });
 
