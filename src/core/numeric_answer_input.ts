@@ -1,9 +1,3 @@
-/**
- * Parses the bounded numeric-answer grammar used by constrained engineering fields.
- *
- * Numeric grouping and exponent syntax are recognized lexically here; the returned
- * unit text is validated later by the canonical unit AST and quantity-kind boundary.
- */
 export interface ParsedAnswerInput {
   readonly value: number;
   readonly unit: string;
@@ -43,6 +37,12 @@ function removeWhitespace(source: string): string {
   return result;
 }
 
+/**
+ * Parses the bounded numeric-answer grammar used by constrained engineering fields.
+ *
+ * Numeric grouping and exponent syntax are recognized lexically here; the returned
+ * unit text is validated later by the canonical unit AST and quantity-kind boundary.
+ */
 export function parseAnswerInput(raw: unknown): ParsedAnswerInput | null {
   const source = String(raw ?? "");
   let cursor = skipWhitespace(source, 0);
