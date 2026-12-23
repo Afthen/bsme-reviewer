@@ -3,7 +3,7 @@ import { typesetMath, type MathRenderer } from "./math_typesetting.js";
 type MathGlobal = typeof globalThis & { renderMathInElement?: MathRenderer };
 
 const DELIMITER_PAIRS: readonly (readonly [string, string])[] = Object.freeze([
-  Object.freeze(["$", "$"] as const),
+  Object.freeze(["$$", "$$"] as const),
   Object.freeze(["\\[", "\\]"] as const),
   Object.freeze(["\\(", "\\)"] as const),
   Object.freeze(["$", "$"] as const)
