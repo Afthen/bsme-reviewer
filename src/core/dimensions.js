@@ -5,6 +5,7 @@
 export const DIMENSIONS = Object.freeze({
     LENGTH: "Length",
     FORCE: "Force",
+    FORCE_PER_LENGTH: "Force per Length",
     TORQUE: "Torque",
     POWER: "Power",
     PRESSURE: "Pressure / Stress",
