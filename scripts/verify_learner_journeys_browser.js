@@ -889,11 +889,11 @@ function inertiaFromMillimetres4(value, unit) {
 }
 
 function valueInResponseUnit(target, value, unit) {
-  if (["L", "a", "b", "d", "delta_v", "delta_h", "delta"].includes(target)) {
+  if (["L", "a", "b", "d", "d_rig", "d_str", "delta_v", "delta_h", "delta"].includes(target)) {
     return lengthFromMillimetres(value, unit);
   }
   if (target === "F") return forceFromNewtons(value, unit);
-  if (target === "I" || target === "I_x") return inertiaFromMillimetres4(value, unit);
+  if (["I", "I_x", "I_rig", "I_slope"].includes(target)) return inertiaFromMillimetres4(value, unit);
   if (target === "theta_A" || target === "theta_B") {
     return normalizeDisplayedUnit(unit) === "deg" ? value * 180 / Math.PI : value;
   }
