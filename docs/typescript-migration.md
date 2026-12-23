@@ -96,3 +96,10 @@ Under the same 4× CPU-throttled GitHub Actions Chromium profile, the initial ba
 - Startup JavaScript heap median: 11.41 MB desktop and 11.29 MB mobile.
 
 These are repeatable lab baselines, not physical-device guarantees. Use the same benchmark workflow and profile for comparisons.
+
+
+## Current migration checkpoint (PR #879 workstream)
+
+At the PR #879 checkpoint recorded by `scripts/typescript-migration-baseline.json`, the source inventory contains 286 TypeScript/declaration files: 222 emitting runtime implementations and 64 declaration files. The application contains 474 JavaScript files: 222 paired compiler outputs, 200 unpaired first-party application sources still to migrate, 50 vendored files, and 2 generated registry manifests. Root `app.js` remains hand-authored. Numerical quadrature, theme contrast, mastery events, math typesetting, the mastery palette, the curriculum explorer, the unified assessment modules, the study-session elapsed-time formatter, validated learner-selection storage, study problem-session storage-key lifecycle, and migrated topic knowledge are authored in strict TypeScript with deterministic generated siblings. This is not repository-wide completion; the committed inventory is a regression guard, not evidence that all application paths are migrated.
+
+The quadrature module's type contract now constrains the supported method set, rule descriptors, coefficient output, and integration/formula APIs. Its existing exactness and admissibility tests remain the behavioral oracle. The TypeScript build emits to the existing native ES-module path; no browser runtime compiler is introduced.
