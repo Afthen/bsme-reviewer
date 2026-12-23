@@ -8,6 +8,7 @@ import type {
   EngineeringKnowledgeTheory,
   KnowledgeDiscoveryResult,
   KnowledgeExpression,
+  KnowledgeModelScope,
   KnowledgeProvenance,
   KnowledgeRelation
 } from "./engineering_theory.js";
