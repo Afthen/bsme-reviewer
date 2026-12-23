@@ -220,7 +220,14 @@ export function createAssessmentSessionController<TSnapshot>(
       maxCompositionDepth,
       maxCandidateEvaluations: Math.max(50, topics.length * 4)
     };
-    return runtime.engine.generate(runtime.knowledge, request).artifacts[0] ?? null;
+    const result = runtime.engine.generate(runtime.knowledge, request);
+    if (result.artifacts.length === 0) {
+      console.warn("Structured assessment generation produced no validated artifact.", {
+        status: result.status,
+        diagnostics: result.diagnostics
+      });
+    }
+    return result.artifacts[0] ?? null;
   };
 
   const generateProblem = (
