@@ -3,10 +3,10 @@ import { typesetMath, type MathRenderer } from "./math_typesetting.js";
 type MathGlobal = typeof globalThis & { renderMathInElement?: MathRenderer };
 
 const DELIMITER_PAIRS: readonly (readonly [string, string])[] = Object.freeze([
-  Object.freeze(["$$", "$$"]),
-  Object.freeze(["\\[", "\\]"]),
-  Object.freeze(["\\(", "\\)"]),
-  Object.freeze(["$", "$"])
+  Object.freeze(["$", "$"] as const),
+  Object.freeze(["\\[", "\\]"] as const),
+  Object.freeze(["\\(", "\\)"] as const),
+  Object.freeze(["$", "$"] as const)
 ]);
 const IGNORED_TAGS = new Set<string>(["script", "noscript", "style", "textarea", "pre", "code"]);
 
@@ -43,6 +43,8 @@ function replaceFractionMacros(math: string): string {
  * fractions use the same full-height numerator/denominator layout as display
  * fractions. The scan is delimiter-aware and preserves escaped delimiters.
  */
+export function normalizeMcqFractionStyle(value: string): string;
+export function normalizeMcqFractionStyle(value: unknown): unknown;
 export function normalizeMcqFractionStyle(value: unknown): unknown {
   if (typeof value !== "string" || !value) return value;
   let output = "";
@@ -77,7 +79,7 @@ export function normalizeMcqFractionStyle(value: unknown): unknown {
 function normalizeTextNodes(root: Element): void {
   const visit = (node: Node): void => {
     if (node.nodeType === 3) {
-      if (typeof node.nodeValue === "string") node.nodeValue = normalizeMcqFractionStyle(node.nodeValue) as string;
+      if (typeof node.nodeValue === "string") node.nodeValue = normalizeMcqFractionStyle(node.nodeValue);
       return;
     }
     if (IGNORED_TAGS.has(String(node.nodeName || "").toLowerCase())) return;
