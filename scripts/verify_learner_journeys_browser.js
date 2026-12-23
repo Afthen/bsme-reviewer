@@ -1049,9 +1049,9 @@ async function shaftRigidityOracleFromVisibleGivens(page, target) {
     return { delta: Math.hypot(delta_v, delta_h) };
   }
   if (target === "theta_A" || target === "theta_B") {
-    assert.ok(Number.isFinite(F_v), "Independent vertical-plane slope oracle requires visible F_v");
-    const theta_A = F_v * a * b * (L + b) / (6 * E * I * L);
-    const theta_B = F_v * a * b * (L + a) / (6 * E * I * L);
+    assert.ok(Number.isFinite(F), "Independent bearing-slope oracle requires visible resultant transverse load");
+    const theta_A = F * a * b * (L + b) / (6 * E * I * L);
+    const theta_B = F * a * b * (L + a) / (6 * E * I * L);
     return { theta_A, theta_B };
   }
   assert.fail(`Independent shaft oracle does not resolve target ${target}`);
@@ -1112,7 +1112,7 @@ async function runCorrectProblemGradingJourney() {
     await page.locator("#p-solution-flow .structured-assessment-submit").click();
     await page.locator("#p-solution-flow .structured-assessment-summary").waitFor({ state: "visible", timeout: 30000 });
     const evidence = await readAssessmentEvidence(page);
-    assert.equal(evidence?.evaluation?.status, "correct");
+    assert.equal(evidence?.evaluation?.status, "correct", "independent browser oracle mismatch: " + JSON.stringify({ setup, evaluation: evidence?.evaluation }));
     assert.equal(evidence?.evaluation?.score, 1);
     assert.equal(evidence?.evaluation?.fieldResults?.length, setup.fieldCount);
     assert.ok(evidence?.questionId);
