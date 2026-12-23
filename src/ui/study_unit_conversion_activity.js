@@ -17,7 +17,7 @@ export function renderUnitConversionStudyActivity(activity, services) {
         },
         onSnapshot: snapshot => {
             latestSnapshot = snapshot;
-            services.checkpoint(activity.activityId, { ...latestSnapshot, attempts });
+            services.checkpoint(activity.activityId, { ...latestSnapshot, attempts: [...attempts] });
         },
         onComplete: result => services.onComplete(activity, result, attempts.length)
     });
