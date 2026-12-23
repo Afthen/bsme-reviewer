@@ -46,6 +46,7 @@ import { buildEquationSelectionExercise } from "./src/core/equation_path.js";
 import { renderEquationSelectionView } from "./src/ui/equation_selection_view.js";
 import { renderStudyLauncherView, renderStudySessionBar as renderStudySessionBarView, renderStudySummaryView } from "./src/ui/study_launcher_view.js";
 import { renderCurriculumExplorerView } from "./src/ui/curriculum_explorer_view.js";
+import { CurriculumExplorerController, isCurriculumCatalog } from "./src/ui/curriculum_explorer_controller.js";
 import { configureStudyCommandDispatcher } from "./src/core/study_commands.js";
 import { renderStudyActivitySelector } from "./src/ui/study_activity_selector.js";
 import { buildStudyActivityRecipe } from "./src/core/study_activity_recipe.js";
@@ -75,7 +76,6 @@ function markAppPerformance(name) {
   }
 }
 
-let curriculumCatalogPromise = null;
 let equationManifest = TOPIC_EQUATION_MANIFEST;
 let equationManifestPromise = null;
 let masteryModelHasFullInventory = equationManifest.length > 0;
@@ -113,6 +113,22 @@ function openCurriculumSelector() {
     console.error("Could not load equation mastery inventory:", error);
   });
 }
+
+const curriculumExplorerController = new CurriculumExplorerController({
+  getRoot: () => document.getElementById("view-curriculum"),
+  setSidebarNavSelection,
+  setActivePanel,
+  fetchCatalog: async () => {
+    const response = await fetch("./src/curriculum/catalog.json");
+    if (!response.ok) throw new Error("Curriculum catalog request failed (" + response.status + ").");
+    const payload: unknown = await response.json();
+    if (!isCurriculumCatalog(payload)) throw new Error("Curriculum catalog has an unsupported or incomplete structure.");
+    return payload;
+  },
+  render: renderCurriculumExplorerView,
+  onOpenTopics: openCurriculumSelector,
+  logError: error => console.error("Could not load BSME curriculum catalog:", error)
+});
 
 let appMode = "study";
 let selectedTopicIds = loadSelectedTopicIds(localStorage, hasTopic);
@@ -232,87 +248,7 @@ async function deleteImportedMcqSet(id) {
 }
 
 async function openCurriculumExplorer() {
-  const root = document.getElementById("view-curriculum");
-  if (!root) return;
-  setSidebarNavSelection("curriculum");
-  setActivePanel("view-curriculum");
-  root.replaceChildren();
-  const loading = document.createElement("p");
-  loading.className = "curriculum-loading";
-  loading.textContent = "Loading curriculum...";
-  root.append(loading);
-
-  try {
-    if (!curriculumCatalogPromise) {
-      curriculumCatalogPromise = fetch("./src/curriculum/catalog.json")
-        .then(response => {
-          if (!response.ok) throw new Error("Curriculum catalog request failed (" + response.status + ").");
-          return response.json();
-        })
-        .catch(error => {
-          curriculumCatalogPromise = null;
-          throw error;
-        });
-    }
-    const catalog = await curriculumCatalogPromise;
-    renderCurriculumExplorerView(root, catalog, {
-      onOpenTopics: () => {
-        setSidebarNavSelection("topics");
-        openCurriculumSelector();
-      }
-    });
-  } catch (error) {
-    root.replaceChildren();
-    const panel = document.createElement("div");
-    panel.className = "article-container";
-    const title = document.createElement("h1");
-    title.textContent = "Curriculum unavailable";
-    const message = document.createElement("p");
-    message.textContent = "The curriculum catalog could not be loaded. Check your connection and retry.";
-    const retry = document.createElement("button");
-    retry.type = "button";
-    retry.className = "btn btn-primary";
-    retry.textContent = "Retry";
-    retry.addEventListener("click", () => {
-      curriculumCatalogPromise = null;
-      void openCurriculumExplorer();
-    });
-    panel.append(title, message, retry);
-    root.append(panel);
-    console.error("Could not load BSME curriculum catalog:", error);
-  }
-}
-
-function updateStudyActivitySelector() {
-  const root = document.getElementById("study-activity-selector");
-  if (!root) return;
-  root.hidden = false;
-  renderStudyActivitySelector(root, {
-    selectedActivityTypes: selectedStudyActivityTypes,
-    onSelectionChange: types => studyCommands.dispatch("activity-selection", { activityTypes: types })
-  });
-}
-
-function updateStudyLaunchMode(mode) {
-  const saved = saveStudyLaunchMode(mode);
-  if (!saved.success) {
-    console.warn("Study launch mode could not be persisted:", saved.reason);
-    return saved;
-  }
-  studyLaunchMode = saved.value;
-  renderStudyHome();
-  return saved;
-}
-
-function updateStudySessionSettings(patch) {
-  const next = { ...studySessionSettings, ...patch };
-  const saved = saveStudySessionSettings(next);
-  if (!saved.success) {
-    console.warn("Study session settings could not be persisted:", saved.reason);
-    return saved;
-  }
-  Object.assign(studySessionSettings, saved.value);
-  return saved;
+  await curriculumExplorerController.open();
 }
 
 function renderStudyHome() {
