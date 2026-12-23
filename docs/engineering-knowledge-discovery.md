@@ -89,3 +89,6 @@ Coverage is requirement-level evidence, not a count of topic folders or bank fil
 ## Current implementation gaps
 
 At the initial #875 migration checkpoint, the repository already had a typed engineering-theory discovery module, an N-topic composition path, and a numerical problem generator with physical constraints/oracles. MCQ bank JSON and its runtime remained a separate legacy content path. The shared assessment contracts, generated-problem adapter with independent system-oracle comparison, deterministic proportionality premise builder, proportionality MCQ/numeric factory, and relation-derived conceptual MCQ generator are the first implementation slice; they do not yet constitute a unified runtime generator, complete premise composer, runtime curriculum projection, or full TypeScript migration. Keep those acceptance items open until the real application path and deployment are verified.
+
+
+The executable runtime projection currently includes quantity, relation, model, topic, and subject views. Concept and curriculum-requirement views remain gated on explicit canonical concept identities and source-backed requirement mappings; do not infer either from names or course adjacency.

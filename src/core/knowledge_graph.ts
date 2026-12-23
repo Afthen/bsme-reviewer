@@ -12,8 +12,8 @@ import type {
   KnowledgeRelation
 } from "./engineering_theory.js";
 
-export type KnowledgeGraphResolution = "quantity" | "relation" | "model" | "subject";
-export type KnowledgeGraphNodeType = "quantity" | "relation" | "derivation" | "model" | "subject";
+export type KnowledgeGraphResolution = "quantity" | "relation" | "model" | "topic" | "subject";
+export type KnowledgeGraphNodeType = "quantity" | "relation" | "derivation" | "model" | "topic" | "subject";
 
 export interface KnowledgeGraphNode {
   readonly id: string;
@@ -28,7 +28,7 @@ export interface KnowledgeGraphEdge {
   readonly id: string;
   readonly source: string;
   readonly target: string;
-  readonly type: "derives-to" | "requires" | "produces" | "defines" | "contains" | "classified-as" | "composes-into";
+  readonly type: "derives-to" | "requires" | "produces" | "defines" | "contains" | "classified-as" | "composes-into" | "belongs-to-topic";
   readonly relationId?: string;
   readonly provenance: KnowledgeProvenance;
 }
@@ -280,6 +280,19 @@ export function buildEngineeringKnowledgeGraph(
     modelId: model.id,
     ...(model.subject ? { subject: model.subject } : {})
   }));
+  const topicById = new Map<string, KnowledgeModelScope>();
+  for (const model of theory.models) {
+    const existing = topicById.get(model.topicId);
+    if (!existing || compareText(model.title, existing.title) < 0) topicById.set(model.topicId, model);
+  }
+  const topicNodes: KnowledgeGraphNode[] = [...topicById.entries()].map(([topicId, model]) => Object.freeze({
+    id: "topic:" + topicId, type: "topic", label: model.title
+  }));
+  const topicEdges: KnowledgeGraphEdge[] = theory.models.map(model => Object.freeze({
+    id: "belongs-to-topic:" + model.id + ":" + model.topicId,
+    source: "model:" + model.id, target: "topic:" + model.topicId,
+    type: "belongs-to-topic", provenance: model.provenance
+  }));
   const subjectLabels = [...new Set(theory.models.map(model => model.subject ?? model.category ?? "Unclassified"))].sort(compareText);
   const subjectNodes: KnowledgeGraphNode[] = subjectLabels.map(subject => Object.freeze({
     id: "subject:" + subject,
@@ -403,6 +416,10 @@ export function buildEngineeringKnowledgeGraph(
     modelNodes.map(node => node.id),
     compositionEdges
   );
+  const topicView = makeView(
+    "topic", [...topicNodes, ...modelNodes], topicEdges,
+    [...topicNodes, ...modelNodes].map(node => node.id), []
+  );
   const subjectView = makeView(
     "subject",
     [...subjectNodes, ...modelNodes],
@@ -417,6 +434,7 @@ export function buildEngineeringKnowledgeGraph(
       quantity: quantityView,
       relation: relationView,
       model: modelView,
+      topic: topicView,
       subject: subjectView
     }),
     candidateCorrespondences: discovery?.quantityCorrespondences ?? Object.freeze([]),

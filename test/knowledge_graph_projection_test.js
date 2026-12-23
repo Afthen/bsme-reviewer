@@ -15,7 +15,7 @@ function topic(id, subject, variables, equations) {
   return { id, title: id, subject, varsDb: variables, equations };
 }
 
-test("knowledge graph exposes deterministic quantity, relation, model, and subject resolutions", () => {
+test("knowledge graph exposes deterministic quantity, relation, model, topic, and subject resolutions", () => {
   const theory = createEngineeringKnowledgeTheory([
     topic("force-model", "Engineering Mechanics", {
       F: quantity("Force", "F", DIMENSIONS.FORCE, "N", "force"),
@@ -39,7 +39,13 @@ test("knowledge graph exposes deterministic quantity, relation, model, and subje
   assert.equal(graph.views.quantity.resolution, "quantity");
   assert.equal(graph.views.relation.resolution, "relation");
   assert.equal(graph.views.model.resolution, "model");
+  assert.equal(graph.views.topic.resolution, "topic");
   assert.equal(graph.views.subject.resolution, "subject");
+  assert.equal(graph.views.topic.nodes.filter(node => node.type === "topic").length, 2);
+  assert.equal(graph.views.topic.edges.length, 2);
+  assert.ok(graph.views.topic.edges.every(edge => edge.type === "belongs-to-topic" && edge.provenance.evidenceKind !== "unknown"));
+  assert.equal(graph.views.topic.cyclicNodeIds.length, 0);
+  assert.equal(graph.views.topic.topologicalOrder.length, graph.views.topic.nodes.length);
 
   const forceId = theory.quantities.find(item => item.modelId === theory.models[0].id && item.localKey === "F").id;
   const massIds = theory.quantities.filter(item => item.localKey === "m").map(item => "quantity:" + item.id);
