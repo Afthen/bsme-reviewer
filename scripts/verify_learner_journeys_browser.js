@@ -1117,6 +1117,14 @@ async function readAssessmentEvidence(page) {
         return null;
       }
     }).find(Boolean);
+    const problem = Object.keys(localStorage).map(key => {
+      try {
+        const session = JSON.parse(localStorage.getItem(key) || "null");
+        return session?.problem?.assessmentQuestion?.id === attempt.questionId ? session.problem : null;
+      } catch {
+        return null;
+      }
+    }).find(Boolean);
     const assessmentFields = question?.response?.kind === "structured"
       ? question.response.fields.map(field => ({
         id: field.id,
@@ -1126,7 +1134,26 @@ async function readAssessmentEvidence(page) {
         unit: field.response.unit ?? null
       }))
       : [];
-    return { ...attempt, assessmentFields };
+    const debugQuantityIds = ["L", "a", "b", "F_v", "F_h", "F", "d", "E", "I", "theta_B"];
+    const problemState = problem ? {
+      system: {
+        sys: problem.system?.sys ?? null,
+        units: problem.system?._u ?? {},
+        values: Object.fromEntries(debugQuantityIds.map(id => [id, problem.system?.[id] ?? null]))
+      },
+      metadata: Object.fromEntries(debugQuantityIds.map(id => [id, {
+        unit: problem.varsDb?.[id]?.unit ?? null,
+        dimension: problem.varsDb?.[id]?.dimension ?? null
+      }])),
+      givens: problem.givens,
+      solution: problem.solution?.map(step => ({
+        targetVar: step.targetVar,
+        targetQuantityId: step.targetQuantityId ?? null,
+        expectedVal: step.expectedVal,
+        requiredUnits: step.requiredUnits ?? null
+      })) ?? []
+    } : null;
+    return { ...attempt, assessmentFields, problemState };
   });
 }
 
