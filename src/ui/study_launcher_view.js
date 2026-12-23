@@ -238,8 +238,13 @@ export function renderStudyLauncherView(root, { topicCount = 0, mcqBankCount = 0
 }
 /** Renders the active finite-session progress, timer, and lifecycle controls. */
 export function renderStudySessionBar(root, state, actions) {
-    if (!root || !state)
+    if (!root)
         return;
+    if (!state) {
+        root.hidden = true;
+        root.replaceChildren();
+        return;
+    }
     root.hidden = false;
     root.replaceChildren();
     const current = getCurrentStudyActivity(state);
