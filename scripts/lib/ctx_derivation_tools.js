@@ -201,30 +201,22 @@ r(next)) {
 }
 
 export async function handleAuditLatex(arg, { remaining }) {
-  const isRaw = arg.includes("\\") || arg.includes("{");
+  const isRaw = arg.includes("\\\\") || arg.includes("{");
   const lines = [];
   const violations = [];
 
-  function auditString(str, label) {
-    if (/\\circ\b|\^\\circ|\^\{\\circ\}/.test(str)) violations.push(`[${label}] Forbidden \\circ; use native '°'`);
-    if (/\\text\{\s+/.test(str)) violations.push(`[${label}] Leading space inside \\text{}`);
-    if (/(?<!\\text\{)%(?!\})/.test(str)) violations.push(`[${label}] Raw '%' symbol; must be mirrored as \\text{\\%}`);
-    if (/,\s*\\text\{/.test(str)) violations.push(`[${label}] Forbidden literal comma preceding unit`);
-    if (/\b\d{1,3}(,\d{3})+\b/.test(str)) violations.push(`[${label}] Bare unbracketed comma in number (use '{,}')`);
-  }
-
   if (isRaw) {
-    auditString(arg, "Raw String");
+    violations.push(...auditLatexString(arg, "Raw String"));
   } else {
     const topics = await getTopics();
     const topic = findTopic(topics, arg.trim());
-    if (!topic) return { text: `[ERROR: Unknown topic "${arg.trim()}"]\n`, lines: 1 };
+    if (!topic) return { text: `[ERROR: Unknown topic "${arg.trim()}"]\\n`, lines: 1 };
 
     const S = topic.createSystem({ sys: "SI" });
     for (const step of collectSteps(topic, "SI", S)) {
       try {
         const d = buildAlignedDerivation(step, S, [step], topic.varsDb, topic.solverRelations);
-        auditString(d, `${step.id}->${step.targetVar}`);
+        violations.push(...auditLatexString(d, `${step.id}->${step.targetVar}`));
       } catch (e) {
         violations.push(`[${step.id}] Build threw: ${e.message}`);
       }
