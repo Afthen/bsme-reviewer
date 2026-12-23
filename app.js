@@ -17,7 +17,7 @@ import { renderUnitConversionStudyActivity } from "./src/ui/study_unit_conversio
 import { renderMcqStudyActivity } from "./src/ui/study_mcq_activity.js";
 import { prepareStudyProblemActivity } from "./src/ui/study_problem_activity.js";
 import { launchStudySession } from "./src/core/study_session_launcher.js";
-import { completeStudyActivityLifecycle, finishStudySessionEarly } from "./src/core/study_session_completion.js";
+import { completeStudyActivityLifecycle, finishStudySessionEarly, expireStudyTestSession } from "./src/core/study_session_completion.js";
 import { SELECTED_TOPICS_KEY, SELECTED_MCQS_KEY, loadSelectedTopicIds, loadSelectedMcqIds } from "./src/core/selection_storage.js";
 import { getStudyProblemSessionStorageKeys, listStudyProblemSessionStorageKeys } from "./src/core/study_problem_session_storage.js";
 import {
@@ -44,7 +44,7 @@ import { applyStudyWorkspaceMode, renderStudyActivityErrorView, renderStudyHomeV
 import {
   createStudySeededRandom,
   markStudyActivityPresented, recordStudyPreparationFailure, STUDY_ACTIVITY_PREPARATION_RETRY_LIMIT,
-  getCurrentStudyActivity, completeStudyActivity, finishStudySession,
+  getCurrentStudyActivity,
   checkpointStudyActivity, loadStudySession, resumeStudySession, saveStudySession
 } from "./src/core/study_session.js";
 import { buildEquationSelectionExercise } from "./src/core/equation_path.js";
@@ -343,39 +343,9 @@ function startStudySessionTimer() {
 }
 
 function expireTestStudySession() {
-  if (!studyState || studyState.status !== "active" || !studyState.testDeadlineAt) return;
-  stopStudySessionTimer();
-  const current = getCurrentStudyActivity(studyState);
-  if (current?.type === "mcq") {
-    const snapshot = studyState.currentActivityState?.activityId === current.activityId
-      ? studyState.currentActivityState.mcq
-      : null;
-    cancelMcqStudyActivity();
-    // A submitted Test sheet is already assessed by the MCQ engine. Preserve
-    // that completed outcome even if the learner has not yet dismissed its
-    // summary when the whole-session deadline arrives.
-    if (snapshot?.mcqMode === "exam" && snapshot.phase === "summary" && snapshot.examSubmitted) {
-      const completed = completeStudyActivity(studyState, {
-        activityId: current.activityId,
-        type: current.type,
-        status: "completed",
-        ...(snapshot.result || {}),
-        submittedBeforeDeadline: true
-      }, Date.now());
-      if (completed.success) studyState = completed.state;
-    }
-  }
-  if (studyState.status === "ended") {
-    persistStudyState();
-    renderStudySummary();
-    return;
-  }
-  const transition = finishStudySession(studyState, Date.now(), "test-timeout");
-  if (!transition.success) return;
-  studyState = transition.state;
-  persistStudyState();
-  renderStudySummary();
+  return expireStudyTestSession(studySessionCompletionServices);
 }
+
 
 function clearStudyProblemSessions(session) {
   for (const key of getStudyProblemSessionStorageKeys(session?.queue)) {
@@ -456,7 +426,8 @@ const studySessionCompletionServices = {
   clearProblemSessions: clearStudyProblemSessions,
   persist: persistStudyState,
   renderSummary: renderStudySummary,
-  renderNextActivity: renderCurrentStudyActivity
+  renderNextActivity: renderCurrentStudyActivity,
+  now: () => Date.now()
 };
 
 function completeCurrentStudyActivity(status = "completed", details = {}, activityId) {

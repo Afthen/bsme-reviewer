@@ -53,3 +53,48 @@ export function finishStudySessionEarly(services) {
     services.renderSummary();
     return transition;
 }
+
+function isRecord(value) {
+    return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+/** Preserve a submitted exam outcome before ending an expired Test session. */
+export function expireStudyTestSession(services) {
+    const state = services.getState();
+    if (!state || state.status !== "active" || !state.testDeadlineAt)
+        return null;
+    services.stopTimer();
+    const current = getCurrentStudyActivity(state);
+    let workingState = state;
+    if (current?.type === "mcq") {
+        const activityState = isRecord(state.currentActivityState) ? state.currentActivityState : null;
+        const snapshot = activityState?.activityId === current.activityId && isRecord(activityState.mcq)
+            ? activityState.mcq
+            : null;
+        services.cancelMcq();
+        if (snapshot?.mcqMode === "exam" && snapshot.phase === "summary" && snapshot.examSubmitted === true) {
+            const completed = completeStudyActivity(workingState, {
+                ...(isRecord(snapshot.result) ? snapshot.result : {}),
+                activityId: current.activityId,
+                type: current.type,
+                status: "completed",
+                submittedBeforeDeadline: true
+            }, services.now());
+            if (completed.success) {
+                workingState = completed.state;
+                services.setState(workingState);
+            }
+        }
+    }
+    if (workingState.status === "ended") {
+        services.persist();
+        services.renderSummary();
+        return { success: true, state: workingState };
+    }
+    const transition = finishStudySession(workingState, services.now(), "test-timeout");
+    if (!transition.success)
+        return transition;
+    services.setState(transition.state);
+    services.persist();
+    services.renderSummary();
+    return transition;
+}

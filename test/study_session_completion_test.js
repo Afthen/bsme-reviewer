@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createStudyPlan, createStudySessionState, materializeStudyQueue } from "../src/core/study_session.js";
-import { completeStudyActivityLifecycle, finishStudySessionEarly } from "../src/core/study_session_completion.js";
+import { completeStudyActivityLifecycle, finishStudySessionEarly, expireStudyTestSession } from "../src/core/study_session_completion.js";
 
 function createHarness(type = "problem") {
   const plan = createStudyPlan({
@@ -74,4 +74,62 @@ test("early finish cancels a current MCQ and safely handles missing session", ()
   const empty = createHarness();
   empty.services.getState = () => null;
   assert.deepEqual(finishStudySessionEarly(empty.services), { success: false, reason: "session_unavailable" });
+});
+
+test("Test timeout preserves an already submitted MCQ exam outcome before ending the session", () => {
+  const plan = createStudyPlan({
+    sessionId: "timeout-session", topicIds: [], mcqBankIds: ["bank-a"],
+    recipe: [{ type: "mcq", bankId: "bank-a" }, { type: "mcq", bankId: "bank-a" }],
+    eligibleActivityTypes: ["mcq"], selectedActivityTypes: ["mcq"],
+    launchMode: "test", testTimeLimitSeconds: 30, seed: "timeout-seed"
+  });
+  const queue = materializeStudyQueue(plan);
+  const initial = createStudySessionState(plan, queue, 1000);
+  const state = {
+    ...initial,
+    presentedActivityId: queue[0].activityId,
+    currentActivityState: {
+      activityId: queue[0].activityId,
+      mcq: { mcqMode: "exam", phase: "summary", examSubmitted: true, result: { score: 8, total: 10 } }
+    }
+  };
+  const calls = [];
+  let current = state;
+  const services = {
+    getState: () => current,
+    setState: value => { current = value; calls.push(["state", value]); },
+    setCurrentActivity: value => calls.push(["current", value]),
+    cancelMcq: () => calls.push(["cancel-mcq"]),
+    stopTimer: () => calls.push(["stop-timer"]),
+    clearProblemSessions: value => calls.push(["clear-problems", value]),
+    persist: () => calls.push(["persist"]),
+    renderSummary: () => calls.push(["summary"]),
+    renderNextActivity: () => calls.push(["next"]),
+    now: () => initial.testDeadlineAt
+  };
+  const result = expireStudyTestSession(services);
+  assert.equal(result.success, true);
+  assert.equal(result.state.status, "ended");
+  assert.equal(result.state.endReason, "test-timeout");
+  assert.equal(result.state.outcomes[0].submittedBeforeDeadline, true);
+  assert.equal(result.state.outcomes[0].score, 8);
+  assert.deepEqual(calls.map(call => call[0]), ["stop-timer", "cancel-mcq", "state", "state", "persist", "summary"]);
+});
+
+test("Test timeout without a submitted exam records no fabricated MCQ completion", () => {
+  const h = createHarness("problem");
+  const state = { ...h.getState(), testDeadlineAt: 1000 };
+  h.services.getState = () => state;
+  h.services.now = () => 1000;
+  const result = expireStudyTestSession(h.services);
+  assert.equal(result.success, true);
+  assert.equal(result.state.endReason, "test-timeout");
+  assert.equal(result.state.outcomes.length, 0);
+});
+
+test("Test timeout is inert without an active deadline", () => {
+  const h = createHarness();
+  h.services.getState = () => ({ ...h.getState(), status: "paused" });
+  assert.equal(expireStudyTestSession(h.services), null);
+  assert.deepEqual(h.calls, []);
 });
