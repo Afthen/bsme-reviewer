@@ -958,7 +958,14 @@ async function shaftRigidityOracleFromVisibleGivens(page, target) {
       ? Math.PI * lengthToMillimetres(d_display) ** 4 / 64
       : null;
   if (target === "I" || target === "I_x") {
-    assert.ok(Number.isFinite(I), "Independent shaft oracle requires visible I or d");
+    assert.ok(Number.isFinite(I),
+      "Independent shaft oracle requires visible I or d; target=" + target +
+      "; visible=" + JSON.stringify(await page.locator("#p-statement .interactive-var").evaluateAll(nodes =>
+        nodes.map(node => ({
+          variable: node.getAttribute("data-var"),
+          text: node.closest(".math-token")?.textContent?.trim() || node.textContent?.trim()
+        }))
+      )));
     return { I, I_x: I };
   }
   if (target === "d") {
