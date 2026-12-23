@@ -296,21 +296,38 @@ export function createStructuredMultiStepAssessment(
     fields.push(Object.freeze({
       id: "step:" + step.id,
       label: label + " (" + unit + ")",
-      response: Object.freeze({
-        kind: "numeric" as const,
-        targetQuantityId: quantityId,
-        expectedValue,
-        unit,
-        absoluteTolerance: 1e-8,
-        relativeTolerance: 1e-8
-      })
+      response: Object.freeze({ kind: "numeric" as const, targetQuantityId: quantityId,
+        expectedValue, unit, absoluteTolerance: 1e-8, relativeTolerance: 1e-8 })
     }));
     seen.add(quantityId);
   }
-  const targetQuantityIds = fields.map(field =>
-    field.response.kind === "numeric" ? field.response.targetQuantityId : ""
-  );
-  if (fields.length < 2 || targetQuantityIds.some(id => !nonEmpty(id)) ||
+  const correctRelationId = question.solution.steps[0]?.relationId;
+  const anchoredRelations = new Set(question.knowledge.relationIds);
+  const relationOptions = [...problem.equations, ...(problem.solverRelations ?? [])]
+    .filter((equation, index, all) => anchoredRelations.has(equation.id) &&
+      all.findIndex(candidate => candidate.id === equation.id) === index &&
+      nonEmpty(equation.baseFormula ?? equation.canonicalTex))
+    .sort((left, right) => left.id.localeCompare(right.id));
+  const correctRelation = relationOptions.find(equation => equation.id === correctRelationId);
+  if (correctRelation && relationOptions.length >= 2 && question.knowledge.provenance.length > 0) {
+    const options = [correctRelation, ...relationOptions.filter(equation => equation.id !== correctRelation.id).slice(0, 3)]
+      .map(equation => Object.freeze({
+        id: equation.id,
+        label: (nonEmpty(equation.name) ? equation.name : equation.id) + " — " +
+          (equation.canonicalTex ?? equation.baseFormula ?? ""),
+        evidenceId: equation.id,
+        provenance: Object.freeze([...question.knowledge.provenance])
+      }));
+    if (options.length >= 2) fields.push(Object.freeze({
+      id: "decision:governing-equation",
+      label: "Select the governing equation",
+      response: Object.freeze({ kind: "selection" as const, purpose: "governing-equation" as const,
+        options: Object.freeze(options), correctOptionId: correctRelation.id })
+    }));
+  }
+  const targetQuantityIds = fields.flatMap(field =>
+    field.response.kind === "numeric" ? [field.response.targetQuantityId] : []);
+  if (fields.filter(field => field.response.kind === "numeric").length < 2 ||
       !targetQuantityIds.includes(question.response.targetQuantityId)) return null;
   const response: StructuredResponseSpec = Object.freeze({ kind: "structured", fields: Object.freeze(fields) });
   return Object.freeze({
@@ -322,6 +339,7 @@ export function createStructuredMultiStepAssessment(
       ...question.prompt,
       stem: question.prompt.stem + " Enter each intermediate and final quantity in the fields below.",
       instructions: Object.freeze([
+        "Select the governing equation when the available evidence supports a bounded choice.",
         "Complete every derivation step in order.",
         "Enter each intermediate and final quantity using the unit shown."
       ]),

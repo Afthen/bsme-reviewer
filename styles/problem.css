@@ -745,8 +745,9 @@ input[type="number"]::-webkit-inner-spin-button {
   font-weight: 600;
 }
 .structured-assessment-inputs { display: flex; gap: .5rem; min-width: 0; }
-.structured-assessment-value,
-.structured-assessment-unit {
+ .structured-assessment-value,
+.structured-assessment-unit,
+.structured-assessment-selection {
   min-width: 0;
   padding: .65rem .75rem;
   border: 1px solid var(--border);
@@ -757,8 +758,9 @@ input[type="number"]::-webkit-inner-spin-button {
 }
 .structured-assessment-value { flex: 1 1 auto; }
 .structured-assessment-unit { flex: 0 0 6rem; }
-.structured-assessment-value:focus,
-.structured-assessment-unit:focus { outline: 2px solid var(--accent-math); outline-offset: 1px; }
+ .structured-assessment-value:focus,
+.structured-assessment-unit:focus,
+.structured-assessment-selection:focus { outline: 2px solid var(--accent-math); outline-offset: 1px; }
 .structured-assessment-submit { align-self: flex-start; }
 .structured-assessment-feedback {
   display: flex;

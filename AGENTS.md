@@ -207,3 +207,8 @@ A passing partial suite, an updated PR, a queued workflow, or a status report is
 - New runtime logic is strict TypeScript only; JavaScript is trusted-compiler output. Problem generation includes numerical engineering problems and MCQs. Premise generation must be evidence-grounded, multi-relation, and multi-subject capable without topic-pair matrices or invented causality.
 - Backward compatibility is not a default constraint. Replace or delete legacy paths when a clearly better complete architecture is proven; preserve engineering semantics, learner-owned data, privacy, security, and externally meaningful behavior.
 - Agents must read the architecture and live owning issues/PRs before work, and leave decisions, evidence, and resumable checkpoints in durable repository artifacts. Chat summaries are not architectural memory.
+
+
+## Generated-output batching
+
+- Commit TypeScript source and deterministic emitted JavaScript in the same coherent change whenever the local compiler is available. The trusted issue-comment output-sync path is a batch fallback only; requests must include at least two related TypeScript sources and must never be used as a one-file commit generator.

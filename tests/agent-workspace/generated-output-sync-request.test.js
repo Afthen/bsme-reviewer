@@ -80,14 +80,14 @@ test("feature branches are valid generated-output targets", () => {
     targetBranch: "feat/752-machine-design-springs-typescript",
     expectedHeadSha: "e".repeat(40),
     profile: "typescript-focused",
-    sourcePaths: ["src/topics/machine_design/springs/helical_coil/system.ts"]
+    sourcePaths: ["src/topics/machine_design/springs/helical_coil/system.ts", "src/topics/machine_design/springs/helical_coil/relations.ts"]
   }), tasks);
   assert.equal(parsed.targetBranch, "feat/752-machine-design-springs-typescript");
   const testTarget = validator.parseGeneratedOutputRequest(body({
     targetBranch: "test/442-adversarial-statement-contract",
     expectedHeadSha: "f".repeat(40),
     profile: "typescript-focused",
-    sourcePaths: ["src/core/problem_statement.ts"]
+    sourcePaths: ["src/core/problem_statement.ts", "src/core/problem_types.ts"]
   }), tasks);
   assert.equal(testTarget.targetBranch, "test/442-adversarial-statement-contract");
 });
@@ -373,4 +373,14 @@ test("pull-request and standalone promotion CI runs do not cancel each other", (
     const workflow = fs.readFileSync(path.join(process.cwd(), ".github/workflows", workflowName), "utf8");
     assert.match(workflow, /github\.event_name/);
   }
+});
+
+
+test("source-derived promotion rejects one-file requests to enforce coherent output batches", () => {
+  assert.throws(() => validator.parseGeneratedOutputRequest(body({
+    targetBranch: "feat/one-file-promotion",
+    expectedHeadSha: "a".repeat(40),
+    profile: "typescript-focused",
+    sourcePaths: ["src/core/single.ts"]
+  }), tasks), /batch at least two related TypeScript sources/);
 });

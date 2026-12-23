@@ -4,12 +4,14 @@ import type {
   NumericResponseSpec,
   SingleChoiceResponseSpec,
   StructuredResponseSpec,
-  SymbolicResponseSpec
+  SymbolicResponseSpec,
+  SelectionResponseSpec
 } from "./assessment_types.js";
 
 export type AssessmentStructuredFieldSubmission =
   | { readonly kind: "numeric"; readonly value: number; readonly unit?: string }
-  | { readonly kind: "symbolic"; readonly expression: string };
+  | { readonly kind: "symbolic"; readonly expression: string }
+  | { readonly kind: "selection"; readonly optionId: string };
 
 export type AssessmentResponseSubmission =
   | { readonly kind: "single-choice"; readonly choiceId: string }
@@ -115,6 +117,28 @@ function evaluateSymbolic(
   );
 }
 
+
+function evaluateSelection(spec: SelectionResponseSpec, optionId: string): AssessmentResponseEvaluation {
+  if (!Array.isArray(spec.options) || spec.options.length < 2 || spec.options.length > 8 ||
+      !["governing-equation", "assumption", "constraint"].includes(spec.purpose)) {
+    return responseResult("unsupported", null, null, "The question has an invalid evidence-backed selection contract.");
+  }
+  const ids = spec.options.map(option => option?.id);
+  const labels = spec.options.map(option => option?.label);
+  if (new Set(ids).size !== ids.length || new Set(labels).size !== labels.length ||
+      spec.options.some(option => !nonEmpty(option?.id) || !nonEmpty(option?.label) ||
+        !nonEmpty(option?.evidenceId) || !Array.isArray(option?.provenance) || option.provenance.length === 0) ||
+      !nonEmpty(spec.correctOptionId) || !spec.options.some(option => option.id === spec.correctOptionId)) {
+    return responseResult("unsupported", null, null, "The question has an invalid evidence-backed selection contract.");
+  }
+  if (!nonEmpty(optionId) || !spec.options.some(option => option.id === optionId)) {
+    return responseResult("invalid", null, null, "Select one of the available evidence-backed options.");
+  }
+  const correct = optionId === spec.correctOptionId;
+  return responseResult(correct ? "correct" : "incorrect", correct, correct ? 1 : 0,
+    correct ? "Correct engineering decision." : "Revisit the stated conditions and the evidence attached to the selected option.");
+}
+
 function evaluateStructured(
   spec: StructuredResponseSpec,
   submission: Extract<AssessmentResponseSubmission, { readonly kind: "structured" }>
@@ -152,7 +176,9 @@ function evaluateStructured(
 
     const evaluated = raw.kind === "numeric"
       ? evaluateNumeric(field.response as NumericResponseSpec, raw.value, raw.unit)
-      : evaluateSymbolic(field.response as SymbolicResponseSpec, raw.expression);
+      : raw.kind === "symbolic"
+        ? evaluateSymbolic(field.response as SymbolicResponseSpec, raw.expression)
+        : evaluateSelection(field.response as SelectionResponseSpec, raw.optionId);
     fieldResults.push(Object.freeze({
       fieldId: field.id,
       status: evaluated.status === "correct" || evaluated.status === "incorrect" ||

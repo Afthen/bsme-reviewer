@@ -173,8 +173,10 @@ jobs:
             : "All requested generated outputs already match their TypeScript sources; no commit is required.");
           NODE
 
+      # Batch fallback only; normal development commits source and compiler
+      # output together. The trusted request validator rejects one-file batches.
       - id: commit_outputs
-        name: Commit generated outputs to the target branch
+        name: Commit batched generated outputs to the target branch
         if: steps.validate_outputs.outputs.changed == 'true'
         env:
           TARGET_BRANCH: ${{ steps.request.outputs.target_branch }}
@@ -185,7 +187,7 @@ jobs:
           git config user.email "41898282+Afthen@users.noreply.github.com"
           mapfile -t changed < tmp/generated-output-sync-paths.txt
           git add -- "${changed[@]}"
-          git commit -m "build: synchronize generated runtime and registries"
+          git commit -m "build: synchronize batched generated runtime and registries"
           git push origin "HEAD:$TARGET_BRANCH"
           echo "head_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 

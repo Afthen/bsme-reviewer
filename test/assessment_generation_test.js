@@ -1153,3 +1153,75 @@ test("assessment runtime validates word problems by independently replaying prem
   };
   assert.equal(evaluateGeneratedProblemOracle(corrupted), oracle);
 });
+
+
+test("structured assessments deterministically grade evidence-backed selections and partial credit", () => {
+  const question = { response: { kind: "structured", fields: [
+    { id: "equation", label: "Governing equation", response: { kind: "selection", purpose: "governing-equation",
+      options: [
+        { id: "axial", label: "Average axial stress", evidenceId: "relation:axial", provenance },
+        { id: "torsion", label: "Torsional stress", evidenceId: "relation:torsion", provenance }
+      ], correctOptionId: "axial" } },
+    { id: "assumption", label: "Assumption", response: { kind: "selection", purpose: "assumption",
+      options: [
+        { id: "uniform", label: "Uniform average stress", evidenceId: "assumption:uniform", provenance },
+        { id: "plastic", label: "Fully plastic response", evidenceId: "assumption:plastic", provenance }
+      ], correctOptionId: "uniform" } }
+  ] } };
+  const correct = evaluateAssessmentResponse(question, { kind: "structured", fields: {
+    equation: { kind: "selection", optionId: "axial" }, assumption: { kind: "selection", optionId: "uniform" }
+  } });
+  assert.equal(correct.status, "correct"); assert.equal(correct.score, 1);
+  const partial = evaluateAssessmentResponse(question, { kind: "structured", fields: {
+    equation: { kind: "selection", optionId: "axial" }, assumption: { kind: "selection", optionId: "plastic" }
+  } });
+  assert.equal(partial.status, "incorrect"); assert.equal(partial.score, 0.5);
+  assert.deepEqual(partial.fieldResults.map(x => x.status), ["correct", "incorrect"]);
+  const missing = evaluateAssessmentResponse(question, { kind: "structured", fields: {
+    equation: { kind: "selection", optionId: "axial" }
+  } });
+  assert.equal(missing.status, "invalid"); assert.equal(missing.fieldResults[1].status, "invalid");
+  const mismatch = evaluateAssessmentResponse(question, { kind: "structured", fields: {
+    equation: { kind: "numeric", value: 1 }, assumption: { kind: "selection", optionId: "uniform" }
+  } });
+  assert.equal(mismatch.status, "invalid");
+  const unknown = evaluateAssessmentResponse(question, { kind: "structured", fields: {
+    equation: { kind: "selection", optionId: "unknown" }, assumption: { kind: "selection", optionId: "uniform" }
+  } });
+  assert.equal(unknown.status, "invalid");
+  const unsupported = evaluateAssessmentResponse({ response: { kind: "structured", fields: [{
+    id: "bad", label: "Bad", response: { kind: "selection", purpose: "constraint",
+      options: [{ id: "a", label: "A", evidenceId: "c:a", provenance: [] }], correctOptionId: "a" }
+  }] } }, { kind: "structured", fields: { bad: { kind: "selection", optionId: "a" } } });
+  assert.equal(unsupported.status, "unsupported");
+});
+
+test("structured problem generation derives equation-selection options from anchored relations", () => {
+  const question = {
+    kind: "word-problem", response: { kind: "numeric", targetQuantityId: "final" },
+    solution: { steps: [
+      { id: "first", relationId: "r1", targetQuantityId: "intermediate" },
+      { id: "last", relationId: "r2", targetQuantityId: "final" }
+    ] },
+    knowledge: { relationIds: ["r1", "r2", "r3"], provenance },
+    prompt: { stem: "Find the final value.", context: [], instructions: [], targetQuantityIds: ["final"] }
+  };
+  const problem = {
+    solution: [{}, {}],
+    equations: [
+      { id: "r1", name: "Governing relation", baseFormula: "x = a + b" },
+      { id: "r2", name: "Final relation", baseFormula: "y = x * c" },
+      { id: "r3", name: "Alternative relation", baseFormula: "x = a - b" }
+    ],
+    solverRelations: [],
+    varsDb: { intermediate: { name: "Intermediate", unit: "m" }, final: { name: "Final", unit: "m" } },
+    system: { _u: {} }
+  };
+  const structured = createStructuredMultiStepAssessment(question, problem, { intermediate: 2, final: 6 });
+  assert.ok(structured);
+  const field = structured.response.fields.find(item => item.response.kind === "selection");
+  assert.equal(field.id, "decision:governing-equation");
+  assert.equal(field.response.correctOptionId, "r1");
+  assert.equal(field.response.options.length, 3);
+  assert.ok(field.response.options.every(option => question.knowledge.relationIds.includes(option.evidenceId)));
+});

@@ -98,12 +98,24 @@ export interface SymbolicResponseSpec {
   readonly equivalentForms: readonly string[];
 }
 
+export interface SelectionOption {
+  readonly id: string;
+  readonly label: string;
+  readonly evidenceId: string;
+  readonly provenance: readonly KnowledgeProvenance[];
+}
+export interface SelectionResponseSpec {
+  readonly kind: "selection";
+  readonly purpose: "governing-equation" | "assumption" | "constraint";
+  readonly options: readonly SelectionOption[];
+  readonly correctOptionId: string;
+}
 export interface StructuredResponseSpec {
   readonly kind: "structured";
   readonly fields: readonly {
     readonly id: string;
     readonly label: string;
-    readonly response: NumericResponseSpec | SymbolicResponseSpec;
+    readonly response: NumericResponseSpec | SymbolicResponseSpec | SelectionResponseSpec;
   }[];
 }
 

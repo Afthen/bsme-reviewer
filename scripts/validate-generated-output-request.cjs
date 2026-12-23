@@ -97,6 +97,9 @@ function parseGeneratedOutputRequest(body, trustedTasks) {
       command.argv[1] === "run" && command.argv[2] === "build:types"
     );
     if (!hasTypeBuild) fail("The selected trusted profile does not execute the TypeScript build.");
+    if (!Array.isArray(request.sourcePaths) || request.sourcePaths.length < 2) {
+      fail("Generated-output promotion must batch at least two related TypeScript sources; do not create one-file promotion commits.");
+    }
     sourcePaths = request.sourcePaths;
     const trustedOutputs = task.outputPaths.map((value, index) =>
       normalizeRepoPath(value, "trusted outputPaths[" + index + "]")
