@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { renderStudyLauncherView } from "../src/ui/study_launcher_view.js";
+import { renderStudyLauncherView, renderStudySessionBar } from "../src/ui/study_launcher_view.js";
 
 class FakeClassList { add() {} remove() {} toggle() {} }
 class FakeElement {
@@ -257,4 +257,87 @@ test("launcher preserves selected activity order in Study and filtered Test queu
     launchMode: "test"
   });
   assert.deepEqual(test.availableActivityTypes, ["problem", "mcq"]);
+});
+
+
+test("session bar renders typed progress, timer, and lifecycle actions", t => {
+  installDom(t);
+  const root = new FakeElement();
+  const current = {
+    activityId: "activity-1",
+    type: "problem",
+    round: 1,
+    recipeIndex: 0,
+    topicId: "shaft",
+    bankId: null,
+    blockSize: null,
+    bundleId: null,
+    bundleRole: null,
+    sequenceGroup: null
+  };
+  const state = {
+    version: 1,
+    plan: {},
+    queue: [current, { ...current, activityId: "activity-2", type: "mcq" }],
+    cursor: 0,
+    currentActivityState: null,
+    presentedActivityId: null,
+    preparationFailures: {},
+    outcomes: [],
+    status: "active",
+    endReason: null,
+    testDeadlineAt: Date.now() + 60000,
+    timedOutActivityId: null,
+    createdAt: Date.now(),
+    updatedAt: Date.now(),
+    pausedAt: null,
+    endedAt: null
+  };
+  const actions = [];
+  renderStudySessionBar(root, state, {
+    onSkip: activityId => actions.push(["skip", activityId]),
+    onEnd: () => actions.push(["end"])
+  });
+  assert.equal(root.hidden, false);
+  assert.equal(root.children[0].textContent, "Question 1 / 2 · Problem solving");
+  assert.match(root.children[1].textContent, /^Time remaining: 01:00$/);
+  const skip = root.children.find(child => child.textContent === "Skip");
+  const end = root.children.find(child => child.textContent === "End session");
+  assert.equal(skip.disabled, true, "an activity cannot be skipped before it has been presented");
+  skip.click();
+  end.click();
+  assert.deepEqual(actions, [["end"]]);
+
+  renderStudySessionBar(root, { ...state, presentedActivityId: current.activityId }, {
+    onSkip: activityId => actions.push(["skip", activityId]),
+    onEnd: () => actions.push(["end"])
+  });
+  root.children.find(child => child.textContent === "Skip").click();
+  assert.deepEqual(actions, [["end"], ["skip", "activity-1"]]);
+});
+
+test("completed session bar reports presented work without exposing active controls", t => {
+  installDom(t);
+  const root = new FakeElement();
+  const state = {
+    version: 1,
+    plan: {},
+    queue: [{ activityId: "activity-1", type: "problem" }],
+    cursor: 1,
+    currentActivityState: null,
+    presentedActivityId: null,
+    preparationFailures: {},
+    outcomes: [{ activityId: "activity-1", type: "problem", status: "completed", completedAt: 1 }],
+    status: "ended",
+    endReason: "completed",
+    testDeadlineAt: null,
+    timedOutActivityId: null,
+    createdAt: 1,
+    updatedAt: 2,
+    pausedAt: null,
+    endedAt: 2
+  };
+  renderStudySessionBar(root, state, { onSkip: () => assert.fail("no activity to skip"), onEnd: () => assert.fail("session already ended") });
+  assert.equal(root.children[0].textContent, "Presented 1 of 1 questions");
+  assert.equal(root.children.length, 1);
 });

@@ -39,7 +39,7 @@ import {
 } from "./src/core/study_session.js";
 import { buildEquationSelectionExercise } from "./src/core/equation_path.js";
 import { renderEquationSelectionView } from "./src/ui/equation_selection_view.js";
-import { renderStudyLauncherView } from "./src/ui/study_launcher_view.js";
+import { renderStudyLauncherView, renderStudySessionBar as renderStudySessionBarView } from "./src/ui/study_launcher_view.js";
 import { renderCurriculumExplorerView } from "./src/ui/curriculum_explorer_view.js";
 import { configureStudyCommandDispatcher } from "./src/core/study_commands.js";
 import { renderStudyActivitySelector } from "./src/ui/study_activity_selector.js";
@@ -334,44 +334,11 @@ function renderStudyHome() {
 }
 
 function renderStudySessionBar() {
-  const bar = document.getElementById("study-session-bar");
-  if (!bar || !studyState) return;
-  bar.hidden = false;
-  bar.replaceChildren();
-  const current = getCurrentStudyActivity(studyState);
-  const left = document.createElement("div");
-  left.className = "study-session-progress";
-  const label = current
-    ? ({ problem: "Problem solving", mcq: "Question review", "equation-selection": "Equation identification", "unit-conversion": "Unit conversion" }[current.type] || current.type)
-    : "Session complete";
-  left.textContent = current
-    ? `Question ${studyState.cursor + 1} / ${studyState.queue.length} · ${label}`
-    : `Presented ${studyState.outcomes.length + (studyState.presentedActivityId ? 1 : 0)} of ${studyState.queue.length} questions`;
-  bar.appendChild(left);
-  if (studyState.testDeadlineAt) {
-    const timer = document.createElement("span");
-    timer.className = "study-session-timer";
-    timer.setAttribute("aria-live", "polite");
-    timer.textContent = "Time remaining: " + formatStudySessionTime(Math.max(0, Math.ceil((studyState.testDeadlineAt - Date.now()) / 1000)));
-    bar.appendChild(timer);
-  }
-
-  if (current) {
-    const skip = document.createElement("button");
-    skip.type = "button";
-    skip.className = "btn";
-    skip.textContent = "Skip";
-    skip.disabled = studyState.presentedActivityId !== current.activityId;
-    skip.addEventListener("click", () => studyCommands.dispatch("skip", { activityId: current.activityId }));
-    const end = document.createElement("button");
-    end.type = "button";
-    end.className = "btn";
-    end.textContent = "End session";
-    end.addEventListener("click", () => studyCommands.dispatch("finish"));
-    bar.append(skip, end);
-  }
+  renderStudySessionBarView(document.getElementById("study-session-bar"), studyState, {
+    onSkip: activityId => studyCommands.dispatch("skip", { activityId }),
+    onEnd: () => studyCommands.dispatch("finish")
+  });
 }
-
 function renderStudyActivityError(error, retry = renderCurrentStudyActivity) {
   const root = document.getElementById("view-study");
   if (!root) return;
