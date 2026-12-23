@@ -102,7 +102,7 @@ function normalizeSymbolicExpression(value: string): string {
   const source = value.normalize("NFKC").toLowerCase();
   let normalized = "";
   for (let index = 0; index < source.length;) {
-    const character = source[index];
+    const character = source.charAt(index);
     if (character === "\\") {
       let commandEnd = index + 1;
       while (commandEnd < source.length) {
