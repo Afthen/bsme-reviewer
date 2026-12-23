@@ -49,7 +49,6 @@ export function applyStudyWorkspaceMode(services) {
     }
     services.refreshCurriculumSelector();
 }
-
 function studyActivityErrorMessage(error) {
     if (error instanceof Error && error.message)
         return error.message;
