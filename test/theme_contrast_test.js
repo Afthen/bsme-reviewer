@@ -58,8 +58,8 @@ test("interactive Study and navigation surfaces retain semantic foreground/backg
 
   const github = parseCssRules(fs.readFileSync(new URL("../styles/github.css", import.meta.url), "utf8"));
   assert.equal(declarationsFor(github, ".study-modes-list").display, "flex");
-  assert.equal(declarationsFor(github, ".study-modes-list").flex-wrap, "wrap");
-  assert.equal(declarationsFor(github, ".study-mode-choice").border-radius, "999px");
+  assert.equal(declarationsFor(github, ".study-modes-list")["flex-wrap"], "wrap");
+  assert.equal(declarationsFor(github, ".study-mode-choice")["border-radius"], "999px");
   assert.equal(declarationsFor(github, ".study-mode-choice").color, "var(--fgColor-default)");
   assert.equal(declarationsFor(github, ".study-mode-choice.is-selected").color, "var(--fgColor-default)");
   assert.equal(declarationsFor(github, ".study-modes-action").color, "var(--fgColor-default)");
