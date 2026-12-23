@@ -929,7 +929,7 @@ async function readDisplayedQuantityIfPresent(page, variable) {
         katex.replaceWith(document.createTextNode(annotation?.textContent || math?.textContent || ""));
       }
     }
-    const text = semanticWrapper?.textContent || wrapper?.textContent || "";
+    const text = (semanticWrapper?.textContent || wrapper?.textContent || "").replaceAll("{,}", ",").replace(/\\,/g, " ");
     const match = text.match(/=\s*([+-]?[0-9][0-9,]*(?:\.[0-9]+)?(?:e[+-]?[0-9]+)?)\s*(.*)$/i);
     const unitElement = wrapper?.querySelector(`.interactive-unit[data-var="${variable}"]`);
     const unitText = unitElement?.querySelector('annotation[encoding="application/x-tex"]')?.textContent ||
