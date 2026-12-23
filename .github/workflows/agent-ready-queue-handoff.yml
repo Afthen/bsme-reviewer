@@ -1,7 +1,7 @@
 name: Publish agent ready-queue handoff
 on:
   workflow_run:
-    workflows: ["Agent task graph audit", "Agent task graph audit after PR checks"]
+    workflows: ["Agent task graph audit"]
     types: [completed]
 permissions:
   contents: read

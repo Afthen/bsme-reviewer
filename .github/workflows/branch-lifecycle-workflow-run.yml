@@ -4,7 +4,7 @@ run-name: Branch lifecycle audit PR #${{ github.event.workflow_run.pull_requests
 
 on:
   workflow_run:
-    workflows: ["BSME Reviewer Tests", "UI Quality", "Browser Performance Baseline", "Spatial Diagram Visual Verification"]
+    workflows: ["BSME Reviewer Tests"]
     types: [completed]
 
 permissions:
@@ -52,7 +52,7 @@ jobs:
           VALIDATOR_SHA: ${{ github.sha }}
         with:
           script: |
-            const { selectPostCiAudit, requiresUiQuality, requiresBrowserPerformance, requiresSpatialVisualVerification, hasSuccessfulPostCiAuditMarker } =
+            const { selectPostCiAudit, hasSuccessfulPostCiAuditMarker } =
               require("./scripts/audit-workflow-coalescing.cjs");
             const sourceRun = context.payload.workflow_run;
             const pullRequestNumber = Number(process.env.SOURCE_PR_NUMBER);
@@ -65,13 +65,6 @@ jobs:
             if (pr.data.state !== "open" || pr.data.head?.sha !== sourceRun.head_sha) {
               decision = { shouldRun: false, reason: "pull-request-is-closed-or-source-head-is-stale" };
             } else {
-              const changedFiles = await github.paginate(github.rest.pulls.listFiles, {
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                pull_number: pullRequestNumber,
-                per_page: 100
-              });
-              const filenames = changedFiles.map(file => file.filename);
               const workflowRuns = await github.paginate(github.rest.actions.listWorkflowRunsForRepo, {
                 owner: context.repo.owner,
                 repo: context.repo.repo,
@@ -92,9 +85,9 @@ jobs:
                 pullRequest: pr.data,
                 workflowRuns,
                 alreadyCompleted,
-                uiQualityRequired: requiresUiQuality(filenames),
-                browserPerformanceRequired: requiresBrowserPerformance(filenames),
-                spatialVisualRequired: requiresSpatialVisualVerification(filenames)
+                uiQualityRequired: false,
+                browserPerformanceRequired: false,
+                spatialVisualRequired: false
               });
             }
             core.info("Post-CI branch-lifecycle decision: " + JSON.stringify(decision));

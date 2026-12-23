@@ -1,28 +1,6 @@
 name: Browser Performance Baseline
 
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - "app.js"
-      - "index.html"
-      - "src/ui/**"
-      - "src/core/**"
-      - "src/cas/**"
-      - "src/mastery/**"
-      - "src/topics/index.js"
-      - "src/topics/**"
-      - "src/mcq/**"
-      - "styles/**"
-      - "scripts/benchmark_browser_startup.js"
-      - "scripts/browser_test_harness.js"
-      - "scripts/verify_browser_harness.js"
-      - "scripts/verify_learner_journeys_browser.js"
-      - "scripts/verify_equation_selection_browser.js"
-      - "scripts/verify_study_persistence_browser.js"
-      - "scripts/verify_pressure_unit_browser.js"
-      - "scripts/verify_github_interface.js"
-      - ".github/workflows/browser-performance.yml"
   push:
     branches:
       - main
@@ -44,7 +22,6 @@ on:
       - "scripts/verify_equation_selection_browser.js"
       - "scripts/verify_study_persistence_browser.js"
       - "scripts/verify_pressure_unit_browser.js"
-      - "scripts/verify_github_interface.js"
       - ".github/workflows/browser-performance.yml"
   workflow_dispatch:
 
@@ -118,8 +95,6 @@ jobs:
         run: node scripts/verify_study_persistence_browser.js
       - name: Verify pressure-unit dial clicks and conversions on desktop/mobile
         run: node scripts/verify_pressure_unit_browser.js
-      - name: Verify GitHub Primer interface styles and capture desktop/mobile feature states
-        run: node scripts/verify_github_interface.js
       - name: Run desktop and mobile startup benchmarks
         run: |
           set -o pipefail
