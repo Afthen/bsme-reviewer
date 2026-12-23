@@ -23,6 +23,30 @@ on:
       - "README.md"
       - "docs/spatial-*.md"
       - ".github/workflows/ui-quality.yml"
+  pull_request:
+    branches: ["**"]
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - "app.js"
+      - "index.html"
+      - "src/ui/**"
+      - "src/core/**"
+      - "src/cas/**"
+      - "src/mastery/**"
+      - "src/topics/**"
+      - "src/mcq/**"
+      - "styles/**"
+      - "scripts/browser_test_harness.js"
+      - "scripts/verify_accessibility.js"
+      - "scripts/verify_clean_checkout_browser.js"
+      - "scripts/verify_github_interface.js"
+      - "scripts/check_contrast.js"
+      - "package.json"
+      - "package-lock.json"
+      - "README.md"
+      - "docs/spatial-*.md"
+      - ".github/workflows/ui-quality.yml"
+  workflow_dispatch:
   workflow_dispatch:
 
 concurrency:
@@ -34,6 +58,7 @@ permissions:
 
 jobs:
   ui-quality:
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
