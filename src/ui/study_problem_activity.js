@@ -98,3 +98,27 @@ export function updateStudyProblemContinueButton(services) {
         ? "Continue your Study session"
         : "Complete the visible solution steps, or use Skip";
 }
+
+/** Render the canonical problem view and preserve the Study queue's activity identity. */
+export function renderCurrentProblemView(services) {
+    const topic = services.getTopic();
+    const problem = services.getProblem();
+    if (!topic || !problem)
+        return;
+    const nextButton = services.getNextButton();
+    const activity = services.getActivity();
+    if (nextButton && activity?.type === "problem") {
+        nextButton.dataset.studyActivityId = activity.activityId;
+    }
+    const question = problem.assessmentQuestion;
+    const problemRoot = services.getProblemRoot();
+    if (problemRoot &&
+        isRecord(question) &&
+        question.kind === "structured-multi-step") {
+        services.renderStructuredAssessment(problemRoot, question);
+    }
+    else {
+        services.renderProblem(problem, problem.solverRelations || topic.solverRelations, topic.id, problem.equations || topic.equations, topic.applicationReference ?? null);
+    }
+    services.renderTopicBadge(topic);
+}

@@ -180,3 +180,71 @@ export function updateStudyProblemContinueButton(
     ? "Continue your Study session"
     : "Complete the visible solution steps, or use Skip";
 }
+
+export interface ProblemTopicViewModel {
+  readonly id: string;
+  readonly solverRelations?: unknown;
+  readonly equations?: unknown;
+  readonly applicationReference?: unknown;
+}
+
+export interface ProblemViewModel {
+  readonly assessmentQuestion?: unknown;
+  readonly solverRelations?: unknown;
+  readonly equations?: unknown;
+}
+
+export interface CurrentProblemViewServices<
+  Topic extends ProblemTopicViewModel,
+  Problem extends ProblemViewModel
+> {
+  readonly getTopic: () => Topic | null;
+  readonly getProblem: () => Problem | null;
+  readonly getActivity: () => StudyQueueItem | null;
+  readonly getNextButton: () => HTMLButtonElement | null;
+  readonly getProblemRoot: () => HTMLElement | null;
+  readonly renderStructuredAssessment: (root: HTMLElement, question: Record<string, unknown>) => void;
+  readonly renderProblem: (
+    problem: Problem,
+    relations: unknown,
+    topicId: string,
+    equations: unknown,
+    reference: unknown
+  ) => void;
+  readonly renderTopicBadge: (topic: Topic) => void;
+}
+
+/** Render the canonical problem view and preserve the Study queue's activity identity. */
+export function renderCurrentProblemView<
+  Topic extends ProblemTopicViewModel,
+  Problem extends ProblemViewModel
+>(services: CurrentProblemViewServices<Topic, Problem>): void {
+  const topic = services.getTopic();
+  const problem = services.getProblem();
+  if (!topic || !problem) return;
+
+  const nextButton = services.getNextButton();
+  const activity = services.getActivity();
+  if (nextButton && activity?.type === "problem") {
+    nextButton.dataset.studyActivityId = activity.activityId;
+  }
+
+  const question = problem.assessmentQuestion;
+  const problemRoot = services.getProblemRoot();
+  if (
+    problemRoot &&
+    isRecord(question) &&
+    question.kind === "structured-multi-step"
+  ) {
+    services.renderStructuredAssessment(problemRoot, question);
+  } else {
+    services.renderProblem(
+      problem,
+      problem.solverRelations || topic.solverRelations,
+      topic.id,
+      problem.equations || topic.equations,
+      topic.applicationReference ?? null
+    );
+  }
+  services.renderTopicBadge(topic);
+}

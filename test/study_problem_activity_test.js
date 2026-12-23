@@ -126,3 +126,58 @@ test("problem continuation does not mutate controls outside an active Study prob
   });
   assert.equal(buttonReads, 0);
 });
+
+test("current problem view preserves queue identity and renders structured assessments", async () => {
+  const { renderCurrentProblemView } = await import("../src/ui/study_problem_activity.js");
+  const topic = { id: "topic-a", solverRelations: ["topic-relation"], equations: ["topic-equation"], applicationReference: { id: "ref-a" } };
+  const problem = { assessmentQuestion: { kind: "structured-multi-step", steps: [] } };
+  const button = { dataset: {} };
+  const calls = [];
+  renderCurrentProblemView({
+    getTopic: () => topic,
+    getProblem: () => problem,
+    getActivity: () => ({ activityId: "activity-a", type: "problem" }),
+    getNextButton: () => button,
+    getProblemRoot: () => ({ id: "problem-root" }),
+    renderStructuredAssessment: (...args) => calls.push(["structured", ...args]),
+    renderProblem: (...args) => calls.push(["problem", ...args]),
+    renderTopicBadge: value => calls.push(["badge", value])
+  });
+  assert.equal(button.dataset.studyActivityId, "activity-a");
+  assert.deepEqual(calls.map(call => call[0]), ["structured", "badge"]);
+});
+
+test("current problem view falls back to the canonical problem renderer and topic metadata", async () => {
+  const { renderCurrentProblemView } = await import("../src/ui/study_problem_activity.js");
+  const topic = { id: "topic-a", solverRelations: ["topic-relation"], equations: ["topic-equation"], applicationReference: null };
+  const problem = { assessmentQuestion: null, solverRelations: [], equations: [] };
+  const calls = [];
+  renderCurrentProblemView({
+    getTopic: () => topic,
+    getProblem: () => problem,
+    getActivity: () => null,
+    getNextButton: () => null,
+    getProblemRoot: () => null,
+    renderStructuredAssessment: (...args) => calls.push(["structured", ...args]),
+    renderProblem: (...args) => calls.push(["problem", ...args]),
+    renderTopicBadge: value => calls.push(["badge", value])
+  });
+  assert.deepEqual(calls[0], ["problem", problem, ["topic-relation"], "topic-a", ["topic-equation"], null]);
+  assert.deepEqual(calls[1], ["badge", topic]);
+});
+
+test("current problem view leaves the page unchanged when topic or problem is missing", async () => {
+  const { renderCurrentProblemView } = await import("../src/ui/study_problem_activity.js");
+  let reads = 0;
+  renderCurrentProblemView({
+    getTopic: () => null,
+    getProblem: () => null,
+    getActivity: () => null,
+    getNextButton: () => { reads += 1; return null; },
+    getProblemRoot: () => null,
+    renderStructuredAssessment: () => { reads += 1; },
+    renderProblem: () => { reads += 1; },
+    renderTopicBadge: () => { reads += 1; }
+  });
+  assert.equal(reads, 0);
+});

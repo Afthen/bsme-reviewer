@@ -15,7 +15,7 @@ import { formatStudySessionTime } from "./src/core/study_session_format.js";
 import { StudySessionTimer } from "./src/core/study_session_timer.js";
 import { renderUnitConversionStudyActivity } from "./src/ui/study_unit_conversion_activity.js";
 import { renderMcqStudyActivity } from "./src/ui/study_mcq_activity.js";
-import { prepareStudyProblemActivity, updateStudyProblemContinueButton } from "./src/ui/study_problem_activity.js";
+import { prepareStudyProblemActivity, updateStudyProblemContinueButton, renderCurrentProblemView } from "./src/ui/study_problem_activity.js";
 import { launchStudySession } from "./src/core/study_session_launcher.js";
 import { completeStudyActivityLifecycle, finishStudySessionEarly, expireStudyTestSession } from "./src/core/study_session_completion.js";
 import { SELECTED_TOPICS_KEY, SELECTED_MCQS_KEY, loadSelectedTopicIds, loadSelectedMcqIds } from "./src/core/selection_storage.js";
@@ -701,25 +701,16 @@ function renderTopicBadge(topic) {
 }
 
 function renderCurrentProblem() {
-  if (!currentTopic || !currentProblem) return;
-  const nextButton = document.getElementById("btn-generate-next");
-  if (nextButton && studyCurrentActivity?.type === "problem") {
-    nextButton.dataset.studyActivityId = studyCurrentActivity.activityId;
-  }
-  const structuredQuestion = currentProblem.assessmentQuestion;
-  const problemView = document.getElementById("view-problem");
-  if (problemView && structuredQuestion?.kind === "structured-multi-step") {
-    renderStructuredAssessmentView(problemView, structuredQuestion);
-  } else {
-    renderProblemView(
-      currentProblem,
-      currentProblem.solverRelations || currentTopic.solverRelations,
-      currentTopic.id,
-      currentProblem.equations || currentTopic.equations,
-      currentTopic.applicationReference || null
-    );
-  }
-  renderTopicBadge(currentTopic);
+  renderCurrentProblemView({
+    getTopic: () => currentTopic,
+    getProblem: () => currentProblem,
+    getActivity: () => studyCurrentActivity,
+    getNextButton: () => document.getElementById("btn-generate-next"),
+    getProblemRoot: () => document.getElementById("view-problem"),
+    renderStructuredAssessment: renderStructuredAssessmentView,
+    renderProblem: renderProblemView,
+    renderTopicBadge
+  });
 }
 
 function renderMcqEmptyPrompt() {
