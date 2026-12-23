@@ -394,7 +394,7 @@ export function renderCurriculumExplorerView(root, catalog, options = {}) {
     const page = el("div", "curriculum-explorer");
     const header = el("header", "curriculum-explorer-header");
     const heading = el("div", "curriculum-explorer-heading");
-    heading.append(el("p", "curriculum-eyebrow", "BSME · PHILIPPINES"), el("h1", "curriculum-page-title", "Curriculum"), el("p", "curriculum-page-description", "CHED curriculum structure, MELE coverage, and the practice content currently available in BSME Reviewer."));
+    heading.append(el("p", "curriculum-eyebrow", "BSME · PHILIPPINES"), el("h1", "curriculum-page-title", "Curriculum"), el("p", "curriculum-page-description", "Discover engineering concepts, quantities, equations, and topic connections, then explore curriculum and professional requirements."));
     header.append(heading);
     if (options.onOpenTopics) {
         const button = el("button", "btn btn-primary curriculum-open-topics", "Select topics");
@@ -403,12 +403,12 @@ export function renderCurriculumExplorerView(root, catalog, options = {}) {
         header.append(button);
     }
     page.append(header);
+    page.append(renderKnowledgeGraphSection());
     page.append(renderMeslCurriculumSection(model));
     const metrics = el("section", "curriculum-metrics");
     metrics.setAttribute("aria-label", "Curriculum summary");
     metrics.append(metric("units", "CHED sample curriculum", String(model.totalUnits), model.technicalUnits + " technical · " + model.nontechnicalUnits + " non-technical units"), metric("courses", "CHED course entries", String(model.sampleCourseCount), "Required sample curriculum entries"), metric("problem-topics", "Generated-problem topics", String(model.generatedProblemTopicCount), "Mapped to academic courses"), metric("mcq-banks", "BSME MCQ banks", String(model.mcqBankCount), model.externalSupplementalBankCount + " external CSE banks excluded"), metric("foundations", "Supplemental foundations", String(model.foundationCount), "Includes the owner-supplied MESL study scope"), metric("mele-mapping", "MELE course mappings", String(model.directPrcCourseCount + model.relatedPrcCourseCount), model.directPrcCourseCount + " direct · " + model.relatedPrcCourseCount + " supporting"));
     page.append(metrics);
-    page.append(renderKnowledgeGraphSection());
     const filters = el("section", "curriculum-filters");
     filters.setAttribute("aria-label", "Search and filter curriculum courses");
     const searchLabel = el("label", "curriculum-filter-label", "Search courses and mapped content");
