@@ -70,6 +70,7 @@ export const MESL_ADVANCED_LINEAR_ALGEBRA_TOPICS: readonly KnowledgeTopicInput[]
       { id: "triangular-eigenvalue-1", name: "First eigenvalue of a triangular matrix", baseFormula: "eig1 = a", kind: "matrix-eigenvalue", assumptions: ["The matrix is triangular, so its eigenvalues are its diagonal entries."], provenance: MIT },
       { id: "triangular-eigenvalue-2", name: "Second eigenvalue of a triangular matrix", baseFormula: "eig2 = d", kind: "matrix-eigenvalue", assumptions: ["The matrix is triangular, so its eigenvalues are its diagonal entries."], provenance: MIT }
     ]
+  }),
   model({
     id: "mesl-advanced-math-triangular-eigenvectors",
     title: "MESL Advanced Mathematics — Eigenvectors of a 2×2 Triangular Matrix",
