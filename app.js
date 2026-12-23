@@ -1159,9 +1159,9 @@ document.addEventListener("DOMContentLoaded", async () => {
   markAppPerformance("custom-mcq-manifests-ready");
   initSidebarView();
   initWorkspaceNavigation({
-  onStudySelected: () => applyAppMode(),
-  onCurriculumSelected: () => { void openCurriculumExplorer(); }
-});
+    onStudySelected: applyAppMode,
+    onCurriculumSelected: () => { void openCurriculumExplorer(); }
+  });
   document.addEventListener("bsme:sidebar-opened", () => {
     ensureEquationManifest().catch(error => {
       console.error("Could not load equation mastery inventory:", error);
