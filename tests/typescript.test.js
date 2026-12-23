@@ -45,6 +45,9 @@ import { STRESS_BASE_VARS } from "../src/topics/machine_design/common/stress_bas
 import { SHAFT_BASE_VARS } from "../src/topics/machine_design/common/shaft_base_schema.js";
 import { EQ_BASE_HOOKES_AXIAL } from "../src/topics/machine_design/common/stress_base_relations.js";
 import { EQ_BASE_SHAFT_POWER } from "../src/topics/machine_design/common/shaft_base_relations.js";
+import { dieselCycleTopic } from "../src/topics/powerplant_design/internal_combustion_engines/diesel_cycle/index.js";
+import { dieselEngineTopic } from "../src/topics/powerplant_design/internal_combustion_engines/diesel_engine/index.js";
+import { dieselHeatBalanceTopic } from "../src/topics/powerplant_design/internal_combustion_engines/diesel_heat_balance/index.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -73,8 +76,16 @@ test("all emitting application TypeScript projects reject explicit any and compi
   for (const fileName of [...sourcePaths].sort()) {
     const text = readFileSync(fileName, "utf8");
     const source = ts.createSourceFile(fileName, text, ts.ScriptTarget.Latest, true);
-    if (/@ts-(?:ignore|nocheck)\b/.test(text)) {
-      violations.push(path.relative(root, fileName) + ": compiler suppression directive");
+    const scanner = ts.createScanner(ts.ScriptTarget.Latest, false, ts.LanguageVariant.Standard, text);
+    let token = scanner.scan();
+    while (token !== ts.SyntaxKind.EndOfFileToken) {
+      if (token === ts.SyntaxKind.SingleLineCommentTrivia || token === ts.SyntaxKind.MultiLineCommentTrivia) {
+        const comment = scanner.getTokenText();
+        if (comment.includes("@ts-ignore") || comment.includes("@ts-nocheck")) {
+          violations.push(path.relative(root, fileName) + ": compiler suppression directive");
+        }
+      }
+      token = scanner.scan();
     }
     const visit = node => {
       if (node.kind === ts.SyntaxKind.AnyKeyword) {
@@ -661,15 +672,15 @@ test("indexed spring-system relations remain identity-stable across repeated ins
 
 
 
-test("Diesel topic contracts expose explicit idealized-versus-synthetic model boundaries", () => {
-  const cycle = readFileSync(path.join(root, "src/topics/powerplant_design/internal_combustion_engines/diesel_cycle/index.ts"), "utf8");
-  const engine = readFileSync(path.join(root, "src/topics/powerplant_design/internal_combustion_engines/diesel_engine/index.ts"), "utf8");
-  const heatBalance = readFileSync(path.join(root, "src/topics/powerplant_design/internal_combustion_engines/diesel_heat_balance/index.ts"), "utf8");
-  assert.match(cycle, /modelClassification: "idealized-teaching-model"/);
-  assert.match(engine, /modelClassification: "synthetic-teaching-model"/);
-  assert.match(heatBalance, /modelClassification: "synthetic-teaching-model"/);
-  for (const source of [cycle, engine, heatBalance]) {
-    assert.match(source, /empiricalValidation: false/);
-    assert.match(source, /modelAssumptions: Object\.freeze/);
+test("Diesel topic runtime models preserve idealized and synthetic evidence boundaries", () => {
+  assert.equal(dieselCycleTopic.modelClassification, "idealized-teaching-model");
+  assert.equal(dieselEngineTopic.modelClassification, "synthetic-teaching-model");
+  assert.equal(dieselHeatBalanceTopic.modelClassification, "synthetic-teaching-model");
+
+  for (const topic of [dieselCycleTopic, dieselEngineTopic, dieselHeatBalanceTopic]) {
+    assert.equal(topic.empiricalValidation, false);
+    assert.ok(Object.isFrozen(topic.modelAssumptions));
+    assert.ok(topic.modelAssumptions.length > 0);
+    assert.ok(topic.modelAssumptions.every(assumption => assumption.trim().length > 0));
   }
 });
