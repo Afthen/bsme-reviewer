@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
   "counts": {
-    "applicationJavaScript": 468,
-    "typescriptFiles": 225,
-    "runtimeTypeScriptImplementations": 164,
+    "applicationJavaScript": 470,
+    "typescriptFiles": 227,
+    "runtimeTypeScriptImplementations": 166,
     "typeOnlySourceModules": 4,
     "declarationFiles": 57,
-    "pairedJavaScript": 164,
-    "legacyUnpairedJavaScript": 252,
+    "pairedJavaScript": 166,
+    "legacyUnpairedJavaScript": 250,
     "vendoredJavaScript": 50,
     "generatedManifestOutputs": 2
   },
@@ -44,8 +44,6 @@
     "src/topics/machine_design/bevel_gears/relations.js",
     "src/topics/machine_design/bevel_gears/schema.js",
     "src/topics/machine_design/bevel_gears/system.js",
-    "src/topics/machine_design/common/gear_design_assumptions.js",
-    "src/topics/machine_design/common/gear_form_factors.js",
     "src/topics/machine_design/common/pressure_vessel_base_schema.js",
     "src/topics/machine_design/couplings/common/relations.js",
     "src/topics/machine_design/couplings/common/schema.js",
