@@ -32,6 +32,7 @@
     "src/ui/mcq_math_typesetting.ts",
     "src/ui/sidebar_view.ts",
     "src/ui/topic_reference_view.ts",
+    "src/ui/equation_derivation_view.ts",
     "tests/types/math-typesetting.contract.ts",
     "src/ui/mastery_colors.ts",
     "tests/types/mastery-colors.contract.ts",
