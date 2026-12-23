@@ -68,6 +68,22 @@ test("wide independent quantity layers retain deterministic lexical order", () =
   assert.deepEqual(order, [...order].sort((left, right) => left < right ? -1 : left > right ? 1 : 0));
 });
 
+test("newly ready nodes re-enter lexical priority ahead of later independent nodes", () => {
+  const theory = createEngineeringKnowledgeTheory([
+    topic("priority-queue-model", "Synthetic", {
+      a: quantity("Source quantity", "a", DIMENSIONS.DIMENSIONLESS, "dimless", "scalar"),
+      b: quantity("Derived quantity", "b", DIMENSIONS.DIMENSIONLESS, "dimless", "scalar"),
+      z: quantity("Independent quantity", "z", DIMENSIONS.DIMENSIONLESS, "dimless", "scalar")
+    }, [{ id: "b-from-a", name: "b from a", baseFormula: "b = a", solverCapable: true }])
+  ]);
+  const graph = buildEngineeringKnowledgeGraph(theory);
+  const nodeId = (key) => "quantity:" + theory.quantities.find(item => item.localKey === key).id;
+  const order = graph.views.quantity.topologicalOrder;
+
+  assert.ok(order.indexOf(nodeId("a")) < order.indexOf(nodeId("b")));
+  assert.ok(order.indexOf(nodeId("b")) < order.indexOf(nodeId("z")));
+});
+
 test("mutually dependent authored solver relations are surfaced as cycles, not silently removed", () => {
   const theory = createEngineeringKnowledgeTheory([
     topic("cyclic-model", "Synthetic", {
