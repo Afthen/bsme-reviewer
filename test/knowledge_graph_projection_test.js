@@ -7,8 +7,8 @@ import {
 } from "../src/core/engineering_theory.js";
 import { buildEngineeringKnowledgeGraph } from "../src/core/knowledge_graph.js";
 
-function quantity(name, symbol, dimension, unit, semanticRole) {
-  return { name, symbol, dimension, unit, semanticRole, provenance: { citation: "Synthetic graph fixture" } };
+function quantity(name, symbol, dimension, unit, semanticRole, engineeringConceptId) {
+  return { name, symbol, dimension, unit, semanticRole, ...(engineeringConceptId ? { engineeringConceptId } : {}), provenance: { citation: "Synthetic graph fixture" } };
 }
 
 function topic(id, subject, variables, equations) {
@@ -19,12 +19,12 @@ test("knowledge graph exposes deterministic quantity, relation, model, topic, an
   const theory = createEngineeringKnowledgeTheory([
     topic("force-model", "Engineering Mechanics", {
       F: quantity("Force", "F", DIMENSIONS.FORCE, "N", "force"),
-      m: quantity("Mass", "m", DIMENSIONS.MASS, "kg", "mass"),
+      m: quantity("Mass", "m", DIMENSIONS.MASS, "kg", "mass", "mechanics.mass"),
       a: quantity("Acceleration", "a", DIMENSIONS.ACCELERATION, "m/s^2", "acceleration")
     }, [{ id: "newton-second-law", name: "Newton's second law", baseFormula: "F = m * a", solverCapable: true }]),
     topic("weight-model", "Engineering Mechanics", {
       W: quantity("Weight", "W", DIMENSIONS.FORCE, "N", "force"),
-      m: quantity("Mass", "m", DIMENSIONS.MASS, "kg", "mass"),
+      m: quantity("Mass", "m", DIMENSIONS.MASS, "kg", "mass", "mechanics.mass"),
       g: quantity("Gravitational acceleration", "g", DIMENSIONS.ACCELERATION, "m/s^2", "acceleration")
     }, [{ id: "weight-relation", name: "Weight", baseFormula: "W = m * g", solverCapable: true }])
   ]);
@@ -34,13 +34,21 @@ test("knowledge graph exposes deterministic quantity, relation, model, topic, an
 
   assert.deepEqual(graph, repeated);
   assert.equal(graph.diagnostics.modelCount, 2);
+  assert.equal(graph.diagnostics.conceptCount, 1);
   assert.equal(graph.diagnostics.derivationCount, 2);
   assert.ok(graph.diagnostics.candidateCorrespondenceCount > 0);
   assert.equal(graph.views.quantity.resolution, "quantity");
   assert.equal(graph.views.relation.resolution, "relation");
+  assert.equal(graph.views.concept.resolution, "concept");
   assert.equal(graph.views.model.resolution, "model");
   assert.equal(graph.views.topic.resolution, "topic");
   assert.equal(graph.views.subject.resolution, "subject");
+  assert.equal(graph.views.concept.nodes.filter(node => node.type === "concept").length, 1);
+  assert.equal(graph.views.concept.nodes.find(node => node.type === "concept").label, "Mass (mechanics.mass)");
+  assert.equal(graph.views.concept.edges.length, 2);
+  assert.ok(graph.views.concept.edges.every(edge => edge.type === "represents-concept" && edge.provenance.evidenceKind === "authored"));
+  assert.equal(graph.views.concept.cyclicNodeIds.length, 0);
+  assert.equal(graph.views.concept.topologicalOrder.length, graph.views.concept.nodes.length);
   assert.equal(graph.views.topic.nodes.filter(node => node.type === "topic").length, 2);
   assert.equal(graph.views.topic.edges.length, 2);
   assert.ok(graph.views.topic.edges.every(edge => edge.type === "belongs-to-topic" && edge.provenance.modelId === edge.source.slice("model:".length) && edge.provenance.sourceEntityId.length > 0 && edge.provenance.sourceField.length > 0));

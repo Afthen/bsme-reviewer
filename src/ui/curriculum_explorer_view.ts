@@ -388,6 +388,7 @@ export function buildKnowledgeGraphExplorerModel(
 const KNOWLEDGE_GRAPH_RESOLUTIONS: readonly (readonly [KnowledgeGraphResolution, string])[] = Object.freeze([
   ["quantity", "Quantities"],
   ["relation", "Relations"],
+  ["concept", "Concepts"],
   ["model", "Models"],
   ["topic", "Topics"],
   ["subject", "Subjects"]
@@ -416,7 +417,7 @@ function renderKnowledgeGraphSection(): HTMLElement {
   const search = el("input", "curriculum-search-input curriculum-knowledge-graph-search");
   search.id = "curriculum-knowledge-graph-search";
   search.type = "search";
-  search.placeholder = "Find a quantity, relation, model, topic, or subject";
+  search.placeholder = "Find a quantity, relation, concept, model, topic, or subject";
   search.autocomplete = "off";
   search.hidden = true;
   controls.hidden = true;
@@ -450,6 +451,8 @@ function renderKnowledgeGraphSection(): HTMLElement {
       model.cycleCount + " cyclic nodes · " + model.candidateCount + " correspondence candidates");
     const cycleMessage = activeResolution === "subject"
       ? "Subject links are classification metadata, not mathematical prerequisites."
+      : activeResolution === "concept"
+        ? "Concept links use explicit engineeringConceptId metadata only; missing concept IDs are not inferred from names or dimensions."
       : activeResolution === "topic"
         ? "Topic membership groups model scopes; it is not a mathematical dependency."
       : model.cycleCount > 0

@@ -13,8 +13,8 @@ import type {
   KnowledgeRelation
 } from "./engineering_theory.js";
 
-export type KnowledgeGraphResolution = "quantity" | "relation" | "model" | "topic" | "subject";
-export type KnowledgeGraphNodeType = "quantity" | "relation" | "derivation" | "model" | "topic" | "subject";
+export type KnowledgeGraphResolution = "quantity" | "relation" | "concept" | "model" | "topic" | "subject";
+export type KnowledgeGraphNodeType = "quantity" | "relation" | "derivation" | "concept" | "model" | "topic" | "subject";
 
 export interface KnowledgeGraphNode {
   readonly id: string;
@@ -29,7 +29,7 @@ export interface KnowledgeGraphEdge {
   readonly id: string;
   readonly source: string;
   readonly target: string;
-  readonly type: "derives-to" | "requires" | "produces" | "defines" | "contains" | "classified-as" | "composes-into" | "belongs-to-topic";
+  readonly type: "derives-to" | "requires" | "produces" | "defines" | "contains" | "classified-as" | "composes-into" | "belongs-to-topic" | "represents-concept";
   readonly relationId?: string;
   readonly provenance: KnowledgeProvenance;
 }
@@ -48,6 +48,7 @@ export interface EngineeringKnowledgeGraph {
   readonly candidateCorrespondences: KnowledgeDiscoveryResult["quantityCorrespondences"];
   readonly diagnostics: {
     readonly modelCount: number;
+    readonly conceptCount: number;
     readonly quantityCount: number;
     readonly relationCount: number;
     readonly derivationCount: number;
@@ -267,6 +268,32 @@ export function buildEngineeringKnowledgeGraph(
     label: quantity.name,
     modelId: quantity.modelId
   }));
+  const conceptLabels = new Map<string, string>();
+  for (const quantity of theory.quantities) {
+    const conceptId = quantity.engineeringConceptId?.trim();
+    if (!conceptId) continue;
+    const existingLabel = conceptLabels.get(conceptId);
+    if (!existingLabel || compareText(quantity.name, existingLabel) < 0) {
+      conceptLabels.set(conceptId, quantity.name);
+    }
+  }
+  const conceptNodes: KnowledgeGraphNode[] = [...conceptLabels.entries()].map(([conceptId, label]) => Object.freeze({
+    id: "concept:" + conceptId,
+    type: "concept",
+    label: label + " (" + conceptId + ")"
+  }));
+  const conceptEdges: KnowledgeGraphEdge[] = theory.quantities.flatMap(quantity => {
+    const conceptId = quantity.engineeringConceptId?.trim();
+    if (!conceptId) return [];
+    return [Object.freeze({
+      id: "represents-concept:" + quantity.id + ":" + conceptId,
+      source: "quantity:" + quantity.id,
+      target: "concept:" + conceptId,
+      type: "represents-concept" as const,
+      provenance: quantity.provenance
+    })];
+  });
+
   const relationNodes: KnowledgeGraphNode[] = theory.relations.map(relation => Object.freeze({
     id: "relation:" + relation.id,
     type: "relation",
@@ -403,6 +430,13 @@ export function buildEngineeringKnowledgeGraph(
     quantityNodes.map(node => node.id),
     quantityEdges
   );
+  const conceptView = makeView(
+    "concept",
+    [...quantityNodes, ...conceptNodes],
+    conceptEdges,
+    [...quantityNodes, ...conceptNodes].map(node => node.id),
+    []
+  );
   const relationView = makeView(
     "relation",
     [...quantityNodes, ...relationNodes, ...derivationNodes],
@@ -434,6 +468,7 @@ export function buildEngineeringKnowledgeGraph(
     views: Object.freeze({
       quantity: quantityView,
       relation: relationView,
+      concept: conceptView,
       model: modelView,
       topic: topicView,
       subject: subjectView
@@ -441,6 +476,7 @@ export function buildEngineeringKnowledgeGraph(
     candidateCorrespondences: discovery?.quantityCorrespondences ?? Object.freeze([]),
     diagnostics: Object.freeze({
       modelCount: theory.models.length,
+      conceptCount: conceptNodes.length,
       quantityCount: theory.quantities.length,
       relationCount: theory.relations.length,
       derivationCount: derivations.length,
