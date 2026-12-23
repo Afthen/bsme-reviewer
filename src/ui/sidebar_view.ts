@@ -25,7 +25,7 @@ export function initSidebarView(): void {
       if (!previousInert.has(element)) previousInert.set(element, Boolean(element.inert));
       element.inert = true;
     } else if (previousInert.has(element)) {
-      element.inert = previousInert.get(element);
+      element.inert = previousInert.get(element) ?? false;
       previousInert.delete(element);
     }
   };
@@ -33,9 +33,9 @@ export function initSidebarView(): void {
   const syncBackgroundInert = (modalOpen: boolean): void => {
     const workspace = drawer.parentElement;
     const roots = Array.from(document.body?.children || [])
-      .filter(element => element !== overlay && !element.contains?.(drawer));
+      .filter((element): element is HTMLElement => element instanceof HTMLElement && element !== overlay && !element.contains(drawer));
     const workspaceSiblings = Array.from(workspace?.children || [])
-      .filter(element => element !== drawer);
+      .filter((element): element is HTMLElement => element instanceof HTMLElement && element !== drawer);
     for (const element of [...roots, ...workspaceSiblings]) {
       setInert(element, modalOpen);
     }
