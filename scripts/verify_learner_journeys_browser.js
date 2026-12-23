@@ -921,14 +921,20 @@ async function readDisplayedQuantityIfPresent(page, variable) {
   if (await locator.count() === 0) return null;
   const displayed = await locator.first().evaluate((element, variable) => {
     const wrapper = element.closest(".math-token");
-    const accessibleMath = wrapper?.querySelector(".katex-mathml math")?.textContent || "";
-    const text = accessibleMath || wrapper?.textContent || "";
+    const semanticWrapper = wrapper?.cloneNode(true);
+    for (const katex of semanticWrapper?.querySelectorAll(".katex") || []) {
+      const math = katex.querySelector(".katex-mathml math");
+      if (math) katex.replaceWith(document.createTextNode(math.textContent || ""));
+    }
+    const text = semanticWrapper?.textContent || wrapper?.textContent || "";
     const match = text.match(/=\s*([+-]?[0-9][0-9,]*(?:\.[0-9]+)?(?:e[+-]?[0-9]+)?)\s*(.*)$/i);
-    const unitText = wrapper?.querySelector(`.interactive-unit[data-var="${variable}"]`)?.textContent || "";
+    const unitElement = wrapper?.querySelector(`.interactive-unit[data-var="${variable}"]`);
+    const unitText = unitElement?.querySelector('annotation[encoding="application/x-tex"]')?.textContent ||
+      unitElement?.textContent || "";
     return match ? {
       value: Number(match[1].replaceAll(",", "")),
-      unitText: unitText || match[2] || "",
-      source: accessibleMath ? "mathml" : "rendered-text"
+      unitText,
+      source: semanticWrapper ? "katex-mathml" : "rendered-text"
     } : null;
   }, variable);
   return displayed
