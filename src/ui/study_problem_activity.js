@@ -82,7 +82,6 @@ export async function prepareStudyProblemActivity(activity, services) {
         selectedEquationIds: hasMatchingCheckpoint ? savedEquationIds : []
     };
 }
-
 /** Keep the next-activity action gated by completion of every visible solution step. */
 export function updateStudyProblemContinueButton(services) {
     if (!services.isStudyProblem())
