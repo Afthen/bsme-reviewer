@@ -5,7 +5,12 @@ import { completeStudyActivityLifecycle, finishStudySessionEarly } from "../src/
 
 function createHarness(type = "problem") {
   const plan = createStudyPlan({
-    sessionId: "completion-session", topicIds: ["topic-a"], recipe: [{ type, topicId: type === "mcq" ? undefined : "topic-a" }],
+    sessionId: "completion-session", topicIds: ["topic-a"],
+    mcqBankIds: type === "mcq" ? ["bank-a"] : [],
+    recipe: [
+      { type, topicId: type === "mcq" ? undefined : "topic-a", bankId: type === "mcq" ? "bank-a" : undefined },
+      { type, topicId: type === "mcq" ? undefined : "topic-a", bankId: type === "mcq" ? "bank-a" : undefined }
+    ],
     eligibleActivityTypes: [type], selectedActivityTypes: [type], seed: "completion-seed"
   });
   const queue = materializeStudyQueue(plan);
@@ -48,8 +53,8 @@ test("MCQ completion cancels its timer before applying the outcome", () => {
   const h = createHarness("mcq");
   const result = completeStudyActivityLifecycle("completed", { score: 1 }, h.activity.activityId, h.services);
   assert.equal(result.success, true);
-  assert.deepEqual(h.calls.map(call => call[0]), ["cancel-mcq", "state", "current", "persist", "summary"]);
-  assert.equal(result.state.status, "ended");
+  assert.deepEqual(h.calls.map(call => call[0]), ["cancel-mcq", "state", "current", "persist", "next"]);
+  assert.equal(result.state.status, "active");
 });
 
 test("early finish preserves the current problem snapshot and renders the summary", () => {
