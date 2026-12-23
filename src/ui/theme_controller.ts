@@ -47,6 +47,7 @@ export function initializeThemeController({
   iconFactory = createOcticon
 }: ThemeControllerOptions = {}): ThemeController {
   if (!root) throw new TypeError("Theme controller requires a document root.");
+  const rootElement = root;
 
   let mode: ThemeMode = "system";
   try {
@@ -67,10 +68,10 @@ export function initializeThemeController({
 
   function update(): void {
     resolvedTheme = resolveTheme(mode, Boolean(mediaQuery?.matches));
-    root.dataset.theme = resolvedTheme;
+    rootElement.dataset.theme = resolvedTheme;
     // Accent is derived from the canonical maximum-mastery endpoint, never duplicated as a UI hex.
-    root.style?.setProperty("--mastery-accent", getOklabMasteryColor(1));
-    if (root.style) root.style.colorScheme = resolvedTheme;
+    rootElement.style?.setProperty("--mastery-accent", getOklabMasteryColor(1));
+    if (rootElement.style) rootElement.style.colorScheme = resolvedTheme;
     const iconName = mode === "system"
       ? "device-desktop"
       : resolvedTheme === "dark" ? "moon" : "sun";
