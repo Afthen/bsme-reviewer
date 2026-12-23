@@ -1,7 +1,8 @@
 /**
  * Responsive Primer sidebar shell.
  * Desktop uses a persistent collapsible navigation column; narrow screens use
- * the same navigation as an overlay drawer. This module owns visibility only.
+ * the same navigation as an overlay drawer. This module owns drawer visibility,
+ * workspace navigation selection, and panel activation.
  */
 let initialized = false;
 let syncCurrentAccessibility = null;
@@ -203,4 +204,41 @@ export function openSidebar() {
     document.dispatchEvent(new CustomEvent("bsme:sidebar-opened"));
     if (!isDesktopLayout())
         closeButton?.focus();
+}
+/** Activates one learner-facing workspace panel and hides the others. */
+export function setActivePanel(id) {
+    document.querySelectorAll("main > .panel-view")
+        .forEach(view => view.classList.remove("active"));
+    document.getElementById(id)?.classList.add("active");
+}
+/** Keeps selected navigation styling and its accessible current-page state aligned. */
+export function setSidebarNavSelection(name) {
+    document.querySelectorAll("[data-sidebar-nav]").forEach(link => {
+        const selected = link.dataset.sidebarNav === name;
+        link.classList.toggle("is-selected", selected);
+        if (selected)
+            link.setAttribute("aria-current", "page");
+        else
+            link.removeAttribute("aria-current");
+    });
+}
+/** Connects workspace navigation to application-owned study and curriculum actions. */
+export function initWorkspaceNavigation(actions) {
+    document.querySelector('[data-sidebar-nav="study"]')
+        ?.addEventListener("click", event => {
+        event.preventDefault();
+        setSidebarNavSelection("study");
+        actions.onStudySelected();
+    });
+    document.querySelector('[data-sidebar-nav="curriculum"]')
+        ?.addEventListener("click", event => {
+        event.preventDefault();
+        if (!isDesktopLayout())
+            document.getElementById("btn-close-sidebar")?.click();
+        actions.onCurriculumSelected();
+    });
+    document.querySelector('[data-sidebar-nav="topics"]')
+        ?.addEventListener("click", () => setSidebarNavSelection("topics"));
+    document.querySelector('[data-sidebar-nav="data"]')
+        ?.addEventListener("click", () => setSidebarNavSelection("data"));
 }
