@@ -10,6 +10,7 @@ const storageSeed = {
 };
 
 async function chooseActivity(page, activityType) {
+  await waitForApp(page);
   const hamburger = page.locator("#btn-hamburger");
   if (await hamburger.getAttribute("aria-expanded") !== "true") await hamburger.click();
   await page.locator("#study-activity-selector .study-modes-actions button")
