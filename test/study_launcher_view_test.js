@@ -452,3 +452,36 @@ test("study summary keeps normal completion language and handles an empty root s
   assert.equal(root.children[1].textContent, "1 questions completed · 0 skipped · 1 of 1 presented");
   assert.doesNotThrow(() => renderStudySummaryView(null, state, { onBackToActivities: () => {} }));
 });
+
+
+test("session summary omits malformed MCQ score evidence rather than coercing it", t => {
+  installDom(t);
+  const root = new FakeElement();
+  const state = {
+    version: 1,
+    plan: { launchMode: "study" },
+    queue: [{ activityId: "activity-1", type: "mcq" }],
+    cursor: 1,
+    currentActivityState: null,
+    presentedActivityId: null,
+    preparationFailures: {},
+    outcomes: [{
+      activityId: "activity-1",
+      type: "mcq",
+      status: "completed",
+      correct: "2",
+      total: 3
+    }],
+    status: "ended",
+    endReason: "completed",
+    testDeadlineAt: null,
+    timedOutActivityId: null,
+    createdAt: 1,
+    updatedAt: 2,
+    pausedAt: null,
+    endedAt: 2
+  };
+  renderStudySummaryView(root, state, { onBackToActivities: () => {} });
+  const breakdown = root.children.find(child => child.className === "study-summary-breakdown");
+  assert.equal(breakdown.children.some(child => child.textContent.startsWith("MCQ answers correct:")), false);
+});
