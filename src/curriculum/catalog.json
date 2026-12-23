@@ -121,6 +121,13 @@
         "§7.2 Center of Mass — Composite Shapes"
       ],
       "notes": "Open source for mass-weighted center-of-mass coordinates using a common origin."
+    },
+    {
+      "id": "libretexts-strength-of-materials",
+      "authority": "Engineering LibreTexts / Virginia Tech",
+      "title": "Strength of Materials",
+      "url": "https://eng.libretexts.org/Bookshelves/Mechanical_Engineering/Strength_of_Materials",
+      "notes": "Open textbook by Lord, Richardson, Davison, and Dillard; the course scope includes axial, torsional, bending, shear, pressure-vessel, combined-load, and column behavior."
     }
   ],
   "curriculum": {
@@ -1867,32 +1874,48 @@
               "id": "stress-deformation",
               "title": "Stress, strain, and deformation",
               "topics": [
-                "Normal/shear stress and strain, elastic constants",
-                "Axial members, thermal effects, composite members"
+                "Normal stress and strain",
+                "Stress-strain response and elastic constants",
+                "Uniaxial Hooke's law and axial deformation",
+                "Thermal strain and constrained thermal effects"
               ],
               "learningOutcomes": [
-                "Determine stress and deformation from loading and geometry",
-                "Check constitutive assumptions and units"
+                "Distinguish applied load, internal resultant, stress, strain, and deformation",
+                "Apply linear-elastic constitutive relations only within their assumptions",
+                "Calculate axial and thermal deformation with consistent material and geometry data"
               ],
               "assessmentPatterns": [
-                "Stress concept MCQ",
-                "Axial deformation problem"
+                "Stress/strain conceptual MCQ",
+                "Axial deformation numerical problem with independent oracle",
+                "Thermal-strain scenario with restraint assumptions"
+              ],
+              "referenceIds": [
+                "libretexts-strength-of-materials"
               ]
             },
             {
               "id": "torsion-bending-failure",
               "title": "Torsion, bending, and failure",
               "topics": [
-                "Shaft torsion, beam shear/moment, flexure, deflection",
-                "Combined stress, Mohr circle, columns, fatigue, stress concentration"
+                "Torsion and angle of twist",
+                "Beam bending stress and deflection",
+                "Thin-walled pressure vessels",
+                "Factor of safety and Euler column buckling"
               ],
               "learningOutcomes": [
-                "Evaluate internal forces and critical stresses",
-                "Select failure criteria consistent with material and loading"
+                "Calculate torsional stress and twist for circular elastic shafts",
+                "Apply flexure and cantilever-deflection formulas within their beam assumptions",
+                "Distinguish hoop and longitudinal stress in closed-end thin-wall cylinders",
+                "Evaluate yield safety factor and ideal Euler buckling load with stated assumptions"
               ],
               "assessmentPatterns": [
-                "Diagram interpretation MCQ",
-                "Multi-step design check"
+                "Shaft torsion numerical problem",
+                "Beam stress/deflection numerical problem",
+                "Pressure-vessel stress comparison",
+                "Column stability and design-safety scenario"
+              ],
+              "referenceIds": [
+                "libretexts-strength-of-materials"
               ]
             }
           ]
@@ -2330,6 +2353,21 @@
           "resourceType": "open-textbook-chapter",
           "url": "https://eng.libretexts.org/Bookshelves/Mechanical_Engineering/Engineering_Mechanics_-_Statics_(Osgood_Cameron_and_Christensen)/07%3A_Inertia/7.02%3A_Center_of_Mass-_Composite_Shapes",
           "scope": "Mass-weighted center-of-mass calculations for composite shapes.",
+          "authorityStatus": "recommended-study-resource-not-official-requirement"
+        },
+        {
+          "id": "libretexts-strength-of-materials",
+          "title": "Strength of Materials",
+          "authors": [
+            "James K. Lord",
+            "Amy Richardson",
+            "Sneha Davison",
+            "David A. Dillard"
+          ],
+          "publisher": "Engineering LibreTexts / Virginia Tech",
+          "resourceType": "open-textbook",
+          "url": "https://eng.libretexts.org/Bookshelves/Mechanical_Engineering/Strength_of_Materials",
+          "scope": "Introductory mechanics of materials: stress, strain, mechanical properties, axial loading, torsion, beams, geometric properties, bending, beam shear and deflection, stress transformation, thin-walled pressure vessels, combined loads, and column buckling.",
           "authorityStatus": "recommended-study-resource-not-official-requirement"
         }
       ]

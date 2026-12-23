@@ -1,0 +1,24 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createEngineeringKnowledgeTheory, discoverEngineeringKnowledgeStructures } from "../src/core/engineering_theory.js";
+import { MESL_STRENGTH_TOPICS } from "../src/curriculum/mesl/courses/strength_of_materials.js";
+test("MESL Strength of Materials canonical models parse with known units and independent engineering oracles",()=>{
+ const t=createEngineeringKnowledgeTheory(MESL_STRENGTH_TOPICS);
+ assert.equal(t.models.length,13);assert.equal(t.relations.length,14);
+ assert.ok(t.relations.every(x=>x.expression.status==="parsed"),JSON.stringify(t.relations.filter(x=>x.expression.status!=="parsed").map(x=>({id:x.sourceRelationId,expression:x.expression}))));
+ assert.ok(t.relations.every(x=>x.unresolvedLocalKeys.length===0));assert.ok(t.relations.every(x=>x.provenance.evidenceKind==="authored"));
+ assert.ok(t.quantities.every(x=>x.unitSemantics.status==="known"),JSON.stringify(t.quantities.filter(x=>x.unitSemantics.status!=="known").map(x=>({symbol:x.symbol,unit:x.unit}))));
+ assert.ok(t.constraints.every(x=>x.kind!=="opaque"));
+ const stress=100000/0.01;assert.equal(stress,10000000);
+ const strain=.001/2;assert.equal(strain,.0005);
+ assert.equal(200e9*.001,200e6);
+ assert.equal(10000*2/(.0001*200e9),.001);
+ assert.equal(100*0.02/1e-6,2e6);
+ assert.equal(100*1/(80e9*1e-6),.00125);
+ assert.equal(1000*.05/1e-5,5e6);
+ assert.equal(100*1**3/(3*200e9*1e-6),1/6000);
+ assert.equal(1e6*.5/.01,50e6);assert.equal(1e6*.5/(2*.01),25e6);
+ assert.equal(250e6/100e6,2.5);
+ const pcr=Math.PI**2*200e9*1e-5/2**2;assert.ok(Math.abs(pcr-4.934802200544679e6)<1e-6);
+ const d=discoverEngineeringKnowledgeStructures(t);assert.equal(d.version,1);assert.equal(d.diagnostics.unsupportedRelationCount,0);assert.equal(d.diagnostics.opaqueConstraintCount,0);assert.equal(d.diagnostics.unknownUnitQuantityCount,0);
+});

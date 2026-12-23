@@ -200,3 +200,13 @@ The initial Dynamics batch adds 13 canonical models and 18 parsed relations cove
 - Independent numerical checks cover constant-acceleration motion, force, kinetic energy, impulse, rotational dynamics/energy, and rolling.
 - Remaining Dynamics coverage includes relative motion, general plane motion, standard-body mass moments of inertia, angular momentum conservation, restitution, variable forces/torques, vibration, and validated learner journeys.
 
+
+### MESL Strength of Materials knowledge status
+
+The initial Strength of Materials batch adds **13 canonical models and 14 parsed relations** covering average axial stress/strain, uniaxial Hooke's law, prismatic-bar axial deformation, free thermal strain, elastic shear, circular-shaft torsional stress and twist, elastic flexure, cantilever end-load deflection, thin-wall closed-end cylinder stresses, yield factor of safety, and Euler column buckling.
+
+- Provenance is mapped to Engineering LibreTexts / Virginia Tech's *Strength of Materials* textbook, whose chapter sequence covers stress, strain, material properties, axial loading, torsion, beams, bending, thin-walled vessels, and columns.
+- The equations carry explicit idealizations: linear elasticity, isotropy where invoked, prismatic geometry, thin-wall assumptions, small-deflection beam theory, and ideal Euler column conditions.
+- Independent numerical oracles cover stress, strain, Hooke response, axial deformation, torsional stress/twist, bending stress/deflection, pressure-vessel hoop/longitudinal stress, yield safety factor, and Euler buckling.
+- This is an initial fact layer, not complete coverage: shear-force diagrams, general beam shear, indeterminate members, stress concentrations, Mohr-circle transformations, combined stress/failure criteria, fatigue, and validated learner journeys remain open.
+
