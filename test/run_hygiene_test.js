@@ -781,14 +781,9 @@ describe("Hygiene: E-18 write-set collision preflight", () => {
 
 
 describe("Hygiene: TypeScript compiler-only JavaScript siblings", () => {
-  test("Knip excludes only the four known type-only compiler siblings", () => {
+  test("type-only modules are declarations and need no generated JavaScript ignore", () => {
     const config = JSON.parse(fs.readFileSync(path.resolve("knip.json"), "utf8"));
-    const expected = [
-      "src/core/problem_types.js",
-      "src/core/statement_types.js",
-      "src/mastery/types.js",
-      "src/topics/machine_design/springs/types.js"
-    ].sort();
+    const expected = [];
     const sourceIgnores = config.ignore.filter(entry =>
       typeof entry === "string" && entry.startsWith("src/") && !entry.startsWith("src/vendor/")
     ).sort();

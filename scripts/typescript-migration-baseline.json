@@ -4,8 +4,8 @@
     "applicationJavaScript": 468,
     "typescriptFiles": 261,
     "runtimeTypeScriptImplementations": 199,
-    "typeOnlySourceModules": 4,
-    "declarationFiles": 58,
+    "typeOnlySourceModules": 0,
+    "declarationFiles": 62,
     "pairedJavaScript": 199,
     "legacyUnpairedJavaScript": 217,
     "vendoredJavaScript": 50,
@@ -19,12 +19,7 @@
       "src/topics/index.js",
       "src/mcq/index.js"
     ],
-    "nonEmittingTypeSources": [
-      "src/core/problem_types.ts",
-      "src/core/statement_types.ts",
-      "src/mastery/types.ts",
-      "src/topics/machine_design/springs/types.ts"
-    ]
+    "nonEmittingTypeSources": []
   },
   "legacyUnpairedSources": [
     "src/core/spatial_component_view.js",
