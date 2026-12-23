@@ -10,6 +10,7 @@
     "src/core/study_commands.ts",
     "src/core/study_session.ts",
     "src/core/study_session_format.ts",
+    "src/core/selection_storage.ts",
     "src/core/study_preferences.ts",
     "src/ui/octicons.ts",
     "src/ui/mcq_study_view.ts",

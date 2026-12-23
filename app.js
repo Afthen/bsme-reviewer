@@ -12,6 +12,7 @@ import { getMcqManifestReviewSummary, selectBatch } from "./src/mcq/engine.js";
 import { generateProblem } from "./src/core/problem_gen.js";
 import { createAssessmentSessionController } from "./src/ui/assessment_sessions.js";
 import { formatStudySessionTime } from "./src/core/study_session_format.js";
+import { SELECTED_TOPICS_KEY, SELECTED_MCQS_KEY, loadSelectedTopicIds, loadSelectedMcqIds } from "./src/core/selection_storage.js";
 import {
   loadMastery, configureMasteryModel, configureMasteryPool,
   buildEquationMaterialProjection, getDecayedMastery, getMasteryDetails,
@@ -56,8 +57,6 @@ import {
   initTopicMasteryTree, updateTopicMasteryTree
 } from "./src/ui/topic_mastery_tree.js";
 
-const SELECTED_TOPICS_KEY = "bsme.selectedTopicIds";
-const SELECTED_MCQS_KEY = "bsme.selectedMcqIds";
 const masteryFor = _topic => {
   const lookup = equation => getDecayedMastery(equation);
   lookup.details = equation => getMasteryDetails(equation);
@@ -109,31 +108,8 @@ function openCurriculumSelector() {
   });
 }
 
-function loadSelectedTopicIds() {
-  try {
-    const raw = localStorage.getItem(SELECTED_TOPICS_KEY);
-    if (raw === null) return [];
-    const ids = JSON.parse(raw);
-    if (Array.isArray(ids)) {
-      return ids.filter(hasTopic);
-    }
-  } catch (_) { /* fallback to empty selection */ }
-  return [];
-}
-
-function loadSelectedMcqIds() {
-  try {
-    const raw = localStorage.getItem(SELECTED_MCQS_KEY);
-    if (raw) {
-      const ids = JSON.parse(raw);
-      if (Array.isArray(ids)) return ids;
-    }
-  } catch (_) {}
-  return [];
-}
-
 let appMode = "study";
-let selectedTopicIds = loadSelectedTopicIds();
+let selectedTopicIds = loadSelectedTopicIds(localStorage, hasTopic);
 let selectedStudyActivityTypes = loadStudyActivityTypes();
 let studyLaunchMode = loadStudyLaunchMode();
 let studyMcqSettings = loadStudyMcqSettings();
@@ -167,7 +143,7 @@ export function dispatchStudyCommand(command, payload) {
   return studyCommands.dispatch(command, payload);
 }
 
-let selectedMcqIds = loadSelectedMcqIds();
+let selectedMcqIds = loadSelectedMcqIds(localStorage);
 let customMcqManifests = [];
 const liveMcqMastery = new Map();
 let currentTopic = null;

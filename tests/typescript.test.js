@@ -49,6 +49,7 @@ import { dieselCycleTopic } from "../src/topics/powerplant_design/internal_combu
 import { dieselEngineTopic } from "../src/topics/powerplant_design/internal_combustion_engines/diesel_engine/index.js";
 import { dieselHeatBalanceTopic } from "../src/topics/powerplant_design/internal_combustion_engines/diesel_heat_balance/index.js";
 import { formatStudySessionTime } from "../src/core/study_session_format.js";
+import { SELECTED_TOPICS_KEY, SELECTED_MCQS_KEY, loadSelectedTopicIds, loadSelectedMcqIds } from "../src/core/selection_storage.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -693,4 +694,27 @@ test("study session time formatting preserves elapsed-time boundaries", () => {
   assert.equal(formatStudySessionTime(3599), "59:59");
   assert.equal(formatStudySessionTime(3600), "01:00:00");
   assert.equal(formatStudySessionTime(3661), "01:01:01");
+});
+
+test("learner selection storage validates persisted IDs at the boundary", () => {
+  const values = new Map([
+    [SELECTED_TOPICS_KEY, JSON.stringify(["topic:statics", 12, null, "unknown", "topic:dynamics"])],
+    [SELECTED_MCQS_KEY, JSON.stringify(["mcq:thermo", false, "mcq:statics", {}])]
+  ]);
+  const storage = { getItem: key => values.get(key) ?? null };
+
+  assert.deepEqual(
+    loadSelectedTopicIds(storage, id => id.startsWith("topic:")),
+    ["topic:statics", "topic:dynamics"]
+  );
+  assert.deepEqual(loadSelectedMcqIds(storage), ["mcq:thermo", "mcq:statics"]);
+
+  values.set(SELECTED_TOPICS_KEY, "{invalid");
+  values.set(SELECTED_MCQS_KEY, JSON.stringify({ ids: ["mcq:thermo"] }));
+  assert.deepEqual(loadSelectedTopicIds(storage, () => true), []);
+  assert.deepEqual(loadSelectedMcqIds(storage), []);
+
+  const unavailableStorage = { getItem: () => { throw new Error("storage unavailable"); } };
+  assert.deepEqual(loadSelectedTopicIds(unavailableStorage, () => true), []);
+  assert.deepEqual(loadSelectedMcqIds(unavailableStorage), []);
 });
