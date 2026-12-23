@@ -586,6 +586,8 @@ async function runStructuredDecisionSubmissionJourney() {
     assert.deepEqual(evidence.evaluation.fieldResults.map(field => field.status), ["incorrect", "correct"]);
     assert.equal(await page.locator(".structured-assessment-result[data-status='incorrect']").count(), 1);
     assert.equal(await page.locator(".structured-assessment-result[data-status='correct']").count(), 1);
+    assert.match(await page.locator(".structured-assessment-result").first().innerText(), /Recheck the derivation/,
+      "incorrect numeric fields must expose field-specific feedback");
 
     await value.fill("");
     await unit.fill("m");
@@ -613,6 +615,16 @@ async function runStructuredDecisionSubmissionJourney() {
     }, fixture);
     assert.equal(mismatch.status, "invalid", "a numeric payload cannot satisfy a selection field");
 
+    await value.fill("2");
+    await unit.fill("m");
+    await choice.selectOption("");
+    await submit();
+    evidence = await latest();
+    assert.equal(evidence.evaluation.status, "invalid", "a missing governing-equation selection must be rejected");
+    assert.equal(evidence.evaluation.fieldResults[0].status, "correct");
+    assert.equal(evidence.evaluation.fieldResults[1].status, "invalid");
+    assert.match(evidence.evaluation.fieldResults[1].feedback, /Select one of the available options/);
+
     await page.reload({ waitUntil: "load", timeout: 60000 });
     await waitForApp(page);
     await chooseActivity(page, "problem");
@@ -626,7 +638,7 @@ async function runStructuredDecisionSubmissionJourney() {
     assert.equal(restored.evaluation.feedback, evidence.evaluation.feedback);
     const attempts = await page.evaluate(() => JSON.parse(localStorage.getItem("bsme.assessmentEvidence.v1") || "[]")
       .filter(item => item.questionId === "browser-structured-selection-fixture").length);
-    assert.equal(attempts, 5);
+    assert.equal(attempts, 6);
     return { correctBoundary: true, unitConversion: true, partialCredit: 0.5, invalidCases: 3, mismatch: mismatch.status, restored: restored.evaluation.status, attempts };
   });
 }

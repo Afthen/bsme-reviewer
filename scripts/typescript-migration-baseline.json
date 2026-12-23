@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
   "counts": {
-    "applicationJavaScript": 478,
-    "typescriptFiles": 235,
-    "runtimeTypeScriptImplementations": 174,
+    "applicationJavaScript": 480,
+    "typescriptFiles": 237,
+    "runtimeTypeScriptImplementations": 176,
     "typeOnlySourceModules": 4,
     "declarationFiles": 57,
-    "pairedJavaScript": 174,
-    "legacyUnpairedJavaScript": 242,
+    "pairedJavaScript": 176,
+    "legacyUnpairedJavaScript": 240,
     "vendoredJavaScript": 50,
     "generatedManifestOutputs": 2
   },
@@ -80,9 +80,7 @@
     "src/topics/machine_design/pressure_vessels/asme_shells_and_heads/system.js",
     "src/topics/machine_design/pressure_vessels/thick_walled_cylinders/index.js",
     "src/topics/machine_design/pressure_vessels/thick_walled_cylinders/spatial_composition.js",
-    "src/topics/machine_design/pressure_vessels/thick_walled_cylinders/system.js",
     "src/topics/machine_design/pressure_vessels/thin_walled_cylinders/index.js",
-    "src/topics/machine_design/pressure_vessels/thin_walled_cylinders/system.js",
     "src/topics/machine_design/pressure_vessels/thin_walled_spheres/index.js",
     "src/topics/machine_design/pressure_vessels/thin_walled_spheres/system.js",
     "src/topics/machine_design/shafting/asme_design/index.js",
