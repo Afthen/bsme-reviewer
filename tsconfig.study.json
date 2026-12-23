@@ -12,6 +12,7 @@
     "src/core/study_session_format.ts",
     "src/core/selection_storage.ts",
     "src/core/study_problem_session_storage.ts",
+    "src/core/numeric_answer_input.ts",
     "src/core/study_preferences.ts",
     "src/ui/octicons.ts",
     "src/ui/mcq_study_view.ts",
