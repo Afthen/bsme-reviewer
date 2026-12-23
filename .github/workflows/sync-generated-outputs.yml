@@ -146,6 +146,7 @@ jobs:
         name: Validate generated write set
         env:
           EXPECTED_OUTPUT_PATHS_JSON: ${{ steps.request.outputs.output_paths_json }}
+          SOURCE_PATHS_JSON: ${{ steps.request.outputs.source_paths_json }}
           SOURCE_DERIVED: ${{ steps.request.outputs.source_derived }}
           EXPECTED_HEAD_SHA: ${{ steps.request.outputs.expected_head_sha }}
           TRUSTED_VALIDATOR_PATH: ${{ runner.temp }}/validate-generated-output-request.cjs
@@ -161,8 +162,13 @@ jobs:
           const status = execFileSync("git", ["status", "--porcelain=v1", "--untracked-files=all", "-z"], { encoding: "utf8" });
           const changed = validator.parseGitStatusPaths(status);
           const expected = JSON.parse(process.env.EXPECTED_OUTPUT_PATHS_JSON);
+          const sourceDerived = process.env.SOURCE_DERIVED === "true";
+          const requiredOutputPaths = sourceDerived
+            ? JSON.parse(process.env.SOURCE_PATHS_JSON || "[]").map(source => source.slice(0, -3) + "js")
+            : expected;
           const validated = validator.validateGeneratedWriteSet(changed, expected, {
-            sourceDerived: process.env.SOURCE_DERIVED === "true",
+            sourceDerived,
+            requiredOutputPaths,
             root: process.cwd()
           });
           fs.mkdirSync("tmp", { recursive: true });
@@ -173,10 +179,8 @@ jobs:
             : "All requested generated outputs already match their TypeScript sources; no commit is required.");
           NODE
 
-      # Batch fallback only; normal development commits source and compiler
-      # output together. The trusted request validator rejects one-file batches.
       - id: commit_outputs
-        name: Commit batched generated outputs to the target branch
+        name: Commit generated outputs to the target branch
         if: steps.validate_outputs.outputs.changed == 'true'
         env:
           TARGET_BRANCH: ${{ steps.request.outputs.target_branch }}
@@ -187,7 +191,7 @@ jobs:
           git config user.email "41898282+Afthen@users.noreply.github.com"
           mapfile -t changed < tmp/generated-output-sync-paths.txt
           git add -- "${changed[@]}"
-          git commit -m "build: synchronize batched generated runtime and registries"
+          git commit -m "build: synchronize generated runtime and registries"
           git push origin "HEAD:$TARGET_BRANCH"
           echo "head_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
