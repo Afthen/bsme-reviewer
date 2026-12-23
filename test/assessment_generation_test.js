@@ -685,6 +685,17 @@ test("shared response evaluator grades units, MCQ identity, symbolic forms, stru
   };
   assert.equal(evaluateAssessmentResponse(symbolicQuestion, { kind: "structured", fields: { law: { kind: "symbolic", expression: "n · T" } } }).status, "correct");
   assert.equal(evaluateAssessmentResponse(symbolicQuestion, { kind: "structured", fields: { law: { kind: "symbolic", expression: "T + n" } } }).status, "unsupported");
+  const commandBoundaryQuestion = {
+    ...symbolicQuestion,
+    response: { kind: "structured", fields: [{
+      id: "law", label: "Governing relation",
+      response: { kind: "symbolic", targetQuantityId: "P", canonicalExpression: "\\leftarrow", equivalentForms: [] }
+    }] }
+  };
+  assert.equal(evaluateAssessmentResponse(commandBoundaryQuestion, {
+    kind: "structured", fields: { law: { kind: "symbolic", expression: "\\leftarrow" } }
+  }).status, "correct", "unknown TeX commands sharing a recognized command prefix must remain intact");
+
   assert.equal(evaluateAssessmentResponse(symbolicQuestion, {
     kind: "structured",
     fields: { law: { kind: "symbolic", expression: "\\left( n \\cdot T \\right)" } }
