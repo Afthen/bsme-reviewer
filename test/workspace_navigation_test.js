@@ -99,10 +99,11 @@ test("workspace navigation dispatches study and curriculum actions and closes th
     let studySelections = 0;
     let curriculumSelections = 0;
     let closeClicks = 0;
-    closeButton.addEventListener("click", () => { closeClicks += 1; });
+    const order = [];
+    closeButton.addEventListener("click", () => { closeClicks += 1; order.push("close"); });
     initWorkspaceNavigation({
       onStudySelected: () => { studySelections += 1; },
-      onCurriculumSelected: () => { curriculumSelections += 1; }
+      onCurriculumSelected: () => { curriculumSelections += 1; order.push("curriculum"); }
     });
     const studyEvent = links.get("study").click();
     assert.equal(studyEvent.defaultPrevented, true);
@@ -112,6 +113,7 @@ test("workspace navigation dispatches study and curriculum actions and closes th
     assert.equal(curriculumEvent.defaultPrevented, true);
     assert.equal(curriculumSelections, 1);
     assert.equal(closeClicks, 1);
+    assert.deepEqual(order, ["close", "curriculum"]);
     links.get("topics").click();
     assert.equal(links.get("topics").classes.has("is-selected"), true);
     links.get("data").click();
