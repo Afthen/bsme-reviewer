@@ -229,10 +229,10 @@ describe("fulfill_ctx", () => {
 
   test("directive parsing handles CRLF, tabs, and exact verb boundaries without regex", async () => {
     assert.deepEqual(
-      parseDirectives("READ\\tlib.js\\r\\nOUTLINE pkg/a.js\\n"),
-      ["READ\\tlib.js", "OUTLINE pkg/a.js"]
+      parseDirectives("READ\tlib.js\r\nOUTLINE pkg/a.js\n"),
+      ["READ\tlib.js", "OUTLINE pkg/a.js"]
     );
-    assert.match(await run("READ\\tlib.js#K"), /11: export const K/);
+    assert.match(await run("READ\tlib.js#K"), /11: export const K/);
     assert.match(await run("READING lib.js"), /UNRECOGNIZED/);
   });
 
@@ -399,7 +399,7 @@ describe("fulfill new context tools", () => {
   });
 
   test("AUDIT-LATEX flags formatting inconsistencies in raw string or topic", async () => {
-    const out = await fulfill("AUDIT-LATEX \\text{ 1000 kW}");
+    const out = await fulfill("AUDIT-LATEX \text{ 1000 kW}");
     assert.match(out, /Leading space inside/);
   });
 
