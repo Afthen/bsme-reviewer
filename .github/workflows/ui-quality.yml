@@ -47,7 +47,6 @@ on:
       - "docs/spatial-*.md"
       - ".github/workflows/ui-quality.yml"
   workflow_dispatch:
-  workflow_dispatch:
 
 concurrency:
   group: ui-quality-${{ github.workflow }}-${{ github.head_ref || github.ref_name }}-${{ github.event_name }}

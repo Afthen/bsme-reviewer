@@ -40,7 +40,6 @@ on:
       - "scripts/verify_spatial_visual.js"
       - ".github/workflows/spatial-visual.yml"
   workflow_dispatch:
-  workflow_dispatch:
 permissions:
   contents: read
 jobs:

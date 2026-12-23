@@ -45,7 +45,6 @@ on:
       - "scripts/verify_pressure_unit_browser.js"
       - ".github/workflows/browser-performance.yml"
   workflow_dispatch:
-  workflow_dispatch:
 
 concurrency:
   group: browser-performance-${{ github.workflow }}-${{ github.head_ref || github.ref_name }}-${{ github.event_name }}

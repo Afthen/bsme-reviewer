@@ -32,7 +32,6 @@ on:
       - "package-lock.json"
       - ".github/workflows/statement-review-corpus.yml"
   workflow_dispatch:
-  workflow_dispatch:
 
 concurrency:
   group: statement-corpus-${{ github.event.pull_request.number || github.ref_name }}
