@@ -126,7 +126,7 @@ test("activity recovery checkpoints current failures and offers retry before the
   assert.equal(result.reason, "activity_preparation_failed");
   assert.deepEqual(calls.map(call => call[0]), ["record", "state", "persist", "error"]);
   assert.equal(calls[3][1], error);
-  assert.equal(calls[3][2], null);
+  assert.equal(calls[3][2], undefined);
 });
 
 test("activity recovery stops offering retries at the configured limit without consuming work", async () => {

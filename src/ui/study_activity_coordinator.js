@@ -78,7 +78,7 @@ export async function renderStudyActivityWithRecovery(services) {
                     ` This activity failed to prepare ${failures} times. No question slot was consumed; end the session to preserve the remaining queue.`), null);
             }
             else {
-                services.renderActivityError(error, null);
+                services.renderActivityError(error, undefined);
             }
         }
         return { success: false, reason: "activity_preparation_failed", error };

@@ -124,7 +124,7 @@ export interface StudyActivityRecoveryServices {
   readonly getFailureCount: (activityId: string) => number;
   readonly setState: (state: NonNullable<StudyTransitionResult["state"]>) => void;
   readonly persist: () => void;
-  readonly renderActivityError: (error: unknown, retry: (() => void) | null) => void;
+  readonly renderActivityError: (error: unknown, retry: (() => void) | null | undefined) => void;
   readonly renderUnsafe: () => Promise<unknown>;
   readonly retryLimit: number;
 }
@@ -151,7 +151,7 @@ export async function renderStudyActivityWithRecovery(
           ` This activity failed to prepare ${failures} times. No question slot was consumed; end the session to preserve the remaining queue.`
         ), null);
       } else {
-        services.renderActivityError(error, null);
+        services.renderActivityError(error, undefined);
       }
     }
     return { success: false, reason: "activity_preparation_failed", error };
