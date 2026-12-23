@@ -34,6 +34,7 @@ export function isCurriculumCatalog(value) {
 }
 /** Owns Curriculum catalog loading, cache recovery, loading UI, and retry rendering. */
 export class CurriculumExplorerController {
+    services;
     catalogPromise = null;
     constructor(services) {
         this.services = services;
