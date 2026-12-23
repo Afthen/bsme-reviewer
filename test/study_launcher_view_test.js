@@ -396,7 +396,7 @@ test("session summary reports timeout, completed work, skipped work, and determi
     })),
     cursor: 4,
     currentActivityState: null,
-    presentedActivityId: "activity-5",
+    presentedActivityId: null,
     preparationFailures: {},
     outcomes: [
       { activityId: "activity-1", type: "problem", status: "completed", completedAt: 1 },
