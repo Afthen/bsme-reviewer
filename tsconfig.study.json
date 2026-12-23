@@ -30,6 +30,7 @@
     "src/ui/mastery_events.ts",
     "src/ui/math_typesetting.ts",
     "src/ui/mcq_math_typesetting.ts",
+    "src/ui/sidebar_view.ts",
     "tests/types/math-typesetting.contract.ts",
     "src/ui/mastery_colors.ts",
     "tests/types/mastery-colors.contract.ts",
