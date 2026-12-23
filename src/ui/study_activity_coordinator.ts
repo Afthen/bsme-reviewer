@@ -116,3 +116,44 @@ export async function coordinateStudyActivity<
     }
   }
 }
+
+export interface StudyActivityRecoveryServices {
+  readonly getCurrentActivityId: () => string | null;
+  readonly isCurrentActiveActivity: (activityId: string) => boolean;
+  readonly recordPreparationFailure: (activityId: string) => StudyTransitionResult;
+  readonly getFailureCount: (activityId: string) => number;
+  readonly setState: (state: NonNullable<StudyTransitionResult["state"]>) => void;
+  readonly persist: () => void;
+  readonly renderActivityError: (error: unknown, retry: (() => void) | null) => void;
+  readonly renderUnsafe: () => Promise<unknown>;
+  readonly retryLimit: number;
+}
+
+/** Recover from preparation errors without charging stale work or consuming a queue slot. */
+export async function renderStudyActivityWithRecovery(
+  services: StudyActivityRecoveryServices
+): Promise<unknown> {
+  const requestedActivityId = services.getCurrentActivityId();
+  try {
+    return await services.renderUnsafe();
+  } catch (error) {
+    if (requestedActivityId && services.isCurrentActiveActivity(requestedActivityId)) {
+      const failure = services.recordPreparationFailure(requestedActivityId);
+      if (failure.success) {
+        services.setState(failure.state);
+        services.persist();
+      }
+      const failures = services.getFailureCount(requestedActivityId);
+      if (failures >= services.retryLimit) {
+        const message = error instanceof Error ? error.message : "";
+        services.renderActivityError(new Error(
+          (message || "The activity could not be loaded.") +
+          ` This activity failed to prepare ${failures} times. No question slot was consumed; end the session to preserve the remaining queue.`
+        ), null);
+      } else {
+        services.renderActivityError(error, null);
+      }
+    }
+    return { success: false, reason: "activity_preparation_failed", error };
+  }
+}

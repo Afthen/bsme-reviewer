@@ -15,7 +15,7 @@ import { formatStudySessionTime } from "./src/core/study_session_format.js";
 import { StudySessionTimer } from "./src/core/study_session_timer.js";
 import { renderUnitConversionStudyActivity } from "./src/ui/study_unit_conversion_activity.js";
 import { renderMcqStudyActivity } from "./src/ui/study_mcq_activity.js";
-import { coordinateStudyActivity } from "./src/ui/study_activity_coordinator.js";
+import { coordinateStudyActivity, renderStudyActivityWithRecovery } from "./src/ui/study_activity_coordinator.js";
 import { prepareStudyProblemActivity, updateStudyProblemContinueButton, renderCurrentProblemView } from "./src/ui/study_problem_activity.js";
 import { launchStudySession } from "./src/core/study_session_launcher.js";
 import { completeStudyActivityLifecycle, finishStudySessionEarly, expireStudyTestSession } from "./src/core/study_session_completion.js";
@@ -462,31 +462,21 @@ function updateProblemContinueButton() {
 }
 
 async function renderCurrentStudyActivity() {
-  const requestedActivityId = getCurrentStudyActivity(studyState)?.activityId;
-  try {
-    return await renderCurrentStudyActivityUnsafe();
-  } catch (error) {
-    // Async preparation can fail after a previous activity has already
-    // advanced. Only surface the failure if this queue item is still current;
-    // failed preparation never consumes its question slot.
-    if (requestedActivityId && studyState?.status === "active" &&
-        getCurrentStudyActivity(studyState)?.activityId === requestedActivityId) {
-      const failure = recordStudyPreparationFailure(studyState, requestedActivityId);
-      if (failure.success) {
-        studyState = failure.state;
-        persistStudyState();
-      }
-      const failures = studyState.preparationFailures?.[requestedActivityId] || 0;
-      if (failures >= STUDY_ACTIVITY_PREPARATION_RETRY_LIMIT) {
-        renderStudyActivityError(new Error(
-          `${error?.message || "The activity could not be loaded."} This activity failed to prepare ${failures} times. No question slot was consumed; end the session to preserve the remaining queue.`
-        ), null);
-      } else {
-        renderStudyActivityError(error);
-      }
-    }
-    return { success: false, reason: "activity_preparation_failed", error };
-  }
+  return renderStudyActivityWithRecovery({
+    getCurrentActivityId: () => getCurrentStudyActivity(studyState)?.activityId ?? null,
+    isCurrentActiveActivity: activityId => Boolean(
+      studyState?.status === "active" &&
+      getCurrentStudyActivity(studyState)?.activityId === activityId
+    ),
+    recordPreparationFailure: activityId =>
+      recordStudyPreparationFailure(studyState, activityId),
+    getFailureCount: activityId => studyState?.preparationFailures?.[activityId] || 0,
+    setState: state => { studyState = state; },
+    persist: persistStudyState,
+    renderActivityError: renderStudyActivityError,
+    renderUnsafe: renderCurrentStudyActivityUnsafe,
+    retryLimit: STUDY_ACTIVITY_PREPARATION_RETRY_LIMIT
+  });
 }
 
 async function renderCurrentStudyActivityUnsafe() {

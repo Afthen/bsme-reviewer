@@ -88,3 +88,62 @@ test("problem preparation can become stale without rendering or marking a later 
   await coordinateStudyActivity(activity, h.services);
   assert.deepEqual(h.calls.map(call => call[0]), ["current", "reset", "bar"]);
 });
+
+test("activity recovery ignores failures from a stale queue item", async () => {
+  const { renderStudyActivityWithRecovery } = await import("../src/ui/study_activity_coordinator.js");
+  const calls = [];
+  const error = new Error("late network response");
+  const result = await renderStudyActivityWithRecovery({
+    getCurrentActivityId: () => "activity-old",
+    isCurrentActiveActivity: () => false,
+    recordPreparationFailure: () => { calls.push("record"); return { success: false, reason: "stale" }; },
+    getFailureCount: () => 0,
+    setState: () => calls.push("state"),
+    persist: () => calls.push("persist"),
+    renderActivityError: () => calls.push("error"),
+    renderUnsafe: async () => { throw error; },
+    retryLimit: 3
+  });
+  assert.equal(result.error, error);
+  assert.deepEqual(calls, []);
+});
+
+test("activity recovery checkpoints current failures and offers retry before the limit", async () => {
+  const { renderStudyActivityWithRecovery } = await import("../src/ui/study_activity_coordinator.js");
+  const calls = [];
+  const error = new Error("temporary preparation failure");
+  const result = await renderStudyActivityWithRecovery({
+    getCurrentActivityId: () => "activity-current",
+    isCurrentActiveActivity: () => true,
+    recordPreparationFailure: id => { calls.push(["record", id]); return { success: true, state: { version: 2 } }; },
+    getFailureCount: () => 1,
+    setState: state => calls.push(["state", state]),
+    persist: () => calls.push(["persist"]),
+    renderActivityError: (value, retry) => calls.push(["error", value, retry]),
+    renderUnsafe: async () => { throw error; },
+    retryLimit: 3
+  });
+  assert.equal(result.reason, "activity_preparation_failed");
+  assert.deepEqual(calls.map(call => call[0]), ["record", "state", "persist", "error"]);
+  assert.equal(calls[3][1], error);
+  assert.equal(calls[3][2], null);
+});
+
+test("activity recovery stops offering retries at the configured limit without consuming work", async () => {
+  const { renderStudyActivityWithRecovery } = await import("../src/ui/study_activity_coordinator.js");
+  const calls = [];
+  await renderStudyActivityWithRecovery({
+    getCurrentActivityId: () => "activity-current",
+    isCurrentActiveActivity: () => true,
+    recordPreparationFailure: () => ({ success: false, reason: "retry_limit_reached" }),
+    getFailureCount: () => 3,
+    setState: () => calls.push("state"),
+    persist: () => calls.push("persist"),
+    renderActivityError: (error, retry) => calls.push(["error", error.message, retry]),
+    renderUnsafe: async () => { throw new Error("offline"); },
+    retryLimit: 3
+  });
+  assert.equal(calls.length, 1);
+  assert.match(calls[0][1], /No question slot was consumed/);
+  assert.equal(calls[0][2], null);
+});
