@@ -34,6 +34,7 @@
     "src/ui/topic_reference_view.ts",
     "src/ui/equation_derivation_view.ts",
     "src/ui/equation_selection_view.ts",
+    "src/ui/theme_controller.ts",
     "tests/types/math-typesetting.contract.ts",
     "src/ui/mastery_colors.ts",
     "tests/types/mastery-colors.contract.ts",
