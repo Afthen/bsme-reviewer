@@ -157,6 +157,26 @@ function evaluateMonomialOracle(model, changes) {
     }
     return result;
 }
+function isValidSelectionResponse(question, response) {
+    if (!Array.isArray(response.options) || response.options.length < 2 || response.options.length > 8)
+        return false;
+    const ids = response.options.map(option => option.id);
+    if (new Set(ids).size !== ids.length || new Set(response.options.map(option => option.label)).size !== ids.length)
+        return false;
+    if (!nonEmpty(response.correctOptionId) || !ids.includes(response.correctOptionId))
+        return false;
+    return response.options.every(option => {
+        if (!nonEmpty(option.id) || !nonEmpty(option.label) || !nonEmpty(option.evidenceId) ||
+            option.provenance.length === 0)
+            return false;
+        if (response.purpose === "governing-equation")
+            return question.knowledge.relationIds.includes(option.evidenceId);
+        if (response.purpose === "constraint")
+            return question.knowledge.constraintIds.includes(option.evidenceId);
+        return question.premise.assumptions.includes(option.evidenceId) ||
+            (question.reasoning.kind === "scenario" && question.reasoning.assumptionIds.includes(option.evidenceId));
+    });
+}
 function isValidQuestion(question, request) {
     const validOracle = question.solution.independentlyValidated === true;
     const validSolution = question.solution.steps.length > 0 &&
@@ -209,13 +229,21 @@ function isValidQuestion(question, request) {
         return question.kind === "structured-multi-step" &&
             response.fields.length >= 2 &&
             new Set(fieldIds).size === fieldIds.length &&
-            response.fields.every(field => nonEmpty(field.id) && nonEmpty(field.label) &&
-                question.knowledge.quantityIds.includes(field.response.targetQuantityId) &&
-                (field.response.kind === "numeric"
+            response.fields.every(field => {
+                if (!nonEmpty(field.id) || !nonEmpty(field.label))
+                    return false;
+                if (field.response.kind === "selection") {
+                    return isValidSelectionResponse(question, field.response);
+                }
+                if (!question.knowledge.quantityIds.includes(field.response.targetQuantityId))
+                    return false;
+                return field.response.kind === "numeric"
                     ? Number.isFinite(field.response.expectedValue) && nonEmpty(field.response.unit) &&
                         Number.isFinite(field.response.absoluteTolerance) && field.response.absoluteTolerance >= 0 &&
                         Number.isFinite(field.response.relativeTolerance) && field.response.relativeTolerance >= 0
-                    : nonEmpty(field.response.canonicalExpression)));
+                    : nonEmpty(field.response.canonicalExpression) &&
+                        field.response.equivalentForms.every(nonEmpty);
+            });
     }
     return false;
 }

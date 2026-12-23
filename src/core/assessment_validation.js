@@ -57,6 +57,25 @@ function evaluateSymbolic(spec, expression) {
     }
     return responseResult("unsupported", null, null, "This expression is not an accepted form; algebraic equivalence is not auto-graded without a symbolic proof.");
 }
+function evaluateSelection(spec, optionId) {
+    if (!Array.isArray(spec.options) || spec.options.length < 2 || spec.options.length > 8 ||
+        !["governing-equation", "assumption", "constraint"].includes(spec.purpose)) {
+        return responseResult("unsupported", null, null, "The question has an invalid evidence-backed selection contract.");
+    }
+    const ids = spec.options.map(option => option?.id);
+    const labels = spec.options.map(option => option?.label);
+    if (new Set(ids).size !== ids.length || new Set(labels).size !== labels.length ||
+        spec.options.some(option => !nonEmpty(option?.id) || !nonEmpty(option?.label) ||
+            !nonEmpty(option?.evidenceId) || !Array.isArray(option?.provenance) || option.provenance.length === 0) ||
+        !nonEmpty(spec.correctOptionId) || !spec.options.some(option => option.id === spec.correctOptionId)) {
+        return responseResult("unsupported", null, null, "The question has an invalid evidence-backed selection contract.");
+    }
+    if (!nonEmpty(optionId) || !spec.options.some(option => option.id === optionId)) {
+        return responseResult("invalid", null, null, "Select one of the available evidence-backed options.");
+    }
+    const correct = optionId === spec.correctOptionId;
+    return responseResult(correct ? "correct" : "incorrect", correct, correct ? 1 : 0, correct ? "Correct engineering decision." : "Revisit the stated conditions and the evidence attached to the selected option.");
+}
 function evaluateStructured(spec, submission) {
     if (spec.fields.length === 0) {
         return responseResult("unsupported", null, null, "The structured question has no response fields.");
@@ -89,7 +108,9 @@ function evaluateStructured(spec, submission) {
         }
         const evaluated = raw.kind === "numeric"
             ? evaluateNumeric(field.response, raw.value, raw.unit)
-            : evaluateSymbolic(field.response, raw.expression);
+            : raw.kind === "symbolic"
+                ? evaluateSymbolic(field.response, raw.expression)
+                : evaluateSelection(field.response, raw.optionId);
         fieldResults.push(Object.freeze({
             fieldId: field.id,
             status: evaluated.status === "correct" || evaluated.status === "incorrect" ||

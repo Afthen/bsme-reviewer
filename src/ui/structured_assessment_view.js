@@ -177,13 +177,33 @@ export function renderStructuredAssessmentView(view, question) {
             inputs.append(valueInput, unitInput);
             fieldset.append(inputs);
         }
-        else {
+        else if (field.response.kind === "symbolic") {
             valueInput.type = "text";
             valueInput.placeholder = field.response.canonicalExpression;
             valueInput.setAttribute("aria-label", field.label);
             if (saved?.kind === "symbolic")
                 valueInput.value = saved.expression;
             fieldset.append(valueInput);
+        }
+        else {
+            const select = element("select", "structured-assessment-selection");
+            select.id = "assessment-" + field.id;
+            select.required = true;
+            select.setAttribute("aria-label", field.label);
+            const placeholder = element("option", undefined, "Choose an option");
+            placeholder.value = "";
+            select.append(placeholder);
+            for (const option of field.response.options) {
+                const item = element("option", undefined, option.label);
+                item.value = option.id;
+                select.append(item);
+            }
+            if (saved?.kind === "selection")
+                select.value = saved.optionId;
+            controls.push({ fieldId: field.id, valueInput: select });
+            fieldset.append(select);
+            form.append(fieldset);
+            continue;
         }
         controls.push({
             fieldId: field.id,
@@ -215,8 +235,11 @@ export function renderStructuredAssessmentView(view, question) {
                     ...(unit.length > 0 ? { unit } : {})
                 };
             }
-            else {
+            else if (field.response.kind === "symbolic") {
                 fields[field.id] = { kind: "symbolic", expression: control.valueInput.value };
+            }
+            else {
+                fields[field.id] = { kind: "selection", optionId: control.valueInput.value };
             }
         }
         const submission = { kind: "structured", fields };
