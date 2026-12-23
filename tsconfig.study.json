@@ -10,7 +10,7 @@
     "src/core/study_commands.ts",
     "src/core/study_session.ts",
     "src/core/study_preferences.ts",
-    "src/ui/octicons.d.ts",
+    "src/ui/octicons.ts",
     "src/ui/study_activity_selector.ts",
     "src/ui/study_launcher_view.ts",
     "src/ui/study_topic_tags.ts",
