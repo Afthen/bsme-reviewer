@@ -17,6 +17,7 @@ import { renderUnitConversionStudyActivity } from "./src/ui/study_unit_conversio
 import { renderMcqStudyActivity } from "./src/ui/study_mcq_activity.js";
 import { prepareStudyProblemActivity } from "./src/ui/study_problem_activity.js";
 import { launchStudySession } from "./src/core/study_session_launcher.js";
+import { completeStudyActivityLifecycle, finishStudySessionEarly } from "./src/core/study_session_completion.js";
 import { SELECTED_TOPICS_KEY, SELECTED_MCQS_KEY, loadSelectedTopicIds, loadSelectedMcqIds } from "./src/core/selection_storage.js";
 import { getStudyProblemSessionStorageKeys, listStudyProblemSessionStorageKeys } from "./src/core/study_problem_session_storage.js";
 import {
@@ -446,45 +447,24 @@ function skipCurrentStudyActivity(activityId) {
   return studyCommands.dispatch("complete", { activityId, status: "skipped", details });
 }
 
+const studySessionCompletionServices = {
+  getState: () => studyState,
+  setState: state => { studyState = state; },
+  setCurrentActivity: activity => { studyCurrentActivity = activity; },
+  cancelMcq: cancelMcqStudyActivity,
+  stopTimer: stopStudySessionTimer,
+  clearProblemSessions: clearStudyProblemSessions,
+  persist: persistStudyState,
+  renderSummary: renderStudySummary,
+  renderNextActivity: renderCurrentStudyActivity
+};
+
 function completeCurrentStudyActivity(status = "completed", details = {}, activityId) {
-  const current = getCurrentStudyActivity(studyState);
-  if (!current || current.activityId !== activityId) return { success: false, reason: "activity_mismatch" };
-  if (current.type === "mcq") cancelMcqStudyActivity();
-  const outcomeDetails = status === "skipped" && studyState.currentActivityState
-    ? { ...details, partialState: studyState.currentActivityState }
-    : details;
-  const transition = completeStudyActivity(studyState, {
-    ...outcomeDetails,
-    activityId: current.activityId,
-    type: current.type,
-    status
-  });
-  if (!transition.success) return transition;
-  studyState = transition.state;
-  studyCurrentActivity = null;
-  if (studyState.status === "ended") {
-    stopStudySessionTimer();
-    clearStudyProblemSessions(studyState);
-  }
-  persistStudyState();
-  if (studyState.status === "ended") renderStudySummary();
-  else renderCurrentStudyActivity();
-  return transition;
+  return completeStudyActivityLifecycle(status, details, activityId, studySessionCompletionServices);
 }
 
 function endStudySessionEarly() {
-  if (!studyState) return { success: false, reason: "session_unavailable" };
-  stopStudySessionTimer();
-  if (getCurrentStudyActivity(studyState)?.type === "mcq") cancelMcqStudyActivity();
-  const transition = finishStudySession(studyState);
-  if (!transition.success) return transition;
-  studyState = transition.state;
-  studyCurrentActivity = null;
-  // Keep the active problem snapshot available alongside the ended session's
-  // partial checkpoint. A subsequent new session clears archived Study keys.
-  persistStudyState();
-  renderStudySummary();
-  return transition;
+  return finishStudySessionEarly(studySessionCompletionServices);
 }
 
 function renderStudySummary() {
