@@ -132,6 +132,15 @@ The typed fact layer now covers the Plane and Solid Geometry and Analytic Geomet
 - Provenance: Euclid's *Elements*, OpenStax *Prealgebra 2e* section 9.6, and OpenStax *Precalculus 2e*.
 - These models are knowledge-backed but not yet assessment-backed; deterministic geometry question generation and independent numerical oracles remain open.
 
+### MESL Differential Equations knowledge status
+
+Differential Equations now has 15 scoped canonical models covering separable and first-order linear forms, exponential growth/decay, Newton cooling, integrating factors, second-order homogeneous/nonhomogeneous equations, characteristic equations/discriminants/root relations, and undamped/damped/forced spring-mass models with distinct/repeated-root solution forms.
+
+- The module contains **66 quantity occurrences, 15 parsed relations, and 10 machine-readable domain constraints**. Sources: OpenStax *Calculus Volume 2* §§4.3 and 4.5, and *Calculus Volume 3* §§7.1 and 7.2.
+- Variables and coefficients are normalized dimensionless quantities; the module explicitly does not claim SI-ready ODEs. Dimensional physical models and independently validated solution oracles remain a separate next step.
+- Strict build/output inventory and regression cover parsed relations, provenance, constraints, unit semantics, and discovery diagnostics.
+- This is initial knowledge coverage, not complete coverage of higher-order systems, Laplace transforms, series solutions, numerical ODE solvers, or assessed engineering applications.
+
 ### MESL Integral Calculus knowledge status
 
 Integral Calculus now has 17 scoped canonical models covering power and constant antiderivatives, constant-multiple and sum rules, both parts of the Fundamental Theorem of Calculus, definite-integral reversal/additivity/zero-width properties, average value, integration by parts, area between curves, volume by slicing and disks, variable-force work, arc length, and a linear-force trapezoidal rule.

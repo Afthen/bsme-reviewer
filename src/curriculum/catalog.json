@@ -1614,16 +1614,20 @@
               "id": "first-order-odes",
               "title": "First-order differential equations",
               "topics": [
-                "Separable and first-order linear equations",
-                "Exact equations, integrating factors, and initial-value problems"
+                "Separable first-order differential equations",
+                "First-order linear equations and integrating factors",
+                "Initial-value problems and exponential growth/decay",
+                "Newton's law of cooling and first-order engineering models"
               ],
               "learningOutcomes": [
-                "Classify and solve first-order ODEs",
-                "Apply initial conditions and check units/physical meaning"
+                "Classify first-order differential equations by structure",
+                "Solve separable and first-order linear equations under stated conditions",
+                "Interpret first-order models of growth, decay, and thermal response"
               ],
               "assessmentPatterns": [
-                "Equation-classification MCQ",
-                "Initial-value numerical response"
+                "ODE classification MCQ",
+                "First-order solution-form MCQ",
+                "Exponential growth/decay numerical problem"
               ],
               "referenceIds": [
                 "openstax-calculus-volume-2"
@@ -1633,16 +1637,19 @@
               "id": "higher-order-systems",
               "title": "Higher-order equations and systems",
               "topics": [
-                "Constant-coefficient homogeneous/nonhomogeneous ODEs",
-                "Coupled systems, Laplace transforms, and transient response"
+                "Second-order homogeneous and nonhomogeneous linear equations",
+                "Characteristic equations and root classification",
+                "Undamped, damped, and forced spring-mass vibration models"
               ],
               "learningOutcomes": [
-                "Choose a method consistent with forcing and initial conditions",
-                "Interpret characteristic roots and mechanical response"
+                "Construct characteristic equations for constant-coefficient ODEs",
+                "Select the general-solution form from characteristic-root structure",
+                "Interpret normalized vibration models and their damping/forcing terms"
               ],
               "assessmentPatterns": [
-                "Method-selection MCQ",
-                "Vibration scenario"
+                "Characteristic-root conceptual MCQ",
+                "Second-order solution-form MCQ",
+                "Spring-mass vibration structured numerical problem with independent oracle"
               ],
               "referenceIds": [
                 "openstax-calculus-volume-3"
