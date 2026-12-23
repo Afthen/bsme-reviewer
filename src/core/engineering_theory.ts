@@ -314,8 +314,24 @@ function compareText(left: string, right: string): number {
   return left < right ? -1 : left > right ? 1 : 0;
 }
 
+const GRAPHEME_SEGMENTER = new Intl.Segmenter("en-US", { granularity: "grapheme" });
+const WORD_SEGMENTER = new Intl.Segmenter("en-US", { granularity: "word" });
+
 function normalizeText(value: string): string {
-  return value.normalize("NFKC").trim().toLocaleLowerCase("en-US").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  const source = value.normalize("NFKC").trim().toLocaleLowerCase("en-US");
+  let normalized = "";
+  let separatorPending = false;
+  for (const { segment } of GRAPHEME_SEGMENTER.segment(source)) {
+    const wordSegment = [...WORD_SEGMENTER.segment(segment)][0];
+    if (wordSegment?.isWordLike) {
+      if (separatorPending && normalized.length > 0) normalized += " ";
+      normalized += segment;
+      separatorPending = false;
+    } else if (normalized.length > 0) {
+      separatorPending = true;
+    }
+  }
+  return normalized;
 }
 
 function normalizeProvenance(

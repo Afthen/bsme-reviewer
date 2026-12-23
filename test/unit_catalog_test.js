@@ -727,6 +727,16 @@ test("answer grading rejects alternate registered frames across physical dimensi
 test("answer input accepts explicit compound units without leaking the matched unit", () => {
   assert.deepEqual(parseAnswerInput("7,000 gr/lbm"), { value: 7000, unit: "gr/lbm" });
   assert.deepEqual(parseAnswerInput("1 000 N"), { value: 1000, unit: "N" });
+  assert.deepEqual(parseAnswerInput("P = 1,234.5 N"), { value: 1234.5, unit: "N", variable: "P" });
+  assert.deepEqual(parseAnswerInput("x: -2.5e3 kPa"), { value: -2500, unit: "kPa", variable: "x" });
+  assert.deepEqual(parseAnswerInput(".5 m"), { value: 0.5, unit: "m" });
+  assert.deepEqual(parseAnswerInput("1 000 000 kg"), { value: 1000000, unit: "kg" });
+  assert.equal(parseAnswerInput("1,00 N"), null);
+  assert.equal(parseAnswerInput("1 00 N"), null);
+  assert.equal(parseAnswerInput("1,234 567 N"), null);
+  assert.equal(parseAnswerInput("1e N"), null);
+  assert.equal(parseAnswerInput("NaN N"), null);
+  assert.equal(parseAnswerInput(""), null);
   assert.equal(classifyAnswer(7000, 1, 1e-6, "kg/kg", null, "gr/lbm"), "incorrect");
   assert.equal(classifyAnswer(7000, 1, 1e-6, "kg/kg", null), "incorrect");
   assert.equal(classifyAnswer(1000, 1000, 1e-6, "N", DIMENSIONS.FORCE, "N"), "correct");

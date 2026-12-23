@@ -13,22 +13,26 @@ function findDuplicates(values) {
 
 /** Discover every test-convention file, including helper suites. */
 export function discoverTestFiles(rootDir) {
-  const testRoot = path.join(rootDir, "test");
+  const testRoots = ["test", "tests/agent-workspace"];
   const discovered = [];
   function walk(directory) {
     for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
       const absolutePath = path.join(directory, entry.name);
       if (entry.isDirectory()) {
         walk(absolutePath);
-      } else if (entry.isFile() && /_test\.js$/.test(entry.name)) {
+      } else if (entry.isFile() && /(?:_test|\.test)\.js$/.test(entry.name)) {
         discovered.push(path.relative(rootDir, absolutePath).split(path.sep).join("/"));
       }
     }
   }
-  if (!fs.existsSync(testRoot) || !fs.statSync(testRoot).isDirectory()) {
-    throw new Error(`Test inventory root is missing: ${testRoot}`);
+  for (const relativeRoot of testRoots) {
+    const testRoot = path.join(rootDir, relativeRoot);
+    if (!fs.existsSync(testRoot) || !fs.statSync(testRoot).isDirectory()) {
+      if (relativeRoot === "test") throw new Error(`Test inventory root is missing: ${testRoot}`);
+      continue;
+    }
+    walk(testRoot);
   }
-  walk(testRoot);
   return discovered.sort();
 }
 

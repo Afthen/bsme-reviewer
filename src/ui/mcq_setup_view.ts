@@ -1,50 +1,40 @@
 import { createOcticon } from "./octicons.js";
+import { secondsToDigitBuffer, formatDigitBuffer, digitBufferToSeconds, formatTimeTrimmed, type McqTimerMode } from "./mcq_timer.js";
 
-/**
- * MCQ setup screen: mode selection, batch sizing, and standalone Exam timer configuration.
- *
- * This renderer owns setup DOM and input mechanics. MCQ session selection,
- * question-bank statistics, and transition decisions are supplied as data or
- * callbacks by mcq_view.js.
- */
-import {
-  secondsToDigitBuffer,
-  formatDigitBuffer,
-  digitBufferToSeconds,
-  formatTimeTrimmed
-} from "./mcq_timer.js";
-
-export type McqMode = "study" | "exam";
-
-export interface McqSetupSet {
-  id: string;
-  title: string;
+interface McqSet {
+  readonly id: string;
+  readonly title: string;
 }
 
 export interface McqBatchCountContext {
-  mode: McqMode;
-  sets: readonly McqSetupSet[];
-  totalAvailable: number;
-  studyBatchSize: number;
-  getSetMax: (set: McqSetupSet) => number;
-  getSetCount: (id: string) => number;
-  getBatchSteps: (max: number) => readonly number[];
-  setStudyBatchSize: (value: number) => void;
-  setSetCount: (id: string, value: number) => void;
+  readonly mode: McqTimerMode;
+  readonly sets: readonly McqSet[];
+  readonly totalAvailable: number;
+  readonly studyBatchSize: number;
+  getSetMax(set: McqSet): number;
+  getSetCount(setId: string): number;
+  getBatchSteps(max: number): readonly number[];
+  setStudyBatchSize(value: number): void;
+  setSetCount(setId: string, value: number): void;
 }
 
 export interface McqSetupContext extends McqBatchCountContext {
-  totalSeen: number;
-  averageMasteryPercent: number;
-  unseen: number;
-  getSelectedQuestionCount: () => number;
-  getTimerSeconds: (mode: McqMode) => number;
-  setTimerSeconds: (mode: McqMode, value: number) => void;
-  onModeChange?: (mode: McqMode) => void;
+  readonly totalSeen: number;
+  readonly averageMasteryPercent: number;
+  readonly unseen: number;
+  getSelectedQuestionCount(): number;
+  getTimerSeconds(mode: McqTimerMode): number;
+  setTimerSeconds(mode: McqTimerMode, value: number): void;
+  onModeChange?: (mode: McqTimerMode) => void;
   onStart?: () => void;
 }
 
-function buildPillGroup(max: number, currentValue: number, onSelect: (step: number) => void, getBatchSteps: (max: number) => readonly number[]): HTMLDivElement {
+function buildPillGroup(
+  max: number,
+  currentValue: number,
+  onSelect: (value: number) => void,
+  getBatchSteps: (max: number) => readonly number[]
+): HTMLDivElement {
   const group = document.createElement("div");
   group.className = "mcq-pill-group";
   for (const step of getBatchSteps(max)) {
@@ -62,14 +52,13 @@ function buildPillGroup(max: number, currentValue: number, onSelect: (step: numb
   return group;
 }
 
-export function renderMcqBatchCountSection(context: McqBatchCountContext, onAnyChange: () => void = () => {}): HTMLDivElement {
-  const {
-    mode, sets, totalAvailable, studyBatchSize, getSetMax, getSetCount,
-    getBatchSteps, setStudyBatchSize, setSetCount
-  } = context;
+export function renderMcqBatchCountSection(
+  context: McqBatchCountContext,
+  onAnyChange: () => void = () => {}
+): HTMLDivElement {
+  const { mode, sets, totalAvailable, studyBatchSize, getSetMax, getSetCount, getBatchSteps, setStudyBatchSize, setSetCount } = context;
   const wrap = document.createElement("div");
   wrap.className = "mcq-pill-rows";
-
   if (mode === "study") {
     const row = document.createElement("div");
     row.className = "mcq-set-pill-row";
@@ -85,7 +74,6 @@ export function renderMcqBatchCountSection(context: McqBatchCountContext, onAnyC
     wrap.appendChild(row);
     return wrap;
   }
-
   for (const set of sets) {
     const max = getSetMax(set);
     const row = document.createElement("div");
@@ -104,16 +92,19 @@ export function renderMcqBatchCountSection(context: McqBatchCountContext, onAnyC
   return wrap;
 }
 
-function createTimerInputBlock(mode: McqMode, getTimerSeconds: (mode: McqMode) => number, setTimerSeconds: (mode: McqMode, value: number) => void, labelOverride: string | null = null): HTMLDivElement {
+function createTimerInputBlock(
+  mode: McqTimerMode,
+  getTimerSeconds: (mode: McqTimerMode) => number,
+  setTimerSeconds: (mode: McqTimerMode, value: number) => void,
+  labelOverride: string | null = null
+): HTMLDivElement {
   const wrap = document.createElement("div");
   wrap.className = "mcq-timer-field-wrap";
-
-  const getSeconds = () => getTimerSeconds(mode);
+  const getSeconds = (): number => getTimerSeconds(mode);
   const setSeconds = (value: number): void => {
     const maximum = mode === "study" ? 5999 : 359999;
     setTimerSeconds(mode, Math.max(0, Math.min(maximum, value)));
   };
-
   let digitBuffer = secondsToDigitBuffer(getSeconds(), mode);
   let isFocused = false;
   const input = document.createElement("input");
@@ -122,11 +113,9 @@ function createTimerInputBlock(mode: McqMode, getTimerSeconds: (mode: McqMode) =
   input.className = `mcq-timer-input ${getSeconds() === 0 ? "is-off" : ""}`;
   input.value = formatTimeTrimmed(getSeconds());
   input.setAttribute("aria-label", labelOverride || (mode === "study" ? "Timer per question" : "Total exam timer"));
-
   const sublabel = document.createElement("span");
   sublabel.className = "mcq-timer-sublabel";
   sublabel.textContent = mode === "study" ? "per question" : "total";
-
   input.addEventListener("focus", () => {
     isFocused = true;
     digitBuffer = secondsToDigitBuffer(getSeconds(), mode);
@@ -137,8 +126,7 @@ function createTimerInputBlock(mode: McqMode, getTimerSeconds: (mode: McqMode) =
       input.setSelectionRange(length, length);
     });
   });
-
-  input.addEventListener("keydown", event => {
+  input.addEventListener("keydown", (event: KeyboardEvent) => {
     if (!isFocused || event.metaKey || event.ctrlKey || event.altKey) return;
     if (/^[0-9]$/.test(event.key)) {
       event.preventDefault();
@@ -155,7 +143,6 @@ function createTimerInputBlock(mode: McqMode, getTimerSeconds: (mode: McqMode) =
       event.preventDefault();
     }
   });
-
   input.addEventListener("blur", () => {
     isFocused = false;
     setSeconds(digitBufferToSeconds(digitBuffer, mode));
@@ -163,23 +150,15 @@ function createTimerInputBlock(mode: McqMode, getTimerSeconds: (mode: McqMode) =
     input.value = formatTimeTrimmed(saved);
     input.classList.toggle("is-off", saved === 0);
   });
-
   wrap.append(input, sublabel);
   return wrap;
 }
 
 export function renderMcqSetupView(stage: HTMLElement, context: McqSetupContext): void {
-  const {
-    mode, sets, totalAvailable, totalSeen, averageMasteryPercent, unseen,
-    getSelectedQuestionCount, getBatchSteps, getSetMax, studyBatchSize,
-    getSetCount, setStudyBatchSize, setSetCount, getTimerSeconds,
-    setTimerSeconds, onModeChange, onStart
-  } = context;
+  const { mode, sets, totalAvailable, averageMasteryPercent, unseen, getSelectedQuestionCount, getBatchSteps, getSetMax, studyBatchSize, getSetCount, setStudyBatchSize, setSetCount, getTimerSeconds, setTimerSeconds, onModeChange, onStart } = context;
   stage.innerHTML = "";
-
   const card = document.createElement("div");
   card.className = "mcq-setup-card";
-
   const header = document.createElement("header");
   header.className = "mcq-setup-header primer-page-header";
   const breadcrumbs = document.createElement("nav");
@@ -205,7 +184,6 @@ export function renderMcqSetupView(stage: HTMLElement, context: McqSetupContext)
   subtitle.textContent = `${sets.length} set${sets.length === 1 ? "" : "s"} selected · ${totalAvailable} questions (${unseen} unseen · ${averageMasteryPercent}% mastery)`;
   header.append(title, subtitle);
   card.appendChild(header);
-
   const modeSection = document.createElement("div");
   modeSection.className = "mcq-setup-section";
   const modeLabel = document.createElement("div");
@@ -226,17 +204,9 @@ export function renderMcqSetupView(stage: HTMLElement, context: McqSetupContext)
     next?.focus();
     next?.click();
   });
-  const modes: Array<{ id: McqMode; title: string; desc: string }> = [
-    {
-      id: "study",
-      title: "Study Mode",
-      desc: "One question at a time with instant feedback, mastery status, and keyboard shortcuts."
-    },
-    {
-      id: "exam",
-      title: "Exam Mode",
-      desc: "Scrollable full sheet with clean letter choices. Grade all answers at the end."
-    }
+  const modes: readonly { id: McqTimerMode; title: string; desc: string }[] = [
+    { id: "study", title: "Study Mode", desc: "One question at a time with instant feedback, mastery status, and keyboard shortcuts." },
+    { id: "exam", title: "Exam Mode", desc: "Scrollable full sheet with clean letter choices. Grade all answers at the end." }
   ];
   modes.forEach(option => {
     const button = document.createElement("button");
@@ -256,7 +226,6 @@ export function renderMcqSetupView(stage: HTMLElement, context: McqSetupContext)
   });
   modeSection.append(modeLabel, modeGrid);
   card.appendChild(modeSection);
-
   const countSection = document.createElement("div");
   countSection.className = "mcq-setup-section";
   const countHeader = document.createElement("div");
@@ -273,7 +242,6 @@ export function renderMcqSetupView(stage: HTMLElement, context: McqSetupContext)
     totalBadge.textContent = `Total: ${getSelectedQuestionCount()}`;
   }));
   card.appendChild(countSection);
-
   const bottomRow = document.createElement("div");
   bottomRow.className = "mcq-setup-bottom";
   const timerWrap = document.createElement("div");
@@ -292,14 +260,12 @@ export function renderMcqSetupView(stage: HTMLElement, context: McqSetupContext)
   stage.appendChild(card);
 }
 
-export function renderMcqLauncherTimerControl(mode: McqMode, seconds: number, onChange: (seconds: number) => void, labelOverride: string | null = null): HTMLDivElement {
-  if (!["study", "exam"].includes(mode)) {
-    throw new TypeError("MCQ launcher timer mode must be study or exam.");
-  }
-  return createTimerInputBlock(
-    mode,
-    () => seconds,
-    (_mode, value) => onChange(value),
-    labelOverride
-  );
+export function renderMcqLauncherTimerControl(
+  mode: McqTimerMode,
+  seconds: number,
+  onChange: (seconds: number) => void,
+  labelOverride: string | null = null
+): HTMLDivElement {
+  if (!["study", "exam"].includes(mode)) throw new TypeError("MCQ launcher timer mode must be study or exam.");
+  return createTimerInputBlock(mode, () => seconds, (_mode, value) => onChange(value), labelOverride);
 }

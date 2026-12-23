@@ -55,14 +55,52 @@ function deriveOutputPaths(sourcePaths) {
   });
 }
 
+function findFenceClose(body, start, fence) {
+  let candidate = body.indexOf(fence, start);
+  while (candidate !== -1) {
+    const lineStart = body.lastIndexOf("\n", candidate - 1) + 1;
+    const lineEnd = body.indexOf("\n", candidate + fence.length);
+    const before = body.slice(lineStart, candidate);
+    const after = body.slice(candidate + fence.length, lineEnd === -1 ? body.length : lineEnd);
+    if (before.trim() === "" && after.trim() === "") return candidate;
+    candidate = body.indexOf(fence, candidate + fence.length);
+  }
+  return -1;
+}
+
+function extractJsonFencePayload(body) {
+  const fence = String.fromCharCode(96).repeat(3);
+  let cursor = 0;
+  let payload = null;
+  while (true) {
+    const opening = body.indexOf(fence, cursor);
+    if (opening === -1) break;
+    const openingLineStart = body.lastIndexOf("\n", opening - 1) + 1;
+    if (body.slice(openingLineStart, opening).trim() !== "") {
+      cursor = opening + fence.length;
+      continue;
+    }
+    const infoEnd = body.indexOf("\n", opening + fence.length);
+    if (infoEnd === -1) break;
+    const language = body.slice(opening + fence.length, infoEnd).trim();
+    const closing = findFenceClose(body, infoEnd + 1, fence);
+    if (closing === -1) break;
+    if (language === "json") {
+      if (payload !== null) fail("Generated-output request must contain exactly one fenced JSON object.");
+      payload = body.slice(infoEnd + 1, closing).trim();
+    }
+    cursor = closing + fence.length;
+  }
+  return payload;
+}
+
 function parseGeneratedOutputRequest(body, trustedTasks) {
   if (typeof body !== "string" || !body.includes(REQUEST_MARKER)) fail("Missing generated-output request marker.");
-  const fence = String.fromCharCode(96).repeat(3);
-  const match = body.match(new RegExp(fence + "json\\s*([\\s\\S]*?)\\s*" + fence));
-  if (!match) fail("Generated-output request must contain a fenced JSON object.");
+  const payload = extractJsonFencePayload(body);
+  if (payload === null) fail("Generated-output request must contain a fenced JSON object.");
   let request;
   try {
-    request = JSON.parse(match[1]);
+    request = JSON.parse(payload);
   } catch (error) {
     fail("Generated-output request JSON is invalid: " + error.message);
   }

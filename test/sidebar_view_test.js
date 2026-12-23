@@ -167,6 +167,7 @@ test("responsive sidebar keeps hidden controls inert and contains the mobile mod
   class SidebarElement {
     constructor(id = "") {
       this.id = id;
+      this.nodeType = 1;
       this.listeners = new Map();
       this.classes = new Set();
       this.attributes = {};
@@ -224,6 +225,7 @@ test("responsive sidebar keeps hidden controls inert and contains the mobile mod
   const previousDocument = globalThis.document;
   const previousWindow = globalThis.window;
   const previousCustomEvent = globalThis.CustomEvent;
+  const previousHTMLElement = globalThis.HTMLElement;
   const header = new SidebarElement("header");
   const dialog = new SidebarElement("mastery-dialog");
   const overlay = new SidebarElement("sidebar-overlay");
@@ -265,6 +267,7 @@ test("responsive sidebar keeps hidden controls inert and contains the mobile mod
     for (const callback of windowListeners.get("resize") || []) callback();
   };
   globalThis.CustomEvent = class { constructor(type) { this.type = type; } };
+  globalThis.HTMLElement = SidebarElement;
 
   try {
     initSidebarView();
@@ -359,5 +362,7 @@ test("responsive sidebar keeps hidden controls inert and contains the mobile mod
     else globalThis.window = previousWindow;
     if (previousCustomEvent === undefined) delete globalThis.CustomEvent;
     else globalThis.CustomEvent = previousCustomEvent;
+    if (previousHTMLElement === undefined) delete globalThis.HTMLElement;
+    else globalThis.HTMLElement = previousHTMLElement;
   }
 });
