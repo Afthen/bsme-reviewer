@@ -156,6 +156,10 @@ export function renderStructuredAssessmentView(view, question) {
     const controls = [];
     for (const field of response.fields) {
         const fieldset = element("fieldset", "structured-assessment-field");
+        fieldset.dataset.fieldId = field.id;
+        if (field.response.kind === "numeric") {
+            fieldset.dataset.targetQuantityId = field.response.targetQuantityId;
+        }
         const legend = element("legend", undefined, field.label);
         fieldset.append(legend);
         const saved = savedFieldSubmission(previous, field.id);
