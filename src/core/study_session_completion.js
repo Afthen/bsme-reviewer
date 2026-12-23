@@ -53,7 +53,6 @@ export function finishStudySessionEarly(services) {
     services.renderSummary();
     return transition;
 }
-
 function isRecord(value) {
     return typeof value === "object" && value !== null && !Array.isArray(value);
 }
