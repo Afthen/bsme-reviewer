@@ -24,6 +24,6 @@ test("shaft-key schema retains torque, force, geometry and strength dimensions",
   assert.equal(SHAFT_KEYS_VARS_DB.T.dimension, DIMENSIONS.TORQUE);
   assert.equal(SHAFT_KEYS_VARS_DB.F_t.dimension, DIMENSIONS.FORCE);
   assert.equal(SHAFT_KEYS_VARS_DB.d_s.dimension, DIMENSIONS.LENGTH);
-  assert.equal(SHAFT_KEYS_VARS_DB.tau_key.dimension, DIMENSIONS.STRESS);
+  assert.equal(SHAFT_KEYS_VARS_DB.tau_k.dimension, DIMENSIONS.STRESS);
   assert.ok(Object.isFrozen(SHAFT_KEYS_VARS_DB));
 });

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "counts": {
-    "applicationJavaScript": 500,
+    "applicationJavaScript": 468,
     "typescriptFiles": 258,
     "runtimeTypeScriptImplementations": 196,
     "typeOnlySourceModules": 4,
