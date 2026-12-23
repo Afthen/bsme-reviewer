@@ -355,3 +355,29 @@ test("missing session state hides and clears a previously rendered session bar",
   assert.equal(root.hidden, true);
   assert.equal(root.children.length, 0);
 });
+
+
+test("expired test deadline remains visible as a zero-time state", t => {
+  installDom(t);
+  const root = new FakeElement();
+  const state = {
+    version: 1,
+    plan: {},
+    queue: [{ activityId: "activity-1", type: "problem" }],
+    cursor: 0,
+    currentActivityState: null,
+    presentedActivityId: "activity-1",
+    preparationFailures: {},
+    outcomes: [],
+    status: "active",
+    endReason: null,
+    testDeadlineAt: 0,
+    timedOutActivityId: null,
+    createdAt: 1,
+    updatedAt: 1,
+    pausedAt: null,
+    endedAt: null
+  };
+  renderStudySessionBar(root, state, { onSkip: () => {}, onEnd: () => {} });
+  assert.equal(root.children[1].textContent, "Time remaining: 00:00");
+});
