@@ -106,7 +106,7 @@ function setMathText(element: HTMLElement, formula: string, { displayMode = fals
 }
 
 function typeset(root: HTMLElement): void {
-  const mathWindow = typeof window === "undefined" ? null : window as MathWindow;
+  const mathWindow = typeof window === "undefined" ? null : window as unknown as MathWindow;
   if (mathWindow && typeof mathWindow.renderMathInElement === "function") {
     mathWindow.renderMathInElement(root, {
       delimiters: [{ left: "$", right: "$", display: false }],
@@ -177,7 +177,7 @@ function feedbackForAssessment(result: EquationSelectionAssessment, varsDb: Vari
     case "not_target_relevant":
       return `This equation can determine ${variableLabel(result.targetVar ?? "", varsDb)}, but that quantity does not contribute to the requested target.`;
     case "not_isolatable":
-      return `The equation cannot be rearranged to isolate ${variableLabel(result.targetVar, varsDb)}.`;
+      return `The equation cannot be rearranged to isolate ${variableLabel(result.targetVar ?? "", varsDb)}.`;
     case "equation_already_used":
       return "You have already used this equation in the current solution path.";
     default:
