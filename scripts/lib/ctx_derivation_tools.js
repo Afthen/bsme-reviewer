@@ -135,6 +135,71 @@ export async function handleDerive(arg, { remaining }) {
 // ============================================================================
 // 9. AUDIT-LATEX: KaTeX Formatting & Visual Invariant Linter
 // ============================================================================
+function isLatexDigit(character) {
+  return character !== und  const isRaw = arg.includes("\\\\") || arg.includes("{");
+  const lines = [];
+  const violations = isRaw ? auditLatexString(arg, "Raw String") : [];
+r(next)) {
+        let commandEnd = index + 2;
+        while (isLatexLetter(source[commandEnd])) commandEnd++;
+        const command = source.slice(index + 1, commandEnd);
+        if (command === "circ") {
+          violations.push(`[${label}] Forbidden \\circ; use native '°'`);
+        }
+        if (command === "text" && source[commandEnd] === "{" && isLatexWhitespace(source[commandEnd + 1])) {
+          violations.push(`[${label}] Leading space inside \\text{}`);
+        }
+        index = commandEnd;
+        continue;
+      }
+      // A backslash escapes the next TeX character, including percent.
+      index += next === undefined ? 1 : 2;
+      continue;
+    }
+
+    if (character === "%") {
+      violations.push(`[${label}] Raw '%' symbol; use \\text{\\%} or an escaped \\%`);
+      index++;
+      continue;
+    }
+
+    if (character === ",") {
+      let next = index + 1;
+      while (isLatexWhitespace(source[next])) next++;
+      if (source.slice(next, next + 6) === "\\text{") {
+        violations.push(`[${label}] Forbidden literal comma preceding unit`);
+      }
+      index++;
+      continue;
+    }
+
+    if (isLatexDigit(character) && !isLatexWordCharacter(source[index - 1])) {
+      const numberStart = index;
+      while (isLatexDigit(source[index])) index++;
+      const firstGroupLength = index - numberStart;
+      if (firstGroupLength >= 1 && firstGroupLength <= 3 && source[index] === ",") {
+        let cursor = index;
+        let groups = 0;
+        while (source[cursor] === ",") {
+          cursor++;
+          const groupStart = cursor;
+          while (isLatexDigit(source[cursor])) cursor++;
+          if (cursor - groupStart !== 3) break;
+          groups++;
+        }
+        if (groups > 0) {
+          violations.push(`[${label}] Bare unbracketed comma in number (use '{,}')`);
+          index = cursor;
+        }
+      }
+      continue;
+    }
+
+    index++;
+  }
+  return violations;
+}
+
 export async function handleAuditLatex(arg, { remaining }) {
   const isRaw = arg.includes("\\") || arg.includes("{");
   const lines = [];
