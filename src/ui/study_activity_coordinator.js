@@ -57,7 +57,6 @@ export async function coordinateStudyActivity(activity, services) {
         }
     }
 }
-
 /** Recover from preparation errors without charging stale work or consuming a queue slot. */
 export async function renderStudyActivityWithRecovery(services) {
     const requestedActivityId = services.getCurrentActivityId();

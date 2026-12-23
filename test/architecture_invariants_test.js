@@ -220,9 +220,10 @@ test("Study Modes toggle immediately and launch through one continuous session",
   assert.match(app, /current\.activityId !== activityId/);
   assert.match(activityCoordinator, /activityId: activity\.activityId/);
   // The typed session-bar behavior is covered by study_launcher_view_test.js; avoid coupling this architecture test to an inline callback.
-  assert.match(app, /recordStudyPreparationFailure\(studyState, requestedActivityId\)/);
+  assert.match(app, /recordStudyPreparationFailure\(studyState, activityId\)/);
+  assert.match(activityCoordinator, /services\.recordPreparationFailure\(requestedActivityId\)/);
   assert.match(app, /STUDY_ACTIVITY_PREPARATION_RETRY_LIMIT/);
-  assert.match(app, /No question slot was consumed; end the session/);
+  assert.match(activityCoordinator, /No question slot was consumed; end the session/);
   assert.match(read("../src/ui/mcq_view.js"), /dispatchMcqCommand\("answer"/);
   assert.match(read("../src/ui/mcq_view.js"), /dispatchMcqCommand\("submit"/);
   assert.match(read("../src/ui/mcq_view.js"), /dispatchStudyCommand\(command, payload\)/);
