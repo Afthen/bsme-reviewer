@@ -1274,6 +1274,7 @@ test("structured assessment replay values are normalized into canonical response
   const question = {
     id: "mixed-unit-structured-response",
     kind: "word-problem",
+    prompt: { stem: "A shaft carries transverse loading." },
     response: { kind: "numeric", targetQuantityId: "I" },
     solution: { steps: [
       { id: "span", relationId: "span", targetQuantityId: "a" },
