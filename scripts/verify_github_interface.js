@@ -249,7 +249,7 @@ async function assertPlatformStyles(page, viewport, label, errors) {
 }
 
 async function capture(viewport, scenario, theme = "light") {
-  const { context, page, errors } = await createPage(viewport, theme, scenario === "sidebar" ? ["problem"] : []);
+  const { context, page, errors } = await createPage(viewport, theme, scenario === "sidebar" ? ["problem"] : [], topicId, 32011);
   try {
     const launcherActions = await page.locator("#view-study .study-launcher-start").count();
     const perActivityActions = await page.locator("#view-study .study-launcher-item .study-launcher-start").count();
@@ -296,6 +296,10 @@ async function capture(viewport, scenario, theme = "light") {
       };
       await page.locator(readySelectors[scenario]).first().waitFor({ state: "visible", timeout: 60000 });
       if (scenario === "problem") {
+        await page.locator("#p-statement .statement-paragraph").first().waitFor({
+          state: "visible",
+          timeout: 10000
+        });
         const problemLayout = await page.evaluate(() => {
           const title = document.getElementById("p-title");
           const statement = document.getElementById("p-statement");
