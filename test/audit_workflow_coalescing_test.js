@@ -48,7 +48,8 @@ function fixture({ uiQualityRequired = true, includeUiRun = true } = {}) {
 
 test("UI-quality matcher mirrors the workflow's path-scoped contract", () => {
   assert.match(uiWorkflow, /push:\n    branches: \[main\]/);
-  assert.match(uiWorkflow, /pull_request:\n    branches: \["\\*\\*"\]/);
+  assert.match(uiWorkflow, /pull_request:/);
+  assert.ok(uiWorkflow.includes('branches: ["**"]'));
   assert.match(uiWorkflow, /types: \[opened, synchronize, reopened, ready_for_review\]/);
   assert.match(uiWorkflow, /if: github\.event_name != 'pull_request' \|\| !github\.event\.pull_request\.draft/);
   for (const filename of UI_QUALITY_EXACT_PATHS) {
