@@ -1,4 +1,3 @@
-import { loadCurriculumKnowledgeGraph } from "../curriculum/knowledge_graph.js";
 const REPOSITORY_BANK = "repository-mcq-bank";
 const EXTERNAL_BANK = "external-supplemental-bank";
 const CHED_SAMPLE_PREFIX = "ched-sample-";
@@ -362,7 +361,9 @@ function renderKnowledgeGraphSection() {
     loadButton.addEventListener("click", () => {
         loadButton.disabled = true;
         status.textContent = "Loading canonical topic models and discovering relationships…";
-        void loadCurriculumKnowledgeGraph().then(value => {
+        void import("../curriculum/knowledge_graph.js")
+            .then(module => module.loadCurriculumKnowledgeGraph())
+            .then(value => {
             graph = value;
             loadButton.hidden = true;
             searchLabel.hidden = false;
