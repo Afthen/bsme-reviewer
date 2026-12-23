@@ -138,6 +138,8 @@
     "src/curriculum/mesl/differential_equations.ts",
     "src/curriculum/mesl/courses/statics.ts",
     "src/curriculum/mesl/courses/dynamics.ts",
+    "src/curriculum/mesl/courses/linear_algebra.ts",
+    "src/curriculum/mesl/courses/multivariable_calculus.ts",
     "src/curriculum/mesl/courses/strength_of_materials.ts",
     "src/core/engineering_theory_solver.ts",
     "src/core/topic_connections.ts",

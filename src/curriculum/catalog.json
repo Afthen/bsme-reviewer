@@ -128,6 +128,20 @@
       "title": "Strength of Materials",
       "url": "https://eng.libretexts.org/Bookshelves/Mechanical_Engineering/Strength_of_Materials",
       "notes": "Open textbook by Lord, Richardson, Davison, and Dillard; the course scope includes axial, torsional, bending, shear, pressure-vessel, combined-load, and column behavior."
+    },
+    {
+      "id": "mit-18-02-multivariable-calculus",
+      "authority": "MIT OpenCourseWare",
+      "title": "18.02 Multivariable Calculus",
+      "url": "https://ocw.mit.edu/courses/18-02-multivariable-calculus-fall-2007/",
+      "notes": "Vectors and matrices, partial derivatives, double and triple integrals, and vector calculus in two and three dimensions."
+    },
+    {
+      "id": "mit-18-03sc-differential-equations",
+      "authority": "MIT OpenCourseWare",
+      "title": "18.03SC Differential Equations",
+      "url": "https://ocw.mit.edu/courses/18-03sc-differential-equations-fall-2011/",
+      "notes": "Linear differential equations and engineering applications, including Laplace transforms, unit-step and impulse response."
     }
   ],
   "curriculum": {
@@ -1711,16 +1725,19 @@
               "id": "linear-algebra",
               "title": "Linear algebra and matrices",
               "topics": [
-                "Vectors, matrices, determinants, rank, linear systems",
-                "Eigenvalues/eigenvectors and coupled-system interpretation"
+                "Vectors and matrices",
+                "Determinants and rank",
+                "Linear systems and Cramer's rule",
+                "Eigenvalues, eigenvectors and diagonalization"
               ],
               "learningOutcomes": [
-                "Solve and interpret linear systems",
-                "Recognize eigenvalue problems in engineering models"
+                "Interpret matrix representations of linear engineering systems",
+                "Solve a nonsingular 2×2 linear system and explain the determinant condition",
+                "Determine eigenvalues from a stated matrix structure and interpret their role in coupled systems"
               ],
               "assessmentPatterns": [
-                "Matrix numerical MCQ",
-                "Eigenvalue concept MCQ"
+                "Determinant and Cramer's-rule numerical MCQ with independent substitution oracle",
+                "Eigenvalue concept and calculation MCQ with characteristic-polynomial oracle"
               ],
               "referenceIds": [
                 "mit-18-06sc-linear-algebra"
@@ -1730,19 +1747,25 @@
               "id": "advanced-analysis",
               "title": "Multivariable calculus and transforms",
               "topics": [
-                "Partial derivatives, multiple integrals, vector calculus",
-                "Complex variables, Laplace transforms, Fourier series, numerical methods"
+                "Partial derivatives and gradients",
+                "Double and triple integrals and vector calculus",
+                "Laplace transforms and transform-domain conditions",
+                "Fourier series and numerical methods"
               ],
               "learningOutcomes": [
-                "Set up multivariable/vector calculations from physical descriptions",
-                "Select transforms/numerical methods consistent with model assumptions"
+                "Compute partial derivatives while holding other independent variables constant",
+                "Set up and evaluate a multiple integral over an explicitly stated domain",
+                "Select and apply a Laplace transform pair only within its convergence domain",
+                "Distinguish transform-domain restrictions from algebraic manipulation"
               ],
               "assessmentPatterns": [
-                "Vector-calculus scenario",
-                "Transform/method selection"
+                "Partial-derivative numerical MCQ with symbolic derivative oracle",
+                "Multiple-integral scenario with independent geometric integral oracle",
+                "Laplace-transform selection and numerical evaluation with domain checks"
               ],
               "referenceIds": [
-                "openstax-calculus-volume-2",
+                "mit-18-02-multivariable-calculus",
+                "mit-18-03sc-differential-equations",
                 "openstax-calculus-volume-3"
               ]
             }
@@ -2368,6 +2391,30 @@
           "resourceType": "open-textbook",
           "url": "https://eng.libretexts.org/Bookshelves/Mechanical_Engineering/Strength_of_Materials",
           "scope": "Introductory mechanics of materials: stress, strain, mechanical properties, axial loading, torsion, beams, geometric properties, bending, beam shear and deflection, stress transformation, thin-walled pressure vessels, combined loads, and column buckling.",
+          "authorityStatus": "recommended-study-resource-not-official-requirement"
+        },
+        {
+          "id": "mit-18-02-multivariable-calculus",
+          "title": "18.02 Multivariable Calculus",
+          "authors": [
+            "MIT OpenCourseWare"
+          ],
+          "publisher": "Massachusetts Institute of Technology",
+          "resourceType": "open-courseware",
+          "url": "https://ocw.mit.edu/courses/18-02-multivariable-calculus-fall-2007/",
+          "scope": "Vectors and matrices, partial derivatives, double and triple integrals, and vector calculus in two and three dimensions.",
+          "authorityStatus": "recommended-study-resource-not-official-requirement"
+        },
+        {
+          "id": "mit-18-03sc-differential-equations",
+          "title": "18.03SC Differential Equations",
+          "authors": [
+            "MIT OpenCourseWare"
+          ],
+          "publisher": "Massachusetts Institute of Technology",
+          "resourceType": "open-courseware",
+          "url": "https://ocw.mit.edu/courses/18-03sc-differential-equations-fall-2011/",
+          "scope": "Linear differential equations and engineering applications, including Laplace transforms, unit-step and impulse response.",
           "authorityStatus": "recommended-study-resource-not-official-requirement"
         }
       ]

@@ -278,7 +278,9 @@
         "src/curriculum/mesl/differential_equations.js",
         "src/curriculum/mesl/courses/statics.js",
         "src/curriculum/mesl/courses/dynamics.js",
-        "src/curriculum/mesl/courses/strength_of_materials.js"
+        "src/curriculum/mesl/courses/strength_of_materials.js",
+        "src/curriculum/mesl/courses/linear_algebra.js",
+        "src/curriculum/mesl/courses/multivariable_calculus.js"
       ],
       "writePaths": [
         "src",
@@ -521,7 +523,9 @@
         "src/curriculum/mesl/differential_equations.js",
         "src/curriculum/mesl/courses/statics.js",
         "src/curriculum/mesl/courses/dynamics.js",
-        "src/curriculum/mesl/courses/strength_of_materials.js"
+        "src/curriculum/mesl/courses/strength_of_materials.js",
+        "src/curriculum/mesl/courses/linear_algebra.js",
+        "src/curriculum/mesl/courses/multivariable_calculus.js"
       ],
       "writePaths": [
         "src",

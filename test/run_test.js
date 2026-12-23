@@ -1804,3 +1804,5 @@ describe("Conversion-factor metadata for learner feedback", () => {
     assertDerivationMatchesAnswer(result.tex, 1.234, "required_unit_output_scale_metadata", varsDb, "m");
   });
 });
+
+import "./mesl_advanced_mathematics_knowledge_test.js";

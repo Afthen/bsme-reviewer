@@ -210,3 +210,13 @@ The initial Strength of Materials batch adds **13 canonical models and 14 parsed
 - Independent numerical oracles cover stress, strain, Hooke response, axial deformation, torsional stress/twist, bending stress/deflection, pressure-vessel hoop/longitudinal stress, yield safety factor, and Euler buckling.
 - The average axial-stress relation is now **assessment-backed**: a seeded conceptual MCQ is generated through the shared assessment engine, carries the canonical relation and LibreTexts provenance, declares one correct choice, and grades three misconception-tagged distractors deterministically. This does not upgrade the whole course to assessment-backed or validated. The remaining models are knowledge-backed pending corresponding reproducible question/oracle coverage. This is not complete coverage: shear-force diagrams, general beam shear, indeterminate members, stress concentrations, Mohr-circle transformations, combined stress/failure criteria, fatigue, and validated learner journeys remain open.
 
+
+
+### MESL Advanced Mathematics — initial canonical knowledge status
+
+The Advanced Mathematics course now has **7 typed canonical models and 11 parsed relations** across its two modules: 2×2 determinants, Cramer's rule, triangular-matrix eigenvalues, polynomial partial derivatives, a constant-field rectangular double integral, and Laplace transforms of the unit step and a decaying exponential.
+
+- Linear-algebra provenance maps to MIT OpenCourseWare 18.06SC; multivariable calculus maps to MIT OpenCourseWare 18.02 and OpenStax Calculus Volume 3; Laplace-transform provenance maps to MIT OpenCourseWare 18.03SC.
+- Independent oracles cover determinant evaluation, Cramer's-rule solutions checked by substitution, characteristic-polynomial eigenvalues, partial derivatives, a rectangular double integral, and transform-pair evaluation.
+- This course layer is **knowledge-backed**, not yet assessment-backed or validated. The initial models do not cover matrix rank/null spaces, general eigenvector/diagonalization cases, vector-field theorems, complex variables, Fourier-series coefficients, or a complete seeded learner journey. No assessment coverage is inferred from model or equation counts.
+
