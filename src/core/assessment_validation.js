@@ -32,15 +32,75 @@ function evaluateNumeric(spec, value, submittedUnit) {
     const correct = Math.abs(normalizedValue - spec.expectedValue) <= tolerance;
     return responseResult(correct ? "correct" : "incorrect", correct, correct ? 1 : 0, correct ? "Correct numerical result." : "Recheck the derivation and target unit (" + spec.unit + ").");
 }
+function stripOuterGrouping(expression) {
+    if (expression.length < 2 || expression[0] !== "(" || expression[expression.length - 1] !== ")") {
+        return expression;
+    }
+    let depth = 0;
+    for (let index = 0; index < expression.length; index += 1) {
+        const character = expression[index];
+        if (character === "(")
+            depth += 1;
+        else if (character === ")")
+            depth -= 1;
+        if (depth < 0)
+            return expression;
+        if (depth === 0 && index < expression.length - 1)
+            return expression;
+    }
+    return depth === 0 ? expression.slice(1, -1) : expression;
+}
 function normalizeSymbolicExpression(value) {
-    return value.normalize("NFKC").toLowerCase()
-        .replace(/\\left|\\right/g, "")
-        .replace(/\\cdot|\\times/g, "*")
-        .replace(/[×·⋅]/g, "*")
-        .replace(/[÷]/g, "/")
-        .replace(/[−–]/g, "-")
-        .replace(/\s+/g, "")
-        .replace(/^\((.*)\)$/u, "$1");
+    const source = value.normalize("NFKC").toLowerCase();
+    let normalized = "";
+    for (let index = 0; index < source.length;) {
+        const character = source.charAt(index);
+        if (character === "\\") {
+            let commandEnd = index + 1;
+            while (commandEnd < source.length) {
+                const code = source.charCodeAt(commandEnd);
+                if (!((code >= 65 && code <= 90) || (code >= 97 && code <= 122)))
+                    break;
+                commandEnd += 1;
+            }
+            const command = source.slice(index, commandEnd);
+            if (command === "\\left" || command === "\\right") {
+                index = commandEnd;
+                continue;
+            }
+            if (command === "\\cdot" || command === "\\times") {
+                normalized += "*";
+                index = commandEnd;
+                continue;
+            }
+            normalized += command;
+            index = commandEnd;
+            continue;
+        }
+        if (character.trim().length === 0) {
+            index += 1;
+            continue;
+        }
+        switch (character) {
+            case "×":
+            case "·":
+            case "⋅":
+                normalized += "*";
+                break;
+            case "÷":
+                normalized += "/";
+                break;
+            case "−":
+            case "–":
+                normalized += "-";
+                break;
+            default:
+                normalized += character;
+                break;
+        }
+        index += 1;
+    }
+    return stripOuterGrouping(normalized);
 }
 function evaluateSymbolic(spec, expression) {
     if (!nonEmpty(spec.canonicalExpression)) {
