@@ -70,5 +70,24 @@ export const MESL_ADVANCED_LINEAR_ALGEBRA_TOPICS: readonly KnowledgeTopicInput[]
       { id: "triangular-eigenvalue-1", name: "First eigenvalue of a triangular matrix", baseFormula: "eig1 = a", kind: "matrix-eigenvalue", assumptions: ["The matrix is triangular, so its eigenvalues are its diagonal entries."], provenance: MIT },
       { id: "triangular-eigenvalue-2", name: "Second eigenvalue of a triangular matrix", baseFormula: "eig2 = d", kind: "matrix-eigenvalue", assumptions: ["The matrix is triangular, so its eigenvalues are its diagonal entries."], provenance: MIT }
     ]
+  model({
+    id: "mesl-advanced-math-triangular-eigenvectors",
+    title: "MESL Advanced Mathematics — Eigenvectors of a 2×2 Triangular Matrix",
+    varsDb: {
+      a: q("First diagonal entry", "a", DIMENSIONS.DIMENSIONLESS, "dimless", "matrix-diagonal-entry"),
+      b: q("Upper off-diagonal entry", "b", DIMENSIONS.DIMENSIONLESS, "dimless", "matrix-entry"),
+      d: q("Second diagonal entry", "d", DIMENSIONS.DIMENSIONLESS, "dimless", "matrix-diagonal-entry"),
+      v1a: q("First component of eigenvector for eigenvalue a", "v1a", DIMENSIONS.DIMENSIONLESS, "dimless", "eigenvector-component"),
+      v2a: q("Second component of eigenvector for eigenvalue a", "v2a", DIMENSIONS.DIMENSIONLESS, "dimless", "eigenvector-component"),
+      v1d: q("First component of eigenvector for eigenvalue d", "v1d", DIMENSIONS.DIMENSIONLESS, "dimless", "eigenvector-component"),
+      v2d: q("Second component of eigenvector for eigenvalue d", "v2d", DIMENSIONS.DIMENSIONLESS, "dimless", "eigenvector-component")
+    },
+    equations: [
+      { id: "triangular-eigenvector-a-first", name: "First component for eigenvalue a", baseFormula: "v1a = 1", kind: "matrix-eigenvector", assumptions: ["A = [[a,b],[0,d]] and a ≠ d; eigenvector scaling is arbitrary."], provenance: MIT },
+      { id: "triangular-eigenvector-a-second", name: "Second component for eigenvalue a", baseFormula: "v2a = 0", kind: "matrix-eigenvector", assumptions: ["A = [[a,b],[0,d]] and a ≠ d; eigenvector scaling is arbitrary."], provenance: MIT },
+      { id: "triangular-eigenvector-d-first", name: "First component for eigenvalue d", baseFormula: "v1d = b / (d - a)", kind: "matrix-eigenvector", assumptions: ["A = [[a,b],[0,d]], a ≠ d, and the second eigenvector component is normalized to one."], provenance: MIT },
+      { id: "triangular-eigenvector-d-second", name: "Second component for eigenvalue d", baseFormula: "v2d = 1", kind: "matrix-eigenvector", assumptions: ["A = [[a,b],[0,d]], a ≠ d, and the second eigenvector component is normalized to one."], provenance: MIT }
+    ],
+    constraints: [{ left: "a", operator: "!=", right: "d", provenance: MIT }]
   })
 ]);

@@ -9,7 +9,8 @@ const MITDE = Object.freeze({
   citation: "MIT OpenCourseWare, 18.03SC Differential Equations, Fall 2011: Laplace transforms and unit-step response",
   url: "https://ocw.mit.edu/courses/18-03sc-differential-equations-fall-2011/"
 });
-function q(name: string, symbol: string, dimension: string, unit: string, semanticRole: string, provenance = MITCALC) {
+function q(name: string, symbol: string, dimension: string, unit: string, semanticRole: string,
+  provenance: Readonly<{ citation: string; url: string }> = MITCALC) {
   return Object.freeze({ name, symbol, dimension, unit, semanticRole, provenance });
 }
 function model(input: KnowledgeTopicInput): KnowledgeTopicInput {
@@ -29,12 +30,16 @@ export const MESL_ADVANCED_ANALYSIS_TOPICS: readonly KnowledgeTopicInput[] = Obj
       x: q("Independent variable x", "x", DIMENSIONS.DIMENSIONLESS, "dimless", "independent-variable"),
       y: q("Independent variable y", "y", DIMENSIONS.DIMENSIONLESS, "dimless", "independent-variable"),
       dfdx: q("Partial derivative with respect to x", "dfdx", DIMENSIONS.DIMENSIONLESS, "dimless", "partial-derivative"),
-      dfdy: q("Partial derivative with respect to y", "dfdy", DIMENSIONS.DIMENSIONLESS, "dimless", "partial-derivative")
+      dfdy: q("Partial derivative with respect to y", "dfdy", DIMENSIONS.DIMENSIONLESS, "dimless", "partial-derivative"),
+      d2fdxdy: q("Mixed partial derivative, first x then y", "d2fdxdy", DIMENSIONS.DIMENSIONLESS, "dimless", "mixed-partial-derivative"),
+      d2fdyx: q("Mixed partial derivative, first y then x", "d2fdyx", DIMENSIONS.DIMENSIONLESS, "dimless", "mixed-partial-derivative")
     },
     equations: [
       { id: "polynomial-scalar-field", name: "Polynomial scalar field", baseFormula: "f = x^2 * y + 3 * y^2", kind: "scalar-field", assumptions: ["f(x,y) = x²y + 3y²."], provenance: MITCALC },
       { id: "partial-derivative-x", name: "Partial derivative with respect to x", baseFormula: "dfdx = 2 * x * y", kind: "partial-derivative", assumptions: ["y is held constant while differentiating with respect to x."], provenance: MITCALC },
-      { id: "partial-derivative-y", name: "Partial derivative with respect to y", baseFormula: "dfdy = x^2 + 6 * y", kind: "partial-derivative", assumptions: ["x is held constant while differentiating with respect to y."], provenance: MITCALC }
+      { id: "partial-derivative-y", name: "Partial derivative with respect to y", baseFormula: "dfdy = x^2 + 6 * y", kind: "partial-derivative", assumptions: ["x is held constant while differentiating with respect to y."], provenance: MITCALC },
+      { id: "mixed-partial-x-then-y", name: "Mixed partial derivative, x then y", baseFormula: "d2fdxdy = 2 * x", kind: "mixed-partial-derivative", assumptions: ["The polynomial scalar field is twice continuously differentiable."], provenance: MITCALC },
+      { id: "mixed-partial-y-then-x", name: "Mixed partial derivative, y then x", baseFormula: "d2fdyx = 2 * x", kind: "mixed-partial-derivative", assumptions: ["The polynomial scalar field is twice continuously differentiable; the mixed partials are equal."], provenance: MITCALC }
     ]
   }),
   model({
