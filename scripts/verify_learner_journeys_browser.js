@@ -804,7 +804,7 @@ async function readDisplayedQuantity(page, variable) {
 }
 
 function extractDisplayedUnit(unitText) {
-  const fraction = unitText.match(/\\frac\{(\\(?:text|mathrm)\{[^}]+\}(?:[_^]\{[^}]+\})?)\}\{(\\(?:text|mathrm)\{[^}]+\}(?:[_^]\{[^}]+\})?)\}/i);
+  const fraction = unitText.match(/\\(?:frac|tfrac|dfrac)\{(\\(?:text|mathrm)\{[^}]+\}(?:[_^]\{[^}]+\})?)\}\{(\\(?:text|mathrm)\{[^}]+\}(?:[_^]\{[^}]+\})?)\}/i);
   if (fraction) return fraction[1] + "/" + fraction[2];
   const tex = unitText.match(/\\(?:text|mathrm)\{[^}]+\}(?:[_^]\{[^}]+\})?(?:\s*(?:\/|\\cdot|\\,)\s*\\(?:text|mathrm)\{[^}]+\}(?:[_^]\{[^}]+\})?)*/i);
   return tex?.[0] || unitText;
