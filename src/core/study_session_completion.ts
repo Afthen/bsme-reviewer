@@ -18,7 +18,7 @@ export interface StudySessionCompletionServices {
   readonly clearProblemSessions: (state: StudySessionState) => void;
   readonly persist: () => void;
   readonly renderSummary: () => void;
-  readonly renderNextActivity: () => void | Promise<void>;
+  readonly renderNextActivity: () => unknown;
 }
 
 /** Apply one activity outcome and coordinate the canonical Study lifecycle effects. */

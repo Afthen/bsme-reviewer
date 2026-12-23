@@ -5,7 +5,7 @@ import { completeStudyActivityLifecycle, finishStudySessionEarly } from "../src/
 
 function createHarness(type = "problem") {
   const plan = createStudyPlan({
-    sessionId: "completion-session", topicIds: ["topic-a"], recipe: [type],
+    sessionId: "completion-session", topicIds: ["topic-a"], recipe: [{ type, topicId: type === "mcq" ? undefined : "topic-a" }],
     questionQuota: 1, eligibleActivityTypes: [type], selectedActivityTypes: [type], seed: "completion-seed"
   });
   const queue = materializeStudyQueue(plan);
