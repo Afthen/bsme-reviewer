@@ -50,6 +50,7 @@
     "src/curriculum/knowledge_graph.ts",
     "src/topics/index.d.ts",
     "src/ui/mastery_transfer_view.ts",
-    "src/ui/mcq_empty_prompt_view.ts"
+    "src/ui/mcq_empty_prompt_view.ts",
+    "src/ui/study_workspace_view.ts"
   ]
 }

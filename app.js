@@ -33,6 +33,7 @@ import { initSidebarView, openSidebar, initWorkspaceNavigation, setActivePanel, 
 import { MASTERY_CHANGED_EVENT } from "./src/ui/mastery_events.js";
 import { initMasteryTransfer } from "./src/ui/mastery_transfer_view.js";
 import { renderMcqEmptyPrompt as renderMcqEmptyPromptView } from "./src/ui/mcq_empty_prompt_view.js";
+import { renderStudyHomeView } from "./src/ui/study_workspace_view.js";
 import {
   createStudyPlan, materializeStudyQueue, createStudySessionState, createStudySeededRandom,
   markStudyActivityPresented, recordStudyPreparationFailure, STUDY_ACTIVITY_PREPARATION_RETRY_LIMIT,
@@ -41,7 +42,7 @@ import {
 } from "./src/core/study_session.js";
 import { buildEquationSelectionExercise } from "./src/core/equation_path.js";
 import { renderEquationSelectionView } from "./src/ui/equation_selection_view.js";
-import { renderStudyLauncherView, renderStudySessionBar as renderStudySessionBarView, renderStudySummaryView } from "./src/ui/study_launcher_view.js";
+import { renderStudySessionBar as renderStudySessionBarView, renderStudySummaryView } from "./src/ui/study_launcher_view.js";
 import { renderCurriculumExplorerView } from "./src/ui/curriculum_explorer_view.js";
 import { configureStudyCommandDispatcher } from "./src/core/study_commands.js";
 import { renderStudyActivitySelector } from "./src/ui/study_activity_selector.js";
@@ -303,36 +304,25 @@ function updateStudySessionSettings(patch) {
 }
 
 function renderStudyHome() {
-  const root = document.getElementById("view-study");
-  if (!root) return;
-  // Recover interrupted work by default. A learner who wants a different
-  // activity can use End session, then return to the Study launcher.
-  if (studyState?.status === "paused") {
-    studyCommands.dispatch("restore");
-    return;
-  }
-  if (studyState?.status === "ended") {
-    renderStudySummary();
-    return;
-  }
-  root.classList.remove("study-summary", "study-activity-error", "study-launcher", "equation-selection-activity", "unit-conversion-activity");
-  renderStudyLauncherView(root, {
+  renderStudyHomeView({
+    root: document.getElementById("view-study"),
+    sessionBar: document.getElementById("study-session-bar"),
+    studyState,
     topicCount: selectedTopicIds.length,
     mcqBankCount: selectedMcqIds.length,
     mcqQuestionCountMax: getSelectedMcqQuestionCountMax(),
     selectedActivityTypes: selectedStudyActivityTypes,
     launchMode: studyLaunchMode,
     sessionSettings: studySessionSettings,
+    onRestore: () => studyCommands.dispatch("restore"),
+    onRenderSummary: renderStudySummary,
     onLaunchModeChange: mode => studyCommands.dispatch("launch-mode", { mode }),
     onSessionSettingsChange: patch => studyCommands.dispatch("settings", patch),
     onStart: config => studyCommands.dispatch("start", config),
-    onOpenCurriculum: openCurriculumSelector
+    onOpenCurriculum: openCurriculumSelector,
+    setSidebarNavSelection,
+    setActivePanel
   });
-  const bar = document.getElementById("study-session-bar");
-  if (bar) { bar.hidden = true; bar.replaceChildren(); }
-  studyActivePanel = "view-study";
-  setSidebarNavSelection("study");
-  setActivePanel("view-study");
 }
 
 function renderStudySessionBar() {
