@@ -115,7 +115,10 @@ export function renderStructuredAssessmentView(view, question) {
         throw new Error("The problem view is missing its assessment mount points.");
     if (title)
         title.textContent = "Structured multi-step problem";
-    statement.replaceChildren(element("p", undefined, question.prompt.stem));
+    // The shared statement compiler emits trusted semantic HTML (paragraphs,
+    // interactive quantity/unit spans, and math tokens). Preserve it so structured
+    // assessments render the same learner-facing statement as Problem view.
+    statement.innerHTML = question.prompt.stem;
     for (const context of question.prompt.context) {
         statement.append(element("p", "structured-assessment-context", context));
     }
