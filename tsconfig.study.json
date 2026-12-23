@@ -49,6 +49,7 @@
     "src/core/knowledge_graph.ts",
     "src/curriculum/knowledge_graph.ts",
     "src/topics/index.d.ts",
-    "src/ui/mastery_transfer_view.ts"
+    "src/ui/mastery_transfer_view.ts",
+    "src/ui/mcq_empty_prompt_view.ts"
   ]
 }

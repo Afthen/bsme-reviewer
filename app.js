@@ -32,6 +32,7 @@ import {
 import { initSidebarView, openSidebar, initWorkspaceNavigation, setActivePanel, setSidebarNavSelection } from "./src/ui/sidebar_view.js";
 import { MASTERY_CHANGED_EVENT } from "./src/ui/mastery_events.js";
 import { initMasteryTransfer } from "./src/ui/mastery_transfer_view.js";
+import { renderMcqEmptyPrompt as renderMcqEmptyPromptView } from "./src/ui/mcq_empty_prompt_view.js";
 import {
   createStudyPlan, materializeStudyQueue, createStudySessionState, createStudySeededRandom,
   markStudyActivityPresented, recordStudyPreparationFailure, STUDY_ACTIVITY_PREPARATION_RETRY_LIMIT,
@@ -977,29 +978,7 @@ function renderCurrentProblem() {
 }
 
 function renderMcqEmptyPrompt() {
-  const view = document.getElementById("view-mcq");
-  if (!view) return;
-  view.innerHTML = "";
-  const wrap = document.createElement("div");
-  wrap.id = "mcq-selection-prompt";
-  wrap.className = "selection-prompt";
-
-  const heading = document.createElement("h2");
-  heading.textContent = "No question banks selected";
-
-  const body = document.createElement("p");
-  body.textContent =
-    "Open the shared curriculum hierarchy to select one or more available question banks.";
-
-  const btn = document.createElement("button");
-  btn.type = "button";
-  btn.className = "btn";
-  btn.textContent = "Choose question banks";
-  btn.addEventListener("click", openCurriculumSelector);
-
-  wrap.append(heading, body, btn);
-  view.classList.add("is-empty");
-  view.appendChild(wrap);
+  renderMcqEmptyPromptView(document.getElementById("view-mcq"), openCurriculumSelector);
 }
 
 const assessmentSessionController = createAssessmentSessionController({
