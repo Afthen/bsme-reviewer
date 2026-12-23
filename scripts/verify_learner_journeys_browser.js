@@ -723,6 +723,10 @@ async function runProblemJourney() {
     await chooseActivity(page, "problem");
     await page.locator("#view-problem #p-title").waitFor({ state: "visible", timeout: 60000 });
     await page.locator("#p-solution-flow .structured-assessment-form").waitFor({ state: "visible", timeout: 60000 });
+    await page.locator("#p-statement .statement-paragraph").first().waitFor({ state: "visible", timeout: 10000 });
+    const statementMarkup = await page.locator("#p-statement").innerHTML();
+    assert.match(statementMarkup, /class="statement-paragraph"/, "structured problem statements must preserve semantic paragraph markup");
+    assert.doesNotMatch(statementMarkup, /&lt;(?:p|span)\\b/i, "generated statement markup must not be displayed as escaped source text");
     const title = (await page.locator("#p-title").innerText()).trim();
     const fields = page.locator("#p-solution-flow .structured-assessment-field");
     const fieldCount = await fields.count();
