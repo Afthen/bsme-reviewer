@@ -1174,6 +1174,7 @@ async function runCorrectProblemGradingJourney() {
     assert.equal(evidence?.evaluation?.status, "correct", "independent browser oracle mismatch: " + JSON.stringify({
       setup,
       contract: evidence?.assessmentFields,
+      problemState: evidence?.problemState,
       submission: evidence?.submission,
       evaluation: evidence?.evaluation
     }));
