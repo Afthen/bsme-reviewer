@@ -29,6 +29,7 @@
     "src/ui/curriculum_explorer_view.ts",
     "src/ui/mastery_events.ts",
     "src/ui/math_typesetting.ts",
+    "src/ui/mcq_math_typesetting.ts",
     "tests/types/math-typesetting.contract.ts",
     "src/ui/mastery_colors.ts",
     "tests/types/mastery-colors.contract.ts",
