@@ -16,6 +16,8 @@ import { targetLabel, fmtSigFig, displayFloorOk } from "../core/dimensions.js";
 import { unitToTex, getRegisteredUnitReferences, getUnitAtomBag, parseUnitToSemanticAST, convertUnitValue, isCanonicalScaleFactor } from "../cas/units/index.js";
 import { CONSTANTS_DB } from "../core/constants_registry.js";
 import { createProblemMeasurementEventId } from "../core/problem_session.js";
+import { parseAnswerInput } from "../core/numeric_answer_input.js";
+export { parseAnswerInput };
 import {
   recordAttempt, penalizeAncestors, reinforceAncestors, phi,
   getUnitConversionFactorFlags, setUnitConversionFactorFlag
@@ -671,26 +673,6 @@ function compoundRatioCandidates(targetUnit, references) {
   const result = [...candidates];
   compoundRatioCandidateCache.set(cacheKey, result);
   return result;
-}
-
-/** Parse a numeric answer with an optional unit expression. */
-export function parseAnswerInput(raw) {
-  const normalized = String(raw ?? "").trim().replace(/(\d)\s+(?=\d)/g, "$1");
-  const numberPattern = String.raw`([+-]?(?:\d+(?:,\d{3})*(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)`;
-  const variablePattern = new RegExp("^([A-Za-z_][A-Za-z0-9_]*)\\s*(?:=|:)\\s*" + numberPattern + "\\s*(.*?)$");
-  const numericPattern = new RegExp("^" + numberPattern + "\\s*(.*?)$");
-  const variableMatch = normalized.match(variablePattern);
-  const match = variableMatch || normalized.match(numericPattern);
-  if (!match) return null;
-  const valueIndex = variableMatch ? 2 : 1;
-  const unitIndex = variableMatch ? 3 : 2;
-  const value = Number(match[valueIndex].replace(/,/g, ""));
-  if (!Number.isFinite(value)) return null;
-  return {
-    value,
-    unit: match[unitIndex].trim().replace(/\s+/g, ""),
-    ...(variableMatch ? { variable: variableMatch[1] } : {})
-  };
 }
 
 /** Canonical semantic identity of a registered unit frame, independent of aliases. */

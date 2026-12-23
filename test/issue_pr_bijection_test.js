@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs";
 import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
@@ -49,4 +50,11 @@ test("requires the literal Closes keyword rather than Fixes or Resolves", () => 
   });
   assert.equal(report.ok, false);
   assert.ok(report.errors.some(error => error.includes("exactly one closing reference")));
+});
+
+
+test("issue-PR ownership does not rerun for code-only PR synchronize events", () => {
+  const workflow = fs.readFileSync(new URL("../.github/workflows/issue-pr-bijection.yml", import.meta.url), "utf8");
+  assert.match(workflow, /types: \[opened, edited, closed, reopened\]/);
+  assert.doesNotMatch(workflow, /types: \[[^\]]*synchronize/);
 });

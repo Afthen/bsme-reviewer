@@ -15,10 +15,6 @@
   ],
   "ignoreExportsUsedInFile": true,
   "ignore": [
-    "src/vendor/iapws-if97/**",
-    "src/core/problem_types.js",
-    "src/core/statement_types.js",
-    "src/mastery/types.js",
-    "src/topics/machine_design/springs/types.js"
+    "src/vendor/iapws-if97/**"
   ]
 }

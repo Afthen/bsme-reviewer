@@ -1,7 +1,3 @@
-/**
- * Countdown and elapsed-time state for standalone MCQ exams.
- * Unified Study is untimed; Test session deadlines are owned by the Study orchestrator.
- */
 export function formatClock(seconds) {
     const s = Math.max(0, Math.floor(seconds));
     const hours = Math.floor(s / 3600);

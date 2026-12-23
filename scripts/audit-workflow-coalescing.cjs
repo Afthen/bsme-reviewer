@@ -102,6 +102,9 @@ function selectPostCiAudit({ sourceRun, pullRequest, workflowRuns, alreadyComple
   if (!pullRequest || pullRequest.number !== pullRequestNumber || pullRequest.state !== "open") {
     return { shouldRun: false, reason: "pull-request-is-not-open-or-does-not-match" };
   }
+  if (pullRequest.draft === true) {
+    return { shouldRun: false, reason: "pull-request-is-draft" };
+  }
   if (!isHexSha(sourceRun.head_sha || "") || pullRequest.head?.sha !== sourceRun.head_sha) {
     return { shouldRun: false, reason: "source-head-is-stale" };
   }

@@ -12,6 +12,25 @@ on:
       - "package.json"
       - "package-lock.json"
       - ".github/workflows/statement-review-corpus.yml"
+  pull_request:
+    branches: ["**"]
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - "app.js"
+      - "src/core/problem_statement.js"
+      - "src/core/problem_statement.ts"
+      - "src/core/problem_gen.js"
+      - "src/core/assessment_generation.js"
+      - "src/core/assessment_generation.ts"
+      - "src/core/assessment_engine.js"
+      - "src/core/assessment_engine.ts"
+      - "src/topics/**"
+      - "test/problem_statement_test.js"
+      - "scripts/render_statement_review_corpus.mjs"
+      - "docs/problem-statement-composition.md"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/statement-review-corpus.yml"
   workflow_dispatch:
 
 concurrency:
@@ -23,6 +42,7 @@ permissions:
 
 jobs:
   review-corpus:
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:

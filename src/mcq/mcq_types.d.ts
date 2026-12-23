@@ -1,3 +1,5 @@
+import type { AssessmentQuestion } from "../core/assessment_types.js";
+
 export interface McqQuestion {
   id: string;
   q: string;
@@ -12,6 +14,7 @@ export interface McqQuestion {
   diagram?: unknown;
   sourcePage?: number[] | string[] | null;
   shuffle?: unknown;
+  assessment?: AssessmentQuestion;
 }
 
 export interface McqSet {
@@ -23,6 +26,7 @@ export interface McqSet {
   baseUrl?: string | null;
   questions: McqQuestion[];
   isCustom?: boolean;
+  isGenerated?: boolean;
 }
 
 export interface McqManifestEntry {

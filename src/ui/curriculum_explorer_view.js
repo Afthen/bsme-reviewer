@@ -7,7 +7,8 @@ export function buildCurriculumExplorerModel(catalog) {
     const prcMap = new Map(catalog.licensure.examinationGroups.map(group => [group.id, group]));
     const mappingMap = new Map(catalog.curriculumToLicensure.map(mapping => [mapping.courseId, mapping]));
     const mesl = catalog.curriculum.integrativeScopes.find(scope => scope.id === "mesl-bsme-integrative") ?? null;
-    const meslIds = new Set(mesl?.courseIds ?? []);
+    const meslCurriculum = catalog.curriculum.meslCurriculum;
+    const meslIds = new Set(meslCurriculum.courses.flatMap(course => course.relatedCatalogCourseIds));
     const titles = new Map(catalog.curriculum.courses.map(course => [course.id, course.title]));
     const topicsByCourse = new Map();
     const banksByCourse = new Map();
@@ -66,9 +67,9 @@ export function buildCurriculumExplorerModel(catalog) {
             mcqBankCount: banks.filter(item => item.prcGroupIds.includes(group.id)).length
         };
     });
-    const meslFoundations = mesl ? mesl.foundationIds.map(id => catalog.curriculum.foundationalSupplement.find(item => item.id === id)).filter((item) => item !== undefined) : [];
-    const meslCourses = mesl ? mesl.courseIds.map(id => coursesById.get(id)).filter((item) => item !== undefined) : [];
-    const meslPracticeTopics = mesl ? mesl.professionalPracticeTopicIds.map(id => catalog.licensure.professionalPracticeTopics.find(item => item.id === id)).filter((item) => item !== undefined) : [];
+    const meslFoundations = meslCurriculum.foundations;
+    const meslCourses = meslCurriculum.courses;
+    const meslPracticeTopics = meslCurriculum.professionalPracticeTopics;
     const officialMappings = catalog.curriculumToLicensure.filter(mapping => coursesById.has(mapping.courseId));
     return {
         totalUnits: catalog.curriculum.creditUnitSummary.totalMinimumUnits,
@@ -88,6 +89,7 @@ export function buildCurriculumExplorerModel(catalog) {
         meslFoundations,
         meslCourses,
         meslPracticeTopics,
+        meslStudyReferences: meslCurriculum.studyReferences,
         prcGroups,
         electiveOptions: catalog.curriculum.electiveOptions,
         programChoices: catalog.curriculum.programChoices
@@ -129,6 +131,82 @@ function list(container, items, empty = "No entries.") {
         ul.append(el("li", "", item));
     container.append(ul);
 }
+function renderMeslCurriculumSection(model) {
+    const section = el("section", "curriculum-reference-section");
+    section.id = "curriculum-mesl-scope";
+    section.append(el("h2", "curriculum-section-title", model.meslScope?.title ?? "MESL curriculum"), el("p", "curriculum-scope-note", model.meslScope?.notes ?? "Owner-supplied study scope; not an official CHED or PRC taxonomy."), el("p", "curriculum-scope-note", "Initial authored outline · 10 foundations · 7 course entries · 4 professional-practice areas. Recommended study references are learning resources, not official CHED or PRC requirements. BSME Integrative capstone coverage is a separate later layer."));
+    const grid = el("div", "curriculum-reference-grid");
+    const referenceById = new Map(model.meslStudyReferences.map(reference => [reference.id, reference]));
+    const renderModules = (container, modules, includeAssessment) => {
+        for (const module of modules) {
+            container.append(el("h4", "curriculum-detail-heading", module.title));
+            list(container, module.topics);
+            container.append(el("p", "curriculum-detail-heading", "Learning outcomes"));
+            list(container, module.learningOutcomes);
+            if (includeAssessment) {
+                container.append(el("p", "curriculum-detail-heading", "Assessment patterns"));
+                list(container, module.assessmentPatterns);
+            }
+            const references = (module.referenceIds ?? []).flatMap(id => {
+                const reference = referenceById.get(id);
+                return reference ? [reference] : [];
+            });
+            if (references.length) {
+                container.append(el("p", "curriculum-detail-heading", "Recommended study references"));
+                const referenceList = el("ul", "curriculum-detail-list");
+                for (const reference of references) {
+                    const item = el("li");
+                    const anchor = el("a", "curriculum-reference-link", reference.title);
+                    anchor.href = reference.url;
+                    anchor.target = "_blank";
+                    anchor.rel = "noopener noreferrer";
+                    item.append(anchor);
+                    referenceList.append(item);
+                }
+                container.append(referenceList);
+            }
+        }
+    };
+    const foundationCard = el("article", "curriculum-reference-card");
+    foundationCard.append(el("h3", "", "Mathematical foundations"));
+    for (const foundation of model.meslFoundations) {
+        const details = el("details", "curriculum-course-row");
+        details.dataset.curriculumId = foundation.id;
+        details.append(el("summary", "curriculum-course-summary", foundation.title));
+        const body = el("div", "curriculum-course-details");
+        if (foundation.referenceCoverageNote)
+            body.append(el("p", "curriculum-scope-note", foundation.referenceCoverageNote));
+        renderModules(body, foundation.modules, true);
+        details.append(body);
+        foundationCard.append(details);
+    }
+    const courseCard = el("article", "curriculum-reference-card");
+    courseCard.append(el("h3", "", "Engineering course entries"));
+    for (const course of model.meslCourses) {
+        const details = el("details", "curriculum-course-row");
+        details.dataset.curriculumId = course.id;
+        details.append(el("summary", "curriculum-course-summary", course.title));
+        const body = el("div", "curriculum-course-details");
+        renderModules(body, course.modules, true);
+        details.append(body);
+        courseCard.append(details);
+    }
+    const practiceCard = el("article", "curriculum-reference-card");
+    practiceCard.append(el("h3", "", "Professional practice"));
+    for (const topic of model.meslPracticeTopics) {
+        const details = el("details", "curriculum-course-row");
+        details.dataset.curriculumId = topic.id;
+        details.append(el("summary", "curriculum-course-summary", topic.title));
+        const body = el("div", "curriculum-course-details");
+        renderModules(body, topic.modules, false);
+        body.append(el("p", "curriculum-scope-note", "Source: " + topic.sourceId + " · " + topic.authorityType));
+        details.append(body);
+        practiceCard.append(details);
+    }
+    grid.append(foundationCard, courseCard, practiceCard);
+    section.append(grid);
+    return section;
+}
 function metric(id, label, value, detail) {
     const card = el("article", "curriculum-metric-card");
     card.dataset.metric = id;
@@ -164,6 +242,151 @@ function courseRow(course) {
     details.append(summary, body);
     return details;
 }
+export function buildKnowledgeGraphExplorerModel(graph, resolution, query = "", limit = 30) {
+    const view = graph.views[resolution];
+    const term = query.trim().toLocaleLowerCase("en-US");
+    const maximum = Number.isFinite(limit) ? Math.max(1, Math.floor(limit)) : 30;
+    const nodeById = new Map(view.nodes.map(node => [node.id, node]));
+    const nodes = view.nodes.filter(node => !term || node.label.toLocaleLowerCase("en-US").includes(term)).slice(0, maximum);
+    const edges = view.edges.flatMap(edge => {
+        const source = nodeById.get(edge.source);
+        const target = nodeById.get(edge.target);
+        if (!source || !target)
+            return [];
+        if (term && !source.label.toLocaleLowerCase("en-US").includes(term) &&
+            !target.label.toLocaleLowerCase("en-US").includes(term))
+            return [];
+        return [{
+                id: edge.id,
+                label: source.label + " — " + edge.type + " → " + target.label,
+                evidence: edge.provenance.citation ?? edge.provenance.description ?? ""
+            }];
+    }).slice(0, maximum);
+    return Object.freeze({
+        resolution,
+        totalNodes: view.nodes.length,
+        totalEdges: view.edges.length,
+        cycleCount: view.cyclicNodeIds.length,
+        topologicalCount: view.topologicalOrder.length,
+        candidateCount: graph.candidateCorrespondences.length,
+        nodes: Object.freeze(nodes),
+        edges: Object.freeze(edges)
+    });
+}
+const KNOWLEDGE_GRAPH_RESOLUTIONS = Object.freeze([
+    ["quantity", "Quantities"],
+    ["relation", "Relations"],
+    ["concept", "Concepts"],
+    ["model", "Models"],
+    ["topic", "Topics"],
+    ["subject", "Subjects"]
+]);
+function renderKnowledgeGraphSection() {
+    const section = el("section", "curriculum-reference-section curriculum-knowledge-graph");
+    section.id = "curriculum-knowledge-graph";
+    section.append(el("h2", "curriculum-section-title", "Discovered engineering knowledge"), el("p", "curriculum-knowledge-graph-description", "Explore relationships derived from the topic corpus and typed MESL course knowledge, with provenance preserved. The graph is loaded only when requested."));
+    const loadButton = el("button", "btn btn-primary curriculum-knowledge-graph-load", "Discover relationships");
+    loadButton.type = "button";
+    const status = el("p", "curriculum-knowledge-graph-status", "Not loaded");
+    status.setAttribute("role", "status");
+    status.setAttribute("aria-live", "polite");
+    const controls = el("div", "curriculum-knowledge-graph-controls");
+    controls.setAttribute("role", "group");
+    controls.setAttribute("aria-label", "Knowledge graph resolution");
+    const searchLabel = el("label", "curriculum-filter-label", "Filter graph");
+    searchLabel.htmlFor = "curriculum-knowledge-graph-search";
+    searchLabel.hidden = true;
+    const search = el("input", "curriculum-search-input curriculum-knowledge-graph-search");
+    search.id = "curriculum-knowledge-graph-search";
+    search.type = "search";
+    search.placeholder = "Find a quantity, relation, concept, model, topic, or subject";
+    search.autocomplete = "off";
+    search.hidden = true;
+    controls.hidden = true;
+    const content = el("div", "curriculum-knowledge-graph-content");
+    content.id = "curriculum-knowledge-graph-content";
+    content.setAttribute("role", "region");
+    content.setAttribute("aria-label", "Knowledge graph results");
+    content.hidden = true;
+    let graph = null;
+    let activeResolution = "quantity";
+    const renderLoadedGraph = () => {
+        if (!graph)
+            return;
+        controls.replaceChildren();
+        for (const [resolution, label] of KNOWLEDGE_GRAPH_RESOLUTIONS) {
+            const tab = el("button", "btn btn-secondary curriculum-knowledge-graph-tab", label);
+            tab.type = "button";
+            tab.dataset.knowledgeGraphResolution = resolution;
+            tab.setAttribute("aria-pressed", String(activeResolution === resolution));
+            tab.addEventListener("click", () => {
+                activeResolution = resolution;
+                renderLoadedGraph();
+            });
+            controls.append(tab);
+        }
+        const model = buildKnowledgeGraphExplorerModel(graph, activeResolution, search.value);
+        const summary = el("p", "curriculum-knowledge-graph-summary", model.totalNodes + " nodes · " + model.totalEdges + " edges · " +
+            model.cycleCount + " cyclic nodes · " + model.candidateCount + " correspondence candidates");
+        const cycleMessage = activeResolution === "subject"
+            ? "Subject links are classification metadata, not mathematical prerequisites."
+            : activeResolution === "concept"
+                ? "Concept links use explicit engineeringConceptId metadata only; missing concept IDs are not inferred from names or dimensions."
+                : activeResolution === "topic"
+                    ? "Topic membership groups model scopes; it is not a mathematical dependency."
+                    : model.cycleCount > 0
+                        ? "Cycles are present in this resolution; no topological ordering is claimed."
+                        : "No dependency cycles detected in this resolution.";
+        const cycleNote = el("p", "curriculum-knowledge-graph-status", cycleMessage);
+        const grid = el("div", "curriculum-knowledge-graph-grid");
+        const nodePanel = el("section", "curriculum-knowledge-graph-column");
+        nodePanel.append(el("h3", "curriculum-detail-heading", "Nodes"));
+        const nodeList = el("ul", "curriculum-knowledge-graph-list");
+        for (const node of model.nodes)
+            nodeList.append(el("li", "", node.label + " · " + node.type));
+        if (model.nodes.length === 0)
+            nodeList.append(el("li", "curriculum-empty-note", "No matching nodes."));
+        nodePanel.append(nodeList);
+        const edgePanel = el("section", "curriculum-knowledge-graph-column");
+        edgePanel.append(el("h3", "curriculum-detail-heading", "Relationships"));
+        const edgeList = el("ul", "curriculum-knowledge-graph-list");
+        for (const edge of model.edges) {
+            const item = el("li", "", edge.label);
+            if (edge.evidence)
+                item.title = edge.evidence;
+            edgeList.append(item);
+        }
+        if (model.edges.length === 0)
+            edgeList.append(el("li", "curriculum-empty-note", "No matching relationships."));
+        edgePanel.append(edgeList);
+        grid.append(nodePanel, edgePanel);
+        const limitNote = el("p", "curriculum-knowledge-graph-status", "Showing up to 30 matching nodes and relationships. Correspondence candidates remain evidence only; they are not accepted dependencies.");
+        content.replaceChildren(summary, cycleNote, grid, limitNote);
+    };
+    search.addEventListener("input", renderLoadedGraph);
+    loadButton.addEventListener("click", () => {
+        loadButton.disabled = true;
+        status.textContent = "Loading canonical topic models and discovering relationships…";
+        void import("../curriculum/knowledge_graph.js")
+            .then(module => module.loadCurriculumKnowledgeGraph())
+            .then(value => {
+            graph = value;
+            loadButton.hidden = true;
+            searchLabel.hidden = false;
+            search.hidden = false;
+            controls.hidden = false;
+            content.hidden = false;
+            status.textContent = "Knowledge graph loaded from " + value.diagnostics.modelCount + " canonical models.";
+            renderLoadedGraph();
+        }).catch(error => {
+            status.textContent = "Knowledge graph unavailable. Retry to load it again.";
+            loadButton.disabled = false;
+            console.error("Could not load the engineering knowledge graph:", error);
+        });
+    });
+    section.append(loadButton, status, controls, searchLabel, search, content);
+    return section;
+}
 export function renderCurriculumExplorerView(root, catalog, options = {}) {
     const model = buildCurriculumExplorerModel(catalog);
     root.replaceChildren();
@@ -171,7 +394,7 @@ export function renderCurriculumExplorerView(root, catalog, options = {}) {
     const page = el("div", "curriculum-explorer");
     const header = el("header", "curriculum-explorer-header");
     const heading = el("div", "curriculum-explorer-heading");
-    heading.append(el("p", "curriculum-eyebrow", "BSME · PHILIPPINES"), el("h1", "curriculum-page-title", "Curriculum"), el("p", "curriculum-page-description", "CHED curriculum structure, MELE coverage, and the practice content currently available in BSME Reviewer."));
+    heading.append(el("p", "curriculum-eyebrow", "BSME · PHILIPPINES"), el("h1", "curriculum-page-title", "Curriculum"), el("p", "curriculum-page-description", "Discover engineering concepts, quantities, equations, and topic connections, then explore curriculum and professional requirements."));
     header.append(heading);
     if (options.onOpenTopics) {
         const button = el("button", "btn btn-primary curriculum-open-topics", "Select topics");
@@ -180,6 +403,8 @@ export function renderCurriculumExplorerView(root, catalog, options = {}) {
         header.append(button);
     }
     page.append(header);
+    page.append(renderKnowledgeGraphSection());
+    page.append(renderMeslCurriculumSection(model));
     const metrics = el("section", "curriculum-metrics");
     metrics.setAttribute("aria-label", "Curriculum summary");
     metrics.append(metric("units", "CHED sample curriculum", String(model.totalUnits), model.technicalUnits + " technical · " + model.nontechnicalUnits + " non-technical units"), metric("courses", "CHED course entries", String(model.sampleCourseCount), "Required sample curriculum entries"), metric("problem-topics", "Generated-problem topics", String(model.generatedProblemTopicCount), "Mapped to academic courses"), metric("mcq-banks", "BSME MCQ banks", String(model.mcqBankCount), model.externalSupplementalBankCount + " external CSE banks excluded"), metric("foundations", "Supplemental foundations", String(model.foundationCount), "Includes the owner-supplied MESL study scope"), metric("mele-mapping", "MELE course mappings", String(model.directPrcCourseCount + model.relatedPrcCourseCount), model.directPrcCourseCount + " direct · " + model.relatedPrcCourseCount + " supporting"));
@@ -228,22 +453,6 @@ export function renderCurriculumExplorerView(root, catalog, options = {}) {
     foundations.append(el("h2", "curriculum-section-title", "Supplemental mathematical foundations"), el("p", "curriculum-scope-note", "These foundations broaden the reviewer beyond the named CHED sample courses; they are not additional CHED credit-unit requirements."));
     list(foundations, model.foundations.map(item => item.title));
     page.append(foundations);
-    const mesl = el("section", "curriculum-reference-section");
-    mesl.id = "curriculum-mesl-scope";
-    mesl.append(el("h2", "curriculum-section-title", model.meslScope?.title ?? "MESL / BSME Integrative"), el("p", "curriculum-scope-note", model.meslScope?.notes ?? "Owner-supplied integrative-study grouping; not an official CHED or PRC taxonomy."));
-    const meslGrid = el("div", "curriculum-reference-grid");
-    const meslFoundations = el("article", "curriculum-reference-card");
-    meslFoundations.append(el("h3", "", "Mathematical foundations"));
-    list(meslFoundations, model.meslFoundations.map(item => item.title));
-    const meslCourses = el("article", "curriculum-reference-card");
-    meslCourses.append(el("h3", "", "Engineering courses"));
-    list(meslCourses, model.meslCourses.map(item => item.title));
-    const meslLaws = el("article", "curriculum-reference-card");
-    meslLaws.append(el("h3", "", "Professional practice"));
-    list(meslLaws, model.meslPracticeTopics.map(item => item.title));
-    meslGrid.append(meslFoundations, meslCourses, meslLaws);
-    mesl.append(meslGrid);
-    page.append(mesl);
     const prc = el("section", "curriculum-reference-section");
     prc.id = "curriculum-prc-groups";
     prc.append(el("h2", "curriculum-section-title", "MELE examination coverage"), el("p", "curriculum-scope-note", "PRC examination weights are shown separately from CHED academic credit units. Direct and supporting course mappings are distinguished."));

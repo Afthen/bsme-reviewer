@@ -1,14 +1,22 @@
 # Topic Authoring
 
-Topic source folders are the canonical curriculum structure. Generated registries are derived artifacts; edit source topic leaves, then regenerate them with `npm run gen:registry`. Do not hand-maintain registry indexes.
+Topic folders are the current authoring and migration partitions, not the canonical curriculum graph. The canonical model is typed engineering facts, relations, constraints, assumptions, and provenance; runtime discovery derives cross-topic and curriculum projections from that model. Existing generated registries are transitional outputs. Do not add new manually synchronized topic/bank maps.
 
 ## Topic structure and taxonomy
 
-- A topic is a leaf module containing its variable schema, canonical equation inventory, and independent ground-truth generator.
-- Topic leaves are the only places for topic `index.js` files. Do not add subject/category barrel files.
-- When `categoryPath` is declared, it must match the actual directory hierarchy.
+- A legacy topic leaf may contribute variable metadata, canonical relations, physical constraints, source evidence, and an independent oracle. It is not a separate question-generation engine or an authoritative curriculum node.
+- Author first-party runtime and topic modules in strict TypeScript. Any browser `.js` counterpart is compiler output, never hand-edited. Do not add new hand-authored JavaScript topic modules.
+- Treat category/course/subject labels as classification metadata, not semantic relationships or prerequisite edges. Directory placement alone does not prove a curriculum or physical dependency.
 - Shared equations retain one canonical identity and remain topic-agnostic. Taxonomy metadata belongs to the generated topic manifest, not to equation objects.
-- Keep incompatible physical assumptions or operating regimes in separate topic leaves. A topic's single generated system must satisfy all solver-capable equations in its connected state.
+- Keep incompatible physical assumptions or operating regimes as separate model variants. They may participate in cross-model composition only through explicit, validated boundary relations; do not force them into one equation system.
+
+## Knowledge and assessment authoring
+
+- Preserve equations, quantity metadata, physical domains, assumptions, and source provenance as canonical facts. Solver-ready relations and curriculum/knowledge graphs are derived projections.
+- Similar variable names or compatible dimensions produce discovery candidates, not automatic equivalence. Cross-topic composition requires a validated boundary equality or another explicit physical connection.
+- Do not author prerequisite DAGs, topic-pair matrices, or parallel question banks to fill perceived gaps. Discover connections from typed facts; record uncertainty and fail closed when evidence is insufficient.
+- The shared assessment contract supports conceptual MCQs, numerical MCQs, word/scenario problems, proportionality questions, multi-step questions, and free response. A topic contributes engineering knowledge and independent truth, not a topic-specific MCQ engine.
+- Numerical MCQs and free-response numerical problems must use the same physical validation and independent oracle. MCQ distractors must come from explicit misconception models and produce exactly one defensible correct option.
 
 ## Equation inventory
 
@@ -22,10 +30,10 @@ Topic source folders are the canonical curriculum structure. Generated registrie
 
 ## Variable schema and ground truth
 
-- `system.js` computes physical ground truth independently of the solver.
+- After migration, `system.ts` is the canonical source for physical ground truth and its generated JavaScript output must compute it independently of the solver. Existing `system.js` modules are migration inputs and must retain the independent-oracle boundary until replaced.
 - It may use the unit converter at input/output representation boundaries, but must not call the solver to calculate the physical result.
 - `createSystem({ sys })` accepts `"SI"` or `"US"` and returns the selected system, unit map (`_u`), display names (`_names`), and values for every non-abstract schema variable.
-- Problem generation may pass topic-specific factory settings through `generateProblem(..., { systemOptions })`; `sys` is controlled by the selected SI/US/MIXED mode and cannot be overridden by `systemOptions`. Keep these options explicit, validated, and deterministic.
+- The legacy numerical generator may pass validated model-specific factory settings through `generateProblem(..., { systemOptions })`; `sys` is controlled by the selected SI/US/MIXED mode and cannot be overridden by `systemOptions`. Preserve these semantics while moving generation into the shared typed question pipeline; do not create a second MCQ-specific truth path.
 - Prefer computing one canonical SI ground-truth state and projecting it at the representation boundary with `projectTopicSystem(varsDb, values, sys, usUnits)` when SI and US are the same physical model expressed in different units. This avoids maintaining duplicated SI/US equations.
 - Random source draws must remain raw canonical physical values. Do not choose a display unit or apply `snapClean` inside `makeDraw`; the shared generator selects units from the completed physical values, then snaps independent givens to feasible clean-grid values in those selected units, and finally recomputes dependent values. `typical` is an optional sampling preference, not a prerequisite for neatification; declared physical domains and cross-variable constraints govern feasible snaps. This order applies to SI, US, and mixed-unit problems.
 - Keep separate system-specific calculations only when the underlying physical assumptions or operating regimes genuinely differ; do not force distinct models through a generic projection.
@@ -44,7 +52,7 @@ Topic source folders are the canonical curriculum structure. Generated registrie
 
 ## Validation
 
-Check topic/schema hygiene, equation coverage, solver reachability, numerical ground truth, physical domains, and both SI and US behavior where applicable. Add regression coverage for changed topic data or behavior.
+Check typed-model/schema hygiene, relation admission, discovery evidence, solver reachability, independent numerical ground truth, physical domains, premise provenance, assessment response validity, and both SI and US behavior where applicable. Add regression coverage for changed topic data or behavior.
 
 Use the repository diagnostics described in [Development Workflow](development.md).
 

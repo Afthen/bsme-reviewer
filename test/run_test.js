@@ -19,6 +19,19 @@ import { parseMathAST } from "../src/cas/ast.js";
 import { isolateVariable } from "../src/cas/algebra.js";
 import { casToTex } from "../src/cas/latex.js";
 import { runTopicMixTests } from "./topic_mix_test.js";
+import "./spatial_geometry_test.js";
+import "./mesl_algebra_knowledge_test.js";
+import "./mesl_trigonometry_knowledge_test.js";
+import "./mesl_geometry_knowledge_test.js";
+import "./mesl_statistics_knowledge_test.js";
+import "./mesl_differential_calculus_knowledge_test.js";
+import "./mesl_integral_calculus_knowledge_test.js";
+import "./mesl_differential_equations_knowledge_test.js";
+import "./mesl_statics_knowledge_test.js";
+import "./mesl_dynamics_knowledge_test.js";
+import "./mesl_strength_knowledge_test.js";
+import "./curriculum_explorer_view_test.js";
+import "./knowledge_graph_projection_test.js";
 import {
   configureMasteryModel, recordAttempt, getDecayedMastery, getMasteryDetails, FADING_THRESHOLD
 } from "../src/mastery/index.js";
@@ -1793,3 +1806,5 @@ describe("Conversion-factor metadata for learner feedback", () => {
     assertDerivationMatchesAnswer(result.tex, 1.234, "required_unit_output_scale_metadata", varsDb, "m");
   });
 });
+
+import "./mesl_advanced_mathematics_knowledge_test.js";

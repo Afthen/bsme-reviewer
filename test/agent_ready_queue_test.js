@@ -112,7 +112,7 @@ test("extracts exactly one successful queue record from completed audit logs", (
 test("handoff workflow consumes the completed audit run without recapturing repository state", () => {
   const workflow = fs.readFileSync(path.join(root, ".github/workflows/agent-ready-queue-handoff.yml"), "utf8");
   assert.match(workflow, /workflow_run:/);
-  assert.match(workflow, /workflows: \["Agent task graph audit", "Agent task graph audit after PR checks"\]/);
+  assert.match(workflow, /workflows: \["Agent task graph audit"\]/);
   assert.match(workflow, /needs: preflight/);
   assert.match(workflow, /needs\.preflight\.outputs\.should_publish == 'true'/);
   assert.match(workflow, /listJobsForWorkflowRun/);
@@ -145,42 +145,35 @@ test("handoff is derived from the source audit and explicitly keeps AI activatio
   assert.match(summary, /does not start, re-trigger, or dispatch an AI agent/);
 });
 
-test("handoff skips zero-job and preflight-skipped source workflows cleanly", () => {
+test("handoff skips zero-job and preflight-skipped canonical audits cleanly", () => {
   assert.deepEqual(shouldPublishHandoff({
-    workflowName: "Agent task graph audit after PR checks",
+    workflowName: "Agent task graph audit",
     conclusion: "success",
     jobs: []
   }), { shouldPublish: false, reason: "source-workflow-had-no-jobs" });
 
   assert.deepEqual(shouldPublishHandoff({
-    workflowName: "Agent task graph audit after PR checks",
+    workflowName: "Agent task graph audit",
     conclusion: "success",
     jobs: [
-      { name: "preflight", conclusion: "success" },
-      { name: "audit", conclusion: "skipped" },
-      { name: "mark-complete", conclusion: "skipped" }
+      { name: "detect_merge", conclusion: "success" },
+      { name: "audit / validate", conclusion: "skipped" }
     ]
   }), { shouldPublish: false, reason: "source-audit-job-not-successful" });
 
   assert.equal(shouldPublishHandoff({
-    workflowName: "Agent task graph audit after PR checks",
+    workflowName: "Agent task graph audit",
     conclusion: "success",
     jobs: [{ name: "preflight", conclusion: "success" }]
   }).reason, "source-audit-job-not-found");
 });
 
-test("handoff skips failed or incomplete audit jobs and missing post-CI success markers", () => {
+test("handoff skips failed or incomplete canonical audit jobs", () => {
   assert.equal(shouldPublishHandoff({
     workflowName: "Agent task graph audit",
     conclusion: "success",
     jobs: [{ name: "audit / validate", conclusion: "failure" }]
   }).shouldPublish, false);
-
-  assert.equal(shouldPublishHandoff({
-    workflowName: "Agent task graph audit after PR checks",
-    conclusion: "success",
-    jobs: [{ name: "audit / validate", conclusion: "success" }]
-  }).reason, "post-ci-success-marker-not-saved");
 
   assert.equal(shouldPublishHandoff({
     workflowName: "Agent task graph audit",
@@ -189,7 +182,7 @@ test("handoff skips failed or incomplete audit jobs and missing post-CI success 
   }).reason, "source-workflow-did-not-succeed");
 });
 
-test("handoff publishes only when the canonical audit and post-CI marker both succeeded", () => {
+test("handoff publishes only when the canonical task-graph audit succeeded", () => {
   assert.deepEqual(shouldPublishHandoff({
     workflowName: "Agent task graph audit",
     conclusion: "success",
@@ -208,5 +201,5 @@ test("handoff publishes only when the canonical audit and post-CI marker both su
       { name: "audit / validate", conclusion: "success" },
       { name: "mark-complete", conclusion: "success" }
     ]
-  }), { shouldPublish: true, reason: "complete-successful-audit" });
+  }), { shouldPublish: false, reason: "post-ci-audit-does-not-change-authoritative-task-graph" });
 });
