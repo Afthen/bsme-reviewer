@@ -49,3 +49,10 @@ The shared proportionality template lives in `src/core/proportionality.ts`; `src
 - All authored MCQ math is normalized at the MCQ-owned typesetMcqMath boundary before the shared KaTeX auto-renderer runs. Within recognized TeX delimiters, \frac and \tfrac are promoted to \dfrac, so inline as well as display math uses a full-height stacked numerator and denominator. Prose outside math delimiters is unchanged.
 - The shared typesetMath helper and Generated Problem's direct rendering/derivation path are not modified by this policy. Generated Problem intentionally retains its existing mix of compact and full-size fractions.
 - The recursive SVG renderer currently emits diagram labels as plain SVG text and does not typeset TeX. The 27 Control Engineering semantic diagrams must therefore remain equation-free in their learner-facing label/description/composition fields until an SVG-native math-label representation is introduced. A regression test rejects raw TeX delimiters and fraction macros in those fields, preventing a fraction from silently appearing as compressed or unrendered SVG text. Any future equation-bearing diagram must add a genuine full-height SVG math representation and bounds/accessibility tests before its equation is admitted.
+
+
+## Structured engineering decisions
+
+Structured multi-step questions may include a bounded `selection` field for a governing equation, assumption, or constraint. Each option has a stable ID, canonical evidence ID, and provenance; the response contract names exactly one correct option. Grading is deterministic and field-level. The generator may offer equation choices only from relation IDs already anchored in the question's canonical knowledge set. If the evidence cannot support at least two distinct options, it does not fabricate a choice field.
+
+Selection fields are presented as native controls and persist with the same learner attempt, evaluation, and reload restoration as numeric and explicitly accepted symbolic fields. They are not open text and do not imply arbitrary algebraic equivalence.

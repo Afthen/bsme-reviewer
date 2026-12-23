@@ -522,12 +522,20 @@ async function runProblemJourney() {
     const title = (await page.locator("#p-title").innerText()).trim();
     const fields = page.locator("#p-solution-flow .structured-assessment-field");
     const fieldCount = await fields.count();
+    const numericInputs = page.locator("#p-solution-flow .structured-assessment-field input[type=number]");
+    const selectionControls = page.locator("#p-solution-flow .structured-assessment-selection");
+    const numericCount = await numericInputs.count();
+    const selectionCount = await selectionControls.count();
     assert.ok(title.length > 0);
-    assert.ok(fieldCount >= 2, "a structured problem must expose at least two separately graded quantities");
-    assert.equal(await page.locator("#p-solution-flow .structured-assessment-field input[type=number]").count(), fieldCount);
-
-    for (let index = 0; index < fieldCount; index++) {
-      await fields.nth(index).locator("input[type=number]").fill("1e100");
+    assert.ok(numericCount >= 2, "a structured problem must expose at least two separately graded quantities");
+    assert.ok(selectionCount <= 1, "the equation decision is a bounded, single-select structured field");
+    for (let index = 0; index < numericCount; index++) await numericInputs.nth(index).fill("1e100");
+    let selectedOption = null;
+    if (selectionCount === 1) {
+      const options = selectionControls.locator("option");
+      selectedOption = await options.nth(1).getAttribute("value");
+      assert.ok(selectedOption, "a bounded equation-selection field must expose a selectable option");
+      await selectionControls.selectOption(selectedOption);
     }
     await page.locator("#p-solution-flow .structured-assessment-submit").click();
     await page.locator("#p-solution-flow .structured-assessment-summary").waitFor({ state: "visible", timeout: 30000 });
@@ -536,24 +544,23 @@ async function runProblemJourney() {
       return attempts.at(-1);
     });
     assert.equal(evidence?.evaluation?.status, "incorrect");
-    assert.equal(evidence?.evaluation?.score, 0);
+    assert.ok(evidence?.evaluation?.score >= 0 && evidence?.evaluation?.score < 1);
     assert.equal(evidence?.evaluation?.fieldResults?.length, fieldCount);
     assert.ok(evidence?.questionId);
 
     await page.reload({ waitUntil: "load", timeout: 60000 });
     await waitForApp(page);
     await page.locator("#p-solution-flow .structured-assessment-form").waitFor({ state: "visible", timeout: 60000 });
-    const restored = await page.locator("#p-solution-flow .structured-assessment-field input[type=number]").evaluateAll(inputs =>
-      inputs.map(input => input.value)
-    );
-    assert.deepEqual(restored, Array.from({ length: fieldCount }, () => "1e100"));
+    const restored = await numericInputs.evaluateAll(inputs => inputs.map(input => input.value));
+    assert.deepEqual(restored, Array.from({ length: numericCount }, () => "1e100"));
+    if (selectionCount === 1) assert.equal(await selectionControls.inputValue(), selectedOption);
     const restoredEvidence = await page.evaluate(() => {
       const attempts = JSON.parse(localStorage.getItem("bsme.assessmentEvidence.v1") || "[]");
       return attempts.at(-1);
     });
     assert.equal(restoredEvidence?.questionId, evidence.questionId);
-    assert.equal(restoredEvidence?.evaluation?.score, 0);
-    return { title, fieldCount, evidence: evidence.evaluation, restored };
+    assert.equal(restoredEvidence?.evaluation?.score, evidence.evaluation.score);
+    return { title, fieldCount, numericCount, selectionCount, evidence: evidence.evaluation, restored };
   });
 }
 
