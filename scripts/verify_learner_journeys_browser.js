@@ -64,7 +64,40 @@ async function runMeslReferenceJourney() {
       '[data-curriculum-id="plane-solid-geometry"] .curriculum-scope-note'
     ).innerText();
     assert.match(geometryNote, /solid-geometry reference remains unassigned/i);
-    return { referenceLinkCount: linkData.length, publishers: [...new Set(linkData.map(link => new URL(link.href).hostname))], geometryCoverage: "partial" };
+
+    const graphSection = page.locator("#view-curriculum #curriculum-knowledge-graph");
+    await graphSection.waitFor({ state: "visible", timeout: 30000 });
+    await graphSection.locator(".curriculum-knowledge-graph-load").click();
+    await page.waitForFunction(() =>
+      document.querySelector("#curriculum-knowledge-graph > .curriculum-knowledge-graph-status")
+        ?.textContent?.includes("Knowledge graph loaded from"),
+    null, { timeout: 120000 });
+    const graphTabs = graphSection.locator(".curriculum-knowledge-graph-controls button");
+    await graphTabs.first().waitFor({ state: "visible", timeout: 30000 });
+    const graphResolutions = (await graphTabs.allTextContents()).map(label => label.trim());
+    assert.deepEqual(graphResolutions, ["Quantities", "Relations", "Models", "Subjects"]);
+
+    const relationTab = graphSection.locator('[data-knowledge-graph-resolution="relation"]');
+    await relationTab.click();
+    assert.equal(await relationTab.getAttribute("aria-pressed"), "true");
+    const graphSearch = graphSection.locator("#curriculum-knowledge-graph-search");
+    await graphSearch.fill("mass");
+    await page.waitForFunction(() => [
+      ...document.querySelectorAll("#curriculum-knowledge-graph .curriculum-knowledge-graph-column:first-child li")
+    ].some(item => /mass/i.test(item.textContent ?? "")), null, { timeout: 15000 });
+    const graphSummary = await graphSection.locator(".curriculum-knowledge-graph-summary").innerText();
+    const filteredNodeCount = await graphSection.locator(".curriculum-knowledge-graph-column").first().locator("li").count();
+    assert.match(graphSummary, /nodes.*edges.*correspondence candidates/i);
+    assert.ok(filteredNodeCount > 0, "the graph search must return matching quantity nodes");
+
+    return {
+      referenceLinkCount: linkData.length,
+      publishers: [...new Set(linkData.map(link => new URL(link.href).hostname))],
+      geometryCoverage: "partial",
+      graphResolutions,
+      graphSummary,
+      filteredNodeCount
+    };
   });
 }
 
