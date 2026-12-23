@@ -415,7 +415,7 @@ test("session summary reports timeout, completed work, skipped work, and determi
   };
   renderStudySummaryView(root, state, { onBackToActivities: () => { returned = true; } });
   assert.equal(root.children[0].textContent, "Test session complete");
-  assert.match(root.children[1].textContent, /Time expired · 2 completed · 1 skipped · 5 of 5 questions presented/);
+  assert.match(root.children[1].textContent, /Time expired · 3 completed · 1 skipped · 5 of 5 questions presented/);
   assert.match(root.children[1].textContent, /Unanswered work was not graded as incorrect/);
   const breakdown = root.children.find(child => child.className === "study-summary-breakdown");
   const details = breakdown.children.map(child => child.textContent);
