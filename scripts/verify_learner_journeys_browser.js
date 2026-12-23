@@ -929,7 +929,7 @@ async function readDisplayedQuantityIfPresent(page, variable) {
 async function shaftRigidityOracleFromVisibleGivens(page, target) {
   // Independent calculations use only learner-visible givens and canonical
   // beam/shaft relations, never the generated answer values.
-  const [E_plain, E_y, Fv_display, Fh_display, L_display, a_display, b_display, d_display, I_plain, I_x] = await Promise.all([
+  const [E_plain, E_y, Fv_display, Fh_display, L_display, a_display, b_display, d_display, I_plain, I_x, deltaAllow_display, thetaAllow_display] = await Promise.all([
     readDisplayedQuantityIfPresent(page, "E"),
     readDisplayedQuantityIfPresent(page, "E_y"),
     readDisplayedQuantityIfPresent(page, "F_v"),
@@ -939,7 +939,9 @@ async function shaftRigidityOracleFromVisibleGivens(page, target) {
     readDisplayedQuantityIfPresent(page, "b"),
     readDisplayedQuantityIfPresent(page, "d"),
     readDisplayedQuantityIfPresent(page, "I"),
-    readDisplayedQuantityIfPresent(page, "I_x")
+    readDisplayedQuantityIfPresent(page, "I_x"),
+    readDisplayedQuantityIfPresent(page, "delta_allow"),
+    readDisplayedQuantityIfPresent(page, "theta_allow")
   ]);
   const E_display = E_plain ?? E_y;
   const I_display = I_plain ?? I_x;
@@ -971,6 +973,30 @@ async function shaftRigidityOracleFromVisibleGivens(page, target) {
   if (target === "d") {
     assert.ok(Number.isFinite(I), "Independent shaft oracle requires visible I");
     return { d: (64 * I / Math.PI) ** 0.25 };
+  }
+  if (target === "I_rig" || target === "d_rig") {
+    assert.ok(Number.isFinite(F) && Number.isFinite(E_display?.value) &&
+      Number.isFinite(deltaAllow_display?.value) && L_display && a_display && b_display,
+      "Independent rigidity-sizing oracle requires visible resultant loads, E, allowable deflection, and bearing spans");
+    const E = modulusToMPa(E_display);
+    const L = lengthToMillimetres(L_display);
+    const a = lengthToMillimetres(a_display);
+    const b = lengthToMillimetres(b_display);
+    const deltaAllow = lengthToMillimetres(deltaAllow_display);
+    const I_rig = F * a ** 2 * b ** 2 / (3 * E * L * deltaAllow);
+    return { I_rig, d_rig: (64 * I_rig / Math.PI) ** 0.25 };
+  }
+  if (target === "I_slope") {
+    assert.ok(Number.isFinite(F) && E_display && thetaAllow_display && L_display && a_display && b_display,
+      "Independent slope-sizing oracle requires visible loads, E, allowable slope, and bearing spans");
+    const E = modulusToMPa(E_display);
+    const L = lengthToMillimetres(L_display);
+    const a = lengthToMillimetres(a_display);
+    const b = lengthToMillimetres(b_display);
+    const thetaAllow = normalizeDisplayedUnit(thetaAllow_display.unit) === "deg"
+      ? thetaAllow_display.value * Math.PI / 180 : thetaAllow_display.value;
+    const I_slope = F * a * b * (L + a) / (6 * E * L * thetaAllow);
+    return { I_slope };
   }
   if (target === "F") {
     assert.ok(Number.isFinite(F), "Independent shaft oracle requires visible F_v and F_h");
