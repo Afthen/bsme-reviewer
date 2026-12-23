@@ -685,6 +685,21 @@ test("shared response evaluator grades units, MCQ identity, symbolic forms, stru
   };
   assert.equal(evaluateAssessmentResponse(symbolicQuestion, { kind: "structured", fields: { law: { kind: "symbolic", expression: "n · T" } } }).status, "correct");
   assert.equal(evaluateAssessmentResponse(symbolicQuestion, { kind: "structured", fields: { law: { kind: "symbolic", expression: "T + n" } } }).status, "unsupported");
+  assert.equal(evaluateAssessmentResponse(symbolicQuestion, {
+    kind: "structured",
+    fields: { law: { kind: "symbolic", expression: "\\left( n \\cdot T \\right)" } }
+  }).status, "correct", "balanced LaTeX grouping and multiplication commands normalize without regex");
+  assert.equal(evaluateAssessmentResponse({
+    ...symbolicQuestion,
+    response: { kind: "structured", fields: [{
+      id: "law", label: "Governing relation",
+      response: { kind: "symbolic", targetQuantityId: "P", canonicalExpression: "n*T)+(x", equivalentForms: [] }
+    }] }
+  }, {
+    kind: "structured",
+    fields: { law: { kind: "symbolic", expression: "(n*T)+(x)" } }
+  }).status, "unsupported", "outer grouping is removed only when it encloses the complete expression");
+
 
   const structuredQuestion = {
     ...baseQuestion,
