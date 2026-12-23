@@ -43,7 +43,7 @@ test("knowledge graph exposes deterministic quantity, relation, model, topic, an
   assert.equal(graph.views.subject.resolution, "subject");
   assert.equal(graph.views.topic.nodes.filter(node => node.type === "topic").length, 2);
   assert.equal(graph.views.topic.edges.length, 2);
-  assert.ok(graph.views.topic.edges.every(edge => edge.type === "belongs-to-topic" && edge.provenance.evidenceKind !== "unknown"));
+  assert.ok(graph.views.topic.edges.every(edge => edge.type === "belongs-to-topic" && edge.provenance.modelId === edge.source.slice("model:".length) && edge.provenance.sourceEntityId.length > 0 && edge.provenance.sourceField.length > 0));
   assert.equal(graph.views.topic.cyclicNodeIds.length, 0);
   assert.equal(graph.views.topic.topologicalOrder.length, graph.views.topic.nodes.length);
 
