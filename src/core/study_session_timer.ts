@@ -28,7 +28,10 @@ export class StudySessionTimer {
       }
       const remaining = Math.max(0, Math.ceil((state.testDeadlineAt - this.services.now()) / 1000));
       this.services.renderRemainingTime(remaining);
-      if (remaining <= 0) this.services.onTimeout();
+      if (remaining <= 0) {
+        this.stop();
+        this.services.onTimeout();
+      }
     };
 
     tick();
