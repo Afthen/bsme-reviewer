@@ -16,6 +16,7 @@ import { StudySessionTimer } from "./src/core/study_session_timer.js";
 import { renderUnitConversionStudyActivity } from "./src/ui/study_unit_conversion_activity.js";
 import { renderMcqStudyActivity } from "./src/ui/study_mcq_activity.js";
 import { prepareStudyProblemActivity } from "./src/ui/study_problem_activity.js";
+import { launchStudySession } from "./src/core/study_session_launcher.js";
 import { SELECTED_TOPICS_KEY, SELECTED_MCQS_KEY, loadSelectedTopicIds, loadSelectedMcqIds } from "./src/core/selection_storage.js";
 import { getStudyProblemSessionStorageKeys, listStudyProblemSessionStorageKeys } from "./src/core/study_problem_session_storage.js";
 import {
@@ -40,7 +41,7 @@ import { renderMcqEmptyPrompt as renderMcqEmptyPromptView } from "./src/ui/mcq_e
 import { clearProblemSelectionPrompt, renderProblemSelectionPrompt, renderProblemTopicBadge } from "./src/ui/problem_selection_prompt_view.js";
 import { applyStudyWorkspaceMode, renderStudyActivityErrorView, renderStudyHomeView } from "./src/ui/study_workspace_view.js";
 import {
-  createStudyPlan, materializeStudyQueue, createStudySessionState, createStudySeededRandom,
+  createStudySeededRandom,
   markStudyActivityPresented, recordStudyPreparationFailure, STUDY_ACTIVITY_PREPARATION_RETRY_LIMIT,
   getCurrentStudyActivity, completeStudyActivity, finishStudySession,
   checkpointStudyActivity, loadStudySession, resumeStudySession, saveStudySession
@@ -52,7 +53,6 @@ import { renderCurriculumExplorerView } from "./src/ui/curriculum_explorer_view.
 import { CurriculumExplorerController, isCurriculumCatalog } from "./src/ui/curriculum_explorer_controller.js";
 import { configureStudyCommandDispatcher } from "./src/core/study_commands.js";
 import { renderStudyActivitySelector } from "./src/ui/study_activity_selector.js";
-import { buildStudyActivityRecipe } from "./src/core/study_activity_recipe.js";
 import {
   loadStudyActivityTypes, saveStudyActivityTypes,
   loadStudyLaunchMode, saveStudyLaunchMode,
@@ -408,66 +408,34 @@ function resumeStudySessionFromStorage() {
   renderCurrentStudyActivity();
 }
 
+const studySessionLauncherServices = {
+  getState: () => studyState,
+  isPending: () => studyLaunchPending,
+  setPending: pending => { studyLaunchPending = pending; },
+  clearArchivedProblemSessions: clearArchivedStudyProblemSessions,
+  getSelectedMcqSets,
+  selectMcqQuestions: (banks, count, seed) =>
+    selectBatch(banks, count, { random: createStudySeededRandom(seed) })
+      .map(entry => ({ bankId: entry.setId, questionId: String(entry.item.id) })),
+  setState: state => { studyState = state; },
+  setCurrentActivity: activity => { studyCurrentActivity = activity; },
+  persist: persistStudyState,
+  startTimer: startStudySessionTimer,
+  renderCurrentActivity: renderCurrentStudyActivity,
+  renderActivityError: (error, retry) => renderStudyActivityError(error, retry),
+  renderStudyHome
+};
+
 async function startStudySession({ activityTypes = [], questionQuota = studySessionSettings.questionCount } = {}) {
-  if (studyLaunchPending || studyState?.status === "active" || studyState?.status === "paused") {
-    return { success: false, reason: "session_already_active" };
-  }
-  clearArchivedStudyProblemSessions();
-  studyLaunchPending = true;
-  const launchSnapshot = {
-    activityTypes: [...activityTypes],
-    selectedActivityTypes: [...selectedStudyActivityTypes],
-    topicIds: [...selectedTopicIds],
-    selectedMcqIds: [...selectedMcqIds],
+  return launchStudySession({
+    activityTypes,
+    selectedActivityTypes: selectedStudyActivityTypes,
+    topicIds: selectedTopicIds,
+    selectedMcqIds,
     launchMode: studyLaunchMode,
-    questionQuota: Math.max(1, Math.min(10000, Math.trunc(Number(questionQuota) || 1))),
+    questionQuota,
     testTimerSeconds: studySessionSettings.testTimerSeconds
-  };
-  const sessionSeed = `study-seed-${Math.floor(Math.random() * 0x100000000).toString(36)}`;
-  const sessionId = `study-${Date.now().toString(36)}-${sessionSeed.slice(-8)}`;
-  try {
-    const selectedBanks = launchSnapshot.activityTypes.includes("mcq")
-      ? await getSelectedMcqSets(launchSnapshot.selectedMcqIds)
-      : [];
-    const eligibleMcqBanks = selectedBanks.filter(bank =>
-      bank && Array.isArray(bank.questions) && bank.questions.length > 0
-    );
-    const recipe = buildStudyActivityRecipe(launchSnapshot.activityTypes, {
-      mcqBlockSize: 1,
-      topicIds: launchSnapshot.topicIds,
-      mcqBankIds: eligibleMcqBanks.map(bank => bank.id)
-    });
-    const availableMcqCount = eligibleMcqBanks.reduce((sum, bank) => sum + bank.questions.length, 0);
-    const mcqQuestions = availableMcqCount > 0
-      ? selectBatch(eligibleMcqBanks, availableMcqCount, { random: createStudySeededRandom(sessionSeed) })
-        .map(entry => ({ bankId: entry.setId, questionId: String(entry.item.id) }))
-      : [];
-    const plan = createStudyPlan({
-      sessionId,
-      topicIds: launchSnapshot.topicIds,
-      mcqBankIds: launchSnapshot.selectedMcqIds,
-      recipe,
-      questionQuota: launchSnapshot.questionQuota,
-      selectedActivityTypes: launchSnapshot.selectedActivityTypes,
-      eligibleActivityTypes: launchSnapshot.activityTypes,
-      mcqQuestions,
-      testTimeLimitSeconds: launchSnapshot.launchMode === "test" ? launchSnapshot.testTimerSeconds : 0,
-      launchMode: launchSnapshot.launchMode,
-      seed: sessionSeed
-    });
-    const queue = materializeStudyQueue(plan);
-    studyState = createStudySessionState(plan, queue);
-    studyCurrentActivity = null;
-    persistStudyState();
-    startStudySessionTimer();
-    await renderCurrentStudyActivity();
-    return { success: true, state: studyState };
-  } catch (error) {
-    renderStudyActivityError(error, renderStudyHome);
-    return { success: false, reason: "session_start_failed", error };
-  } finally {
-    studyLaunchPending = false;
-  }
+  }, studySessionLauncherServices);
 }
 function skipCurrentStudyActivity(activityId) {
   const current = getCurrentStudyActivity(studyState);
