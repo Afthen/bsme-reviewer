@@ -28,23 +28,176 @@ function countVisualFractionDepth(texStr) {
   return maxDepth;
 }
 
-function parseStepArg(arg) {
-  const m = arg.match(/^(\S+)\s+(\S+)\s+(\S+)(?:\s+\{(.*?)\})?(?:\s+sys=(SI|US))?(?:\s+seed=(\d+))?$/);
-  if (!m) return null;
-  const units = {};
-  if (m[4]) {
-    for (const pair of m[4].split(/,\s*/).filter(Boolean)) {
-      const i = pair.indexOf(":");
-      if (i > 0) units[pair.slice(0, i).trim()] = pair.slice(i + 1).trim();
+function skipDirectiveWhitespace(source, start) {
+  let index = start;
+  while (isLatexWhitespace(source[index])) index++;
+  return index;
+}
+
+function readDirectiveToken(source, start) {
+  const cursor = skipDirectiveWhitespace(source, start);
+  let end = cursor;
+  while (end < source.length && !isLatexWhitespace(source[end])) end++;
+  return { value: source.slice(cursor, end), next: end };
+}
+
+function readBraceGroup(source, start) {
+  if (source[start] !== "{") return null;
+  let depth = 1;
+  const backslash = String.fromCharCode(92);
+  for (let index = start + 1; index < source.length; index++) {
+    const character = source[index];
+    if (character === backslash) {
+      index++;
+      continue;
+    }
+    if (character === "{") depth++;
+    else if (character === "}") {
+      depth--;
+      if (depth === 0) return { value: source.slice(start + 1, index), next: index + 1 };
     }
   }
+  return null;
+}
+
+function splitTopLevelCommaList(source) {
+  const parts = [];
+  let start = 0;
+  let braces = 0;
+  let parentheses = 0;
+  let quote = null;
+  const backslash = String.fromCharCode(92);
+  for (let index = 0; index < source.length; index++) {
+    const character = source[index];
+    if (quote !== null) {
+      if (character === backslash) index++;
+      else if (character === quote) quote = null;
+      continue;
+    }
+    if (character === "'" || character === '"') quote = character;
+    else if (character === backslash) index++;
+    else if (character === "{") braces++;
+    else if (character === "}" && braces > 0) braces--;
+    else if (character === "(") parentheses++;
+    else if (character === ")" && parentheses > 0) parentheses--;
+    else if (character === "," && braces === 0 && parentheses === 0) {
+      parts.push(source.slice(start, index).trim());
+      start = index + 1;
+    }
+  }
+  parts.push(source.slice(start).trim());
+  return parts.filter(Boolean);
+}
+
+function parseUnitOverrides(source) {
+  const units = {};
+  for (const pair of splitTopLevelCommaList(source)) {
+    const separator = pair.indexOf(":");
+    if (separator <= 0) return null;
+    const key = pair.slice(0, separator).trim();
+    const value = pair.slice(separator + 1).trim();
+    if (!key || !value) return null;
+    units[key] = value;
+  }
+  return units;
+}
+
+function isAsciiDigits(value) {
+  if (!value) return false;
+  for (const character of value) {
+    if (!isLatexDigit(character)) return false;
+  }
+  return true;
+}
+
+function splitWhitespaceTokens(source) {
+  const tokens = [];
+  let cursor = 0;
+  while (cursor < source.length) {
+    cursor = skipDirectiveWhitespace(source, cursor);
+    if (cursor >= source.length) break;
+    const start = cursor;
+    while (cursor < source.length && !isLatexWhitespace(source[cursor])) cursor++;
+    tokens.push(source.slice(start, cursor));
+  }
+  return tokens;
+}
+
+function hasExplicitUnitOneFraction(source) {
+  const backslash = String.fromCharCode(92);
+  for (let index = 0; index < source.length; index++) {
+    if (source[index] !== backslash) continue;
+    let commandEnd = index + 1;
+    while (isLatexLetter(source[commandEnd])) commandEnd++;
+    const command = source.slice(index + 1, commandEnd);
+    if (command !== "frac" && command !== "cfrac") {
+      index = commandEnd - 1;
+      continue;
+    }
+    let cursor = commandEnd;
+    if (source[cursor] !== "{") continue;
+    cursor++;
+    if (source[cursor] !== "1") continue;
+    cursor++;
+    while (isLatexWhitespace(source[cursor])) cursor++;
+    if (source.slice(cursor, cursor + 6) === backslash + "text{") return true;
+  }
+  return false;
+}
+
+function parseStepArg(arg) {
+  let cursor = 0;
+  const required = [];
+  for (let index = 0; index < 3; index++) {
+    const token = readDirectiveToken(arg, cursor);
+    if (!token.value) return null;
+    required.push(token.value);
+    cursor = token.next;
+  }
+
+  cursor = skipDirectiveWhitespace(arg, cursor);
+  let units = {};
+  if (arg[cursor] === "{") {
+    const group = readBraceGroup(arg, cursor);
+    if (!group) return null;
+    const parsedUnits = parseUnitOverrides(group.value);
+    if (!parsedUnits) return null;
+    units = parsedUnits;
+    cursor = skipDirectiveWhitespace(arg, group.next);
+  }
+
+  let sys = "SI";
+  let seed = 1;
+  let sawSystem = false;
+  let sawSeed = false;
+  while (cursor < arg.length) {
+    const token = readDirectiveToken(arg, cursor);
+    if (!token.value) break;
+    if (token.value.startsWith("sys=") && !sawSystem && !sawSeed) {
+      const value = token.value.slice(4);
+      if (value !== "SI" && value !== "US") return null;
+      sys = value;
+      sawSystem = true;
+    } else if (token.value.startsWith("seed=") && !sawSeed) {
+      const value = token.value.slice(5);
+      if (!isAsciiDigits(value)) return null;
+      const parsed = Number(value);
+      if (!Number.isSafeInteger(parsed)) return null;
+      seed = parsed;
+      sawSeed = true;
+    } else {
+      return null;
+    }
+    cursor = skipDirectiveWhitespace(arg, token.next);
+  }
+
   return {
-    topicId: m[1],
-    relId: m[2],
-    target: m[3],
+    topicId: required[0],
+    relId: required[1],
+    target: required[2],
     units,
-    sys: m[5] || "SI",
-    seed: m[6] ? Number(m[6]) : 1
+    sys,
+    seed
   };
 }
 
@@ -63,8 +216,32 @@ function formatAstTree(node, indent = "") {
 // ============================================================================
 
 function splitDerivRows(deriv) {
-  return deriv.split(/\\\\(?:\[\d+pt\])?/).map(l => l.trim()).filter(Boolean);
+  const rows = [];
+  const backslash = String.fromCharCode(92);
+  let current = "";
+  for (let index = 0; index < deriv.length;) {
+    if (deriv[index] === backslash && deriv[index + 1] === backslash) {
+      const row = current.trim();
+      if (row) rows.push(row);
+      current = "";
+      index += 2;
+      if (deriv[index] === "[") {
+        let cursor = index + 1;
+        while (isLatexDigit(deriv[cursor])) cursor++;
+        if (cursor > index + 1 && deriv.slice(cursor, cursor + 2) === "pt" && deriv[cursor + 2] === "]") {
+          index = cursor + 3;
+        }
+      }
+      continue;
+    }
+    current += deriv[index];
+    index++;
+  }
+  const finalRow = current.trim();
+  if (finalRow) rows.push(finalRow);
+  return rows;
 }
+
 
 async function resolveStepCase(arg, usage) {
   const c = parseStepArg(arg);
@@ -272,23 +449,10 @@ export async function handleAuditStep(arg, { remaining }) {
       findings.push(`Fraction tower exceeds 4 rows (depth: ${fracDepth}, rows: ${fracDepth * 2})`);
     }
 
-    if (/\\circ\b|\^\\circ|\^\{\\circ\}/.test(derivation)) {
-      findings.push("Forbidden LaTeX degree symbol (\\circ or ^\\circ); use native '°'");
+    for (const violation of auditLatexString(derivation, "Derivation")) {
+      findings.push(violation.slice("[Derivation] ".length));
     }
-
-    if (/(?<!\\text\{)%(?!\})/.test(derivation)) {
-      findings.push("Percent rendered without text mirroring (must be \\text{\\%})");
-    }
-
-    if (/\\text\{\s+/.test(derivation)) {
-      findings.push("Leading space inside \\text{} macro");
-    }
-
-    if (/,\s*\\text\{/.test(derivation)) {
-      findings.push("Forbidden comma preceding physical unit");
-    }
-
-    if (/\\cfrac\{1\s*\\text\{/i.test(derivation) || /\\frac\{1\s*\\text\{/i.test(derivation)) {
+    if (hasExplicitUnitOneFraction(derivation)) {
       findings.push("Violates 'Omit 1' rule: coefficient of 1 explicitly written before unit token");
     }
 
@@ -382,7 +546,7 @@ export async function handleStepAst(arg, { remaining }) {
 // 14. DIFF-STEP: AST Structural Tree Diff
 // ============================================================================
 export async function handleDiffStep(arg, { remaining }) {
-  const parts = arg.trim().split(/\s+vs\s+|\s+/);
+  const parts = splitWhitespaceTokens(arg).filter(token => token !== "vs");
   if (parts.length < 2) {
     return { text: "[ERROR: DIFF-STEP requires 'topic rel target1 vs target2' or 'formula1 vs formula2']\n", lines: 1 };
   }
@@ -434,7 +598,7 @@ export async function handleDiffStep(arg, { remaining }) {
 // 15. DIFF-DERIVE: Line-by-Line LaTeX Derivation Diff
 // ============================================================================
 export async function handleDiffDerive(arg, { remaining }) {
-  const parts = arg.trim().split(/\s+/);
+  const parts = splitWhitespaceTokens(arg);
   const topicId = parts[0];
   const relId = parts[1];
   const target = parts[2];
