@@ -31,7 +31,6 @@ export function renderStudyHomeView(services) {
     services.setSidebarNavSelection("study");
     services.setActivePanel("view-study");
 }
-
 /** Activate the unified Study workspace and restore its current learner context. */
 export function applyStudyWorkspaceMode(services) {
     services.setAppMode("study");
