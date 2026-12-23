@@ -4,6 +4,7 @@ import path from "node:path";
 import { readFileSync } from "node:fs";
 import ts from "typescript";
 import { inspectCanonicalPhysicalDomain } from "../src/core/physical-domain.js";
+import { auditThemeContrast, parseCssRules } from "../src/core/contrast.js";
 import { DIMENSIONS, DISPLAY_SIG_FIGS, DISPLAY_MAX_DECIMALS, MIN_DISPLAY_MAGNITUDE, MIN_DISPLAY_FLOOR, displayFloorOk, addSeparators, formatScientific, fmtSigFig, formatGivenValue, targetLabel } from "../src/core/dimensions.js";
 import { fileURLToPath } from "node:url";
 import { fmtScale, formatPairConversion, formatComponentMismatch, buildCompoundTokenConversions, isCanonicalScaleFactor } from "../src/cas/units/scales.js";
@@ -757,4 +758,21 @@ test("archived study problem-session discovery excludes unrelated storage entrie
     key() { return null; }
   };
   assert.deepEqual(listStudyProblemSessionStorageKeys(failingStorage), []);
+});
+
+test("CSS token parsing audits the real theme stylesheet and preserves nested syntax", () => {
+  const css = readFileSync(path.join(root, "styles/base.css"), "utf8");
+  const audit = auditThemeContrast(css);
+  assert.equal(audit.success, true, JSON.stringify(audit.issues, null, 2));
+
+  const rules = parseCssRules(`
+    :root { --label: "semi; colon: }"; --accent: color-mix(in srgb, red 50%, blue); }
+    @media screen and (min-width: 10px) { .nested { color: var(--accent); } }
+  `);
+  const rootRule = rules.find(rule => rule.selector === ":root");
+  const nestedRule = rules.find(rule => rule.selector === ".nested");
+  assert.equal(rootRule.declarations["--label"], '"semi; colon: }"');
+  assert.equal(rootRule.declarations["--accent"], "color-mix(in srgb, red 50%, blue)");
+  assert.equal(nestedRule.declarations.color, "var(--accent)");
+  assert.throws(() => parseCssRules(".broken { color: white;"), /Unterminated CSS rule block/);
 });
