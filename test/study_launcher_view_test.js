@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { renderStudyLauncherView, renderStudySessionBar } from "../src/ui/study_launcher_view.js";
+import { renderStudyLauncherView, renderStudySessionBar, renderStudySummaryView } from "../src/ui/study_launcher_view.js";
 
 class FakeClassList { add() {} remove() {} toggle() {} }
 class FakeElement {
@@ -380,4 +380,75 @@ test("expired test deadline remains visible as a zero-time state", t => {
   };
   renderStudySessionBar(root, state, { onSkip: () => {}, onEnd: () => {} });
   assert.equal(root.children[1].textContent, "Time remaining: 00:00");
+});
+
+
+test("session summary reports timeout, completed work, skipped work, and deterministic scores", t => {
+  installDom(t);
+  const root = new FakeElement();
+  let returned = false;
+  const state = {
+    version: 1,
+    plan: { launchMode: "test" },
+    queue: Array.from({ length: 5 }, (_, index) => ({
+      activityId: `activity-${index + 1}`,
+      type: ["problem", "unit-conversion", "mcq", "problem", "mcq"][index]
+    })),
+    cursor: 4,
+    currentActivityState: null,
+    presentedActivityId: "activity-5",
+    preparationFailures: {},
+    outcomes: [
+      { activityId: "activity-1", type: "problem", status: "completed", completedAt: 1 },
+      { activityId: "activity-2", type: "unit-conversion", status: "completed", attempts: 3, completedAt: 2 },
+      { activityId: "activity-3", type: "mcq", status: "completed", correct: 2, total: 3, completedAt: 3 },
+      { activityId: "activity-4", type: "problem", status: "skipped", completedAt: 4 }
+    ],
+    status: "ended",
+    endReason: "test-timeout",
+    testDeadlineAt: 0,
+    timedOutActivityId: "activity-5",
+    createdAt: 1,
+    updatedAt: 5,
+    pausedAt: null,
+    endedAt: 5
+  };
+  renderStudySummaryView(root, state, { onBackToActivities: () => { returned = true; } });
+  assert.equal(root.children[0].textContent, "Test session complete");
+  assert.match(root.children[1].textContent, /Time expired · 2 completed · 1 skipped · 5 of 5 questions presented/);
+  assert.match(root.children[1].textContent, /Unanswered work was not graded as incorrect/);
+  const breakdown = root.children.find(child => child.className === "study-summary-breakdown");
+  const details = breakdown.children.map(child => child.textContent);
+  assert.ok(details.includes("Problem solving: 2"));
+  assert.ok(details.includes("Unit conversions completed: 1 / 1 · 3 answer attempts"));
+  assert.ok(details.includes("MCQ answers correct: 2 / 3 (67%)"));
+  root.children.find(child => child.textContent === "Back to study activities").click();
+  assert.equal(returned, true);
+});
+
+test("study summary keeps normal completion language and handles an empty root safely", t => {
+  installDom(t);
+  const root = new FakeElement();
+  const state = {
+    version: 1,
+    plan: { launchMode: "study" },
+    queue: [{ activityId: "activity-1", type: "equation-selection" }],
+    cursor: 1,
+    currentActivityState: null,
+    presentedActivityId: null,
+    preparationFailures: {},
+    outcomes: [{ activityId: "activity-1", type: "equation-selection", status: "completed", completedAt: 1 }],
+    status: "ended",
+    endReason: "completed",
+    testDeadlineAt: null,
+    timedOutActivityId: null,
+    createdAt: 1,
+    updatedAt: 2,
+    pausedAt: null,
+    endedAt: 2
+  };
+  renderStudySummaryView(root, state, { onBackToActivities: () => {} });
+  assert.equal(root.children[0].textContent, "Study session complete");
+  assert.equal(root.children[1].textContent, "1 questions completed · 0 skipped · 1 of 1 presented");
+  assert.doesNotThrow(() => renderStudySummaryView(null, state, { onBackToActivities: () => {} }));
 });

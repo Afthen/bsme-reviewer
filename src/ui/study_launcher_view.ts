@@ -3,7 +3,7 @@ import { renderMcqLauncherTimerControl } from "./mcq_setup_view.js";
 import type { StudyActivityType, StudyLaunchMode } from "../core/study_types.js";
 import type { StudyPreferenceResult, StudySessionSettings } from "../core/study_preferences.js";
 import { getCurrentStudyActivity } from "../core/study_session.js";
-import type { StudySessionState } from "../core/study_session.js";
+import type { StudyActivityOutcome, StudySessionState } from "../core/study_session.js";
 import { formatStudySessionTime } from "../core/study_session_format.js";
 
 interface StudyActivityDefinition {
@@ -377,4 +377,82 @@ export function renderStudySessionBar(
   end.type = "button";
   end.addEventListener("click", actions.onEnd);
   root.append(skip, end);
+}
+
+
+export interface StudySummaryViewActions {
+  readonly onBackToActivities: () => void;
+}
+
+/** Renders the deterministic outcome summary for one completed Study/Test session. */
+export function renderStudySummaryView(
+  root: HTMLElement | null,
+  state: StudySessionState,
+  actions: StudySummaryViewActions
+): void {
+  if (!root || !state) return;
+  root.replaceChildren();
+  root.classList.remove("study-launcher", "equation-selection-activity", "unit-conversion-activity");
+  root.classList.add("study-summary");
+
+  const completed = state.outcomes.filter(outcome => outcome.status === "completed").length;
+  const skipped = state.outcomes.filter(outcome => outcome.status === "skipped").length;
+  const heading = element("h1", "", state.plan.launchMode === "test" ? "Test session complete" : "Study session complete");
+  const presented = state.outcomes.length + (state.presentedActivityId ? 1 : 0);
+  const summary = element("p");
+  summary.textContent = state.endReason === "test-timeout"
+    ? `Time expired · ${completed} completed · ${skipped} skipped · ${presented} of ${state.queue.length} questions presented. Unanswered work was not graded as incorrect.`
+    : `${completed} questions completed · ${skipped} skipped · ${presented} of ${state.queue.length} presented`;
+  root.append(heading, summary);
+
+  const breakdown = element("ul", "study-summary-breakdown");
+  const activityLabels: Readonly<Record<StudyActivityType, string>> = {
+    problem: "Problem solving",
+    mcq: "MCQ review",
+    "equation-selection": "Equation identification",
+    "unit-conversion": "Unit conversion"
+  };
+  const activityOrder: readonly StudyActivityType[] = [
+    "problem",
+    "equation-selection",
+    "unit-conversion",
+    "mcq"
+  ];
+  for (const type of activityOrder) {
+    const total = state.outcomes.filter(outcome => outcome.type === type).length;
+    if (total === 0) continue;
+    breakdown.appendChild(element("li", "", `${activityLabels[type]}: ${total}`));
+  }
+
+  const unitOutcomes = state.outcomes.filter(outcome => outcome.type === "unit-conversion");
+  if (unitOutcomes.length > 0) {
+    const completedConversions = unitOutcomes.filter(outcome => outcome.status === "completed").length;
+    const conversionAttempts = unitOutcomes.reduce((sum, outcome) => sum + (Number(outcome.attempts) || 0), 0);
+    breakdown.appendChild(element(
+      "li",
+      "",
+      `Unit conversions completed: ${completedConversions} / ${unitOutcomes.length} · ${conversionAttempts} answer attempts`
+    ));
+  }
+
+  const mcqOutcomes = state.outcomes.filter((outcome): outcome is StudyActivityOutcome & { correct: number; total: number } =>
+    outcome.type === "mcq" &&
+    typeof outcome.correct === "number" && Number.isFinite(outcome.correct) &&
+    typeof outcome.total === "number" && Number.isFinite(outcome.total)
+  );
+  if (mcqOutcomes.length > 0) {
+    const correct = mcqOutcomes.reduce((sum, outcome) => sum + outcome.correct, 0);
+    const total = mcqOutcomes.reduce((sum, outcome) => sum + outcome.total, 0);
+    breakdown.appendChild(element(
+      "li",
+      "",
+      `MCQ answers correct: ${correct} / ${total} (${total ? Math.round(correct / total * 100) : 0}%)`
+    ));
+  }
+  root.appendChild(breakdown);
+
+  const back = element("button", "btn-generate-next", "Back to study activities");
+  back.type = "button";
+  back.addEventListener("click", actions.onBackToActivities);
+  root.appendChild(back);
 }

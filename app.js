@@ -39,7 +39,7 @@ import {
 } from "./src/core/study_session.js";
 import { buildEquationSelectionExercise } from "./src/core/equation_path.js";
 import { renderEquationSelectionView } from "./src/ui/equation_selection_view.js";
-import { renderStudyLauncherView, renderStudySessionBar as renderStudySessionBarView } from "./src/ui/study_launcher_view.js";
+import { renderStudyLauncherView, renderStudySessionBar as renderStudySessionBarView, renderStudySummaryView } from "./src/ui/study_launcher_view.js";
 import { renderCurriculumExplorerView } from "./src/ui/curriculum_explorer_view.js";
 import { configureStudyCommandDispatcher } from "./src/core/study_commands.js";
 import { renderStudyActivitySelector } from "./src/ui/study_activity_selector.js";
@@ -579,67 +579,19 @@ function endStudySessionEarly() {
 }
 
 function renderStudySummary() {
-  const root = document.getElementById("view-study");
-  if (!root || !studyState) return;
-  root.replaceChildren();
-  root.classList.remove("study-launcher", "equation-selection-activity", "unit-conversion-activity");
-  root.classList.add("study-summary");
-  const completed = studyState.outcomes.filter(outcome => outcome.status === "completed").length;
-  const skipped = studyState.outcomes.filter(outcome => outcome.status === "skipped").length;
-  const heading = document.createElement("h1");
-  heading.textContent = studyState.plan.launchMode === "test" ? "Test session complete" : "Study session complete";
-  const summary = document.createElement("p");
-  const presented = studyState.outcomes.length + (studyState.presentedActivityId ? 1 : 0);
-  summary.textContent = studyState.endReason === "test-timeout"
-    ? `Time expired · ${completed} completed · ${skipped} skipped · ${presented} of ${studyState.queue.length} questions presented. Unanswered work was not graded as incorrect.`
-    : `${completed} questions completed · ${skipped} skipped · ${presented} of ${studyState.queue.length} presented`;
-  root.append(heading, summary);
-  const breakdown = document.createElement("ul");
-  for (const type of ["problem", "equation-selection", "unit-conversion", "mcq"]) {
-    const total = studyState.outcomes.filter(outcome => outcome.type === type).length;
-    if (!total) continue;
-    const item = document.createElement("li");
-    const label = type === "problem" ? "Problem solving" : type === "mcq" ? "MCQ review" : type === "unit-conversion" ? "Unit conversion" : "Equation identification";
-    item.textContent = `${label}: ${total}`;
-    breakdown.appendChild(item);
-  }
-  const unitOutcomes = studyState.outcomes.filter(outcome => outcome.type === "unit-conversion");
-  if (unitOutcomes.length) {
-    const completedConversions = unitOutcomes.filter(outcome => outcome.status === "completed").length;
-    const conversionAttempts = unitOutcomes.reduce((sum, outcome) => sum + (Number(outcome.attempts) || 0), 0);
-    const unitSummary = document.createElement("li");
-    unitSummary.textContent = `Unit conversions completed: ${completedConversions} / ${unitOutcomes.length} · ${conversionAttempts} answer attempts`;
-    breakdown.appendChild(unitSummary);
-  }
-  const mcqOutcomes = studyState.outcomes.filter(outcome =>
-    outcome.type === "mcq" && Number.isFinite(outcome.correct) && Number.isFinite(outcome.total)
-  );
-  if (mcqOutcomes.length) {
-    const correct = mcqOutcomes.reduce((sum, outcome) => sum + outcome.correct, 0);
-    const total = mcqOutcomes.reduce((sum, outcome) => sum + outcome.total, 0);
-    const score = document.createElement("li");
-    score.textContent = `MCQ answers correct: ${correct} / ${total} (${total ? Math.round(correct / total * 100) : 0}%)`;
-    breakdown.appendChild(score);
-  }
-  root.appendChild(breakdown);
-  stopStudySessionTimer();
-  const again = document.createElement("button");
-  again.type = "button";
-  again.className = "btn-generate-next";
-  again.textContent = "Back to study activities";
-  again.addEventListener("click", () => {
+  if (!studyState) return;
+  renderStudySummaryView(document.getElementById("view-study"), studyState, () => {
     studyState = null;
     studyCurrentActivity = null;
     const bar = document.getElementById("study-session-bar");
     if (bar) { bar.hidden = true; bar.replaceChildren(); }
     renderStudyHome();
   });
-  root.appendChild(again);
+  stopStudySessionTimer();
   setActivePanel("view-study");
   studyActivePanel = "view-study";
   renderStudySessionBar();
 }
-
 function updateProblemContinueButton() {
   if (appMode !== "study" || studyCurrentActivity?.type !== "problem") return;
   const button = document.getElementById("btn-generate-next");
