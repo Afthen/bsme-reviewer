@@ -136,18 +136,39 @@ export async function handleDerive(arg, { remaining }) {
 // 9. AUDIT-LATEX: KaTeX Formatting & Visual Invariant Linter
 // ============================================================================
 function isLatexDigit(character) {
-  return character !== und  const isRaw = arg.includes("\\\\") || arg.includes("{");
-  const lines = [];
-  const violations = isRaw ? auditLatexString(arg, "Raw String") : [];
-r(next)) {
+  return character !== undefined && character >= "0" && character <= "9";
+}
+
+function isLatexLetter(character) {
+  return character !== undefined &&
+    ((character >= "A" && character <= "Z") || (character >= "a" && character <= "z"));
+}
+
+function isLatexWhitespace(character) {
+  return character !== undefined && character.trim().length === 0;
+}
+
+function isLatexWordCharacter(character) {
+  return isLatexLetter(character) || isLatexDigit(character) || character === "_";
+}
+
+function auditLatexString(source, label) {
+  const violations = [];
+  const backslash = String.fromCharCode(92);
+  for (let index = 0; index < source.length;) {
+    const character = source[index];
+
+    if (character === backslash) {
+      const next = source[index + 1];
+      if (isLatexLetter(next)) {
         let commandEnd = index + 2;
         while (isLatexLetter(source[commandEnd])) commandEnd++;
         const command = source.slice(index + 1, commandEnd);
         if (command === "circ") {
-          violations.push(`[${label}] Forbidden \\circ; use native '°'`);
+          violations.push("[" + label + "] Forbidden " + backslash + "circ; use native '°'");
         }
         if (command === "text" && source[commandEnd] === "{" && isLatexWhitespace(source[commandEnd + 1])) {
-          violations.push(`[${label}] Leading space inside \\text{}`);
+          violations.push("[" + label + "] Leading space inside " + backslash + "text{}");
         }
         index = commandEnd;
         continue;
@@ -158,7 +179,7 @@ r(next)) {
     }
 
     if (character === "%") {
-      violations.push(`[${label}] Raw '%' symbol; use \\text{\\%} or an escaped \\%`);
+      violations.push("[" + label + "] Raw '%' symbol; use " + backslash + "text{" + backslash + "%} or an escaped " + backslash + "%");
       index++;
       continue;
     }
@@ -166,8 +187,8 @@ r(next)) {
     if (character === ",") {
       let next = index + 1;
       while (isLatexWhitespace(source[next])) next++;
-      if (source.slice(next, next + 6) === "\\text{") {
-        violations.push(`[${label}] Forbidden literal comma preceding unit`);
+      if (source.slice(next, next + 6) === backslash + "text{") {
+        violations.push("[" + label + "] Forbidden literal comma preceding unit");
       }
       index++;
       continue;
@@ -188,7 +209,7 @@ r(next)) {
           groups++;
         }
         if (groups > 0) {
-          violations.push(`[${label}] Bare unbracketed comma in number (use '{,}')`);
+          violations.push("[" + label + "] Bare unbracketed comma in number (use '{,}')");
           index = cursor;
         }
       }
@@ -201,7 +222,7 @@ r(next)) {
 }
 
 export async function handleAuditLatex(arg, { remaining }) {
-  const isRaw = arg.includes("\\\\") || arg.includes("{");
+  const isRaw = arg.includes(String.fromCharCode(92)) || arg.includes("{");
   const lines = [];
   const violations = [];
 
@@ -216,9 +237,9 @@ export async function handleAuditLatex(arg, { remaining }) {
     for (const step of collectSteps(topic, "SI", S)) {
       try {
         const d = buildAlignedDerivation(step, S, [step], topic.varsDb, topic.solverRelations);
-        violations.push(...auditLatexString(d, `${step.id}->${step.targetVar}`));
+        violations.push(...auditLatexString(d, step.id + "->" + step.targetVar));
       } catch (e) {
-        violations.push(`[${step.id}] Build threw: ${e.message}`);
+        violations.push("[" + step.id + "] Build threw: " + e.message);
       }
     }
   }

@@ -399,16 +399,21 @@ describe("fulfill new context tools", () => {
   });
 
   test("AUDIT-LATEX lexes TeX commands, escaped percent, and grouped numbers", async () => {
-    assert.match(await fulfill(String.raw\`AUDIT-LATEX 90^\circ\`), /Forbidden \\circ/);
-    assert.doesNotMatch(await fulfill(String.raw\`AUDIT-LATEX 90^\circumflex\`), /Forbidden \\circ/);
-    assert.match(await fulfill(String.raw\`AUDIT-LATEX 50%\`), /Raw '%' symbol/);
-    assert.match(await fulfill(String.raw\`AUDIT-LATEX \text{\%}\`), /Audit Status: PASSED/);
-    assert.match(await fulfill(String.raw\`AUDIT-LATEX 1,000 N\`), /Bare unbracketed comma/);
-    assert.match(await fulfill(String.raw\`AUDIT-LATEX , \text{kg}\`), /Forbidden literal comma preceding unit/);
+    const slash = String.fromCharCode(92);
+    const circ = await fulfill("AUDIT-LATEX 90^" + slash + "circ");
+    const longerCommand = await fulfill("AUDIT-LATEX 90^" + slash + "circumflex");
+    const escapedPercent = await fulfill("AUDIT-LATEX " + slash + "text{" + slash + "%}");
+    assert.ok(circ.includes("Forbidden " + slash + "circ"));
+    assert.ok(!longerCommand.includes("Forbidden " + slash + "circ"));
+    assert.ok((await fulfill("AUDIT-LATEX 50%")).includes("Raw '%' symbol"));
+    assert.ok(escapedPercent.includes("Audit Status: PASSED"));
+    assert.ok((await fulfill("AUDIT-LATEX 1,000 N")).includes("Bare unbracketed comma"));
+    assert.ok((await fulfill("AUDIT-LATEX , " + slash + "text{kg}")).includes("Forbidden literal comma preceding unit"));
   });
 
 test("AUDIT-LATEX flags formatting inconsistencies in raw string or topic", async () => {
-    const out = await fulfill(String.raw\`AUDIT-LATEX \text{ 1000 kW}\`);
+    const slash = String.fromCharCode(92);
+    const out = await fulfill("AUDIT-LATEX " + slash + "text{ 1000 kW}");
     assert.match(out, /Leading space inside/);
   });
 
