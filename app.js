@@ -598,7 +598,8 @@ async function startStudySession({ activityTypes = [], questionQuota = studySess
     questionQuota: Math.max(1, Math.min(10000, Math.trunc(Number(questionQuota) || 1))),
     testTimerSeconds: studySessionSettings.testTimerSeconds
   };
-  const sessionId = `study-${Date.now().toString(36)}`;
+  const sessionSeed = `study-seed-${Math.floor(Math.random() * 0x100000000).toString(36)}`;
+  const sessionId = `study-${Date.now().toString(36)}-${sessionSeed.slice(-8)}`;
   try {
     const selectedBanks = launchSnapshot.activityTypes.includes("mcq")
       ? await getSelectedMcqSets(launchSnapshot.selectedMcqIds)
@@ -613,7 +614,7 @@ async function startStudySession({ activityTypes = [], questionQuota = studySess
     });
     const availableMcqCount = eligibleMcqBanks.reduce((sum, bank) => sum + bank.questions.length, 0);
     const mcqQuestions = availableMcqCount > 0
-      ? selectBatch(eligibleMcqBanks, availableMcqCount, { random: createStudySeededRandom(sessionId) })
+      ? selectBatch(eligibleMcqBanks, availableMcqCount, { random: createStudySeededRandom(sessionSeed) })
         .map(entry => ({ bankId: entry.setId, questionId: String(entry.item.id) }))
       : [];
     const plan = createStudyPlan({
@@ -627,7 +628,7 @@ async function startStudySession({ activityTypes = [], questionQuota = studySess
       mcqQuestions,
       testTimeLimitSeconds: launchSnapshot.launchMode === "test" ? launchSnapshot.testTimerSeconds : 0,
       launchMode: launchSnapshot.launchMode,
-      seed: sessionId
+      seed: sessionSeed
     });
     const queue = materializeStudyQueue(plan);
     studyState = createStudySessionState(plan, queue);
@@ -929,11 +930,18 @@ async function renderCurrentStudyActivityUnsafe() {
   if (requiresBundleSnapshot && !restoredProblem) {
     throw new Error("The linked scenario for this Study bundle could not be restored. The exercise was not regenerated.");
   }
+  const generationSeed = [
+    studyState.plan.seed,
+    activity.round,
+    activity.recipeIndex,
+    activity.topicId,
+    activity.type
+  ].join(":");
   const structuredArtifact = !restoredProblem && activity.type === "problem"
-    ? assessmentSessionController.generateStructuredProblem([currentTopic], activity.activityId, 1)
+    ? assessmentSessionController.generateStructuredProblem([currentTopic], generationSeed, 1)
     : null;
   const equationProblemArtifact = !restoredProblem && activity.type === "equation-selection"
-    ? assessmentSessionController.generateProblem([currentTopic], activity.activityId, 1)
+    ? assessmentSessionController.generateProblem([currentTopic], generationSeed, 1)
     : null;
   const assessmentArtifact = structuredArtifact ?? equationProblemArtifact;
   if (restoredProblem) {

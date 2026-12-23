@@ -872,7 +872,7 @@ function valueInResponseUnit(target, value, unit) {
     return lengthFromMillimetres(value, unit);
   }
   if (target === "F") return forceFromNewtons(value, unit);
-  if (target === "I") return inertiaFromMillimetres4(value, unit);
+  if (target === "I" || target === "I_x") return inertiaFromMillimetres4(value, unit);
   if (target === "theta_A" || target === "theta_B") {
     return unit.replace(/\s/g, "").toLowerCase() === "deg" ? value * 180 / Math.PI : value;
   }
@@ -902,16 +902,20 @@ async function readDisplayedQuantityIfPresent(page, variable) {
 async function shaftRigidityOracleFromVisibleGivens(page, target) {
   // Independent calculations use only learner-visible givens and canonical
   // beam/shaft relations, never the generated answer values.
-  const [E_display, Fv_display, Fh_display, L_display, a_display, b_display, d_display, I_display] = await Promise.all([
+  const [E_plain, E_y, Fv_display, Fh_display, L_display, a_display, b_display, d_display, I_plain, I_x] = await Promise.all([
     readDisplayedQuantityIfPresent(page, "E"),
+    readDisplayedQuantityIfPresent(page, "E_y"),
     readDisplayedQuantityIfPresent(page, "F_v"),
     readDisplayedQuantityIfPresent(page, "F_h"),
     readDisplayedQuantityIfPresent(page, "L"),
     readDisplayedQuantityIfPresent(page, "a"),
     readDisplayedQuantityIfPresent(page, "b"),
     readDisplayedQuantityIfPresent(page, "d"),
-    readDisplayedQuantityIfPresent(page, "I")
+    readDisplayedQuantityIfPresent(page, "I"),
+    readDisplayedQuantityIfPresent(page, "I_x")
   ]);
+  const E_display = E_plain ?? E_y;
+  const I_display = I_plain ?? I_x;
   const requireQuantity = (quantity, variable) => {
     assert.ok(quantity && Number.isFinite(quantity.value) && quantity.unit,
       "Independent shaft oracle requires visible given " + variable);
@@ -920,23 +924,23 @@ async function shaftRigidityOracleFromVisibleGivens(page, target) {
   const F_v = Fv_display ? forceToNewtons(Fv_display) : null;
   const F_h = Fh_display ? forceToNewtons(Fh_display) : null;
   const F = F_v !== null && F_h !== null ? Math.hypot(F_v, F_h) : null;
-  if (target === "F") {
-    assert.ok(Number.isFinite(F), "Independent shaft oracle requires visible F_v and F_h");
-    return { F };
-  }
 
   const I = I_display
     ? inertiaToMillimetres4(I_display)
     : d_display
       ? Math.PI * lengthToMillimetres(d_display) ** 4 / 64
       : null;
-  if (target === "I") {
+  if (target === "I" || target === "I_x") {
     assert.ok(Number.isFinite(I), "Independent shaft oracle requires visible I or d");
-    return { I };
+    return { I, I_x: I };
   }
   if (target === "d") {
     assert.ok(Number.isFinite(I), "Independent shaft oracle requires visible I");
     return { d: (64 * I / Math.PI) ** 0.25 };
+  }
+  if (target === "F") {
+    assert.ok(Number.isFinite(F), "Independent shaft oracle requires visible F_v and F_h");
+    return { F };
   }
 
   const availableSpans = [L_display, a_display, b_display].filter(Boolean).length;
@@ -948,18 +952,29 @@ async function shaftRigidityOracleFromVisibleGivens(page, target) {
   const b = b_display ? lengthToMillimetres(b_display) : L - a;
   if (target === "L" || target === "a" || target === "b") return { L, a, b };
 
-  assert.ok(Number.isFinite(F), "Independent shaft oracle requires visible F_v and F_h for this target");
-  assert.ok(Number.isFinite(I), "Independent shaft oracle requires visible I or d for this target");
-  const E = modulusToMPa(requireQuantity(E_display, "E"));
-  const delta_v = F_v * a ** 2 * b ** 2 / (3 * E * I * L);
-  const delta_h = F_h * a ** 2 * b ** 2 / (3 * E * I * L);
-  const delta = Math.hypot(delta_v, delta_h);
-  const theta_A = F * a * b * (L + b) / (6 * E * I * L);
-  const theta_B = F * a * b * (L + a) / (6 * E * I * L);
-  const M = F * a * b / L;
-  const values = { L, a, b, F, I, delta_v, delta_h, delta, theta_A, theta_B, M };
-  assert.ok(Number.isFinite(values[target]), `Independent shaft oracle does not resolve target ${target}`);
-  return values;
+  const E = modulusToMPa(requireQuantity(E_display, "E_y"));
+  const delta_v = F_v === null ? null : F_v * a ** 2 * b ** 2 / (3 * E * I * L);
+  const delta_h = F_h === null ? null : F_h * a ** 2 * b ** 2 / (3 * E * I * L);
+  if (target === "delta_v") {
+    assert.ok(Number.isFinite(delta_v), "Independent vertical-plane oracle requires visible F_v");
+    return { delta_v };
+  }
+  if (target === "delta_h") {
+    assert.ok(Number.isFinite(delta_h), "Independent horizontal-plane oracle requires visible F_h");
+    return { delta_h };
+  }
+  if (target === "delta") {
+    assert.ok(Number.isFinite(delta_v) && Number.isFinite(delta_h),
+      "Independent resultant-deflection oracle requires visible F_v and F_h");
+    return { delta: Math.hypot(delta_v, delta_h) };
+  }
+  if (target === "theta_A" || target === "theta_B") {
+    assert.ok(Number.isFinite(F_v), "Independent vertical-plane slope oracle requires visible F_v");
+    const theta_A = F_v * a * b * (L + b) / (6 * E * I * L);
+    const theta_B = F_v * a * b * (L + a) / (6 * E * I * L);
+    return { theta_A, theta_B };
+  }
+  assert.fail(`Independent shaft oracle does not resolve target ${target}`);
 }
 
 async function fillStructuredShaftResponse(page, incorrectFieldIndex = -1) {
