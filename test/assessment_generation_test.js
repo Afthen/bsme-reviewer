@@ -1225,3 +1225,21 @@ test("structured problem generation derives equation-selection options from anch
   assert.equal(field.response.options.length, 3);
   assert.ok(field.response.options.every(option => question.knowledge.relationIds.includes(option.evidenceId)));
 });
+
+
+test("numeric structured grading covers unit conversion and inclusive tolerance boundaries", () => {
+  const question = { response: {
+    kind: "numeric", targetQuantityId: "length", expectedValue: 2, unit: "m",
+    absoluteTolerance: 0.01, relativeTolerance: 0
+  } };
+  const atBoundary = evaluateAssessmentResponse(question, { kind: "numeric", value: 2.01, unit: "m" });
+  assert.equal(atBoundary.status, "correct");
+  const converted = evaluateAssessmentResponse(question, { kind: "numeric", value: 200, unit: "cm" });
+  assert.equal(converted.status, "correct");
+  const outside = evaluateAssessmentResponse(question, { kind: "numeric", value: 2.0101, unit: "m" });
+  assert.equal(outside.status, "incorrect");
+  const mismatched = evaluateAssessmentResponse(question, { kind: "numeric", value: 2, unit: "kg" });
+  assert.equal(mismatched.status, "invalid");
+  const missing = evaluateAssessmentResponse(question, { kind: "numeric", value: Number.NaN, unit: "m" });
+  assert.equal(missing.status, "invalid");
+});

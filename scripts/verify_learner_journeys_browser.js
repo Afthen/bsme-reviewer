@@ -506,6 +506,131 @@ async function runEarlyEndJourney() {
   });
 }
 
+
+async function runStructuredDecisionSubmissionJourney() {
+  return withBrowserCase({
+    name: "journey-structured-decision-correct-partial-invalid-and-reload",
+    viewport: { width: 390, height: 844 },
+    storageSeed,
+    seed: 32024
+  }, async ({ page }) => {
+    await waitForApp(page);
+    await chooseActivity(page, "problem");
+    await page.locator("#view-problem .solution-section").waitFor({ state: "visible", timeout: 60000 });
+    const provenance = [{
+      modelId: "browser-selection-fixture",
+      sourceEntityId: "relation:axial-stress",
+      sourceField: "equation",
+      evidenceKind: "authored"
+    }];
+    const fixture = {
+      id: "browser-structured-selection-fixture",
+      kind: "structured-multi-step",
+      response: { kind: "structured", fields: [
+        { id: "length", label: "Axial length", response: {
+          kind: "numeric", targetQuantityId: "length", expectedValue: 2,
+          unit: "m", absoluteTolerance: 0.01, relativeTolerance: 0
+        } },
+        { id: "equation", label: "Governing equation", response: {
+          kind: "selection", purpose: "governing-equation",
+          options: [
+            { id: "axial", label: "Average axial stress", evidenceId: "relation:axial-stress", provenance },
+            { id: "torsion", label: "Circular-shaft torsion", evidenceId: "relation:torsion", provenance }
+          ],
+          correctOptionId: "axial"
+        } }
+      ] },
+      prompt: { stem: "Select the governing relation and enter the independently verified length.", context: [],
+        instructions: ["Choose the relation supported by the premise.", "Enter the length with a compatible unit."],
+        targetQuantityIds: ["length"] },
+      premise: { assumptions: ["The member is prismatic and linearly elastic."] }
+    };
+    const mount = () => page.evaluate(async question => {
+      const { renderStructuredAssessmentView } = await import(new URL("/src/ui/structured_assessment_view.js", location.origin).href);
+      const root = document.querySelector("#view-problem");
+      if (!(root instanceof HTMLElement)) throw new Error("Problem view root is missing.");
+      renderStructuredAssessmentView(root, question);
+    }, fixture);
+    const submit = async () => page.locator("#p-solution-flow .structured-assessment-submit").click();
+    const latest = () => page.evaluate(() => {
+      const attempts = JSON.parse(localStorage.getItem("bsme.assessmentEvidence.v1") || "[]");
+      return attempts.filter(item => item.questionId === "browser-structured-selection-fixture").at(-1);
+    });
+    await mount();
+    const value = page.locator("#assessment-length");
+    const unit = page.locator("#p-solution-flow .structured-assessment-unit");
+    const choice = page.locator("#assessment-equation");
+
+    await value.fill("2.01");
+    await unit.fill("m");
+    await choice.selectOption("axial");
+    await submit();
+    let evidence = await latest();
+    assert.equal(evidence.evaluation.status, "correct", "inclusive absolute-tolerance boundary must be accepted");
+    assert.equal(evidence.evaluation.score, 1);
+    assert.ok((await page.locator(".structured-assessment-summary").innerText()).includes("All steps correct"));
+    assert.deepEqual(evidence.evaluation.fieldResults.map(field => field.status), ["correct", "correct"]);
+
+    await value.fill("200");
+    await unit.fill("cm");
+    await submit();
+    evidence = await latest();
+    assert.equal(evidence.evaluation.status, "correct", "unit conversion must normalize centimetres to metres");
+
+    await value.fill("3");
+    await unit.fill("m");
+    await submit();
+    evidence = await latest();
+    assert.equal(evidence.evaluation.status, "incorrect");
+    assert.equal(evidence.evaluation.score, 0.5, "one correct selection plus one incorrect quantity must earn deterministic partial credit");
+    assert.deepEqual(evidence.evaluation.fieldResults.map(field => field.status), ["incorrect", "correct"]);
+    assert.equal(await page.locator(".structured-assessment-result[data-status='incorrect']").count(), 1);
+    assert.equal(await page.locator(".structured-assessment-result[data-status='correct']").count(), 1);
+
+    await value.fill("");
+    await unit.fill("m");
+    await submit();
+    evidence = await latest();
+    assert.equal(evidence.evaluation.status, "invalid", "missing numeric response must remain invalid");
+    assert.equal(evidence.evaluation.fieldResults[0].status, "invalid");
+    assert.equal(evidence.evaluation.fieldResults[1].status, "correct");
+
+    await value.fill("2");
+    await unit.fill("kg");
+    await submit();
+    evidence = await latest();
+    assert.equal(evidence.evaluation.status, "invalid", "dimensionally mismatched units must be rejected");
+
+    const mismatch = await page.evaluate(async question => {
+      const { evaluateAssessmentResponse } = await import(new URL("/src/core/assessment_validation.js", location.origin).href);
+      return evaluateAssessmentResponse(question, {
+        kind: "structured",
+        fields: {
+          length: { kind: "numeric", value: 2, unit: "m" },
+          equation: { kind: "numeric", value: 1, unit: "m" }
+        }
+      });
+    }, fixture);
+    assert.equal(mismatch.status, "invalid", "a numeric payload cannot satisfy a selection field");
+
+    await page.reload({ waitUntil: "load", timeout: 60000 });
+    await waitForApp(page);
+    await chooseActivity(page, "problem");
+    await page.locator("#view-problem .solution-section").waitFor({ state: "visible", timeout: 60000 });
+    await mount();
+    assert.equal(await page.locator("#assessment-length").inputValue(), "2");
+    assert.equal(await unit.inputValue(), "kg");
+    assert.equal(await choice.inputValue(), "axial");
+    const restored = await latest();
+    assert.equal(restored.evaluation.status, "invalid");
+    assert.equal(restored.evaluation.feedback, evidence.evaluation.feedback);
+    const attempts = await page.evaluate(() => JSON.parse(localStorage.getItem("bsme.assessmentEvidence.v1") || "[]")
+      .filter(item => item.questionId === "browser-structured-selection-fixture").length);
+    assert.equal(attempts, 5);
+    return { correctBoundary: true, unitConversion: true, partialCredit: 0.5, invalidCases: 3, mismatch: mismatch.status, restored: restored.evaluation.status, attempts };
+  });
+}
+
 async function runProblemJourney() {
   return withBrowserCase({
     name: "journey-structured-multi-step-problem-desktop",
@@ -1254,6 +1379,7 @@ results.push(await runMixedScopeFallbackJourney());
 results.push(await runUntouchedSkipJourney());
 results.push(await runEarlyEndJourney());
 results.push(await runProblemJourney());
+results.push(await runStructuredDecisionSubmissionJourney());
 results.push(await runEquationJourney({
   name: "journey-equation-identification-desktop",
   viewport: { width: 1365, height: 900 },
