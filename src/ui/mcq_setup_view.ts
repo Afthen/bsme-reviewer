@@ -6,7 +6,7 @@ interface McqSet {
   readonly title: string;
 }
 
-interface McqBatchCountContext {
+export interface McqBatchCountContext {
   readonly mode: McqTimerMode;
   readonly sets: readonly McqSet[];
   readonly totalAvailable: number;
@@ -18,7 +18,7 @@ interface McqBatchCountContext {
   setSetCount(setId: string, value: number): void;
 }
 
-interface McqSetupContext extends McqBatchCountContext {
+export interface McqSetupContext extends McqBatchCountContext {
   readonly totalSeen: number;
   readonly averageMasteryPercent: number;
   readonly unseen: number;

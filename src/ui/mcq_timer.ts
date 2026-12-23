@@ -12,6 +12,8 @@ export interface McqTimerOptions {
   readonly getExamTimerSeconds?: () => number;
 }
 
+export type McqTimerConfig = McqTimerOptions;
+
 export interface McqTimer {
   stop(): void;
   startCountdown(seconds: number, onExpire?: () => void): void;
@@ -27,6 +29,8 @@ export interface McqTimer {
   setLocked(value: boolean): void;
   isEnabled(): boolean;
 }
+
+export type McqTimerController = McqTimer;
 
 export function formatClock(seconds: number): string {
   const s = Math.max(0, Math.floor(seconds));
