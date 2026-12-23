@@ -53,6 +53,21 @@ test("knowledge graph exposes deterministic quantity, relation, model, and subje
   assert.equal(graph.views.quantity.topologicalOrder.length, graph.views.quantity.nodes.length);
 });
 
+test("wide independent quantity layers retain deterministic lexical order", () => {
+  const variables = Object.fromEntries(Array.from({ length: 2048 }, (_, index) => {
+    const key = "q" + String(index).padStart(4, "0");
+    return [key, quantity("Quantity " + index, key, DIMENSIONS.DIMENSIONLESS, "dimless", "scalar")];
+  }));
+  const theory = createEngineeringKnowledgeTheory([
+    topic("wide-independent-model", "Synthetic", variables, [])
+  ]);
+  const graph = buildEngineeringKnowledgeGraph(theory);
+  const order = graph.views.quantity.topologicalOrder;
+
+  assert.equal(order.length, 2048);
+  assert.deepEqual(order, [...order].sort((left, right) => left < right ? -1 : left > right ? 1 : 0));
+});
+
 test("mutually dependent authored solver relations are surfaced as cycles, not silently removed", () => {
   const theory = createEngineeringKnowledgeTheory([
     topic("cyclic-model", "Synthetic", {

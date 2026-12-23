@@ -169,6 +169,42 @@ function stronglyConnectedNodes(
   return Object.freeze([...cyclic].sort(compareText));
 }
 
+function pushReadyMinHeap(heap: string[], value: string): void {
+  let index = heap.length;
+  heap.push(value);
+  while (index > 0) {
+    const parent = (index - 1) >> 1;
+    const parentValue = heap[parent];
+    if (parentValue === undefined || compareText(parentValue, value) <= 0) break;
+    heap[index] = parentValue;
+    index = parent;
+  }
+  heap[index] = value;
+}
+
+function popReadyMinHeap(heap: string[]): string | undefined {
+  const first = heap[0];
+  const last = heap.pop();
+  if (first === undefined || last === undefined || heap.length === 0) return first;
+
+  let index = 0;
+  while (true) {
+    const left = index * 2 + 1;
+    if (left >= heap.length) break;
+    const right = left + 1;
+    const leftValue = heap[left];
+    const rightValue = heap[right];
+    if (leftValue === undefined) break;
+    const child = rightValue !== undefined && compareText(rightValue, leftValue) < 0 ? right : left;
+    const childValue = heap[child];
+    if (childValue === undefined || compareText(last, childValue) <= 0) break;
+    heap[index] = childValue;
+    index = child;
+  }
+  heap[index] = last;
+  return first;
+}
+
 function topologicalOrder(
   nodeIds: readonly string[],
   edges: readonly KnowledgeGraphEdge[],
@@ -183,19 +219,19 @@ function topologicalOrder(
     targets.push(edge.target);
     indegree.set(edge.target, (indegree.get(edge.target) ?? 0) + 1);
   }
-  const ready = [...indegree.entries()].filter(([, degree]) => degree === 0).map(([id]) => id).sort(compareText);
+  const ready: string[] = [];
+  for (const [id, degree] of indegree) {
+    if (degree === 0) pushReadyMinHeap(ready, id);
+  }
   const ordered: string[] = [];
   while (ready.length > 0) {
-    const current = ready.shift();
+    const current = popReadyMinHeap(ready);
     if (current === undefined) break;
     ordered.push(current);
-    for (const target of (adjacency.get(current) ?? []).sort(compareText)) {
+    for (const target of adjacency.get(current) ?? []) {
       const degree = (indegree.get(target) ?? 0) - 1;
       indegree.set(target, degree);
-      if (degree === 0) {
-        ready.push(target);
-        ready.sort(compareText);
-      }
+      if (degree === 0) pushReadyMinHeap(ready, target);
     }
   }
   return Object.freeze(ordered.length === nodeIds.length ? ordered : []);
