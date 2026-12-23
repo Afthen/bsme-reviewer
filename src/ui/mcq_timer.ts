@@ -2,18 +2,17 @@
  * Countdown and elapsed-time state for standalone MCQ exams.
  * Unified Study is untimed; Test session deadlines are owned by the Study orchestrator.
  */
-
 export type McqTimerMode = "study" | "exam";
 
-export interface McqTimerConfig {
-  getPhase?: () => string;
-  getMode?: () => string;
-  getPaused?: () => boolean;
-  setPaused?: (paused: boolean) => void;
-  getExamTimerSeconds?: () => number;
+export interface McqTimerOptions {
+  readonly getPhase?: () => string;
+  readonly getMode?: () => McqTimerMode;
+  readonly getPaused?: () => boolean;
+  readonly setPaused?: (paused: boolean) => void;
+  readonly getExamTimerSeconds?: () => number;
 }
 
-export interface McqTimerController {
+export interface McqTimer {
   stop(): void;
   startCountdown(seconds: number, onExpire?: () => void): void;
   updateDisplay(): void;
@@ -83,7 +82,7 @@ export function createMcqTimer({
   getPaused = () => false,
   setPaused = () => {},
   getExamTimerSeconds = () => 0
-}: McqTimerConfig = {}): McqTimerController {
+}: McqTimerOptions = {}): McqTimer {
   let remainingSeconds = 0;
   let locked = false;
   let intervalId: ReturnType<typeof setInterval> | null = null;
@@ -113,7 +112,6 @@ export function createMcqTimer({
       onExpire?.();
       return;
     }
-
     intervalId = setInterval(() => {
       const view = document.getElementById("view-mcq");
       if (!view || !view.classList.contains("active") || getPhase() !== "active") {
@@ -121,7 +119,6 @@ export function createMcqTimer({
         return;
       }
       if (getPaused()) return;
-
       remainingSeconds = Math.max(0, remainingSeconds - 1);
       updateDisplay();
       if (remainingSeconds <= 0) {
@@ -171,14 +168,14 @@ export function createMcqTimer({
     beginSession,
     finishSession,
     getElapsedSeconds: () => elapsedSeconds,
-    setElapsedSeconds(value: number) {
+    setElapsedSeconds(value: number): void {
       elapsedSeconds = Math.max(0, Math.floor(Number(value) || 0));
       sessionStartMs = elapsedSeconds > 0 ? Date.now() - elapsedSeconds * 1000 : 0;
     },
     getRemainingSeconds: () => remainingSeconds,
-    setRemainingSeconds(value: number) { remainingSeconds = Math.max(0, Math.floor(value)); },
+    setRemainingSeconds(value: number): void { remainingSeconds = Math.max(0, Math.floor(value)); },
     isLocked: () => locked,
-    setLocked(value: boolean) { locked = Boolean(value); },
+    setLocked(value: boolean): void { locked = Boolean(value); },
     isEnabled
   });
 }
