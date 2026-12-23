@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createEngineeringKnowledgeTheory, discoverEngineeringKnowledgeStructures } from "../src/core/engineering_theory.js";
+import { createAssessmentEngine } from "../src/core/assessment_engine.js";
+import { evaluateAssessmentResponse } from "../src/core/assessment_validation.js";
 import { MESL_ADVANCED_LINEAR_ALGEBRA_TOPICS } from "../src/curriculum/mesl/courses/linear_algebra.js";
 import { MESL_ADVANCED_ANALYSIS_TOPICS } from "../src/curriculum/mesl/courses/multivariable_calculus.js";
 
@@ -48,4 +50,26 @@ test("MESL Advanced Mathematics models parse, preserve units, and pass independe
   assert.equal(3 * 2 * 4, 24);
   assert.equal(1 / 2, 0.5);
   assert.equal(1 / (3 + 1), 0.25);
+});
+
+test("MESL Laplace unit-step relation enters the shared assessment engine with deterministic grading",()=>{
+ const theory=createEngineeringKnowledgeTheory(MESL_ADVANCED_ANALYSIS_TOPICS);
+ const scope=theory.models.find(model=>model.topicId==="mesl-advanced-math-laplace-unit-step");
+ assert.ok(scope);
+ const generated=createAssessmentEngine().generate(theory,{
+  count:1,kinds:["conceptual-mcq"],seed:"mesl-laplace-unit-step-concept-v1",
+  maxCompositionDepth:0,maxCandidateEvaluations:20,modelIds:[scope.id]
+ });
+ assert.equal(generated.status,"complete",JSON.stringify(generated.diagnostics));
+ const question=generated.questions[0];
+ assert.ok(question);
+ assert.equal(question.knowledge.modelId,scope.id);
+ assert.ok(question.knowledge.provenance.some(item=>item.url?.includes("ocw.mit.edu")));
+ assert.equal(question.response.kind,"single-choice");
+ assert.equal(question.response.choices.filter(choice=>choice.id===question.response.correctChoiceId&&choice.role==="correct").length,1);
+ const distractors=question.response.choices.filter(choice=>choice.role==="distractor");
+ assert.equal(distractors.length,3);
+ assert.ok(distractors.every(choice=>choice.distractor?.misconceptionId&&choice.distractor.derivation));
+ assert.equal(evaluateAssessmentResponse(question,{kind:"single-choice",choiceId:question.response.correctChoiceId}).status,"correct");
+ assert.equal(evaluateAssessmentResponse(question,{kind:"single-choice",choiceId:distractors[0].id}).status,"incorrect");
 });

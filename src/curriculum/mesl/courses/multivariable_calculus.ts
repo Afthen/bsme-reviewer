@@ -73,6 +73,7 @@ export const MESL_ADVANCED_ANALYSIS_TOPICS: readonly KnowledgeTopicInput[] = Obj
       name: "Laplace transform of the unit step",
       baseFormula: "F = 1 / s",
       kind: "laplace-transform",
+      solverCapable: true,
       assumptions: ["The causal unit-step signal is transformed for real s > 0."],
       provenance: MITDE
     }],
