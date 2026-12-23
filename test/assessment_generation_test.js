@@ -1173,6 +1173,31 @@ test("assessment runtime validates word problems by independently replaying prem
 });
 
 
+test("assessment runtime enforces multi-step paths for structured problem generation", async () => {
+  const topic = await loadTopic("powerplant_design_open_feedwater_heater");
+  assert.ok(topic);
+  if (!topic) return;
+  const runtime = createAssessmentRuntime({
+    topics: [topic],
+    options: { mode: "SI", crossSubjectChance: 0 }
+  });
+  const result = generateAssessmentBatch(runtime, engineRequest({
+    count: 1,
+    kinds: ["structured-multi-step"],
+    seed: "runtime-structured-seed-01"
+  }));
+  assert.equal(result.status, "complete", JSON.stringify(result.diagnostics));
+  const question = result.questions[0];
+  assert.ok(question);
+  if (!question) return;
+  assert.equal(question.kind, "structured-multi-step");
+  assert.equal(question.response.kind, "structured");
+  assert.ok(question.solution.steps.length >= 2);
+  assert.equal(question.solution.independentlyValidated, true);
+  assertAssessmentInvariants(question);
+});
+
+
 test("structured assessments deterministically grade evidence-backed selections and partial credit", () => {
   const question = { response: { kind: "structured", fields: [
     { id: "equation", label: "Governing equation", response: { kind: "selection", purpose: "governing-equation",
