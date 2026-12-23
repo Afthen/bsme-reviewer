@@ -929,7 +929,7 @@ async function renderCurrentStudyActivityUnsafe() {
   if (requiresBundleSnapshot && !restoredProblem) {
     throw new Error("The linked scenario for this Study bundle could not be restored. The exercise was not regenerated.");
   }
-  const structuredArtifact = !restoredProblem && activity.type === "problem"
+  const structuredArtifact = !restoredProblem && ["problem", "equation-selection"].includes(activity.type)
     ? assessmentSessionController.generateStructuredProblem([currentTopic], activity.activityId, 1)
     : null;
   if (structuredArtifact?.topic) currentTopic = structuredArtifact.topic;
