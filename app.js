@@ -15,6 +15,7 @@ import { formatStudySessionTime } from "./src/core/study_session_format.js";
 import { StudySessionTimer } from "./src/core/study_session_timer.js";
 import { renderUnitConversionStudyActivity } from "./src/ui/study_unit_conversion_activity.js";
 import { renderMcqStudyActivity } from "./src/ui/study_mcq_activity.js";
+import { coordinateStudyActivity } from "./src/ui/study_activity_coordinator.js";
 import { prepareStudyProblemActivity, updateStudyProblemContinueButton, renderCurrentProblemView } from "./src/ui/study_problem_activity.js";
 import { launchStudySession } from "./src/core/study_session_launcher.js";
 import { completeStudyActivityLifecycle, finishStudySessionEarly, expireStudyTestSession } from "./src/core/study_session_completion.js";
@@ -490,16 +491,14 @@ async function renderCurrentStudyActivity() {
 
 async function renderCurrentStudyActivityUnsafe() {
   const activity = getCurrentStudyActivity(studyState);
-  if (!activity) {
-    renderStudySummary();
-    return;
-  }
-  studyCurrentActivity = activity;
-  document.getElementById("view-study")?.classList.remove("study-launcher", "study-summary", "study-activity-error");
-  renderStudySessionBar();
-
-  if (activity.type === "unit-conversion") {
-    renderUnitConversionStudyActivity(activity, {
+  await coordinateStudyActivity(activity, {
+    setCurrentActivity: current => { studyCurrentActivity = current; },
+    renderSummary: renderStudySummary,
+    resetStudyView: () => document.getElementById("view-study")?.classList.remove(
+      "study-launcher", "study-summary", "study-activity-error"
+    ),
+    renderSessionBar: renderStudySessionBar,
+    renderUnitConversion: current => renderUnitConversionStudyActivity(current, {
       getRoot: () => document.getElementById("view-study"),
       generateExercise: activityId => generateUnitConversionExercise({ seed: activityId }),
       getSnapshot: activityId => studyState.currentActivityState?.activityId === activityId
@@ -533,12 +532,8 @@ async function renderCurrentStudyActivityUnsafe() {
       },
       markPresented: markCurrentStudyActivityPresented,
       renderView: renderUnitConversionView
-    });
-    return;
-  }
-
-  if (activity.type === "mcq") {
-    await renderMcqStudyActivity(activity, {
+    }),
+    renderMcq: current => renderMcqStudyActivity(current, {
       getBankIds: () => studyState?.plan.scope.mcqBankIds ?? [],
       isCurrentActiveActivity: activityId => Boolean(
         studyState?.status === "active" &&
@@ -566,80 +561,69 @@ async function renderCurrentStudyActivityUnsafe() {
         persistStudyState();
       },
       renderError: renderStudyActivityError
-    });
-    return;
-  }
-
-  const prepared = await prepareStudyProblemActivity(activity, {
-    getState: () => studyState,
-    isCurrentActiveActivity: activityId => Boolean(
-      studyState?.status === "active" &&
-      getCurrentStudyActivity(studyState)?.activityId === activityId
-    ),
-    loadTopics,
-    getStorageKey: studyProblemSessionStorageKey,
-    restoreProblemSession: (topic, topicId, storageKey) =>
-      restoreProblemSession([topic], [topicId], undefined, storageKey),
-    restoreLegacyProblemSession: (topic, topicId) =>
-      restoreProblemSession([topic], [topicId], undefined, STUDY_PROBLEM_SESSION_STORAGE_KEY),
-    saveProblemSession: (topicId, problem, storageKey) =>
-      saveProblemSession(topicId, problem, undefined, storageKey),
-    generateStructuredProblem: (topic, seed) =>
-      assessmentSessionController.generateStructuredProblem([topic], seed, 1),
-    generateEquationProblem: (topic, seed) =>
-      assessmentSessionController.generateProblem([topic], seed, 1),
+    }),
+    prepareProblem: current => prepareStudyProblemActivity(current, {
+      getState: () => studyState,
+      isCurrentActiveActivity: activityId => Boolean(
+        studyState?.status === "active" &&
+        getCurrentStudyActivity(studyState)?.activityId === activityId
+      ),
+      loadTopics,
+      getStorageKey: studyProblemSessionStorageKey,
+      restoreProblemSession: (topic, topicId, storageKey) =>
+        restoreProblemSession([topic], [topicId], undefined, storageKey),
+      restoreLegacyProblemSession: (topic, topicId) =>
+        restoreProblemSession([topic], [topicId], undefined, STUDY_PROBLEM_SESSION_STORAGE_KEY),
+      saveProblemSession: (topicId, problem, storageKey) =>
+        saveProblemSession(topicId, problem, undefined, storageKey),
+      generateStructuredProblem: (topic, seed) =>
+        assessmentSessionController.generateStructuredProblem([topic], seed, 1),
+      generateEquationProblem: (topic, seed) =>
+        assessmentSessionController.generateProblem([topic], seed, 1),
+      checkpoint: snapshot => checkpointStudyCommand(snapshot),
+      setState: state => { studyState = state; },
+      persist: persistStudyState
+    }),
+    setProblemContext: (topic, problem) => {
+      currentTopic = topic;
+      currentProblem = problem;
+    },
+    showProblem: () => {
+      studyActivePanel = "view-problem";
+      setActivePanel("view-problem");
+      renderCurrentProblem();
+      updateProblemContinueButton();
+    },
+    markPresented: markCurrentStudyActivityPresented,
+    buildEquationSelectionExercise,
+    getStudyRoot: () => document.getElementById("view-study"),
+    renderEquationSelectionView,
     checkpoint: snapshot => checkpointStudyCommand(snapshot),
     setState: state => { studyState = state; },
-    persist: persistStudyState
-  });
-  if (!prepared) return;
-  currentTopic = prepared.topic;
-  currentProblem = prepared.problem;
-
-  if (activity.type === "problem") {
-    studyActivePanel = "view-problem";
-    setActivePanel("view-problem");
-    renderCurrentProblem();
-    updateProblemContinueButton();
-    markCurrentStudyActivityPresented(activity.activityId);
-    return;
-  }
-
-  const exercise = buildEquationSelectionExercise(currentProblem);
-  const root = document.getElementById("view-study");
-  renderEquationSelectionView(root, exercise, {
-    activityId: activity.activityId,
-    initialSelectedEquationIds: prepared.selectedEquationIds,
-    onSnapshot: selectedEquationIds => {
-      const checkpoint = checkpointStudyCommand({
-        activityId: activity.activityId,
-        topicId: currentTopic.id,
-        hasProblemSnapshot: true,
-        selectedEquationIds
-      });
-      if (checkpoint.success) studyState = checkpoint.state;
-      persistStudyState();
-    },
-    onAttempt: ({ masteryId, success, eventId, diagnostic }) => {
-      recordEquationSelectionAttempt(masteryId, success, {
-        eventId,
-        diagnostic: diagnostic?.code ? diagnostic : null
-      });
-    },
-    onComplete: () => {
+    persist: persistStudyState,
+    recordEquationSelectionAttempt: (attempt) => recordEquationSelectionAttempt(
+      attempt.masteryId,
+      attempt.success,
+      { eventId: attempt.eventId, diagnostic: attempt.diagnostic?.code ? attempt.diagnostic : null }
+    ),
+    createContinueButton: onClick => {
       const next = document.createElement("button");
       next.type = "button";
       next.className = "btn-generate-next";
       next.textContent = "Continue to next activity";
-      next.addEventListener("click", () => studyCommands.dispatch("complete", {
-        activityId: activity.activityId, status: "completed"
-      }));
+      next.addEventListener("click", onClick);
+      const root = document.getElementById("view-study");
+      if (!root) throw new Error("The Study activity view is unavailable.");
       root.appendChild(next);
+    },
+    dispatchComplete: activityId => studyCommands.dispatch("complete", {
+      activityId, status: "completed"
+    }),
+    setActivePanel: panel => {
+      studyActivePanel = panel;
+      setActivePanel(panel);
     }
   });
-  studyActivePanel = "view-study";
-  setActivePanel("view-study");
-  markCurrentStudyActivityPresented(activity.activityId);
 }
 
 async function getMcqSetById(id) {
