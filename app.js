@@ -12,6 +12,7 @@ import { getMcqManifestReviewSummary, selectBatch } from "./src/mcq/engine.js";
 import { generateProblem } from "./src/core/problem_gen.js";
 import { createAssessmentSessionController } from "./src/ui/assessment_sessions.js";
 import { formatStudySessionTime } from "./src/core/study_session_format.js";
+import { StudySessionTimer } from "./src/core/study_session_timer.js";
 import { SELECTED_TOPICS_KEY, SELECTED_MCQS_KEY, loadSelectedTopicIds, loadSelectedMcqIds } from "./src/core/selection_storage.js";
 import { getStudyProblemSessionStorageKeys, listStudyProblemSessionStorageKeys } from "./src/core/study_problem_session_storage.js";
 import {
@@ -119,7 +120,6 @@ let selectedStudyActivityTypes = loadStudyActivityTypes();
 let studyLaunchMode = loadStudyLaunchMode();
 let studyMcqSettings = loadStudyMcqSettings();
 let studySessionSettings = loadStudySessionSettings();
-let studySessionTimerHandle = null;
 let studyLaunchPending = false;
 const studyCommands = configureStudyCommandDispatcher({
   "activity-selection": payload => {
@@ -155,6 +155,17 @@ let currentTopic = null;
 let currentProblem = null;
 let selectionSeq = 0;
 let studyState = null;
+const studySessionTimer = new StudySessionTimer({
+  getState: () => studyState,
+  renderRemainingTime: seconds => {
+    const timer = document.querySelector("#study-session-bar .study-session-timer");
+    if (timer) timer.textContent = "Time remaining: " + formatStudySessionTime(seconds);
+  },
+  onTimeout: () => studyCommands.dispatch("timeout"),
+  now: () => Date.now(),
+  setInterval: (callback, intervalMs) => globalThis.setInterval(callback, intervalMs),
+  clearInterval: handle => globalThis.clearInterval(handle)
+});
 let studyCurrentActivity = null;
 let studyActivePanel = null;
 
@@ -362,21 +373,11 @@ function markCurrentStudyActivityPresented(activityId) {
 }
 
 function stopStudySessionTimer() {
-  if (studySessionTimerHandle !== null) clearInterval(studySessionTimerHandle);
-  studySessionTimerHandle = null;
+  studySessionTimer.stop();
 }
 
 function startStudySessionTimer() {
-  stopStudySessionTimer();
-  if (!studyState || studyState.status !== "active" || !studyState.testDeadlineAt) return;
-  const tick = () => {
-    const remaining = Math.max(0, Math.ceil((studyState.testDeadlineAt - Date.now()) / 1000));
-    const timer = document.querySelector("#study-session-bar .study-session-timer");
-    if (timer) timer.textContent = "Time remaining: " + formatStudySessionTime(remaining);
-    if (remaining <= 0) studyCommands.dispatch("timeout");
-  };
-  tick();
-  if (studyState?.status === "active") studySessionTimerHandle = setInterval(tick, 250);
+  studySessionTimer.start();
 }
 
 function expireTestStudySession() {
