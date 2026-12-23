@@ -42,7 +42,7 @@ import {
 } from "./src/core/study_session.js";
 import { buildEquationSelectionExercise } from "./src/core/equation_path.js";
 import { renderEquationSelectionView } from "./src/ui/equation_selection_view.js";
-import { renderStudySessionBar as renderStudySessionBarView, renderStudySummaryView } from "./src/ui/study_launcher_view.js";
+import { renderStudyLauncherView, renderStudySessionBar as renderStudySessionBarView, renderStudySummaryView } from "./src/ui/study_launcher_view.js";
 import { renderCurriculumExplorerView } from "./src/ui/curriculum_explorer_view.js";
 import { configureStudyCommandDispatcher } from "./src/core/study_commands.js";
 import { renderStudyActivitySelector } from "./src/ui/study_activity_selector.js";
@@ -314,6 +314,7 @@ function renderStudyHome() {
     selectedActivityTypes: selectedStudyActivityTypes,
     launchMode: studyLaunchMode,
     sessionSettings: studySessionSettings,
+    renderLauncher: renderStudyLauncherView,
     onRestore: () => studyCommands.dispatch("restore"),
     onRenderSummary: renderStudySummary,
     onLaunchModeChange: mode => studyCommands.dispatch("launch-mode", { mode }),
