@@ -67,11 +67,22 @@ async function runMeslReferenceJourney() {
 
     const graphSection = page.locator("#view-curriculum #curriculum-knowledge-graph");
     await graphSection.waitFor({ state: "visible", timeout: 30000 });
+    const graphLoaderPath = "/src/curriculum/knowledge_graph.js";
+    const graphLoaderLoadedBefore = await page.evaluate(path =>
+      performance.getEntriesByType("resource").some(entry =>
+        new URL(entry.name, location.href).pathname.endsWith(path)
+      ), graphLoaderPath);
+    assert.equal(graphLoaderLoadedBefore, false, "the graph loader must not be fetched during initial app loading");
     await graphSection.locator(".curriculum-knowledge-graph-load").click();
     await page.waitForFunction(() =>
       document.querySelector("#curriculum-knowledge-graph > .curriculum-knowledge-graph-status")
         ?.textContent?.includes("Knowledge graph loaded from"),
     null, { timeout: 120000 });
+    const graphLoaderLoadedAfter = await page.evaluate(path =>
+      performance.getEntriesByType("resource").some(entry =>
+        new URL(entry.name, location.href).pathname.endsWith(path)
+      ), graphLoaderPath);
+    assert.equal(graphLoaderLoadedAfter, true, "the graph loader must be fetched only after the user requests discovery");
     const graphTabs = graphSection.locator(".curriculum-knowledge-graph-controls button");
     await graphTabs.first().waitFor({ state: "visible", timeout: 30000 });
     const graphResolutions = (await graphTabs.allTextContents()).map(label => label.trim());

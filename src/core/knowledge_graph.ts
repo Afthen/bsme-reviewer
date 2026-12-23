@@ -260,8 +260,9 @@ export function buildEngineeringKnowledgeGraph(
   }));
 
   const containsEdges: KnowledgeGraphEdge[] = [];
+  const modelById = new Map(theory.models.map(model => [model.id, model] as const));
   for (const quantity of theory.quantities) {
-    const model = theory.models.find(item => item.id === quantity.modelId);
+    const model = modelById.get(quantity.modelId);
     if (!model) continue;
     containsEdges.push(Object.freeze({
       id: "contains:quantity:" + quantity.id,

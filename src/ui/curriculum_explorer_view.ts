@@ -1,4 +1,3 @@
-import { loadCurriculumKnowledgeGraph } from "../curriculum/knowledge_graph.js";
 import type { EngineeringKnowledgeGraph, KnowledgeGraphNode, KnowledgeGraphResolution } from "../core/knowledge_graph.js";
 export type CoverageStatus = "direct" | "related" | "not-in-prc-tos";
 export type CurriculumFilter = "all" | "mesl" | "mele-direct" | "mele-related" | "content-available" | "content-planned";
@@ -482,7 +481,9 @@ function renderKnowledgeGraphSection(): HTMLElement {
   loadButton.addEventListener("click", () => {
     loadButton.disabled = true;
     status.textContent = "Loading canonical topic models and discovering relationships…";
-    void loadCurriculumKnowledgeGraph().then(value => {
+    void import("../curriculum/knowledge_graph.js")
+      .then(module => module.loadCurriculumKnowledgeGraph())
+      .then(value => {
       graph = value;
       loadButton.hidden = true;
       searchLabel.hidden = false;
