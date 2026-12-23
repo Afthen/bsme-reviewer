@@ -13,9 +13,9 @@ export const PP_FUEL_ENERGY_RATE = defineRelation({
 });
 
 export const PP_FLOW_ENERGY_RATE = defineRelation({
-  id: "eq_base_powerplant_flow_energy_rate",
-  name: "Steady-Flow Enthalpy-Rate Change",
-  kind: "energy-balance",
-  canonicalTex: "\\dot Q_{flow} = \\dot m_{flow}(h_{out}-h_{in})",
-  formula: "Q_flow = m_flow * (h_out - h_in)"
+    id: "eq_base_powerplant_flow_energy_rate",
+    name: "Steady-Flow Enthalpy-Rate Change",
+    kind: "energy-balance",
+    canonicalTex: "\\dot Q_{flow} = \\dot m_{flow}(h_{out}-h_{in})",
+    formula: "Q_flow = m_flow * (h_out - h_in)"
 });
