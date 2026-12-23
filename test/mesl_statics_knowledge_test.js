@@ -10,7 +10,7 @@ test("MESL Statics enters canonical knowledge with force, moment, equilibrium, f
  assert.ok(t.quantities.every(x=>x.unitSemantics.status==="known"));assert.ok(t.constraints.every(x=>x.kind!=="opaque"));
  const q=(id,key)=>{const m=t.models.find(x=>x.topicId===id);return m?t.quantities.find(x=>x.modelId===m.id&&x.localKey===key):undefined;};
  assert.equal(q("mesl-statics-planar-equilibrium","sumM")?.dimensionLabel,DIMENSIONS.TORQUE);
- assert.equal(q("mesl-statics-uniform-distributed-load","w")?.dimensionLabel,"Force per Length");
+ assert.equal(q("mesl-statics-uniform-distributed-load","w")?.dimensionLabel,DIMENSIONS.FORCE_PER_LENGTH);
  assert.equal(q("mesl-statics-uniform-distributed-load","w")?.unit,"N/m");
  assert.equal(q("mesl-statics-composite-area-centroid","A1")?.dimensionLabel,DIMENSIONS.AREA);
  assert.equal(q("mesl-statics-center-of-mass","m1")?.dimensionLabel,DIMENSIONS.MASS);
