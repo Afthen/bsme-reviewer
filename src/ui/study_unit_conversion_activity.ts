@@ -50,7 +50,7 @@ export function renderUnitConversionStudyActivity(
     onAttempt: attempt => {
       services.recordAttempt(attempt);
       attempts.push(attempt);
-      services.checkpoint(activity.activityId, { ...latestSnapshot, attempts });
+      services.checkpoint(activity.activityId, { ...latestSnapshot, attempts: [...attempts] });
     },
     onSnapshot: snapshot => {
       latestSnapshot = snapshot;
