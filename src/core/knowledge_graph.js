@@ -264,7 +264,7 @@ export function buildEngineeringKnowledgeGraph(theory, discovery) {
         }
     }
     const quantityView = makeView("quantity", quantityNodes, quantityEdges, quantityNodes.map(node => node.id), quantityEdges);
-    const relationView = makeView("relation", [...quantityNodes, ...relationNodes, ...derivationNodes], relationEdges, [...quantityNodes, ...relationNodes, ...derivationNodes].map(node => node.id), relationEdges.filter(edge => edge.type === "requires" || edge.type === "produces"));
+    const relationView = makeView("relation", [...quantityNodes, ...relationNodes, ...derivationNodes], relationEdges, [...quantityNodes, ...relationNodes, ...derivationNodes].map(node => node.id), relationEdges);
     const modelView = makeView("model", [...modelNodes, ...relationNodes, ...quantityNodes], [...containsEdges, ...compositionEdges], modelNodes.map(node => node.id), compositionEdges);
     const subjectView = makeView("subject", [...subjectNodes, ...modelNodes], classificationEdges, [...subjectNodes, ...modelNodes].map(node => node.id), []);
     return Object.freeze({
