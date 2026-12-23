@@ -53,6 +53,11 @@ async function runMeslReferenceJourney() {
       return Boolean(graph && curriculum && (graph.compareDocumentPosition(curriculum) & Node.DOCUMENT_POSITION_FOLLOWING));
     });
     assert.equal(graphPrecedesCurriculum, true, "knowledge discovery must precede catalogue and curriculum detail");
+    // Study references live inside collapsed module details. Expand the learner-visible
+    // sections before asserting that their links are present and safely configured.
+    for (const summary of await section.locator("details > summary").all()) {
+      await summary.click();
+    }
     const links = section.locator("a.curriculum-reference-link");
     await links.first().waitFor({ state: "visible", timeout: 30000 });
     const linkData = await links.evaluateAll(anchors => anchors.map(anchor => ({
