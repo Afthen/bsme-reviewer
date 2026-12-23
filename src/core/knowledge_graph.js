@@ -192,6 +192,33 @@ export function buildEngineeringKnowledgeGraph(theory, discovery) {
         label: quantity.name,
         modelId: quantity.modelId
     }));
+    const conceptLabels = new Map();
+    for (const quantity of theory.quantities) {
+        const conceptId = quantity.engineeringConceptId?.trim();
+        if (!conceptId)
+            continue;
+        const existingLabel = conceptLabels.get(conceptId);
+        if (!existingLabel || compareText(quantity.name, existingLabel) < 0) {
+            conceptLabels.set(conceptId, quantity.name);
+        }
+    }
+    const conceptNodes = [...conceptLabels.entries()].map(([conceptId, label]) => Object.freeze({
+        id: "concept:" + conceptId,
+        type: "concept",
+        label: label + " (" + conceptId + ")"
+    }));
+    const conceptEdges = theory.quantities.flatMap(quantity => {
+        const conceptId = quantity.engineeringConceptId?.trim();
+        if (!conceptId)
+            return [];
+        return [Object.freeze({
+                id: "represents-concept:" + quantity.id + ":" + conceptId,
+                source: "quantity:" + quantity.id,
+                target: "concept:" + conceptId,
+                type: "represents-concept",
+                provenance: quantity.provenance
+            })];
+    });
     const relationNodes = theory.relations.map(relation => Object.freeze({
         id: "relation:" + relation.id,
         type: "relation",
@@ -319,6 +346,7 @@ export function buildEngineeringKnowledgeGraph(theory, discovery) {
         }
     }
     const quantityView = makeView("quantity", quantityNodes, quantityEdges, quantityNodes.map(node => node.id), quantityEdges);
+    const conceptView = makeView("concept", [...quantityNodes, ...conceptNodes], conceptEdges, [...quantityNodes, ...conceptNodes].map(node => node.id), []);
     const relationView = makeView("relation", [...quantityNodes, ...relationNodes, ...derivationNodes], relationEdges, [...quantityNodes, ...relationNodes, ...derivationNodes].map(node => node.id), relationEdges);
     const modelView = makeView("model", [...modelNodes, ...relationNodes, ...quantityNodes], [...containsEdges, ...compositionEdges], modelNodes.map(node => node.id), compositionEdges);
     const topicView = makeView("topic", [...topicNodes, ...modelNodes], topicEdges, [...topicNodes, ...modelNodes].map(node => node.id), []);
@@ -328,6 +356,7 @@ export function buildEngineeringKnowledgeGraph(theory, discovery) {
         views: Object.freeze({
             quantity: quantityView,
             relation: relationView,
+            concept: conceptView,
             model: modelView,
             topic: topicView,
             subject: subjectView
@@ -335,6 +364,7 @@ export function buildEngineeringKnowledgeGraph(theory, discovery) {
         candidateCorrespondences: discovery?.quantityCorrespondences ?? Object.freeze([]),
         diagnostics: Object.freeze({
             modelCount: theory.models.length,
+            conceptCount: conceptNodes.length,
             quantityCount: theory.quantities.length,
             relationCount: theory.relations.length,
             derivationCount: derivations.length,

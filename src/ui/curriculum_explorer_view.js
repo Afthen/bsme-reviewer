@@ -276,6 +276,7 @@ export function buildKnowledgeGraphExplorerModel(graph, resolution, query = "", 
 const KNOWLEDGE_GRAPH_RESOLUTIONS = Object.freeze([
     ["quantity", "Quantities"],
     ["relation", "Relations"],
+    ["concept", "Concepts"],
     ["model", "Models"],
     ["topic", "Topics"],
     ["subject", "Subjects"]
@@ -298,7 +299,7 @@ function renderKnowledgeGraphSection() {
     const search = el("input", "curriculum-search-input curriculum-knowledge-graph-search");
     search.id = "curriculum-knowledge-graph-search";
     search.type = "search";
-    search.placeholder = "Find a quantity, relation, model, topic, or subject";
+    search.placeholder = "Find a quantity, relation, concept, model, topic, or subject";
     search.autocomplete = "off";
     search.hidden = true;
     controls.hidden = true;
@@ -329,11 +330,13 @@ function renderKnowledgeGraphSection() {
             model.cycleCount + " cyclic nodes · " + model.candidateCount + " correspondence candidates");
         const cycleMessage = activeResolution === "subject"
             ? "Subject links are classification metadata, not mathematical prerequisites."
-            : activeResolution === "topic"
-                ? "Topic membership groups model scopes; it is not a mathematical dependency."
-                : model.cycleCount > 0
-                    ? "Cycles are present in this resolution; no topological ordering is claimed."
-                    : "No dependency cycles detected in this resolution.";
+            : activeResolution === "concept"
+                ? "Concept links use explicit engineeringConceptId metadata only; missing concept IDs are not inferred from names or dimensions."
+                : activeResolution === "topic"
+                    ? "Topic membership groups model scopes; it is not a mathematical dependency."
+                    : model.cycleCount > 0
+                        ? "Cycles are present in this resolution; no topological ordering is claimed."
+                        : "No dependency cycles detected in this resolution.";
         const cycleNote = el("p", "curriculum-knowledge-graph-status", cycleMessage);
         const grid = el("div", "curriculum-knowledge-graph-grid");
         const nodePanel = el("section", "curriculum-knowledge-graph-column");
