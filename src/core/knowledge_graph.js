@@ -206,6 +206,20 @@ export function buildEngineeringKnowledgeGraph(theory, discovery) {
         modelId: model.id,
         ...(model.subject ? { subject: model.subject } : {})
     }));
+    const topicById = new Map();
+    for (const model of theory.models) {
+        const existing = topicById.get(model.topicId);
+        if (!existing || compareText(model.title, existing.title) < 0)
+            topicById.set(model.topicId, model);
+    }
+    const topicNodes = [...topicById.entries()].map(([topicId, model]) => Object.freeze({
+        id: "topic:" + topicId, type: "topic", label: model.title
+    }));
+    const topicEdges = theory.models.map(model => Object.freeze({
+        id: "belongs-to-topic:" + model.id + ":" + model.topicId,
+        source: "model:" + model.id, target: "topic:" + model.topicId,
+        type: "belongs-to-topic", provenance: model.provenance
+    }));
     const subjectLabels = [...new Set(theory.models.map(model => model.subject ?? model.category ?? "Unclassified"))].sort(compareText);
     const subjectNodes = subjectLabels.map(subject => Object.freeze({
         id: "subject:" + subject,
@@ -307,6 +321,7 @@ export function buildEngineeringKnowledgeGraph(theory, discovery) {
     const quantityView = makeView("quantity", quantityNodes, quantityEdges, quantityNodes.map(node => node.id), quantityEdges);
     const relationView = makeView("relation", [...quantityNodes, ...relationNodes, ...derivationNodes], relationEdges, [...quantityNodes, ...relationNodes, ...derivationNodes].map(node => node.id), relationEdges);
     const modelView = makeView("model", [...modelNodes, ...relationNodes, ...quantityNodes], [...containsEdges, ...compositionEdges], modelNodes.map(node => node.id), compositionEdges);
+    const topicView = makeView("topic", [...topicNodes, ...modelNodes], topicEdges, [...topicNodes, ...modelNodes].map(node => node.id), []);
     const subjectView = makeView("subject", [...subjectNodes, ...modelNodes], classificationEdges, [...subjectNodes, ...modelNodes].map(node => node.id), []);
     return Object.freeze({
         version: 1,
@@ -314,6 +329,7 @@ export function buildEngineeringKnowledgeGraph(theory, discovery) {
             quantity: quantityView,
             relation: relationView,
             model: modelView,
+            topic: topicView,
             subject: subjectView
         }),
         candidateCorrespondences: discovery?.quantityCorrespondences ?? Object.freeze([]),
