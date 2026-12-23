@@ -33,6 +33,7 @@ import { initSidebarView, openSidebar, initWorkspaceNavigation, setActivePanel, 
 import { MASTERY_CHANGED_EVENT } from "./src/ui/mastery_events.js";
 import { initMasteryTransfer } from "./src/ui/mastery_transfer_view.js";
 import { renderMcqEmptyPrompt as renderMcqEmptyPromptView } from "./src/ui/mcq_empty_prompt_view.js";
+import { clearProblemSelectionPrompt, renderProblemSelectionPrompt } from "./src/ui/problem_selection_prompt_view.js";
 import { applyStudyWorkspaceMode, renderStudyActivityErrorView, renderStudyHomeView } from "./src/ui/study_workspace_view.js";
 import {
   createStudyPlan, materializeStudyQueue, createStudySessionState, createStudySeededRandom,
@@ -874,37 +875,11 @@ function startMcqActivityForLauncher(banks, activity, onComplete, savedMode = nu
 }
 
 function clearSelectionPrompt() {
-  document.getElementById("selection-prompt")?.remove();
-  document.getElementById("view-problem")?.classList.remove("is-empty");
+  clearProblemSelectionPrompt(document.getElementById("view-problem"));
 }
 
 function renderSelectionPrompt() {
-  const view = document.getElementById("view-problem");
-  if (!view) return;
-
-  document.getElementById("selection-prompt")?.remove();
-  const wrap = document.createElement("div");
-  wrap.id = "selection-prompt";
-  wrap.className = "selection-prompt";
-
-  const heading = document.createElement("h2");
-  heading.textContent = "No topics in review set";
-
-  const body = document.createElement("p");
-  body.textContent =
-    "Open the checklist and tick every topic you want to review. Problems are " +
-    "drawn from the whole set and target your weakest equations first — " +
-    "ideal for board exam prep. Your selection is remembered between sessions.";
-
-  const btn = document.createElement("button");
-  btn.type = "button";
-  btn.className = "btn";
-  btn.textContent = "Choose topics & view mastery";
-  btn.addEventListener("click", openCurriculumSelector);
-
-  wrap.append(heading, body, btn);
-  view.classList.add("is-empty");
-  view.prepend(wrap);
+  renderProblemSelectionPrompt(document.getElementById("view-problem"), openCurriculumSelector);
 }
 
 function renderTopicBadge(topic) {
