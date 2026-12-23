@@ -18,6 +18,8 @@ test("MESL Advanced Mathematics models parse, preserve units, and pass independe
     JSON.stringify(theory.quantities.filter(quantity => quantity.unitSemantics.status !== "known")
       .map(quantity => ({ symbol: quantity.symbol, unit: quantity.unit }))));
   assert.ok(theory.constraints.every(constraint => constraint.kind !== "opaque"));
+  assert.ok(theory.constraints.some(constraint => constraint.kind === "relational" && constraint.operator === "!=" && constraint.rightQuantityId),
+    "distinct-eigenvalue constraints must resolve both canonical quantity occurrences");
   const discovered = discoverEngineeringKnowledgeStructures(theory);
   assert.equal(discovered.diagnostics.unsupportedRelationCount, 0);
   assert.equal(discovered.diagnostics.unknownUnitQuantityCount, 0);

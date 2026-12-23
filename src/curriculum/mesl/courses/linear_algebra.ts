@@ -89,6 +89,6 @@ export const MESL_ADVANCED_LINEAR_ALGEBRA_TOPICS: readonly KnowledgeTopicInput[]
       { id: "triangular-eigenvector-d-first", name: "First component for eigenvalue d", baseFormula: "v1d = b / (d - a)", kind: "matrix-eigenvector", assumptions: ["A = [[a,b],[0,d]], a ≠ d, and the second eigenvector component is normalized to one."], provenance: MIT },
       { id: "triangular-eigenvector-d-second", name: "Second component for eigenvalue d", baseFormula: "v2d = 1", kind: "matrix-eigenvector", assumptions: ["A = [[a,b],[0,d]], a ≠ d, and the second eigenvector component is normalized to one."], provenance: MIT }
     ],
-    constraints: [{ left: "a", operator: "!=", right: "d", provenance: MIT }]
+    constraints: [{ left: "a", operator: "!=", rightVariable: "d", provenance: MIT }]
   })
 ]);
