@@ -911,14 +911,19 @@ function valueInResponseUnit(target, value, unit) {
 async function readDisplayedQuantityIfPresent(page, variable) {
   const locator = page.locator(`#p-statement .interactive-var[data-var="${variable}"]`);
   if (await locator.count() === 0) return null;
-  return locator.first().evaluate((element, variable) => {
+  const displayed = await locator.first().evaluate((element, variable) => {
     const wrapper = element.closest(".math-token");
     const text = wrapper?.textContent || "";
     const match = text.match(/=\s*([+-]?[0-9][0-9,]*(?:\.[0-9]+)?(?:e[+-]?[0-9]+)?)\s*(.*)$/i);
     const unitText = wrapper?.querySelector(`.interactive-unit[data-var="${variable}"]`)?.textContent || "";
-    const unit = unitText ? extractDisplayedUnit(unitText) : match?.[2] || "";
-    return match ? { value: Number(match[1].replaceAll(",", "")), unit } : null;
+    return match ? {
+      value: Number(match[1].replaceAll(",", "")),
+      unitText: unitText || match[2] || ""
+    } : null;
   }, variable);
+  return displayed
+    ? { value: displayed.value, unit: extractDisplayedUnit(displayed.unitText) }
+    : null;
 }
 
 async function shaftRigidityOracleFromVisibleGivens(page, target) {
