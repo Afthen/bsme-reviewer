@@ -398,7 +398,7 @@ function renderKnowledgeGraphSection(): HTMLElement {
   section.id = "curriculum-knowledge-graph";
   section.append(
     el("h2", "curriculum-section-title", "Discovered engineering knowledge"),
-    el("p", "curriculum-knowledge-graph-description", "Explore relationships derived from canonical topic equations and their provenance. The graph is loaded only when requested.")
+    el("p", "curriculum-knowledge-graph-description", "Explore relationships derived from the topic corpus and typed MESL course knowledge, with provenance preserved. The graph is loaded only when requested.")
   );
 
   const loadButton = el("button", "btn btn-primary curriculum-knowledge-graph-load", "Discover relationships");

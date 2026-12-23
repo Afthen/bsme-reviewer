@@ -93,6 +93,11 @@ test("knowledge graph is derived from canonical loaded topic models and preserve
   assert.equal(graph.views.quantity.nodes.length, graph.diagnostics.quantityCount);
   assert.ok(graph.views.relation.nodes.some(node => node.type === "relation"));
   assert.ok(graph.views.model.nodes.some(node => node.type === "model"));
+  assert.ok(graph.views.model.nodes.some(node => node.label.startsWith("MESL Statics")));
+  assert.ok(graph.views.model.nodes.some(node => node.label.startsWith("MESL Dynamics")));
+  assert.ok(graph.views.model.nodes.some(node => node.label.startsWith("MESL Strength")));
+  assert.ok(graph.views.model.nodes.some(node => node.label.startsWith("MESL Advanced Mathematics")));
+  assert.ok(graph.views.model.nodes.some(node => node.label.startsWith("MESL — Derivative of a Constant")));
   assert.ok(graph.views.subject.nodes.some(node => node.type === "subject"));
   assert.ok(graph.candidateCorrespondences.every(candidate => candidate.canUnify === false));
   assert.equal(graph.views.quantity.edges.some(edge => edge.type === "corresponds-to"), false);
