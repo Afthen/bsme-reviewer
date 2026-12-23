@@ -518,7 +518,7 @@ export function renderCurriculumExplorerView(root: HTMLElement, catalog: Curricu
   const page = el("div", "curriculum-explorer");
   const header = el("header", "curriculum-explorer-header");
   const heading = el("div", "curriculum-explorer-heading");
-  heading.append(el("p", "curriculum-eyebrow", "BSME · PHILIPPINES"), el("h1", "curriculum-page-title", "Curriculum"), el("p", "curriculum-page-description", "CHED curriculum structure, MELE coverage, and the practice content currently available in BSME Reviewer."));
+  heading.append(el("p", "curriculum-eyebrow", "BSME · PHILIPPINES"), el("h1", "curriculum-page-title", "Curriculum"), el("p", "curriculum-page-description", "Discover engineering concepts, quantities, equations, and topic connections, then explore curriculum and professional requirements."));
   header.append(heading);
   if (options.onOpenTopics) {
     const button = el("button", "btn btn-primary curriculum-open-topics", "Select topics");
@@ -527,6 +527,7 @@ export function renderCurriculumExplorerView(root: HTMLElement, catalog: Curricu
     header.append(button);
   }
   page.append(header);
+  page.append(renderKnowledgeGraphSection());
   page.append(renderMeslCurriculumSection(model));
 
   const metrics = el("section", "curriculum-metrics");
@@ -540,7 +541,6 @@ export function renderCurriculumExplorerView(root: HTMLElement, catalog: Curricu
     metric("mele-mapping", "MELE course mappings", String(model.directPrcCourseCount + model.relatedPrcCourseCount), model.directPrcCourseCount + " direct · " + model.relatedPrcCourseCount + " supporting")
   );
   page.append(metrics);
-  page.append(renderKnowledgeGraphSection());
 
   const filters = el("section", "curriculum-filters");
   filters.setAttribute("aria-label", "Search and filter curriculum courses");

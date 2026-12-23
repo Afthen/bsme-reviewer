@@ -45,6 +45,14 @@ async function runMeslReferenceJourney() {
     await page.locator('[data-sidebar-nav="curriculum"]').click();
     const section = page.locator("#view-curriculum #curriculum-mesl-scope");
     await section.waitFor({ state: "visible", timeout: 30000 });
+    const graphSection = page.locator("#view-curriculum #curriculum-knowledge-graph");
+    await graphSection.waitFor({ state: "visible", timeout: 30000 });
+    const graphPrecedesCurriculum = await page.evaluate(() => {
+      const graph = document.querySelector("#view-curriculum #curriculum-knowledge-graph");
+      const curriculum = document.querySelector("#view-curriculum #curriculum-mesl-scope");
+      return Boolean(graph && curriculum && (graph.compareDocumentPosition(curriculum) & Node.DOCUMENT_POSITION_FOLLOWING));
+    });
+    assert.equal(graphPrecedesCurriculum, true, "knowledge discovery must precede catalogue and curriculum detail");
     const links = section.locator("a.curriculum-reference-link");
     await links.first().waitFor({ state: "visible", timeout: 30000 });
     const linkData = await links.evaluateAll(anchors => anchors.map(anchor => ({
@@ -65,8 +73,6 @@ async function runMeslReferenceJourney() {
     ).innerText();
     assert.match(geometryNote, /solid-geometry reference remains unassigned/i);
 
-    const graphSection = page.locator("#view-curriculum #curriculum-knowledge-graph");
-    await graphSection.waitFor({ state: "visible", timeout: 30000 });
     const graphLoaderPath = "/src/curriculum/knowledge_graph.js";
     const graphLoaderLoadedBefore = await page.evaluate(path =>
       performance.getEntriesByType("resource").some(entry =>
@@ -86,12 +92,19 @@ async function runMeslReferenceJourney() {
     const graphTabs = graphSection.locator(".curriculum-knowledge-graph-controls button");
     await graphTabs.first().waitFor({ state: "visible", timeout: 30000 });
     const graphResolutions = (await graphTabs.allTextContents()).map(label => label.trim());
-    assert.deepEqual(graphResolutions, ["Quantities", "Relations", "Models", "Subjects"]);
+    assert.deepEqual(graphResolutions, ["Quantities", "Relations", "Concepts", "Models", "Topics", "Subjects"]);
 
+    const conceptTab = graphSection.locator('[data-knowledge-graph-resolution="concept"]');
+    await conceptTab.click();
+    assert.equal(await conceptTab.getAttribute("aria-pressed"), "true");
+    const graphSearch = graphSection.locator("#curriculum-knowledge-graph-search");
+    await graphSearch.fill("mathematics.real-scalar");
+    await page.waitForFunction(() => [
+      ...document.querySelectorAll("#curriculum-knowledge-graph .curriculum-knowledge-graph-column:first-child li")
+    ].some(item => /mathematics\.real-scalar/i.test(item.textContent ?? "")), null, { timeout: 15000 });
     const relationTab = graphSection.locator('[data-knowledge-graph-resolution="relation"]');
     await relationTab.click();
     assert.equal(await relationTab.getAttribute("aria-pressed"), "true");
-    const graphSearch = graphSection.locator("#curriculum-knowledge-graph-search");
     await graphSearch.fill("mass");
     await page.waitForFunction(() => [
       ...document.querySelectorAll("#curriculum-knowledge-graph .curriculum-knowledge-graph-column:first-child li")
