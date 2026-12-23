@@ -33,7 +33,7 @@ import { initSidebarView, openSidebar, initWorkspaceNavigation, setActivePanel, 
 import { MASTERY_CHANGED_EVENT } from "./src/ui/mastery_events.js";
 import { initMasteryTransfer } from "./src/ui/mastery_transfer_view.js";
 import { renderMcqEmptyPrompt as renderMcqEmptyPromptView } from "./src/ui/mcq_empty_prompt_view.js";
-import { renderStudyHomeView } from "./src/ui/study_workspace_view.js";
+import { applyStudyWorkspaceMode, renderStudyHomeView } from "./src/ui/study_workspace_view.js";
 import {
   createStudyPlan, materializeStudyQueue, createStudySessionState, createStudySeededRandom,
   markStudyActivityPresented, recordStudyPreparationFailure, STUDY_ACTIVITY_PREPARATION_RETRY_LIMIT,
@@ -1019,21 +1019,20 @@ function refreshMcqMasteryProjection() {
 }
 
 function applyAppMode() {
-  appMode = "study";
-  const viewCarousel = document.getElementById("view-carousel");
-  viewCarousel?.classList.remove("active");
-  document.getElementById("study-activity-selector")?.removeAttribute("hidden");
-  document.getElementById("sidebar-scope-toggle-bar")?.remove();
-  const sidebarTitle = document.querySelector("#sidebar-drawer .sidebar-title");
-  if (sidebarTitle) sidebarTitle.textContent = "Topics & Mastery";
-  setSidebarNavSelection("study");
-  if (studyState?.status === "active" && studyCurrentActivity && studyActivePanel) {
-    setActivePanel(studyActivePanel);
-    renderStudySessionBar();
-  } else {
-    renderStudyHome();
-  }
-  refreshCurriculumSelector();
+  applyStudyWorkspaceMode({
+    carousel: document.getElementById("view-carousel"),
+    activitySelector: document.getElementById("study-activity-selector"),
+    sidebarScopeToggleBar: document.getElementById("sidebar-scope-toggle-bar"),
+    sidebarTitle: document.querySelector("#sidebar-drawer .sidebar-title"),
+    hasActiveStudyActivity: studyState?.status === "active" && Boolean(studyCurrentActivity && studyActivePanel),
+    activePanel: studyActivePanel,
+    setAppMode: mode => { appMode = mode; },
+    setSidebarNavSelection,
+    setActivePanel,
+    renderSessionBar: renderStudySessionBar,
+    renderStudyHome,
+    refreshCurriculumSelector
+  });
 }
 
 document.addEventListener("DOMContentLoaded", async () => {

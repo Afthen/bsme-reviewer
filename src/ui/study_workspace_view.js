@@ -31,3 +31,22 @@ export function renderStudyHomeView(services) {
     services.setSidebarNavSelection("study");
     services.setActivePanel("view-study");
 }
+
+/** Activate the unified Study workspace and restore its current learner context. */
+export function applyStudyWorkspaceMode(services) {
+    services.setAppMode("study");
+    services.carousel?.classList.remove("active");
+    services.activitySelector?.removeAttribute("hidden");
+    services.sidebarScopeToggleBar?.remove();
+    if (services.sidebarTitle)
+        services.sidebarTitle.textContent = "Topics & Mastery";
+    services.setSidebarNavSelection("study");
+    if (services.hasActiveStudyActivity && services.activePanel) {
+        services.setActivePanel(services.activePanel);
+        services.renderSessionBar();
+    }
+    else {
+        services.renderStudyHome();
+    }
+    services.refreshCurriculumSelector();
+}

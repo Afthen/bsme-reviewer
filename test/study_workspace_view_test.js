@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { renderStudyHomeView } from "../src/ui/study_workspace_view.js";
+import { applyStudyWorkspaceMode, renderStudyHomeView } from "../src/ui/study_workspace_view.js";
 
 class FakeElement {
   constructor() {
@@ -81,4 +81,56 @@ test("Study home safely handles a missing view root", () => {
   const { value, calls } = services({ root: null });
   renderStudyHomeView(value);
   assert.deepEqual(calls, []);
+});
+
+test("Study mode activation restores the active learner panel and synchronizes shared navigation", () => {
+  const calls = [];
+  const carousel = new FakeElement();
+  carousel.classList.remove = (...names) => calls.push(["carousel", ...names]);
+  const activitySelector = new FakeElement();
+  activitySelector.removeAttribute = name => calls.push(["activity-selector", name]);
+  const scopeToggle = new FakeElement();
+  scopeToggle.remove = () => calls.push(["scope-toggle-removed"]);
+  const sidebarTitle = { textContent: "" };
+  applyStudyWorkspaceMode({
+    carousel,
+    activitySelector,
+    sidebarScopeToggleBar: scopeToggle,
+    sidebarTitle,
+    hasActiveStudyActivity: true,
+    activePanel: "view-mcq",
+    setAppMode: mode => calls.push(["mode", mode]),
+    setSidebarNavSelection: selection => calls.push(["sidebar", selection]),
+    setActivePanel: panel => calls.push(["panel", panel]),
+    renderSessionBar: () => calls.push(["session-bar"]),
+    renderStudyHome: () => calls.push(["home"]),
+    refreshCurriculumSelector: () => calls.push(["curriculum-refresh"])
+  });
+  assert.equal(sidebarTitle.textContent, "Topics & Mastery");
+  assert.deepEqual(calls, [
+    ["mode", "study"], ["carousel", "active"], ["activity-selector", "hidden"],
+    ["scope-toggle-removed"], ["sidebar", "study"], ["panel", "view-mcq"],
+    ["session-bar"], ["curriculum-refresh"]
+  ]);
+});
+
+test("Study mode activation renders the launcher when no active activity can be restored", () => {
+  const calls = [];
+  applyStudyWorkspaceMode({
+    carousel: null,
+    activitySelector: null,
+    sidebarScopeToggleBar: null,
+    sidebarTitle: null,
+    hasActiveStudyActivity: false,
+    activePanel: null,
+    setAppMode: mode => calls.push(["mode", mode]),
+    setSidebarNavSelection: selection => calls.push(["sidebar", selection]),
+    setActivePanel: panel => calls.push(["panel", panel]),
+    renderSessionBar: () => calls.push(["session-bar"]),
+    renderStudyHome: () => calls.push(["home"]),
+    refreshCurriculumSelector: () => calls.push(["curriculum-refresh"])
+  });
+  assert.deepEqual(calls, [
+    ["mode", "study"], ["sidebar", "study"], ["home"], ["curriculum-refresh"]
+  ]);
 });

@@ -63,3 +63,36 @@ export function renderStudyHomeView(services: StudyHomeViewServices): void {
   services.setSidebarNavSelection("study");
   services.setActivePanel("view-study");
 }
+
+export interface ApplyStudyWorkspaceModeServices {
+  readonly carousel: HTMLElement | null;
+  readonly activitySelector: HTMLElement | null;
+  readonly sidebarScopeToggleBar: HTMLElement | null;
+  readonly sidebarTitle: HTMLElement | null;
+  readonly hasActiveStudyActivity: boolean;
+  readonly activePanel: string | null;
+  readonly setAppMode: (mode: "study") => void;
+  readonly setSidebarNavSelection: (selection: "study") => void;
+  readonly setActivePanel: (panel: string) => void;
+  readonly renderSessionBar: () => void;
+  readonly renderStudyHome: () => void;
+  readonly refreshCurriculumSelector: () => void;
+}
+
+/** Activate the unified Study workspace and restore its current learner context. */
+export function applyStudyWorkspaceMode(services: ApplyStudyWorkspaceModeServices): void {
+  services.setAppMode("study");
+  services.carousel?.classList.remove("active");
+  services.activitySelector?.removeAttribute("hidden");
+  services.sidebarScopeToggleBar?.remove();
+  if (services.sidebarTitle) services.sidebarTitle.textContent = "Topics & Mastery";
+  services.setSidebarNavSelection("study");
+
+  if (services.hasActiveStudyActivity && services.activePanel) {
+    services.setActivePanel(services.activePanel);
+    services.renderSessionBar();
+  } else {
+    services.renderStudyHome();
+  }
+  services.refreshCurriculumSelector();
+}
