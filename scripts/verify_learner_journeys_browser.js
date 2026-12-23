@@ -804,89 +804,88 @@ async function readDisplayedQuantity(page, variable) {
 }
 
 function extractDisplayedUnit(unitText) {
-  const fraction = unitText.match(/\\frac\\{(\\\\(?:text|mathrm)\\{[^}]+\\}(?:[_^]\\{[^}]+\\})?)\\}\\{(\\\\(?:text|mathrm)\\{[^}]+\\}(?:[_^]\\{[^}]+\\})?)\\}/i);
-  if (fraction) return `${fraction[1]}/${fraction[2]}`;
-  const tex = unitText.match(/\\\\(?:text|mathrm)\\{[^}]+\\}(?:[_^]\\{[^}]+\\})?(?:\\s*(?:\\/|\\\\cdot|\\\\,)\\s*\\\\(?:text|mathrm)\\{[^}]+\\}(?:[_^]\\{[^}]+\\})?)*/i);
+  const fraction = unitText.match(/\\frac\{(\\(?:text|mathrm)\{[^}]+\}(?:[_^]\{[^}]+\})?)\}\{(\\(?:text|mathrm)\{[^}]+\}(?:[_^]\{[^}]+\})?)\}/i);
+  if (fraction) return fraction[1] + "/" + fraction[2];
+  const tex = unitText.match(/\\(?:text|mathrm)\{[^}]+\}(?:[_^]\{[^}]+\})?(?:\s*(?:\/|\\cdot|\\,)\s*\\(?:text|mathrm)\{[^}]+\}(?:[_^]\{[^}]+\})?)*/i);
   return tex?.[0] || unitText;
 }
 
 function normalizeDisplayedUnit(unit) {
   return String(unit || "")
-    .replace(/\\\\(?:text|mathrm|operatorname)\\{([^{}]*)\\}/gi, "$1")
-    .replace(/\\\\(?:cdot|times)/gi, "*")
-    .replace(/\\\\[,;!]/g, "")
-    .replace(/\\\\(?:left|right)/g, "")
-    .replace(/[\\u2000-\\u200f\\u202f\\u2060]/g, "")
-    .replace(/[{}\\\\]/g, "")
+    .replace(/\\(?:text|mathrm|operatorname)\{([^{}]*)\}/gi, "$1")
+    .replace(/\\(?:cdot|times)/gi, "*")
+    .replace(/\\[,;!]/g, "")
+    .replace(/\\(?:left|right)/g, "")
+    .replace(/[\u2000-\u200f\u202f\u2060]/g, "")
+    .replace(/[{}\\]/g, "")
     .replace(/[_^]/g, "")
     .replace(/⁴/g, "4")
     .replace(/²/g, "2")
-    .replace(/\\s/g, "")
+    .replace(/\s/g, "")
     .toLowerCase();
 }
 
 function lengthToMillimetres(quantity) {
-  const unit = quantity.unit.replace(/\s/g, "").toLowerCase();
+  const unit = normalizeDisplayedUnit(quantity.unit);
   const factors = { mm: 1, cm: 10, m: 1000, in: 25.4, ft: 304.8, ftm: 1828.8, yd: 914.4, mi: 1609344, nmi: 1852000, ftus: 304.8006096012192 };
-  assert.ok(Object.hasOwn(factors, unit), `Independent oracle does not support displayed length unit [${quantity.unit}]`);
+  assert.ok(Object.hasOwn(factors, unit), "Independent oracle does not support displayed length unit [" + quantity.unit + "]");
   return quantity.value * factors[unit];
 }
 
 function lengthFromMillimetres(value, unit) {
-  const normalized = unit.replace(/\s/g, "").toLowerCase();
+  const normalized = normalizeDisplayedUnit(unit);
   const factors = { mm: 1, cm: 10, m: 1000, in: 25.4, ft: 304.8, yd: 914.4, ftus: 304.8006096012192 };
-  assert.ok(Object.hasOwn(factors, normalized), `Independent oracle does not support response length unit [${unit}]`);
+  assert.ok(Object.hasOwn(factors, normalized), "Independent oracle does not support response length unit [" + unit + "]");
   return value / factors[normalized];
 }
 
 function forceToNewtons(quantity) {
-  const unit = quantity.unit.replace(/\s/g, "").replaceAll("·", "*").replaceAll("⋅", "*").replaceAll("²", "2").toLowerCase();
+  const unit = normalizeDisplayedUnit(quantity.unit);
   if (unit === "n") return quantity.value;
   if (unit === "kn") return quantity.value * 1000;
   if (unit === "lbf" || unit === "lb_f") return quantity.value * 4.4482216152605;
   if (unit === "klbf" || unit === "klb_f") return quantity.value * 4448.2216152605;
   if (unit === "kgf" || unit === "kg_f") return quantity.value * 9.80665;
-  if (unit.includes("kg") && unit.includes("m") && unit.includes("s2")) return quantity.value;
-  assert.fail(`Independent oracle does not support displayed force unit [${quantity.unit}]`);
+  assert.fail("Independent oracle does not support displayed force unit [" + quantity.unit + "]");
 }
 
 function forceFromNewtons(value, unit) {
-  const normalized = unit.replace(/\s/g, "").replaceAll("·", "*").replaceAll("⋅", "*").replaceAll("_", "").toLowerCase();
+  const normalized = normalizeDisplayedUnit(unit);
   if (normalized === "n") return value;
   if (normalized === "kn") return value / 1000;
   if (normalized === "lbf") return value / 4.4482216152605;
   if (normalized === "klbf") return value / 4448.2216152605;
   if (normalized === "kgf") return value / 9.80665;
-  assert.fail(`Independent oracle does not support response force unit [${unit}]`);
+  assert.fail("Independent oracle does not support response force unit [" + unit + "]");
 }
 
 function modulusToMPa(quantity) {
-  const unit = quantity.unit.replace(/\s/g, "").replaceAll("²", "2").replaceAll("_", "").toLowerCase();
+  const unit = normalizeDisplayedUnit(quantity.unit);
   if (unit === "mpa") return quantity.value;
   if (unit === "gpa") return quantity.value * 1000;
   if (unit === "pa") return quantity.value / 1e6;
-  if (unit === "ksi" || (unit.includes("klbf") && unit.includes("in2")) || unit.includes("klbfin2")) {
+  if (unit === "ksi" || (unit.includes("klbf") && unit.includes("in2"))) {
     return quantity.value * 6.894757293168;
   }
-  assert.fail(`Independent oracle does not support displayed modulus unit [${quantity.unit}]`);
+  assert.fail("Independent oracle does not support displayed modulus unit [" + quantity.unit + "]");
 }
 
 function inertiaToMillimetres4(quantity) {
-  const unit = quantity.unit.replace(/\s/g, "").replaceAll("⁴", "4").replaceAll("^", "").toLowerCase();
+  const unit = normalizeDisplayedUnit(quantity.unit);
   if (unit === "mm4") return quantity.value;
   if (unit === "cm4") return quantity.value * 1e4;
   if (unit === "m4") return quantity.value * 1e12;
   if (unit === "in4") return quantity.value * 25.4 ** 4;
-  assert.fail(`Independent oracle does not support displayed inertia unit [${quantity.unit}]`);
+  assert.fail("Independent oracle does not support displayed inertia unit [" + quantity.unit + "]");
 }
 
 function inertiaFromMillimetres4(value, unit) {
-  const normalized = unit.replace(/\s/g, "").replaceAll("⁴", "4").replaceAll("^", "").toLowerCase();
+  const normalized = normalizeDisplayedUnit(unit);
   if (normalized === "mm4") return value;
   if (normalized === "cm4") return value / 1e4;
   if (normalized === "m4") return value / 1e12;
   if (normalized === "in4") return value / (25.4 ** 4);
-  assert.fail(`Independent oracle does not support response inertia unit [${unit}]`);
+  assert.fail("Independent oracle does not support response inertia unit [" + unit + "]");
 }
 
 function valueInResponseUnit(target, value, unit) {
@@ -896,17 +895,17 @@ function valueInResponseUnit(target, value, unit) {
   if (target === "F") return forceFromNewtons(value, unit);
   if (target === "I" || target === "I_x") return inertiaFromMillimetres4(value, unit);
   if (target === "theta_A" || target === "theta_B") {
-    return unit.replace(/\s/g, "").toLowerCase() === "deg" ? value * 180 / Math.PI : value;
+    return normalizeDisplayedUnit(unit) === "deg" ? value * 180 / Math.PI : value;
   }
   if (target === "M") {
-    const normalized = unit.replace(/\s/g, "").replaceAll("·", "*").replaceAll("⋅", "*").replaceAll("_", "").toLowerCase();
+    const normalized = normalizeDisplayedUnit(unit);
     if (normalized === "n*mm" || normalized === "nmm") return value;
     if (normalized === "n*m" || normalized === "nm") return value / 1000;
     if (normalized === "kn*m" || normalized === "knm") return value / 1e6;
     if (normalized === "lbf*in" || normalized === "lbfin") return value / (4.4482216152605 * 25.4);
     if (normalized === "klbf*in" || normalized === "klbfin") return value / (4448.2216152605 * 25.4);
   }
-  assert.fail(`Independent shaft oracle does not support target ${target} in response unit [${unit}]`);
+  assert.fail("Independent shaft oracle does not support target " + target + " in response unit [" + unit + "]");
 }
 
 async function readDisplayedQuantityIfPresent(page, variable) {
