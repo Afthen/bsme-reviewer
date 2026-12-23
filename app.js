@@ -933,10 +933,16 @@ async function renderCurrentStudyActivityUnsafe() {
     ? assessmentSessionController.generateStructuredProblem([currentTopic], activity.activityId, 1)
     : null;
   if (structuredArtifact?.topic) currentTopic = structuredArtifact.topic;
-  currentProblem = restoredProblem?.problem || structuredArtifact?.problem || generateProblem(currentTopic, masteryFor(currentTopic), {
-    generationProfile: studyState.plan.generationProfile
-  });
-  if (!restoredProblem) {
+  if (restoredProblem) {
+    currentProblem = restoredProblem.problem;
+  } else {
+    const assessment = structuredArtifact
+      ?? assessmentSessionController.generateProblem([currentTopic], activity.activityId, 1);
+    if (!assessment) {
+      throw new Error("The unified assessment engine could not generate a validated problem for this Study activity.");
+    }
+    currentTopic = assessment.topic;
+    currentProblem = assessment.problem;
     saveProblemSession(currentTopic.id, currentProblem, undefined, problemStorageKey);
   }
   const checkpoint = checkpointStudyCommand({
