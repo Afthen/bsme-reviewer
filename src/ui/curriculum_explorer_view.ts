@@ -1,3 +1,5 @@
+import { loadCurriculumKnowledgeGraph } from "../curriculum/knowledge_graph.js";
+import type { EngineeringKnowledgeGraph, KnowledgeGraphNode, KnowledgeGraphResolution } from "../core/knowledge_graph.js";
 export type CoverageStatus = "direct" | "related" | "not-in-prc-tos";
 export type CurriculumFilter = "all" | "mesl" | "mele-direct" | "mele-related" | "content-available" | "content-planned";
 
@@ -338,6 +340,168 @@ function courseRow(course: CourseModel): HTMLDetailsElement {
   return details;
 }
 
+export interface KnowledgeGraphExplorerModel {
+  readonly resolution: KnowledgeGraphResolution;
+  readonly totalNodes: number;
+  readonly totalEdges: number;
+  readonly cycleCount: number;
+  readonly topologicalCount: number;
+  readonly candidateCount: number;
+  readonly nodes: readonly KnowledgeGraphNode[];
+  readonly edges: readonly { readonly id: string; readonly label: string; readonly evidence: string }[];
+}
+
+export function buildKnowledgeGraphExplorerModel(
+  graph: EngineeringKnowledgeGraph,
+  resolution: KnowledgeGraphResolution,
+  query = "",
+  limit = 30
+): KnowledgeGraphExplorerModel {
+  const view = graph.views[resolution];
+  const term = query.trim().toLocaleLowerCase("en-US");
+  const maximum = Number.isFinite(limit) ? Math.max(1, Math.floor(limit)) : 30;
+  const nodeById = new Map(view.nodes.map(node => [node.id, node] as const));
+  const nodes = view.nodes.filter(node => !term || node.label.toLocaleLowerCase("en-US").includes(term)).slice(0, maximum);
+  const edges = view.edges.flatMap(edge => {
+    const source = nodeById.get(edge.source);
+    const target = nodeById.get(edge.target);
+    if (!source || !target) return [];
+    if (term && !source.label.toLocaleLowerCase("en-US").includes(term) &&
+        !target.label.toLocaleLowerCase("en-US").includes(term)) return [];
+    return [{
+      id: edge.id,
+      label: source.label + " — " + edge.type + " → " + target.label,
+      evidence: edge.provenance.citation ?? edge.provenance.description ?? ""
+    }];
+  }).slice(0, maximum);
+  return Object.freeze({
+    resolution,
+    totalNodes: view.nodes.length,
+    totalEdges: view.edges.length,
+    cycleCount: view.cyclicNodeIds.length,
+    topologicalCount: view.topologicalOrder.length,
+    candidateCount: graph.candidateCorrespondences.length,
+    nodes: Object.freeze(nodes),
+    edges: Object.freeze(edges)
+  });
+}
+
+const KNOWLEDGE_GRAPH_RESOLUTIONS: readonly (readonly [KnowledgeGraphResolution, string])[] = Object.freeze([
+  ["quantity", "Quantities"],
+  ["relation", "Relations"],
+  ["model", "Models"],
+  ["subject", "Subjects"]
+]);
+
+function renderKnowledgeGraphSection(): HTMLElement {
+  const section = el("section", "curriculum-reference-section curriculum-knowledge-graph");
+  section.id = "curriculum-knowledge-graph";
+  section.append(
+    el("h2", "curriculum-section-title", "Discovered engineering knowledge"),
+    el("p", "curriculum-knowledge-graph-description", "Explore relationships derived from canonical topic equations and their provenance. The graph is loaded only when requested.")
+  );
+
+  const loadButton = el("button", "btn btn-primary curriculum-knowledge-graph-load", "Discover relationships");
+  loadButton.type = "button";
+  const status = el("p", "curriculum-knowledge-graph-status", "Not loaded");
+  status.setAttribute("role", "status");
+  status.setAttribute("aria-live", "polite");
+
+  const controls = el("div", "curriculum-knowledge-graph-controls");
+  controls.setAttribute("role", "group");
+  controls.setAttribute("aria-label", "Knowledge graph resolution");
+  const searchLabel = el("label", "curriculum-filter-label", "Filter graph");
+  searchLabel.htmlFor = "curriculum-knowledge-graph-search";
+  searchLabel.hidden = true;
+  const search = el("input", "curriculum-search-input curriculum-knowledge-graph-search");
+  search.id = "curriculum-knowledge-graph-search";
+  search.type = "search";
+  search.placeholder = "Find a quantity, relation, model, or subject";
+  search.autocomplete = "off";
+  search.hidden = true;
+  controls.hidden = true;
+
+  const content = el("div", "curriculum-knowledge-graph-content");
+  content.id = "curriculum-knowledge-graph-content";
+  content.setAttribute("role", "region");
+  content.setAttribute("aria-label", "Knowledge graph results");
+  content.hidden = true;
+  let graph: EngineeringKnowledgeGraph | null = null;
+  let activeResolution: KnowledgeGraphResolution = "quantity";
+
+  const renderLoadedGraph = (): void => {
+    if (!graph) return;
+    controls.replaceChildren();
+    for (const [resolution, label] of KNOWLEDGE_GRAPH_RESOLUTIONS) {
+      const tab = el("button", "btn btn-secondary curriculum-knowledge-graph-tab", label);
+      tab.type = "button";
+      tab.dataset.knowledgeGraphResolution = resolution;
+      tab.setAttribute("aria-pressed", String(activeResolution === resolution));
+      tab.addEventListener("click", () => {
+        activeResolution = resolution;
+        renderLoadedGraph();
+      });
+      controls.append(tab);
+    }
+
+    const model = buildKnowledgeGraphExplorerModel(graph, activeResolution, search.value);
+    const summary = el("p", "curriculum-knowledge-graph-summary",
+      model.totalNodes + " nodes · " + model.totalEdges + " edges · " +
+      model.cycleCount + " cyclic nodes · " + model.candidateCount + " correspondence candidates");
+    const cycleMessage = activeResolution === "subject"
+      ? "Subject links are classification metadata, not mathematical prerequisites."
+      : model.cycleCount > 0
+        ? "Cycles are present in this resolution; no topological ordering is claimed."
+        : "No dependency cycles detected in this resolution.";
+    const cycleNote = el("p", "curriculum-knowledge-graph-status", cycleMessage);
+    const grid = el("div", "curriculum-knowledge-graph-grid");
+    const nodePanel = el("section", "curriculum-knowledge-graph-column");
+    nodePanel.append(el("h3", "curriculum-detail-heading", "Nodes"));
+    const nodeList = el("ul", "curriculum-knowledge-graph-list");
+    for (const node of model.nodes) nodeList.append(el("li", "", node.label + " · " + node.type));
+    if (model.nodes.length === 0) nodeList.append(el("li", "curriculum-empty-note", "No matching nodes."));
+    nodePanel.append(nodeList);
+
+    const edgePanel = el("section", "curriculum-knowledge-graph-column");
+    edgePanel.append(el("h3", "curriculum-detail-heading", "Relationships"));
+    const edgeList = el("ul", "curriculum-knowledge-graph-list");
+    for (const edge of model.edges) {
+      const item = el("li", "", edge.label);
+      if (edge.evidence) item.title = edge.evidence;
+      edgeList.append(item);
+    }
+    if (model.edges.length === 0) edgeList.append(el("li", "curriculum-empty-note", "No matching relationships."));
+    edgePanel.append(edgeList);
+    grid.append(nodePanel, edgePanel);
+    const limitNote = el("p", "curriculum-knowledge-graph-status",
+      "Showing up to 30 matching nodes and relationships. Correspondence candidates remain evidence only; they are not accepted dependencies.");
+    content.replaceChildren(summary, cycleNote, grid, limitNote);
+  };
+
+  search.addEventListener("input", renderLoadedGraph);
+  loadButton.addEventListener("click", () => {
+    loadButton.disabled = true;
+    status.textContent = "Loading canonical topic models and discovering relationships…";
+    void loadCurriculumKnowledgeGraph().then(value => {
+      graph = value;
+      loadButton.hidden = true;
+      searchLabel.hidden = false;
+      search.hidden = false;
+      controls.hidden = false;
+      content.hidden = false;
+      status.textContent = "Knowledge graph loaded from " + value.diagnostics.modelCount + " canonical models.";
+      renderLoadedGraph();
+    }).catch(error => {
+      status.textContent = "Knowledge graph unavailable. Retry to load it again.";
+      loadButton.disabled = false;
+      console.error("Could not load the engineering knowledge graph:", error);
+    });
+  });
+
+  section.append(loadButton, status, controls, searchLabel, search, content);
+  return section;
+}
+
 export interface CurriculumExplorerOptions { onOpenTopics?: () => void; }
 
 export function renderCurriculumExplorerView(root: HTMLElement, catalog: CurriculumCatalog, options: CurriculumExplorerOptions = {}): ExplorerModel {
@@ -369,6 +533,7 @@ export function renderCurriculumExplorerView(root: HTMLElement, catalog: Curricu
     metric("mele-mapping", "MELE course mappings", String(model.directPrcCourseCount + model.relatedPrcCourseCount), model.directPrcCourseCount + " direct · " + model.relatedPrcCourseCount + " supporting")
   );
   page.append(metrics);
+  page.append(renderKnowledgeGraphSection());
 
   const filters = el("section", "curriculum-filters");
   filters.setAttribute("aria-label", "Search and filter curriculum courses");

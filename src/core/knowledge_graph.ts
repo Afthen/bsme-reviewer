@@ -357,7 +357,7 @@ export function buildEngineeringKnowledgeGraph(
     [...quantityNodes, ...relationNodes, ...derivationNodes],
     relationEdges,
     [...quantityNodes, ...relationNodes, ...derivationNodes].map(node => node.id),
-    relationEdges.filter(edge => edge.type === "requires" || edge.type === "produces")
+    relationEdges
   );
   const modelView = makeView(
     "model",
