@@ -7,16 +7,16 @@ test("thin-walled cylinder relations preserve compiled geometry, membrane, and d
   assert.ok(THIN_WALLED_CYLINDERS_RELATIONS.length >= 10);
   const hoop = THIN_WALLED_CYLINDERS_RELATIONS.find(relation => relation.id === "eq_pv_cyl_sigma_h");
   const longitudinal = THIN_WALLED_CYLINDERS_RELATIONS.find(relation => relation.id === "eq_pv_cyl_sigma_L");
-  assert.equal(hoop?.formula, "sigma_h = (p_i * r_i) / t");
-  assert.equal(longitudinal?.formula, "sigma_L = (p_i * r_i) / (2 * t)");
-  assert.ok(THIN_WALLED_CYLINDERS_RELATIONS.every(relation => relation.canonicalTex && relation.formula));
+  assert.equal(hoop?.baseFormula, "sigma_h = (p_i * r_i) / t");
+  assert.equal(longitudinal?.baseFormula, "sigma_L = (p_i * r_i) / (2 * t)");
+  assert.ok(THIN_WALLED_CYLINDERS_RELATIONS.every(relation => relation.canonicalTex && relation.baseFormula));
 });
 
 test("thick-walled cylinder relations preserve Lamé stress equations and explicit radial-stress convention", () => {
   assert.ok(THICK_WALLED_CYLINDERS_RELATIONS.length >= 8);
   const inner = THICK_WALLED_CYLINDERS_RELATIONS.find(relation => relation.id === "eq_pv_thk_sigma_t_i");
   const outer = THICK_WALLED_CYLINDERS_RELATIONS.find(relation => relation.id === "eq_pv_thk_sigma_t_o");
-  assert.ok(inner?.formula.includes("sigma_t_i"));
-  assert.ok(outer?.formula.includes("sigma_t_o"));
-  assert.ok(THICK_WALLED_CYLINDERS_RELATIONS.every(relation => relation.canonicalTex && relation.formula));
+  assert.ok(inner?.baseFormula.includes("sigma_t_i"));
+  assert.ok(outer?.baseFormula.includes("sigma_t_o"));
+  assert.ok(THICK_WALLED_CYLINDERS_RELATIONS.every(relation => relation.canonicalTex && relation.baseFormula));
 });

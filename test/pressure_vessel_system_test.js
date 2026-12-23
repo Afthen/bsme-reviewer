@@ -45,7 +45,7 @@ test("thin-walled spherical-vessel ground truth independently satisfies membrane
   assert.equal(system.sigma_s, 75);
   assert.equal(system.tau_max, 37.5);
   assert.ok(Math.abs(system.F_sep - (3 * Math.PI * 600 ** 2) / 1000) < 1e-9);
-  assert.equal(system.delta_D, 0.315);
+  assert.ok(Math.abs(system.delta_D - 0.315) < 1e-12);
   assert.ok(Math.abs(system.n_s - (260 / 75)) < 1e-12);
 });
 

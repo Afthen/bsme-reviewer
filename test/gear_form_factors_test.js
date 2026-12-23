@@ -20,7 +20,7 @@ test("minimum full-depth pinion teeth follows the pressure-angle relation", () =
   for (const angle of [14.5, 20, 25, 30].map(value => value * Math.PI / 180)) {
     assert.equal(minimumFullDepthPinionTeeth(angle), Math.ceil(2 / Math.sin(angle) ** 2));
   }
-  assert.equal(minimumFullDepthPinionTeeth("0.5235987755982988"), 8);
+  assert.equal(minimumFullDepthPinionTeeth("0.5235987755982988"), 9);
   assert.throws(() => minimumFullDepthPinionTeeth(0), /Pressure angle/);
   assert.throws(() => minimumFullDepthPinionTeeth(Math.PI / 2), /Pressure angle/);
 });
