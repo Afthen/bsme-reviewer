@@ -923,8 +923,11 @@ async function readDisplayedQuantityIfPresent(page, variable) {
     const wrapper = element.closest(".math-token");
     const semanticWrapper = wrapper?.cloneNode(true);
     for (const katex of semanticWrapper?.querySelectorAll(".katex") || []) {
+      const annotation = katex.querySelector('annotation[encoding="application/x-tex"]');
       const math = katex.querySelector(".katex-mathml math");
-      if (math) katex.replaceWith(document.createTextNode(math.textContent || ""));
+      if (annotation || math) {
+        katex.replaceWith(document.createTextNode(annotation?.textContent || math?.textContent || ""));
+      }
     }
     const text = semanticWrapper?.textContent || wrapper?.textContent || "";
     const match = text.match(/=\s*([+-]?[0-9][0-9,]*(?:\.[0-9]+)?(?:e[+-]?[0-9]+)?)\s*(.*)$/i);
