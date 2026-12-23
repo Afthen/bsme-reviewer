@@ -164,7 +164,7 @@ jobs:
           const expected = JSON.parse(process.env.EXPECTED_OUTPUT_PATHS_JSON);
           const sourceDerived = process.env.SOURCE_DERIVED === "true";
           const requiredOutputPaths = sourceDerived
-            ? JSON.parse(process.env.SOURCE_PATHS_JSON || "[]").map(source => source.slice(0, -3) + "js")
+            ? JSON.parse(process.env.SOURCE_PATHS_JSON || "[]").map(source => source.slice(0, -3) + ".js")
             : expected;
           const validated = validator.validateGeneratedWriteSet(changed, expected, {
             sourceDerived,
