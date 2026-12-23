@@ -921,12 +921,14 @@ async function readDisplayedQuantityIfPresent(page, variable) {
   if (await locator.count() === 0) return null;
   const displayed = await locator.first().evaluate((element, variable) => {
     const wrapper = element.closest(".math-token");
-    const text = wrapper?.textContent || "";
+    const accessibleMath = wrapper?.querySelector("mjx-assistive-mml math")?.textContent || "";
+    const text = accessibleMath || wrapper?.textContent || "";
     const match = text.match(/=\s*([+-]?[0-9][0-9,]*(?:\.[0-9]+)?(?:e[+-]?[0-9]+)?)\s*(.*)$/i);
     const unitText = wrapper?.querySelector(`.interactive-unit[data-var="${variable}"]`)?.textContent || "";
     return match ? {
       value: Number(match[1].replaceAll(",", "")),
-      unitText: unitText || match[2] || ""
+      unitText: unitText || match[2] || "",
+      source: accessibleMath ? "mathml" : "rendered-text"
     } : null;
   }, variable);
   return displayed
