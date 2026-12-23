@@ -28,7 +28,6 @@ export function renderProblemSelectionPrompt(view, onChooseTopics) {
     view.classList.add("is-empty");
     view.prepend(wrap);
 }
-
 /** Render the current topic identity inside the problem header. */
 export function renderProblemTopicBadge(view, topic) {
     if (!view)
