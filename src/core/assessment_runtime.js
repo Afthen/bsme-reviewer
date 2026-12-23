@@ -108,11 +108,22 @@ function createProblemProvider(sources) {
         generate(_knowledge, model, request) {
             const seed = `${request.seed}|${model.topicId}`;
             const random = createStudySeededRandom(seed);
+            const structuredRequest = request.kinds.includes("structured-multi-step");
+            const existingProfile = sources.options?.generationProfile ?? {};
             const options = {
                 ...(sources.options ?? {}),
                 crossSubjectChance: request.maxCompositionDepth > 1
                     ? sources.options?.crossSubjectChance ?? 0.35
                     : 0,
+                ...(structuredRequest ? {
+                    generationProfile: {
+                        ...existingProfile,
+                        minimumSteps: Math.max(2, Number.isSafeInteger(existingProfile.minimumSteps)
+                            ? Number(existingProfile.minimumSteps)
+                            : 1),
+                        disableFading: true
+                    }
+                } : {}),
                 statementSeed: seed
             };
             let selected = withSeededRandom(random, () => generateSelectedProblem(sources.topics, sources.getMastery, sources.getTopicMastery, sources.topicManifest, random, sources.materialManifest, options));
