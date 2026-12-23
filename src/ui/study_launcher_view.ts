@@ -338,7 +338,12 @@ export function renderStudySessionBar(
   state: StudySessionState | null,
   actions: StudySessionBarActions
 ): void {
-  if (!root || !state) return;
+  if (!root) return;
+  if (!state) {
+    root.hidden = true;
+    root.replaceChildren();
+    return;
+  }
   root.hidden = false;
   root.replaceChildren();
   const current = getCurrentStudyActivity(state);

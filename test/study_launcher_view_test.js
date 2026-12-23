@@ -341,3 +341,17 @@ test("completed session bar reports presented work without exposing active contr
   assert.equal(root.children[0].textContent, "Presented 1 of 1 questions");
   assert.equal(root.children.length, 1);
 });
+
+
+test("missing session state hides and clears a previously rendered session bar", t => {
+  installDom(t);
+  const root = new FakeElement();
+  root.hidden = false;
+  root.appendChild(new FakeElement());
+  renderStudySessionBar(root, null, {
+    onSkip: () => assert.fail("no activity to skip"),
+    onEnd: () => assert.fail("no active session to end")
+  });
+  assert.equal(root.hidden, true);
+  assert.equal(root.children.length, 0);
+});
