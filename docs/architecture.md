@@ -136,3 +136,8 @@ A custom composer remains authoritative and must return semantic blocks, not HTM
 ## External curriculum and examination requirements
 
 The official PRC MELE TOS and CHED BSME program outcomes are recorded in [Curriculum and licensure coverage](curriculum-coverage.md). That document separates source requirements from discovered repository coverage and does not infer completion from topic titles, directory names, or MCQ bank counts.
+
+
+### Bounded engineering-decision fields
+
+Structured multi-step response fields may require a deterministic selection of a governing equation, assumption, or constraint. Options are finite, have stable identifiers and canonical evidence references, and carry provenance. A single correct option is declared explicitly. Governing-equation choices are generated only from relation IDs already anchored in the question's discovered knowledge. The field is graded by exact option ID; no free-text explanation or general symbolic equivalence is inferred.

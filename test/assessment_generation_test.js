@@ -920,28 +920,46 @@ test("structured multi-step generation independently validates every intermediat
   assert.equal(question.kind, "structured-multi-step");
   assert.equal(question.response.kind, "structured");
   assert.equal(question.solution.independentlyValidated, true);
-  assert.equal(question.response.fields.length, 2);
-  assert.deepEqual(question.response.fields.map(field => field.response.expectedValue), [20, 5]);
+  const numericFields = question.response.fields.filter(field => field.response.kind === "numeric");
+  const equationField = question.response.fields.find(field => field.response.kind === "selection");
+  assert.equal(numericFields.length, 2);
+  assert.ok(equationField, "the generated structured response must include an anchored governing-equation decision");
+  assert.deepEqual(numericFields.map(field => field.response.expectedValue), [20, 5]);
   assertAssessmentInvariants(question);
   const partial = evaluateAssessmentResponse(question, {
     kind: "structured",
     fields: {
       "step:step:torque-speed": { kind: "numeric", value: 20, unit: "W" },
-      "step:step:output-power": { kind: "numeric", value: 4, unit: "W" }
+      "step:step:output-power": { kind: "numeric", value: 4, unit: "W" },
+      "decision:governing-equation": { kind: "selection", optionId: equationField.response.correctOptionId }
     }
   });
   assert.equal(partial.status, "incorrect");
-  assert.equal(partial.score, 0.5);
-  assert.deepEqual(partial.fieldResults?.map(field => field.isCorrect), [true, false]);
+  assert.equal(partial.score, 2 / 3);
+  assert.deepEqual(partial.fieldResults?.map(field => field.isCorrect), [true, false, true]);
   const complete = evaluateAssessmentResponse(question, {
     kind: "structured",
     fields: {
       "step:step:torque-speed": { kind: "numeric", value: 20, unit: "W" },
-      "step:step:output-power": { kind: "numeric", value: 5, unit: "W" }
+      "step:step:output-power": { kind: "numeric", value: 5, unit: "W" },
+      "decision:governing-equation": { kind: "selection", optionId: equationField.response.correctOptionId }
     }
   });
   assert.equal(complete.status, "correct");
   assert.equal(complete.score, 1);
+  const wrongDecision = evaluateAssessmentResponse(question, {
+    kind: "structured",
+    fields: {
+      "step:step:torque-speed": { kind: "numeric", value: 20, unit: "W" },
+      "step:step:output-power": { kind: "numeric", value: 5, unit: "W" },
+      "decision:governing-equation": {
+        kind: "selection",
+        optionId: equationField.response.options.find(option => option.id !== equationField.response.correctOptionId).id
+      }
+    }
+  });
+  assert.equal(wrongDecision.status, "incorrect");
+  assert.equal(wrongDecision.score, 2 / 3);
 });
 
 test("unified MCQ projection preserves the full typed assessment and evidence", () => {
