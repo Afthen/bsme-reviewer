@@ -3,7 +3,6 @@
  * Canonical physical identities shared by equipment topics when the governing law is identical.
  */
 import { defineRelation } from "../../../core/relation_builder.js";
-
 function defineSingleRelation(spec) {
     const result = defineRelation(spec, { count: 1 });
     if (Array.isArray(result)) {
@@ -21,7 +20,6 @@ export const PP_FUEL_ENERGY_RATE = defineSingleRelation({
     canonicalTex: "\\dot Q_f = \\dot m_f HV",
     formula: "Q_f = m_f * HV"
 });
-
 export const PP_FLOW_ENERGY_RATE = defineSingleRelation({
     id: "eq_base_powerplant_flow_energy_rate",
     name: "Steady-Flow Enthalpy-Rate Change",
