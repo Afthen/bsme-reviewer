@@ -11,7 +11,7 @@ import type { EquationPathResult, EquationSelectionAssessment, EquationSelection
 import type { VariableDatabase } from "../cas/algebra.js";
 import { casToTex } from "../cas/latex.js";
 
-interface MathWindow extends Window {
+type MathWindow = Omit<Window, "katex"> & {
   katex?: {
     render(source: string, element: HTMLElement, options: {
       displayMode: boolean;
@@ -85,7 +85,7 @@ function setMathText(element: HTMLElement, formula: string, { displayMode = fals
     element.classList?.add("equation-selection-math-fallback");
     return false;
   }
-  const mathWindow = typeof window === "undefined" ? null : window as MathWindow;
+  const mathWindow = typeof window === "undefined" ? null : window as unknown as MathWindow;
   if (mathWindow?.katex && typeof mathWindow.katex.render === "function") {
     try {
       mathWindow.katex.render(source, element, {
@@ -125,7 +125,9 @@ function appendText(parent: HTMLElement, tag: string, className: string, text: s
 }
 
 function appendVariableList(parent: HTMLElement, className: string, keys: readonly string[], varsDb: VariableDatabase): HTMLDivElement {
-  const list = appendText(parent, "div", className, "");
+  const list = document.createElement("div");
+  list.className = className;
+  parent.appendChild(list);
   keys.forEach((key, index) => {
     if (index) appendText(list, "span", "equation-selection-separator", "·");
     const item = document.createElement("span");
@@ -148,9 +150,11 @@ function renderSelected(root: HTMLElement, selectedIds: readonly string[], relat
     systemMode,
     varsDb: exercise.varsDb
   });
+  const steps = path.status === "incomplete" || path.status === "complete" ? path.steps : [];
   selectedIds.forEach((id, index) => {
     const relation = relationById.get(id);
-    const step = path.steps?.[index];
+    if (!relation) return;
+    const step = steps[index];
     const item = document.createElement("li");
     item.className = "equation-selection-step";
     appendText(item, "span", "equation-selection-step-label",
@@ -171,7 +175,7 @@ function feedbackForAssessment(result: EquationSelectionAssessment, varsDb: Vari
     case "output_already_known":
       return `${variableLabel(result.targetVar ?? "", varsDb)} is already among the known quantities.`;
     case "not_target_relevant":
-      return `This equation can determine ${variableLabel(result.targetVar, varsDb)}, but that quantity does not contribute to the requested target.`;
+      return `This equation can determine ${variableLabel(result.targetVar ?? "", varsDb)}, but that quantity does not contribute to the requested target.`;
     case "not_isolatable":
       return `The equation cannot be rearranged to isolate ${variableLabel(result.targetVar, varsDb)}.`;
     case "equation_already_used":
