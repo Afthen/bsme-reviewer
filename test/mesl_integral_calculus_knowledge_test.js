@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { assertCanonicalKnowledge } from "./mesl_knowledge_invariants.js";
+import { assertCanonicalKnowledge } from "../tests/helpers/mesl_knowledge_invariants.js";
 import { createEngineeringKnowledgeTheory } from "../src/core/engineering_theory.js";
 import { DIMENSIONS } from "../src/core/dimensions.js";
 import { MESL_INTEGRAL_CALCULUS_TOPICS } from "../src/curriculum/mesl/integral_calculus.js";

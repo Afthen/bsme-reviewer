@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { discoverEngineeringKnowledgeStructures } from "../src/core/engineering_theory.js";
+import { discoverEngineeringKnowledgeStructures } from "../../src/core/engineering_theory.js";
 
 /** Shared acceptance invariant; course suites retain their own facts and independent oracles. */
 export function assertCanonicalKnowledge(theory, expectedCounts = {}) {
