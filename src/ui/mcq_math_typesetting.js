@@ -1,6 +1,6 @@
 import { typesetMath } from "./math_typesetting.js";
 const DELIMITER_PAIRS = Object.freeze([
-    Object.freeze(["$", "$"]),
+    Object.freeze(["$$", "$$"]),
     Object.freeze(["\\[", "\\]"]),
     Object.freeze(["\\(", "\\)"]),
     Object.freeze(["$", "$"])
