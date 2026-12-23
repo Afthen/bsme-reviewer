@@ -1,5 +1,5 @@
 /**
- * Formats a non-negative elapsed duration for the learner's study-session timer.
+ * Formats elapsed seconds as mm:ss or hh:mm:ss for the study-session timer.
  */
 export function formatStudySessionTime(seconds: number): string {
   const safe = Math.max(0, Math.floor(seconds));
