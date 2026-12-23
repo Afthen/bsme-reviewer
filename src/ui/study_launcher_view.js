@@ -285,12 +285,14 @@ export function renderStudySummaryView(root, state, actions) {
     root.classList.add("study-summary");
     const completed = state.outcomes.filter(outcome => outcome.status === "completed").length;
     const skipped = state.outcomes.filter(outcome => outcome.status === "skipped").length;
+    const abandoned = state.outcomes.filter(outcome => outcome.status === "abandoned").length;
     const heading = element("h1", "", state.plan.launchMode === "test" ? "Test session complete" : "Study session complete");
     const presented = state.outcomes.length + (state.presentedActivityId ? 1 : 0);
+    const outcomeSummary = `${completed} completed · ${skipped} skipped · ${abandoned} abandoned`;
     const summary = element("p");
     summary.textContent = state.endReason === "test-timeout"
-        ? `Time expired · ${completed} completed · ${skipped} skipped · ${presented} of ${state.queue.length} questions presented. Unanswered work was not graded as incorrect.`
-        : `${completed} questions completed · ${skipped} skipped · ${presented} of ${state.queue.length} presented`;
+        ? `Time expired · ${outcomeSummary} · ${presented} of ${state.queue.length} questions presented. Unanswered work was not graded as incorrect.`
+        : `${outcomeSummary} · ${presented} of ${state.queue.length} presented`;
     root.append(heading, summary);
     const breakdown = element("ul", "study-summary-breakdown");
     const activityLabels = {
