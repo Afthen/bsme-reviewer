@@ -44,7 +44,7 @@ try {
         givens: ["a", "b", "c"],
         targets: ["y"],
         relations,
-        varsDb: { a: { symbol: "\\alpha", name: "A" }, b: { symbol: "\\beta", name: "B" }, c: { symbol: "c" } }
+        varsDb: { a: { symbol: "\\alpha", name: "A" }, b: { symbol: "\beta", name: "B" }, c: { symbol: "c" } }
       };
       let completeCount = 0;
       const attempts = [];
@@ -71,12 +71,12 @@ try {
     );
     const diagnosedOutOfOrderChoice = outOfOrderFeedback.includes("multiple undetermined quantities") &&
       selectedAfterOutOfOrder === 0;
-    const noPrerequisiteLeak = !/\\bx\\b/.test(outOfOrderFeedback);
+    const noPrerequisiteLeak = !/\bx\b/.test(outOfOrderFeedback);
     const wrongA = root.locator('[data-equation-id="eq-x"][data-output-variable="a"]');
     const wrongB = root.locator('[data-equation-id="eq-x"][data-output-variable="b"]');
     await wrongA.click();
     const mismatchFeedback = await root.locator(".equation-selection-feedback").textContent() || "";
-    const noAnswerLeak = !/\\bx\\b/.test(mismatchFeedback) &&
+    const noAnswerLeak = !/\bx\b/.test(mismatchFeedback) &&
       mismatchFeedback.includes("already among the known quantities");
     await wrongA.click();
     await wrongB.click();
