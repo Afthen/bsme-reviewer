@@ -5,11 +5,11 @@
 import { defineRelation } from "../../../core/relation_builder.js";
 
 export const PP_FUEL_ENERGY_RATE = defineRelation({
-  id: "eq_base_powerplant_fuel_energy_rate",
-  name: "Fuel Energy Input Rate",
-  kind: "energy-input",
-  canonicalTex: "\\dot Q_f = \\dot m_f HV",
-  formula: "Q_f = m_f * HV"
+    id: "eq_base_powerplant_fuel_energy_rate",
+    name: "Fuel Energy Input Rate",
+    kind: "energy-input",
+    canonicalTex: "\\dot Q_f = \\dot m_f HV",
+    formula: "Q_f = m_f * HV"
 });
 
 export const PP_FLOW_ENERGY_RATE = defineRelation({
