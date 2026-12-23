@@ -88,6 +88,39 @@
         "PRC response dated October 15, 2025"
       ],
       "notes": "Confirms the requested code is available as the 2012 edition through PSME; the response is provenance for edition/source, not a substitute for the code text."
+    },
+    {
+      "id": "openstax-university-physics-volume-1",
+      "authority": "OpenStax",
+      "title": "University Physics Volume 1",
+      "url": "https://openstax.org/details/books/university-physics-volume-1",
+      "sections": [
+        "§12.1 Conditions for Static Equilibrium",
+        "§12.2 Examples of Static Equilibrium",
+        "§6.2 Friction"
+      ],
+      "notes": "Open textbook source for force/moment equilibrium and dry-friction models."
+    },
+    {
+      "id": "libretexts-geometric-properties",
+      "authority": "Engineering LibreTexts",
+      "title": "Strength of Materials — Chapter 8: Geometric Properties",
+      "url": "https://eng.libretexts.org/Bookshelves/Mechanical_Engineering/Strength_of_Materials/08%3A_Geometric_Properties",
+      "sections": [
+        "§8.1 Centroid",
+        "§8.2 Second Moment of Area"
+      ],
+      "notes": "Open chapter for composite-area centroid and second moment of area; the rectangle formula is restricted to centroidal axes."
+    },
+    {
+      "id": "libretexts-statics-center-of-mass",
+      "authority": "Engineering LibreTexts",
+      "title": "Engineering Mechanics: Statics — Center of Mass, Composite Shapes",
+      "url": "https://eng.libretexts.org/Bookshelves/Mechanical_Engineering/Engineering_Mechanics_-_Statics_(Osgood_Cameron_and_Christensen)/07%3A_Inertia/7.02%3A_Center_of_Mass-_Composite_Shapes",
+      "sections": [
+        "§7.2 Center of Mass — Composite Shapes"
+      ],
+      "notes": "Open source for mass-weighted center-of-mass coordinates using a common origin."
     }
   ],
   "curriculum": {
@@ -1719,32 +1752,52 @@
               "id": "force-equilibrium",
               "title": "Force systems and equilibrium",
               "topics": [
-                "Force/couple systems, moments, distributed loads",
-                "Free-body diagrams, support reactions, connected bodies"
+                "Force vectors and rectangular components",
+                "Resultants and equivalent force/couple systems",
+                "Moments, couples, and planar rigid-body equilibrium",
+                "Free-body diagrams and support reactions",
+                "Uniform distributed loads and equivalent resultants"
               ],
               "learningOutcomes": [
-                "Construct complete free-body diagrams",
-                "Solve equilibrium equations and verify reaction directions"
+                "Resolve planar forces into signed Cartesian components",
+                "Construct complete free-body diagrams with correct support reactions",
+                "Apply force and moment equilibrium with a consistent sign convention",
+                "Reduce uniform distributed loads to equivalent resultants"
               ],
               "assessmentPatterns": [
-                "FBD interpretation MCQ",
-                "Structured reaction calculation"
+                "Force-component and resultant MCQ",
+                "Free-body-diagram interpretation MCQ",
+                "Simply supported beam reaction problem with independent equilibrium oracle"
+              ],
+              "referenceIds": [
+                "openstax-university-physics-volume-1"
               ]
             },
             {
               "id": "structures-friction",
               "title": "Structures, friction, and section properties",
               "topics": [
-                "Trusses, frames, machines, dry friction",
-                "Centroids and area moments of inertia"
+                "Two-member truss-joint equilibrium",
+                "Static and kinetic dry friction",
+                "Composite-area centroids and centers of mass",
+                "Second moment of area and section properties"
               ],
               "learningOutcomes": [
-                "Analyze determinate structures",
-                "Apply friction and section-property models within stated assumptions"
+                "Solve a determinate truss joint from planar equilibrium equations",
+                "Distinguish limiting static friction from kinetic friction",
+                "Calculate composite centroid and center-of-mass coordinates from a common origin",
+                "Determine rectangular-section second moments of area about centroidal axes"
               ],
               "assessmentPatterns": [
-                "Member-force scenario",
-                "Composite-section calculation"
+                "Truss-member force scenario",
+                "Friction-regime conceptual MCQ",
+                "Composite-centroid numerical question",
+                "Section-property numerical question with unit checks"
+              ],
+              "referenceIds": [
+                "openstax-university-physics-volume-1",
+                "libretexts-geometric-properties",
+                "libretexts-statics-center-of-mass"
               ]
             }
           ]

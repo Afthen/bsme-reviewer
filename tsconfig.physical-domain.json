@@ -136,6 +136,7 @@
     "src/curriculum/mesl/differential_calculus.ts",
     "src/curriculum/mesl/integral_calculus.ts",
     "src/curriculum/mesl/differential_equations.ts",
+    "src/curriculum/mesl/courses/statics.ts",
     "src/core/engineering_theory_solver.ts",
     "src/core/topic_connections.ts",
     "tests/types/topic-connections.contract.ts",

@@ -34,7 +34,8 @@ const helperTestFiles = {
   "test/mesl_statistics_knowledge_test.js": "test/run_test.js",
   "test/mesl_differential_calculus_knowledge_test.js": "test/run_test.js",
   "test/mesl_integral_calculus_knowledge_test.js": "test/run_test.js",
-  "test/mesl_differential_equations_knowledge_test.js": "test/run_test.js"
+  "test/mesl_differential_equations_knowledge_test.js": "test/run_test.js",
+  "test/mesl_statics_knowledge_test.js": "test/run_test.js"
 };
 const discoveredTestFiles = discoverTestFiles(ROOT);
 const availableTestFiles = discoveredTestFiles.filter(file => !Object.hasOwn(helperTestFiles, file));

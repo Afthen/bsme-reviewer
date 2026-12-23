@@ -132,6 +132,15 @@ The typed fact layer now covers the Plane and Solid Geometry and Analytic Geomet
 - Provenance: Euclid's *Elements*, OpenStax *Prealgebra 2e* section 9.6, and OpenStax *Precalculus 2e*.
 - These models are knowledge-backed but not yet assessment-backed; deterministic geometry question generation and independent numerical oracles remain open.
 
+### MESL Statics of Rigid Bodies knowledge status
+
+The first Statics course batch adds 12 scoped canonical models covering force components/resultants, planar force and moment equilibrium, moments and couples, uniform distributed loads, simply supported beam reactions, composite-area centroid, center of mass, dry friction, a two-member truss joint, and rectangular-section second moments of area.
+
+- The module contains **51 quantity occurrences, 21 parsed relations, and 13 machine-readable domain constraints**.
+- OpenStax *University Physics Volume 1* §§12.1–12.2 and §6.2 support equilibrium and friction; Engineering LibreTexts supports composite centroids, center of mass, and second moment of area.
+- SI semantics are retained across N, m, N·m, kg, m², and m⁴. The beam test independently checks a 1,000 N point load on a 4 m span at 1 m from support A, yielding 750 N and 250 N reactions.
+- This is an initial course fact layer, not full Statics coverage: general 3D equilibrium, arbitrary distributed loads, frames/machines, multi-member trusses, friction-cone regimes, parallel-axis composites, and validated learner journeys remain open.
+
 ### MESL Differential Equations knowledge status
 
 Differential Equations now has 15 scoped canonical models covering separable and first-order linear forms, exponential growth/decay, Newton cooling, integrating factors, second-order homogeneous/nonhomogeneous equations, characteristic equations/discriminants/root relations, and undamped/damped/forced spring-mass models with distinct/repeated-root solution forms.
