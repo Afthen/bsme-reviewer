@@ -1,5 +1,7 @@
 import { createOcticon } from "./octicons.js";
 import { renderMcqLauncherTimerControl } from "./mcq_setup_view.js";
+import { getCurrentStudyActivity } from "../core/study_session.js";
+import { formatStudySessionTime } from "../core/study_session_format.js";
 function element(tag, className, text) {
     const node = document.createElement(tag);
     if (className)
@@ -233,4 +235,39 @@ export function renderStudyLauncherView(root, { topicCount = 0, mcqBankCount = 0
         selectedActivityTypes: [...selectedActivityTypes],
         sessionSettings: { ...sessionSettings }
     };
+}
+/** Renders the active finite-session progress, timer, and lifecycle controls. */
+export function renderStudySessionBar(root, state, actions) {
+    if (!root || !state)
+        return;
+    root.hidden = false;
+    root.replaceChildren();
+    const current = getCurrentStudyActivity(state);
+    const activityLabels = {
+        problem: "Problem solving",
+        mcq: "Question review",
+        "equation-selection": "Equation identification",
+        "unit-conversion": "Unit conversion"
+    };
+    const left = element("div", "study-session-progress");
+    left.textContent = current
+        ? `Question ${state.cursor + 1} / ${state.queue.length} · ${activityLabels[current.type]}`
+        : `Presented ${state.outcomes.length + (state.presentedActivityId ? 1 : 0)} of ${state.queue.length} questions`;
+    root.appendChild(left);
+    if (state.testDeadlineAt !== null) {
+        const timer = element("span", "study-session-timer");
+        timer.setAttribute("aria-live", "polite");
+        timer.textContent = "Time remaining: " + formatStudySessionTime(Math.max(0, Math.ceil((state.testDeadlineAt - Date.now()) / 1000)));
+        root.appendChild(timer);
+    }
+    if (!current)
+        return;
+    const skip = element("button", "btn", "Skip");
+    skip.type = "button";
+    skip.disabled = state.presentedActivityId !== current.activityId;
+    skip.addEventListener("click", () => actions.onSkip(current.activityId));
+    const end = element("button", "btn", "End session");
+    end.type = "button";
+    end.addEventListener("click", actions.onEnd);
+    root.append(skip, end);
 }
