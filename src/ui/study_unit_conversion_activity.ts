@@ -41,6 +41,8 @@ export function renderUnitConversionStudyActivity(
   const exercise = services.generateExercise(activity.activityId);
   const savedSnapshot = services.getSnapshot(activity.activityId);
   const attempts = [...(savedSnapshot?.attempts ?? [])];
+  let latestSnapshot: UnitConversionSnapshot =
+    savedSnapshot ?? { answer: "", attemptCount: 0, completed: false };
 
   services.renderView(root, exercise, {
     activityId: activity.activityId,
@@ -48,13 +50,11 @@ export function renderUnitConversionStudyActivity(
     onAttempt: attempt => {
       services.recordAttempt(attempt);
       attempts.push(attempt);
-      services.checkpoint(activity.activityId, {
-        ...(savedSnapshot ?? { answer: "", attemptCount: 0, completed: false }),
-        attempts
-      });
+      services.checkpoint(activity.activityId, { ...latestSnapshot, attempts });
     },
     onSnapshot: snapshot => {
-      services.checkpoint(activity.activityId, { ...snapshot, attempts });
+      latestSnapshot = snapshot;
+      services.checkpoint(activity.activityId, { ...latestSnapshot, attempts });
     },
     onComplete: result => services.onComplete(activity, result, attempts.length)
   });

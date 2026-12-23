@@ -35,28 +35,25 @@ test("unit-conversion Study activity restores attempts and checkpoints new evide
     }
   });
   assert.equal(options.initialSnapshot, savedSnapshot);
+  options.onSnapshot({ answer: "12.5", attemptCount: 2, completed: false });
   options.onAttempt({ skillId: "length", success: true, eventId: "attempt-2" });
-  options.onSnapshot({ answer: "12", attemptCount: 2, completed: true });
   options.onComplete({ correct: true, submittedValue: 12, expectedValue: 12, attempts: 2 });
-  assert.deepEqual(calls[0], ["record", { skillId: "length", success: true, eventId: "attempt-2" }]);
-  assert.deepEqual(calls[1], ["checkpoint", "unit-1", {
-    answer: "12", attemptCount: 1, completed: false,
-    attempts: [
-      { skillId: "length", success: false, eventId: "attempt-1" },
-      { skillId: "length", success: true, eventId: "attempt-2" }
-    ]
-  }]);
+  assert.deepEqual(calls.slice(0, 2), [["panel", "view-study"], ["presented", "unit-1"]]);
   assert.deepEqual(calls[2], ["checkpoint", "unit-1", {
-    answer: "12", attemptCount: 2, completed: true,
+    answer: "12.5", attemptCount: 2, completed: false,
+    attempts: [{ skillId: "length", success: false, eventId: "attempt-1" }]
+  }]);
+  assert.deepEqual(calls[3], ["record", { skillId: "length", success: true, eventId: "attempt-2" }]);
+  assert.deepEqual(calls[4], ["checkpoint", "unit-1", {
+    answer: "12.5", attemptCount: 2, completed: false,
     attempts: [
       { skillId: "length", success: false, eventId: "attempt-1" },
       { skillId: "length", success: true, eventId: "attempt-2" }
     ]
   }]);
-  assert.deepEqual(calls[3], ["complete", activity, {
+  assert.deepEqual(calls[5], ["complete", activity, {
     correct: true, submittedValue: 12, expectedValue: 12, attempts: 2
   }, 2]);
-  assert.deepEqual(calls.slice(4), [["panel", "view-study"], ["presented", "unit-1"]]);
 });
 
 test("unit-conversion Study activity fails clearly when its view is missing", () => {
