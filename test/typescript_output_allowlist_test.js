@@ -32,6 +32,11 @@ test("every runtime TypeScript module is authorized for trusted output promotion
     assert.equal(new Set(outputPaths).size, outputPaths.length, `${profileName} contains duplicate output paths`);
 
     const allowed = new Set(outputPaths);
+    const stale = outputPaths.filter(path =>
+      !existsSync(join(repositoryRoot, path.slice(0, -3) + ".ts")) &&
+      !["src/topics/index.js", "src/mcq/index.js"].includes(path)
+    );
+    assert.deepEqual(stale, [], `${profileName} must not retain outputs for retired or type-only sources`);
     const missing = runtimeOutputs.filter(path => !allowed.has(path));
     assert.deepEqual(
       missing,
