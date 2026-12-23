@@ -1208,7 +1208,13 @@ async function runPartialProblemGradingJourney() {
     await page.locator("#p-solution-flow .structured-assessment-submit").click();
     await page.locator("#p-solution-flow .structured-assessment-summary").waitFor({ state: "visible", timeout: 30000 });
     const evidence = await readAssessmentEvidence(page);
-    assert.equal(evidence?.evaluation?.status, "partial");
+    assert.equal(evidence?.evaluation?.status, "partial", "partially correct structured work must receive partial credit: " + JSON.stringify({
+      setup,
+      contract: evidence?.assessmentFields,
+      problemState: evidence?.problemState,
+      submission: evidence?.submission,
+      evaluation: evidence?.evaluation
+    }));
     assert.ok(evidence?.evaluation?.score > 0 && evidence?.evaluation?.score < 1);
     assert.equal(evidence?.evaluation?.fieldResults?.length, setup.fieldCount);
 

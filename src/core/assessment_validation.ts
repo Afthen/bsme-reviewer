@@ -26,7 +26,7 @@ export interface AssessmentFieldEvaluation {
 }
 
 export interface AssessmentResponseEvaluation {
-  readonly status: "correct" | "incorrect" | "unsupported" | "invalid";
+  readonly status: "correct" | "partial" | "incorrect" | "unsupported" | "invalid";
   readonly isCorrect: boolean | null;
   readonly score: number | null;
   readonly feedback: string;
@@ -194,7 +194,7 @@ function evaluateStructured(
   const invalid = fieldResults.some(field => field.status === "invalid");
   const unsupported = fieldResults.some(field => field.status === "unsupported");
   const allCorrect = correctCount === spec.fields.length;
-  const status = invalid ? "invalid" : unsupported ? "unsupported" : allCorrect ? "correct" : "incorrect";
+  const status = invalid ? "invalid" : unsupported ? "unsupported" : allCorrect ? "correct" : correctCount > 0 ? "partial" : "incorrect";
   return responseResult(
     status,
     invalid || unsupported ? null : allCorrect,

@@ -934,7 +934,7 @@ test("structured multi-step generation independently validates every intermediat
       "decision:governing-equation": { kind: "selection", optionId: equationField.response.correctOptionId }
     }
   });
-  assert.equal(partial.status, "incorrect");
+  assert.equal(partial.status, "partial");
   assert.equal(partial.score, 2 / 3);
   assert.deepEqual(partial.fieldResults?.map(field => field.isCorrect), [true, false, true]);
   const complete = evaluateAssessmentResponse(question, {
@@ -958,8 +958,21 @@ test("structured multi-step generation independently validates every intermediat
       }
     }
   });
-  assert.equal(wrongDecision.status, "incorrect");
+  assert.equal(wrongDecision.status, "partial");
   assert.equal(wrongDecision.score, 2 / 3);
+  const allWrong = evaluateAssessmentResponse(question, {
+    kind: "structured",
+    fields: {
+      "step:step:torque-speed": { kind: "numeric", value: 10, unit: "W" },
+      "step:step:output-power": { kind: "numeric", value: 2, unit: "W" },
+      "decision:governing-equation": {
+        kind: "selection",
+        optionId: equationField.response.options.find(option => option.id !== equationField.response.correctOptionId).id
+      }
+    }
+  });
+  assert.equal(allWrong.status, "incorrect");
+  assert.equal(allWrong.score, 0);
 });
 
 test("unified MCQ projection preserves the full typed assessment and evidence", () => {
@@ -1218,7 +1231,7 @@ test("structured assessments deterministically grade evidence-backed selections 
   const partial = evaluateAssessmentResponse(question, { kind: "structured", fields: {
     equation: { kind: "selection", optionId: "axial" }, assumption: { kind: "selection", optionId: "plastic" }
   } });
-  assert.equal(partial.status, "incorrect"); assert.equal(partial.score, 0.5);
+  assert.equal(partial.status, "partial"); assert.equal(partial.score, 0.5);
   assert.deepEqual(partial.fieldResults.map(x => x.status), ["correct", "incorrect"]);
   const missing = evaluateAssessmentResponse(question, { kind: "structured", fields: {
     equation: { kind: "selection", optionId: "axial" }
