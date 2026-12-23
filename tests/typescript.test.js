@@ -50,6 +50,8 @@ import { dieselEngineTopic } from "../src/topics/powerplant_design/internal_comb
 import { dieselHeatBalanceTopic } from "../src/topics/powerplant_design/internal_combustion_engines/diesel_heat_balance/index.js";
 import { formatStudySessionTime } from "../src/core/study_session_format.js";
 import { SELECTED_TOPICS_KEY, SELECTED_MCQS_KEY, loadSelectedTopicIds, loadSelectedMcqIds } from "../src/core/selection_storage.js";
+import { STUDY_PROBLEM_SESSION_STORAGE_KEY } from "../src/core/problem_session.js";
+import { getStudyProblemSessionStorageKeys, listStudyProblemSessionStorageKeys } from "../src/core/study_problem_session_storage.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -717,4 +719,42 @@ test("learner selection storage validates persisted IDs at the boundary", () => 
   const unavailableStorage = { getItem: () => { throw new Error("storage unavailable"); } };
   assert.deepEqual(loadSelectedTopicIds(unavailableStorage, () => true), []);
   assert.deepEqual(loadSelectedMcqIds(unavailableStorage), []);
+});
+
+test("study problem-session storage keys remain scoped to queued activity bundles", () => {
+  assert.deepEqual(
+    getStudyProblemSessionStorageKeys([
+      { activityId: "activity-1", bundleId: "scenario-a" },
+      { activityId: "activity-2", bundleId: "scenario-a" },
+      { activityId: "activity-3", bundleId: null },
+      null
+    ]),
+    [
+      STUDY_PROBLEM_SESSION_STORAGE_KEY,
+      STUDY_PROBLEM_SESSION_STORAGE_KEY + ":scenario-a",
+      STUDY_PROBLEM_SESSION_STORAGE_KEY + ":activity-3"
+    ]
+  );
+  assert.deepEqual(getStudyProblemSessionStorageKeys(undefined), [STUDY_PROBLEM_SESSION_STORAGE_KEY]);
+});
+
+test("archived study problem-session discovery excludes unrelated storage entries", () => {
+  const keys = [
+    STUDY_PROBLEM_SESSION_STORAGE_KEY,
+    STUDY_PROBLEM_SESSION_STORAGE_KEY + ":old-activity",
+    "bsme.studySession.v1",
+    null,
+    "unrelated"
+  ];
+  const storage = {
+    get length() { return keys.length; },
+    key(index) { return keys[index] ?? null; }
+  };
+  assert.deepEqual(listStudyProblemSessionStorageKeys(storage), keys.slice(0, 2));
+  assert.deepEqual(listStudyProblemSessionStorageKeys(null), []);
+  const failingStorage = {
+    get length() { throw new Error("storage unavailable"); },
+    key() { return null; }
+  };
+  assert.deepEqual(listStudyProblemSessionStorageKeys(failingStorage), []);
 });

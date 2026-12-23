@@ -13,6 +13,7 @@ import { generateProblem } from "./src/core/problem_gen.js";
 import { createAssessmentSessionController } from "./src/ui/assessment_sessions.js";
 import { formatStudySessionTime } from "./src/core/study_session_format.js";
 import { SELECTED_TOPICS_KEY, SELECTED_MCQS_KEY, loadSelectedTopicIds, loadSelectedMcqIds } from "./src/core/selection_storage.js";
+import { getStudyProblemSessionStorageKeys, listStudyProblemSessionStorageKeys } from "./src/core/study_problem_session_storage.js";
 import {
   loadMastery, configureMasteryModel, configureMasteryPool,
   buildEquationMaterialProjection, getDecayedMastery, getMasteryDetails,
@@ -21,7 +22,7 @@ import {
 import { renderProblemView, PROBLEM_SESSION_CHANGED_EVENT } from "./src/ui/problem_view.js";
 import { renderStructuredAssessmentView } from "./src/ui/structured_assessment_view.js";
 import {
-  saveProblemSession, restoreProblemSession, clearProblemSession, STUDY_PROBLEM_SESSION_STORAGE_KEY
+  saveProblemSession, restoreProblemSession, clearProblemSession
 } from "./src/core/problem_session.js";
 import {
   renderMcqSets, startMcqStudyActivity, startMcqExamActivity, cancelMcqStudyActivity,
@@ -506,34 +507,22 @@ function expireTestStudySession() {
   renderStudySummary();
 }
 
-function studyProblemSessionStorageKey(activity) {
-  if (activity?.bundleId) return `${STUDY_PROBLEM_SESSION_STORAGE_KEY}:${activity.bundleId}`;
-  return activity?.activityId
-    ? `${STUDY_PROBLEM_SESSION_STORAGE_KEY}:${activity.activityId}`
-    : STUDY_PROBLEM_SESSION_STORAGE_KEY;
-}
-
 function clearStudyProblemSessions(session) {
-  const keys = new Set([STUDY_PROBLEM_SESSION_STORAGE_KEY]);
-  for (const activity of session?.queue || []) {
-    if (activity) keys.add(studyProblemSessionStorageKey(activity));
+  for (const key of getStudyProblemSessionStorageKeys(session?.queue)) {
+    clearProblemSession(undefined, key);
   }
-  for (const key of keys) clearProblemSession(undefined, key);
 }
 
 function clearArchivedStudyProblemSessions() {
-  const prefix = STUDY_PROBLEM_SESSION_STORAGE_KEY + ":";
-  const keys = [];
+  let storage;
   try {
-    const storage = globalThis.localStorage;
-    for (let index = 0; index < storage.length; index++) {
-      const key = storage.key(index);
-      if (key === STUDY_PROBLEM_SESSION_STORAGE_KEY || key?.startsWith(prefix)) keys.push(key);
-    }
+    storage = globalThis.localStorage;
   } catch (_) {
     return;
   }
-  for (const key of keys) clearProblemSession(undefined, key);
+  for (const key of listStudyProblemSessionStorageKeys(storage)) {
+    clearProblemSession(undefined, key);
+  }
 }
 
 function resumeStudySessionFromStorage() {
