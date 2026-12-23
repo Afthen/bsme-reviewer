@@ -1,0 +1,95 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { prepareStudyProblemActivity } from "../src/ui/study_problem_activity.js";
+
+function createServices(overrides = {}) {
+  const topic = { id: "topic-a", title: "Elastic Curve" };
+  const problem = { id: "problem-a" };
+  const state = {
+    status: "active",
+    plan: { seed: "session-seed" },
+    queue: [{ bundleId: "bundle-a" }],
+    cursor: 1,
+    currentActivityState: { activityId: "problem-1", selectedEquationIds: ["eq-1"] }
+  };
+  const calls = [];
+  const defaults = {
+    getState: () => state,
+    isCurrentActiveActivity: () => true,
+    loadTopics: async ids => {
+      assert.deepEqual(ids, ["topic-a"]);
+      return [topic];
+    },
+    getStorageKey: () => "study:activity:problem-1",
+    restoreProblemSession: () => null,
+    restoreLegacyProblemSession: () => null,
+    saveProblemSession: (...args) => calls.push(["save", ...args]),
+    generateStructuredProblem: (value, seed) => {
+      calls.push(["structured", value, seed]);
+      return { topic: value, problem };
+    },
+    generateEquationProblem: (value, seed) => {
+      calls.push(["equation", value, seed]);
+      return { topic: value, problem };
+    },
+    checkpoint: snapshot => {
+      calls.push(["checkpoint", snapshot]);
+      return { success: true, state: { ...state, currentActivityState: snapshot } };
+    },
+    setState: value => calls.push(["set-state", value]),
+    persist: () => calls.push(["persist"])
+  };
+  return { topic, problem, state, calls, services: { ...defaults, ...overrides } };
+}
+
+test("problem activity uses deterministic seed, generates once, and checkpoints its selected-equation evidence", async () => {
+  const activity = {
+    activityId: "problem-1", type: "problem", round: 2, recipeIndex: 3,
+    topicId: "topic-a", bundleId: null
+  };
+  const { topic, problem, calls, services } = createServices();
+  const result = await prepareStudyProblemActivity(activity, services);
+  assert.deepEqual(result, { topic, problem, selectedEquationIds: ["eq-1"] });
+  assert.deepEqual(calls.map(call => call[0]), ["structured", "save", "checkpoint", "set-state", "persist"]);
+  assert.equal(calls[0][2], "session-seed:2:3:topic-a:problem");
+  assert.deepEqual(calls[2][1], {
+    activityId: "problem-1", topicId: "topic-a", hasProblemSnapshot: true,
+    selectedEquationIds: ["eq-1"]
+  });
+});
+
+test("legacy checkpointed sessions migrate their saved problem into the per-activity key", async () => {
+  const activity = {
+    activityId: "problem-1", type: "problem", round: 1, recipeIndex: 0,
+    topicId: "topic-a", bundleId: null
+  };
+  const restored = { topic: { id: "topic-a" }, problem: { id: "legacy-problem" } };
+  const { calls, services } = createServices({
+    restoreLegacyProblemSession: () => restored
+  });
+  const result = await prepareStudyProblemActivity(activity, services);
+  assert.equal(result.problem.id, "legacy-problem");
+  assert.equal(calls.some(call => call[0] === "structured" || call[0] === "equation"), false);
+  assert.deepEqual(calls[0], ["save", "topic-a", restored.problem, "study:activity:problem-1"]);
+});
+
+test("linked bundles fail closed when their required snapshot is missing", async () => {
+  const activity = {
+    activityId: "problem-1", type: "problem", round: 1, recipeIndex: 0,
+    topicId: "topic-a", bundleId: "bundle-a"
+  };
+  const { calls, services } = createServices();
+  await assert.rejects(prepareStudyProblemActivity(activity, services), /linked scenario.*could not be restored/);
+  assert.equal(calls.some(call => call[0] === "structured" || call[0] === "equation"), false);
+});
+
+test("stale queue work and missing topic identifiers do not generate or checkpoint", async () => {
+  const activity = {
+    activityId: "problem-1", type: "problem", round: 1, recipeIndex: 0,
+    topicId: "topic-a", bundleId: null
+  };
+  const stale = createServices({ isCurrentActiveActivity: () => false });
+  assert.equal(await prepareStudyProblemActivity(activity, stale.services), null);
+  assert.deepEqual(stale.calls, []);
+  await assert.rejects(prepareStudyProblemActivity({ ...activity, topicId: null }, stale.services), /no topic/);
+});

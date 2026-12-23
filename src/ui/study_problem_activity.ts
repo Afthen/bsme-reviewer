@@ -1,0 +1,152 @@
+import type {
+  StudyQueueItem,
+  StudySessionState,
+  StudyTransitionResult
+} from "../core/study_session.js";
+
+export interface StudyProblemArtifact<Topic, Problem> {
+  readonly topic: Topic;
+  readonly problem: Problem;
+}
+
+export interface StudyProblemSession<Topic, Problem> {
+  readonly topic: Topic;
+  readonly problem: Problem;
+}
+
+export interface StudyProblemActivityResult<Topic, Problem> {
+  readonly topic: Topic;
+  readonly problem: Problem;
+  readonly selectedEquationIds: string[];
+}
+
+export interface StudyProblemCheckpoint {
+  readonly activityId: string;
+  readonly topicId: string;
+  readonly hasProblemSnapshot: true;
+  readonly selectedEquationIds: string[];
+}
+
+export interface StudyProblemActivityServices<Topic extends { readonly id: string }, Problem> {
+  readonly getState: () => StudySessionState | null;
+  readonly isCurrentActiveActivity: (activityId: string) => boolean;
+  readonly loadTopics: (ids: readonly string[]) => Promise<Topic[]>;
+  readonly getStorageKey: (activity: StudyQueueItem) => string;
+  readonly restoreProblemSession: (
+    topic: Topic,
+    topicId: string,
+    storageKey: string
+  ) => StudyProblemSession<Topic, Problem> | null;
+  readonly restoreLegacyProblemSession: (
+    topic: Topic,
+    topicId: string
+  ) => StudyProblemSession<Topic, Problem> | null;
+  readonly saveProblemSession: (topicId: string, problem: Problem, storageKey: string) => void;
+  readonly generateStructuredProblem: (
+    topic: Topic,
+    seed: string
+  ) => StudyProblemArtifact<Topic, Problem> | null;
+  readonly generateEquationProblem: (
+    topic: Topic,
+    seed: string
+  ) => StudyProblemArtifact<Topic, Problem> | null;
+  readonly checkpoint: (snapshot: StudyProblemCheckpoint) => StudyTransitionResult;
+  readonly setState: (state: StudySessionState) => void;
+  readonly persist: () => void;
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function selectedEquationIds(checkpoint: Record<string, unknown> | null): string[] {
+  const value = checkpoint?.selectedEquationIds;
+  return Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : [];
+}
+
+function matchingActivityCheckpoint(
+  state: StudySessionState,
+  activityId: string
+): Record<string, unknown> | null {
+  const value = state.currentActivityState;
+  return isRecord(value) && value.activityId === activityId ? value : null;
+}
+
+/** Restore or deterministically generate the problem payload for one queued Study activity. */
+export async function prepareStudyProblemActivity<
+  Topic extends { readonly id: string },
+  Problem
+>(
+  activity: StudyQueueItem,
+  services: StudyProblemActivityServices<Topic, Problem>
+): Promise<StudyProblemActivityResult<Topic, Problem> | null> {
+  if (!activity.topicId) throw new Error("The selected Study activity has no topic.");
+  const topics = await services.loadTopics([activity.topicId]);
+  if (!services.isCurrentActiveActivity(activity.activityId)) return null;
+  const state = services.getState();
+  if (!state || state.status !== "active") return null;
+
+  const topic = topics[0];
+  if (!topic) throw new Error("The selected topic is no longer available.");
+  const checkpoint = matchingActivityCheckpoint(state, activity.activityId);
+  const hasMatchingCheckpoint = checkpoint !== null;
+  const savedEquationIds = selectedEquationIds(checkpoint);
+  const storageKey = services.getStorageKey(activity);
+  const hasPriorBundleActivity = Boolean(activity.bundleId) &&
+    state.queue.slice(0, state.cursor).some(item => item.bundleId === activity.bundleId);
+  const requiresBundleSnapshot = Boolean(activity.bundleId) &&
+    (hasMatchingCheckpoint || hasPriorBundleActivity);
+
+  let restored = services.restoreProblemSession(topic, activity.topicId, storageKey);
+  if (!restored && hasMatchingCheckpoint && !activity.bundleId) {
+    restored = services.restoreLegacyProblemSession(topic, activity.topicId);
+    if (restored) services.saveProblemSession(restored.topic.id, restored.problem, storageKey);
+  }
+  if (requiresBundleSnapshot && !restored) {
+    throw new Error("The linked scenario for this Study bundle could not be restored. The exercise was not regenerated.");
+  }
+
+  const generationSeed = [
+    state.plan.seed,
+    activity.round,
+    activity.recipeIndex,
+    activity.topicId,
+    activity.type
+  ].join(":");
+  const artifact = restored
+    ? null
+    : activity.type === "problem"
+      ? services.generateStructuredProblem(topic, generationSeed)
+      : activity.type === "equation-selection"
+        ? services.generateEquationProblem(topic, generationSeed)
+        : null;
+
+  let resolvedTopic: Topic;
+  let problem: Problem;
+  if (restored) {
+    resolvedTopic = restored.topic;
+    problem = restored.problem;
+  } else {
+    if (!artifact) {
+      throw new Error("The unified assessment engine could not generate a validated problem for this Study activity.");
+    }
+    resolvedTopic = artifact.topic;
+    problem = artifact.problem;
+    services.saveProblemSession(resolvedTopic.id, problem, storageKey);
+  }
+
+  const transition = services.checkpoint({
+    activityId: activity.activityId,
+    topicId: resolvedTopic.id,
+    hasProblemSnapshot: true,
+    selectedEquationIds: hasMatchingCheckpoint ? savedEquationIds : []
+  });
+  if (transition.success) services.setState(transition.state);
+  services.persist();
+
+  return {
+    topic: resolvedTopic,
+    problem,
+    selectedEquationIds: hasMatchingCheckpoint ? savedEquationIds : []
+  };
+}

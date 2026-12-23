@@ -15,6 +15,7 @@ import { formatStudySessionTime } from "./src/core/study_session_format.js";
 import { StudySessionTimer } from "./src/core/study_session_timer.js";
 import { renderUnitConversionStudyActivity } from "./src/ui/study_unit_conversion_activity.js";
 import { renderMcqStudyActivity } from "./src/ui/study_mcq_activity.js";
+import { prepareStudyProblemActivity } from "./src/ui/study_problem_activity.js";
 import { SELECTED_TOPICS_KEY, SELECTED_MCQS_KEY, loadSelectedTopicIds, loadSelectedMcqIds } from "./src/core/selection_storage.js";
 import { getStudyProblemSessionStorageKeys, listStudyProblemSessionStorageKeys } from "./src/core/study_problem_session_storage.js";
 import {
@@ -653,74 +654,31 @@ async function renderCurrentStudyActivityUnsafe() {
     return;
   }
 
-  const topics = await loadTopics([activity.topicId]);
-  if (!studyState || studyState.status !== "active" ||
-      getCurrentStudyActivity(studyState)?.activityId !== activity.activityId) return;
-  currentTopic = topics[0] || null;
-  if (!currentTopic) {
-    throw new Error("The selected topic is no longer available.");
-  }
-  const hasMatchingCheckpoint = studyState.currentActivityState?.activityId === activity.activityId;
-  const problemStorageKey = studyProblemSessionStorageKey(activity);
-  const hasPriorBundleActivity = Boolean(activity.bundleId) &&
-    studyState.queue.slice(0, studyState.cursor).some(item => item.bundleId === activity.bundleId);
-  const requiresBundleSnapshot = Boolean(activity.bundleId) &&
-    (hasMatchingCheckpoint || hasPriorBundleActivity);
-  // Per-activity keys are unique to the immutable queue item, so they are safe
-  // to restore even when the last checkpoint did not persist. Bundle keys retain
-  // their existing shared-scenario behavior.
-  const shouldRestoreProblem = Boolean(activity.activityId) || Boolean(activity.bundleId);
-  let restoredProblem = shouldRestoreProblem
-    ? restoreProblemSession([currentTopic], [activity.topicId], undefined, problemStorageKey)
-    : null;
-  // Version-1 sessions saved before per-activity snapshot keys used the shared
-  // Study key. Migrate only the currently checkpointed activity; never reuse
-  // that legacy snapshot for a different queued activity.
-  if (!restoredProblem && hasMatchingCheckpoint && !activity.bundleId) {
-    restoredProblem = restoreProblemSession(
-      [currentTopic], [activity.topicId], undefined, STUDY_PROBLEM_SESSION_STORAGE_KEY
-    );
-    if (restoredProblem) {
-      saveProblemSession(currentTopic.id, restoredProblem.problem, undefined, problemStorageKey);
-    }
-  }
-  if (requiresBundleSnapshot && !restoredProblem) {
-    throw new Error("The linked scenario for this Study bundle could not be restored. The exercise was not regenerated.");
-  }
-  const generationSeed = [
-    studyState.plan.seed,
-    activity.round,
-    activity.recipeIndex,
-    activity.topicId,
-    activity.type
-  ].join(":");
-  const structuredArtifact = !restoredProblem && activity.type === "problem"
-    ? assessmentSessionController.generateStructuredProblem([currentTopic], generationSeed, 1)
-    : null;
-  const equationProblemArtifact = !restoredProblem && activity.type === "equation-selection"
-    ? assessmentSessionController.generateProblem([currentTopic], generationSeed, 1)
-    : null;
-  const assessmentArtifact = structuredArtifact ?? equationProblemArtifact;
-  if (restoredProblem) {
-    currentProblem = restoredProblem.problem;
-  } else {
-    if (!assessmentArtifact) {
-      throw new Error("The unified assessment engine could not generate a validated problem for this Study activity.");
-    }
-    currentTopic = assessmentArtifact.topic;
-    currentProblem = assessmentArtifact.problem;
-    saveProblemSession(currentTopic.id, currentProblem, undefined, problemStorageKey);
-  }
-  const checkpoint = checkpointStudyCommand({
-    activityId: activity.activityId,
-    topicId: currentTopic.id,
-    hasProblemSnapshot: true,
-    selectedEquationIds: hasMatchingCheckpoint
-      ? (studyState.currentActivityState?.selectedEquationIds || [])
-      : []
+  const prepared = await prepareStudyProblemActivity(activity, {
+    getState: () => studyState,
+    isCurrentActiveActivity: activityId => Boolean(
+      studyState?.status === "active" &&
+      getCurrentStudyActivity(studyState)?.activityId === activityId
+    ),
+    loadTopics,
+    getStorageKey: studyProblemSessionStorageKey,
+    restoreProblemSession: (topic, topicId, storageKey) =>
+      restoreProblemSession([topic], [topicId], undefined, storageKey),
+    restoreLegacyProblemSession: (topic, topicId) =>
+      restoreProblemSession([topic], [topicId], undefined, STUDY_PROBLEM_SESSION_STORAGE_KEY),
+    saveProblemSession: (topicId, problem, storageKey) =>
+      saveProblemSession(topicId, problem, undefined, storageKey),
+    generateStructuredProblem: (topic, seed) =>
+      assessmentSessionController.generateStructuredProblem([topic], seed, 1),
+    generateEquationProblem: (topic, seed) =>
+      assessmentSessionController.generateProblem([topic], seed, 1),
+    checkpoint: snapshot => checkpointStudyCommand(snapshot),
+    setState: state => { studyState = state; },
+    persist: persistStudyState
   });
-  if (checkpoint.success) studyState = checkpoint.state;
-  persistStudyState();
+  if (!prepared) return;
+  currentTopic = prepared.topic;
+  currentProblem = prepared.problem;
 
   if (activity.type === "problem") {
     studyActivePanel = "view-problem";
@@ -735,9 +693,7 @@ async function renderCurrentStudyActivityUnsafe() {
   const root = document.getElementById("view-study");
   renderEquationSelectionView(root, exercise, {
     activityId: activity.activityId,
-    initialSelectedEquationIds: hasMatchingCheckpoint
-      ? (studyState.currentActivityState?.selectedEquationIds || [])
-      : [],
+    initialSelectedEquationIds: prepared.selectedEquationIds,
     onSnapshot: selectedEquationIds => {
       const checkpoint = checkpointStudyCommand({
         activityId: activity.activityId,
