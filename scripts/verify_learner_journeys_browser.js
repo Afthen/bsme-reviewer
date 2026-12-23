@@ -1105,7 +1105,28 @@ async function fillStructuredShaftResponse(page, incorrectFieldIndex = -1) {
 async function readAssessmentEvidence(page) {
   return page.evaluate(() => {
     const attempts = JSON.parse(localStorage.getItem("bsme.assessmentEvidence.v1") || "[]");
-    return attempts.at(-1) || null;
+    const attempt = attempts.at(-1) || null;
+    if (!attempt) return null;
+    const question = Object.keys(localStorage).map(key => {
+      try {
+        const session = JSON.parse(localStorage.getItem(key) || "null");
+        return session?.problem?.assessmentQuestion?.id === attempt.questionId
+          ? session.problem.assessmentQuestion
+          : null;
+      } catch {
+        return null;
+      }
+    }).find(Boolean);
+    const assessmentFields = question?.response?.kind === "structured"
+      ? question.response.fields.map(field => ({
+        id: field.id,
+        kind: field.response.kind,
+        targetQuantityId: field.response.targetQuantityId ?? null,
+        expectedValue: field.response.expectedValue ?? null,
+        unit: field.response.unit ?? null
+      }))
+      : [];
+    return { ...attempt, assessmentFields };
   });
 }
 
@@ -1123,7 +1144,12 @@ async function runCorrectProblemGradingJourney() {
     await page.locator("#p-solution-flow .structured-assessment-submit").click();
     await page.locator("#p-solution-flow .structured-assessment-summary").waitFor({ state: "visible", timeout: 30000 });
     const evidence = await readAssessmentEvidence(page);
-    assert.equal(evidence?.evaluation?.status, "correct", "independent browser oracle mismatch: " + JSON.stringify({ setup, evaluation: evidence?.evaluation }));
+    assert.equal(evidence?.evaluation?.status, "correct", "independent browser oracle mismatch: " + JSON.stringify({
+      setup,
+      contract: evidence?.assessmentFields,
+      submission: evidence?.submission,
+      evaluation: evidence?.evaluation
+    }));
     assert.equal(evidence?.evaluation?.score, 1);
     assert.equal(evidence?.evaluation?.fieldResults?.length, setup.fieldCount);
     assert.ok(evidence?.questionId);
