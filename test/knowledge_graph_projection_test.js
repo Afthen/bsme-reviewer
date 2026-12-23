@@ -1,0 +1,82 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { DIMENSIONS } from "../src/core/dimensions.js";
+import {
+  createEngineeringKnowledgeTheory,
+  discoverEngineeringKnowledgeStructures
+} from "../src/core/engineering_theory.js";
+import { buildEngineeringKnowledgeGraph } from "../src/core/knowledge_graph.js";
+
+function quantity(name, symbol, dimension, unit, semanticRole) {
+  return { name, symbol, dimension, unit, semanticRole, provenance: { citation: "Synthetic graph fixture" } };
+}
+
+function topic(id, subject, variables, equations) {
+  return { id, title: id, subject, varsDb: variables, equations };
+}
+
+test("knowledge graph exposes deterministic quantity, relation, model, and subject resolutions", () => {
+  const theory = createEngineeringKnowledgeTheory([
+    topic("force-model", "Engineering Mechanics", {
+      F: quantity("Force", "F", DIMENSIONS.FORCE, "N", "force"),
+      m: quantity("Mass", "m", DIMENSIONS.MASS, "kg", "mass"),
+      a: quantity("Acceleration", "a", DIMENSIONS.ACCELERATION, "m/s^2", "acceleration")
+    }, [{ id: "newton-second-law", name: "Newton's second law", baseFormula: "F = m * a", solverCapable: true }]),
+    topic("weight-model", "Engineering Mechanics", {
+      W: quantity("Weight", "W", DIMENSIONS.FORCE, "N", "force"),
+      m: quantity("Mass", "m", DIMENSIONS.MASS, "kg", "mass"),
+      g: quantity("Gravitational acceleration", "g", DIMENSIONS.ACCELERATION, "m/s^2", "acceleration")
+    }, [{ id: "weight-relation", name: "Weight", baseFormula: "W = m * g", solverCapable: true }])
+  ]);
+  const discovery = discoverEngineeringKnowledgeStructures(theory);
+  const graph = buildEngineeringKnowledgeGraph(theory, discovery);
+  const repeated = buildEngineeringKnowledgeGraph(theory, discovery);
+
+  assert.deepEqual(graph, repeated);
+  assert.equal(graph.diagnostics.modelCount, 2);
+  assert.equal(graph.diagnostics.derivationCount, 2);
+  assert.ok(graph.diagnostics.candidateCorrespondenceCount > 0);
+  assert.equal(graph.views.quantity.resolution, "quantity");
+  assert.equal(graph.views.relation.resolution, "relation");
+  assert.equal(graph.views.model.resolution, "model");
+  assert.equal(graph.views.subject.resolution, "subject");
+
+  const forceId = theory.quantities.find(item => item.modelId === theory.models[0].id && item.localKey === "F").id;
+  const massIds = theory.quantities.filter(item => item.localKey === "m").map(item => "quantity:" + item.id);
+  const forceEdges = graph.views.quantity.edges.filter(edge => edge.target === "quantity:" + forceId);
+  assert.deepEqual(forceEdges.map(edge => edge.source).sort(), [massIds[0], "quantity:" + theory.quantities.find(item => item.localKey === "a").id].sort());
+  assert.ok(graph.views.relation.edges.some(edge => edge.type === "requires"));
+  assert.ok(graph.views.model.edges.some(edge => edge.type === "contains"));
+  assert.ok(graph.views.subject.nodes.some(node => node.label === "Engineering Mechanics"));
+  assert.equal(graph.views.quantity.edges.some(edge => edge.type === "corresponds-to"), false);
+  assert.equal(graph.views.quantity.cyclicNodeIds.length, 0);
+  assert.equal(graph.views.quantity.topologicalOrder.length, graph.views.quantity.nodes.length);
+});
+
+test("mutually dependent authored solver relations are surfaced as cycles, not silently removed", () => {
+  const theory = createEngineeringKnowledgeTheory([
+    topic("cyclic-model", "Synthetic", {
+      x: quantity("x", "x", DIMENSIONS.DIMENSIONLESS, "dimless", "scalar"),
+      y: quantity("y", "y", DIMENSIONS.DIMENSIONLESS, "dimless", "scalar")
+    }, [
+      { id: "x-from-y", name: "x from y", baseFormula: "x = y", solverCapable: true },
+      { id: "y-from-x", name: "y from x", baseFormula: "y = x", solverCapable: true }
+    ])
+  ]);
+  const graph = buildEngineeringKnowledgeGraph(theory);
+  assert.equal(graph.diagnostics.derivationCount, 2);
+  assert.equal(graph.views.quantity.cyclicNodeIds.length, 2);
+  assert.deepEqual(graph.views.quantity.topologicalOrder, []);
+});
+
+test("non-solver relations do not become derivation edges", () => {
+  const theory = createEngineeringKnowledgeTheory([
+    topic("descriptive-model", "Synthetic", {
+      x: quantity("x", "x", DIMENSIONS.DIMENSIONLESS, "dimless", "scalar"),
+      y: quantity("y", "y", DIMENSIONS.DIMENSIONLESS, "dimless", "scalar")
+    }, [{ id: "descriptive", name: "descriptive relation", baseFormula: "x = y", solverCapable: false }])
+  ]);
+  const graph = buildEngineeringKnowledgeGraph(theory);
+  assert.equal(graph.diagnostics.derivationCount, 0);
+  assert.equal(graph.views.quantity.edges.length, 0);
+});
