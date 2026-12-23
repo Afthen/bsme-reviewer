@@ -13,6 +13,7 @@ import { generateProblem } from "./src/core/problem_gen.js";
 import { createAssessmentSessionController } from "./src/ui/assessment_sessions.js";
 import { formatStudySessionTime } from "./src/core/study_session_format.js";
 import { StudySessionTimer } from "./src/core/study_session_timer.js";
+import { renderUnitConversionStudyActivity } from "./src/ui/study_unit_conversion_activity.js";
 import { SELECTED_TOPICS_KEY, SELECTED_MCQS_KEY, loadSelectedTopicIds, loadSelectedMcqIds } from "./src/core/selection_storage.js";
 import { getStudyProblemSessionStorageKeys, listStudyProblemSessionStorageKeys } from "./src/core/study_problem_session_storage.js";
 import {
@@ -580,48 +581,41 @@ async function renderCurrentStudyActivityUnsafe() {
   renderStudySessionBar();
 
   if (activity.type === "unit-conversion") {
-    const exercise = generateUnitConversionExercise({ seed: activity.activityId });
-    const root = document.getElementById("view-study");
-    const hasMatchingCheckpoint = studyState.currentActivityState?.activityId === activity.activityId;
-    const savedSnapshot = hasMatchingCheckpoint ? studyState.currentActivityState.unitConversion : null;
-    let attempts = [...(savedSnapshot?.attempts || [])];
-    const saveUnitSnapshot = snapshot => {
-      const checkpoint = checkpointStudyCommand({
-        activityId: activity.activityId,
-        unitConversion: { ...snapshot, attempts }
-      });
-      if (checkpoint.success) studyState = checkpoint.state;
-      persistStudyState();
-    };
-    renderUnitConversionView(root, exercise, {
-      activityId: activity.activityId,
-      initialSnapshot: savedSnapshot,
-      onAttempt: attempt => {
-        recordUnitConversionAttempt(attempt.skillId, attempt.success, { eventId: attempt.eventId });
-        attempts.push(attempt);
-        const checkpoint = checkpointStudyCommand({
-          activityId: activity.activityId,
-          unitConversion: { ...(studyState.currentActivityState?.unitConversion || {}), attempts }
-        });
+    renderUnitConversionStudyActivity(activity, {
+      getRoot: () => document.getElementById("view-study"),
+      generateExercise: activityId => generateUnitConversionExercise({ seed: activityId }),
+      getSnapshot: activityId => studyState.currentActivityState?.activityId === activityId
+        ? studyState.currentActivityState.unitConversion
+        : null,
+      recordAttempt: attempt => recordUnitConversionAttempt(
+        attempt.skillId,
+        attempt.success,
+        { eventId: attempt.eventId }
+      ),
+      checkpoint: (activityId, snapshot) => {
+        const checkpoint = checkpointStudyCommand({ activityId, unitConversion: snapshot });
         if (checkpoint.success) studyState = checkpoint.state;
         persistStudyState();
       },
-      onSnapshot: saveUnitSnapshot,
-      onComplete: result => {
+      onComplete: (completedActivity, result, attemptCount) => {
         const next = document.createElement("button");
         next.type = "button";
         next.className = "btn-generate-next";
         next.textContent = "Continue to next activity";
         next.addEventListener("click", () => studyCommands.dispatch("complete", {
-          activityId: activity.activityId,
-          status: "completed", details: { ...result, attempts: attempts.length }
+          activityId: completedActivity.activityId,
+          status: "completed",
+          details: { ...result, attempts: attemptCount }
         }));
-        root.appendChild(next);
-      }
+        document.getElementById("view-study")?.appendChild(next);
+      },
+      setActivePanel: panel => {
+        studyActivePanel = panel;
+        setActivePanel(panel);
+      },
+      markPresented: markCurrentStudyActivityPresented,
+      renderView: renderUnitConversionView
     });
-    studyActivePanel = "view-study";
-    setActivePanel("view-study");
-    markCurrentStudyActivityPresented(activity.activityId);
     return;
   }
 
