@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { buildCurriculumExplorerModel, filterCurriculumCourses } from "../src/ui/curriculum_explorer_view.js";
+import { buildCurriculumExplorerModel, buildKnowledgeGraphExplorerModel, filterCurriculumCourses } from "../src/ui/curriculum_explorer_view.js";
+import { loadCurriculumKnowledgeGraph } from "../src/curriculum/knowledge_graph.js";
 
 const catalog = JSON.parse(readFileSync(new URL("../src/curriculum/catalog.json", import.meta.url), "utf8"));
 const model = buildCurriculumExplorerModel(catalog);
@@ -81,4 +82,24 @@ test("PRC weights, MESL scope, and recommended prerequisite labels remain cohere
     const expected = course.prerequisiteIds.map(id => catalog.curriculum.courses.find(item => item.id === id)?.title ?? id);
     assert.deepEqual(course.prerequisiteTitles, expected);
   }
+});
+
+
+test("knowledge graph is derived from canonical loaded topic models and preserves candidate-only semantics", async () => {
+  const graph = await loadCurriculumKnowledgeGraph();
+  assert.ok(graph.diagnostics.modelCount > 0);
+  assert.ok(graph.diagnostics.quantityCount > 0);
+  assert.ok(graph.diagnostics.relationCount > 0);
+  assert.equal(graph.views.quantity.nodes.length, graph.diagnostics.quantityCount);
+  assert.ok(graph.views.relation.nodes.some(node => node.type === "relation"));
+  assert.ok(graph.views.model.nodes.some(node => node.type === "model"));
+  assert.ok(graph.views.subject.nodes.some(node => node.type === "subject"));
+  assert.ok(graph.candidateCorrespondences.every(candidate => candidate.canUnify === false));
+  assert.equal(graph.views.quantity.edges.some(edge => edge.type === "corresponds-to"), false);
+
+  const preview = buildKnowledgeGraphExplorerModel(graph, "quantity", "", 5);
+  assert.equal(preview.totalNodes, graph.views.quantity.nodes.length);
+  assert.equal(preview.nodes.length, Math.min(5, preview.totalNodes));
+  assert.equal(preview.totalEdges, graph.views.quantity.edges.length);
+  assert.equal(preview.candidateCount, graph.candidateCorrespondences.length);
 });
