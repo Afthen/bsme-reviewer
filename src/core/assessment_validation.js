@@ -125,7 +125,7 @@ function evaluateStructured(spec, submission) {
     const invalid = fieldResults.some(field => field.status === "invalid");
     const unsupported = fieldResults.some(field => field.status === "unsupported");
     const allCorrect = correctCount === spec.fields.length;
-    const status = invalid ? "invalid" : unsupported ? "unsupported" : allCorrect ? "correct" : "incorrect";
+    const status = invalid ? "invalid" : unsupported ? "unsupported" : allCorrect ? "correct" : correctCount > 0 ? "partial" : "incorrect";
     return responseResult(status, invalid || unsupported ? null : allCorrect, correctCount / spec.fields.length, correctCount + " of " + spec.fields.length + " response fields are correct.", { fieldResults: Object.freeze(fieldResults) });
 }
 /** Evaluates every supported learner response through the shared assessment contract. */

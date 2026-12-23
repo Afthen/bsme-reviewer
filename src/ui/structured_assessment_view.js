@@ -72,10 +72,14 @@ function savedFieldSubmission(attempt, fieldId) {
 function renderEvaluation(target, question, evaluation, saved) {
     target.replaceChildren();
     const summary = element("p", "structured-assessment-summary");
+    summary.dataset.status = evaluation.status;
     if (evaluation.score !== null) {
+        const percentage = Math.round(evaluation.score * 100);
         summary.textContent = evaluation.status === "correct"
-            ? "All steps correct."
-            : Math.round(evaluation.score * 100) + "% of the required steps are correct.";
+            ? "All response fields correct."
+            : evaluation.status === "partial"
+                ? "Partial credit: " + percentage + "% of the required response fields are correct."
+                : percentage + "% of the required response fields are correct.";
     }
     else {
         summary.textContent = evaluation.feedback;
