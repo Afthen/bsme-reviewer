@@ -55,6 +55,7 @@
     "src/ui/problem_selection_prompt_view.ts",
     "src/core/study_session_timer.ts",
     "src/ui/curriculum_explorer_controller.ts",
-    "src/ui/study_unit_conversion_activity.ts"
+    "src/ui/study_unit_conversion_activity.ts",
+    "src/ui/study_mcq_activity.ts"
   ]
 }

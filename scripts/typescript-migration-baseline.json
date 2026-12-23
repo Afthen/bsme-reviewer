@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
   "counts": {
-    "applicationJavaScript": 481,
-    "typescriptFiles": 293,
-    "runtimeTypeScriptImplementations": 229,
+    "applicationJavaScript": 482,
+    "typescriptFiles": 294,
+    "runtimeTypeScriptImplementations": 230,
     "typeOnlySourceModules": 0,
     "declarationFiles": 64,
-    "pairedJavaScript": 229,
+    "pairedJavaScript": 230,
     "legacyUnpairedJavaScript": 200,
     "vendoredJavaScript": 50,
     "generatedManifestOutputs": 2

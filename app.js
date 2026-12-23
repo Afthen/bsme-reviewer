@@ -14,6 +14,7 @@ import { createAssessmentSessionController } from "./src/ui/assessment_sessions.
 import { formatStudySessionTime } from "./src/core/study_session_format.js";
 import { StudySessionTimer } from "./src/core/study_session_timer.js";
 import { renderUnitConversionStudyActivity } from "./src/ui/study_unit_conversion_activity.js";
+import { renderMcqStudyActivity } from "./src/ui/study_mcq_activity.js";
 import { SELECTED_TOPICS_KEY, SELECTED_MCQS_KEY, loadSelectedTopicIds, loadSelectedMcqIds } from "./src/core/selection_storage.js";
 import { getStudyProblemSessionStorageKeys, listStudyProblemSessionStorageKeys } from "./src/core/study_problem_session_storage.js";
 import {
@@ -620,47 +621,35 @@ async function renderCurrentStudyActivityUnsafe() {
   }
 
   if (activity.type === "mcq") {
-    const banks = (await getSelectedMcqSets(studyState.plan.scope.mcqBankIds)).filter(bank =>
-      bank && Array.isArray(bank.questions) && bank.questions.length > 0
-    );
-    if (!studyState || studyState.status !== "active" ||
-        getCurrentStudyActivity(studyState)?.activityId !== activity.activityId) return;
-    const selectedBank = banks.find(bank => bank.id === activity.bankId);
-    const selectedQuestion = selectedBank?.questions?.find(question => String(question.id) === activity.questionId);
-    if (!selectedQuestion) {
-      throw new Error("The selected MCQ question is no longer available in its bank.");
-    }
-    const activityBanks = [{ ...selectedBank, questions: [selectedQuestion] }];
-    studyActivePanel = "view-mcq";
-    setActivePanel("view-mcq");
-    const onComplete = result => {
-      studyCommands.dispatch("complete", {
-        activityId: activity.activityId,
-        status: result.status === "skipped" ? "skipped" : "completed", details: result
-      });
-    };
-    const savedSnapshot = studyState.currentActivityState?.activityId === activity.activityId
-      ? studyState.currentActivityState.mcq
-      : null;
-    if (savedSnapshot) {
-      // The snapshot proves this question was exposed before the interruption.
-      markCurrentStudyActivityPresented(activity.activityId);
-      try {
-        restoreMcqStudyActivity(activityBanks, savedSnapshot, onComplete);
-      } catch (error) {
-        renderStudyActivityError(error, () => {
-          const checkpoint = checkpointStudyCommand(null);
-          if (checkpoint.success) studyState = checkpoint.state;
-          persistStudyState();
-          const started = startMcqActivityForLauncher(activityBanks, activity, onComplete, savedSnapshot.mcqMode);
-          if (started) markCurrentStudyActivityPresented(activity.activityId);
-        });
-      }
-    } else {
-      const started = startMcqActivityForLauncher(activityBanks, activity, onComplete);
-      if (started) markCurrentStudyActivityPresented(activity.activityId);
-      else throw new Error("The selected MCQ question could not be started.");
-    }
+    await renderMcqStudyActivity(activity, {
+      getBankIds: () => studyState?.plan.scope.mcqBankIds ?? [],
+      isCurrentActiveActivity: activityId => Boolean(
+        studyState?.status === "active" &&
+        getCurrentStudyActivity(studyState)?.activityId === activityId
+      ),
+      getSelectedMcqSets,
+      getSnapshot: activityId => studyState?.currentActivityState?.activityId === activityId
+        ? studyState.currentActivityState.mcq
+        : null,
+      setActivePanel: panel => {
+        studyActivePanel = panel;
+        setActivePanel(panel);
+      },
+      complete: (activityId, status, details) => studyCommands.dispatch("complete", {
+        activityId,
+        status,
+        details
+      }),
+      markPresented: markCurrentStudyActivityPresented,
+      restoreActivity: restoreMcqStudyActivity,
+      startActivity: startMcqActivityForLauncher,
+      clearCheckpoint: () => {
+        const checkpoint = checkpointStudyCommand(null);
+        if (checkpoint.success) studyState = checkpoint.state;
+        persistStudyState();
+      },
+      renderError: renderStudyActivityError
+    });
     return;
   }
 
