@@ -2,12 +2,12 @@
   "schemaVersion": 1,
   "counts": {
     "applicationJavaScript": 470,
-    "typescriptFiles": 274,
-    "runtimeTypeScriptImplementations": 209,
+    "typescriptFiles": 282,
+    "runtimeTypeScriptImplementations": 218,
     "typeOnlySourceModules": 0,
-    "declarationFiles": 65,
-    "pairedJavaScript": 209,
-    "legacyUnpairedJavaScript": 209,
+    "declarationFiles": 64,
+    "pairedJavaScript": 218,
+    "legacyUnpairedJavaScript": 200,
     "vendoredJavaScript": 50,
     "generatedManifestOutputs": 2
   },
@@ -213,24 +213,15 @@
     "src/topics/powerplant_design/steam_power_plants/rankine_cycle/schema.js",
     "src/topics/powerplant_design/steam_power_plants/rankine_cycle/system.js",
     "src/ui/carousel_view.js",
-    "src/ui/equation_derivation_view.js",
-    "src/ui/equation_selection_view.js",
-    "src/ui/mcq_exam_view.js",
-    "src/ui/mcq_math_typesetting.js",
     "src/ui/mcq_question_media.js",
-    "src/ui/mcq_study_view.js",
     "src/ui/mcq_summary_view.js",
     "src/ui/mcq_view.js",
-    "src/ui/octicons.js",
     "src/ui/problem_view.js",
-    "src/ui/sidebar_view.js",
     "src/ui/spatial_scene_view.js",
     "src/ui/spatial_svg_atlas.js",
     "src/ui/spatial_svg_renderer.js",
-    "src/ui/theme_controller.js",
     "src/ui/tooltip_view.js",
-    "src/ui/topic_mastery_tree.js",
-    "src/ui/topic_reference_view.js"
+    "src/ui/topic_mastery_tree.js"
   ],
   "baselineLabel": "PR #879 current strict-TypeScript migration checkpoint"
 }
