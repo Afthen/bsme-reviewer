@@ -758,3 +758,15 @@ test("archived study problem-session discovery excludes unrelated storage entrie
   };
   assert.deepEqual(listStudyProblemSessionStorageKeys(failingStorage), []);
 });
+
+test("generated-output synchronization fails fast on approval-gated exact-head CI", () => {
+  const workflow = fs.readFileSync(
+    path.join(process.cwd(), ".github/workflows/sync-generated-outputs.yml"),
+    "utf8"
+  );
+  assert.ok(workflow.includes('action_required_run_id="$(gh run list'));
+  assert.ok(workflow.includes('if [[ -n "$action_required_run_id" ]]; then'));
+  assert.ok(workflow.includes("refusing to dispatch a duplicate"));
+  assert.ok(workflow.includes('run_conclusion="$(gh run view "$run_id" --json conclusion'));
+  assert.ok(workflow.includes('if [[ "$run_conclusion" == "action_required" ]]; then'));
+});

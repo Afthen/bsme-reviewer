@@ -243,6 +243,11 @@ jobs:
             fi
 
             if [[ -z "$run_id" ]]; then
+              action_required_run_id="$(gh run list --workflow "$workflow" --branch "$TARGET_BRANCH" --limit 20 --json databaseId,headSha,event,status,conclusion,createdAt | jq -r --arg sha "$PROMOTED_HEAD_SHA" 'map(select(.headSha == $sha and .conclusion == "action_required")) | sort_by(.createdAt) | last.databaseId // empty')"
+              if [[ -n "$action_required_run_id" ]]; then
+                echo "$workflow run $action_required_run_id requires approval for exact head $PROMOTED_HEAD_SHA; refusing to dispatch a duplicate."
+                exit 1
+              fi
               previous_run_id="$(gh run list --workflow "$workflow" --branch "$TARGET_BRANCH" --event workflow_dispatch --limit 1 --json databaseId --jq '.[0].databaseId // 0')"
               case "$workflow" in
                 tests.yml) gh workflow run tests.yml --ref "$TARGET_BRANCH" -f test_files="$test_files" ;;
@@ -261,6 +266,11 @@ jobs:
 
             if [[ -z "$run_id" ]]; then
               echo "No $workflow run was created for exact head $PROMOTED_HEAD_SHA."
+              exit 1
+            fi
+            run_conclusion="$(gh run view "$run_id" --json conclusion --jq '.conclusion // ""')"
+            if [[ "$run_conclusion" == "action_required" ]]; then
+              echo "$workflow run $run_id requires approval for exact head $PROMOTED_HEAD_SHA; refusing to wait or dispatch again."
               exit 1
             fi
             timeout 8m gh run watch "$run_id" --exit-status
