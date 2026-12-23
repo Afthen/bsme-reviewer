@@ -29,7 +29,7 @@ import {
   getMcqStudySnapshot, restoreMcqStudyActivity, MCQ_STUDY_STATE_CHANGED_EVENT,
   handleMcqAnswerCommand, handleMcqSubmitCommand
 } from "./src/ui/mcq_view.js";
-import { initSidebarView, openSidebar } from "./src/ui/sidebar_view.js";
+import { initSidebarView, openSidebar, initWorkspaceNavigation, setActivePanel, setSidebarNavSelection } from "./src/ui/sidebar_view.js";
 import { MASTERY_CHANGED_EVENT } from "./src/ui/mastery_events.js";
 import {
   createStudyPlan, materializeStudyQueue, createStudySessionState, createStudySeededRandom,
@@ -216,20 +216,6 @@ async function deleteImportedMcqSet(id) {
   }
 }
 
-function setActivePanel(id) {
-  document.querySelectorAll("main > .panel-view").forEach(view => view.classList.remove("active"));
-  document.getElementById(id)?.classList.add("active");
-}
-
-function setSidebarNavSelection(name) {
-  document.querySelectorAll("[data-sidebar-nav]").forEach(link => {
-    const selected = link.dataset.sidebarNav === name;
-    link.classList.toggle("is-selected", selected);
-    if (selected) link.setAttribute("aria-current", "page");
-    else link.removeAttribute("aria-current");
-  });
-}
-
 async function openCurriculumExplorer() {
   const root = document.getElementById("view-curriculum");
   if (!root) return;
@@ -280,31 +266,6 @@ async function openCurriculumExplorer() {
     root.append(panel);
     console.error("Could not load BSME curriculum catalog:", error);
   }
-}
-
-function initWorkspaceNavigation() {
-  const studyLink = document.querySelector('[data-sidebar-nav="study"]');
-  studyLink?.addEventListener("click", event => {
-    event.preventDefault();
-    setSidebarNavSelection("study");
-    applyAppMode();
-  });
-
-  const curriculumLink = document.querySelector('[data-sidebar-nav="curriculum"]');
-  curriculumLink?.addEventListener("click", event => {
-    event.preventDefault();
-    if (window.matchMedia && !window.matchMedia("(min-width: 769px)").matches) {
-      document.getElementById("btn-close-sidebar")?.click();
-    }
-    void openCurriculumExplorer();
-  });
-
-  document.querySelector('[data-sidebar-nav="topics"]')?.addEventListener("click", () => {
-    setSidebarNavSelection("topics");
-  });
-  document.querySelector('[data-sidebar-nav="data"]')?.addEventListener("click", () => {
-    setSidebarNavSelection("data");
-  });
 }
 
 function updateStudyActivitySelector() {
@@ -1197,7 +1158,10 @@ document.addEventListener("DOMContentLoaded", async () => {
   loadMcqMasteryProjection();
   markAppPerformance("custom-mcq-manifests-ready");
   initSidebarView();
-  initWorkspaceNavigation();
+  initWorkspaceNavigation({
+  onStudySelected: () => applyAppMode(),
+  onCurriculumSelected: () => { void openCurriculumExplorer(); }
+});
   document.addEventListener("bsme:sidebar-opened", () => {
     ensureEquationManifest().catch(error => {
       console.error("Could not load equation mastery inventory:", error);

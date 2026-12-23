@@ -1,7 +1,8 @@
 /**
  * Responsive Primer sidebar shell.
  * Desktop uses a persistent collapsible navigation column; narrow screens use
- * the same navigation as an overlay drawer. This module owns visibility only.
+ * the same navigation as an overlay drawer. This module owns drawer visibility,
+ * workspace navigation selection, and panel activation.
  */
 let initialized = false;
 let syncCurrentAccessibility: ((open: boolean) => void) | null = null;
@@ -201,4 +202,49 @@ export function openSidebar(): void {
   syncCurrentAccessibility?.(true);
   document.dispatchEvent(new CustomEvent("bsme:sidebar-opened"));
   if (!isDesktopLayout()) closeButton?.focus();
+}
+
+
+export interface WorkspaceNavigationActions {
+  readonly onStudySelected: () => void;
+  readonly onCurriculumSelected: () => void;
+}
+
+/** Activates one learner-facing workspace panel and hides the others. */
+export function setActivePanel(id: string): void {
+  document.querySelectorAll<HTMLElement>("main > .panel-view")
+    .forEach(view => view.classList.remove("active"));
+  document.getElementById(id)?.classList.add("active");
+}
+
+/** Keeps selected navigation styling and its accessible current-page state aligned. */
+export function setSidebarNavSelection(name: string): void {
+  document.querySelectorAll<HTMLElement>("[data-sidebar-nav]").forEach(link => {
+    const selected = link.dataset.sidebarNav === name;
+    link.classList.toggle("is-selected", selected);
+    if (selected) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  });
+}
+
+/** Connects workspace navigation to application-owned study and curriculum actions. */
+export function initWorkspaceNavigation(actions: WorkspaceNavigationActions): void {
+  document.querySelector<HTMLElement>('[data-sidebar-nav="study"]')
+    ?.addEventListener("click", event => {
+      event.preventDefault();
+      setSidebarNavSelection("study");
+      actions.onStudySelected();
+    });
+
+  document.querySelector<HTMLElement>('[data-sidebar-nav="curriculum"]')
+    ?.addEventListener("click", event => {
+      event.preventDefault();
+      if (!isDesktopLayout()) document.getElementById("btn-close-sidebar")?.click();
+      actions.onCurriculumSelected();
+    });
+
+  document.querySelector<HTMLElement>('[data-sidebar-nav="topics"]')
+    ?.addEventListener("click", () => setSidebarNavSelection("topics"));
+  document.querySelector<HTMLElement>('[data-sidebar-nav="data"]')
+    ?.addEventListener("click", () => setSidebarNavSelection("data"));
 }
