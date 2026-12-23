@@ -146,6 +146,7 @@ jobs:
         name: Validate generated write set
         env:
           EXPECTED_OUTPUT_PATHS_JSON: ${{ steps.request.outputs.output_paths_json }}
+          SOURCE_PATHS_JSON: ${{ steps.request.outputs.source_paths_json }}
           SOURCE_DERIVED: ${{ steps.request.outputs.source_derived }}
           EXPECTED_HEAD_SHA: ${{ steps.request.outputs.expected_head_sha }}
           TRUSTED_VALIDATOR_PATH: ${{ runner.temp }}/validate-generated-output-request.cjs
@@ -161,8 +162,13 @@ jobs:
           const status = execFileSync("git", ["status", "--porcelain=v1", "--untracked-files=all", "-z"], { encoding: "utf8" });
           const changed = validator.parseGitStatusPaths(status);
           const expected = JSON.parse(process.env.EXPECTED_OUTPUT_PATHS_JSON);
+          const sourceDerived = process.env.SOURCE_DERIVED === "true";
+          const requiredOutputPaths = sourceDerived
+            ? JSON.parse(process.env.SOURCE_PATHS_JSON || "[]").map(source => source.slice(0, -3) + "js")
+            : expected;
           const validated = validator.validateGeneratedWriteSet(changed, expected, {
-            sourceDerived: process.env.SOURCE_DERIVED === "true",
+            sourceDerived,
+            requiredOutputPaths,
             root: process.cwd()
           });
           fs.mkdirSync("tmp", { recursive: true });

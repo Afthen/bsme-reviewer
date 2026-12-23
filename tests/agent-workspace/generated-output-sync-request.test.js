@@ -197,8 +197,14 @@ test("generated write-set validation is idempotent and rejects unrelated or miss
       root
     }), /No generated JavaScript outputs changed/);
     fs.rmSync(path.join(root, "src/core/b.js"));
+    assert.deepEqual(validator.validateGeneratedWriteSet([], ["src/core/a.js", "src/core/b.js"], {
+      sourceDerived: true,
+      requiredOutputPaths: ["src/core/a.js"],
+      root
+    }), []);
     assert.throws(() => validator.validateGeneratedWriteSet([], ["src/core/a.js", "src/core/b.js"], {
       sourceDerived: true,
+      requiredOutputPaths: ["src/core/a.js", "src/core/b.js"],
       root
     }), /Expected compiler output is missing/);
     fs.writeFileSync(path.join(root, "src/core/b.js"), "export const b = 2;\n");

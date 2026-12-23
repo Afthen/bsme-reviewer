@@ -262,7 +262,15 @@ function validateGeneratedWriteSet(changedPaths, outputPaths, options = {}) {
   if (unexpected.length > 0) fail("Generated diff contains paths outside the approved output set: " + unexpected.join(", "));
   const root = path.resolve(options.root || process.cwd());
   if (options.sourceDerived === true) {
-    for (const outputPath of expected) {
+    const requiredValues = options.requiredOutputPaths ?? expected;
+    if (!Array.isArray(requiredValues)) fail("Required compiler outputs must be an array.");
+    const required = requiredValues.map((value, index) =>
+      normalizeRepoPath(value, "requiredOutputPaths[" + index + "]")
+    );
+    if (new Set(required).size !== required.length) fail("Required compiler output set contains duplicate paths.");
+    const unapproved = required.filter(value => !allowed.has(value));
+    if (unapproved.length > 0) fail("Required compiler outputs are outside the approved output set: " + unapproved.join(", "));
+    for (const outputPath of required) {
       const absolute = path.resolve(root, outputPath);
       if (!absolute.startsWith(root + path.sep) || !fs.existsSync(absolute) || !fs.statSync(absolute).isFile()) {
         fail("Expected compiler output is missing or escapes the repository root: " + outputPath);
