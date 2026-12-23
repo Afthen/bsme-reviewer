@@ -709,7 +709,13 @@ async function runProblemJourney() {
   return withBrowserCase({
     name: "journey-structured-multi-step-problem-desktop",
     viewport: { width: 1365, height: 900 },
-    storageSeed,
+    storageSeed: {
+      ...storageSeed,
+      // Rankine-cycle models provide a deterministic multi-relation path, so this
+      // journey exercises the real structured-problem dispatch rather than a
+      // random one-step legacy problem from the shaft-deflection topic.
+      "bsme.selectedTopicIds": JSON.stringify(["powerplant_design_rankine_cycle"])
+    },
     seed: 32011
   }, async ({ page }) => {
     await page.evaluate(() => localStorage.setItem("bsme.studySessionSettings.v1", JSON.stringify({ questionCount: 1, testTimerSeconds: 0 })));
