@@ -16,7 +16,7 @@ class FakeElement {
     this.type = "";
   }
   replaceChildren(...children) { this.children = [...children]; }
-  append(child) { this.children.push(child); }
+  append(...children) { this.children.push(...children); }
   addEventListener(type, callback) {
     const listeners = this.listeners.get(type) ?? [];
     listeners.push(callback);

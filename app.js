@@ -121,7 +121,7 @@ const curriculumExplorerController = new CurriculumExplorerController({
   fetchCatalog: async () => {
     const response = await fetch("./src/curriculum/catalog.json");
     if (!response.ok) throw new Error("Curriculum catalog request failed (" + response.status + ").");
-    const payload: unknown = await response.json();
+    const payload = await response.json();
     if (!isCurriculumCatalog(payload)) throw new Error("Curriculum catalog has an unsupported or incomplete structure.");
     return payload;
   },
@@ -249,6 +249,28 @@ async function deleteImportedMcqSet(id) {
 
 async function openCurriculumExplorer() {
   await curriculumExplorerController.open();
+}
+
+function updateStudyLaunchMode(mode) {
+  const saved = saveStudyLaunchMode(mode);
+  if (!saved.success) {
+    console.warn("Study launch mode could not be persisted:", saved.reason);
+    return saved;
+  }
+  studyLaunchMode = saved.value;
+  renderStudyHome();
+  return saved;
+}
+
+function updateStudySessionSettings(patch) {
+  const next = { ...studySessionSettings, ...patch };
+  const saved = saveStudySessionSettings(next);
+  if (!saved.success) {
+    console.warn("Study session settings could not be persisted:", saved.reason);
+    return saved;
+  }
+  Object.assign(studySessionSettings, saved.value);
+  return saved;
 }
 
 function renderStudyHome() {
