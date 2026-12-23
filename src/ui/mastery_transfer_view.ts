@@ -28,23 +28,44 @@ function previewSummary(fileName: string, payload: MasteryImportResult): string 
       (sum, shard) => sum + Object.keys(shard.questions || {}).length,
       0
     );
-  const factorFlagCount = payload.unitConversionFlags
-    ? Object.values(payload.unitConversionFlags.flags || {}).filter(flag => flag.active).length
-    : 0;
+  const factorFlagCount = payload.version === 4
+    ? 0
+    : Object.values(payload.unitConversionFlags.flags).filter(flag => flag.active).length;
   return `${fileName} · ${formulaCount} formula mastery records · ${mcqCount} MCQ records · ${factorFlagCount} flagged conversion factors. Your current progress will be kept and merged with this file.`;
+}
+
+function isButton(element: HTMLElement | null): element is HTMLButtonElement {
+  return element?.tagName === "BUTTON";
+}
+
+function isFileInput(element: HTMLElement | null): element is HTMLInputElement {
+  return element?.tagName === "INPUT";
+}
+
+function isDialog(element: HTMLElement | null): element is HTMLDialogElement {
+  return element?.tagName === "DIALOG";
 }
 
 /** Owns portable mastery backup UI while delegating validation and merging to the mastery domain. */
 export function initMasteryTransfer(services: MasteryTransferServices): void {
-  const exportButton = document.getElementById("btn-export") as HTMLButtonElement | null;
-  const importButton = document.getElementById("btn-import") as HTMLButtonElement | null;
-  const fileInput = document.getElementById("mastery-file-input") as HTMLInputElement | null;
-  const dialog = document.getElementById("mastery-import-dialog") as HTMLDialogElement | null;
-  const summary = document.getElementById("mastery-import-summary") as HTMLElement | null;
-  const mergeButton = document.getElementById("btn-confirm-mastery-merge") as HTMLButtonElement | null;
-  const cancelButton = document.getElementById("btn-cancel-mastery-merge") as HTMLButtonElement | null;
-  const status = document.getElementById("mastery-transfer-status") as HTMLElement | null;
-  if (!exportButton || !importButton || !fileInput || !dialog || !summary || !mergeButton || !cancelButton || !status) return;
+  const exportButton = document.getElementById("btn-export");
+  const importButton = document.getElementById("btn-import");
+  const fileInput = document.getElementById("mastery-file-input");
+  const dialog = document.getElementById("mastery-import-dialog");
+  const summary = document.getElementById("mastery-import-summary");
+  const mergeButton = document.getElementById("btn-confirm-mastery-merge");
+  const cancelButton = document.getElementById("btn-cancel-mastery-merge");
+  const status = document.getElementById("mastery-transfer-status");
+  if (
+    !isButton(exportButton) ||
+    !isButton(importButton) ||
+    !isFileInput(fileInput) ||
+    !isDialog(dialog) ||
+    !summary ||
+    !isButton(mergeButton) ||
+    !isButton(cancelButton) ||
+    !status
+  ) return;
 
   let pendingPayload: string | null = null;
   const resetPendingImport = (): void => {

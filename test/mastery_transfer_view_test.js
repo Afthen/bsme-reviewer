@@ -50,7 +50,16 @@ function withMasteryTransferDom(run) {
     "mastery-import-summary", "btn-confirm-mastery-merge", "btn-cancel-mastery-merge",
     "mastery-transfer-status"
   ];
-  const elements = new Map(ids.map(id => [id, new FakeElement()]));
+  const tagNames = new Map([
+    ["btn-export", "BUTTON"], ["btn-import", "BUTTON"], ["mastery-file-input", "INPUT"],
+    ["mastery-import-dialog", "DIALOG"], ["btn-confirm-mastery-merge", "BUTTON"],
+    ["btn-cancel-mastery-merge", "BUTTON"]
+  ]);
+  const elements = new Map(ids.map(id => {
+    const element = new FakeElement();
+    element.tagName = tagNames.get(id) ?? "DIV";
+    return [id, element];
+  }));
   const anchors = [];
   const body = new FakeElement();
   globalThis.document = {
