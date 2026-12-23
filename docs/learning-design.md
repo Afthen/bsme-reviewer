@@ -195,13 +195,13 @@ A learner can execute algebra while misunderstanding the physical system, assump
 
 **LD-CON-003 — Predict before calculating.** Use prediction-before-calculation when it tests a meaningful physical expectation and does not disclose the target result.
 
-**LD-CON-004 — Reliable evaluation.** Free-form rationale should be assessed only when a reliable evaluator or independent oracle exists. Otherwise use structured choices, constrained responses, or a separately verified rubric.
+**LD-CON-004 — Deterministic response contract.** Do not request or grade free-form written rationales, essays, or arbitrary prose. Assess reasoning through structured choices, constrained numerical fields, explicit assumptions/constraints, governing-equation selection, and individually verifiable intermediate decisions. Every response field must have a deterministic grading rule and, where numerical, an independent oracle and explicit tolerance.
 
 **LD-CON-005 — Attribution boundaries.** Conceptual evidence is attributed only to the concept actually tested. It does not automatically update formula mastery, unit mastery, or MCQ mastery.
 
 **LD-CON-006 — Independent rationale.** Correctness rationales must be source-backed or independently validated. Distractors should represent plausible misconceptions, not arbitrary wrong statements.
 
-**LD-CON-007 — Separate evidence.** Conceptual outcomes remain separate from numeric and MCQ outcomes unless a validated mapping explicitly supports a relationship. Transfer tasks should ask learners to explain or predict before calculating when appropriate.
+**LD-CON-007 — Separate evidence.** Conceptual outcomes remain separate from numeric and MCQ outcomes unless a validated mapping explicitly supports a relationship. Transfer tasks may ask learners to select or record a structured prediction before calculating; do not require free-form explanation.
 
 ## 9. Cross-domain engineering knowledge and emergent connections (X)
 

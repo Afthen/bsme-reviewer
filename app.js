@@ -10,22 +10,26 @@ import {
 } from "./src/mcq/custom_store.js";
 import { getMcqManifestReviewSummary, selectBatch } from "./src/mcq/engine.js";
 import { generateProblem } from "./src/core/problem_gen.js";
-import { generateSelectedProblem } from "./src/core/problem_selection.js";
+import { createAssessmentSessionController } from "./src/ui/assessment_sessions.js";
+import { formatStudySessionTime } from "./src/core/study_session_format.js";
+import { SELECTED_TOPICS_KEY, SELECTED_MCQS_KEY, loadSelectedTopicIds, loadSelectedMcqIds } from "./src/core/selection_storage.js";
+import { getStudyProblemSessionStorageKeys, listStudyProblemSessionStorageKeys } from "./src/core/study_problem_session_storage.js";
 import {
   loadMastery, configureMasteryModel, configureMasteryPool,
   buildEquationMaterialProjection, getDecayedMastery, getMasteryDetails,
   exportMasteryJSON, importMasteryJSON, parseMasteryPayload, recordEquationSelectionAttempt, recordUnitConversionAttempt
 } from "./src/mastery/index.js";
 import { renderProblemView, PROBLEM_SESSION_CHANGED_EVENT } from "./src/ui/problem_view.js";
+import { renderStructuredAssessmentView } from "./src/ui/structured_assessment_view.js";
 import {
-  saveProblemSession, restoreProblemSession, clearProblemSession, STUDY_PROBLEM_SESSION_STORAGE_KEY
+  saveProblemSession, restoreProblemSession, clearProblemSession
 } from "./src/core/problem_session.js";
 import {
   renderMcqSets, startMcqStudyActivity, startMcqExamActivity, cancelMcqStudyActivity,
   getMcqStudySnapshot, restoreMcqStudyActivity, MCQ_STUDY_STATE_CHANGED_EVENT,
   handleMcqAnswerCommand, handleMcqSubmitCommand
 } from "./src/ui/mcq_view.js";
-import { initSidebarView, openSidebar } from "./src/ui/sidebar_view.js";
+import { initSidebarView, openSidebar, initWorkspaceNavigation, setActivePanel, setSidebarNavSelection } from "./src/ui/sidebar_view.js";
 import { MASTERY_CHANGED_EVENT } from "./src/ui/mastery_events.js";
 import {
   createStudyPlan, materializeStudyQueue, createStudySessionState, createStudySeededRandom,
@@ -54,8 +58,6 @@ import {
   initTopicMasteryTree, updateTopicMasteryTree
 } from "./src/ui/topic_mastery_tree.js";
 
-const SELECTED_TOPICS_KEY = "bsme.selectedTopicIds";
-const SELECTED_MCQS_KEY = "bsme.selectedMcqIds";
 const masteryFor = _topic => {
   const lookup = equation => getDecayedMastery(equation);
   lookup.details = equation => getMasteryDetails(equation);
@@ -107,31 +109,8 @@ function openCurriculumSelector() {
   });
 }
 
-function loadSelectedTopicIds() {
-  try {
-    const raw = localStorage.getItem(SELECTED_TOPICS_KEY);
-    if (raw === null) return [];
-    const ids = JSON.parse(raw);
-    if (Array.isArray(ids)) {
-      return ids.filter(hasTopic);
-    }
-  } catch (_) { /* fallback to empty selection */ }
-  return [];
-}
-
-function loadSelectedMcqIds() {
-  try {
-    const raw = localStorage.getItem(SELECTED_MCQS_KEY);
-    if (raw) {
-      const ids = JSON.parse(raw);
-      if (Array.isArray(ids)) return ids;
-    }
-  } catch (_) {}
-  return [];
-}
-
 let appMode = "study";
-let selectedTopicIds = loadSelectedTopicIds();
+let selectedTopicIds = loadSelectedTopicIds(localStorage, hasTopic);
 let selectedStudyActivityTypes = loadStudyActivityTypes();
 let studyLaunchMode = loadStudyLaunchMode();
 let studyMcqSettings = loadStudyMcqSettings();
@@ -165,7 +144,7 @@ export function dispatchStudyCommand(command, payload) {
   return studyCommands.dispatch(command, payload);
 }
 
-let selectedMcqIds = loadSelectedMcqIds();
+let selectedMcqIds = loadSelectedMcqIds(localStorage);
 let customMcqManifests = [];
 const liveMcqMastery = new Map();
 let currentTopic = null;
@@ -237,20 +216,6 @@ async function deleteImportedMcqSet(id) {
   }
 }
 
-function setActivePanel(id) {
-  document.querySelectorAll("main > .panel-view").forEach(view => view.classList.remove("active"));
-  document.getElementById(id)?.classList.add("active");
-}
-
-function setSidebarNavSelection(name) {
-  document.querySelectorAll("[data-sidebar-nav]").forEach(link => {
-    const selected = link.dataset.sidebarNav === name;
-    link.classList.toggle("is-selected", selected);
-    if (selected) link.setAttribute("aria-current", "page");
-    else link.removeAttribute("aria-current");
-  });
-}
-
 async function openCurriculumExplorer() {
   const root = document.getElementById("view-curriculum");
   if (!root) return;
@@ -301,31 +266,6 @@ async function openCurriculumExplorer() {
     root.append(panel);
     console.error("Could not load BSME curriculum catalog:", error);
   }
-}
-
-function initWorkspaceNavigation() {
-  const studyLink = document.querySelector('[data-sidebar-nav="study"]');
-  studyLink?.addEventListener("click", event => {
-    event.preventDefault();
-    setSidebarNavSelection("study");
-    applyAppMode();
-  });
-
-  const curriculumLink = document.querySelector('[data-sidebar-nav="curriculum"]');
-  curriculumLink?.addEventListener("click", event => {
-    event.preventDefault();
-    if (window.matchMedia && !window.matchMedia("(min-width: 769px)").matches) {
-      document.getElementById("btn-close-sidebar")?.click();
-    }
-    void openCurriculumExplorer();
-  });
-
-  document.querySelector('[data-sidebar-nav="topics"]')?.addEventListener("click", () => {
-    setSidebarNavSelection("topics");
-  });
-  document.querySelector('[data-sidebar-nav="data"]')?.addEventListener("click", () => {
-    setSidebarNavSelection("data");
-  });
 }
 
 function updateStudyActivitySelector() {
@@ -475,16 +415,6 @@ function markCurrentStudyActivityPresented(activityId) {
   return true;
 }
 
-function formatStudySessionTime(seconds) {
-  const safe = Math.max(0, Math.floor(seconds));
-  const hours = Math.floor(safe / 3600);
-  const minutes = Math.floor((safe % 3600) / 60);
-  const remainder = safe % 60;
-  return hours > 0
-    ? [hours, minutes, remainder].map(value => String(value).padStart(2, "0")).join(":")
-    : [minutes, remainder].map(value => String(value).padStart(2, "0")).join(":");
-}
-
 function stopStudySessionTimer() {
   if (studySessionTimerHandle !== null) clearInterval(studySessionTimerHandle);
   studySessionTimerHandle = null;
@@ -538,34 +468,22 @@ function expireTestStudySession() {
   renderStudySummary();
 }
 
-function studyProblemSessionStorageKey(activity) {
-  if (activity?.bundleId) return `${STUDY_PROBLEM_SESSION_STORAGE_KEY}:${activity.bundleId}`;
-  return activity?.activityId
-    ? `${STUDY_PROBLEM_SESSION_STORAGE_KEY}:${activity.activityId}`
-    : STUDY_PROBLEM_SESSION_STORAGE_KEY;
-}
-
 function clearStudyProblemSessions(session) {
-  const keys = new Set([STUDY_PROBLEM_SESSION_STORAGE_KEY]);
-  for (const activity of session?.queue || []) {
-    if (activity) keys.add(studyProblemSessionStorageKey(activity));
+  for (const key of getStudyProblemSessionStorageKeys(session?.queue)) {
+    clearProblemSession(undefined, key);
   }
-  for (const key of keys) clearProblemSession(undefined, key);
 }
 
 function clearArchivedStudyProblemSessions() {
-  const prefix = STUDY_PROBLEM_SESSION_STORAGE_KEY + ":";
-  const keys = [];
+  let storage;
   try {
-    const storage = globalThis.localStorage;
-    for (let index = 0; index < storage.length; index++) {
-      const key = storage.key(index);
-      if (key === STUDY_PROBLEM_SESSION_STORAGE_KEY || key?.startsWith(prefix)) keys.push(key);
-    }
+    storage = globalThis.localStorage;
   } catch (_) {
     return;
   }
-  for (const key of keys) clearProblemSession(undefined, key);
+  for (const key of listStudyProblemSessionStorageKeys(storage)) {
+    clearProblemSession(undefined, key);
+  }
 }
 
 function resumeStudySessionFromStorage() {
@@ -597,7 +515,8 @@ async function startStudySession({ activityTypes = [], questionQuota = studySess
     questionQuota: Math.max(1, Math.min(10000, Math.trunc(Number(questionQuota) || 1))),
     testTimerSeconds: studySessionSettings.testTimerSeconds
   };
-  const sessionId = `study-${Date.now().toString(36)}`;
+  const sessionSeed = `study-seed-${Math.floor(Math.random() * 0x100000000).toString(36)}`;
+  const sessionId = `study-${Date.now().toString(36)}-${sessionSeed.slice(-8)}`;
   try {
     const selectedBanks = launchSnapshot.activityTypes.includes("mcq")
       ? await getSelectedMcqSets(launchSnapshot.selectedMcqIds)
@@ -612,7 +531,7 @@ async function startStudySession({ activityTypes = [], questionQuota = studySess
     });
     const availableMcqCount = eligibleMcqBanks.reduce((sum, bank) => sum + bank.questions.length, 0);
     const mcqQuestions = availableMcqCount > 0
-      ? selectBatch(eligibleMcqBanks, availableMcqCount, { random: createStudySeededRandom(sessionId) })
+      ? selectBatch(eligibleMcqBanks, availableMcqCount, { random: createStudySeededRandom(sessionSeed) })
         .map(entry => ({ bankId: entry.setId, questionId: String(entry.item.id) }))
       : [];
     const plan = createStudyPlan({
@@ -626,7 +545,7 @@ async function startStudySession({ activityTypes = [], questionQuota = studySess
       mcqQuestions,
       testTimeLimitSeconds: launchSnapshot.launchMode === "test" ? launchSnapshot.testTimerSeconds : 0,
       launchMode: launchSnapshot.launchMode,
-      seed: sessionId
+      seed: sessionSeed
     });
     const queue = materializeStudyQueue(plan);
     studyState = createStudySessionState(plan, queue);
@@ -928,10 +847,28 @@ async function renderCurrentStudyActivityUnsafe() {
   if (requiresBundleSnapshot && !restoredProblem) {
     throw new Error("The linked scenario for this Study bundle could not be restored. The exercise was not regenerated.");
   }
-  currentProblem = restoredProblem?.problem || generateProblem(currentTopic, masteryFor(currentTopic), {
-    generationProfile: studyState.plan.generationProfile
-  });
-  if (!restoredProblem) {
+  const generationSeed = [
+    studyState.plan.seed,
+    activity.round,
+    activity.recipeIndex,
+    activity.topicId,
+    activity.type
+  ].join(":");
+  const structuredArtifact = !restoredProblem && activity.type === "problem"
+    ? assessmentSessionController.generateStructuredProblem([currentTopic], generationSeed, 1)
+    : null;
+  const equationProblemArtifact = !restoredProblem && activity.type === "equation-selection"
+    ? assessmentSessionController.generateProblem([currentTopic], generationSeed, 1)
+    : null;
+  const assessmentArtifact = structuredArtifact ?? equationProblemArtifact;
+  if (restoredProblem) {
+    currentProblem = restoredProblem.problem;
+  } else {
+    if (!assessmentArtifact) {
+      throw new Error("The unified assessment engine could not generate a validated problem for this Study activity.");
+    }
+    currentTopic = assessmentArtifact.topic;
+    currentProblem = assessmentArtifact.problem;
     saveProblemSession(currentTopic.id, currentProblem, undefined, problemStorageKey);
   }
   const checkpoint = checkpointStudyCommand({
@@ -1103,13 +1040,19 @@ function renderCurrentProblem() {
   if (nextButton && studyCurrentActivity?.type === "problem") {
     nextButton.dataset.studyActivityId = studyCurrentActivity.activityId;
   }
-  renderProblemView(
-    currentProblem,
-    currentProblem.solverRelations || currentTopic.solverRelations,
-    currentTopic.id,
-    currentProblem.equations || currentTopic.equations,
-    currentTopic.applicationReference || null
-  );
+  const structuredQuestion = currentProblem.assessmentQuestion;
+  const problemView = document.getElementById("view-problem");
+  if (problemView && structuredQuestion?.kind === "structured-multi-step") {
+    renderStructuredAssessmentView(problemView, structuredQuestion);
+  } else {
+    renderProblemView(
+      currentProblem,
+      currentProblem.solverRelations || currentTopic.solverRelations,
+      currentTopic.id,
+      currentProblem.equations || currentTopic.equations,
+      currentTopic.applicationReference || null
+    );
+  }
   renderTopicBadge(currentTopic);
 }
 
@@ -1139,16 +1082,37 @@ function renderMcqEmptyPrompt() {
   view.appendChild(wrap);
 }
 
+const assessmentSessionController = createAssessmentSessionController({
+  getTopics: getSelectedTopics,
+  getMastery: masteryFor(null),
+  getTopicMastery: topicMasteryDetailsFor,
+  topicManifest: TOPIC_MANIFEST,
+  getMaterialManifest: () => selectionMaterialManifest,
+  mcq: {
+    eventName: MCQ_STUDY_STATE_CHANGED_EVENT,
+    renderMcqSets,
+    startMcqStudyActivity,
+    getMcqStudySnapshot,
+    restoreMcqStudyActivity
+  }
+});
+
 async function refreshMcqMode() {
+  if (assessmentSessionController.isActive()) return;
   const sets = await getSelectedMcqSets();
   const view = document.getElementById("view-mcq");
   if (!view) return;
+  if (assessmentSessionController.restoreMcqSession(sets)) {
+    refreshMcqMasteryProjection(sets);
+    return;
+  }
   if (sets.length === 0) {
     renderMcqEmptyPrompt();
   } else {
     view.classList.remove("is-empty");
     renderMcqSets(sets);
   }
+  assessmentSessionController.mountMcqLauncher(sets);
   refreshMcqMasteryProjection(sets);
 }
 
@@ -1194,7 +1158,10 @@ document.addEventListener("DOMContentLoaded", async () => {
   loadMcqMasteryProjection();
   markAppPerformance("custom-mcq-manifests-ready");
   initSidebarView();
-  initWorkspaceNavigation();
+  initWorkspaceNavigation({
+    onStudySelected: applyAppMode,
+    onCurriculumSelected: () => { void openCurriculumExplorer(); }
+  });
   document.addEventListener("bsme:sidebar-opened", () => {
     ensureEquationManifest().catch(error => {
       console.error("Could not load equation mastery inventory:", error);
@@ -1476,14 +1443,22 @@ async function generateNewProblem() {
   }
 
   clearSelectionPrompt();
-  const selection = generateSelectedProblem(
-    pool,
-    masteryFor(null),
-    topicMasteryDetailsFor,
-    TOPIC_MANIFEST,
-    Math.random,
-    selectionMaterialManifest
-  );
+  const seed = `problem-${Date.now().toString(36)}-${Math.floor(Math.random() * 0xffffffff).toString(36)}`;
+  const artifact = assessmentSessionController.generateStructuredProblem(pool, seed, 2)
+    ?? assessmentSessionController.generateProblem(pool, seed, 2);
+  if (!artifact) {
+    console.warn("Unified assessment engine rejected all generated problem candidates.");
+    currentTopic = null;
+    currentProblem = null;
+    clearProblemSession();
+    renderSelectionPrompt();
+    return;
+  }
+  const selection = {
+    topic: artifact.topic,
+    problem: artifact.problem,
+    generationMode: artifact.generationMode
+  };
   currentTopic = selection.topic;
   currentProblem = selection.problem;
   saveProblemSession(selection.topic.id, currentProblem);

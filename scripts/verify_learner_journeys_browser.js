@@ -10,6 +10,7 @@ const storageSeed = {
 };
 
 async function chooseActivity(page, activityType) {
+  await waitForApp(page);
   const hamburger = page.locator("#btn-hamburger");
   if (await hamburger.getAttribute("aria-expanded") !== "true") await hamburger.click();
   await page.locator("#study-activity-selector .study-modes-actions button")
@@ -32,6 +33,102 @@ async function waitForApp(page) {
     null,
     { timeout: 60000 }
   );
+}
+
+async function runMeslReferenceJourney() {
+  return withBrowserCase({
+    name: "journey-mesl-reference-provenance",
+    viewport: { width: 1365, height: 900 },
+    storageSeed,
+    seed: 32023
+  }, async ({ page }) => {
+    await waitForApp(page);
+    await page.locator('[data-sidebar-nav="curriculum"]').click();
+    const section = page.locator("#view-curriculum #curriculum-mesl-scope");
+    await section.waitFor({ state: "visible", timeout: 30000 });
+    const graphSection = page.locator("#view-curriculum #curriculum-knowledge-graph");
+    await graphSection.waitFor({ state: "visible", timeout: 30000 });
+    const graphPrecedesCurriculum = await page.evaluate(() => {
+      const graph = document.querySelector("#view-curriculum #curriculum-knowledge-graph");
+      const curriculum = document.querySelector("#view-curriculum #curriculum-mesl-scope");
+      return Boolean(graph && curriculum && (graph.compareDocumentPosition(curriculum) & Node.DOCUMENT_POSITION_FOLLOWING));
+    });
+    assert.equal(graphPrecedesCurriculum, true, "knowledge discovery must precede catalogue and curriculum detail");
+    // Study references live inside collapsed module details. Expand the learner-visible
+    // sections before asserting that their links are present and safely configured.
+    for (const summary of await section.locator("details > summary").all()) {
+      await summary.click();
+    }
+    const links = section.locator("a.curriculum-reference-link");
+    await links.first().waitFor({ state: "visible", timeout: 30000 });
+    const linkData = await links.evaluateAll(anchors => anchors.map(anchor => ({
+      href: anchor.href,
+      target: anchor.target,
+      rel: anchor.rel,
+      title: anchor.textContent?.trim() ?? ""
+    })));
+    assert.ok(linkData.length >= 20, "MESL modules must expose their mapped study references");
+    assert.ok(linkData.every(link => link.href.startsWith("https://") &&
+      link.target === "_blank" && link.rel.includes("noopener") && link.title.length > 0),
+    "external study links must be HTTPS and opened safely");
+    assert.ok(linkData.some(link => link.href.includes("openstax.org")));
+    assert.ok(linkData.some(link => link.href.includes("ocw.mit.edu")));
+    assert.ok(linkData.some(link => link.href.includes("gutenberg.org")));
+    const geometryNote = await page.locator(
+      '[data-curriculum-id="plane-solid-geometry"] .curriculum-scope-note'
+    ).innerText();
+    assert.match(geometryNote, /solid-geometry reference remains unassigned/i);
+
+    const graphLoaderPath = "/src/curriculum/knowledge_graph.js";
+    const graphLoaderLoadedBefore = await page.evaluate(path =>
+      performance.getEntriesByType("resource").some(entry =>
+        new URL(entry.name, location.href).pathname.endsWith(path)
+      ), graphLoaderPath);
+    assert.equal(graphLoaderLoadedBefore, false, "the graph loader must not be fetched during initial app loading");
+    await graphSection.locator(".curriculum-knowledge-graph-load").click();
+    await page.waitForFunction(() =>
+      document.querySelector("#curriculum-knowledge-graph > .curriculum-knowledge-graph-status")
+        ?.textContent?.includes("Knowledge graph loaded from"),
+    null, { timeout: 120000 });
+    const graphLoaderLoadedAfter = await page.evaluate(path =>
+      performance.getEntriesByType("resource").some(entry =>
+        new URL(entry.name, location.href).pathname.endsWith(path)
+      ), graphLoaderPath);
+    assert.equal(graphLoaderLoadedAfter, true, "the graph loader must be fetched only after the user requests discovery");
+    const graphTabs = graphSection.locator(".curriculum-knowledge-graph-controls button");
+    await graphTabs.first().waitFor({ state: "visible", timeout: 30000 });
+    const graphResolutions = (await graphTabs.allTextContents()).map(label => label.trim());
+    assert.deepEqual(graphResolutions, ["Quantities", "Relations", "Concepts", "Models", "Topics", "Subjects"]);
+
+    const conceptTab = graphSection.locator('[data-knowledge-graph-resolution="concept"]');
+    await conceptTab.click();
+    assert.equal(await conceptTab.getAttribute("aria-pressed"), "true");
+    const graphSearch = graphSection.locator("#curriculum-knowledge-graph-search");
+    await graphSearch.fill("mathematics.real-scalar");
+    await page.waitForFunction(() => [
+      ...document.querySelectorAll("#curriculum-knowledge-graph .curriculum-knowledge-graph-column:first-child li")
+    ].some(item => /mathematics\.real-scalar/i.test(item.textContent ?? "")), null, { timeout: 15000 });
+    const relationTab = graphSection.locator('[data-knowledge-graph-resolution="relation"]');
+    await relationTab.click();
+    assert.equal(await relationTab.getAttribute("aria-pressed"), "true");
+    await graphSearch.fill("mass");
+    await page.waitForFunction(() => [
+      ...document.querySelectorAll("#curriculum-knowledge-graph .curriculum-knowledge-graph-column:first-child li")
+    ].some(item => /mass/i.test(item.textContent ?? "")), null, { timeout: 15000 });
+    const graphSummary = await graphSection.locator(".curriculum-knowledge-graph-summary").innerText();
+    const filteredNodeCount = await graphSection.locator(".curriculum-knowledge-graph-column").first().locator("li").count();
+    assert.match(graphSummary, /nodes.*edges.*correspondence candidates/i);
+    assert.ok(filteredNodeCount > 0, "the graph search must return matching quantity nodes");
+
+    return {
+      referenceLinkCount: linkData.length,
+      publishers: [...new Set(linkData.map(link => new URL(link.href).hostname))],
+      geometryCoverage: "partial",
+      graphResolutions,
+      graphSummary,
+      filteredNodeCount
+    };
+  });
 }
 
 async function runProductionStudyDispatcherJourney() {
@@ -472,11 +569,153 @@ async function runEarlyEndJourney() {
   });
 }
 
+
+async function runStructuredDecisionSubmissionJourney() {
+  return withBrowserCase({
+    name: "journey-structured-decision-correct-partial-invalid-and-reload",
+    viewport: { width: 390, height: 844 },
+    storageSeed,
+    seed: 32024
+  }, async ({ page }) => {
+    await waitForApp(page);
+    await chooseActivity(page, "problem");
+    await page.locator("#view-problem .solution-section").waitFor({ state: "visible", timeout: 60000 });
+    const provenance = [{
+      modelId: "browser-selection-fixture",
+      sourceEntityId: "relation:axial-stress",
+      sourceField: "equation",
+      evidenceKind: "authored"
+    }];
+    const fixture = {
+      id: "browser-structured-selection-fixture",
+      kind: "structured-multi-step",
+      response: { kind: "structured", fields: [
+        { id: "length", label: "Axial length", response: {
+          kind: "numeric", targetQuantityId: "length", expectedValue: 2,
+          unit: "m", absoluteTolerance: 0.01, relativeTolerance: 0
+        } },
+        { id: "equation", label: "Governing equation", response: {
+          kind: "selection", purpose: "governing-equation",
+          options: [
+            { id: "axial", label: "Average axial stress", evidenceId: "relation:axial-stress", provenance },
+            { id: "torsion", label: "Circular-shaft torsion", evidenceId: "relation:torsion", provenance }
+          ],
+          correctOptionId: "axial"
+        } }
+      ] },
+      prompt: { stem: "Select the governing relation and enter the independently verified length.", context: [],
+        instructions: ["Choose the relation supported by the premise.", "Enter the length with a compatible unit."],
+        targetQuantityIds: ["length"] },
+      premise: { assumptions: ["The member is prismatic and linearly elastic."] }
+    };
+    const mount = () => page.evaluate(async question => {
+      const { renderStructuredAssessmentView } = await import(new URL("/src/ui/structured_assessment_view.js", location.origin).href);
+      const root = document.querySelector("#view-problem");
+      if (!(root instanceof HTMLElement)) throw new Error("Problem view root is missing.");
+      renderStructuredAssessmentView(root, question);
+    }, fixture);
+    const submit = async () => page.locator("#p-solution-flow .structured-assessment-submit").click();
+    const latest = () => page.evaluate(() => {
+      const attempts = JSON.parse(localStorage.getItem("bsme.assessmentEvidence.v1") || "[]");
+      return attempts.filter(item => item.questionId === "browser-structured-selection-fixture").at(-1);
+    });
+    await mount();
+    const value = page.locator("#assessment-length");
+    const unit = page.locator("#p-solution-flow .structured-assessment-unit");
+    const choice = page.locator("#assessment-equation");
+
+    await value.fill("2.01");
+    await unit.fill("m");
+    await choice.selectOption("axial");
+    await submit();
+    let evidence = await latest();
+    assert.equal(evidence.evaluation.status, "correct", "inclusive absolute-tolerance boundary must be accepted");
+    assert.equal(evidence.evaluation.score, 1);
+    assert.ok((await page.locator(".structured-assessment-summary").innerText()).includes("All steps correct"));
+    assert.deepEqual(evidence.evaluation.fieldResults.map(field => field.status), ["correct", "correct"]);
+
+    await value.fill("200");
+    await unit.fill("cm");
+    await submit();
+    evidence = await latest();
+    assert.equal(evidence.evaluation.status, "correct", "unit conversion must normalize centimetres to metres");
+
+    await value.fill("3");
+    await unit.fill("m");
+    await submit();
+    evidence = await latest();
+    assert.equal(evidence.evaluation.status, "incorrect");
+    assert.equal(evidence.evaluation.score, 0.5, "one correct selection plus one incorrect quantity must earn deterministic partial credit");
+    assert.deepEqual(evidence.evaluation.fieldResults.map(field => field.status), ["incorrect", "correct"]);
+    assert.equal(await page.locator(".structured-assessment-result[data-status='incorrect']").count(), 1);
+    assert.equal(await page.locator(".structured-assessment-result[data-status='correct']").count(), 1);
+    assert.match(await page.locator(".structured-assessment-result").first().innerText(), /Recheck the derivation/,
+      "incorrect numeric fields must expose field-specific feedback");
+
+    await value.fill("");
+    await unit.fill("m");
+    await submit();
+    evidence = await latest();
+    assert.equal(evidence.evaluation.status, "invalid", "missing numeric response must remain invalid");
+    assert.equal(evidence.evaluation.fieldResults[0].status, "invalid");
+    assert.equal(evidence.evaluation.fieldResults[1].status, "correct");
+
+    await value.fill("2");
+    await unit.fill("kg");
+    await submit();
+    evidence = await latest();
+    assert.equal(evidence.evaluation.status, "invalid", "dimensionally mismatched units must be rejected");
+
+    const mismatch = await page.evaluate(async question => {
+      const { evaluateAssessmentResponse } = await import(new URL("/src/core/assessment_validation.js", location.origin).href);
+      return evaluateAssessmentResponse(question, {
+        kind: "structured",
+        fields: {
+          length: { kind: "numeric", value: 2, unit: "m" },
+          equation: { kind: "numeric", value: 1, unit: "m" }
+        }
+      });
+    }, fixture);
+    assert.equal(mismatch.status, "invalid", "a numeric payload cannot satisfy a selection field");
+
+    await value.fill("2");
+    await unit.fill("m");
+    await choice.selectOption("");
+    await submit();
+    evidence = await latest();
+    assert.equal(evidence.evaluation.status, "invalid", "a missing governing-equation selection must be rejected");
+    assert.equal(evidence.evaluation.fieldResults[0].status, "correct");
+    assert.equal(evidence.evaluation.fieldResults[1].status, "invalid");
+    assert.match(evidence.evaluation.fieldResults[1].feedback, /Select one of the available options/);
+
+    await page.reload({ waitUntil: "load", timeout: 60000 });
+    await waitForApp(page);
+    await chooseActivity(page, "problem");
+    await page.locator("#view-problem .solution-section").waitFor({ state: "visible", timeout: 60000 });
+    await mount();
+    assert.equal(await page.locator("#assessment-length").inputValue(), "2");
+    assert.equal(await unit.inputValue(), "kg");
+    assert.equal(await choice.inputValue(), "axial");
+    const restored = await latest();
+    assert.equal(restored.evaluation.status, "invalid");
+    assert.equal(restored.evaluation.feedback, evidence.evaluation.feedback);
+    const attempts = await page.evaluate(() => JSON.parse(localStorage.getItem("bsme.assessmentEvidence.v1") || "[]")
+      .filter(item => item.questionId === "browser-structured-selection-fixture").length);
+    assert.equal(attempts, 6);
+    return { correctBoundary: true, unitConversion: true, partialCredit: 0.5, invalidCases: 3, mismatch: mismatch.status, restored: restored.evaluation.status, attempts };
+  });
+}
+
 async function runProblemJourney() {
   return withBrowserCase({
-    name: "journey-generated-problem-desktop",
+    name: "journey-structured-multi-step-problem-desktop",
     viewport: { width: 1365, height: 900 },
-    storageSeed,
+    storageSeed: {
+      ...storageSeed,
+      // The open feedwater-heater topic is covered by a runtime integration test
+      // that proves structured multi-step generation and independent replay.
+      "bsme.selectedTopicIds": JSON.stringify(["powerplant_design_open_feedwater_heater"])
+    },
     seed: 32011
   }, async ({ page }) => {
     await page.evaluate(() => localStorage.setItem("bsme.studySessionSettings.v1", JSON.stringify({ questionCount: 1, testTimerSeconds: 0 })));
@@ -484,32 +723,53 @@ async function runProblemJourney() {
     await waitForApp(page);
     await chooseActivity(page, "problem");
     await page.locator("#view-problem #p-title").waitFor({ state: "visible", timeout: 60000 });
+    await page.locator("#p-solution-flow .structured-assessment-form").waitFor({ state: "visible", timeout: 60000 });
+    await page.locator("#p-statement .statement-paragraph").first().waitFor({ state: "visible", timeout: 10000 });
+    const statementMarkup = await page.locator("#p-statement").innerHTML();
+    assert.match(statementMarkup, /class="statement-paragraph"/, "structured problem statements must preserve semantic paragraph markup");
+    assert.doesNotMatch(statementMarkup, /&lt;(?:p|span)\\b/i, "generated statement markup must not be displayed as escaped source text");
     const title = (await page.locator("#p-title").innerText()).trim();
-    assert.ok(title.length > 0, "a generated problem title must be visible");
+    const fields = page.locator("#p-solution-flow .structured-assessment-field");
+    const fieldCount = await fields.count();
+    const numericInputs = page.locator("#p-solution-flow .structured-assessment-field input[type=number]");
+    const selectionControls = page.locator("#p-solution-flow .structured-assessment-selection");
+    const numericCount = await numericInputs.count();
+    const selectionCount = await selectionControls.count();
+    assert.ok(title.length > 0);
+    assert.ok(numericCount >= 2, "a structured problem must expose at least two separately graded quantities");
+    assert.ok(selectionCount <= 1, "the equation decision is a bounded, single-select structured field");
+    for (let index = 0; index < numericCount; index++) await numericInputs.nth(index).fill("1e100");
+    let selectedOption = null;
+    if (selectionCount === 1) {
+      const options = selectionControls.locator("option");
+      selectedOption = await options.nth(1).getAttribute("value");
+      assert.ok(selectedOption, "a bounded equation-selection field must expose a selectable option");
+      await selectionControls.selectOption(selectedOption);
+    }
+    await page.locator("#p-solution-flow .structured-assessment-submit").click();
+    await page.locator("#p-solution-flow .structured-assessment-summary").waitFor({ state: "visible", timeout: 30000 });
+    const evidence = await page.evaluate(() => {
+      const attempts = JSON.parse(localStorage.getItem("bsme.assessmentEvidence.v1") || "[]");
+      return attempts.at(-1);
+    });
+    assert.equal(evidence?.evaluation?.status, "incorrect");
+    assert.ok(evidence?.evaluation?.score >= 0 && evidence?.evaluation?.score < 1);
+    assert.equal(evidence?.evaluation?.fieldResults?.length, fieldCount);
+    assert.ok(evidence?.questionId);
 
-    const answer = page.locator("#p-solution-flow .step-ans-input").first();
-    await answer.waitFor({ state: "visible", timeout: 30000 });
-    await answer.fill("1e100");
-    await answer.press("Enter");
-    await page.waitForFunction(() => {
-      const input = document.querySelector("#p-solution-flow .step-ans-input");
-      return input?.classList.contains("state-wrong") ||
-        input?.classList.contains("state-partial");
-    }, null, { timeout: 30000 });
-    const feedbackState = await answer.evaluate(input => ({
-      wrong: input.classList.contains("state-wrong"),
-      partial: input.classList.contains("state-partial"),
-      value: input.value
-    }));
-    assert.equal(feedbackState.value, "1e100");
-    assert.ok(feedbackState.wrong || feedbackState.partial, "an invalid numerical answer must receive visible assessment");
-
-    await page.getByRole("button", { name: "Skip", exact: true }).click();
-    await page.locator("#view-study.study-summary h1").waitFor({ state: "visible", timeout: 30000 });
-    const summary = (await page.locator("#view-study.study-summary").innerText()).trim();
-    assert.match(summary, /Study session complete/);
-    assert.match(summary, /1 skipped/);
-    return { title, feedbackState, progression: "skipped activity and reached summary" };
+    await page.reload({ waitUntil: "load", timeout: 60000 });
+    await waitForApp(page);
+    await page.locator("#p-solution-flow .structured-assessment-form").waitFor({ state: "visible", timeout: 60000 });
+    const restored = await numericInputs.evaluateAll(inputs => inputs.map(input => input.value));
+    assert.deepEqual(restored, Array.from({ length: numericCount }, () => "1e100"));
+    if (selectionCount === 1) assert.equal(await selectionControls.inputValue(), selectedOption);
+    const restoredEvidence = await page.evaluate(() => {
+      const attempts = JSON.parse(localStorage.getItem("bsme.assessmentEvidence.v1") || "[]");
+      return attempts.at(-1);
+    });
+    assert.equal(restoredEvidence?.questionId, evidence.questionId);
+    assert.equal(restoredEvidence?.evaluation?.score, evidence.evaluation.score);
+    return { title, fieldCount, numericCount, selectionCount, evidence: evidence.evaluation, restored };
   });
 }
 
@@ -544,73 +804,235 @@ async function readDisplayedQuantity(page, variable) {
   return result;
 }
 
+function extractDisplayedUnit(unitText) {
+  const fraction = unitText.match(/\\(?:frac|tfrac|dfrac)\{(\\(?:text|mathrm)\{[^}]+\}(?:[_^]\{[^}]+\})?)\}\{(\\(?:text|mathrm)\{[^}]+\}(?:[_^]\{[^}]+\})?)\}/i);
+  if (fraction) return fraction[1] + "/" + fraction[2];
+  const tex = unitText.match(/\\(?:text|mathrm)\{[^}]+\}(?:[_^]\{[^}]+\})?(?:\s*(?:\/|\\cdot|\\,)\s*\\(?:text|mathrm)\{[^}]+\}(?:[_^]\{[^}]+\})?)*/i);
+  return tex?.[0] || unitText;
+}
+
+function normalizeDisplayedUnit(unit) {
+  return String(unit || "")
+    .replace(/\\(?:text|mathrm|operatorname)\{([^{}]*)\}/gi, "$1")
+    .replace(/\\(?:cdot|times)/gi, "*")
+    .replace(/\\[,;!]/g, "")
+    .replace(/\\(?:left|right)/g, "")
+    .replace(/[\u2000-\u200f\u202f\u2060]/g, "")
+    .replace(/[{}\\]/g, "")
+    .replace(/[_^]/g, "")
+    .replace(/⁴/g, "4")
+    .replace(/²/g, "2")
+    .replace(/\s/g, "")
+    .toLowerCase();
+}
+
 function lengthToMillimetres(quantity) {
-  const unit = quantity.unit.replace(/\s/g, "").toLowerCase();
+  const unit = normalizeDisplayedUnit(quantity.unit);
   const factors = { mm: 1, cm: 10, m: 1000, in: 25.4, ft: 304.8, ftm: 1828.8, yd: 914.4, mi: 1609344, nmi: 1852000, ftus: 304.8006096012192 };
-  assert.ok(Object.hasOwn(factors, unit), `Independent oracle does not support displayed length unit [${quantity.unit}]`);
+  assert.ok(Object.hasOwn(factors, unit), "Independent oracle does not support displayed length unit [" + quantity.unit + "]");
   return quantity.value * factors[unit];
 }
 
+function lengthFromMillimetres(value, unit) {
+  const normalized = normalizeDisplayedUnit(unit);
+  const factors = { mm: 1, cm: 10, m: 1000, in: 25.4, ft: 304.8, yd: 914.4, ftus: 304.8006096012192 };
+  assert.ok(Object.hasOwn(factors, normalized), "Independent oracle does not support response length unit [" + unit + "]");
+  return value / factors[normalized];
+}
+
 function forceToNewtons(quantity) {
-  const unit = quantity.unit.replace(/\s/g, "").replaceAll("·", "*").replaceAll("⋅", "*").replaceAll("²", "2").toLowerCase();
+  const unit = normalizeDisplayedUnit(quantity.unit);
   if (unit === "n") return quantity.value;
   if (unit === "kn") return quantity.value * 1000;
   if (unit === "lbf" || unit === "lb_f") return quantity.value * 4.4482216152605;
+  if (unit === "klbf" || unit === "klb_f") return quantity.value * 4448.2216152605;
   if (unit === "kgf" || unit === "kg_f") return quantity.value * 9.80665;
-  if (unit.includes("kg") && unit.includes("m") && unit.includes("s2")) return quantity.value;
-  assert.fail(`Independent oracle does not support displayed force unit [${quantity.unit}]`);
+  assert.fail("Independent oracle does not support displayed force unit [" + quantity.unit + "]");
+}
+
+function forceFromNewtons(value, unit) {
+  const normalized = normalizeDisplayedUnit(unit);
+  if (normalized === "n") return value;
+  if (normalized === "kn") return value / 1000;
+  if (normalized === "lbf") return value / 4.4482216152605;
+  if (normalized === "klbf") return value / 4448.2216152605;
+  if (normalized === "kgf") return value / 9.80665;
+  assert.fail("Independent oracle does not support response force unit [" + unit + "]");
 }
 
 function modulusToMPa(quantity) {
-  const unit = quantity.unit.replace(/\s/g, "").replaceAll("²", "2").replaceAll("_", "").toLowerCase();
+  const unit = normalizeDisplayedUnit(quantity.unit);
   if (unit === "mpa") return quantity.value;
   if (unit === "gpa") return quantity.value * 1000;
   if (unit === "pa") return quantity.value / 1e6;
-  if (unit === "ksi" || (unit.includes("klbf") && unit.includes("in2")) || unit.includes("klbfin2")) {
+  if (unit === "ksi" || (unit.includes("klbf") && unit.includes("in2"))) {
     return quantity.value * 6.894757293168;
   }
-  assert.fail(`Independent oracle does not support displayed modulus unit [${quantity.unit}]`);
+  assert.fail("Independent oracle does not support displayed modulus unit [" + quantity.unit + "]");
+}
+
+function inertiaToMillimetres4(quantity) {
+  const unit = normalizeDisplayedUnit(quantity.unit);
+  if (unit === "mm4") return quantity.value;
+  if (unit === "cm4") return quantity.value * 1e4;
+  if (unit === "m4") return quantity.value * 1e12;
+  if (unit === "in4") return quantity.value * 25.4 ** 4;
+  assert.fail("Independent oracle does not support displayed inertia unit [" + quantity.unit + "]");
+}
+
+function inertiaFromMillimetres4(value, unit) {
+  const normalized = normalizeDisplayedUnit(unit);
+  if (normalized === "mm4") return value;
+  if (normalized === "cm4") return value / 1e4;
+  if (normalized === "m4") return value / 1e12;
+  if (normalized === "in4") return value / (25.4 ** 4);
+  assert.fail("Independent oracle does not support response inertia unit [" + unit + "]");
+}
+
+function angleToRadians(quantity) {
+  const unit = normalizeDisplayedUnit(quantity.unit);
+  if (unit === "rad") return quantity.value;
+  if (unit === "mrad") return quantity.value / 1000;
+  if (unit === "deg" || unit === "degree" || unit === "degrees") return quantity.value * Math.PI / 180;
+  assert.fail("Independent shaft oracle does not support angle unit [" + quantity.unit + "]");
+}
+
+function valueInResponseUnit(target, value, unit) {
+  if (["L", "a", "b", "d", "d_rig", "d_str", "delta_v", "delta_h", "delta"].includes(target)) {
+    return lengthFromMillimetres(value, unit);
+  }
+  if (target === "F") return forceFromNewtons(value, unit);
+  if (["I", "I_x", "I_rig", "I_slope"].includes(target)) return inertiaFromMillimetres4(value, unit);
+  if (target === "theta_A" || target === "theta_B") {
+    return normalizeDisplayedUnit(unit) === "deg" ? value * 180 / Math.PI : value;
+  }
+  if (target === "M") {
+    const normalized = normalizeDisplayedUnit(unit);
+    if (normalized === "n*mm" || normalized === "nmm") return value;
+    if (normalized === "n*m" || normalized === "nm") return value / 1000;
+    if (normalized === "kn*m" || normalized === "knm") return value / 1e6;
+    if (normalized === "lbf*in" || normalized === "lbfin") return value / (4.4482216152605 * 25.4);
+    if (normalized === "klbf*in" || normalized === "klbfin") return value / (4448.2216152605 * 25.4);
+  }
+  assert.fail("Independent shaft oracle does not support target " + target + " in response unit [" + unit + "]");
 }
 
 async function readDisplayedQuantityIfPresent(page, variable) {
   const locator = page.locator(`#p-statement .interactive-var[data-var="${variable}"]`);
   if (await locator.count() === 0) return null;
-  const token = locator.first().evaluate((element, variable) => {
+  const displayed = await locator.first().evaluate((element, variable) => {
     const wrapper = element.closest(".math-token");
-    const text = wrapper?.textContent || "";
+    const semanticWrapper = wrapper?.cloneNode(true);
+    for (const katex of semanticWrapper?.querySelectorAll(".katex") || []) {
+      const annotation = katex.querySelector('annotation[encoding="application/x-tex"]');
+      const math = katex.querySelector(".katex-mathml math");
+      if (annotation || math) {
+        katex.replaceWith(document.createTextNode(annotation?.textContent || math?.textContent || ""));
+      }
+    }
+    const text = (semanticWrapper?.textContent || wrapper?.textContent || "").replaceAll("{,}", ",").replace(/\\,/g, " ");
     const match = text.match(/=\s*([+-]?[0-9][0-9,]*(?:\.[0-9]+)?(?:e[+-]?[0-9]+)?)\s*(.*)$/i);
-    const unit = wrapper?.querySelector(`.interactive-unit[data-var="${variable}"]`)?.textContent || "";
-    return match ? { value: Number(match[1].replaceAll(",", "")), unit: unit || match[2] } : null;
+    const unitElement = wrapper?.querySelector(`.interactive-unit[data-var="${variable}"]`);
+    const unitText = unitElement?.querySelector('annotation[encoding="application/x-tex"]')?.textContent ||
+      unitElement?.textContent || "";
+    return match ? {
+      value: Number(match[1].replaceAll(",", "")),
+      unitText,
+      source: semanticWrapper ? "katex-mathml" : "rendered-text"
+    } : null;
   }, variable);
-  return token;
+  return displayed
+    ? { value: displayed.value, unit: extractDisplayedUnit(displayed.unitText) }
+    : null;
 }
 
 async function shaftRigidityOracleFromVisibleGivens(page, target) {
-  // Read only learner-visible givens and calculate only the independent
-  // quantity required by the current target. Endpoint mastery can legitimately
-  // change which reachable shaft variable is selected first.
-  const [E_display, Fv_display, Fh_display, L_display, a_display, b_display, d_display] = await Promise.all([
+  // Independent calculations use only learner-visible givens and canonical
+  // beam/shaft relations, never the generated answer values.
+  const [E_plain, E_y, Fv_display, Fh_display, L_display, a_display, b_display, d_display, I_plain, I_x, deltaAllow_display, thetaAllow_display, thetaB_display] = await Promise.all([
     readDisplayedQuantityIfPresent(page, "E"),
+    readDisplayedQuantityIfPresent(page, "E_y"),
     readDisplayedQuantityIfPresent(page, "F_v"),
     readDisplayedQuantityIfPresent(page, "F_h"),
     readDisplayedQuantityIfPresent(page, "L"),
     readDisplayedQuantityIfPresent(page, "a"),
     readDisplayedQuantityIfPresent(page, "b"),
-    readDisplayedQuantityIfPresent(page, "d")
+    readDisplayedQuantityIfPresent(page, "d"),
+    readDisplayedQuantityIfPresent(page, "I"),
+    readDisplayedQuantityIfPresent(page, "I_x"),
+    readDisplayedQuantityIfPresent(page, "delta_allow"),
+    readDisplayedQuantityIfPresent(page, "theta_allow"),
+    readDisplayedQuantityIfPresent(page, "theta_B")
   ]);
+  const E_display = E_plain ?? E_y;
+  const I_display = I_plain ?? I_x;
   const requireQuantity = (quantity, variable) => {
     assert.ok(quantity && Number.isFinite(quantity.value) && quantity.unit,
       "Independent shaft oracle requires visible given " + variable);
     return quantity;
   };
-  if (target === "F") {
-    const F_v = forceToNewtons(requireQuantity(Fv_display, "F_v"));
-    const F_h = forceToNewtons(requireQuantity(Fh_display, "F_h"));
-    return { F: Math.hypot(F_v, F_h) };
+  const F_v = Fv_display ? forceToNewtons(Fv_display) : null;
+  const F_h = Fh_display ? forceToNewtons(Fh_display) : null;
+  const F = F_v !== null && F_h !== null ? Math.hypot(F_v, F_h) : null;
+
+  const L_for_inertia = L_display ? lengthToMillimetres(L_display) : null;
+  const b_for_inertia = b_display ? lengthToMillimetres(b_display) : null;
+  const a_for_inertia = a_display ? lengthToMillimetres(a_display)
+    : L_for_inertia !== null && b_for_inertia !== null ? L_for_inertia - b_for_inertia : null;
+  const thetaB_rad = thetaB_display
+    ? angleToRadians(thetaB_display)
+    : null;
+  const I_from_bearing_slope = thetaB_rad !== null && F !== null && E_display && L_for_inertia !== null &&
+      a_for_inertia !== null && b_for_inertia !== null
+    ? F * a_for_inertia * b_for_inertia * (L_for_inertia + a_for_inertia) /
+      (6 * modulusToMPa(E_display) * L_for_inertia * thetaB_rad)
+    : null;
+  const I = I_display
+    ? inertiaToMillimetres4(I_display)
+    : d_display
+      ? Math.PI * lengthToMillimetres(d_display) ** 4 / 64
+      : I_from_bearing_slope;
+  if (target === "I" || target === "I_x") {
+    assert.ok(Number.isFinite(I),
+      "Independent shaft oracle requires visible I or d; target=" + target +
+      "; visible=" + JSON.stringify(await page.locator("#p-statement .interactive-var").evaluateAll(nodes =>
+        nodes.map(node => ({
+          variable: node.getAttribute("data-var"),
+          text: node.closest(".math-token")?.textContent?.trim() || node.textContent?.trim()
+        }))
+      )));
+    return { I, I_x: I };
   }
-  if (target === "I") {
-    const d = lengthToMillimetres(requireQuantity(d_display, "d"));
-    return { I: Math.PI * d ** 4 / 64 };
+  if (target === "d") {
+    assert.ok(Number.isFinite(I), "Independent shaft oracle requires visible I");
+    return { d: (64 * I / Math.PI) ** 0.25 };
+  }
+  if (target === "I_rig" || target === "d_rig") {
+    assert.ok(Number.isFinite(F) && Number.isFinite(E_display?.value) &&
+      Number.isFinite(deltaAllow_display?.value) && L_display && a_display && b_display,
+      "Independent rigidity-sizing oracle requires visible resultant loads, E, allowable deflection, and bearing spans");
+    const E = modulusToMPa(E_display);
+    const L = lengthToMillimetres(L_display);
+    const a = lengthToMillimetres(a_display);
+    const b = lengthToMillimetres(b_display);
+    const deltaAllow = lengthToMillimetres(deltaAllow_display);
+    const I_rig = F * a ** 2 * b ** 2 / (3 * E * L * deltaAllow);
+    return { I_rig, d_rig: (64 * I_rig / Math.PI) ** 0.25 };
+  }
+  if (target === "I_slope") {
+    assert.ok(Number.isFinite(F) && E_display && thetaAllow_display && L_display && a_display && b_display,
+      "Independent slope-sizing oracle requires visible loads, E, allowable slope, and bearing spans");
+    const E = modulusToMPa(E_display);
+    const L = lengthToMillimetres(L_display);
+    const a = lengthToMillimetres(a_display);
+    const b = lengthToMillimetres(b_display);
+    const thetaAllow = angleToRadians(thetaAllow_display);
+    const I_slope = F * a * b * (L + a) / (6 * E * L * thetaAllow);
+    return { I_slope };
+  }
+  if (target === "F") {
+    assert.ok(Number.isFinite(F), "Independent shaft oracle requires visible F_v and F_h");
+    return { F };
   }
 
   const availableSpans = [L_display, a_display, b_display].filter(Boolean).length;
@@ -622,19 +1044,118 @@ async function shaftRigidityOracleFromVisibleGivens(page, target) {
   const b = b_display ? lengthToMillimetres(b_display) : L - a;
   if (target === "L" || target === "a" || target === "b") return { L, a, b };
 
-  if (target === "theta_A") {
-    const E = modulusToMPa(requireQuantity(E_display, "E"));
-    const F_v = forceToNewtons(requireQuantity(Fv_display, "F_v"));
-    const F_h = forceToNewtons(requireQuantity(Fh_display, "F_h"));
-    const d = lengthToMillimetres(requireQuantity(d_display, "d"));
-    const F = Math.hypot(F_v, F_h);
-    const I = Math.PI * d ** 4 / 64;
-    const theta_A = F * a * b * (L + b) / (6 * E * I * L);
-    assert.ok([L, a, b, F, I, theta_A].every(value => Number.isFinite(value) && value > 0),
-      "Independent beam/shaft oracle must produce physically admissible positive values");
-    return { L, a, b, F, I, theta_A };
+  const E = modulusToMPa(requireQuantity(E_display, "E_y"));
+  const delta_v = F_v === null ? null : F_v * a ** 2 * b ** 2 / (3 * E * I * L);
+  const delta_h = F_h === null ? null : F_h * a ** 2 * b ** 2 / (3 * E * I * L);
+  if (target === "delta_v") {
+    assert.ok(Number.isFinite(delta_v), "Independent vertical-plane oracle requires visible F_v");
+    return { delta_v };
   }
-  assert.fail("Independent shaft oracle does not support target " + target);
+  if (target === "delta_h") {
+    assert.ok(Number.isFinite(delta_h), "Independent horizontal-plane oracle requires visible F_h");
+    return { delta_h };
+  }
+  if (target === "delta") {
+    assert.ok(Number.isFinite(delta_v) && Number.isFinite(delta_h),
+      "Independent resultant-deflection oracle requires visible F_v and F_h");
+    return { delta: Math.hypot(delta_v, delta_h) };
+  }
+  if (target === "theta_A" || target === "theta_B") {
+    assert.ok(Number.isFinite(F), "Independent bearing-slope oracle requires visible resultant transverse load");
+    const theta_A = F * a * b * (L + b) / (6 * E * I * L);
+    const theta_B = F * a * b * (L + a) / (6 * E * I * L);
+    return { theta_A, theta_B };
+  }
+  assert.fail(`Independent shaft oracle does not resolve target ${target}`);
+}
+
+async function fillStructuredShaftResponse(page, incorrectFieldIndex = -1) {
+  const fieldsets = page.locator("#p-solution-flow .structured-assessment-field");
+  const numericFields = fieldsets.filter({ has: page.locator("input.structured-assessment-value[type=number]") });
+  const numericCount = await numericFields.count();
+  assert.ok(numericCount >= 2, "structured shaft assessment must expose at least two numeric quantities");
+  const answers = [];
+  for (let index = 0; index < numericCount; index++) {
+    const fieldset = numericFields.nth(index);
+    const target = await fieldset.getAttribute("data-target-quantity-id");
+    assert.ok(target, "every numeric structured field must expose its target quantity identity");
+    const oracle = await shaftRigidityOracleFromVisibleGivens(page, target);
+    const expected = oracle[target];
+    assert.ok(Number.isFinite(expected), `independent shaft oracle must resolve ${target}`);
+    const unitInput = fieldset.locator("input.structured-assessment-unit");
+    const unit = await unitInput.inputValue();
+    const expectedInUnit = valueInResponseUnit(target, expected, unit);
+    const submitted = index === incorrectFieldIndex
+      ? expectedInUnit * 1.1 + (expectedInUnit === 0 ? 1 : 0)
+      : expectedInUnit;
+    await fieldset.locator("input.structured-assessment-value").fill(String(Number(submitted.toPrecision(14))));
+    answers.push({ target, expected: expectedInUnit, submitted, unit });
+  }
+
+  const selections = page.locator("#p-solution-flow .structured-assessment-selection");
+  const selectionCount = await selections.count();
+  assert.ok(selectionCount <= 1, "shaft assessment exposes at most one bounded governing-equation choice");
+  if (selectionCount === 1) {
+    const correctOption = await selections.first().locator("option").nth(1).getAttribute("value");
+    assert.ok(correctOption, "governing-equation choice must expose its evidence-backed option");
+    await selections.first().selectOption(correctOption);
+  }
+  return { answers, numericCount, selectionCount, fieldCount: await fieldsets.count() };
+}
+
+async function readAssessmentEvidence(page) {
+  return page.evaluate(() => {
+    const attempts = JSON.parse(localStorage.getItem("bsme.assessmentEvidence.v1") || "[]");
+    const attempt = attempts.at(-1) || null;
+    if (!attempt) return null;
+    const question = Object.keys(localStorage).map(key => {
+      try {
+        const session = JSON.parse(localStorage.getItem(key) || "null");
+        return session?.problem?.assessmentQuestion?.id === attempt.questionId
+          ? session.problem.assessmentQuestion
+          : null;
+      } catch {
+        return null;
+      }
+    }).find(Boolean);
+    const problem = Object.keys(localStorage).map(key => {
+      try {
+        const session = JSON.parse(localStorage.getItem(key) || "null");
+        return session?.problem?.assessmentQuestion?.id === attempt.questionId ? session.problem : null;
+      } catch {
+        return null;
+      }
+    }).find(Boolean);
+    const assessmentFields = question?.response?.kind === "structured"
+      ? question.response.fields.map(field => ({
+        id: field.id,
+        kind: field.response.kind,
+        targetQuantityId: field.response.targetQuantityId ?? null,
+        expectedValue: field.response.expectedValue ?? null,
+        unit: field.response.unit ?? null
+      }))
+      : [];
+    const debugQuantityIds = ["L", "a", "b", "F_v", "F_h", "F", "d", "E", "I", "theta_B"];
+    const problemState = problem ? {
+      system: {
+        sys: problem.system?.sys ?? null,
+        units: problem.system?._u ?? {},
+        values: Object.fromEntries(debugQuantityIds.map(id => [id, problem.system?.[id] ?? null]))
+      },
+      metadata: Object.fromEntries(debugQuantityIds.map(id => [id, {
+        unit: problem.varsDb?.[id]?.unit ?? null,
+        dimension: problem.varsDb?.[id]?.dimension ?? null
+      }])),
+      givens: problem.givens,
+      solution: problem.solution?.map(step => ({
+        targetVar: step.targetVar,
+        targetQuantityId: step.targetQuantityId ?? null,
+        expectedVal: step.expectedVal,
+        requiredUnits: step.requiredUnits ?? null
+      })) ?? []
+    } : null;
+    return { ...attempt, assessmentFields, problemState };
+  });
 }
 
 async function runCorrectProblemGradingJourney() {
@@ -646,40 +1167,36 @@ async function runCorrectProblemGradingJourney() {
   }, async ({ page }) => {
     await chooseActivity(page, "problem");
     await page.locator("#view-problem #p-title").waitFor({ state: "visible", timeout: 60000 });
-    const answer = page.locator("#p-solution-flow .step-ans-input").first();
-    await answer.waitFor({ state: "visible", timeout: 30000 });
-    const targetLabel = await answer.getAttribute("aria-label");
-    const target = await answer.evaluate(targetVariableFromInput, shaftVariableNames);
-    assert.ok(target, `the visible target [${targetLabel}] must map to the independent shaft oracle`);
-    const oracle = await shaftRigidityOracleFromVisibleGivens(page, target);
-    const expected = oracle[target];
-    assert.ok(Number.isFinite(expected), `Independent oracle must resolve ${target}`);
-    const requiredUnit = await answer.getAttribute("data-required-unit");
-    assert.ok(requiredUnit, `The answer control must expose the required unit for ${target}`);
-    assert.ok((await answer.getAttribute("placeholder")).includes(requiredUnit),
-      `The answer placeholder must communicate the required unit ${requiredUnit}`);
-    await answer.fill(`${expected} ${requiredUnit}`);
-    await answer.press("Enter");
-    await page.waitForFunction(() =>
-      document.querySelector("#p-solution-flow .step-ans-input")?.classList.contains("state-correct")
-    , null, { timeout: 30000 });
-    assert.equal(await answer.isDisabled(), true,
-      "a correct numerical answer must visibly commit the step");
-    assert.equal(await answer.evaluate(input => input.classList.contains("state-correct")), true);
+    await page.locator("#p-solution-flow .structured-assessment-form").waitFor({ state: "visible", timeout: 30000 });
+    const setup = await fillStructuredShaftResponse(page);
+    await page.locator("#p-solution-flow .structured-assessment-submit").click();
+    await page.locator("#p-solution-flow .structured-assessment-summary").waitFor({ state: "visible", timeout: 30000 });
+    const evidence = await readAssessmentEvidence(page);
+    assert.equal(evidence?.evaluation?.status, "correct", "independent browser oracle mismatch: " + JSON.stringify({
+      setup,
+      contract: evidence?.assessmentFields,
+      problemState: evidence?.problemState,
+      submission: evidence?.submission,
+      evaluation: evidence?.evaluation
+    }));
+    assert.equal(evidence?.evaluation?.score, 1);
+    assert.equal(evidence?.evaluation?.fieldResults?.length, setup.fieldCount);
+    assert.ok(evidence?.questionId);
+
     await page.reload({ waitUntil: "load", timeout: 60000 });
     await waitForApp(page);
-    const restored = page.locator("#p-solution-flow .step-ans-input").first();
-    await restored.waitFor({ state: "visible", timeout: 60000 });
-    assert.equal(await restored.evaluate(input => input.classList.contains("state-correct")), true,
-      "the committed correct step must restore visibly after refresh");
-    assert.equal(await restored.isDisabled(), true);
-    return { target, independentlyCalculatedAnswer: expected, visibleGivens: oracle.L_display, restoredCorrectState: true };
+    await page.locator("#p-solution-flow .structured-assessment-form").waitFor({ state: "visible", timeout: 60000 });
+    await page.locator("#p-solution-flow .structured-assessment-summary").waitFor({ state: "visible", timeout: 30000 });
+    const restored = await readAssessmentEvidence(page);
+    assert.equal(restored?.evaluation?.status, "correct", "a committed correct assessment must restore after refresh");
+    assert.equal(restored?.questionId, evidence.questionId);
+    return { ...setup, independentlyCalculated: true, restoredCorrectState: true };
   });
 }
 
 async function runPartialProblemGradingJourney() {
   return withBrowserCase({
-    name: "journey-generated-problem-partial-credit-wrong-variable",
+    name: "journey-generated-problem-partial-credit-independent-oracle",
     viewport: { width: 390, height: 844 },
     mobile: true,
     storageSeed,
@@ -687,61 +1204,61 @@ async function runPartialProblemGradingJourney() {
   }, async ({ page }) => {
     await chooseActivity(page, "problem");
     await page.locator("#view-problem #p-title").waitFor({ state: "visible", timeout: 60000 });
-    const answer = page.locator("#p-solution-flow .step-ans-input").first();
-    await answer.waitFor({ state: "visible", timeout: 30000 });
-    const target = await answer.evaluate(targetVariableFromInput, shaftVariableNames);
-    assert.ok(target, "the visible target must map to the independent shaft oracle");
-    const alternateGiven = await readDisplayedQuantity(page, "L");
-    const alternateText = `L=${alternateGiven.value} ${alternateGiven.unit}`;
-    await answer.fill(alternateText);
-    await answer.press("Enter");
-    await page.waitForFunction(() =>
-      document.querySelector("#p-solution-flow .step-ans-input")?.classList.contains("state-partial")
-    , null, { timeout: 30000 });
-    const feedbackId = await answer.getAttribute("aria-describedby");
-    assert.ok(feedbackId, "partial grading must associate its diagnostic with the answer input");
-    const feedbackState = await page.evaluate(id => {
-      const node = document.getElementById(id);
-      if (!node) return null;
-      const style = getComputedStyle(node);
-      const rect = node.getBoundingClientRect();
-      return {
-        text: node.textContent.trim(),
-        visible: style.display !== "none" && style.visibility !== "hidden" && rect.width > 0 && rect.height > 0
-      };
-    }, feedbackId);
-    assert.ok(feedbackState, "the accessible partial-credit diagnostic must exist in the live DOM");
-    assert.equal(feedbackState.visible, true, "partial-credit feedback must be visible to the learner");
-    const feedback = feedbackState.text;
-    assert.match(feedback, /Partial credit:/,
-      "a physically correct value assigned to a connected but different variable must receive partial credit");
-    assert.match(feedback, /given in this problem/i,
-      "partial-credit diagnostics must classify the alternate quantity as a given");
+    await page.locator("#p-solution-flow .structured-assessment-form").waitFor({ state: "visible", timeout: 30000 });
+    const setup = await fillStructuredShaftResponse(page, 0);
+    await page.locator("#p-solution-flow .structured-assessment-submit").click();
+    await page.locator("#p-solution-flow .structured-assessment-summary").waitFor({ state: "visible", timeout: 30000 });
+    const evidence = await readAssessmentEvidence(page);
+    assert.equal(evidence?.evaluation?.status, "partial", "partially correct structured work must receive partial credit: " + JSON.stringify({
+      setup,
+      contract: evidence?.assessmentFields,
+      problemState: evidence?.problemState,
+      submission: evidence?.submission,
+      evaluation: evidence?.evaluation
+    }));
+    assert.ok(evidence?.evaluation?.score > 0 && evidence?.evaluation?.score < 1);
+    assert.equal(evidence?.evaluation?.fieldResults?.length, setup.fieldCount);
+
     await page.reload({ waitUntil: "load", timeout: 60000 });
     await waitForApp(page);
-    const restored = page.locator("#p-solution-flow .step-ans-input").first();
-    await restored.waitFor({ state: "visible", timeout: 60000 });
-    assert.equal(await restored.evaluate(input => input.classList.contains("state-partial")), true,
-      "partial-answer status must restore visibly after refresh");
-    assert.equal(await restored.inputValue(), alternateText);
-    const restoredFeedbackId = await restored.getAttribute("aria-describedby");
-    assert.equal(restoredFeedbackId, feedbackId, "refresh must preserve the answer's diagnostic association");
-    const restoredFeedbackState = await page.evaluate(id => {
-      const node = document.getElementById(id);
-      if (!node) return null;
-      const style = getComputedStyle(node);
-      const rect = node.getBoundingClientRect();
-      return {
-        text: node.textContent.trim(),
-        visible: style.display !== "none" && style.visibility !== "hidden" && rect.width > 0 && rect.height > 0
-      };
-    }, restoredFeedbackId);
-    assert.ok(restoredFeedbackState, "the restored partial-credit diagnostic must exist in the live DOM");
-    assert.equal(restoredFeedbackState.visible, true, "restored partial-credit feedback must remain visible");
-    const restoredFeedback = restoredFeedbackState.text;
-    assert.equal(restoredFeedback, feedback,
-      "the learner's partial-credit diagnostic must survive refresh");
-    return { target, alternateGiven, feedback, restoredPartialState: true };
+    await page.locator("#p-solution-flow .structured-assessment-form").waitFor({ state: "visible", timeout: 60000 });
+    await page.locator("#p-solution-flow .structured-assessment-summary").waitFor({ state: "visible", timeout: 30000 });
+    const restored = await readAssessmentEvidence(page);
+    assert.equal(restored?.evaluation?.status, "partial", "partial structured feedback must restore after refresh");
+    assert.equal(restored?.questionId, evidence.questionId);
+    return { ...setup, restoredPartialState: true };
+  });
+}
+
+async function runUntouchedSkipJourney() {
+  return withBrowserCase({
+    name: "journey-generated-problem-untouched-skip",
+    viewport: { width: 320, height: 740 },
+    mobile: true,
+    storageSeed,
+    seed: 32021
+  }, async ({ page }) => {
+    await chooseActivity(page, "problem");
+    await page.locator("#view-problem #p-title").waitFor({ state: "visible", timeout: 60000 });
+    await page.locator("#p-solution-flow .structured-assessment-form").waitFor({ state: "visible", timeout: 30000 });
+    const values = page.locator("#p-solution-flow input.structured-assessment-value");
+    const valueCount = await values.count();
+    assert.ok(valueCount >= 2);
+    for (let index = 0; index < valueCount; index++) {
+      assert.equal(await values.nth(index).inputValue(), "", "untouched skip must not prefill a learner answer");
+    }
+    const selection = page.locator("#p-solution-flow .structured-assessment-selection");
+    if (await selection.count()) assert.equal(await selection.first().inputValue(), "");
+    await page.getByRole("button", { name: "Skip", exact: true }).click();
+    await page.locator("#view-study.study-summary h1").waitFor({ state: "visible", timeout: 30000 });
+    const summary = (await page.locator("#view-study.study-summary").innerText()).trim();
+    assert.match(summary, /Study session complete/);
+    assert.match(summary, /1 skipped/);
+    assert.doesNotMatch(summary, /1 correct|1 incorrect|1 partial/i,
+      "an untouched skip must not be recorded as a learner answer");
+    const evidence = await readAssessmentEvidence(page);
+    assert.equal(evidence, null, "skipping without submission must not create assessment evidence");
+    return { untouchedStructuredFields: valueCount, summary };
   });
 }
 
@@ -859,30 +1376,6 @@ async function runRatioPercentagePartialFeedbackJourney(theme) {
       "partial feedback must have a visible rendered background");
     assert.equal(state.theme, theme);
     return { ...setup, ...state };
-  });
-}
-
-async function runUntouchedSkipJourney() {
-  return withBrowserCase({
-    name: "journey-generated-problem-untouched-skip",
-    viewport: { width: 320, height: 740 },
-    mobile: true,
-    storageSeed,
-    seed: 32021
-  }, async ({ page }) => {
-    await chooseActivity(page, "problem");
-    await page.locator("#view-problem #p-title").waitFor({ state: "visible", timeout: 60000 });
-    const answer = page.locator("#p-solution-flow .step-ans-input").first();
-    await answer.waitFor({ state: "visible", timeout: 30000 });
-    assert.equal(await answer.inputValue(), "", "the untouched-skip scenario must not submit or prefill an answer");
-    await page.getByRole("button", { name: "Skip", exact: true }).click();
-    await page.locator("#view-study.study-summary h1").waitFor({ state: "visible", timeout: 30000 });
-    const summary = (await page.locator("#view-study.study-summary").innerText()).trim();
-    assert.match(summary, /Study session complete/);
-    assert.match(summary, /1 skipped/);
-    assert.doesNotMatch(summary, /1 correct|1 incorrect|1 partial/i,
-      "an untouched skip must not be recorded as a learner answer");
-    return { untouchedAnswer: "", summary };
   });
 }
 
@@ -1044,6 +1537,65 @@ async function runMcqJourney({ name, viewport, mobile = false, seed }) {
 }
 
 
+async function runGeneratedMcqJourney() {
+  return withBrowserCase({
+    name: "journey-generated-unified-assessment-mcq",
+    viewport: { width: 1365, height: 900 },
+    storageSeed: {
+      ...storageSeed,
+      "bsme.selectedTopicIds": JSON.stringify(["powerplant_design_closed_feedwater_heater"]),
+      "bsme.studySessionSettings.v1": JSON.stringify({ questionCount: 2, testTimerSeconds: 0 })
+    },
+    seed: 32018
+  }, async ({ page }) => {
+    await waitForApp(page);
+    await chooseActivity(page, "mcq");
+    const generate = page.locator("#btn-generate-assessment-mcqs");
+    await generate.waitFor({ state: "visible", timeout: 30000 });
+    await generate.click();
+    await page.waitForFunction(() => {
+      const sets = JSON.parse(localStorage.getItem("bsme.generatedMcqSets.v1") || "null");
+      return Array.isArray(sets) && sets.some(set => Array.isArray(set.questions) && set.questions.length > 0);
+    }, null, { timeout: 60000 });
+    const generated = await page.evaluate(() => {
+      const sets = JSON.parse(localStorage.getItem("bsme.generatedMcqSets.v1") || "[]");
+      const questions = sets.flatMap(set => set.questions || []);
+      return {
+        count: questions.length,
+        scenarioIds: questions.filter(question => question.assessment?.kind === "scenario-mcq")
+          .map(question => question.id),
+        kinds: [...new Set(questions.map(question => question.assessment?.kind).filter(Boolean))]
+      };
+    });
+    assert.ok(generated.count > 0, "the unified assessment engine must populate the generated MCQ session");
+    assert.ok(generated.scenarioIds.length > 0, "scenario-based MCQs must be projected into the learner-facing MCQ mode");
+
+    const options = page.locator("#mcq-stage .mcq-option-btn");
+    await options.first().waitFor({ state: "visible", timeout: 30000 });
+    const prompt = (await page.locator("#mcq-stage .mcq-question-text").innerText()).trim();
+    await options.first().click();
+    await page.waitForFunction(() =>
+      [...document.querySelectorAll("#mcq-stage .mcq-option-btn")]
+        .some(button => button.classList.contains("correct") || button.classList.contains("wrong"))
+    );
+    const selectedLocator = async () => {
+      const wrong = page.locator("#mcq-stage .mcq-option-btn.wrong").first();
+      const correct = page.locator("#mcq-stage .mcq-option-btn.correct").first();
+      const selected = await wrong.count() ? wrong : correct;
+      return (await selected.locator(".mcq-option-key").innerText()).trim();
+    };
+    const selected = await selectedLocator();
+    await page.reload({ waitUntil: "load", timeout: 60000 });
+    await waitForApp(page);
+    await page.locator("#mcq-stage .mcq-option-btn.correct, #mcq-stage .mcq-option-btn.wrong")
+      .first().waitFor({ state: "visible", timeout: 30000 });
+    const restored = await selectedLocator();
+    assert.equal(restored, selected, "generated MCQ feedback and selected response must survive reload");
+    return { prompt, generatedCount: generated.count, scenarioCount: generated.scenarioIds.length, kinds: generated.kinds, restored };
+  });
+}
+
+
 async function runMcqMasterySelectionJourney() {
   const bankId = "mcq_pipe_cns_01_psychrometrics";
   const masterySeed = {
@@ -1131,6 +1683,7 @@ async function runMcqMasterySelectionJourney() {
 }
 
 const results = [];
+results.push(await runMeslReferenceJourney());
 results.push(await runCorrectProblemGradingJourney());
 results.push(await runPartialProblemGradingJourney());
 results.push(await runRatioPercentagePartialFeedbackJourney("light"));
@@ -1143,6 +1696,7 @@ results.push(await runMixedScopeFallbackJourney());
 results.push(await runUntouchedSkipJourney());
 results.push(await runEarlyEndJourney());
 results.push(await runProblemJourney());
+results.push(await runStructuredDecisionSubmissionJourney());
 results.push(await runEquationJourney({
   name: "journey-equation-identification-desktop",
   viewport: { width: 1365, height: 900 },
@@ -1176,6 +1730,7 @@ results.push(await runMcqJourney({
   mobile: true,
   seed: 32017
 }));
+results.push(await runGeneratedMcqJourney());
 results.push(await runMcqMasterySelectionJourney());
 
 console.log(JSON.stringify({ check: "real-learner-journeys", cases: results.length, results }));

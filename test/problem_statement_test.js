@@ -134,6 +134,15 @@ test("plain inline text is escaped before it reaches the generated statement", (
   assert.doesNotMatch(html, /<script>/);
 });
 
+test("HTML escaping encodes every reserved character through explicit character mapping", () => {
+  const html = renderProblemStatementDocument([{
+    type: "paragraph",
+    content: [{ type: "text", text: "& < > \" '" }]
+  }]);
+  assert.equal(html, '<p class="statement-paragraph">&amp; &lt; &gt; &quot; &#39;</p>');
+});
+
+
 test("collection metadata is consistent across indexed PV profile series", () => {
   const varsDb = createSolarPvVarsDb(3);
   const series = ["G_", "P_dc_", "P_ac_unclipped_", "f_clip_", "P_ac_"];

@@ -129,6 +129,30 @@ test("source-derived requests reject traversal, absolute, vendor, invalid-extens
   }
 });
 
+test("request parser locates one JSON fence structurally and ignores other fenced languages", () => {
+  const request = {
+    targetBranch: "migration/hvac-family",
+    expectedHeadSha: "d".repeat(40),
+    profile: "typescript-focused"
+  };
+  const fence = String.fromCharCode(96).repeat(3);
+  const mixed = "<!-- generated-output-sync:v1 -->\n\n" +
+    fence + "text\nnot the request\n" + fence + "\n" +
+    fence + "json\n" + JSON.stringify(request, null, 2) + "\n" + fence + "\n";
+  const parsed = validator.parseGeneratedOutputRequest(mixed, tasks);
+  assert.equal(parsed.targetBranch, request.targetBranch);
+  assert.equal(parsed.sourceDerived, false);
+  assert.throws(() => validator.parseGeneratedOutputRequest(
+    "<!-- generated-output-sync:v1 -->\n\n" + fence + "text\n{}\n" + fence,
+    tasks
+  ), /fenced JSON object/);
+  assert.throws(() => validator.parseGeneratedOutputRequest(body(request) + body(request), tasks), /exactly one/);
+  assert.throws(() => validator.parseGeneratedOutputRequest(
+    "<!-- generated-output-sync:v1 -->\n\n" + fence + "json\n{}",
+    tasks
+  ), /fenced JSON object/);
+});
+
 test("request parser rejects unknown fields, malformed SHAs, and untrusted output overrides", () => {
   const base = {
     targetBranch: "migration/hvac-family",

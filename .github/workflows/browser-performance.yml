@@ -23,6 +23,27 @@ on:
       - "scripts/verify_study_persistence_browser.js"
       - "scripts/verify_pressure_unit_browser.js"
       - ".github/workflows/browser-performance.yml"
+  pull_request:
+    branches: ["**"]
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - "app.js"
+      - "index.html"
+      - "src/ui/**"
+      - "src/core/**"
+      - "src/cas/**"
+      - "src/mastery/**"
+      - "src/topics/**"
+      - "src/mcq/**"
+      - "styles/**"
+      - "scripts/benchmark_browser_startup.js"
+      - "scripts/browser_test_harness.js"
+      - "scripts/verify_browser_harness.js"
+      - "scripts/verify_learner_journeys_browser.js"
+      - "scripts/verify_equation_selection_browser.js"
+      - "scripts/verify_study_persistence_browser.js"
+      - "scripts/verify_pressure_unit_browser.js"
+      - ".github/workflows/browser-performance.yml"
   workflow_dispatch:
 
 concurrency:
@@ -34,10 +55,12 @@ permissions:
 
 jobs:
   browser-baseline:
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: ubuntu-24.04
     env:
-      BROWSER_BENCH_REPETITIONS: 10
-      BROWSER_INTERACTION_REPETITIONS: 20
+      # Pull requests need a fast directional signal; full statistical sampling remains on main/manual runs.
+      BROWSER_BENCH_REPETITIONS: ${{ github.event_name == 'pull_request' && '3' || '10' }}
+      BROWSER_INTERACTION_REPETITIONS: ${{ github.event_name == 'pull_request' && '10' || '20' }}
     timeout-minutes: 40
     steps:
       - name: Checkout exact verification head

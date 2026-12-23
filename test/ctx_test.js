@@ -12,7 +12,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { extractSymbols } from "../scripts/lib/symbols.js";
-import { fulfill, LIMITS } from "../scripts/fulfill_ctx.js";
+import { fulfill, LIMITS, parseDirectives } from "../scripts/fulfill_ctx.js";
 import { BASE_UNITS } from "../src/cas/units/index.js";
 import { COUPLED_VARIABLE_GROUPS } from "../src/core/unit_sampler.js";
 import { summarizeMatrixFailures } from "../scripts/lib/ctx_tools.js";
@@ -227,6 +227,15 @@ describe("fulfill_ctx", () => {
     assert.match(await run("GREP alpha @ pkg/a.js,nope/"), /scope nope\/ not found/);
   });
 
+  test("directive parsing handles CRLF, tabs, and exact verb boundaries without regex", async () => {
+    assert.deepEqual(
+      parseDirectives("READ\tlib.js\r\nOUTLINE pkg/a.js\n"),
+      ["READ\tlib.js", "OUTLINE pkg/a.js"]
+    );
+    assert.match(await run("READ\tlib.js#K"), /11: export const K/);
+    assert.match(await run("READING lib.js"), /UNRECOGNIZED/);
+  });
+
   test("unrecognized-directive usage is derived from the handler table", async () => {
     const out = await run("FETCH lib.js");
     assert.match(out, /UNRECOGNIZED/);
@@ -389,8 +398,22 @@ describe("fulfill new context tools", () => {
     assert.doesNotMatch(out, /Orphan variable declared/);
   });
 
-  test("AUDIT-LATEX flags formatting inconsistencies in raw string or topic", async () => {
-    const out = await fulfill("AUDIT-LATEX \\text{ 1000 kW}");
+  test("AUDIT-LATEX lexes TeX commands, escaped percent, and grouped numbers", async () => {
+    const slash = String.fromCharCode(92);
+    const circ = await fulfill("AUDIT-LATEX 90^" + slash + "circ");
+    const longerCommand = await fulfill("AUDIT-LATEX 90^" + slash + "circumflex");
+    const escapedPercent = await fulfill("AUDIT-LATEX " + slash + "text{" + slash + "%}");
+    assert.ok(circ.includes("Forbidden " + slash + "circ"));
+    assert.ok(!longerCommand.includes("Forbidden " + slash + "circ"));
+    assert.ok((await fulfill("AUDIT-LATEX " + slash + "text{50%}")).includes("Raw '%' symbol"));
+    assert.ok(escapedPercent.includes("Audit Status: PASSED"));
+    assert.ok((await fulfill("AUDIT-LATEX " + slash + "text{1,000 N}")).includes("Bare unbracketed comma"));
+    assert.ok((await fulfill("AUDIT-LATEX , " + slash + "text{kg}")).includes("Forbidden literal comma preceding unit"));
+  });
+
+test("AUDIT-LATEX flags formatting inconsistencies in raw string or topic", async () => {
+    const slash = String.fromCharCode(92);
+    const out = await fulfill("AUDIT-LATEX " + slash + "text{ 1000 kW}");
     assert.match(out, /Leading space inside/);
   });
 
