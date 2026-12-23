@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
   "counts": {
-    "applicationJavaScript": 487,
-    "typescriptFiles": 299,
-    "runtimeTypeScriptImplementations": 235,
+    "applicationJavaScript": 488,
+    "typescriptFiles": 300,
+    "runtimeTypeScriptImplementations": 236,
     "typeOnlySourceModules": 0,
     "declarationFiles": 64,
-    "pairedJavaScript": 235,
-    "legacyUnpairedJavaScript": 200,
+    "pairedJavaScript": 236,
+    "legacyUnpairedJavaScript": 199,
     "vendoredJavaScript": 50,
     "generatedManifestOutputs": 2
   },
@@ -48,7 +48,6 @@
     "src/topics/machine_design/couplings/rigid/flange_coupling/system.js",
     "src/topics/machine_design/couplings/rigid/sleeve_coupling/index.js",
     "src/topics/machine_design/couplings/rigid/sleeve_coupling/system.js",
-    "src/topics/machine_design/helical_gears/index.js",
     "src/topics/machine_design/pressure_vessels/thick_walled_cylinders/spatial_composition.js",
     "src/topics/machine_design/shafting/asme_design/index.js",
     "src/topics/machine_design/shafting/asme_design/relations.js",
