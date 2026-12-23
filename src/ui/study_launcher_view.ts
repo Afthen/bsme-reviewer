@@ -3,7 +3,6 @@ import { renderMcqLauncherTimerControl } from "./mcq_setup_view.js";
 import type { StudyActivityType, StudyLaunchMode } from "../core/study_types.js";
 import type { StudyPreferenceResult, StudySessionSettings } from "../core/study_preferences.js";
 import { getCurrentStudyActivity } from "../core/study_session.js";
-import type { StudyActivityType } from "../core/study_types.js";
 import type { StudySessionState } from "../core/study_session.js";
 import { formatStudySessionTime } from "../core/study_session_format.js";
 
