@@ -1,4 +1,5 @@
 import { createProportionalityResponseSpec, evaluateProportionality } from "./proportionality.js";
+import { convertUnitValue } from "../cas/units/index.js";
 import type {
   AssessmentDifficulty,
   AssessmentGenerationTrace,
@@ -287,10 +288,22 @@ export function createStructuredMultiStepAssessment(
   for (const step of question.solution.steps) {
     const quantityId = step.targetQuantityId;
     if (seen.has(quantityId)) continue;
-    const expectedValue = oracleStepValues[quantityId];
-    const unit = problem.varsDb[quantityId]?.unit ?? problem.system._u?.[quantityId];
-    if (typeof expectedValue !== "number" || !Number.isFinite(expectedValue) || !nonEmpty(unit)) return null;
+    const rawExpectedValue = oracleStepValues[quantityId];
     const metadata = problem.varsDb[quantityId];
+    const unit = metadata?.unit ?? problem.system._u?.[quantityId];
+    const sourceUnit = problem.system._u?.[quantityId] ?? unit;
+    if (typeof rawExpectedValue !== "number" || !Number.isFinite(rawExpectedValue) ||
+        !nonEmpty(unit) || !nonEmpty(sourceUnit)) return null;
+    // Independent replay returns values in sampled system units; response contracts use canonical schema units.
+    let expectedValue = rawExpectedValue;
+    if (sourceUnit !== unit) {
+      try {
+        expectedValue = convertUnitValue(rawExpectedValue, sourceUnit, unit, metadata?.dimension ?? null);
+      } catch {
+        return null;
+      }
+    }
+    if (!Number.isFinite(expectedValue)) return null;
     const label = nonEmpty(metadata?.name) ? metadata.name :
       nonEmpty(metadata?.symbol) ? metadata.symbol : quantityId;
     fields.push(Object.freeze({

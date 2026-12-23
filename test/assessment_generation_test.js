@@ -1270,6 +1270,53 @@ test("structured problem generation derives equation-selection options from anch
 });
 
 
+test("structured assessment replay values are normalized into canonical response units", () => {
+  const question = {
+    id: "mixed-unit-structured-response",
+    kind: "word-problem",
+    response: { kind: "numeric", targetQuantityId: "I" },
+    solution: { steps: [
+      { id: "span", relationId: "span", targetQuantityId: "a" },
+      { id: "force", relationId: "force", targetQuantityId: "F" },
+      { id: "inertia", relationId: "inertia", targetQuantityId: "I" }
+    ] },
+    knowledge: { relationIds: [], provenance: [] }
+  };
+  const problem = {
+    solution: [{}, {}, {}],
+    equations: [],
+    solverRelations: [],
+    varsDb: {
+      a: { name: "Bearing span", unit: "mm", dimension: "Length" },
+      F: { name: "Resultant force", unit: "N", dimension: "Force" },
+      I: { name: "Second moment of area", unit: "mm^4", dimension: "Second Moment of Area" }
+    },
+    system: { _u: { a: "ftm", F: "kip", I: "in^4" } }
+  };
+  const structured = createStructuredMultiStepAssessment(question, problem, {
+    a: 0.2,
+    F: 0.95564114603757,
+    I: 1.2743264679880255
+  });
+  assert.ok(structured);
+  const numericFields = structured.response.fields.filter(field => field.response.kind === "numeric");
+  assert.deepEqual(numericFields.map(field => field.response.unit), ["mm", "N", "mm^4"]);
+  const expected = [365.76, 4250.9036022366345, 530414.7224504964];
+  numericFields.forEach((field, index) => {
+    assert.ok(Math.abs(field.response.expectedValue - expected[index]) <= Math.abs(expected[index]) * 1e-10);
+  });
+
+  const incompatible = {
+    ...problem,
+    system: { _u: { ...problem.system._u, a: "kg" } }
+  };
+  assert.equal(createStructuredMultiStepAssessment(question, incompatible, {
+    a: 0.2,
+    F: 0.95564114603757,
+    I: 1.2743264679880255
+  }), null);
+});
+
 test("numeric structured grading covers unit conversion and inclusive tolerance boundaries", () => {
   const question = { response: {
     kind: "numeric", targetQuantityId: "length", expectedValue: 2, unit: "m",
