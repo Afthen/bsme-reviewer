@@ -9,6 +9,50 @@ import {
   transformSpatialGeometry
 } from "./spatial_geometry.js";
 
+function isRecord(value) {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+function isSpatialComponentEntity(value) {
+  return isRecord(value) && typeof value.id === "string" &&
+    (value.kind === undefined || typeof value.kind === "string") &&
+    (value.data === undefined || isRecord(value.data));
+}
+function isSpatialComponentRelationship(value) {
+  return isRecord(value) && typeof value.id === "string" &&
+    (value.from === undefined || isRecord(value.from)) &&
+    (value.to === undefined || isRecord(value.to)) &&
+    (value.data === undefined || isRecord(value.data));
+}
+function isSpatialComposition(value) {
+  if (!isRecord(value) || !Array.isArray(value.definitions) || !isRecord(value.root) ||
+      typeof value.root.definitionId !== "string") return false;
+  return value.definitions.every(definition =>
+    isRecord(definition) && typeof definition.id === "string" &&
+    (definition.domain === undefined || isRecord(definition.domain)) &&
+    (definition.frame === undefined || isRecord(definition.frame)) &&
+    (definition.entities === undefined ||
+      (Array.isArray(definition.entities) && definition.entities.every(isSpatialComponentEntity))) &&
+    (definition.relationships === undefined ||
+      (Array.isArray(definition.relationships) && definition.relationships.every(isSpatialComponentRelationship)))
+  );
+}
+function isResolvedInstance(value) {
+  return isRecord(value) && Array.isArray(value.path) &&
+    value.path.every(part => typeof part === "string") &&
+    typeof value.definitionId === "string" &&
+    (value.parameters === undefined || isRecord(value.parameters));
+}
+function isSpatialResolvedComposition(value) {
+  return isRecord(value) && Array.isArray(value.instances) &&
+    value.instances.every(isResolvedInstance);
+}
+function isSpatialPointArray(value) {
+  return Array.isArray(value) && value.every(point =>
+    isRecord(point) && typeof point.x === "number" && typeof point.y === "number" &&
+    Number.isFinite(point.x) && Number.isFinite(point.y)
+  );
+}
+
 function fail(path, message) {
   throw new TypeError(`Invalid recursive component view at ${path}: ${message}`);
 }
@@ -50,12 +94,16 @@ export function createDeclaredComponentView({
   if (typeof title !== "string" || !title.trim()) fail("title", "a title is required");
   if (typeof description !== "string" || !description.trim()) fail("description", "an accessible description is required");
   if (typeof semanticClass !== "string" || !semanticClass.trim()) fail("semanticClass", "a representation class is required");
-  if (!strategy || typeof strategy.resolve !== "function") fail("strategy", "a capability-selected layout strategy is required");
+  if (!isRecord(strategy) || typeof strategy.resolve !== "function") fail("strategy", "a capability-selected layout strategy is required");
   if (!["up", "down"].includes(yDirection)) fail("yDirection", "coordinate direction must be up or down");
   if (!sourceComposition || typeof sourceComposition !== "object") fail("composition", "a recursive composition is required");
 
-  const composition = createSpatialComposition(sourceComposition);
-  const resolved = resolveSpatialComposition(composition);
+  const compositionCandidate = createSpatialComposition(sourceComposition);
+  if (!isSpatialComposition(compositionCandidate)) fail("composition", "composition validation returned an invalid structure");
+  const composition = compositionCandidate;
+  const resolvedCandidate = resolveSpatialComposition(composition);
+  if (!isSpatialResolvedComposition(resolvedCandidate)) fail("composition.instances", "composition resolution returned invalid instances");
+  const resolved = resolvedCandidate;
   const definitions = new Map(composition.definitions.map(definition => [definition.id, definition]));
   const root = definitions.get(composition.root.definitionId);
   if (!root) fail("composition.root", "root component definition does not resolve");
@@ -113,8 +161,7 @@ export function createDeclaredComponentView({
         const to = anchorToComponent.get(relationship.to?.entityId);
         if (!from || !to) fail(`composition.root.relationships[${index}]`, "schematic relationships must resolve to component anchors");
         const data = relationship.data ?? {};
-        if (!Array.isArray(data.route) || data.route.length < 2 ||
-            data.route.some(point => !point || !Number.isFinite(point.x) || !Number.isFinite(point.y))) {
+        if (!isSpatialPointArray(data.route) || data.route.length < 2) {
           fail(`composition.root.relationships[${index}].data.route`, "schematic relationships require at least two finite root-frame route points");
         }
         if (data.directed !== undefined && typeof data.directed !== "boolean") {

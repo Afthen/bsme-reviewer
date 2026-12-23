@@ -4,6 +4,7 @@ import { createSpatialCompositionFromComponents } from "../src/core/spatial_comp
 import { createPhysicalSpatialView } from "../src/core/spatial_physical_view.js";
 import { createDeclaredSchematicSpatialView } from "../src/core/spatial_schematic_view.js";
 import { createStatePlotSpatialView } from "../src/core/spatial_state_plot_view.js";
+import { createDeclaredComponentView } from "../src/core/spatial_component_view.js";
 import { isValidSpatialVisualClass } from "../src/core/spatial_visual_class.js";
 import {
   SpatialLayoutError,
@@ -390,4 +391,23 @@ test("spatial component factory rejects invalid visual class tokens", () => {
       visualClass: "Invalid!"
     }]
   }), /visualClass must be one safe CSS class token/);
+});
+
+test("recursive spatial component views fail closed when their layout strategy is absent", () => {
+  assert.throws(() => createDeclaredComponentView({
+    id: "missing-layout-strategy",
+    title: "Missing strategy",
+    description: "A view without a selected layout strategy must not render.",
+    semanticClass: "physical-geometry",
+    composition: createSpatialCompositionFromComponents({
+      id: "missing-layout-strategy",
+      domainId: "test.spatial",
+      frame: { dimension: 2, coordinateSystem: "cartesian", unit: "mm" },
+      components: [{
+        id: "body",
+        kind: "test-body",
+        geometry: { kind: "rectangle", x: 0, y: 0, width: 10, height: 10 }
+      }]
+    })
+  }), /capability-selected layout strategy is required/);
 });

@@ -1,5 +1,6 @@
 import { createPhysicalPreservationStrategy } from "./spatial_layout.js";
 import { createDeclaredComponentView } from "./spatial_component_view.js";
+import type { DeclaredComponentView } from "./spatial_component_view.js";
 
 export interface SpatialComponentViewOptions {
   readonly id: string;
@@ -15,7 +16,7 @@ export interface SpatialComponentViewOptions {
 
 export function createPhysicalSpatialView(
   options: Partial<SpatialComponentViewOptions> = {}
-): Readonly<Record<string, unknown>> {
+): DeclaredComponentView {
   return createDeclaredComponentView({
     ...options,
     semanticClass: "physical-geometry",

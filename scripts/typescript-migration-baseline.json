@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
   "counts": {
-    "applicationJavaScript": 487,
-    "typescriptFiles": 299,
-    "runtimeTypeScriptImplementations": 235,
+    "applicationJavaScript": 488,
+    "typescriptFiles": 300,
+    "runtimeTypeScriptImplementations": 236,
     "typeOnlySourceModules": 0,
     "declarationFiles": 64,
-    "pairedJavaScript": 235,
-    "legacyUnpairedJavaScript": 200,
+    "pairedJavaScript": 236,
+    "legacyUnpairedJavaScript": 199,
     "vendoredJavaScript": 50,
     "generatedManifestOutputs": 2
   },
@@ -22,7 +22,6 @@
     "nonEmittingTypeSources": []
   },
   "legacyUnpairedSources": [
-    "src/core/spatial_component_view.js",
     "src/core/spatial_composition.js",
     "src/core/spatial_layout.js",
     "src/core/spatial_model.js",
