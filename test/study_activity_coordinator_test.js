@@ -77,7 +77,7 @@ test("equation selection persists independent checkpoints and dispatches complet
   continueButton[1]();
   assert.deepEqual(h.calls.map(call => call[0]), [
     "current", "reset", "bar", "prepare", "context", "equation-view",
-    "state", "persist", "attempt", "continue", "complete", "panel", "presented"
+    "panel", "presented", "state", "persist", "attempt", "continue", "complete"
   ]);
   assert.equal(h.calls.find(call => call[0] === "complete")[1], "equation-1");
 });

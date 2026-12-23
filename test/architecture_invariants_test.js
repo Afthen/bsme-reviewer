@@ -198,6 +198,7 @@ test("Study Modes toggle immediately and launch through one continuous session",
   assert.doesNotMatch(html, /id="app-mode-switch"/);
   assert.doesNotMatch(app, /app-mode-switch|renderStudySetupView|study-session-setup/);
   const sessionLauncher = read("../src/core/study_session_launcher.ts");
+  const activityCoordinator = read("../src/ui/study_activity_coordinator.ts");
   assert.ok(app.includes("launchStudySession({"));
   assert.ok(sessionLauncher.includes("buildStudyActivityRecipe(launchSnapshot.activityTypes, {"));
   assert.ok(sessionLauncher.includes("topicIds: launchSnapshot.topicIds"));
@@ -217,7 +218,7 @@ test("Study Modes toggle immediately and launch through one continuous session",
   assert.match(app, /studyCommands\.dispatch\("start"/);
   assert.match(app, /completeCurrentStudyActivity\(payload\.status, payload\.details \|\| \{\}, payload\.activityId\)/);
   assert.match(app, /current\.activityId !== activityId/);
-  assert.match(app, /activityId: activity\.activityId/);
+  assert.match(activityCoordinator, /activityId: activity\.activityId/);
   // The typed session-bar behavior is covered by study_launcher_view_test.js; avoid coupling this architecture test to an inline callback.
   assert.match(app, /recordStudyPreparationFailure\(studyState, requestedActivityId\)/);
   assert.match(app, /STUDY_ACTIVITY_PREPARATION_RETRY_LIMIT/);
