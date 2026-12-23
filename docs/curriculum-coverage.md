@@ -139,7 +139,7 @@ The first Statics course batch adds 12 scoped canonical models covering force co
 - The module contains **51 quantity occurrences, 21 parsed relations, and 13 machine-readable domain constraints**.
 - OpenStax *University Physics Volume 1* §§12.1–12.2 and §6.2 support equilibrium and friction; Engineering LibreTexts supports composite centroids, center of mass, and second moment of area.
 - SI semantics are retained across N, m, N·m, kg, m², and m⁴. The beam test independently checks a 1,000 N point load on a 4 m span at 1 m from support A, yielding 750 N and 250 N reactions.
-- This is an initial course fact layer, not full Statics coverage: general 3D equilibrium, arbitrary distributed loads, frames/machines, multi-member trusses, friction-cone regimes, parallel-axis composites, and validated learner journeys remain open.
+- The moment-of-force relation is now **assessment-backed**: a seeded conceptual MCQ is generated through the shared assessment engine, anchored to the OpenStax relation and assumptions, and graded against one correct choice plus three distinct misconception-backed distractors. This does not upgrade the whole course to assessment-backed or validated; the remaining models are knowledge-backed pending their own reproducible question/oracle coverage. This is not full Statics coverage: general 3D equilibrium, arbitrary distributed loads, frames/machines, multi-member trusses, friction-cone regimes, parallel-axis composites, and validated learner journeys remain open.
 
 ### MESL Differential Equations knowledge status
 

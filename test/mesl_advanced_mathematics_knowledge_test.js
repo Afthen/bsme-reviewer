@@ -28,8 +28,8 @@ test("MESL Advanced Mathematics models parse, preserve units, and pass independe
   assert.equal((11 * 5 - 2 * 13) / determinant, 29);
   assert.equal((3 * 13 - 11 * 7) / determinant, -38);
   const trace = 4 + 7;
-  const determinant = 4 * 7;
-  const discriminant = trace ** 2 - 4 * determinant;
+  const eigenvalueDeterminant = 4 * 7;
+  const discriminant = trace ** 2 - 4 * eigenvalueDeterminant;
   const eigenvalues = [(trace + Math.sqrt(discriminant)) / 2, (trace - Math.sqrt(discriminant)) / 2].sort((a, b) => a - b);
   assert.deepEqual(eigenvalues, [4, 7]);
   const matrix = [[2, 3], [0, 5]];
