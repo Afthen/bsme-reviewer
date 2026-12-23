@@ -402,7 +402,8 @@ test("session summary reports timeout, completed work, skipped work, and determi
       { activityId: "activity-1", type: "problem", status: "completed", completedAt: 1 },
       { activityId: "activity-2", type: "unit-conversion", status: "completed", attempts: 3, completedAt: 2 },
       { activityId: "activity-3", type: "mcq", status: "completed", correct: 2, total: 3, completedAt: 3 },
-      { activityId: "activity-4", type: "problem", status: "skipped", completedAt: 4 }
+      { activityId: "activity-4", type: "problem", status: "skipped", completedAt: 4 },
+      { activityId: "activity-5", type: "equation-selection", status: "abandoned", completedAt: 5 }
     ],
     status: "ended",
     endReason: "test-timeout",
@@ -415,7 +416,7 @@ test("session summary reports timeout, completed work, skipped work, and determi
   };
   renderStudySummaryView(root, state, { onBackToActivities: () => { returned = true; } });
   assert.equal(root.children[0].textContent, "Test session complete");
-  assert.match(root.children[1].textContent, /Time expired · 3 completed · 1 skipped · 5 of 5 questions presented/);
+  assert.match(root.children[1].textContent, /Time expired · 3 completed · 1 skipped · 1 abandoned · 5 of 5 questions presented/);
   assert.match(root.children[1].textContent, /Unanswered work was not graded as incorrect/);
   const breakdown = root.children.find(child => child.className === "study-summary-breakdown");
   const details = breakdown.children.map(child => child.textContent);
@@ -449,7 +450,7 @@ test("study summary keeps normal completion language and handles an empty root s
   };
   renderStudySummaryView(root, state, { onBackToActivities: () => {} });
   assert.equal(root.children[0].textContent, "Study session complete");
-  assert.equal(root.children[1].textContent, "1 questions completed · 0 skipped · 1 of 1 presented");
+  assert.equal(root.children[1].textContent, "1 completed · 0 skipped · 0 abandoned · 1 of 1 presented");
   assert.doesNotThrow(() => renderStudySummaryView(null, state, { onBackToActivities: () => {} }));
 });
 
