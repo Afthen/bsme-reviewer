@@ -4,6 +4,7 @@ import { createSpatialCompositionFromComponents } from "../src/core/spatial_comp
 import { createPhysicalSpatialView } from "../src/core/spatial_physical_view.js";
 import { createDeclaredSchematicSpatialView } from "../src/core/spatial_schematic_view.js";
 import { createStatePlotSpatialView } from "../src/core/spatial_state_plot_view.js";
+import { isValidSpatialVisualClass } from "../src/core/spatial_visual_class.js";
 import {
   SpatialLayoutError,
   createDeclaredSchematicStrategy,
@@ -363,4 +364,30 @@ test("physical, schematic and state-plot view adapters select their declared pre
   assert.equal(schematic.projection.frame.yDirection, "down");
   assert.equal(schematic.layout.strategy.id, "spatial.schematic.preserve-declared-geometry");
   assert.equal(statePlot.layout.strategy.id, "spatial.state-plot.preserve-declared-geometry");
+});
+
+test("spatial visual class validation accepts safe tokens and rejects malformed classes", () => {
+  assert.equal(isValidSpatialVisualClass("node"), true);
+  assert.equal(isValidSpatialVisualClass("node node-selected"), true);
+  assert.equal(isValidSpatialVisualClass("node\tstate-2"), true);
+  assert.equal(isValidSpatialVisualClass("Node"), false);
+  assert.equal(isValidSpatialVisualClass("node selected!"), false);
+  assert.equal(isValidSpatialVisualClass(" node"), false);
+  assert.equal(isValidSpatialVisualClass("node "), false);
+  assert.equal(isValidSpatialVisualClass(""), false);
+  assert.equal(isValidSpatialVisualClass(null), false);
+});
+
+test("spatial component factory rejects invalid visual class tokens", () => {
+  assert.throws(() => createSpatialCompositionFromComponents({
+    id: "invalid-visual-class",
+    domainId: "test.visual-class",
+    frame: { dimension: 2, coordinateSystem: "cartesian", unit: "mm" },
+    components: [{
+      id: "body",
+      kind: "test-body",
+      geometry: { kind: "rectangle", x: 0, y: 0, width: 10, height: 10 },
+      visualClass: "Invalid!"
+    }]
+  }), /visualClass must be one safe CSS class token/);
 });

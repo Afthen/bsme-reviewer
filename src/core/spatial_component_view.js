@@ -1,3 +1,4 @@
+import { isValidSpatialVisualClass } from "./spatial_visual_class.js";
 import {
   createSpatialComposition,
   resolveSpatialComposition
@@ -22,7 +23,7 @@ function freeze(value) {
 
 function validVisualClass(value, path) {
   if (value === undefined) return undefined;
-  if (typeof value !== "string" || !/^[a-z][a-z0-9-]*(?:\s+[a-z][a-z0-9-]*)*$/.test(value)) {
+  if (!isValidSpatialVisualClass(value)) {
     fail(path, "visualClass must be one safe CSS class token");
   }
   return value;
