@@ -791,13 +791,30 @@ describe("Hygiene: TypeScript compiler-only JavaScript siblings", () => {
   });
 });
 
-test("statement corpus review runs only after statement inputs reach main", () => {
+test("statement corpus review runs for relevant ready PRs and main pushes", () => {
   const workflow = fs.readFileSync(path.resolve(".github/workflows/statement-review-corpus.yml"), "utf8");
   assert.doesNotMatch(workflow, /docs\/architecture\.md/);
   assert.match(workflow, /src\/core\/problem_statement\.ts/);
+  assert.match(workflow, /src\/core\/assessment_generation\.ts/);
+  assert.match(workflow, /src\/topics\/\*\*/);
   assert.match(workflow, /push:\n    branches: \[main\]/);
-  assert.doesNotMatch(workflow, /pull_request:/);
+  assert.match(workflow, /pull_request:\n    branches: \["\\*\\*"\]/);
+  assert.match(workflow, /types: \[opened, synchronize, reopened, ready_for_review\]/);
+  assert.match(workflow, /if: github\.event_name != 'pull_request' \|\| !github\.event\.pull_request\.draft/);
+  assert.match(workflow, /ref: \$\{\{ github\.event\.pull_request\.head\.sha \|\| github\.sha \}\}/);
   assert.match(workflow, /cancel-in-progress: true/);
+});
+
+test("browser and spatial acceptance workflows are exact-head ready-PR gates", () => {
+  const browser = fs.readFileSync(path.resolve(".github/workflows/browser-performance.yml"), "utf8");
+  const spatial = fs.readFileSync(path.resolve(".github/workflows/spatial-visual.yml"), "utf8");
+  for (const workflow of [browser, spatial]) {
+    assert.match(workflow, /pull_request:\n    branches: \["\\*\\*"\]/);
+    assert.match(workflow, /types: \[opened, synchronize, reopened, ready_for_review\]/);
+    assert.match(workflow, /if: github\.event_name != 'pull_request' \|\| !github\.event\.pull_request\.draft/);
+    assert.match(workflow, /ref: \$\{\{ github\.event\.pull_request\.head\.sha \|\| github\.sha \}\}/);
+  }
+  assert.match(browser, /BROWSER_BENCH_REPETITIONS: \$\{\{ github\.event_name == 'pull_request' && '3' \|\| '10' \}\}/);
 });
 
 test("TypeScript output freshness is checked at build level, not by per-module transpile snapshots", () => {
