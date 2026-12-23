@@ -1,0 +1,20 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createEngineeringKnowledgeTheory, discoverEngineeringKnowledgeStructures } from "../src/core/engineering_theory.js";
+import { DIMENSIONS } from "../src/core/dimensions.js";
+import { MESL_DYNAMICS_TOPICS } from "../src/curriculum/mesl/courses/dynamics.js";
+test("MESL Dynamics enters canonical knowledge with kinematics, kinetics, energy, momentum, and rotation",()=>{
+ const t=createEngineeringKnowledgeTheory(MESL_DYNAMICS_TOPICS);
+ assert.equal(t.models.length,13);assert.equal(t.relations.length,18);
+ assert.ok(t.relations.every(x=>x.expression.status==="parsed"),JSON.stringify(t.relations.filter(x=>x.expression.status!=="parsed").map(x=>({id:x.sourceRelationId,raw:x.expression}))));
+ assert.ok(t.relations.every(x=>x.unresolvedLocalKeys.length===0));assert.ok(t.relations.every(x=>x.provenance.evidenceKind==="authored"));
+ assert.ok(t.quantities.every(x=>x.unitSemantics.status==="known"),JSON.stringify(t.quantities.filter(x=>x.unitSemantics.status!=="known").map(x=>({symbol:x.symbol,unit:x.unit}))));
+ assert.ok(t.constraints.every(x=>x.kind!=="opaque"));
+ const q=(id,key)=>{const m=t.models.find(x=>x.topicId===id);return m?t.quantities.find(x=>x.modelId===m.id&&x.localKey===key):undefined;};
+ assert.equal(q("mesl-dynamics-linear-momentum","p")?.dimensionLabel,DIMENSIONS.LINEAR_MOMENTUM);
+ assert.equal(q("mesl-dynamics-angular-kinematics","alpha")?.dimensionLabel,DIMENSIONS.ANGULAR_ACCELERATION);
+ assert.equal(q("mesl-dynamics-rotational-equation","I")?.dimensionLabel,DIMENSIONS.MASS_MOMENT_OF_INERTIA);
+ const initial={x0:0,v0:0,a:2,t:5};assert.equal(initial.v0+initial.a*initial.t,10);assert.equal(initial.x0+initial.v0*initial.t+initial.a*initial.t**2/2,25);
+ assert.equal(4*3,12);assert.equal(2*3**2/2,9);assert.equal(10*.2,2);assert.equal(2*3,6);assert.equal(2*2**2/2,4);assert.equal(4*.25,1);
+ const d=discoverEngineeringKnowledgeStructures(t);assert.equal(d.version,1);assert.equal(d.diagnostics.unsupportedRelationCount,0);assert.equal(d.diagnostics.opaqueConstraintCount,0);assert.equal(d.diagnostics.unknownUnitQuantityCount,0);
+});

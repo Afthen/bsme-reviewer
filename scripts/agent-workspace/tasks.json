@@ -276,7 +276,8 @@
         "src/curriculum/mesl/differential_calculus.js",
         "src/curriculum/mesl/integral_calculus.js",
         "src/curriculum/mesl/differential_equations.js",
-        "src/curriculum/mesl/courses/statics.js"
+        "src/curriculum/mesl/courses/statics.js",
+        "src/curriculum/mesl/courses/dynamics.js"
       ],
       "writePaths": [
         "src",
@@ -517,7 +518,8 @@
         "src/curriculum/mesl/differential_calculus.js",
         "src/curriculum/mesl/integral_calculus.js",
         "src/curriculum/mesl/differential_equations.js",
-        "src/curriculum/mesl/courses/statics.js"
+        "src/curriculum/mesl/courses/statics.js",
+        "src/curriculum/mesl/courses/dynamics.js"
       ],
       "writePaths": [
         "src",

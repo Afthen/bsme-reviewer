@@ -1813,32 +1813,45 @@
               "id": "kinematics",
               "title": "Kinematics",
               "topics": [
-                "Rectilinear/curvilinear motion and relative motion",
-                "Rigid-body translation and rotation"
+                "Rectilinear motion with constant acceleration",
+                "Projectile motion without air resistance",
+                "Uniform circular motion and centripetal acceleration"
               ],
               "learningOutcomes": [
-                "Select coordinates and sign conventions",
-                "Relate angular and linear kinematics"
+                "Choose coordinates and sign conventions for one- and two-dimensional motion",
+                "Relate position, velocity, and acceleration under stated kinematic assumptions",
+                "Distinguish tangential velocity from centripetal acceleration"
               ],
               "assessmentPatterns": [
-                "Motion-graph MCQ",
-                "Kinematic scenario"
+                "Motion-graph interpretation MCQ",
+                "Constant-acceleration numerical problem with independent oracle",
+                "Circular-motion scenario"
+              ],
+              "referenceIds": [
+                "openstax-university-physics-volume-1"
               ]
             },
             {
               "id": "kinetics-vibration",
               "title": "Kinetics, energy, momentum, and vibration",
               "topics": [
-                "Newton's laws, work-energy, impulse-momentum, impact",
-                "Single-degree-of-freedom vibration, damping, resonance"
+                "Newton's laws and force-motion models",
+                "Work, kinetic energy, and power",
+                "Linear momentum, impulse, and collisions",
+                "Fixed-axis rotation and rolling without slipping"
               ],
               "learningOutcomes": [
-                "Select energy or momentum methods using valid system boundaries",
-                "Interpret vibration parameters and response regimes"
+                "Select a system boundary and apply Newton's second law",
+                "Choose force-acceleration, work-energy, or impulse-momentum methods using stated assumptions",
+                "Relate angular acceleration, torque, and mass moment of inertia"
               ],
               "assessmentPatterns": [
-                "Method-selection MCQ",
-                "Vibration numerical problem"
+                "Force-motion scenario MCQ",
+                "Work-energy and impulse-momentum numerical problems",
+                "Rotational dynamics numerical problem"
+              ],
+              "referenceIds": [
+                "openstax-university-physics-volume-1"
               ]
             }
           ]
@@ -2281,6 +2294,42 @@
           "resourceType": "open-textbook",
           "url": "https://openstax.org/details/books/prealgebra-2e",
           "scope": "Foundational plane and solid geometry, circle area, and volume of rectangular solids, cylinders, cones, and spheres.",
+          "authorityStatus": "recommended-study-resource-not-official-requirement"
+        },
+        {
+          "id": "openstax-university-physics-volume-1",
+          "title": "University Physics Volume 1",
+          "authors": [
+            "Samuel J. Ling, Jeff Sanny, and William Moebs"
+          ],
+          "publisher": "OpenStax",
+          "resourceType": "open-textbook",
+          "url": "https://openstax.org/details/books/university-physics-volume-1",
+          "scope": "Mechanics including kinematics, Newton's laws, work and energy, linear momentum, fixed-axis rotation, static equilibrium, and oscillations.",
+          "authorityStatus": "recommended-study-resource-not-official-requirement"
+        },
+        {
+          "id": "libretexts-geometric-properties",
+          "title": "Strength of Materials — Geometric Properties",
+          "authors": [
+            "Engineering LibreTexts contributors"
+          ],
+          "publisher": "Engineering LibreTexts",
+          "resourceType": "open-textbook-chapter",
+          "url": "https://eng.libretexts.org/Bookshelves/Mechanical_Engineering/Strength_of_Materials/08%3A_Geometric_Properties",
+          "scope": "Centroids and second moments of area for common and composite cross-sections.",
+          "authorityStatus": "recommended-study-resource-not-official-requirement"
+        },
+        {
+          "id": "libretexts-statics-center-of-mass",
+          "title": "Engineering Mechanics: Statics — Center of Mass",
+          "authors": [
+            "Osgood, Cameron, and Christensen"
+          ],
+          "publisher": "Engineering LibreTexts",
+          "resourceType": "open-textbook-chapter",
+          "url": "https://eng.libretexts.org/Bookshelves/Mechanical_Engineering/Engineering_Mechanics_-_Statics_(Osgood_Cameron_and_Christensen)/07%3A_Inertia/7.02%3A_Center_of_Mass-_Composite_Shapes",
+          "scope": "Mass-weighted center-of-mass calculations for composite shapes.",
           "authorityStatus": "recommended-study-resource-not-official-requirement"
         }
       ]

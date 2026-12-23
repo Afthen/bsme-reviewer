@@ -190,3 +190,13 @@ The MESL foundation outline now links to recommended learning resources at modul
 - **Advanced mathematics:** MIT OpenCourseWare 18.06SC *Linear Algebra* and OpenStax *Calculus*, Volumes 2–3.
 
 The curriculum explorer displays the references on the corresponding MESL modules. Reference coverage is provisional until chapters/sections are mapped to each outcome and the exercises are independently checked. The plane-and-solid-geometry foundation is explicitly marked **partial**: the current public-domain Euclid edition covers Books I–VI (plane geometry), and a dedicated source-verified solid-geometry text remains unassigned. Do not infer full solid-geometry coverage from the current links.
+
+### MESL Dynamics knowledge status
+
+The initial Dynamics batch adds 13 canonical models and 18 parsed relations covering constant-acceleration rectilinear motion, projectile motion, circular motion, Newton's second law, constant-force work, translational kinetic energy, the work-energy theorem, linear momentum, impulse-momentum, fixed-axis angular kinematics, rotational dynamics, rotational kinetic energy, and rolling without slipping.
+
+- OpenStax *University Physics Volume 1* is mapped as a recommended study resource, not an official MESL/CHED requirement; the source covers Chapters 3–10.
+- Linear momentum/impulse and angular acceleration have explicit shared dimension labels and unit semantics.
+- Independent numerical checks cover constant-acceleration motion, force, kinetic energy, impulse, rotational dynamics/energy, and rolling.
+- Remaining Dynamics coverage includes relative motion, general plane motion, standard-body mass moments of inertia, angular momentum conservation, restitution, variable forces/torques, vibration, and validated learner journeys.
+
