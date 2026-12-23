@@ -28,3 +28,29 @@ export function renderProblemSelectionPrompt(view, onChooseTopics) {
     view.classList.add("is-empty");
     view.prepend(wrap);
 }
+
+/** Render the current topic identity inside the problem header. */
+export function renderProblemTopicBadge(view, topic) {
+    if (!view)
+        return;
+    const header = view.querySelector(".problem-header");
+    if (!header)
+        return;
+    let badge = header.querySelector("#topic-badge");
+    if (!badge) {
+        badge = view.ownerDocument.createElement("div");
+        badge.id = "topic-badge";
+        badge.className = "topic-badge";
+    }
+    badge.setAttribute("aria-label", "Current problem topic");
+    badge.setAttribute("title", "Current problem topic");
+    if (badge.parentElement !== header)
+        header.prepend(badge);
+    const categoryPath = topic.categoryPath?.filter(segment => typeof segment === "string" && segment.length > 0);
+    const displayPath = categoryPath?.length
+        ? categoryPath
+        : topic.category ? [topic.category] : [];
+    badge.textContent = displayPath.length
+        ? `${topic.subject} · ${displayPath.join(" · ")}: ${topic.title}`
+        : `${topic.subject}: ${topic.title}`;
+}

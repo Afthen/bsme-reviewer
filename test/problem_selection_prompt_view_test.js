@@ -2,7 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   clearProblemSelectionPrompt,
-  renderProblemSelectionPrompt
+  renderProblemSelectionPrompt,
+  renderProblemTopicBadge
 } from "../src/ui/problem_selection_prompt_view.js";
 
 class FakeElement {
@@ -80,4 +81,63 @@ test("clearing the problem prompt restores the normal view and missing views are
   assert.equal(view.classes.has("is-empty"), false);
   assert.doesNotThrow(() => clearProblemSelectionPrompt(null));
   assert.doesNotThrow(() => renderProblemSelectionPrompt(null, () => {}));
+});
+
+class TopicBadgeElement {
+  constructor(tagName, ownerDocument) {
+    this.tagName = tagName.toUpperCase();
+    this.ownerDocument = ownerDocument;
+    this.children = [];
+    this.parentElement = null;
+    this.attributes = new Map();
+    this.textContent = "";
+    this.id = "";
+    this.className = "";
+  }
+  querySelector(selector) {
+    if (selector !== "#topic-badge") return null;
+    return this.children.find(child => child.id === "topic-badge") ?? null;
+  }
+  prepend(child) {
+    child.parentElement = this;
+    this.children.unshift(child);
+  }
+  setAttribute(name, value) { this.attributes.set(name, value); }
+}
+
+function createTopicBadgeView(withHeader = true) {
+  const document = { createElement: tag => new TopicBadgeElement(tag, document) };
+  const view = new TopicBadgeElement("main", document);
+  const header = withHeader ? new TopicBadgeElement("header", document) : null;
+  if (header) {
+    view.querySelector = selector => selector === ".problem-header" ? header : null;
+  } else {
+    view.querySelector = () => null;
+  }
+  return { view, header };
+}
+
+test("problem topic badge presents the selected topic and its curriculum path", () => {
+  const { view, header } = createTopicBadgeView();
+  renderProblemTopicBadge(view, {
+    subject: "Machine Design",
+    category: "Shafting",
+    categoryPath: ["Shafting", "Rigidity & Deflection"],
+    title: "Elastic Curve"
+  });
+  const [badge] = header.children;
+  assert.equal(badge.id, "topic-badge");
+  assert.equal(badge.className, "topic-badge");
+  assert.equal(badge.textContent, "Machine Design · Shafting · Rigidity & Deflection: Elastic Curve");
+  assert.equal(badge.attributes.get("aria-label"), "Current problem topic");
+  assert.equal(badge.attributes.get("title"), "Current problem topic");
+});
+
+test("problem topic badge falls back to category and safely handles missing views or headers", () => {
+  const { view, header } = createTopicBadgeView();
+  renderProblemTopicBadge(view, { subject: "Dynamics", category: "Kinetics", title: "Work-Energy" });
+  assert.equal(header.children[0].textContent, "Dynamics · Kinetics: Work-Energy");
+  assert.doesNotThrow(() => renderProblemTopicBadge(null, { title: "Missing" }));
+  const { view: noHeader } = createTopicBadgeView(false);
+  assert.doesNotThrow(() => renderProblemTopicBadge(noHeader, { title: "Missing" }));
 });

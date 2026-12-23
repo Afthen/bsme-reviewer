@@ -33,7 +33,7 @@ import { initSidebarView, openSidebar, initWorkspaceNavigation, setActivePanel, 
 import { MASTERY_CHANGED_EVENT } from "./src/ui/mastery_events.js";
 import { initMasteryTransfer } from "./src/ui/mastery_transfer_view.js";
 import { renderMcqEmptyPrompt as renderMcqEmptyPromptView } from "./src/ui/mcq_empty_prompt_view.js";
-import { clearProblemSelectionPrompt, renderProblemSelectionPrompt } from "./src/ui/problem_selection_prompt_view.js";
+import { clearProblemSelectionPrompt, renderProblemSelectionPrompt, renderProblemTopicBadge } from "./src/ui/problem_selection_prompt_view.js";
 import { applyStudyWorkspaceMode, renderStudyActivityErrorView, renderStudyHomeView } from "./src/ui/study_workspace_view.js";
 import {
   createStudyPlan, materializeStudyQueue, createStudySessionState, createStudySeededRandom,
@@ -883,27 +883,7 @@ function renderSelectionPrompt() {
 }
 
 function renderTopicBadge(topic) {
-  const view = document.getElementById("view-problem");
-  if (!view) return;
-
-  const header = view.querySelector(".problem-header");
-  if (!header) return;
-  let badge = document.getElementById("topic-badge");
-  if (!badge) {
-    badge = document.createElement("div");
-    badge.id = "topic-badge";
-    badge.className = "topic-badge";
-  }
-  badge.setAttribute("aria-label", "Current problem topic");
-  badge.title = "Current problem topic";
-  if (badge.parentElement !== header) header.prepend(badge);
-
-  const categoryPath = Array.isArray(topic.categoryPath) && topic.categoryPath.length
-    ? topic.categoryPath
-    : (topic.category ? [topic.category] : []);
-  badge.textContent = categoryPath.length
-    ? `${topic.subject} · ${categoryPath.join(" · ")}: ${topic.title}`
-    : `${topic.subject}: ${topic.title}`;
+  renderProblemTopicBadge(document.getElementById("view-problem"), topic);
 }
 
 function renderCurrentProblem() {
