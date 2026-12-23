@@ -93,3 +93,36 @@ test("stale queue work and missing topic identifiers do not generate or checkpoi
   assert.deepEqual(stale.calls, []);
   await assert.rejects(prepareStudyProblemActivity({ ...activity, topicId: null }, stale.services), /no topic/);
 });
+
+test("problem continuation stays disabled until all visible solution steps are answered", async () => {
+  const { updateStudyProblemContinueButton } = await import("../src/ui/study_problem_activity.js");
+  const button = { textContent: "", disabled: false, title: "" };
+  let problem = { solution: [
+    { isFaded: false, isAnswered: true },
+    { isFaded: true, isAnswered: false },
+    { isFaded: false, isAnswered: false }
+  ] };
+  const services = { isStudyProblem: () => true, getButton: () => button, getProblem: () => problem };
+  updateStudyProblemContinueButton(services);
+  assert.equal(button.textContent, "Continue to next activity");
+  assert.equal(button.disabled, true);
+  assert.equal(button.title, "Complete the visible solution steps, or use Skip");
+  problem = { solution: [
+    { isFaded: false, isAnswered: true },
+    { isFaded: true, isAnswered: false }
+  ] };
+  updateStudyProblemContinueButton(services);
+  assert.equal(button.disabled, false);
+  assert.equal(button.title, "Continue your Study session");
+});
+
+test("problem continuation does not mutate controls outside an active Study problem", async () => {
+  const { updateStudyProblemContinueButton } = await import("../src/ui/study_problem_activity.js");
+  let buttonReads = 0;
+  updateStudyProblemContinueButton({
+    isStudyProblem: () => false,
+    getButton: () => { buttonReads += 1; return null; },
+    getProblem: () => null
+  });
+  assert.equal(buttonReads, 0);
+});

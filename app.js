@@ -15,7 +15,7 @@ import { formatStudySessionTime } from "./src/core/study_session_format.js";
 import { StudySessionTimer } from "./src/core/study_session_timer.js";
 import { renderUnitConversionStudyActivity } from "./src/ui/study_unit_conversion_activity.js";
 import { renderMcqStudyActivity } from "./src/ui/study_mcq_activity.js";
-import { prepareStudyProblemActivity } from "./src/ui/study_problem_activity.js";
+import { prepareStudyProblemActivity, updateStudyProblemContinueButton } from "./src/ui/study_problem_activity.js";
 import { launchStudySession } from "./src/core/study_session_launcher.js";
 import { completeStudyActivityLifecycle, finishStudySessionEarly, expireStudyTestSession } from "./src/core/study_session_completion.js";
 import { SELECTED_TOPICS_KEY, SELECTED_MCQS_KEY, loadSelectedTopicIds, loadSelectedMcqIds } from "./src/core/selection_storage.js";
@@ -453,14 +453,11 @@ function renderStudySummary() {
   renderStudySessionBar();
 }
 function updateProblemContinueButton() {
-  if (appMode !== "study" || studyCurrentActivity?.type !== "problem") return;
-  const button = document.getElementById("btn-generate-next");
-  if (!button || !currentProblem) return;
-  const steps = currentProblem.solution.filter(step => !step.isFaded);
-  const complete = steps.length > 0 && steps.every(step => step.isAnswered);
-  button.textContent = "Continue to next activity";
-  button.disabled = !complete;
-  button.title = complete ? "Continue your Study session" : "Complete the visible solution steps, or use Skip";
+  updateStudyProblemContinueButton({
+    isStudyProblem: () => appMode === "study" && studyCurrentActivity?.type === "problem",
+    getButton: () => document.getElementById("btn-generate-next"),
+    getProblem: () => currentProblem
+  });
 }
 
 async function renderCurrentStudyActivity() {

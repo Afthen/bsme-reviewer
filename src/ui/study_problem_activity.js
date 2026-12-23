@@ -82,3 +82,20 @@ export async function prepareStudyProblemActivity(activity, services) {
         selectedEquationIds: hasMatchingCheckpoint ? savedEquationIds : []
     };
 }
+
+/** Keep the next-activity action gated by completion of every visible solution step. */
+export function updateStudyProblemContinueButton(services) {
+    if (!services.isStudyProblem())
+        return;
+    const button = services.getButton();
+    const problem = services.getProblem();
+    if (!button || !problem)
+        return;
+    const visibleSteps = problem.solution.filter(step => !step.isFaded);
+    const complete = visibleSteps.length > 0 && visibleSteps.every(step => step.isAnswered);
+    button.textContent = "Continue to next activity";
+    button.disabled = !complete;
+    button.title = complete
+        ? "Continue your Study session"
+        : "Complete the visible solution steps, or use Skip";
+}
