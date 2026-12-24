@@ -152,13 +152,14 @@ export function validateMcqStudySnapshot(
     value.examPooledBatchSize === null &&
     timedOutItems.length === 0
   );
-  const resultMatchesRestoredItems = restoredSessionItems === null || result === null || (
-    result.correct === restoredSessionItems.reduce(
+  const resultRecord = isRecord(result) ? result : null;
+  const resultMatchesRestoredItems = restoredSessionItems === null || resultRecord === null || (
+    resultRecord.correct === restoredSessionItems.reduce(
       (count, item, index) => count + (answers[String(index)] === item.answer ? 1 : 0),
       0
     ) &&
-    result.answered === Object.keys(answers).length &&
-    result.unanswered === sessionLength - Object.keys(answers).length
+    resultRecord.answered === Object.keys(answers).length &&
+    resultRecord.unanswered === sessionLength - Object.keys(answers).length
   );
   return answersValid && timedOutValid && resultValid &&
     phaseStateValid && modeStateValid && resultMatchesRestoredItems;

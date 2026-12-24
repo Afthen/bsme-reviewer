@@ -10,6 +10,28 @@ function indent(str, pad) {
   return String(str).split("\n").map(line => `${pad}${line}`).join("\n");
 }
 
+function describeError(value) {
+  if (value === null || value === undefined) return "";
+  if (typeof value === "string") return value;
+  if (value instanceof Error) return value.stack || value.message || value.name;
+  if (typeof value === "object") {
+    try {
+      const serialized = JSON.stringify(value);
+      if (serialized) return serialized;
+    } catch {
+      // Fall through to safe field extraction for cyclic error payloads.
+    }
+    const name = typeof value.name === "string" ? value.name : "Error";
+    const message = typeof value.message === "string" ? value.message : "Test failed";
+    return `${name}: ${message}`;
+  }
+  try {
+    return String(value);
+  } catch {
+    return "Test failed";
+  }
+}
+
 export default async function* quietReporter(source) {
   const startedAt = Date.now();
   let passed = 0;
@@ -29,19 +51,19 @@ export default async function* quietReporter(source) {
     if (event.type === "test:fail") {
       const err = details.error;
       const root = err?.cause || err;
-      const msgText = String(root?.message || root || "");
+      const msgText = describeError(root);
       const isHookFailure = err?.failureType === "hookFailed" ||
         err?.failureType === "uncaughtException" ||
         err?.failureType === "unhandledRejection";
       const isAggregateFailure = /^\d+ subtests? failed$/.test(msgText.trim());
-      if (details.type !== "suite" && !isAggregateFailure) failed++;
+      if ((details.type === "suite" && !isHookFailure) || isAggregateFailure) continue;
+      failed++;
       const fileLoc = data.file
         ? `${path.relative(process.cwd(), data.file).replace(/\\/g, "/")}${data.line ? `:${data.line}` : ""} `
         : "";
       const errorStacks = [err?.stack, err?.cause?.stack]
         .filter(value => typeof value === "string" && value.length > 0);
-      const msg = errorStacks.join("\nCaused by:\n") ||
-        root?.message || String(root || "Test failed");
+      const msg = errorStacks.join("\nCaused by:\n") || describeError(root) || "Test failed";
       yield `\n✖ ${fileLoc}${data.name || "(unnamed)"} [${details.type || "unknown"}; ${err?.failureType || "unknown"}]\n${indent(msg, "  ")}\n`;
       continue;
     }
