@@ -37,7 +37,6 @@ import { renderMcqSummaryView, type McqSummaryContext } from "./mcq_summary_view
 import type { McqStudyCompletionResult } from "./study_mcq_activity.js";
 import { typesetMcqMath } from "./mcq_math_typesetting.js";
 import { renderMcqQuestionMedia } from "./mcq_question_media.js";
-import type { MathRenderer } from "./math_typesetting.js";
 
 const LETTERS: readonly string[] = ["A", "B", "C", "D", "E", "F"];
 const DECADE_1_MULTS: readonly number[] = [1, 1.5, 2, 2.5, 5, 7.5];
@@ -170,11 +169,6 @@ export function handleMcqAnswerCommand(payload: unknown = undefined): McqCommand
     : selectStudyOption(letter);
 }
 
-  return mcqMode === "exam"
-    ? selectExamOption(payload.index ?? currentIndex, payload.letter)
-    : selectStudyOption(payload.letter);
-}
-
 export function handleMcqSubmitCommand(): McqCommandResult {
   return submitExamSheet();
 }
@@ -221,13 +215,12 @@ function createMcqBreadcrumbs(labels: readonly string[]): HTMLElement {
 }
 
 function typeset(el: HTMLElement): void {
-  const mathWindow = window as Window & { renderMathInElement?: MathRenderer };
   if (typeof window !== "undefined" && el) {
-    typesetMcqMath(el, mathWindow.renderMathInElement);
+    typesetMcqMath(el);
   }
 }
 
-function getSetMax(setObj: McqSet | null | undefined): number {
+function getSetMax(setObj: McqSet): number {
   return setObj?.questions?.length || 0;
 }
 
@@ -805,7 +798,6 @@ function createExamViewContext(): McqExamContext {
     letters: LETTERS,
     isLocked: mcqTimer.isLocked(),
     isPaused: () => isPaused,
-    unansweredPromptOpen,
     getAnswer: index => answers[index],
     getAnsweredCount: () => Object.keys(answers).length,
     getIsUnansweredPromptOpen: () => unansweredPromptOpen,
@@ -829,6 +821,7 @@ function buildExamListDom(graded = false): HTMLDivElement {
 function renderExamView(stage: HTMLElement): void {
   renderMcqExamView(stage, {
     ...createExamViewContext(),
+    unansweredPromptOpen,
     onCheck() {
       if (isPaused) return;
       const firstMissing = sessionItems.findIndex((_, index) => answers[index] === undefined);
@@ -911,6 +904,7 @@ function renderSummaryView(stage: HTMLElement): void {
     missedCount: missed.length,
     onContinueStudy: studyCompletionHandler ? () => {
       const callback = studyCompletionHandler;
+      if (!callback) return;
       studyCompletionHandler = null;
       callback({ correct, total, answered, unanswered, percent: total > 0 ? Math.round((correct / total) * 100) : 0 });
     } : null,

@@ -1,10 +1,6 @@
 import { createOcticon } from "./octicons.js";
 import { secondsToDigitBuffer, formatDigitBuffer, digitBufferToSeconds, formatTimeTrimmed, type McqTimerMode } from "./mcq_timer.js";
-
-interface McqSet {
-  readonly id: string;
-  readonly title: string;
-}
+import type { McqSet } from "../mcq/mcq_types.js";
 
 export interface McqBatchCountContext {
   readonly mode: McqTimerMode;

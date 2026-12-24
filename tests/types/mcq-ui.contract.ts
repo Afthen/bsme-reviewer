@@ -15,7 +15,7 @@ import {
 
 const setupContext: McqSetupContext = {
   mode: "study",
-  sets: [{ id: "machine-design", title: "Machine Design" }],
+  sets: [{ id: "machine-design", title: "Machine Design", questions: [] }],
   totalAvailable: 20,
   totalSeen: 8,
   averageMasteryPercent: 40,
