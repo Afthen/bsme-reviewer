@@ -5,6 +5,8 @@
     "noEmitOnError": true
   },
   "include": [
+    "src/core/steam_properties/if97.ts",
+    "src/core/steam_properties/index.ts",
     "src/core/study_types.ts",
     "src/core/study_activity_recipe.ts",
     "src/core/study_commands.ts",
