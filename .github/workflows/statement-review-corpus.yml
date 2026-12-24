@@ -21,8 +21,6 @@ on:
       - "package-lock.json"
       - ".nvmrc"
       - "tsconfig*.json"
-      - ".nvmrc"
-      - "tsconfig*.json"
       - ".github/workflows/statement-review-corpus.yml"
   pull_request:
     branches: ["**"]
