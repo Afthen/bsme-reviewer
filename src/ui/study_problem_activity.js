@@ -49,7 +49,7 @@ export async function prepareStudyProblemActivity(activity, services) {
     const artifact = restored
         ? null
         : activity.type === "problem"
-            ? services.generateStructuredProblem(topic, generationSeed)
+            ? services.generateStructuredProblem(topic, generationSeed) ?? services.generateProblem(topic, generationSeed)
             : activity.type === "equation-selection"
                 ? services.generateEquationProblem(topic, generationSeed)
                 : null;

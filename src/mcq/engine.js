@@ -218,7 +218,7 @@ export function shuffleArray(arr, random = Math.random) {
     return copy;
 }
 function getMcqKey(setId, qId) {
-    return `${setId}::${qId}`;
+    return `${setId}::${String(qId)}`;
 }
 export function getQuestionRecord(setId, qId) {
     const store = readMcqMasteryStore();
@@ -245,7 +245,7 @@ export function getQuestionMastery(setId, qId) {
     return questionMasteryFromRecord(getQuestionRecord(setId, qId));
 }
 export function recordQuestionAttempt(setId, qId, success) {
-    appendMcqMasteryAttempt(setId, qId, success);
+    appendMcqMasteryAttempt(setId, String(qId), success);
 }
 /**
  * Summarize multiple banks from one mastery-store snapshot. Bulk callers must
