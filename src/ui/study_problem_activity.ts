@@ -46,6 +46,10 @@ export interface StudyProblemActivityServices<Topic extends { readonly id: strin
     topic: Topic,
     seed: string
   ) => StudyProblemArtifact<Topic, Problem> | null;
+  readonly generateProblem: (
+    topic: Topic,
+    seed: string
+  ) => StudyProblemArtifact<Topic, Problem> | null;
   readonly generateEquationProblem: (
     topic: Topic,
     seed: string
@@ -116,7 +120,7 @@ export async function prepareStudyProblemActivity<
   const artifact = restored
     ? null
     : activity.type === "problem"
-      ? services.generateStructuredProblem(topic, generationSeed)
+      ? services.generateStructuredProblem(topic, generationSeed) ?? services.generateProblem(topic, generationSeed)
       : activity.type === "equation-selection"
         ? services.generateEquationProblem(topic, generationSeed)
         : null;

@@ -580,6 +580,8 @@ async function renderCurrentStudyActivityUnsafe() {
         saveProblemSession(topicId, problem, undefined, storageKey),
       generateStructuredProblem: (topic, seed) =>
         assessmentSessionController.generateStructuredProblem([topic], seed, 1),
+      generateProblem: (topic, seed) =>
+        assessmentSessionController.generateProblem([topic], seed, 1),
       generateEquationProblem: (topic, seed) =>
         assessmentSessionController.generateProblem([topic], seed, 1),
       checkpoint: snapshot => checkpointStudyCommand(snapshot),

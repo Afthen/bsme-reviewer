@@ -28,6 +28,10 @@ function createServices(overrides = {}) {
       calls.push(["structured", value, seed]);
       return { topic: value, problem };
     },
+    generateProblem: (value, seed) => {
+      calls.push(["problem", value, seed]);
+      return { topic: value, problem: { id: "fallback-problem" } };
+    },
     generateEquationProblem: (value, seed) => {
       calls.push(["equation", value, seed]);
       return { topic: value, problem };
@@ -56,6 +60,30 @@ test("problem activity uses deterministic seed, generates once, and checkpoints 
     activityId: "problem-1", topicId: "topic-a", hasProblemSnapshot: true,
     selectedEquationIds: ["eq-1"]
   });
+});
+
+test("problem activity falls back to the canonical word-problem generator when structured generation has no valid candidate", async () => {
+  const activity = {
+    activityId: "problem-1", type: "problem", round: 2, recipeIndex: 3,
+    topicId: "topic-a", bundleId: null
+  };
+  const { topic, calls, services } = createServices({
+    generateStructuredProblem: (value, seed) => {
+      calls.push(["structured", value, seed]);
+      return null;
+    }
+  });
+  const result = await prepareStudyProblemActivity(activity, services);
+  assert.deepEqual(result, {
+    topic,
+    problem: { id: "fallback-problem" },
+    selectedEquationIds: ["eq-1"]
+  });
+  assert.deepEqual(calls.map(call => call[0]), [
+    "structured", "problem", "save", "checkpoint", "set-state", "persist"
+  ]);
+  assert.equal(calls[0][2], "session-seed:2:3:topic-a:problem");
+  assert.equal(calls[1][2], "session-seed:2:3:topic-a:problem");
 });
 
 test("legacy checkpointed sessions migrate their saved problem into the per-activity key", async () => {
