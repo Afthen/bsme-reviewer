@@ -92,7 +92,7 @@ function makeBank(id, questionId) {
     title: id,
     baseUrl: null,
     questions: [{
-      id: questionId,
+      id: String(questionId),
       q: `Question ${id}`,
       options: ["Correct", "Wrong A", "Wrong B", "Wrong C"],
       answer: "A"
