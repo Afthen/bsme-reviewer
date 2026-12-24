@@ -81,7 +81,7 @@ const TEST_GROUPS = Object.freeze({
   ],
   mcq: [
     "test/run_test.js", "test/mcq_mastery_storage_test.js",
-    "test/mcq_launcher_activity_test.js", "test/mcq_question_media_test.js",
+    "test/assessment_sessions_test.js", "test/mcq_launcher_activity_test.js", "test/mcq_question_media_test.js",
     "test/mcq_setup_view_test.js", "test/mcq_timer_test.js",
     "test/mcq_math_typesetting_test.js"
   ],
@@ -123,6 +123,7 @@ const EXACT_TEST_RULES = Object.freeze([
   { paths: ["src/ui/equation_derivation_view.js"], tests: ["test/equation_model_test.js"] },
   { paths: ["src/ui/sidebar_view.js", "app.js", "index.html"], tests: TEST_GROUPS.ui },
   { paths: ["src/ui/mcq_math_typesetting.js"], tests: ["test/mcq_math_typesetting_test.js"] },
+  { paths: ["src/ui/assessment_sessions.js"], tests: ["test/assessment_sessions_test.js", "test/mcq_launcher_activity_test.js"] },
   { paths: ["src/ui/mcq_view.js"], tests: ["test/mcq_launcher_activity_test.js", "test/mcq_setup_view_test.js", "test/mcq_timer_test.js"] },
   { paths: ["src/ui/mcq_question_media.js"], tests: ["test/mcq_question_media_test.js"] },
   { paths: ["src/ui/mcq_setup_view.js"], tests: ["test/mcq_setup_view_test.js"] },

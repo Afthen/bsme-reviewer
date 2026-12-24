@@ -27,6 +27,7 @@
     "src/curriculum/knowledge_graph.ts",
     "src/spatial_extensions/open_belt_drive.ts",
     "src/topics/index.d.ts",
+    "src/ui/assessment_sessions.ts",
     "src/ui/carousel_view.ts",
     "src/ui/curriculum_explorer_controller.ts",
     "src/ui/curriculum_explorer_view.ts",
