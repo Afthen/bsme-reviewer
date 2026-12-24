@@ -1,7 +1,14 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs";
 import { createCiVerificationPlan } from "../scripts/ci_verification_plan.mjs";
 import { selectTestsForChangedPaths } from "../scripts/test_file_selection.js";
+
+test("Node test workers have a bounded concurrency policy", () => {
+  const runner = fs.readFileSync(new URL("../scripts/run_tests.js", import.meta.url), "utf8");
+  assert.match(runner, /const TEST_CONCURRENCY = 1/);
+  assert.match(runner, /--test-concurrency=\$\{TEST_CONCURRENCY\}/);
+});
 
 test("TypeScript sources and generated JavaScript route to the same topic-owned suites", () => {
   const source = "src/topics/machine_design/shafting/power_and_loads/index.ts";

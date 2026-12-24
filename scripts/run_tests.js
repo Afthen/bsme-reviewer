@@ -25,6 +25,7 @@ if (fs.existsSync(genReg)) {
 
 // 2. Build test file suite
 const helperTestFiles = {
+  "test/ci_verification_plan_test.js": "test/run_test.js",
   "test/carousel_tooltip_view_test.js": "test/run_test.js",
   "test/mcq_test.js": "test/run_test.js",
   "test/topic_mix_test.js": "test/run_test.js",
@@ -65,11 +66,13 @@ const testFiles = selectTestFiles(availableTestFiles, {
 
 const extraArgs = process.argv.slice(2);
 const reporterPath = "./scripts/quiet_reporter.js";
+const TEST_CONCURRENCY = 1;
 const testArgs = [
   "--test",
-  // Node isolates test files in separate child processes. Cross-file Math.random
-  // overrides therefore cannot race; keep the runner's default parallelism for
-  // targeted feedback instead of serializing unrelated suites.
+  // Node isolates test files in separate child processes. Bound worker fan-out
+  // so broad PR diffs cannot exhaust CI memory while independent suites still run
+  // concurrently; the value is deliberately centralized for every test profile.
+  `--test-concurrency=${TEST_CONCURRENCY}`,
   `--test-reporter=${reporterPath}`,
   ...testFiles,
   ...extraArgs
