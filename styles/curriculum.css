@@ -1,0 +1,439 @@
+.curriculum-explorer-panel {
+  min-width: 0;
+  min-height: 100%;
+  overflow: auto;
+}
+
+.curriculum-explorer {
+  width: min(100%, 1120px);
+  margin: 0 auto;
+  padding: 1.5rem clamp(1rem, 3vw, 2rem) 3rem;
+  color: var(--fgColor-default);
+}
+
+.curriculum-explorer-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.curriculum-eyebrow {
+  margin: 0 0 0.35rem;
+  color: var(--fgColor-muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.curriculum-page-title {
+  margin: 0;
+  font-size: clamp(1.7rem, 4vw, 2.25rem);
+  line-height: 1.15;
+}
+
+.curriculum-page-description,
+.curriculum-scope-note {
+  max-width: 72ch;
+  margin: 0.55rem 0 0;
+  color: var(--fgColor-muted);
+  line-height: 1.55;
+}
+
+.curriculum-open-topics {
+  flex: 0 0 auto;
+}
+
+.curriculum-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  gap: 0.7rem;
+  margin: 1.4rem 0;
+}
+
+.curriculum-metric-card,
+.curriculum-course-group,
+.curriculum-reference-card,
+.curriculum-prc-card,
+.curriculum-elective-card {
+  min-width: 0;
+  border: 1px solid var(--borderColor-default);
+  border-radius: 0.75rem;
+  background: var(--bgColor-default);
+}
+
+.curriculum-metric-card {
+  padding: 0.9rem 1rem;
+}
+
+.curriculum-metric-label,
+.curriculum-metric-detail {
+  margin: 0;
+  color: var(--fgColor-muted);
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
+
+.curriculum-metric-value {
+  margin: 0.25rem 0;
+  font-size: 1.55rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.curriculum-filters {
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) minmax(180px, 260px) auto;
+  align-items: end;
+  gap: 0.75rem;
+  margin: 1.4rem 0 1rem;
+}
+
+.curriculum-filter-label {
+  display: block;
+  margin-bottom: 0.35rem;
+  color: var(--fgColor-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.curriculum-search-input,
+.curriculum-filter-select {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 2.5rem;
+  padding: 0.5rem 0.7rem;
+  border: 1px solid var(--borderColor-default);
+  border-radius: 0.5rem;
+  background: var(--bgColor-default);
+  color: var(--fgColor-default);
+  font: inherit;
+}
+
+.curriculum-search-input:focus-visible,
+.curriculum-filter-select:focus-visible,
+.curriculum-open-topics:focus-visible,
+.curriculum-course-summary:focus-visible,
+.curriculum-prc-summary:focus-visible,
+.curriculum-elective-card summary:focus-visible {
+  outline: 2px solid var(--focus-outlineColor, var(--fgColor-accent));
+  outline-offset: 2px;
+}
+
+.curriculum-result-count {
+  margin: 0;
+  color: var(--fgColor-muted);
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.curriculum-course-groups {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.curriculum-course-group {
+  overflow: clip;
+}
+
+.curriculum-group-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.9rem 1rem;
+  background: var(--bgColor-muted);
+}
+
+.curriculum-group-title,
+.curriculum-section-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.curriculum-group-units {
+  flex: 0 0 auto;
+  color: var(--fgColor-muted);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.curriculum-course-list {
+  display: grid;
+}
+
+.curriculum-course-row + .curriculum-course-row {
+  border-top: 1px solid var(--borderColor-muted);
+}
+
+.curriculum-course-summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, auto);
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.8rem 1rem;
+  cursor: pointer;
+  list-style: none;
+}
+
+.curriculum-course-summary::-webkit-details-marker,
+.curriculum-prc-summary::-webkit-details-marker {
+  display: none;
+}
+
+.curriculum-course-summary::marker,
+.curriculum-prc-summary::marker {
+  content: "";
+}
+
+.curriculum-course-title {
+  min-width: 0;
+  font-weight: 600;
+}
+
+.curriculum-course-units {
+  color: var(--fgColor-muted);
+  font-size: 0.8rem;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.curriculum-course-tags {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.3rem;
+}
+
+.curriculum-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.16rem 0.45rem;
+  border-radius: 999px;
+  background: var(--bgColor-muted);
+  color: var(--fgColor-muted);
+  font-size: 0.68rem;
+  font-weight: 600;
+  line-height: 1.45;
+  white-space: nowrap;
+}
+
+.curriculum-tag-available,
+.curriculum-tag-direct {
+  background: var(--bgColor-accent-muted);
+  color: var(--fgColor-accent);
+}
+
+.curriculum-tag-mesl {
+  background: var(--bgColor-muted);
+  color: var(--fgColor-default);
+}
+
+.curriculum-course-details {
+  padding: 0.2rem 1rem 1rem;
+  border-top: 1px solid var(--borderColor-muted);
+  background: var(--bgColor-muted);
+}
+
+.curriculum-course-content-count,
+.curriculum-course-prc-note,
+.curriculum-course-prerequisites,
+.curriculum-prc-details > p {
+  color: var(--fgColor-muted);
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.curriculum-detail-heading {
+  margin: 0.8rem 0 0.25rem;
+  font-size: 0.82rem;
+}
+
+.curriculum-detail-list {
+  margin: 0.25rem 0 0;
+  padding-left: 1.2rem;
+  color: var(--fgColor-default);
+  font-size: 0.84rem;
+  line-height: 1.6;
+}
+
+.curriculum-empty-note {
+  color: var(--fgColor-muted);
+  font-size: 0.82rem;
+}
+
+.curriculum-reference-section {
+  margin-top: 1.8rem;
+  padding-top: 1.2rem;
+  border-top: 1px solid var(--borderColor-default);
+}
+
+.curriculum-section-title {
+  font-size: 1.1rem;
+}
+
+.curriculum-reference-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.75rem;
+  margin-top: 0.85rem;
+}
+
+.curriculum-reference-card {
+  padding: 0.9rem 1rem;
+}
+
+.curriculum-reference-card h3 {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.curriculum-prc-list,
+.curriculum-elective-list {
+  display: grid;
+  gap: 0.55rem;
+  margin-top: 0.85rem;
+}
+
+.curriculum-prc-card,
+.curriculum-elective-card {
+  padding: 0.8rem 1rem;
+}
+
+.curriculum-prc-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  cursor: pointer;
+  list-style: none;
+}
+
+.curriculum-prc-title {
+  font-weight: 650;
+}
+
+.curriculum-prc-weight {
+  color: var(--fgColor-accent);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.curriculum-prc-details {
+  padding-top: 0.5rem;
+}
+
+.curriculum-elective-card summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.curriculum-external-note {
+  margin: 1.5rem 0 0;
+  color: var(--fgColor-muted);
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+
+.curriculum-course-row[hidden],
+.curriculum-course-group[hidden] {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .curriculum-explorer {
+    padding: 1rem 0.85rem 2rem;
+  }
+
+  .curriculum-explorer-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .curriculum-filters {
+    grid-template-columns: 1fr;
+  }
+
+  .curriculum-result-count {
+    white-space: normal;
+  }
+
+  .curriculum-course-summary {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .curriculum-course-tags {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+  }
+}
+.curriculum-knowledge-graph {
+  margin: 1.5rem 0;
+  padding: 1rem;
+  border: 1px solid var(--borderColor-default);
+  border-radius: 0.75rem;
+  background: var(--bgColor-default);
+}
+
+.curriculum-knowledge-graph-description,
+.curriculum-knowledge-graph-status,
+.curriculum-knowledge-graph-summary {
+  color: var(--fgColor-muted);
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.curriculum-knowledge-graph-load {
+  margin-top: 0.9rem;
+}
+
+.curriculum-knowledge-graph-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.9rem 0;
+}
+
+.curriculum-knowledge-graph-tab[aria-pressed="true"] {
+  border-color: var(--focus-outlineColor, var(--fgColor-accent));
+  color: var(--fgColor-accent);
+}
+
+.curriculum-knowledge-graph-search {
+  margin: 0.4rem 0 0.8rem;
+}
+
+.curriculum-knowledge-graph-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 0.75rem;
+}
+
+.curriculum-knowledge-graph-column {
+  min-width: 0;
+  padding: 0.75rem;
+  border: 1px solid var(--borderColor-muted);
+  border-radius: 0.6rem;
+  background: var(--bgColor-muted);
+}
+
+.curriculum-knowledge-graph-list {
+  max-height: 18rem;
+  overflow: auto;
+  margin: 0.35rem 0 0;
+  padding-left: 1.2rem;
+  font-size: 0.8rem;
+  line-height: 1.55;
+}
+
+.curriculum-knowledge-graph-list li {
+  padding: 0.12rem 0;
+  overflow-wrap: anywhere;
+}
+
+.curriculum-knowledge-graph [hidden] {
+  display: none !important;
+}

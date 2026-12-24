@@ -1,0 +1,643 @@
+{
+  "schemaVersion": 1,
+  "id": "plc-io-rack",
+  "title": "PLC I/O rack",
+  "description": "A typical rack shows power supply, CPU, and input and output modules.",
+  "caption": "Schematic topology only. Component placement is illustrative and is not to scale.",
+  "source": {
+    "file": "control systems/Programmable_Logic_Control_PLC.pdf",
+    "pages": [
+      17
+    ],
+    "questionIds": [
+      37,
+      93
+    ]
+  },
+  "composition": {
+    "schemaVersion": 1,
+    "id": "plc-io-rack",
+    "definitions": [
+      {
+        "id": "component-block",
+        "domain": {
+          "id": "control-engineering.block",
+          "representation": "schematic-topology"
+        },
+        "frame": {
+          "dimension": 2,
+          "coordinateSystem": "cartesian",
+          "unit": "diagram-unit",
+          "handedness": "right"
+        },
+        "parameters": [
+          {
+            "id": "label",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "entities": [
+          {
+            "id": "body",
+            "kind": "block",
+            "data": {
+              "geometry": {
+                "kind": "rectangle",
+                "x": -85,
+                "y": -40,
+                "width": 170,
+                "height": 80
+              }
+            }
+          }
+        ],
+        "ports": [
+          {
+            "id": "in",
+            "typeId": "control.signal",
+            "direction": "in",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-input"
+            }
+          },
+          {
+            "id": "out",
+            "typeId": "control.signal",
+            "direction": "out",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-output"
+            }
+          }
+        ]
+      },
+      {
+        "id": "component-cpu",
+        "domain": {
+          "id": "control-engineering.cpu",
+          "representation": "schematic-topology"
+        },
+        "frame": {
+          "dimension": 2,
+          "coordinateSystem": "cartesian",
+          "unit": "diagram-unit",
+          "handedness": "right"
+        },
+        "parameters": [
+          {
+            "id": "label",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "entities": [
+          {
+            "id": "body",
+            "kind": "cpu",
+            "data": {
+              "geometry": {
+                "kind": "rectangle",
+                "x": -70,
+                "y": -45,
+                "width": 140,
+                "height": 90
+              }
+            }
+          }
+        ],
+        "ports": [
+          {
+            "id": "in",
+            "typeId": "control.signal",
+            "direction": "in",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-input"
+            }
+          },
+          {
+            "id": "out",
+            "typeId": "control.signal",
+            "direction": "out",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-output"
+            }
+          }
+        ]
+      },
+      {
+        "id": "component-module",
+        "domain": {
+          "id": "control-engineering.module",
+          "representation": "schematic-topology"
+        },
+        "frame": {
+          "dimension": 2,
+          "coordinateSystem": "cartesian",
+          "unit": "diagram-unit",
+          "handedness": "right"
+        },
+        "parameters": [
+          {
+            "id": "label",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "entities": [
+          {
+            "id": "body",
+            "kind": "module",
+            "data": {
+              "geometry": {
+                "kind": "rectangle",
+                "x": -75,
+                "y": -45,
+                "width": 150,
+                "height": 90
+              }
+            }
+          }
+        ],
+        "ports": [
+          {
+            "id": "in",
+            "typeId": "control.signal",
+            "direction": "in",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-input"
+            }
+          },
+          {
+            "id": "out",
+            "typeId": "control.signal",
+            "direction": "out",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-output"
+            }
+          }
+        ]
+      },
+      {
+        "id": "component-power",
+        "domain": {
+          "id": "control-engineering.power",
+          "representation": "schematic-topology"
+        },
+        "frame": {
+          "dimension": 2,
+          "coordinateSystem": "cartesian",
+          "unit": "diagram-unit",
+          "handedness": "right"
+        },
+        "parameters": [
+          {
+            "id": "label",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "entities": [
+          {
+            "id": "body",
+            "kind": "power",
+            "data": {
+              "geometry": {
+                "kind": "rectangle",
+                "x": -60,
+                "y": -35,
+                "width": 120,
+                "height": 70
+              }
+            }
+          }
+        ],
+        "ports": [
+          {
+            "id": "in",
+            "typeId": "control.signal",
+            "direction": "in",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-input"
+            }
+          },
+          {
+            "id": "out",
+            "typeId": "control.signal",
+            "direction": "out",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-output"
+            }
+          }
+        ]
+      },
+      {
+        "id": "diagram-root",
+        "domain": {
+          "id": "control-engineering.diagram",
+          "representation": "schematic-topology"
+        },
+        "frame": {
+          "dimension": 2,
+          "coordinateSystem": "cartesian",
+          "unit": "diagram-unit",
+          "handedness": "right"
+        },
+        "parameters": [],
+        "entities": [
+          {
+            "id": "anchor-power",
+            "kind": "component-instance-anchor",
+            "data": {
+              "instanceId": "power"
+            }
+          },
+          {
+            "id": "anchor-cpu",
+            "kind": "component-instance-anchor",
+            "data": {
+              "instanceId": "cpu"
+            }
+          },
+          {
+            "id": "anchor-input-module",
+            "kind": "component-instance-anchor",
+            "data": {
+              "instanceId": "input-module"
+            }
+          },
+          {
+            "id": "anchor-output-module",
+            "kind": "component-instance-anchor",
+            "data": {
+              "instanceId": "output-module"
+            }
+          },
+          {
+            "id": "anchor-bus",
+            "kind": "component-instance-anchor",
+            "data": {
+              "instanceId": "bus"
+            }
+          }
+        ],
+        "relationships": [
+          {
+            "id": "power-cpu",
+            "kind": "control-signal-flow",
+            "from": {
+              "entityId": "anchor-power"
+            },
+            "to": {
+              "entityId": "anchor-cpu"
+            },
+            "data": {
+              "route": [
+                {
+                  "x": 240,
+                  "y": 250
+                },
+                {
+                  "x": 320,
+                  "y": 250
+                },
+                {
+                  "x": 320,
+                  "y": 250
+                },
+                {
+                  "x": 400,
+                  "y": 250
+                }
+              ],
+              "label": ""
+            }
+          },
+          {
+            "id": "cpu-input",
+            "kind": "control-signal-flow",
+            "from": {
+              "entityId": "anchor-cpu"
+            },
+            "to": {
+              "entityId": "anchor-input-module"
+            },
+            "data": {
+              "route": [
+                {
+                  "x": 540,
+                  "y": 250
+                },
+                {
+                  "x": 632.5,
+                  "y": 250
+                },
+                {
+                  "x": 632.5,
+                  "y": 150
+                },
+                {
+                  "x": 725,
+                  "y": 150
+                }
+              ],
+              "label": ""
+            }
+          },
+          {
+            "id": "cpu-output",
+            "kind": "control-signal-flow",
+            "from": {
+              "entityId": "anchor-cpu"
+            },
+            "to": {
+              "entityId": "anchor-output-module"
+            },
+            "data": {
+              "route": [
+                {
+                  "x": 540,
+                  "y": 250
+                },
+                {
+                  "x": 632.5,
+                  "y": 250
+                },
+                {
+                  "x": 632.5,
+                  "y": 360
+                },
+                {
+                  "x": 725,
+                  "y": 360
+                }
+              ],
+              "label": ""
+            }
+          },
+          {
+            "id": "bus-input",
+            "kind": "control-signal-flow",
+            "from": {
+              "entityId": "anchor-bus"
+            },
+            "to": {
+              "entityId": "anchor-input-module"
+            },
+            "data": {
+              "route": [
+                {
+                  "x": 555,
+                  "y": 500
+                },
+                {
+                  "x": 640,
+                  "y": 500
+                },
+                {
+                  "x": 640,
+                  "y": 150
+                },
+                {
+                  "x": 725,
+                  "y": 150
+                }
+              ],
+              "label": ""
+            }
+          },
+          {
+            "id": "bus-output",
+            "kind": "control-signal-flow",
+            "from": {
+              "entityId": "anchor-bus"
+            },
+            "to": {
+              "entityId": "anchor-output-module"
+            },
+            "data": {
+              "route": [
+                {
+                  "x": 555,
+                  "y": 500
+                },
+                {
+                  "x": 640,
+                  "y": 500
+                },
+                {
+                  "x": 640,
+                  "y": 360
+                },
+                {
+                  "x": 725,
+                  "y": 360
+                }
+              ],
+              "label": ""
+            }
+          }
+        ],
+        "instances": [
+          {
+            "id": "power",
+            "definitionId": "component-power",
+            "parameters": {
+              "label": {
+                "literal": "Power supply"
+              }
+            },
+            "transform": {
+              "translation": {
+                "x": 180,
+                "y": 250,
+                "unit": "diagram-unit"
+              },
+              "rotationRadians": 0,
+              "scale": 1,
+              "reflection": "none"
+            }
+          },
+          {
+            "id": "cpu",
+            "definitionId": "component-cpu",
+            "parameters": {
+              "label": {
+                "literal": "CPU"
+              }
+            },
+            "transform": {
+              "translation": {
+                "x": 470,
+                "y": 250,
+                "unit": "diagram-unit"
+              },
+              "rotationRadians": 0,
+              "scale": 1,
+              "reflection": "none"
+            }
+          },
+          {
+            "id": "input-module",
+            "definitionId": "component-module",
+            "parameters": {
+              "label": {
+                "literal": "Input modules"
+              }
+            },
+            "transform": {
+              "translation": {
+                "x": 800,
+                "y": 150,
+                "unit": "diagram-unit"
+              },
+              "rotationRadians": 0,
+              "scale": 1,
+              "reflection": "none"
+            }
+          },
+          {
+            "id": "output-module",
+            "definitionId": "component-module",
+            "parameters": {
+              "label": {
+                "literal": "Output modules"
+              }
+            },
+            "transform": {
+              "translation": {
+                "x": 800,
+                "y": 360,
+                "unit": "diagram-unit"
+              },
+              "rotationRadians": 0,
+              "scale": 1,
+              "reflection": "none"
+            }
+          },
+          {
+            "id": "bus",
+            "definitionId": "component-block",
+            "parameters": {
+              "label": {
+                "literal": "I/O bus"
+              }
+            },
+            "transform": {
+              "translation": {
+                "x": 470,
+                "y": 500,
+                "unit": "diagram-unit"
+              },
+              "rotationRadians": 0,
+              "scale": 1,
+              "reflection": "none"
+            }
+          }
+        ],
+        "connections": [
+          {
+            "id": "power-cpu",
+            "from": {
+              "instanceId": "power",
+              "portId": "out"
+            },
+            "to": {
+              "instanceId": "cpu",
+              "portId": "in"
+            }
+          },
+          {
+            "id": "cpu-input",
+            "from": {
+              "instanceId": "cpu",
+              "portId": "out"
+            },
+            "to": {
+              "instanceId": "input-module",
+              "portId": "in"
+            }
+          },
+          {
+            "id": "cpu-output",
+            "from": {
+              "instanceId": "cpu",
+              "portId": "out"
+            },
+            "to": {
+              "instanceId": "output-module",
+              "portId": "in"
+            }
+          },
+          {
+            "id": "bus-input",
+            "from": {
+              "instanceId": "bus",
+              "portId": "out"
+            },
+            "to": {
+              "instanceId": "input-module",
+              "portId": "in"
+            }
+          },
+          {
+            "id": "bus-output",
+            "from": {
+              "instanceId": "bus",
+              "portId": "out"
+            },
+            "to": {
+              "instanceId": "output-module",
+              "portId": "in"
+            }
+          }
+        ],
+        "exposes": []
+      }
+    ],
+    "root": {
+      "id": "root",
+      "definitionId": "diagram-root",
+      "parameters": {}
+    }
+  }
+}

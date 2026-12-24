@@ -1,0 +1,20 @@
+{
+  "$schema": "https://unpkg.com/knip@6.49.0/schema.json",
+  "entry": [
+    "app.js",
+    "test/**/*.js",
+    "scripts/**/*.js",
+    "src/topics/**/index.js",
+    "src/mastery/index.js"
+  ],
+  "project": [
+    "src/**/*.js"
+  ],
+  "ignoreDependencies": [
+    "playwright"
+  ],
+  "ignoreExportsUsedInFile": true,
+  "ignore": [
+    "src/vendor/iapws-if97/**"
+  ]
+}

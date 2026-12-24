@@ -1,0 +1,99 @@
+{
+  "schemaVersion": 1,
+  "authorization": "owner-directed-history-preserving-remediation",
+  "cutoffAt": "2026-12-21T00:00:00Z",
+  "remediations": [],
+  "postMigrationRemediations": [
+    {
+      "pullRequest": 757,
+      "mergeCommitSha": "ece3d7fec921ec2102aeb6f46ce06dfec62fd29f",
+      "source": "pull-request-event-record",
+      "reason": "Preserve the exact immutable PR event envelope; GitHub merge commit omitted its required identity trailers.",
+      "eventMetadata": {
+        "schemaVersion": 3,
+        "taskId": "issue-756",
+        "executionId": "exec-756-pages-release",
+        "eventId": "evt-756-pr",
+        "runId": null
+      }
+    },
+    {
+      "pullRequest": 758,
+      "mergeCommitSha": "0659bbe45bef7e578a584cc2dfef16d244407a22",
+      "source": "pull-request-event-record",
+      "reason": "Preserve the exact immutable PR event envelope; GitHub merge commit omitted its required identity trailers.",
+      "eventMetadata": {
+        "schemaVersion": 3,
+        "taskId": "issue-748",
+        "executionId": "exec-748-source-sync",
+        "eventId": "evt-748-pr",
+        "runId": null
+      }
+    },
+    {
+      "pullRequest": 767,
+      "mergeCommitSha": "b36a14b93b43beb722d24a65706ec285dec31655",
+      "source": "pull-request-event-record",
+      "reason": "Preserve the exact immutable PR event envelope; GitHub merge commit omitted its required identity trailers.",
+      "eventMetadata": {
+        "schemaVersion": 3,
+        "taskId": "issue-766",
+        "executionId": "exec-766-validator-diagnostics",
+        "eventId": "evt-766-pr",
+        "runId": null
+      }
+    },
+    {
+      "pullRequest": 773,
+      "mergeCommitSha": "fd388b79be6e7e7141727da079bf441a024e4918",
+      "source": "pull-request-event-record",
+      "reason": "Preserve the exact immutable PR event envelope; GitHub merge commit omitted its required identity trailers.",
+      "eventMetadata": {
+        "schemaVersion": 3,
+        "taskId": "issue-781",
+        "executionId": "exec-771-idempotent-output-sync",
+        "eventId": "evt-771-pr",
+        "runId": null
+      }
+    },
+    {
+      "pullRequest": 774,
+      "mergeCommitSha": "4b21eb1619b8b6b49fccd762ef2b503c732170a3",
+      "source": "pull-request-event-record",
+      "reason": "Preserve the exact immutable PR event envelope; GitHub merge commit omitted its required identity trailers.",
+      "eventMetadata": {
+        "schemaVersion": 3,
+        "taskId": "issue-775",
+        "executionId": "exec-775-pages-release-summary",
+        "eventId": "evt-775-pr",
+        "runId": null
+      }
+    },
+    {
+      "pullRequest": 794,
+      "mergeCommitSha": "1caba03c55bd343721513f0c53f4141587112b48",
+      "source": "pull-request-event-record",
+      "reason": "Preserve the exact immutable PR event envelope; GitHub merge commit omitted its required identity trailers.",
+      "eventMetadata": {
+        "schemaVersion": 3,
+        "taskId": "issue-794",
+        "executionId": "exec-794-incidental-output-cleanup",
+        "eventId": "evt-794-issue",
+        "runId": null
+      }
+    },
+    {
+      "pullRequest": 793,
+      "mergeCommitSha": "5a08ee9a745c72daac68756f84413928166451f0",
+      "source": "pull-request-event-record",
+      "reason": "Preserve the exact immutable PR event envelope; the merge commit was created before task/execution/event trailers were propagated.",
+      "eventMetadata": {
+        "schemaVersion": 3,
+        "taskId": "issue-792",
+        "executionId": "exec-792-workspace-budget",
+        "eventId": "evt-792-pr",
+        "runId": null
+      }
+    }
+  ]
+}

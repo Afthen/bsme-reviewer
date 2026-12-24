@@ -1,0 +1,83 @@
+name: Statement Corpus Review
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "app.js"
+      - "src/core/problem_statement.js"
+      - "src/core/problem_statement.ts"
+      - "src/core/problem_gen.js"
+      - "src/core/problem_gen.ts"
+      - "src/core/assessment_generation.js"
+      - "src/core/assessment_generation.ts"
+      - "src/core/assessment_engine.js"
+      - "src/core/assessment_engine.ts"
+      - "src/topics/**"
+      - "test/problem_statement_test.js"
+      - "scripts/render_statement_review_corpus.mjs"
+      - "docs/problem-statement-composition.md"
+      - "package.json"
+      - "package-lock.json"
+      - ".nvmrc"
+      - "tsconfig*.json"
+      - ".github/workflows/statement-review-corpus.yml"
+  pull_request:
+    branches: ["**"]
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - "app.js"
+      - "src/core/problem_statement.js"
+      - "src/core/problem_statement.ts"
+      - "src/core/problem_gen.js"
+      - "src/core/problem_gen.ts"
+      - "src/core/assessment_generation.js"
+      - "src/core/assessment_generation.ts"
+      - "src/core/assessment_engine.js"
+      - "src/core/assessment_engine.ts"
+      - "src/topics/**"
+      - "test/problem_statement_test.js"
+      - "scripts/render_statement_review_corpus.mjs"
+      - "docs/problem-statement-composition.md"
+      - "package.json"
+      - "package-lock.json"
+      - ".nvmrc"
+      - "tsconfig*.json"
+      - ".github/workflows/statement-review-corpus.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: statement-review-${{ github.workflow }}-${{ github.head_ref || github.ref_name }}-${{ github.event_name }}
+  cancel-in-progress: true
+
+jobs:
+  review-corpus:
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout exact review head
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Verify checked-out SHA
+        env:
+          EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Render seeded statement corpus
+        run: node scripts/render_statement_review_corpus.mjs
+      - uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f
+        with:
+          name: statement-review-corpus
+          path: tmp/statement-review-corpus.md
+          if-no-files-found: error
+          retention-days: 14

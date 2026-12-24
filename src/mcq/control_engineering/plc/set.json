@@ -1,0 +1,1569 @@
+{
+  "id": "mcq_control_engineering_plc_01",
+  "title": "Programmable Logic Controllers",
+  "subject": "Control Engineering",
+  "category": "Programmable Logic Controllers",
+  "source": {
+    "title": "Programmable Logic Control (PLC)",
+    "file": "control systems/Programmable_Logic_Control_PLC.pdf",
+    "coverage": "PDF pages 2–29. All instructional pages are represented, including the historical progression, relay-panel comparison, conveyor-monitoring diagram, PLC architecture, rack, input, and output diagrams.",
+    "note": "Questions are grounded in the supplied lecture PDF and attributed by PDF page. Each selected figure is an authoritative recursive semantic composition with typed signal ports, explicit connections and routes; the shared spatial pipeline generates its accessible SVG presentation.",
+    "pageCount": 30,
+    "instructionalPages": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29
+    ],
+    "diagramPages": [
+      {
+        "page": 5,
+        "id": "control-evolution",
+        "model": "diagrams/control-evolution.json",
+        "kind": "recursive spatial model"
+      },
+      {
+        "page": 9,
+        "id": "relay-vs-plc",
+        "model": "diagrams/relay-vs-plc.json",
+        "kind": "recursive spatial model"
+      },
+      {
+        "page": 10,
+        "id": "conveyor-monitor",
+        "model": "diagrams/conveyor-monitor.json",
+        "kind": "recursive spatial model"
+      },
+      {
+        "page": 14,
+        "id": "plc-architecture",
+        "model": "diagrams/plc-architecture.json",
+        "kind": "recursive spatial model"
+      },
+      {
+        "page": 17,
+        "id": "plc-io-rack",
+        "model": "diagrams/plc-io-rack.json",
+        "kind": "recursive spatial model"
+      },
+      {
+        "page": 18,
+        "id": "plc-input-module",
+        "model": "diagrams/plc-input-module.json",
+        "kind": "recursive spatial model"
+      },
+      {
+        "page": 19,
+        "id": "plc-output-module",
+        "model": "diagrams/plc-output-module.json",
+        "kind": "recursive spatial model"
+      }
+    ]
+  },
+  "questions": [
+    {
+      "id": 1,
+      "q": "What is automation?",
+      "options": [
+        "Delegating human control functions to technical equipment",
+        "Replacing all technical equipment with manual labor",
+        "Using computers only for office documents",
+        "Measuring a process without changing it"
+      ],
+      "answer": "Delegating human control functions to technical equipment",
+      "explanation": "Automation delegates human control functions to technical equipment.",
+      "sourcePage": [
+        3
+      ]
+    },
+    {
+      "id": 2,
+      "q": "Which objective is explicitly associated with automation?",
+      "options": [
+        "Higher productivity",
+        "Higher raw-material waste",
+        "Longer production downtime",
+        "Reduced product consistency"
+      ],
+      "answer": "Higher productivity",
+      "explanation": "Higher productivity is one of the listed goals of automation.",
+      "sourcePage": [
+        3
+      ]
+    },
+    {
+      "id": 3,
+      "q": "Which product-related objective is listed for automation?",
+      "options": [
+        "Superior quality of the end product",
+        "Greater variation in the end product",
+        "Less repeatability between products",
+        "Reduced process monitoring"
+      ],
+      "answer": "Superior quality of the end product",
+      "explanation": "Automation can improve end-product quality.",
+      "sourcePage": [
+        3
+      ]
+    },
+    {
+      "id": 4,
+      "q": "Which resource-use objective is listed for automation?",
+      "options": [
+        "Efficient use of energy and raw materials",
+        "Elimination of all energy use",
+        "Use of raw materials without monitoring",
+        "Increase in unused production materials"
+      ],
+      "answer": "Efficient use of energy and raw materials",
+      "explanation": "Efficient energy and raw-material use are listed objectives.",
+      "sourcePage": [
+        3
+      ]
+    },
+    {
+      "id": 5,
+      "q": "Which is a workplace objective of automation?",
+      "options": [
+        "Improved safety in working conditions",
+        "Removal of every safety procedure",
+        "Elimination of all maintenance work",
+        "Replacement of all process instruments"
+      ],
+      "answer": "Improved safety in working conditions",
+      "explanation": "Improved workplace safety is an objective of automation.",
+      "sourcePage": [
+        3
+      ]
+    },
+    {
+      "id": 6,
+      "q": "Which pair is used as an example of building automation?",
+      "options": [
+        "Lifts and smoke detectors",
+        "Printers and CCTV cameras",
+        "Rocket launching and conveyor belts",
+        "Bottle filling and steel factories"
+      ],
+      "answer": "Lifts and smoke detectors",
+      "explanation": "The building-automation examples are lifts and smoke detectors.",
+      "sourcePage": [
+        4
+      ]
+    },
+    {
+      "id": 7,
+      "q": "Which pair is used as an example of office automation?",
+      "options": [
+        "Printers and CCTV cameras",
+        "Lifts and smoke detectors",
+        "Street solar lights and occupancy sensors",
+        "Robots and machine tools"
+      ],
+      "answer": "Printers and CCTV cameras",
+      "explanation": "Printers and CCTV cameras are examples of office automation.",
+      "sourcePage": [
+        4
+      ]
+    },
+    {
+      "id": 8,
+      "q": "Which example is classified as scientific automation?",
+      "options": [
+        "Rocket launching",
+        "Automated bottle filling",
+        "CCTV monitoring",
+        "Street lighting"
+      ],
+      "answer": "Rocket launching",
+      "explanation": "Rocket launching is the example under scientific automation.",
+      "sourcePage": [
+        4
+      ]
+    },
+    {
+      "id": 9,
+      "q": "Which is an example of light automation?",
+      "options": [
+        "Occupancy sensor",
+        "Automated bottle-filling station",
+        "Train-control station",
+        "Steel factory production line"
+      ],
+      "answer": "Occupancy sensor",
+      "explanation": "The light-automation examples include street solar lighting, daylight sensors, and occupancy sensors.",
+      "sourcePage": [
+        4
+      ]
+    },
+    {
+      "id": 10,
+      "q": "Which pair is given as industrial-automation examples?",
+      "options": [
+        "Automated bottle-filling stations and steel factories",
+        "Lifts and smoke detectors",
+        "Printers and CCTV cameras",
+        "Rocket launching and street lighting"
+      ],
+      "answer": "Automated bottle-filling stations and steel factories",
+      "explanation": "These are examples of industrial automation.",
+      "sourcePage": [
+        4
+      ]
+    },
+    {
+      "id": 11,
+      "q": "What is a Programmable Logic Controller (PLC)?",
+      "options": [
+        "A specialized computer used to control machines or processes",
+        "A manual relay used only to disconnect power",
+        "A sensor that measures temperature",
+        "A general-purpose office workstation"
+      ],
+      "answer": "A specialized computer used to control machines or processes",
+      "explanation": "A programmable logic controller (PLC) is a specialized computer for machine or process control.",
+      "sourcePage": [
+        6
+      ]
+    },
+    {
+      "id": 12,
+      "q": "What does a PLC use programmable memory to store?",
+      "options": [
+        "Instructions and specific control functions",
+        "Only sensor calibration certificates",
+        "Only historical process trends",
+        "Only operator names and passwords"
+      ],
+      "answer": "Instructions and specific control functions",
+      "explanation": "The PLC stores instructions and control functions in programmable memory.",
+      "sourcePage": [
+        6
+      ]
+    },
+    {
+      "id": 13,
+      "q": "Which function is included in the PLC instruction set?",
+      "options": [
+        "Timing",
+        "Chemical composition analysis only",
+        "Mechanical balancing only",
+        "Image recognition only"
+      ],
+      "answer": "Timing",
+      "explanation": "Timing is one of the listed PLC functions.",
+      "sourcePage": [
+        6
+      ]
+    },
+    {
+      "id": 14,
+      "q": "Which group contains only functions named for PLCs?",
+      "options": [
+        "On/off, timing, counting, sequencing, arithmetic, and data handling",
+        "Rendering, animation, audio, and video editing",
+        "Welding, casting, forging, and machining",
+        "Sensing, calibration, lubrication, and balancing"
+      ],
+      "answer": "On/off, timing, counting, sequencing, arithmetic, and data handling",
+      "explanation": "All six are explicitly listed as PLC instruction functions.",
+      "sourcePage": [
+        6
+      ]
+    },
+    {
+      "id": 15,
+      "q": "Which design characteristics distinguish the PLC digital computer?",
+      "options": [
+        "Multiple I/O arrangements, extended temperature range, noise immunity, and resistance to vibration and impact",
+        "Single fixed input, narrow temperature range, and high vibration sensitivity",
+        "No input/output interfaces and no programmable memory",
+        "Only wireless communication and visual display"
+      ],
+      "answer": "Multiple I/O arrangements, extended temperature range, noise immunity, and resistance to vibration and impact",
+      "explanation": "These environmental and I/O characteristics are typical of PLCs.",
+      "sourcePage": [
+        6
+      ]
+    },
+    {
+      "id": 16,
+      "q": "What is the stated purpose of a PLC in a process?",
+      "options": [
+        "Monitor crucial process parameters and adjust process operation accordingly",
+        "Record operator attendance only",
+        "Replace every sensor with a timer",
+        "Display process variables without control"
+      ],
+      "answer": "Monitor crucial process parameters and adjust process operation accordingly",
+      "explanation": "A PLC can monitor important process parameters and adjust operation.",
+      "sourcePage": [
+        7
+      ]
+    },
+    {
+      "id": 17,
+      "q": "Which wiring-related benefit do PLCs provide?",
+      "options": [
+        "They eliminate much of the hard wiring",
+        "They require one mechanical relay for every logic function",
+        "They increase field wiring for every process change",
+        "They eliminate the need for input/output devices"
+      ],
+      "answer": "They eliminate much of the hard wiring",
+      "explanation": "Reducing hard wiring is listed as a PLC benefit.",
+      "sourcePage": [
+        7
+      ]
+    },
+    {
+      "id": 18,
+      "q": "Which three attributes are used to describe PLCs?",
+      "options": [
+        "Reprogrammable, reusable, and reliable",
+        "Disposable, fixed, and fragile",
+        "Manual, non-reusable, and unpowered",
+        "Non-programmable, wireless, and temporary"
+      ],
+      "answer": "Reprogrammable, reusable, and reliable",
+      "explanation": "These are key PLC objectives.",
+      "sourcePage": [
+        7
+      ]
+    },
+    {
+      "id": 19,
+      "q": "Which connection capability is stated for PLC systems?",
+      "options": [
+        "They can be connected with plant computer systems",
+        "They can connect only to standalone lamps",
+        "They cannot communicate with other computers",
+        "They communicate only through mechanical shafts"
+      ],
+      "answer": "They can be connected with plant computer systems",
+      "explanation": "PLCs can connect readily to plant computer systems.",
+      "sourcePage": [
+        7
+      ]
+    },
+    {
+      "id": 20,
+      "q": "Which historical event introduced the PLC controller requirements?",
+      "options": [
+        "General Motors' 1968 standard machine-controller requirements",
+        "The first microprocessor release in 1979",
+        "The 1980 standardization of programming languages",
+        "The introduction of the Internet"
+      ],
+      "answer": "General Motors' 1968 standard machine-controller requirements",
+      "explanation": "General Motors specified the initial PLC requirements in 1968.",
+      "sourcePage": [
+        11
+      ]
+    },
+    {
+      "id": 21,
+      "q": "What costly changeover problem did the original GM PLC requirements seek to eliminate?",
+      "options": [
+        "Scrapping assembly-line relays during model changes",
+        "Replacing all conveyor belts during each shift",
+        "Recalibrating every pressure transmitter",
+        "Rewriting personal-computer operating systems"
+      ],
+      "answer": "Scrapping assembly-line relays during model changes",
+      "explanation": "Avoiding costly scrapping of assembly-line relays during model changeovers is listed.",
+      "sourcePage": [
+        11
+      ]
+    },
+    {
+      "id": 22,
+      "q": "Which existing components were the original PLC requirements intended to replace?",
+      "options": [
+        "Unreliable electromechanical relays",
+        "All pneumatic actuators",
+        "All process sensors",
+        "All electrical motors"
+      ],
+      "answer": "Unreliable electromechanical relays",
+      "explanation": "Replacing unreliable electromechanical relays was an explicit design criterion.",
+      "sourcePage": [
+        11
+      ]
+    },
+    {
+      "id": 23,
+      "q": "Which operational problem was one of the GM design criteria for the PLC?",
+      "options": [
+        "Machine downtime related to control problems",
+        "Increased office printing time",
+        "Loss of wireless network coverage",
+        "Slow internet access"
+      ],
+      "answer": "Machine downtime related to control problems",
+      "explanation": "Reducing control-related machine downtime was one of the criteria.",
+      "sourcePage": [
+        11
+      ]
+    },
+    {
+      "id": 24,
+      "q": "Why did the original PLC design criteria require modularity?",
+      "options": [
+        "To provide for future expansion",
+        "To eliminate all input modules",
+        "To make the controller disposable",
+        "To prevent future changes"
+      ],
+      "answer": "To provide for future expansion",
+      "explanation": "Modularity was required to allow future expansion.",
+      "sourcePage": [
+        11
+      ]
+    },
+    {
+      "id": 25,
+      "q": "Which operating environment was part of the original PLC design criteria?",
+      "options": [
+        "An industrial environment",
+        "A climate-controlled office only",
+        "An outdoor marine environment only",
+        "A domestic entertainment system"
+      ],
+      "answer": "An industrial environment",
+      "explanation": "The GM criteria specified that the controller should work in an industrial environment.",
+      "sourcePage": [
+        11
+      ]
+    },
+    {
+      "id": 26,
+      "q": "Which company is credited with developing the first commercially successful PLC?",
+      "options": [
+        "Modicon",
+        "Honeywell",
+        "General Electric",
+        "Siemens"
+      ],
+      "answer": "Modicon",
+      "explanation": "Modicon developed the first commercially successful PLC.",
+      "sourcePage": [
+        12
+      ]
+    },
+    {
+      "id": 27,
+      "q": "What was the first commercial PLC developed by Modicon intended to replace?",
+      "options": [
+        "Relay control in General Motors applications",
+        "Computer numerical control in aircraft",
+        "Pneumatic pressure transmitters",
+        "Manual building lighting systems"
+      ],
+      "answer": "Relay control in General Motors applications",
+      "explanation": "The first PLC was developed as a relay replacement for General Motors.",
+      "sourcePage": [
+        12
+      ]
+    },
+    {
+      "id": 28,
+      "q": "When did the first PLC systems evolve from conventional computers?",
+      "options": [
+        "Late 1960s and early 1970s",
+        "Early 1940s",
+        "Late 1980s and early 1990s",
+        "After 2010"
+      ],
+      "answer": "Late 1960s and early 1970s",
+      "explanation": "The first PLC systems emerged in the late 1960s and early 1970s.",
+      "sourcePage": [
+        12
+      ]
+    },
+    {
+      "id": 29,
+      "q": "Which development in the late 1970s greatly enhanced the role of PLCs?",
+      "options": [
+        "The microprocessor",
+        "The optical fiber",
+        "The touchscreen display",
+        "The lithium-ion battery"
+      ],
+      "answer": "The microprocessor",
+      "explanation": "The introduction of microprocessors in the late 1970s expanded PLC capabilities.",
+      "sourcePage": [
+        12
+      ]
+    },
+    {
+      "id": 30,
+      "q": "What change to PLCs is attributed to the 1980s?",
+      "options": [
+        "Improved standardization and reduced size",
+        "Removal of programmable memory",
+        "Replacement of all I/O modules with relays",
+        "Elimination of industrial applications"
+      ],
+      "answer": "Improved standardization and reduced size",
+      "explanation": "During the 1980s, PLCs became more standardized and smaller.",
+      "sourcePage": [
+        13
+      ]
+    },
+    {
+      "id": 31,
+      "q": "What programming-related development is attributed to the 1990s?",
+      "options": [
+        "Different ways of programming PLCs were introduced",
+        "PLC programming was abandoned",
+        "Only mechanical programming was allowed",
+        "PLC programming became exclusively analog"
+      ],
+      "answer": "Different ways of programming PLCs were introduced",
+      "explanation": "Different PLC programming methods emerged during the 1990s.",
+      "sourcePage": [
+        13
+      ]
+    },
+    {
+      "id": 32,
+      "q": "What is a fixed I/O configuration typically associated with?",
+      "options": [
+        "Small or compact PLCs",
+        "Large rack systems with unlimited expansion",
+        "Personal computers without I/O cards",
+        "Wireless-only process controllers"
+      ],
+      "answer": "Small or compact PLCs",
+      "explanation": "Small or compact PLCs commonly use fixed I/O.",
+      "sourcePage": [
+        15
+      ]
+    },
+    {
+      "id": 33,
+      "q": "How are the processor and I/O arranged in a fixed I/O PLC?",
+      "options": [
+        "Packaged together in one unit",
+        "Placed in separate removable compartments",
+        "Connected only through a wireless link",
+        "Installed in separate buildings"
+      ],
+      "answer": "Packaged together in one unit",
+      "explanation": "The fixed-I/O description says the processor and I/O are packaged together.",
+      "sourcePage": [
+        15
+      ]
+    },
+    {
+      "id": 34,
+      "q": "Which trade-off is associated with fixed I/O?",
+      "options": [
+        "Lower cost but less flexibility",
+        "Higher cost and greater flexibility",
+        "Lower cost and unlimited expansion",
+        "Higher flexibility with no modular components"
+      ],
+      "answer": "Lower cost but less flexibility",
+      "explanation": "Fixed I/O generally costs less but offers reduced flexibility.",
+      "sourcePage": [
+        15
+      ]
+    },
+    {
+      "id": 35,
+      "q": "How is modular I/O arranged?",
+      "options": [
+        "In compartments that accept separate plug-in modules",
+        "As one sealed package with no removable units",
+        "As an external display with no controller",
+        "As a fixed set of hard-wired relays"
+      ],
+      "answer": "In compartments that accept separate plug-in modules",
+      "explanation": "The modular-I/O description specifies compartments with plug-in modules.",
+      "sourcePage": [
+        16
+      ]
+    },
+    {
+      "id": 36,
+      "q": "What is the primary benefit of modular I/O?",
+      "options": [
+        "Greater options and flexibility in selecting modules",
+        "Lower flexibility than fixed I/O",
+        "Removal of all sensor interfaces",
+        "No ability to expand the controller"
+      ],
+      "answer": "Greater options and flexibility in selecting modules",
+      "explanation": "Modular I/O provides more configuration options and flexibility.",
+      "sourcePage": [
+        16
+      ]
+    },
+    {
+      "id": 37,
+      "q": "Which two module types make up the PLC I/O section?",
+      "options": [
+        "Input modules and output modules",
+        "Power modules and display modules only",
+        "CPU modules and memory modules only",
+        "Timer modules and counter modules only"
+      ],
+      "answer": "Input modules and output modules",
+      "explanation": "The I/O section is stated to consist of input and output modules.",
+      "sourcePage": [
+        17
+      ],
+      "diagramId": "plc-io-rack",
+      "diagramAlt": "PLC rack showing processor, power supply, and I/O modules"
+    },
+    {
+      "id": 38,
+      "q": "What does an input module do with signals received from sensors?",
+      "options": [
+        "Accepts and converts them into logic signals",
+        "Converts controller instructions into actuator motion",
+        "Supplies DC power to the rack",
+        "Stores the user program"
+      ],
+      "answer": "Accepts and converts them into logic signals",
+      "explanation": "The input-module description says it accepts and converts sensor signals to logic signals.",
+      "sourcePage": [
+        18
+      ],
+      "diagramId": "plc-input-module",
+      "diagramAlt": "Input field devices connected through a PLC input module"
+    },
+    {
+      "id": 39,
+      "q": "Which pair is used as an example of PLC input devices?",
+      "options": [
+        "Switches and pushbuttons",
+        "Lamps and alarms",
+        "Motors and pumps",
+        "Printers and monitors"
+      ],
+      "answer": "Switches and pushbuttons",
+      "explanation": "Switches and pushbuttons are examples of input devices.",
+      "sourcePage": [
+        18
+      ],
+      "diagramId": "plc-input-module",
+      "diagramAlt": "Input field devices connected through a PLC input module"
+    },
+    {
+      "id": 40,
+      "q": "What interface role is assigned to the PLC input module?",
+      "options": [
+        "It connects input field devices to the controller",
+        "It connects output actuators to the controller",
+        "It supplies power to the rack",
+        "It displays the controller's program"
+      ],
+      "answer": "It connects input field devices to the controller",
+      "explanation": "The input module forms the interface for input field devices.",
+      "sourcePage": [
+        18
+      ],
+      "diagramId": "plc-input-module",
+      "diagramAlt": "Input field devices connected through a PLC input module"
+    },
+    {
+      "id": 41,
+      "q": "What does an output module do?",
+      "options": [
+        "Converts control instructions into signals usable by actuators",
+        "Converts sensor signals into logic inputs",
+        "Measures the process setpoint",
+        "Stores the controller's user program"
+      ],
+      "answer": "Converts control instructions into signals usable by actuators",
+      "explanation": "The output module sends control signals to field devices.",
+      "sourcePage": [
+        19
+      ],
+      "diagramId": "plc-output-module",
+      "diagramAlt": "PLC output module connected to actuators and indicators"
+    },
+    {
+      "id": 42,
+      "q": "Which pair is given as an example of PLC output devices?",
+      "options": [
+        "Lamps and alarms",
+        "Switches and pushbuttons",
+        "Radar and capacitance sensors",
+        "Keyboards and disk drives"
+      ],
+      "answer": "Lamps and alarms",
+      "explanation": "Lamps and alarms are listed as output examples.",
+      "sourcePage": [
+        19
+      ],
+      "diagramId": "plc-output-module",
+      "diagramAlt": "PLC output module connected to actuators and indicators"
+    },
+    {
+      "id": 43,
+      "q": "What is the usual DC voltage stated for the power supply in the PLC rack?",
+      "options": [
+        "24 V DC",
+        "5 V AC",
+        "120 V DC",
+        "230 V DC"
+      ],
+      "answer": "24 V DC",
+      "explanation": "A PLC power supply typically provides 24 V DC to rack modules.",
+      "sourcePage": [
+        20
+      ]
+    },
+    {
+      "id": 44,
+      "q": "In a large PLC system, what does the rack power supply normally power?",
+      "options": [
+        "Other modules that plug into the rack, not usually the field devices",
+        "All field devices and every external actuator",
+        "Only the programming terminal",
+        "Only the network switch"
+      ],
+      "answer": "Other modules that plug into the rack, not usually the field devices",
+      "explanation": "In large PLC systems, rack-module power is separate from field-device power.",
+      "sourcePage": [
+        20
+      ]
+    },
+    {
+      "id": 45,
+      "q": "What additional power-supply role may occur in small and micro PLC systems?",
+      "options": [
+        "The supply may also power field devices",
+        "The supply powers only external computers",
+        "The supply is used only for the display",
+        "The supply is omitted entirely"
+      ],
+      "answer": "The supply may also power field devices",
+      "explanation": "Small and micro PLC power supplies may also power field devices.",
+      "sourcePage": [
+        20
+      ]
+    },
+    {
+      "id": 46,
+      "q": "Which PLC component is called the 'brain' of the system?",
+      "options": [
+        "Processor (CPU)",
+        "Input module",
+        "Output module",
+        "Power supply"
+      ],
+      "answer": "Processor (CPU)",
+      "explanation": "The CPU is commonly called the brain of the PLC.",
+      "sourcePage": [
+        21
+      ]
+    },
+    {
+      "id": 47,
+      "q": "What is the processor's microprocessor responsible for?",
+      "options": [
+        "Implementing logic and controlling communication among modules",
+        "Converting pneumatic signals to current",
+        "Supplying DC power to rack modules",
+        "Physically actuating process valves"
+      ],
+      "answer": "Implementing logic and controlling communication among modules",
+      "explanation": "The CPU description assigns logic implementation and module communication to its microprocessor.",
+      "sourcePage": [
+        21
+      ]
+    },
+    {
+      "id": 48,
+      "q": "In what form is the desired circuit described as being entered into the PLC?",
+      "options": [
+        "Relay ladder logic form",
+        "P&ID notation only",
+        "Laplace-transform form",
+        "A mechanical wiring diagram only"
+      ],
+      "answer": "Relay ladder logic form",
+      "explanation": "The desired control circuit can be entered in relay ladder logic.",
+      "sourcePage": [
+        21
+      ]
+    },
+    {
+      "id": 49,
+      "q": "Which sequence best describes the CPU's operating role?",
+      "options": [
+        "Accept input data, execute the stored user program, and send output commands",
+        "Send output commands, ignore inputs, and erase the program",
+        "Measure outputs, convert them to pneumatic signals, and store only trends",
+        "Supply field power, create sensors, and calibrate valves"
+      ],
+      "answer": "Accept input data, execute the stored user program, and send output commands",
+      "explanation": "The sequence is given directly in the processor description.",
+      "sourcePage": [
+        21,
+        22
+      ]
+    },
+    {
+      "id": 50,
+      "q": "How does a PLC obtain information about the process in the basic operating sequence?",
+      "options": [
+        "Through sensors",
+        "Through the operator's keyboard only",
+        "Through the output lamps",
+        "Through the power supply"
+      ],
+      "answer": "Through sensors",
+      "explanation": "A PLC receives process information through sensors.",
+      "sourcePage": [
+        22
+      ]
+    },
+    {
+      "id": 51,
+      "q": "How does the PLC execute its stored control program?",
+      "options": [
+        "Sequentially, according to information from input sensors",
+        "Only once during initial installation",
+        "Only when an operator types a command",
+        "Randomly, without regard to input information"
+      ],
+      "answer": "Sequentially, according to information from input sensors",
+      "explanation": "The PLC is described as sequentially executing programs based on sensor information.",
+      "sourcePage": [
+        22
+      ]
+    },
+    {
+      "id": 52,
+      "q": "What is programming??",
+      "options": [
+        "Instructing a computer to do something using a programming language",
+        "Measuring an analog signal with a transducer",
+        "Wiring each input directly to an output",
+        "Changing the processor's physical clock speed"
+      ],
+      "answer": "Instructing a computer to do something using a programming language",
+      "explanation": "Programming instructs a computer by means of a programming language.",
+      "sourcePage": [
+        23
+      ]
+    },
+    {
+      "id": 53,
+      "q": "What is the basis of a Ladder Logic Diagram?",
+      "options": [
+        "Circuit diagrams",
+        "Flowcharts of chemical processes",
+        "State-space matrices",
+        "Text-only Boolean equations"
+      ],
+      "answer": "Circuit diagrams",
+      "explanation": "Ladder logic represents a program using diagrams based on circuit diagrams.",
+      "sourcePage": [
+        24
+      ]
+    },
+    {
+      "id": 54,
+      "q": "What is a Function Block Diagram (FBD) used to describe?",
+      "options": [
+        "The function between input and output variables",
+        "Only the physical layout of a PLC rack",
+        "Only sequential timing charts",
+        "The power supply's current rating"
+      ],
+      "answer": "The function between input and output variables",
+      "explanation": "FBD is described as a graphical language for relationships between input and output variables.",
+      "sourcePage": [
+        24
+      ]
+    },
+    {
+      "id": 55,
+      "q": "Which PLC programming language is described as a graphical language for sequential control?",
+      "options": [
+        "Sequential Function Chart (SFC)",
+        "Boolean mnemonics",
+        "Ladder Logic Diagram",
+        "P&ID"
+      ],
+      "answer": "Sequential Function Chart (SFC)",
+      "explanation": "SFC is named as a graphical programming language for PLCs.",
+      "sourcePage": [
+        24
+      ]
+    },
+    {
+      "id": 56,
+      "q": "Which group contains the Boolean mnemonics?",
+      "options": [
+        "AND, OR, and NOT",
+        "ADD, SUBTRACT, and MULTIPLY",
+        "SET, RESET, and TIMER",
+        "HIGH, LOW, and HOLD"
+      ],
+      "answer": "AND, OR, and NOT",
+      "explanation": "The Boolean mnemonics AND, OR, and NOT evaluate logical expressions.",
+      "sourcePage": [
+        24
+      ]
+    },
+    {
+      "id": 57,
+      "q": "Which operating environment is contrasted with a personal computer in the PLC-versus-PC diagram?",
+      "options": [
+        "A PLC operates in an industrial environment",
+        "A PLC operates only in a home office",
+        "A PLC operates only in a data center",
+        "A PLC operates only in an outdoor network"
+      ],
+      "answer": "A PLC operates in an industrial environment",
+      "explanation": "The comparison lists industrial-environment operation as a PLC characteristic.",
+      "sourcePage": [
+        25
+      ]
+    },
+    {
+      "id": 58,
+      "q": "Which programming form is specifically associated with the PLC in the comparison?",
+      "options": [
+        "Relay ladder logic",
+        "HTML",
+        "SQL",
+        "Spreadsheet formulas"
+      ],
+      "answer": "Relay ladder logic",
+      "explanation": "The PLC is described as being programmed in relay ladder logic.",
+      "sourcePage": [
+        25
+      ]
+    },
+    {
+      "id": 59,
+      "q": "What multitasking capability does attribute to a personal computer?",
+      "options": [
+        "It can execute several programs simultaneously in any order",
+        "It can execute only one fixed relay sequence",
+        "It has no communication interfaces",
+        "It cannot run control-related programs"
+      ],
+      "answer": "It can execute several programs simultaneously in any order",
+      "explanation": "The PC column makes this contrast with the PLC.",
+      "sourcePage": [
+        25
+      ]
+    },
+    {
+      "id": 60,
+      "q": "Which set of built-in peripherals does the PLC-versus-PC diagram say a PLC does not have?",
+      "options": [
+        "Keyboard, CD drive, monitor, and disk drive",
+        "Input/output terminals and communication ports",
+        "Processor, memory, and I/O modules",
+        "Sensors, actuators, and field wiring"
+      ],
+      "answer": "Keyboard, CD drive, monitor, and disk drive",
+      "explanation": "These devices are listed in the comparison as absent from the PLC itself.",
+      "sourcePage": [
+        25
+      ]
+    },
+    {
+      "id": 61,
+      "q": "Which interface features does the PLC-versus-PC diagram list for PLCs?",
+      "options": [
+        "Communication ports and terminals for input/output devices",
+        "A built-in keyboard and disk drive",
+        "A monitor and printer interface only",
+        "A touchscreen with no field terminals"
+      ],
+      "answer": "Communication ports and terminals for input/output devices",
+      "explanation": "The PLC is described as having communication ports and I/O terminals.",
+      "sourcePage": [
+        25
+      ]
+    },
+    {
+      "id": 62,
+      "q": "What can some PC manufacturers add to allow a PC to perform PLC-like work?",
+      "options": [
+        "Software and interface cards",
+        "Pneumatic pumps and control valves",
+        "Mechanical governors and flywheels",
+        "Only a larger monitor"
+      ],
+      "answer": "Software and interface cards",
+      "explanation": "Some manufacturers offer software and interface cards for this purpose.",
+      "sourcePage": [
+        25
+      ]
+    },
+    {
+      "id": 63,
+      "q": "Which is listed as an advantage of PLCs?",
+      "options": [
+        "Reliability and trustworthiness",
+        "Proprietary incompatibility between vendors",
+        "Fixed circuit operation",
+        "Limited design options"
+      ],
+      "answer": "Reliability and trustworthiness",
+      "explanation": "Reliability/trustworthiness is listed among the PLC advantages.",
+      "sourcePage": [
+        26
+      ]
+    },
+    {
+      "id": 64,
+      "q": "Which capability supports changes to an automated process without rewiring its entire control system?",
+      "options": [
+        "Flexibility in programming and reprogramming",
+        "Fixed circuit operation",
+        "A non-removable I/O package only",
+        "The absence of a user program"
+      ],
+      "answer": "Flexibility in programming and reprogramming",
+      "explanation": "PLCs can be programmed and reprogrammed with relative flexibility.",
+      "sourcePage": [
+        26
+      ]
+    },
+    {
+      "id": 65,
+      "q": "For what type of control application does describe PLCs as cost-effective?",
+      "options": [
+        "Complex systems",
+        "Only a single isolated lamp",
+        "Only non-electrical mechanical systems",
+        "Only manual procedures"
+      ],
+      "answer": "Complex systems",
+      "explanation": "Cost effectiveness for complex control systems is listed as an advantage.",
+      "sourcePage": [
+        26
+      ]
+    },
+    {
+      "id": 66,
+      "q": "Which pair is identified as a PLC advantage related to implementation?",
+      "options": [
+        "Small physical size and shorter project time",
+        "Large physical size and longer project time",
+        "Longer installation and more field wiring",
+        "Reduced speed and more maintenance"
+      ],
+      "answer": "Small physical size and shorter project time",
+      "explanation": "PLCs can reduce equipment size and project time.",
+      "sourcePage": [
+        26
+      ]
+    },
+    {
+      "id": 67,
+      "q": "Which operating characteristic is listed as a PLC advantage?",
+      "options": [
+        "High speed of operation",
+        "Low speed of operation",
+        "No ability to process inputs",
+        "Fixed response independent of program"
+      ],
+      "answer": "High speed of operation",
+      "explanation": "High operating speed is listed as an advantage.",
+      "sourcePage": [
+        26
+      ]
+    },
+    {
+      "id": 68,
+      "q": "Which communication feature is listed as a PLC advantage?",
+      "options": [
+        "Ability to communicate with computer systems in the plant",
+        "Inability to communicate outside its rack",
+        "Communication only through mechanical linkage",
+        "Communication only through the operator's keyboard"
+      ],
+      "answer": "Ability to communicate with computer systems in the plant",
+      "explanation": "The advantages list includes communication with plant computer systems.",
+      "sourcePage": [
+        26
+      ]
+    },
+    {
+      "id": 69,
+      "q": "Which maintenance-related benefit is listed for PLCs?",
+      "options": [
+        "Ease of maintenance and troubleshooting",
+        "No access to diagnostic information",
+        "Need to replace all wiring after each fault",
+        "No modular access"
+      ],
+      "answer": "Ease of maintenance and troubleshooting",
+      "explanation": "Ease of maintenance/troubleshooting is explicitly listed.",
+      "sourcePage": [
+        26
+      ]
+    },
+    {
+      "id": 70,
+      "q": "Which pair of resource-related benefits is listed for PLCs?",
+      "options": [
+        "Reduced space and energy saving",
+        "Increased floor space and higher energy use",
+        "Increased cabling and higher energy use",
+        "Reduced speed and more space"
+      ],
+      "answer": "Reduced space and energy saving",
+      "explanation": "PLC advantages include reduced space requirements and energy use.",
+      "sourcePage": [
+        26
+      ]
+    },
+    {
+      "id": 71,
+      "q": "What does mean when it describes PLC devices as proprietary?",
+      "options": [
+        "Parts or software from one manufacturer may not be combinable with another manufacturer's parts",
+        "Every PLC can use every manufacturer's modules interchangeably",
+        "PLC programs are always open-source",
+        "All PLC manufacturers use identical hardware"
+      ],
+      "answer": "Parts or software from one manufacturer may not be combinable with another manufacturer's parts",
+      "explanation": "Hardware and software from different manufacturers may be incompatible.",
+      "sourcePage": [
+        27
+      ]
+    },
+    {
+      "id": 72,
+      "q": "Which item is listed as a disadvantage of PLCs?",
+      "options": [
+        "Limited design and cost options",
+        "Unlimited hardware compatibility",
+        "Automatic elimination of unemployment",
+        "No need for troubleshooting"
+      ],
+      "answer": "Limited design and cost options",
+      "explanation": "Limited design choices and cost options are disadvantages.",
+      "sourcePage": [
+        27
+      ]
+    },
+    {
+      "id": 73,
+      "q": "Which other disadvantage is?",
+      "options": [
+        "Fixed circuit operations",
+        "Unlimited reconfiguration of every circuit",
+        "Guaranteed compatibility between vendors",
+        "No programming flexibility"
+      ],
+      "answer": "Fixed circuit operations",
+      "explanation": "Fixed circuit operations are a disadvantage of PLCs.",
+      "sourcePage": [
+        27
+      ]
+    },
+    {
+      "id": 74,
+      "q": "Which application is explicitly listed for PLCs?",
+      "options": [
+        "Robot manufacturing and control",
+        "Aircraft navigation only",
+        "Domestic television broadcasting",
+        "Office word processing"
+      ],
+      "answer": "Robot manufacturing and control",
+      "explanation": "PLC applications include robot manufacturing and control.",
+      "sourcePage": [
+        28
+      ]
+    },
+    {
+      "id": 75,
+      "q": "Which transportation-related applications are listed for PLCs?",
+      "options": [
+        "Car-park control and train-control station systems",
+        "Aircraft autopilot and ship navigation only",
+        "Traffic-light timing only",
+        "Airport passenger ticketing only"
+      ],
+      "answer": "Car-park control and train-control station systems",
+      "explanation": "Both are established PLC application areas.",
+      "sourcePage": [
+        28
+      ]
+    },
+    {
+      "id": 76,
+      "q": "Which group contains only PLC application areas?",
+      "options": [
+        "Food processing, materials handling, machine tools, and conveyor systems",
+        "Medical diagnosis, banking, and office word processing",
+        "Satellite imaging, weather forecasting, and animation",
+        "Home entertainment, audio mixing, and gaming"
+      ],
+      "answer": "Food processing, materials handling, machine tools, and conveyor systems",
+      "explanation": "All four are PLC application areas.",
+      "sourcePage": [
+        28
+      ]
+    },
+    {
+      "id": 77,
+      "q": "How does compare PLC cost with a specific custom-built controller design?",
+      "options": [
+        "A PLC can be less costly than a specific custom-built controller design",
+        "A PLC is always more expensive than a custom controller",
+        "Cost cannot be compared directly",
+        "A PLC has no cost advantage in any application"
+      ],
+      "answer": "A PLC can be less costly than a specific custom-built controller design",
+      "explanation": "The conclusion states that PLC cost is low compared with a specific custom-built controller design.",
+      "sourcePage": [
+        29
+      ]
+    },
+    {
+      "id": 78,
+      "q": "Which general characteristics of PLCs are stated in the conclusion?",
+      "options": [
+        "They are robust and require less maintenance",
+        "They are fragile and need frequent rewiring",
+        "They cannot be adapted to different problems",
+        "They require continuous manual operation"
+      ],
+      "answer": "They are robust and require less maintenance",
+      "explanation": "The conclusion describes PLCs as robust and generally requiring less maintenance.",
+      "sourcePage": [
+        29
+      ]
+    },
+    {
+      "id": 79,
+      "q": "Which additional objective does PLC use support?",
+      "options": [
+        "Reduce human effort by allowing control without continuous manual operation",
+        "Require an operator to adjust every output continuously",
+        "Increase the number of hard-wired relays",
+        "Prevent the machine from using programmed logic"
+      ],
+      "answer": "Reduce human effort by allowing control without continuous manual operation",
+      "explanation": "PLC objectives include reducing human effort through automatic operation.",
+      "sourcePage": [
+        8
+      ]
+    },
+    {
+      "id": 80,
+      "q": "Which machine-performance objective is explicitly listed for PLCs?",
+      "options": [
+        "Achieve maximum machine efficiency through programmed control",
+        "Keep every machine at a fixed speed regardless of demand",
+        "Replace all sensors with manual inspection",
+        "Increase the number of independent relay circuits"
+      ],
+      "answer": "Achieve maximum machine efficiency through programmed control",
+      "explanation": "PLC systems use programmed logic to improve machine efficiency and control.",
+      "sourcePage": [
+        8
+      ]
+    },
+    {
+      "id": 81,
+      "q": "Which circuit-design objective is identified for PLCs?",
+      "options": [
+        "Reduce the complexity of the entire system's circuitry",
+        "Increase the number of separate hard-wired control circuits",
+        "Remove all input and output interfaces",
+        "Require a separate mechanical controller for each actuator"
+      ],
+      "answer": "Reduce the complexity of the entire system's circuitry",
+      "explanation": "Reducing complex circuitry is another PLC objective.",
+      "sourcePage": [
+        8
+      ]
+    },
+    {
+      "id": 82,
+      "q": "Which relay-system cost problem is the PLC intended to address?",
+      "options": [
+        "High costs associated with inflexible relay-controlled systems",
+        "The cost of replacing all industrial sensors with PLCs",
+        "The cost of operating a personal computer in an office",
+        "The cost of converting analog signals into pneumatic signals"
+      ],
+      "answer": "High costs associated with inflexible relay-controlled systems",
+      "explanation": "PLCs address the high cost and inflexibility of relay-controlled systems.",
+      "sourcePage": [
+        8
+      ]
+    },
+    {
+      "id": 83,
+      "q": "Which control level appears at the top of the historical progression diagram on?",
+      "options": [
+        "PLC control",
+        "Electronics control",
+        "Hard-wire control",
+        "Manual control"
+      ],
+      "answer": "PLC control",
+      "explanation": "The progression diagram places PLC control above electronics, hard-wire, and manual control.",
+      "sourcePage": [
+        5
+      ],
+      "diagramId": "control-evolution",
+      "diagramAlt": "Manual, hard-wired, electronic, and PLC control progression"
+    },
+    {
+      "id": 84,
+      "q": "Which control level is immediately below PLC control in the progression diagram?",
+      "options": [
+        "Electronics control",
+        "Manual control",
+        "Hard-wire control",
+        "Pneumatic control"
+      ],
+      "answer": "Electronics control",
+      "explanation": "The progression from highest to lowest control level is PLC, electronics, hard-wired control, and manual control.",
+      "sourcePage": [
+        5
+      ],
+      "diagramId": "control-evolution",
+      "diagramAlt": "Manual, hard-wired, electronic, and PLC control progression"
+    },
+    {
+      "id": 85,
+      "q": "Which set of practical benefits is listed alongside the relay-panel comparison on?",
+      "options": [
+        "Reduced component count and space, simpler wiring, fewer failures, and easier changes",
+        "Higher component count, more wiring, and more frequent failures",
+        "Greater relay-panel size and less flexibility",
+        "Reduced communication capability and more difficult troubleshooting"
+      ],
+      "answer": "Reduced component count and space, simpler wiring, fewer failures, and easier changes",
+      "explanation": "Replacing a large relay panel with a PLC can reduce component count and space, simplify wiring, reduce failures, and make changes easier.",
+      "sourcePage": [
+        9
+      ],
+      "diagramId": "relay-vs-plc",
+      "diagramAlt": "Relay-panel and PLC-panel comparison"
+    },
+    {
+      "id": 86,
+      "q": "Which production arrangement is illustrated on as an example of PLC-based process monitoring?",
+      "options": [
+        "A conveyor process monitored through a PLC and a computer monitor",
+        "A manually operated lathe with no sensors",
+        "A building lift controlled only by a mechanical governor",
+        "A street-light circuit with no monitoring"
+      ],
+      "answer": "A conveyor process monitored through a PLC and a computer monitor",
+      "explanation": "The illustration labels the production line as the process and shows a PLC linked to a monitor.",
+      "sourcePage": [
+        10
+      ],
+      "diagramId": "conveyor-monitor",
+      "diagramAlt": "Conveyor process monitored through sensors, PLC, and computer display"
+    },
+    {
+      "id": 87,
+      "q": "Which employment-related disadvantage is explicitly listed for PLCs?",
+      "options": [
+        "An increase in unemployment rate",
+        "A guaranteed increase in operator staffing",
+        "The elimination of all maintenance work",
+        "A reduction in machine operating speed"
+      ],
+      "answer": "An increase in unemployment rate",
+      "explanation": "A potential disadvantage of automation is increased unemployment.",
+      "sourcePage": [
+        27
+      ]
+    },
+    {
+      "id": 88,
+      "q": "Which subject is included in the PLC presentation's learning objectives on?",
+      "options": [
+        "Identify PLC components and understand their functions",
+        "Design a vapor-compression refrigeration cycle",
+        "Calculate a Rankine-cycle turbine efficiency",
+        "Size a centrifugal-pump impeller"
+      ],
+      "answer": "Identify PLC components and understand their functions",
+      "explanation": "The opening objectives include identifying PLC components and understanding their operation.",
+      "sourcePage": [
+        2,
+        14
+      ],
+      "diagramId": "plc-architecture",
+      "diagramAlt": "PLC architecture with input and output modules"
+    },
+    {
+      "id": 89,
+      "q": "In the PLC architecture on, which sequence traces a field signal through the controller to an actuator?",
+      "options": [
+        "Actuator → output module → processor → input module → sensor",
+        "Sensor → output module → power supply → actuator",
+        "Processor → sensor → programming device → input module",
+        "Sensor → input module → processor → output module → actuator"
+      ],
+      "answer": "Sensor → input module → processor → output module → actuator",
+      "explanation": "Field inputs pass through the input module to the CPU; its commands pass through the output module to the field device.",
+      "sourcePage": [
+        14
+      ],
+      "diagramId": "plc-architecture",
+      "diagramAlt": "PLC architecture signal path"
+    },
+    {
+      "id": 90,
+      "q": "What is the input module's role in the PLC architecture?",
+      "options": [
+        "Supply pneumatic pressure to all actuators",
+        "Display the complete ladder program to the operator",
+        "Interface field sensors to the processor by conditioning or converting their signals",
+        "Convert the CPU's program into mechanical motion"
+      ],
+      "answer": "Interface field sensors to the processor by conditioning or converting their signals",
+      "explanation": "The input module interfaces field input devices with the processor.",
+      "sourcePage": [
+        14
+      ],
+      "diagramId": "plc-architecture",
+      "diagramAlt": "PLC architecture showing the input module"
+    },
+    {
+      "id": 91,
+      "q": "What is the output module's role in the PLC architecture?",
+      "options": [
+        "Measure process temperature without a sensor",
+        "Interface processor commands to field output devices",
+        "Convert sensor signals into CPU input data",
+        "Store historical operating instructions only"
+      ],
+      "answer": "Interface processor commands to field output devices",
+      "explanation": "The output module converts processor commands into usable field-output signals.",
+      "sourcePage": [
+        14
+      ],
+      "diagramId": "plc-architecture",
+      "diagramAlt": "PLC architecture showing the output module"
+    },
+    {
+      "id": 92,
+      "q": "Which device is shown as the operator interface for entering or editing a PLC program on?",
+      "options": [
+        "Programming device",
+        "Input sensor",
+        "Output relay",
+        "Rack power supply"
+      ],
+      "answer": "Programming device",
+      "explanation": "The architecture includes a programming device connected to the processor.",
+      "sourcePage": [
+        14
+      ],
+      "diagramId": "plc-architecture",
+      "diagramAlt": "PLC architecture with programming device"
+    },
+    {
+      "id": 93,
+      "q": "Which modules are shown as the principal field-interface sections in the PLC rack diagram?",
+      "options": [
+        "Only analog-to-digital converters",
+        "Only power-supply modules",
+        "Only CPU and memory modules",
+        "Input modules and output modules"
+      ],
+      "answer": "Input modules and output modules",
+      "explanation": "The rack diagram identifies separate input and output modules.",
+      "sourcePage": [
+        17
+      ],
+      "diagramId": "plc-io-rack",
+      "diagramAlt": "PLC rack with power supply, CPU, input and output modules"
+    },
+    {
+      "id": 94,
+      "q": "Which device is an example of a field input connected to a PLC input module on?",
+      "options": [
+        "An alarm lamp driven by the output module",
+        "A solenoid valve driven by the output module",
+        "A limit switch",
+        "A motor starter controlled by the PLC"
+      ],
+      "answer": "A limit switch",
+      "explanation": "Input examples include switches, pushbuttons, relay contacts, limit switches, analog sensors, and selectors.",
+      "sourcePage": [
+        18
+      ],
+      "diagramId": "plc-input-module",
+      "diagramAlt": "Input field devices connected through a PLC input module"
+    },
+    {
+      "id": 95,
+      "q": "Which device is an example of a field output connected to a PLC output module on?",
+      "options": [
+        "A temperature-measuring sensor",
+        "A motor starter",
+        "A pushbutton",
+        "A limit switch"
+      ],
+      "answer": "A motor starter",
+      "explanation": "Output examples include relays, motor starters, solenoids, lamps, alarms, and indicators.",
+      "sourcePage": [
+        19
+      ],
+      "diagramId": "plc-output-module",
+      "diagramAlt": "PLC output module connected to actuators and indicators"
+    },
+    {
+      "id": 96,
+      "q": "In the control-panel comparison, what advantage is associated with replacing a large relay panel with a PLC?",
+      "options": [
+        "Reduced component count and wiring complexity",
+        "The need for more hard-wired relays",
+        "A larger physical control cabinet",
+        "Loss of reprogrammability"
+      ],
+      "answer": "Reduced component count and wiring complexity",
+      "explanation": "The comparison illustrates fewer components, less wiring, and easier changes with PLC control.",
+      "sourcePage": [
+        9
+      ],
+      "diagramId": "relay-vs-plc",
+      "diagramAlt": "Relay-panel and PLC-panel comparison"
+    }
+  ]
+}

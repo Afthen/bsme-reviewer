@@ -1,0 +1,246 @@
+name: BSME Reviewer Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: ["**"]
+    types: [opened, synchronize, reopened, ready_for_review]
+  workflow_dispatch:
+    inputs:
+      test_files:
+        description: "Optional space-separated test files. Leave blank for full verification."
+        required: false
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  # One run per branch: newer commits supersede checks for older heads, including draft PRs.
+  group: tests-${{ github.workflow }}-${{ github.head_ref || github.ref_name }}-${{ github.event_name }}
+  cancel-in-progress: true
+
+jobs:
+  targeted:
+    if: >-
+      (github.event_name == 'pull_request' && github.event.pull_request.draft) ||
+      (github.event_name == 'workflow_dispatch' && inputs.test_files != '')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Determine relevant tests
+        id: targets
+        env:
+          REQUESTED_TEST_FILES: ${{ inputs.test_files }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        shell: bash
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
+            echo "files=$REQUESTED_TEST_FILES" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          if [[ -z "$BASE_SHA" ]]; then
+            echo "::error::The exact pull-request base SHA is unavailable."
+            exit 1
+          fi
+          if ! git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null; then
+            git fetch --no-tags origin "$BASE_SHA"
+          fi
+          if ! git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null; then
+            echo "::error::The exact pull-request base commit is unavailable after fetch."
+            exit 1
+          fi
+          checkout_base="$(git rev-parse HEAD^1)"
+          if [[ "$checkout_base" != "$BASE_SHA" ]]; then
+            echo "::error::The pull-request merge checkout does not use the exact event base SHA as its first parent."
+            exit 1
+          fi
+          echo "Resolved exact changed-file base: $BASE_SHA"
+          changed_paths_file="$RUNNER_TEMP/bsme-changed-paths"
+          git diff --name-only -z "$BASE_SHA" HEAD > "$changed_paths_file"
+          CHANGED_PATHS_FILE="$changed_paths_file" node --input-type=module <<'NODE'
+          import fs from "node:fs";
+          import { createCiVerificationPlan } from "./scripts/ci_verification_plan.mjs";
+          const changedPaths = fs.readFileSync(process.env.CHANGED_PATHS_FILE, "utf8").split("\0").filter(Boolean);
+          const plan = createCiVerificationPlan(changedPaths, { fileExists: file => fs.existsSync(file) });
+          const files = plan.testFiles.join(" ");
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, "files=" + files + "\n");
+          console.log("Changed paths:", changedPaths.length);
+          console.log("Targeted tests:", files || "none");
+          console.log("Applicable validation workflows:", plan.requiredWorkflows.join(", "));
+          NODE
+      - name: Set up Node.js
+        if: steps.targets.outputs.files != ''
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Install dependencies
+        if: steps.targets.outputs.files != ''
+        run: npm ci
+      - name: Prepare tmp directory
+        if: steps.targets.outputs.files != ''
+        run: mkdir -p tmp
+      - name: Run targeted tests
+        if: steps.targets.outputs.files != ''
+        env:
+          BSME_TEST_FILES: ${{ steps.targets.outputs.files }}
+          # Fast smoke test; the full audit and all matrix shards run in parallel.
+          # LPT places the lightest work in shard 15.
+          MATRIX_SHARD_INDEX: "15"
+          MATRIX_SHARD_TOTAL: "16"
+        run: npm run test:targeted
+      - name: No relevant tests
+        if: steps.targets.outputs.files == ''
+        run: echo "No code or test files changed; targeted test run is not required."
+      - name: Upload test log on failure
+        if: failure()
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+        with:
+          name: targeted-test-output
+          path: tmp/test_out.txt
+          if-no-files-found: ignore
+
+  matrix:
+    if: >-
+      github.event_name == 'push' ||
+      (github.event_name == 'pull_request' && !github.event.pull_request.draft) ||
+      (github.event_name == 'workflow_dispatch' && inputs.test_files == '')
+    strategy:
+      fail-fast: false
+      max-parallel: 16
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout exact verification head
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Verify checked-out SHA
+        env:
+          EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          actual_sha="$(git rev-parse HEAD)"
+          echo "Expected full verification SHA: $EXPECTED_SHA"
+          echo "Checked out SHA: $actual_sha"
+          test "$actual_sha" = "$EXPECTED_SHA"
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Prepare tmp directory
+        run: mkdir -p tmp
+      - name: Run derivation matrix shard
+        env:
+          BSME_TEST_FILES: test/derivation_matrix_test.js
+          MATRIX_SHARD_INDEX: ${{ matrix.shard }}
+          MATRIX_SHARD_TOTAL: ${{ strategy.job-total }}
+          BSME_TEST_TIMINGS: "1"
+        run: npm test
+      - name: Upload matrix test log on failure
+        if: failure()
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+        with:
+          name: matrix-test-output-${{ matrix.shard }}
+          path: tmp/test_out.txt
+          if-no-files-found: ignore
+
+  rest:
+    if: >-
+      github.event_name == 'push' ||
+      (github.event_name == 'pull_request' && !github.event.pull_request.draft) ||
+      (github.event_name == 'workflow_dispatch' && inputs.test_files == '')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout exact verification head
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Verify checked-out SHA
+        env:
+          EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          actual_sha="$(git rev-parse HEAD)"
+          echo "Expected full verification SHA: $EXPECTED_SHA"
+          echo "Checked out SHA: $actual_sha"
+          test "$actual_sha" = "$EXPECTED_SHA"
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Prepare tmp directory
+        run: mkdir -p tmp
+      - name: Run full audit excluding the separately sharded matrix
+        env:
+          BSME_EXCLUDE_TEST_FILES: test/derivation_matrix_test.js
+          BSME_TEST_TIMINGS: "1"
+        run: npm run audit
+      - name: Upload remaining test log on failure
+        if: failure()
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+        with:
+          name: remaining-test-output
+          path: tmp/test_out.txt
+          if-no-files-found: ignore
+
+  full:
+    if: >-
+      always() &&
+      (github.event_name == 'push' ||
+      (github.event_name == 'pull_request' && !github.event.pull_request.draft) ||
+      (github.event_name == 'workflow_dispatch' && inputs.test_files == ''))
+    needs: [matrix, rest, typescript]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Require every matrix shard and the remaining audit to pass
+        env:
+          MATRIX_RESULT: ${{ needs.matrix.result }}
+          REST_RESULT: ${{ needs.rest.result }}
+          TYPESCRIPT_RESULT: ${{ needs.typescript.result }}
+        run: |
+          echo "Derivation matrix result: $MATRIX_RESULT"
+          echo "Remaining tests and audits result: $REST_RESULT"
+          echo "Strict TypeScript result: $TYPESCRIPT_RESULT"
+          test "$MATRIX_RESULT" = "success"
+          test "$REST_RESULT" = "success"
+          test "$TYPESCRIPT_RESULT" = "success"
+
+  typescript:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout exact triggering source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Build deterministic browser runtimes from canonical TypeScript
+        run: npm run build:types
+      - name: Reject stale committed browser outputs
+        run: |
+          git diff --exit-code -- src
+      - name: Enforce strict TypeScript contracts
+        run: npm run verify:types

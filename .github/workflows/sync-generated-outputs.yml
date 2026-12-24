@@ -1,0 +1,448 @@
+name: Sync Generated Outputs
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  actions: write
+  contents: write
+  issues: write
+  pull-requests: read
+
+concurrency:
+  group: generated-output-sync-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: >-
+      github.repository == 'Afthen/bsme-reviewer' &&
+      github.actor == github.repository_owner &&
+      github.event.comment.user.login == github.repository_owner &&
+      github.event.issue.user.login == github.repository_owner &&
+      github.event.issue.state == 'open' &&
+      github.event.issue.pull_request == null &&
+      contains(github.event.comment.body, '<!-- generated-output-sync:v1 -->')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Check out trusted main policy
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+
+
+      - name: Preserve trusted output validator
+        run: cp scripts/validate-generated-output-request.cjs "$RUNNER_TEMP/validate-generated-output-request.cjs"
+
+
+      - name: Preserve trusted generated-output request tests
+        run: cp tests/agent-workspace/generated-output-sync-request.test.js "$RUNNER_TEMP/generated-output-sync-request.test.js"
+
+      - name: Preserve trusted generated-output workflow and CI policy
+        run: |
+          cp .github/workflows/sync-generated-outputs.yml "$RUNNER_TEMP/sync-generated-outputs.yml"
+          cp scripts/ci_verification_plan.mjs scripts/test_file_selection.js scripts/audit-workflow-coalescing.cjs scripts/structured-text.cjs "$RUNNER_TEMP/"
+
+      - name: Validate promotion request
+        id: request
+        env:
+          ISSUE_BODY: ${{ github.event.comment.body }}
+        run: |
+          node --input-type=commonjs <<'NODE'
+          const fs = require("node:fs");
+          const crypto = require("node:crypto");
+          const validator = require("./scripts/validate-generated-output-request.cjs");
+          const trustedTasks = JSON.parse(fs.readFileSync("scripts/agent-workspace/tasks.json", "utf8"));
+          const trustedPackage = JSON.parse(fs.readFileSync("package.json", "utf8"));
+          const trustedLockSha = crypto.createHash("sha256").update(fs.readFileSync("package-lock.json")).digest("hex");
+          const request = validator.parseGeneratedOutputRequest(process.env.ISSUE_BODY || "", trustedTasks);
+          const outputs = {
+            target_branch: request.targetBranch,
+            expected_head_sha: request.expectedHeadSha,
+            request_id: request.requestId,
+            profile: request.profile,
+            source_paths_json: JSON.stringify(request.sourcePaths),
+            output_paths_json: JSON.stringify(request.outputPaths),
+            source_derived: String(request.sourceDerived),
+            trusted_package_json: JSON.stringify(trustedPackage),
+            trusted_package_lock_sha256: trustedLockSha
+          };
+          for (const [key, value] of Object.entries(outputs)) {
+            fs.appendFileSync(process.env.GITHUB_OUTPUT, key + "=" + value + "\n");
+          }
+          NODE
+
+      - name: Check out exact target branch head
+        if: steps.request.outcome == 'success'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ steps.request.outputs.target_branch }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Claim request and reject stale expected head
+        id: preflight
+        if: steps.request.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          REQUEST_ID: ${{ steps.request.outputs.request_id }}
+          EXPECTED_HEAD_SHA: ${{ steps.request.outputs.expected_head_sha }}
+          SOURCE_PATHS_JSON: ${{ steps.request.outputs.source_paths_json }}
+        run: |
+          node --input-type=commonjs <<'NODE'
+          const fs = require("node:fs");
+          const { execFileSync } = require("node:child_process");
+          const START = "<!-- generated-output-sync:receipts:v1:start -->";
+          const END = "<!-- generated-output-sync:receipts:v1:end -->";
+          const LEDGER_MARKER = "<!-- authored-by:assistant | canonical-status -->";
+          const repo = process.env.GITHUB_REPOSITORY;
+          const issue = process.env.ISSUE_NUMBER;
+          const runUrl = process.env.GITHUB_SERVER_URL + "/" + repo + "/actions/runs/" + process.env.GITHUB_RUN_ID;
+          const readComments = () => {
+            const raw = execFileSync("gh", ["api", "--paginate", "--slurp", "repos/" + repo + "/issues/" + issue + "/comments?per_page=100"], { encoding: "utf8" });
+            const pages = JSON.parse(raw);
+            return Array.isArray(pages[0]) ? pages.flat() : pages;
+          };
+          const readReceipts = body => {
+            const start = body.indexOf(START);
+            const end = body.indexOf(END, start + START.length);
+            if (start === -1 && end === -1) return [];
+            if (start === -1 || end === -1) throw new Error("Canonical ledger receipt block is malformed.");
+            const receipts = JSON.parse(body.slice(start + START.length, end).trim());
+            if (!Array.isArray(receipts)) throw new Error("Canonical ledger receipts must be an array.");
+            return receipts;
+          };
+          const writeReceipts = (ledger, receipts) => {
+            const block = START + "\n" + JSON.stringify(receipts) + "\n" + END;
+            const start = ledger.body.indexOf(START);
+            const end = ledger.body.indexOf(END, start + START.length);
+            const body = start === -1 ? ledger.body.trimEnd() + "\n\n" + block + "\n" : ledger.body.slice(0, start) + block + ledger.body.slice(end + END.length);
+            execFileSync("gh", ["api", "--method", "PATCH", "repos/" + repo + "/issues/comments/" + ledger.id, "-f", "body=" + body], { encoding: "utf8" });
+          };
+          const comments = readComments();
+          const ledger = comments.find(comment => typeof comment.body === "string" && comment.body.includes(LEDGER_MARKER));
+          if (!ledger) throw new Error("Canonical status ledger comment was not found; refusing to process an unrecorded request.");
+          const receipts = readReceipts(ledger.body);
+          const requestId = process.env.REQUEST_ID;
+          const existing = receipts.find(receipt => receipt.requestId === requestId);
+          if (existing) {
+            console.log("Generated-output request " + requestId + " was already consumed (" + existing.status + "); replay is a no-op.");
+            fs.appendFileSync(process.env.GITHUB_OUTPUT, "execute=false\n");
+            process.exit(0);
+          }
+          const actualHead = execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim();
+          const sourcePaths = JSON.parse(process.env.SOURCE_PATHS_JSON || "[]");
+          const baseReceipt = { requestId, expectedHeadSha: process.env.EXPECTED_HEAD_SHA, sourcePaths, workflowRunId: process.env.GITHUB_RUN_ID, workflowRunUrl: runUrl, recordedAt: new Date().toISOString() };
+          if (actualHead !== process.env.EXPECTED_HEAD_SHA) {
+            receipts.push({ ...baseReceipt, status: "rejected-stale", actualHeadSha: actualHead });
+            writeReceipts(ledger, receipts);
+            console.log("Rejected stale generated-output request before dependency installation or compilation.");
+            fs.appendFileSync(process.env.GITHUB_OUTPUT, "execute=false\n");
+            process.exit(0);
+          }
+          receipts.push({ ...baseReceipt, status: "accepted", outputHeadSha: null, completedAt: null, failureStage: null });
+          writeReceipts(ledger, receipts);
+          console.log("Consumed generated-output request " + requestId + " at exact source head " + actualHead + ".");
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, "execute=true\n");
+          NODE
+
+      - name: Set up Node.js
+        if: steps.preflight.outputs.execute == 'true'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+
+
+      - name: Generate and verify committed outputs
+        id: generate
+        if: steps.preflight.outputs.execute == 'true'
+        env:
+          PROFILE: ${{ steps.request.outputs.profile }}
+          SOURCE_PATHS_JSON: ${{ steps.request.outputs.source_paths_json }}
+          SOURCE_DERIVED: ${{ steps.request.outputs.source_derived }}
+          TRUSTED_VALIDATOR_PATH: ${{ runner.temp }}/validate-generated-output-request.cjs
+          TRUSTED_PACKAGE_JSON: ${{ steps.request.outputs.trusted_package_json }}
+          TRUSTED_PACKAGE_LOCK_SHA256: ${{ steps.request.outputs.trusted_package_lock_sha256 }}
+        run: |
+          node --input-type=commonjs <<'NODE'
+          const fs = require("node:fs");
+          const validator = require(process.env.TRUSTED_VALIDATOR_PATH);
+          const trustedPackage = JSON.parse(process.env.TRUSTED_PACKAGE_JSON);
+          const targetPackage = JSON.parse(fs.readFileSync("package.json", "utf8"));
+          validator.validateTrustedBuildContract(
+            targetPackage,
+            trustedPackage,
+            fs.readFileSync("package-lock.json"),
+            process.env.TRUSTED_PACKAGE_LOCK_SHA256
+          );
+          NODE
+          npm ci --ignore-scripts
+          TRUSTED_VALIDATOR_PATH="$RUNNER_TEMP/validate-generated-output-request.cjs" \
+          TRUSTED_SYNC_WORKFLOW_PATH="$RUNNER_TEMP/sync-generated-outputs.yml" \
+            node --test "$RUNNER_TEMP/generated-output-sync-request.test.js"
+          if [[ "$SOURCE_DERIVED" == "true" ]]; then
+            node --input-type=commonjs <<'NODE'
+            const validator = require(process.env.TRUSTED_VALIDATOR_PATH);
+            const ts = require("typescript");
+            const sourcePaths = JSON.parse(process.env.SOURCE_PATHS_JSON);
+            validator.validateSourcePaths(sourcePaths, {
+              root: process.cwd(),
+              ts,
+              tsconfigPaths: [
+                "tsconfig.physical-domain.json",
+                "tsconfig.study.json",
+                "tsconfig.derivation.json",
+                "tsconfig.mcq.json"
+              ]
+            });
+          NODE
+          fi
+          git show origin/main:.github/scripts/run-generated-output-profile.mjs > "$RUNNER_TEMP/run-generated-output-profile.mjs"
+          git show origin/main:.github/scripts/generated-output-profile-commands.mjs > "$RUNNER_TEMP/generated-output-profile-commands.mjs"
+          node "$RUNNER_TEMP/run-generated-output-profile.mjs" "$PROFILE"
+
+
+      - name: Discard incidental TypeScript outputs outside requested write set
+        if: steps.preflight.outputs.execute == 'true'
+        env:
+          EXPECTED_OUTPUT_PATHS_JSON: ${{ steps.request.outputs.output_paths_json }}
+          TRUSTED_VALIDATOR_PATH: ${{ runner.temp }}/validate-generated-output-request.cjs
+        run: |
+          node -e 'const validator = require(process.env.TRUSTED_VALIDATOR_PATH); const cleaned = validator.cleanUnrequestedTypeScriptOutputs({ root: process.cwd(), outputPaths: JSON.parse(process.env.EXPECTED_OUTPUT_PATHS_JSON) }); console.log("Discarded incidental TypeScript outputs:", cleaned.join(", ") || "none");'
+
+      - id: validate_outputs
+        name: Validate generated write set
+        if: steps.preflight.outputs.execute == 'true'
+        env:
+          EXPECTED_OUTPUT_PATHS_JSON: ${{ steps.request.outputs.output_paths_json }}
+          SOURCE_PATHS_JSON: ${{ steps.request.outputs.source_paths_json }}
+          SOURCE_DERIVED: ${{ steps.request.outputs.source_derived }}
+          EXPECTED_HEAD_SHA: ${{ steps.request.outputs.expected_head_sha }}
+          TRUSTED_VALIDATOR_PATH: ${{ runner.temp }}/validate-generated-output-request.cjs
+        run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD_SHA" || {
+            echo "Target branch moved during generation; refusing to promote stale outputs."
+            exit 1
+          }
+          node --input-type=commonjs <<'NODE'
+          const fs = require("node:fs");
+          const { execFileSync } = require("node:child_process");
+          const validator = require(process.env.TRUSTED_VALIDATOR_PATH);
+          const status = execFileSync("git", ["status", "--porcelain=v1", "--untracked-files=all", "-z"], { encoding: "utf8" });
+          const changed = validator.parseGitStatusPaths(status);
+          const expected = JSON.parse(process.env.EXPECTED_OUTPUT_PATHS_JSON);
+          const sourceDerived = process.env.SOURCE_DERIVED === "true";
+          const requiredOutputPaths = sourceDerived
+            ? JSON.parse(process.env.SOURCE_PATHS_JSON || "[]").map(source => source.slice(0, -3) + ".js")
+            : expected;
+          const validated = validator.validateGeneratedWriteSet(changed, expected, {
+            sourceDerived,
+            requiredOutputPaths,
+            root: process.cwd()
+          });
+          fs.mkdirSync("tmp", { recursive: true });
+          fs.writeFileSync("tmp/generated-output-sync-paths.txt", validated.join("\n") + (validated.length > 0 ? "\n" : ""));
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, "changed=" + (validated.length > 0 ? "true" : "false") + "\n");
+          console.log(validated.length > 0
+            ? "Validated generated outputs: " + validated.join(", ")
+            : "All requested generated outputs already match their TypeScript sources; no commit is required.");
+          NODE
+
+      - id: commit_outputs
+        name: Commit generated outputs to the target branch
+        if: steps.preflight.outputs.execute == 'true' && steps.validate_outputs.outputs.changed == 'true'
+        env:
+          TARGET_BRANCH: ${{ steps.request.outputs.target_branch }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh auth setup-git
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+Afthen@users.noreply.github.com"
+          mapfile -t changed < tmp/generated-output-sync-paths.txt
+          git add -- "${changed[@]}"
+          git commit -m "build: synchronize generated runtime and registries"
+          git push origin "HEAD:$TARGET_BRANCH"
+          echo "head_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: Reuse or dispatch canonical exact-head CI
+        id: ci_handoff
+        if: steps.preflight.outputs.execute == 'true' && steps.validate_outputs.outcome == 'success' && (steps.commit_outputs.outcome == 'success' || steps.commit_outputs.outcome == 'skipped')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TARGET_BRANCH: ${{ steps.request.outputs.target_branch }}
+          PROMOTED_HEAD_SHA: ${{ steps.commit_outputs.outputs.head_sha || steps.request.outputs.expected_head_sha }}
+          SOURCE_PATHS_JSON: ${{ steps.request.outputs.source_paths_json }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$PROMOTED_HEAD_SHA"
+          pr_json="$(gh pr list --head "$TARGET_BRANCH" --state open --json number,isDraft,baseRefName,baseRefOid --jq '.[0] // empty')"
+          is_pr="false"
+          is_draft="false"
+          if [[ -n "$pr_json" ]]; then
+            is_pr="true"
+            is_draft="$(jq -r '.isDraft // false' <<< "$pr_json")"
+            base_branch="$(jq -r '.baseRefName' <<< "$pr_json")"
+            base_sha="$(jq -r '.baseRefOid' <<< "$pr_json")"
+            git fetch --no-tags origin "$base_sha"
+            merge_base="$(git merge-base "$base_sha" "$PROMOTED_HEAD_SHA" || true)"
+            if [[ -z "$merge_base" ]]; then
+              echo "::error::Unable to resolve the PR's exact changed-path base."
+              exit 1
+            fi
+            git diff --name-only -z "$merge_base" "$PROMOTED_HEAD_SHA" > "$RUNNER_TEMP/changed-paths"
+          else
+            SOURCE_PATHS_JSON="$SOURCE_PATHS_JSON" node -e 'process.stdout.write(JSON.parse(process.env.SOURCE_PATHS_JSON).join("\0"))' > "$RUNNER_TEMP/changed-paths"
+          fi
+
+          CHANGED_PATHS_FILE="$RUNNER_TEMP/changed-paths" TRUSTED_CI_POLICY_DIR="$RUNNER_TEMP" IS_DRAFT="$is_draft" IS_PR="$is_pr" \
+            node --input-type=module <<'NODE'
+          import fs from "node:fs";
+          import path from "node:path";
+          import { pathToFileURL } from "node:url";
+          const root = process.env.TRUSTED_CI_POLICY_DIR;
+          const { createCiVerificationPlan } = await import(pathToFileURL(path.join(root, "ci_verification_plan.mjs")));
+          const changedPaths = fs.readFileSync(process.env.CHANGED_PATHS_FILE, "utf8").split("\0").filter(Boolean);
+          const plan = createCiVerificationPlan(changedPaths, { fileExists: file => fs.existsSync(file) });
+          const workflowFiles = {
+            "BSME Reviewer Tests": "tests.yml",
+            "UI Quality": "ui-quality.yml",
+            "Browser Performance Baseline": "browser-performance.yml",
+            "Spatial Diagram Visual Verification": "spatial-visual.yml",
+            "Statement Corpus Review": "statement-review-corpus.yml"
+          };
+          const required = process.env.IS_PR === "true"
+            ? (process.env.IS_DRAFT === "true" ? plan.requiredWorkflows.slice(0, 1) : plan.requiredWorkflows)
+            : ["BSME Reviewer Tests"];
+          const files = process.env.IS_PR === "true" && process.env.IS_DRAFT === "true" ? plan.testFiles : [];
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, "workflow_files_json=" + JSON.stringify(required.map(name => workflowFiles[name])) + "\n");
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, "test_files=" + files.join(" ") + "\n");
+          console.log("Changed paths:", changedPaths.length);
+          console.log("Canonical targeted tests:", files.join(" ") || "full verification / no targeted test subset");
+          console.log("Canonical required workflows:", required.join(", "));
+          NODE
+          workflow_files_json="$(grep '^workflow_files_json=' "$GITHUB_OUTPUT" | tail -n 1 | cut -d= -f2-)"
+          test_files="$(grep '^test_files=' "$GITHUB_OUTPUT" | tail -n 1 | cut -d= -f2-)"
+
+          run_ids_file="$RUNNER_TEMP/generated-output-ci-runs.tsv"
+          : > "$run_ids_file"
+          while IFS= read -r workflow; do
+            [[ -n "$workflow" ]] || continue
+            run_id=""
+            for attempt in $(seq 1 30); do
+              run_id="$(gh run list --workflow "$workflow" --branch "$TARGET_BRANCH" --limit 20 --json databaseId,headSha,event,status,conclusion,createdAt | jq -r --arg sha "$PROMOTED_HEAD_SHA" 'map(select(.headSha == $sha and .event == "pull_request" and .conclusion != "cancelled" and .conclusion != "action_required")) | sort_by(.createdAt) | last.databaseId // empty')"
+              if [[ -n "$run_id" ]]; then break; fi
+              blocked_run_id="$(gh run list --workflow "$workflow" --branch "$TARGET_BRANCH" --limit 20 --json databaseId,headSha,event,conclusion | jq -r --arg sha "$PROMOTED_HEAD_SHA" 'map(select(.headSha == $sha and .event == "pull_request" and .conclusion == "action_required")) | sort_by(.databaseId) | last.databaseId // empty')"
+              if [[ -n "$blocked_run_id" ]]; then
+                echo "$workflow PR run $blocked_run_id requires external approval; dispatching trusted exact-head verification."
+                break
+              fi
+              sleep 2
+            done
+
+            if [[ -z "$run_id" ]]; then
+              run_id="$(gh run list --workflow "$workflow" --branch "$TARGET_BRANCH" --limit 20 --json databaseId,headSha,event,conclusion,createdAt | jq -r --arg sha "$PROMOTED_HEAD_SHA" 'map(select(.headSha == $sha and .event == "workflow_dispatch")) | sort_by(.createdAt) | last.databaseId // empty')"
+            fi
+
+            if [[ -z "$run_id" ]]; then
+              previous_run_id="$(gh run list --workflow "$workflow" --branch "$TARGET_BRANCH" --event workflow_dispatch --limit 1 --json databaseId --jq '.[0].databaseId // 0')"
+              case "$workflow" in
+                tests.yml) gh workflow run "$workflow" --ref "$TARGET_BRANCH" -f test_files="$test_files" ;;
+                ui-quality.yml|browser-performance.yml|spatial-visual.yml|statement-review-corpus.yml) gh workflow run "$workflow" --ref "$TARGET_BRANCH" ;;
+                *) echo "::error::Unrecognized required workflow $workflow"; exit 1 ;;
+              esac
+              for attempt in $(seq 1 30); do
+                latest_run_id="$(gh run list --workflow "$workflow" --branch "$TARGET_BRANCH" --event workflow_dispatch --limit 20 --json databaseId,headSha,createdAt | jq -r --arg sha "$PROMOTED_HEAD_SHA" --argjson previous "$previous_run_id" 'map(select(.headSha == $sha and .databaseId > $previous)) | sort_by(.createdAt) | last.databaseId // empty')"
+                if [[ -n "$latest_run_id" ]]; then run_id="$latest_run_id"; break; fi
+                sleep 2
+              done
+            fi
+
+            if [[ -z "$run_id" ]]; then
+              echo "No $workflow run was created for exact head $PROMOTED_HEAD_SHA."
+              exit 1
+            fi
+            printf '%s\t%s\n' "$workflow" "$run_id" >> "$run_ids_file"
+            echo "Resolved $workflow to exact-head run $run_id."
+          done < <(jq -r '.[]' <<< "$workflow_files_json")
+
+          # Resolve every required run before waiting; independent workflows are watched concurrently.
+          watch_pids=()
+          while IFS=$'\t' read -r workflow run_id; do
+            [[ -n "$run_id" ]] || continue
+            (
+              set -euo pipefail
+              timeout 8m gh run watch "$run_id" --exit-status
+              result="$(gh run view "$run_id" --json headSha,conclusion --jq '.headSha + "|" + .conclusion')"
+              if [[ "$result" != "$PROMOTED_HEAD_SHA|success" ]]; then
+                echo "$workflow did not pass on the promoted head: $result"
+                exit 1
+              fi
+            ) &
+            watch_pids+=("$!")
+          done < "$run_ids_file"
+
+          watch_failed=0
+          for pid in "${watch_pids[@]}"; do
+            if ! wait "$pid"; then watch_failed=1; fi
+          done
+          if [[ "$watch_failed" -ne 0 ]]; then
+            echo "::error::At least one required exact-head workflow failed."
+            exit 1
+          fi
+      - name: Record generated-output request outcome
+        if: always() && steps.preflight.outputs.execute == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          REQUEST_ID: ${{ steps.request.outputs.request_id }}
+          EXPECTED_HEAD_SHA: ${{ steps.request.outputs.expected_head_sha }}
+          SOURCE_PATHS_JSON: ${{ steps.request.outputs.source_paths_json }}
+          OUTPUT_HEAD_SHA: ${{ steps.commit_outputs.outputs.head_sha || steps.request.outputs.expected_head_sha }}
+          JOB_STATUS: ${{ job.status }}
+          STEP_REQUEST: ${{ steps.request.outcome }}
+          STEP_PREFLIGHT: ${{ steps.preflight.outcome }}
+          STEP_GENERATE: ${{ steps.generate.outcome }}
+          STEP_VALIDATE_OUTPUTS: ${{ steps.validate_outputs.outcome }}
+          STEP_COMMIT_OUTPUTS: ${{ steps.commit_outputs.outcome }}
+          STEP_CI_HANDOFF: ${{ steps.ci_handoff.outcome }}
+        run: |
+          node --input-type=commonjs <<'NODE'
+          const { execFileSync } = require("node:child_process");
+          const START = "<!-- generated-output-sync:receipts:v1:start -->";
+          const END = "<!-- generated-output-sync:receipts:v1:end -->";
+          const LEDGER_MARKER = "<!-- authored-by:assistant | canonical-status -->";
+          const repo = process.env.GITHUB_REPOSITORY;
+          const issue = process.env.ISSUE_NUMBER;
+          const runUrl = process.env.GITHUB_SERVER_URL + "/" + repo + "/actions/runs/" + process.env.GITHUB_RUN_ID;
+          const raw = execFileSync("gh", ["api", "--paginate", "--slurp", "repos/" + repo + "/issues/" + issue + "/comments?per_page=100"], { encoding: "utf8" });
+          const pages = JSON.parse(raw);
+          const comments = Array.isArray(pages[0]) ? pages.flat() : pages;
+          const ledger = comments.find(comment => typeof comment.body === "string" && comment.body.includes(LEDGER_MARKER));
+          if (!ledger) throw new Error("Canonical status ledger comment was not found while recording the request result.");
+          const start = ledger.body.indexOf(START);
+          const end = ledger.body.indexOf(END, start + START.length);
+          if (start === -1 || end === -1) throw new Error("Canonical ledger receipt block is missing or malformed.");
+          const receipts = JSON.parse(ledger.body.slice(start + START.length, end).trim());
+          const receipt = receipts.find(item => item.requestId === process.env.REQUEST_ID);
+          if (!receipt) throw new Error("Consumed request receipt was not found in the canonical ledger.");
+          const stages = [["request-validation", process.env.STEP_REQUEST], ["request-preflight", process.env.STEP_PREFLIGHT], ["generated-build", process.env.STEP_GENERATE], ["generated-write-set", process.env.STEP_VALIDATE_OUTPUTS], ["generated-commit", process.env.STEP_COMMIT_OUTPUTS], ["exact-head-ci", process.env.STEP_CI_HANDOFF]];
+          const failedStage = stages.find(([, outcome]) => outcome === "failure");
+          receipt.status = process.env.JOB_STATUS === "success" ? "succeeded" : process.env.JOB_STATUS === "cancelled" ? "cancelled" : "failed";
+          receipt.outputHeadSha = process.env.OUTPUT_HEAD_SHA || null;
+          receipt.completedAt = new Date().toISOString();
+          receipt.workflowRunId = process.env.GITHUB_RUN_ID;
+          receipt.workflowRunUrl = runUrl;
+          receipt.failureStage = receipt.status === "succeeded" ? null : (failedStage?.[0] || "unknown");
+          const block = START + "\n" + JSON.stringify(receipts) + "\n" + END;
+          const body = ledger.body.slice(0, start) + block + ledger.body.slice(end + END.length);
+          execFileSync("gh", ["api", "--method", "PATCH", "repos/" + repo + "/issues/comments/" + ledger.id, "-f", "body=" + body], { encoding: "utf8" });
+          console.log("Recorded generated-output request " + process.env.REQUEST_ID + " as " + receipt.status + ".");
+          NODE

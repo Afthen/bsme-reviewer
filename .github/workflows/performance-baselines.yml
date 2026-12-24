@@ -1,0 +1,59 @@
+name: App Performance Baselines
+
+on:
+  push:
+    branches: ["perf/**"]
+  workflow_dispatch:
+
+concurrency:
+  group: app-performance-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  baseline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Checkout exact benchmark revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Verify benchmark revision
+        env:
+          EXPECTED_SHA: ${{ github.sha }}
+        run: test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Benchmark generation and derivation across all current topic leaves
+        env:
+          BENCH_WARMUP: 3
+          BENCH_ITERATIONS: 10
+          BENCH_TOPIC_COUNT: 1000
+        run: |
+          set -o pipefail
+          npm run bench:baseline | tee generation-baseline.json
+      - name: Benchmark MCQ, persistence, and mastery-tree hot paths
+        env:
+          BENCH_WARMUP: 3
+          BENCH_ITERATIONS: 10
+          BENCH_EVENTS_PER_QUESTION: 24
+          BENCH_UNIT_SKILLS: 24
+          BENCH_UNIT_EVENTS_PER_SKILL: 24
+          BENCH_STUDY_ROUNDS: 50
+        run: |
+          set -o pipefail
+          npm run bench:app | tee app-hotspots-baseline.json
+      - name: Upload baseline reports
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+        with:
+          name: app-performance-baselines
+          path: |
+            generation-baseline.json
+            app-hotspots-baseline.json
+          if-no-files-found: error

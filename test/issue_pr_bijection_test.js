@@ -1,0 +1,60 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import { createRequire } from "node:module";
+
+const require = createRequire(import.meta.url);
+const { closingReferences, validateIssuePrBijection } = require("../scripts/issue-pr-bijection.cjs");
+
+test("accepts a strict one-to-one open issue and PR mapping", () => {
+  const report = validateIssuePrBijection({
+    issues: [{ number: 10, state: "open" }, { number: 11, state: "open" }, { number: 90, state: "open", pull_request: {} }],
+    pullRequests: [
+      { number: 20, state: "open", body: "Implements the outcome. Closes #10" },
+      { number: 21, state: "open", body: "Implements the other outcome. Closes #11" }
+    ]
+  });
+  assert.equal(report.ok, true);
+  assert.equal(report.openIssueCount, 2);
+  assert.equal(report.openPullRequestCount, 2);
+});
+
+test("rejects orphan issues, orphan PRs, duplicate ownership, and multiple closing references", () => {
+  const report = validateIssuePrBijection({
+    issues: [{ number: 10, state: "open" }, { number: 11, state: "open" }, { number: 12, state: "open" }, { number: 13, state: "open" }],
+    pullRequests: [
+      { number: 20, state: "open", body: "Closes #10 and closes #11" },
+      { number: 21, state: "open", body: "Closes #10" },
+      { number: 22, state: "open", body: "No issue reference" }
+    ]
+  });
+  assert.equal(report.ok, false);
+  assert.ok(report.errors.some(error => error.includes("exactly one closing reference")));
+  assert.ok(report.errors.some(error => error.includes("multiple open PRs")));
+  assert.ok(report.errors.some(error => error.includes("no unique owning PR")));
+  assert.ok(report.errors.some(error => error.includes("counts differ")));
+});
+
+test("closing references are case-insensitive and distinguish GitHub closing keywords", () => {
+  assert.deepEqual(closingReferences("CLOSES #3; fixes #4; resolves #5"), [
+    { keyword: "closes", issueNumber: 3 },
+    { keyword: "fixes", issueNumber: 4 },
+    { keyword: "resolves", issueNumber: 5 }
+  ]);
+});
+
+test("requires the literal Closes keyword rather than Fixes or Resolves", () => {
+  const report = validateIssuePrBijection({
+    issues: [{ number: 10, state: "open" }],
+    pullRequests: [{ number: 20, state: "open", body: "Fixes #10" }]
+  });
+  assert.equal(report.ok, false);
+  assert.ok(report.errors.some(error => error.includes("exactly one closing reference")));
+});
+
+
+test("issue-PR ownership does not rerun for code-only PR synchronize events", () => {
+  const workflow = fs.readFileSync(new URL("../.github/workflows/issue-pr-bijection.yml", import.meta.url), "utf8");
+  assert.match(workflow, /types: \[opened, edited, closed, reopened\]/);
+  assert.doesNotMatch(workflow, /types: \[[^\]]*synchronize/);
+});

@@ -1,0 +1,733 @@
+{
+  "schemaVersion": 1,
+  "id": "plc-output-module",
+  "title": "PLC output module",
+  "description": "The output module drives relays, motor starters, solenoids, lamps, and alarms.",
+  "caption": "Schematic topology only. Component placement is illustrative and is not to scale.",
+  "source": {
+    "file": "control systems/Programmable_Logic_Control_PLC.pdf",
+    "pages": [
+      19
+    ],
+    "questionIds": [
+      41,
+      42,
+      95
+    ]
+  },
+  "composition": {
+    "schemaVersion": 1,
+    "id": "plc-output-module",
+    "definitions": [
+      {
+        "id": "component-actuator",
+        "domain": {
+          "id": "control-engineering.actuator",
+          "representation": "schematic-topology"
+        },
+        "frame": {
+          "dimension": 2,
+          "coordinateSystem": "cartesian",
+          "unit": "diagram-unit",
+          "handedness": "right"
+        },
+        "parameters": [
+          {
+            "id": "label",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "entities": [
+          {
+            "id": "body",
+            "kind": "actuator",
+            "data": {
+              "geometry": {
+                "kind": "rectangle",
+                "x": -70,
+                "y": -35,
+                "width": 140,
+                "height": 70
+              }
+            }
+          }
+        ],
+        "ports": [
+          {
+            "id": "in",
+            "typeId": "control.signal",
+            "direction": "in",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-input"
+            }
+          },
+          {
+            "id": "out",
+            "typeId": "control.signal",
+            "direction": "out",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-output"
+            }
+          }
+        ]
+      },
+      {
+        "id": "component-cpu",
+        "domain": {
+          "id": "control-engineering.cpu",
+          "representation": "schematic-topology"
+        },
+        "frame": {
+          "dimension": 2,
+          "coordinateSystem": "cartesian",
+          "unit": "diagram-unit",
+          "handedness": "right"
+        },
+        "parameters": [
+          {
+            "id": "label",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "entities": [
+          {
+            "id": "body",
+            "kind": "cpu",
+            "data": {
+              "geometry": {
+                "kind": "rectangle",
+                "x": -70,
+                "y": -45,
+                "width": 140,
+                "height": 90
+              }
+            }
+          }
+        ],
+        "ports": [
+          {
+            "id": "in",
+            "typeId": "control.signal",
+            "direction": "in",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-input"
+            }
+          },
+          {
+            "id": "out",
+            "typeId": "control.signal",
+            "direction": "out",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-output"
+            }
+          }
+        ]
+      },
+      {
+        "id": "component-device",
+        "domain": {
+          "id": "control-engineering.device",
+          "representation": "schematic-topology"
+        },
+        "frame": {
+          "dimension": 2,
+          "coordinateSystem": "cartesian",
+          "unit": "diagram-unit",
+          "handedness": "right"
+        },
+        "parameters": [
+          {
+            "id": "label",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "entities": [
+          {
+            "id": "body",
+            "kind": "device",
+            "data": {
+              "geometry": {
+                "kind": "rectangle",
+                "x": -70,
+                "y": -40,
+                "width": 140,
+                "height": 80
+              }
+            }
+          }
+        ],
+        "ports": [
+          {
+            "id": "in",
+            "typeId": "control.signal",
+            "direction": "in",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-input"
+            }
+          },
+          {
+            "id": "out",
+            "typeId": "control.signal",
+            "direction": "out",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-output"
+            }
+          }
+        ]
+      },
+      {
+        "id": "component-module",
+        "domain": {
+          "id": "control-engineering.module",
+          "representation": "schematic-topology"
+        },
+        "frame": {
+          "dimension": 2,
+          "coordinateSystem": "cartesian",
+          "unit": "diagram-unit",
+          "handedness": "right"
+        },
+        "parameters": [
+          {
+            "id": "label",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "entities": [
+          {
+            "id": "body",
+            "kind": "module",
+            "data": {
+              "geometry": {
+                "kind": "rectangle",
+                "x": -75,
+                "y": -45,
+                "width": 150,
+                "height": 90
+              }
+            }
+          }
+        ],
+        "ports": [
+          {
+            "id": "in",
+            "typeId": "control.signal",
+            "direction": "in",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-input"
+            }
+          },
+          {
+            "id": "out",
+            "typeId": "control.signal",
+            "direction": "out",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-output"
+            }
+          }
+        ]
+      },
+      {
+        "id": "component-relay",
+        "domain": {
+          "id": "control-engineering.relay",
+          "representation": "schematic-topology"
+        },
+        "frame": {
+          "dimension": 2,
+          "coordinateSystem": "cartesian",
+          "unit": "diagram-unit",
+          "handedness": "right"
+        },
+        "parameters": [
+          {
+            "id": "label",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "entities": [
+          {
+            "id": "body",
+            "kind": "relay",
+            "data": {
+              "geometry": {
+                "kind": "rectangle",
+                "x": -65,
+                "y": -35,
+                "width": 130,
+                "height": 70
+              }
+            }
+          }
+        ],
+        "ports": [
+          {
+            "id": "in",
+            "typeId": "control.signal",
+            "direction": "in",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-input"
+            }
+          },
+          {
+            "id": "out",
+            "typeId": "control.signal",
+            "direction": "out",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-output"
+            }
+          }
+        ]
+      },
+      {
+        "id": "diagram-root",
+        "domain": {
+          "id": "control-engineering.diagram",
+          "representation": "schematic-topology"
+        },
+        "frame": {
+          "dimension": 2,
+          "coordinateSystem": "cartesian",
+          "unit": "diagram-unit",
+          "handedness": "right"
+        },
+        "parameters": [],
+        "entities": [
+          {
+            "id": "anchor-cpu",
+            "kind": "component-instance-anchor",
+            "data": {
+              "instanceId": "cpu"
+            }
+          },
+          {
+            "id": "anchor-module",
+            "kind": "component-instance-anchor",
+            "data": {
+              "instanceId": "module"
+            }
+          },
+          {
+            "id": "anchor-relay",
+            "kind": "component-instance-anchor",
+            "data": {
+              "instanceId": "relay"
+            }
+          },
+          {
+            "id": "anchor-motor",
+            "kind": "component-instance-anchor",
+            "data": {
+              "instanceId": "motor"
+            }
+          },
+          {
+            "id": "anchor-solenoid",
+            "kind": "component-instance-anchor",
+            "data": {
+              "instanceId": "solenoid"
+            }
+          },
+          {
+            "id": "anchor-lamp",
+            "kind": "component-instance-anchor",
+            "data": {
+              "instanceId": "lamp"
+            }
+          }
+        ],
+        "relationships": [
+          {
+            "id": "cpu-module",
+            "kind": "control-signal-flow",
+            "from": {
+              "entityId": "anchor-cpu"
+            },
+            "to": {
+              "entityId": "anchor-module"
+            },
+            "data": {
+              "route": [
+                {
+                  "x": 220,
+                  "y": 320
+                },
+                {
+                  "x": 332.5,
+                  "y": 320
+                },
+                {
+                  "x": 332.5,
+                  "y": 320
+                },
+                {
+                  "x": 445,
+                  "y": 320
+                }
+              ],
+              "label": ""
+            }
+          },
+          {
+            "id": "module-relay",
+            "kind": "control-signal-flow",
+            "from": {
+              "entityId": "anchor-module"
+            },
+            "to": {
+              "entityId": "anchor-relay"
+            },
+            "data": {
+              "route": [
+                {
+                  "x": 595,
+                  "y": 320
+                },
+                {
+                  "x": 735,
+                  "y": 320
+                },
+                {
+                  "x": 735,
+                  "y": 120
+                },
+                {
+                  "x": 875,
+                  "y": 120
+                }
+              ],
+              "label": ""
+            }
+          },
+          {
+            "id": "module-motor",
+            "kind": "control-signal-flow",
+            "from": {
+              "entityId": "anchor-module"
+            },
+            "to": {
+              "entityId": "anchor-motor"
+            },
+            "data": {
+              "route": [
+                {
+                  "x": 595,
+                  "y": 320
+                },
+                {
+                  "x": 732.5,
+                  "y": 320
+                },
+                {
+                  "x": 732.5,
+                  "y": 260
+                },
+                {
+                  "x": 870,
+                  "y": 260
+                }
+              ],
+              "label": ""
+            }
+          },
+          {
+            "id": "module-solenoid",
+            "kind": "control-signal-flow",
+            "from": {
+              "entityId": "anchor-module"
+            },
+            "to": {
+              "entityId": "anchor-solenoid"
+            },
+            "data": {
+              "route": [
+                {
+                  "x": 595,
+                  "y": 320
+                },
+                {
+                  "x": 732.5,
+                  "y": 320
+                },
+                {
+                  "x": 732.5,
+                  "y": 400
+                },
+                {
+                  "x": 870,
+                  "y": 400
+                }
+              ],
+              "label": ""
+            }
+          },
+          {
+            "id": "module-lamp",
+            "kind": "control-signal-flow",
+            "from": {
+              "entityId": "anchor-module"
+            },
+            "to": {
+              "entityId": "anchor-lamp"
+            },
+            "data": {
+              "route": [
+                {
+                  "x": 595,
+                  "y": 320
+                },
+                {
+                  "x": 732.5,
+                  "y": 320
+                },
+                {
+                  "x": 732.5,
+                  "y": 540
+                },
+                {
+                  "x": 870,
+                  "y": 540
+                }
+              ],
+              "label": ""
+            }
+          }
+        ],
+        "instances": [
+          {
+            "id": "cpu",
+            "definitionId": "component-cpu",
+            "parameters": {
+              "label": {
+                "literal": "PLC CPU"
+              }
+            },
+            "transform": {
+              "translation": {
+                "x": 150,
+                "y": 320,
+                "unit": "diagram-unit"
+              },
+              "rotationRadians": 0,
+              "scale": 1,
+              "reflection": "none"
+            }
+          },
+          {
+            "id": "module",
+            "definitionId": "component-module",
+            "parameters": {
+              "label": {
+                "literal": "OUTPUT MODULE"
+              }
+            },
+            "transform": {
+              "translation": {
+                "x": 520,
+                "y": 320,
+                "unit": "diagram-unit"
+              },
+              "rotationRadians": 0,
+              "scale": 1,
+              "reflection": "none"
+            }
+          },
+          {
+            "id": "relay",
+            "definitionId": "component-relay",
+            "parameters": {
+              "label": {
+                "literal": "Relay"
+              }
+            },
+            "transform": {
+              "translation": {
+                "x": 940,
+                "y": 120,
+                "unit": "diagram-unit"
+              },
+              "rotationRadians": 0,
+              "scale": 1,
+              "reflection": "none"
+            }
+          },
+          {
+            "id": "motor",
+            "definitionId": "component-actuator",
+            "parameters": {
+              "label": {
+                "literal": "Motor starter"
+              }
+            },
+            "transform": {
+              "translation": {
+                "x": 940,
+                "y": 260,
+                "unit": "diagram-unit"
+              },
+              "rotationRadians": 0,
+              "scale": 1,
+              "reflection": "none"
+            }
+          },
+          {
+            "id": "solenoid",
+            "definitionId": "component-actuator",
+            "parameters": {
+              "label": {
+                "literal": "Solenoid"
+              }
+            },
+            "transform": {
+              "translation": {
+                "x": 940,
+                "y": 400,
+                "unit": "diagram-unit"
+              },
+              "rotationRadians": 0,
+              "scale": 1,
+              "reflection": "none"
+            }
+          },
+          {
+            "id": "lamp",
+            "definitionId": "component-device",
+            "parameters": {
+              "label": {
+                "literal": "Lamp / alarm"
+              }
+            },
+            "transform": {
+              "translation": {
+                "x": 940,
+                "y": 540,
+                "unit": "diagram-unit"
+              },
+              "rotationRadians": 0,
+              "scale": 1,
+              "reflection": "none"
+            }
+          }
+        ],
+        "connections": [
+          {
+            "id": "cpu-module",
+            "from": {
+              "instanceId": "cpu",
+              "portId": "out"
+            },
+            "to": {
+              "instanceId": "module",
+              "portId": "in"
+            }
+          },
+          {
+            "id": "module-relay",
+            "from": {
+              "instanceId": "module",
+              "portId": "out"
+            },
+            "to": {
+              "instanceId": "relay",
+              "portId": "in"
+            }
+          },
+          {
+            "id": "module-motor",
+            "from": {
+              "instanceId": "module",
+              "portId": "out"
+            },
+            "to": {
+              "instanceId": "motor",
+              "portId": "in"
+            }
+          },
+          {
+            "id": "module-solenoid",
+            "from": {
+              "instanceId": "module",
+              "portId": "out"
+            },
+            "to": {
+              "instanceId": "solenoid",
+              "portId": "in"
+            }
+          },
+          {
+            "id": "module-lamp",
+            "from": {
+              "instanceId": "module",
+              "portId": "out"
+            },
+            "to": {
+              "instanceId": "lamp",
+              "portId": "in"
+            }
+          }
+        ],
+        "exposes": []
+      }
+    ],
+    "root": {
+      "id": "root",
+      "definitionId": "diagram-root",
+      "parameters": {}
+    }
+  }
+}

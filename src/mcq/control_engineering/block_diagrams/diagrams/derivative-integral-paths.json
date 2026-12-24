@@ -1,0 +1,671 @@
+{
+  "schemaVersion": 1,
+  "id": "derivative-integral-paths",
+  "title": "Derivative and integral paths",
+  "description": "The example combines a derivative term and an integral term at a summing point.",
+  "caption": "Schematic topology only. Component placement is illustrative and is not to scale.",
+  "source": {
+    "file": "control systems/Block Diagrams in Control systems.pdf",
+    "pages": [
+      5
+    ],
+    "questionIds": [
+      37,
+      38,
+      42
+    ]
+  },
+  "composition": {
+    "schemaVersion": 1,
+    "id": "derivative-integral-paths",
+    "definitions": [
+      {
+        "id": "component-block",
+        "domain": {
+          "id": "control-engineering.block",
+          "representation": "schematic-topology"
+        },
+        "frame": {
+          "dimension": 2,
+          "coordinateSystem": "cartesian",
+          "unit": "diagram-unit",
+          "handedness": "right"
+        },
+        "parameters": [
+          {
+            "id": "label",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "entities": [
+          {
+            "id": "body",
+            "kind": "block",
+            "data": {
+              "geometry": {
+                "kind": "rectangle",
+                "x": -85,
+                "y": -40,
+                "width": 170,
+                "height": 80
+              }
+            }
+          }
+        ],
+        "ports": [
+          {
+            "id": "in",
+            "typeId": "control.signal",
+            "direction": "in",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-input"
+            }
+          },
+          {
+            "id": "out",
+            "typeId": "control.signal",
+            "direction": "out",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-output"
+            }
+          }
+        ]
+      },
+      {
+        "id": "component-input",
+        "domain": {
+          "id": "control-engineering.input",
+          "representation": "schematic-topology"
+        },
+        "frame": {
+          "dimension": 2,
+          "coordinateSystem": "cartesian",
+          "unit": "diagram-unit",
+          "handedness": "right"
+        },
+        "parameters": [
+          {
+            "id": "label",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "entities": [
+          {
+            "id": "body",
+            "kind": "input",
+            "data": {
+              "geometry": {
+                "kind": "rectangle",
+                "x": -55,
+                "y": -28,
+                "width": 110,
+                "height": 56
+              }
+            }
+          }
+        ],
+        "ports": [
+          {
+            "id": "in",
+            "typeId": "control.signal",
+            "direction": "in",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-input"
+            }
+          },
+          {
+            "id": "out",
+            "typeId": "control.signal",
+            "direction": "out",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-output"
+            }
+          }
+        ]
+      },
+      {
+        "id": "component-output",
+        "domain": {
+          "id": "control-engineering.output",
+          "representation": "schematic-topology"
+        },
+        "frame": {
+          "dimension": 2,
+          "coordinateSystem": "cartesian",
+          "unit": "diagram-unit",
+          "handedness": "right"
+        },
+        "parameters": [
+          {
+            "id": "label",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "entities": [
+          {
+            "id": "body",
+            "kind": "output",
+            "data": {
+              "geometry": {
+                "kind": "rectangle",
+                "x": -80,
+                "y": -40,
+                "width": 160,
+                "height": 80
+              }
+            }
+          }
+        ],
+        "ports": [
+          {
+            "id": "in",
+            "typeId": "control.signal",
+            "direction": "in",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-input"
+            }
+          },
+          {
+            "id": "out",
+            "typeId": "control.signal",
+            "direction": "out",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-output"
+            }
+          }
+        ]
+      },
+      {
+        "id": "component-sum",
+        "domain": {
+          "id": "control-engineering.sum",
+          "representation": "schematic-topology"
+        },
+        "frame": {
+          "dimension": 2,
+          "coordinateSystem": "cartesian",
+          "unit": "diagram-unit",
+          "handedness": "right"
+        },
+        "parameters": [
+          {
+            "id": "label",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "entities": [
+          {
+            "id": "body",
+            "kind": "sum",
+            "data": {
+              "geometry": {
+                "kind": "circle",
+                "center": {
+                  "x": 0,
+                  "y": 0
+                },
+                "radius": 36
+              }
+            }
+          }
+        ],
+        "ports": [
+          {
+            "id": "in",
+            "typeId": "control.signal",
+            "direction": "in",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-input"
+            }
+          },
+          {
+            "id": "out",
+            "typeId": "control.signal",
+            "direction": "out",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-output"
+            }
+          }
+        ]
+      },
+      {
+        "id": "diagram-root",
+        "domain": {
+          "id": "control-engineering.diagram",
+          "representation": "schematic-topology"
+        },
+        "frame": {
+          "dimension": 2,
+          "coordinateSystem": "cartesian",
+          "unit": "diagram-unit",
+          "handedness": "right"
+        },
+        "parameters": [],
+        "entities": [
+          {
+            "id": "anchor-input-d",
+            "kind": "component-instance-anchor",
+            "data": {
+              "instanceId": "input-d"
+            }
+          },
+          {
+            "id": "anchor-derivative",
+            "kind": "component-instance-anchor",
+            "data": {
+              "instanceId": "derivative"
+            }
+          },
+          {
+            "id": "anchor-input-i",
+            "kind": "component-instance-anchor",
+            "data": {
+              "instanceId": "input-i"
+            }
+          },
+          {
+            "id": "anchor-integral",
+            "kind": "component-instance-anchor",
+            "data": {
+              "instanceId": "integral"
+            }
+          },
+          {
+            "id": "anchor-sum",
+            "kind": "component-instance-anchor",
+            "data": {
+              "instanceId": "sum"
+            }
+          },
+          {
+            "id": "anchor-output",
+            "kind": "component-instance-anchor",
+            "data": {
+              "instanceId": "output"
+            }
+          }
+        ],
+        "relationships": [
+          {
+            "id": "input-d-derivative",
+            "kind": "control-signal-flow",
+            "from": {
+              "entityId": "anchor-input-d"
+            },
+            "to": {
+              "entityId": "anchor-derivative"
+            },
+            "data": {
+              "route": [
+                {
+                  "x": 185,
+                  "y": 175
+                },
+                {
+                  "x": 275,
+                  "y": 175
+                },
+                {
+                  "x": 275,
+                  "y": 175
+                },
+                {
+                  "x": 365,
+                  "y": 175
+                }
+              ],
+              "label": ""
+            }
+          },
+          {
+            "id": "derivative-sum",
+            "kind": "control-signal-flow",
+            "from": {
+              "entityId": "anchor-derivative"
+            },
+            "to": {
+              "entityId": "anchor-sum"
+            },
+            "data": {
+              "route": [
+                {
+                  "x": 535,
+                  "y": 175
+                },
+                {
+                  "x": 649.5,
+                  "y": 175
+                },
+                {
+                  "x": 649.5,
+                  "y": 292
+                },
+                {
+                  "x": 764,
+                  "y": 292
+                }
+              ],
+              "label": ""
+            }
+          },
+          {
+            "id": "input-i-integral",
+            "kind": "control-signal-flow",
+            "from": {
+              "entityId": "anchor-input-i"
+            },
+            "to": {
+              "entityId": "anchor-integral"
+            },
+            "data": {
+              "route": [
+                {
+                  "x": 185,
+                  "y": 410
+                },
+                {
+                  "x": 275,
+                  "y": 410
+                },
+                {
+                  "x": 275,
+                  "y": 410
+                },
+                {
+                  "x": 365,
+                  "y": 410
+                }
+              ],
+              "label": ""
+            }
+          },
+          {
+            "id": "integral-sum",
+            "kind": "control-signal-flow",
+            "from": {
+              "entityId": "anchor-integral"
+            },
+            "to": {
+              "entityId": "anchor-sum"
+            },
+            "data": {
+              "route": [
+                {
+                  "x": 535,
+                  "y": 410
+                },
+                {
+                  "x": 649.5,
+                  "y": 410
+                },
+                {
+                  "x": 649.5,
+                  "y": 292
+                },
+                {
+                  "x": 764,
+                  "y": 292
+                }
+              ],
+              "label": ""
+            }
+          },
+          {
+            "id": "sum-output",
+            "kind": "control-signal-flow",
+            "from": {
+              "entityId": "anchor-sum"
+            },
+            "to": {
+              "entityId": "anchor-output"
+            },
+            "data": {
+              "route": [
+                {
+                  "x": 836,
+                  "y": 292
+                },
+                {
+                  "x": 908,
+                  "y": 292
+                },
+                {
+                  "x": 908,
+                  "y": 292
+                },
+                {
+                  "x": 980,
+                  "y": 292
+                }
+              ],
+              "label": ""
+            }
+          }
+        ],
+        "instances": [
+          {
+            "id": "input-d",
+            "definitionId": "component-input",
+            "parameters": {
+              "label": {
+                "literal": "x₁(t)"
+              }
+            },
+            "transform": {
+              "translation": {
+                "x": 130,
+                "y": 175,
+                "unit": "diagram-unit"
+              },
+              "rotationRadians": 0,
+              "scale": 1,
+              "reflection": "none"
+            }
+          },
+          {
+            "id": "derivative",
+            "definitionId": "component-block",
+            "parameters": {
+              "label": {
+                "literal": "a₁ d/dt"
+              }
+            },
+            "transform": {
+              "translation": {
+                "x": 450,
+                "y": 175,
+                "unit": "diagram-unit"
+              },
+              "rotationRadians": 0,
+              "scale": 1,
+              "reflection": "none"
+            }
+          },
+          {
+            "id": "input-i",
+            "definitionId": "component-input",
+            "parameters": {
+              "label": {
+                "literal": "x₁(t)"
+              }
+            },
+            "transform": {
+              "translation": {
+                "x": 130,
+                "y": 410,
+                "unit": "diagram-unit"
+              },
+              "rotationRadians": 0,
+              "scale": 1,
+              "reflection": "none"
+            }
+          },
+          {
+            "id": "integral",
+            "definitionId": "component-block",
+            "parameters": {
+              "label": {
+                "literal": "(1/b) ∫dt"
+              }
+            },
+            "transform": {
+              "translation": {
+                "x": 450,
+                "y": 410,
+                "unit": "diagram-unit"
+              },
+              "rotationRadians": 0,
+              "scale": 1,
+              "reflection": "none"
+            }
+          },
+          {
+            "id": "sum",
+            "definitionId": "component-sum",
+            "parameters": {
+              "label": {
+                "literal": "Σ"
+              }
+            },
+            "transform": {
+              "translation": {
+                "x": 800,
+                "y": 292,
+                "unit": "diagram-unit"
+              },
+              "rotationRadians": 0,
+              "scale": 1,
+              "reflection": "none"
+            }
+          },
+          {
+            "id": "output",
+            "definitionId": "component-output",
+            "parameters": {
+              "label": {
+                "literal": "x₂(t)"
+              }
+            },
+            "transform": {
+              "translation": {
+                "x": 1060,
+                "y": 292,
+                "unit": "diagram-unit"
+              },
+              "rotationRadians": 0,
+              "scale": 1,
+              "reflection": "none"
+            }
+          }
+        ],
+        "connections": [
+          {
+            "id": "input-d-derivative",
+            "from": {
+              "instanceId": "input-d",
+              "portId": "out"
+            },
+            "to": {
+              "instanceId": "derivative",
+              "portId": "in"
+            }
+          },
+          {
+            "id": "derivative-sum",
+            "from": {
+              "instanceId": "derivative",
+              "portId": "out"
+            },
+            "to": {
+              "instanceId": "sum",
+              "portId": "in"
+            }
+          },
+          {
+            "id": "input-i-integral",
+            "from": {
+              "instanceId": "input-i",
+              "portId": "out"
+            },
+            "to": {
+              "instanceId": "integral",
+              "portId": "in"
+            }
+          },
+          {
+            "id": "integral-sum",
+            "from": {
+              "instanceId": "integral",
+              "portId": "out"
+            },
+            "to": {
+              "instanceId": "sum",
+              "portId": "in"
+            }
+          },
+          {
+            "id": "sum-output",
+            "from": {
+              "instanceId": "sum",
+              "portId": "out"
+            },
+            "to": {
+              "instanceId": "output",
+              "portId": "in"
+            }
+          }
+        ],
+        "exposes": []
+      }
+    ],
+    "root": {
+      "id": "root",
+      "definitionId": "diagram-root",
+      "parameters": {}
+    }
+  }
+}

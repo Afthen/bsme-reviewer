@@ -1,0 +1,249 @@
+{
+  "schemaVersion": 1,
+  "id": "final-control-elements",
+  "title": "P&ID final control elements",
+  "description": "Control valve, manual valve open and closed states, and solenoid valve symbols.",
+  "caption": "Schematic topology only. Component placement is illustrative and is not to scale.",
+  "source": {
+    "file": "control systems/8404686 - Introduction to Control Engineering.pdf",
+    "pages": [
+      35
+    ],
+    "questionIds": [
+      125,
+      126,
+      127
+    ]
+  },
+  "composition": {
+    "schemaVersion": 1,
+    "id": "final-control-elements",
+    "definitions": [
+      {
+        "id": "component-valve",
+        "domain": {
+          "id": "control-engineering.valve",
+          "representation": "schematic-topology"
+        },
+        "frame": {
+          "dimension": 2,
+          "coordinateSystem": "cartesian",
+          "unit": "diagram-unit",
+          "handedness": "right"
+        },
+        "parameters": [
+          {
+            "id": "label",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "entities": [
+          {
+            "id": "body",
+            "kind": "valve",
+            "data": {
+              "geometry": {
+                "kind": "rectangle",
+                "x": -62.5,
+                "y": -35,
+                "width": 125,
+                "height": 70
+              }
+            }
+          }
+        ],
+        "ports": [
+          {
+            "id": "in",
+            "typeId": "control.signal",
+            "direction": "in",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-input"
+            }
+          },
+          {
+            "id": "out",
+            "typeId": "control.signal",
+            "direction": "out",
+            "cardinality": {
+              "min": 0,
+              "max": null
+            },
+            "attachment": {
+              "entityId": "body",
+              "feature": "signal-output"
+            }
+          }
+        ]
+      },
+      {
+        "id": "diagram-root",
+        "domain": {
+          "id": "control-engineering.diagram",
+          "representation": "schematic-topology"
+        },
+        "frame": {
+          "dimension": 2,
+          "coordinateSystem": "cartesian",
+          "unit": "diagram-unit",
+          "handedness": "right"
+        },
+        "parameters": [],
+        "entities": [
+          {
+            "id": "anchor-control-valve",
+            "kind": "component-instance-anchor",
+            "data": {
+              "instanceId": "control-valve"
+            }
+          },
+          {
+            "id": "anchor-manual-open",
+            "kind": "component-instance-anchor",
+            "data": {
+              "instanceId": "manual-open"
+            }
+          },
+          {
+            "id": "anchor-manual-closed",
+            "kind": "component-instance-anchor",
+            "data": {
+              "instanceId": "manual-closed"
+            }
+          },
+          {
+            "id": "anchor-solenoid",
+            "kind": "component-instance-anchor",
+            "data": {
+              "instanceId": "solenoid"
+            }
+          },
+          {
+            "id": "annotation-open-state",
+            "kind": "diagram-annotation",
+            "data": {
+              "annotation": {
+                "id": "open-state",
+                "kind": "label",
+                "text": "Unshaded manual symbol: OPEN",
+                "position": {
+                  "x": 470,
+                  "y": 380
+                },
+                "fontSize": 16
+              }
+            }
+          },
+          {
+            "id": "annotation-closed-state",
+            "kind": "diagram-annotation",
+            "data": {
+              "annotation": {
+                "id": "closed-state",
+                "kind": "label",
+                "text": "Shaded manual symbol: CLOSED",
+                "position": {
+                  "x": 760,
+                  "y": 380
+                },
+                "fontSize": 16
+              }
+            }
+          }
+        ],
+        "relationships": [],
+        "instances": [
+          {
+            "id": "control-valve",
+            "definitionId": "component-valve",
+            "parameters": {
+              "label": {
+                "literal": "Control valve"
+              }
+            },
+            "transform": {
+              "translation": {
+                "x": 180,
+                "y": 280,
+                "unit": "diagram-unit"
+              },
+              "rotationRadians": 0,
+              "scale": 1,
+              "reflection": "none"
+            }
+          },
+          {
+            "id": "manual-open",
+            "definitionId": "component-valve",
+            "parameters": {
+              "label": {
+                "literal": "Manual valve · open"
+              }
+            },
+            "transform": {
+              "translation": {
+                "x": 470,
+                "y": 280,
+                "unit": "diagram-unit"
+              },
+              "rotationRadians": 0,
+              "scale": 1,
+              "reflection": "none"
+            }
+          },
+          {
+            "id": "manual-closed",
+            "definitionId": "component-valve",
+            "parameters": {
+              "label": {
+                "literal": "Manual valve · closed"
+              }
+            },
+            "transform": {
+              "translation": {
+                "x": 760,
+                "y": 280,
+                "unit": "diagram-unit"
+              },
+              "rotationRadians": 0,
+              "scale": 1,
+              "reflection": "none"
+            }
+          },
+          {
+            "id": "solenoid",
+            "definitionId": "component-valve",
+            "parameters": {
+              "label": {
+                "literal": "Solenoid valve"
+              }
+            },
+            "transform": {
+              "translation": {
+                "x": 1050,
+                "y": 280,
+                "unit": "diagram-unit"
+              },
+              "rotationRadians": 0,
+              "scale": 1,
+              "reflection": "none"
+            }
+          }
+        ],
+        "connections": [],
+        "exposes": []
+      }
+    ],
+    "root": {
+      "id": "root",
+      "definitionId": "diagram-root",
+      "parameters": {}
+    }
+  }
+}

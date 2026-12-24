@@ -1,0 +1,460 @@
+import { createOcticon } from "./octicons.js";
+import { renderMcqLauncherTimerControl } from "./mcq_setup_view.js";
+import type { StudyActivityType, StudyLaunchMode } from "../core/study_types.js";
+import type { StudyPreferenceResult, StudySessionSettings } from "../core/study_preferences.js";
+import { getCurrentStudyActivity } from "../core/study_session.js";
+import type { StudyActivityOutcome, StudySessionState } from "../core/study_session.js";
+import { formatStudySessionTime } from "../core/study_session_format.js";
+
+interface StudyActivityDefinition {
+  readonly id: StudyActivityType;
+  readonly title: string;
+  readonly detail: string;
+  readonly scope: "topics" | "banks" | "none";
+}
+
+export interface StudyLauncherOptions {
+  topicCount?: number;
+  mcqBankCount?: number;
+  mcqQuestionCountMax?: number;
+  selectedActivityTypes?: readonly StudyActivityType[];
+  launchMode?: StudyLaunchMode;
+  sessionSettings?: StudySessionSettings;
+  onLaunchModeChange?: (mode: StudyLaunchMode) => void;
+  onSessionSettingsChange?: (patch: Partial<StudySessionSettings>) => StudyPreferenceResult<StudySessionSettings> | void;
+  onStart?: (request: { activityTypes: StudyActivityType[]; questionQuota: number }) => void;
+  onOpenCurriculum?: () => void;
+}
+
+export interface StudyLauncherSummary {
+  launchMode: StudyLaunchMode;
+  availableActivityTypes: StudyActivityType[];
+  eligibleActivityTypes: StudyActivityType[];
+  selectedActivityTypes: StudyActivityType[];
+  sessionSettings: StudySessionSettings;
+}
+
+function element<K extends keyof HTMLElementTagNameMap>(
+  tag: K,
+  className?: string,
+  text?: string
+): HTMLElementTagNameMap[K] {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+const ACTIVITIES: readonly StudyActivityDefinition[] = Object.freeze([
+  {
+    id: "problem",
+    title: "Problem Generation",
+    detail: "Solve a generated engineering problem using the selected curriculum topics.",
+    scope: "topics"
+  },
+  {
+    id: "mcq",
+    title: "MCQ Review",
+    detail: "Review questions from the selected question banks.",
+    scope: "banks"
+  },
+  {
+    id: "equation-selection",
+    title: "Equation Identification",
+    detail: "Choose governing equations and build a valid solution path.",
+    scope: "topics"
+  },
+  {
+    id: "unit-conversion",
+    title: "Unit Conversion",
+    detail: "Practice registered engineering units and conversions.",
+    scope: "none"
+  }
+]);
+
+function renderLaunchModeSelector(
+  root: HTMLElement,
+  launchMode: StudyLaunchMode,
+  onChange: (mode: StudyLaunchMode) => void
+): void {
+  const section = element("section", "study-launcher-mode-section");
+  section.setAttribute("aria-label", "Launch mode");
+  const label = element("span", "study-launcher-mode-label", "Mode");
+  const group = element("div", "study-launcher-mode-switch primer-segmented-control");
+  group.setAttribute("role", "group");
+  group.setAttribute("aria-label", "Study or Test mode");
+
+  for (const option of [
+    { id: "study", label: "Study" },
+    { id: "test", label: "Test" }
+  ] as const) {
+    const button = element("button", "study-launcher-mode-choice", option.label);
+    button.type = "button";
+    button.dataset.launchMode = option.id;
+    button.setAttribute("aria-pressed", String(launchMode === option.id));
+    button.classList.toggle("active", launchMode === option.id);
+    button.addEventListener("click", () => {
+      if (launchMode !== option.id) onChange(option.id);
+    });
+    group.appendChild(button);
+  }
+
+  section.append(label, group);
+  root.appendChild(section);
+}
+
+function renderQuestionCountControl(
+  settings: StudySessionSettings,
+  onChange: (patch: Partial<StudySessionSettings>) => StudyPreferenceResult<StudySessionSettings> | void
+): HTMLLabelElement {
+  const wrap = element("label", "study-launcher-setting study-launcher-question-setting");
+  wrap.appendChild(element("span", "study-launcher-setting-label", "Questions per session"));
+  const input = element("input", "study-launcher-number-input");
+  input.type = "number";
+  input.inputMode = "numeric";
+  input.min = "1";
+  input.max = "10000";
+  input.step = "1";
+  input.value = String(Math.max(1, Math.min(Math.trunc(settings.questionCount) || 1, 10000)));
+  input.setAttribute("aria-label", "Questions per session");
+  input.addEventListener("change", () => {
+    const value = Number(input.value);
+    if (!Number.isSafeInteger(value) || value < 1 || value > 10000) {
+      input.value = String(Math.max(1, Math.min(Math.trunc(settings.questionCount) || 1, 10000)));
+      return;
+    }
+    const saved = onChange({ questionCount: value });
+    if (saved?.success === false) {
+      input.value = String(Math.max(1, Math.min(Math.trunc(settings.questionCount) || 1, 10000)));
+    }
+  });
+  wrap.appendChild(input);
+  return wrap;
+}
+
+function renderSessionSettings(
+  launchMode: StudyLaunchMode,
+  settings: StudySessionSettings,
+  onChange: (patch: Partial<StudySessionSettings>) => StudyPreferenceResult<StudySessionSettings> | void
+): HTMLElement {
+  const wrap = element("section", "study-launcher-session-settings");
+  wrap.setAttribute("aria-label", "Session settings");
+  wrap.appendChild(renderQuestionCountControl(settings, onChange));
+  if (launchMode === "test") {
+    const timer = element("label", "study-launcher-setting study-launcher-timer-setting");
+    timer.appendChild(element("span", "study-launcher-setting-label", "Total Test time limit"));
+    timer.appendChild(renderMcqLauncherTimerControl(
+      "exam",
+      settings.testTimerSeconds,
+      value => onChange({ testTimerSeconds: value }),
+      "Total Test session time limit"
+    ));
+    wrap.appendChild(timer);
+  }
+  return wrap;
+}
+
+function buildSessionSummaryText(
+  available: readonly StudyActivityDefinition[],
+  eligible: readonly StudyActivityDefinition[],
+  mcqQuestionCountMax: number,
+  questionCount: number
+): string {
+  const mcqSelected = eligible.some(activity => activity.id === "mcq");
+  const mcqOnly = eligible.length === 1 && eligible[0]?.id === "mcq";
+  if (eligible.length === 0 && available.length === 1 && available[0]?.id === "mcq" && mcqQuestionCountMax === 0) {
+    return "The selected MCQ banks contain no available questions.";
+  }
+  if (mcqOnly && mcqQuestionCountMax < questionCount) {
+    return mcqQuestionCountMax > 0
+      ? `MCQ-only scope contains ${mcqQuestionCountMax} unique available questions; this session will be capped at ${mcqQuestionCountMax}.`
+      : "The selected MCQ banks contain no available questions.";
+  }
+  if (mcqSelected && !mcqOnly && mcqQuestionCountMax < questionCount) {
+    return mcqQuestionCountMax > 0
+      ? `MCQ scope contains ${mcqQuestionCountMax} available questions; the other selected activities will fill the remaining session quota.`
+      : "No selected MCQ questions are available; the other selected activities will fill the session quota.";
+  }
+  return `Session quota: ${questionCount} questions. MCQ questions are counted individually; other selected activities contribute one question per task.`;
+}
+
+/**
+ * Present selected Study Modes as one learner-controlled Study session.
+ * Study/Test is a separate launch preference; it never rewrites sidebar mode selection.
+ */
+export function renderStudyLauncherView(
+  root: HTMLElement | null,
+  {
+    topicCount = 0,
+    mcqBankCount = 0,
+    mcqQuestionCountMax = 10000,
+    selectedActivityTypes = [],
+    launchMode = "study",
+    sessionSettings = { questionCount: 25, testTimerSeconds: 0 },
+    onLaunchModeChange = () => {},
+    onSessionSettingsChange = () => {},
+    onStart = () => {},
+    onOpenCurriculum = () => {}
+  }: StudyLauncherOptions = {}
+): StudyLauncherSummary {
+  if (!root) throw new TypeError("A Study activity launcher root element is required.");
+  if (launchMode !== "study" && launchMode !== "test") {
+    throw new TypeError("Study launcher mode must be study or test.");
+  }
+  root.replaceChildren();
+  root.classList.add("study-launcher");
+
+  const header = element("header", "study-launcher-header primer-page-header");
+  const breadcrumbs = element("nav", "primer-breadcrumbs");
+  breadcrumbs.setAttribute("aria-label", "Breadcrumb");
+  const breadcrumbList = element("ol");
+  const homeCrumb = element("li");
+  const homeLink = element("a", "", "BSME Reviewer");
+  homeLink.href = "#view-study";
+  homeCrumb.appendChild(homeLink);
+  const currentCrumb = element("li", "", "Study");
+  currentCrumb.setAttribute("aria-current", "page");
+  breadcrumbList.append(homeCrumb, currentCrumb);
+  breadcrumbs.appendChild(breadcrumbList);
+  const heading = element("div", "primer-page-header-content");
+  heading.append(
+    element("h1", "study-launcher-title", "Study"),
+    element("p", "study-launcher-description", "Choose the activities and curriculum for one finite session. Each activity contributes learner-facing questions to the same session quota.")
+  );
+  header.append(breadcrumbs, heading);
+  root.appendChild(header);
+
+  renderLaunchModeSelector(root, launchMode, onLaunchModeChange);
+
+  const testActivities = new Set<StudyActivityType>(["problem", "mcq"]);
+  const available = selectedActivityTypes.flatMap(id => {
+    const activity = ACTIVITIES.find(candidate => candidate.id === id);
+    return activity && (launchMode !== "test" || testActivities.has(activity.id)) ? [activity] : [];
+  });
+  const eligible = available.filter(activity =>
+    activity.scope === "none" ||
+    (activity.scope === "topics" && topicCount > 0) ||
+    (activity.scope === "banks" && mcqBankCount > 0 && mcqQuestionCountMax > 0)
+  );
+  const unavailable = available.filter(activity => !eligible.includes(activity));
+  const list = element("section", "study-launcher-list primer-action-list");
+  list.setAttribute("aria-label", launchMode === "test" ? "Available test activities" : "Available study activities");
+  list.setAttribute("role", "list");
+
+  if (available.length === 0) {
+    const empty = element("div", "study-launcher-empty primer-blankslate");
+    const emptyIcon = element("div", "primer-blankslate-icon");
+    emptyIcon.appendChild(createOcticon("book", { size: 24 }));
+    const headingText = launchMode === "test" ? "No test activities selected" : "No study modes selected";
+    const bodyText = launchMode === "test"
+      ? "Test mode uses Problem Generation and MCQ Review. Select either one in Study Modes."
+      : "Choose a study mode to begin. Your selected modes remain available together.";
+    empty.append(emptyIcon, element("h2", "primer-blankslate-title", headingText));
+    empty.appendChild(element("p", "", bodyText));
+    const choose = element("button", "study-launcher-empty-action", "Choose modes");
+    choose.type = "button";
+    choose.appendChild(createOcticon("arrow-right"));
+    choose.addEventListener("click", onOpenCurriculum);
+    empty.appendChild(choose);
+    root.appendChild(empty);
+  }
+
+  for (const activity of available) {
+    const item = element("article", "study-launcher-item primer-action-list-item");
+    item.setAttribute("role", "listitem");
+    item.dataset.activityType = activity.id;
+    item.setAttribute("data-activity-type", activity.id);
+    const copy = element("div", "study-launcher-copy");
+    copy.append(
+      element("h2", "study-launcher-item-title", activity.title),
+      element("p", "study-launcher-item-detail", activity.detail)
+    );
+    const missingScope = activity.scope === "topics" && topicCount === 0
+      ? "Select at least one curriculum topic first."
+      : activity.scope === "banks" && mcqBankCount === 0
+        ? "Select at least one question bank first."
+        : activity.scope === "banks" && mcqQuestionCountMax === 0
+          ? "The selected question banks contain no available questions."
+          : "";
+    item.appendChild(copy);
+    if (missingScope) item.appendChild(element("p", "study-launcher-requirement", missingScope));
+    list.appendChild(item);
+  }
+
+  if (available.length > 0) root.appendChild(list);
+
+  const sessionControls = element("section", "study-launcher-session-controls");
+  sessionControls.setAttribute("aria-label", "Session settings");
+  let summary: HTMLParagraphElement | null = null;
+  const onSettingsChange = (patch: Partial<StudySessionSettings>): StudyPreferenceResult<StudySessionSettings> | void => {
+    const saved = onSessionSettingsChange(patch);
+    if (saved?.success !== false) Object.assign(sessionSettings, patch);
+    if (summary) summary.textContent = buildSessionSummaryText(available, eligible, mcqQuestionCountMax, sessionSettings.questionCount);
+    return saved;
+  };
+  sessionControls.appendChild(renderSessionSettings(launchMode, sessionSettings, onSettingsChange));
+  summary = element("p", "study-launcher-session-summary",
+    buildSessionSummaryText(available, eligible, mcqQuestionCountMax, sessionSettings.questionCount));
+  sessionControls.appendChild(summary);
+
+  if (unavailable.length > 0) {
+    sessionControls.appendChild(element("p", "study-launcher-requirement",
+      `These selected activities have no available scope and will be omitted from this session: ${unavailable.map(activity => activity.title).join(", ")}.`
+    ));
+  }
+  const startLabel = launchMode === "test" ? "Start Test session" : "Start Study session";
+  const start = element("button", "study-launcher-start btn btn-primary", startLabel);
+  start.type = "button";
+  start.setAttribute("aria-label", startLabel);
+  start.appendChild(createOcticon("arrow-right"));
+  start.disabled = eligible.length === 0;
+  if (available.length === 0) start.title = "Select at least one Study Mode.";
+  else if (eligible.length === 0) start.title = "At least one selected activity needs an available curriculum or question-bank scope.";
+  start.addEventListener("click", () => onStart({
+    activityTypes: eligible.map(activity => activity.id),
+    questionQuota: sessionSettings.questionCount
+  }));
+  sessionControls.appendChild(start);
+  root.appendChild(sessionControls);
+
+  return {
+    launchMode,
+    availableActivityTypes: available.map(activity => activity.id),
+    eligibleActivityTypes: eligible.map(activity => activity.id),
+    selectedActivityTypes: [...selectedActivityTypes],
+    sessionSettings: { ...sessionSettings }
+  };
+}
+
+
+export interface StudySessionBarActions {
+  readonly onSkip: (activityId: string) => void;
+  readonly onEnd: () => void;
+}
+
+/** Renders the active finite-session progress, timer, and lifecycle controls. */
+export function renderStudySessionBar(
+  root: HTMLElement | null,
+  state: StudySessionState | null,
+  actions: StudySessionBarActions
+): void {
+  if (!root) return;
+  if (!state) {
+    root.hidden = true;
+    root.replaceChildren();
+    return;
+  }
+  root.hidden = false;
+  root.replaceChildren();
+  const current = getCurrentStudyActivity(state);
+  const activityLabels: Readonly<Record<StudyActivityType, string>> = {
+    problem: "Problem solving",
+    mcq: "Question review",
+    "equation-selection": "Equation identification",
+    "unit-conversion": "Unit conversion"
+  };
+  const left = element("div", "study-session-progress");
+  left.textContent = current
+    ? `Question ${state.cursor + 1} / ${state.queue.length} · ${activityLabels[current.type]}`
+    : `Presented ${state.outcomes.length + (state.presentedActivityId ? 1 : 0)} of ${state.queue.length} questions`;
+  root.appendChild(left);
+
+  if (state.testDeadlineAt !== null) {
+    const timer = element("span", "study-session-timer");
+    timer.setAttribute("aria-live", "polite");
+    timer.textContent = "Time remaining: " + formatStudySessionTime(
+      Math.max(0, Math.ceil((state.testDeadlineAt - Date.now()) / 1000))
+    );
+    root.appendChild(timer);
+  }
+
+  if (!current) return;
+  const skip = element("button", "btn", "Skip");
+  skip.type = "button";
+  skip.disabled = state.presentedActivityId !== current.activityId;
+  skip.addEventListener("click", () => actions.onSkip(current.activityId));
+  const end = element("button", "btn", "End session");
+  end.type = "button";
+  end.addEventListener("click", actions.onEnd);
+  root.append(skip, end);
+}
+
+
+export interface StudySummaryViewActions {
+  readonly onBackToActivities: () => void;
+}
+
+/** Renders the deterministic outcome summary for one completed Study/Test session. */
+export function renderStudySummaryView(
+  root: HTMLElement | null,
+  state: StudySessionState,
+  actions: StudySummaryViewActions
+): void {
+  if (!root || !state) return;
+  root.replaceChildren();
+  root.classList.remove("study-launcher", "equation-selection-activity", "unit-conversion-activity");
+  root.classList.add("study-summary");
+
+  const completed = state.outcomes.filter(outcome => outcome.status === "completed").length;
+  const skipped = state.outcomes.filter(outcome => outcome.status === "skipped").length;
+  const abandoned = state.outcomes.filter(outcome => outcome.status === "abandoned").length;
+  const heading = element("h1", "", state.plan.launchMode === "test" ? "Test session complete" : "Study session complete");
+  const presented = state.outcomes.length + (state.presentedActivityId ? 1 : 0);
+  const outcomeSummary = `${completed} completed · ${skipped} skipped · ${abandoned} abandoned`;
+  const summary = element("p");
+  summary.textContent = state.endReason === "test-timeout"
+    ? `Time expired · ${outcomeSummary} · ${presented} of ${state.queue.length} questions presented. Unanswered work was not graded as incorrect.`
+    : `${outcomeSummary} · ${presented} of ${state.queue.length} presented`;
+  root.append(heading, summary);
+
+  const breakdown = element("ul", "study-summary-breakdown");
+  const activityLabels: Readonly<Record<StudyActivityType, string>> = {
+    problem: "Problem solving",
+    mcq: "MCQ review",
+    "equation-selection": "Equation identification",
+    "unit-conversion": "Unit conversion"
+  };
+  const activityOrder: readonly StudyActivityType[] = [
+    "problem",
+    "equation-selection",
+    "unit-conversion",
+    "mcq"
+  ];
+  for (const type of activityOrder) {
+    const total = state.outcomes.filter(outcome => outcome.type === type).length;
+    if (total === 0) continue;
+    breakdown.appendChild(element("li", "", `${activityLabels[type]}: ${total}`));
+  }
+
+  const unitOutcomes = state.outcomes.filter(outcome => outcome.type === "unit-conversion");
+  if (unitOutcomes.length > 0) {
+    const completedConversions = unitOutcomes.filter(outcome => outcome.status === "completed").length;
+    const conversionAttempts = unitOutcomes.reduce((sum, outcome) => sum + (Number(outcome.attempts) || 0), 0);
+    breakdown.appendChild(element(
+      "li",
+      "",
+      `Unit conversions completed: ${completedConversions} / ${unitOutcomes.length} · ${conversionAttempts} answer attempts`
+    ));
+  }
+
+  const mcqOutcomes = state.outcomes.filter((outcome): outcome is StudyActivityOutcome & { correct: number; total: number } =>
+    outcome.type === "mcq" &&
+    typeof outcome.correct === "number" && Number.isFinite(outcome.correct) &&
+    typeof outcome.total === "number" && Number.isFinite(outcome.total)
+  );
+  if (mcqOutcomes.length > 0) {
+    const correct = mcqOutcomes.reduce((sum, outcome) => sum + outcome.correct, 0);
+    const total = mcqOutcomes.reduce((sum, outcome) => sum + outcome.total, 0);
+    breakdown.appendChild(element(
+      "li",
+      "",
+      `MCQ answers correct: ${correct} / ${total} (${total ? Math.round(correct / total * 100) : 0}%)`
+    ));
+  }
+  root.appendChild(breakdown);
+
+  const back = element("button", "btn-generate-next", "Back to study activities");
+  back.type = "button";
+  back.addEventListener("click", actions.onBackToActivities);
+  root.appendChild(back);
+}

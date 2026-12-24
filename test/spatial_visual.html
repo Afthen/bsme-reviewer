@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Legacy saved-session renderer verification</title>
+<link rel="stylesheet" href="../styles/base.css">
+<link rel="stylesheet" href="../styles/problem.css">
+<style>
+body{height:auto;min-height:100vh;overflow:auto;padding:24px;background:var(--bg);color:var(--text)}
+main{max-width:1100px;margin:0 auto;padding:0}
+h1{font-size:1.35rem;margin:0 0 .4rem}
+p{color:var(--text-muted);margin:0 0 1rem}
+#scenes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:16px}
+.scene-card{min-width:0;padding:14px;border:1px solid var(--border);border-radius:12px;background:var(--panel)}
+.scene-card h2{font-size:.95rem;margin:0 0 .3rem}
+.scene-card .meta{font-size:.75rem;color:var(--text-dim);margin-bottom:.5rem}
+.spatial-figure{margin:0}
+@media(max-width:480px){body{padding:12px}#scenes{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<main>
+<h1>Previously saved version-2 spatial sessions</h1>
+<p>Eighteen synthetic legacy model payloads exercise the compatibility renderer only. They are not topic adapters or a source of new generated-problem diagrams.</p>
+<div id="scenes"></div>
+</main>
+<script type="module">
+import { createSpatialModel } from "../src/core/spatial_model.js";
+import { renderSpatialModel } from "../src/ui/spatial_scene_view.js";
+
+const root=document.getElementById("scenes");
+const sceneWidth=()=>Math.max(1,root.clientWidth>=936?(root.clientWidth-16)/2-58:root.clientWidth-58);
+
+function legacyFixture(index){
+  const width=110+(index%4)*18;
+  const height=74+(index%3)*14;
+  const skew=(index%5)*8;
+  const points=[
+    {id:"a",type:"point",x:-width/2,y:-height/2},
+    {id:"b",type:"point",x:width/2,y:-height/2+skew},
+    {id:"c",type:"point",x:width/2-skew/2,y:height/2},
+    {id:"d",type:"point",x:-width/2,y:height/2-skew/2},
+    {id:"center",type:"point",x:0,y:0}
+  ];
+  return createSpatialModel({
+    id:`legacy-session-fixture-${String(index+1).padStart(2,"0")}`,
+    title:`Legacy saved-session fixture ${String(index+1).padStart(2,"0")}`,
+    description:"Synthetic version-2 spatial model used only to verify saved-session rendering.",
+    coordinateSystem:{axis:"cartesian",unit:"mm",yDirection:"up"},
+    entities:[
+      ...points,
+      {id:"frame",type:"polygon",points:["a","b","c","d"]},
+      {id:"centerline",type:"segment",from:"a",to:"c"},
+      {id:"label-a",type:"label",at:"a",offset:[8,8],anchor:"start",text:`A${index+1}`},
+      {id:"label-c",type:"label",at:"c",offset:[-8,-8],anchor:"end",text:`B${index+1}`}
+    ],
+    note:"Compatibility fixture; no engineering meaning is inferred from its shape."
+  });
+}
+
+for(let index=0;index<16;index++){
+  const card=document.createElement("article");card.className="scene-card";
+  const heading=document.createElement("h2");heading.textContent=`Legacy saved-session scene ${index+1}`;
+  const meta=document.createElement("div");meta.className="meta";meta.textContent="Synthetic polygon · line · point labels";
+  card.append(heading,meta);root.append(card);
+  card.append(renderSpatialModel(legacyFixture(index),{width:sceneWidth(),height:260,padding:30}));
+}
+
+const multilingual=createSpatialModel({
+  id:"multilingual-label-stress",title:"Multilingual edge-label layout stress",
+  description:"A bounded frame with localized labels near all four edges.",
+  coordinateSystem:{axis:"cartesian",unit:"mm",yDirection:"up"},
+  entities:[
+    {id:"a",type:"point",x:-300,y:-200},{id:"b",type:"point",x:300,y:-200},
+    {id:"c",type:"point",x:300,y:200},{id:"d",type:"point",x:-300,y:200},
+    {id:"tl",type:"point",x:-220,y:150},{id:"tr",type:"point",x:220,y:50},
+    {id:"bl",type:"point",x:-220,y:-50},{id:"br",type:"point",x:220,y:-150},
+    {id:"frame",type:"polygon",points:["a","b","c","d"]},
+    {id:"label-tl",type:"label",at:"tl",offset:[8,8],anchor:"start",text:"外側支持点 A / Bearing"},
+    {id:"label-tr",type:"label",at:"tr",offset:[-8,8],anchor:"end",text:"荷重作用位置 P / Load"},
+    {id:"label-bl",type:"label",at:"bl",offset:[8,-8],anchor:"start",text:"مرجع داخلي B / Datum"},
+    {id:"label-br",type:"label",at:"br",offset:[-8,-8],anchor:"end",text:"寸法基準 C / Dimension"}
+  ],
+  note:"A proportional frame with CJK, Arabic, and Latin labels near its edges."
+});
+{
+  const card=document.createElement("article");card.className="scene-card";
+  const heading=document.createElement("h2");heading.textContent="Multilingual edge-label stress";
+  const meta=document.createElement("div");meta.className="meta";meta.textContent="CJK · Arabic · Latin · four edge anchors";
+  card.append(heading,meta);root.append(card);
+  card.append(renderSpatialModel(multilingual,{width:sceneWidth(),height:260,padding:30}));
+}
+
+const collision=createSpatialModel({
+  id:"label-collision-stress",title:"Label collision and leader stress",
+  description:"Three labels share one anchor and must remain distinguishable.",
+  coordinateSystem:{axis:"cartesian",unit:"mm",yDirection:"up"},
+  entities:[
+    {id:"a",type:"point",x:-100,y:-100},{id:"b",type:"point",x:100,y:-100},
+    {id:"c",type:"point",x:100,y:100},{id:"d",type:"point",x:-100,y:100},
+    {id:"anchor",type:"point",x:0,y:0},
+    {id:"frame",type:"polygon",points:["a","b","c","d"],className:"spatial-label-stress-frame"},
+    {id:"label-a",type:"label",at:"anchor",text:"Reference A"},
+    {id:"label-b",type:"label",at:"anchor",text:"外側基準 B"},
+    {id:"label-c",type:"label",at:"anchor",text:"Load datum C"}
+  ],
+  note:"Displaced labels retain leader lines to the shared anchor."
+});
+{
+  const card=document.createElement("article");card.className="scene-card";
+  const heading=document.createElement("h2");heading.textContent="Label collision and leader stress";
+  const meta=document.createElement("div");meta.className="meta";meta.textContent="Three labels · one shared anchor · visible leaders";
+  card.append(heading,meta);root.append(card);
+  card.append(renderSpatialModel(collision,{width:sceneWidth(),height:260,padding:30}));
+}
+document.documentElement.dataset.spatialReady="true";
+</script>
+</body>
+</html>
