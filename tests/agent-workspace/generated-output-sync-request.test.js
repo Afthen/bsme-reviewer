@@ -408,3 +408,19 @@ test("generated-output profiles isolate registry promotion and include registrie
     command.argv.join(" ") === "npm run gen:registry"
   ));
 });
+
+test("source-derived promotion accepts a complete 153-file migration batch but remains bounded at 200", () => {
+  const sources = Array.from({ length: 153 }, (_, index) =>
+    `src/core/promotion-batch-${index}.ts`
+  );
+  const outputs = validator.deriveOutputPaths(sources);
+  assert.equal(outputs.length, 153);
+  assert.equal(outputs[0], "src/core/promotion-batch-0.js");
+  assert.equal(outputs[152], "src/core/promotion-batch-152.js");
+  assert.throws(() => validator.deriveOutputPaths([
+    ...sources,
+    ...Array.from({ length: 48 }, (_, index) =>
+      `src/core/promotion-batch-extra-${index}.ts`
+    )
+  ]), /between 1 and 200 TypeScript source paths/);
+});
