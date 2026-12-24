@@ -685,7 +685,7 @@ async function runStructuredDecisionSubmissionJourney() {
     let evidence = await latest();
     assert.equal(evidence.evaluation.status, "correct", "inclusive absolute-tolerance boundary must be accepted");
     assert.equal(evidence.evaluation.score, 1);
-    assert.ok((await page.locator(".structured-assessment-summary").innerText()).includes("All steps correct"));
+    assert.equal((await page.locator(".structured-assessment-summary").innerText()).trim(), "All response fields correct.");
     assert.deepEqual(evidence.evaluation.fieldResults.map(field => field.status), ["correct", "correct"]);
 
     await value.fill("200");
@@ -698,7 +698,7 @@ async function runStructuredDecisionSubmissionJourney() {
     await unit.fill("m");
     await submit();
     evidence = await latest();
-    assert.equal(evidence.evaluation.status, "incorrect");
+    assert.equal(evidence.evaluation.status, "partial");
     assert.equal(evidence.evaluation.score, 0.5, "one correct selection plus one incorrect quantity must earn deterministic partial credit");
     assert.deepEqual(evidence.evaluation.fieldResults.map(field => field.status), ["incorrect", "correct"]);
     assert.equal(await page.locator(".structured-assessment-result[data-status='incorrect']").count(), 1);
