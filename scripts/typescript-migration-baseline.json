@@ -2,12 +2,12 @@
   "schemaVersion": 1,
   "counts": {
     "applicationJavaScript": 487,
-    "typescriptFiles": 331,
-    "runtimeTypeScriptImplementations": 267,
+    "typescriptFiles": 332,
+    "runtimeTypeScriptImplementations": 268,
     "typeOnlySourceModules": 0,
-    "declarationFiles": 64,
-    "pairedJavaScript": 267,
-    "legacyUnpairedJavaScript": 168,
+    "declarationFiles": 63,
+    "pairedJavaScript": 268,
+    "legacyUnpairedJavaScript": 167,
     "vendoredJavaScript": 50,
     "generatedManifestOutputs": 2
   },
@@ -22,7 +22,6 @@
     "nonEmittingTypeSources": []
   },
   "legacyUnpairedSources": [
-    "src/core/spatial_composition.js",
     "src/topics/machine_design/couplings/common/system_base.js",
     "src/topics/machine_design/couplings/flexible/bushed_pin_coupling/index.js",
     "src/topics/machine_design/couplings/flexible/bushed_pin_coupling/relations.js",
@@ -191,5 +190,6 @@
     "src/ui/tooltip_view.js",
     "src/ui/topic_mastery_tree.js"
   ],
-  "baselineLabel": "PR #879 current strict-TypeScript migration checkpoint"
+  "baselineLabel": "PR #879 current strict-TypeScript migration checkpoint",
+  "declarationSources": []
 }
