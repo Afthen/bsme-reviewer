@@ -85,7 +85,18 @@ export function validateMcqStudySnapshot(value, restoredSessionItems = null) {
         typeof result.unanswered === "number" && Number.isSafeInteger(result.unanswered) && result.unanswered >= 0 &&
         result.correct <= result.answered &&
         result.answered + result.unanswered === sessionLength);
-    return answersValid && timedOutValid && resultValid;
+    const phaseStateValid = value.phase === "active"
+        ? result === null && value.examSubmitted === false
+        : result !== null && (value.mcqMode === "exam" ? value.examSubmitted === true : value.examSubmitted === false);
+    const modeStateValid = value.mcqMode === "exam" || (value.examTimerSeconds === 0 &&
+        value.examPooledBatchSize === null &&
+        timedOutItems.length === 0);
+    const resultRecord = isRecord(result) ? result : null;
+    const resultMatchesRestoredItems = restoredSessionItems === null || resultRecord === null || (resultRecord.correct === restoredSessionItems.reduce((count, item, index) => count + (answers[String(index)] === item.answer ? 1 : 0), 0) &&
+        resultRecord.answered === Object.keys(answers).length &&
+        resultRecord.unanswered === sessionLength - Object.keys(answers).length);
+    return answersValid && timedOutValid && resultValid &&
+        phaseStateValid && modeStateValid && resultMatchesRestoredItems;
 }
 let activeSets = [];
 let sessionItems = [];
