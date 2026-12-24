@@ -272,6 +272,15 @@ test("submitted Test snapshot retains its graded result for the session orchestr
     answered: 1,
     unanswered: 0
   });
+
+  cancelMcqStudyActivity();
+  assert.equal(restoreMcqStudyActivity([makeBank("bank-a", 1)], snapshot, () => {}), true);
+  const restored = getMcqStudySnapshot();
+  assert.ok(restored);
+  assert.equal(restored.phase, "summary");
+  assert.equal(restored.examSubmitted, true);
+  assert.deepEqual(restored.result, snapshot.result);
+  assert.deepEqual(restored.answers, snapshot.answers);
 });
 
 test("launcher does not start an MCQ activity when selected banks contain no questions", t => {
