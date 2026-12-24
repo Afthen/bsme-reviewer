@@ -35,6 +35,7 @@ import "./mesl_statics_knowledge_test.js";
 import "./mesl_dynamics_knowledge_test.js";
 import "./mesl_strength_knowledge_test.js";
 import "./curriculum_explorer_view_test.js";
+import "./carousel_tooltip_view_test.js";
 import "./knowledge_graph_projection_test.js";
 import {
   configureMasteryModel, recordAttempt, getDecayedMastery, getMasteryDetails, FADING_THRESHOLD
