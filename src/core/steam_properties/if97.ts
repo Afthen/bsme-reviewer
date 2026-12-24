@@ -109,7 +109,7 @@ function validateQuery(input: unknown): SteamQuery {
 
   const record = input as Record<string, unknown>;
   const mode = record.mode;
-  if (typeof mode !== "string" || !(mode in QUERY_FIELDS)) {
+  if (typeof mode !== "string" || !(Object.hasOwn(QUERY_FIELDS, mode))) {
     throw new SteamPropertyError(
       "unsupported-query",
       "Supported IF97 query pairs are PT, PH, PS, Px, and Tx.",
