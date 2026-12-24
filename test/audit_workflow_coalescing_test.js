@@ -449,3 +449,16 @@ test("every Linux runner job uses a pinned image and an explicit timeout", () =>
     verifyJob();
   }
 });
+
+
+test("only generated-output promotion receives Actions write permission", () => {
+  const workflowDirectory = path.resolve(__dirname, "../.github/workflows");
+  for (const filename of fs.readdirSync(workflowDirectory).filter(name => name.endsWith(".yml") || name.endsWith(".yaml"))) {
+    const source = fs.readFileSync(path.join(workflowDirectory, filename), "utf8");
+    if (filename === "sync-generated-outputs.yml") {
+      assert.match(source, /^  actions: write$/m);
+    } else {
+      assert.doesNotMatch(source, /^\s*actions: write\s*$/m, filename + " has unnecessary Actions write permission");
+    }
+  }
+});
