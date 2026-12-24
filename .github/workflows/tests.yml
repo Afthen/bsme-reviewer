@@ -153,7 +153,10 @@ jobs:
                 selected["test/merged_branch_cleanup_test.js"]=1 ;;
               test/*.js)
                 selected["$file"]=1 ;;
-              docs/*|README.md|package.json|package-lock.json|.nvmrc|.github/workflows/*)
+              .github/workflows/*|.github/actions/**|.github/scripts/**|scripts/audit-workflow-coalescing.cjs|test/audit_workflow_coalescing_test.js)
+                selected["test/audit_workflow_coalescing_test.js"]=1
+                selected["test/run_hygiene_test.js"]=1 ;;
+              docs/*|README.md|package.json|package-lock.json|.nvmrc)
                 ;;
               src/core/equation_path.js)
                 selected["test/equation_path_test.js"]=1 ;;

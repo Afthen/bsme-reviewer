@@ -1,7 +1,12 @@
 name: Agent task graph audit after PR checks
 on:
   workflow_run:
-    workflows: ["BSME Reviewer Tests"]
+    workflows:
+      - "BSME Reviewer Tests"
+      - "UI Quality"
+      - "Browser Performance Baseline"
+      - "Spatial Diagram Visual Verification"
+      - "Statement Corpus Review"
     types: [completed]
 permissions:
   contents: read
@@ -41,7 +46,10 @@ jobs:
           AUDIT_ALREADY_COMPLETED: ${{ steps.marker.outputs.cache-hit }}
         with:
           script: |
-            const { selectPostCiAudit } = require('./scripts/audit-workflow-coalescing.cjs');
+            const {
+              selectPostCiAudit, requiresUiQuality, requiresBrowserPerformance,
+              requiresSpatialVisualVerification, requiresStatementCorpusReview
+            } = require('./scripts/audit-workflow-coalescing.cjs');
             const sourceRun = context.payload.workflow_run;
             const pullRequestNumber = sourceRun.pull_requests?.[0]?.number;
             const pr = await github.rest.pulls.get({
@@ -53,13 +61,22 @@ jobs:
             } else if (pr.data.state !== 'open' || pr.data.head?.sha !== sourceRun.head_sha) {
               decision = { shouldRun: false, reason: 'pull-request-is-closed-or-source-head-is-stale' };
             } else {
-              const response = await github.rest.actions.listWorkflowRunsForRepo({
+              const changedFiles = await github.paginate(github.rest.pulls.listFiles, {
+                owner: context.repo.owner, repo: context.repo.repo,
+                pull_number: pullRequestNumber, per_page: 100
+              });
+              const requirements = {
+                uiQualityRequired: requiresUiQuality(changedFiles),
+                browserPerformanceRequired: requiresBrowserPerformance(changedFiles),
+                spatialVisualRequired: requiresSpatialVisualVerification(changedFiles),
+                statementCorpusRequired: requiresStatementCorpusReview(changedFiles)
+              };
+              const workflowRuns = await github.paginate(github.rest.actions.listWorkflowRunsForRepo, {
                 owner: context.repo.owner, repo: context.repo.repo,
                 head_sha: sourceRun.head_sha, event: 'pull_request', per_page: 100
               });
               decision = selectPostCiAudit({
-                sourceRun, pullRequest: pr.data, workflowRuns: response.data.workflow_runs,
-                uiQualityRequired: false, browserPerformanceRequired: false, spatialVisualRequired: false
+                sourceRun, pullRequest: pr.data, workflowRuns, ...requirements
               });
             }
             core.info('Post-CI audit gate: ' + JSON.stringify(decision));

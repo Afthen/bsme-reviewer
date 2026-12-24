@@ -1,26 +1,23 @@
 name: Spatial Diagram Visual Verification
+
 on:
   push:
     branches: [main]
     paths:
-      - "src/core/spatial_model.js"
-      - "src/core/spatial_composition.js"
-      - "src/core/spatial_component_factory.js"
-      - "src/core/spatial_component_view.js"
-      - "src/core/spatial_physical_view.js"
-      - "src/core/spatial_state_plot_view.js"
-      - "src/core/spatial_schematic_view.js"
-      - "src/core/spatial_geometry.js"
-      - "src/core/spatial_layout.js"
-      - "src/ui/spatial_scene_view.js"
-      - "src/ui/spatial_svg_renderer.js"
+      - "src/core/spatial_*"
+      - "src/ui/spatial_*"
+      - "src/core/problem_gen.js"
+      - "src/core/problem_gen.ts"
+      - "src/ui/problem_view.js"
+      - "src/ui/problem_view.ts"
       - "src/topics/**/spatial_composition.js"
+      - "src/topics/**/spatial_composition.ts"
       - "src/topics/**/diagram.js"
+      - "src/topics/**/diagram.ts"
       - "src/topics/**/index.js"
+      - "src/topics/**/index.ts"
       - "src/topics/machine_design/spur_gears/**"
       - "src/topics/machine_design/shafting/rigidity_deflection/**"
-      - "src/core/problem_gen.js"
-      - "src/ui/problem_view.js"
       - "index.html"
       - "styles/problem.css"
       - "test/spatial_visual.html"
@@ -34,14 +31,30 @@ on:
     paths:
       - "src/core/spatial_*"
       - "src/ui/spatial_*"
-      - "src/topics/**"
+      - "src/core/problem_gen.js"
+      - "src/core/problem_gen.ts"
+      - "src/ui/problem_view.js"
+      - "src/ui/problem_view.ts"
+      - "src/topics/**/spatial_composition.js"
+      - "src/topics/**/spatial_composition.ts"
+      - "src/topics/**/diagram.js"
+      - "src/topics/**/diagram.ts"
+      - "src/topics/**/index.js"
+      - "src/topics/**/index.ts"
+      - "src/topics/machine_design/spur_gears/**"
+      - "src/topics/machine_design/shafting/rigidity_deflection/**"
+      - "index.html"
       - "styles/problem.css"
-      - "test/spatial*"
+      - "test/spatial_visual.html"
+      - "test/spatial_*_test.js"
+      - "test/spatial_renderer_visual.html"
       - "scripts/verify_spatial_visual.js"
       - ".github/workflows/spatial-visual.yml"
   workflow_dispatch:
+
 permissions:
   contents: read
+
 jobs:
   rendered-visuals:
     if: github.event_name != 'pull_request' || !github.event.pull_request.draft

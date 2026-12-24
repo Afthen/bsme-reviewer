@@ -4,8 +4,16 @@ on:
   push:
     branches: [main]
     paths:
+      - "app.js"
       - "src/core/problem_statement.js"
       - "src/core/problem_statement.ts"
+      - "src/core/problem_gen.js"
+      - "src/core/problem_gen.ts"
+      - "src/core/assessment_generation.js"
+      - "src/core/assessment_generation.ts"
+      - "src/core/assessment_engine.js"
+      - "src/core/assessment_engine.ts"
+      - "src/topics/**"
       - "test/problem_statement_test.js"
       - "scripts/render_statement_review_corpus.mjs"
       - "docs/problem-statement-composition.md"
@@ -20,6 +28,7 @@ on:
       - "src/core/problem_statement.js"
       - "src/core/problem_statement.ts"
       - "src/core/problem_gen.js"
+      - "src/core/problem_gen.ts"
       - "src/core/assessment_generation.js"
       - "src/core/assessment_generation.ts"
       - "src/core/assessment_engine.js"
@@ -33,12 +42,12 @@ on:
       - ".github/workflows/statement-review-corpus.yml"
   workflow_dispatch:
 
-concurrency:
-  group: statement-corpus-${{ github.event.pull_request.number || github.ref_name }}
-  cancel-in-progress: true
-
 permissions:
   contents: read
+
+concurrency:
+  group: statement-review-${{ github.workflow }}-${{ github.head_ref || github.ref_name }}-${{ github.event_name }}
+  cancel-in-progress: true
 
 jobs:
   review-corpus:
@@ -62,7 +71,7 @@ jobs:
         run: npm ci
       - name: Render seeded statement corpus
         run: node scripts/render_statement_review_corpus.mjs
-      - uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+      - uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f
         with:
           name: statement-review-corpus
           path: tmp/statement-review-corpus.md

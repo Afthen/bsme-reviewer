@@ -4,7 +4,12 @@ run-name: Branch lifecycle audit PR #${{ github.event.workflow_run.pull_requests
 
 on:
   workflow_run:
-    workflows: ["BSME Reviewer Tests"]
+    workflows:
+      - "BSME Reviewer Tests"
+      - "UI Quality"
+      - "Browser Performance Baseline"
+      - "Spatial Diagram Visual Verification"
+      - "Statement Corpus Review"
     types: [completed]
 
 permissions:
@@ -52,8 +57,11 @@ jobs:
           VALIDATOR_SHA: ${{ github.sha }}
         with:
           script: |
-            const { selectPostCiAudit, hasSuccessfulPostCiAuditMarker } =
-              require("./scripts/audit-workflow-coalescing.cjs");
+            const {
+              selectPostCiAudit, hasSuccessfulPostCiAuditMarker,
+              requiresUiQuality, requiresBrowserPerformance,
+              requiresSpatialVisualVerification, requiresStatementCorpusReview
+            } = require("./scripts/audit-workflow-coalescing.cjs");
             const sourceRun = context.payload.workflow_run;
             const pullRequestNumber = Number(process.env.SOURCE_PR_NUMBER);
             const pr = await github.rest.pulls.get({
@@ -65,6 +73,18 @@ jobs:
             if (pr.data.state !== "open" || pr.data.head?.sha !== sourceRun.head_sha) {
               decision = { shouldRun: false, reason: "pull-request-is-closed-or-source-head-is-stale" };
             } else {
+              const changedFiles = await github.paginate(github.rest.pulls.listFiles, {
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                pull_number: pullRequestNumber,
+                per_page: 100
+              });
+              const requirements = {
+                uiQualityRequired: requiresUiQuality(changedFiles),
+                browserPerformanceRequired: requiresBrowserPerformance(changedFiles),
+                spatialVisualRequired: requiresSpatialVisualVerification(changedFiles),
+                statementCorpusRequired: requiresStatementCorpusReview(changedFiles)
+              };
               const workflowRuns = await github.paginate(github.rest.actions.listWorkflowRunsForRepo, {
                 owner: context.repo.owner,
                 repo: context.repo.repo,
@@ -85,9 +105,7 @@ jobs:
                 pullRequest: pr.data,
                 workflowRuns,
                 alreadyCompleted,
-                uiQualityRequired: false,
-                browserPerformanceRequired: false,
-                spatialVisualRequired: false
+                ...requirements
               });
             }
             core.info("Post-CI branch-lifecycle decision: " + JSON.stringify(decision));
