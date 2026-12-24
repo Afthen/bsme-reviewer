@@ -84,94 +84,149 @@ function explanationForStep(step) {
         .join(" ");
 }
 /**
- * Adapts the existing physically validated numerical problem output into the
- * shared question model. The system factory is checked against the solver's
- * final step before numerical ground truth is accepted.
+ * Converts a physically validated generated problem into the shared question
+ * model and reports the first contract invariant that prevents adaptation.
+ * Oracle truth is never inferred from the generated system values.
  */
-export function adaptGeneratedProblemToAssessment(problem, context) {
-    if (!problem || !context || !nonEmpty(problem.topicId) || !nonEmpty(problem.statement) ||
-        !nonEmpty(context.oracleId) || !Number.isFinite(context.oracleExpectedValue) ||
-        !nonEmpty(context.generation.seed) || problem.givens.length === 0 || problem.solution.length === 0 ||
-        context.knowledge.modelId !== problem.topicId ||
-        !context.knowledge.provenance.length ||
-        (context.generation.compositionId !== problem.topicId && !context.generation.selectedModelIds.includes(problem.topicId)) ||
-        context.generation.selectedModelIds.some(id => !context.generation.candidateModelIds.includes(id))) {
-        return null;
+export function createGeneratedProblemAssessment(problem, context) {
+    const reject = (reason) => ({
+        status: "rejected",
+        reason
+    });
+    if (!problem)
+        return reject("generated problem is missing");
+    if (!context)
+        return reject("assessment context is missing");
+    if (!nonEmpty(problem.topicId))
+        return reject("generated problem topic ID is missing");
+    if (!nonEmpty(problem.statement))
+        return reject("generated problem statement is missing");
+    if (!nonEmpty(context.oracleId))
+        return reject("independent oracle ID is missing");
+    if (!Number.isFinite(context.oracleExpectedValue))
+        return reject("independent oracle expected value is not finite");
+    if (!nonEmpty(context.generation.seed))
+        return reject("assessment generation seed is missing");
+    if (problem.givens.length === 0)
+        return reject("generated problem has no given quantities");
+    if (problem.solution.length === 0)
+        return reject("generated problem has no solution steps");
+    if (context.knowledge.modelId !== problem.topicId)
+        return reject("knowledge anchor model does not match the generated problem topic");
+    if (context.knowledge.provenance.length === 0)
+        return reject("knowledge anchor has no provenance");
+    if (context.generation.compositionId !== problem.topicId &&
+        !context.generation.selectedModelIds.includes(problem.topicId)) {
+        return reject("generated problem topic is not among the selected source models");
+    }
+    if (context.generation.selectedModelIds.some(id => !context.generation.candidateModelIds.includes(id))) {
+        return reject("selected source models are not present in the candidate model set");
     }
     const goalVar = problem.goalVar ?? problem.targets?.[0];
     if (!nonEmpty(goalVar))
-        return null;
+        return reject("generated problem has no goalVar or target quantity");
     const truth = problem.system[goalVar];
-    if (typeof truth !== "number" || !Number.isFinite(truth))
-        return null;
+    if (typeof truth !== "number" || !Number.isFinite(truth)) {
+        return reject("generated problem goal quantity has no finite system value: " + goalVar);
+    }
     const unit = problem.varsDb[goalVar]?.unit ?? problem.system._u?.[goalVar];
     if (!nonEmpty(unit))
-        return null;
+        return reject("generated problem goal quantity has no declared unit: " + goalVar);
     const quantityIds = new Set(context.knowledge.quantityIds);
-    if (!quantityIds.has(goalVar) || !context.knowledge.relationIds.length)
-        return null;
-    const stepIds = problem.solution.map((step, index) => nonEmpty(step.id) ? step.id : `${problem.topicId}:step:${index + 1}`);
-    const solutionSteps = problem.solution.map((step, index) => {
+    if (!quantityIds.has(goalVar))
+        return reject("goal quantity is absent from the knowledge anchor: " + goalVar);
+    if (context.knowledge.relationIds.length === 0)
+        return reject("knowledge anchor has no source relations");
+    const stepIds = problem.solution.map((step, index) => nonEmpty(step.id) ? step.id : problem.topicId + ":step:" + (index + 1));
+    const solutionSteps = [];
+    for (const [index, step] of problem.solution.entries()) {
         const relationId = step.eqId ?? step.masteryId;
         const targetQuantityId = step.targetVar;
         const inputQuantityIds = step.inputVars ?? step.nodes?.filter(id => id !== targetQuantityId) ?? [];
         const dependsOnIndices = step.parentIndices ?? [];
         const dependsOn = dependsOnIndices.map(parentIndex => stepIds[parentIndex] ?? "");
         const explanation = explanationForStep(step);
-        if (!nonEmpty(relationId) || !nonEmpty(targetQuantityId) || !explanation ||
-            !context.knowledge.relationIds.includes(relationId) ||
-            !context.generation.selectedRelationIds.includes(relationId) ||
-            !quantityIds.has(targetQuantityId) ||
-            inputQuantityIds.some(id => !quantityIds.has(id)) ||
-            dependsOnIndices.some(parentIndex => !Number.isSafeInteger(parentIndex) || parentIndex < 0 || parentIndex >= index) ||
-            dependsOn.some(id => !nonEmpty(id))) {
-            return null;
+        if (!nonEmpty(relationId))
+            return reject("solution step " + (index + 1) + " has no source relation ID");
+        if (!nonEmpty(targetQuantityId))
+            return reject("solution step " + (index + 1) + " has no target quantity ID");
+        if (!explanation)
+            return reject("solution step " + (index + 1) + " has no explainable derivation");
+        if (!context.knowledge.relationIds.includes(relationId)) {
+            return reject("solution step " + (index + 1) + " relation is absent from the knowledge anchor: " + relationId);
         }
-        return Object.freeze({
-            id: stepIds[index] ?? `${problem.topicId}:step:${index + 1}`,
+        if (!context.generation.selectedRelationIds.includes(relationId)) {
+            return reject("solution step " + (index + 1) + " relation is not selected by the generation trace: " + relationId);
+        }
+        if (!quantityIds.has(targetQuantityId)) {
+            return reject("solution step " + (index + 1) + " target is absent from the knowledge anchor: " + targetQuantityId);
+        }
+        const unknownInput = inputQuantityIds.find(id => !quantityIds.has(id));
+        if (unknownInput)
+            return reject("solution step " + (index + 1) + " input is absent from the knowledge anchor: " + unknownInput);
+        if (dependsOnIndices.some(parentIndex => !Number.isSafeInteger(parentIndex) || parentIndex < 0 || parentIndex >= index)) {
+            return reject("solution step " + (index + 1) + " has an invalid or forward dependency");
+        }
+        if (dependsOn.some(id => !nonEmpty(id))) {
+            return reject("solution step " + (index + 1) + " dependency has no stable step ID");
+        }
+        solutionSteps.push(Object.freeze({
+            id: stepIds[index] ?? problem.topicId + ":step:" + (index + 1),
             relationId,
             targetQuantityId,
             inputQuantityIds: Object.freeze([...inputQuantityIds]),
             explanation,
             dependsOn: Object.freeze(dependsOn)
-        });
-    });
-    if (solutionSteps.some(step => step === null))
-        return null;
+        }));
+    }
     const finalStep = [...problem.solution].reverse().find(step => step.targetVar === goalVar);
-    if (!finalStep || typeof finalStep.expectedVal !== "number" || !Number.isFinite(finalStep.expectedVal))
-        return null;
+    if (!finalStep)
+        return reject("solution has no final step for the goal quantity: " + goalVar);
+    if (typeof finalStep.expectedVal !== "number" || !Number.isFinite(finalStep.expectedVal)) {
+        return reject("final solution step has no finite expected value");
+    }
     const absoluteTolerance = context.absoluteTolerance ?? 1e-9;
     const relativeTolerance = context.relativeTolerance ?? 1e-9;
-    if (!Number.isFinite(absoluteTolerance) || absoluteTolerance < 0 ||
-        !Number.isFinite(relativeTolerance) || relativeTolerance < 0 ||
-        Math.abs(finalStep.expectedVal - context.oracleExpectedValue) > absoluteTolerance + relativeTolerance * Math.abs(context.oracleExpectedValue) ||
-        Math.abs(truth - context.oracleExpectedValue) > absoluteTolerance + relativeTolerance * Math.abs(context.oracleExpectedValue)) {
-        return null;
+    if (!Number.isFinite(absoluteTolerance) || absoluteTolerance < 0) {
+        return reject("absolute oracle tolerance is invalid");
     }
-    const premiseFacts = problem.givens.map(given => {
+    if (!Number.isFinite(relativeTolerance) || relativeTolerance < 0) {
+        return reject("relative oracle tolerance is invalid");
+    }
+    const allowedDifference = absoluteTolerance + relativeTolerance * Math.abs(context.oracleExpectedValue);
+    if (Math.abs(finalStep.expectedVal - context.oracleExpectedValue) > allowedDifference) {
+        return reject("final solver value disagrees with the independent oracle");
+    }
+    if (Math.abs(truth - context.oracleExpectedValue) > allowedDifference) {
+        return reject("generated system goal value disagrees with the independent oracle");
+    }
+    const premiseFacts = [];
+    for (const given of problem.givens) {
         const value = problem.system[given];
         const givenUnit = problem.varsDb[given]?.unit ?? problem.system._u?.[given];
-        if (typeof value !== "number" || !Number.isFinite(value) || !nonEmpty(givenUnit) || !quantityIds.has(given))
-            return null;
+        if (typeof value !== "number" || !Number.isFinite(value)) {
+            return reject("given quantity has no finite generated system value: " + given);
+        }
+        if (!nonEmpty(givenUnit))
+            return reject("given quantity has no declared unit: " + given);
+        if (!quantityIds.has(given))
+            return reject("given quantity is absent from the knowledge anchor: " + given);
         const provenance = [{
                 modelId: problem.topicId,
                 sourceEntityId: problem.topicId,
-                sourceField: `system.${given}`,
+                sourceField: "system." + given,
                 evidenceKind: "derived"
             }, ...context.knowledge.provenance];
-        return Object.freeze({
-            id: `given:${given}`,
+        premiseFacts.push(Object.freeze({
+            id: "given:" + given,
             role: "given",
-            text: `${given} = ${value} ${givenUnit}`,
+            text: given + " = " + value + " " + givenUnit,
             quantityId: given,
             value,
             unit: givenUnit,
             provenance: Object.freeze(provenance)
-        });
-    });
-    if (premiseFacts.some(fact => fact === null))
-        return null;
+        }));
+    }
     const response = Object.freeze({
         kind: "numeric",
         targetQuantityId: goalVar,
@@ -180,11 +235,10 @@ export function adaptGeneratedProblemToAssessment(problem, context) {
         absoluteTolerance,
         relativeTolerance
     });
-    const completeSolutionSteps = solutionSteps.filter((step) => step !== null);
-    const relationIds = [...new Set(completeSolutionSteps.map(step => step.relationId))];
+    const relationIds = [...new Set(solutionSteps.map(step => step.relationId))];
     const problemTitle = problem.title;
-    return Object.freeze({
-        id: `assessment:${problem.topicId}:${context.generation.seed}:${goalVar}`,
+    const question = Object.freeze({
+        id: "assessment:" + problem.topicId + ":" + context.generation.seed + ":" + goalVar,
         version: 1,
         kind: "word-problem",
         difficulty: context.difficulty,
@@ -192,20 +246,20 @@ export function adaptGeneratedProblemToAssessment(problem, context) {
         prompt: Object.freeze({
             stem: problem.statement,
             context: Object.freeze(nonEmpty(problemTitle) ? [problemTitle] : []),
-            instructions: Object.freeze([`Determine ${goalVar} and show the governing derivation.`]),
+            instructions: Object.freeze(["Determine " + goalVar + " and show the governing derivation."]),
             targetQuantityIds: Object.freeze([goalVar])
         }),
         premise: Object.freeze({
-            id: `premise:${problem.topicId}:${context.generation.seed}`,
+            id: "premise:" + problem.topicId + ":" + context.generation.seed,
             version: 1,
-            facts: Object.freeze(premiseFacts.filter((fact) => fact !== null)),
+            facts: Object.freeze(premiseFacts),
             assumptions: Object.freeze([...(context.assumptions ?? [])]),
             constraints: Object.freeze([...(context.constraints ?? [])]),
             sourceModelIds: Object.freeze([...context.generation.selectedModelIds]),
             seed: context.generation.seed
         }),
         solution: Object.freeze({
-            steps: Object.freeze(completeSolutionSteps),
+            steps: Object.freeze(solutionSteps),
             finalQuantityIds: Object.freeze([goalVar]),
             oracleId: context.oracleId,
             independentlyValidated: true
@@ -214,6 +268,11 @@ export function adaptGeneratedProblemToAssessment(problem, context) {
         knowledge: context.knowledge,
         generation: context.generation
     });
+    return { status: "accepted", question };
+}
+export function adaptGeneratedProblemToAssessment(problem, context) {
+    const result = createGeneratedProblemAssessment(problem, context);
+    return result.status === "accepted" ? result.question : null;
 }
 /**
  * Produces field-level numeric assessment only from the independent equation replay.

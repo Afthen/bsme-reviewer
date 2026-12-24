@@ -1,4 +1,4 @@
-import { adaptGeneratedProblemToAssessment, buildProportionalityAssessmentDraft, createProportionalityAssessment, createProportionalityConceptualAssessment, createProportionalityScenarioAssessment, createStructuredMultiStepAssessment, createMultiStepNumericalMcq } from "./assessment_generation.js";
+import { createGeneratedProblemAssessment, buildProportionalityAssessmentDraft, createProportionalityAssessment, createProportionalityConceptualAssessment, createProportionalityScenarioAssessment, createStructuredMultiStepAssessment, createMultiStepNumericalMcq } from "./assessment_generation.js";
 import { discoverProportionalityModels } from "./proportionality_discovery.js";
 const SUPPORTED_KINDS = new Set([
     "conceptual-mcq",
@@ -609,7 +609,7 @@ export function createAssessmentEngine(options = {}) {
                         });
                         continue;
                     }
-                    const wordProblemQuestion = adaptGeneratedProblemToAssessment(candidate.problem, {
+                    const adaptation = createGeneratedProblemAssessment(candidate.problem, {
                         difficulty: difficulties[generatedIndex % difficulties.length] ?? "intermediate",
                         knowledge: problemAnchor.knowledge,
                         generation: problemAnchor.generation,
@@ -621,14 +621,15 @@ export function createAssessmentEngine(options = {}) {
                         ...(candidate.absoluteTolerance !== undefined ? { absoluteTolerance: candidate.absoluteTolerance } : {}),
                         ...(candidate.relativeTolerance !== undefined ? { relativeTolerance: candidate.relativeTolerance } : {})
                     });
-                    if (!wordProblemQuestion) {
+                    if (adaptation.status === "rejected") {
                         diagnostics.push({
                             code: "WORD_PROBLEM_ASSESSMENT_REJECTED",
-                            message: "The generated problem could not satisfy the shared independently validated question contract.",
+                            message: "The generated problem could not satisfy the shared independently validated question contract: " + adaptation.reason,
                             candidateId: model.id
                         });
                         continue;
                     }
+                    const wordProblemQuestion = adaptation.question;
                     if (requestedKinds.includes("word-problem") &&
                         addQuestion(wordProblemQuestion, model.id + ":word-problem")) {
                         artifacts.push(Object.freeze({
