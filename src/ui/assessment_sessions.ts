@@ -57,6 +57,26 @@ export interface AssessmentSessionController {
 const GENERATED_MCQ_SETS_KEY = "bsme.generatedMcqSets.v1";
 const GENERATED_MCQ_SNAPSHOT_KEY = "bsme.generatedMcqSnapshot.v1";
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function isMcqSetArray(value: unknown): value is McqSet[] {
+  return Array.isArray(value) && value.every((set: unknown) => {
+    if (!isRecord(set) || typeof set.id !== "string" || typeof set.title !== "string" ||
+        !Array.isArray(set.questions) || set.questions.length === 0) {
+      return false;
+    }
+    return set.questions.every((question: unknown) =>
+      isRecord(question) &&
+      typeof question.id === "string" &&
+      typeof question.q === "string" &&
+      Array.isArray(question.options) &&
+      question.options.every((option: unknown) => typeof option === "string")
+    );
+  });
+}
+
 function readStoredValue<T>(key: string): T | null {
   try {
     const value = localStorage.getItem(key);
@@ -124,9 +144,12 @@ export function createAssessmentSessionController<TSnapshot>(
   };
 
   const restoreMcqSession = (staticSets: McqSet[]): boolean => {
-    const generatedSets = readStoredValue<McqSet[]>(GENERATED_MCQ_SETS_KEY);
+    const generatedSets = readStoredValue<unknown>(GENERATED_MCQ_SETS_KEY);
     const snapshot = readStoredValue<TSnapshot>(GENERATED_MCQ_SNAPSHOT_KEY);
-    if (!Array.isArray(generatedSets) || generatedSets.length === 0 || snapshot === null) return false;
+    if (!isMcqSetArray(generatedSets) || snapshot === null) {
+      clearSession();
+      return false;
+    }
     try {
       active = true;
       const restored = dependencies.mcq.restoreMcqStudyActivity(generatedSets, snapshot, () => {

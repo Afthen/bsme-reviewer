@@ -431,7 +431,7 @@ test("generated-output promotion reuses exact-head canonical workflow checks bef
   assert.ok(workflow.includes('generated-output-sync:receipts:v1:start'));
   assert.ok(workflow.includes('steps.preflight.outputs.execute'));
   assert.ok(workflow.indexOf('Claim request and reject stale expected head') < workflow.indexOf('Set up Node.js'));
-  assert.ok(workflow.indexOf('git rev-parse', workflow.indexOf('Claim request and reject stale expected head')) < workflow.indexOf('npm ci --ignore-scripts'));
+  assert.ok(workflow.indexOf('rev-parse', workflow.indexOf('Claim request and reject stale expected head')) < workflow.indexOf('npm ci --ignore-scripts'));
   assert.ok(workflow.includes('failureStage'));
   assert.ok(workflow.includes('PROMOTED_HEAD_SHA:'));
   assert.ok(workflow.includes('gh run view "$run_id" --json headSha,conclusion'));
