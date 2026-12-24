@@ -1,0 +1,78 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createCiVerificationPlan } from "../scripts/ci_verification_plan.mjs";
+import { selectTestsForChangedPaths } from "../scripts/test_file_selection.js";
+
+test("TypeScript sources and generated JavaScript route to the same topic-owned suites", () => {
+  const source = "src/topics/machine_design/shafting/power_and_loads/index.ts";
+  const generated = "src/topics/machine_design/shafting/power_and_loads/index.js";
+  const tsTests = selectTestsForChangedPaths([source]);
+  const jsTests = selectTestsForChangedPaths([generated]);
+  assert.deepEqual(tsTests, jsTests);
+  assert.ok(tsTests.includes("test/shaft_power_loads_test.js"));
+  assert.ok(tsTests.includes("test/shafting_system_projection_test.js"));
+  assert.ok(tsTests.includes("test/topic_system_contract_test.js"));
+});
+
+test("assessment and statement source changes select their owning domain suites", () => {
+  const plan = createCiVerificationPlan([
+    "src/core/assessment_generation.ts",
+    "src/core/problem_gen.ts",
+    "src/core/problem_statement.ts"
+  ]);
+  assert.ok(plan.testFiles.includes("test/assessment_generation_test.js"));
+  assert.ok(plan.testFiles.includes("test/problem_statement_test.js"));
+  assert.ok(plan.testFiles.includes("test/physical_constraints_test.js"));
+  assert.ok(plan.requiredWorkflows.includes("Statement Corpus Review"));
+  assert.ok(plan.requiredWorkflows.includes("Spatial Diagram Visual Verification"));
+});
+
+test("spatial source changes select spatial invariants and require rendered visual verification", () => {
+  const plan = createCiVerificationPlan(["src/ui/spatial_svg_renderer.ts"]);
+  assert.ok(plan.testFiles.includes("test/spatial_svg_renderer_test.js"));
+  assert.ok(plan.testFiles.includes("test/spatial_layout_test.js"));
+  assert.ok(plan.requiredWorkflows.includes("UI Quality"));
+  assert.ok(plan.requiredWorkflows.includes("Browser Performance Baseline"));
+  assert.ok(plan.requiredWorkflows.includes("Spatial Diagram Visual Verification"));
+  assert.equal(plan.requirements.statementCorpus, false);
+});
+
+test("topic schema changes require topic, statement, and browser validation", () => {
+  const plan = createCiVerificationPlan(["src/topics/hvac/air_properties/schema.ts"]);
+  assert.ok(plan.testFiles.includes("test/topic_system_contract_test.js"));
+  assert.ok(plan.testFiles.includes("test/physical_constraints_test.js"));
+  assert.ok(plan.requiredWorkflows.includes("Statement Corpus Review"));
+  assert.ok(plan.requiredWorkflows.includes("Browser Performance Baseline"));
+});
+
+test("dependency and TypeScript project configuration changes fail closed to smoke and hygiene", () => {
+  const plan = createCiVerificationPlan(["package-lock.json", "tsconfig.physical-domain.json", ".nvmrc"]);
+  assert.deepEqual(plan.testFiles, ["test/run_hygiene_test.js", "test/run_test.js"]);
+  for (const workflow of ["UI Quality", "Browser Performance Baseline", "Spatial Diagram Visual Verification", "Statement Corpus Review"]) {
+    assert.ok(plan.requiredWorkflows.includes(workflow));
+  }
+});
+
+test("workflow changes run the CI policy contract; documentation-only changes need no targeted tests", () => {
+  const workflowPlan = createCiVerificationPlan([".github/workflows/tests.yml"]);
+  assert.ok(workflowPlan.testFiles.includes("test/audit_workflow_coalescing_test.js"));
+  assert.ok(workflowPlan.testFiles.includes("test/run_hygiene_test.js"));
+  assert.deepEqual(workflowPlan.requiredWorkflows, ["BSME Reviewer Tests"]);
+  assert.deepEqual(createCiVerificationPlan(["docs/architecture.md", "README.md"]).testFiles, []);
+});
+
+test("unknown source paths retain general smoke and hygiene coverage", () => {
+  const plan = createCiVerificationPlan(["src/new_subsystem/new_contract.ts"]);
+  assert.deepEqual(plan.testFiles, ["test/run_hygiene_test.js", "test/run_test.js"]);
+  assert.deepEqual(plan.requiredWorkflows, ["BSME Reviewer Tests"]);
+});
+
+test("selected paths are unique and stable regardless of input order", () => {
+  const paths = [
+    "src/core/problem_gen.ts",
+    "src/topics/machine_design/shafting/power_and_loads/index.js",
+    "src/core/problem_gen.js"
+  ];
+  assert.deepEqual(selectTestsForChangedPaths(paths), selectTestsForChangedPaths([...paths].reverse()));
+  assert.equal(new Set(selectTestsForChangedPaths(paths)).size, selectTestsForChangedPaths(paths).length);
+});

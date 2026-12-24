@@ -56,162 +56,20 @@ jobs:
             echo "::error::No merge base found from the base branch or exact pull-request base SHA."
             exit 1
           fi
-          echo "Resolved merge base: $merge_base"
-          echo "Changed-file comparison base: origin/$GITHUB_BASE_REF"
+          echo "Resolved exact changed-file base: $merge_base"
           changed_paths_file="$RUNNER_TEMP/bsme-changed-paths"
-          git diff --name-only -z "origin/$GITHUB_BASE_REF...HEAD" | node scripts/filter_existing_changed_paths.js > "$changed_paths_file"
-          declare -A selected=()
-          while IFS= read -r -d '' file; do
-            [[ -z "$file" ]] && continue
-            case "$file" in
-              src/ui/topic_mastery_tree.js|src/mastery/aggregation.js)
-                selected["test/topic_mastery_tree_test.js"]=1 ;;
-              src/mastery/engine.js)
-                selected["test/taxonomy_test.js"]=1
-                selected["test/mastery_selection_test.js"]=1 ;;
-              src/cas/units/*)
-                selected["test/unit_catalog_test.js"]=1
-                selected["test/unit_frame_coherence_test.js"]=1
-                selected["test/prefix_policy_test.js"]=1 ;;
-              src/ui/problem_view.js|src/core/problem_session.js)
-                selected["test/problem_session_test.js"]=1
-                selected["test/unit_catalog_test.js"]=1
-                selected["test/run_test.js"]=1 ;;
-              src/core/problem_gen.js|src/topics/powerplant_design/fuel_and_combustion/combustion/schema.js)
-                selected["test/unit_catalog_test.js"]=1
-                selected["test/physical_constraints_test.js"]=1
-                selected["test/powerplant_design_topics_test.js"]=1
-                selected["test/run_test.js"]=1 ;;
-              src/core/physical_constraints.js|src/core/graph_solver.js|src/core/relation_builder.js)
-                selected["test/physical_constraints_test.js"]=1
-                selected["test/run_test.js"]=1 ;;
-              src/core/problem_statement.js|src/topics/powerplant_design/renewable_power_plants/solar_photovoltaic/schema.js)
-                selected["test/problem_statement_test.js"]=1 ;;
-              src/topics/machine_design/common/*_schema.js|src/topics/hvac/common/*_schema.js|src/topics/machine_design/shafting/rigidity_deflection/schema.js|src/topics/machine_design/shafting/rigidity_deflection/relations.js)
-                selected["test/physical_constraints_test.js"]=1
-                selected["test/run_test.js"]=1 ;;
-              src/core/spatial_layout.js|src/core/spatial_geometry.js|src/core/spatial_composition.js|src/core/spatial_component_factory.js|src/core/spatial_component_view.js|src/core/spatial_physical_view.js|src/core/spatial_state_plot_view.js|src/core/spatial_schematic_view.js|src/core/spatial_process_view.js|src/ui/spatial_svg_renderer.js|src/topics/**/spatial_composition.js|test/spatial_svg_renderer_test.js)
-                 selected["test/spatial_layout_test.js"]=1
-                 selected["test/spatial_vertical_slices_test.js"]=1
-                 selected["test/spatial_svg_renderer_test.js"]=1
-                 selected["test/spatial_model_test.js"]=1 
-                 selected["test/spatial_composition_test.js"]=1
-                 selected["test/spatial_geometry_test.js"]=1
-                 selected["test/spatial_process_view_test.js"]=1;;
-              src/core/spatial_model.js|src/ui/spatial_scene_view.js|src/topics/machine_design/**/diagram.js|src/topics/powerplant_design/**/diagram.js|src/topics/**/index.js)
-                selected["test/spatial_model_test.js"]=1 ;;
-              src/core/study_preferences.js|src/core/study_session.js|src/core/study_activity_recipe.js|src/ui/study_launcher_view.js|src/ui/study_activity_selector.js|test/study_preferences_test.js|test/study_launcher_view_test.js|test/study_activity_selector_test.js|test/study_activity_recipe_test.js|test/study_session_test.js)
-                selected["test/study_preferences_test.js"]=1
-                selected["test/study_launcher_view_test.js"]=1
-                selected["test/github_platform_contract_test.js"]=1
-                selected["test/theme_controller_test.js"]=1
-                selected["test/study_activity_selector_test.js"]=1
-                selected["test/study_activity_recipe_test.js"]=1
-                selected["test/study_session_test.js"]=1 ;;
-              src/ui/equation_derivation_view.js|src/core/equation.js)
-                selected["test/equation_model_test.js"]=1 ;;
-              src/ui/sidebar_view.js|index.html|app.js|styles/*)
-                selected["test/sidebar_view_test.js"]=1
-                selected["test/topic_mastery_tree_test.js"]=1
-                selected["test/architecture_invariants_test.js"]=1
-                selected["test/github_platform_contract_test.js"]=1
-                selected["test/theme_controller_test.js"]=1 ;;
-              src/vendor/iapws-if97/**|src/core/steam_properties/*)
-                selected["test/steam_properties_test.js"]=1
-                selected["test/powerplant_design_topics_test.js"]=1 ;;
-              src/topics/powerplant_design/steam_power_plants/rankine_cycle/*)
-                selected["test/powerplant_design_topics_test.js"]=1
-                selected["test/topic_system_contract_test.js"]=1 ;;
-              src/core/topic_system_projection.js|src/topics/*/system.js|test/validator.js|test/topic_system_contract_test.js)
-                selected["test/topic_system_contract_test.js"]=1 ;;
-              src/mcq/**)
-                selected["test/run_test.js"]=1
-                selected["test/mcq_mastery_storage_test.js"]=1
-                selected["test/mcq_launcher_activity_test.js"]=1
-                selected["test/mcq_question_media_test.js"]=1
-                selected["test/mcq_setup_view_test.js"]=1
-                selected["test/mcq_timer_test.js"]=1 ;;
-              # MCQ assertions are exported as a helper and executed by run_test.js.
-              test/mcq_test.js)
-                selected["test/run_test.js"]=1 ;;
-              test/derivation_matrix_test.js|test/matrix_worker.js|test/matrix_helpers.js|test/latex_oracle.js|scripts/test_matrix_sharding.js)
-                # Matrix helpers are exercised through one representative shard and partition contracts.
-                selected["test/derivation_matrix_test.js"]=1
-                selected["test/run_hygiene_test.js"]=1 ;;
-              test/topic_mix_test.js)
-                selected["test/topic_mastery_tree_test.js"]=1
-                selected["test/mastery_selection_test.js"]=1 ;;
-              test/validator.js)
-                selected["test/topic_system_contract_test.js"]=1
-                selected["test/run_test.js"]=1
-                selected["test/physical_constraints_test.js"]=1 ;;
-              test/fixtures/*)
-                selected["test/powerplant_design_topics_test.js"]=1 ;;
-              scripts/agent-workspace/tasks.json)
-                selected["test/typescript_output_allowlist_test.js"]=1 ;;
-              scripts/merged_branch_cleanup.js|test/merged_branch_cleanup_test.js)
-                selected["test/merged_branch_cleanup_test.js"]=1 ;;
-              test/*.js)
-                selected["$file"]=1 ;;
-              .github/workflows/*|.github/actions/**|.github/scripts/**|scripts/audit-workflow-coalescing.cjs|test/audit_workflow_coalescing_test.js)
-                selected["test/audit_workflow_coalescing_test.js"]=1
-                selected["test/run_hygiene_test.js"]=1 ;;
-              package.json|package-lock.json|.nvmrc|tsconfig*.json)
-                selected["test/run_test.js"]=1
-                selected["test/run_hygiene_test.js"]=1 ;;
-              docs/*|README.md)
-                ;;
-              src/core/equation_path.js)
-                selected["test/equation_path_test.js"]=1 ;;
-              src/core/learner_knowledge.js)
-                selected["test/learner_knowledge_test.js"]=1 ;;
-              src/core/numerical_quadrature.js)
-                selected["test/numerical_quadrature_test.js"]=1 ;;
-              src/core/solution_derivation.js)
-                selected["test/solution_derivation_test.js"]=1 ;;
-              src/core/unit_catalog.js)
-                selected["test/unit_catalog_test.js"]=1 ;;
-              src/core/topic_mix.js)
-                selected["test/topic_mix_test.js"]=1 ;;
-              src/core/topic_system_projection.js)
-                selected["test/topic_system_projection_test.js"]=1 ;;
-              src/core/unit_conversion_activity.js)
-                selected["test/unit_conversion_activity_test.js"]=1 ;;
-              src/core/unit_forms.js)
-                selected["test/unit_forms_test.js"]=1 ;;
-              src/ui/equation_selection_view.js)
-                selected["test/equation_selection_view_test.js"]=1 ;;
-              src/ui/mcq_math_typesetting.js)
-                selected["test/mcq_math_typesetting_test.js"]=1 ;;
-              src/ui/mcq_question_media.js)
-                selected["test/mcq_question_media_test.js"]=1 ;;
-              src/ui/mcq_setup_view.js)
-                selected["test/mcq_setup_view_test.js"]=1 ;;
-              src/ui/mcq_timer.js)
-                selected["test/mcq_timer_test.js"]=1 ;;
-              src/ui/spatial_svg_atlas.js)
-                selected["test/spatial_svg_atlas_test.js"]=1 ;;
-              src/ui/study_topic_tags.js)
-                selected["test/study_topic_tags_test.js"]=1 ;;
-              src/ui/theme_controller.js)
-                selected["test/theme_controller_test.js"]=1 ;;
-              src/ui/topic_reference_view.js)
-                selected["test/topic_reference_view_test.js"]=1 ;;
-              src/ui/unit_conversion_view.js)
-                selected["test/unit_conversion_view_test.js"]=1 ;;
-              src/ui/xmb_model.js)
-                selected["test/xmb_model_test.js"]=1 ;;
-              src/ui/unit_dial_model.js)
-                selected["test/unit_forms_test.js"]=1 ;;
-              src/*)
-                selected["test/run_test.js"]=1 ;;
-              *)
-                selected["test/run_hygiene_test.js"]=1 ;;
-            esac
-          done < "$changed_paths_file"
-
-          files="$(printf '%s\n' "${!selected[@]}" | sort | xargs)"
-          echo "files=$files" >> "$GITHUB_OUTPUT"
+          git diff --name-only -z "$merge_base" HEAD | node scripts/filter_existing_changed_paths.js > "$changed_paths_file"
+          CHANGED_PATHS_FILE="$changed_paths_file" node --input-type=module <<'NODE'
+          import fs from "node:fs";
+          import { createCiVerificationPlan } from "./scripts/ci_verification_plan.mjs";
+          const changedPaths = fs.readFileSync(process.env.CHANGED_PATHS_FILE, "utf8").split("\0").filter(Boolean);
+          const plan = createCiVerificationPlan(changedPaths);
+          const files = plan.testFiles.join(" ");
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, "files=" + files + "\n");
+          console.log("Changed paths:", changedPaths.length);
+          console.log("Targeted tests:", files || "none");
+          console.log("Applicable validation workflows:", plan.requiredWorkflows.join(", "));
+          NODE
       - name: Set up Node.js
         if: steps.targets.outputs.files != ''
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0

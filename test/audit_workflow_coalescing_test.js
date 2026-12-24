@@ -29,6 +29,7 @@ const testsWorkflow = fs.readFileSync(path.resolve(__dirname, "../.github/workfl
 const issuePrWorkflow = fs.readFileSync(path.resolve(__dirname, "../.github/workflows/issue-pr-bijection.yml"), "utf8");
 const browserPerformanceWorkflow = fs.readFileSync(path.resolve(__dirname, "../.github/workflows/browser-performance.yml"), "utf8");
 const statementReviewWorkflow = fs.readFileSync(path.resolve(__dirname, "../.github/workflows/statement-review-corpus.yml"), "utf8");
+const syncGeneratedWorkflow = fs.readFileSync(path.resolve(__dirname, "../.github/workflows/sync-generated-outputs.yml"), "utf8");
 const taskGraphWorkflow = fs.readFileSync(path.resolve(__dirname, "../.github/workflows/agent-task-graph-workflow-run.yml"), "utf8");
 const branchLifecycleWorkflow = fs.readFileSync(path.resolve(__dirname, "../.github/workflows/branch-lifecycle-audit.yml"), "utf8");
 const spatialVisualWorkflow = fs.readFileSync(path.resolve(__dirname, "../.github/workflows/spatial-visual.yml"), "utf8");
@@ -363,4 +364,17 @@ test("statement-corpus requirement waits for its exact-head review run", () => {
   });
   input.workflowRuns[1].conclusion = "failure";
   assert.equal(selectPostCiAudit(input).shouldRun, false);
+});
+
+
+test("generated-output promotion uses the canonical verification plan and waits for applicable checks", () => {
+  assert.match(syncGeneratedWorkflow, /ci_verification_plan\.mjs/);
+  assert.match(syncGeneratedWorkflow, /required_workflows_json/);
+  assert.match(syncGeneratedWorkflow, /test_files/);
+  for (const workflow of ["spatial-visual.yml", "statement-review-corpus.yml"]) {
+    assert.ok(syncGeneratedWorkflow.includes(workflow), "generated-output promotion omits " + workflow);
+  }
+  assert.match(syncGeneratedWorkflow, /gh run watch/);
+  assert.match(syncGeneratedWorkflow, /git ls-remote origin/);
+  assert.match(syncGeneratedWorkflow, /gh pr view/);
 });
