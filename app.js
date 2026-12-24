@@ -256,6 +256,16 @@ async function openCurriculumExplorer() {
   await curriculumExplorerController.open();
 }
 
+function updateStudyActivitySelector() {
+  const root = document.getElementById("study-activity-selector");
+  if (!root) return;
+  root.hidden = false;
+  renderStudyActivitySelector(root, {
+    selectedActivityTypes: selectedStudyActivityTypes,
+    onSelectionChange: types => studyCommands.dispatch("activity-selection", { activityTypes: types })
+  });
+}
+
 function updateStudyLaunchMode(mode) {
   const saved = saveStudyLaunchMode(mode);
   if (!saved.success) {
