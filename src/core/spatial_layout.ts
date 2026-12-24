@@ -492,7 +492,7 @@ export function createHierarchicalDagStrategy(): SpatialLayoutStrategy {
           placements.push({
             id: node.id,
             geometry: { kind: "rectangle", x, y: cursorY, width: node.size!.width, height: node.size!.height },
-            bounds: { x, y: cursorY, width: node.size.width, height: node.size.height }
+            bounds: { x, y: cursorY, width: node.size!.width, height: node.size!.height }
           });
           cursorY += node.size!.height + gapY;
         }
