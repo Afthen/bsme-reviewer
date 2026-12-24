@@ -34,7 +34,6 @@ export default async function* quietReporter(source) {
         err?.failureType === "uncaughtException" ||
         err?.failureType === "unhandledRejection";
       if (
-        err?.failureType === "subtestFailed" ||
         (details.type === "suite" && !isHookFailure) ||
         /^\d+ subtests? failed$/.test(msgText.trim())
       ) {

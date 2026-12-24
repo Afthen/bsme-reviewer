@@ -17,6 +17,7 @@ import { DIMENSIONS } from "../src/core/dimensions.js";
 import { getUnitAtomBag, hasPointTempInCompound } from "../src/cas/units/index.js";
 import { isReservedMathToken } from "../src/cas/algebra.js";
 import { selectTestFiles, filterExistingChangedPaths, selectTestsForChangedPaths } from "../scripts/test_file_selection.js";
+import quietReporter from "../scripts/quiet_reporter.js";
 import { discoverTestFiles, validateTestInventory, validateHelperImports } from "../scripts/test_inventory.js";
 import {
   buildMatrixWorkItems,
@@ -27,6 +28,52 @@ import {
 } from "../scripts/test_matrix_sharding.js";
 
 const ALL_TOPICS = await loadAllTopics();
+
+test("quiet reporter preserves nested leaf failure details without duplicating parent suite failures", async () => {
+  const events = [
+    {
+      type: "test:fail",
+      data: {
+        name: "nested leaf failure",
+        file: path.resolve("test/example.test.js"),
+        line: 12,
+        details: {
+          type: "test",
+          error: {
+            failureType: "subtestFailed",
+            message: "choice index exceeds displayed option count",
+            stack: "AssertionError: choice index exceeds displayed option count"
+          }
+        }
+      }
+    },
+    {
+      type: "test:fail",
+      data: {
+        name: "parent suite",
+        file: path.resolve("test/example.test.js"),
+        details: {
+          type: "suite",
+          error: {
+            failureType: "subtestFailed",
+            message: "1 subtest failed"
+          }
+        }
+      }
+    }
+  ];
+  async function* source() {
+    for (const event of events) yield event;
+  }
+  const output = [];
+  for await (const chunk of quietReporter(source())) output.push(chunk);
+  const rendered = output.join("");
+  assert.match(rendered, /nested leaf failure/);
+  assert.match(rendered, /choice index exceeds displayed option count/);
+  assert.doesNotMatch(rendered, /parent suite/);
+});
+
+
 
 // ============================================================================
 // 1. LEGACY SIBLING SHADOW & DEAD FILE DETECTOR
