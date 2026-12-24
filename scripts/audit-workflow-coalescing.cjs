@@ -39,7 +39,7 @@ const SPATIAL_VISUAL_EXACT_PATHS = Object.freeze([
 ]);
 const SPATIAL_VISUAL_DIRECTORY_PREFIXES = Object.freeze([
   "src/topics/machine_design/spur_gears/",
-  "src/topics/machine_design/shafting/rigidity_deflection/", "tsconfig."
+  "src/topics/machine_design/shafting/rigidity_deflection/", "src/spatial_extensions/", "tsconfig."
 ]);
 const STATEMENT_REVIEW_EXACT_PATHS = Object.freeze([
   "app.js",
