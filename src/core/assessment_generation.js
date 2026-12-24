@@ -137,14 +137,42 @@ export function createGeneratedProblemAssessment(problem, context) {
         return reject("goal quantity is absent from the knowledge anchor: " + goalVar);
     if (context.knowledge.relationIds.length === 0)
         return reject("knowledge anchor has no source relations");
-    const stepIds = problem.solution.map((step, index) => nonEmpty(step.id) ? step.id : problem.topicId + ":step:" + (index + 1));
+    const sourceStepIndices = problem.solution.map((step, index) => typeof step.stepIdx === "number" ? step.stepIdx : index);
+    const stepIdsBySourceIndex = new Map();
+    const seenStepIds = new Set();
+    for (const [index, step] of problem.solution.entries()) {
+        const sourceStepIndex = sourceStepIndices[index] ?? index;
+        if (!Number.isSafeInteger(sourceStepIndex) || sourceStepIndex < 0) {
+            return reject("solution step " + (index + 1) + " has an invalid source step index");
+        }
+        if (index > 0 && sourceStepIndex <= (sourceStepIndices[index - 1] ?? -1)) {
+            return reject("solution source step indices are not in strictly increasing solver order");
+        }
+        const stepId = nonEmpty(step.id) ? step.id : problem.topicId + ":step:" + (sourceStepIndex + 1);
+        if (seenStepIds.has(stepId))
+            return reject("solution steps do not have unique stable IDs: " + stepId);
+        seenStepIds.add(stepId);
+        stepIdsBySourceIndex.set(sourceStepIndex, stepId);
+    }
     const solutionSteps = [];
     for (const [index, step] of problem.solution.entries()) {
+        const sourceStepIndex = sourceStepIndices[index] ?? index;
         const relationId = step.eqId ?? step.masteryId;
         const targetQuantityId = step.targetVar;
         const inputQuantityIds = step.inputVars ?? step.nodes?.filter(id => id !== targetQuantityId) ?? [];
         const dependsOnIndices = step.parentIndices ?? [];
-        const dependsOn = dependsOnIndices.map(parentIndex => stepIds[parentIndex] ?? "");
+        const dependsOn = [];
+        for (const parentIndex of dependsOnIndices) {
+            if (!Number.isSafeInteger(parentIndex) || parentIndex < 0 || parentIndex >= sourceStepIndex) {
+                return reject("solution step " + (index + 1) + " has a dependency that is not an earlier source step");
+            }
+            const parentStepId = stepIdsBySourceIndex.get(parentIndex);
+            if (!parentStepId) {
+                return reject("solution step " + (index + 1) + " depends on source step " + parentIndex +
+                    " that is absent from the filtered solution projection");
+            }
+            dependsOn.push(parentStepId);
+        }
         const explanation = explanationForStep(step);
         if (!nonEmpty(relationId))
             return reject("solution step " + (index + 1) + " has no source relation ID");
@@ -164,14 +192,8 @@ export function createGeneratedProblemAssessment(problem, context) {
         const unknownInput = inputQuantityIds.find(id => !quantityIds.has(id));
         if (unknownInput)
             return reject("solution step " + (index + 1) + " input is absent from the knowledge anchor: " + unknownInput);
-        if (dependsOnIndices.some(parentIndex => !Number.isSafeInteger(parentIndex) || parentIndex < 0 || parentIndex >= index)) {
-            return reject("solution step " + (index + 1) + " has an invalid or forward dependency");
-        }
-        if (dependsOn.some(id => !nonEmpty(id))) {
-            return reject("solution step " + (index + 1) + " dependency has no stable step ID");
-        }
         solutionSteps.push(Object.freeze({
-            id: stepIds[index] ?? problem.topicId + ":step:" + (index + 1),
+            id: stepIdsBySourceIndex.get(sourceStepIndex) ?? problem.topicId + ":step:" + (sourceStepIndex + 1),
             relationId,
             targetQuantityId,
             inputQuantityIds: Object.freeze([...inputQuantityIds]),
