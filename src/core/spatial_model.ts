@@ -54,7 +54,7 @@ const clone = <T>(v: T, stack = new WeakSet<object>()): T => {
   if(stack.has(v))throw new TypeError("Spatial model input must be an acyclic data structure.");
   stack.add(v);
   const out=Array.isArray(v)?v.map(x=>clone(x,stack)):Object.fromEntries(Object.entries(v).map(([k,x])=>[k,clone(x,stack)]));
-  stack.delete(v);return out;
+  stack.delete(v);return out as T;
 };
 const freeze = <T>(v: T): Readonly<T> => {if(v&&typeof v==="object"&&!Object.isFrozen(v)){Object.values(v).forEach(freeze);Object.freeze(v);}return v;};
 const maxAbs = (values: readonly number[]) =>Math.max(Number.MIN_VALUE,...values.filter(Number.isFinite).map(v=>Math.abs(v)));
@@ -109,9 +109,9 @@ function validatePolygon(entity: SpatialPolygonEntity, point: (id: string) => Sp
   const scale=Math.max(maxX-minX,maxY-minY);
   if(!Number.isFinite(scale)||scale===0)throw new RangeError("Spatial polygon ["+entity.id+"] has zero area.");
   const resolution=coordinateResolution(...pts);
-  const origin=pts[0];let area=0;
+  const origin = pts[0]!; let area=0;
   for(let i=0;i<pts.length;i++){
-    const a=pts[i],b=pts[(i+1)%pts.length],edgeLength=distance(a,b),edgeTol=vectorTolerance(a,b,edgeLength);
+    const a=pts[i]!, b=pts[(i+1)%pts.length]!, edgeLength=distance(a,b), edgeTol=vectorTolerance(a,b,edgeLength);
     if(!Number.isFinite(edgeLength)||edgeLength<=edgeTol)
       throw new RangeError("Spatial polygon ["+entity.id+"] has a zero-length edge or numerically unresolved edge.");
     area+=(a.x-origin.x)*(b.y-origin.y)-(b.x-origin.x)*(a.y-origin.y);
@@ -121,12 +121,12 @@ function validatePolygon(entity: SpatialPolygonEntity, point: (id: string) => Sp
   if(Math.abs(area)<=areaTol)throw new RangeError("Spatial polygon ["+entity.id+"] has zero area or numerically unresolved area.");
   for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++){
     if(j===i||j===(i+1)%pts.length||i===(j+1)%pts.length)continue;
-    if(segmentsCross(pts[i],pts[(i+1)%pts.length],pts[j],pts[(j+1)%pts.length],resolution))
+    if(segmentsCross(pts[i]!,pts[(i+1)%pts.length]!,pts[j]!,pts[(j+1)%pts.length]!,resolution))
       throw new RangeError("Spatial polygon ["+entity.id+"] self-intersects.");
   }
 }
 function constraintTolerance(c: SpatialConstraintBase, a: SpatialPoint, b: SpatialPoint, scale: number): number {
-  return Number.isFinite(c.tolerance)?Math.max(0,c.tolerance):vectorTolerance(a,b,scale);
+  return typeof c.tolerance === "number" && Number.isFinite(c.tolerance) ? Math.max(0,c.tolerance) : vectorTolerance(a,b,scale);
 }
 function angleDifference(a: number, b: number): number {return Math.atan2(Math.sin(a-b),Math.cos(a-b));}
 
@@ -150,7 +150,7 @@ export function validateSpatialModel(model: SpatialModel): true {
     return p as SpatialPoint;
   };
   for(const e of model.entities){
-    if(["segment","arrow","dimension"].includes(e.type)){
+    if(e.type==="segment"||e.type==="arrow"||e.type==="dimension"){
       const a=point(e.from),b=point(e.to),length=distance(a,b);
       if(!Number.isFinite(length))throw new RangeError("Spatial entity ["+e.id+"] exceeds the representable numeric range.");
       if(length<=lengthResolution(a,b))throw new RangeError("Zero-length or numerically unresolved spatial entity ["+e.id+"].");
@@ -186,14 +186,14 @@ export function validateSpatialModel(model: SpatialModel): true {
       if(ok&&c.angle!==undefined){
         finite(c.angle,"distance angle");
         if(actual<=lengthResolution(a,b))throw new RangeError("A directed distance requires nonzero length.");
-        const angularTol=Number.isFinite(c.angleTolerance)?Math.max(0,c.angleTolerance):REL_TOL*10;
+        const angularTol=typeof c.angleTolerance === "number" && Number.isFinite(c.angleTolerance) ? Math.max(0,c.angleTolerance) : REL_TOL*10;
         ok=Math.abs(angleDifference(Math.atan2(dy,dx),c.angle))<=angularTol;
       }
     }
     if(c.type==="ordered-x")ok=dx>axisTolerance(a,b,"x",dx);
     if(c.type==="offset"){
       finite(c.dx,"offset dx");finite(c.dy,"offset dy");
-      ok=near(dx,c.dx,Number.isFinite(c.tolerance)?Math.max(0,c.tolerance):axisTolerance(a,b,"x",Math.max(Math.abs(dx),Math.abs(c.dx))))&&
+      ok=near(dx,c.dx,typeof c.tolerance === "number" && Number.isFinite(c.tolerance)?Math.max(0,c.tolerance):axisTolerance(a,b,"x",Math.max(Math.abs(dx),Math.abs(c.dx))))&&
         near(dy,c.dy,Number.isFinite(c.tolerance)?Math.max(0,c.tolerance):axisTolerance(a,b,"y",Math.max(Math.abs(dy),Math.abs(c.dy))));
     }
     if(c.type==="parallel"||c.type==="perpendicular"){
@@ -201,7 +201,7 @@ export function validateSpatialModel(model: SpatialModel): true {
       const lu=Math.hypot(u.x,u.y),lv=Math.hypot(v.x,v.y);
       if(!Number.isFinite(lu)||!Number.isFinite(lv)||lu<=lengthResolution(a,b)||lv<=lengthResolution(cc,d))
         throw new RangeError("Parallel/perpendicular constraints require two nonzero, numerically resolved directions.");
-      const angularTol=Number.isFinite(c.tolerance)?Math.max(0,c.tolerance):REL_TOL*10;
+      const angularTol=typeof c.tolerance === "number" && Number.isFinite(c.tolerance)?Math.max(0,c.tolerance):REL_TOL*10;
       const normalized=c.type==="parallel"?(u.x*v.y-u.y*v.x)/(lu*lv):(u.x*v.x+u.y*v.y)/(lu*lv);
       ok=Math.abs(normalized)<=angularTol;
     }
@@ -230,7 +230,7 @@ export function solveSpatialModel(input: SpatialModel): Readonly<SpatialModel> {
   const known = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
   const set = (p: MutablePoint, key: "x" | "y", value: number, c: SpatialConstraint, a: MutablePoint, b: MutablePoint, scale?: number): boolean => {
     if(!known(value))throw new RangeError("Spatial constraint produced a non-finite coordinate.");
-    const tol=constraintTolerance(c,a||p,b||p,scale??Math.abs(value));
+    const tol=constraintTolerance(c,(a||p) as SpatialPoint,(b||p) as SpatialPoint,scale??Math.abs(value));
     if(known(p[key])){if(!near(p[key],value,tol))throw new RangeError("Conflicting spatial constraints at point ["+p.id+"].");return false;}
     p[key]=value;return true;
   };
@@ -240,7 +240,8 @@ export function solveSpatialModel(input: SpatialModel): Readonly<SpatialModel> {
       const a=points.get(c.a),b=points.get(c.b);
       if(!a||!b)throw new TypeError("Constraint references an unknown point.");
       if(c.type==="coincident"||c.type==="horizontal"||c.type==="vertical"){
-        for(const key of (c.type==="horizontal"?["y"]:c.type==="vertical"?["x"]:["x","y"])){
+        const keys: Array<"x" | "y"> = c.type==="horizontal" ? ["y"] : c.type==="vertical" ? ["x"] : ["x","y"];
+        for(const key of keys){
           if(known(a[key])&&!known(b[key]))changed=set(b,key,a[key],c,a,b,Math.abs(a[key]))||changed;
           else if(known(b[key])&&!known(a[key]))changed=set(a,key,b[key],c,a,b,Math.abs(b[key]))||changed;
         }
@@ -260,14 +261,20 @@ export function solveSpatialModel(input: SpatialModel): Readonly<SpatialModel> {
   return createSpatialModel(model);
 }
 export function getSpatialBounds(model: SpatialModel): SpatialBounds {
-  validateSpatialModel(model);const pts = new Map<string, SpatialPoint>(model.entities.filter((e): e is SpatialPointEntity => e.type === "point").map(p => [p.id, p as SpatialPoint]));let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
+  validateSpatialModel(model);const pts = new Map<string, SpatialPoint>(model.entities.filter((e): e is SpatialPointEntity => e.type === "point").map(p => [p.id, p as SpatialPoint]));
+  const point = (id: string): SpatialPoint => {
+    const resolved = pts.get(id);
+    if (!resolved) throw new TypeError("Spatial reference [" + id + "] must resolve to a point.");
+    return resolved;
+  };
+  let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
   const add = (x: number, y: number): void => {finite(x,"bound x");finite(y,"bound y");minX=Math.min(minX,x);minY=Math.min(minY,y);maxX=Math.max(maxX,x);maxY=Math.max(maxY,y);};
   for(const e of model.entities){
-    if(e.type==="point")add(e.x,e.y);
-    if(e.type==="circle"){const p=pts.get(e.center);add(p.x-e.radius,p.y-e.radius);add(p.x+e.radius,p.y+e.radius);}
-    if(e.type==="label"){const p=pts.get(e.at);add(p.x+(e.offset?.[0]??0),p.y+(e.offset?.[1]??0));}
+    if(e.type==="point")add(e.x as number,e.y as number);
+    if(e.type==="circle"){const p=point(e.center);add(p.x-e.radius,p.y-e.radius);add(p.x+e.radius,p.y+e.radius);}
+    if(e.type==="label"){const p=point(e.at);add(p.x+(e.offset?.[0]??0),p.y+(e.offset?.[1]??0));}
     if(e.type==="dimension"){
-      const a=pts.get(e.from),b=pts.get(e.to),d=distance(a,b),o=e.offset??0,ox=-(b.y-a.y)/d*o,oy=(b.x-a.x)/d*o;
+      const a=point(e.from),b=point(e.to),d=distance(a,b),o=e.offset??0,ox=-(b.y-a.y)/d*o,oy=(b.x-a.x)/d*o;
       add(a.x+ox,a.y+oy);add(b.x+ox,b.y+oy);
     }
   }
