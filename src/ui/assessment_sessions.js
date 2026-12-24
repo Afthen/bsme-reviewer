@@ -3,6 +3,21 @@ import { evaluateAssessmentResponse } from "../core/assessment_validation.js";
 import { toGeneratedMcqSets } from "../mcq/assessment_adapter.js";
 const GENERATED_MCQ_SETS_KEY = "bsme.generatedMcqSets.v1";
 const GENERATED_MCQ_SNAPSHOT_KEY = "bsme.generatedMcqSnapshot.v1";
+function isRecord(value) {
+    return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+function isMcqSetArray(value) {
+    return Array.isArray(value) && value.every(set => {
+        if (!isRecord(set) || typeof set.id !== "string" || typeof set.title !== "string" ||
+            !Array.isArray(set.questions) || set.questions.length === 0)
+            return false;
+        return set.questions.every(question => isRecord(question) &&
+            typeof question.id === "string" &&
+            typeof question.q === "string" &&
+            Array.isArray(question.options) &&
+            question.options.every(option => typeof option === "string"));
+    });
+}
 function readStoredValue(key) {
     try {
         const value = localStorage.getItem(key);
@@ -20,9 +35,9 @@ function createRuntimeSources(dependencies, topics, crossSubjectChance) {
         ...(dependencies.getTopicMastery ? { getTopicMastery: dependencies.getTopicMastery } : {}),
         ...(dependencies.topicManifest ? { topicManifest: dependencies.topicManifest } : {}),
         ...(materialManifest !== undefined ? { materialManifest } : {}),
-        ...(dependencies.options ? { options: { ...dependencies.options, crossSubjectChance } } : {
-            options: { crossSubjectChance }
-        })
+        options: dependencies.options
+            ? { ...dependencies.options, crossSubjectChance }
+            : { crossSubjectChance }
     };
 }
 export function createAssessmentSessionController(dependencies) {
@@ -46,7 +61,9 @@ export function createAssessmentSessionController(dependencies) {
         const view = document.getElementById("view-mcq");
         if (!view || active)
             return;
-        view.querySelector("#btn-generate-assessment-mcqs")?.closest(".mcq-generated-launcher")?.remove();
+        view.querySelector("#btn-generate-assessment-mcqs")
+            ?.closest(".mcq-generated-launcher")
+            ?.remove();
         const wrapper = document.createElement("div");
         wrapper.className = "mcq-generated-launcher";
         const button = document.createElement("button");
@@ -63,8 +80,10 @@ export function createAssessmentSessionController(dependencies) {
     const restoreMcqSession = (staticSets) => {
         const generatedSets = readStoredValue(GENERATED_MCQ_SETS_KEY);
         const snapshot = readStoredValue(GENERATED_MCQ_SNAPSHOT_KEY);
-        if (!Array.isArray(generatedSets) || generatedSets.length === 0 || snapshot === null)
+        if (!isMcqSetArray(generatedSets) || snapshot === null) {
+            clearSession();
             return false;
+        }
         try {
             active = true;
             const restored = dependencies.mcq.restoreMcqStudyActivity(generatedSets, snapshot, () => {
@@ -111,7 +130,7 @@ export function createAssessmentSessionController(dependencies) {
             }
             localStorage.setItem(GENERATED_MCQ_SETS_KEY, JSON.stringify(generatedSets));
             active = true;
-            const onComplete = () => {
+            const onComplete = (_result) => {
                 clearSession();
                 dependencies.mcq.renderMcqSets(staticSets);
                 mountMcqLauncher(staticSets);
@@ -122,8 +141,9 @@ export function createAssessmentSessionController(dependencies) {
                 return;
             }
             const snapshot = dependencies.mcq.getMcqStudySnapshot();
-            if (snapshot !== null)
+            if (snapshot !== null) {
                 localStorage.setItem(GENERATED_MCQ_SNAPSHOT_KEY, JSON.stringify(snapshot));
+            }
         }
         catch (error) {
             console.error("Generated MCQ review could not start:", error);
@@ -138,8 +158,9 @@ export function createAssessmentSessionController(dependencies) {
         if (!active)
             return;
         const snapshot = dependencies.mcq.getMcqStudySnapshot();
-        if (snapshot !== null)
+        if (snapshot !== null) {
             localStorage.setItem(GENERATED_MCQ_SNAPSHOT_KEY, JSON.stringify(snapshot));
+        }
     });
     const generateStructuredProblem = (topics, seed, maxCompositionDepth) => {
         const runtime = createAssessmentRuntime(createRuntimeSources(dependencies, topics, maxCompositionDepth > 1 ? 0.35 : 0));
