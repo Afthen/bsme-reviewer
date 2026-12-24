@@ -2,12 +2,12 @@
   "schemaVersion": 1,
   "counts": {
     "applicationJavaScript": 488,
-    "typescriptFiles": 338,
-    "runtimeTypeScriptImplementations": 275,
+    "typescriptFiles": 340,
+    "runtimeTypeScriptImplementations": 277,
     "typeOnlySourceModules": 0,
     "declarationFiles": 63,
-    "pairedJavaScript": 275,
-    "legacyUnpairedJavaScript": 161,
+    "pairedJavaScript": 277,
+    "legacyUnpairedJavaScript": 159,
     "vendoredJavaScript": 50,
     "generatedManifestOutputs": 2
   },
@@ -178,11 +178,9 @@
     "src/topics/powerplant_design/steam_power_plants/rankine_cycle/relations.js",
     "src/topics/powerplant_design/steam_power_plants/rankine_cycle/schema.js",
     "src/topics/powerplant_design/steam_power_plants/rankine_cycle/system.js",
-    "src/ui/carousel_view.js",
     "src/ui/mcq_view.js",
     "src/ui/problem_view.js",
-    "src/ui/spatial_svg_atlas.js",
-    "src/ui/tooltip_view.js"
+    "src/ui/spatial_svg_atlas.js"
   ],
   "baselineLabel": "PR #879 current strict-TypeScript migration checkpoint"
 }

@@ -91,6 +91,7 @@ const TEST_GROUPS = Object.freeze({
   ],
   ui: [
     "test/run_test.js", "test/sidebar_view_test.js",
+    "test/carousel_tooltip_view_test.js",
     "test/topic_mastery_tree_test.js", "test/architecture_invariants_test.js",
     "test/github_platform_contract_test.js", "test/theme_controller_test.js"
   ],
@@ -117,6 +118,7 @@ const EXACT_TEST_RULES = Object.freeze([
   { paths: ["src/core/topic_system_projection.js"], tests: ["test/topic_system_projection_test.js", "test/topic_system_contract_test.js"] },
   { paths: ["src/core/unit_conversion_activity.js"], tests: ["test/unit_conversion_activity_test.js"] },
   { paths: ["src/core/unit_forms.js", "src/ui/unit_dial_model.js"], tests: ["test/unit_forms_test.js"] },
+  { paths: ["src/ui/carousel_view.js", "src/ui/tooltip_view.js"], tests: ["test/carousel_tooltip_view_test.js"] },
   { paths: ["src/ui/equation_selection_view.js"], tests: ["test/equation_selection_view_test.js"] },
   { paths: ["src/ui/equation_derivation_view.js"], tests: ["test/equation_model_test.js"] },
   { paths: ["src/ui/sidebar_view.js", "app.js", "index.html"], tests: TEST_GROUPS.ui },

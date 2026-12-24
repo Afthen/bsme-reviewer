@@ -324,6 +324,8 @@ describe("CI targeted source-to-test mappings", () => {
     ["src/ui/equation_selection_view.js", "test/equation_selection_view_test.js"],
     ["src/ui/mcq_math_typesetting.js", "test/mcq_math_typesetting_test.js"],
     ["src/ui/mcq_question_media.js", "test/mcq_question_media_test.js"],
+    ["src/ui/carousel_view.js", "test/carousel_tooltip_view_test.js"],
+    ["src/ui/tooltip_view.js", "test/carousel_tooltip_view_test.js"],
     ["src/ui/mcq_setup_view.js", "test/mcq_setup_view_test.js"],
     ["src/ui/mcq_timer.js", "test/mcq_timer_test.js"],
     ["src/ui/study_topic_tags.js", "test/study_topic_tags_test.js"],
