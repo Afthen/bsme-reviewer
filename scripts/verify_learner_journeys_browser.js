@@ -325,6 +325,39 @@ async function runSubmittedMcqTimeoutJourney() {
 
     await page.reload({ waitUntil: "load", timeout: 60000 });
     await waitForApp(page);
+    await page.waitForFunction(() => Boolean(
+      document.querySelector("#mcq-stage #mcq-summary-title") ||
+      document.querySelector("#view-study.study-activity-error") ||
+      document.querySelector("#view-study.study-summary")
+    ), null, { timeout: 10000 }).catch(() => null);
+    const restoreDiagnostics = await page.evaluate(() => {
+      const session = JSON.parse(localStorage.getItem("bsme.studySession.v1") || "null");
+      const snapshot = session?.currentActivityState?.mcq;
+      return {
+        status: session?.status ?? null,
+        deadlineAt: session?.testDeadlineAt ?? null,
+        now: Date.now(),
+        cursor: session?.cursor ?? null,
+        presentedActivityId: session?.presentedActivityId ?? null,
+        currentActivity: session?.queue?.[session?.cursor] ?? null,
+        checkpointActivityId: session?.currentActivityState?.activityId ?? null,
+        checkpoint: snapshot ? {
+          phase: snapshot.phase,
+          mcqMode: snapshot.mcqMode,
+          examSubmitted: snapshot.examSubmitted,
+          answers: snapshot.answers,
+          result: snapshot.result,
+          sessionItems: snapshot.sessionItems
+        } : null,
+        activePanels: [...document.querySelectorAll(".active")].map(element => element.id),
+        studyText: document.getElementById("view-study")?.innerText?.slice(0, 1200) ?? "",
+        mcqText: document.getElementById("view-mcq")?.innerText?.slice(0, 1200) ?? "",
+        activityError: document.querySelector("#view-study.study-activity-error")?.innerText ?? null
+      };
+    });
+    if (!await page.locator("#mcq-stage #mcq-summary-title").isVisible().catch(() => false)) {
+      throw new Error("Submitted MCQ summary was not restored after reload: " + JSON.stringify(restoreDiagnostics));
+    }
     await page.locator("#mcq-stage #mcq-summary-title").waitFor({ state: "visible", timeout: 30000 });
     const restoredCheckpoint = await page.evaluate(() => {
       const session = JSON.parse(localStorage.getItem("bsme.studySession.v1") || "null");
