@@ -393,6 +393,7 @@ export function restoreMcqStudyActivity(sets, snapshot, onComplete = null) {
         }
     }
     document.dispatchEvent(new CustomEvent(MCQ_STUDY_STATE_CHANGED_EVENT));
+    return true;
 }
 export function startMcqStudyActivity(sets, count, onComplete = null) {
     const nextSets = [...sets];
