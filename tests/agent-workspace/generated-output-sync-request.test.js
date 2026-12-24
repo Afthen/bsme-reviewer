@@ -401,9 +401,9 @@ test("generated-output promotion reuses exact-head PR checks before dispatch fal
   assert.match(workflow, /gh workflow run tests\.yml --ref "\$TARGET_BRANCH" -f test_files=/);
   assert.match(workflow, /gh workflow run ui-quality\.yml --ref "\$TARGET_BRANCH"/);
   assert.match(workflow, /gh workflow run browser-performance\.yml --ref "\$TARGET_BRANCH"/);
-  assert.match(workflow, /gh workflow run spatial-visual\.yml --ref "\$TARGET_BRANCH"/);
-  assert.match(workflow, /gh workflow run statement-review-corpus\.yml --ref "\$TARGET_BRANCH"/);
-  assert.match(workflow, /gh run watch "\$\{watch_ids\[\$index\]\}" --exit-status/);
+  assert.match(workflow, /workflows=\(tests\.yml ui-quality\.yml browser-performance\.yml\)/);
+  assert.match(workflow, /timeout 8m gh run watch "\$run_id" --exit-status/);
+  assert.match(workflow, /result=\$\(gh run view "\$run_id" --json headSha,conclusion/);
   assert.match(workflow, /\$PROMOTED_HEAD_SHA\|success/);
 });
 

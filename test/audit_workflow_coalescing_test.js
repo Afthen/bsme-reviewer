@@ -383,16 +383,17 @@ test("statement-corpus requirement waits for its exact-head review run", () => {
 });
 
 
-test("generated-output promotion uses the canonical verification plan and waits for applicable checks", () => {
-  assert.match(syncGeneratedWorkflow, /ci_verification_plan\.mjs/);
-  assert.match(syncGeneratedWorkflow, /required_workflows_json/);
-  assert.match(syncGeneratedWorkflow, /test_files/);
-  for (const workflow of ["spatial-visual.yml", "statement-review-corpus.yml"]) {
-    assert.ok(syncGeneratedWorkflow.includes(workflow), "generated-output promotion omits " + workflow);
-  }
-  assert.match(syncGeneratedWorkflow, /gh run watch/);
-  assert.match(syncGeneratedWorkflow, /git ls-remote origin/);
-  assert.match(syncGeneratedWorkflow, /gh pr view/);
+test("generated-output promotion selects draft and ready verification tiers and validates exact-head outcomes", () => {
+  assert.match(syncGeneratedWorkflow, /pr_is_draft/);
+  assert.match(syncGeneratedWorkflow, /workflows=\(tests\.yml\)/);
+  assert.match(syncGeneratedWorkflow, /workflows=\(tests\.yml ui-quality\.yml browser-performance\.yml\)/);
+  assert.match(syncGeneratedWorkflow, /PROMOTED_HEAD_SHA/);
+  assert.match(syncGeneratedWorkflow, /\.headSha == \$sha/);
+  assert.match(syncGeneratedWorkflow, /\.event == "pull_request"/);
+  assert.match(syncGeneratedWorkflow, /conclusion == "action_required"/);
+  assert.match(syncGeneratedWorkflow, /workflow_dispatch/);
+  assert.match(syncGeneratedWorkflow, /timeout 8m gh run watch "\$run_id" --exit-status/);
+  assert.match(syncGeneratedWorkflow, /\$PROMOTED_HEAD_SHA\|success/);
 });
 
 
