@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
   "counts": {
-    "applicationJavaScript": 488,
-    "typescriptFiles": 326,
-    "runtimeTypeScriptImplementations": 262,
+    "applicationJavaScript": 487,
+    "typescriptFiles": 327,
+    "runtimeTypeScriptImplementations": 263,
     "typeOnlySourceModules": 0,
     "declarationFiles": 64,
-    "pairedJavaScript": 262,
-    "legacyUnpairedJavaScript": 173,
+    "pairedJavaScript": 263,
+    "legacyUnpairedJavaScript": 172,
     "vendoredJavaScript": 50,
     "generatedManifestOutputs": 2
   },
@@ -24,7 +24,6 @@
   "legacyUnpairedSources": [
     "src/core/spatial_composition.js",
     "src/core/spatial_layout.js",
-    "src/core/spatial_model.js",
     "src/mcq/control_engineering/spatial_diagram.js",
     "src/spatial_extensions/open_belt_drive.js",
     "src/topics/machine_design/couplings/common/system_base.js",
