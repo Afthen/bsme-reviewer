@@ -200,18 +200,31 @@ test("interrupted launcher Test restores its pooled questions and total-timer st
   assert.ok(root.children.length > 0);
 });
 
-test("restoration rejects malformed persisted answers before changing the session", t => {
+test("restoration rejects malformed persisted state without mutating the active session", t => {
   installEnvironment(t);
   const banks = [makeBank("bank-a", 1)];
   assert.equal(startMcqStudyActivity(banks, 1, () => {}), true);
   const saved = getMcqStudySnapshot();
   assert.ok(saved);
-  const malformed = { ...saved, answers: { 0: 7 } };
-  cancelMcqStudyActivity();
-  assert.throws(
-    () => restoreMcqStudyActivity(banks, malformed, () => {}),
-    /Unsupported saved MCQ Study activity/
-  );
+  const malformedSnapshots = [
+    { ...saved, answers: { 0: 7 } },
+    { ...saved, currentIndex: saved.sessionItems.length },
+    { ...saved, timedOutItems: [saved.sessionItems.length] }
+  ];
+
+  for (const malformed of malformedSnapshots) {
+    assert.throws(
+      () => restoreMcqStudyActivity(banks, malformed, () => {}),
+      /Unsupported saved MCQ Study activity/
+    );
+  }
+
+  const after = getMcqStudySnapshot();
+  assert.ok(after);
+  assert.equal(after.phase, saved.phase);
+  assert.equal(after.currentIndex, saved.currentIndex);
+  assert.deepEqual(after.answers, saved.answers);
+  assert.deepEqual(after.sessionItems, saved.sessionItems);
 });
 
 test("Test total-timer expiry submits once and transitions to the existing graded summary", t => {
