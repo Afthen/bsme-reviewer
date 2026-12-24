@@ -3,7 +3,7 @@
  */
 import { casToTex } from "../cas/latex.js";
 import type { VariableDatabase, VariableMetadata } from "../cas/algebra.js";
-import { openCarouselForVariable } from "./carousel_view.js";
+import { openCarouselForVariable, type CarouselRelation } from "./carousel_view.js";
 
 interface TooltipSystem {
   readonly _u?: Readonly<Record<string, string | undefined>>;
@@ -11,15 +11,10 @@ interface TooltipSystem {
   readonly sys?: string | null;
 }
 
-interface TooltipRelation {
-  readonly id?: string;
+type TooltipRelation = CarouselRelation & {
   readonly eqId?: string;
   readonly targetVar?: string;
-  readonly nodes?: readonly string[];
-  readonly canonicalTex?: string;
-  readonly baseFormula?: string;
-}
-
+};
 interface TooltipProblem {
   readonly solution?: readonly TooltipRelation[];
   readonly system?: TooltipSystem;

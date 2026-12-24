@@ -11,12 +11,12 @@ interface CarouselVariant {
   readonly canonicalTex?: string;
 }
 
-interface CarouselRelation {
-  readonly id: string;
+export interface CarouselRelation {
+  readonly id?: string;
   readonly name?: string;
   readonly nodes?: readonly string[];
   readonly solvable?: readonly string[];
-  readonly baseFormula: string;
+  readonly baseFormula?: string;
   readonly canonicalTex?: string;
   readonly variants?: Readonly<Record<string, CarouselVariant | undefined>>;
 }
@@ -43,8 +43,9 @@ export function openCarouselForVariable(
 
   const carouselModal = document.getElementById("view-carousel");
   if (!carouselModal) return;
+  const modal: HTMLElement = carouselModal;
 
-  carouselModal.classList.add("active");
+  modal.classList.add("active");
 
   let currentRelIdx = 0;
   if (initialRelId) {
@@ -66,7 +67,7 @@ export function openCarouselForVariable(
   const backBtn = document.getElementById("btn-back-to-problem");
 
   function closeModal(): void {
-    carouselModal.classList.remove("active");
+    modal.classList.remove("active");
     if (activeKeyDownHandler) {
       document.removeEventListener("keydown", activeKeyDownHandler);
       activeKeyDownHandler = null;
@@ -84,7 +85,7 @@ export function openCarouselForVariable(
   };
   document.addEventListener("keydown", activeKeyDownHandler);
 
-  carouselModal.onclick = (event: MouseEvent): void => {
+  modal.onclick = (event: MouseEvent): void => {
     if (event.target === carouselModal) closeModal();
   };
 
@@ -110,7 +111,7 @@ export function openCarouselForVariable(
     if (notesEl) notesEl.textContent = relation.name || "";
 
     const activeVariant = system.sys ? relation.variants?.[system.sys] ?? null : null;
-    const baseFormula = activeVariant?.baseFormula || relation.baseFormula;
+    const baseFormula = activeVariant?.baseFormula || relation.baseFormula || "";
 
     if (!isolatedTarget) {
       const canonicalTex = activeVariant?.canonicalTex || relation.canonicalTex || casToTex(baseFormula, varsDb);
@@ -144,7 +145,7 @@ export function openCarouselForVariable(
       ).join("");
     }
 
-    window.renderMathInElement?.(carouselModal, {
+    window.renderMathInElement?.(modal, {
       delimiters: [
         { left: "$$", right: "$$", display: true },
         { left: "$", right: "$", display: false }
