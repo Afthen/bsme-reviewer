@@ -20,7 +20,7 @@ import { prepareStudyProblemActivity, updateStudyProblemContinueButton, renderCu
 import { launchStudySession } from "./src/core/study_session_launcher.js";
 import { completeStudyActivityLifecycle, finishStudySessionEarly, expireStudyTestSession } from "./src/core/study_session_completion.js";
 import { SELECTED_TOPICS_KEY, SELECTED_MCQS_KEY, loadSelectedTopicIds, loadSelectedMcqIds, normalizeCurriculumSelection } from "./src/core/selection_storage.js";
-import { getStudyProblemSessionStorageKeys, listStudyProblemSessionStorageKeys } from "./src/core/study_problem_session_storage.js";
+import { getStudyProblemSessionStorageKey, getStudyProblemSessionStorageKeys, listStudyProblemSessionStorageKeys } from "./src/core/study_problem_session_storage.js";
 import {
   loadMastery, configureMasteryModel, configureMasteryPool,
   buildEquationMaterialProjection, getDecayedMastery, getMasteryDetails,
@@ -29,7 +29,7 @@ import {
 import { renderProblemView, PROBLEM_SESSION_CHANGED_EVENT } from "./src/ui/problem_view.js";
 import { renderStructuredAssessmentView } from "./src/ui/structured_assessment_view.js";
 import {
-  saveProblemSession, restoreProblemSession, clearProblemSession
+  saveProblemSession, restoreProblemSession, clearProblemSession, STUDY_PROBLEM_SESSION_STORAGE_KEY
 } from "./src/core/problem_session.js";
 import {
   renderMcqSets, startMcqStudyActivity, startMcqExamActivity, cancelMcqStudyActivity,
@@ -571,7 +571,7 @@ async function renderCurrentStudyActivityUnsafe() {
         getCurrentStudyActivity(studyState)?.activityId === activityId
       ),
       loadTopics,
-      getStorageKey: studyProblemSessionStorageKey,
+      getStorageKey: getStudyProblemSessionStorageKey,
       restoreProblemSession: (topic, topicId, storageKey) =>
         restoreProblemSession([topic], [topicId], undefined, storageKey),
       restoreLegacyProblemSession: (topic, topicId) =>
@@ -800,7 +800,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     } else if (appMode === "study" && studyCurrentActivity &&
         ["problem", "equation-selection"].includes(studyCurrentActivity.type) && currentTopic && currentProblem) {
       event.detail.persisted = saveProblemSession(
-        currentTopic.id, currentProblem, undefined, studyProblemSessionStorageKey(studyCurrentActivity)
+        currentTopic.id, currentProblem, undefined, getStudyProblemSessionStorageKey(studyCurrentActivity)
       );
       const checkpoint = checkpointStudyCommand({
         activityId: studyCurrentActivity.activityId,

@@ -5,6 +5,17 @@ type StudyProblemActivity = Pick<StudyQueueItem, "activityId" | "bundleId">;
 type StorageKeyReader = Pick<Storage, "length" | "key">;
 
 /**
+ * Returns the storage key for one queued problem activity.
+ * Linked choose/apply activities share the scenario bundle's checkpoint.
+ */
+export function getStudyProblemSessionStorageKey(activity: StudyProblemActivity): string {
+  const identity = activity.bundleId || activity.activityId;
+  return identity
+    ? `${STUDY_PROBLEM_SESSION_STORAGE_KEY}:${identity}`
+    : STUDY_PROBLEM_SESSION_STORAGE_KEY;
+}
+
+/**
  * Returns the distinct problem-session keys owned by a study queue.
  */
 export function getStudyProblemSessionStorageKeys(
@@ -12,9 +23,7 @@ export function getStudyProblemSessionStorageKeys(
 ): string[] {
   const keys = new Set<string>([STUDY_PROBLEM_SESSION_STORAGE_KEY]);
   for (const activity of queue ?? []) {
-    if (!activity) continue;
-    const identity = activity.bundleId || activity.activityId;
-    if (identity) keys.add(`${STUDY_PROBLEM_SESSION_STORAGE_KEY}:${identity}`);
+    if (activity) keys.add(getStudyProblemSessionStorageKey(activity));
   }
   return [...keys];
 }

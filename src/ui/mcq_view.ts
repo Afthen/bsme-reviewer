@@ -76,12 +76,13 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 function isMcqQuestionProjection(value: unknown): value is McqQuestionProjection {
-  if (!isRecord(value) || typeof value.setId !== "string" ||
-      typeof value.questionId !== "string" || typeof value.sourceFingerprint !== "string" ||
-      !Array.isArray(value.displayedOptionIndices)) return false;
+  if (!isRecord(value) || typeof value.setId !== "string" || !value.setId.trim() ||
+      typeof value.questionId !== "string" || !value.questionId.trim() ||
+      typeof value.sourceFingerprint !== "string" || !value.sourceFingerprint.trim() ||
+      !Array.isArray(value.displayedOptionIndices) || value.displayedOptionIndices.length === 0) return false;
   return value.displayedOptionIndices.every(index =>
     typeof index === "number" && Number.isSafeInteger(index) && index >= 0
-  );
+  ) && new Set(value.displayedOptionIndices).size === value.displayedOptionIndices.length;
 }
 
 function isOptionalPositiveInteger(value: unknown): value is number | null {
@@ -90,7 +91,10 @@ function isOptionalPositiveInteger(value: unknown): value is number | null {
   );
 }
 
-function isMcqStudySnapshot(value: unknown): value is McqStudySnapshot {
+export function validateMcqStudySnapshot(
+  value: unknown,
+  restoredSessionItems: readonly McqSessionItem[] | null = null
+): value is McqStudySnapshot {
   if (!isRecord(value)) return false;
   const sessionItems = value.sessionItems;
   const answers = value.answers;
@@ -117,20 +121,29 @@ function isMcqStudySnapshot(value: unknown): value is McqStudySnapshot {
       !isRecord(answers) || !Array.isArray(timedOutItems)) return false;
 
   const sessionLength = sessionItems.length;
-  if (value.currentIndex >= sessionLength) return false;
+  if (value.currentIndex >= sessionLength ||
+      (restoredSessionItems !== null && restoredSessionItems.length !== sessionLength)) return false;
   const answersValid = Object.entries(answers).every(([key, answer]) => {
     const index = Number(key);
-    return key.length > 0 && Number.isSafeInteger(index) && index >= 0 &&
-      index < sessionLength && typeof answer === "string";
+    const answerIndex = typeof answer === "string" ? LETTERS.indexOf(answer) : -1;
+    if (key.length === 0 || String(index) !== key || !Number.isSafeInteger(index) ||
+        index < 0 || index >= sessionLength || answerIndex < 0) return false;
+    if (restoredSessionItems === null) return true;
+    const item = restoredSessionItems[index];
+    return Array.isArray(item?.options) && answerIndex < item.options.length;
   });
   const timedOutValid = timedOutItems.every(index =>
     typeof index === "number" && Number.isSafeInteger(index) && index >= 0 && index < sessionLength
+  ) && new Set(timedOutItems).size === timedOutItems.length;
+  const resultValid = result === null || (
+    isRecord(result) &&
+    typeof result.correct === "number" && Number.isSafeInteger(result.correct) && result.correct >= 0 &&
+    typeof result.total === "number" && Number.isSafeInteger(result.total) && result.total === sessionLength &&
+    typeof result.answered === "number" && Number.isSafeInteger(result.answered) && result.answered >= 0 &&
+    typeof result.unanswered === "number" && Number.isSafeInteger(result.unanswered) && result.unanswered >= 0 &&
+    result.correct <= result.answered &&
+    result.answered + result.unanswered === sessionLength
   );
-  const resultValid = result === null || (isRecord(result) &&
-    ["correct", "total", "answered", "unanswered"].every(key => {
-      const count = result[key];
-      return typeof count === "number" && Number.isSafeInteger(count) && count >= 0;
-    }));
   return answersValid && timedOutValid && resultValid;
 }
 
@@ -411,7 +424,7 @@ export function restoreMcqStudyActivity(
   snapshot: unknown,
   onComplete: ((result: McqStudyCompletionResult) => void) | null = null
 ): boolean {
-  if (!isMcqStudySnapshot(snapshot)) {
+  if (!validateMcqStudySnapshot(snapshot)) {
     throw new TypeError("Unsupported saved MCQ Study activity.");
   }
 
@@ -433,9 +446,14 @@ export function restoreMcqStudyActivity(
     };
   });
 
+  const restoredSessionItems = restoreSessionItems(packed, snapshot.sessionItems);
+  if (!validateMcqStudySnapshot(snapshot, restoredSessionItems)) {
+    throw new TypeError("Saved MCQ answers do not match the restored question choice lists.");
+  }
+
   activeSets = [...sets];
   mcqMode = snapshot.mcqMode;
-  sessionItems = restoreSessionItems(packed, snapshot.sessionItems);
+  sessionItems = restoredSessionItems;
   studyBatchSize = Math.max(1, Math.min(snapshot.studyBatchSize, sessionItems.length));
   studyLauncherBatchSize = mcqMode === "study" && snapshot.studyLauncherBatchSize !== null
     ? Math.min(snapshot.studyLauncherBatchSize, getTotalAvailableQuestions())
