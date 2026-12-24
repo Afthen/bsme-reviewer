@@ -67,6 +67,16 @@ test("failed generated MCQ restoration clears persisted state and releases the l
   assert.equal(values.has(GENERATED_MCQ_SNAPSHOT_KEY), false);
 });
 
+test("empty persisted generated banks are discarded before restoration", t => {
+  const { controller, values, getRestoreCalls } = installEnvironment(t, true);
+  values.set(GENERATED_MCQ_SETS_KEY, JSON.stringify([]));
+  assert.equal(controller.restoreMcqSession([]), false);
+  assert.equal(getRestoreCalls(), 0);
+  assert.equal(controller.isActive(), false);
+  assert.equal(values.has(GENERATED_MCQ_SETS_KEY), false);
+  assert.equal(values.has(GENERATED_MCQ_SNAPSHOT_KEY), false);
+});
+
 test("malformed persisted generated banks are discarded before restoration", t => {
   const { controller, values, getRestoreCalls } = installEnvironment(t, true);
   values.set(GENERATED_MCQ_SETS_KEY, JSON.stringify([{

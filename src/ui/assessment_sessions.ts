@@ -62,7 +62,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 function isMcqSetArray(value: unknown): value is McqSet[] {
-  return Array.isArray(value) && value.every((set: unknown) => {
+  return Array.isArray(value) && value.length > 0 && value.every((set: unknown) => {
     if (!isRecord(set) || typeof set.id !== "string" || typeof set.title !== "string" ||
         !Array.isArray(set.questions) || set.questions.length === 0) {
       return false;
