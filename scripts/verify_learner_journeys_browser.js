@@ -1172,7 +1172,37 @@ async function runCorrectProblemGradingJourney() {
     seed: 32019
   }, async ({ page }) => {
     await chooseActivity(page, "problem");
-    await page.locator("#view-problem #p-title").waitFor({ state: "visible", timeout: 60000 });
+    const renderOutcome = await page.waitForFunction(() => {
+      const title = document.querySelector("#view-problem #p-title");
+      if (title?.offsetParent) return { kind: "problem" };
+      const error = document.querySelector("#view-study.study-activity-error");
+      if (error?.offsetParent) return { kind: "error", message: error.innerText };
+      return false;
+    }, null, { timeout: 15000 }).then(handle => handle.jsonValue()).catch(() => null);
+    if (renderOutcome?.kind === "error") {
+      throw new Error("Study problem preparation failed: " + renderOutcome.message);
+    }
+    if (!renderOutcome) {
+      const diagnostics = await page.evaluate(() => {
+        const session = JSON.parse(localStorage.getItem("bsme.studySession.v1") || "null");
+        const current = session?.queue?.[session?.cursor] ?? null;
+        return {
+          studyClass: document.getElementById("view-study")?.className ?? null,
+          problemClass: document.getElementById("view-problem")?.className ?? null,
+          visiblePanels: [...document.querySelectorAll(".view")].filter(node => !node.hidden).map(node => node.id),
+          session: session ? {
+            status: session.status,
+            cursor: session.cursor,
+            queueLength: session.queue?.length ?? null,
+            current,
+            preparationFailures: session.preparationFailures ?? null,
+            currentActivityState: session.currentActivityState ?? null
+          } : null
+        };
+      });
+      throw new Error("Study problem view did not render: " + JSON.stringify(diagnostics));
+    }
+    await page.locator("#view-problem #p-title").waitFor({ state: "visible", timeout: 1000 });
     await page.locator("#p-solution-flow .structured-assessment-form").waitFor({ state: "visible", timeout: 30000 });
     const setup = await fillStructuredShaftResponse(page);
     await page.locator("#p-solution-flow .structured-assessment-submit").click();
