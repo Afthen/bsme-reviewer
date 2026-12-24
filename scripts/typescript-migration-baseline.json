@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
   "counts": {
-    "applicationJavaScript": 487,
-    "typescriptFiles": 304,
-    "runtimeTypeScriptImplementations": 240,
+    "applicationJavaScript": 486,
+    "typescriptFiles": 305,
+    "runtimeTypeScriptImplementations": 241,
     "typeOnlySourceModules": 0,
     "declarationFiles": 64,
-    "pairedJavaScript": 240,
-    "legacyUnpairedJavaScript": 195,
+    "pairedJavaScript": 241,
+    "legacyUnpairedJavaScript": 194,
     "vendoredJavaScript": 50,
     "generatedManifestOutputs": 2
   },
@@ -140,7 +140,6 @@
     "src/topics/machine_design/threaded_members/power_screws/square_thread_design/relations.js",
     "src/topics/machine_design/threaded_members/power_screws/square_thread_design/schema.js",
     "src/topics/machine_design/threaded_members/power_screws/square_thread_design/system.js",
-    "src/topics/powerplant_design/common/energy_rate_balance.js",
     "src/topics/powerplant_design/common/plant_economics_relations.js",
     "src/topics/powerplant_design/fuel_and_combustion/combustion/index.js",
     "src/topics/powerplant_design/fuel_and_combustion/combustion/relations.js",
