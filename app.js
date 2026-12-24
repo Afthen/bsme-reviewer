@@ -786,6 +786,19 @@ document.addEventListener("DOMContentLoaded", async () => {
     onStudySelected: applyAppMode,
     onCurriculumSelected: () => { void openCurriculumExplorer(); }
   });
+  document.querySelector('[data-sidebar-nav="mcq"]')?.addEventListener("click", event => {
+    event.preventDefault();
+    if (studyState?.status === "active") {
+      setSidebarNavSelection("study");
+      return;
+    }
+    setSidebarNavSelection("mcq");
+    setActivePanel("view-mcq");
+    if (document.getElementById("sidebar-drawer")?.classList.contains("open")) {
+      document.getElementById("btn-close-sidebar")?.click();
+    }
+    void refreshMcqMode();
+  });
   document.addEventListener("bsme:sidebar-opened", () => {
     ensureEquationManifest().catch(error => {
       console.error("Could not load equation mastery inventory:", error);

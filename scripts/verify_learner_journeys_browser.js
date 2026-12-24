@@ -1646,7 +1646,8 @@ async function runGeneratedMcqJourney() {
     seed: 32018
   }, async ({ page }) => {
     await waitForApp(page);
-    await chooseActivity(page, "mcq");
+    await page.locator('[data-sidebar-nav="mcq"]').click();
+    await page.locator("#view-mcq").waitFor({ state: "visible", timeout: 30000 });
     const generate = page.locator("#btn-generate-assessment-mcqs");
     await generate.waitFor({ state: "visible", timeout: 30000 });
     await generate.click();
