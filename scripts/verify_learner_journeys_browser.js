@@ -748,7 +748,7 @@ async function runStructuredDecisionSubmissionJourney() {
     await page.locator("#view-problem .solution-section").waitFor({ state: "visible", timeout: 60000 });
     await mount();
     assert.equal(await page.locator("#assessment-length").inputValue(), "2");
-    assert.equal(await unit.inputValue(), "kg");
+    assert.equal(await unit.inputValue(), "m", "restore the unit from the latest persisted attempt, not an earlier invalid attempt");
     assert.equal(await choice.inputValue(), "axial");
     const restored = await latest();
     assert.equal(restored.evaluation.status, "invalid");
