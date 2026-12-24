@@ -21,6 +21,7 @@ import { casToTex } from "../src/cas/latex.js";
 import { runTopicMixTests } from "./topic_mix_test.js";
 import "./spatial_geometry_test.js";
 import "./spatial_extension_proof_test.js";
+import "./spatial_composition_test.js";
 import "./mesl_algebra_knowledge_test.js";
 import "./mesl_trigonometry_knowledge_test.js";
 import "./mesl_geometry_knowledge_test.js";
