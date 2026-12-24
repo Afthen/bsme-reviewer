@@ -20,6 +20,20 @@ function fail(message) {
   throw new Error(message);
 }
 
+function isValidRequestNonce(value) {
+  if (typeof value !== "string" || value.length < 1 || value.length > 128) return false;
+  for (let index = 0; index < value.length; index += 1) {
+    const code = value.charCodeAt(index);
+    const allowed =
+      (code >= 48 && code <= 57) ||
+      (code >= 65 && code <= 90) ||
+      (code >= 97 && code <= 122) ||
+      code === 45 || code === 46 || code === 95;
+    if (!allowed) return false;
+  }
+  return true;
+}
+
 function normalizeRepoPath(value, label) {
   if (typeof value !== "string" || value.length === 0) fail(label + " must be a non-empty relative path.");
   if (value.includes("\\") || value.startsWith("/") || /^[A-Za-z]:/.test(value)) fail(label + " must use a repository-relative POSIX path.");
@@ -109,8 +123,11 @@ function parseGeneratedOutputRequest(body, trustedTasks) {
     fail("Do not supply outputPaths when sourcePaths are present; outputs are derived from TypeScript sources.");
   }
 
-  const allowedKeys = new Set(["targetBranch", "expectedHeadSha", "profile", "sourcePaths"]);
+  const allowedKeys = new Set(["targetBranch", "expectedHeadSha", "profile", "sourcePaths", "requestNonce"]);
   for (const key of Object.keys(request)) if (!allowedKeys.has(key)) fail("Unsupported generated-output request field: " + key);
+  if (Object.hasOwn(request, "requestNonce") && !isValidRequestNonce(request.requestNonce)) {
+    fail("requestNonce must contain 1-128 ASCII letters, digits, dots, underscores, or hyphens.");
+  }
   if (typeof request.targetBranch !== "string" || !TARGET_BRANCH_PATTERN.test(request.targetBranch)) {
     fail("targetBranch must use the feat/*, fix/*, migration/*, or test/* branch convention.");
   }
@@ -146,13 +163,22 @@ function parseGeneratedOutputRequest(body, trustedTasks) {
     outputPaths = task.outputPaths.map((value, index) => normalizeRepoPath(value, "trusted outputPaths[" + index + "]"));
     if (outputPaths.length === 0) fail("The selected trusted profile has no generated output paths.");
   }
+  const requestIdentity = JSON.stringify({
+    targetBranch: request.targetBranch,
+    expectedHeadSha: request.expectedHeadSha,
+    profile,
+    sourcePaths: [...sourcePaths].sort(),
+    requestNonce: request.requestNonce ?? null
+  });
+  const requestId = crypto.createHash("sha256").update(requestIdentity).digest("hex");
   return {
     targetBranch: request.targetBranch,
     expectedHeadSha: request.expectedHeadSha,
     profile,
     sourcePaths,
     outputPaths,
-    sourceDerived
+    sourceDerived,
+    requestId
   };
 }
 

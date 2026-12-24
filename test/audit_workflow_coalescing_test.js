@@ -398,6 +398,12 @@ test("generated-output promotion consumes the canonical verification plan and wa
   assert.ok(syncGeneratedWorkflow.includes('$PROMOTED_HEAD_SHA|success'));
   assert.ok(syncGeneratedWorkflow.includes('conclusion == "action_required"'));
   assert.ok(syncGeneratedWorkflow.includes('workflow_dispatch'));
+  assert.ok(syncGeneratedWorkflow.includes("issues: write"));
+  assert.ok(syncGeneratedWorkflow.includes("types: [created]"));
+  assert.ok(!syncGeneratedWorkflow.includes("types: [created, edited]"));
+  assert.ok(syncGeneratedWorkflow.includes("generated-output-sync:receipts:v1:start"));
+  assert.ok(syncGeneratedWorkflow.includes("steps.preflight.outputs.execute"));
+  assert.ok(syncGeneratedWorkflow.indexOf("Claim request and reject stale expected head") < syncGeneratedWorkflow.indexOf("Set up Node.js"));
 });
 
 

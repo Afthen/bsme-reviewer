@@ -165,6 +165,39 @@ test("request parser rejects unknown fields, malformed SHAs, and untrusted outpu
   assert.throws(() => validator.parseGeneratedOutputRequest(body({ ...base, arbitrary: true }), tasks), /Unsupported/);
 });
 
+
+test("request identity is stable for equivalent payloads and unique for explicit retries", () => {
+  const base = {
+    targetBranch: "migration/hvac-family",
+    expectedHeadSha: "e".repeat(40),
+    profile: "typescript-focused",
+    sourcePaths: ["src/topics/hvac/dryers/system.ts", "src/topics/hvac/cooling_tower/index.ts"]
+  };
+  const first = validator.parseGeneratedOutputRequest(body(base), tasks);
+  const reordered = validator.parseGeneratedOutputRequest(body({
+    ...base,
+    sourcePaths: [...base.sourcePaths].reverse()
+  }), tasks);
+  const retry = validator.parseGeneratedOutputRequest(body({
+    ...base,
+    requestNonce: "retry-2"
+  }), tasks);
+  assert.equal(first.requestId, reordered.requestId);
+  assert.notEqual(first.requestId, retry.requestId);
+  assert.equal(first.requestId.length, 64);
+});
+
+test("request identity nonce accepts only bounded ASCII token characters", () => {
+  const base = {
+    targetBranch: "migration/hvac-family",
+    expectedHeadSha: "e".repeat(40),
+    profile: "typescript-focused",
+    sourcePaths: ["src/topics/hvac/dryers/system.ts"]
+  };
+  assert.throws(() => validator.parseGeneratedOutputRequest(body({ ...base, requestNonce: "retry 2" }), tasks), /requestNonce/);
+  assert.throws(() => validator.parseGeneratedOutputRequest(body({ ...base, requestNonce: "x".repeat(129) }), tasks), /requestNonce/);
+});
+
 test("core proportionality templates belong to the trusted emitting project", () => {
   const config = JSON.parse(fs.readFileSync(path.join(process.cwd(), "tsconfig.physical-domain.json"), "utf8"));
   assert.ok(config.include.includes("src/core/proportionality.ts"));
@@ -392,7 +425,14 @@ test("generated-output promotion reuses exact-head canonical workflow checks bef
   assert.ok(workflow.includes("ci_verification_plan.mjs"));
   assert.ok(workflow.includes("requiredWorkflows"));
   assert.ok(workflow.includes("git diff --name-only -z"));
-  assert.ok(workflow.includes('types: [created, edited]'));
+  assert.ok(workflow.includes('types: [created]'));
+  assert.ok(!workflow.includes('types: [created, edited]'));
+  assert.ok(workflow.includes('issues: write'));
+  assert.ok(workflow.includes('generated-output-sync:receipts:v1:start'));
+  assert.ok(workflow.includes('steps.preflight.outputs.execute'));
+  assert.ok(workflow.indexOf('Claim request and reject stale expected head') < workflow.indexOf('Set up Node.js'));
+  assert.ok(workflow.indexOf('git rev-parse', workflow.indexOf('Claim request and reject stale expected head')) < workflow.indexOf('npm ci --ignore-scripts'));
+  assert.ok(workflow.includes('failureStage'));
   assert.ok(workflow.includes('PROMOTED_HEAD_SHA:'));
   assert.ok(workflow.includes('gh run view "$run_id" --json headSha,conclusion'));
   for (const filename of ["tests.yml", "ui-quality.yml", "browser-performance.yml", "spatial-visual.yml", "statement-review-corpus.yml"]) {
