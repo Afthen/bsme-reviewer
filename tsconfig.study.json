@@ -64,6 +64,8 @@
     "src/core/spatial_process_view.ts",
     "tests/types/spatial-process-view.contract.ts",
     "src/core/spatial_model.ts",
-    "src/core/spatial_layout.ts"
+    "src/core/spatial_layout.ts",
+    "src/spatial_extensions/open_belt_drive.ts",
+    "tests/types/open-belt-drive.contract.ts"
   ]
 }

@@ -2,12 +2,12 @@
   "schemaVersion": 1,
   "counts": {
     "applicationJavaScript": 487,
-    "typescriptFiles": 329,
-    "runtimeTypeScriptImplementations": 265,
+    "typescriptFiles": 330,
+    "runtimeTypeScriptImplementations": 266,
     "typeOnlySourceModules": 0,
     "declarationFiles": 64,
-    "pairedJavaScript": 265,
-    "legacyUnpairedJavaScript": 170,
+    "pairedJavaScript": 266,
+    "legacyUnpairedJavaScript": 169,
     "vendoredJavaScript": 50,
     "generatedManifestOutputs": 2
   },
@@ -23,7 +23,6 @@
   },
   "legacyUnpairedSources": [
     "src/core/spatial_composition.js",
-    "src/spatial_extensions/open_belt_drive.js",
     "src/topics/machine_design/couplings/common/system_base.js",
     "src/topics/machine_design/couplings/flexible/bushed_pin_coupling/index.js",
     "src/topics/machine_design/couplings/flexible/bushed_pin_coupling/relations.js",

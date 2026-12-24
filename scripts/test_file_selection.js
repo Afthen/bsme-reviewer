@@ -133,6 +133,7 @@ const EXACT_TEST_RULES = Object.freeze([
 
 const PREFIX_TEST_RULES = Object.freeze([
   { prefix: "src/core/spatial_", tests: TEST_GROUPS.spatial },
+  { prefix: "src/spatial_extensions/", tests: ["test/spatial_extension_proof_test.js", "test/spatial_layout_test.js", "test/spatial_composition_test.js", "test/spatial_svg_renderer_test.js"] },
   { prefix: "src/ui/spatial_", tests: TEST_GROUPS.spatial },
   { prefix: "src/topics/machine_design/shafting/", tests: TEST_GROUPS.shafting },
   { prefix: "src/topics/machine_design/common/", tests: TEST_GROUPS.machineDesign },

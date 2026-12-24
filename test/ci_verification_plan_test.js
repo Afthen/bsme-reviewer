@@ -37,6 +37,14 @@ test("spatial source changes select spatial invariants and require rendered visu
   assert.equal(plan.requirements.statementCorpus, false);
 });
 
+test("domain-owned spatial extensions select their proof and require rendered spatial verification", () => {
+  const plan = createCiVerificationPlan(["src/spatial_extensions/open_belt_drive.ts"]);
+  assert.ok(plan.testFiles.includes("test/spatial_extension_proof_test.js"));
+  assert.ok(plan.testFiles.includes("test/spatial_composition_test.js"));
+  assert.ok(plan.testFiles.includes("test/spatial_svg_renderer_test.js"));
+  assert.ok(plan.requiredWorkflows.includes("Spatial Diagram Visual Verification"));
+});
+
 test("topic schema changes require topic, statement, and browser validation", () => {
   const plan = createCiVerificationPlan(["src/topics/hvac/air_properties/schema.ts"]);
   assert.ok(plan.testFiles.includes("test/topic_system_contract_test.js"));
