@@ -1,17 +1,6 @@
 import { createPhysicalPreservationStrategy } from "./spatial_layout.js";
 import { createDeclaredComponentView } from "./spatial_component_view.js";
-
-export interface SpatialComponentViewOptions {
-  readonly id: string;
-  readonly title: string;
-  readonly description: string;
-  readonly caption?: string;
-  readonly representationId?: string;
-  readonly semanticClass?: string;
-  readonly validationId?: string;
-  readonly yDirection?: "up" | "down";
-  readonly composition: Readonly<Record<string, unknown>>;
-}
+import type { SpatialComponentViewOptions } from "./spatial_component_view.js";
 
 export function createPhysicalSpatialView(
   options: Partial<SpatialComponentViewOptions> = {}
