@@ -320,6 +320,71 @@ test("generated problem adapter rejects invalid or forward solution dependencies
   assert.equal(adaptGeneratedProblemToAssessment(problem, generatedContext()), null);
 });
 
+test("generated problem adapter maps dependencies by original solver step index after filtering", () => {
+  const problem = generatedProblem({
+    solution: [
+      {
+        id: "step:flow",
+        stepIdx: 2,
+        eqId: "flow-law",
+        masteryId: "flow-law",
+        targetVar: "flow",
+        inputVars: ["head"],
+        principle: "Determine the flow quantity.",
+        application: "Apply the flow relation.",
+        expectedVal: 0.02,
+        parentIndices: []
+      },
+      {
+        id: "step:power",
+        stepIdx: 5,
+        eqId: "pump-power",
+        masteryId: "pump-power",
+        targetVar: "power",
+        inputVars: ["flow"],
+        principle: "Determine the power quantity.",
+        application: "Apply the power relation.",
+        expectedVal: 1200,
+        parentIndices: [2]
+      }
+    ],
+    equations: [{ id: "flow-law" }, { id: "pump-power" }],
+    solverRelations: [{ id: "flow-law" }, { id: "pump-power" }],
+    system: {
+      power: 1200,
+      flow: 0.02,
+      head: 6,
+      _u: { power: "W", flow: "m³/s", head: "m" }
+    },
+    varsDb: {
+      power: { unit: "W" },
+      flow: { unit: "m³/s" },
+      head: { unit: "m" }
+    },
+    givens: ["head"],
+    targets: ["power"],
+    goalVar: "power"
+  });
+  const base = generatedContext();
+  const context = generatedContext({
+    knowledge: {
+      ...base.knowledge,
+      quantityIds: ["head", "flow", "power"],
+      relationIds: ["flow-law", "pump-power"]
+    },
+    generation: {
+      ...base.generation,
+      selectedRelationIds: ["flow-law", "pump-power"]
+    }
+  });
+  const question = adaptGeneratedProblemToAssessment(problem, context);
+  assert.ok(question);
+  assert.deepEqual(question.solution.steps.map(step => step.dependsOn), [
+    [],
+    ["step:flow"]
+  ]);
+});
+
 test("generated cross-subject composition is anchored to selected source models", () => {
   const problem = generatedProblem({ topicId: "composition:pump-motor" });
   const base = generatedContext();
