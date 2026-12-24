@@ -790,6 +790,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     event.preventDefault();
     if (studyState?.status === "active") {
       setSidebarNavSelection("study");
+      setActivePanel(studyActivePanel || "view-study");
       return;
     }
     setSidebarNavSelection("mcq");
