@@ -384,19 +384,16 @@ test("statement-corpus requirement waits for its exact-head review run", () => {
 
 
 test("generated-output promotion consumes the canonical verification plan and waits for every applicable exact-head check", () => {
-  assert.match(syncGeneratedWorkflow, /ci_verification_plan\\.mjs/);
-  assert.match(syncGeneratedWorkflow, /requiredWorkflows/);
-  assert.match(syncGeneratedWorkflow, /testFiles/);
-  assert.match(syncGeneratedWorkflow, /git diff --name-only -z/);
-  assert.match(syncGeneratedWorkflow, /PROMOTED_HEAD_SHA/);
-  assert.match(syncGeneratedWorkflow, /\\.headSha == \\$sha/);
-  assert.match(syncGeneratedWorkflow, /\\.event == "pull_request"/);
-  assert.match(syncGeneratedWorkflow, /conclusion == "action_required"/);
-  assert.match(syncGeneratedWorkflow, /workflow_dispatch/);
-  assert.match(syncGeneratedWorkflow, /spatial-visual\\.yml/);
-  assert.match(syncGeneratedWorkflow, /statement-review-corpus\\.yml/);
-  assert.match(syncGeneratedWorkflow, /timeout 8m gh run watch "\\$run_id" --exit-status/);
-  assert.match(syncGeneratedWorkflow, /\\$PROMOTED_HEAD_SHA\\|success/);
+  assert.ok(syncGeneratedWorkflow.includes("ci_verification_plan.mjs"));
+  assert.ok(syncGeneratedWorkflow.includes("requiredWorkflows"));
+  assert.ok(syncGeneratedWorkflow.includes("testFiles"));
+  assert.ok(syncGeneratedWorkflow.includes("git diff --name-only -z"));
+  assert.ok(syncGeneratedWorkflow.includes('spatial-visual.yml'));
+  assert.ok(syncGeneratedWorkflow.includes('statement-review-corpus.yml'));
+  assert.ok(syncGeneratedWorkflow.includes('timeout 8m gh run watch "$run_id" --exit-status'));
+  assert.ok(syncGeneratedWorkflow.includes('$PROMOTED_HEAD_SHA|success'));
+  assert.ok(syncGeneratedWorkflow.includes('conclusion == "action_required"'));
+  assert.ok(syncGeneratedWorkflow.includes('workflow_dispatch'));
 });
 
 

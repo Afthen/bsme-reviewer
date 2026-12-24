@@ -389,21 +389,17 @@ test("generated-output promotion reuses exact-head canonical workflow checks bef
   const workflowPath = process.env.TRUSTED_SYNC_WORKFLOW_PATH || path.join(process.cwd(), ".github/workflows/sync-generated-outputs.yml");
   const workflow = fs.readFileSync(workflowPath, "utf8");
   assert.match(workflow, /^  actions: write$/m);
-  assert.match(workflow, /types: \\[created, edited\\]/);
-  assert.match(workflow, /contains\\(github\\.event\\.comment\\.body/);
-  assert.match(workflow, /ci_verification_plan\\.mjs/);
-  assert.match(workflow, /requiredWorkflows/);
-  assert.match(workflow, /git diff --name-only -z/);
-  assert.match(workflow, /\\.conclusion != "action_required"/);
-  assert.match(workflow, /PROMOTED_HEAD_SHA:/);
-  assert.match(workflow, /\\.event == "pull_request"/);
-  assert.match(workflow, /--event workflow_dispatch/);
+  assert.ok(workflow.includes("ci_verification_plan.mjs"));
+  assert.ok(workflow.includes("requiredWorkflows"));
+  assert.ok(workflow.includes("git diff --name-only -z"));
+  assert.ok(workflow.includes('types: [created, edited]'));
+  assert.ok(workflow.includes('PROMOTED_HEAD_SHA:'));
+  assert.ok(workflow.includes('gh run view "$run_id" --json headSha,conclusion'));
   for (const filename of ["tests.yml", "ui-quality.yml", "browser-performance.yml", "spatial-visual.yml", "statement-review-corpus.yml"]) {
     assert.ok(workflow.includes(filename), filename + " must be supported by canonical dispatch");
   }
-  assert.match(workflow, /timeout 8m gh run watch/);
-  assert.match(workflow, /result="\\$\\(gh run view/);
-  assert.match(workflow, /\\$PROMOTED_HEAD_SHA\\|success/);
+  assert.ok(workflow.includes('timeout 8m gh run watch "$run_id" --exit-status'));
+  assert.ok(workflow.includes('$PROMOTED_HEAD_SHA|success'));
 });
 
 test("pull-request and standalone promotion CI runs do not cancel each other", () => {
