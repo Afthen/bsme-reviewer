@@ -10,38 +10,38 @@ const REQUIRED_CI_WORKFLOWS = Object.freeze([
   "Statement Corpus Review"
 ]);
 const UI_QUALITY_EXACT_PATHS = Object.freeze([
-  "app.js", "index.html", "README.md", "package.json", "package-lock.json",
+  "app.js", "index.html", "README.md", "package.json", "package-lock.json", ".nvmrc",
   ".github/workflows/ui-quality.yml", "scripts/browser_test_harness.js",
   "scripts/verify_accessibility.js", "scripts/verify_clean_checkout_browser.js",
   "scripts/verify_github_interface.js", "scripts/check_contrast.js"
 ]);
 const UI_QUALITY_DIRECTORY_PREFIXES = Object.freeze([
   "src/ui/", "src/core/", "src/cas/", "src/mastery/", "src/topics/", "src/mcq/",
-  "styles/", "docs/spatial-"
+  "styles/", "docs/spatial-", "tsconfig."
 ]);
 const BROWSER_PERFORMANCE_EXACT_PATHS = Object.freeze([
-  "app.js", "index.html", "package.json", "package-lock.json",
+  "app.js", "index.html", "package.json", "package-lock.json", ".nvmrc",
   ".github/workflows/browser-performance.yml", "scripts/benchmark_browser_startup.js",
   "scripts/browser_test_harness.js", "scripts/verify_browser_harness.js",
   "scripts/verify_learner_journeys_browser.js", "scripts/verify_equation_selection_browser.js",
   "scripts/verify_study_persistence_browser.js", "scripts/verify_pressure_unit_browser.js"
 ]);
 const BROWSER_PERFORMANCE_DIRECTORY_PREFIXES = Object.freeze([
-  "src/ui/", "src/core/", "src/cas/", "src/mastery/", "src/topics/", "src/mcq/", "styles/"
+  "src/ui/", "src/core/", "src/cas/", "src/mastery/", "src/topics/", "src/mcq/", "styles/", "tsconfig."
 ]);
 
 
 const SPATIAL_VISUAL_EXACT_PATHS = Object.freeze([
   "src/core/problem_gen.js", "src/core/problem_gen.ts",
   "src/ui/problem_view.js", "src/ui/problem_view.ts",
-  "index.html", "styles/problem.css",
+  "index.html", "styles/problem.css", "package.json", "package-lock.json", ".nvmrc",
   "test/spatial_visual.html", "test/spatial_renderer_visual.html",
   "scripts/verify_spatial_visual.js", ".github/workflows/spatial-visual.yml"
 ]);
 const SPATIAL_VISUAL_DIRECTORY_PREFIXES = Object.freeze([
   "src/core/spatial_", "src/ui/spatial_",
   "src/topics/machine_design/spur_gears/",
-  "src/topics/machine_design/shafting/rigidity_deflection/"
+  "src/topics/machine_design/shafting/rigidity_deflection/", "tsconfig."
 ]);
 const STATEMENT_REVIEW_EXACT_PATHS = Object.freeze([
   "app.js",
@@ -50,10 +50,10 @@ const STATEMENT_REVIEW_EXACT_PATHS = Object.freeze([
   "src/core/assessment_generation.js", "src/core/assessment_generation.ts",
   "src/core/assessment_engine.js", "src/core/assessment_engine.ts",
   "test/problem_statement_test.js", "scripts/render_statement_review_corpus.mjs",
-  "docs/problem-statement-composition.md", "package.json", "package-lock.json",
+  "docs/problem-statement-composition.md", "package.json", "package-lock.json", ".nvmrc",
   ".github/workflows/statement-review-corpus.yml"
 ]);
-const STATEMENT_REVIEW_DIRECTORY_PREFIXES = Object.freeze(["src/topics/"]);
+const STATEMENT_REVIEW_DIRECTORY_PREFIXES = Object.freeze(["src/topics/", "tsconfig."]);
 
 function requiresUiQuality(files) {
   return (files || []).some(file => {

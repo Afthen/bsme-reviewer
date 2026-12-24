@@ -8,6 +8,10 @@ on:
     paths:
       - "app.js"
       - "index.html"
+      - "package.json"
+      - "package-lock.json"
+      - ".nvmrc"
+      - "tsconfig*.json"
       - "src/ui/**"
       - "src/core/**"
       - "src/cas/**"

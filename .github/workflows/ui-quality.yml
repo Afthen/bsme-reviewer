@@ -20,6 +20,8 @@ on:
       - "scripts/check_contrast.js"
       - "package.json"
       - "package-lock.json"
+      - ".nvmrc"
+      - "tsconfig*.json"
       - "README.md"
       - "docs/spatial-*.md"
       - ".github/workflows/ui-quality.yml"

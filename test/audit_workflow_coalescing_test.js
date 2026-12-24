@@ -64,6 +64,7 @@ test("UI-quality matcher mirrors the workflow's path-scoped contract", () => {
   }
   for (const prefix of UI_QUALITY_DIRECTORY_PREFIXES) {
     if (prefix === "docs/spatial-") assert.ok(uiWorkflow.includes('"docs/spatial-*.md"'));
+    else if (prefix === "tsconfig.") assert.ok(uiWorkflow.includes('"tsconfig*.json"'));
     else assert.ok(uiWorkflow.includes('"' + prefix + '**"'), "workflow directory path missing: " + prefix);
   }
 });
@@ -243,7 +244,9 @@ test("spatial-visual matcher mirrors the narrow source, topic, and browser-test 
     assert.ok(spatialVisualWorkflow.includes('- "' + filename + '"') || spatialVisualWorkflow.includes("- '" + filename + "'"), "workflow path missing: " + filename);
   }
   for (const prefix of SPATIAL_VISUAL_DIRECTORY_PREFIXES) {
-    assert.ok(spatialVisualWorkflow.includes('- "' + prefix + '"'), "workflow prefix missing: " + prefix);
+    const pattern = prefix === "tsconfig." ? "tsconfig*.json" :
+      prefix === "src/core/spatial_" || prefix === "src/ui/spatial_" ? prefix + "*" : prefix + "**";
+    assert.ok(spatialVisualWorkflow.includes('- "' + pattern + '"'), "workflow prefix missing: " + pattern);
   }
   for (const pattern of ['"src/topics/**/index.js"', '"src/topics/**/index.ts"', '"src/topics/**/spatial_composition.js"', '"src/topics/**/spatial_composition.ts"', '"src/topics/**/diagram.js"', '"src/topics/**/diagram.ts"', '"test/spatial_*_test.js"']) {
     assert.ok(spatialVisualWorkflow.includes(pattern), "workflow pattern missing: " + pattern);
@@ -296,7 +299,8 @@ test("statement-corpus matcher mirrors both push and PR paths", () => {
     assert.ok(statementReviewWorkflow.includes('- "' + filename + '"') || statementReviewWorkflow.includes("- '" + filename + "'"), "statement workflow path missing: " + filename);
   }
   for (const prefix of STATEMENT_REVIEW_DIRECTORY_PREFIXES) {
-    assert.ok(statementReviewWorkflow.includes('- "' + prefix + '**"'), "statement workflow prefix missing: " + prefix);
+    const pattern = prefix === "tsconfig." ? "tsconfig*.json" : prefix + "**";
+    assert.ok(statementReviewWorkflow.includes('- "' + pattern + '"'), "statement workflow prefix missing: " + pattern);
   }
   assert.equal(requiresStatementCorpusReview(["src/topics/machine_design/shafting/example/schema.ts"]), true);
   assert.equal(requiresStatementCorpusReview(["src/core/problem_gen.ts"]), true);
@@ -311,6 +315,7 @@ test("workflow-policy changes select the policy regression test in the draft fas
   assert.match(testsWorkflow, /rest:[\s\S]*pull_request.*!github\.event\.pull_request\.draft/);
   assert.match(testsWorkflow, /needs: \[matrix, rest, typescript\]/);
   assert.match(testsWorkflow, /test\/audit_workflow_coalescing_test\.js/);
+  assert.match(testsWorkflow, /package\.json\|package-lock\.json\|\.nvmrc\|tsconfig\*\.json/);
   assert.match(issuePrWorkflow, /actions\/checkout@[0-9a-f]{40}/);
   assert.match(issuePrWorkflow, /actions\/setup-node@[0-9a-f]{40}/);
   assert.doesNotMatch(issuePrWorkflow, /actions\/(?:checkout|setup-node)@v\d+/);
@@ -320,4 +325,11 @@ test("browser-performance required paths are actually wired to its PR trigger", 
   assert.equal(requiresBrowserPerformance(["scripts/verify_github_interface.js"]), false);
   assert.equal(requiresBrowserPerformance(["scripts/verify_learner_journeys_browser.js"]), true);
   assert.ok(browserPerformanceWorkflow.includes('"scripts/verify_learner_journeys_browser.js"'));
+  assert.ok(browserPerformanceWorkflow.includes('"package.json"'));
+  assert.ok(browserPerformanceWorkflow.includes('"package-lock.json"'));
+  assert.ok(browserPerformanceWorkflow.includes('"tsconfig*.json"'));
+  assert.equal(requiresBrowserPerformance(["tsconfig.study.json"]), true);
+  assert.equal(requiresUiQuality(["tsconfig.mcq.json"]), true);
+  assert.equal(requiresSpatialVisualVerification(["tsconfig.derivation.json"]), true);
+  assert.equal(requiresStatementCorpusReview(["tsconfig.physical-domain.json"]), true);
 });
