@@ -96,8 +96,10 @@ export function createAssessmentSessionController(dependencies) {
             }
             return true;
         }
-        catch {
+        catch (error) {
+            console.error("Generated MCQ review could not be restored:", error);
             clearSession();
+            showNotice("The saved generated MCQ review could not be restored because its source or response state changed. Generate a new review to continue.");
             return false;
         }
     };
@@ -197,6 +199,11 @@ export function createAssessmentSessionController(dependencies) {
     };
     return Object.freeze({
         isActive: () => active,
+        hasSavedMcqSession: () => {
+            const generatedSets = readStoredValue(GENERATED_MCQ_SETS_KEY);
+            const snapshot = readStoredValue(GENERATED_MCQ_SNAPSHOT_KEY);
+            return isMcqSetArray(generatedSets) && snapshot !== null;
+        },
         mountMcqLauncher,
         restoreMcqSession,
         generateMcqReview,

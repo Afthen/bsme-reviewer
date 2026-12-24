@@ -217,49 +217,58 @@ export async function loadTopic(id) {
   if (CACHE.has(id)) return CACHE.get(id);
   const loader = LOADERS[id];
   if (!loader) return null;
-  const loadedTopic = await loader();
-  const equations = loadedTopic.equations;
-  if (!Array.isArray(equations)) {
-    throw new Error("Topic [" + id + "] must expose its canonical equations array.");
-  }
-  const varsDb = loadedTopic.varsDb || {};
-  const equationAdmissions = {};
-  const collectAdmissions = items => {
-    for (const equation of Array.isArray(items) ? items : []) {
-      if (Array.isArray(equation)) {
-        collectAdmissions(equation);
-        continue;
-      }
-      if (!equation || typeof equation !== "object" || !Array.isArray(equation.nodes)) continue;
-      equationAdmissions[equation.id] = applyDimensionalSolverAdmission(equation, varsDb);
+  const pending = (async () => {
+    const loadedTopic = await loader();
+    const equations = loadedTopic.equations;
+    if (!Array.isArray(equations)) {
+      throw new Error("Topic [" + id + "] must expose its canonical equations array.");
     }
-  };
-  collectAdmissions(equations);
+    const varsDb = loadedTopic.varsDb || {};
+    const equationAdmissions = {};
+    const collectAdmissions = items => {
+      for (const equation of Array.isArray(items) ? items : []) {
+        if (Array.isArray(equation)) {
+          collectAdmissions(equation);
+          continue;
+        }
+        if (!equation || typeof equation !== "object" || !Array.isArray(equation.nodes)) continue;
+        equationAdmissions[equation.id] = applyDimensionalSolverAdmission(equation, varsDb);
+      }
+    };
+    collectAdmissions(equations);
 
-  // Keep the canonical topic inventory and its shared relation objects intact.
-  // Admission decisions are schema-specific sidecar metadata, never replacements.
-  const canonicalEquations = Object.isFrozen(equations)
-    ? equations
-    : Object.freeze([...equations]);
-  validateEquationDerivations(canonicalEquations);
-  const solverRelations = getSolverRelations(canonicalEquations, varsDb);
-  const admissionEntries = Object.entries(equationAdmissions);
-  const solverExclusions = Object.freeze(admissionEntries
-    .filter(([, admission]) => admission?.solverAdmission?.admitted === false)
-    .map(([equationId, admission]) => Object.freeze({
-      equationId,
-      reason: admission.solverAdmission.reason,
-      failures: admission.solverAdmission.audits.filter(audit => audit.status !== "consistent")
-    })));
-  const normalizedTopic = Object.freeze({
-    ...loadedTopic,
-    equations: canonicalEquations,
-    equationAdmissions: Object.freeze(equationAdmissions),
-    solverRelations,
-    solverExclusions
-  });
-  CACHE.set(id, normalizedTopic);
-  return normalizedTopic;
+    // Keep the canonical topic inventory and its shared relation objects intact.
+    // Admission decisions are schema-specific sidecar metadata, never replacements.
+    const canonicalEquations = Object.isFrozen(equations)
+      ? equations
+      : Object.freeze([...equations]);
+    validateEquationDerivations(canonicalEquations);
+    const solverRelations = getSolverRelations(canonicalEquations, varsDb);
+    const admissionEntries = Object.entries(equationAdmissions);
+    const solverExclusions = Object.freeze(admissionEntries
+      .filter(([, admission]) => admission?.solverAdmission?.admitted === false)
+      .map(([equationId, admission]) => Object.freeze({
+        equationId,
+        reason: admission.solverAdmission.reason,
+        failures: admission.solverAdmission.audits.filter(audit => audit.status !== "consistent")
+      })));
+    return Object.freeze({
+      ...loadedTopic,
+      equations: canonicalEquations,
+      equationAdmissions: Object.freeze(equationAdmissions),
+      solverRelations,
+      solverExclusions
+    });
+  })();
+  CACHE.set(id, pending);
+  try {
+    const topic = await pending;
+    CACHE.set(id, topic);
+    return topic;
+  } catch (error) {
+    if (CACHE.get(id) === pending) CACHE.delete(id);
+    throw error;
+  }
 }
 
 export async function loadTopics(ids = []) {

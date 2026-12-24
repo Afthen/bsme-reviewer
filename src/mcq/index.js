@@ -149,29 +149,38 @@ export async function loadMcqSet(id) {
   const meta = MANIFEST_BY_ID.get(id);
   if (!entry || !meta) return null;
 
-  const fileUrl = new URL(entry.relPath, import.meta.url);
-  const data = await readJson(fileUrl, "MCQ set " + id);
-  const baseUrl = new URL(entry.baseDir, import.meta.url);
-  const sourceQuestions = Array.isArray(data.questions) ? data.questions : [];
-  const diagramIds = [...new Set(sourceQuestions.map(question => question.diagramId).filter(Boolean))];
-  const diagramEntries = await Promise.all(diagramIds.map(async diagramId => {
-    const diagramUrl = new URL("diagrams/" + encodeURIComponent(diagramId) + ".json", baseUrl);
-    return [diagramId, await readJson(diagramUrl, "diagram " + diagramId + " in " + id)];
-  }));
-  const diagrams = new Map(diagramEntries);
-  const questions = sourceQuestions.map(question => {
-    if (!question.diagramId) return question;
-    const diagram = diagrams.get(question.diagramId);
-    if (!diagram) throw new Error("Missing diagram model " + question.diagramId + " in MCQ set " + id);
-    return { ...question, diagram };
-  });
-  const setObj = Object.freeze({
-    ...meta,
-    baseUrl: baseUrl.href,
-    questions
-  });
-  CACHE.set(id, setObj);
-  return setObj;
+  const pending = (async () => {
+    const fileUrl = new URL(entry.relPath, import.meta.url);
+    const data = await readJson(fileUrl, "MCQ set " + id);
+    const baseUrl = new URL(entry.baseDir, import.meta.url);
+    const sourceQuestions = Array.isArray(data.questions) ? data.questions : [];
+    const diagramIds = [...new Set(sourceQuestions.map(question => question.diagramId).filter(Boolean))];
+    const diagramEntries = await Promise.all(diagramIds.map(async diagramId => {
+      const diagramUrl = new URL("diagrams/" + encodeURIComponent(diagramId) + ".json", baseUrl);
+      return [diagramId, await readJson(diagramUrl, "diagram " + diagramId + " in " + id)];
+    }));
+    const diagrams = new Map(diagramEntries);
+    const questions = sourceQuestions.map(question => {
+      if (!question.diagramId) return question;
+      const diagram = diagrams.get(question.diagramId);
+      if (!diagram) throw new Error("Missing diagram model " + question.diagramId + " in MCQ set " + id);
+      return { ...question, diagram };
+    });
+    return Object.freeze({
+      ...meta,
+      baseUrl: baseUrl.href,
+      questions
+    });
+  })();
+  CACHE.set(id, pending);
+  try {
+    const setObj = await pending;
+    CACHE.set(id, setObj);
+    return setObj;
+  } catch (error) {
+    if (CACHE.get(id) === pending) CACHE.delete(id);
+    throw error;
+  }
 }
 
 export async function loadMcqSets(ids = []) {
