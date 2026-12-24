@@ -31,7 +31,7 @@ export interface SpatialComponentViewOptions {
   readonly semanticClass?: string;
   readonly validationId?: string;
   readonly yDirection?: "up" | "down";
-  readonly composition: SpatialCompositionInput;
+  readonly composition: Readonly<Record<string, unknown>>;
 }
 
 type SpatialRecord = Readonly<Record<string, unknown>>;
@@ -134,15 +134,13 @@ export function createDeclaredComponentView(
   if (typeof semanticClass !== "string" || !semanticClass.trim()) fail("semanticClass", "a representation class is required");
   if (!strategy || typeof strategy.resolve !== "function") fail("strategy", "a capability-selected layout strategy is required");
   if (yDirection !== "up" && yDirection !== "down") fail("yDirection", "coordinate direction must be up or down");
-  if (!sourceComposition || typeof sourceComposition !== "object") fail("composition", "a recursive composition is required");
+  if (!isSpatialComposition(sourceComposition)) fail("composition", "a valid recursive composition is required");
   const resolvedRepresentationId = representationId ?? id;
   if (typeof resolvedRepresentationId !== "string" || !resolvedRepresentationId.trim()) {
     fail("representationId", "a stable representation ID is required");
   }
 
-  const compositionCandidate: unknown = createSpatialComposition(sourceComposition);
-  if (!isSpatialComposition(compositionCandidate)) fail("composition", "composition validation returned an invalid structure");
-  const composition = compositionCandidate;
+  const composition = createSpatialComposition(sourceComposition);
   const resolvedCandidate: unknown = resolveSpatialComposition(composition);
   if (!isSpatialResolvedComposition(resolvedCandidate)) {
     fail("composition.instances", "composition resolution returned invalid instances");
