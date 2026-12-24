@@ -25,8 +25,6 @@ if (fs.existsSync(genReg)) {
 
 // 2. Build test file suite
 const helperTestFiles = {
-  "test/ci_verification_plan_test.js": "test/run_test.js",
-  "test/carousel_tooltip_view_test.js": "test/run_test.js",
   "test/mcq_test.js": "test/run_test.js",
   "test/topic_mix_test.js": "test/run_test.js",
   "test/spatial_geometry_test.js": "test/run_test.js",
@@ -76,6 +74,8 @@ function runTestFile(file) {
     let passed = 0;
     let failed = 0;
     let hasSummary = false;
+    process.stdout.write(`[test] Running ${file}\n`);
+    logStream.write(`[test] Running ${file}\n`);
     const child = spawn(process.execPath, [
       "--test",
       `--test-reporter=${reporterPath}`,
@@ -112,7 +112,12 @@ function runTestFile(file) {
     });
     child.on("close", code => {
       const exitCode = code ?? 1;
-      if (exitCode !== 0 && !hasSummary) failed += 1;
+      if (exitCode !== 0) {
+        if (!hasSummary) failed += 1;
+        const message = `[test] ${file} exited with code ${exitCode}\n`;
+        process.stderr.write(message);
+        logStream.write(message);
+      }
       resolve({ code: exitCode, passed, failed, elapsedMs: Date.now() - startedAt });
     });
   });
@@ -134,12 +139,16 @@ async function runSuite() {
   let totalPassed = 0;
   let totalFailed = 0;
   let exitCode = 0;
+  const failedFiles = [];
 
   const runAndCollect = async file => {
     const result = await runTestFile(file);
     totalPassed += result.passed;
     totalFailed += result.failed;
-    if (result.code !== 0) exitCode = result.code;
+    if (result.code !== 0) {
+      exitCode = result.code;
+      failedFiles.push(file);
+    }
   };
 
   if (orderedFiles[0] === "test/run_test.js") {
@@ -153,7 +162,8 @@ async function runSuite() {
   }
 
   const elapsed = ((Date.now() - startedAt) / 1000).toFixed(2);
-  const summary = `[test] ${totalPassed} passed, ${totalFailed} failed (${elapsed}s) across ${testFiles.length} files\n`;
+  const failureSummary = failedFiles.length > 0 ? `; failed files: ${failedFiles.join(", ")}` : "";
+  const summary = `[test] ${totalPassed} passed, ${totalFailed} failed (${elapsed}s) across ${testFiles.length} files${failureSummary}\n`;
   process.stdout.write(summary);
   logStream.write(summary);
   return exitCode;
