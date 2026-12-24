@@ -9,7 +9,16 @@ import { execFileSync } from "node:child_process";
 
 const requireFromRepository = createRequire(path.join(process.cwd(), "package.json"));
 const ts = requireFromRepository("typescript");
-const validatorPath = process.env.TRUSTED_VALIDATOR_PATH || path.join(process.cwd(), "scripts/validate-generated-output-request.cjs");
+// The trusted main-branch validator is used only when the trusted workflow
+// path is supplied alongside it for the preflight contract test. The target
+// repository audit must exercise its own validator even though the workflow
+// step exposes TRUSTED_VALIDATOR_PATH to other commands.
+const useTrustedControlPlane = Boolean(
+  process.env.TRUSTED_VALIDATOR_PATH && process.env.TRUSTED_SYNC_WORKFLOW_PATH
+);
+const validatorPath = useTrustedControlPlane
+  ? process.env.TRUSTED_VALIDATOR_PATH
+  : path.join(process.cwd(), "scripts/validate-generated-output-request.cjs");
 const validator = requireFromRepository(validatorPath);
 
 const tasks = {
