@@ -749,7 +749,7 @@ async function runStructuredDecisionSubmissionJourney() {
     await mount();
     assert.equal(await page.locator("#assessment-length").inputValue(), "2");
     assert.equal(await unit.inputValue(), "m", "restore the unit from the latest persisted attempt, not an earlier invalid attempt");
-    assert.equal(await choice.inputValue(), "axial");
+    assert.equal(await choice.inputValue(), "", "restore the latest deliberately unanswered equation-selection field");
     const restored = await latest();
     assert.equal(restored.evaluation.status, "invalid");
     assert.equal(restored.evaluation.feedback, evidence.evaluation.feedback);
