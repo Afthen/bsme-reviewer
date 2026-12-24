@@ -1,7 +1,7 @@
 import type { AssessmentQuestion } from "../core/assessment_types.js";
 
 export interface McqQuestion {
-  id: string;
+  id: string | number;
   q: string;
   options: string[];
   answer?: string | number;

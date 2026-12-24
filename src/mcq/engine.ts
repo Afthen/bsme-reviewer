@@ -236,11 +236,11 @@ export function shuffleArray<T extends {}>(arr: readonly T[], random: () => numb
   return copy;
 }
 
-function getMcqKey(setId: string, qId: string): string {
-  return `${setId}::${qId}`;
+function getMcqKey(setId: string, qId: string | number): string {
+  return `${setId}::${String(qId)}`;
 }
 
-export function getQuestionRecord(setId: string, qId: string): McqMasteryRecord {
+export function getQuestionRecord(setId: string, qId: string | number): McqMasteryRecord {
   const store = readMcqMasteryStore();
   return store[getMcqKey(setId, qId)] || { attempts: [], seen: 0 };
 }
@@ -263,12 +263,12 @@ function questionMasteryFromRecord(record: Partial<McqMasteryRecord> | null | un
   return MASTERY_PRIOR_MEAN + confidence * (observedMastery - MASTERY_PRIOR_MEAN);
 }
 
-export function getQuestionMastery(setId: string, qId: string): number {
+export function getQuestionMastery(setId: string, qId: string | number): number {
   return questionMasteryFromRecord(getQuestionRecord(setId, qId));
 }
 
-export function recordQuestionAttempt(setId: string, qId: string, success: boolean): void {
-  appendMcqMasteryAttempt(setId, qId, success);
+export function recordQuestionAttempt(setId: string, qId: string | number, success: boolean): void {
+  appendMcqMasteryAttempt(setId, String(qId), success);
 }
 
 /**

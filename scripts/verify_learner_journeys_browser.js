@@ -307,11 +307,13 @@ async function runSubmittedMcqTimeoutJourney() {
         submit,
         phase: checkpoint?.phase ?? null,
         examSubmitted: checkpoint?.examSubmitted ?? null,
+        questionIdType: typeof checkpoint?.sessionItems?.[0]?.questionId,
         summaryVisible: Boolean(document.querySelector("#mcq-stage #mcq-summary-title"))
       };
     }, letter);
     if (!submission.answer?.success || !submission.submit?.success ||
-        submission.phase !== "summary" || submission.examSubmitted !== true) {
+        submission.phase !== "summary" || submission.examSubmitted !== true ||
+        submission.questionIdType !== "string") {
       throw new Error("Submitted MCQ exam did not reach its persisted summary state: " + JSON.stringify(submission));
     }
     await page.locator("#mcq-stage #mcq-summary-title").waitFor({ state: "visible", timeout: 30000 });

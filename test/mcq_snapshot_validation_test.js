@@ -31,6 +31,10 @@ function createMcqStudySnapshot(overrides = {}) {
 test("persisted MCQ snapshots reject malformed answer keys, letters, and projections", () => {
   const valid = createMcqStudySnapshot();
   assert.equal(validateMcqStudySnapshot(valid), true);
+  assert.equal(validateMcqStudySnapshot({
+    ...valid,
+    sessionItems: [{ ...valid.sessionItems[0], questionId: 1 }]
+  }), false, "Persisted projection IDs use canonical strings even when source bank IDs are numeric.");
   assert.equal(validateMcqStudySnapshot({ ...valid, answers: { "00": "A" } }), false);
   assert.equal(validateMcqStudySnapshot({ ...valid, answers: { "0": "Z" } }), false);
   assert.equal(validateMcqStudySnapshot({ ...valid, answers: { "1": "A" } }), false);
