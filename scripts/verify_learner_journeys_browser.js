@@ -806,9 +806,21 @@ async function runProblemJourney() {
       const attempts = JSON.parse(localStorage.getItem("bsme.assessmentEvidence.v1") || "[]");
       return attempts.at(-1);
     });
-    assert.equal(evidence?.evaluation?.status, "incorrect");
+    const fieldResults = evidence?.evaluation?.fieldResults ?? [];
+    const numericFieldIds = await page.locator("#p-solution-flow .structured-assessment-field[data-target-quantity-id]")
+      .evaluateAll(nodes => nodes.map(node => node.dataset.fieldId));
+    const numericResults = fieldResults.filter(result => numericFieldIds.includes(result.fieldId));
+    assert.equal(numericResults.length, numericCount);
+    assert.ok(numericResults.every(result => result.status === "incorrect"),
+      "the deliberately out-of-range numeric responses must each be incorrect: " + JSON.stringify(fieldResults));
+    const decisionResults = fieldResults.filter(result => !numericFieldIds.includes(result.fieldId));
+    assert.equal(decisionResults.length, selectionCount);
+    assert.ok(decisionResults.every(result => result.status === "correct" || result.status === "incorrect"));
+    const expectedStatus = decisionResults.some(result => result.status === "correct") ? "partial" : "incorrect";
+    assert.equal(evidence?.evaluation?.status, expectedStatus,
+      "overall status must preserve field-level partial credit instead of collapsing a correct decision into incorrect");
     assert.ok(evidence?.evaluation?.score >= 0 && evidence?.evaluation?.score < 1);
-    assert.equal(evidence?.evaluation?.fieldResults?.length, fieldCount);
+    assert.equal(fieldResults.length, fieldCount);
     assert.ok(evidence?.questionId);
 
     await page.reload({ waitUntil: "load", timeout: 60000 });
