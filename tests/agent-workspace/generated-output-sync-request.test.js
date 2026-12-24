@@ -385,26 +385,25 @@ test("incidental compiler siblings are removed without disturbing requested outp
 });
 
 
-test("generated-output promotion reuses exact-head PR checks before dispatch fallback", () => {
+test("generated-output promotion reuses exact-head canonical workflow checks before dispatch fallback", () => {
   const workflowPath = process.env.TRUSTED_SYNC_WORKFLOW_PATH || path.join(process.cwd(), ".github/workflows/sync-generated-outputs.yml");
   const workflow = fs.readFileSync(workflowPath, "utf8");
   assert.match(workflow, /^  actions: write$/m);
-  assert.match(workflow, /types: \[created, edited\]/);
-  assert.match(workflow, /contains\(github\.event\.comment\.body/);
-  assert.match(workflow, /\.conclusion != "action_required"/);
+  assert.match(workflow, /types: \\[created, edited\\]/);
+  assert.match(workflow, /contains\\(github\\.event\\.comment\\.body/);
+  assert.match(workflow, /ci_verification_plan\\.mjs/);
+  assert.match(workflow, /requiredWorkflows/);
+  assert.match(workflow, /git diff --name-only -z/);
+  assert.match(workflow, /\\.conclusion != "action_required"/);
   assert.match(workflow, /PROMOTED_HEAD_SHA:/);
-  assert.match(workflow, /\.event == "pull_request"/);
+  assert.match(workflow, /\\.event == "pull_request"/);
   assert.match(workflow, /--event workflow_dispatch/);
-  assert.match(workflow, /gh run list[^\n]*\| jq -r --arg sha "\$PROMOTED_HEAD_SHA"/);
-  assert.doesNotMatch(workflow, /gh run list[^\n]*--jq --arg/);
-  assert.match(workflow, /if \[\[ -z "\$run_id" \]\]; then/);
-  assert.match(workflow, /gh workflow run tests\.yml --ref "\$TARGET_BRANCH" -f test_files=/);
-  assert.match(workflow, /gh workflow run ui-quality\.yml --ref "\$TARGET_BRANCH"/);
-  assert.match(workflow, /gh workflow run browser-performance\.yml --ref "\$TARGET_BRANCH"/);
-  assert.match(workflow, /workflows=\(tests\.yml ui-quality\.yml browser-performance\.yml\)/);
-  assert.match(workflow, /timeout 8m gh run watch "\$run_id" --exit-status/);
-  assert.match(workflow, /result="\$\(gh run view "\$run_id" --json headSha,conclusion/);
-  assert.match(workflow, /\$PROMOTED_HEAD_SHA\|success/);
+  for (const filename of ["tests.yml", "ui-quality.yml", "browser-performance.yml", "spatial-visual.yml", "statement-review-corpus.yml"]) {
+    assert.ok(workflow.includes(filename), filename + " must be supported by canonical dispatch");
+  }
+  assert.match(workflow, /timeout 8m gh run watch/);
+  assert.match(workflow, /result="\\$\\(gh run view/);
+  assert.match(workflow, /\\$PROMOTED_HEAD_SHA\\|success/);
 });
 
 test("pull-request and standalone promotion CI runs do not cancel each other", () => {

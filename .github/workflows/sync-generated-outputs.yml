@@ -41,8 +41,10 @@ jobs:
       - name: Preserve trusted generated-output request tests
         run: cp tests/agent-workspace/generated-output-sync-request.test.js "$RUNNER_TEMP/generated-output-sync-request.test.js"
 
-      - name: Preserve trusted generated-output workflow
-        run: cp .github/workflows/sync-generated-outputs.yml "$RUNNER_TEMP/sync-generated-outputs.yml"
+      - name: Preserve trusted generated-output workflow and CI policy
+        run: |
+          cp .github/workflows/sync-generated-outputs.yml "$RUNNER_TEMP/sync-generated-outputs.yml"
+          cp scripts/ci_verification_plan.mjs scripts/test_file_selection.js scripts/audit-workflow-coalescing.cjs scripts/structured-text.cjs "$RUNNER_TEMP/"
 
       - name: Validate promotion request
         id: request
@@ -195,7 +197,7 @@ jobs:
           git push origin "HEAD:$TARGET_BRANCH"
           echo "head_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
-      - name: Reuse or dispatch exact-head CI
+      - name: Reuse or dispatch canonical exact-head CI
         if: steps.validate_outputs.outcome == 'success' && (steps.commit_outputs.outcome == 'success' || steps.commit_outputs.outcome == 'skipped')
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -204,39 +206,65 @@ jobs:
           SOURCE_PATHS_JSON: ${{ steps.request.outputs.source_paths_json }}
         run: |
           set -euo pipefail
-          pr_json="$(gh pr list --head "$TARGET_BRANCH" --state open --json number,isDraft --jq '.[0] // empty')"
-          pr_is_draft="false"
+          test "$(git rev-parse HEAD)" = "$PROMOTED_HEAD_SHA"
+          pr_json="$(gh pr list --head "$TARGET_BRANCH" --state open --json number,isDraft,baseRefName,baseRefOid --jq '.[0] // empty')"
+          is_pr="false"
+          is_draft="false"
           if [[ -n "$pr_json" ]]; then
-            pr_is_draft="$(jq -r '.isDraft // false' <<< "$pr_json")"
-          fi
-
-          if [[ "$pr_is_draft" == "true" ]]; then
-            workflows=(tests.yml)
-            if [[ "$SOURCE_PATHS_JSON" == *"assessment_"* || "$SOURCE_PATHS_JSON" == *"assessment_adapter.ts"* ]]; then
-              test_files="test/assessment_generation_test.js"
-            else
-              test_files="test/run_test.js"
+            is_pr="true"
+            is_draft="$(jq -r '.isDraft // false' <<< "$pr_json")"
+            base_branch="$(jq -r '.baseRefName' <<< "$pr_json")"
+            base_sha="$(jq -r '.baseRefOid' <<< "$pr_json")"
+            git fetch --no-tags origin "+refs/heads/$base_branch:refs/remotes/origin/$base_branch" || true
+            merge_base="$(git merge-base "origin/$base_branch" "$PROMOTED_HEAD_SHA" || true)"
+            if [[ -z "$merge_base" ]]; then
+              git fetch --no-tags origin "$base_sha"
+              merge_base="$(git merge-base "$base_sha" "$PROMOTED_HEAD_SHA" || true)"
             fi
-          elif [[ -n "$pr_json" ]]; then
-            workflows=(tests.yml ui-quality.yml browser-performance.yml)
-            test_files=""
+            if [[ -z "$merge_base" ]]; then
+              echo "::error::Unable to resolve the PR's exact changed-path base."
+              exit 1
+            fi
+            git diff --name-only -z "$merge_base" "$PROMOTED_HEAD_SHA" > "$RUNNER_TEMP/changed-paths"
           else
-            workflows=(tests.yml)
-            test_files=""
+            SOURCE_PATHS_JSON="$SOURCE_PATHS_JSON" node -e 'process.stdout.write(JSON.parse(process.env.SOURCE_PATHS_JSON).join("\0"))' > "$RUNNER_TEMP/changed-paths"
           fi
 
-          for workflow in "${workflows[@]}"; do
+          CHANGED_PATHS_FILE="$RUNNER_TEMP/changed-paths" TRUSTED_CI_POLICY_DIR="$RUNNER_TEMP" IS_DRAFT="$is_draft" IS_PR="$is_pr" \
+            node --input-type=module <<'NODE'
+          import fs from "node:fs";
+          import path from "node:path";
+          import { pathToFileURL } from "node:url";
+          const root = process.env.TRUSTED_CI_POLICY_DIR;
+          const { createCiVerificationPlan } = await import(pathToFileURL(path.join(root, "ci_verification_plan.mjs")));
+          const changedPaths = fs.readFileSync(process.env.CHANGED_PATHS_FILE, "utf8").split("\0").filter(Boolean);
+          const plan = createCiVerificationPlan(changedPaths, { fileExists: file => fs.existsSync(file) });
+          const workflowFiles = {
+            "BSME Reviewer Tests": "tests.yml",
+            "UI Quality": "ui-quality.yml",
+            "Browser Performance Baseline": "browser-performance.yml",
+            "Spatial Diagram Visual Verification": "spatial-visual.yml",
+            "Statement Corpus Review": "statement-review-corpus.yml"
+          };
+          const required = process.env.IS_PR === "true"
+            ? (process.env.IS_DRAFT === "true" ? plan.requiredWorkflows.slice(0, 1) : plan.requiredWorkflows)
+            : ["BSME Reviewer Tests"];
+          const files = process.env.IS_PR === "true" && process.env.IS_DRAFT === "true" ? plan.testFiles : [];
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, "workflow_files_json=" + JSON.stringify(required.map(name => workflowFiles[name])) + "\n");
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, "test_files=" + files.join(" ") + "\n");
+          console.log("Changed paths:", changedPaths.length);
+          console.log("Canonical targeted tests:", files.join(" ") || "full verification / no targeted test subset");
+          console.log("Canonical required workflows:", required.join(", "));
+          NODE
+          workflow_files_json="$(grep '^workflow_files_json=' "$GITHUB_OUTPUT" | tail -n 1 | cut -d= -f2-)"
+          test_files="$(grep '^test_files=' "$GITHUB_OUTPUT" | tail -n 1 | cut -d= -f2-)"
+
+          while IFS= read -r workflow; do
+            [[ -n "$workflow" ]] || continue
             run_id=""
-            # Prefer the PR's exact-head check; the generated-output push already
-            # triggers it. Waiting here avoids duplicate dispatches and cross-event
-            # concurrency cancellation.
             for attempt in $(seq 1 30); do
               run_id="$(gh run list --workflow "$workflow" --branch "$TARGET_BRANCH" --limit 20 --json databaseId,headSha,event,status,conclusion,createdAt | jq -r --arg sha "$PROMOTED_HEAD_SHA" 'map(select(.headSha == $sha and .event == "pull_request" and .conclusion != "cancelled" and .conclusion != "action_required")) | sort_by(.createdAt) | last.databaseId // empty')"
               if [[ -n "$run_id" ]]; then break; fi
-
-              # A PR check that is action_required cannot become reusable by
-              # waiting. Dispatch the exact-head trusted workflow immediately
-              # rather than spending the entire polling window on an approval gate.
               blocked_run_id="$(gh run list --workflow "$workflow" --branch "$TARGET_BRANCH" --limit 20 --json databaseId,headSha,event,conclusion | jq -r --arg sha "$PROMOTED_HEAD_SHA" 'map(select(.headSha == $sha and .event == "pull_request" and .conclusion == "action_required")) | sort_by(.databaseId) | last.databaseId // empty')"
               if [[ -n "$blocked_run_id" ]]; then
                 echo "$workflow PR run $blocked_run_id requires external approval; dispatching trusted exact-head verification."
@@ -245,25 +273,20 @@ jobs:
               sleep 2
             done
 
-            # Standalone generated-output promotions without an open PR still
-            # receive full verification through workflow_dispatch.
             if [[ -z "$run_id" ]]; then
-              run_id="$(gh run list --workflow "$workflow" --branch "$TARGET_BRANCH" --limit 20 --json databaseId,headSha,event,status,conclusion,createdAt | jq -r --arg sha "$PROMOTED_HEAD_SHA" 'map(select(.headSha == $sha and .event == "workflow_dispatch" and .conclusion != "cancelled" and .conclusion != "action_required")) | sort_by(.createdAt) | last.databaseId // empty')"
+              run_id="$(gh run list --workflow "$workflow" --branch "$TARGET_BRANCH" --limit 20 --json databaseId,headSha,event,conclusion,createdAt | jq -r --arg sha "$PROMOTED_HEAD_SHA" 'map(select(.headSha == $sha and .event == "workflow_dispatch")) | sort_by(.createdAt) | last.databaseId // empty')"
             fi
 
             if [[ -z "$run_id" ]]; then
               previous_run_id="$(gh run list --workflow "$workflow" --branch "$TARGET_BRANCH" --event workflow_dispatch --limit 1 --json databaseId --jq '.[0].databaseId // 0')"
               case "$workflow" in
-                tests.yml) gh workflow run tests.yml --ref "$TARGET_BRANCH" -f test_files="$test_files" ;;
-                ui-quality.yml) gh workflow run ui-quality.yml --ref "$TARGET_BRANCH" ;;
-                browser-performance.yml) gh workflow run browser-performance.yml --ref "$TARGET_BRANCH" ;;
+                tests.yml) gh workflow run "$workflow" --ref "$TARGET_BRANCH" -f test_files="$test_files" ;;
+                ui-quality.yml|browser-performance.yml|spatial-visual.yml|statement-review-corpus.yml) gh workflow run "$workflow" --ref "$TARGET_BRANCH" ;;
+                *) echo "::error::Unrecognized required workflow $workflow"; exit 1 ;;
               esac
               for attempt in $(seq 1 30); do
-                latest_run_id="$(gh run list --workflow "$workflow" --branch "$TARGET_BRANCH" --event workflow_dispatch --limit 10 --json databaseId,headSha | jq -r --arg sha "$PROMOTED_HEAD_SHA" 'map(select(.headSha == $sha))[0].databaseId // empty')"
-                if [[ -n "$latest_run_id" && "$latest_run_id" != "$previous_run_id" ]]; then
-                  run_id="$latest_run_id"
-                  break
-                fi
+                latest_run_id="$(gh run list --workflow "$workflow" --branch "$TARGET_BRANCH" --event workflow_dispatch --limit 20 --json databaseId,headSha,createdAt | jq -r --arg sha "$PROMOTED_HEAD_SHA" --argjson previous "$previous_run_id" 'map(select(.headSha == $sha and .databaseId > $previous)) | sort_by(.createdAt) | last.databaseId // empty')"
+                if [[ -n "$latest_run_id" ]]; then run_id="$latest_run_id"; break; fi
                 sleep 2
               done
             fi
@@ -278,5 +301,4 @@ jobs:
               echo "$workflow did not pass on the promoted head: $result"
               exit 1
             fi
-          done
-
+          done < <(jq -r '.[]' <<< "$workflow_files_json")
