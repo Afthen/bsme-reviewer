@@ -212,7 +212,15 @@ test("Pages deployment is gated by exact successful main CI and strict TypeScrip
   assert.match(workflow, /workflow_run:/);
   assert.match(workflow, /branches:\s*\n\s*- main/);
   assert.doesNotMatch(workflow, /^\s*push:/m);
-  assert.match(workflow, /workflows:\s*\n\s*- BSME Reviewer Tests/);
+  for (const name of [
+    "BSME Reviewer Tests",
+    "UI Quality",
+    "Browser Performance Baseline",
+    "Spatial Diagram Visual Verification",
+    "Statement Corpus Review"
+  ]) {
+    assert.ok(workflow.includes("- " + name), "deployment trigger omits " + name);
+  }
   assert.match(workflow, /head_branch == 'main'/);
   assert.match(workflow, /workflow_run\.conclusion == 'success'/);
   assert.match(workflow, /workflow_dispatch:/);
@@ -220,8 +228,12 @@ test("Pages deployment is gated by exact successful main CI and strict TypeScrip
   assert.match(workflow, /WORKFLOW_SHA:/);
   assert.match(workflow, /MANUAL_SHA:/);
   assert.match(workflow, /actions: read/);
-  assert.match(workflow, /Require successful exact-head CI for manual recovery/);
-  assert.match(workflow, /actions\/workflows\/429662238\/runs/);
+  assert.match(workflow, /Validate exact-head release prerequisites/);
+  assert.match(workflow, /createCiVerificationPlan/);
+  assert.match(workflow, /gh run list --branch main --commit/);
+  assert.match(workflow, /select\(\.name == "full"\)/);
+  assert.doesNotMatch(workflow, /actions\/workflows\/429662238\/runs/);
+  assert.doesNotMatch(workflow, /Require successful exact-head CI for manual recovery/);
   assert.match(workflow, /git ls-remote/);
   assert.match(workflow, /npm run verify:types --prefix main-source/);
   assert.match(workflow, /npm run gen:registry --prefix main-source -- --check/);
