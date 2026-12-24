@@ -12,6 +12,7 @@ const {
   REQUIRED_CI_WORKFLOWS,
   UI_QUALITY_EXACT_PATHS,
   UI_QUALITY_DIRECTORY_PREFIXES,
+  BROWSER_PERFORMANCE_DIRECTORY_PREFIXES,
   requiresUiQuality,
   requiresBrowserPerformance,
   SPATIAL_VISUAL_EXACT_PATHS,
@@ -28,6 +29,7 @@ const uiWorkflow = fs.readFileSync(path.resolve(__dirname, "../.github/workflows
 const testsWorkflow = fs.readFileSync(path.resolve(__dirname, "../.github/workflows/tests.yml"), "utf8");
 const issuePrWorkflow = fs.readFileSync(path.resolve(__dirname, "../.github/workflows/issue-pr-bijection.yml"), "utf8");
 const browserPerformanceWorkflow = fs.readFileSync(path.resolve(__dirname, "../.github/workflows/browser-performance.yml"), "utf8");
+const performanceBaselinesWorkflow = fs.readFileSync(path.resolve(__dirname, "../.github/workflows/performance-baselines.yml"), "utf8");
 const statementReviewWorkflow = fs.readFileSync(path.resolve(__dirname, "../.github/workflows/statement-review-corpus.yml"), "utf8");
 const syncGeneratedWorkflow = fs.readFileSync(path.resolve(__dirname, "../.github/workflows/sync-generated-outputs.yml"), "utf8");
 const taskGraphWorkflow = fs.readFileSync(path.resolve(__dirname, "../.github/workflows/agent-task-graph-workflow-run.yml"), "utf8");
@@ -98,6 +100,8 @@ test("UI-quality matcher recognizes UI files and ignores unrelated workflow/prod
     "scripts/audit-workflow-coalescing.js"
   ]), false);
   assert.equal(requiresUiQuality([{ filename: "index.html" }]), true);
+  assert.equal(requiresUiQuality(["src/new_subsystem/entry.ts"]), true);
+  assert.equal(requiresBrowserPerformance(["src/new_subsystem/entry.ts"]), true);
 });
 
 test("non-UI PR can run post-CI audits with Regression success and no UI-quality run", () => {
@@ -245,10 +249,11 @@ test("spatial-visual matcher mirrors the narrow source, topic, and browser-test 
     assert.ok(spatialVisualWorkflow.includes('- "' + filename + '"') || spatialVisualWorkflow.includes("- '" + filename + "'"), "workflow path missing: " + filename);
   }
   for (const prefix of SPATIAL_VISUAL_DIRECTORY_PREFIXES) {
-    const pattern = prefix === "tsconfig." ? "tsconfig*.json" :
-      prefix === "src/core/spatial_" || prefix === "src/ui/spatial_" ? prefix + "*" : prefix + "**";
+    const pattern = prefix === "tsconfig." ? "tsconfig*.json" : prefix + "**";
     assert.ok(spatialVisualWorkflow.includes('- "' + pattern + '"'), "workflow prefix missing: " + pattern);
   }
+  assert.ok(spatialVisualWorkflow.includes('"src/**/spatial_*"'));
+  assert.equal(requiresSpatialVisualVerification(["src/other/spatial_renderer.ts"]), true);
   for (const pattern of ['"src/topics/**/index.js"', '"src/topics/**/index.ts"', '"src/topics/**/spatial_composition.js"', '"src/topics/**/spatial_composition.ts"', '"src/topics/**/diagram.js"', '"src/topics/**/diagram.ts"', '"test/spatial_*_test.js"']) {
     assert.ok(spatialVisualWorkflow.includes(pattern), "workflow pattern missing: " + pattern);
   }
@@ -338,8 +343,16 @@ test("browser-performance required paths are actually wired to its PR trigger", 
       for (const pathPattern of ['"package.json"', '"package-lock.json"', '".nvmrc"', '"tsconfig*.json"']) {
         assert.ok(block.includes(pathPattern), workflowName + " " + eventName + " path missing " + pathPattern);
       }
+      const pathEntries = [...block.matchAll(/^      - "([^"]+)"$/gm)].map(match => match[1]);
+      assert.equal(new Set(pathEntries).size, pathEntries.length, workflowName + " " + eventName + " contains duplicate path filters");
     }
   }
+  for (const prefix of BROWSER_PERFORMANCE_DIRECTORY_PREFIXES) {
+    const pattern = prefix === "tsconfig." ? "tsconfig*.json" : prefix + "**";
+    assert.ok(browserPerformanceWorkflow.includes('"' + pattern + '"'), "browser path prefix missing: " + pattern);
+  }
+  assert.ok(uiWorkflow.includes('"src/**"'));
+  assert.ok(browserPerformanceWorkflow.includes('"src/**"'));
   assert.equal(requiresBrowserPerformance(["tsconfig.study.json"]), true);
   assert.equal(requiresUiQuality(["tsconfig.mcq.json"]), true);
   assert.equal(requiresSpatialVisualVerification(["tsconfig.derivation.json"]), true);
@@ -377,4 +390,24 @@ test("generated-output promotion uses the canonical verification plan and waits 
   assert.match(syncGeneratedWorkflow, /gh run watch/);
   assert.match(syncGeneratedWorkflow, /git ls-remote origin/);
   assert.match(syncGeneratedWorkflow, /gh pr view/);
+});
+
+
+test("browser workflows share a lockfile-keyed Chromium cache and skip reinstall on cache hits", () => {
+  const cacheKey = "${{ runner.os }}-ubuntu-24.04-playwright-core-${{ hashFiles('package-lock.json') }}-chromium";
+  for (const [name, workflow] of [
+    ["UI Quality", uiWorkflow],
+    ["Browser Performance", browserPerformanceWorkflow],
+    ["Spatial visual", spatialVisualWorkflow]
+  ]) {
+    assert.ok(workflow.includes(cacheKey), name + " does not share the canonical Chromium cache key");
+    assert.match(workflow, /actions\/cache\/restore@/);
+    assert.match(workflow, /actions\/cache\/save@/);
+    assert.match(workflow, /playwright-cache\.outputs\.cache-hit != 'true'/);
+  }
+  assert.match(spatialVisualWorkflow, /concurrency:/);
+  assert.match(spatialVisualWorkflow, /cancel-in-progress: true/);
+  assert.match(performanceBaselinesWorkflow, /concurrency:/);
+  assert.match(performanceBaselinesWorkflow, /cancel-in-progress: true/);
+  assert.match(performanceBaselinesWorkflow, /runs-on: ubuntu-24\.04/);
 });

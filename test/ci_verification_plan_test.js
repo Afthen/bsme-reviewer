@@ -64,7 +64,7 @@ test("workflow changes run the CI policy contract; documentation-only changes ne
 test("unknown source paths retain general smoke and hygiene coverage", () => {
   const plan = createCiVerificationPlan(["src/new_subsystem/new_contract.ts"]);
   assert.deepEqual(plan.testFiles, ["test/run_hygiene_test.js", "test/run_test.js"]);
-  assert.deepEqual(plan.requiredWorkflows, ["BSME Reviewer Tests"]);
+  assert.deepEqual(plan.requiredWorkflows, ["BSME Reviewer Tests", "UI Quality", "Browser Performance Baseline"]);
 });
 
 test("selected paths are unique and stable regardless of input order", () => {
