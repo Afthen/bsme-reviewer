@@ -8,7 +8,7 @@ export interface McqStudyContext {
   readonly timedOutItems: ReadonlySet<number>;
   readonly isPaused?: boolean;
   readonly letters: readonly string[];
-  getQuestionMastery(setId: string, itemId: string): number;
+  getQuestionMastery(setId: string, itemId: string | number): number;
   renderQuestionMedia(item: McqSessionItem): Node | null;
   onSelectOption(letter: string): void;
   onPrevious(): void;
