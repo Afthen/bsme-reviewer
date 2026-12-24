@@ -76,3 +76,26 @@ test("selected paths are unique and stable regardless of input order", () => {
   assert.deepEqual(selectTestsForChangedPaths(paths), selectTestsForChangedPaths([...paths].reverse()));
   assert.equal(new Set(selectTestsForChangedPaths(paths)).size, selectTestsForChangedPaths(paths).length);
 });
+
+
+test("only registered test roots are selected as executable test files", () => {
+  const selected = selectTestsForChangedPaths([
+    "tests/typescript.test.js",
+    "tests/agent-workspace/generated-output-sync-request.test.js"
+  ]);
+  assert.ok(selected.includes("tests/agent-workspace/generated-output-sync-request.test.js"));
+  assert.ok(!selected.includes("tests/typescript.test.js"));
+  assert.ok(selected.includes("test/run_hygiene_test.js"));
+});
+
+test("study core, equation derivation, and style changes retain their owning suites", () => {
+  const selected = selectTestsForChangedPaths([
+    "src/core/study_session.ts",
+    "src/ui/equation_derivation_view.ts",
+    "styles/problem.css"
+  ]);
+  assert.ok(selected.includes("test/study_session_test.js"));
+  assert.ok(selected.includes("test/equation_model_test.js"));
+  assert.ok(selected.includes("test/theme_controller_test.js"));
+  assert.ok(selected.includes("test/sidebar_view_test.js"));
+});

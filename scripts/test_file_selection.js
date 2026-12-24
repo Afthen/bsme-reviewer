@@ -118,6 +118,7 @@ const EXACT_TEST_RULES = Object.freeze([
   { paths: ["src/core/unit_conversion_activity.js"], tests: ["test/unit_conversion_activity_test.js"] },
   { paths: ["src/core/unit_forms.js", "src/ui/unit_dial_model.js"], tests: ["test/unit_forms_test.js"] },
   { paths: ["src/ui/equation_selection_view.js"], tests: ["test/equation_selection_view_test.js"] },
+  { paths: ["src/ui/equation_derivation_view.js"], tests: ["test/equation_model_test.js"] },
   { paths: ["src/ui/sidebar_view.js", "app.js", "index.html"], tests: TEST_GROUPS.ui },
   { paths: ["src/ui/mcq_math_typesetting.js"], tests: ["test/mcq_math_typesetting_test.js"] },
   { paths: ["src/ui/mcq_question_media.js"], tests: ["test/mcq_question_media_test.js"] },
@@ -143,10 +144,12 @@ const PREFIX_TEST_RULES = Object.freeze([
   { prefix: "src/mastery/", tests: TEST_GROUPS.mastery },
   { prefix: "src/core/steam_properties/", tests: ["test/steam_properties_test.js", "test/powerplant_design_topics_test.js"] },
   { prefix: "src/core/assessment_", tests: ["test/assessment_generation_test.js", "test/run_test.js"] },
+  { prefix: "src/core/study_", tests: ["test/study_preferences_test.js", "test/study_activity_recipe_test.js", "test/study_session_test.js", "test/study_session_completion_test.js", "test/study_session_launcher_test.js", "test/study_session_timer_test.js"] },
   { prefix: "src/core/", tests: TEST_GROUPS.core },
   { prefix: "src/ui/mcq_", tests: TEST_GROUPS.mcq },
   { prefix: "src/ui/study_", tests: ["test/study_preferences_test.js", "test/study_launcher_view_test.js", "test/study_activity_selector_test.js", "test/study_activity_recipe_test.js", "test/study_session_test.js", "test/study_session_completion_test.js", "test/study_session_launcher_test.js", "test/study_session_timer_test.js", "test/study_workspace_view_test.js"] },
   { prefix: "src/ui/", tests: TEST_GROUPS.ui },
+  { prefix: "styles/", tests: ["test/theme_controller_test.js", "test/theme_contrast_test.js", "test/sidebar_view_test.js"] },
   { prefix: "src/cas/units/", tests: ["test/unit_catalog_test.js", "test/unit_frame_coherence_test.js", "test/prefix_policy_test.js"] },
   { prefix: "src/cas/", tests: ["test/run_test.js", "test/unit_catalog_test.js"] },
   { prefix: "src/vendor/iapws-if97/", tests: ["test/steam_properties_test.js", "test/powerplant_design_topics_test.js"] },
@@ -214,7 +217,12 @@ export function selectTestsForChangedPaths(changedPaths) {
       continue;
     }
 
-    if (file.startsWith("test/") || file.startsWith("tests/")) {
+    if (file.startsWith("tests/") && !file.startsWith("tests/agent-workspace/")) {
+      add(["test/run_hygiene_test.js"]);
+      continue;
+    }
+
+    if (file.startsWith("test/") || file.startsWith("tests/agent-workspace/")) {
       if (
         file === "test/matrix_worker.js" || file === "test/matrix_helpers.js" ||
         file === "test/latex_oracle.js" || file === "test/derivation_matrix_test.js"
