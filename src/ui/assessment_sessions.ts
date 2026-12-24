@@ -1,48 +1,46 @@
-import { createAssessmentRuntime, type AssessmentRuntimeSources } from "../core/assessment_runtime.js";
+import { createAssessmentRuntime } from "../core/assessment_runtime.js";
 import { evaluateAssessmentResponse } from "../core/assessment_validation.js";
+import type { AssessmentResponseEvaluation, AssessmentResponseSubmission } from "../core/assessment_validation.js";
+import type { AssessmentRuntimeSources } from "../core/assessment_runtime.js";
 import type {
   AssessmentGeneratedProblemArtifact,
-  AssessmentGenerationRequest
+  AssessmentGenerationRequest,
+  AssessmentQuestion
 } from "../core/assessment_types.js";
 import { toGeneratedMcqSets } from "../mcq/assessment_adapter.js";
 import type { McqSet } from "../mcq/mcq_types.js";
-import type { McqStudySnapshot } from "./mcq_view.js";
-import type { McqStudyCompletionResult } from "./study_mcq_activity.js";
 
-const GENERATED_MCQ_SETS_KEY = "bsme.generatedMcqSets.v1";
-const GENERATED_MCQ_SNAPSHOT_KEY = "bsme.generatedMcqSnapshot.v1";
-
-export interface AssessmentSessionMcqServices {
+export interface AssessmentMcqSessionBridge<TSnapshot> {
   readonly eventName: string;
-  renderMcqSets(sets: readonly McqSet[]): void;
-  startMcqStudyActivity(
-    sets: readonly McqSet[],
-    count: number,
-    onComplete: (result: McqStudyCompletionResult) => void
-  ): boolean;
-  getMcqStudySnapshot(): McqStudySnapshot | null;
-  restoreMcqStudyActivity(
-    sets: readonly McqSet[],
-    snapshot: unknown,
-    onComplete: (result: McqStudyCompletionResult) => void
-  ): boolean;
+  readonly renderMcqSets: (sets: McqSet[]) => void;
+  readonly startMcqStudyActivity: (
+    sets: McqSet[],
+    batchSize: number,
+    onComplete: () => void
+  ) => boolean;
+  readonly getMcqStudySnapshot: () => TSnapshot | null;
+  readonly restoreMcqStudyActivity: (
+    sets: McqSet[],
+    snapshot: TSnapshot,
+    onComplete: () => void
+  ) => boolean;
 }
 
-export interface AssessmentSessionDependencies {
-  getTopics(): Promise<AssessmentRuntimeSources["topics"]>;
-  readonly getMastery?: NonNullable<AssessmentRuntimeSources["getMastery"]>;
-  readonly getTopicMastery?: NonNullable<AssessmentRuntimeSources["getTopicMastery"]>;
-  readonly topicManifest?: NonNullable<AssessmentRuntimeSources["topicManifest"]>;
-  getMaterialManifest?: () => AssessmentRuntimeSources["materialManifest"];
-  readonly options?: NonNullable<AssessmentRuntimeSources["options"]>;
-  readonly mcq: AssessmentSessionMcqServices;
+export interface AssessmentSessionDependencies<TSnapshot> {
+  readonly getTopics: () => Promise<AssessmentRuntimeSources["topics"]>;
+  readonly getMastery?: AssessmentRuntimeSources["getMastery"];
+  readonly getTopicMastery?: AssessmentRuntimeSources["getTopicMastery"];
+  readonly topicManifest?: AssessmentRuntimeSources["topicManifest"];
+  readonly getMaterialManifest?: () => AssessmentRuntimeSources["materialManifest"];
+  readonly options?: AssessmentRuntimeSources["options"];
+  readonly mcq: AssessmentMcqSessionBridge<TSnapshot>;
 }
 
 export interface AssessmentSessionController {
   isActive(): boolean;
-  mountMcqLauncher(staticSets: readonly McqSet[]): void;
-  restoreMcqSession(staticSets: readonly McqSet[]): boolean;
-  generateMcqReview(staticSets: readonly McqSet[], button?: HTMLButtonElement | null): Promise<void>;
+  mountMcqLauncher(staticSets: McqSet[]): void;
+  restoreMcqSession(staticSets: McqSet[]): boolean;
+  generateMcqReview(staticSets: McqSet[], button?: HTMLButtonElement | null): Promise<void>;
   generateProblem(
     topics: AssessmentRuntimeSources["topics"],
     seed: string,
@@ -53,38 +51,23 @@ export interface AssessmentSessionController {
     seed: string,
     maxCompositionDepth: number
   ): AssessmentGeneratedProblemArtifact | null;
-  readonly evaluateResponse: typeof evaluateAssessmentResponse;
+  evaluateResponse(question: AssessmentQuestion, submission: AssessmentResponseSubmission): AssessmentResponseEvaluation;
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
+const GENERATED_MCQ_SETS_KEY = "bsme.generatedMcqSets.v1";
+const GENERATED_MCQ_SNAPSHOT_KEY = "bsme.generatedMcqSnapshot.v1";
 
-function isMcqSetArray(value: unknown): value is McqSet[] {
-  return Array.isArray(value) && value.every(set => {
-    if (!isRecord(set) || typeof set.id !== "string" || typeof set.title !== "string" ||
-        !Array.isArray(set.questions) || set.questions.length === 0) return false;
-    return set.questions.every(question =>
-      isRecord(question) &&
-      typeof question.id === "string" &&
-      typeof question.q === "string" &&
-      Array.isArray(question.options) &&
-      question.options.every(option => typeof option === "string")
-    );
-  });
-}
-
-function readStoredValue(key: string): unknown {
+function readStoredValue<T>(key: string): T | null {
   try {
     const value = localStorage.getItem(key);
-    return value ? JSON.parse(value) as unknown : null;
+    return value ? JSON.parse(value) as T : null;
   } catch {
     return null;
   }
 }
 
-function createRuntimeSources(
-  dependencies: AssessmentSessionDependencies,
+function createRuntimeSources<TSnapshot>(
+  dependencies: AssessmentSessionDependencies<TSnapshot>,
   topics: AssessmentRuntimeSources["topics"],
   crossSubjectChance: number
 ): AssessmentRuntimeSources {
@@ -95,14 +78,14 @@ function createRuntimeSources(
     ...(dependencies.getTopicMastery ? { getTopicMastery: dependencies.getTopicMastery } : {}),
     ...(dependencies.topicManifest ? { topicManifest: dependencies.topicManifest } : {}),
     ...(materialManifest !== undefined ? { materialManifest } : {}),
-    options: dependencies.options
-      ? { ...dependencies.options, crossSubjectChance }
-      : { crossSubjectChance }
+    ...(dependencies.options ? { options: { ...dependencies.options, crossSubjectChance } } : {
+      options: { crossSubjectChance }
+    })
   };
 }
 
-export function createAssessmentSessionController(
-  dependencies: AssessmentSessionDependencies
+export function createAssessmentSessionController<TSnapshot>(
+  dependencies: AssessmentSessionDependencies<TSnapshot>
 ): AssessmentSessionController {
   let active = false;
 
@@ -122,12 +105,10 @@ export function createAssessmentSessionController(
     view.prepend(notice);
   };
 
-  const mountMcqLauncher = (staticSets: readonly McqSet[]): void => {
+  const mountMcqLauncher = (staticSets: McqSet[]): void => {
     const view = document.getElementById("view-mcq");
     if (!view || active) return;
-    view.querySelector("#btn-generate-assessment-mcqs")
-      ?.closest(".mcq-generated-launcher")
-      ?.remove();
+    view.querySelector("#btn-generate-assessment-mcqs")?.closest(".mcq-generated-launcher")?.remove();
     const wrapper = document.createElement("div");
     wrapper.className = "mcq-generated-launcher";
     const button = document.createElement("button");
@@ -142,13 +123,10 @@ export function createAssessmentSessionController(
     view.prepend(wrapper);
   };
 
-  const restoreMcqSession = (staticSets: readonly McqSet[]): boolean => {
-    const generatedSets = readStoredValue(GENERATED_MCQ_SETS_KEY);
-    const snapshot = readStoredValue(GENERATED_MCQ_SNAPSHOT_KEY);
-    if (!isMcqSetArray(generatedSets) || snapshot === null) {
-      clearSession();
-      return false;
-    }
+  const restoreMcqSession = (staticSets: McqSet[]): boolean => {
+    const generatedSets = readStoredValue<McqSet[]>(GENERATED_MCQ_SETS_KEY);
+    const snapshot = readStoredValue<TSnapshot>(GENERATED_MCQ_SNAPSHOT_KEY);
+    if (!Array.isArray(generatedSets) || generatedSets.length === 0 || snapshot === null) return false;
     try {
       active = true;
       const restored = dependencies.mcq.restoreMcqStudyActivity(generatedSets, snapshot, () => {
@@ -168,7 +146,7 @@ export function createAssessmentSessionController(
   };
 
   const generateMcqReview = async (
-    staticSets: readonly McqSet[],
+    staticSets: McqSet[],
     button: HTMLButtonElement | null = null
   ): Promise<void> => {
     if (button) button.disabled = true;
@@ -195,9 +173,10 @@ export function createAssessmentSessionController(
         showNotice("No validated equation-based MCQs could be generated from the selected topics yet.");
         return;
       }
+
       localStorage.setItem(GENERATED_MCQ_SETS_KEY, JSON.stringify(generatedSets));
       active = true;
-      const onComplete = (_result: McqStudyCompletionResult): void => {
+      const onComplete = (): void => {
         clearSession();
         dependencies.mcq.renderMcqSets(staticSets);
         mountMcqLauncher(staticSets);
@@ -208,9 +187,7 @@ export function createAssessmentSessionController(
         return;
       }
       const snapshot = dependencies.mcq.getMcqStudySnapshot();
-      if (snapshot !== null) {
-        localStorage.setItem(GENERATED_MCQ_SNAPSHOT_KEY, JSON.stringify(snapshot));
-      }
+      if (snapshot !== null) localStorage.setItem(GENERATED_MCQ_SNAPSHOT_KEY, JSON.stringify(snapshot));
     } catch (error) {
       console.error("Generated MCQ review could not start:", error);
       showNotice("Generated MCQ review could not start. Check the selected topic data and try again.");
@@ -222,9 +199,7 @@ export function createAssessmentSessionController(
   document.addEventListener(dependencies.mcq.eventName, () => {
     if (!active) return;
     const snapshot = dependencies.mcq.getMcqStudySnapshot();
-    if (snapshot !== null) {
-      localStorage.setItem(GENERATED_MCQ_SNAPSHOT_KEY, JSON.stringify(snapshot));
-    }
+    if (snapshot !== null) localStorage.setItem(GENERATED_MCQ_SNAPSHOT_KEY, JSON.stringify(snapshot));
   });
 
   const generateStructuredProblem = (
