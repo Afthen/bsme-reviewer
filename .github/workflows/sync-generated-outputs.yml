@@ -215,12 +215,8 @@ jobs:
             is_draft="$(jq -r '.isDraft // false' <<< "$pr_json")"
             base_branch="$(jq -r '.baseRefName' <<< "$pr_json")"
             base_sha="$(jq -r '.baseRefOid' <<< "$pr_json")"
-            git fetch --no-tags origin "+refs/heads/$base_branch:refs/remotes/origin/$base_branch" || true
-            merge_base="$(git merge-base "origin/$base_branch" "$PROMOTED_HEAD_SHA" || true)"
-            if [[ -z "$merge_base" ]]; then
-              git fetch --no-tags origin "$base_sha"
-              merge_base="$(git merge-base "$base_sha" "$PROMOTED_HEAD_SHA" || true)"
-            fi
+            git fetch --no-tags origin "$base_sha"
+            merge_base="$(git merge-base "$base_sha" "$PROMOTED_HEAD_SHA" || true)"
             if [[ -z "$merge_base" ]]; then
               echo "::error::Unable to resolve the PR's exact changed-path base."
               exit 1
