@@ -809,8 +809,7 @@ function createExamViewContext(): McqExamContext {
     },
     onClearUnansweredPrompt() {
       unansweredPromptOpen = false;
-    },
-    onTypeset: typeset
+    }
   };
 }
 
@@ -822,6 +821,7 @@ function renderExamView(stage: HTMLElement): void {
   renderMcqExamView(stage, {
     ...createExamViewContext(),
     unansweredPromptOpen,
+    onTypeset: typeset,
     onCheck() {
       if (isPaused) return;
       const firstMissing = sessionItems.findIndex((_, index) => answers[index] === undefined);
