@@ -13,14 +13,13 @@ import type {
   SpatialCompositionInput,
   SpatialDefinition,
   SpatialResolvedComposition,
-  SpatialResolvedInstance,
   SpatialQuantity
 } from "../../../core/spatial_composition.js";
 import {
   createPhysicalPreservationStrategy,
   resolveSpatialLayout
 } from "../../../core/spatial_layout.js";
-import type { SpatialLayoutStrategy, SpatialProjection } from "../../../core/spatial_layout.js";
+import type { SpatialLayoutResult, SpatialProjection } from "../../../core/spatial_layout.js";
 
 type SpurGearSystem = Readonly<Record<string, unknown>> & {
   readonly sys: string;
@@ -31,13 +30,6 @@ type SpurGearPitchOracle = Readonly<{
   r1: number; r2: number; centerDistance: number; unit: "mm";
 }>;
 type SpatialPoint = Readonly<{ x: number; y: number }>;
-type GearParameterSet = Readonly<{
-  toothCount: number;
-  pitchDiameter: SpatialQuantity;
-}>;
-type SpurGearResolvedInstance = SpatialResolvedInstance & {
-  readonly parameters: Readonly<Record<string, unknown>>;
-};
 
 const FRAME = Object.freeze({
   dimension: 2 as const,
@@ -299,7 +291,7 @@ export function createSpurGearRecursiveSpatialView(system: SpurGearSystem): Read
   composition: SpatialCompositionInput;
   resolvedComposition: SpatialResolvedComposition;
   projection: SpatialProjection;
-  layout: Readonly<{ strategy: SpatialLayoutStrategy; [key: string]: unknown }>;
+  layout: SpatialLayoutResult;
   oracle: SpurGearPitchOracle;
 }> {
   const oracle = deriveSpurGearPitchOracle(system);

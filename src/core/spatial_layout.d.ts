@@ -29,7 +29,7 @@ export interface SpatialProjection {
   readonly annotations: readonly Readonly<Record<string, unknown>>[];
 }
 export interface SpatialLayoutResult {
-  readonly strategy: Readonly<{ id: string; version?: string }>;
+  readonly strategy: SpatialLayoutStrategy;
   readonly [key: string]: unknown;
 }
 export function resolveSpatialLayout(
