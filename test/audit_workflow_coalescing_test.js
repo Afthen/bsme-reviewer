@@ -413,3 +413,39 @@ test("browser workflows share a lockfile-keyed Chromium cache and skip reinstall
   assert.match(performanceBaselinesWorkflow, /cancel-in-progress: true/);
   assert.match(performanceBaselinesWorkflow, /runs-on: ubuntu-24\.04/);
 });
+
+
+test("every Linux runner job uses a pinned image and an explicit timeout", () => {
+  const workflowDirectory = path.resolve(__dirname, "../.github/workflows");
+  for (const filename of fs.readdirSync(workflowDirectory).filter(name => name.endsWith(".yml") || name.endsWith(".yaml"))) {
+    const source = fs.readFileSync(path.join(workflowDirectory, filename), "utf8");
+    assert.doesNotMatch(source, /runs-on:\s*ubuntu-latest\b/, filename + " uses a floating Ubuntu image");
+    const lines = source.split("\n");
+    let inJobs = false;
+    let currentJob = null;
+    let hasRunner = false;
+    let hasTimeout = false;
+    const verifyJob = () => {
+      if (currentJob && hasRunner) {
+        assert.ok(hasTimeout, filename + " job " + currentJob + " has no explicit timeout");
+      }
+    };
+    for (const line of lines) {
+      if (line === "jobs:") {
+        inJobs = true;
+        continue;
+      }
+      if (!inJobs) continue;
+      if (/^  [A-Za-z0-9_-]+:\s*$/.test(line)) {
+        verifyJob();
+        currentJob = line.trim().replace(/:$/, "");
+        hasRunner = false;
+        hasTimeout = false;
+        continue;
+      }
+      if (/^    runs-on:\s*/.test(line)) hasRunner = true;
+      if (/^    timeout-minutes:\s*/.test(line)) hasTimeout = true;
+    }
+    verifyJob();
+  }
+});

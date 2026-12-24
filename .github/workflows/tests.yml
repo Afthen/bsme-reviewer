@@ -27,7 +27,7 @@ jobs:
     if: >-
       (github.event_name == 'pull_request' && github.event.pull_request.draft) ||
       (github.event_name == 'workflow_dispatch' && inputs.test_files != '')
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - name: Checkout
@@ -112,7 +112,7 @@ jobs:
       max-parallel: 16
       matrix:
         shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - name: Checkout exact verification head
@@ -156,7 +156,7 @@ jobs:
       github.event_name == 'push' ||
       (github.event_name == 'pull_request' && !github.event.pull_request.draft) ||
       (github.event_name == 'workflow_dispatch' && inputs.test_files == '')
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - name: Checkout exact verification head
@@ -200,7 +200,8 @@ jobs:
       (github.event_name == 'pull_request' && !github.event.pull_request.draft) ||
       (github.event_name == 'workflow_dispatch' && inputs.test_files == ''))
     needs: [matrix, rest, typescript]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
     steps:
       - name: Require every matrix shard and the remaining audit to pass
         env:
@@ -216,7 +217,7 @@ jobs:
           test "$TYPESCRIPT_RESULT" = "success"
 
   typescript:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - name: Checkout exact triggering source
