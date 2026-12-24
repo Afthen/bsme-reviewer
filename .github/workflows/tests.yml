@@ -58,12 +58,12 @@ jobs:
           fi
           echo "Resolved exact changed-file base: $merge_base"
           changed_paths_file="$RUNNER_TEMP/bsme-changed-paths"
-          git diff --name-only -z "$merge_base" HEAD | node scripts/filter_existing_changed_paths.js > "$changed_paths_file"
+          git diff --name-only -z "$merge_base" HEAD > "$changed_paths_file"
           CHANGED_PATHS_FILE="$changed_paths_file" node --input-type=module <<'NODE'
           import fs from "node:fs";
           import { createCiVerificationPlan } from "./scripts/ci_verification_plan.mjs";
           const changedPaths = fs.readFileSync(process.env.CHANGED_PATHS_FILE, "utf8").split("\0").filter(Boolean);
-          const plan = createCiVerificationPlan(changedPaths);
+          const plan = createCiVerificationPlan(changedPaths, { fileExists: file => fs.existsSync(file) });
           const files = plan.testFiles.join(" ");
           fs.appendFileSync(process.env.GITHUB_OUTPUT, "files=" + files + "\n");
           console.log("Changed paths:", changedPaths.length);

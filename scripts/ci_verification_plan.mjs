@@ -12,12 +12,12 @@ const {
 
 /**
  * The single change-aware validation policy consumed by PR CI and generated-output promotion.
- * Unknown source paths fail closed to smoke + hygiene tests; specialized checks are derived
- * from the same path classifiers used by post-CI governance.
+ * Unknown source paths fail closed to smoke + hygiene + UI/browser checks; specialized checks
+ * are derived from the same path classifiers used by post-CI governance.
  */
-export function createCiVerificationPlan(changedPaths) {
-  if (!Array.isArray(changedPaths)) {
-    throw new TypeError("Changed paths must be an array.");
+export function createCiVerificationPlan(changedPaths, { fileExists = () => true } = {}) {
+  if (!Array.isArray(changedPaths) || typeof fileExists !== "function") {
+    throw new TypeError("Changed paths and a file-existence predicate are required.");
   }
 
   const requirements = Object.freeze({
@@ -36,7 +36,7 @@ export function createCiVerificationPlan(changedPaths) {
   ];
 
   return Object.freeze({
-    testFiles: Object.freeze(selectTestsForChangedPaths(changedPaths)),
+    testFiles: Object.freeze(selectTestsForChangedPaths(changedPaths, { fileExists })),
     requiredWorkflows: Object.freeze(requiredWorkflows),
     requirements
   });

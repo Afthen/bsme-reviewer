@@ -99,3 +99,23 @@ test("study core, equation derivation, and style changes retain their owning sui
   assert.ok(selected.includes("test/theme_controller_test.js"));
   assert.ok(selected.includes("test/sidebar_view_test.js"));
 });
+
+
+test("deleted source paths still select their owning domain suites", () => {
+  const plan = createCiVerificationPlan(
+    ["src/topics/machine_design/shafting/power_and_loads/index.ts"],
+    { fileExists: () => false }
+  );
+  assert.ok(plan.testFiles.includes("test/shaft_power_loads_test.js"));
+  assert.ok(plan.testFiles.includes("test/physical_constraints_test.js"));
+});
+
+test("deleted test files fall back to executable smoke and hygiene suites", () => {
+  const selected = selectTestsForChangedPaths(
+    ["test/shaft_power_loads_test.js"],
+    { fileExists: () => false }
+  );
+  assert.ok(!selected.includes("test/shaft_power_loads_test.js"));
+  assert.ok(selected.includes("test/run_test.js"));
+  assert.ok(selected.includes("test/run_hygiene_test.js"));
+});

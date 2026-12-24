@@ -167,12 +167,16 @@ function canonicalGeneratedSourcePath(file) {
  * TypeScript sources are normalized to their generated sibling so both representations
  * share exactly one test-routing contract.
  */
-export function selectTestsForChangedPaths(changedPaths) {
-  if (!Array.isArray(changedPaths)) {
-    throw new TypeError("Changed paths must be an array.");
+export function selectTestsForChangedPaths(changedPaths, { fileExists = () => true } = {}) {
+  if (!Array.isArray(changedPaths) || typeof fileExists !== "function") {
+    throw new TypeError("Changed paths and a file-existence predicate are required.");
   }
   const selected = new Set();
   const add = tests => tests.forEach(file => selected.add(file));
+  const addChangedTest = file => {
+    if (fileExists(file)) add([file]);
+    else add(["test/run_test.js", "test/run_hygiene_test.js"]);
+  };
 
   for (const rawPath of changedPaths) {
     if (typeof rawPath !== "string" || rawPath.length === 0) continue;
@@ -239,7 +243,7 @@ export function selectTestsForChangedPaths(changedPaths) {
       } else if (file === "test/topic_mix_test.js") {
         add(["test/topic_mastery_tree_test.js", "test/mastery_selection_test.js", "test/run_test.js"]);
       } else if (file.endsWith("_test.js") || file.endsWith(".test.js")) {
-        add([file]);
+        addChangedTest(file);
       } else {
         add(["test/run_hygiene_test.js"]);
       }
