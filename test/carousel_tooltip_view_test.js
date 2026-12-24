@@ -32,7 +32,9 @@ class FakeElement {
   }
 
   dispatch(type, event = {}) {
-    for (const listener of this.listeners.get(type) ?? []) listener(event);
+    // DOM dispatch uses a stable listener list; handlers added during dispatch
+    // are eligible for the next event, not recursively for the current one.
+    for (const listener of [...(this.listeners.get(type) ?? [])]) listener(event);
   }
 
   click() {
