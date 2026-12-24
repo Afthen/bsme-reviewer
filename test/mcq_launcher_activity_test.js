@@ -188,7 +188,7 @@ test("interrupted launcher Test restores its pooled questions and total-timer st
   cancelMcqStudyActivity();
 
   let completed = null;
-  assert.doesNotThrow(() => restoreMcqStudyActivity(banks, saved, result => { completed = result; }));
+  assert.equal(restoreMcqStudyActivity(banks, saved, result => { completed = result; }), true);
   const restored = getMcqStudySnapshot();
   assert.equal(restored.mcqMode, "exam");
   assert.equal(restored.examTimerSeconds, 90);

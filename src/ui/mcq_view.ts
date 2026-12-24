@@ -410,7 +410,7 @@ export function restoreMcqStudyActivity(
   sets: readonly McqSet[],
   snapshot: unknown,
   onComplete: ((result: McqStudyCompletionResult) => void) | null = null
-): void {
+): boolean {
   if (!isMcqStudySnapshot(snapshot)) {
     throw new TypeError("Unsupported saved MCQ Study activity.");
   }
@@ -476,6 +476,7 @@ export function restoreMcqStudyActivity(
     }
   }
   document.dispatchEvent(new CustomEvent(MCQ_STUDY_STATE_CHANGED_EVENT));
+  return true;
 }
 
 export function startMcqStudyActivity(
