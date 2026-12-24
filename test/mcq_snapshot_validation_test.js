@@ -51,3 +51,64 @@ test("persisted MCQ answers must fit the restored question's displayed choice li
     [{ options: ["A", "B"] }]
   ), true);
 });
+
+test("persisted MCQ snapshot phase and mode fields must describe a reachable state", () => {
+  const active = createMcqStudySnapshot();
+  const summary = {
+    ...active,
+    phase: "summary",
+    result: { correct: 1, total: 1, answered: 1, unanswered: 0 }
+  };
+  assert.equal(validateMcqStudySnapshot(active), true);
+  assert.equal(validateMcqStudySnapshot(summary), true);
+  assert.equal(validateMcqStudySnapshot({ ...active, phase: "summary" }), false);
+  assert.equal(validateMcqStudySnapshot({
+    ...summary,
+    phase: "active",
+    result: null
+  }), false);
+  assert.equal(validateMcqStudySnapshot({ ...active, examSubmitted: true }), false);
+  assert.equal(validateMcqStudySnapshot({
+    ...active,
+    examTimerSeconds: 60
+  }), false);
+  assert.equal(validateMcqStudySnapshot({
+    ...active,
+    examPooledBatchSize: 1
+  }), false);
+  assert.equal(validateMcqStudySnapshot({
+    ...active,
+    timedOutItems: [0]
+  }), false);
+  assert.equal(validateMcqStudySnapshot({
+    ...summary,
+    mcqMode: "exam",
+    examSubmitted: true
+  }), true);
+  assert.equal(validateMcqStudySnapshot({
+    ...summary,
+    mcqMode: "exam",
+    examSubmitted: false
+  }), false);
+});
+
+test("persisted summary totals must agree with restored answers and choice identities", () => {
+  const snapshot = {
+    ...createMcqStudySnapshot(),
+    phase: "summary",
+    result: { correct: 1, total: 1, answered: 1, unanswered: 0 }
+  };
+  const restored = [{
+    options: ["A", "B", "C"],
+    answer: "C"
+  }];
+  assert.equal(validateMcqStudySnapshot(snapshot, restored), true);
+  assert.equal(validateMcqStudySnapshot({
+    ...snapshot,
+    result: { ...snapshot.result, correct: 0 }
+  }, restored), false);
+  assert.equal(validateMcqStudySnapshot({
+    ...snapshot,
+    result: { ...snapshot.result, answered: 0, unanswered: 1 }
+  }, restored), false);
+});

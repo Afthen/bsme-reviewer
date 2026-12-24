@@ -144,7 +144,24 @@ export function validateMcqStudySnapshot(
     result.correct <= result.answered &&
     result.answered + result.unanswered === sessionLength
   );
-  return answersValid && timedOutValid && resultValid;
+  const phaseStateValid = value.phase === "active"
+    ? result === null && value.examSubmitted === false
+    : result !== null && (value.mcqMode === "exam" ? value.examSubmitted === true : value.examSubmitted === false);
+  const modeStateValid = value.mcqMode === "exam" || (
+    value.examTimerSeconds === 0 &&
+    value.examPooledBatchSize === null &&
+    timedOutItems.length === 0
+  );
+  const resultMatchesRestoredItems = restoredSessionItems === null || result === null || (
+    result.correct === restoredSessionItems.reduce(
+      (count, item, index) => count + (answers[String(index)] === item.answer ? 1 : 0),
+      0
+    ) &&
+    result.answered === Object.keys(answers).length &&
+    result.unanswered === sessionLength - Object.keys(answers).length
+  );
+  return answersValid && timedOutValid && resultValid &&
+    phaseStateValid && modeStateValid && resultMatchesRestoredItems;
 }
 
 let activeSets: McqSet[] = [];
