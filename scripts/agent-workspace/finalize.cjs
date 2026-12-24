@@ -64,6 +64,7 @@ if (require.main === module) {
     uiTools:env.STEP_UI_TOOLS,
     browser:env.STEP_BROWSER,
     browserDependencies:env.STEP_BROWSER_DEPS,
+    browserVerification:env.STEP_BROWSER_VERIFY,
     execute:env.STEP_EXECUTE
   });
   process.stdout.write("Final result: " + result.status + "\n");

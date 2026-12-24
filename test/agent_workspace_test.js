@@ -335,3 +335,34 @@ test("trusted generated-output profiles install pinned Chromium before browser c
   const repository = executor.loadTask("repository-checks");
   assert.deepEqual(buildProfileCommands(repository), repository.commands);
 });
+
+
+test("agent workspace restores the shared trusted npm and Chromium caches read-only", () => {
+  const npmKey = "node-cache-${{ runner.os }}-x64-npm-${{ hashFiles('workspace/package-lock.json') }}";
+  const browserKey = "${{ runner.os }}-ubuntu-24.04-playwright-core-${{ hashFiles('workspace/package-lock.json') }}-chromium";
+  assert.ok(workflowText.includes(npmKey));
+  assert.ok(workflowText.includes(browserKey));
+  assert.equal((workflowText.match(/lookup-only: true/g) || []).length, 2);
+  assert.doesNotMatch(workflowText, /agent-workspace-(?:npm|playwright)-/);
+  assert.match(workflowText, /Verify Chromium launch before browser task execution/);
+  assert.match(workflowText, /STEP_BROWSER_VERIFY/);
+});
+
+test("agent workspace finalizer records Chromium verification failures", () => {
+  const outputDir = fs.mkdtempSync(path.join(os.tmpdir(), "agent-workspace-finalize-"));
+  try {
+    fs.writeFileSync(path.join(outputDir, "result.json"), JSON.stringify({
+      schemaVersion: 1,
+      status: "success",
+      errors: [],
+      startedAt: new Date().toISOString(),
+      finishedAt: new Date().toISOString(),
+      durationMs: 1
+    }));
+    const result = finalizer.finalize(outputDir, { browserVerification: "failure" });
+    assert.equal(result.status, "failure");
+    assert.ok(result.errors.includes("workflow step failed: browserVerification"));
+  } finally {
+    fs.rmSync(outputDir, { recursive: true, force: true });
+  }
+});

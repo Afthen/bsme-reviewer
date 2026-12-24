@@ -141,10 +141,8 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
         with:
           path: ~/.npm
-          key: agent-workspace-npm-${{ runner.os }}-node22-${{ hashFiles('workspace/package-lock.json') }}
+          key: node-cache-${{ runner.os }}-x64-npm-${{ hashFiles('workspace/package-lock.json') }}
           lookup-only: true
-          restore-keys: |
-            agent-workspace-npm-${{ runner.os }}-node22-
 
       - name: Restore Playwright browser cache
         id: browser_cache
@@ -153,10 +151,8 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
         with:
           path: ~/.cache/ms-playwright
-          key: agent-workspace-playwright-${{ runner.os }}-playwright-core-${{ hashFiles('workspace/package-lock.json') }}
+          key: ${{ runner.os }}-ubuntu-24.04-playwright-core-${{ hashFiles('workspace/package-lock.json') }}-chromium
           lookup-only: true
-          restore-keys: |
-            agent-workspace-playwright-${{ runner.os }}-playwright-core-
 
       - name: Install locked dependencies without package lifecycle scripts
         id: dependencies
@@ -188,12 +184,30 @@ jobs:
         if: steps.dependencies.outcome == 'success' && steps.request.outputs.requires_chromium == 'true' && steps.browser_cache.outputs.cache-hit == 'true'
         continue-on-error: true
         working-directory: workspace
-        run: node node_modules/playwright-core/cli.js install-deps chromium
+        shell: bash
+        run: |
+          chromium_path="$(node -e 'const { chromium } = require("playwright-core"); process.stdout.write(chromium.executablePath());')"
+          ldd "$chromium_path" | tee "$RUNNER_TEMP/agent-workspace-chromium-ldd.txt"
+          if grep -q "not found" "$RUNNER_TEMP/agent-workspace-chromium-ldd.txt"; then
+            node node_modules/playwright-core/cli.js install-deps chromium
+            ldd "$chromium_path" | tee "$RUNNER_TEMP/agent-workspace-chromium-ldd.txt"
+          fi
+          if grep -q "not found" "$RUNNER_TEMP/agent-workspace-chromium-ldd.txt"; then
+            echo "::error::Chromium still has unresolved shared-library dependencies."
+            exit 1
+          fi
 
+
+      - name: Verify Chromium launch before browser task execution
+        id: browser_verify
+        if: steps.dependencies.outcome == 'success' && steps.request.outputs.requires_chromium == 'true' && ((steps.browser_cache.outputs.cache-hit == 'true' && steps.browser_deps.outcome == 'success') || (steps.browser_cache.outputs.cache-hit != 'true' && steps.browser.outcome == 'success'))
+        continue-on-error: true
+        working-directory: workspace
+        run: node --input-type=module -e 'import { chromium } from "playwright-core"; const browser = await chromium.launch({ headless: true }); await browser.close();'
 
       - name: Execute registered task and collect patch/evidence
         id: execute
-        if: steps.dependencies.outcome == 'success' && (steps.request.outputs.requires_chromium != 'true' || (steps.browser_cache.outputs.cache-hit == 'true' && steps.browser_deps.outcome == 'success') || (steps.browser_cache.outputs.cache-hit != 'true' && steps.browser.outcome == 'success'))
+        if: steps.dependencies.outcome == 'success' && (steps.request.outputs.requires_chromium != 'true' || steps.browser_verify.outcome == 'success')
         continue-on-error: true
         env:
           AGENT_WORKSPACE_REQUEST: ${{ runner.temp }}/agent-workspace-input/request.json
@@ -217,6 +231,7 @@ jobs:
           STEP_APT_SOURCES: ${{ steps.apt_sources.outcome }}
           STEP_BROWSER: ${{ steps.browser.outcome }}
           STEP_BROWSER_DEPS: ${{ steps.browser_deps.outcome }}
+          STEP_BROWSER_VERIFY: ${{ steps.browser_verify.outcome }}
           STEP_EXECUTE: ${{ steps.execute.outcome }}
         run: |
           if [ -f control-plane/scripts/agent-workspace/finalize.cjs ]; then
@@ -272,12 +287,13 @@ jobs:
           APT_SOURCES: ${{ steps.apt_sources.outcome }}
           BROWSER: ${{ steps.browser.outcome }}
           BROWSER_DEPS: ${{ steps.browser_deps.outcome }}
+          BROWSER_VERIFY: ${{ steps.browser_verify.outcome }}
           EXECUTE: ${{ steps.execute.outcome }}
           MANIFEST: ${{ steps.manifest.outcome }}
           CHECKPOINT: ${{ steps.checkpoint.outcome }}
           VERIFY_CHECKPOINT: ${{ steps.verify_checkpoint.outcome }}
         run: |
-          for outcome in "$CONTROL_CHECKOUT" "$NODE_SETUP" "$DISPATCH_KEY" "$REQUEST_OUTCOME" "$TARGET_CHECKOUT" "$PREPARE" "$DEPENDENCIES" "$APT_SOURCES" "$BROWSER" "$BROWSER_DEPS" "$EXECUTE" "$CHECKPOINT" "$MANIFEST" "$VERIFY_CHECKPOINT"; do
+          for outcome in "$CONTROL_CHECKOUT" "$NODE_SETUP" "$DISPATCH_KEY" "$REQUEST_OUTCOME" "$TARGET_CHECKOUT" "$PREPARE" "$DEPENDENCIES" "$APT_SOURCES" "$BROWSER" "$BROWSER_DEPS" "$BROWSER_VERIFY" "$EXECUTE" "$CHECKPOINT" "$MANIFEST" "$VERIFY_CHECKPOINT"; do
             if [ "$outcome" = "failure" ]; then
               echo "::error::The workspace task failed. Inspect the uploaded result artifact."
               exit 1
