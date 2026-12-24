@@ -241,7 +241,5 @@ test("deployment and browser performance verify generated registries without mut
   assert.match(deploy, /npm run gen:registry --prefix main-source -- --check/);
   assert.match(deploy, /npm run gen:registry --prefix dev-source -- --check/);
   assert.match(browser, /npm run gen:registry -- --check/);
-  assert.match(browser, /src\/cas\/\*\*/);
-  assert.match(browser, /"src\/topics\/\*\*"/);
-  assert.match(browser, /src\/mcq\/\*\*/);
+  assert.match(browser, /"src\/\*\*"/);
 });

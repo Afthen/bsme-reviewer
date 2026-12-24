@@ -1,6 +1,7 @@
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 const require = createRequire(import.meta.url);
+import { selectTestsForChangedPaths } from "../scripts/test_file_selection.js";
 const __dirname = fileURLToPath(new URL(".", import.meta.url));
 "use strict";
 
@@ -320,8 +321,9 @@ test("workflow-policy changes select the policy regression test in the draft fas
   assert.match(testsWorkflow, /matrix:[\s\S]*pull_request.*!github\.event\.pull_request\.draft/);
   assert.match(testsWorkflow, /rest:[\s\S]*pull_request.*!github\.event\.pull_request\.draft/);
   assert.match(testsWorkflow, /needs: \[matrix, rest, typescript\]/);
-  assert.match(testsWorkflow, /test\/audit_workflow_coalescing_test\.js/);
-  assert.match(testsWorkflow, /package\.json\|package-lock\.json\|\.nvmrc\|tsconfig\*\.json/);
+  assert.match(testsWorkflow, /ci_verification_plan\.mjs/);
+  assert.ok(selectTestsForChangedPaths([".github/workflows/tests.yml"]).includes("test/audit_workflow_coalescing_test.js"));
+  assert.ok(selectTestsForChangedPaths(["package.json"]).includes("test/run_hygiene_test.js"));
   assert.match(issuePrWorkflow, /actions\/checkout@[0-9a-f]{40}/);
   assert.match(issuePrWorkflow, /actions\/setup-node@[0-9a-f]{40}/);
   assert.doesNotMatch(issuePrWorkflow, /actions\/(?:checkout|setup-node)@v\d+/);
