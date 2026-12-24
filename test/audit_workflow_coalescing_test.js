@@ -391,6 +391,10 @@ test("generated-output promotion consumes the canonical verification plan and wa
   assert.ok(syncGeneratedWorkflow.includes('spatial-visual.yml'));
   assert.ok(syncGeneratedWorkflow.includes('statement-review-corpus.yml'));
   assert.ok(syncGeneratedWorkflow.includes('timeout 8m gh run watch "$run_id" --exit-status'));
+  assert.ok(syncGeneratedWorkflow.includes('run_ids_file="$RUNNER_TEMP/generated-output-ci-runs.tsv"'));
+  assert.ok(syncGeneratedWorkflow.includes('watch_pids+=("$!")'));
+  assert.ok(syncGeneratedWorkflow.includes('for pid in "${watch_pids[@]}"; do'));
+  assert.ok(syncGeneratedWorkflow.includes('if ! wait "$pid"; then watch_failed=1; fi'));
   assert.ok(syncGeneratedWorkflow.includes('$PROMOTED_HEAD_SHA|success'));
   assert.ok(syncGeneratedWorkflow.includes('conclusion == "action_required"'));
   assert.ok(syncGeneratedWorkflow.includes('workflow_dispatch'));

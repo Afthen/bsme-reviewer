@@ -399,6 +399,9 @@ test("generated-output promotion reuses exact-head canonical workflow checks bef
     assert.ok(workflow.includes(filename), filename + " must be supported by canonical dispatch");
   }
   assert.ok(workflow.includes('timeout 8m gh run watch "$run_id" --exit-status'));
+  assert.ok(workflow.includes('run_ids_file="$RUNNER_TEMP/generated-output-ci-runs.tsv"'));
+  assert.ok(workflow.includes('watch_pids+=("$!")'));
+  assert.ok(workflow.includes('if ! wait "$pid"; then watch_failed=1; fi'));
   assert.ok(workflow.includes('$PROMOTED_HEAD_SHA|success'));
 });
 
