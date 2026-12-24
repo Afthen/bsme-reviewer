@@ -7,7 +7,7 @@ function isRecord(value) {
     return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 function isMcqSetArray(value) {
-    return Array.isArray(value) && value.every((set) => {
+    return Array.isArray(value) && value.length > 0 && value.every((set) => {
         if (!isRecord(set) || typeof set.id !== "string" || typeof set.title !== "string" ||
             !Array.isArray(set.questions) || set.questions.length === 0) {
             return false;
