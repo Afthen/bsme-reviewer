@@ -25,16 +25,18 @@ function isRecord(value) {
     return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 function isMcqQuestionProjection(value) {
-    if (!isRecord(value) || typeof value.setId !== "string" ||
-        typeof value.questionId !== "string" || typeof value.sourceFingerprint !== "string" ||
-        !Array.isArray(value.displayedOptionIndices))
+    if (!isRecord(value) || typeof value.setId !== "string" || !value.setId.trim() ||
+        typeof value.questionId !== "string" || !value.questionId.trim() ||
+        typeof value.sourceFingerprint !== "string" || !value.sourceFingerprint.trim() ||
+        !Array.isArray(value.displayedOptionIndices) || value.displayedOptionIndices.length === 0)
         return false;
-    return value.displayedOptionIndices.every(index => typeof index === "number" && Number.isSafeInteger(index) && index >= 0);
+    return value.displayedOptionIndices.every(index => typeof index === "number" && Number.isSafeInteger(index) && index >= 0) &&
+        new Set(value.displayedOptionIndices).size === value.displayedOptionIndices.length;
 }
 function isOptionalPositiveInteger(value) {
     return value === null || (typeof value === "number" && Number.isSafeInteger(value) && value > 0);
 }
-function isMcqStudySnapshot(value) {
+export function validateMcqStudySnapshot(value, restoredSessionItems = null) {
     if (!isRecord(value))
         return false;
     const sessionItems = value.sessionItems;
@@ -66,15 +68,25 @@ function isMcqStudySnapshot(value) {
         return false;
     const answersValid = Object.entries(answers).every(([key, answer]) => {
         const index = Number(key);
-        return key.length > 0 && Number.isSafeInteger(index) && index >= 0 &&
-            index < sessionLength && typeof answer === "string";
+        const answerIndex = LETTERS.indexOf(answer);
+        if (key.length === 0 || String(index) !== key || !Number.isSafeInteger(index) ||
+            index < 0 || index >= sessionLength || answerIndex < 0) {
+            return false;
+        }
+        if (restoredSessionItems === null) return true;
+        const item = restoredSessionItems[index];
+        return Array.isArray(item?.options) && answerIndex < item.options.length;
     });
-    const timedOutValid = timedOutItems.every(index => typeof index === "number" && Number.isSafeInteger(index) && index >= 0 && index < sessionLength);
+    const timedOutValid = timedOutItems.every(index => typeof index === "number" && Number.isSafeInteger(index) && index >= 0 && index < sessionLength) &&
+        new Set(timedOutItems).size === timedOutItems.length;
     const resultValid = result === null || (isRecord(result) &&
         ["correct", "total", "answered", "unanswered"].every(key => {
             const count = result[key];
             return typeof count === "number" && Number.isSafeInteger(count) && count >= 0;
-        }));
+        }) &&
+        result.total === sessionLength &&
+        result.correct <= result.answered &&
+        result.answered + result.unanswered === sessionLength);
     return answersValid && timedOutValid && resultValid;
 }
 let activeSets = [];
@@ -330,7 +342,7 @@ export function getMcqStudySnapshot() {
     };
 }
 export function restoreMcqStudyActivity(sets, snapshot, onComplete = null) {
-    if (!isMcqStudySnapshot(snapshot)) {
+    if (!validateMcqStudySnapshot(snapshot)) {
         throw new TypeError("Unsupported saved MCQ Study activity.");
     }
     const setById = new Map(sets.map(set => [set.id, set]));
@@ -350,9 +362,13 @@ export function restoreMcqStudyActivity(sets, snapshot, onComplete = null) {
             mastery: getQuestionMastery(set.id, item.id)
         };
     });
+    const restoredSessionItems = restoreSessionItems(packed, snapshot.sessionItems);
+    if (!validateMcqStudySnapshot(snapshot, restoredSessionItems)) {
+        throw new TypeError("Saved MCQ answers do not match the restored question choice lists.");
+    }
     activeSets = [...sets];
     mcqMode = snapshot.mcqMode;
-    sessionItems = restoreSessionItems(packed, snapshot.sessionItems);
+    sessionItems = restoredSessionItems;
     studyBatchSize = Math.max(1, Math.min(snapshot.studyBatchSize, sessionItems.length));
     studyLauncherBatchSize = mcqMode === "study" && snapshot.studyLauncherBatchSize !== null
         ? Math.min(snapshot.studyLauncherBatchSize, getTotalAvailableQuestions())

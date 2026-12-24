@@ -1,4 +1,0 @@
-import type { BasicProperties } from '../types.js';
-import { type FixedTemperatureProperty } from './fixed-temperature-solver.js';
-/** Return the only physical TH/TS state, or null if unresolved; proven envelope violations throw. */
-export declare function uniqueFixedTemperatureState(T: number, target: number, property: FixedTemperatureProperty): BasicProperties | null;

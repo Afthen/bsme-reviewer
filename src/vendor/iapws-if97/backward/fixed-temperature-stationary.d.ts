@@ -1,4 +1,0 @@
-import { type BasicProperties } from '../types.js';
-import type { FixedTemperatureProperty } from './fixed-temperature-solver.js';
-/** Share one isotherm's coefficients while keeping each pressure interval separate. */
-export declare function createFixedTemperatureStationaryPressureFinder(T: number, property: FixedTemperatureProperty): (lowerState: BasicProperties, upperState: BasicProperties) => number[];

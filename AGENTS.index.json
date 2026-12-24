@@ -1,5 +1,0 @@
-{
-  "schemaVersion": 1,
-  "description": "Explicit registry of scoped nested repository contracts. The root AGENTS.md applies everywhere; no nested contracts are currently registered.",
-  "contracts": []
-}
