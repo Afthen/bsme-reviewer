@@ -104,7 +104,8 @@ function normalizeNodes(input: readonly ProcessFlowNodeInput[]): NormalizedProce
     if (!finite(order)) fail("invalid-node-order", `${path}.order`, "Component order must be finite");
     if (!Array.isArray(node.ports)) fail("invalid-node-ports", `${path}.ports`, "Component ports must be declared explicitly");
     const portIds = new Set<string>();
-    const ports = node.ports.map((port, portIndex) => {
+    const declaredPorts: readonly ProcessFlowPortInput[] = node.ports;
+    const ports = declaredPorts.map((port: ProcessFlowPortInput, portIndex: number) => {
       const portPath = `${path}.ports[${portIndex}]`;
       if (!port || typeof port !== "object" || !ID(port.id) || portIds.has(port.id)) {
         fail("invalid-port-id", `${portPath}.id`, "Port IDs must be unique and non-empty");
@@ -233,16 +234,24 @@ export function createProcessFlowSpatialView({
     root: { id: "root", definitionId: rootDefinitionId, parameters: {} }
   });
   const resolvedComposition = resolveSpatialComposition(composition);
-  const resolvedNodes = resolvedComposition.instances
+  const resolvedNodes: Array<SpatialProjection["nodes"][number]> = resolvedComposition.instances
     .filter(instance => instance.path.length === 2)
-    .map(instance => ({
-      id: instance.path[1],
-      label: instance.parameters.label,
-      order: instance.parameters.order,
-      size: { width: instance.parameters.width, height: instance.parameters.height },
-      kind: definitions.find(definition => definition.id === instance.definitionId).entities[0].kind
-    }))
-    .sort((a, b) => a.order - b.order || a.id.localeCompare(b.id));
+    .map(instance => {
+      const instanceId = instance.path[1];
+      const label = instance.parameters.label;
+      const order = instance.parameters.order;
+      const width = instance.parameters.width;
+      const height = instance.parameters.height;
+      const definition = definitions.find(item => item.id === instance.definitionId);
+      const kind = definition?.entities?.[0]?.kind;
+      if (!ID(instanceId) || !ID(label) || !finite(order) || !positive(width) || !positive(height) || !ID(kind)) {
+        fail("invalid-resolved-component", instance.path.join("/"), "Resolved process component did not preserve its typed presentation parameters");
+      }
+      return { id: instanceId, label, order, size: { width, height }, kind };
+    })
+    .sort((a, b) => (a.order ?? 0) - (b.order ?? 0) || a.id.localeCompare(b.id));
+  const root = composition.definitions.find(definition => definition.id === rootDefinitionId);
+  if (!root) fail("missing-root-definition", rootDefinitionId, "Resolved process composition lost its root definition");
   const projection: SpatialProjection = {
     schemaVersion: 1,
     id: `${id}-projection`,
@@ -254,7 +263,7 @@ export function createProcessFlowSpatialView({
     representation: { id: representationId, semanticClass: "schematic-topology" },
     frame: { ...FRAME, yDirection: "down" },
     nodes: resolvedNodes,
-    edges: composition.definitions.find(definition => definition.id === rootDefinitionId).connections.map(connection => ({
+    edges: (root.connections ?? []).map(connection => ({
       id: connection.id,
       from: connection.from.instanceId,
       to: connection.to.instanceId,
