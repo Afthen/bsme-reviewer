@@ -203,7 +203,8 @@ jobs:
         if: steps.dependencies.outcome == 'success' && steps.request.outputs.requires_chromium == 'true' && ((steps.browser_cache.outputs.cache-hit == 'true' && steps.browser_deps.outcome == 'success') || (steps.browser_cache.outputs.cache-hit != 'true' && steps.browser.outcome == 'success'))
         continue-on-error: true
         working-directory: workspace
-        run: node --input-type=module -e 'import { chromium } from "playwright-core"; const browser = await chromium.launch({ headless: true }); await browser.close();'
+        run: |
+          node --input-type=module -e 'import { chromium } from "playwright-core"; const browser = await chromium.launch({ headless: true }); await browser.close();'
 
       - name: Execute registered task and collect patch/evidence
         id: execute

@@ -82,7 +82,8 @@ jobs:
         if: steps.playwright-cache.outputs.cache-hit != 'true'
         run: node node_modules/playwright-core/cli.js install chromium
       - name: Verify cached Chromium can launch
-        run: node --input-type=module -e 'import { chromium } from "playwright-core"; const browser = await chromium.launch({ headless: true }); await browser.close();'
+        run: |
+          node --input-type=module -e 'import { chromium } from "playwright-core"; const browser = await chromium.launch({ headless: true }); await browser.close();'
       - name: Save shared pinned Playwright Chromium cache
         if: steps.playwright-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9

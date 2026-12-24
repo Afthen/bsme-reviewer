@@ -417,6 +417,21 @@ test("browser workflows share a lockfile-keyed Chromium cache and skip reinstall
 });
 
 
+test("workflow inline run scalars do not contain YAML mapping delimiters", () => {
+  const workflowDirectory = path.resolve(__dirname, "../.github/workflows");
+  for (const filename of fs.readdirSync(workflowDirectory).filter(name => name.endsWith(".yml") || name.endsWith(".yaml"))) {
+    const source = fs.readFileSync(path.join(workflowDirectory, filename), "utf8");
+    for (const [index, line] of source.split(/\\r?\\n/).entries()) {
+      const match = line.match(/^\\s*run:\\s+(.+)$/);
+      if (!match) continue;
+      const value = match[1].trim();
+      if (value.startsWith("|") || value.startsWith(">") || value.startsWith('"') || value.startsWith("'")) continue;
+      assert.ok(!value.includes(": "), filename + ":" + (index + 1) + " has an inline run scalar with an unquoted YAML mapping delimiter; use a block scalar");
+    }
+  }
+});
+
+
 test("every Linux runner job uses a pinned image and an explicit timeout", () => {
   const workflowDirectory = path.resolve(__dirname, "../.github/workflows");
   for (const filename of fs.readdirSync(workflowDirectory).filter(name => name.endsWith(".yml") || name.endsWith(".yaml"))) {
