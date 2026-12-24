@@ -13,7 +13,7 @@ import type {
   SingleChoiceResponseSpec
 } from "./assessment_types.js";
 import {
-  adaptGeneratedProblemToAssessment,
+  createGeneratedProblemAssessment,
   buildProportionalityAssessmentDraft,
   createProportionalityAssessment,
   createProportionalityConceptualAssessment,
@@ -731,7 +731,7 @@ export function createAssessmentEngine(options: AssessmentEngineOptions = {}): A
             });
             continue;
           }
-          const wordProblemQuestion = adaptGeneratedProblemToAssessment(candidate.problem, {
+          const adaptation = createGeneratedProblemAssessment(candidate.problem, {
             difficulty: difficulties[generatedIndex % difficulties.length] ?? "intermediate",
             knowledge: problemAnchor.knowledge,
             generation: problemAnchor.generation,
@@ -743,14 +743,15 @@ export function createAssessmentEngine(options: AssessmentEngineOptions = {}): A
             ...(candidate.absoluteTolerance !== undefined ? { absoluteTolerance: candidate.absoluteTolerance } : {}),
             ...(candidate.relativeTolerance !== undefined ? { relativeTolerance: candidate.relativeTolerance } : {})
           });
-          if (!wordProblemQuestion) {
+          if (adaptation.status === "rejected") {
             diagnostics.push({
               code: "WORD_PROBLEM_ASSESSMENT_REJECTED",
-              message: "The generated problem could not satisfy the shared independently validated question contract.",
+              message: "The generated problem could not satisfy the shared independently validated question contract: " + adaptation.reason,
               candidateId: model.id
             });
             continue;
           }
+          const wordProblemQuestion = adaptation.question;
 
           if (requestedKinds.includes("word-problem") &&
               addQuestion(wordProblemQuestion, model.id + ":word-problem")) {

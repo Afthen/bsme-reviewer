@@ -12,7 +12,7 @@ import { toGeneratedMcqSets } from "../src/mcq/assessment_adapter.js";
 import { evaluateAssessmentResponse } from "../src/core/assessment_validation.js";
 import { buildSessionItems } from "../src/mcq/engine.js";
 import { discoverProportionalityModels } from "../src/core/proportionality_discovery.js";
-import { adaptGeneratedProblemToAssessment, buildProportionalityAssessmentDraft, createProportionalityAssessment, createProportionalityConceptualAssessment, createProportionalityScenarioAssessment, createStructuredMultiStepAssessment, generateProportionalityAssessment } from "../src/core/assessment_generation.js";
+import { adaptGeneratedProblemToAssessment, createGeneratedProblemAssessment, buildProportionalityAssessmentDraft, createProportionalityAssessment, createProportionalityConceptualAssessment, createProportionalityScenarioAssessment, createStructuredMultiStepAssessment, generateProportionalityAssessment } from "../src/core/assessment_generation.js";
 
 function assertAssessmentInvariants(question) {
   assert.ok(question.id);
@@ -277,6 +277,17 @@ test("existing generated numerical problems adapt into the shared word-problem q
   assert.equal(question.solution.oracleId, "pump-system-oracle-v1");
   assert.equal(question.premise.facts.length, 2);
   assert.equal(question.solution.steps[0]?.relationId, "pump-power");
+});
+
+test("generated problem adapter reports the first violated question-contract invariant", () => {
+  const problem = generatedProblem();
+  delete problem.goalVar;
+  problem.targets = [];
+  const result = createGeneratedProblemAssessment(problem, generatedContext());
+  assert.equal(result.status, "rejected");
+  if (result.status === "rejected") {
+    assert.equal(result.reason, "generated problem has no goalVar or target quantity");
+  }
 });
 
 test("generated problem adapter requires a separately supplied physical oracle result", () => {
