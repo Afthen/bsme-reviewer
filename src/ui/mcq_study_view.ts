@@ -1,23 +1,15 @@
 import { createOcticon } from "./octicons.js";
+import type { McqSessionItem } from "../mcq/mcq_types.js";
 
-interface McqStudyItem {
-  readonly seen: number;
-  readonly setId: string;
-  readonly item: { readonly id: string };
-  readonly q: string;
-  readonly gridClass?: string;
-  readonly answer: string;
-  readonly options: readonly string[];
-}
-
-interface McqStudyContext {
-  readonly sessionItems: readonly McqStudyItem[];
+export interface McqStudyContext {
+  readonly sessionItems: readonly McqSessionItem[];
   readonly currentIndex: number;
   readonly answers: Readonly<Record<number, string>>;
   readonly timedOutItems: ReadonlySet<number>;
+  readonly isPaused?: boolean;
   readonly letters: readonly string[];
   getQuestionMastery(setId: string, itemId: string): number;
-  renderQuestionMedia(item: McqStudyItem): Node | null;
+  renderQuestionMedia(item: McqSessionItem): Node | null;
   onSelectOption(letter: string): void;
   onPrevious(): void;
   onNext(): void;

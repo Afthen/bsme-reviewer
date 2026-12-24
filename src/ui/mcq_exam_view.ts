@@ -4,15 +4,12 @@
  * Owns exam-sheet DOM, answer-selection affordances, and unanswered navigation.
  * The session controller remains the sole owner of answers and submission.
  */
-interface McqExamItem {
-  readonly q: string;
-  readonly gridClass?: string;
-  readonly options: readonly string[];
-  readonly answer: string;
-}
+import type { McqSessionItem } from "../mcq/mcq_types.js";
+
+type McqExamItem = McqSessionItem;
 
 export interface McqExamContext {
-  readonly sessionItems: readonly McqExamItem[];
+  readonly sessionItems: readonly McqSessionItem[];
   readonly letters: readonly string[];
   readonly isLocked: boolean;
   getAnswer(index: number): string | undefined;
@@ -21,7 +18,7 @@ export interface McqExamContext {
   getAnsweredCount(): number;
   getIsUnansweredPromptOpen(): boolean;
   onClearUnansweredPrompt(): void;
-  renderQuestionMedia(item: McqExamItem): Node | null;
+  renderQuestionMedia(item: McqSessionItem): Node | null;
 }
 
 interface McqExamViewContext extends McqExamContext {
