@@ -1,7 +1,7 @@
 export interface SpatialRect { readonly x:number; readonly y:number; readonly width:number; readonly height:number }
 export interface SpatialProjectionNode { readonly id:string; readonly size?:{readonly width:number;readonly height:number}; readonly label?:string; readonly [key:string]:unknown; readonly geometry?:Record<string, unknown>; readonly order?:number; readonly bounds?:SpatialRect }
 export interface SpatialProjectionEdge { readonly id:string; readonly from:string; readonly to:string; readonly directed?:boolean; readonly route?:readonly {readonly x:number;readonly y:number}[]; readonly relation?:string; readonly [key:string]:unknown }
-export interface SpatialProjection { readonly schemaVersion:1; readonly id:string; readonly validation:{readonly status:string;readonly validatorId:string;readonly version:string}; readonly representation:{readonly id:string;readonly semanticClass:string}; readonly frame:{readonly dimension:number;readonly coordinateSystem:string;readonly unit:string;readonly yDirection?:string}; readonly nodes:readonly SpatialProjectionNode[]; readonly edges?:readonly SpatialProjectionEdge[] }
+export interface SpatialProjection { readonly schemaVersion:1; readonly id:string; readonly validation:{readonly status:string;readonly validatorId:string;readonly version:string}; readonly representation:{readonly id:string;readonly semanticClass:string}; readonly frame:{readonly dimension:number;readonly coordinateSystem:string;readonly unit:string;readonly yDirection?:string}; readonly nodes:readonly SpatialProjectionNode[]; readonly edges?:readonly SpatialProjectionEdge[]; readonly [key:string]: unknown }
 export interface SpatialLayoutPlacement { readonly id:string; readonly geometry:Record<string, unknown>; readonly bounds:SpatialRect }
 export interface SpatialLayoutResult { readonly schemaVersion:1; readonly projectionId:string; readonly placements:readonly SpatialLayoutPlacement[]; readonly edges:readonly SpatialProjectionEdge[]; readonly routes:readonly {readonly id:string;readonly points:readonly {readonly x:number;readonly y:number}[]}[]; readonly bounds:{readonly minX:number;readonly minY:number;readonly maxX:number;readonly maxY:number}; readonly diagnostics:readonly unknown[]; readonly strategy?:{readonly id:string;readonly version:string} }
 export interface SpatialLayoutCapabilities { readonly operations:readonly string[]; readonly representationClasses:readonly string[]; readonly dimensions:readonly number[]; readonly features:readonly string[] }
@@ -286,7 +286,7 @@ export function validateSpatialProjection(projection: unknown): true {
  */
 export function validateSpatialLayoutResult(result: unknown, projection: unknown, { requiredFeatures = [] }: {requiredFeatures?:readonly string[]} = {}): true {
   validateJson(projection, "projection"); object(projection, "projection"); validateJson(result, "layout"); object(result, "layout");
-  const typedProjection = projection as SpatialProjection; const typedResult = result as unknown as SpatialLayoutResult;
+  const typedProjection = projection as unknown as SpatialProjection; const typedResult = result as unknown as SpatialLayoutResult;
   validateProjection(typedProjection);
   array(requiredFeatures, "requiredFeatures");
   requiredFeatures.forEach((feature, index) => id(feature, `requiredFeatures[${index}]`));
@@ -446,7 +446,7 @@ export function createHierarchicalDagStrategy(): SpatialLayoutStrategy {
       const outgoing = new Map<string, string[]>(nodes.map(node => [node.id, []]));
       const indegree = new Map<string, number>(nodes.map(node => [node.id, 0]));
       for (let index = 0; index < (projection.edges ?? []).length; index++) {
-        const edge = projection.edges[index];
+        const edge = projection.edges![index]!;
         if (edge.directed !== true) fail("unsupported-edge", `projection.edges[${index}].directed`, "The hierarchical DAG strategy requires directed edges");
         outgoing.get(edge.from)!.push(edge.to);
         indegree.set(edge.to, indegree.get(edge.to)! + 1);
@@ -459,8 +459,8 @@ export function createHierarchicalDagStrategy(): SpatialLayoutStrategy {
       while (queue.length) {
         const current = heapPop(queue);
         visited++;
-        for (const target of outgoing.get(current)!) {
-          layer.set(target, Math.max(layer.get(target)!, layer.get(current)! + 1));
+        for (const target of outgoing.get(current!)!) {
+          layer.set(target, Math.max(layer.get(target)!, layer.get(current!)! + 1));
           indegree.set(target, indegree.get(target)! - 1);
           if (indegree.get(target) === 0) {
             heapPush(queue, target);
@@ -472,11 +472,11 @@ export function createHierarchicalDagStrategy(): SpatialLayoutStrategy {
       }
       const maxLayer = [...layer.values()].reduce((maximum, value) => Math.max(maximum, value), 0);
       const groups: SpatialProjectionNode[][] = Array.from({ length: maxLayer + 1 }, () => []);
-      for (const node of nodes) groups[layer.get(node.id)!].push(node);
+      for (const node of nodes) groups[layer.get(node.id)!]!.push(node);
       const layerWidths = groups.map(group => Math.max(0, ...group.map(node => {
         positive(node.size?.width, `projection.nodes[${node.id}].size.width`);
         positive(node.size?.height, `projection.nodes[${node.id}].size.height`);
-        return node.size.width;
+        return node.size!.width;
       })));
       const layerX = [];
       let cursorX = 0;
@@ -487,11 +487,11 @@ export function createHierarchicalDagStrategy(): SpatialLayoutStrategy {
       const placements = [];
       for (let index = 0; index < groups.length; index++) {
         let cursorY = 0;
-        for (const node of groups[index]) {
+        for (const node of groups[index]!) {
           const x = layerX[index]! + (layerWidths[index]! - node.size!.width) / 2;
           placements.push({
             id: node.id,
-            geometry: { kind: "rectangle", x, y: cursorY, width: node.size.width, height: node.size.height },
+            geometry: { kind: "rectangle", x, y: cursorY, width: node.size!.width, height: node.size!.height },
             bounds: { x, y: cursorY, width: node.size.width, height: node.size.height }
           });
           cursorY += node.size!.height + gapY;
