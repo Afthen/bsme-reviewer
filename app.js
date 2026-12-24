@@ -324,7 +324,7 @@ function renderStudyActivityError(error, retry = renderCurrentStudyActivity) {
     retry: () => { void retry(); },
     onRendered: () => { studyActivePanel = "view-study"; },
     setActivePanel,
-    renderSessionBar
+    renderSessionBar: renderStudySessionBar
   });
 }
 
