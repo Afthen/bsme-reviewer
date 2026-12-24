@@ -193,7 +193,7 @@ export function validateSpatialModel(model: SpatialModel): true {
     if(c.type==="ordered-x")ok=dx>axisTolerance(a,b,"x",dx);
     if(c.type==="offset"){
       finite(c.dx,"offset dx");finite(c.dy,"offset dy");
-      ok=near(dx,c.dx,typeof c.tolerance === "number" && Number.isFinite(c.tolerance)?Math.max(0,c.tolerance):axisTolerance(a,b,"x",Math.max(Math.abs(dx),Math.abs(c.dx))))&&
+      ok=near(dx,c.dx,typeof c.tolerance === "number" && typeof c.tolerance === "number" && Number.isFinite(c.tolerance)?Math.max(0,c.tolerance):axisTolerance(a,b,"x",Math.max(Math.abs(dx),Math.abs(c.dx))))&&
         near(dy,c.dy,Number.isFinite(c.tolerance)?Math.max(0,c.tolerance):axisTolerance(a,b,"y",Math.max(Math.abs(dy),Math.abs(c.dy))));
     }
     if(c.type==="parallel"||c.type==="perpendicular"){
@@ -249,7 +249,7 @@ export function solveSpatialModel(input: SpatialModel): Readonly<SpatialModel> {
         finite(c.dx,"offset dx");finite(c.dy,"offset dy");
         if(known(a.x)&&known(a.y)){changed=set(b,"x",a.x+c.dx,c,a,b,Math.max(Math.abs(a.x),Math.abs(c.dx)))||changed;changed=set(b,"y",a.y+c.dy,c,a,b,Math.max(Math.abs(a.y),Math.abs(c.dy)))||changed;}
         else if(known(b.x)&&known(b.y)){changed=set(a,"x",b.x-c.dx,c,a,b,Math.max(Math.abs(b.x),Math.abs(c.dx)))||changed;changed=set(a,"y",b.y-c.dy,c,a,b,Math.max(Math.abs(b.y),Math.abs(c.dy)))||changed;}
-      }else if(c.type==="distance"&&Number.isFinite(c.value)&&Number.isFinite(c.angle)){
+      }else if(c.type==="distance"&&typeof c.value==="number"&&Number.isFinite(c.value)&&typeof c.angle==="number"&&Number.isFinite(c.angle)){
         const dx=c.value*Math.cos(c.angle),dy=c.value*Math.sin(c.angle);
         if(known(a.x)&&known(a.y)){changed=set(b,"x",a.x+dx,c,a,b,Math.max(Math.abs(a.x),Math.abs(dx)))||changed;changed=set(b,"y",a.y+dy,c,a,b,Math.max(Math.abs(a.y),Math.abs(dy)))||changed;}
         else if(known(b.x)&&known(b.y)){changed=set(a,"x",b.x-dx,c,a,b,Math.max(Math.abs(b.x),Math.abs(dx)))||changed;changed=set(a,"y",b.y-dy,c,a,b,Math.max(Math.abs(b.y),Math.abs(dy)))||changed;}
