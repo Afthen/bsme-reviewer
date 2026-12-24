@@ -9,14 +9,14 @@ permissions:
   contents: read
   issues: read
   pull-requests: read
-  actions: write
+  actions: read
 jobs:
   report:
     permissions:
       contents: read
       issues: read
       pull-requests: read
-      actions: write
+      actions: read
     if: >-
       inputs.caller_event_name != 'issues' &&
       inputs.caller_event_name != 'pull_request'
