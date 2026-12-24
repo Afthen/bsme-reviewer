@@ -4,10 +4,11 @@ import fs from "node:fs";
 import { createCiVerificationPlan } from "../scripts/ci_verification_plan.mjs";
 import { selectTestsForChangedPaths } from "../scripts/test_file_selection.js";
 
-test("Node test workers have a bounded concurrency policy", () => {
+test("test files run in isolated processes with the largest suite serialized first", () => {
   const runner = fs.readFileSync(new URL("../scripts/run_tests.js", import.meta.url), "utf8");
-  assert.match(runner, /const TEST_CONCURRENCY = 1/);
-  assert.match(runner, /--test-concurrency=\$\{TEST_CONCURRENCY\}/);
+  assert.ok(runner.includes("const TEST_CONCURRENCY = 4"));
+  assert.ok(runner.includes('spawn(process.execPath, ['));
+  assert.ok(runner.includes('orderedFiles[0] === "test/run_test.js"'));
 });
 
 test("TypeScript sources and generated JavaScript route to the same topic-owned suites", () => {
