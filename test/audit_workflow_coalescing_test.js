@@ -212,7 +212,8 @@ test("branch-lifecycle post-CI audit waits for every applicable exact-head check
   const marker = branchLifecyclePostCiWorkflow.split("  mark-complete:")[1];
   assert.match(preflight, /actions:\s*read/);
   assert.doesNotMatch(preflight, /actions:\s*write/);
-  assert.match(audit, /actions:\s*write/);
+  assert.match(audit, /actions:\s*read/);
+  assert.doesNotMatch(audit, /actions:\s*write/);
   assert.ok(branchLifecyclePostCiWorkflow.includes("checks.listForRef"));
   assert.ok(branchLifecyclePostCiWorkflow.includes("hasSuccessfulPostCiAuditMarker"));
   assert.ok(branchLifecyclePostCiWorkflow.includes("checks.create"));
@@ -459,6 +460,26 @@ test("only generated-output promotion receives Actions write permission", () => 
       assert.match(source, /^  actions: write$/m);
     } else {
       assert.doesNotMatch(source, /^\s*actions: write\s*$/m, filename + " has unnecessary Actions write permission");
+    }
+  }
+});
+
+
+test("all external workflow actions are SHA pinned and local reusable workflows exist", () => {
+  const workflowDirectory = path.resolve(__dirname, "../.github/workflows");
+  for (const filename of fs.readdirSync(workflowDirectory).filter(name => name.endsWith(".yml") || name.endsWith(".yaml"))) {
+    const source = fs.readFileSync(path.join(workflowDirectory, filename), "utf8");
+    for (const match of source.matchAll(/^\s*uses:\s*([^\s#]+)/gm)) {
+      const reference = match[1];
+      if (reference.startsWith("./")) {
+        const localPath = path.resolve(__dirname, "..", reference);
+        assert.ok(fs.existsSync(localPath), filename + " references missing local action/workflow " + reference);
+        if (reference.startsWith("./.github/workflows/")) {
+          assert.match(fs.readFileSync(localPath, "utf8"), /workflow_call:/, reference + " is not a reusable workflow");
+        }
+      } else {
+        assert.match(reference, /^[^@]+@[a-f0-9]{40}$/i, filename + " uses an unpinned external action " + reference);
+      }
     }
   }
 });
