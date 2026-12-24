@@ -71,7 +71,8 @@ const plain = (value: unknown): value is PlainRecord => Boolean(value) && typeof
 
 export class SpatialSvgRenderError extends TypeError {
   readonly code: string;
-  readonly path: string;\n  constructor(code: string, path: string, message: string) {
+  readonly path: string;
+  constructor(code: string, path: string, message: string) {
     super(`${message} (at ${path})`);
     this.name = "SpatialSvgRenderError";
     this.code = code;
@@ -260,11 +261,9 @@ export function createSpatialSvgRenderPlan(input: SpatialSvgRenderInput): Spatia
       rendered = { kind: geometry.kind, x1: from.x, y1: from.y, x2: to.x, y2: to.y };
       anchor = { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 - span * 0.012 };
       defaultFont = span * 0.04;
-    } else {
-      fail("unsupported-geometry", path, `Geometry kind [${geometry.kind}] is not supported by this SVG renderer`);
     }
 
-    let label = null;
+    let label: SpatialSvgLabelPlan | null = null;
     if (source.showLabel !== false) {
       const labelText = nodeLabels[placement.id] ?? source.label ?? placement.id;
       text(labelText, `nodeLabels.${placement.id}`);
@@ -380,7 +379,7 @@ export function createSpatialSvgRenderPlan(input: SpatialSvgRenderInput): Spatia
       const a = toPoint(from), b = toPoint(to);
       const da = toPoint({ x: from.x + ox, y: from.y + oy });
       const db = toPoint({ x: to.x + ox, y: to.y + oy });
-      const label = {
+      const label: SpatialSvgLabelPlan = {
         id: `${annotation.id}-label`, text: dimensionLabel,
         x: (da.x + db.x) / 2, y: (da.y + db.y) / 2 - span * 0.012,
         anchor: "middle", fontSize: consistentLabelFontSize ?? span * 0.018
