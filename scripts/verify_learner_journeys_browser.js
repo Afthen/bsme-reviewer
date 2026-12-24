@@ -740,7 +740,7 @@ async function runStructuredDecisionSubmissionJourney() {
     assert.equal(evidence.evaluation.status, "invalid", "a missing governing-equation selection must be rejected");
     assert.equal(evidence.evaluation.fieldResults[0].status, "correct");
     assert.equal(evidence.evaluation.fieldResults[1].status, "invalid");
-    assert.match(evidence.evaluation.fieldResults[1].feedback, /Select one of the available options/);
+    assert.match(evidence.evaluation.fieldResults[1].feedback, /Select one of the available evidence-backed options/);
 
     await page.reload({ waitUntil: "load", timeout: 60000 });
     await waitForApp(page);
