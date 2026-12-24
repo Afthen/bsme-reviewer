@@ -28,14 +28,15 @@ The repository has deliberately separate authority layers. A document may link t
 
 ## 2. Epistemic status and normative language
 
-Requirements are classified into four distinct levels:
+Classify each statement by what kind of authority it has; these categories must not be conflated:
 
-1. **Product invariants** — constraints that learning features must never violate.
-2. **Learning principles** — desired instructional properties and the rationale behind them.
-3. **Observable product contracts** — behavior that a learner or test can observe and verify.
-4. **Experimental hypotheses** — tunable policies or claims that require evidence; they are not permanent truths.
+1. **Hard product/domain invariants** — correctness and integrity constraints that learning features must never violate (engineering validity, honest evidence, assessment integrity, provenance, privacy/security).
+2. **Owner-approved product constraints** — deliberate product boundaries, currently including no AI/ML/LLM features and local-first learner data. These are binding product decisions, not universal claims about pedagogy.
+3. **Architectural and implementation decisions** — current technical choices and contracts. They govern compatibility while current, but may be deliberately replaced when a better complete design preserves the invariants and product constraints.
+4. **Learning principles and observable product contracts** — evidence-informed instructional directions and behavior a learner or test can observe. Principles guide design; contracts specify what the product currently promises. Neither by itself proves efficacy.
+5. **Experimental hypotheses** — tunable policies and claims (for example intervals, selection weights, fading thresholds, sequencing, and difficulty rules) that require evaluation; they are not permanent truths.
 
-The words **MUST**, **MUST NOT**, **SHOULD**, and **MAY** express normative force. A MUST requirement is a release/acceptance constraint. A SHOULD requirement may be departed from only with a documented reason and evidence that the alternative preserves the intended outcome. Hypotheses must not be promoted to MUST-level product facts merely because an implementation uses them.
+The words **MUST**, **MUST NOT**, **SHOULD**, and **MAY** express normative force within the relevant authority class. A MUST attached to an invariant or current product contract is an acceptance constraint; it does not turn an empirical hypothesis into a scientific fact. A SHOULD may be departed from with a documented rationale. Hypotheses must not be promoted to MUST-level product facts merely because an implementation uses them.
 
 **LD-GOV-005 — Distinguish requirement from evidence.** A product can implement a learning feature without proving that the feature improves learning. Feature completion, engagement, immediate accuracy, and visual polish are not efficacy evidence.
 
