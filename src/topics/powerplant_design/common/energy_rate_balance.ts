@@ -48,6 +48,7 @@ export function closeEnergyRateBalance({
   if (!Array.isArray(terms) || terms.length < 2) {
     throw new TypeError("An energy balance requires at least two terms.");
   }
+  const energyTerms: readonly EnergyRateTermInput[] = terms;
   if (!Number.isFinite(accumulationRate)) {
     throw new TypeError("Energy accumulation rate must be finite.");
   }
@@ -60,7 +61,7 @@ export function closeEnergyRateBalance({
   let inputRate = 0;
   let outputRate = 0;
 
-  const resolved = terms.map((term, index): PendingEnergyRateTerm => {
+  const resolved = energyTerms.map((term, index): PendingEnergyRateTerm => {
     if (!term || typeof term.id !== "string" || !term.id.trim()) {
       throw new TypeError("Every energy-rate term requires a nonempty id.");
     }
