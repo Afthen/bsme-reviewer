@@ -1685,8 +1685,21 @@ async function runGeneratedMcqJourney() {
     const selected = await selectedLocator();
     await page.reload({ waitUntil: "load", timeout: 60000 });
     await waitForApp(page);
-    await page.locator("#mcq-stage .mcq-option-btn.correct, #mcq-stage .mcq-option-btn.wrong")
-      .first().waitFor({ state: "visible", timeout: 30000 });
+    await page.waitForFunction(() => {
+      const feedback = document.querySelector("#mcq-stage .mcq-option-btn.correct, #mcq-stage .mcq-option-btn.wrong");
+      const notice = document.querySelector("#view-mcq .mcq-generated-notice");
+      return Boolean(feedback || notice);
+    }, { timeout: 30000 });
+    const restoreDiagnostic = await page.evaluate(() => ({
+      notice: document.querySelector("#view-mcq .mcq-generated-notice")?.textContent ?? null,
+      snapshot: localStorage.getItem("bsme.generatedMcqSnapshot.v1"),
+      generatedSetCount: (() => {
+        try { return JSON.parse(localStorage.getItem("bsme.generatedMcqSets.v1") || "[]").length; }
+        catch { return -1; }
+      })()
+    }));
+    assert.equal(restoreDiagnostic.notice, null,
+      `generated MCQ restore must not fall back to launcher: ${JSON.stringify(restoreDiagnostic)}`);
     const restored = await selectedLocator();
     assert.equal(restored, selected, "generated MCQ feedback and selected response must survive reload");
     return { prompt, generatedCount: generated.count, scenarioCount: generated.scenarioIds.length, kinds: generated.kinds, restored };

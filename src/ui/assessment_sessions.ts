@@ -162,8 +162,10 @@ export function createAssessmentSessionController<TSnapshot>(
         return false;
       }
       return true;
-    } catch {
+    } catch (error) {
+      console.error("Generated MCQ review could not be restored:", error);
       clearSession();
+      showNotice("The saved generated MCQ review could not be restored because its source or response state changed. Generate a new review to continue.");
       return false;
     }
   };
