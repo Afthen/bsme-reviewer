@@ -485,12 +485,15 @@ describe("CI changed-path existence semantics", () => {
   test("targeted workflow preserves NUL-safe deleted paths and delegates routing to the canonical plan", () => {
     const workflow = fs.readFileSync(path.resolve(".github/workflows/tests.yml"), "utf8");
     assert.ok(workflow.includes("git diff --name-only -z"));
-    assert.ok(workflow.includes('git diff --name-only -z "$merge_base" HEAD > "$changed_paths_file"'));
+    assert.ok(workflow.includes('git diff --name-only -z "$BASE_SHA" HEAD > "$changed_paths_file"'));
     assert.ok(workflow.includes("createCiVerificationPlan(changedPaths, { fileExists: file => fs.existsSync(file) })"));
     assert.ok(workflow.includes("BASE_SHA: ${{ github.event.pull_request.base.sha }}"));
     assert.ok(workflow.includes('git fetch --no-tags origin "$BASE_SHA"'));
-    assert.ok(workflow.includes('git merge-base "$BASE_SHA" HEAD'));
+    assert.ok(workflow.includes('git cat-file -e "$BASE_SHA^{commit}"'));
+    assert.ok(workflow.includes('checkout_base="$(git rev-parse HEAD^1)"'));
+    assert.ok(workflow.includes('[[ "$checkout_base" != "$BASE_SHA" ]]'));
     assert.ok(workflow.includes("exact pull-request base SHA"));
+    assert.doesNotMatch(workflow, /git merge-base/);
     assert.doesNotMatch(workflow, /filter_existing_changed_paths\.js/);
   });
 });
