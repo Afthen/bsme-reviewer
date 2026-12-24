@@ -40,9 +40,33 @@ Read the relevant product documentation before changing a subsystem.
 - The formula/algebra engine remains AST-based. Do not introduce `eval`, `new Function`, regex-based formula rewriting, or runtime CAS dependencies.
 - Learner progress and imported content remain local to the browser. Never place real learner records, imported question banks, browser profiles, or personal data in issues, logs, screenshots, test fixtures, or workflow artifacts. Use synthetic data only.
 - Runtime validation remains mandatory at untrusted input boundaries. TypeScript types do not validate persisted data, browser input, imports, or external content.
+- The current product constraint is no AI/ML/LLM features. Keep learning adaptation deterministic, explicit, auditable, and local-first; see the Pedagogical evidence and policy governance section for the distinction between this owner-approved boundary and revisable pedagogy.
 
 Subsystem references are indexed in the README documentation table. At minimum, consult Architecture, Units and Formulas, Derivations and Display, Learning Design, Local Data and Privacy, and the owning subsystem guide relevant to the change.
 
+## Pedagogical evidence and policy governance
+
+Pedagogical rules are not all invariants. Before changing learning behavior, read [Learning Design](docs/learning-design.md) and [Adaptive Learning Evidence and Decision Record](docs/adaptive-learning-evidence.md). These are required design inputs, not optional background reading.
+
+Classify every relevant claim or constraint before treating it as binding:
+
+1. **Hard engineering/domain invariants:** physical and mathematical correctness, typed evidence identity, valid assessment/grading, provenance, privacy/security boundaries, deterministic reproducibility where required, and no fabricated learner evidence. Do not weaken these for engagement or apparent adaptivity.
+2. **Owner-approved product constraints:** the current product is intentionally free of AI/ML/LLM features, including generative tutoring and model-based grading. Preserve this boundary unless the owner explicitly changes product direction. Deterministic algorithms, explicit rules, ordinary statistical calculations, and typed state machines are allowed; do not relabel them as AI. Historical literature may call production-rule tutors “AI”; that terminology does not authorize an AI feature.
+3. **Architectural decisions:** current architecture is evidence, not eternal truth. Preserve it when it supports the invariants; replace it when a demonstrably better complete design preserves them and migration is justified. Do not confuse a current implementation contract with a fundamental domain law.
+4. **Pedagogical principles:** retrieval, spacing, worked examples, scaffolding, interleaving, feedback, and personalization are evidence-informed design directions, not universal algorithms. Apply them contextually and make trade-offs explicit.
+5. **Policy hypotheses and parameters:** review order, interval schedules, weighting, fading thresholds, difficulty adaptation, round-robin recipes, and mastery cutoffs are provisional. Version them, explain them, and test them. Never promote an existing heuristic to an invariant merely because it is already implemented.
+
+For any material learning-policy change:
+- State the target learning outcome (immediate performance, independent retrieval, delayed retention, method selection, transfer, or another explicitly defined outcome).
+- Identify learner/context assumptions and evidence strength; distinguish direct evidence from extrapolation.
+- Compare a simple deterministic baseline with the proposed policy.
+- Preserve user agency and make recommendations explainable and reversible.
+- Measure independent and assisted performance separately; do not equate next-answer prediction, a mastery score, engagement, completion, or time-on-task with demonstrated learning.
+- Predeclare evaluation forms, delay windows, comparison conditions, metrics, uncertainty, and failure criteria before claiming efficacy.
+- Prefer bounded, interpretable adaptation from validated learner evidence over complexity for its own sake.
+- Keep implementation status distinct from evidence that a policy improves learning.
+
+Do not stop at current learning-design wording if research or observed learner outcomes show that a policy is ineffective. Revise the policy and its implementation contract deliberately, retain hard invariants and the AI-free product boundary, and record the rationale and source evidence. A paper or aggregate effect size is not sufficient reason to ship a feature: assess population, domain, intervention details, study quality, transfer to engineering education, costs, and local validation needs.
 ## Project execution protocol
 
 - **Planning:** Follow `CORE_RULES.md` M-05. GitHub Issues are the sole planning authority. Decompose only when it improves independent ownership, dependencies, parallel execution, risk control, or verification. Do not create master plans, duplicate dashboards, or issue inventories.

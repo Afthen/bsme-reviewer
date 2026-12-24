@@ -41,6 +41,21 @@ The words **MUST**, **MUST NOT**, **SHOULD**, and **MAY** express normative forc
 
 **LD-GOV-006 — Label uncertainty.** Observations, inferences, hypotheses, and validated findings must remain distinguishable in stored evidence, analytics, documentation, and user-facing claims.
 
+## 2.1 Evidence-informed policy governance
+
+This specification defines product outcomes and integrity contracts; it does not make every current instructional policy immutable. Before designing or changing adaptation, agents and contributors MUST consult [Adaptive Learning Evidence and Decision Record](adaptive-learning-evidence.md), which records the current research synthesis, AI-free product boundary, deterministic personalization pattern, and explicit decisions about existing heuristics.
+
+The evidence hierarchy is:
+1. Engineering/domain correctness, truthful evidence, privacy/security, and assessment integrity are hard invariants.
+2. The no-AI/ML/LLM direction and local-first learner-data boundary are current owner-approved product constraints, not claims about universal pedagogy.
+3. Architecture and current algorithms are revisable implementation decisions.
+4. Retrieval, spacing, interleaving, scaffolding, feedback, and personalization are evidence-informed principles whose effects depend on context and implementation.
+5. Intervals, weights, thresholds, sequencing, difficulty rules, and fading schedules are hypotheses until evaluated.
+
+No implementation choice becomes a learning-science fact through repetition. In particular, round-robin activity selection is not automatically interleaving; a mastery score or next-answer prediction is not automatically demonstrated competence; and dynamic difficulty adjustment alone is not proof of effective personalization.
+
+A material policy proposal MUST name the target outcome, learner/context assumptions, evidence and limitations, baseline comparison, policy version, and evaluation plan. Prefer simple, deterministic, explainable policies; evaluate independent performance, delayed retention, method selection, and transfer separately. Update this specification when the durable product contract changes, and update the evidence record when research interpretation changes.
+
 ## 3. North-star outcomes and measurement contract (P0)
 
 The product's north-star outcome is that a learner can independently solve unfamiliar engineering problems, retain knowledge over time, select valid governing principles, and explain why a solution is physically and mathematically appropriate.
