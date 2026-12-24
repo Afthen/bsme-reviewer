@@ -153,7 +153,10 @@
         "src/core/spatial_component_factory.js",
         "src/core/spatial_component_view.js",
         "src/core/spatial_geometry.js",
+        "src/core/spatial_layout.js",
+        "src/core/spatial_model.js",
         "src/core/spatial_physical_view.js",
+        "src/core/spatial_process_view.js",
         "src/core/spatial_schematic_view.js",
         "src/core/spatial_state_plot_view.js",
         "src/core/spatial_visual_class.js",
@@ -199,6 +202,7 @@
         "src/mastery/storage.js",
         "src/mastery/unit_conversion.js",
         "src/mcq/assessment_adapter.js",
+        "src/mcq/control_engineering/spatial_diagram.js",
         "src/mcq/custom_store.js",
         "src/mcq/engine.js",
         "src/mcq/index.js",
@@ -373,10 +377,7 @@
         "src/ui/unit_conversion_view.js",
         "src/ui/unit_dial_model.js",
         "src/ui/unit_dial_view.js",
-        "src/ui/xmb_model.js",
-        "src/core/spatial_process_view.js",
-        "src/core/spatial_model.js",
-        "src/core/spatial_layout.js"
+        "src/ui/xmb_model.js"
       ],
       "writePaths": [
         "src",
@@ -496,7 +497,10 @@
         "src/core/spatial_component_factory.js",
         "src/core/spatial_component_view.js",
         "src/core/spatial_geometry.js",
+        "src/core/spatial_layout.js",
+        "src/core/spatial_model.js",
         "src/core/spatial_physical_view.js",
+        "src/core/spatial_process_view.js",
         "src/core/spatial_schematic_view.js",
         "src/core/spatial_state_plot_view.js",
         "src/core/spatial_visual_class.js",
@@ -542,6 +546,7 @@
         "src/mastery/storage.js",
         "src/mastery/unit_conversion.js",
         "src/mcq/assessment_adapter.js",
+        "src/mcq/control_engineering/spatial_diagram.js",
         "src/mcq/custom_store.js",
         "src/mcq/engine.js",
         "src/mcq/zip_reader.js",
@@ -714,10 +719,7 @@
         "src/ui/unit_conversion_view.js",
         "src/ui/unit_dial_model.js",
         "src/ui/unit_dial_view.js",
-        "src/ui/xmb_model.js",
-        "src/core/spatial_process_view.js",
-        "src/core/spatial_model.js",
-        "src/core/spatial_layout.js"
+        "src/ui/xmb_model.js"
       ],
       "writePaths": [
         "src",
