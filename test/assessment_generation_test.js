@@ -1168,6 +1168,45 @@ test("assessment engine reports unsupported modes without fabricating questions"
 });
 
 
+test("assessment engine preserves the cause when a generated-problem provider fails", () => {
+  const theory = createEngineeringKnowledgeTheory([topicInput()]);
+  const engine = createAssessmentEngine({
+    problemProvider: {
+      generate() {
+        throw new Error("deterministic generator failure");
+      }
+    }
+  });
+  const result = engine.generate(theory, engineRequest({
+    count: 1,
+    kinds: ["word-problem"]
+  }));
+  assert.ok(result.diagnostics.some(item =>
+    item.code === "PROBLEM_PROVIDER_FAILED" &&
+    item.message.includes("deterministic generator failure")
+  ));
+});
+
+test("the early-end Study seed produces an independently validated word problem", async () => {
+  const topic = await loadTopic("shafting_rigidity_deflection");
+  assert.ok(topic);
+  if (!topic) return;
+  const runtime = createAssessmentRuntime({
+    topics: [topic],
+    options: { mode: "SI", crossSubjectChance: 0.35 }
+  });
+  const result = generateAssessmentBatch(runtime, engineRequest({
+    count: 1,
+    kinds: ["word-problem"],
+    seed: "study-seed-sqimii:1:0:shafting_rigidity_deflection:problem",
+    maxCompositionDepth: 2,
+    maxCandidateEvaluations: 1
+  }));
+  assert.equal(result.status, "complete", JSON.stringify(result.diagnostics));
+  assert.equal(result.artifacts.length, 1);
+  assert.equal(result.questions[0]?.solution.independentlyValidated, true);
+});
+
 test("assessment runtime validates word problems by independently replaying premise equations", async () => {
   const topic = await loadTopic("powerplant_design_open_feedwater_heater");
   assert.ok(topic);

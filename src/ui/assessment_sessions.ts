@@ -271,7 +271,14 @@ export function createAssessmentSessionController<TSnapshot>(
       maxCompositionDepth,
       maxCandidateEvaluations: Math.max(1, topics.length)
     };
-    return runtime.engine.generate(runtime.knowledge, request).artifacts[0] ?? null;
+    const result = runtime.engine.generate(runtime.knowledge, request);
+    if (result.artifacts.length === 0) {
+      console.error("Word-problem assessment generation produced no validated artifact.", {
+        status: result.status,
+        diagnostics: result.diagnostics
+      });
+    }
+    return result.artifacts[0] ?? null;
   };
 
   return Object.freeze({

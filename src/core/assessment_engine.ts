@@ -712,10 +712,11 @@ export function createAssessmentEngine(options: AssessmentEngineOptions = {}): A
           let candidate: AssessmentProblemCandidate | null = null;
           try {
             candidate = options.problemProvider.generate(knowledge, model, request);
-          } catch {
+          } catch (error) {
+            const reason = error instanceof Error ? error.message : String(error);
             diagnostics.push({
               code: "PROBLEM_PROVIDER_FAILED",
-              message: "The generated-problem provider failed for this model.",
+              message: "The generated-problem provider failed for this model: " + reason,
               candidateId: model.id
             });
             continue;
