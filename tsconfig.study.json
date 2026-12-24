@@ -9,6 +9,7 @@
     "src/core/numeric_answer_input.ts",
     "src/core/selection_storage.ts",
     "src/core/spatial_composition.ts",
+    "src/core/spatial_component_view.ts",
     "src/core/spatial_layout.ts",
     "src/core/spatial_model.ts",
     "src/core/spatial_process_view.ts",
