@@ -6,7 +6,7 @@ import { getSpatialGeometryBounds } from "../core/spatial_geometry.js";
 type PlainRecord = Record<string, unknown>;
 type TextAnchor = "start" | "middle" | "end";
 interface NormalizedBounds { readonly minX: number; readonly maxX: number; readonly minY: number; readonly maxY: number }
-interface SpatialSvgRenderInput {
+export interface SpatialSvgRenderInput {
   readonly projection: SpatialProjection;
   readonly layout: SpatialLayoutResult;
   readonly title: string;
@@ -27,13 +27,18 @@ type InputGeometry =
   | { readonly kind: "circle"; readonly center: SpatialPoint; readonly radius: number }
   | { readonly kind: "point"; readonly position: SpatialPoint }
   | { readonly kind: "rectangle"; readonly x: number; readonly y: number; readonly width: number; readonly height: number }
-  | { readonly kind: "polygon" | "polyline"; readonly points: readonly SpatialPoint[] }
-  | { readonly kind: "line" | "arrow"; readonly from: SpatialPoint; readonly to: SpatialPoint };
+  | { readonly kind: "polygon"; readonly points: readonly SpatialPoint[] }
+  | { readonly kind: "polyline"; readonly points: readonly SpatialPoint[] }
+  | { readonly kind: "line"; readonly from: SpatialPoint; readonly to: SpatialPoint }
+  | { readonly kind: "arrow"; readonly from: SpatialPoint; readonly to: SpatialPoint };
 type RenderedGeometry =
-  | { readonly kind: "circle" | "point"; readonly cx: number; readonly cy: number; readonly r: number }
+  | { readonly kind: "circle"; readonly cx: number; readonly cy: number; readonly r: number }
+  | { readonly kind: "point"; readonly cx: number; readonly cy: number; readonly r: number }
   | { readonly kind: "rectangle"; readonly x: number; readonly y: number; readonly width: number; readonly height: number }
-  | { readonly kind: "polygon" | "polyline"; readonly points: readonly SpatialPoint[] }
-  | { readonly kind: "line" | "arrow"; readonly x1: number; readonly y1: number; readonly x2: number; readonly y2: number };
+  | { readonly kind: "polygon"; readonly points: readonly SpatialPoint[] }
+  | { readonly kind: "polyline"; readonly points: readonly SpatialPoint[] }
+  | { readonly kind: "line"; readonly x1: number; readonly y1: number; readonly x2: number; readonly y2: number }
+  | { readonly kind: "arrow"; readonly x1: number; readonly y1: number; readonly x2: number; readonly y2: number };
 interface SpatialSvgNodePlan { readonly id: string; readonly geometry: RenderedGeometry; readonly label: SpatialSvgLabelPlan | null; readonly visualClass?: string }
 interface SpatialSvgEdgePlan { readonly id: string; readonly points: readonly SpatialPoint[]; readonly label: SpatialSvgLabelPlan | null; readonly directed: boolean; readonly visualClass?: string }
 type SpatialSvgAnnotationPlan =
@@ -41,7 +46,7 @@ type SpatialSvgAnnotationPlan =
   | { readonly id: string; readonly kind: "leader"; readonly from: SpatialPoint; readonly to: SpatialPoint }
   | { readonly id: string; readonly kind: "dimension"; readonly a: SpatialPoint; readonly b: SpatialPoint; readonly da: SpatialPoint; readonly db: SpatialPoint; readonly label: SpatialSvgLabelPlan };
 interface SpatialSvgDiagnostic { readonly code: string; readonly path: string; readonly relatedPath?: string; readonly severity: "warning" }
-interface SpatialSvgRenderPlan {
+export interface SpatialSvgRenderPlan {
   readonly schemaVersion: 1; readonly projectionId: string; readonly title: string; readonly description: string;
   readonly caption: string; readonly yDirection: "up" | "down";
   readonly viewBox: Readonly<{ x: number; y: number; width: number; height: number }>;
@@ -65,7 +70,8 @@ const plain = (value: unknown): value is PlainRecord => Boolean(value) && typeof
   (Object.getPrototypeOf(value) === Object.prototype || Object.getPrototypeOf(value) === null);
 
 export class SpatialSvgRenderError extends TypeError {
-  readonly code: string;\n  readonly path: string;\n  constructor(code: string, path: string, message: string) {
+  readonly code: string;
+  readonly path: string;\n  constructor(code: string, path: string, message: string) {
     super(`${message} (at ${path})`);
     this.name = "SpatialSvgRenderError";
     this.code = code;
@@ -92,7 +98,7 @@ function finitePoint(point: unknown, path: string): asserts point is SpatialPoin
 }
 
 function encodeId(value: string): string {
-  return Array.from(String(value), char => char.codePointAt(0).toString(16)).join("-");
+  return Array.from(String(value), char => char.codePointAt(0)?.toString(16) ?? "0").join("-");
 }
 
 function estimateTextWidth(value: string, size: number): number {
@@ -142,8 +148,9 @@ function normalizeBounds(bounds: SpatialLayoutResult["bounds"]): NormalizedBound
 function validateLabels(value: unknown, path: string): Record<string, string> {
   if (value === undefined) return {};
   if (!plain(value)) fail("invalid-labels", path, "Labels must be a plain object keyed by stable IDs");
-  for (const [key, label] of Object.entries(value)) text(label, `${path}.${key}`);
-  return value;
+  const labels: Record<string, string> = {};
+  for (const [key, label] of Object.entries(value)) labels[key] = text(label, `${path}.${key}`);
+  return labels;
 }
 
 /**
@@ -205,7 +212,8 @@ export function createSpatialSvgRenderPlan(input: SpatialSvgRenderInput): Spatia
   const diagnostics: SpatialSvgDiagnostic[] = [];
   const labels: SpatialSvgLabelPlan[] = [];
   const nodes: SpatialSvgNodePlan[] = layout.placements.map(placement => {
-    const source = nodesById.get(placement.id);\n    if (!source) fail("unresolved-node", `projection.nodes.${placement.id}`, "Layout placement has no source projection node");
+    const source = nodesById.get(placement.id);
+    if (!source) fail("unresolved-node", `projection.nodes.${placement.id}`, "Layout placement has no source projection node");
     const geometry = placement.geometry as unknown as InputGeometry;
     const path = `layout.placements[${placement.id}].geometry`;
     if (!["circle", "point", "rectangle", "polygon", "polyline", "line", "arrow"].includes(geometry?.kind)) {
@@ -294,11 +302,15 @@ export function createSpatialSvgRenderPlan(input: SpatialSvgRenderInput): Spatia
       if (from?.kind !== "circle" || to?.kind !== "circle") {
         fail("unsupported-physical-edge", `projection.edges.${edge.id}`, "Physical relation rendering currently requires circle-to-circle endpoints");
       }
-      points = [toPoint(from.center), toPoint(to.center)];
+      const fromCircle = from as unknown as Extract<InputGeometry, { kind: "circle" }>;
+      const toCircle = to as unknown as Extract<InputGeometry, { kind: "circle" }>;
+      points = [toPoint(fromCircle.center), toPoint(toCircle.center)];
     }
-    const labelText = edgeLabels[edge.id] ?? edge.label ?? "";
+    const labelValue: unknown = edgeLabels[edge.id] ?? edge["label"] ?? "";
+    const labelText = labelValue ? text(labelValue, `edgeLabels.${edge.id}`) : "";
     const midpoint = points[Math.floor(points.length / 2)];
-    const edgeLabel = labelText ? {
+    if (!midpoint) fail("empty-edge-route", `layout.edges.${edge.id}`, "Rendered edge requires at least one point");
+    const edgeLabel: SpatialSvgLabelPlan | null = labelText ? {
       id: `edge-${edge.id}`, text: labelText, x: midpoint.x, y: midpoint.y - span * 0.012,
       anchor: "middle", fontSize: consistentLabelFontSize ?? span * 0.018
     } : null;
@@ -320,7 +332,7 @@ export function createSpatialSvgRenderPlan(input: SpatialSvgRenderInput): Spatia
   }
 
   const annotations: SpatialSvgAnnotationPlan[] = [];
-  const sourceAnnotations: readonly PlainRecord[] = projection.annotations ?? [];
+  const sourceAnnotations = (projection.annotations ?? []) as readonly PlainRecord[];
   if (!Array.isArray(sourceAnnotations)) fail("invalid-annotations", "projection.annotations", "Annotations must be an array");
   for (let index = 0; index < sourceAnnotations.length; index++) {
     const annotation = sourceAnnotations[index]!;
@@ -331,43 +343,50 @@ export function createSpatialSvgRenderPlan(input: SpatialSvgRenderInput): Spatia
     if (annotation.kind === "label") {
       text(annotation.text, `${path}.text`);
       finitePoint(annotation.position, `${path}.position`);
-      const position = toPoint(annotation.position);
+      const position = toPoint(annotation.position as SpatialPoint);
+      const annotationId = annotation.id as string;
+      const annotationText = text(annotation.text, `${path}.text`);
+      const offset = plain(annotation.offset) ? annotation.offset : {};
+      const anchorValue = annotation.anchor ?? "middle";
+      const fontSizeValue: unknown = consistentLabelFontSize ?? annotation.fontSize ?? span * 0.02;
       const label = {
-        id: annotation.id, text: annotation.text,
-        x: position.x + (annotation.offset?.x ?? 0),
-        y: position.y + (annotation.offset?.y ?? 0),
-        anchor: annotation.anchor ?? "middle",
-        fontSize: consistentLabelFontSize ?? annotation.fontSize ?? span * 0.02
+        id: annotationId, text: annotationText,
+        x: position.x + ((offset.x ?? 0) as number),
+        y: position.y + ((offset.y ?? 0) as number),
+        anchor: anchorValue as TextAnchor,
+        fontSize: fontSizeValue as number
       };
-      if (!["start", "middle", "end"].includes(label.anchor) || !finite(label.x) || !finite(label.y) || !finite(label.fontSize) || label.fontSize <= 0) {
+      if (!["start", "middle", "end"].includes(String(label.anchor)) || !finite(label.x) || !finite(label.y) || !finite(label.fontSize) || label.fontSize <= 0) {
         fail("invalid-annotation", path, "Label annotation presentation values are invalid");
       }
       labels.push(label);
-      annotations.push({ id: annotation.id, kind: "label", label });
+      annotations.push({ id: annotationId, kind: "label", label });
       if (annotation.leaderFrom !== undefined) {
         finitePoint(annotation.leaderFrom, `${path}.leaderFrom`);
-        annotations.push({ id: annotation.id, kind: "leader", from: toPoint(annotation.leaderFrom), to: { x: label.x, y: label.y } });
+        annotations.push({ id: annotationId, kind: "leader", from: toPoint(annotation.leaderFrom), to: { x: label.x, y: label.y } });
       }
     } else if (annotation.kind === "dimension") {
       finitePoint(annotation.from, `${path}.from`);
       finitePoint(annotation.to, `${path}.to`);
-      text(annotation.label, `${path}.label`);
-      const dx = annotation.to.x - annotation.from.x, dy = annotation.to.y - annotation.from.y;
+      const from = annotation.from as SpatialPoint;
+      const to = annotation.to as SpatialPoint;
+      const dimensionLabel = text(annotation.label, `${path}.label`);
+      const dx = to.x - from.x, dy = to.y - from.y;
       const length = Math.hypot(dx, dy);
       if (!finite(length) || length === 0) fail("invalid-dimension", path, "Dimension endpoints must be distinct finite points");
       const offset = annotation.offset ?? 0;
       if (!finite(offset)) fail("invalid-dimension", `${path}.offset`, "Dimension offset must be finite");
       const ox = -dy / length * offset, oy = dx / length * offset;
-      const a = toPoint(annotation.from), b = toPoint(annotation.to);
-      const da = toPoint({ x: annotation.from.x + ox, y: annotation.from.y + oy });
-      const db = toPoint({ x: annotation.to.x + ox, y: annotation.to.y + oy });
+      const a = toPoint(from), b = toPoint(to);
+      const da = toPoint({ x: from.x + ox, y: from.y + oy });
+      const db = toPoint({ x: to.x + ox, y: to.y + oy });
       const label = {
-        id: `${annotation.id}-label`, text: annotation.label,
+        id: `${annotation.id}-label`, text: dimensionLabel,
         x: (da.x + db.x) / 2, y: (da.y + db.y) / 2 - span * 0.012,
         anchor: "middle", fontSize: consistentLabelFontSize ?? span * 0.018
       };
       labels.push(label);
-      annotations.push({ id: annotation.id, kind: "dimension", a, b, da, db, label });
+      annotations.push({ id: annotation.id as string, kind: "dimension", a, b, da, db, label });
     } else {
       fail("unsupported-annotation", path, `Annotation kind [${annotation.kind}] is unsupported`);
     }
@@ -414,20 +433,22 @@ export function createSpatialSvgRenderPlan(input: SpatialSvgRenderInput): Spatia
   }
 
   for (let index = 0; index < labels.length; index++) {
-    const rect = rectForLabel(labels[index]);
+    const currentLabel = labels[index]!;
+    const rect = rectForLabel(currentLabel);
     for (let other = 0; other < index; other++) {
-      if (overlaps(rect, rectForLabel(labels[other]))) {
+      const otherLabel = labels[other]!;
+      if (overlaps(rect, rectForLabel(otherLabel))) {
         diagnostics.push({
           code: "label-overlap",
-          path: labels[index].id,
-          relatedPath: labels[other].id,
+          path: currentLabel.id,
+          relatedPath: otherLabel.id,
           severity: "warning"
         });
       }
     }
     const inBounds = rect.left >= viewBox.x && rect.right <= viewBox.x + viewBox.width &&
       rect.top >= viewBox.y && rect.bottom <= viewBox.y + viewBox.height;
-    if (!inBounds) diagnostics.push({ code: "label-outside-view", path: labels[index].id, severity: "warning" });
+    if (!inBounds) diagnostics.push({ code: "label-outside-view", path: currentLabel.id, severity: "warning" });
   }
 
   return {
@@ -529,11 +550,12 @@ export function renderSpatialSvg(input: SpatialSvgRenderInput, { document: docum
       preserveStrokePixels(line);
       svg.append(line);
     } else if (annotation.kind === "dimension") {
-      for (const [a, b, className] of [
-        [annotation.a, annotation.da, "spatial-svg-extension"],
-        [annotation.b, annotation.db, "spatial-svg-extension"],
-        [annotation.da, annotation.db, "spatial-svg-dimension"]
-      ]) {
+      const segments: Array<{ a: SpatialPoint; b: SpatialPoint; className: string }> = [
+        { a: annotation.a, b: annotation.da, className: "spatial-svg-extension" },
+        { a: annotation.b, b: annotation.db, className: "spatial-svg-extension" },
+        { a: annotation.da, b: annotation.db, className: "spatial-svg-dimension" }
+      ];
+      for (const { a, b, className } of segments) {
         const line = documentRef.createElementNS(SVG_NS, "line") as SvgElement;
         line.setAttribute("x1", a.x);
         line.setAttribute("y1", a.y);
@@ -603,10 +625,12 @@ export function renderSpatialSvg(input: SpatialSvgRenderInput, { document: docum
     svg.append(shape);
   }
 
-  for (const label of plan.nodes.map(node => node.label).filter(Boolean).concat(
-    plan.edges.map(edge => edge.label).filter(Boolean),
-    plan.annotations.filter(item => item.label).map(item => item.label)
-  )) {
+  const renderLabels: SpatialSvgLabelPlan[] = [
+    ...plan.nodes.flatMap(node => node.label ? [node.label] : []),
+    ...plan.edges.flatMap(edge => edge.label ? [edge.label] : []),
+    ...plan.annotations.flatMap(item => item.kind === "leader" ? [] : [item.label])
+  ];
+  for (const label of renderLabels) {
     const element = documentRef.createElementNS(SVG_NS, "text") as SvgElement;
     element.setAttribute("x", label.x);
     element.setAttribute("y", label.y);
