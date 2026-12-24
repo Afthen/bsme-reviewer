@@ -49,7 +49,7 @@ function line(svg: SVGElement, a: SpatialScreenPoint, b: SpatialScreenPoint, cls
 function rect(text: string, x: number, y: number, size: number, anchor: "start" | "middle" | "end"): TextRect {const w=estimateTextWidth(text,size),left=anchor==="start"?x:anchor==="end"?x-w:x-w/2;return{left,right:left+w,top:y-size,bottom:y+size*.3};}
 function overlaps(a: TextRect, b: TextRect): boolean {return a.left<b.right+4&&a.right+4>b.left&&a.top<b.bottom+4&&a.bottom+4>b.top;}
 
-export function renderSpatialModel(model: RenderableSpatialModel, options: SpatialSceneRenderOptions = {}): HTMLFigureElement {
+export function renderSpatialModel(model: RenderableSpatialModel, options: SpatialSceneRenderOptions = {}): HTMLElement {
   validateSpatialModel(model);
   const availableWidth=typeof document!=="undefined"?(document.documentElement?.clientWidth||760):760;
   const padding=typeof options.padding === "number" && Number.isFinite(options.padding) ? options.padding : 28;
@@ -61,7 +61,7 @@ export function renderSpatialModel(model: RenderableSpatialModel, options: Spati
   const p=projectSpatialModel(model,{width,height,padding});
   const pts = new Map<string, ResolvedPoint>(model.entities.filter((entity): entity is RenderableSpatialEntity & SpatialPointEntity & { x: number; y: number } => entity.type === "point" && typeof entity.x === "number" && typeof entity.y === "number").map(entity => [entity.id, entity]));
   const point = (id: string): ResolvedPoint => { const resolved = pts.get(id); if (!resolved) throw new TypeError("Spatial scene references an unresolved point [" + id + "]."); return resolved; };
-  const figure=document.createElement("figure") as HTMLFigureElement;figure.className="spatial-figure";figure.dataset.spatialModel=model.id;
+  const figure=document.createElement("figure");figure.className="spatial-figure";figure.dataset.spatialModel=model.id;
   if(typeof options.width !== "number" || !Number.isFinite(options.width)){figure.style.maxWidth=width+"px";figure.style.marginLeft="auto";figure.style.marginRight="auto";}
   const svg=el("svg",{class:"spatial-scene",viewBox:`0 0 ${width} ${height}`,role:"img","aria-label":model.title||"Engineering spatial diagram",preserveAspectRatio:"xMidYMid meet"});
   svg.append(el("title",{},model.title||"Engineering spatial diagram"));if(model.description)svg.append(el("desc",{},model.description));
