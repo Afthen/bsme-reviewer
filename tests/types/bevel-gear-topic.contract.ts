@@ -2,7 +2,7 @@ import { bevelGearsTopic } from "../../src/topics/machine_design/bevel_gears/ind
 
 const system = bevelGearsTopic.createSystem({ sys: "SI", rng: () => 0.5 });
 const view = bevelGearsTopic.createSpatialView(system);
-const representation: string = view.representationId ?? "";
+const representation: unknown = view.representationId;
 void representation;
 
 // @ts-expect-error Unsupported unit-system identifiers must be rejected at compile time.
