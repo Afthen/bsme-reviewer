@@ -344,7 +344,7 @@ export function getMcqStudySnapshot() {
         elapsedSeconds: mcqTimer.getElapsedSeconds(),
         sessionItems: sessionItems.map(item => ({
             setId: item.setId,
-            questionId: item.item?.id,
+            questionId: String(item.item.id),
             displayedOptionIndices: [...(item.displayedOptionIndices || [])],
             sourceFingerprint: item.sourceFingerprint
         }))
@@ -357,7 +357,7 @@ export function restoreMcqStudyActivity(sets, snapshot, onComplete = null) {
     const setById = new Map(sets.map(set => [set.id, set]));
     const packed = snapshot.sessionItems.map(projection => {
         const set = setById.get(projection.setId);
-        const item = set?.questions.find(question => question.id === projection.questionId);
+        const item = set?.questions.find(question => String(question.id) === projection.questionId);
         if (!set || !item) {
             throw new Error("A saved MCQ question is no longer available in its selected bank.");
         }
