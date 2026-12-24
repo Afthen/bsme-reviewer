@@ -12,6 +12,10 @@ export interface SpatialFrame {
   readonly unit: string;
   readonly handedness: "right" | "left";
 }
+export interface SpatialQuantity {
+  readonly value: number;
+  readonly unit: string;
+}
 export interface SpatialParameterDefinition {
   readonly id: string;
   readonly type: string;
@@ -339,12 +343,12 @@ function validateTransform(
   childFrame: SpatialFrame,
   path: string
 ): ValidatedTransform {
-  const value: PlainRecord = transform ?? {};
+  const value: unknown = transform ?? {};
   assertObject(value, path);
   if (parentFrame.unit !== childFrame.unit) {
     fail("frame-unit-mismatch", path, "Nested frames must use the same canonical coordinate unit in Phase 1");
   }
-  const translation: PlainRecord = value.translation ?? { x: 0, y: 0, unit: parentFrame.unit };
+  const translation: unknown = value.translation ?? { x: 0, y: 0, unit: parentFrame.unit };
   assertObject(translation, `${path}.translation`);
   const x = translation.x;
   const y = translation.y;
