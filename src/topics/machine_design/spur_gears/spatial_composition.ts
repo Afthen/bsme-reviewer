@@ -13,6 +13,7 @@ import type {
   SpatialCompositionInput,
   SpatialDefinition,
   SpatialResolvedComposition,
+  SpatialResolvedInstance,
   SpatialQuantity
 } from "../../../core/spatial_composition.js";
 import {
