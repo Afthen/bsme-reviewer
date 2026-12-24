@@ -21,6 +21,8 @@ on:
       - "package-lock.json"
       - ".nvmrc"
       - "tsconfig*.json"
+      - ".nvmrc"
+      - "tsconfig*.json"
       - ".github/workflows/statement-review-corpus.yml"
   pull_request:
     branches: ["**"]
@@ -41,6 +43,8 @@ on:
       - "docs/problem-statement-composition.md"
       - "package.json"
       - "package-lock.json"
+      - ".nvmrc"
+      - "tsconfig*.json"
       - ".github/workflows/statement-review-corpus.yml"
   workflow_dispatch:
 

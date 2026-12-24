@@ -7,6 +7,10 @@ on:
       - "perf/browser-*"
     paths:
       - "app.js"
+      - "package.json"
+      - "package-lock.json"
+      - ".nvmrc"
+      - "tsconfig*.json"
       - "index.html"
       - "package.json"
       - "package-lock.json"
@@ -32,6 +36,10 @@ on:
     types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - "app.js"
+      - "package.json"
+      - "package-lock.json"
+      - ".nvmrc"
+      - "tsconfig*.json"
       - "index.html"
       - "src/ui/**"
       - "src/core/**"

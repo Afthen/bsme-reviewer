@@ -325,11 +325,42 @@ test("browser-performance required paths are actually wired to its PR trigger", 
   assert.equal(requiresBrowserPerformance(["scripts/verify_github_interface.js"]), false);
   assert.equal(requiresBrowserPerformance(["scripts/verify_learner_journeys_browser.js"]), true);
   assert.ok(browserPerformanceWorkflow.includes('"scripts/verify_learner_journeys_browser.js"'));
-  assert.ok(browserPerformanceWorkflow.includes('"package.json"'));
-  assert.ok(browserPerformanceWorkflow.includes('"package-lock.json"'));
-  assert.ok(browserPerformanceWorkflow.includes('"tsconfig*.json"'));
+  assert.equal(requiresBrowserPerformance(["tsconfig.study.json"]), true);
+  for (const [workflowName, workflow] of [
+    ["UI Quality", uiWorkflow],
+    ["Browser Performance", browserPerformanceWorkflow],
+    ["Spatial visual", spatialVisualWorkflow],
+    ["Statement corpus", statementReviewWorkflow]
+  ]) {
+    for (const eventName of ["push", "pull_request"]) {
+      const block = workflow.split("  " + eventName + ":")[1].split(/\n  [a-z_]+:/)[0];
+      for (const pathPattern of ['"package.json"', '"package-lock.json"', '".nvmrc"', '"tsconfig*.json"']) {
+        assert.ok(block.includes(pathPattern), workflowName + " " + eventName + " path missing " + pathPattern);
+      }
+    }
+  }
   assert.equal(requiresBrowserPerformance(["tsconfig.study.json"]), true);
   assert.equal(requiresUiQuality(["tsconfig.mcq.json"]), true);
   assert.equal(requiresSpatialVisualVerification(["tsconfig.derivation.json"]), true);
   assert.equal(requiresStatementCorpusReview(["tsconfig.physical-domain.json"]), true);
+});
+
+
+test("statement-corpus requirement waits for its exact-head review run", () => {
+  const input = fixture({ uiQualityRequired: false, includeUiRun: false });
+  input.statementCorpusRequired = true;
+  assert.equal(selectPostCiAudit(input).shouldRun, false);
+  const statement = {
+    id: 105, name: "Statement Corpus Review", event: "pull_request",
+    head_sha: input.sourceRun.head_sha, run_number: 14, run_attempt: 1,
+    status: "completed", conclusion: "success"
+  };
+  input.workflowRuns.push(statement);
+  input.sourceRun = { ...statement, pull_requests: [{ number: 42 }] };
+  assert.deepEqual(selectPostCiAudit(input), {
+    shouldRun: true,
+    reason: "latest-open-pr-head-has-all-required-ci-runs"
+  });
+  input.workflowRuns[1].conclusion = "failure";
+  assert.equal(selectPostCiAudit(input).shouldRun, false);
 });
