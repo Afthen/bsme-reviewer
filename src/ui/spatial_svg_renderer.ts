@@ -261,6 +261,9 @@ export function createSpatialSvgRenderPlan(input: SpatialSvgRenderInput): Spatia
       rendered = { kind: geometry.kind, x1: from.x, y1: from.y, x2: to.x, y2: to.y };
       anchor = { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 - span * 0.012 };
       defaultFont = span * 0.04;
+    } else {
+      const unsupportedKind = String((placement.geometry as PlainRecord).kind);
+      fail("unsupported-geometry", path, `Geometry kind [${unsupportedKind}] is not supported by this SVG renderer`);
     }
 
     let label: SpatialSvgLabelPlan | null = null;
