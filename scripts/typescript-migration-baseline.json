@@ -190,6 +190,5 @@
     "src/ui/tooltip_view.js",
     "src/ui/topic_mastery_tree.js"
   ],
-  "baselineLabel": "PR #879 current strict-TypeScript migration checkpoint",
-  "declarationSources": []
+  "baselineLabel": "PR #879 current strict-TypeScript migration checkpoint"
 }
