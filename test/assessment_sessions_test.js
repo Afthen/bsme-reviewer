@@ -51,6 +51,16 @@ function installEnvironment(t, restoreResult) {
   return { controller, values, getRestoreCalls: () => restoreCalls };
 }
 
+test("saved generated MCQ session detection requires both a valid bank and a snapshot", t => {
+  const { controller, values } = installEnvironment(t, true);
+  assert.equal(controller.hasSavedMcqSession(), true);
+  values.delete(GENERATED_MCQ_SNAPSHOT_KEY);
+  assert.equal(controller.hasSavedMcqSession(), false);
+  values.set(GENERATED_MCQ_SNAPSHOT_KEY, JSON.stringify({ version: 1 }));
+  values.set(GENERATED_MCQ_SETS_KEY, JSON.stringify([{ id: "broken" }]));
+  assert.equal(controller.hasSavedMcqSession(), false);
+});
+
 test("restoring a generated MCQ session retains active state when restoration succeeds", t => {
   const { controller, values } = installEnvironment(t, true);
   assert.equal(controller.restoreMcqSession([]), true);
