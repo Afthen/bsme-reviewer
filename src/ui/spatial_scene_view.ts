@@ -5,7 +5,6 @@ import {
   type SpatialEntity,
   type SpatialModel,
   type SpatialPointEntity,
-  type SpatialProjection,
   type SpatialScreenPoint
 } from "../core/spatial_model.js";
 
@@ -32,7 +31,6 @@ interface LabelPlacement {
 type ResolvedPoint = SpatialPointEntity & { readonly x: number; readonly y: number };
 type SvgAttributes = Readonly<Record<string, string | number | boolean | null | undefined>>;
 
-import { validateSpatialModel, projectSpatialModel, getSpatialBounds } from "../core/spatial_model.js";
 const NS = "http://www.w3.org/2000/svg";
 let renderSequence: number = 0;
 function safeId(value: string): string {return String(value).replace(/[^A-Za-z0-9_-]/g,"-").slice(0,48)||"model";}
@@ -47,7 +45,7 @@ function estimateTextWidth(text: string, size: number): number {
   return Math.max(size,units*size);
 }
 function el(tag: string, attrs: SvgAttributes = {}, text: string | null = null): SVGElement { const n=document.createElementNS(NS,tag) as SVGElement;for(const [k,v] of Object.entries(attrs))if(v!==undefined&&v!==null)n.setAttribute(k,String(v));if(text!==null)n.textContent=String(text);return n;}
-function line(svg: SVGSVGElement, a: SpatialScreenPoint, b: SpatialScreenPoint, cls: string, attrs: Readonly<Record<string, string | number>> = {}): void {svg.appendChild(el("line",{x1:a.x,y1:a.y,x2:b.x,y2:b.y,class:cls,...attrs}));}
+function line(svg: SVGElement, a: SpatialScreenPoint, b: SpatialScreenPoint, cls: string, attrs: Readonly<Record<string, string | number>> = {}): void {svg.appendChild(el("line",{x1:a.x,y1:a.y,x2:b.x,y2:b.y,class:cls,...attrs}));}
 function rect(text: string, x: number, y: number, size: number, anchor: "start" | "middle" | "end"): TextRect {const w=estimateTextWidth(text,size),left=anchor==="start"?x:anchor==="end"?x-w:x-w/2;return{left,right:left+w,top:y-size,bottom:y+size*.3};}
 function overlaps(a: TextRect, b: TextRect): boolean {return a.left<b.right+4&&a.right+4>b.left&&a.top<b.bottom+4&&a.bottom+4>b.top;}
 
