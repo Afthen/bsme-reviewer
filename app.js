@@ -453,12 +453,14 @@ function endStudySessionEarly() {
 
 function renderStudySummary() {
   if (!studyState) return;
-  renderStudySummaryView(document.getElementById("view-study"), studyState, () => {
-    studyState = null;
-    studyCurrentActivity = null;
-    const bar = document.getElementById("study-session-bar");
-    if (bar) { bar.hidden = true; bar.replaceChildren(); }
-    renderStudyHome();
+  renderStudySummaryView(document.getElementById("view-study"), studyState, {
+    onBackToActivities: () => {
+      studyState = null;
+      studyCurrentActivity = null;
+      const bar = document.getElementById("study-session-bar");
+      if (bar) { bar.hidden = true; bar.replaceChildren(); }
+      renderStudyHome();
+    }
   });
   stopStudySessionTimer();
   setActivePanel("view-study");
