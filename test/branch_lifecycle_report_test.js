@@ -61,6 +61,21 @@ test("trusted branch lifecycle core runs the local CommonJS report and propagate
 });
 
 
+test("branch lifecycle callers grant cache writes only to reusable audit jobs", () => {
+  const eventCaller = readFileSync(path.join(root, ".github/workflows/branch-lifecycle-audit.yml"), "utf8");
+  const postCiCaller = readFileSync(path.join(root, ".github/workflows/branch-lifecycle-workflow-run.yml"), "utf8");
+  const eventAudit = eventCaller.split("  audit:")[1];
+  const preflight = postCiCaller.split("  preflight:")[1].split("  audit:")[0];
+  const postCiAudit = postCiCaller.split("  audit:")[1].split("  mark-complete:")[0];
+  const completion = postCiCaller.split("  mark-complete:")[1];
+  assert.ok(eventCaller.includes("actions: write"));
+  assert.ok(eventAudit.includes("actions: write"));
+  assert.ok(postCiCaller.includes("actions: write"));
+  assert.ok(preflight.includes("actions: read"));
+  assert.ok(postCiAudit.includes("actions: write"));
+  assert.ok(completion.includes("checks: write"));
+});
+
 test("branch lifecycle audit is repository-read-only and persists only its Actions cache", () => {
   const workflow = readFileSync(path.join(root, ".github/workflows/branch-lifecycle-core.yml"), "utf8");
   assert.ok(workflow.includes("ref: ${{ github.event.repository.default_branch }}"));

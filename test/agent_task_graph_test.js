@@ -72,6 +72,13 @@ test("push audits inspect the exact commit from trusted default-branch history w
 });
 
 
+test("direct event caller grants cache writes to its reusable audit job", () => {
+  const workflow = readFileSync(path.join(root, ".github/workflows/agent-task-graph.yml"), "utf8");
+  const audit = workflow.split("  audit:")[1];
+  assert.ok(workflow.includes("actions: write"));
+  assert.ok(audit.includes("actions: write"));
+});
+
 test("post-CI caller grants Actions cache writes only to audit and completion jobs", () => {
   const workflow = readFileSync(path.join(root, ".github/workflows/agent-task-graph-workflow-run.yml"), "utf8");
   const preflight = workflow.split("  preflight:")[1].split("  audit:")[0];
