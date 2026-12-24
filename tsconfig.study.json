@@ -25,8 +25,6 @@
     "src/ui/study_launcher_view.ts",
     "src/ui/study_topic_tags.ts",
     "tests/types/study.contract.ts",
-    "src/ui/mcq_setup_view.ts",
-    "src/ui/mcq_timer.ts",
     "tests/types/mcq-ui.contract.ts",
     "src/ui/unit_conversion_view.ts",
     "tests/types/unit-conversion-view.contract.ts",
@@ -62,6 +60,7 @@
     "src/ui/study_problem_activity.ts",
     "src/core/study_session_launcher.ts",
     "src/core/study_session_completion.ts",
-    "src/ui/study_activity_coordinator.ts"
+    "src/ui/study_activity_coordinator.ts",
+    "src/core/spatial_process_view.ts"
   ]
 }

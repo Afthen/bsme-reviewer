@@ -373,7 +373,8 @@
         "src/ui/unit_conversion_view.js",
         "src/ui/unit_dial_model.js",
         "src/ui/unit_dial_view.js",
-        "src/ui/xmb_model.js"
+        "src/ui/xmb_model.js",
+        "src/core/spatial_process_view.js"
       ],
       "writePaths": [
         "src",
@@ -711,7 +712,8 @@
         "src/ui/unit_conversion_view.js",
         "src/ui/unit_dial_model.js",
         "src/ui/unit_dial_view.js",
-        "src/ui/xmb_model.js"
+        "src/ui/xmb_model.js",
+        "src/core/spatial_process_view.js"
       ],
       "writePaths": [
         "src",
