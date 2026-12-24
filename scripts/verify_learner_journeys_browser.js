@@ -296,11 +296,24 @@ async function runSubmittedMcqTimeoutJourney() {
     assert.equal(started?.success, true);
     await page.locator("#mcq-stage .mcq-exam-list .mcq-exam-item").first().waitFor({ state: "visible", timeout: 60000 });
     const letter = (await page.locator("#mcq-stage .mcq-option-btn .mcq-option-key").first().innerText()).trim();
-    await page.evaluate(async selectedLetter => {
+    const submission = await page.evaluate(async selectedLetter => {
       const { dispatchStudyCommand } = await import(new URL("/app.js", location.origin).href);
-      dispatchStudyCommand("answer", { letter: selectedLetter });
-      dispatchStudyCommand("submit");
+      const answer = dispatchStudyCommand("answer", { letter: selectedLetter });
+      const submit = dispatchStudyCommand("submit");
+      const session = JSON.parse(localStorage.getItem("bsme.studySession.v1") || "null");
+      const checkpoint = session?.currentActivityState?.mcq;
+      return {
+        answer,
+        submit,
+        phase: checkpoint?.phase ?? null,
+        examSubmitted: checkpoint?.examSubmitted ?? null,
+        summaryVisible: Boolean(document.querySelector("#mcq-stage #mcq-summary-title"))
+      };
     }, letter);
+    if (!submission.answer?.success || !submission.submit?.success ||
+        submission.phase !== "summary" || submission.examSubmitted !== true) {
+      throw new Error("Submitted MCQ exam did not reach its persisted summary state: " + JSON.stringify(submission));
+    }
     await page.locator("#mcq-stage #mcq-summary-title").waitFor({ state: "visible", timeout: 30000 });
     const checkpoint = await page.evaluate(() => {
       const session = JSON.parse(localStorage.getItem("bsme.studySession.v1") || "null");
