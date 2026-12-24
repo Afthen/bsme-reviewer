@@ -1,156 +1,162 @@
 /**
- * src/ui/tooltip_view.js
- * Dedicated Hover Tooltip Controller with viewport clamp & synonym resolution.
+ * Variable hover tooltip, synonym resolution, and navigation to the equation carousel.
  */
-
 import { casToTex } from "../cas/latex.js";
 import { openCarouselForVariable } from "./carousel_view.js";
-
-export function getCleanHumanAliases(meta = {}, varKey = "", primaryName = "") {
-  const all = meta.aliases || [];
-  const primaryLower = (primaryName || "").trim().toLowerCase();
-  const keyLower = (varKey || "").trim().toLowerCase();
-  const symAlpha = (meta.symbol || "").replace(/[^a-zA-Z0-9]/g, "").toLowerCase();
-
-  const seen = new Set();
-  const result = [];
-
-  for (const alias of all) {
-    if (!alias) continue;
-    const aTrim = alias.trim();
-    const aLower = aTrim.toLowerCase();
-
-    if (aLower === primaryLower) continue;
-    if (aTrim.startsWith("\\")) continue;
-    if (aLower === keyLower) continue;
-    if (aTrim === meta.symbol) continue;
-    const aAlpha = aTrim.replace(/[^a-zA-Z0-9]/g, "").toLowerCase();
-    if (aAlpha === keyLower || aAlpha === symAlpha) continue;
-    if (aTrim.length <= 3 && !aTrim.includes(" ")) continue;
-
-    if (!seen.has(aLower)) {
-      seen.add(aLower);
-      result.push(aTrim);
-    }
-  }
-
-  return result;
+function isTooltipProblem(value) {
+    return typeof value === "object" && value !== null &&
+        "solution" in value && Array.isArray(value.solution);
 }
-
-export function attachTooltips(problemOrSystem, maybeSolution, maybeVarsDb, maybeRelations) {
-  const tooltip = document.getElementById("tooltip");
-  if (!tooltip) return;
-
-  let S = {};
-  let solution = [];
-  let varsDb = {};
-  let relations = [];
-  let activeProblem = null;
-
-  if (problemOrSystem && problemOrSystem.solution) {
-    activeProblem = problemOrSystem;
-    S = activeProblem.system || {};
-    solution = activeProblem.solution || [];
-    varsDb = activeProblem.varsDb || {};
-    relations = Array.isArray(maybeSolution) ? maybeSolution : (activeProblem.relations || []);
-  } else {
-    S = problemOrSystem || {};
-    solution = Array.isArray(maybeSolution) ? maybeSolution : [];
-    varsDb = maybeVarsDb || {};
-    relations = Array.isArray(maybeRelations) ? maybeRelations : [];
-  }
-
-  document.querySelectorAll(".interactive-var").forEach(el => {
-    const varKey = el.dataset.var;
-    if (!varKey) return;
-
-    const meta = varsDb[varKey] || {};
-    const primaryName = S._names?.[varKey] || meta.name || varKey;
-    const dimStr = meta.dimension || "Dimensionless";
-    const unit = S._u?.[varKey] || meta.unit || "";
-    const unitStr = (unit && unit !== "dimless" && unit !== "ratio") ? ` (${unit})` : "";
-
-    let relFormulaTex = "";
-    let matchedRelId = null;
-
-    const targetStep = solution.find(s => s.targetVar === varKey);
-    if (targetStep) {
-      relFormulaTex = targetStep.canonicalTex || (targetStep.baseFormula ? casToTex(targetStep.baseFormula, varsDb) : "");
-      matchedRelId = targetStep.eqId;
-    } else {
-      const consumingStep = solution.find(s => s.nodes && s.nodes.includes(varKey));
-      if (consumingStep) {
-        relFormulaTex = consumingStep.canonicalTex || (consumingStep.baseFormula ? casToTex(consumingStep.baseFormula, varsDb) : "");
-        matchedRelId = consumingStep.eqId;
-      } else {
-        const fallbackRel = relations.find(r => r.nodes && r.nodes.includes(varKey));
-        if (fallbackRel) {
-          relFormulaTex = fallbackRel.canonicalTex || (fallbackRel.baseFormula ? casToTex(fallbackRel.baseFormula, varsDb) : "");
-          matchedRelId = fallbackRel.id;
-        }
-      }
+function normalizeAlphaNumeric(value) {
+    let normalized = "";
+    for (const character of value) {
+        const code = character.codePointAt(0) ?? 0;
+        const isDigit = code >= 48 && code <= 57;
+        const isUpper = code >= 65 && code <= 90;
+        const isLower = code >= 97 && code <= 122;
+        if (isDigit || isUpper || isLower)
+            normalized += character.toLowerCase();
     }
-
-    const humanAliases = getCleanHumanAliases(meta, varKey, primaryName);
-
-    el.addEventListener("click", e => {
-      e.stopPropagation();
-      tooltip.style.display = "none";
-      openCarouselForVariable(varKey, relations, varsDb, S, matchedRelId);
-    });
-
-    el.addEventListener("mouseenter", () => {
-      const formulaHtml = relFormulaTex ? `
-        <div class="tt-formula-box">$$${relFormulaTex}$$</div>
+    return normalized;
+}
+export function getCleanHumanAliases(meta = {}, varKey = "", primaryName = "") {
+    const all = meta.aliases ?? [];
+    const primaryLower = primaryName.trim().toLowerCase();
+    const keyLower = varKey.trim().toLowerCase();
+    const symbol = meta.symbol ?? "";
+    const symbolAlpha = normalizeAlphaNumeric(symbol);
+    const seen = new Set();
+    const result = [];
+    for (const alias of all) {
+        if (!alias)
+            continue;
+        const trimmed = alias.trim();
+        const lower = trimmed.toLowerCase();
+        if (lower === primaryLower)
+            continue;
+        if (trimmed.startsWith("\\"))
+            continue;
+        if (lower === keyLower)
+            continue;
+        if (trimmed === symbol)
+            continue;
+        const alpha = normalizeAlphaNumeric(trimmed);
+        if (alpha === keyLower || alpha === symbolAlpha)
+            continue;
+        if (trimmed.length <= 3 && !trimmed.includes(" "))
+            continue;
+        if (!seen.has(lower)) {
+            seen.add(lower);
+            result.push(trimmed);
+        }
+    }
+    return result;
+}
+export function attachTooltips(problemOrSystem, maybeSolution = undefined, maybeVarsDb = {}, maybeRelations = []) {
+    const tooltip = document.getElementById("tooltip");
+    if (!tooltip)
+        return;
+    let system = {};
+    let solution = [];
+    let varsDb = {};
+    let relations = [];
+    let activeProblem = null;
+    if (isTooltipProblem(problemOrSystem)) {
+        activeProblem = problemOrSystem;
+        system = activeProblem.system ?? {};
+        solution = activeProblem.solution ?? [];
+        varsDb = activeProblem.varsDb ?? {};
+        relations = maybeSolution ?? activeProblem.relations ?? [];
+    }
+    else {
+        system = problemOrSystem ?? {};
+        solution = maybeSolution ?? [];
+        varsDb = maybeVarsDb;
+        relations = maybeRelations;
+    }
+    document.querySelectorAll(".interactive-var").forEach(element => {
+        const varKey = element.dataset.var;
+        if (!varKey)
+            return;
+        const meta = varsDb[varKey] ?? {};
+        const primaryName = system._names?.[varKey] || meta.name || varKey;
+        const dimension = meta.dimension || "Dimensionless";
+        const unit = system._u?.[varKey] || meta.unit || "";
+        const unitText = unit && unit !== "dimless" && unit !== "ratio" ? ` (${unit})` : "";
+        let relationFormulaTex = "";
+        let matchedRelationId = null;
+        const targetStep = solution.find(step => step.targetVar === varKey);
+        if (targetStep) {
+            relationFormulaTex = targetStep.canonicalTex ||
+                (targetStep.baseFormula ? casToTex(targetStep.baseFormula, varsDb) : "");
+            matchedRelationId = targetStep.eqId ?? null;
+        }
+        else {
+            const consumingStep = solution.find(step => step.nodes?.includes(varKey));
+            if (consumingStep) {
+                relationFormulaTex = consumingStep.canonicalTex ||
+                    (consumingStep.baseFormula ? casToTex(consumingStep.baseFormula, varsDb) : "");
+                matchedRelationId = consumingStep.eqId ?? null;
+            }
+            else {
+                const fallbackRelation = relations.find(relation => relation.nodes?.includes(varKey));
+                if (fallbackRelation) {
+                    relationFormulaTex = fallbackRelation.canonicalTex ||
+                        (fallbackRelation.baseFormula ? casToTex(fallbackRelation.baseFormula, varsDb) : "");
+                    matchedRelationId = fallbackRelation.id ?? null;
+                }
+            }
+        }
+        const humanAliases = getCleanHumanAliases(meta, varKey, primaryName);
+        element.addEventListener("click", event => {
+            event.stopPropagation();
+            tooltip.style.display = "none";
+            openCarouselForVariable(varKey, relations, varsDb, system, matchedRelationId);
+        });
+        element.addEventListener("mouseenter", () => {
+            const formulaHtml = relationFormulaTex ? `
+        <div class="tt-formula-box">$$${relationFormulaTex}$$</div>
       ` : "";
-
-      const aliasesHtml = humanAliases.length > 0 ? `
+            const aliasesHtml = humanAliases.length > 0 ? `
         <div class="tt-section-label">Aliases / Synonyms:</div>
         <div class="tt-aliases-list">
-          ${humanAliases.map(a => `<div class="tt-alias-item">• ${a}</div>`).join("")}
+          ${humanAliases.map(alias => `<div class="tt-alias-item">• ${alias}</div>`).join("")}
         </div>
       ` : "";
-
-      tooltip.innerHTML = `
+            tooltip.innerHTML = `
         <div class="tt-header">
           <div class="tt-name">${primaryName}</div>
-          <div class="tt-dim">${dimStr}${unitStr}</div>
+          <div class="tt-dim">${dimension}${unitText}</div>
         </div>
         <div class="tt-symbol">$${meta.symbol || varKey}$</div>
         ${formulaHtml}
         ${aliasesHtml}
       `;
-
-      tooltip.style.display = "block";
-      if (window.renderMathInElement) {
-        window.renderMathInElement(tooltip, {
-          delimiters: [
-            { left: "$$", right: "$$", display: true },
-            { left: "$", right: "$", display: false }
-          ]
+            tooltip.style.display = "block";
+            window.renderMathInElement?.(tooltip, {
+                delimiters: [
+                    { left: "$$", right: "$$", display: true },
+                    { left: "$", right: "$", display: false }
+                ],
+                throwOnError: false
+            });
         });
-      }
+        element.addEventListener("mousemove", event => {
+            const tooltipWidth = tooltip.offsetWidth || 300;
+            const tooltipHeight = tooltip.offsetHeight || 180;
+            let left = event.clientX + 14;
+            let top = event.clientY + 14;
+            if (left + tooltipWidth > window.innerWidth - 12) {
+                left = event.clientX - tooltipWidth - 12;
+            }
+            if (top + tooltipHeight > window.innerHeight - 12) {
+                top = event.clientY - tooltipHeight - 12;
+            }
+            tooltip.style.left = `${Math.max(8, left)}px`;
+            tooltip.style.top = `${Math.max(8, top)}px`;
+        });
+        element.addEventListener("mouseleave", () => {
+            tooltip.style.display = "none";
+        });
     });
-
-    el.addEventListener("mousemove", e => {
-      const ttWidth = tooltip.offsetWidth || 300;
-      const ttHeight = tooltip.offsetHeight || 180;
-      let left = e.clientX + 14;
-      let top = e.clientY + 14;
-
-      if (left + ttWidth > window.innerWidth - 12) {
-        left = e.clientX - ttWidth - 12;
-      }
-      if (top + ttHeight > window.innerHeight - 12) {
-        top = e.clientY - ttHeight - 12;
-      }
-
-      tooltip.style.left = `${Math.max(8, left)}px`;
-      tooltip.style.top = `${Math.max(8, top)}px`;
-    });
-
-    el.addEventListener("mouseleave", () => {
-      tooltip.style.display = "none";
-    });
-  });
 }
