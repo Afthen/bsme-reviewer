@@ -70,7 +70,8 @@ test("quiet reporter preserves nested leaf failure details without duplicating p
   const rendered = output.join("");
   assert.match(rendered, /nested leaf failure/);
   assert.match(rendered, /choice index exceeds displayed option count/);
-  assert.doesNotMatch(rendered, /parent suite/);
+  assert.match(rendered, /parent suite/);
+  assert.match(rendered, /1 failed/);
 });
 
 

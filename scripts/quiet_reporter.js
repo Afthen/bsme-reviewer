@@ -33,18 +33,16 @@ export default async function* quietReporter(source) {
       const isHookFailure = err?.failureType === "hookFailed" ||
         err?.failureType === "uncaughtException" ||
         err?.failureType === "unhandledRejection";
-      if (
-        (details.type === "suite" && !isHookFailure) ||
-        /^\d+ subtests? failed$/.test(msgText.trim())
-      ) {
-        continue;
-      }
-      failed++;
+      const isAggregateFailure = /^\d+ subtests? failed$/.test(msgText.trim());
+      if (details.type !== "suite" && !isAggregateFailure) failed++;
       const fileLoc = data.file
         ? `${path.relative(process.cwd(), data.file).replace(/\\/g, "/")}${data.line ? `:${data.line}` : ""} `
         : "";
-      const msg = root?.stack || root?.message || String(root || "Test failed");
-      yield `\n✖ ${fileLoc}${data.name || "(unnamed)"}\n${indent(msg, "  ")}\n`;
+      const errorStacks = [err?.stack, err?.cause?.stack]
+        .filter(value => typeof value === "string" && value.length > 0);
+      const msg = errorStacks.join("\nCaused by:\n") ||
+        root?.message || String(root || "Test failed");
+      yield `\n✖ ${fileLoc}${data.name || "(unnamed)"} [${details.type || "unknown"}; ${err?.failureType || "unknown"}]\n${indent(msg, "  ")}\n`;
       continue;
     }
 
