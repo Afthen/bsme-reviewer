@@ -63,6 +63,7 @@
     "src/ui/study_activity_coordinator.ts",
     "src/core/spatial_process_view.ts",
     "tests/types/spatial-process-view.contract.ts",
-    "src/core/spatial_model.ts"
+    "src/core/spatial_model.ts",
+    "src/core/spatial_layout.ts"
   ]
 }
