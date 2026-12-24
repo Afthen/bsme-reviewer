@@ -44,6 +44,7 @@
     "src/ui/mcq_study_view.ts",
     "src/ui/mcq_summary_view.ts",
     "src/ui/mcq_timer.ts",
+    "src/ui/mcq_view.ts",
     "src/ui/octicons.ts",
     "src/ui/problem_selection_prompt_view.ts",
     "src/ui/sidebar_view.ts",

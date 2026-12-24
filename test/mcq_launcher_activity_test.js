@@ -200,6 +200,20 @@ test("interrupted launcher Test restores its pooled questions and total-timer st
   assert.ok(root.children.length > 0);
 });
 
+test("restoration rejects malformed persisted answers before changing the session", t => {
+  installEnvironment(t);
+  const banks = [makeBank("bank-a", 1)];
+  assert.equal(startMcqStudyActivity(banks, 1, () => {}), true);
+  const saved = getMcqStudySnapshot();
+  assert.ok(saved);
+  const malformed = { ...saved, answers: { 0: 7 } };
+  cancelMcqStudyActivity();
+  assert.throws(
+    () => restoreMcqStudyActivity(banks, malformed, () => {}),
+    /Unsupported saved MCQ Study activity/
+  );
+});
+
 test("Test total-timer expiry submits once and transitions to the existing graded summary", t => {
   const { tick } = installEnvironment(t);
   const banks = [makeBank("bank-a", 1), makeBank("bank-b", 2)];
