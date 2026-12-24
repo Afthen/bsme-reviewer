@@ -744,7 +744,7 @@ async function runStructuredDecisionSubmissionJourney() {
 
     await page.reload({ waitUntil: "load", timeout: 60000 });
     await waitForApp(page);
-    await chooseActivity(page, "problem");
+    // The active Study session is restored on reload; resume it instead of trying to launch a second session.
     await page.locator("#view-problem .solution-section").waitFor({ state: "visible", timeout: 60000 });
     await mount();
     assert.equal(await page.locator("#assessment-length").inputValue(), "2");
