@@ -48,10 +48,11 @@ test("equation projection is complete but contains no engineering topic implemen
 
 test("one curriculum projection composes generated topics and MCQ bank leaves without merging registries", () => {
   const topicTree = read("../src/ui/topic_mastery_tree.js");
+  const model = read("../src/ui/topic_mastery_tree_model.js");
   const drawer = read("../src/ui/sidebar_view.js");
-  assert.equal((topicTree.match(/function buildTopicMasteryTree\(/g) || []).length, 1);
-  assert.match(topicTree, /mcqManifests/);
-  assert.match(topicTree, /"mcq-set"/);
+  assert.equal((model.match(/function buildTopicMasteryTree\(/g) || []).length, 1);
+  assert.match(model, /mcqManifests/);
+  assert.match(model, /"mcq-set"/);
   assert.match(topicTree, /onSelectionChange\?\.\(\{ topicIds, mcqIds \}\)/);
   assert.doesNotMatch(drawer, /categoryPath|mastery-tree-topic|renderHierarchicalMasteryBars/);
   assert.doesNotMatch(read("../app.js"), /mcq_mastery_sidebar/);

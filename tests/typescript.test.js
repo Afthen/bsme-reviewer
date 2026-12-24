@@ -50,7 +50,7 @@ import { dieselCycleTopic } from "../src/topics/powerplant_design/internal_combu
 import { dieselEngineTopic } from "../src/topics/powerplant_design/internal_combustion_engines/diesel_engine/index.js";
 import { dieselHeatBalanceTopic } from "../src/topics/powerplant_design/internal_combustion_engines/diesel_heat_balance/index.js";
 import { formatStudySessionTime } from "../src/core/study_session_format.js";
-import { SELECTED_TOPICS_KEY, SELECTED_MCQS_KEY, loadSelectedTopicIds, loadSelectedMcqIds } from "../src/core/selection_storage.js";
+import { SELECTED_TOPICS_KEY, SELECTED_MCQS_KEY, loadSelectedTopicIds, loadSelectedMcqIds, normalizeCurriculumSelection } from "../src/core/selection_storage.js";
 import { STUDY_PROBLEM_SESSION_STORAGE_KEY } from "../src/core/problem_session.js";
 import { getStudyProblemSessionStorageKeys, listStudyProblemSessionStorageKeys } from "../src/core/study_problem_session_storage.js";
 
@@ -775,4 +775,49 @@ test("CSS token parsing audits the real theme stylesheet and preserves nested sy
   assert.equal(rootRule.declarations["--accent"], "color-mix(in srgb, red 50%, blue)");
   assert.equal(nestedRule.declarations.color, "var(--accent)");
   assert.throws(() => parseCssRules(".broken { color: white;"), /Unterminated CSS rule block/);
+});
+
+
+test("curriculum selection normalization validates, deduplicates, and compares exact ID sequences", () => {
+  const knownTopics = new Set(["topic:statics", "topic:dynamics"]);
+  const knownMcqs = new Set(["mcq:thermo", "mcq:statics"]);
+  const unchanged = normalizeCurriculumSelection(
+    {
+      topicIds: ["topic:statics", "topic:statics", 12, "unknown", "topic:dynamics"],
+      mcqIds: ["mcq:thermo", false, "mcq:statics"]
+    },
+    ["topic:statics", "topic:dynamics"],
+    ["mcq:thermo", "mcq:statics"],
+    id => knownTopics.has(id),
+    id => knownMcqs.has(id)
+  );
+  assert.deepEqual(unchanged, {
+    topicIds: ["topic:statics", "topic:dynamics"],
+    mcqIds: ["mcq:thermo", "mcq:statics"],
+    topicsChanged: false,
+    mcqsChanged: false
+  });
+
+  const malformed = normalizeCurriculumSelection(
+    null,
+    ["topic:statics"],
+    ["mcq:thermo"],
+    id => knownTopics.has(id),
+    id => knownMcqs.has(id)
+  );
+  assert.deepEqual(malformed, {
+    topicIds: [],
+    mcqIds: [],
+    topicsChanged: true,
+    mcqsChanged: true
+  });
+
+  const delimiterCollision = normalizeCurriculumSelection(
+    { topicIds: ["a" + String.fromCharCode(0) + "b"], mcqIds: [] },
+    ["a", "b"],
+    [],
+    () => true,
+    () => true
+  );
+  assert.equal(delimiterCollision.topicsChanged, true);
 });

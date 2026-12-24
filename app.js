@@ -19,7 +19,7 @@ import { coordinateStudyActivity, renderStudyActivityWithRecovery } from "./src/
 import { prepareStudyProblemActivity, updateStudyProblemContinueButton, renderCurrentProblemView } from "./src/ui/study_problem_activity.js";
 import { launchStudySession } from "./src/core/study_session_launcher.js";
 import { completeStudyActivityLifecycle, finishStudySessionEarly, expireStudyTestSession } from "./src/core/study_session_completion.js";
-import { SELECTED_TOPICS_KEY, SELECTED_MCQS_KEY, loadSelectedTopicIds, loadSelectedMcqIds } from "./src/core/selection_storage.js";
+import { SELECTED_TOPICS_KEY, SELECTED_MCQS_KEY, loadSelectedTopicIds, loadSelectedMcqIds, normalizeCurriculumSelection } from "./src/core/selection_storage.js";
 import { getStudyProblemSessionStorageKeys, listStudyProblemSessionStorageKeys } from "./src/core/study_problem_session_storage.js";
 import {
   loadMastery, configureMasteryModel, configureMasteryPool,
@@ -831,12 +831,21 @@ document.addEventListener("DOMContentLoaded", async () => {
 });
 
 
-async function onCurriculumSelectionChange(selection = {}) {
-  const nextTopicIds = [...new Set(selection.topicIds || [])].filter(hasTopic);
+async function onCurriculumSelectionChange(selection) {
   const knownMcqIds = new Set(getAllMcqManifests().map(entry => entry.id));
-  const nextMcqIds = [...new Set(selection.mcqIds || [])].filter(id => knownMcqIds.has(id));
-  const topicsChanged = nextTopicIds.join("\\0") !== selectedTopicIds.join("\\0");
-  const mcqsChanged = nextMcqIds.join("\\0") !== selectedMcqIds.join("\\0");
+  const normalized = normalizeCurriculumSelection(
+    selection,
+    selectedTopicIds,
+    selectedMcqIds,
+    hasTopic,
+    id => knownMcqIds.has(id)
+  );
+  const {
+    topicIds: nextTopicIds,
+    mcqIds: nextMcqIds,
+    topicsChanged,
+    mcqsChanged
+  } = normalized;
   selectedTopicIds = nextTopicIds;
   selectedMcqIds = nextMcqIds;
   try { localStorage.setItem(SELECTED_TOPICS_KEY, JSON.stringify(selectedTopicIds)); } catch (_) {}

@@ -45,6 +45,8 @@
     "src/ui/theme_controller.ts",
     "tests/types/math-typesetting.contract.ts",
     "src/ui/mastery_colors.ts",
+    "src/ui/topic_mastery_tree_model.ts",
+    "src/ui/topic_mastery_tree.ts",
     "tests/types/mastery-colors.contract.ts",
     "src/core/knowledge_graph.ts",
     "src/curriculum/knowledge_graph.ts",

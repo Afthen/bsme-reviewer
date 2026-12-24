@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
   "counts": {
-    "applicationJavaScript": 487,
-    "typescriptFiles": 332,
-    "runtimeTypeScriptImplementations": 269,
+    "applicationJavaScript": 488,
+    "typescriptFiles": 336,
+    "runtimeTypeScriptImplementations": 273,
     "typeOnlySourceModules": 0,
     "declarationFiles": 63,
-    "pairedJavaScript": 269,
-    "legacyUnpairedJavaScript": 166,
+    "pairedJavaScript": 273,
+    "legacyUnpairedJavaScript": 163,
     "vendoredJavaScript": 50,
     "generatedManifestOutputs": 2
   },
@@ -54,7 +54,6 @@
     "src/topics/machine_design/shafting/overhung_design/relations.js",
     "src/topics/machine_design/shafting/overhung_design/schema.js",
     "src/topics/machine_design/shafting/overhung_design/system.js",
-    "src/topics/machine_design/shafting/rigidity_deflection/diagram.js",
     "src/topics/machine_design/shafting/rigidity_deflection/index.js",
     "src/topics/machine_design/shafting/rigidity_deflection/relations.js",
     "src/topics/machine_design/shafting/rigidity_deflection/schema.js",
@@ -159,7 +158,6 @@
     "src/topics/powerplant_design/steam_power_plants/boiler/index.js",
     "src/topics/powerplant_design/steam_power_plants/boiler/relations.js",
     "src/topics/powerplant_design/steam_power_plants/boiler/schema.js",
-    "src/topics/powerplant_design/steam_power_plants/boiler/spatial_composition.js",
     "src/topics/powerplant_design/steam_power_plants/boiler/system.js",
     "src/topics/powerplant_design/steam_power_plants/chimney/index.js",
     "src/topics/powerplant_design/steam_power_plants/chimney/relations.js",
@@ -186,8 +184,7 @@
     "src/ui/mcq_view.js",
     "src/ui/problem_view.js",
     "src/ui/spatial_svg_atlas.js",
-    "src/ui/tooltip_view.js",
-    "src/ui/topic_mastery_tree.js"
+    "src/ui/tooltip_view.js"
   ],
   "baselineLabel": "PR #879 current strict-TypeScript migration checkpoint"
 }
