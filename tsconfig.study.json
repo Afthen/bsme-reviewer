@@ -70,6 +70,8 @@
     "src/ui/spatial_scene_view.ts",
     "tests/types/spatial-scene-view.contract.ts",
     "src/core/spatial_composition.ts",
-    "tests/types/spatial-composition.contract.ts"
+    "tests/types/spatial-composition.contract.ts",
+    "src/ui/spatial_svg_renderer.ts",
+    "tests/types/spatial-svg-renderer.contract.ts"
   ]
 }
