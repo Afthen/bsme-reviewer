@@ -273,10 +273,10 @@ export function createAssessmentSessionController<TSnapshot>(
     };
     const result = runtime.engine.generate(runtime.knowledge, request);
     if (result.artifacts.length === 0) {
-      console.error("Word-problem assessment generation produced no validated artifact.", {
-        status: result.status,
-        diagnostics: result.diagnostics
-      });
+      console.error(
+        "Word-problem assessment generation produced no validated artifact: " +
+        JSON.stringify({ seed, status: result.status, diagnostics: result.diagnostics })
+      );
     }
     return result.artifacts[0] ?? null;
   };
