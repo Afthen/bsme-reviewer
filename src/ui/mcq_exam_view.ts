@@ -11,7 +11,7 @@ interface McqExamItem {
   readonly answer: string;
 }
 
-interface McqExamContext {
+export interface McqExamContext {
   readonly sessionItems: readonly McqExamItem[];
   readonly letters: readonly string[];
   readonly isLocked: boolean;
