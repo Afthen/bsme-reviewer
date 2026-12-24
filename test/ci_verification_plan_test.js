@@ -45,6 +45,14 @@ test("domain-owned spatial extensions select their proof and require rendered sp
   assert.ok(plan.requiredWorkflows.includes("Spatial Diagram Visual Verification"));
 });
 
+test("spatial scene view changes select spatial tests and all visual validation tiers", () => {
+  const plan = createCiVerificationPlan(["src/ui/spatial_scene_view.ts"]);
+  assert.ok(plan.testFiles.includes("test/spatial_svg_renderer_test.js"));
+  assert.ok(plan.requiredWorkflows.includes("UI Quality"));
+  assert.ok(plan.requiredWorkflows.includes("Browser Performance Baseline"));
+  assert.ok(plan.requiredWorkflows.includes("Spatial Diagram Visual Verification"));
+});
+
 test("topic schema changes require topic, statement, and browser validation", () => {
   const plan = createCiVerificationPlan(["src/topics/hvac/air_properties/schema.ts"]);
   assert.ok(plan.testFiles.includes("test/topic_system_contract_test.js"));
