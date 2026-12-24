@@ -405,7 +405,9 @@ const studySessionLauncherServices = {
   startTimer: startStudySessionTimer,
   renderCurrentActivity: renderCurrentStudyActivity,
   renderActivityError: (error, retry) => renderStudyActivityError(error, retry),
-  renderStudyHome
+  renderStudyHome,
+  now: () => Date.now(),
+  random: () => Math.random()
 };
 
 async function startStudySession({ activityTypes = [], questionQuota = studySessionSettings.questionCount } = {}) {
