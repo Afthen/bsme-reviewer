@@ -334,6 +334,15 @@
           "timeoutSeconds": 300
         },
         {
+          "id": "generate-registries",
+          "argv": [
+            "npm",
+            "run",
+            "gen:registry"
+          ],
+          "timeoutSeconds": 300
+        },
+        {
           "id": "strict-types",
           "argv": [
             "npm",
@@ -497,7 +506,9 @@
         "src/core/contrast.js",
         "src/ui/mastery_events.js",
         "src/ui/math_typesetting.js",
-        "src/ui/mastery_colors.js"
+        "src/ui/mastery_colors.js",
+        "src/mcq/index.js",
+        "src/topics/index.js"
       ],
       "writePaths": [
         "src",
@@ -577,6 +588,41 @@
       ],
       "outputPaths": [],
       "writePaths": []
+    },
+    "registry-focused": {
+      "description": "Generate and verify only the canonical topic and MCQ registries without compiling TypeScript or running the full test matrix.",
+      "requiresChromium": false,
+      "evidencePaths": [],
+      "commands": [
+        {
+          "id": "generate-registries",
+          "argv": [
+            "npm",
+            "run",
+            "gen:registry"
+          ],
+          "timeoutSeconds": 300
+        },
+        {
+          "id": "verify-registries",
+          "argv": [
+            "npm",
+            "run",
+            "gen:registry",
+            "--",
+            "--check"
+          ],
+          "timeoutSeconds": 300
+        }
+      ],
+      "outputPaths": [
+        "src/topics/index.js",
+        "src/mcq/index.js"
+      ],
+      "writePaths": [
+        "src/topics",
+        "src/mcq"
+      ]
     }
   }
 }
