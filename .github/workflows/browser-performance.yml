@@ -12,16 +12,7 @@ on:
       - ".nvmrc"
       - "tsconfig*.json"
       - "index.html"
-      - "package.json"
-      - "package-lock.json"
-      - ".nvmrc"
-      - "tsconfig*.json"
-      - "src/ui/**"
-      - "src/core/**"
-      - "src/cas/**"
-      - "src/mastery/**"
-      - "src/topics/**"
-      - "src/mcq/**"
+      - "src/**"
       - "styles/**"
       - "scripts/benchmark_browser_startup.js"
       - "scripts/browser_test_harness.js"
@@ -41,12 +32,7 @@ on:
       - ".nvmrc"
       - "tsconfig*.json"
       - "index.html"
-      - "src/ui/**"
-      - "src/core/**"
-      - "src/cas/**"
-      - "src/mastery/**"
-      - "src/topics/**"
-      - "src/mcq/**"
+      - "src/**"
       - "styles/**"
       - "scripts/benchmark_browser_startup.js"
       - "scripts/browser_test_harness.js"
@@ -102,6 +88,7 @@ jobs:
           path: ~/.cache/ms-playwright
           key: ${{ runner.os }}-ubuntu-24.04-playwright-core-${{ hashFiles('package-lock.json') }}-chromium
       - name: Install pinned Chromium browser only
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
         run: node node_modules/playwright-core/cli.js install chromium
       - name: Verify runner-provided Chromium dependencies
         shell: bash

@@ -6,12 +6,7 @@ on:
     paths:
       - "app.js"
       - "index.html"
-      - "src/ui/**"
-      - "src/core/**"
-      - "src/cas/**"
-      - "src/mastery/**"
-      - "src/topics/**"
-      - "src/mcq/**"
+      - "src/**"
       - "styles/**"
       - "scripts/browser_test_harness.js"
       - "scripts/verify_accessibility.js"
@@ -20,8 +15,6 @@ on:
       - "scripts/check_contrast.js"
       - "package.json"
       - "package-lock.json"
-      - ".nvmrc"
-      - "tsconfig*.json"
       - ".nvmrc"
       - "tsconfig*.json"
       - "README.md"
@@ -33,12 +26,7 @@ on:
     paths:
       - "app.js"
       - "index.html"
-      - "src/ui/**"
-      - "src/core/**"
-      - "src/cas/**"
-      - "src/mastery/**"
-      - "src/topics/**"
-      - "src/mcq/**"
+      - "src/**"
       - "styles/**"
       - "scripts/browser_test_harness.js"
       - "scripts/verify_accessibility.js"
@@ -84,8 +72,24 @@ jobs:
           cache: npm
       - name: Install project dependencies
         run: npm ci
-      - name: Install pinned Chromium browser
+      - name: Restore shared pinned Playwright Chromium cache
+        id: playwright-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-ubuntu-24.04-playwright-core-${{ hashFiles('package-lock.json') }}-chromium
+      - name: Install pinned Chromium browser on cache miss
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
         run: node node_modules/playwright-core/cli.js install chromium
+      - name: Verify cached Chromium can launch
+        run: node --input-type=module -e 'import { chromium } from "playwright-core"; const browser = await chromium.launch({ headless: true }); await browser.close();'
+      - name: Save shared pinned Playwright Chromium cache
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ steps.playwright-cache.outputs.cache-primary-key }}
+
       - name: Verify committed generated registry
         run: npm run gen:registry -- --check
       - name: Verify documented clean-checkout static-server path in Chromium

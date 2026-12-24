@@ -16,8 +16,7 @@ const UI_QUALITY_EXACT_PATHS = Object.freeze([
   "scripts/verify_github_interface.js", "scripts/check_contrast.js"
 ]);
 const UI_QUALITY_DIRECTORY_PREFIXES = Object.freeze([
-  "src/ui/", "src/core/", "src/cas/", "src/mastery/", "src/topics/", "src/mcq/",
-  "styles/", "docs/spatial-", "tsconfig."
+  "src/", "styles/", "docs/spatial-", "tsconfig."
 ]);
 const BROWSER_PERFORMANCE_EXACT_PATHS = Object.freeze([
   "app.js", "index.html", "package.json", "package-lock.json", ".nvmrc",
@@ -27,7 +26,7 @@ const BROWSER_PERFORMANCE_EXACT_PATHS = Object.freeze([
   "scripts/verify_study_persistence_browser.js", "scripts/verify_pressure_unit_browser.js"
 ]);
 const BROWSER_PERFORMANCE_DIRECTORY_PREFIXES = Object.freeze([
-  "src/ui/", "src/core/", "src/cas/", "src/mastery/", "src/topics/", "src/mcq/", "styles/", "tsconfig."
+  "src/", "styles/", "tsconfig."
 ]);
 
 
@@ -39,7 +38,6 @@ const SPATIAL_VISUAL_EXACT_PATHS = Object.freeze([
   "scripts/verify_spatial_visual.js", ".github/workflows/spatial-visual.yml"
 ]);
 const SPATIAL_VISUAL_DIRECTORY_PREFIXES = Object.freeze([
-  "src/core/spatial_", "src/ui/spatial_",
   "src/topics/machine_design/spur_gears/",
   "src/topics/machine_design/shafting/rigidity_deflection/", "tsconfig."
 ]);
@@ -80,6 +78,7 @@ function requiresSpatialVisualVerification(files) {
     if (typeof filename !== "string") return false;
     return SPATIAL_VISUAL_EXACT_PATHS.includes(filename) ||
       SPATIAL_VISUAL_DIRECTORY_PREFIXES.some(prefix => filename.startsWith(prefix)) ||
+      (filename.startsWith("src/") && filename.includes("/spatial_")) ||
       (filename.startsWith("src/topics/") &&
         ["/index.js", "/index.ts", "/spatial_composition.js", "/spatial_composition.ts", "/diagram.js", "/diagram.ts"]
           .some(suffix => filename.endsWith(suffix))) ||

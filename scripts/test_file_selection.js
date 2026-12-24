@@ -149,7 +149,6 @@ const PREFIX_TEST_RULES = Object.freeze([
   { prefix: "src/ui/mcq_", tests: TEST_GROUPS.mcq },
   { prefix: "src/ui/study_", tests: ["test/study_preferences_test.js", "test/study_launcher_view_test.js", "test/study_activity_selector_test.js", "test/study_activity_recipe_test.js", "test/study_session_test.js", "test/study_session_completion_test.js", "test/study_session_launcher_test.js", "test/study_session_timer_test.js", "test/study_workspace_view_test.js"] },
   { prefix: "src/ui/", tests: TEST_GROUPS.ui },
-  { prefix: "styles/", tests: ["test/theme_controller_test.js", "test/theme_contrast_test.js", "test/sidebar_view_test.js"] },
   { prefix: "src/cas/units/", tests: ["test/unit_catalog_test.js", "test/unit_frame_coherence_test.js", "test/prefix_policy_test.js"] },
   { prefix: "src/cas/", tests: ["test/run_test.js", "test/unit_catalog_test.js"] },
   { prefix: "src/vendor/iapws-if97/", tests: ["test/steam_properties_test.js", "test/powerplant_design_topics_test.js"] },
@@ -180,6 +179,11 @@ export function selectTestsForChangedPaths(changedPaths) {
     const file = canonicalGeneratedSourcePath(rawPath);
 
     if (file === "README.md" || file.startsWith("docs/")) continue;
+
+    if (file.startsWith("styles/")) {
+      add(["test/theme_controller_test.js", "test/theme_contrast_test.js", "test/sidebar_view_test.js"]);
+      continue;
+    }
 
     if (
       file === "package.json" || file === "package-lock.json" || file === ".nvmrc" ||

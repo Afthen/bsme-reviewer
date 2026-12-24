@@ -4,8 +4,7 @@ on:
   push:
     branches: [main]
     paths:
-      - "src/core/spatial_*"
-      - "src/ui/spatial_*"
+      - "src/**/spatial_*"
       - "src/core/problem_gen.js"
       - "src/core/problem_gen.ts"
       - "src/ui/problem_view.js"
@@ -22,10 +21,6 @@ on:
       - "package-lock.json"
       - ".nvmrc"
       - "tsconfig*.json"
-      - "package.json"
-      - "package-lock.json"
-      - ".nvmrc"
-      - "tsconfig*.json"
       - "index.html"
       - "styles/problem.css"
       - "test/spatial_visual.html"
@@ -37,8 +32,7 @@ on:
     branches: ["**"]
     types: [opened, synchronize, reopened, ready_for_review]
     paths:
-      - "src/core/spatial_*"
-      - "src/ui/spatial_*"
+      - "src/**/spatial_*"
       - "src/core/problem_gen.js"
       - "src/core/problem_gen.ts"
       - "src/ui/problem_view.js"
@@ -64,6 +58,10 @@ on:
       - ".github/workflows/spatial-visual.yml"
   workflow_dispatch:
 
+concurrency:
+  group: spatial-visual-${{ github.workflow }}-${{ github.head_ref || github.ref_name }}-${{ github.event_name }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
@@ -86,8 +84,35 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - name: Install pinned Chromium browser
-        run: node node_modules/playwright-core/cli.js install --with-deps chromium
+      - name: Restore shared pinned Playwright Chromium cache
+        id: playwright-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-ubuntu-24.04-playwright-core-${{ hashFiles('package-lock.json') }}-chromium
+      - name: Install pinned Chromium browser on cache miss
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: node node_modules/playwright-core/cli.js install chromium
+      - name: Verify Chromium dependencies and launch
+        shell: bash
+        run: |
+          chromium_path="$(node -e "const { chromium } = require('playwright-core'); process.stdout.write(chromium.executablePath());")"
+          ldd "$chromium_path" | tee "$RUNNER_TEMP/spatial-chromium-ldd.txt"
+          if grep -q "not found" "$RUNNER_TEMP/spatial-chromium-ldd.txt"; then
+            node node_modules/playwright-core/cli.js install-deps chromium
+            ldd "$chromium_path" | tee "$RUNNER_TEMP/spatial-chromium-ldd.txt"
+          fi
+          if grep -q "not found" "$RUNNER_TEMP/spatial-chromium-ldd.txt"; then
+            echo "::error::Chromium still has unresolved shared-library dependencies."
+            exit 1
+          fi
+          node --input-type=module -e 'import { chromium } from "playwright-core"; const browser = await chromium.launch({ headless: true }); await browser.close();'
+      - name: Save shared pinned Playwright Chromium cache
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ steps.playwright-cache.outputs.cache-primary-key }}
       - name: Render and verify desktop/mobile diagrams
         run: node scripts/verify_spatial_visual.js
       - name: Upload rendered screenshots and vector atlas evidence
