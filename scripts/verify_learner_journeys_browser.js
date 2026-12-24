@@ -492,7 +492,13 @@ async function runEarlyEndJourney() {
     seed: 32020
   }, async ({ page }) => {
     await chooseActivity(page, "problem");
-    await page.locator("#view-problem #p-title").waitFor({ state: "visible", timeout: 60000 });
+    await page.waitForFunction(() =>
+      Boolean(document.querySelector("#view-problem #p-title")?.offsetParent) ||
+      Boolean(document.querySelector("#view-study.study-activity-error")),
+    null, { timeout: 60000 });
+    const preparationError = await page.locator("#view-study.study-activity-error").innerText().catch(() => "");
+    assert.equal(preparationError, "", "Study activity preparation failed: " + preparationError);
+    await page.locator("#view-problem #p-title").waitFor({ state: "visible", timeout: 1000 });
     const before = await page.evaluate(() => {
       const session = JSON.parse(localStorage.getItem("bsme.studySession.v1") || "null");
       return {
