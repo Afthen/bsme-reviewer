@@ -827,7 +827,8 @@ async function runProblemJourney() {
     await waitForApp(page);
     await page.locator("#p-solution-flow .structured-assessment-form").waitFor({ state: "visible", timeout: 60000 });
     const restored = await numericInputs.evaluateAll(inputs => inputs.map(input => input.value));
-    assert.deepEqual(restored, Array.from({ length: numericCount }, () => "1e100"));
+    assert.deepEqual(restored.map(Number), Array.from({ length: numericCount }, () => 1e100),
+      "restored numeric fields must preserve their numeric value regardless of browser-normalized text formatting");
     if (selectionCount === 1) assert.equal(await selectionControls.inputValue(), selectedOption);
     const restoredEvidence = await page.evaluate(() => {
       const attempts = JSON.parse(localStorage.getItem("bsme.assessmentEvidence.v1") || "[]");
