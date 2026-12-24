@@ -207,7 +207,7 @@ test("preview fails closed when the browser refuses the storage override", () =>
   assert.equal(lockedStorage.getItem("mastery"), "production-progress");
 });
 
-test("Pages deployment is gated by exact successful main CI and strict TypeScript output", async () => {
+test("Pages deployment is gated by exact-head release prerequisites and strict TypeScript output", async () => {
   const workflow = await fs.readFile(new URL("../.github/workflows/deploy.yml", import.meta.url), "utf8");
   assert.match(workflow, /workflow_run:/);
   assert.match(workflow, /branches:\s*\n\s*- main/);
@@ -222,7 +222,8 @@ test("Pages deployment is gated by exact successful main CI and strict TypeScrip
     assert.ok(workflow.includes("- " + name), "deployment trigger omits " + name);
   }
   assert.match(workflow, /head_branch == 'main'/);
-  assert.match(workflow, /workflow_run\.conclusion == 'success'/);
+  assert.match(workflow, /needs\.validation_gate\.result == 'success'/);
+  assert.doesNotMatch(workflow, /github\.event\.workflow_run\.conclusion == 'success'/);
   assert.match(workflow, /workflow_dispatch:/);
   assert.match(workflow, /github\.actor == github\.repository_owner/);
   assert.match(workflow, /WORKFLOW_SHA:/);
