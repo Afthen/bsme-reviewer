@@ -39,7 +39,7 @@ function normalizeLength(value, unit, path) {
 export function deriveSpurGearPitchOracle(system) {
     if (!system || typeof system !== "object")
         throw new TypeError("A spur-gear system is required.");
-    if (!["SI", "US", "MIXED"].includes(system.sys)) {
+    if (typeof system.sys !== "string" || !["SI", "US", "MIXED"].includes(system.sys)) {
         throw new RangeError("Spur-gear system must declare SI, US, or MIXED display-unit mode.");
     }
     const T1 = numericValue(system.T_1, "T_1"), T2 = numericValue(system.T_2, "T_2");
