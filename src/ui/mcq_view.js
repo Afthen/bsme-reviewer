@@ -30,8 +30,7 @@ function isMcqQuestionProjection(value) {
         typeof value.sourceFingerprint !== "string" || !value.sourceFingerprint.trim() ||
         !Array.isArray(value.displayedOptionIndices) || value.displayedOptionIndices.length === 0)
         return false;
-    return value.displayedOptionIndices.every(index => typeof index === "number" && Number.isSafeInteger(index) && index >= 0) &&
-        new Set(value.displayedOptionIndices).size === value.displayedOptionIndices.length;
+    return value.displayedOptionIndices.every(index => typeof index === "number" && Number.isSafeInteger(index) && index >= 0) && new Set(value.displayedOptionIndices).size === value.displayedOptionIndices.length;
 }
 function isOptionalPositiveInteger(value) {
     return value === null || (typeof value === "number" && Number.isSafeInteger(value) && value > 0);
@@ -64,27 +63,26 @@ export function validateMcqStudySnapshot(value, restoredSessionItems = null) {
         !isRecord(answers) || !Array.isArray(timedOutItems))
         return false;
     const sessionLength = sessionItems.length;
-    if (value.currentIndex >= sessionLength)
+    if (value.currentIndex >= sessionLength ||
+        (restoredSessionItems !== null && restoredSessionItems.length !== sessionLength))
         return false;
     const answersValid = Object.entries(answers).every(([key, answer]) => {
         const index = Number(key);
-        const answerIndex = LETTERS.indexOf(answer);
+        const answerIndex = typeof answer === "string" ? LETTERS.indexOf(answer) : -1;
         if (key.length === 0 || String(index) !== key || !Number.isSafeInteger(index) ||
-            index < 0 || index >= sessionLength || answerIndex < 0) {
+            index < 0 || index >= sessionLength || answerIndex < 0)
             return false;
-        }
-        if (restoredSessionItems === null) return true;
+        if (restoredSessionItems === null)
+            return true;
         const item = restoredSessionItems[index];
         return Array.isArray(item?.options) && answerIndex < item.options.length;
     });
-    const timedOutValid = timedOutItems.every(index => typeof index === "number" && Number.isSafeInteger(index) && index >= 0 && index < sessionLength) &&
-        new Set(timedOutItems).size === timedOutItems.length;
+    const timedOutValid = timedOutItems.every(index => typeof index === "number" && Number.isSafeInteger(index) && index >= 0 && index < sessionLength) && new Set(timedOutItems).size === timedOutItems.length;
     const resultValid = result === null || (isRecord(result) &&
-        ["correct", "total", "answered", "unanswered"].every(key => {
-            const count = result[key];
-            return typeof count === "number" && Number.isSafeInteger(count) && count >= 0;
-        }) &&
-        result.total === sessionLength &&
+        typeof result.correct === "number" && Number.isSafeInteger(result.correct) && result.correct >= 0 &&
+        typeof result.total === "number" && Number.isSafeInteger(result.total) && result.total === sessionLength &&
+        typeof result.answered === "number" && Number.isSafeInteger(result.answered) && result.answered >= 0 &&
+        typeof result.unanswered === "number" && Number.isSafeInteger(result.unanswered) && result.unanswered >= 0 &&
         result.correct <= result.answered &&
         result.answered + result.unanswered === sessionLength);
     return answersValid && timedOutValid && resultValid;

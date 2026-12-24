@@ -1,15 +1,22 @@
 import { STUDY_PROBLEM_SESSION_STORAGE_KEY } from "./problem_session.js";
 /**
+ * Returns the storage key for one queued problem activity.
+ * Linked choose/apply activities share the scenario bundle's checkpoint.
+ */
+export function getStudyProblemSessionStorageKey(activity) {
+    const identity = activity.bundleId || activity.activityId;
+    return identity
+        ? `${STUDY_PROBLEM_SESSION_STORAGE_KEY}:${identity}`
+        : STUDY_PROBLEM_SESSION_STORAGE_KEY;
+}
+/**
  * Returns the distinct problem-session keys owned by a study queue.
  */
 export function getStudyProblemSessionStorageKeys(queue) {
     const keys = new Set([STUDY_PROBLEM_SESSION_STORAGE_KEY]);
     for (const activity of queue ?? []) {
-        if (!activity)
-            continue;
-        const identity = activity.bundleId || activity.activityId;
-        if (identity)
-            keys.add(`${STUDY_PROBLEM_SESSION_STORAGE_KEY}:${identity}`);
+        if (activity)
+            keys.add(getStudyProblemSessionStorageKey(activity));
     }
     return [...keys];
 }
