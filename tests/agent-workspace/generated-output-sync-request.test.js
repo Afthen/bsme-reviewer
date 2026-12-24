@@ -434,8 +434,9 @@ test("generated-output promotion reuses exact-head canonical workflow checks bef
   assert.ok(workflow.includes("ci_verification_plan.mjs"));
   assert.ok(workflow.includes("requiredWorkflows"));
   assert.ok(workflow.includes("git diff --name-only -z"));
-  assert.ok(workflow.includes('types: [created]'));
-  assert.ok(!workflow.includes('types: [created, edited]'));
+  assert.ok(workflow.includes('types: [created, edited]'));
+  assert.ok(workflow.includes("github.event.comment.body"));
+  assert.ok(workflow.includes("github.actor == github.repository_owner"));
   assert.ok(workflow.includes('issues: write'));
   assert.ok(workflow.includes('generated-output-sync:receipts:v1:start'));
   assert.ok(workflow.includes('steps.preflight.outputs.execute'));
