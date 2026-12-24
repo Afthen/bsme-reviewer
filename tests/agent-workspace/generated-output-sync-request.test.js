@@ -461,3 +461,24 @@ test("pull-request and standalone promotion CI runs do not cancel each other", (
     assert.match(workflow, /github\.event_name/);
   }
 });
+
+test("generated-output profiles isolate registry promotion and include registries in TypeScript promotion", () => {
+  const tasksPath = path.join(process.cwd(), "scripts/agent-workspace/tasks.json");
+  const tasks = JSON.parse(fs.readFileSync(tasksPath, "utf8")).tasks;
+  const expectedRegistries = ["src/mcq/index.js", "src/topics/index.js"];
+
+  const registry = tasks["registry-focused"];
+  assert.ok(registry, "registry-focused must be a trusted profile");
+  assert.deepEqual([...registry.outputPaths].sort(), expectedRegistries);
+  assert.deepEqual(registry.commands.map(command => command.argv), [
+    ["npm", "run", "gen:registry"],
+    ["npm", "run", "gen:registry", "--", "--check"]
+  ]);
+
+  const typescript = tasks["typescript-focused"];
+  assert.ok(typescript.outputPaths.includes("src/mcq/index.js"));
+  assert.ok(typescript.outputPaths.includes("src/topics/index.js"));
+  assert.ok(typescript.commands.some(command =>
+    command.argv.join(" ") === "npm run gen:registry"
+  ));
+});
