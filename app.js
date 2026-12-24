@@ -36,7 +36,7 @@ import {
   getMcqStudySnapshot, restoreMcqStudyActivity, MCQ_STUDY_STATE_CHANGED_EVENT,
   handleMcqAnswerCommand, handleMcqSubmitCommand
 } from "./src/ui/mcq_view.js";
-import { initSidebarView, openSidebar, initWorkspaceNavigation, setActivePanel, setSidebarNavSelection } from "./src/ui/sidebar_view.js";
+import { initSidebarView, openSidebar, initWorkspaceNavigation, setActivePanel, setSidebarNavSelection, activateWorkspacePanel } from "./src/ui/sidebar_view.js";
 import { MASTERY_CHANGED_EVENT } from "./src/ui/mastery_events.js";
 import { initMasteryTransfer } from "./src/ui/mastery_transfer_view.js";
 import { renderMcqEmptyPrompt as renderMcqEmptyPromptView } from "./src/ui/mcq_empty_prompt_view.js";
@@ -793,11 +793,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       setActivePanel(studyActivePanel || "view-study");
       return;
     }
-    setSidebarNavSelection("mcq");
-    setActivePanel("view-mcq");
-    if (document.getElementById("sidebar-drawer")?.classList.contains("open")) {
-      document.getElementById("btn-close-sidebar")?.click();
-    }
+    activateWorkspacePanel("mcq", "view-mcq");
     void refreshMcqMode();
   });
   document.addEventListener("bsme:sidebar-opened", () => {
@@ -806,6 +802,10 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
   });
   updateStudyActivitySelector();
+  if (assessmentSessionController.hasSavedMcqSession()) {
+    activateWorkspacePanel("mcq", "view-mcq");
+    void refreshMcqMode();
+  }
   initTopicMasteryTree(getCurriculumTreeOptions({
     initialExpandedNodeIds: ["subject:Machine Design", "subject:PIPE-CNS"]
   }));

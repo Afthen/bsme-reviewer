@@ -38,6 +38,7 @@ export interface AssessmentSessionDependencies<TSnapshot> {
 
 export interface AssessmentSessionController {
   isActive(): boolean;
+  hasSavedMcqSession(): boolean;
   mountMcqLauncher(staticSets: McqSet[]): void;
   restoreMcqSession(staticSets: McqSet[]): boolean;
   generateMcqReview(staticSets: McqSet[], button?: HTMLButtonElement | null): Promise<void>;
@@ -285,6 +286,11 @@ export function createAssessmentSessionController<TSnapshot>(
 
   return Object.freeze({
     isActive: () => active,
+    hasSavedMcqSession: () => {
+      const generatedSets = readStoredValue<unknown>(GENERATED_MCQ_SETS_KEY);
+      const snapshot = readStoredValue<unknown>(GENERATED_MCQ_SNAPSHOT_KEY);
+      return isMcqSetArray(generatedSets) && snapshot !== null;
+    },
     mountMcqLauncher,
     restoreMcqSession,
     generateMcqReview,

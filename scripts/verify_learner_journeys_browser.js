@@ -1685,6 +1685,7 @@ async function runGeneratedMcqJourney() {
     const selected = await selectedLocator();
     await page.reload({ waitUntil: "load", timeout: 60000 });
     await waitForApp(page);
+    await page.locator("#view-mcq").waitFor({ state: "visible", timeout: 30000 });
     await page.waitForFunction(() => {
       const feedback = document.querySelector("#mcq-stage .mcq-option-btn.correct, #mcq-stage .mcq-option-btn.wrong");
       const notice = document.querySelector("#view-mcq .mcq-generated-notice");

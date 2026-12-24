@@ -227,6 +227,15 @@ export function setSidebarNavSelection(name: string): void {
   });
 }
 
+/** Activates a workspace destination and closes the mobile drawer when needed. */
+export function activateWorkspacePanel(name: string, panelId: string): void {
+  setSidebarNavSelection(name);
+  setActivePanel(panelId);
+  if (document.getElementById("sidebar-drawer")?.classList.contains("open")) {
+    document.getElementById("btn-close-sidebar")?.click();
+  }
+}
+
 /** Connects workspace navigation to application-owned study and curriculum actions. */
 export function initWorkspaceNavigation(actions: WorkspaceNavigationActions): void {
   document.querySelector<HTMLElement>('[data-sidebar-nav="study"]')
