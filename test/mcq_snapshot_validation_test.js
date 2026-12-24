@@ -64,8 +64,7 @@ test("persisted MCQ snapshot phase and mode fields must describe a reachable sta
   assert.equal(validateMcqStudySnapshot({ ...active, phase: "summary" }), false);
   assert.equal(validateMcqStudySnapshot({
     ...summary,
-    phase: "active",
-    result: null
+    phase: "active"
   }), false);
   assert.equal(validateMcqStudySnapshot({ ...active, examSubmitted: true }), false);
   assert.equal(validateMcqStudySnapshot({
