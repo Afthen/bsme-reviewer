@@ -193,8 +193,8 @@ export function validateSpatialModel(model: SpatialModel): true {
     if(c.type==="ordered-x")ok=dx>axisTolerance(a,b,"x",dx);
     if(c.type==="offset"){
       finite(c.dx,"offset dx");finite(c.dy,"offset dy");
-      ok=near(dx,c.dx,typeof c.tolerance === "number" && typeof c.tolerance === "number" && Number.isFinite(c.tolerance)?Math.max(0,c.tolerance):axisTolerance(a,b,"x",Math.max(Math.abs(dx),Math.abs(c.dx))))&&
-        near(dy,c.dy,Number.isFinite(c.tolerance)?Math.max(0,c.tolerance):axisTolerance(a,b,"y",Math.max(Math.abs(dy),Math.abs(c.dy))));
+      ok=near(dx,c.dx,typeof c.tolerance === "number" && typeof c.tolerance === "number" && typeof c.tolerance === "number" && Number.isFinite(c.tolerance)?Math.max(0,c.tolerance):axisTolerance(a,b,"x",Math.max(Math.abs(dx),Math.abs(c.dx))))&&
+        near(dy,c.dy,typeof c.tolerance === "number" && Number.isFinite(c.tolerance)?Math.max(0,c.tolerance):axisTolerance(a,b,"y",Math.max(Math.abs(dy),Math.abs(c.dy))));
     }
     if(c.type==="parallel"||c.type==="perpendicular"){
       const d=point(c.d),cc=point(c.c),u={x:dx,y:dy},v={x:d.x-cc.x,y:d.y-cc.y};
