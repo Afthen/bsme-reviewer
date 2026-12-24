@@ -1,7 +1,7 @@
 export interface SpatialRect { readonly x:number; readonly y:number; readonly width:number; readonly height:number }
-export interface SpatialProjectionNode { readonly id:string; readonly size?:{readonly width:number;readonly height:number}; readonly geometry?:Record<string, unknown>; readonly order?:number; readonly bounds?:SpatialRect }
-export interface SpatialProjectionEdge { readonly id:string; readonly from:string; readonly to:string; readonly directed?:boolean; readonly route?:readonly {readonly x:number;readonly y:number}[] }
-export interface SpatialProjection { readonly schemaVersion:1; readonly id:string; readonly validation:{readonly status:string;readonly validatorId:string;readonly version:string}; readonly representation:{readonly id:string;readonly semanticClass:string}; readonly frame:{readonly dimension:number;readonly coordinateSystem:string;readonly unit:string}; readonly nodes:readonly SpatialProjectionNode[]; readonly edges?:readonly SpatialProjectionEdge[] }
+export interface SpatialProjectionNode { readonly id:string; readonly size?:{readonly width:number;readonly height:number}; readonly label?:string; readonly [key:string]:unknown; readonly geometry?:Record<string, unknown>; readonly order?:number; readonly bounds?:SpatialRect }
+export interface SpatialProjectionEdge { readonly id:string; readonly from:string; readonly to:string; readonly directed?:boolean; readonly route?:readonly {readonly x:number;readonly y:number}[]; readonly relation?:string; readonly [key:string]:unknown }
+export interface SpatialProjection { readonly schemaVersion:1; readonly id:string; readonly validation:{readonly status:string;readonly validatorId:string;readonly version:string}; readonly representation:{readonly id:string;readonly semanticClass:string}; readonly frame:{readonly dimension:number;readonly coordinateSystem:string;readonly unit:string;readonly yDirection?:string}; readonly nodes:readonly SpatialProjectionNode[]; readonly edges?:readonly SpatialProjectionEdge[] }
 export interface SpatialLayoutPlacement { readonly id:string; readonly geometry:Record<string, unknown>; readonly bounds:SpatialRect }
 export interface SpatialLayoutResult { readonly schemaVersion:1; readonly projectionId:string; readonly placements:readonly SpatialLayoutPlacement[]; readonly edges:readonly SpatialProjectionEdge[]; readonly routes:readonly {readonly id:string;readonly points:readonly {readonly x:number;readonly y:number}[]}[]; readonly bounds:{readonly minX:number;readonly minY:number;readonly maxX:number;readonly maxY:number}; readonly diagnostics:readonly unknown[]; readonly strategy?:{readonly id:string;readonly version:string} }
 export interface SpatialLayoutCapabilities { readonly operations:readonly string[]; readonly representationClasses:readonly string[]; readonly dimensions:readonly number[]; readonly features:readonly string[] }
@@ -19,6 +19,8 @@ const ID = (value: unknown): value is string => typeof value === "string" && val
 const compareId = (left: string, right: string): number => left < right ? -1 : left > right ? 1 : 0;
 
 export class SpatialLayoutError extends TypeError {
+  readonly code: string;
+  readonly path: string;
   constructor(code: string, path: string, message: string) {
     super(`${message} (at ${path})`);
     this.name = "SpatialLayoutError";
@@ -56,9 +58,9 @@ function positive(value: unknown, path: string): asserts value is number {
 }
 
 function clone<T>(value: T): T {
-  if (Array.isArray(value)) return value.map(clone);
+  if (Array.isArray(value)) return value.map(item => clone(item)) as T;
   if (value && typeof value === "object") {
-    return Object.fromEntries(Object.keys(value).sort().map(key => [key, clone(value[key])]));
+    return Object.fromEntries(Object.keys(value).sort().map(key => [key, clone((value as Record<string, unknown>)[key])] )) as T;
   }
   return value;
 }
@@ -89,7 +91,7 @@ function freeze<T>(value: T): Readonly<T> {
 }
 
 function unique(items: readonly {readonly id:string}[], path: string): Set<string> {
-  const seen = new Set();
+  const seen = new Set<string>();
   items.forEach((item, index) => {
     object(item, `${path}[${index}]`);
     id(item.id, `${path}[${index}].id`);
@@ -135,7 +137,7 @@ function validateProjection(projection: SpatialProjection): true {
   const nodeIds = unique(projection.nodes, "projection.nodes");
   unique(projection.edges ?? [], "projection.edges");
   for (let index = 0; index < projection.nodes.length; index++) {
-    const node = projection.nodes[index];
+    const node = projection.nodes[index]!;
     if (node.size !== undefined) {
       object(node.size, `projection.nodes[${index}].size`);
       positive(node.size.width, `projection.nodes[${index}].size.width`);
@@ -148,7 +150,7 @@ function validateProjection(projection: SpatialProjection): true {
     if (node.bounds !== undefined) validateRect(node.bounds, `projection.nodes[${index}].bounds`, { allowZero: true });
   }
   for (let index = 0; index < (projection.edges ?? []).length; index++) {
-    const edge = projection.edges[index];
+    const edge = projection.edges![index]!;
     id(edge.from, `projection.edges[${index}].from`);
     id(edge.to, `projection.edges[${index}].to`);
     if (!nodeIds.has(edge.from) || !nodeIds.has(edge.to)) {
@@ -256,12 +258,12 @@ function validateLayoutResult(result: SpatialLayoutResult, projection: SpatialPr
     });
   });
   object(result.bounds, "layout.bounds");
-  for (const key of ["minX", "minY", "maxX", "maxY"]) finite(result.bounds[key], `layout.bounds.${key}`);
+  for (const key of ["minX", "minY", "maxX", "maxY"] as const) finite(result.bounds[key], `layout.bounds.${key}`);
   if (result.bounds.maxX < result.bounds.minX || result.bounds.maxY < result.bounds.minY) {
     fail("invalid-bounds", "layout.bounds", "Layout bounds are inverted");
   }
   for (let index = 0; index < result.placements.length; index++) {
-    const bounds = result.placements[index].bounds;
+    const bounds = result.placements[index]!.bounds;
     if (bounds.x < result.bounds.minX || bounds.y < result.bounds.minY ||
         bounds.x + bounds.width > result.bounds.maxX || bounds.y + bounds.height > result.bounds.maxY) {
       fail("placement-outside-bounds", `layout.placements[${index}].bounds`, "Overall layout bounds must enclose every placement");
@@ -275,7 +277,7 @@ function validateLayoutResult(result: SpatialLayoutResult, projection: SpatialPr
  * Validation checks structure and identity; domain truth remains owned upstream.
  */
 export function validateSpatialProjection(projection: unknown): true {
-  validateJson(projection, "projection"); object(projection, "projection"); return validateProjection(projection as SpatialProjection);
+  validateJson(projection, "projection"); object(projection, "projection"); return validateProjection(projection as unknown as SpatialProjection);
 }
 
 /**
@@ -284,7 +286,7 @@ export function validateSpatialProjection(projection: unknown): true {
  */
 export function validateSpatialLayoutResult(result: unknown, projection: unknown, { requiredFeatures = [] }: {requiredFeatures?:readonly string[]} = {}): true {
   validateJson(projection, "projection"); object(projection, "projection"); validateJson(result, "layout"); object(result, "layout");
-  const typedProjection = projection as SpatialProjection; const typedResult = result as SpatialLayoutResult;
+  const typedProjection = projection as SpatialProjection; const typedResult = result as unknown as SpatialLayoutResult;
   validateProjection(typedProjection);
   array(requiredFeatures, "requiredFeatures");
   requiredFeatures.forEach((feature, index) => id(feature, `requiredFeatures[${index}]`));
@@ -297,7 +299,7 @@ export function validateSpatialLayoutResult(result: unknown, projection: unknown
  */
 export function resolveSpatialLayout(projectionInput: unknown, { strategies = [], strategyId, requiredFeatures = [], configuration = {} }: Partial<SpatialLayoutOptions> = {}): Readonly<SpatialLayoutResult> {
   validateJson(projectionInput, "projection"); object(projectionInput, "projection");
-  const typedProjection = projectionInput as SpatialProjection; validateProjection(typedProjection);
+  const typedProjection = projectionInput as unknown as SpatialProjection; validateProjection(typedProjection);
   validateJson(configuration, "configuration");
   object(configuration, "configuration");
   const projection = freeze(clone(typedProjection));
@@ -450,7 +452,7 @@ export function createHierarchicalDagStrategy(): SpatialLayoutStrategy {
         indegree.set(edge.to, indegree.get(edge.to)! + 1);
       }
       for (const targets of outgoing.values()) targets.sort(compareId);
-      const queue = [];
+      const queue: string[] = [];
       nodes.filter(node => indegree.get(node.id) === 0).forEach(node => heapPush(queue, node.id));
       const layer = new Map<string, number>(nodes.map(node => [node.id, 0]));
       let visited = 0;
@@ -469,7 +471,7 @@ export function createHierarchicalDagStrategy(): SpatialLayoutStrategy {
         fail("unsupported-cycle", "projection.edges", "The hierarchical DAG strategy does not arrange cyclic topology");
       }
       const maxLayer = [...layer.values()].reduce((maximum, value) => Math.max(maximum, value), 0);
-      const groups = Array.from({ length: maxLayer + 1 }, () => []);
+      const groups: SpatialProjectionNode[][] = Array.from({ length: maxLayer + 1 }, () => []);
       for (const node of nodes) groups[layer.get(node.id)!].push(node);
       const layerWidths = groups.map(group => Math.max(0, ...group.map(node => {
         positive(node.size?.width, `projection.nodes[${node.id}].size.width`);
@@ -480,7 +482,7 @@ export function createHierarchicalDagStrategy(): SpatialLayoutStrategy {
       let cursorX = 0;
       for (let index = 0; index < layerWidths.length; index++) {
         layerX[index] = cursorX;
-        cursorX += layerWidths[index] + (index < layerWidths.length - 1 ? gapX : 0);
+        cursorX += layerWidths[index]! + (index < layerWidths.length - 1 ? gapX : 0);
       }
       const placements = [];
       for (let index = 0; index < groups.length; index++) {
@@ -522,7 +524,7 @@ function heapPush(heap: string[], value: string): void {
   while (index > 0) {
     const parent = Math.floor((index - 1) / 2);
     if (compareId(heap[parent]!, heap[index]!) <= 0) break;
-    [heap[parent], heap[index]] = [heap[index], heap[parent]];
+    const parentValue = heap[parent]!; heap[parent] = heap[index]!; heap[index] = parentValue;
     index = parent;
   }
 }
@@ -541,7 +543,7 @@ function heapPop(heap: string[]): string | undefined {
       if (left < heap.length && compareId(heap[left]!, heap[smallest]!) < 0) smallest = left;
       if (right < heap.length && compareId(heap[right]!, heap[smallest]!) < 0) smallest = right;
       if (smallest === index) break;
-      [heap[index], heap[smallest]] = [heap[smallest], heap[index]];
+      const currentValue = heap[index]!; heap[index] = heap[smallest]!; heap[smallest] = currentValue;
       index = smallest;
     }
   }
