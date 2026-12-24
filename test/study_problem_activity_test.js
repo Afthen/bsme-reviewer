@@ -67,12 +67,11 @@ test("problem activity falls back to the canonical word-problem generator when s
     activityId: "problem-1", type: "problem", round: 2, recipeIndex: 3,
     topicId: "topic-a", bundleId: null
   };
-  const { topic, calls, services } = createServices({
-    generateStructuredProblem: (value, seed) => {
-      calls.push(["structured", value, seed]);
-      return null;
-    }
-  });
+  const { topic, calls, services } = createServices();
+  services.generateStructuredProblem = (value, seed) => {
+    calls.push(["structured", value, seed]);
+    return null;
+  };
   const result = await prepareStudyProblemActivity(activity, services);
   assert.deepEqual(result, {
     topic,
