@@ -10,6 +10,8 @@ import { convertUnitValue } from "../src/cas/units/index.js";
 import { DIMENSIONS } from "../src/core/dimensions.js";
 import { createBevelGearSpatialView } from "../src/topics/machine_design/bevel_gears/diagram.js";
 import { createBevelGearSystem } from "../src/topics/machine_design/bevel_gears/system.js";
+import { createSpurGearRecursiveSpatialView } from "../src/topics/machine_design/spur_gears/spatial_composition.js";
+import { createGroundTruthSystem as createSpurGearSystem } from "../src/topics/machine_design/spur_gears/system.js";
 import { createBoilerSystem } from "../src/topics/powerplant_design/steam_power_plants/boiler/system.js";
 import { createIdealBraytonSystem } from "../src/topics/powerplant_design/gas_turbine_power_plants/brayton_ideal/system.js";
 import { createDieselCycleTvSpatialView } from "../src/topics/powerplant_design/internal_combustion_engines/diesel_cycle/diagram.js";
@@ -148,6 +150,33 @@ test("straight bevel-gear recursive physical view preserves both pitch cones and
     assert.equal(nodes.get("pinion-cone").visualClass,"spatial-bevel-cone");
     assert.equal(nodes.get("gear-cone").visualClass,"spatial-bevel-cone-secondary");
   }
+});
+
+
+test("spur-gear recursive physical view preserves independently derived external pitch tangency in SI and US",()=>{
+  for(const mode of ["SI","US"])for(const seed of [1,2,7,42,2026]){
+    const system=withSeededRandom(seed,()=>createSpurGearSystem({sys:mode}));
+    const view=createSpurGearRecursiveSpatialView(system);
+    const nodes=new Map(view.projection.nodes.map(node=>[node.id,node]));
+    const pinion=nodes.get("pinion").geometry;
+    const gear=nodes.get("gear").geometry;
+    const near=(actual,expected,message)=>assert.ok(Math.abs(actual-expected)<1e-7,message+" (actual "+actual+", expected "+expected+")");
+    near(pinion.radius,view.oracle.r1,"pinion radius from independent tooth-count oracle");
+    near(gear.radius,view.oracle.r2,"gear radius from independent tooth-count oracle");
+    near(Math.hypot(gear.center.x-pinion.center.x,gear.center.y-pinion.center.y),view.oracle.centerDistance,"external pitch-center distance");
+    const pitchPoint=nodes.get("pitch-point").geometry.position;
+    near(Math.hypot(pitchPoint.x-pinion.center.x,pitchPoint.y-pinion.center.y),pinion.radius,"pinion pitch-point radius");
+    near(Math.hypot(gear.center.x-pitchPoint.x,gear.center.y-pitchPoint.y),gear.radius,"gear pitch-point radius");
+    assert.equal(view.layout.strategy.id,"spatial.physical.preserve-geometry");
+    assert.equal(view.composition.definitions.length,2);
+    assert.equal(view.resolvedComposition.instances.length,3);
+    assert.equal(view.oracle.unit,"mm");
+  }
+});
+
+test("spur-gear recursive physical view rejects disagreement between module and diametral-pitch state",()=>{
+  const system=createSpurGearSystem({sys:"SI",rng:()=>0.5});
+  assert.throws(()=>createSpurGearRecursiveSpatialView({...system,D_P1:system.D_P1+1}),/independent d1 tooth-count relation/);
 });
 
 test("polygon validation rejects non-adjacent vertex touches, collinear overlaps, and zero-length edges",()=>{
