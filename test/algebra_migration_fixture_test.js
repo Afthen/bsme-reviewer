@@ -77,8 +77,10 @@ test("the canonical Algebra Q81 retains its source oracle and supplemental curri
   const authoredQuestions = buildAuthoredAlgebraQuestions(knowledge);
   assert.equal(authoredQuestions.length, 2);
   const question = authoredQuestions.find(item => item.origin.sourceQuestionId === "81");
+  const linear = authoredQuestions.find(item => item.origin.sourceQuestionId === "57");
   const quadratic = authoredQuestions.find(item => item.origin.sourceQuestionId === "73");
   assert.ok(question);
+  assert.ok(linear);
   assert.ok(quadratic);
   assert.equal(question.origin.sourceQuestionId, "81");
   assert.equal(question.origin.sourceId, "pr759-algebra-bank");
@@ -98,6 +100,14 @@ test("the canonical Algebra Q81 retains its source oracle and supplemental curri
   assert.deepEqual(crosswalk.prcGroupIds, [],
     "supplemental Algebra foundations must not be represented as direct PRC examination coverage");
 
+  const linearCrosswalk = catalog.contentCrosswalk.multipleChoiceBanks.find(entry =>
+    entry.contentId === "authored_algebra_linear_equations_inequalities_and_absolute_value");
+  assert.ok(linearCrosswalk);
+  assert.equal(linearCrosswalk.primaryCourseId, "advanced-mathematics-me");
+  assert.equal(linearCrosswalk.classification, "supplemental-foundation-bank");
+  assert.deepEqual(linearCrosswalk.prcGroupIds, []);
+  assert.equal(MCQ_MANIFEST.find(entry => entry.id === linearCrosswalk.contentId)?.count, 1);
+
   const quadraticCrosswalk = catalog.contentCrosswalk.multipleChoiceBanks.find(entry =>
     entry.contentId === "authored_algebra_quadratic_equations_and_functions");
   assert.ok(quadraticCrosswalk);
@@ -105,6 +115,15 @@ test("the canonical Algebra Q81 retains its source oracle and supplemental curri
   assert.equal(quadraticCrosswalk.classification, "supplemental-foundation-bank");
   assert.deepEqual(quadraticCrosswalk.prcGroupIds, []);
   assert.equal(MCQ_MANIFEST.find(entry => entry.id === quadraticCrosswalk.contentId)?.count, 1);
+
+  assert.equal(linear.solution.oracleId, "pr759-algebra-q57-independent-oracle");
+  assert.equal(linear.solution.independentlyValidated, true);
+  assert.equal(linear.solution.steps.length, 1);
+  assert.equal(linear.origin.sectionId, "linear-equations-inequalities-and-absolute-value");
+  const linearCorrect = linear.response.choices.find(choice => choice.role === "correct");
+  assert.equal(linearCorrect?.text, independentAnswerOracles.get(57));
+  assert.ok(linear.origin.provenance.some(item =>
+    item.sourceField === "src/mcq/mathematics/algebra/set.json#question-57"));
 
   assert.equal(quadratic.kind, "multi-step-mcq");
   assert.equal(quadratic.solution.oracleId, "pr759-algebra-q73-independent-oracle");

@@ -377,6 +377,12 @@ const authoredMcqEntries = [{
   category: "Functions, Domains, Composition, and Inverses",
   count: 1
 }, {
+  id: "authored_algebra_linear_equations_inequalities_and_absolute_value",
+  title: "Algebra and Advanced Algebra — Linear equations, inequalities, and absolute value",
+  subject: "Mathematical Foundations",
+  category: "Linear equations, inequalities, and absolute value",
+  count: 1
+}, {
   id: "authored_algebra_quadratic_equations_and_functions",
   title: "Algebra and Advanced Algebra — Quadratic equations and functions",
   subject: "Mathematical Foundations",

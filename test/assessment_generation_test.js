@@ -1497,7 +1497,7 @@ test("numeric structured grading covers unit conversion and inclusive tolerance 
 test("authored Algebra Q81 compiles into the canonical question and MCQ projection", () => {
   const knowledge = createEngineeringKnowledgeTheory(MESL_ALGEBRA_TOPICS);
   const questions = buildAuthoredAlgebraQuestions(knowledge);
-  assert.equal(questions.length, 2);
+  assert.equal(questions.length, 3);
   const question = questions[0];
   const validation = validateAuthoredAssessmentQuestion(question);
   assert.equal(validation.valid, true, validation.issues.join("; "));
@@ -1515,20 +1515,46 @@ test("authored Algebra Q81 compiles into the canonical question and MCQ projecti
     ["2 × 4 = 8.", "2 × (4 − 1) = 6.", "2 × 4 + 1 = 9."]
   );
   const projected = toAuthoredMcqSets(questions);
-  assert.equal(projected.length, 2);
+  assert.equal(projected.length, 3);
   const functionsSet = projected.find(set => set.id === "authored_algebra_functions_domains_composition_inverses");
+  const linearSet = projected.find(set => set.id === "authored_algebra_linear_equations_inequalities_and_absolute_value");
   const quadraticSet = projected.find(set => set.id === "authored_algebra_quadratic_equations_and_functions");
   assert.ok(functionsSet);
+  assert.ok(linearSet);
   assert.ok(quadraticSet);
   assert.equal(functionsSet.isGenerated, false);
   assert.equal(functionsSet.count, 1);
   assert.equal(functionsSet.questions[0].assessment.origin.kind, "authored");
   assert.equal(functionsSet.questions[0].answer, "7");
+  assert.equal(linearSet.count, 1);
+  assert.equal(linearSet.questions[0].assessment.origin.sourceQuestionId, "57");
+  assert.equal(linearSet.questions[0].answer, "5");
   assert.equal(quadraticSet.count, 1);
   assert.equal(quadraticSet.questions[0].assessment.origin.sourceQuestionId, "73");
   assert.equal(quadraticSet.questions[0].assessment.kind, "multi-step-mcq");
 });
 
+
+test("authored Algebra Q57 loads as its own canonical linear-equation MCQ set", async () => {
+  const setId = "authored_algebra_linear_equations_inequalities_and_absolute_value";
+  assert.equal(hasMcqSet(setId), true);
+  const manifestEntry = MCQ_MANIFEST.find(entry => entry.id === setId);
+  assert.equal(manifestEntry?.count, 1);
+  const canonicalKnowledge = createEngineeringKnowledgeTheory(MESL_ALGEBRA_TOPICS);
+  const canonicalSet = toAuthoredMcqSets(buildAuthoredAlgebraQuestions(canonicalKnowledge))
+    .find(set => set.id === setId);
+  assert.ok(canonicalSet);
+  assert.equal(manifestEntry?.title, canonicalSet.title);
+  assert.equal(manifestEntry?.subject, canonicalSet.subject);
+  assert.equal(manifestEntry?.category, canonicalSet.category);
+  assert.equal(manifestEntry?.count, canonicalSet.count);
+  const loaded = await loadMcqSet(setId);
+  assert.ok(loaded);
+  assert.equal(loaded.count, 1);
+  assert.equal(loaded.questions[0].answer, "5");
+  assert.equal(loaded.questions[0].assessment.origin.sourceQuestionId, "57");
+  assert.equal(loaded.questions[0].assessment.solution.oracleId, "pr759-algebra-q57-independent-oracle");
+});
 
 test("authored Algebra Q73 loads as its own canonical quadratic multi-step MCQ set", async () => {
   const setId = "authored_algebra_quadratic_equations_and_functions";
