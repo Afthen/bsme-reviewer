@@ -679,11 +679,132 @@ export function buildAuthoredAlgebraQuestions(knowledge) {
             validationStatus: "verified"
         })
     });
+    const ratioModel = knowledge.models.find(item => item.topicId === "mesl-algebra-ratio");
+    if (!ratioModel)
+        throw new Error("Missing authored-question knowledge model mesl-algebra-ratio.");
+    const ratioRelation = knowledge.relations.find(item => item.modelId === ratioModel.id && item.sourceRelationId === "ratio-definition");
+    if (!ratioRelation)
+        throw new Error("Missing ratio-definition relation for authored Algebra Q8.");
+    const ratioQuantityId = (localKey) => {
+        const quantity = knowledge.quantities.find(item => item.modelId === ratioModel.id && item.localKey === localKey);
+        if (!quantity)
+            throw new Error(`Missing ${localKey} quantity in ratio model.`);
+        return quantity.id;
+    };
+    const ratioNumeratorId = ratioQuantityId("n");
+    const ratioDenominatorId = ratioQuantityId("d");
+    const ratioValueId = ratioQuantityId("r");
+    const ratioSourceProvenance = Object.freeze({
+        modelId: ratioModel.id,
+        sourceEntityId: "PR #759 Algebra and Advanced Algebra question bank",
+        sourceField: "src/mcq/mathematics/algebra/set.json#question-8",
+        evidenceKind: "authored",
+        description: "Original supplemental-principles item. The bank lists OpenStax College Algebra 2e and Algebra and Trigonometry 2e as bank-level references; it supplies no question-level page locator.",
+        citation: "OpenStax College Algebra 2e; OpenStax Algebra and Trigonometry 2e (bank-level references)"
+    });
+    const ratioProvenance = Object.freeze([ratioModel.provenance, ratioSourceProvenance]);
+    const ratioConstraints = Object.freeze(knowledge.constraints.filter(item => item.modelId === ratioModel.id));
+    const ratioQuestion = Object.freeze({
+        id: "authored:algebra:8",
+        version: 1,
+        kind: "numerical-mcq",
+        difficulty: "foundational",
+        prompt: Object.freeze({
+            stem: "Simplify (3/4) ÷ (9/8).",
+            context: Object.freeze([]),
+            instructions: Object.freeze(["Divide by multiplying by the reciprocal."]),
+            targetQuantityIds: Object.freeze([ratioValueId])
+        }),
+        premise: Object.freeze({
+            id: "authored:algebra:8:premise",
+            version: 1,
+            facts: Object.freeze([
+                Object.freeze({ id: "fraction-division-context", role: "context", text: "The expression is (3/4) ÷ (9/8).", provenance: ratioProvenance }),
+                Object.freeze({ id: "dividend", role: "given", text: "The dividend is 3/4.", quantityId: ratioNumeratorId, value: 0.75, provenance: ratioProvenance }),
+                Object.freeze({ id: "divisor", role: "given", text: "The divisor is 9/8.", quantityId: ratioDenominatorId, value: 1.125, provenance: ratioProvenance })
+            ]),
+            assumptions: Object.freeze(ratioModel.assumptions.map(item => item.statement)),
+            constraints: ratioConstraints,
+            sourceModelIds: Object.freeze([ratioModel.id]),
+            seed: "authored:algebra:8"
+        }),
+        response: Object.freeze({
+            kind: "single-choice",
+            choices: Object.freeze([
+                Object.freeze({ id: "a", text: "2/3", role: "correct" }),
+                Object.freeze({
+                    id: "b", text: "3/2", role: "distractor",
+                    distractor: Object.freeze({
+                        id: "reverse-fraction-quotient", text: "3/2",
+                        misconceptionId: "fraction-division-reversed-quotient",
+                        diagnostic: "Reverses the order of the quotient and divides the divisor by the dividend.",
+                        derivation: "(9/8) ÷ (3/4) = 3/2."
+                    })
+                }),
+                Object.freeze({
+                    id: "c", text: "27/32", role: "distractor",
+                    distractor: Object.freeze({
+                        id: "multiply-instead-of-divide", text: "27/32",
+                        misconceptionId: "fraction-division-multiply-operands",
+                        diagnostic: "Multiplies the two fractions instead of dividing by the reciprocal.",
+                        derivation: "(3/4) × (9/8) = 27/32."
+                    })
+                }),
+                Object.freeze({
+                    id: "d", text: "1/6", role: "distractor",
+                    distractor: Object.freeze({
+                        id: "divide-terms-independently", text: "1/6",
+                        misconceptionId: "fraction-division-termwise-operation",
+                        diagnostic: "Divides the numerators and multiplies the denominators as separate operations.",
+                        derivation: "(3 ÷ 9) × (4 ÷ 8) = 1/6."
+                    })
+                })
+            ]),
+            correctChoiceId: "a"
+        }),
+        solution: Object.freeze({
+            steps: Object.freeze([Object.freeze({
+                    id: "divide-by-reciprocal",
+                    relationId: ratioRelation.id,
+                    targetQuantityId: ratioValueId,
+                    inputQuantityIds: Object.freeze([ratioNumeratorId, ratioDenominatorId]),
+                    explanation: "(3/4) ÷ (9/8) = (3/4) × (8/9) = 24/36 = 2/3.",
+                    dependsOn: Object.freeze([])
+                })]),
+            finalQuantityIds: Object.freeze([ratioValueId]),
+            oracleId: "pr759-algebra-q8-independent-oracle",
+            independentlyValidated: true
+        }),
+        reasoning: Object.freeze({ kind: "relation-chain", relationIds: Object.freeze([ratioRelation.id]) }),
+        knowledge: Object.freeze({
+            modelId: ratioModel.id,
+            quantityIds: Object.freeze([ratioNumeratorId, ratioDenominatorId, ratioValueId]),
+            relationIds: Object.freeze([ratioRelation.id]),
+            constraintIds: Object.freeze(ratioConstraints.map(item => item.id)),
+            conceptIds: Object.freeze([]),
+            provenance: ratioProvenance
+        }),
+        explanation: "Divide by the reciprocal: (3/4) × (8/9) = 24/36 = 2/3.",
+        origin: Object.freeze({
+            kind: "authored",
+            sourceId: "pr759-algebra-bank",
+            collectionId: COLLECTION_ID,
+            collectionTitle: "Algebra and Advanced Algebra",
+            subject: ratioModel.subject ?? "Mathematics",
+            sectionId: "real-numbers-and-operations",
+            sectionTitle: "Real numbers and operations",
+            sourceQuestionId: "8",
+            sourcePage: Object.freeze([]),
+            provenance: ratioProvenance,
+            validationStatus: "verified"
+        })
+    });
     return Object.freeze([
         compileAuthoredAssessmentQuestion(question),
         compileAuthoredAssessmentQuestion(linearQuestion),
         compileAuthoredAssessmentQuestion(quadraticQuestion),
         compileAuthoredAssessmentQuestion(percentageQuestion),
-        compileAuthoredAssessmentQuestion(discountQuestion)
+        compileAuthoredAssessmentQuestion(discountQuestion),
+        compileAuthoredAssessmentQuestion(ratioQuestion)
     ]);
 }

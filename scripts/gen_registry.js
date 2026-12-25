@@ -394,6 +394,12 @@ const authoredMcqEntries = [{
   subject: "Mathematical Foundations",
   category: "Ratios, proportions, and percentages",
   count: 2
+}, {
+  id: "authored_algebra_real_numbers_and_operations",
+  title: "Algebra and Advanced Algebra — Real numbers and operations",
+  subject: "Mathematical Foundations",
+  category: "Real numbers and operations",
+  count: 1
 }];
 for (const entry of authoredMcqEntries) {
   if (seenMcqIds.has(entry.id)) throw new Error(`Duplicate authored MCQ set id "${entry.id}".`);
