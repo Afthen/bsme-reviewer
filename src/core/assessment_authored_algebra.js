@@ -1294,32 +1294,29 @@ export function buildAuthoredAlgebraQuestions(knowledge) {
             validationStatus: "verified"
         })
     });
-    const scientificNotationModel = knowledge.models.find(item =>
-      item.topicId === "mesl-algebra-scientific-notation"
-    );
-    if (!scientificNotationModel) throw new Error("Missing authored-question knowledge model mesl-algebra-scientific-notation.");
+    const scientificNotationModel = knowledge.models.find(item => item.topicId === "mesl-algebra-scientific-notation");
+    if (!scientificNotationModel)
+        throw new Error("Missing authored-question knowledge model mesl-algebra-scientific-notation.");
     const scientificRelation = (sourceRelationId) => {
-      const found = knowledge.relations.find(item =>
-        item.modelId === scientificNotationModel.id && item.sourceRelationId === sourceRelationId
-      );
-      if (!found) throw new Error(`Missing ${sourceRelationId} relation for authored Algebra scientific-notation items.`);
-      return found;
+        const found = knowledge.relations.find(item => item.modelId === scientificNotationModel.id && item.sourceRelationId === sourceRelationId);
+        if (!found)
+            throw new Error(`Missing ${sourceRelationId} relation for authored Algebra scientific-notation items.`);
+        return found;
     };
     const scientificQuantityId = (localKey) => {
-      const quantity = knowledge.quantities.find(item =>
-        item.modelId === scientificNotationModel.id && item.localKey === localKey
-      );
-      if (!quantity) throw new Error(`Missing ${localKey} quantity in scientific-notation model.`);
-      return quantity.id;
+        const quantity = knowledge.quantities.find(item => item.modelId === scientificNotationModel.id && item.localKey === localKey);
+        if (!quantity)
+            throw new Error(`Missing ${localKey} quantity in scientific-notation model.`);
+        return quantity.id;
     };
     const scientificConstraints = Object.freeze(knowledge.constraints.filter(item => item.modelId === scientificNotationModel.id));
     const scientificSourceProvenance = (questionId) => Object.freeze({
-      modelId: scientificNotationModel.id,
-      sourceEntityId: "PR #759 Algebra and Advanced Algebra question bank",
-      sourceField: `src/mcq/mathematics/algebra/set.json#question-${questionId}`,
-      evidenceKind: "authored",
-      description: "Original supplemental-principles item. The bank lists OpenStax College Algebra 2e and Algebra and Trigonometry 2e as bank-level references; it supplies no question-level page locator.",
-      citation: "OpenStax College Algebra 2e; OpenStax Algebra and Trigonometry 2e (bank-level references)"
+        modelId: scientificNotationModel.id,
+        sourceEntityId: "PR #759 Algebra and Advanced Algebra question bank",
+        sourceField: `src/mcq/mathematics/algebra/set.json#question-${questionId}`,
+        evidenceKind: "authored",
+        description: "Original supplemental-principles item. The bank lists OpenStax College Algebra 2e and Algebra and Trigonometry 2e as bank-level references; it supplies no question-level page locator.",
+        citation: "OpenStax College Algebra 2e; OpenStax Algebra and Trigonometry 2e (bank-level references)"
     });
     const q17Provenance = Object.freeze([scientificNotationModel.provenance, scientificSourceProvenance("17")]);
     const q17X = scientificQuantityId("x"), q17D = scientificQuantityId("d");
@@ -1328,54 +1325,54 @@ export function buildAuthoredAlgebraQuestions(knowledge) {
     const evaluateTenPower = scientificRelation("evaluate-power-of-ten");
     const normalizeCoefficient = scientificRelation("normalize-scientific-coefficient");
     const scientificQuestion17 = Object.freeze({
-      id: "authored:algebra:17", version: 1, kind: "multi-step-mcq", difficulty: "foundational",
-      prompt: Object.freeze({
-        stem: "Write 0.00056 in scientific notation.",
-        context: Object.freeze([]),
-        instructions: Object.freeze(["Use a coefficient whose magnitude is at least 1 and less than 10."]),
-        targetQuantityIds: Object.freeze([q17C, q17N])
-      }),
-      premise: Object.freeze({
-        id: "authored:algebra:17:premise",
+        id: "authored:algebra:17", version: 1, kind: "multi-step-mcq", difficulty: "foundational",
+        prompt: Object.freeze({
+            stem: "Write 0.00056 in scientific notation.",
+            context: Object.freeze([]),
+            instructions: Object.freeze(["Use a coefficient whose magnitude is at least 1 and less than 10."]),
+            targetQuantityIds: Object.freeze([q17C, q17N])
+        }),
+        premise: Object.freeze({
+            id: "authored:algebra:17:premise",
             version: 1,
-        facts: Object.freeze([
-          Object.freeze({ id: "decimal-value", role: "given", text: "The decimal value is 0.00056.", quantityId: q17X, value: 0.00056, provenance: q17Provenance }),
-          Object.freeze({ id: "decimal-shift", role: "given", text: "Move the decimal point four places right to normalize the coefficient.", quantityId: q17D, value: 4, provenance: q17Provenance })
-        ]),
-        assumptions: Object.freeze(scientificNotationModel.assumptions.map(item => item.statement)),
-        constraints: scientificConstraints, sourceModelIds: Object.freeze([scientificNotationModel.id]), seed: "authored:algebra:17"
-      }),
-      response: Object.freeze({
-        kind: "single-choice",
-        choices: Object.freeze([
-          Object.freeze({ id: "a", text: "5.6 × 10⁻⁴", role: "correct" }),
-          Object.freeze({ id: "b", text: "5.6 × 10⁴", role: "distractor", distractor: Object.freeze({ id: "scientific-exponent-sign-reversal", text: "5.6 × 10⁴", misconceptionId: "scientific-notation-exponent-sign", diagnostic: "Uses a positive exponent for a positive value smaller than one.", derivation: "A rightward decimal shift requires a negative exponent." }) }),
-          Object.freeze({ id: "c", text: "56 × 10⁻⁴", role: "distractor", distractor: Object.freeze({ id: "scientific-coefficient-not-normalized-high", text: "56 × 10⁻⁴", misconceptionId: "scientific-notation-coefficient-range", diagnostic: "Leaves the coefficient above 10 instead of normalizing it.", derivation: "56 is not in the required interval [1, 10)." }) }),
-          Object.freeze({ id: "d", text: "0.56 × 10⁻⁴", role: "distractor", distractor: Object.freeze({ id: "scientific-coefficient-not-normalized-low", text: "0.56 × 10⁻⁴", misconceptionId: "scientific-notation-coefficient-range", diagnostic: "Leaves the coefficient below 1 instead of normalizing it.", derivation: "0.56 is not in the required interval [1, 10)." }) })
-        ]),
-        correctChoiceId: "a"
-      }),
-      solution: Object.freeze({
-        steps: Object.freeze([
-          Object.freeze({ id: "set-negative-decimal-exponent", relationId: negativeExponent.id, targetQuantityId: q17N, inputQuantityIds: Object.freeze([q17D]), explanation: "Moving the decimal point four places right gives an exponent of −4.", dependsOn: Object.freeze([]) }),
-          Object.freeze({ id: "evaluate-negative-power", relationId: evaluateTenPower.id, targetQuantityId: q17P, inputQuantityIds: Object.freeze([q17N]), explanation: "10⁻⁴ = 0.0001.", dependsOn: Object.freeze(["set-negative-decimal-exponent"]) }),
-          Object.freeze({ id: "normalize-decimal-coefficient", relationId: normalizeCoefficient.id, targetQuantityId: q17C, inputQuantityIds: Object.freeze([q17X, q17P]), explanation: "0.00056 ÷ 0.0001 = 5.6.", dependsOn: Object.freeze(["evaluate-negative-power"]) })
-        ]),
-        finalQuantityIds: Object.freeze([q17C, q17N]), oracleId: "pr759-algebra-q17-independent-oracle", independentlyValidated: true
-      }),
-      reasoning: Object.freeze({ kind: "relation-chain", relationIds: Object.freeze([negativeExponent.id, evaluateTenPower.id, normalizeCoefficient.id]) }),
-      knowledge: Object.freeze({
-        modelId: scientificNotationModel.id, quantityIds: Object.freeze([q17X, q17D, q17N, q17P, q17C]),
-        relationIds: Object.freeze([negativeExponent.id, evaluateTenPower.id, normalizeCoefficient.id]),
-        constraintIds: Object.freeze(scientificConstraints.map(item => item.id)), conceptIds: Object.freeze([]), provenance: q17Provenance
-      }),
-      explanation: "Shift the decimal point four places right to obtain 5.6; the exponent is −4, so the number is 5.6 × 10⁻⁴.",
-      origin: Object.freeze({
-        kind: "authored", sourceId: "pr759-algebra-bank", collectionId: COLLECTION_ID,
-        collectionTitle: "Algebra and Advanced Algebra", subject: scientificNotationModel.subject ?? "Mathematics",
-        sectionId: "scientific-notation", sectionTitle: "Scientific notation", sourceQuestionId: "17",
-        sourcePage: Object.freeze([]), provenance: q17Provenance, validationStatus: "verified"
-      })
+            facts: Object.freeze([
+                Object.freeze({ id: "decimal-value", role: "given", text: "The decimal value is 0.00056.", quantityId: q17X, value: 0.00056, provenance: q17Provenance }),
+                Object.freeze({ id: "decimal-shift", role: "given", text: "Move the decimal point four places right to normalize the coefficient.", quantityId: q17D, value: 4, provenance: q17Provenance })
+            ]),
+            assumptions: Object.freeze(scientificNotationModel.assumptions.map(item => item.statement)),
+            constraints: scientificConstraints, sourceModelIds: Object.freeze([scientificNotationModel.id]), seed: "authored:algebra:17"
+        }),
+        response: Object.freeze({
+            kind: "single-choice",
+            choices: Object.freeze([
+                Object.freeze({ id: "a", text: "5.6 × 10⁻⁴", role: "correct" }),
+                Object.freeze({ id: "b", text: "5.6 × 10⁴", role: "distractor", distractor: Object.freeze({ id: "scientific-exponent-sign-reversal", text: "5.6 × 10⁴", misconceptionId: "scientific-notation-exponent-sign", diagnostic: "Uses a positive exponent for a positive value smaller than one.", derivation: "A rightward decimal shift requires a negative exponent." }) }),
+                Object.freeze({ id: "c", text: "56 × 10⁻⁴", role: "distractor", distractor: Object.freeze({ id: "scientific-coefficient-not-normalized-high", text: "56 × 10⁻⁴", misconceptionId: "scientific-notation-coefficient-range", diagnostic: "Leaves the coefficient above 10 instead of normalizing it.", derivation: "56 is not in the required interval [1, 10)." }) }),
+                Object.freeze({ id: "d", text: "0.56 × 10⁻⁴", role: "distractor", distractor: Object.freeze({ id: "scientific-coefficient-not-normalized-low", text: "0.56 × 10⁻⁴", misconceptionId: "scientific-notation-coefficient-range", diagnostic: "Leaves the coefficient below 1 instead of normalizing it.", derivation: "0.56 is not in the required interval [1, 10)." }) })
+            ]),
+            correctChoiceId: "a"
+        }),
+        solution: Object.freeze({
+            steps: Object.freeze([
+                Object.freeze({ id: "set-negative-decimal-exponent", relationId: negativeExponent.id, targetQuantityId: q17N, inputQuantityIds: Object.freeze([q17D]), explanation: "Moving the decimal point four places right gives an exponent of −4.", dependsOn: Object.freeze([]) }),
+                Object.freeze({ id: "evaluate-negative-power", relationId: evaluateTenPower.id, targetQuantityId: q17P, inputQuantityIds: Object.freeze([q17N]), explanation: "10⁻⁴ = 0.0001.", dependsOn: Object.freeze(["set-negative-decimal-exponent"]) }),
+                Object.freeze({ id: "normalize-decimal-coefficient", relationId: normalizeCoefficient.id, targetQuantityId: q17C, inputQuantityIds: Object.freeze([q17X, q17P]), explanation: "0.00056 ÷ 0.0001 = 5.6.", dependsOn: Object.freeze(["evaluate-negative-power"]) })
+            ]),
+            finalQuantityIds: Object.freeze([q17C, q17N]), oracleId: "pr759-algebra-q17-independent-oracle", independentlyValidated: true
+        }),
+        reasoning: Object.freeze({ kind: "relation-chain", relationIds: Object.freeze([negativeExponent.id, evaluateTenPower.id, normalizeCoefficient.id]) }),
+        knowledge: Object.freeze({
+            modelId: scientificNotationModel.id, quantityIds: Object.freeze([q17X, q17D, q17N, q17P, q17C]),
+            relationIds: Object.freeze([negativeExponent.id, evaluateTenPower.id, normalizeCoefficient.id]),
+            constraintIds: Object.freeze(scientificConstraints.map(item => item.id)), conceptIds: Object.freeze([]), provenance: q17Provenance
+        }),
+        explanation: "Shift the decimal point four places right to obtain 5.6; the exponent is −4, so the number is 5.6 × 10⁻⁴.",
+        origin: Object.freeze({
+            kind: "authored", sourceId: "pr759-algebra-bank", collectionId: COLLECTION_ID,
+            collectionTitle: "Algebra and Advanced Algebra", subject: scientificNotationModel.subject ?? "Mathematics",
+            sectionId: "scientific-notation", sectionTitle: "Scientific notation", sourceQuestionId: "17",
+            sourcePage: Object.freeze([]), provenance: q17Provenance, validationStatus: "verified"
+        })
     });
     const q19Provenance = Object.freeze([scientificNotationModel.provenance, scientificSourceProvenance("19")]);
     const q19A = scientificQuantityId("a"), q19B = scientificQuantityId("b");
@@ -1387,59 +1384,58 @@ export function buildAuthoredAlgebraQuestions(knowledge) {
     const evaluateProductPower = scientificRelation("evaluate-product-power-of-ten");
     const combineProduct = scientificRelation("combine-scientific-product");
     const scientificQuestion19 = Object.freeze({
-      id: "authored:algebra:19", version: 1, kind: "multi-step-mcq", difficulty: "foundational",
-      prompt: Object.freeze({
-        stem: "Evaluate (3 × 10⁴)(2 × 10³).", context: Object.freeze([]),
-        instructions: Object.freeze(["Multiply the coefficients and combine the powers of ten."]),
-        targetQuantityIds: Object.freeze([q19Y])
-      }),
-      premise: Object.freeze({
-        id: "authored:algebra:19:premise",
+        id: "authored:algebra:19", version: 1, kind: "multi-step-mcq", difficulty: "foundational",
+        prompt: Object.freeze({
+            stem: "Evaluate (3 × 10⁴)(2 × 10³).", context: Object.freeze([]),
+            instructions: Object.freeze(["Multiply the coefficients and combine the powers of ten."]),
+            targetQuantityIds: Object.freeze([q19Y])
+        }),
+        premise: Object.freeze({
+            id: "authored:algebra:19:premise",
             version: 1,
-        facts: Object.freeze([
-          Object.freeze({ id: "first-coefficient", role: "given", text: "The first coefficient is 3.", quantityId: q19A, value: 3, provenance: q19Provenance }),
-          Object.freeze({ id: "second-coefficient", role: "given", text: "The second coefficient is 2.", quantityId: q19B, value: 2, provenance: q19Provenance }),
-          Object.freeze({ id: "first-exponent", role: "given", text: "The first exponent is 4.", quantityId: q19M, value: 4, provenance: q19Provenance }),
-          Object.freeze({ id: "second-exponent", role: "given", text: "The second exponent is 3.", quantityId: q19K, value: 3, provenance: q19Provenance })
-        ]),
-        assumptions: Object.freeze(scientificNotationModel.assumptions.map(item => item.statement)),
-        constraints: scientificConstraints, sourceModelIds: Object.freeze([scientificNotationModel.id]), seed: "authored:algebra:19"
-      }),
-      response: Object.freeze({
-        kind: "single-choice",
-        choices: Object.freeze([
-          Object.freeze({ id: "a", text: "6 × 10¹²", role: "distractor", distractor: Object.freeze({ id: "multiply-exponents", text: "6 × 10¹²", misconceptionId: "scientific-notation-exponent-multiplication", diagnostic: "Multiplies the exponents instead of adding them.", derivation: "4 × 3 = 12." }) }),
-          Object.freeze({ id: "b", text: "6 × 10¹", role: "distractor", distractor: Object.freeze({ id: "subtract-exponents", text: "6 × 10¹", misconceptionId: "scientific-notation-exponent-subtraction", diagnostic: "Subtracts the exponents instead of adding them for multiplication.", derivation: "4 − 3 = 1." }) }),
-          Object.freeze({ id: "c", text: "5 × 10⁷", role: "distractor", distractor: Object.freeze({ id: "add-coefficients", text: "5 × 10⁷", misconceptionId: "scientific-notation-coefficient-addition", diagnostic: "Adds the coefficients instead of multiplying them.", derivation: "3 + 2 = 5." }) }),
-          Object.freeze({ id: "d", text: "6 × 10⁷", role: "correct" })
-        ]),
-        correctChoiceId: "d"
-      }),
-      solution: Object.freeze({
-        steps: Object.freeze([
-          Object.freeze({ id: "multiply-coefficients", relationId: multiplyCoefficients.id, targetQuantityId: q19R, inputQuantityIds: Object.freeze([q19A, q19B]), explanation: "Multiply the coefficients: 3 × 2 = 6.", dependsOn: Object.freeze([]) }),
-          Object.freeze({ id: "add-exponents", relationId: addExponents.id, targetQuantityId: q19S, inputQuantityIds: Object.freeze([q19M, q19K]), explanation: "Add the exponents: 4 + 3 = 7.", dependsOn: Object.freeze([]) }),
-          Object.freeze({ id: "evaluate-combined-power", relationId: evaluateProductPower.id, targetQuantityId: q19V, inputQuantityIds: Object.freeze([q19S]), explanation: "The combined power is 10⁷.", dependsOn: Object.freeze(["add-exponents"]) }),
-          Object.freeze({ id: "combine-coefficient-and-power", relationId: combineProduct.id, targetQuantityId: q19Y, inputQuantityIds: Object.freeze([q19R, q19V]), explanation: "Combine the results: 6 × 10⁷.", dependsOn: Object.freeze(["multiply-coefficients", "evaluate-combined-power"]) })
-        ]),
-        finalQuantityIds: Object.freeze([q19Y]), oracleId: "pr759-algebra-q19-independent-oracle", independentlyValidated: true
-      }),
-      reasoning: Object.freeze({ kind: "relation-chain", relationIds: Object.freeze([multiplyCoefficients.id, addExponents.id, evaluateProductPower.id, combineProduct.id]) }),
-      knowledge: Object.freeze({
-        modelId: scientificNotationModel.id, quantityIds: Object.freeze([q19A, q19B, q19M, q19K, q19R, q19S, q19V, q19Y]),
-        relationIds: Object.freeze([multiplyCoefficients.id, addExponents.id, evaluateProductPower.id, combineProduct.id]),
-        constraintIds: Object.freeze(scientificConstraints.map(item => item.id)), conceptIds: Object.freeze([]), provenance: q19Provenance
-      }),
-      explanation: "Multiply 3 by 2 to get 6, add exponents 4 + 3 = 7, and combine the result as 6 × 10⁷.",
-      origin: Object.freeze({
-        kind: "authored", sourceId: "pr759-algebra-bank", collectionId: COLLECTION_ID,
-        collectionTitle: "Algebra and Advanced Algebra", subject: scientificNotationModel.subject ?? "Mathematics",
-        sectionId: "scientific-notation", sectionTitle: "Scientific notation", sourceQuestionId: "19",
-        sourcePage: Object.freeze([]), provenance: q19Provenance, validationStatus: "verified"
-      })
+            facts: Object.freeze([
+                Object.freeze({ id: "first-coefficient", role: "given", text: "The first coefficient is 3.", quantityId: q19A, value: 3, provenance: q19Provenance }),
+                Object.freeze({ id: "second-coefficient", role: "given", text: "The second coefficient is 2.", quantityId: q19B, value: 2, provenance: q19Provenance }),
+                Object.freeze({ id: "first-exponent", role: "given", text: "The first exponent is 4.", quantityId: q19M, value: 4, provenance: q19Provenance }),
+                Object.freeze({ id: "second-exponent", role: "given", text: "The second exponent is 3.", quantityId: q19K, value: 3, provenance: q19Provenance })
+            ]),
+            assumptions: Object.freeze(scientificNotationModel.assumptions.map(item => item.statement)),
+            constraints: scientificConstraints, sourceModelIds: Object.freeze([scientificNotationModel.id]), seed: "authored:algebra:19"
+        }),
+        response: Object.freeze({
+            kind: "single-choice",
+            choices: Object.freeze([
+                Object.freeze({ id: "a", text: "6 × 10¹²", role: "distractor", distractor: Object.freeze({ id: "multiply-exponents", text: "6 × 10¹²", misconceptionId: "scientific-notation-exponent-multiplication", diagnostic: "Multiplies the exponents instead of adding them.", derivation: "4 × 3 = 12." }) }),
+                Object.freeze({ id: "b", text: "6 × 10¹", role: "distractor", distractor: Object.freeze({ id: "subtract-exponents", text: "6 × 10¹", misconceptionId: "scientific-notation-exponent-subtraction", diagnostic: "Subtracts the exponents instead of adding them for multiplication.", derivation: "4 − 3 = 1." }) }),
+                Object.freeze({ id: "c", text: "5 × 10⁷", role: "distractor", distractor: Object.freeze({ id: "add-coefficients", text: "5 × 10⁷", misconceptionId: "scientific-notation-coefficient-addition", diagnostic: "Adds the coefficients instead of multiplying them.", derivation: "3 + 2 = 5." }) }),
+                Object.freeze({ id: "d", text: "6 × 10⁷", role: "correct" })
+            ]),
+            correctChoiceId: "d"
+        }),
+        solution: Object.freeze({
+            steps: Object.freeze([
+                Object.freeze({ id: "multiply-coefficients", relationId: multiplyCoefficients.id, targetQuantityId: q19R, inputQuantityIds: Object.freeze([q19A, q19B]), explanation: "Multiply the coefficients: 3 × 2 = 6.", dependsOn: Object.freeze([]) }),
+                Object.freeze({ id: "add-exponents", relationId: addExponents.id, targetQuantityId: q19S, inputQuantityIds: Object.freeze([q19M, q19K]), explanation: "Add the exponents: 4 + 3 = 7.", dependsOn: Object.freeze([]) }),
+                Object.freeze({ id: "evaluate-combined-power", relationId: evaluateProductPower.id, targetQuantityId: q19V, inputQuantityIds: Object.freeze([q19S]), explanation: "The combined power is 10⁷.", dependsOn: Object.freeze(["add-exponents"]) }),
+                Object.freeze({ id: "combine-coefficient-and-power", relationId: combineProduct.id, targetQuantityId: q19Y, inputQuantityIds: Object.freeze([q19R, q19V]), explanation: "Combine the results: 6 × 10⁷.", dependsOn: Object.freeze(["multiply-coefficients", "evaluate-combined-power"]) })
+            ]),
+            finalQuantityIds: Object.freeze([q19Y]), oracleId: "pr759-algebra-q19-independent-oracle", independentlyValidated: true
+        }),
+        reasoning: Object.freeze({ kind: "relation-chain", relationIds: Object.freeze([multiplyCoefficients.id, addExponents.id, evaluateProductPower.id, combineProduct.id]) }),
+        knowledge: Object.freeze({
+            modelId: scientificNotationModel.id, quantityIds: Object.freeze([q19A, q19B, q19M, q19K, q19R, q19S, q19V, q19Y]),
+            relationIds: Object.freeze([multiplyCoefficients.id, addExponents.id, evaluateProductPower.id, combineProduct.id]),
+            constraintIds: Object.freeze(scientificConstraints.map(item => item.id)), conceptIds: Object.freeze([]), provenance: q19Provenance
+        }),
+        explanation: "Multiply 3 by 2 to get 6, add exponents 4 + 3 = 7, and combine the result as 6 × 10⁷.",
+        origin: Object.freeze({
+            kind: "authored", sourceId: "pr759-algebra-bank", collectionId: COLLECTION_ID,
+            collectionTitle: "Algebra and Advanced Algebra", subject: scientificNotationModel.subject ?? "Mathematics",
+            sectionId: "scientific-notation", sectionTitle: "Scientific notation", sourceQuestionId: "19",
+            sourcePage: Object.freeze([]), provenance: q19Provenance, validationStatus: "verified"
+        })
     });
-  
-      return Object.freeze([
+    return Object.freeze([
         compileAuthoredAssessmentQuestion(question),
         compileAuthoredAssessmentQuestion(linearQuestion),
         compileAuthoredAssessmentQuestion(quadraticQuestion),
