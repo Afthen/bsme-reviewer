@@ -12,19 +12,29 @@ on:
         required: true
         default: full-verification
         type: choice
-        options: [repository-checks, browser-e2e, full-verification, ui-quality, typescript-focused, derivation-focused, governance-checks, registry-focused]
+        options:
+          [
+            repository-checks,
+            browser-e2e,
+            full-verification,
+            ui-quality,
+            typescript-focused,
+            derivation-focused,
+            governance-checks,
+            registry-focused
+          ]
       execution_profile:
         description: Runner backend profile
         required: true
         default: github-hosted-ephemeral
         type: choice
-        options: [github-hosted-ephemeral]
+        options: [ github-hosted-ephemeral ]
       request_json:
         description: Optional complete v1 request JSON, including bounded file operations
         required: false
         type: string
   issues:
-    types: [opened, edited]
+    types: [ opened, edited ]
 
 permissions:
   contents: read
@@ -37,10 +47,9 @@ concurrency:
 jobs:
   execute:
     if: >-
-      github.ref == 'refs/heads/main' &&
-      github.actor == github.repository_owner &&
-      (github.event_name == 'workflow_dispatch' ||
-      (github.event_name == 'issues' &&
+      github.ref == 'refs/heads/main' && github.actor == github.repository_owner
+      && (github.event_name == 'workflow_dispatch' || (github.event_name ==
+      'issues' &&
        (github.event.action == 'opened' ||
         (github.event.action == 'edited' && github.event.changes.body != null)) &&
        github.event.issue.user.login == github.repository_owner &&
@@ -92,7 +101,9 @@ jobs:
 
       - name: Validate and materialize the request
         id: request
-        if: steps.node_setup.outcome == 'success' && (github.event_name == 'workflow_dispatch' || (steps.dispatch_key.outcome == 'success' && steps.dispatch_key.outputs.execute == 'true'))
+        if: steps.node_setup.outcome == 'success' && (github.event_name ==
+          'workflow_dispatch' || (steps.dispatch_key.outcome == 'success' &&
+          steps.dispatch_key.outputs.execute == 'true'))
         env:
           AGENT_WORKSPACE_INPUT: ${{ runner.temp }}/agent-workspace-input
           AGENT_WORKSPACE_OUTPUT: ${{ runner.temp }}/agent-workspace-output
@@ -114,7 +125,8 @@ jobs:
 
       - name: Check out the exact requested source commit
         id: target_checkout
-        if: steps.request.outputs.valid == 'true' && (github.event_name == 'workflow_dispatch' || steps.dispatch_key.outputs.execute == 'true')
+        if: steps.request.outputs.valid == 'true' && (github.event_name ==
+          'workflow_dispatch' || steps.dispatch_key.outputs.execute == 'true')
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         continue-on-error: true
         with:
@@ -141,21 +153,20 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
         with:
           path: ~/.npm
-          key: agent-workspace-npm-${{ runner.os }}-node22-${{ hashFiles('workspace/package-lock.json') }}
-          restore-keys: |
-            agent-workspace-npm-${{ runner.os }}-node22-
+          key: node-cache-${{ runner.os }}-x64-npm-${{
+            hashFiles('workspace/package-lock.json') }}
           lookup-only: true
 
       - name: Restore Playwright browser cache
         id: browser_cache
-        if: steps.prepare.outcome == 'success' && steps.request.outputs.requires_chromium == 'true'
+        if: steps.prepare.outcome == 'success' &&
+          steps.request.outputs.requires_chromium == 'true'
         continue-on-error: true
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
         with:
           path: ~/.cache/ms-playwright
-          key: agent-workspace-playwright-${{ runner.os }}-playwright-core-${{ hashFiles('workspace/package-lock.json') }}
-          restore-keys: |
-            agent-workspace-playwright-${{ runner.os }}-playwright-core-
+          key: ${{ runner.os }}-ubuntu-24.04-playwright-core-${{
+            hashFiles('workspace/package-lock.json') }}-chromium
           lookup-only: true
 
       - name: Install locked dependencies without package lifecycle scripts
@@ -170,7 +181,8 @@ jobs:
 
       - name: Disable the unreachable Microsoft apt feed for Playwright dependencies
         id: apt_sources
-        if: steps.dependencies.outcome == 'success' && steps.request.outputs.requires_chromium == 'true'
+        if: steps.dependencies.outcome == 'success' &&
+          steps.request.outputs.requires_chromium == 'true'
         run: |
           while IFS= read -r source; do
             sudo mv "$source" "$source.disabled"
@@ -178,14 +190,18 @@ jobs:
 
       - name: Install Chromium for browser tasks
         id: browser
-        if: steps.dependencies.outcome == 'success' && steps.request.outputs.requires_chromium == 'true' && steps.browser_cache.outputs.cache-hit != 'true'
+        if: steps.dependencies.outcome == 'success' &&
+          steps.request.outputs.requires_chromium == 'true' &&
+          steps.browser_cache.outputs.cache-hit != 'true'
         continue-on-error: true
         working-directory: workspace
         run: node node_modules/playwright-core/cli.js install --with-deps chromium
 
       - name: Install Chromium system dependencies from cache
         id: browser_deps
-        if: steps.dependencies.outcome == 'success' && steps.request.outputs.requires_chromium == 'true' && steps.browser_cache.outputs.cache-hit == 'true'
+        if: steps.dependencies.outcome == 'success' &&
+          steps.request.outputs.requires_chromium == 'true' &&
+          steps.browser_cache.outputs.cache-hit == 'true'
         continue-on-error: true
         working-directory: workspace
         shell: bash
@@ -201,10 +217,14 @@ jobs:
             exit 1
           fi
 
-
       - name: Verify Chromium launch before browser task execution
         id: browser_verify
-        if: steps.dependencies.outcome == 'success' && steps.request.outputs.requires_chromium == 'true' && ((steps.browser_cache.outputs.cache-hit == 'true' && steps.browser_deps.outcome == 'success') || (steps.browser_cache.outputs.cache-hit != 'true' && steps.browser.outcome == 'success'))
+        if: steps.dependencies.outcome == 'success' &&
+          steps.request.outputs.requires_chromium == 'true' &&
+          ((steps.browser_cache.outputs.cache-hit == 'true' &&
+          steps.browser_deps.outcome == 'success') ||
+          (steps.browser_cache.outputs.cache-hit != 'true' &&
+          steps.browser.outcome == 'success'))
         continue-on-error: true
         working-directory: workspace
         run: |
@@ -212,7 +232,9 @@ jobs:
 
       - name: Execute registered task and collect patch/evidence
         id: execute
-        if: steps.dependencies.outcome == 'success' && (steps.request.outputs.requires_chromium != 'true' || steps.browser_verify.outcome == 'success')
+        if: steps.dependencies.outcome == 'success' &&
+          (steps.request.outputs.requires_chromium != 'true' ||
+          steps.browser_verify.outcome == 'success')
         continue-on-error: true
         env:
           AGENT_WORKSPACE_REQUEST: ${{ runner.temp }}/agent-workspace-input/request.json
@@ -224,7 +246,9 @@ jobs:
         run: node ../control-plane/scripts/agent-workspace/execute.cjs
 
       - name: Finalize machine-readable result
-        if: always() && (github.event_name == 'workflow_dispatch' || steps.dispatch_key.outcome != 'success' || steps.dispatch_key.outputs.execute == 'true')
+        if: always() && (github.event_name == 'workflow_dispatch' ||
+          steps.dispatch_key.outcome != 'success' ||
+          steps.dispatch_key.outputs.execute == 'true')
         env:
           AGENT_WORKSPACE_OUTPUT: ${{ runner.temp }}/agent-workspace-output
           STEP_CONTROL_CHECKOUT: ${{ steps.control_checkout.outcome }}
@@ -247,7 +271,10 @@ jobs:
 
       - name: Create durable per-iteration checkpoint
         id: checkpoint
-        if: always() && steps.control_checkout.outcome == 'success' && (github.event_name == 'workflow_dispatch' || steps.dispatch_key.outcome != 'success' || steps.dispatch_key.outputs.execute == 'true')
+        if: always() && steps.control_checkout.outcome == 'success' &&
+          (github.event_name == 'workflow_dispatch' ||
+          steps.dispatch_key.outcome != 'success' ||
+          steps.dispatch_key.outputs.execute == 'true')
         env:
           AGENT_WORKSPACE_REQUEST: ${{ runner.temp }}/agent-workspace-input/request.json
           AGENT_WORKSPACE_OUTPUT: ${{ runner.temp }}/agent-workspace-output
@@ -255,21 +282,31 @@ jobs:
 
       - name: Create deterministic artifact integrity manifest
         id: manifest
-        if: always() && steps.control_checkout.outcome == 'success' && (github.event_name == 'workflow_dispatch' || steps.dispatch_key.outcome != 'success' || steps.dispatch_key.outputs.execute == 'true')
+        if: always() && steps.control_checkout.outcome == 'success' &&
+          (github.event_name == 'workflow_dispatch' ||
+          steps.dispatch_key.outcome != 'success' ||
+          steps.dispatch_key.outputs.execute == 'true')
         env:
           OUTPUT_DIR: ${{ runner.temp }}/agent-workspace-output
-        run: node control-plane/scripts/agent-workspace/artifact-manifest.cjs write "$OUTPUT_DIR"
+        run: node control-plane/scripts/agent-workspace/artifact-manifest.cjs write
+          "$OUTPUT_DIR"
 
       - name: Independently verify checkpoint and artifact integrity
         id: verify_checkpoint
-        if: always() && steps.control_checkout.outcome == 'success' && steps.checkpoint.outcome == 'success' && steps.manifest.outcome == 'success' && (github.event_name == 'workflow_dispatch' || steps.dispatch_key.outcome != 'success' || steps.dispatch_key.outputs.execute == 'true')
+        if: always() && steps.control_checkout.outcome == 'success' &&
+          steps.checkpoint.outcome == 'success' && steps.manifest.outcome ==
+          'success' && (github.event_name == 'workflow_dispatch' ||
+          steps.dispatch_key.outcome != 'success' ||
+          steps.dispatch_key.outputs.execute == 'true')
         env:
           AGENT_WORKSPACE_REQUEST: ${{ runner.temp }}/agent-workspace-input/request.json
           AGENT_WORKSPACE_OUTPUT: ${{ runner.temp }}/agent-workspace-output
         run: node control-plane/scripts/agent-workspace/verify-checkpoint.cjs
 
       - name: Upload request, result, patch, logs and approved evidence
-        if: always() && (github.event_name == 'workflow_dispatch' || steps.dispatch_key.outcome != 'success' || steps.dispatch_key.outputs.execute == 'true')
+        if: always() && (github.event_name == 'workflow_dispatch' ||
+          steps.dispatch_key.outcome != 'success' ||
+          steps.dispatch_key.outputs.execute == 'true')
         uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f
         with:
           name: agent-workspace-${{ github.run_id }}-${{ github.run_attempt }}
@@ -279,7 +316,9 @@ jobs:
           compression-level: 6
 
       - name: Fail the run when validation or execution failed
-        if: always() && (github.event_name == 'workflow_dispatch' || steps.dispatch_key.outcome != 'success' || steps.dispatch_key.outputs.execute == 'true')
+        if: always() && (github.event_name == 'workflow_dispatch' ||
+          steps.dispatch_key.outcome != 'success' ||
+          steps.dispatch_key.outputs.execute == 'true')
         env:
           DISPATCH_KEY: ${{ steps.dispatch_key.outcome }}
           REQUEST_VALID: ${{ steps.request.outputs.valid }}

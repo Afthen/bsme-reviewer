@@ -2,7 +2,8 @@ name: Sync Generated Outputs
 
 on:
   issue_comment:
-    types: [created, edited]
+    types:
+      - created
 
 permissions:
   actions: write
@@ -17,11 +18,10 @@ concurrency:
 jobs:
   sync:
     if: >-
-      github.repository == 'Afthen/bsme-reviewer' &&
-      github.actor == github.repository_owner &&
-      github.event.comment.user.login == github.repository_owner &&
-      github.event.issue.user.login == github.repository_owner &&
-      github.event.issue.state == 'open' &&
+      github.repository == 'Afthen/bsme-reviewer' && github.actor ==
+      github.repository_owner && github.event.comment.user.login ==
+      github.repository_owner && github.event.issue.user.login ==
+      github.repository_owner && github.event.issue.state == 'open' &&
       github.event.issue.pull_request == null &&
       contains(github.event.comment.body, '<!-- generated-output-sync:v1 -->')
     runs-on: ubuntu-24.04
@@ -34,13 +34,13 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-
       - name: Preserve trusted output validator
-        run: cp scripts/validate-generated-output-request.cjs "$RUNNER_TEMP/validate-generated-output-request.cjs"
-
+        run: cp scripts/validate-generated-output-request.cjs
+          "$RUNNER_TEMP/validate-generated-output-request.cjs"
 
       - name: Preserve trusted generated-output request tests
-        run: cp tests/agent-workspace/generated-output-sync-request.test.js "$RUNNER_TEMP/generated-output-sync-request.test.js"
+        run: cp tests/agent-workspace/generated-output-sync-request.test.js
+          "$RUNNER_TEMP/generated-output-sync-request.test.js"
 
       - name: Preserve trusted generated-output workflow and CI policy
         run: |
@@ -159,8 +159,6 @@ jobs:
           cache: npm
           cache-dependency-path: package-lock.json
 
-
-
       - name: Generate and verify committed outputs
         id: generate
         if: steps.preflight.outputs.execute == 'true'
@@ -208,7 +206,6 @@ jobs:
           git show origin/main:.github/scripts/run-generated-output-profile.mjs > "$RUNNER_TEMP/run-generated-output-profile.mjs"
           git show origin/main:.github/scripts/generated-output-profile-commands.mjs > "$RUNNER_TEMP/generated-output-profile-commands.mjs"
           node "$RUNNER_TEMP/run-generated-output-profile.mjs" "$PROFILE"
-
 
       - name: Discard incidental TypeScript outputs outside requested write set
         if: steps.preflight.outputs.execute == 'true'
@@ -258,7 +255,8 @@ jobs:
 
       - id: commit_outputs
         name: Commit generated outputs to the target branch
-        if: steps.preflight.outputs.execute == 'true' && steps.validate_outputs.outputs.changed == 'true'
+        if: steps.preflight.outputs.execute == 'true' &&
+          steps.validate_outputs.outputs.changed == 'true'
         env:
           TARGET_BRANCH: ${{ steps.request.outputs.target_branch }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -274,11 +272,14 @@ jobs:
 
       - name: Reuse or dispatch canonical exact-head CI
         id: ci_handoff
-        if: steps.preflight.outputs.execute == 'true' && steps.validate_outputs.outcome == 'success' && (steps.commit_outputs.outcome == 'success' || steps.commit_outputs.outcome == 'skipped')
+        if: steps.preflight.outputs.execute == 'true' && steps.validate_outputs.outcome
+          == 'success' && (steps.commit_outputs.outcome == 'success' ||
+          steps.commit_outputs.outcome == 'skipped')
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TARGET_BRANCH: ${{ steps.request.outputs.target_branch }}
-          PROMOTED_HEAD_SHA: ${{ steps.commit_outputs.outputs.head_sha || steps.request.outputs.expected_head_sha }}
+          PROMOTED_HEAD_SHA: ${{ steps.commit_outputs.outputs.head_sha ||
+            steps.request.outputs.expected_head_sha }}
           SOURCE_PATHS_JSON: ${{ steps.request.outputs.source_paths_json }}
         run: |
           set -euo pipefail
@@ -415,7 +416,8 @@ jobs:
           REQUEST_ID: ${{ steps.request.outputs.request_id }}
           EXPECTED_HEAD_SHA: ${{ steps.request.outputs.expected_head_sha }}
           SOURCE_PATHS_JSON: ${{ steps.request.outputs.source_paths_json }}
-          OUTPUT_HEAD_SHA: ${{ steps.commit_outputs.outputs.head_sha || steps.request.outputs.expected_head_sha }}
+          OUTPUT_HEAD_SHA: ${{ steps.commit_outputs.outputs.head_sha ||
+            steps.request.outputs.expected_head_sha }}
           JOB_STATUS: ${{ job.status }}
           STEP_REQUEST: ${{ steps.request.outcome }}
           STEP_PREFLIGHT: ${{ steps.preflight.outcome }}
