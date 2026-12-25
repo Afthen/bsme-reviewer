@@ -150,14 +150,13 @@ export const MESL_ENGINEERING_ECONOMICS_TOPICS = Object.freeze([
             netGain: currency("Net gain over the stated evaluation period", "G", "net-gain", LIBRETEXTS_ROI),
             roiPercent: scalar("Simple return on investment", "ROI", "simple-return-on-investment", "%")
         },
-        equations: [[
+        equations: [{
                 id: "simple-return-on-investment",
                 name: "Simple return on investment",
                 baseFormula: "roiPercent = (netGain / investmentCost) * 100",
                 kind: "economic-ratio",
                 solverCapable: true,
                 provenance: LIBRETEXTS_ROI
-
             }],
         constraints: [
             { variable: "investmentCost", positive: true, provenance: LIBRETEXTS_ROI }
