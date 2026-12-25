@@ -45,6 +45,10 @@ Current task status and the cumulative failure ledger remain above.
 The request block must immediately follow its marker and contain one fenced JSON object. The workflow accepts only a comment created or edited by the repository owner on an open, owner-authored task issue (not a PR conversation). The comment must begin with the exact canonical-status marker and contain exactly one dispatch marker. The request parser validates the full payload and registered task profile before checkout.
 
 A comment edit starts a run only when its normalized request payload changes. Routine status edits with an unchanged request do not rerun the workspace. Removing the request marker disables dispatch; changing the request payload triggers a fresh validation.
+
+Generated-output promotion uses the same canonical-status comment with one `<!-- generated-output-sync:v1 -->` marker followed immediately by one fenced JSON request. Its validator rejects comments without the canonical first-line marker, duplicate request markers, oversized comments, and request blocks not immediately following the marker. Both workflows listen for comment creation and edits; receipt/status-only edits with unchanged request payload do not execute the task again. The generated-output receipt ledger remains embedded in the canonical comment.
+The workflow file must exist on the repository's default branch for GitHub's `issue_comment` event to trigger it. Therefore, a new or changed comment transport in a draft PR is not operational until that workflow change is integrated into the default branch.
+
 ### Workflow dispatch
 
 The owner may also dispatch the workflow manually. Select a registered task profile and provide an exact 40- or 64-character commit SHA. A complete `request_json` can carry bounded file operations; without it, the workflow performs verification only.
