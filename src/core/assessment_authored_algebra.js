@@ -1337,6 +1337,7 @@ export function buildAuthoredAlgebraQuestions(knowledge) {
       }),
       premise: Object.freeze({
         id: "authored:algebra:17:premise",
+            version: 1,
         facts: Object.freeze([
           Object.freeze({ id: "decimal-value", role: "given", text: "The decimal value is 0.00056.", quantityId: q17X, value: 0.00056, provenance: q17Provenance }),
           Object.freeze({ id: "decimal-shift", role: "given", text: "Move the decimal point four places right to normalize the coefficient.", quantityId: q17D, value: 4, provenance: q17Provenance })
@@ -1394,6 +1395,7 @@ export function buildAuthoredAlgebraQuestions(knowledge) {
       }),
       premise: Object.freeze({
         id: "authored:algebra:19:premise",
+            version: 1,
         facts: Object.freeze([
           Object.freeze({ id: "first-coefficient", role: "given", text: "The first coefficient is 3.", quantityId: q19A, value: 3, provenance: q19Provenance }),
           Object.freeze({ id: "second-coefficient", role: "given", text: "The second coefficient is 2.", quantityId: q19B, value: 2, provenance: q19Provenance }),
