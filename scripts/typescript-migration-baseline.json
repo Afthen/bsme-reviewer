@@ -213,8 +213,8 @@
     "src/ui/problem_view.js",
     "src/ui/spatial_svg_atlas.js"
   ],
-  "baselineLabel": "PR #879 whole-repository strict-TypeScript inventory, 2026-12-25",
-  "baselineCommit": "a4d718377fd58b08557c2963921a211a7e2de3d0",
+  "baselineLabel": "PR #879 whole-repository strict-TypeScript inventory after four-topic re-intake, 2026-12-25",
+  "baselineCommit": "0e702eb6fee4bf05bcf48e7c00bc5de1cf8ea0bf",
   "legacyUnpairedOutsideSrcSources": [
     ".github/scripts/generated-output-profile-commands.mjs",
     ".github/scripts/run-generated-output-profile.mjs",

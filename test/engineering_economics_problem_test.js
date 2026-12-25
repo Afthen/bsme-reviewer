@@ -14,7 +14,7 @@ test("engineering-economics problems preserve independent cash-flow oracles",()=
 
 test("cash-flow feasibility samples both negative and positive NPV outcomes", () => {
  const rejected = cashFlowEquivalenceTopic.createSystem({ rng: () => 0 });
- const accepted = cashFlowEquivalenceTopic.createSystem({ rng: () => 1 });
+ const accepted = cashFlowEquivalenceTopic.createSystem({ rng: () => 1 - Number.EPSILON });
  assert.ok(rejected.NPV < 0);
  assert.ok(accepted.NPV > 0);
  assert.ok(Math.abs(rejected.NPV - (rejected.PV_benefits - rejected.P)) < 1e-7);
