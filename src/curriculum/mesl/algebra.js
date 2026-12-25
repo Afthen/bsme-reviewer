@@ -176,6 +176,46 @@ export const MESL_ALGEBRA_TOPICS = Object.freeze([
         constraints: []
     }),
     algebraModel({
+        id: "mesl-algebra-radicals",
+        title: "MESL — Principal Square Roots and Radicals",
+        varsDb: {
+            a: scalar("Radicand coefficient", "a"),
+            x: scalar("Nonnegative variable", "x"),
+            c: scalar("Principal square-root coefficient", "c"),
+            r: scalar("Simplified radical result", "r")
+        },
+        equations: [
+            { id: "principal-square-root-coefficient", name: "Principal square root of coefficient", baseFormula: "c = sqrt(a)", kind: "algebraic-identity", solverCapable: true, assumptions: ["The radicand coefficient is nonnegative and the principal square root is used."], provenance: OPENSTAX_ALGEBRA },
+            { id: "simplify-square-variable-radical", name: "Simplify square root of a squared nonnegative variable", baseFormula: "r = c * x", kind: "algebraic-identity", solverCapable: true, assumptions: ["x is nonnegative, so sqrt(x^2) = x rather than |x|."], provenance: OPENSTAX_ALGEBRA },
+            { id: "principal-radical-form", name: "Principal radical form", baseFormula: "r = sqrt(a * x ^ 2)", kind: "algebraic-identity", solverCapable: true, assumptions: ["a and x are nonnegative."], provenance: OPENSTAX_ALGEBRA }
+        ],
+        constraints: [
+            { variable: "a", nonNegative: true, provenance: OPENSTAX_ALGEBRA },
+            { variable: "x", nonNegative: true, provenance: OPENSTAX_ALGEBRA }
+        ]
+    }),
+    algebraModel({
+        id: "mesl-algebra-polynomial-addition",
+        title: "MESL — Addition of Polynomials",
+        varsDb: {
+            a: scalar("First quadratic coefficient", "a"),
+            b: scalar("First linear coefficient", "b"),
+            c: scalar("First constant term", "c"),
+            d: scalar("Second quadratic coefficient", "d"),
+            e: scalar("Second linear coefficient", "e"),
+            f: scalar("Second constant term", "f"),
+            g: scalar("Resulting quadratic coefficient", "g"),
+            h: scalar("Resulting linear coefficient", "h"),
+            i: scalar("Resulting constant term", "i")
+        },
+        equations: [
+            { id: "add-quadratic-coefficients", name: "Add quadratic coefficients", baseFormula: "g = a + d", kind: "algebraic-identity", solverCapable: true, provenance: OPENSTAX_ALGEBRA },
+            { id: "add-linear-coefficients", name: "Add linear coefficients", baseFormula: "h = b + e", kind: "algebraic-identity", solverCapable: true, provenance: OPENSTAX_ALGEBRA },
+            { id: "add-constant-terms", name: "Add constant terms", baseFormula: "i = c + f", kind: "algebraic-identity", solverCapable: true, provenance: OPENSTAX_ALGEBRA }
+        ],
+        constraints: []
+    }),
+    algebraModel({
         id: "mesl-algebra-ratio",
         title: "MESL — Ratios and Division",
         varsDb: {
