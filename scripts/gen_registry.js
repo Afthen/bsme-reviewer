@@ -400,6 +400,12 @@ const authoredMcqEntries = [{
   subject: "Mathematical Foundations",
   category: "Real numbers and operations",
   count: 3
+}, {
+  id: "authored_algebra_scientific_notation",
+  title: "Algebra and Advanced Algebra — Scientific notation",
+  subject: "Mathematical Foundations",
+  category: "Scientific notation",
+  count: 2
 }];
 for (const entry of authoredMcqEntries) {
   if (seenMcqIds.has(entry.id)) throw new Error(`Duplicate authored MCQ set id "${entry.id}".`);
