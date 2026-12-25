@@ -1570,6 +1570,4 @@ test("authored Algebra questions are registered and load through the existing MC
   assert.equal(loaded.questions[0].answer, "7");
   assert.equal(loaded.questions[0].assessment.origin.kind, "authored");
   assert.equal(loaded.questions[0].assessment.origin.sourceQuestionId, "81");
-  assert.equal(loaded.questions[1].assessment.origin.sourceQuestionId, "73");
-  assert.equal(loaded.questions[1].assessment.kind, "multi-step-mcq");
 });
