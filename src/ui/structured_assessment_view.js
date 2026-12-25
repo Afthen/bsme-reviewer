@@ -97,7 +97,6 @@ function latestAttempt(question) {
     }
     return null;
 }
-
 function readDrafts() {
     try {
         const raw = globalThis.localStorage?.getItem(DRAFT_STORAGE_KEY);
