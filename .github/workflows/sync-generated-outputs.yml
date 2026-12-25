@@ -283,6 +283,15 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$PROMOTED_HEAD_SHA"
+          verify_remote_head() {
+            local remote_head
+            remote_head="$(git ls-remote --heads origin "refs/heads/$TARGET_BRANCH" | awk 'NR == 1 { print $1 }')"
+            if [[ "$remote_head" != "$PROMOTED_HEAD_SHA" ]]; then
+              echo "::error::Target branch moved during exact-head CI verification: expected $PROMOTED_HEAD_SHA, found ${remote_head:-<missing>}."
+              exit 1
+            fi
+          }
+          verify_remote_head
           pr_json="$(gh pr list --head "$TARGET_BRANCH" --state open --json number,isDraft,baseRefName,baseRefOid --jq '.[0] // empty')"
           is_pr="false"
           is_draft="false"
@@ -397,6 +406,7 @@ jobs:
             echo "::error::At least one required exact-head workflow failed."
             exit 1
           fi
+          verify_remote_head
       - name: Record generated-output request outcome
         if: always() && steps.preflight.outputs.execute == 'true'
         env:

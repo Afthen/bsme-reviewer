@@ -461,6 +461,12 @@ test("generated-output promotion reuses exact-head canonical workflow checks bef
   assert.ok(workflow.includes('failureStage'));
   assert.ok(workflow.includes('PROMOTED_HEAD_SHA:'));
   assert.ok(workflow.includes('gh run view "$run_id" --json headSha,conclusion'));
+  const handoffStart = workflow.indexOf("name: Reuse or dispatch canonical exact-head CI");
+  const handoffEnd = workflow.indexOf("name: Record generated-output request outcome", handoffStart);
+  const handoff = workflow.slice(handoffStart, handoffEnd);
+  assert.equal((handoff.match(/verify_remote_head/g) || []).length, 3);
+  assert.ok(handoff.indexOf("verify_remote_head") < handoff.indexOf("gh pr list"));
+  assert.ok(handoff.lastIndexOf("verify_remote_head") > handoff.indexOf("watch_failed"));
   for (const filename of ["tests.yml", "ui-quality.yml", "browser-performance.yml", "spatial-visual.yml", "statement-review-corpus.yml"]) {
     assert.ok(workflow.includes(filename), filename + " must be supported by canonical dispatch");
   }
