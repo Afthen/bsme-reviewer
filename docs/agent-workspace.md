@@ -92,7 +92,7 @@ Do not treat dispatch acceptance as execution success. Verify the artifact manif
 
 ## Progress, ETA, and waiting protocol
 
-Every execution writes `progress.json` and embeds it in `result.json`: current command/stage, stage index, completed/total stages, start and last-update timestamps, elapsed time, budget deadline, and ETA with basis/confidence.
+Every execution writes `progress.json` and embeds it in `result.json`: current command/stage, stage index, completed/total stages, start and last-update timestamps, elapsed time, budget deadline, and ETA with basis/confidence. The elapsed clock and ETA begin when the registered executor starts; they exclude Actions queue time, dependency installation, and browser provisioning. Treat the live workflow run/job state as the source for those earlier phases.
 
 ETA is an estimate, never a deadline. Supply up to 20 `durationHistoryMs` samples from recent successful runs of the same profile, materially unchanged command set, and comparable runner class. With at least three samples, ETA uses their median (medium confidence for 3–4, high for 5–20). With fewer samples, the current run may expose a low-confidence extrapolation weighted by configured command timeouts. With no completed stage and insufficient history, ETA remains null. The configured budget deadline is a hard upper bound, never a predicted finish.
 
