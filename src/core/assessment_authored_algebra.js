@@ -368,13 +368,13 @@ export function buildAuthoredAlgebraQuestions(knowledge) {
         }),
         solution: Object.freeze({
             steps: Object.freeze([Object.freeze({
-                id: "solve-linear-equation",
-                relationId: linearEquationRelation.id,
-                targetQuantityId: unknownId,
-                inputQuantityIds: Object.freeze([coefficientId, constantId, rightHandSideId]),
-                explanation: "Add 7 to both sides, then divide by 5: x = (18 + 7)/5 = 5.",
-                dependsOn: Object.freeze([])
-            })]),
+                    id: "solve-linear-equation",
+                    relationId: linearEquationRelation.id,
+                    targetQuantityId: unknownId,
+                    inputQuantityIds: Object.freeze([coefficientId, constantId, rightHandSideId]),
+                    explanation: "Add 7 to both sides, then divide by 5: x = (18 + 7)/5 = 5.",
+                    dependsOn: Object.freeze([])
+                })]),
             finalQuantityIds: Object.freeze([unknownId]),
             oracleId: "pr759-algebra-q57-independent-oracle",
             independentlyValidated: true
