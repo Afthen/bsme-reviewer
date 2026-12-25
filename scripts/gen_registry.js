@@ -378,9 +378,9 @@ const authoredMcqEntries = [{
   count: 1
 }, {
   id: "authored_algebra_quadratic_equations_and_functions",
-  title: "Algebra and Advanced Algebra — Quadratic Equations and Functions",
+  title: "Algebra and Advanced Algebra — Quadratic equations and functions",
   subject: "Mathematical Foundations",
-  category: "Quadratic Equations and Functions",
+  category: "Quadratic equations and functions",
   count: 1
 }];
 for (const entry of authoredMcqEntries) {
