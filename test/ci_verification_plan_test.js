@@ -11,6 +11,21 @@ test("test files run in isolated processes with the largest suite serialized fir
   assert.ok(runner.includes('orderedFiles[0] === "test/run_test.js"'));
 });
 
+test("MESL engineering-economics knowledge and curriculum graph sources route to their owning suites", () => {
+  const sourcePaths = [
+    "src/curriculum/mesl/courses/engineering_economics.ts",
+    "src/curriculum/knowledge_graph.ts"
+  ];
+  for (const source of sourcePaths) {
+    const generated = source.slice(0, -3) + ".js";
+    const sourceTests = selectTestsForChangedPaths([source]);
+    const generatedTests = selectTestsForChangedPaths([generated]);
+    assert.deepEqual(sourceTests, generatedTests);
+    assert.ok(sourceTests.includes("test/mesl_engineering_economics_knowledge_test.js"));
+    assert.ok(sourceTests.includes("test/knowledge_graph_projection_test.js"));
+  }
+});
+
 test("TypeScript sources and generated JavaScript route to the same topic-owned suites", () => {
   const source = "src/topics/machine_design/shafting/power_and_loads/index.ts";
   const generated = "src/topics/machine_design/shafting/power_and_loads/index.js";

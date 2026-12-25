@@ -142,6 +142,20 @@
       "title": "18.03SC Differential Equations",
       "url": "https://ocw.mit.edu/courses/18-03sc-differential-equations-fall-2011/",
       "notes": "Linear differential equations and engineering applications, including Laplace transforms, unit-step and impulse response."
+    },
+    {
+      "id": "libretexts-engineering-economics-jccc",
+      "authority": "Johnson County Community College / Engineering LibreTexts",
+      "title": "Engineering Economics — Engineering Orientation, Chapter 12",
+      "url": "https://eng.libretexts.org/Courses/Johnson_County_Community_College/Engineering_Orientation/12%3A_Engineering_Economics",
+      "sections": [
+        "§12.3 Time Value of Money — Future Worth",
+        "§12.4 Time Value of Money — Present Worth",
+        "§12.5 Break Even Point",
+        "§12.6 Return on Investment",
+        "§12.8 End-of-Chapter Problems 2–3"
+      ],
+      "notes": "Open instructional source by Susan Johnson, last updated 2026-11-20, licensed CC BY-NC 4.0. Use its stated equations and worked problem data with their assumptions; do not treat its sector ROI benchmarks as universal engineering decision rules."
     }
   ],
   "curriculum": {

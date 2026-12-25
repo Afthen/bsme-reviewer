@@ -18,6 +18,7 @@ import { MESL_ADVANCED_ANALYSIS_TOPICS } from "./mesl/courses/multivariable_calc
 import { MESL_STATICS_TOPICS } from "./mesl/courses/statics.js";
 import { MESL_DYNAMICS_TOPICS } from "./mesl/courses/dynamics.js";
 import { MESL_STRENGTH_TOPICS } from "./mesl/courses/strength_of_materials.js";
+import { MESL_ENGINEERING_ECONOMICS_TOPICS } from "./mesl/courses/engineering_economics.js";
 
 const MESL_KNOWLEDGE_TOPICS = Object.freeze([
   ...MESL_ALGEBRA_TOPICS,
@@ -31,7 +32,8 @@ const MESL_KNOWLEDGE_TOPICS = Object.freeze([
   ...MESL_ADVANCED_ANALYSIS_TOPICS,
   ...MESL_STATICS_TOPICS,
   ...MESL_DYNAMICS_TOPICS,
-  ...MESL_STRENGTH_TOPICS
+  ...MESL_STRENGTH_TOPICS,
+  ...MESL_ENGINEERING_ECONOMICS_TOPICS
 ]);
 
 let graphPromise: Promise<EngineeringKnowledgeGraph> | null = null;
