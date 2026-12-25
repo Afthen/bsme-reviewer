@@ -874,11 +874,36 @@ try {
       { timeout: 30000 }
     );
     await resumeAfterRefresh(page);
-    await page.waitForFunction(
-      () => document.querySelector(".structured-assessment-form .structured-assessment-value")?.classList.contains("state-wrong"),
-      null,
-      { timeout: 60000 }
-    );
+    try {
+      await page.waitForFunction(
+        () => document.querySelector(".structured-assessment-form .structured-assessment-value")?.classList.contains("state-wrong"),
+        null,
+        { timeout: 60000 }
+      );
+    } catch (error) {
+      const diagnostic = await page.evaluate(() => {
+        const form = document.querySelector(".structured-assessment-form");
+        const input = form?.querySelector(".structured-assessment-value");
+        const parse = key => {
+          try { return JSON.parse(localStorage.getItem(key) || "null"); }
+          catch (parseError) { return { parseError: String(parseError) }; }
+        };
+        return {
+          form: form && {
+            questionId: form.dataset.questionId ?? null,
+            activityId: form.dataset.activityId ?? null,
+            fieldId: input?.dataset.fieldId ?? null,
+            value: input?.value ?? null,
+            className: input?.className ?? null
+          },
+          evidence: parse("bsme.assessmentEvidence.v1"),
+          drafts: parse("bsme.assessmentDraft.v1"),
+          session: parse("bsme.studySession.v1")
+        };
+      });
+      throw new Error("Structured assessment evidence was not restored after refresh: " +
+        JSON.stringify({ cause: String(error), diagnostic }));
+    }
     const restoredState = await page.evaluate(() => {
       const form = document.querySelector(".structured-assessment-form");
       const input = form?.querySelector(".structured-assessment-value");
