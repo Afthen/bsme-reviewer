@@ -399,7 +399,7 @@ const authoredMcqEntries = [{
   title: "Algebra and Advanced Algebra — Real numbers and operations",
   subject: "Mathematical Foundations",
   category: "Real numbers and operations",
-  count: 4
+  count: 3
 }];
 for (const entry of authoredMcqEntries) {
   if (seenMcqIds.has(entry.id)) throw new Error(`Duplicate authored MCQ set id "${entry.id}".`);

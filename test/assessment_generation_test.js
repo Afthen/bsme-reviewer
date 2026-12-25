@@ -1555,7 +1555,7 @@ test("authored Algebra Q81 compiles into the canonical question and MCQ projecti
   assert.ok(percentageSet.questions.some(question => question.assessment.origin.sourceQuestionId === "12" && question.answer === "25%"));
   assert.ok(percentageSet.questions.some(question => question.assessment.origin.sourceQuestionId === "10" && question.answer === "₱680"));
   assert.ok(percentageSet.questions.some(question => question.assessment.origin.sourceQuestionId === "9" && question.answer === "20 L"));
-  assert.equal(realNumbersSet.count, 4);
+  assert.equal(realNumbersSet.count, 3);
   const fractionDivision = realNumbersSet.questions.find(question =>
     question.assessment.origin.sourceQuestionId === "8"
   );
@@ -1620,28 +1620,29 @@ test("authored Algebra Q1 and Q2 load with independently checked precedence chai
   ]);
 });
 
-test("authored Algebra Q3 is relation-backed and remains an unvalidated conceptual candidate", async () => {
-  const set = await loadMcqSet("authored_algebra_real_numbers_and_operations");
-  assert.ok(set);
-  assert.equal(set.count, 4);
-  const question = set.questions.find(item => item.assessment.origin.sourceQuestionId === "3");
+test("authored Algebra Q3 remains a candidate until independently validated", () => {
+  const knowledge = createEngineeringKnowledgeTheory(MESL_ALGEBRA_TOPICS);
+  const questions = buildAuthoredAlgebraQuestions(knowledge);
+  const question = questions.find(item => item.origin.sourceQuestionId === "3");
   assert.ok(question);
-  assert.equal(question.assessment.kind, "conceptual-mcq");
-  assert.equal(question.answer, "Distributive property");
-  assert.equal(question.assessment.solution.oracleId, null);
-  assert.equal(question.assessment.solution.independentlyValidated, false);
-  assert.equal(question.assessment.origin.validationStatus, "candidate");
-  assert.equal(question.assessment.knowledge.relationIds.length, 1);
+  assert.equal(question.origin.validationStatus, "candidate");
+  assert.equal(question.solution.independentlyValidated, false);
+  assert.equal(question.solution.oracleId, null);
+  assert.ok(question.reasoning.evidenceRelationIds.length > 0);
+  const projected = toAuthoredMcqSets(questions);
+  assert.ok(!projected.some(set => set.questions.some(item =>
+    item.assessment.origin.sourceQuestionId === "3"
+  )), "candidate content must not enter the verified runtime MCQ projection");
 });
 
 test("authored Algebra Q8 loads through the canonical real-number operations set", async () => {
   const setId = "authored_algebra_real_numbers_and_operations";
   assert.equal(hasMcqSet(setId), true);
   const manifestEntry = MCQ_MANIFEST.find(entry => entry.id === setId);
-  assert.equal(manifestEntry?.count, 4);
+  assert.equal(manifestEntry?.count, 3);
   const loaded = await loadMcqSet(setId);
   assert.ok(loaded);
-  assert.equal(loaded.count, 4);
+  assert.equal(loaded.count, 3);
   const fractionDivision = loaded.questions.find(question => question.assessment.origin.sourceQuestionId === "8");
   assert.ok(fractionDivision);
   assert.equal(fractionDivision.answer, "2/3");
