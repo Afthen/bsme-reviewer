@@ -132,7 +132,7 @@ const pressurePaPerUnit = Object.freeze({
   "inh2o(4°c)": 249.082, "inh2o(60°f)": 248.84, inh2o: 249.0889,
   "fth2o(4°c)": 2988.98, fth2o: 2989.067, mh2o: 9806.65,
   "dyn/cm2": 0.1, "pdl/ft2": 1.48816394357, "kgf/cm2": 98066.5,
-  psi: 6894.757293168, "lbf/in2": 6894.757293168, psf: 47.8802589803,
+  psi: 6894.757293168, "lbf/in2": 6894.757293168, klbfin2: 6894757.293168, psf: 47.8802589803,
   "lbf/ft2": 47.8802589803
 });
 
@@ -159,7 +159,7 @@ try {
     const clickedUnitText = (await pressureUnit.textContent()).trim();
     const originalSource = (await converter.locator(".uc-frac").first().innerText()).trim();
     const originalTarget = (await converter.locator(".uc-frac").nth(1).innerText()).trim();
-    if (!/(Pa|psi|bar|atm|Torr)/i.test(originalSource)) {
+    if (!/(Pa|psi|bar|atm|Torr|klbf)/i.test(originalSource)) {
       throw new Error(`Expected a pressure-unit converter for p_i, received ${JSON.stringify({ clickedUnitText, originalSource, originalTarget })}`);
     }
     const sourceSlot = converter.locator(".uc-frac").first().locator(".uc-slot").first();
