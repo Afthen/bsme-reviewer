@@ -2,6 +2,14 @@
 
 MCQ Review is a first-class assessment and response mode within the unified engineering-question system. It is not intended to remain an independent knowledge or content engine. Existing bank files and workflows are migration inputs. The target system generates conceptual, scenario-based, word/scenario, proportionality, and numerical MCQs from the same typed knowledge, premise, validation, and provenance pipeline used for generated numerical and structured multi-step problems. MCQ-specific presentation, option selection, grading, exam behavior, and mastery evidence remain explicit adapters/policies where their semantics differ. See architectural migration issue [#875](https://github.com/Afthen/bsme-reviewer/issues/875).
 
+## Canonical authored-content migration status
+
+- The PR #759 Algebra source bank (96 questions across 12 sections) is preserved at `test/fixtures/migration_inputs/algebra_pr759_source.json` as a test-only migration input. It is not loaded as a legacy runtime bank.
+- Two items have been re-authored as typed `AuthoredAssessmentQuestion` records in `src/core/assessment_authored_algebra.ts`: Q81 (linear functions) and Q73 (quadratic equations). They use the existing MESL knowledge models, relation-backed solution steps, source provenance, misconception-backed distractors, and independent answer oracles. The generated MCQ manifest projects them into separate section-specific sets.
+- The source fixture retains 21 independent answer oracles. The remaining 94 questions are not yet migrated into the canonical question model and must not be counted as runtime assessment coverage.
+- The four PR #835 Power Plant banks (32 questions) are preserved at `test/fixtures/migration_inputs/powerplant_pr835_source.json` as test-only migration inputs. Their old IDs are intentionally absent from the runtime MCQ manifest and curriculum crosswalk. Their source structure is guarded, but their answer correctness is not yet independently validated.
+- Future migration must preserve useful item content and provenance while rebuilding questions over canonical typed knowledge. Do not restore the old bank JSON files or parallel bank engine merely to make these items appear in the UI.
+
 ## Ownership and shared selection
 
 - Repository banks live under `src/mcq/<subject>/<set>/set.json`; generated MCQ manifests are projections of those source files.
