@@ -144,6 +144,35 @@ test("every emitted application TypeScript module is covered by trusted output-p
   }
 });
 
+test("compile-time test contracts are typechecked but never emitted by application builds", () => {
+  const rootConfigPath = path.join(root, "tsconfig.json");
+  const rootConfig = ts.readConfigFile(rootConfigPath, ts.sys.readFile);
+  assert.equal(rootConfig.error, undefined, "root TypeScript configuration must be readable");
+  const rootParsed = ts.parseJsonConfigFileContent(rootConfig.config, ts.sys, root, undefined, rootConfigPath);
+  assert.equal(rootParsed.errors.length, 0, "root TypeScript configuration must parse");
+  assert.equal(rootParsed.options.noEmit, true, "root contract typecheck must not emit JavaScript");
+  assert.ok(rootParsed.fileNames.some(fileName =>
+    path.relative(root, fileName).split(path.sep).join("/").startsWith("tests/types/")
+  ), "root no-emit typecheck must include compile-time contract fixtures");
+
+  for (const relativeConfig of [
+    "tsconfig.physical-domain.json",
+    "tsconfig.study.json",
+    "tsconfig.derivation.json",
+    "tsconfig.mcq.json"
+  ]) {
+    const configPath = path.join(root, relativeConfig);
+    const config = ts.readConfigFile(configPath, ts.sys.readFile);
+    assert.equal(config.error, undefined, relativeConfig + " must be readable");
+    const parsed = ts.parseJsonConfigFileContent(config.config, ts.sys, root, undefined, configPath);
+    assert.equal(parsed.errors.length, 0, relativeConfig + " must parse");
+    const fixtures = parsed.fileNames
+      .map(fileName => path.relative(root, fileName).split(path.sep).join("/"))
+      .filter(fileName => fileName.startsWith("tests/types/"));
+    assert.deepEqual(fixtures, [], relativeConfig + " must not emit compile-time test fixtures");
+  }
+});
+
 test("strict TypeScript domain contracts compile without diagnostics", () => {
   const configPath = path.join(root, "tsconfig.json");
   const config = ts.readConfigFile(configPath, ts.sys.readFile);

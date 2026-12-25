@@ -47,6 +47,8 @@ Preserve the existing native ES-module format and runtime paths. Do not introduc
 
 ## Strictness rules
 
+- Keep compile-time contract fixtures under `tests/types/` in the root `tsconfig.json` (`noEmit: true`). Never include them in an emitting application project: doing so creates untracked JavaScript beside the fixtures, pollutes the whole-repository migration inventory, and causes the read-only audit to fail after `build:types`.
+
 - No `allowJs` as a migration shortcut.
 - No blanket `any`, `@ts-ignore`, broad suppression, or unchecked casts.
 - Prefer `unknown` at untrusted boundaries, followed by explicit validation.
