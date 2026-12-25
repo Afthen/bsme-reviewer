@@ -28,23 +28,77 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-function readAttempts(): PersistedAssessmentAttempt[] {
+function readAttempts(): unknown[] {
   try {
     const raw = globalThis.localStorage?.getItem(EVIDENCE_STORAGE_KEY);
     if (!raw) return [];
     const parsed: unknown = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
-    return parsed.filter((value): value is PersistedAssessmentAttempt =>
+    return parsed.filter((value): value is Record<string, unknown> =>
       isRecord(value) &&
       value.version === 1 &&
       typeof value.questionId === "string" &&
       typeof value.submittedAt === "number" &&
-      isRecord(value.submission) &&
-      isRecord(value.evaluation)
-    );
+      Number.isFinite(value.submittedAt) &&
+      isRecord(value.submission)
+    ).slice(-MAX_STORED_ATTEMPTS);
   } catch {
     return [];
   }
+}
+
+function normalizeStructuredSubmission(
+  value: unknown
+): Extract<AssessmentResponseSubmission, { readonly kind: "structured" }> | null {
+  if (!isRecord(value) || value.kind !== "structured") return null;
+  const fields: Record<string, AssessmentStructuredFieldSubmission> = {};
+  if (isRecord(value.fields)) {
+    for (const [fieldId, raw] of Object.entries(value.fields)) {
+      if (!isRecord(raw)) continue;
+      if (raw.kind === "numeric") {
+        fields[fieldId] = Object.freeze({
+          kind: "numeric",
+          value: typeof raw.value === "number" && Number.isFinite(raw.value) ? raw.value : Number.NaN,
+          ...(typeof raw.unit === "string" ? { unit: raw.unit } : {})
+        });
+      } else if (raw.kind === "symbolic") {
+        fields[fieldId] = Object.freeze({
+          kind: "symbolic",
+          expression: typeof raw.expression === "string" ? raw.expression : ""
+        });
+      } else if (raw.kind === "selection") {
+        fields[fieldId] = Object.freeze({
+          kind: "selection",
+          optionId: typeof raw.optionId === "string" ? raw.optionId : ""
+        });
+      }
+    }
+  }
+  return Object.freeze({ kind: "structured", fields: Object.freeze(fields) });
+}
+
+export function restorePersistedAssessmentAttempt(
+  question: AssessmentQuestion,
+  value: unknown
+): PersistedAssessmentAttempt | null {
+  if (!isRecord(value) ||
+      value.version !== 1 ||
+      value.questionId !== question.id ||
+      typeof value.submittedAt !== "number" ||
+      !Number.isFinite(value.submittedAt) ||
+      value.submittedAt < 0 ||
+      question.response.kind !== "structured") {
+    return null;
+  }
+  const submission = normalizeStructuredSubmission(value.submission);
+  if (!submission) return null;
+  return Object.freeze({
+    version: 1,
+    questionId: question.id,
+    submittedAt: value.submittedAt,
+    submission,
+    evaluation: evaluateAssessmentResponse(question, submission)
+  });
 }
 
 function persistAttempt(attempt: PersistedAssessmentAttempt): boolean {
@@ -61,11 +115,11 @@ function persistAttempt(attempt: PersistedAssessmentAttempt): boolean {
   }
 }
 
-function latestAttempt(questionId: string): PersistedAssessmentAttempt | null {
+function latestAttempt(question: AssessmentQuestion): PersistedAssessmentAttempt | null {
   const attempts = readAttempts();
   for (let index = attempts.length - 1; index >= 0; index--) {
-    const attempt = attempts[index];
-    if (attempt?.questionId === questionId) return attempt;
+    const attempt = restorePersistedAssessmentAttempt(question, attempts[index]);
+    if (attempt) return attempt;
   }
   return null;
 }
@@ -107,6 +161,7 @@ function savedFieldSubmission(
 ): AssessmentStructuredFieldSubmission | null {
   if (attempt?.submission.kind !== "structured") return null;
   const value = attempt.submission.fields[fieldId];
+  if (value?.kind === "numeric" && !Number.isFinite(value.value)) return null;
   return value ?? null;
 }
 
@@ -164,7 +219,7 @@ export function renderStructuredAssessmentView(
   }
 
   const response: StructuredResponseSpec = question.response;
-  const previous = latestAttempt(question.id);
+  const previous = latestAttempt(question);
   const title = view.querySelector<HTMLElement>("#p-title");
   const statement = view.querySelector<HTMLElement>("#p-statement");
   const diagram = view.querySelector<HTMLElement>("#p-spatial-diagram");

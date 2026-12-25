@@ -16,12 +16,64 @@ function readAttempts() {
             value.version === 1 &&
             typeof value.questionId === "string" &&
             typeof value.submittedAt === "number" &&
-            isRecord(value.submission) &&
-            isRecord(value.evaluation));
+            Number.isFinite(value.submittedAt) &&
+            isRecord(value.submission)).slice(-MAX_STORED_ATTEMPTS);
     }
     catch {
         return [];
     }
+}
+function normalizeStructuredSubmission(value) {
+    if (!isRecord(value) || value.kind !== "structured")
+        return null;
+    const fields = {};
+    if (isRecord(value.fields)) {
+        for (const [fieldId, raw] of Object.entries(value.fields)) {
+            if (!isRecord(raw))
+                continue;
+            if (raw.kind === "numeric") {
+                fields[fieldId] = Object.freeze({
+                    kind: "numeric",
+                    value: typeof raw.value === "number" && Number.isFinite(raw.value) ? raw.value : Number.NaN,
+                    ...(typeof raw.unit === "string" ? { unit: raw.unit } : {})
+                });
+            }
+            else if (raw.kind === "symbolic") {
+                fields[fieldId] = Object.freeze({
+                    kind: "symbolic",
+                    expression: typeof raw.expression === "string" ? raw.expression : ""
+                });
+            }
+            else if (raw.kind === "selection") {
+                fields[fieldId] = Object.freeze({
+                    kind: "selection",
+                    optionId: typeof raw.optionId === "string" ? raw.optionId : ""
+                });
+            }
+        }
+    }
+    return Object.freeze({ kind: "structured", fields: Object.freeze(fields) });
+}
+export function restorePersistedAssessmentAttempt(question, value) {
+    if (!isRecord(value) ||
+        value.version !== 1 ||
+        value.questionId !== question.id ||
+        typeof value.submittedAt !== "number" ||
+        !Number.isFinite(value.submittedAt) ||
+        value.submittedAt < 0 ||
+        question.response.kind !== "structured") {
+        return null;
+    }
+    const submission = normalizeStructuredSubmission(value.submission);
+    if (!submission)
+        return null;
+    return Object.freeze({
+        version: 1,
+        questionId: question.id,
+        submittedAt: value.submittedAt,
+        submission,
+        evaluation: evaluateAssessmentResponse(question, submission)
+    });
 }
 function persistAttempt(attempt) {
     try {
@@ -34,11 +86,11 @@ function persistAttempt(attempt) {
         return false;
     }
 }
-function latestAttempt(questionId) {
+function latestAttempt(question) {
     const attempts = readAttempts();
     for (let index = attempts.length - 1; index >= 0; index--) {
-        const attempt = attempts[index];
-        if (attempt?.questionId === questionId)
+        const attempt = restorePersistedAssessmentAttempt(question, attempts[index]);
+        if (attempt)
             return attempt;
     }
     return null;
@@ -67,6 +119,8 @@ function savedFieldSubmission(attempt, fieldId) {
     if (attempt?.submission.kind !== "structured")
         return null;
     const value = attempt.submission.fields[fieldId];
+    if (value?.kind === "numeric" && !Number.isFinite(value.value))
+        return null;
     return value ?? null;
 }
 function renderEvaluation(target, question, evaluation, saved) {
@@ -109,7 +163,7 @@ export function renderStructuredAssessmentView(view, question) {
         throw new TypeError("The structured assessment view requires a structured multi-step question.");
     }
     const response = question.response;
-    const previous = latestAttempt(question.id);
+    const previous = latestAttempt(question);
     const title = view.querySelector("#p-title");
     const statement = view.querySelector("#p-statement");
     const diagram = view.querySelector("#p-spatial-diagram");

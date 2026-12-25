@@ -140,6 +140,9 @@ function evaluateStructured(spec, submission) {
     if (spec.fields.length === 0) {
         return responseResult("unsupported", null, null, "The structured question has no response fields.");
     }
+    if (typeof submission.fields !== "object" || submission.fields === null || Array.isArray(submission.fields)) {
+        return responseResult("invalid", null, null, "The structured response fields are malformed.");
+    }
     const fieldIds = new Set(spec.fields.map(field => field.id));
     const unknownFields = Object.keys(submission.fields).filter(fieldId => !fieldIds.has(fieldId));
     if (unknownFields.length > 0) {

@@ -121,6 +121,7 @@ A small pilot can establish feasibility and uncover failure modes. It does not e
 - No blending formula, unit-conversion, MCQ, or conceptual evidence merely to simplify scheduling.
 - No universal intervals, coefficients, thresholds, or difficulty rules without comparative validation.
 - Local-first persistence and versioned, idempotent history remain the current product boundary.
+- Persisted assessment evaluations are cached display data, not authority: on restore, recompute the evaluation from the canonical question and normalized saved submission. Reject malformed response containers and never trust a stored score.
 - Keep policy versions and event definitions inspectable so an algorithm change does not silently reinterpret historical evidence.
 
 ## 7. Source references

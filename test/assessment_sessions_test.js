@@ -100,3 +100,114 @@ test("malformed persisted generated banks are discarded before restoration", t =
   assert.equal(values.has(GENERATED_MCQ_SETS_KEY), false);
   assert.equal(values.has(GENERATED_MCQ_SNAPSHOT_KEY), false);
 });
+
+
+test("persisted structured assessment restores recompute cached evaluations", async () => {
+  const { restorePersistedAssessmentAttempt } = await import("../src/ui/structured_assessment_view.js");
+  const question = {
+    id: "structured:persistence:mass",
+    kind: "structured-multi-step",
+    response: {
+      kind: "structured",
+      fields: [{
+        id: "mass",
+        label: "Mass",
+        response: {
+          kind: "numeric",
+          targetQuantityId: "mass",
+          expectedValue: 10,
+          unit: "kg",
+          absoluteTolerance: 0,
+          relativeTolerance: 0
+        }
+      }]
+    }
+  };
+  const restored = restorePersistedAssessmentAttempt(question, {
+    version: 1,
+    questionId: question.id,
+    submittedAt: 1_700_000_000_000,
+    submission: {
+      kind: "structured",
+      fields: { mass: { kind: "numeric", value: 5, unit: "kg" } }
+    },
+    evaluation: { status: "correct", isCorrect: true, score: 1, feedback: "forged cached score" }
+  });
+  assert.ok(restored);
+  assert.equal(restored.evaluation.status, "incorrect");
+  assert.equal(restored.evaluation.isCorrect, false);
+  assert.equal(restored.evaluation.score, 0);
+  assert.notEqual(restored.evaluation.feedback, "forged cached score");
+});
+
+test("persisted structured assessment recovers malformed field containers without throwing", async () => {
+  const { restorePersistedAssessmentAttempt } = await import("../src/ui/structured_assessment_view.js");
+  const { evaluateAssessmentResponse } = await import("../src/core/assessment_validation.js");
+  const question = {
+    id: "structured:persistence:malformed",
+    kind: "structured-multi-step",
+    response: {
+      kind: "structured",
+      fields: [{
+        id: "mass",
+        label: "Mass",
+        response: {
+          kind: "numeric",
+          targetQuantityId: "mass",
+          expectedValue: 10,
+          unit: "kg",
+          absoluteTolerance: 0,
+          relativeTolerance: 0
+        }
+      }]
+    }
+  };
+  const restored = restorePersistedAssessmentAttempt(question, {
+    version: 1,
+    questionId: question.id,
+    submittedAt: 1_700_000_000_000,
+    submission: { kind: "structured", fields: null },
+    evaluation: { status: "correct", isCorrect: true, score: 1, feedback: "forged cached score" }
+  });
+  assert.ok(restored);
+  assert.equal(restored.evaluation.status, "invalid");
+  assert.equal(restored.evaluation.isCorrect, null);
+  assert.equal(restored.evaluation.score, null);
+  assert.doesNotThrow(() => evaluateAssessmentResponse(question, { kind: "structured", fields: null }));
+  assert.equal(evaluateAssessmentResponse(question, { kind: "structured", fields: null }).status, "invalid");
+});
+
+test("persisted structured assessment can recover when cached evaluation is absent", async () => {
+  const { restorePersistedAssessmentAttempt } = await import("../src/ui/structured_assessment_view.js");
+  const question = {
+    id: "structured:persistence:missing-cache",
+    kind: "structured-multi-step",
+    response: {
+      kind: "structured",
+      fields: [{
+        id: "mass",
+        label: "Mass",
+        response: {
+          kind: "numeric",
+          targetQuantityId: "mass",
+          expectedValue: 10,
+          unit: "kg",
+          absoluteTolerance: 0,
+          relativeTolerance: 0
+        }
+      }]
+    }
+  };
+  const restored = restorePersistedAssessmentAttempt(question, {
+    version: 1,
+    questionId: question.id,
+    submittedAt: 1_700_000_000_000,
+    submission: {
+      kind: "structured",
+      fields: { mass: { kind: "numeric", value: 10, unit: "kg" } }
+    }
+  });
+  assert.ok(restored);
+  assert.equal(restored.evaluation.status, "correct");
+  assert.equal(restored.evaluation.score, 1);
+});
