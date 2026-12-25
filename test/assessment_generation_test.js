@@ -12,6 +12,7 @@ import { toGeneratedMcqSets, toAuthoredMcqSets } from "../src/mcq/assessment_ada
 import { buildAuthoredAlgebraQuestions } from "../src/core/assessment_authored_algebra.js";
 import { validateAuthoredAssessmentQuestion } from "../src/core/assessment_authoring.js";
 import { MESL_ALGEBRA_TOPICS } from "../src/curriculum/mesl/algebra.js";
+import { MCQ_MANIFEST, hasMcqSet, loadMcqSet } from "../src/mcq/index.js";
 import { evaluateAssessmentResponse } from "../src/core/assessment_validation.js";
 import { buildSessionItems } from "../src/mcq/engine.js";
 import { discoverProportionalityModels } from "../src/core/proportionality_discovery.js";
@@ -1519,4 +1520,18 @@ test("authored Algebra Q81 compiles into the canonical question and MCQ projecti
   assert.equal(projected[0].isGenerated, false);
   assert.equal(projected[0].questions[0].assessment.origin.kind, "authored");
   assert.equal(projected[0].questions[0].answer, "7");
+});
+
+
+test("authored Algebra questions are registered and load through the existing MCQ manifest", async () => {
+  const setId = "authored_algebra_functions_domains_composition_inverses";
+  assert.equal(hasMcqSet(setId), true);
+  const manifestEntry = MCQ_MANIFEST.find(entry => entry.id === setId);
+  assert.equal(manifestEntry?.count, 1);
+  const loaded = await loadMcqSet(setId);
+  assert.ok(loaded);
+  assert.equal(loaded.count, 1);
+  assert.equal(loaded.questions[0].answer, "7");
+  assert.equal(loaded.questions[0].assessment.origin.kind, "authored");
+  assert.equal(loaded.questions[0].assessment.origin.sourceQuestionId, "81");
 });

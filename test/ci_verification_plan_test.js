@@ -185,3 +185,10 @@ test("authored assessment adapter changes select the canonical integration suite
   assert.ok(selected.includes("test/assessment_generation_test.js"));
   assert.ok(selected.includes("test/assessment_sessions_test.js"));
 });
+
+
+test("registry generator changes select both topic and MCQ registry suites", () => {
+  const selected = selectTestsForChangedPaths(["scripts/gen_registry.js"]);
+  assert.ok(selected.includes("test/mcq_test.js"));
+  assert.ok(selected.includes("test/topic_system_contract_test.js"));
+});

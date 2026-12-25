@@ -222,6 +222,8 @@ export function selectTestsForChangedPaths(changedPaths, { fileExists = () => tr
       add(["test/typescript_migration_inventory_test.js"]);
       if (file === "scripts/agent-workspace/tasks.json") {
         add(["test/typescript_output_allowlist_test.js"]);
+      } else if (file === "scripts/gen_registry.js") {
+        add(["test/mcq_test.js", "test/topic_system_contract_test.js", "test/run_test.js"]);
       } else if (file === "scripts/merged_branch_cleanup.js") {
         add(["test/merged_branch_cleanup_test.js"]);
       } else if (

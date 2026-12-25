@@ -241,6 +241,9 @@ const LOADERS = Object.freeze({
 ${loaderLines}
 });
 
+const AUTHORED_LOADERS = Object.freeze({
+${authoredLoaderLines}
+});
 const CACHE = new Map();
 
 export function hasTopic(id) {
@@ -370,15 +373,41 @@ for (const file of findMcqJsonFiles(MCQ_ROOT).sort()) {
   });
 }
 
+const authoredMcqEntries = [{
+  id: "authored_algebra_functions_domains_composition_inverses",
+  title: "Algebra and Advanced Algebra — Functions, Domains, Composition, and Inverses",
+  subject: "Mathematics",
+  category: "Functions, Domains, Composition, and Inverses",
+  count: 1
+}];
+for (const entry of authoredMcqEntries) {
+  if (seenMcqIds.has(entry.id)) throw new Error(`Duplicate authored MCQ set id "${entry.id}".`);
+  seenMcqIds.add(entry.id);
+}
+
 mcqEntries.sort((a, b) => a.id.localeCompare(b.id));
-
-const mcqManifestLines = mcqEntries
+const allMcqEntries = [...mcqEntries, ...authoredMcqEntries].sort((a, b) => a.id.localeCompare(b.id));
+const mcqManifestLines = allMcqEntries
   .map(e => `  Object.freeze(${JSON.stringify({ id: e.id, title: e.title, subject: e.subject, category: e.category, count: e.count })})`)
-  .join(",\n");
-
+  .join(",\\n");
 const mcqPathLines = mcqEntries
   .map(e => `  ${JSON.stringify(e.id)}: Object.freeze({ relPath: ${JSON.stringify(e.relPath)}, baseDir: ${JSON.stringify(e.baseDir)} })`)
-  .join(",\n");
+  .join(",\\n");
+const authoredLoaderLines = authoredMcqEntries.map(entry => `  ${JSON.stringify(entry.id)}: async () => {
+    const [
+      { buildAuthoredAlgebraQuestions },
+      { toAuthoredMcqSets },
+      { createEngineeringKnowledgeTheory },
+      { MESL_ALGEBRA_TOPICS }
+    ] = await Promise.all([
+      import("../core/assessment_authored_algebra.js"),
+      import("./assessment_adapter.js"),
+      import("../core/engineering_theory.js"),
+      import("../curriculum/mesl/algebra.js")
+    ]);
+    const knowledge = createEngineeringKnowledgeTheory(MESL_ALGEBRA_TOPICS);
+    return toAuthoredMcqSets(buildAuthoredAlgebraQuestions(knowledge)).find(set => set.id === ${JSON.stringify(entry.id)}) ?? null;
+  }`).join(",\\n");
 
 const mcqOutput = `/**
  * src/mcq/index.js
@@ -412,10 +441,15 @@ export function hasMcqSet(id) {
 export async function loadMcqSet(id) {
   if (CACHE.has(id)) return CACHE.get(id);
   const entry = PATHS[id];
+  const authoredLoader = AUTHORED_LOADERS[id];
   const meta = MANIFEST_BY_ID.get(id);
-  if (!entry || !meta) return null;
+  if ((!entry && !authoredLoader) || !meta) return null;
 
   const pending = (async () => {
+    if (authoredLoader) {
+      const authoredSet = await authoredLoader();
+      return authoredSet ? Object.freeze({ ...meta, ...authoredSet }) : null;
+    }
     const fileUrl = new URL(entry.relPath, import.meta.url);
     const data = await readJson(fileUrl, "MCQ set " + id);
     const baseUrl = new URL(entry.baseDir, import.meta.url);
