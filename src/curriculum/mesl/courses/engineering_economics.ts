@@ -14,12 +14,17 @@ const LIBRETEXTS_ROI = Object.freeze({
   url: "https://eng.libretexts.org/Courses/Johnson_County_Community_College/Engineering_Orientation/12%3A_Engineering_Economics/12.06%3A_Return_on_Investment"
 });
 
-function currency(name: string, symbol: string, semanticRole: string, provenance = LIBRETEXTS_BREAK_EVEN) {
+function currency(
+  name: string,
+  symbol: string,
+  semanticRole: string,
+  provenance: Readonly<{ citation: string; url: string }> = LIBRETEXTS_BREAK_EVEN
+) {
   return Object.freeze({
     name,
     symbol,
     dimension: DIMENSIONS.CURRENCY,
-    unit: "PHP",
+    unit: "USD",
     engineeringConceptId: "finance.currency-amount",
     semanticRole,
     provenance
@@ -54,7 +59,8 @@ export const MESL_ENGINEERING_ECONOMICS_TOPICS: readonly KnowledgeTopicInput[] =
       "One product is produced and sold at a constant selling price per unit.",
       "Variable production cost per unit and total fixed cost remain constant over the stated production period.",
       "Break-even volume is the continuous threshold at which total revenue equals total cost; an operational whole-unit target is rounded upward when required.",
-      "Taxes, financing, discounting, capacity limits, and changes in product mix are excluded."
+      "Taxes, financing, discounting, capacity limits, and changes in product mix are excluded.",
+      "Monetary inputs retain the USD unit used by the cited worked example; no currency conversion is implied."
     ],
     varsDb: {
       fixedCost: currency("Total fixed production cost", "F", "fixed-cost"),
@@ -139,7 +145,8 @@ export const MESL_ENGINEERING_ECONOMICS_TOPICS: readonly KnowledgeTopicInput[] =
     assumptions: [
       "Simple return on investment is net gain divided by initial investment cost, expressed as a percentage.",
       "The ratio applies to the stated evaluation period; it is not annualized unless that period is one year.",
-      "This simple ratio is not internal rate of return, minimum acceptable rate of return, net present worth, or discounted cash-flow analysis."
+      "This simple ratio is not internal rate of return, minimum acceptable rate of return, net present worth, or discounted cash-flow analysis.",
+      "Monetary inputs retain the USD unit used by the cited worked example; no currency conversion is implied."
     ],
     varsDb: {
       investmentCost: currency("Initial investment cost", "C_0", "investment-cost", LIBRETEXTS_ROI),

@@ -29,6 +29,8 @@ test("MESL break-even model preserves contribution margin, volume and cost relat
     .filter(item => item.modelId === model.id)
     .every(item => item.expression.status === "parsed" && item.provenance.url));
 
+  const fixedCostQuantity = findQuantity(theory, model.id, "fixedCost");
+  assert.equal(fixedCostQuantity.unit, "USD");
   const sellingPrice = findQuantity(theory, model.id, "sellingPricePerUnit");
   const variableCost = findQuantity(theory, model.id, "variableCostPerUnit");
   const productionVolume = findQuantity(theory, model.id, "productionVolume");
@@ -71,6 +73,7 @@ test("MESL simple ROI model is explicitly distinct from discounted return method
   assert.ok(relation);
   assert.equal(relation.expression.status, "parsed");
   assert.ok(relation.provenance.url);
+  assert.equal(findQuantity(theory, model.id, "investmentCost").unit, "USD");
 
   // LibreTexts §12.6 example: $50,000 net gain on $1,000,000 invested.
   const independentlyCalculatedRoi = (50000 / 1000000) * 100;
