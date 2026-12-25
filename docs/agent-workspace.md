@@ -113,7 +113,7 @@ The committed registry is `scripts/agent-workspace/tasks.json`. The manual workf
 | `ui-quality` | Contrast, accessibility, and browser-interface quality checks | Yes |
 | `typescript-focused` | Strict TypeScript build and generated-output verification for a focused migration slice | No |
 | `derivation-focused` | Focused derivation build plus strict type/parity verification | No |
-| `governance-checks` | Read-only task-graph, branch-lifecycle, rate-budget, event-audit, coalescing, and ready-queue contract checks | No |
+| `registry-focused` | Generate and verify only the canonical topic and MCQ registries | No |\n| `governance-checks` | Read-only task-graph, branch-lifecycle, rate-budget, event-audit, coalescing, and ready-queue contract checks | No |
 
 The profile—not the request—owns the command list, timeout, output paths, evidence paths, and permitted write paths. Keep profiles aligned with actual BSME npm scripts and generated-output mappings. Do not copy Wallet's Firefox/PWA profiles or wallet-specific generated-output paths into this repository.
 
@@ -156,3 +156,12 @@ Example request:
 ```
 
 The physical-domain TypeScript project includes all topic modules under `src/topics/**/*.ts`. Reusable core modules outside that topic tree must be explicitly included in the emitting project and covered by the generated-output contract test before source-derived promotion. The workflow still checks out the exact requested branch head, validates sources against emitting TypeScript projects, runs the trusted compiler profile, requires the changed JavaScript set to equal the combined trusted-and-derived output set exactly, and commits only compiler-produced siblings. Existing profile-only requests remain compatible.
+
+
+## Exact-SHA generated-output patch collection (2026-12-25)
+
+- `typescript-focused` runs the trusted `build:types`, `gen:registry`, and `verify:types` commands against the exact requested source commit. `registry-focused` runs only registry generation and its deterministic `--check` verification.
+- The request schema's fixed `taskId` enum must match the trusted `scripts/agent-workspace/tasks.json` keys exactly. A profile present in one but absent from the other is a contract failure.
+- Task `outputPaths` are a bounded allowlist, not proof that every path exists in every requested branch. Patch collection includes paths that exist in the workspace or remain tracked in the Git index; absent, untracked allowlist entries are skipped. Tracked deletions remain eligible so legitimate removals are preserved.
+- Continue rejecting traversal, symlinks, non-regular targets, ignored files, and over-budget patches. Never add placeholder/sentinel files to a promoted patch merely to satisfy stale pathspecs.
+- A successful workspace artifact is not a repository commit. Verify exact requested/checked-out SHA, request/result/checkpoint correlation, SHA-256 manifest, and the actual changed-path inventory; inspect the patch and promote only the approved generated outputs on the owning feature branch.

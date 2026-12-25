@@ -244,3 +244,12 @@ Operational lessons for future sessions:
 6. Keep the one-issue/one-PR invariant, update the existing canonical checkpoint in place, and distinguish passed, failed, skipped, cancelled, stale, and action-required checks precisely.
 
 This supplements the measured throughput findings above; it does not replace exact-SHA verification, least privilege, or any required security gate.
+
+
+## Exact-SHA TypeScript output generation via Level 1 workspace (2026-12-25)
+
+- Trusted Agent Workspace run [51747218256](https://github.com/Afthen/bsme-reviewer/actions/runs/51747218256) executed `typescript-focused` against exact feature SHA `5dbb48e482ceaac175fb898e8472468b3a5d7e7a`, using controller SHA `c7c60828f8286b91aff628421c12403e79b0a85b`.
+- End-to-end task duration was **30.46 seconds**: TypeScript runtime build **17.05s**, registry generation **0.56s**, and strict type verification **12.71s**. The strict verification suite passed **44 tests, 0 failures**.
+- The artifact's SHA-256 manifest and checkpoint were verified. The patch was **30,694 bytes** and contained exactly three changed paths: `src/core/assessment_authored_algebra.js`, `src/core/assessment_authoring.js`, and `src/mcq/index.js`. Patch SHA-256: `e6fa38b7478fda707512630731e2cc46ee679cb212ea03b791071e948a522fd5`.
+- Two earlier iterations exposed a real collector defect: the trusted output allowlist included four paths absent from the feature tree, and `git add` rejected those untracked missing pathspecs. The defect was fixed and merged in [PR #893](https://github.com/Afthen/bsme-reviewer/pull/893); the feature-branch copy is kept aligned here. Do not use or promote the disposable sentinels from the diagnostic iteration.
+- The three generated files are verified artifacts, **not yet committed**. They remain a required output-promotion and exact-head CI gate for PR #879; do not describe the source fix as fully integrated until that gate passes.
