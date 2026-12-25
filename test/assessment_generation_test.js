@@ -1550,7 +1550,7 @@ test("authored Algebra Q12 loads as a currency-aware percentage-change MCQ set",
   const setId = "authored_algebra_ratios_proportions_and_percentages";
   assert.equal(hasMcqSet(setId), true);
   const manifestEntry = MCQ_MANIFEST.find(entry => entry.id === setId);
-  assert.equal(manifestEntry?.count, 2);
+  assert.equal(manifestEntry?.count, 3);
   const canonicalKnowledge = createEngineeringKnowledgeTheory(MESL_ALGEBRA_TOPICS);
   const canonicalSet = toAuthoredMcqSets(buildAuthoredAlgebraQuestions(canonicalKnowledge))
     .find(set => set.id === setId);
@@ -1560,7 +1560,7 @@ test("authored Algebra Q12 loads as a currency-aware percentage-change MCQ set",
   assert.equal(manifestEntry?.category, canonicalSet.category);
   const loaded = await loadMcqSet(setId);
   assert.ok(loaded);
-  assert.equal(loaded.count, 2);
+  assert.equal(loaded.count, 3);
   const percentageIncrease = loaded.questions.find(question => question.assessment.origin.sourceQuestionId === "12");
   assert.ok(percentageIncrease);
   assert.equal(percentageIncrease.answer, "25%");
@@ -1598,7 +1598,7 @@ test("authored Algebra Q8 loads through the canonical real-number operations set
 test("authored Algebra Q10 uses negative percentage change for a discounted sale price", async () => {
   const loaded = await loadMcqSet("authored_algebra_ratios_proportions_and_percentages");
   assert.ok(loaded);
-  assert.equal(loaded.count, 2);
+  assert.equal(loaded.count, 3);
   const discount = loaded.questions.find(question => question.assessment.origin.sourceQuestionId === "10");
   assert.ok(discount);
   assert.equal(discount.answer, "₱680");
