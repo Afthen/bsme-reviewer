@@ -241,9 +241,6 @@ const LOADERS = Object.freeze({
 ${loaderLines}
 });
 
-const AUTHORED_LOADERS = Object.freeze({
-${authoredLoaderLines}
-});
 const CACHE = new Map();
 
 export function hasTopic(id) {
@@ -422,6 +419,9 @@ const MANIFEST_BY_ID = new Map(MCQ_MANIFEST.map(m => [m.id, m]));
 const PATHS = Object.freeze({
 ${mcqPathLines}
 });
+const AUTHORED_LOADERS = Object.freeze({
+${authoredLoaderLines}
+});
 const CACHE = new Map();
 
 async function readJson(url, label) {
@@ -491,7 +491,7 @@ export async function loadMcqSets(ids = []) {
 
 if (!CHECK_ONLY) fs.mkdirSync(MCQ_ROOT, { recursive: true });
 emitGeneratedOutput(MCQ_OUT_FILE, mcqOutput);
-if (!CHECK_ONLY) console.log(`Generated src/mcq/index.js (${mcqEntries.length} MCQ sets).`);
+if (!CHECK_ONLY) console.log(`Generated src/mcq/index.js (${allMcqEntries.length} MCQ sets).`);
 if (CHECK_ONLY && staleGeneratedFiles.length > 0) {
   console.error(`Stale generated registry output:\n${staleGeneratedFiles.sort().map(file => `- ${file}`).join("\n")}`);
   process.exitCode = 1;
