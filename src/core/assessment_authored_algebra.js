@@ -281,8 +281,131 @@ export function buildAuthoredAlgebraQuestions(knowledge) {
             validationStatus: "verified"
         })
     });
+    const linearEquationModel = knowledge.models.find(item => item.topicId === "mesl-algebra-linear-equation");
+    if (!linearEquationModel)
+        throw new Error("Missing authored-question knowledge model mesl-algebra-linear-equation.");
+    const linearEquationRelation = knowledge.relations.find(item => item.modelId === linearEquationModel.id && item.sourceRelationId === "linear-equation");
+    if (!linearEquationRelation)
+        throw new Error("Missing linear-equation relation for authored Algebra Q57.");
+    const linearQuantityId = (localKey) => {
+        const quantity = knowledge.quantities.find(item => item.modelId === linearEquationModel.id && item.localKey === localKey);
+        if (!quantity)
+            throw new Error(`Missing ${localKey} quantity in linear-equation model.`);
+        return quantity.id;
+    };
+    const coefficientId = linearQuantityId("a");
+    const constantId = linearQuantityId("b");
+    const rightHandSideId = linearQuantityId("c");
+    const unknownId = linearQuantityId("x");
+    const linearSourceProvenance = Object.freeze({
+        modelId: linearEquationModel.id,
+        sourceEntityId: "PR #759 Algebra and Advanced Algebra question bank",
+        sourceField: "src/mcq/mathematics/algebra/set.json#question-57",
+        evidenceKind: "authored",
+        description: "Original supplemental-principles item. The bank lists OpenStax College Algebra 2e and Algebra and Trigonometry 2e as bank-level references; it supplies no question-level page locator.",
+        citation: "OpenStax College Algebra 2e; OpenStax Algebra and Trigonometry 2e (bank-level references)"
+    });
+    const linearProvenance = Object.freeze([linearEquationModel.provenance, linearSourceProvenance]);
+    const linearConstraints = Object.freeze(knowledge.constraints.filter(item => item.modelId === linearEquationModel.id));
+    const linearQuestion = Object.freeze({
+        id: "authored:algebra:57",
+        version: 1,
+        kind: "numerical-mcq",
+        difficulty: "foundational",
+        prompt: Object.freeze({
+            stem: "Solve 5x − 7 = 18.",
+            context: Object.freeze([]),
+            instructions: Object.freeze(["Select the value of x."]),
+            targetQuantityIds: Object.freeze([unknownId])
+        }),
+        premise: Object.freeze({
+            id: "authored:algebra:57:premise",
+            version: 1,
+            facts: Object.freeze([
+                Object.freeze({ id: "linear-equation", role: "context", text: "The equation is 5x − 7 = 18.", provenance: linearProvenance }),
+                Object.freeze({ id: "unknown-coefficient", role: "given", text: "The coefficient of x is a=5.", quantityId: coefficientId, value: 5, provenance: linearProvenance }),
+                Object.freeze({ id: "additive-constant", role: "given", text: "The additive constant is b=−7.", quantityId: constantId, value: -7, provenance: linearProvenance }),
+                Object.freeze({ id: "right-hand-side", role: "given", text: "The right-hand side is c=18.", quantityId: rightHandSideId, value: 18, provenance: linearProvenance })
+            ]),
+            assumptions: Object.freeze(linearEquationModel.assumptions.map(item => item.statement)),
+            constraints: linearConstraints,
+            sourceModelIds: Object.freeze([linearEquationModel.id]),
+            seed: "authored:algebra:57"
+        }),
+        response: Object.freeze({
+            kind: "single-choice",
+            choices: Object.freeze([
+                Object.freeze({ id: "a", text: "5", role: "correct" }),
+                Object.freeze({
+                    id: "b", text: "3.6", role: "distractor",
+                    distractor: Object.freeze({
+                        id: "ignore-additive-constant", text: "3.6",
+                        misconceptionId: "linear-equation-constant-omission",
+                        diagnostic: "Divides the right-hand side by the coefficient without first transposing the additive constant.",
+                        derivation: "18 ÷ 5 = 3.6."
+                    })
+                }),
+                Object.freeze({
+                    id: "c", text: "11/5", role: "distractor",
+                    distractor: Object.freeze({
+                        id: "constant-transposition-sign", text: "11/5",
+                        misconceptionId: "linear-equation-constant-transposition-sign",
+                        diagnostic: "Moves the negative constant to the right-hand side without changing its sign.",
+                        derivation: "(18 − 7) ÷ 5 = 11/5."
+                    })
+                }),
+                Object.freeze({
+                    id: "d", text: "25", role: "distractor",
+                    distractor: Object.freeze({
+                        id: "omit-coefficient-division", text: "25",
+                        misconceptionId: "linear-equation-coefficient-division-omission",
+                        diagnostic: "Adds 7 to both sides but stops before dividing by the coefficient of x.",
+                        derivation: "5x = 18 + 7 = 25."
+                    })
+                })
+            ]),
+            correctChoiceId: "a"
+        }),
+        solution: Object.freeze({
+            steps: Object.freeze([Object.freeze({
+                id: "solve-linear-equation",
+                relationId: linearEquationRelation.id,
+                targetQuantityId: unknownId,
+                inputQuantityIds: Object.freeze([coefficientId, constantId, rightHandSideId]),
+                explanation: "Add 7 to both sides, then divide by 5: x = (18 + 7)/5 = 5.",
+                dependsOn: Object.freeze([])
+            })]),
+            finalQuantityIds: Object.freeze([unknownId]),
+            oracleId: "pr759-algebra-q57-independent-oracle",
+            independentlyValidated: true
+        }),
+        reasoning: Object.freeze({ kind: "relation-chain", relationIds: Object.freeze([linearEquationRelation.id]) }),
+        knowledge: Object.freeze({
+            modelId: linearEquationModel.id,
+            quantityIds: Object.freeze([coefficientId, constantId, rightHandSideId, unknownId]),
+            relationIds: Object.freeze([linearEquationRelation.id]),
+            constraintIds: Object.freeze(linearConstraints.map(item => item.id)),
+            conceptIds: Object.freeze([]),
+            provenance: linearProvenance
+        }),
+        explanation: "Add 7 to both sides, then divide by 5: x = (18 + 7)/5 = 5.",
+        origin: Object.freeze({
+            kind: "authored",
+            sourceId: "pr759-algebra-bank",
+            collectionId: COLLECTION_ID,
+            collectionTitle: "Algebra and Advanced Algebra",
+            subject: linearEquationModel.subject ?? "Mathematics",
+            sectionId: "linear-equations-inequalities-and-absolute-value",
+            sectionTitle: "Linear equations, inequalities, and absolute value",
+            sourceQuestionId: "57",
+            sourcePage: Object.freeze([]),
+            provenance: linearProvenance,
+            validationStatus: "verified"
+        })
+    });
     return Object.freeze([
         compileAuthoredAssessmentQuestion(question),
+        compileAuthoredAssessmentQuestion(linearQuestion),
         compileAuthoredAssessmentQuestion(quadraticQuestion)
     ]);
 }
