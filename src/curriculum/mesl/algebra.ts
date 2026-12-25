@@ -163,7 +163,7 @@ export const MESL_ALGEBRA_TOPICS: readonly KnowledgeTopicInput[] = Object.freeze
         id: "absolute-change",
         name: "Absolute change",
         baseFormula: "c = f - b",
-        kind: "difference",
+        kind: "algebraic-identity",
         solverCapable: true,
         provenance: OPENSTAX_ALGEBRA
       },
