@@ -140,6 +140,51 @@ test("persisted structured assessment restores recompute cached evaluations", as
   assert.notEqual(restored.evaluation.feedback, "forged cached score");
 });
 
+test("persisted structured assessment normalizes field data before recomputing its evaluation", async () => {
+  const { restorePersistedAssessmentAttempt } = await import("../src/ui/structured_assessment_view.js");
+  const { evaluateAssessmentResponse } = await import("../src/core/assessment_validation.js");
+  const question = {
+    id: "structured:persistence:normalized",
+    kind: "structured-multi-step",
+    response: {
+      kind: "structured",
+      fields: [{
+        id: "mass",
+        label: "Mass",
+        response: {
+          kind: "numeric",
+          targetQuantityId: "mass",
+          expectedValue: 10,
+          unit: "kg",
+          absoluteTolerance: 0,
+          relativeTolerance: 0
+        }
+      }]
+    }
+  };
+  const submission = {
+    kind: "structured",
+    fields: {
+      mass: { kind: "numeric", value: 5, unit: "kg" },
+      obsolete: { kind: "unrecognized" }
+    }
+  };
+  assert.equal(evaluateAssessmentResponse(question, submission).status, "invalid");
+  const restored = restorePersistedAssessmentAttempt(question, {
+    version: 1,
+    questionId: question.id,
+    submittedAt: 1_700_000_000_000,
+    submission,
+    evaluation: { status: "correct", isCorrect: true, score: 1, feedback: "forged cached score" }
+  });
+  assert.ok(restored);
+  assert.deepEqual(Object.keys(restored.submission.fields), ["mass"]);
+  assert.equal(restored.evaluation.status, "incorrect");
+  assert.equal(restored.evaluation.isCorrect, false);
+  assert.equal(restored.evaluation.score, 0);
+  assert.notEqual(restored.evaluation.feedback, "forged cached score");
+});
+
 test("persisted structured assessment recovers malformed field containers without throwing", async () => {
   const { restorePersistedAssessmentAttempt } = await import("../src/ui/structured_assessment_view.js");
   const { evaluateAssessmentResponse } = await import("../src/core/assessment_validation.js");
