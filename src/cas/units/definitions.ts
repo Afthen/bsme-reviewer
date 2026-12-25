@@ -63,7 +63,7 @@ const RAW_BASE_UNITS: Record<string, UnitDefinition> = {
   "meter":          { baseScale: 1.0, symbol: "m", prefixes: SI_PREFIX_CODES, dimMap: { L: 1 } },
   "second":         { baseScale: 1.0, symbol: "s", prefixes: SI_PREFIX_CODES, pickerPrefixes: ["m"], dimMap: { T: 1 } },
   "percent":        { baseScale: 0.01, symbol: "%", texRender: { mode: "escaped-text" }, dimMap: { Pct: 1 } },
-  "philippine_peso": { baseScale: 1.0, symbol: "₱", aliases: ["PHP", "peso"], dimMap: { Cur: 1 } },
+  "philippine_peso": { baseScale: 1.0, symbol: "PHP", aliases: ["PHP", "peso"], dimMap: { Cur: 1 } },
   "Kelvin":         { baseScale: 1.0, symbol: "K", prefixes: SI_PREFIX_CODES, dimMap: { Th: 1 } },
   "Celsius":        { baseScale: 1.0, symbol: "°C", prefixes: SI_PREFIX_CODES, texRender: { mode: "raw", powerInsideCancellation: true }, dimMap: { Th: 1 }, offset: 273.15, absCompanion: "Kelvin" },
   "Fahrenheit":     { baseScale: 5/9, symbol: "°F", texRender: { mode: "raw", powerInsideCancellation: true }, dimMap: { Th: 1 }, offset: 459.67, absCompanion: "Rankine" },
