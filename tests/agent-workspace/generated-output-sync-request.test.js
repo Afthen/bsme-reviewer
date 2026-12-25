@@ -365,8 +365,8 @@ test("generated-output promotion uses an automation token so PR checks do not re
   const workflowPath = process.env.TRUSTED_SYNC_WORKFLOW_PATH || path.join(process.cwd(), ".github/workflows/sync-generated-outputs.yml");
   const workflow = fs.readFileSync(workflowPath, "utf8");
   const commitStep = workflow.slice(workflow.indexOf("name: Commit generated outputs to the target branch"), workflow.indexOf("name: Reuse or dispatch exact-head CI"));
-  assert.match(commitStep, /GH_TOKEN: \$\{\{ secrets\\.BSME_AUTOMATION_TOKEN \\}\}/);
-  assert.doesNotMatch(commitStep, /secrets\\.GITHUB_TOKEN/);
+  assert.ok(commitStep.includes("GH_TOKEN: ${{ secrets.BSME_AUTOMATION_TOKEN }}"));
+  assert.ok(!commitStep.includes("secrets.GITHUB_TOKEN"));
   assert.match(commitStep, /repository Actions secret BSME_AUTOMATION_TOKEN/);
   assert.match(workflow, /^  actions: write$/m);
   assert.match(workflow, /types: \[created, edited\]/);
