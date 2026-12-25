@@ -943,6 +943,294 @@ export function buildAuthoredAlgebraQuestions(
     })
   });
 
+  const orderOfOperationsModel = knowledge.models.find(item =>
+    item.topicId === "mesl-algebra-order-of-operations"
+  );
+  if (!orderOfOperationsModel) throw new Error("Missing authored-question knowledge model mesl-algebra-order-of-operations.");
+  const orderRelation = (sourceRelationId: string) => {
+    const found = knowledge.relations.find(item =>
+      item.modelId === orderOfOperationsModel.id && item.sourceRelationId === sourceRelationId
+    );
+    if (!found) throw new Error(`Missing ${sourceRelationId} relation for authored Algebra order-of-operations items.`);
+    return found;
+  };
+  const evaluateParenthesesRelation = orderRelation("evaluate-parentheses");
+  const multiplyGroupedSumRelation = orderRelation("multiply-grouped-sum");
+  const subtractGroupedProductRelation = orderRelation("subtract-grouped-product");
+  const evaluateExponentRelation = orderRelation("evaluate-exponent");
+  const multiplyPowerRelation = orderRelation("multiply-power");
+  const addPowerProductRelation = orderRelation("add-power-product");
+  const orderQuantityId = (localKey: string): string => {
+    const quantity = knowledge.quantities.find(item =>
+      item.modelId === orderOfOperationsModel.id && item.localKey === localKey
+    );
+    if (!quantity) throw new Error(`Missing ${localKey} quantity in order-of-operations model.`);
+    return quantity.id;
+  };
+  const orderConstraints = Object.freeze(
+    knowledge.constraints.filter(item => item.modelId === orderOfOperationsModel.id)
+  );
+  const orderSourceProvenance = (questionId: string): KnowledgeProvenance => Object.freeze({
+    modelId: orderOfOperationsModel.id,
+    sourceEntityId: "PR #759 Algebra and Advanced Algebra question bank",
+    sourceField: `src/mcq/mathematics/algebra/set.json#question-${questionId}`,
+    evidenceKind: "authored",
+    description: "Original supplemental-principles item. The bank lists OpenStax College Algebra 2e and Algebra and Trigonometry 2e as bank-level references; it supplies no question-level page locator.",
+    citation: "OpenStax College Algebra 2e; OpenStax Algebra and Trigonometry 2e (bank-level references)"
+  });
+  const q1Provenance = Object.freeze([orderOfOperationsModel.provenance, orderSourceProvenance("1")]);
+  const q1MinuendId = orderQuantityId("a");
+  const q1MultiplierId = orderQuantityId("b");
+  const q1FirstAddendId = orderQuantityId("c");
+  const q1SecondAddendId = orderQuantityId("d");
+  const q1GroupedSumId = orderQuantityId("g");
+  const q1ProductId = orderQuantityId("p");
+  const q1ResultId = orderQuantityId("y");
+  const orderQuestion1: AuthoredAssessmentQuestion = Object.freeze({
+    id: "authored:algebra:1",
+    version: 1,
+    kind: "multi-step-mcq",
+    difficulty: "foundational",
+    prompt: Object.freeze({
+      stem: "Evaluate 18 − 3(4 + 2).",
+      context: Object.freeze([]),
+      instructions: Object.freeze(["Evaluate the grouped addition before multiplication and subtraction."]),
+      targetQuantityIds: Object.freeze([q1ResultId])
+    }),
+    premise: Object.freeze({
+      id: "authored:algebra:1:premise",
+      version: 1,
+      facts: Object.freeze([
+        Object.freeze({ id: "expression-context", role: "context", text: "The expression is 18 − 3(4 + 2).", provenance: q1Provenance }),
+        Object.freeze({ id: "minuend", role: "given", text: "The minuend is 18.", quantityId: q1MinuendId, value: 18, provenance: q1Provenance }),
+        Object.freeze({ id: "multiplier", role: "given", text: "The grouped sum is multiplied by 3.", quantityId: q1MultiplierId, value: 3, provenance: q1Provenance }),
+        Object.freeze({ id: "first-addend", role: "given", text: "The first grouped addend is 4.", quantityId: q1FirstAddendId, value: 4, provenance: q1Provenance }),
+        Object.freeze({ id: "second-addend", role: "given", text: "The second grouped addend is 2.", quantityId: q1SecondAddendId, value: 2, provenance: q1Provenance })
+      ]),
+      assumptions: Object.freeze(orderOfOperationsModel.assumptions.map(item => item.statement)),
+      constraints: orderConstraints,
+      sourceModelIds: Object.freeze([orderOfOperationsModel.id]),
+      seed: "authored:algebra:1"
+    }),
+    response: Object.freeze({
+      kind: "single-choice",
+      choices: Object.freeze([
+        Object.freeze({ id: "a", text: "0", role: "correct" }),
+        Object.freeze({
+          id: "b", text: "6", role: "distractor",
+          distractor: Object.freeze({
+            id: "omit-second-grouped-addend", text: "6",
+            misconceptionId: "order-operations-incomplete-parentheses",
+            diagnostic: "Omits the second addend inside the parentheses before multiplying.",
+            derivation: "18 − 3 × 4 = 6."
+          })
+        }),
+        Object.freeze({
+          id: "c", text: "18", role: "distractor",
+          distractor: Object.freeze({
+            id: "omit-outer-subtraction", text: "18",
+            misconceptionId: "order-operations-outer-operation-omission",
+            diagnostic: "Calculates the grouped product but omits the final subtraction from 18.",
+            derivation: "3 × (4 + 2) = 18."
+          })
+        }),
+        Object.freeze({
+          id: "d", text: "36", role: "distractor",
+          distractor: Object.freeze({
+            id: "reverse-final-operation", text: "36",
+            misconceptionId: "order-operations-subtraction-addition-reversal",
+            diagnostic: "Adds the grouped product to 18 instead of subtracting it.",
+            derivation: "18 + 3 × (4 + 2) = 36."
+          })
+        })
+      ]),
+      correctChoiceId: "a"
+    }),
+    solution: Object.freeze({
+      steps: Object.freeze([
+        Object.freeze({
+          id: "evaluate-grouped-addition",
+          relationId: evaluateParenthesesRelation.id,
+          targetQuantityId: q1GroupedSumId,
+          inputQuantityIds: Object.freeze([q1FirstAddendId, q1SecondAddendId]),
+          explanation: "Evaluate the parentheses: 4 + 2 = 6.",
+          dependsOn: Object.freeze([])
+        }),
+        Object.freeze({
+          id: "multiply-grouped-result",
+          relationId: multiplyGroupedSumRelation.id,
+          targetQuantityId: q1ProductId,
+          inputQuantityIds: Object.freeze([q1MultiplierId, q1GroupedSumId]),
+          explanation: "Multiply the grouped result: 3 × 6 = 18.",
+          dependsOn: Object.freeze(["evaluate-grouped-addition"])
+        }),
+        Object.freeze({
+          id: "subtract-grouped-product",
+          relationId: subtractGroupedProductRelation.id,
+          targetQuantityId: q1ResultId,
+          inputQuantityIds: Object.freeze([q1MinuendId, q1ProductId]),
+          explanation: "Subtract the product: 18 − 18 = 0.",
+          dependsOn: Object.freeze(["multiply-grouped-result"])
+        })
+      ]),
+      finalQuantityIds: Object.freeze([q1ResultId]),
+      oracleId: "pr759-algebra-q1-independent-oracle",
+      independentlyValidated: true
+    }),
+    reasoning: Object.freeze({
+      kind: "relation-chain",
+      relationIds: Object.freeze([evaluateParenthesesRelation.id, multiplyGroupedSumRelation.id, subtractGroupedProductRelation.id])
+    }),
+    knowledge: Object.freeze({
+      modelId: orderOfOperationsModel.id,
+      quantityIds: Object.freeze([q1MinuendId, q1MultiplierId, q1FirstAddendId, q1SecondAddendId, q1GroupedSumId, q1ProductId, q1ResultId]),
+      relationIds: Object.freeze([evaluateParenthesesRelation.id, multiplyGroupedSumRelation.id, subtractGroupedProductRelation.id]),
+      constraintIds: Object.freeze(orderConstraints.map(item => item.id)),
+      conceptIds: Object.freeze([]),
+      provenance: q1Provenance
+    }),
+    explanation: "Parentheses first: 4 + 2 = 6. Then 3 × 6 = 18, and 18 − 18 = 0.",
+    origin: Object.freeze({
+      kind: "authored",
+      sourceId: "pr759-algebra-bank",
+      collectionId: COLLECTION_ID,
+      collectionTitle: "Algebra and Advanced Algebra",
+      subject: orderOfOperationsModel.subject ?? "Mathematics",
+      sectionId: "real-numbers-and-operations",
+      sectionTitle: "Real numbers and operations",
+      sourceQuestionId: "1",
+      sourcePage: Object.freeze([]),
+      provenance: q1Provenance,
+      validationStatus: "verified"
+    })
+  });
+  const q2Provenance = Object.freeze([orderOfOperationsModel.provenance, orderSourceProvenance("2")]);
+  const q2BaseId = orderQuantityId("x");
+  const q2ExponentId = orderQuantityId("n");
+  const q2PowerId = orderQuantityId("e");
+  const q2MultiplierId = orderQuantityId("m");
+  const q2ProductId = orderQuantityId("t");
+  const q2AddendId = orderQuantityId("k");
+  const q2ResultId = orderQuantityId("z");
+  const orderQuestion2: AuthoredAssessmentQuestion = Object.freeze({
+    id: "authored:algebra:2",
+    version: 1,
+    kind: "multi-step-mcq",
+    difficulty: "foundational",
+    prompt: Object.freeze({
+      stem: "Evaluate 7 + 2³ × 3.",
+      context: Object.freeze([]),
+      instructions: Object.freeze(["Evaluate the exponent before multiplication, then add 7."]),
+      targetQuantityIds: Object.freeze([q2ResultId])
+    }),
+    premise: Object.freeze({
+      id: "authored:algebra:2:premise",
+      version: 1,
+      facts: Object.freeze([
+        Object.freeze({ id: "expression-context", role: "context", text: "The expression is 7 + 2³ × 3.", provenance: q2Provenance }),
+        Object.freeze({ id: "power-base", role: "given", text: "The power base is 2.", quantityId: q2BaseId, value: 2, provenance: q2Provenance }),
+        Object.freeze({ id: "power-exponent", role: "given", text: "The exponent is 3.", quantityId: q2ExponentId, value: 3, provenance: q2Provenance }),
+        Object.freeze({ id: "power-multiplier", role: "given", text: "The power is multiplied by 3.", quantityId: q2MultiplierId, value: 3, provenance: q2Provenance }),
+        Object.freeze({ id: "leading-addend", role: "given", text: "The leading addend is 7.", quantityId: q2AddendId, value: 7, provenance: q2Provenance })
+      ]),
+      assumptions: Object.freeze(orderOfOperationsModel.assumptions.map(item => item.statement)),
+      constraints: orderConstraints,
+      sourceModelIds: Object.freeze([orderOfOperationsModel.id]),
+      seed: "authored:algebra:2"
+    }),
+    response: Object.freeze({
+      kind: "single-choice",
+      choices: Object.freeze([
+        Object.freeze({ id: "a", text: "31", role: "correct" }),
+        Object.freeze({
+          id: "b", text: "24", role: "distractor",
+          distractor: Object.freeze({
+            id: "omit-leading-addend", text: "24",
+            misconceptionId: "order-operations-leading-addend-omission",
+            diagnostic: "Evaluates the power and multiplication correctly but omits the leading addend.",
+            derivation: "2³ × 3 = 24."
+          })
+        }),
+        Object.freeze({
+          id: "c", text: "45", role: "distractor",
+          distractor: Object.freeze({
+            id: "addition-before-multiplication", text: "45",
+            misconceptionId: "order-operations-addition-before-multiplication",
+            diagnostic: "Adds 7 and 8 before multiplying by 3.",
+            derivation: "(7 + 2³) × 3 = 45."
+          })
+        }),
+        Object.freeze({
+          id: "d", text: "15", role: "distractor",
+          distractor: Object.freeze({
+            id: "stop-before-multiplication", text: "15",
+            misconceptionId: "order-operations-multiplication-omission",
+            diagnostic: "Adds 7 and 8 but stops before multiplying the power by 3.",
+            derivation: "7 + 2³ = 15."
+          })
+        })
+      ]),
+      correctChoiceId: "a"
+    }),
+    solution: Object.freeze({
+      steps: Object.freeze([
+        Object.freeze({
+          id: "evaluate-power",
+          relationId: evaluateExponentRelation.id,
+          targetQuantityId: q2PowerId,
+          inputQuantityIds: Object.freeze([q2BaseId, q2ExponentId]),
+          explanation: "Evaluate the exponent: 2³ = 8.",
+          dependsOn: Object.freeze([])
+        }),
+        Object.freeze({
+          id: "multiply-power-by-three",
+          relationId: multiplyPowerRelation.id,
+          targetQuantityId: q2ProductId,
+          inputQuantityIds: Object.freeze([q2MultiplierId, q2PowerId]),
+          explanation: "Multiply: 8 × 3 = 24.",
+          dependsOn: Object.freeze(["evaluate-power"])
+        }),
+        Object.freeze({
+          id: "add-leading-term",
+          relationId: addPowerProductRelation.id,
+          targetQuantityId: q2ResultId,
+          inputQuantityIds: Object.freeze([q2AddendId, q2ProductId]),
+          explanation: "Add the leading term: 7 + 24 = 31.",
+          dependsOn: Object.freeze(["multiply-power-by-three"])
+        })
+      ]),
+      finalQuantityIds: Object.freeze([q2ResultId]),
+      oracleId: "pr759-algebra-q2-independent-oracle",
+      independentlyValidated: true
+    }),
+    reasoning: Object.freeze({
+      kind: "relation-chain",
+      relationIds: Object.freeze([evaluateExponentRelation.id, multiplyPowerRelation.id, addPowerProductRelation.id])
+    }),
+    knowledge: Object.freeze({
+      modelId: orderOfOperationsModel.id,
+      quantityIds: Object.freeze([q2BaseId, q2ExponentId, q2PowerId, q2MultiplierId, q2ProductId, q2AddendId, q2ResultId]),
+      relationIds: Object.freeze([evaluateExponentRelation.id, multiplyPowerRelation.id, addPowerProductRelation.id]),
+      constraintIds: Object.freeze(orderConstraints.map(item => item.id)),
+      conceptIds: Object.freeze([]),
+      provenance: q2Provenance
+    }),
+    explanation: "Evaluate the exponent first (2³ = 8), multiply (8 × 3 = 24), then add 7 to get 31.",
+    origin: Object.freeze({
+      kind: "authored",
+      sourceId: "pr759-algebra-bank",
+      collectionId: COLLECTION_ID,
+      collectionTitle: "Algebra and Advanced Algebra",
+      subject: orderOfOperationsModel.subject ?? "Mathematics",
+      sectionId: "real-numbers-and-operations",
+      sectionTitle: "Real numbers and operations",
+      sourceQuestionId: "2",
+      sourcePage: Object.freeze([]),
+      provenance: q2Provenance,
+      validationStatus: "verified"
+    })
+  });
+
   return Object.freeze([
     compileAuthoredAssessmentQuestion(question),
     compileAuthoredAssessmentQuestion(linearQuestion),
@@ -950,6 +1238,8 @@ export function buildAuthoredAlgebraQuestions(
     compileAuthoredAssessmentQuestion(percentageQuestion),
     compileAuthoredAssessmentQuestion(discountQuestion),
     compileAuthoredAssessmentQuestion(ratioQuestion),
-    compileAuthoredAssessmentQuestion(mixtureQuestion)
+    compileAuthoredAssessmentQuestion(mixtureQuestion),
+    compileAuthoredAssessmentQuestion(orderQuestion1),
+    compileAuthoredAssessmentQuestion(orderQuestion2)
   ]);
 }
