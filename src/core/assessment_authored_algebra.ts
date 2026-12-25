@@ -581,10 +581,137 @@ export function buildAuthoredAlgebraQuestions(
     })
   });
 
+  const discountSourceProvenance: KnowledgeProvenance = Object.freeze({
+    modelId: percentageChangeModel.id,
+    sourceEntityId: "PR #759 Algebra and Advanced Algebra question bank",
+    sourceField: "src/mcq/mathematics/algebra/set.json#question-10",
+    evidenceKind: "authored",
+    description: "Original supplemental-principles item. The bank lists OpenStax College Algebra 2e and Algebra and Trigonometry 2e as bank-level references; it supplies no question-level page locator.",
+    citation: "OpenStax College Algebra 2e; OpenStax Algebra and Trigonometry 2e (bank-level references)"
+  });
+  const discountProvenance = Object.freeze([percentageChangeModel.provenance, discountSourceProvenance]);
+  const discountQuestion: AuthoredAssessmentQuestion = Object.freeze({
+    id: "authored:algebra:10",
+    version: 1,
+    kind: "multi-step-mcq",
+    difficulty: "foundational",
+    prompt: Object.freeze({
+      stem: "A PHP 800 component is discounted by 15%. What is its sale price?",
+      context: Object.freeze([]),
+      instructions: Object.freeze(["Treat the discount as a negative percentage change, then calculate the final price."]),
+      targetQuantityIds: Object.freeze([finalValueId])
+    }),
+    premise: Object.freeze({
+      id: "authored:algebra:10:premise",
+      version: 1,
+      facts: Object.freeze([
+        Object.freeze({ id: "discount-context", role: "context", text: "A component has an original price of PHP 800 and receives a 15% discount.", provenance: discountProvenance }),
+        Object.freeze({ id: "base-price", role: "given", text: "The original price is PHP 800.", quantityId: baseValueId, value: 800, provenance: discountProvenance }),
+        Object.freeze({ id: "percentage-discount", role: "given", text: "A 15% discount is a percentage change of −15%.", quantityId: percentageChangeId, value: -15, provenance: discountProvenance })
+      ]),
+      assumptions: Object.freeze(percentageChangeModel.assumptions.map(item => item.statement)),
+      constraints: percentageConstraints,
+      sourceModelIds: Object.freeze([percentageChangeModel.id]),
+      seed: "authored:algebra:10"
+    }),
+    response: Object.freeze({
+      kind: "single-choice",
+      choices: Object.freeze([
+        Object.freeze({
+          id: "a", text: "PHP 720", role: "distractor",
+          distractor: Object.freeze({
+            id: "use-ten-percent-discount", text: "PHP 720",
+            misconceptionId: "percentage-discount-rate-under-applied",
+            diagnostic: "Applies a 10% reduction rather than the stated 15% discount.",
+            derivation: "800 − 0.10 × 800 = PHP 720."
+          })
+        }),
+        Object.freeze({
+          id: "b", text: "PHP 785", role: "distractor",
+          distractor: Object.freeze({
+            id: "subtract-percent-as-currency", text: "PHP 785",
+            misconceptionId: "percentage-discount-percent-as-amount",
+            diagnostic: "Subtracts the percentage numeral as a currency amount instead of calculating 15% of the base price.",
+            derivation: "800 − 15 = PHP 785."
+          })
+        }),
+        Object.freeze({
+          id: "c", text: "PHP 920", role: "distractor",
+          distractor: Object.freeze({
+            id: "apply-discount-as-increase", text: "PHP 920",
+            misconceptionId: "percentage-discount-direction-reversal",
+            diagnostic: "Applies the 15% rate as an increase rather than a discount.",
+            derivation: "800 + 0.15 × 800 = PHP 920."
+          })
+        }),
+        Object.freeze({ id: "d", text: "PHP 680", role: "correct" })
+      ]),
+      correctChoiceId: "d"
+    }),
+    solution: Object.freeze({
+      steps: Object.freeze([
+        Object.freeze({
+          id: "convert-discount-rate",
+          relationId: percentageChangeRelation.id,
+          targetQuantityId: relativeChangeId,
+          inputQuantityIds: Object.freeze([percentageChangeId]),
+          explanation: "A 15% discount is −15/100 = −0.15 as a relative change.",
+          dependsOn: Object.freeze([])
+        }),
+        Object.freeze({
+          id: "calculate-discount-amount",
+          relationId: relativeChangeRelation.id,
+          targetQuantityId: absoluteChangeId,
+          inputQuantityIds: Object.freeze([relativeChangeId, baseValueId]),
+          explanation: "The price change is −0.15 × PHP 800 = −PHP 120.",
+          dependsOn: Object.freeze(["convert-discount-rate"])
+        }),
+        Object.freeze({
+          id: "calculate-sale-price",
+          relationId: absoluteChangeRelation.id,
+          targetQuantityId: finalValueId,
+          inputQuantityIds: Object.freeze([baseValueId, absoluteChangeId]),
+          explanation: "The sale price is PHP 800 + (−PHP 120) = PHP 680.",
+          dependsOn: Object.freeze(["calculate-discount-amount"])
+        })
+      ]),
+      finalQuantityIds: Object.freeze([finalValueId]),
+      oracleId: "pr759-algebra-q10-independent-oracle",
+      independentlyValidated: true
+    }),
+    reasoning: Object.freeze({
+      kind: "relation-chain",
+      relationIds: Object.freeze([percentageChangeRelation.id, relativeChangeRelation.id, absoluteChangeRelation.id])
+    }),
+    knowledge: Object.freeze({
+      modelId: percentageChangeModel.id,
+      quantityIds: Object.freeze([baseValueId, finalValueId, absoluteChangeId, relativeChangeId, percentageChangeId]),
+      relationIds: Object.freeze([percentageChangeRelation.id, relativeChangeRelation.id, absoluteChangeRelation.id]),
+      constraintIds: Object.freeze(percentageConstraints.map(item => item.id)),
+      conceptIds: Object.freeze([]),
+      provenance: discountProvenance
+    }),
+    explanation: "The discount is 0.15 × PHP 800 = PHP 120. Subtracting it gives a sale price of PHP 680.",
+    origin: Object.freeze({
+      kind: "authored",
+      sourceId: "pr759-algebra-bank",
+      collectionId: COLLECTION_ID,
+      collectionTitle: "Algebra and Advanced Algebra",
+      subject: percentageChangeModel.subject ?? "Mathematics",
+      sectionId: "ratios-proportions-and-percentages",
+      sectionTitle: "Ratios, proportions, and percentages",
+      sourceQuestionId: "10",
+      sourcePage: Object.freeze([]),
+      provenance: discountProvenance,
+      validationStatus: "verified"
+    })
+  });
+
   return Object.freeze([
     compileAuthoredAssessmentQuestion(question),
     compileAuthoredAssessmentQuestion(linearQuestion),
     compileAuthoredAssessmentQuestion(quadraticQuestion),
-    compileAuthoredAssessmentQuestion(percentageQuestion)
+    compileAuthoredAssessmentQuestion(percentageQuestion),
+    compileAuthoredAssessmentQuestion(discountQuestion)
   ]);
 }
