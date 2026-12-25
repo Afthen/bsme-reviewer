@@ -260,7 +260,10 @@ export function selectTestsForChangedPaths(changedPaths, { fileExists = () => tr
         add(["test/derivation_matrix_test.js", "test/run_hygiene_test.js"]);
       } else if (file === "test/validator.js") {
         add(["test/topic_system_contract_test.js", "test/run_test.js", "test/physical_constraints_test.js"]);
-      } else if (file === "test/fixtures/migration_inputs/algebra_pr759_source.json") {
+      } else if (
+        file === "test/fixtures/migration_inputs/algebra_pr759_source.json" ||
+        file === "test/fixtures/migration_inputs/powerplant_pr835_source.json"
+      ) {
         add(["test/algebra_migration_fixture_test.js"]);
       } else if (file.startsWith("test/fixtures/")) {
         add(["test/powerplant_design_topics_test.js"]);

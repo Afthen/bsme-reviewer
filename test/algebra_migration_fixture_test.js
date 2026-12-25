@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { buildAuthoredAlgebraQuestions } from "../src/core/assessment_authored_algebra.js";
 import { createEngineeringKnowledgeTheory } from "../src/core/engineering_theory.js";
 import { MESL_ALGEBRA_TOPICS } from "../src/curriculum/mesl/algebra.js";
+import { MCQ_MANIFEST } from "../src/mcq/index.js";
 
 const source = JSON.parse(readFileSync(
   new URL("./fixtures/migration_inputs/algebra_pr759_source.json", import.meta.url),
@@ -11,6 +12,11 @@ const source = JSON.parse(readFileSync(
 ));
 const catalog = JSON.parse(readFileSync(
   new URL("../src/curriculum/catalog.json", import.meta.url),
+  "utf8"
+));
+
+const powerPlantSource = JSON.parse(readFileSync(
+  new URL("./fixtures/migration_inputs/powerplant_pr835_source.json", import.meta.url),
   "utf8"
 ));
 
@@ -94,3 +100,40 @@ function questionsAnswer(questionId) {
   if (!question) throw new Error(`Missing source Algebra question ${questionId}`);
   return question.answer;
 }
+
+test("PR #835 Power Plant banks remain preserved migration inputs without restoring legacy runtime banks", () => {
+  assert.equal(powerPlantSource.sourcePullRequest, 835);
+  assert.equal(powerPlantSource.migrationStatus, "preserved-test-fixture-not-runtime-bank");
+  assert.equal(powerPlantSource.banks.length, 4);
+  assert.equal(powerPlantSource.banks.reduce((sum, bank) => sum + bank.questions.length, 0), 32);
+
+  const runtimeIds = new Set(MCQ_MANIFEST.map(entry => entry.id));
+  const curriculumIds = new Set(catalog.contentCrosswalk.multipleChoiceBanks.map(entry => entry.contentId));
+  const expected = new Set([
+    "mcq_mele_industrial_plant_01",
+    "mcq_mele_piping_insulation_01",
+    "mcq_mele_project_feasibility_01",
+    "mcq_mele_variable_loads_01"
+  ]);
+  assert.deepEqual(new Set(powerPlantSource.banks.map(bank => bank.id)), expected);
+
+  for (const bank of powerPlantSource.banks) {
+    assert.equal(bank.subject, "MELE — Power Plant Engineering");
+    assert.equal(bank.questions.length, 8);
+    assert.equal(bank.source.kind, "original_authoring");
+    assert.ok(bank.source.references.length > 0);
+    assert.match(bank.source.notes, /newly authored assessment items/i);
+    assert.ok(!runtimeIds.has(bank.id), `${bank.id} must not return as a parallel legacy MCQ bank`);
+    assert.ok(!curriculumIds.has(bank.id), `${bank.id} must not be counted as migrated runtime coverage`);
+
+    for (const question of bank.questions) {
+      assert.ok(Number.isSafeInteger(question.id) && question.id > 0);
+      assert.ok(typeof question.q === "string" && question.q.trim());
+      assert.equal(question.options.length, 4);
+      assert.equal(new Set(question.options).size, 4);
+      assert.equal(question.options.filter(option => option === question.answer).length, 1);
+      assert.ok(typeof question.explanation === "string" && question.explanation.trim());
+      assert.equal(question.provenance, "original_authoring");
+    }
+  }
+});
