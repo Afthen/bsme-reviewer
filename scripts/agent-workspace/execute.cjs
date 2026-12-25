@@ -215,7 +215,19 @@ function collectPatch(workspace, outputDir, requestedPaths, outputPaths = [], fi
       }
     }
   }
-  const pathspecs = allowedPaths.map(filePath => ":(literal)" + filePath);
+  const trackedPaths = new Set(
+    execFileSync("git", ["ls-files", "-z"], {
+      cwd: workspace,
+      encoding: "utf8",
+      maxBuffer: 8 * 1024 * 1024
+    }).split("\0").filter(Boolean)
+  );
+  const pathspecs = allowedPaths
+    .filter(filePath => {
+      const target = path.resolve(root, ...filePath.split("/"));
+      return lstatIfPresent(target) !== null || trackedPaths.has(filePath);
+    })
+    .map(filePath => ":(literal)" + filePath);
   if (pathspecs.length) {
     execFileSync("git", ["add", "-A", "--", ...pathspecs], {
       cwd: workspace, stdio: ["ignore", "pipe", "pipe"]

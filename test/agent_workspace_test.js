@@ -275,6 +275,37 @@ test("workspace file budget counts actual changed paths, not the full output all
   ], 1), /exceeds the declared file budget/);
 });
 
+test("workspace patch collector ignores absent untracked allowlist paths but preserves tracked deletions", () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "bsme-workspace-missing-output-"));
+  const output = path.join(root, "output");
+  fs.mkdirSync(output);
+  const changedPath = "src/generated/changed.js";
+  const deletedPath = "src/generated/deleted.js";
+  const absentPath = "src/generated/absent.js";
+  try {
+    execFileSync("git", ["init"], { cwd: root, stdio: "ignore" });
+    execFileSync("git", ["config", "user.name", "Workspace Test"], { cwd: root });
+    execFileSync("git", ["config", "user.email", "workspace@example.invalid"], { cwd: root });
+    fs.mkdirSync(path.join(root, "src/generated"), { recursive: true });
+    fs.writeFileSync(path.join(root, changedPath), "export const value = 0;\\n");
+    fs.writeFileSync(path.join(root, deletedPath), "export const removed = true;\\n");
+    execFileSync("git", ["add", "-A"], { cwd: root });
+    execFileSync("git", ["commit", "-m", "base"], { cwd: root, stdio: "ignore" });
+
+    fs.writeFileSync(path.join(root, changedPath), "export const value = 1;\\n");
+    fs.rmSync(path.join(root, deletedPath));
+    const result = executor.collectPatch(root, output, [], [changedPath, deletedPath, absentPath], 2);
+
+    assert.deepEqual(result.changedPaths, [deletedPath, changedPath].sort());
+    const patch = fs.readFileSync(path.join(output, "workspace.patch"), "utf8");
+    assert.match(patch, /changed\\.js/);
+    assert.match(patch, /deleted\\.js/);
+    assert.doesNotMatch(patch, /absent\\.js/);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test("workspace write-set collection includes exact generated files but ignores directory scopes", () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "bsme-workspace-write-set-"));
   try {
