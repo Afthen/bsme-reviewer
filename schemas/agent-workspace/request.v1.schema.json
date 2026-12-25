@@ -20,6 +20,7 @@
         "derivation-focused",
         "full-verification",
         "governance-checks",
+        "registry-focused",
         "repository-checks",
         "typescript-focused",
         "ui-quality"
