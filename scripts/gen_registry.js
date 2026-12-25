@@ -375,7 +375,7 @@ const authoredMcqEntries = [{
   title: "Algebra and Advanced Algebra — Functions, Domains, Composition, and Inverses",
   subject: "Mathematical Foundations",
   category: "Functions, Domains, Composition, and Inverses",
-  count: 1
+  count: 2
 }];
 for (const entry of authoredMcqEntries) {
   if (seenMcqIds.has(entry.id)) throw new Error(`Duplicate authored MCQ set id "${entry.id}".`);

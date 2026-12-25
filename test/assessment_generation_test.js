@@ -1497,7 +1497,7 @@ test("numeric structured grading covers unit conversion and inclusive tolerance 
 test("authored Algebra Q81 compiles into the canonical question and MCQ projection", () => {
   const knowledge = createEngineeringKnowledgeTheory(MESL_ALGEBRA_TOPICS);
   const questions = buildAuthoredAlgebraQuestions(knowledge);
-  assert.equal(questions.length, 1);
+  assert.equal(questions.length, 2);
   const question = questions[0];
   const validation = validateAuthoredAssessmentQuestion(question);
   assert.equal(validation.valid, true, validation.issues.join("; "));
@@ -1527,7 +1527,7 @@ test("authored Algebra questions are registered and load through the existing MC
   const setId = "authored_algebra_functions_domains_composition_inverses";
   assert.equal(hasMcqSet(setId), true);
   const manifestEntry = MCQ_MANIFEST.find(entry => entry.id === setId);
-  assert.equal(manifestEntry?.count, 1);
+  assert.equal(manifestEntry?.count, 2);
   const canonicalKnowledge = createEngineeringKnowledgeTheory(MESL_ALGEBRA_TOPICS);
   const canonicalSet = toAuthoredMcqSets(buildAuthoredAlgebraQuestions(canonicalKnowledge))[0];
   assert.ok(canonicalSet);
@@ -1537,8 +1537,10 @@ test("authored Algebra questions are registered and load through the existing MC
   assert.equal(manifestEntry?.count, canonicalSet.count);
   const loaded = await loadMcqSet(setId);
   assert.ok(loaded);
-  assert.equal(loaded.count, 1);
+  assert.equal(loaded.count, 2);
   assert.equal(loaded.questions[0].answer, "7");
   assert.equal(loaded.questions[0].assessment.origin.kind, "authored");
   assert.equal(loaded.questions[0].assessment.origin.sourceQuestionId, "81");
+  assert.equal(loaded.questions[1].assessment.origin.sourceQuestionId, "73");
+  assert.equal(loaded.questions[1].assessment.kind, "multi-step-mcq");
 });

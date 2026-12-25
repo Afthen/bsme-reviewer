@@ -74,8 +74,12 @@ test("PR #759 Algebra source corpus and independent answer oracles remain preser
 
 test("the canonical Algebra Q81 retains its source oracle and supplemental curriculum scope", () => {
   const knowledge = createEngineeringKnowledgeTheory(MESL_ALGEBRA_TOPICS);
-  const [question] = buildAuthoredAlgebraQuestions(knowledge);
+  const authoredQuestions = buildAuthoredAlgebraQuestions(knowledge);
+  assert.equal(authoredQuestions.length, 2);
+  const question = authoredQuestions.find(item => item.origin.sourceQuestionId === "81");
+  const quadratic = authoredQuestions.find(item => item.origin.sourceQuestionId === "73");
   assert.ok(question);
+  assert.ok(quadratic);
   assert.equal(question.origin.sourceQuestionId, "81");
   assert.equal(question.origin.sourceId, "pr759-algebra-bank");
   assert.equal(question.solution.oracleId, "pr759-algebra-q81-independent-oracle");
@@ -93,6 +97,20 @@ test("the canonical Algebra Q81 retains its source oracle and supplemental curri
   assert.equal(crosswalk.classification, "supplemental-foundation-bank");
   assert.deepEqual(crosswalk.prcGroupIds, [],
     "supplemental Algebra foundations must not be represented as direct PRC examination coverage");
+
+  assert.equal(quadratic.kind, "multi-step-mcq");
+  assert.equal(quadratic.solution.oracleId, "pr759-algebra-q73-independent-oracle");
+  assert.equal(quadratic.solution.independentlyValidated, true);
+  assert.equal(quadratic.solution.steps.length, 3);
+  assert.deepEqual(quadratic.solution.finalQuantityIds, quadratic.prompt.targetQuantityIds);
+  assert.equal(quadratic.origin.sectionId, "quadratic-equations-and-functions");
+  const quadraticCorrect = quadratic.response.choices.find(choice => choice.role === "correct");
+  assert.equal(quadraticCorrect?.text, questionsAnswer(73));
+  assert.deepEqual(quadratic.solution.steps.map(step => step.dependsOn), [
+    [], ["calculate-discriminant"], ["calculate-discriminant"]
+  ]);
+  assert.ok(quadratic.origin.provenance.some(item =>
+    item.sourceField === "src/mcq/mathematics/algebra/set.json#question-73"));
 });
 
 function questionsAnswer(questionId) {
