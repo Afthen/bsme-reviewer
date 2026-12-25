@@ -54,6 +54,11 @@ async function scan(page, label) {
       label,
       title: document.title,
       theme: document.documentElement.dataset.theme || null,
+      themeTokens: {
+        successEmphasis: getComputedStyle(document.documentElement).getPropertyValue('--success-emphasis').trim(),
+        buttonPrimaryBackground: getComputedStyle(document.documentElement).getPropertyValue('--button-primary-bg').trim(),
+        buttonPrimaryText: getComputedStyle(document.documentElement).getPropertyValue('--button-primary-text').trim()
+      },
       url: location.pathname,
       violations: axeResult.violations.map(item => ({
         id: item.id,
@@ -82,7 +87,7 @@ async function scan(page, label) {
       // cascade, not token-only declarations. Transparent backgrounds and
       // focus-only states still require separate manual/interactive review.
       renderedStyleSamples: [...document.querySelectorAll(
-        "button,a[href],input,select,textarea,[role='button'],[role='checkbox'],[role='treeitem'],[role='tab'],svg,[data-octicon],.badge,.study-launcher-item"
+        "button,a[href],input,select,textarea,[role='button'],[role='checkbox'],[role='treeitem'],[role='tab'],svg,[data-octicon],.badge,.study-launcher-item,.mcq-progress-label"
       )].filter(element => {
         const style = getComputedStyle(element);
         const rect = element.getBoundingClientRect();
@@ -104,6 +109,7 @@ async function scan(page, label) {
           outlineWidth: style.outlineWidth,
           boxShadow: style.boxShadow,
           opacity: style.opacity,
+          disabled: Boolean(element.disabled),
           fontSize: style.fontSize,
           fontWeight: style.fontWeight
         };
@@ -159,6 +165,10 @@ for (const viewport of viewports) {
     if (scenario.id === "mcq") {
       console.log(JSON.stringify({
         scenario: report.label,
+        themeTokens: report.themeTokens,
+        renderedTargets: report.renderedStyleSamples.filter(item =>
+          item.id === "mcq-toolbar-progress" || item.className?.includes("btn-generate-next")
+        ),
         accessibilityFindings: report.violations.map(item => ({
           id: item.id,
           impact: item.impact,
