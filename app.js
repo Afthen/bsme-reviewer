@@ -802,10 +802,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
   });
   updateStudyActivitySelector();
-  if (assessmentSessionController.hasSavedMcqSession()) {
-    activateWorkspacePanel("mcq", "view-mcq");
-    void refreshMcqMode();
-  }
   initTopicMasteryTree(getCurriculumTreeOptions({
     initialExpandedNodeIds: ["subject:Machine Design", "subject:PIPE-CNS"]
   }));
@@ -856,6 +852,10 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   applyAppMode();
+  if (assessmentSessionController.hasSavedMcqSession()) {
+    activateWorkspacePanel("mcq", "view-mcq");
+    void refreshMcqMode();
+  }
   markAppPerformance("app-ready");
   document.dispatchEvent(new Event("bsme:app-ready"));
 });
