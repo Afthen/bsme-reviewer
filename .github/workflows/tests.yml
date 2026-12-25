@@ -227,6 +227,8 @@ jobs:
           MATRIX_SHARD_INDEX: "15"
           MATRIX_SHARD_TOTAL: "16"
         run: npm run test:targeted
+      - name: Verify generated-output sync workflow contract
+        run: node --test tests/agent-workspace/generated-output-sync-request.test.js
       - name: No relevant tests
         if: steps.targets.outputs.files == ''
         run: echo "No code or test files changed; targeted test run is not required."
