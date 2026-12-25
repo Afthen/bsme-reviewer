@@ -483,7 +483,7 @@ export function buildAuthoredAlgebraQuestions(
       version: 1,
       facts: Object.freeze([
         Object.freeze({ id: "price-increase-context", role: "context", text: "The original price is PHP 800 and the final price is PHP 1,000.", provenance: percentageProvenance }),
-        Object.freeze({ id: "base-price", role: "given", text: "The original price is PHP 800.", quantityId: baseValueId, value: 800, provenance: percentageProvenance }),
+        Object.freeze({ id: "base-price", role: "given", text: "The original price is ₱800.", quantityId: baseValueId, value: 800, provenance: percentageProvenance }),
         Object.freeze({ id: "final-price", role: "given", text: "The final price is PHP 1,000.", quantityId: finalValueId, value: 1000, provenance: percentageProvenance })
       ]),
       assumptions: Object.freeze(percentageChangeModel.assumptions.map(item => item.statement)),
@@ -596,7 +596,7 @@ export function buildAuthoredAlgebraQuestions(
     kind: "multi-step-mcq",
     difficulty: "foundational",
     prompt: Object.freeze({
-      stem: "A PHP 800 component is discounted by 15%. What is its sale price?",
+      stem: "A ₱800 component is discounted by 15%. What is its sale price?",
       context: Object.freeze([]),
       instructions: Object.freeze(["Treat the discount as a negative percentage change, then calculate the final price."]),
       targetQuantityIds: Object.freeze([finalValueId])
@@ -618,33 +618,33 @@ export function buildAuthoredAlgebraQuestions(
       kind: "single-choice",
       choices: Object.freeze([
         Object.freeze({
-          id: "a", text: "PHP 720", role: "distractor",
+          id: "a", text: "₱720", role: "distractor",
           distractor: Object.freeze({
-            id: "use-ten-percent-discount", text: "PHP 720",
+            id: "use-ten-percent-discount", text: "₱720",
             misconceptionId: "percentage-discount-rate-under-applied",
             diagnostic: "Applies a 10% reduction rather than the stated 15% discount.",
             derivation: "800 − 0.10 × 800 = PHP 720."
           })
         }),
         Object.freeze({
-          id: "b", text: "PHP 785", role: "distractor",
+          id: "b", text: "₱785", role: "distractor",
           distractor: Object.freeze({
-            id: "subtract-percent-as-currency", text: "PHP 785",
+            id: "subtract-percent-as-currency", text: "₱785",
             misconceptionId: "percentage-discount-percent-as-amount",
             diagnostic: "Subtracts the percentage numeral as a currency amount instead of calculating 15% of the base price.",
             derivation: "800 − 15 = PHP 785."
           })
         }),
         Object.freeze({
-          id: "c", text: "PHP 920", role: "distractor",
+          id: "c", text: "₱920", role: "distractor",
           distractor: Object.freeze({
-            id: "apply-discount-as-increase", text: "PHP 920",
+            id: "apply-discount-as-increase", text: "₱920",
             misconceptionId: "percentage-discount-direction-reversal",
             diagnostic: "Applies the 15% rate as an increase rather than a discount.",
             derivation: "800 + 0.15 × 800 = PHP 920."
           })
         }),
-        Object.freeze({ id: "d", text: "PHP 680", role: "correct" })
+        Object.freeze({ id: "d", text: "₱680", role: "correct" })
       ]),
       correctChoiceId: "d"
     }),
