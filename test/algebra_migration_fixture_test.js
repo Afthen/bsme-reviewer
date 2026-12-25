@@ -130,7 +130,7 @@ test("the canonical Algebra Q81 retains its source oracle and supplemental curri
   assert.equal(ratioCrosswalk.primaryCourseId, "advanced-mathematics-me");
   assert.equal(ratioCrosswalk.classification, "supplemental-foundation-bank");
   assert.deepEqual(ratioCrosswalk.prcGroupIds, []);
-  assert.equal(MCQ_MANIFEST.find(entry => entry.id === ratioCrosswalk.contentId)?.count, 1);
+  assert.equal(MCQ_MANIFEST.find(entry => entry.id === ratioCrosswalk.contentId)?.count, 3);
 
   const percentageCrosswalk = catalog.contentCrosswalk.multipleChoiceBanks.find(entry =>
     entry.contentId === "authored_algebra_ratios_proportions_and_percentages");

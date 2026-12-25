@@ -1540,9 +1540,12 @@ test("authored Algebra Q81 compiles into the canonical question and MCQ projecti
   assert.ok(percentageSet.questions.some(question => question.assessment.origin.sourceQuestionId === "12" && question.answer === "25%"));
   assert.ok(percentageSet.questions.some(question => question.assessment.origin.sourceQuestionId === "10" && question.answer === "₱680"));
   assert.ok(percentageSet.questions.some(question => question.assessment.origin.sourceQuestionId === "9" && question.answer === "20 L"));
-  assert.equal(realNumbersSet.count, 1);
-  assert.equal(realNumbersSet.questions[0].assessment.origin.sourceQuestionId, "8");
-  assert.equal(realNumbersSet.questions[0].answer, "2/3");
+  assert.equal(realNumbersSet.count, 3);
+  const fractionDivision = realNumbersSet.questions.find(question =>
+    question.assessment.origin.sourceQuestionId === "8"
+  );
+  assert.ok(fractionDivision);
+  assert.equal(fractionDivision.answer, "2/3");
 });
 
 
