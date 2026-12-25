@@ -2,6 +2,112 @@ import { compileAuthoredAssessmentQuestion } from "./assessment_authoring.js";
 const TOPIC_ID = "mesl-algebra-linear-function";
 const COLLECTION_ID = "algebra";
 const SECTION_ID = "functions-domains-composition-inverses";
+export function buildAuthoredAlgebraCandidateQuestions(knowledge) {
+    const additionModel = knowledge.models.find(item => item.topicId === "mesl-algebra-addition");
+    if (!additionModel)
+        throw new Error("Missing authored-question knowledge model mesl-algebra-addition.");
+    const distributiveRelation = knowledge.relations.find(item => item.modelId === additionModel.id && item.sourceRelationId === "distributive-property");
+    if (!distributiveRelation)
+        throw new Error("Missing distributive-property relation for authored Algebra Q3.");
+    const additionQuantityId = (localKey) => {
+        const quantity = knowledge.quantities.find(item => item.modelId === additionModel.id && item.localKey === localKey);
+        if (!quantity)
+            throw new Error(`Missing ${localKey} quantity in additive model.`);
+        return quantity.id;
+    };
+    const q3AId = additionQuantityId("a");
+    const q3BId = additionQuantityId("b");
+    const q3CId = additionQuantityId("c");
+    const q3Provenance = Object.freeze({
+        modelId: additionModel.id,
+        sourceEntityId: "PR #759 Algebra and Advanced Algebra question bank",
+        sourceField: "src/mcq/mathematics/algebra/set.json#question-3",
+        evidenceKind: "authored",
+        description: "Original supplemental-principles distributive-property item. The bank lists OpenStax College Algebra 2e and Algebra and Trigonometry 2e as bank-level references; it supplies no question-level page locator.",
+        citation: "OpenStax College Algebra 2e; OpenStax Algebra and Trigonometry 2e (bank-level references)"
+    });
+    const q3ProvenanceChain = Object.freeze([additionModel.provenance, q3Provenance]);
+    const distributiveQuestion = Object.freeze({
+        id: "authored:algebra:3",
+        version: 1,
+        kind: "conceptual-mcq",
+        difficulty: "foundational",
+        prompt: Object.freeze({
+            stem: "Which property is illustrated by 5(3 + 8) = 5·3 + 5·8?",
+            context: Object.freeze([]),
+            instructions: Object.freeze(["Identify the algebraic property represented by the equality."]),
+            targetQuantityIds: Object.freeze([])
+        }),
+        premise: Object.freeze({
+            id: "authored:algebra:3:premise",
+            version: 1,
+            facts: Object.freeze([
+                Object.freeze({ id: "multiplier", role: "given", text: "The common multiplier is 5.", quantityId: q3AId, value: 5, provenance: q3ProvenanceChain }),
+                Object.freeze({ id: "first-addend", role: "given", text: "The first addend is 3.", quantityId: q3BId, value: 3, provenance: q3ProvenanceChain }),
+                Object.freeze({ id: "second-addend", role: "given", text: "The second addend is 8.", quantityId: q3CId, value: 8, provenance: q3ProvenanceChain })
+            ]),
+            assumptions: Object.freeze(additionModel.assumptions.map(item => item.statement)),
+            constraints: Object.freeze(knowledge.constraints.filter(item => item.modelId === additionModel.id)),
+            sourceModelIds: Object.freeze([additionModel.id]),
+            seed: "authored:algebra:3"
+        }),
+        response: Object.freeze({
+            kind: "single-choice",
+            choices: Object.freeze([
+                Object.freeze({ id: "a", text: "Commutative property", role: "distractor", distractor: Object.freeze({
+                        id: "commutative-for-distribution", text: "Commutative property",
+                        misconceptionId: "algebra-distributive-vs-commutative",
+                        diagnostic: "Confuses distributing a multiplier across a sum with changing the order of operands.",
+                        derivation: "The commutative property would rewrite 5(3 + 8) as (3 + 8)5."
+                    }) }),
+                Object.freeze({ id: "b", text: "Multiplicative identity", role: "distractor", distractor: Object.freeze({
+                        id: "identity-for-distribution", text: "Multiplicative identity",
+                        misconceptionId: "algebra-distributive-vs-identity",
+                        diagnostic: "Confuses distribution with multiplication by one.",
+                        derivation: "The multiplicative identity is 1·x = x."
+                    }) }),
+                Object.freeze({ id: "c", text: "Distributive property", role: "correct" }),
+                Object.freeze({ id: "d", text: "Associative property", role: "distractor", distractor: Object.freeze({
+                        id: "associative-for-distribution", text: "Associative property",
+                        misconceptionId: "algebra-distributive-vs-associative",
+                        diagnostic: "Confuses distributing multiplication over addition with regrouping operands under one operation.",
+                        derivation: "The associative property changes grouping, not the operation across a sum."
+                    }) })
+            ]),
+            correctChoiceId: "c"
+        }),
+        solution: Object.freeze({ steps: Object.freeze([]), finalQuantityIds: Object.freeze([]), oracleId: null, independentlyValidated: false }),
+        reasoning: Object.freeze({
+            kind: "conceptual",
+            conceptIds: Object.freeze([]),
+            evidenceRelationIds: Object.freeze([distributiveRelation.id]),
+            misconceptionModelIds: Object.freeze([])
+        }),
+        knowledge: Object.freeze({
+            modelId: additionModel.id,
+            quantityIds: Object.freeze([q3AId, q3BId, q3CId]),
+            relationIds: Object.freeze([distributiveRelation.id]),
+            constraintIds: Object.freeze(knowledge.constraints.filter(item => item.modelId === additionModel.id).map(item => item.id)),
+            conceptIds: Object.freeze([]),
+            provenance: q3ProvenanceChain
+        }),
+        explanation: "Multiplication is distributed over each term inside the sum.",
+        origin: Object.freeze({
+            kind: "authored",
+            sourceId: "pr759-algebra-bank",
+            collectionId: COLLECTION_ID,
+            collectionTitle: "Algebra and Advanced Algebra",
+            subject: additionModel.subject ?? "Mathematics",
+            sectionId: "real-numbers-and-operations",
+            sectionTitle: "Real numbers and operations",
+            sourceQuestionId: "3",
+            sourcePage: Object.freeze([]),
+            provenance: q3ProvenanceChain,
+            validationStatus: "candidate"
+        })
+    });
+    return Object.freeze([distributiveQuestion]);
+}
 export function buildAuthoredAlgebraQuestions(knowledge) {
     const model = knowledge.models.find(item => item.topicId === TOPIC_ID);
     if (!model)
@@ -909,109 +1015,6 @@ export function buildAuthoredAlgebraQuestions(knowledge) {
             validationStatus: "verified"
         })
     });
-    const additionModel = knowledge.models.find(item => item.topicId === "mesl-algebra-addition");
-    if (!additionModel)
-        throw new Error("Missing authored-question knowledge model mesl-algebra-addition.");
-    const distributiveRelation = knowledge.relations.find(item => item.modelId === additionModel.id && item.sourceRelationId === "distributive-property");
-    if (!distributiveRelation)
-        throw new Error("Missing distributive-property relation for authored Algebra Q3.");
-    const additionQuantityId = (localKey) => {
-        const quantity = knowledge.quantities.find(item => item.modelId === additionModel.id && item.localKey === localKey);
-        if (!quantity)
-            throw new Error(`Missing ${localKey} quantity in additive model.`);
-        return quantity.id;
-    };
-    const q3AId = additionQuantityId("a");
-    const q3BId = additionQuantityId("b");
-    const q3CId = additionQuantityId("c");
-    const q3Provenance = Object.freeze({
-        modelId: additionModel.id,
-        sourceEntityId: "PR #759 Algebra and Advanced Algebra question bank",
-        sourceField: "src/mcq/mathematics/algebra/set.json#question-3",
-        evidenceKind: "authored",
-        description: "Original supplemental-principles distributive-property item. The bank lists OpenStax College Algebra 2e and Algebra and Trigonometry 2e as bank-level references; it supplies no question-level page locator.",
-        citation: "OpenStax College Algebra 2e; OpenStax Algebra and Trigonometry 2e (bank-level references)"
-    });
-    const q3ProvenanceChain = Object.freeze([additionModel.provenance, q3Provenance]);
-    const distributiveQuestion = Object.freeze({
-        id: "authored:algebra:3",
-        version: 1,
-        kind: "conceptual-mcq",
-        difficulty: "foundational",
-        prompt: Object.freeze({
-            stem: "Which property is illustrated by 5(3 + 8) = 5·3 + 5·8?",
-            context: Object.freeze([]),
-            instructions: Object.freeze(["Identify the algebraic property represented by the equality."]),
-            targetQuantityIds: Object.freeze([])
-        }),
-        premise: Object.freeze({
-            id: "authored:algebra:3:premise",
-            version: 1,
-            facts: Object.freeze([
-                Object.freeze({ id: "multiplier", role: "given", text: "The common multiplier is 5.", quantityId: q3AId, value: 5, provenance: q3ProvenanceChain }),
-                Object.freeze({ id: "first-addend", role: "given", text: "The first addend is 3.", quantityId: q3BId, value: 3, provenance: q3ProvenanceChain }),
-                Object.freeze({ id: "second-addend", role: "given", text: "The second addend is 8.", quantityId: q3CId, value: 8, provenance: q3ProvenanceChain })
-            ]),
-            assumptions: Object.freeze(additionModel.assumptions.map(item => item.statement)),
-            constraints: Object.freeze(knowledge.constraints.filter(item => item.modelId === additionModel.id)),
-            sourceModelIds: Object.freeze([additionModel.id]),
-            seed: "authored:algebra:3"
-        }),
-        response: Object.freeze({
-            kind: "single-choice",
-            choices: Object.freeze([
-                Object.freeze({ id: "a", text: "Commutative property", role: "distractor", distractor: Object.freeze({
-                        id: "commutative-for-distribution", text: "Commutative property",
-                        misconceptionId: "algebra-distributive-vs-commutative",
-                        diagnostic: "Confuses distributing a multiplier across a sum with changing the order of operands.",
-                        derivation: "The commutative property would rewrite 5(3 + 8) as (3 + 8)5."
-                    }) }),
-                Object.freeze({ id: "b", text: "Multiplicative identity", role: "distractor", distractor: Object.freeze({
-                        id: "identity-for-distribution", text: "Multiplicative identity",
-                        misconceptionId: "algebra-distributive-vs-identity",
-                        diagnostic: "Confuses distribution with multiplication by one.",
-                        derivation: "The multiplicative identity is 1·x = x."
-                    }) }),
-                Object.freeze({ id: "c", text: "Distributive property", role: "correct" }),
-                Object.freeze({ id: "d", text: "Associative property", role: "distractor", distractor: Object.freeze({
-                        id: "associative-for-distribution", text: "Associative property",
-                        misconceptionId: "algebra-distributive-vs-associative",
-                        diagnostic: "Confuses distributing multiplication over addition with regrouping operands under one operation.",
-                        derivation: "The associative property changes grouping, not the operation across a sum."
-                    }) })
-            ]),
-            correctChoiceId: "c"
-        }),
-        solution: Object.freeze({ steps: Object.freeze([]), finalQuantityIds: Object.freeze([]), oracleId: null, independentlyValidated: false }),
-        reasoning: Object.freeze({
-            kind: "conceptual",
-            conceptIds: Object.freeze([]),
-            evidenceRelationIds: Object.freeze([distributiveRelation.id]),
-            misconceptionModelIds: Object.freeze([])
-        }),
-        knowledge: Object.freeze({
-            modelId: additionModel.id,
-            quantityIds: Object.freeze([q3AId, q3BId, q3CId]),
-            relationIds: Object.freeze([distributiveRelation.id]),
-            constraintIds: Object.freeze(knowledge.constraints.filter(item => item.modelId === additionModel.id).map(item => item.id)),
-            conceptIds: Object.freeze([]),
-            provenance: q3ProvenanceChain
-        }),
-        explanation: "Multiplication is distributed over each term inside the sum.",
-        origin: Object.freeze({
-            kind: "authored",
-            sourceId: "pr759-algebra-bank",
-            collectionId: COLLECTION_ID,
-            collectionTitle: "Algebra and Advanced Algebra",
-            subject: additionModel.subject ?? "Mathematics",
-            sectionId: "real-numbers-and-operations",
-            sectionTitle: "Real numbers and operations",
-            sourceQuestionId: "3",
-            sourcePage: Object.freeze([]),
-            provenance: q3ProvenanceChain,
-            validationStatus: "candidate"
-        })
-    });
     const orderOfOperationsModel = knowledge.models.find(item => item.topicId === "mesl-algebra-order-of-operations");
     if (!orderOfOperationsModel)
         throw new Error("Missing authored-question knowledge model mesl-algebra-order-of-operations.");
@@ -1445,7 +1448,6 @@ export function buildAuthoredAlgebraQuestions(knowledge) {
         compileAuthoredAssessmentQuestion(mixtureQuestion),
         compileAuthoredAssessmentQuestion(orderQuestion1),
         compileAuthoredAssessmentQuestion(orderQuestion2),
-        compileAuthoredAssessmentQuestion(distributiveQuestion),
         compileAuthoredAssessmentQuestion(scientificQuestion17),
         compileAuthoredAssessmentQuestion(scientificQuestion19)
     ]);
