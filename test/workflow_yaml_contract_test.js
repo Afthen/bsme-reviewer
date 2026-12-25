@@ -112,18 +112,34 @@ test("only generated-output promotion receives Actions write permission", () => 
   }
 });
 
-test("agent workspace dispatch is owner-only, read-only, and exact-SHA", () => {
+test("agent workspace dispatch uses the owning canonical-status comment, remains owner-only and read-only", () => {
   const document = workflow("agent-workspace.yml");
   const job = document.jobs.execute;
   assert.deepEqual(document.permissions, { contents: "read", issues: "read" });
   assert.deepEqual(job.permissions, { contents: "read", issues: "read" });
+  assert.deepEqual(document.on.issue_comment.types, ["created", "edited"]);
+  assert.equal(document.on.issues, undefined);
   assert.ok(job.if.includes("github.actor == github.repository_owner"));
+  assert.ok(job.if.includes("github.event.issue.state == 'open'"));
+  assert.ok(job.if.includes("github.event.issue.pull_request == null"));
   assert.ok(job.if.includes("github.event.issue.user.login == github.repository_owner"));
-  assert.ok(job.if.includes("startsWith(github.event.issue.title, '[AGENT WORKSPACE]')"));
-  assert.ok(job.if.includes("contains(github.event.issue.body, '<!-- agent-workspace:dispatch:v1 -->')"));
+  assert.ok(job.if.includes("github.event.comment.user.login == github.repository_owner"));
+  assert.ok(job.if.includes("startsWith(github.event.comment.body, '<!-- authored-by:assistant | canonical-status -->')"));
+  assert.ok(job.if.includes("contains(github.event.comment.body, '<!-- agent-workspace:dispatch:v1 -->')"));
+  assert.ok(!job.if.includes("[AGENT WORKSPACE]"));
   assert.equal(hasKey(document, "GITHUB_TOKEN"), false);
 
   const steps = stepsFor(document, "execute");
+  const dispatchKey = steps.find(step => step.id === "dispatch_key");
+  assert.ok(dispatchKey.run.includes("dispatchCommentPayload"));
+  assert.ok(dispatchKey.run.includes("shouldExecuteCommentEdit"));
+  assert.equal(dispatchKey.env.COMMENT_BODY, "${{ github.event.comment.body }}");
+  assert.equal(dispatchKey.env.PREVIOUS_COMMENT_BODY, "${{ github.event.changes.body.from }}");
+  const request = steps.find(step => step.id === "request");
+  assert.equal(request.env.COMMENT_BODY, "${{ github.event.comment.body }}");
+  assert.equal(request.env.COMMENT_USER, "${{ github.event.comment.user.login }}");
+  assert.equal(request.env.ISSUE_IS_PULL_REQUEST, "${{ github.event.issue.pull_request && 'true' || 'false' }}");
+
   const controlCheckout = steps.find(step => step.id === "control_checkout");
   const targetCheckout = steps.find(step => step.id === "target_checkout");
   assert.equal(controlCheckout.with.ref, "${{ github.sha }}");
