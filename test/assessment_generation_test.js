@@ -1497,7 +1497,7 @@ test("numeric structured grading covers unit conversion and inclusive tolerance 
 test("authored Algebra Q81 compiles into the canonical question and MCQ projection", () => {
   const knowledge = createEngineeringKnowledgeTheory(MESL_ALGEBRA_TOPICS);
   const questions = buildAuthoredAlgebraQuestions(knowledge);
-  assert.equal(questions.length, 7);
+  assert.equal(questions.length, 9);
   const question = questions[0];
   const validation = validateAuthoredAssessmentQuestion(question);
   assert.equal(validation.valid, true, validation.issues.join("; "));
@@ -1586,13 +1586,14 @@ test("authored Algebra Q8 loads through the canonical real-number operations set
   const setId = "authored_algebra_real_numbers_and_operations";
   assert.equal(hasMcqSet(setId), true);
   const manifestEntry = MCQ_MANIFEST.find(entry => entry.id === setId);
-  assert.equal(manifestEntry?.count, 1);
+  assert.equal(manifestEntry?.count, 3);
   const loaded = await loadMcqSet(setId);
   assert.ok(loaded);
-  assert.equal(loaded.count, 1);
-  assert.equal(loaded.questions[0].answer, "2/3");
-  assert.equal(loaded.questions[0].assessment.origin.sourceQuestionId, "8");
-  assert.equal(loaded.questions[0].assessment.solution.oracleId, "pr759-algebra-q8-independent-oracle");
+  assert.equal(loaded.count, 3);
+  const fractionDivision = loaded.questions.find(question => question.assessment.origin.sourceQuestionId === "8");
+  assert.ok(fractionDivision);
+  assert.equal(fractionDivision.answer, "2/3");
+  assert.equal(fractionDivision.assessment.solution.oracleId, "pr759-algebra-q8-independent-oracle");
 });
 
 test("authored Algebra Q10 uses negative percentage change for a discounted sale price", async () => {

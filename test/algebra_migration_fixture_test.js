@@ -75,13 +75,15 @@ test("PR #759 Algebra source corpus and independent answer oracles remain preser
 test("the canonical Algebra Q81 retains its source oracle and supplemental curriculum scope", () => {
   const knowledge = createEngineeringKnowledgeTheory(MESL_ALGEBRA_TOPICS);
   const authoredQuestions = buildAuthoredAlgebraQuestions(knowledge);
-  assert.equal(authoredQuestions.length, 7);
+  assert.equal(authoredQuestions.length, 9);
   const question = authoredQuestions.find(item => item.origin.sourceQuestionId === "81");
   const linear = authoredQuestions.find(item => item.origin.sourceQuestionId === "57");
   const quadratic = authoredQuestions.find(item => item.origin.sourceQuestionId === "73");
   const percentage = authoredQuestions.find(item => item.origin.sourceQuestionId === "12");
   const discount = authoredQuestions.find(item => item.origin.sourceQuestionId === "10");
   const ratio = authoredQuestions.find(item => item.origin.sourceQuestionId === "8");
+  const orderOperationsOne = authoredQuestions.find(item => item.origin.sourceQuestionId === "1");
+  const orderOperationsTwo = authoredQuestions.find(item => item.origin.sourceQuestionId === "2");
   const mixture = authoredQuestions.find(item => item.origin.sourceQuestionId === "9");
   assert.ok(question);
   assert.ok(linear);
@@ -90,6 +92,12 @@ test("the canonical Algebra Q81 retains its source oracle and supplemental curri
   assert.ok(discount);
   assert.ok(ratio);
   assert.ok(mixture);
+  assert.ok(orderOperationsOne);
+  assert.ok(orderOperationsTwo);
+  assert.equal(orderOperationsOne.solution.oracleId, "pr759-algebra-q1-independent-oracle");
+  assert.equal(orderOperationsTwo.solution.oracleId, "pr759-algebra-q2-independent-oracle");
+  assert.equal(orderOperationsOne.solution.steps.length, 3);
+  assert.equal(orderOperationsTwo.solution.steps.length, 3);
   assert.equal(question.origin.sourceQuestionId, "81");
   assert.equal(question.origin.sourceId, "pr759-algebra-bank");
   assert.equal(question.solution.oracleId, "pr759-algebra-q81-independent-oracle");
