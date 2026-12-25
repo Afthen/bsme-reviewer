@@ -192,7 +192,8 @@ test("authored Algebra source and curriculum changes select migration-preservati
     "src/core/assessment_authored_algebra.ts",
     "src/curriculum/mesl/algebra.ts",
     "src/curriculum/catalog.json",
-    "test/fixtures/migration_inputs/algebra_pr759_source.json"
+    "test/fixtures/migration_inputs/algebra_pr759_source.json",
+    "test/fixtures/migration_inputs/powerplant_pr835_source.json"
   ];
   for (const changedPath of changedPaths) {
     const selected = selectTestsForChangedPaths([changedPath]);
