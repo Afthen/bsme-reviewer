@@ -33,6 +33,8 @@ The application uses native browser ES modules. It is a local browser applicatio
 | [Agent Workspace](docs/agent-workspace.md) | Exact-SHA ephemeral execution, registered task profiles, bounded requests, checkpoints, artifacts, and Level 0 fallback. |
 | [Agent Events](docs/agent-events.md) | Source-native event identity, versioned metadata, commit correlation, and audit boundaries. |
 | [Agent Responsibility Matrix](docs/agentic-responsibility-matrix.md) | Agent/system responsibility boundaries, enforcement paths, and verified adoption status. |
+| [Repository Audit (2026-12-25)](docs/repository-audit-2026-12-25.md) | Durable audit findings, unresolved risks, historical work to re-intake, and continuation priorities. |
+| [Per-chat Agent Initiation](docs/agent-chat-initiation.md) | Reusable session bootstrap that points agents to canonical policy, audit evidence, and the #875/#879 workstream. |
 | [Architecture](docs/architecture.md) | Unified engineering knowledge and question generation, runtime discovery, assessment modes, TypeScript compilation, and persistence boundaries. |
 | [Engineering Knowledge Discovery](docs/engineering-knowledge-discovery.md) | Canonical engineering evidence, runtime discovery, multi-resolution DAG projections, cross-subject premise composition, unified question models, and coverage evidence. |
 | [Local Data and Privacy](docs/local-data-and-privacy.md) | Browser storage inventory, portable mastery export/import scope, retention, deletion, and external asset privacy boundary. |
