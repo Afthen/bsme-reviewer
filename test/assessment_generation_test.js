@@ -1497,7 +1497,7 @@ test("numeric structured grading covers unit conversion and inclusive tolerance 
 test("authored Algebra Q81 compiles into the canonical question and MCQ projection", () => {
   const knowledge = createEngineeringKnowledgeTheory(MESL_ALGEBRA_TOPICS);
   const questions = buildAuthoredAlgebraQuestions(knowledge);
-  assert.equal(questions.length, 5);
+  assert.equal(questions.length, 6);
   const question = questions[0];
   const validation = validateAuthoredAssessmentQuestion(question);
   assert.equal(validation.valid, true, validation.issues.join("; "));
@@ -1515,15 +1515,17 @@ test("authored Algebra Q81 compiles into the canonical question and MCQ projecti
     ["2 × 4 = 8.", "2 × (4 − 1) = 6.", "2 × 4 + 1 = 9."]
   );
   const projected = toAuthoredMcqSets(questions);
-  assert.equal(projected.length, 4);
+  assert.equal(projected.length, 5);
   const functionsSet = projected.find(set => set.id === "authored_algebra_functions_domains_composition_inverses");
   const linearSet = projected.find(set => set.id === "authored_algebra_linear_equations_inequalities_and_absolute_value");
   const quadraticSet = projected.find(set => set.id === "authored_algebra_quadratic_equations_and_functions");
   const percentageSet = projected.find(set => set.id === "authored_algebra_ratios_proportions_and_percentages");
+  const realNumbersSet = projected.find(set => set.id === "authored_algebra_real_numbers_and_operations");
   assert.ok(functionsSet);
   assert.ok(linearSet);
   assert.ok(quadraticSet);
   assert.ok(percentageSet);
+  assert.ok(realNumbersSet);
   assert.equal(functionsSet.isGenerated, false);
   assert.equal(functionsSet.count, 1);
   assert.equal(functionsSet.questions[0].assessment.origin.kind, "authored");
@@ -1537,6 +1539,9 @@ test("authored Algebra Q81 compiles into the canonical question and MCQ projecti
   assert.equal(percentageSet.count, 2);
   assert.ok(percentageSet.questions.some(question => question.assessment.origin.sourceQuestionId === "12" && question.answer === "25%"));
   assert.ok(percentageSet.questions.some(question => question.assessment.origin.sourceQuestionId === "10" && question.answer === "₱680"));
+  assert.equal(realNumbersSet.count, 1);
+  assert.equal(realNumbersSet.questions[0].assessment.origin.sourceQuestionId, "8");
+  assert.equal(realNumbersSet.questions[0].answer, "2/3");
 });
 
 
@@ -1563,6 +1568,19 @@ test("authored Algebra Q12 loads as a currency-aware percentage-change MCQ set",
     percentageIncrease.assessment.knowledge.modelId,
     canonicalSet.questions.find(question => question.assessment.origin.sourceQuestionId === "12").assessment.knowledge.modelId
   );
+});
+
+test("authored Algebra Q8 loads through the canonical real-number operations set", async () => {
+  const setId = "authored_algebra_real_numbers_and_operations";
+  assert.equal(hasMcqSet(setId), true);
+  const manifestEntry = MCQ_MANIFEST.find(entry => entry.id === setId);
+  assert.equal(manifestEntry?.count, 1);
+  const loaded = await loadMcqSet(setId);
+  assert.ok(loaded);
+  assert.equal(loaded.count, 1);
+  assert.equal(loaded.questions[0].answer, "2/3");
+  assert.equal(loaded.questions[0].assessment.origin.sourceQuestionId, "8");
+  assert.equal(loaded.questions[0].assessment.solution.oracleId, "pr759-algebra-q8-independent-oracle");
 });
 
 test("authored Algebra Q10 uses negative percentage change for a discounted sale price", async () => {
