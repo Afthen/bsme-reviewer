@@ -32,7 +32,7 @@ function assertMixedUnitDerivation(topic, topicId, sys, relationId, targetVar, u
     step: { ...step, expectedVal: mixedState[targetVar] },
     S: mixedState,
     varsDb: topic.varsDb,
-    relations: topic.solverRelations,
+    relations: topic.equations,
     where: `${topicId} ${relationId} -> ${targetVar}`,
     topicTag: topicId,
     validateLatexFn: () => {}
