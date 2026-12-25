@@ -1,4 +1,5 @@
 import type { KnowledgeTopicInput } from "../core/engineering_theory.js";
+import type { TopicModelClassification } from "../../types/topic.js";
 
 export interface TopicManifestEntry {
   readonly id: string;
@@ -6,6 +7,10 @@ export interface TopicManifestEntry {
   readonly subject: string;
   readonly category: string | null;
   readonly categoryPath: readonly string[];
+  readonly modelClassification?: TopicModelClassification;
+  readonly empiricalValidation?: boolean;
+  readonly modelAssumptions?: readonly string[];
+  readonly sources?: readonly string[];
 }
 
 export interface TopicEquationManifestEntry {

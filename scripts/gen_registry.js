@@ -49,6 +49,27 @@ function isTopicManifest(val) {
   );
 }
 
+
+const TOPIC_MODEL_CLASSIFICATIONS = new Set([
+  "idealized-teaching-model", "synthetic-teaching-model", "theoretical-model",
+  "empirical-correlation-model", "validated-empirical-model"
+]);
+
+function validateTopicMetadata(topic, file) {
+  if (topic.modelClassification !== undefined && !TOPIC_MODEL_CLASSIFICATIONS.has(topic.modelClassification)) {
+    throw new Error("Topic \"" + topic.id + "\" in " + file + " has an unsupported modelClassification.");
+  }
+  if (topic.empiricalValidation !== undefined && typeof topic.empiricalValidation !== "boolean") {
+    throw new Error("Topic \"" + topic.id + "\" empiricalValidation must be boolean.");
+  }
+  for (const key of ["modelAssumptions", "sources"]) {
+    const value = topic[key];
+    if (value !== undefined && (!Array.isArray(value) || value.some(item => typeof item !== "string" || !item.trim()))) {
+      throw new Error("Topic \"" + topic.id + "\" " + key + " must be an array of non-empty strings.");
+    }
+  }
+}
+
 /** Compare display labels with filesystem slugs without relying on title casing. */
 function normalizeCategorySegment(value) {
   return String(value).toLowerCase().replace(/[^a-z0-9]/g, "");
@@ -108,6 +129,7 @@ for (const file of findLeafIndexes(TOPICS_ROOT).sort()) {
   }
 
   const [exportName, topic] = found;
+  validateTopicMetadata(topic, file);
   if (seenIds.has(topic.id)) {
     throw new Error(`Duplicate topic id "${topic.id}" found in ${file}`);
   }
@@ -137,6 +159,10 @@ for (const file of findLeafIndexes(TOPICS_ROOT).sort()) {
     subject: topic.subject,
     category: topic.category ?? topic.categoryPath?.[0] ?? null,
     categoryPath: resolveCategoryPath(file, topic),
+    modelClassification: topic.modelClassification,
+    empiricalValidation: topic.empiricalValidation,
+    modelAssumptions: topic.modelAssumptions,
+    sources: topic.sources,
     exportName,
     relImport,
     equations: topicEquations
@@ -168,7 +194,14 @@ const materialByTopic = new Map(
 );
 
 const manifestLines = entries
-  .map(e => `  Object.freeze(${JSON.stringify({ id: e.id, title: e.title, subject: e.subject, category: e.category, categoryPath: e.categoryPath })})`)
+  .map(e => {
+    const manifest = { id: e.id, title: e.title, subject: e.subject, category: e.category, categoryPath: e.categoryPath };
+    if (e.modelClassification !== undefined) manifest.modelClassification = e.modelClassification;
+    if (e.empiricalValidation !== undefined) manifest.empiricalValidation = e.empiricalValidation;
+    if (e.modelAssumptions !== undefined) manifest.modelAssumptions = e.modelAssumptions;
+    if (e.sources !== undefined) manifest.sources = e.sources;
+    return `  Object.freeze(${JSON.stringify(manifest)})`;
+  })
   .join(",\n");
 
 const loaderLines = entries
