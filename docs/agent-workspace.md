@@ -17,7 +17,7 @@ The workflow is intentionally separate from the source branch:
 
 Update the existing canonical-status comment on the task's owning issue. Do not create a temporary `[AGENT WORKSPACE]` issue or a second receipt comment. The comment begins with the exact status marker, retains its current status and failure ledger, and places one request block after the existing text:
 
-```markdown
+````markdown
 <!-- authored-by:assistant | canonical-status -->
 
 Current task status and the cumulative failure ledger remain above.
@@ -40,11 +40,11 @@ Current task status and the cumulative failure ledger remain above.
   }
 }
 ```
-```
+````
 
 The request block must immediately follow its marker and contain one fenced JSON object. The workflow accepts only a comment created or edited by the repository owner on an open, owner-authored task issue (not a PR conversation). The comment must begin with the exact canonical-status marker and contain exactly one dispatch marker. The request parser validates the full payload and registered task profile before checkout.
 
-A comment edit starts a run only when its normalized request payload changes. Routine status edits with an unchanged request do not rerun the workspace. Removing or changing the request marker changes the payload and is revalidated.
+A comment edit starts a run only when its normalized request payload changes. Routine status edits with an unchanged request do not rerun the workspace. Removing the request marker disables dispatch; changing the request payload triggers a fresh validation.
 ### Workflow dispatch
 
 The owner may also dispatch the workflow manually. Select a registered task profile and provide an exact 40- or 64-character commit SHA. A complete `request_json` can carry bounded file operations; without it, the workflow performs verification only.

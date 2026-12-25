@@ -39,7 +39,7 @@ test("workspace request accepts only a registered profile and an exact source SH
   assert.deepEqual(value.writeSet, ["src"]);
 });
 
-test("issue dispatch can target an exact feature-branch SHA without changing the trusted controller SHA", () => {
+test("canonical comment dispatch can target an exact feature-branch SHA without changing the trusted controller SHA", () => {
   const controllerSha = "a".repeat(40);
   const featureSha = "b".repeat(40);
   const value = request.validateRequest({
@@ -94,7 +94,6 @@ test("uploaded normalized request bytes reproduce the checkpoint request digest"
       ISSUE_USER: "Afthen",
       REPOSITORY_OWNER: "Afthen",
       ISSUE_IS_PULL_REQUEST: "false",
-      ISSUE_USER: "Afthen",
       COMMENT_USER: "Afthen",
       COMMENT_BODY: body
     });
