@@ -424,9 +424,167 @@ export function buildAuthoredAlgebraQuestions(
     })
   });
 
+  const percentageChangeModel = knowledge.models.find(item =>
+    item.topicId === "mesl-algebra-percentage-change"
+  );
+  if (!percentageChangeModel) throw new Error("Missing authored-question knowledge model mesl-algebra-percentage-change.");
+  const percentageRelation = (sourceRelationId: string) => {
+    const found = knowledge.relations.find(item =>
+      item.modelId === percentageChangeModel.id && item.sourceRelationId === sourceRelationId
+    );
+    if (!found) throw new Error(`Missing ${sourceRelationId} relation for authored Algebra Q12.`);
+    return found;
+  };
+  const absoluteChangeRelation = percentageRelation("absolute-change");
+  const relativeChangeRelation = percentageRelation("relative-change");
+  const percentageChangeRelation = percentageRelation("percentage-change");
+  const percentageQuantityId = (localKey: string): string => {
+    const quantity = knowledge.quantities.find(item =>
+      item.modelId === percentageChangeModel.id && item.localKey === localKey
+    );
+    if (!quantity) throw new Error(`Missing ${localKey} quantity in percentage-change model.`);
+    return quantity.id;
+  };
+  const baseValueId = percentageQuantityId("b");
+  const finalValueId = percentageQuantityId("f");
+  const absoluteChangeId = percentageQuantityId("c");
+  const relativeChangeId = percentageQuantityId("r");
+  const percentageChangeId = percentageQuantityId("p");
+  const percentageSourceProvenance: KnowledgeProvenance = Object.freeze({
+    modelId: percentageChangeModel.id,
+    sourceEntityId: "PR #759 Algebra and Advanced Algebra question bank",
+    sourceField: "src/mcq/mathematics/algebra/set.json#question-12",
+    evidenceKind: "authored",
+    description: "Original supplemental-principles item. The bank lists OpenStax College Algebra 2e and Algebra and Trigonometry 2e as bank-level references; it supplies no question-level page locator.",
+    citation: "OpenStax College Algebra 2e; OpenStax Algebra and Trigonometry 2e (bank-level references)"
+  });
+  const percentageProvenance = Object.freeze([percentageChangeModel.provenance, percentageSourceProvenance]);
+  const percentageConstraints = Object.freeze(
+    knowledge.constraints.filter(item => item.modelId === percentageChangeModel.id)
+  );
+  const percentageRelationIds = Object.freeze([
+    absoluteChangeRelation.id,
+    relativeChangeRelation.id,
+    percentageChangeRelation.id
+  ]);
+  const percentageQuestion: AuthoredAssessmentQuestion = Object.freeze({
+    id: "authored:algebra:12",
+    version: 1,
+    kind: "multi-step-mcq",
+    difficulty: "foundational",
+    prompt: Object.freeze({
+      stem: "A product's price increases from PHP 800 to PHP 1,000. What is the percentage increase?",
+      context: Object.freeze([]),
+      instructions: Object.freeze(["Calculate the absolute change, then express it as a percentage of the original value."]),
+      targetQuantityIds: Object.freeze([percentageChangeId])
+    }),
+    premise: Object.freeze({
+      id: "authored:algebra:12:premise",
+      version: 1,
+      facts: Object.freeze([
+        Object.freeze({ id: "price-increase-context", role: "context", text: "The original price is PHP 800 and the final price is PHP 1,000.", provenance: percentageProvenance }),
+        Object.freeze({ id: "base-price", role: "given", text: "The original price is PHP 800.", quantityId: baseValueId, value: 800, provenance: percentageProvenance }),
+        Object.freeze({ id: "final-price", role: "given", text: "The final price is PHP 1,000.", quantityId: finalValueId, value: 1000, provenance: percentageProvenance })
+      ]),
+      assumptions: Object.freeze(percentageChangeModel.assumptions.map(item => item.statement)),
+      constraints: percentageConstraints,
+      sourceModelIds: Object.freeze([percentageChangeModel.id]),
+      seed: "authored:algebra:12"
+    }),
+    response: Object.freeze({
+      kind: "single-choice",
+      choices: Object.freeze([
+        Object.freeze({ id: "a", text: "25%", role: "correct" }),
+        Object.freeze({
+          id: "b", text: "20%", role: "distractor",
+          distractor: Object.freeze({
+            id: "use-final-value-as-base", text: "20%",
+            misconceptionId: "percentage-change-final-value-denominator",
+            diagnostic: "Uses the final value rather than the original value as the percentage-change denominator.",
+            derivation: "(1,000 − 800) / 1,000 × 100 = 20%."
+          })
+        }),
+        Object.freeze({
+          id: "c", text: "125%", role: "distractor",
+          distractor: Object.freeze({
+            id: "report-final-as-percent-of-base", text: "125%",
+            misconceptionId: "percentage-change-final-to-base-ratio",
+            diagnostic: "Reports the final-to-original ratio as the percentage increase without subtracting the original value.",
+            derivation: "1,000 / 800 × 100 = 125%."
+          })
+        }),
+        Object.freeze({
+          id: "d", text: "200%", role: "distractor",
+          distractor: Object.freeze({
+            id: "absolute-change-as-percent", text: "200%",
+            misconceptionId: "percentage-change-absolute-difference",
+            diagnostic: "Treats the absolute currency difference as a percentage value.",
+            derivation: "1,000 − 800 = 200 PHP, but the percentage increase requires division by the original PHP value and multiplication by 100."
+          })
+        })
+      ]),
+      correctChoiceId: "a"
+    }),
+    solution: Object.freeze({
+      steps: Object.freeze([
+        Object.freeze({
+          id: "calculate-absolute-change",
+          relationId: absoluteChangeRelation.id,
+          targetQuantityId: absoluteChangeId,
+          inputQuantityIds: Object.freeze([finalValueId, baseValueId]),
+          explanation: "The absolute increase is PHP 1,000 − PHP 800 = PHP 200.",
+          dependsOn: Object.freeze([])
+        }),
+        Object.freeze({
+          id: "calculate-relative-change",
+          relationId: relativeChangeRelation.id,
+          targetQuantityId: relativeChangeId,
+          inputQuantityIds: Object.freeze([absoluteChangeId, baseValueId]),
+          explanation: "The relative increase is PHP 200 / PHP 800 = 0.25.",
+          dependsOn: Object.freeze(["calculate-absolute-change"])
+        }),
+        Object.freeze({
+          id: "calculate-percentage-change",
+          relationId: percentageChangeRelation.id,
+          targetQuantityId: percentageChangeId,
+          inputQuantityIds: Object.freeze([relativeChangeId]),
+          explanation: "The percentage increase is 0.25 × 100 = 25%.",
+          dependsOn: Object.freeze(["calculate-relative-change"])
+        })
+      ]),
+      finalQuantityIds: Object.freeze([percentageChangeId]),
+      oracleId: "pr759-algebra-q12-independent-oracle",
+      independentlyValidated: true
+    }),
+    reasoning: Object.freeze({ kind: "relation-chain", relationIds: percentageRelationIds }),
+    knowledge: Object.freeze({
+      modelId: percentageChangeModel.id,
+      quantityIds: Object.freeze([baseValueId, finalValueId, absoluteChangeId, relativeChangeId, percentageChangeId]),
+      relationIds: percentageRelationIds,
+      constraintIds: Object.freeze(percentageConstraints.map(item => item.id)),
+      conceptIds: Object.freeze([]),
+      provenance: percentageProvenance
+    }),
+    explanation: "The price increases by PHP 200. Relative to the original PHP 800, that is 200/800 × 100 = 25%.",
+    origin: Object.freeze({
+      kind: "authored",
+      sourceId: "pr759-algebra-bank",
+      collectionId: COLLECTION_ID,
+      collectionTitle: "Algebra and Advanced Algebra",
+      subject: percentageChangeModel.subject ?? "Mathematics",
+      sectionId: "ratios-proportions-and-percentages",
+      sectionTitle: "Ratios, proportions, and percentages",
+      sourceQuestionId: "12",
+      sourcePage: Object.freeze([]),
+      provenance: percentageProvenance,
+      validationStatus: "verified"
+    })
+  });
+
   return Object.freeze([
     compileAuthoredAssessmentQuestion(question),
     compileAuthoredAssessmentQuestion(linearQuestion),
-    compileAuthoredAssessmentQuestion(quadraticQuestion)
+    compileAuthoredAssessmentQuestion(quadraticQuestion),
+    compileAuthoredAssessmentQuestion(percentageQuestion)
   ]);
 }
