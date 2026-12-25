@@ -44,7 +44,7 @@ try {
         givens: ["a", "b", "c"],
         targets: ["y"],
         relations,
-        varsDb: { a: { symbol: "\\alpha", name: "A" }, b: { symbol: "\beta", name: "B" }, c: { symbol: "c" } }
+        varsDb: { a: { symbol: "\\alpha", name: "A" }, b: { symbol: "\\beta", name: "B" }, c: { symbol: "c" } }
       };
       let completeCount = 0;
       const attempts = [];
