@@ -273,4 +273,6 @@ test("workflow changes select parser-based workflow contracts in draft CI", () =
   assert.ok(selected.includes("test/audit_workflow_coalescing_test.js"));
   assert.ok(selected.includes("test/workflow_yaml_contract_test.js"));
   assert.ok(selected.includes("test/run_hygiene_test.js"));
+
+  assert.ok(selected.includes("test/typescript_migration_inventory_test.js"));
 });

@@ -202,12 +202,19 @@ export function selectTestsForChangedPaths(changedPaths, { fileExists = () => tr
       continue;
     }
 
+    if (file === "app.js" || file.startsWith("types/")) {
+      add(["test/typescript_migration_inventory_test.js"]);
+      continue;
+    }
+
     if (file.startsWith(".github/")) {
+      add(["test/typescript_migration_inventory_test.js"]);
       add(["test/audit_workflow_coalescing_test.js", "test/run_hygiene_test.js", "test/workflow_yaml_contract_test.js"]);
       continue;
     }
 
     if (file.startsWith("scripts/")) {
+      add(["test/typescript_migration_inventory_test.js"]);
       if (file === "scripts/agent-workspace/tasks.json") {
         add(["test/typescript_output_allowlist_test.js"]);
       } else if (file === "scripts/merged_branch_cleanup.js") {
@@ -231,11 +238,13 @@ export function selectTestsForChangedPaths(changedPaths, { fileExists = () => tr
     }
 
     if (file.startsWith("tests/") && !file.startsWith("tests/agent-workspace/")) {
+      add(["test/typescript_migration_inventory_test.js"]);
       add(["test/run_hygiene_test.js"]);
       continue;
     }
 
     if (file.startsWith("test/") || file.startsWith("tests/agent-workspace/")) {
+      add(["test/typescript_migration_inventory_test.js"]);
       if (
         file === "test/matrix_worker.js" || file === "test/matrix_helpers.js" ||
         file === "test/latex_oracle.js" || file === "test/derivation_matrix_test.js"
@@ -256,6 +265,7 @@ export function selectTestsForChangedPaths(changedPaths, { fileExists = () => tr
     }
 
     if (file.startsWith("src/")) {
+      add(["test/typescript_migration_inventory_test.js"]);
       add(["test/run_test.js", "test/run_hygiene_test.js"]);
       for (const rule of EXACT_TEST_RULES) {
         if (rule.paths.includes(file)) add(rule.tests);

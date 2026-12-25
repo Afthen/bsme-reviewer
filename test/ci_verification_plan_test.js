@@ -87,7 +87,7 @@ test("workflow changes run the CI policy contract; documentation-only changes ne
 
 test("unknown source paths retain general smoke and hygiene coverage", () => {
   const plan = createCiVerificationPlan(["src/new_subsystem/new_contract.ts"]);
-  assert.deepEqual(plan.testFiles, ["test/run_hygiene_test.js", "test/run_test.js"]);
+  assert.deepEqual(plan.testFiles, ["test/run_hygiene_test.js", "test/run_test.js", "test/typescript_migration_inventory_test.js"]);
   assert.deepEqual(plan.requiredWorkflows, ["BSME Reviewer Tests", "UI Quality", "Browser Performance Baseline"]);
 });
 
@@ -142,4 +142,21 @@ test("deleted test files fall back to executable smoke and hygiene suites", () =
   assert.ok(!selected.includes("test/shaft_power_loads_test.js"));
   assert.ok(selected.includes("test/run_test.js"));
   assert.ok(selected.includes("test/run_hygiene_test.js"));
+});
+
+test("whole-repository migration inventory runs for root, tooling, and test-support changes", () => {
+  const changedPaths = [
+    "app.js",
+    ".github/scripts/new-helper.mjs",
+    "scripts/new-helper.cjs",
+    "scripts/typescript-migration-baseline.json",
+    "src/new-module.ts",
+    "test/new_test.js",
+    "tests/new.test.js",
+    "types/new.ts"
+  ];
+  for (const changedPath of changedPaths) {
+    const selected = selectTestsForChangedPaths([changedPath]);
+    assert.ok(selected.includes("test/typescript_migration_inventory_test.js"), changedPath);
+  }
 });

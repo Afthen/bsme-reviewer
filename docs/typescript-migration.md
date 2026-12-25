@@ -70,6 +70,21 @@ Baseline on `main` before the first runtime slice (commit `be2fab1be1a52ffacb41d
 | `scripts/` | 51 | 0 | 0 |
 | `test/` | 93 | 0 | 0 |
 
+Current whole-repository inventory at the PR #879 checkpoint:
+
+| Area | JavaScript-like files | TypeScript-like files | Unpaired JavaScript-like sources |
+|---|---:|---:|---:|
+| `src/` | 488 | 341 | 158 |
+| Repository root | 1 | 0 | 1 |
+| `.github/scripts/` | 2 | 0 | 2 |
+| `scripts/` | 83 | 0 | 83 |
+| `test/` | 156 | 3 | 156 |
+| `tests/` | 4 | 52 | 4 |
+| `types/` | 0 | 2 | 0 |
+| **Total** | **734** | **398** | **404** |
+
+JavaScript-like counts include `.js`, `.cjs`, and `.mjs`; TypeScript-like counts include `.ts`, `.cts`, and `.mts`. The 55 TypeScript files under `test/` and `tests/` are test/type-support sources, not runtime application implementations. The two files under `types/` are shared type support. The manifest records exact unpaired source paths outside `src/` as well as the existing `src/` remainder. Across the 734 JavaScript-like files, 705 are `.js`, 25 are `.cjs`, and 4 are `.mjs`. The 25 CommonJS and 4 ESM files are Node tooling; `app.js` is the browser entrypoint, and JavaScript under `test/` and `tests/` is Node test support. The 83 files under `scripts/` comprise 56 `.js`, 25 `.cjs`, and 2 `.mjs`; `.github/scripts/` adds 2 `.mjs` files.
+
 Declaration-only `.d.ts` files do not count as migrated runtime code. Track the inventory as slices land; the JavaScript remainder must shrink rather than grow without an explicit migration reason.
 
 ## Engineering and product invariants
@@ -100,6 +115,6 @@ These are repeatable lab baselines, not physical-device guarantees. Use the same
 
 ## Current migration checkpoint (PR #879 workstream)
 
-At the current PR #879 checkpoint recorded by `scripts/typescript-migration-baseline.json`, `src/` contains 341 TypeScript files: 278 runtime implementations and 63 declaration files. It contains 488 JavaScript files: 278 paired compiler outputs, 158 unpaired first-party application sources still to migrate, 50 vendored files, and 2 generated registry manifests. Root `app.js` remains hand-authored and is 1008 lines. Numerical quadrature, theme contrast, mastery events, math typesetting, the mastery palette, the curriculum explorer, the unified assessment modules, the study-session elapsed-time formatter, validated learner-selection storage, study problem-session storage-key lifecycle, and migrated topic knowledge are authored in strict TypeScript with deterministic generated siblings. This is not repository-wide completion; the committed inventory is a regression guard, not evidence that all application paths are migrated. Update this paragraph and the inventory manifest together whenever a migration batch changes the counts.
+At the current PR #879 checkpoint recorded by `scripts/typescript-migration-baseline.json`, `src/` contains 341 TypeScript files: 278 runtime implementations and 63 declaration files. Its 488 JavaScript files comprise 278 paired compiler outputs, 158 unpaired first-party application sources, 50 vendored files, and 2 generated registry manifests. Outside `src/`, the repository still contains 246 unpaired JavaScript-like sources: root `app.js` (1008 lines), 2 `.github/scripts/` files, 83 `scripts/` files, 156 `test/` files, and 4 `tests/` files. The repository-wide inventory therefore contains 734 JavaScript-like and 398 TypeScript-like files, with 404 unpaired first-party JavaScript sources in total. The 55 test-support TypeScript files and 2 shared type files are tracked separately from runtime implementations. Numerical quadrature, theme contrast, mastery events, math typesetting, the mastery palette, the curriculum explorer, the unified assessment modules, the study-session elapsed-time formatter, validated learner-selection storage, study problem-session storage-key lifecycle, and migrated topic knowledge are authored in strict TypeScript with deterministic generated siblings. This is not repository-wide completion; root orchestration, first-party scripts, and substantial test support remain outside the strict TypeScript graph. Update this paragraph and the inventory manifest together whenever a migration batch changes the counts.
 
 The quadrature module's type contract now constrains the supported method set, rule descriptors, coefficient output, and integration/formula APIs. Its existing exactness and admissibility tests remain the behavioral oracle. The TypeScript build emits to the existing native ES-module path; no browser runtime compiler is introduced.
