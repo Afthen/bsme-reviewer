@@ -87,5 +87,6 @@ test("curriculum knowledge graph includes both source-backed MESL engineering-ec
   const titles = graph.views.model.nodes.map(item => item.label);
   assert.ok(titles.includes("MESL Engineering Economics — Break-Even Production Analysis"));
   assert.ok(titles.includes("MESL Engineering Economics — Simple Return on Investment"));
-  assert.equal(graph.diagnostics.modelCount, graph.views.model.nodes.length);
+  const modelNodes = graph.views.model.nodes.filter(item => item.type === "model");
+  assert.equal(graph.diagnostics.modelCount, modelNodes.length);
 });
