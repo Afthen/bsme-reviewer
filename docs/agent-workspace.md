@@ -165,6 +165,7 @@ The physical-domain TypeScript project includes all topic modules under `src/top
 - Task `outputPaths` are a bounded allowlist, not proof that every path exists in every requested branch. Patch collection includes paths that exist in the workspace or remain tracked in the Git index; absent, untracked allowlist entries are skipped. Tracked deletions remain eligible so legitimate removals are preserved.
 - Continue rejecting traversal, symlinks, non-regular targets, ignored files, and over-budget patches. Never add placeholder/sentinel files to a promoted patch merely to satisfy stale pathspecs.
 - A successful workspace artifact is not a repository commit. Verify exact requested/checked-out SHA, request/result/checkpoint correlation, SHA-256 manifest, and the actual changed-path inventory; inspect the patch and promote only the approved generated outputs on the owning feature branch.
+- When the PR base branch advances, refresh the PR's base SHA and trigger a new synchronize event. Rerunning an older workflow run retains its original event payload; it cannot validate against a newer merge-base identity.
 
 
 ## Exact-SHA generated-output patch collection (2026-12-25)
