@@ -33,8 +33,8 @@ on:
         description: Optional complete v1 request JSON, including bounded file operations
         required: false
         type: string
-  issues:
-    types: [ opened, edited ]
+  issue_comment:
+    types: [ created, edited ]
 
 permissions:
   contents: read
@@ -49,12 +49,15 @@ jobs:
     if: >-
       github.ref == 'refs/heads/main' && github.actor == github.repository_owner
       && (github.event_name == 'workflow_dispatch' || (github.event_name ==
-      'issues' &&
-       (github.event.action == 'opened' ||
+      'issue_comment' &&
+       (github.event.action == 'created' ||
         (github.event.action == 'edited' && github.event.changes.body != null)) &&
+       github.event.issue.state == 'open' &&
+       github.event.issue.pull_request == null &&
        github.event.issue.user.login == github.repository_owner &&
-       startsWith(github.event.issue.title, '[AGENT WORKSPACE]') &&
-       contains(github.event.issue.body, '<!-- agent-workspace:dispatch:v1 -->')))
+       github.event.comment.user.login == github.repository_owner &&
+       startsWith(github.event.comment.body, '<!-- authored-by:assistant | canonical-status -->') &&
+       contains(github.event.comment.body, '<!-- agent-workspace:dispatch:v1 -->')))
     name: Execute an isolated, bounded development task
     runs-on: ubuntu-24.04
     timeout-minutes: 120
@@ -91,13 +94,13 @@ jobs:
 
       - name: Compare the current dispatch payload with the previous issue revision
         id: dispatch_key
-        if: steps.node_setup.outcome == 'success' && github.event_name == 'issues'
+        if: steps.node_setup.outcome == 'success' && github.event_name == 'issue_comment'
         env:
-          ISSUE_BODY: ${{ github.event.issue.body }}
-          PREVIOUS_ISSUE_BODY: ${{ github.event.changes.body.from }}
-          ISSUE_ACTION: ${{ github.event.action }}
+          COMMENT_BODY: ${{ github.event.comment.body }}
+          PREVIOUS_COMMENT_BODY: ${{ github.event.changes.body.from }}
+          COMMENT_ACTION: ${{ github.event.action }}
         run: |
-          node -e 'const fs=require("node:fs"),crypto=require("node:crypto");const {dispatchPayload,shouldExecuteIssueEdit}=require("./control-plane/scripts/agent-workspace/request.cjs");const body=process.env.ISSUE_BODY||"";const payload=dispatchPayload(body);const digest=crypto.createHash("sha256").update(payload,"utf8").digest("hex");const execute=process.env.ISSUE_ACTION!=="edited"||shouldExecuteIssueEdit(process.env.PREVIOUS_ISSUE_BODY||"",body);fs.appendFileSync(process.env.GITHUB_OUTPUT,"digest="+digest+"\nexecute="+String(execute)+"\n");console.log("Dispatch payload SHA-256: "+digest+"; execute="+execute);'
+          node -e 'const fs=require("node:fs"),crypto=require("node:crypto");const {dispatchCommentPayload,shouldExecuteCommentEdit}=require("./control-plane/scripts/agent-workspace/request.cjs");const body=process.env.COMMENT_BODY||"";const payload=dispatchCommentPayload(body);const digest=crypto.createHash("sha256").update(payload,"utf8").digest("hex");const execute=process.env.COMMENT_ACTION!=="edited"||shouldExecuteCommentEdit(process.env.PREVIOUS_COMMENT_BODY||"",body);fs.appendFileSync(process.env.GITHUB_OUTPUT,"digest="+digest+"\nexecute="+String(execute)+"\n");console.log("Dispatch payload SHA-256: "+digest+"; execute="+execute);'
 
       - name: Validate and materialize the request
         id: request
@@ -111,10 +114,11 @@ jobs:
           DISPATCH_ACTOR: ${{ github.actor }}
           GITHUB_EVENT_NAME: ${{ github.event_name }}
           GITHUB_RUN_ID: ${{ github.run_id }}
-          ISSUE_BODY: ${{ github.event.issue.body }}
+          COMMENT_BODY: ${{ github.event.comment.body }}
+          COMMENT_USER: ${{ github.event.comment.user.login }}
           ISSUE_NUMBER: ${{ github.event.issue.number }}
-          ISSUE_TITLE: ${{ github.event.issue.title }}
           ISSUE_USER: ${{ github.event.issue.user.login }}
+          ISSUE_IS_PULL_REQUEST: ${{ github.event.issue.pull_request && 'true' || 'false' }}
           REPOSITORY_OWNER: ${{ github.repository_owner }}
           REQUEST_JSON: ${{ inputs.request_json }}
           TASK_ID: ${{ inputs.task_id }}

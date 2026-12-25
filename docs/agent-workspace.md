@@ -13,20 +13,23 @@ The workflow is intentionally separate from the source branch:
 
 ## Dispatch
 
-### Issue dispatch
+### Owning-issue canonical-status dispatch
 
-Create an issue as the repository owner with a title beginning `[AGENT WORKSPACE]`. The body must begin with the provenance marker (when present), then the dispatch marker, followed immediately by one fenced JSON request:
+Update the existing canonical-status comment on the task's owning issue. Do not create a temporary `[AGENT WORKSPACE]` issue or a second receipt comment. The comment begins with the exact status marker, retains its current status and failure ledger, and places one request block after the existing text:
 
-<!-- authored-by:assistant -->
+```markdown
+<!-- authored-by:assistant | canonical-status -->
+
+Current task status and the cumulative failure ledger remain above.
+
 <!-- agent-workspace:dispatch:v1 -->
-
 ```json
 {
   "schemaVersion": 1,
-  "taskId": "full-verification",
+  "taskId": "repository-checks",
   "executionProfile": "github-hosted-ephemeral",
-  "commitSha": "optional exact 40- or 64-character source commit",
-  "writeSet": ["src", "test"],
+  "commitSha": "exact 40- or 64-character source commit",
+  "writeSet": [],
   "files": [],
   "execution": {
     "iteration": 1,
@@ -37,11 +40,11 @@ Create an issue as the repository owner with a title beginning `[AGENT WORKSPACE
   }
 }
 ```
+```
 
-For code changes, add bounded `files` operations and narrow `writeSet` entries to the smallest relevant paths. The request is rejected if any path is outside either the request's declared write set or the selected task profile's static write-path allowlist.
+The request block must immediately follow its marker and contain one fenced JSON object. The workflow accepts only a comment created or edited by the repository owner on an open, owner-authored task issue (not a PR conversation). The comment must begin with the exact canonical-status marker and contain exactly one dispatch marker. The request parser validates the full payload and registered task profile before checkout.
 
-An issue edit triggers a new run only when the request payload changes. Duplicate issue edits do not create duplicate runs.
-
+A comment edit starts a run only when its normalized request payload changes. Routine status edits with an unchanged request do not rerun the workspace. Removing or changing the request marker changes the payload and is revalidated.
 ### Workflow dispatch
 
 The owner may also dispatch the workflow manually. Select a registered task profile and provide an exact 40- or 64-character commit SHA. A complete `request_json` can carry bounded file operations; without it, the workflow performs verification only.
@@ -65,9 +68,9 @@ The task profile determines the fixed command list, timeouts, evidence paths, ge
 The versioned request contract is `schemas/agent-workspace/request.v1.schema.json`.
 
 - Only the repository owner can dispatch.
-- The trusted triggering main SHA and checkout SHA are recorded separately. Owner-authored issue requests may specify an optional exact `commitSha` to test a disposable feature-branch commit; it must be a full 40- or 64-character SHA. The controller SHA remains the triggering `main` commit.
+- The trusted triggering main SHA and checkout SHA are recorded separately. Owner-authored canonical-status comment requests may specify an exact `commitSha` to test a disposable feature-branch commit; it must be a full 40- or 64-character SHA. The controller SHA remains the triggering `main` commit.
 - Maximum 20 file operations.
-- Maximum 48 KiB per written file and 192 KiB combined file content; the issue-dispatch body itself is capped at 64 KiB by the transport.
+- Maximum 48 KiB per written file and 192 KiB combined file content; the canonical-status comment itself is capped at 64 KiB by the transport.
 - Only relative POSIX paths within approved repository areas are accepted.
 - Path traversal, symlinks, `.github`, `.env*`, secrets, `AGENTS.md`, `CORE_RULES.md`, and generated registry files are rejected.
 - Commands come only from the trusted task profile.

@@ -4,7 +4,7 @@ const {createEventMetadata,validateEventMetadata}=require("../agent-event-metada
 
 const {extractLeadingFencedCode,isValidIdentifier,isTaskProfileId,isHexSha,isSha256Digest,hasControlCharacters}=require("../structured-text.cjs");
 function pathsOverlap(left,right){return left===right||left.startsWith(right.replace(/\/$/,"")+"/")||right.startsWith(left.replace(/\/$/,"")+"/");}
-const MARKER="<!-- agent-workspace:dispatch:v1 -->",AUTHOR_MARKER="<!-- authored-by:assistant -->";
+const MARKER="<!-- agent-workspace:dispatch:v1 -->",CANONICAL_STATUS_MARKER="<!-- authored-by:assistant | canonical-status -->";
 const ROOT_FILES=new Set(["index.html","app.js","README.md","package.json","package-lock.json","tsconfig.json","tsconfig.physical-domain.json",".nvmrc",".gitignore",".gitattributes",".jscpd.json","knip.json"]);
 const ROOT_DIRS=new Set(["assets","docs","scripts","src","styles","test","tests","types","schemas"]);
 const FORBIDDEN=new Set(["AGENTS.md","CORE_RULES.md"]);
@@ -20,17 +20,23 @@ function validateFilePath(v,options={}) {
  if(p.length===1?!ROOT_FILES.has(p[0]):!ROOT_DIRS.has(p[0]))throw Error("file path is outside the source allowlist.");
  return v;
 }
-function extractIssueRequestText(body){
- if(typeof body!=="string"||Buffer.byteLength(body,"utf8")>65536)throw Error("dispatch issue body is missing or exceeds 64 KiB.");
- let source=body.trimStart();
- if(source.startsWith(AUTHOR_MARKER))source=source.slice(AUTHOR_MARKER.length).trimStart();
- if(!source.startsWith(MARKER))throw Error("dispatch issue must begin with the v1 marker, after the agent provenance marker when present.");
- const envelope=source.slice(MARKER.length);
- const fenced=extractLeadingFencedCode(envelope,"json");
- if(!fenced.ok)throw Error("dispatch issue must contain one isolated fenced JSON request immediately after its marker.");
+function extractCommentRequestText(body){
+ if(typeof body!=="string"||Buffer.byteLength(body,"utf8")>65536)throw Error("dispatch comment body is missing or exceeds 64 KiB.");
+ const firstLine=body.split(/\r?\n/,1)[0];
+ if(firstLine!==CANONICAL_STATUS_MARKER)throw Error("dispatch must be carried by the canonical-status comment.");
+ const first=body.indexOf(MARKER);
+ if(first<0||body.indexOf(MARKER,first+MARKER.length)>=0)throw Error("canonical-status comment must contain exactly one v1 dispatch marker.");
+ if(first>0&&body[first-1]!=="\n")throw Error("dispatch marker must begin on its own line.");
+ const fenced=extractLeadingFencedCode(body.slice(first+MARKER.length),"json");
+ if(!fenced.ok)throw Error("dispatch marker must be followed immediately by one fenced JSON request.");
  return fenced.content;
 }
-function parseIssueBody(body){return JSON.parse(extractIssueRequestText(body));}
+function parseCommentBody(body){return JSON.parse(extractCommentRequestText(body));}
+function dispatchCommentPayload(body){return extractCommentRequestText(body);}
+function shouldExecuteCommentEdit(previousBody,currentBody){
+ try{return dispatchCommentPayload(previousBody)!==dispatchCommentPayload(currentBody);}
+ catch{return true;}
+}
 function normalizeExecution(value,taskId,env=process.env){
  const input=value===undefined?{}:value;
  if(!input||typeof input!=="object"||Array.isArray(input))throw Error("execution must be an object.");
@@ -82,7 +88,7 @@ function validateRequest(v,tasks,env=process.env){
  if(typeof v.taskId!=="string"||!isTaskProfileId(v.taskId)||!tasks.tasks||!Object.hasOwn(tasks.tasks,v.taskId))throw Error("taskId is not registered.");
  if(v.executionProfile!=="github-hosted-ephemeral")throw Error("unsupported execution profile.");
  if(v.retryReason!==undefined&&(typeof v.retryReason!=="string"||!v.retryReason.trim()||v.retryReason.length>256||hasControlCharacters(v.retryReason)))throw Error("retryReason must be non-empty bounded text without control characters.");
- const sourceSha=env.SOURCE_SHA||(env.GITHUB_EVENT_NAME==="issues"?env.GITHUB_SHA:(env.COMMIT_SHA||env.GITHUB_SHA));
+ const sourceSha=env.SOURCE_SHA||(env.GITHUB_EVENT_NAME==="issue_comment"?env.GITHUB_SHA:(env.COMMIT_SHA||env.GITHUB_SHA));
  const commitSha=v.commitSha||env.COMMIT_SHA||sourceSha;
  if(typeof sourceSha!=="string"||!isHexSha(sourceSha.toLowerCase()))throw Error("immutable source SHA must be derived from task metadata or the triggering GitHub event.");
  if(typeof commitSha!=="string"||!isHexSha(commitSha.toLowerCase()))throw Error("checkout commit SHA must be an exact task-branch checkpoint.");
@@ -130,10 +136,11 @@ function main(env=process.env){
  fs.mkdirSync(out,{recursive:true});fs.mkdirSync(input,{recursive:true});const started=new Date().toISOString();const fallbackExecution=normalizeExecution(undefined,"rejected",env);
  try{
   let raw;
-  if(env.GITHUB_EVENT_NAME==="issues"){
+  if(env.GITHUB_EVENT_NAME==="issue_comment"){
    assertAuthorizedActor(env.ISSUE_USER,env.REPOSITORY_OWNER);
-   if(!String(env.ISSUE_TITLE||"").startsWith("[AGENT WORKSPACE]"))throw Error("dispatch issue title must begin with [AGENT WORKSPACE].");
-   raw=parseIssueBody(env.ISSUE_BODY||"");
+   assertAuthorizedActor(env.COMMENT_USER,env.REPOSITORY_OWNER);
+   if(env.ISSUE_IS_PULL_REQUEST==="true")throw Error("workspace dispatch must use an owning task issue, not a pull request conversation.");
+   raw=parseCommentBody(env.COMMENT_BODY||"");
   }else if(env.GITHUB_EVENT_NAME==="workflow_dispatch"){
    assertAuthorizedActor(env.DISPATCH_ACTOR,env.REPOSITORY_OWNER);
    raw=env.REQUEST_JSON?JSON.parse(env.REQUEST_JSON):{schemaVersion:1,taskId:env.TASK_ID,executionProfile:env.EXECUTION_PROFILE,files:[]};
@@ -157,4 +164,4 @@ function main(env=process.env){
  }
 }
 if(require.main===module){try{main();}catch(e){process.stderr.write(String(e.message||e)+"\n");process.exitCode=1;}}
-module.exports={MARKER,validateFilePath,validateWriteSetPath,extractIssueRequestText,dispatchPayload,shouldExecuteIssueEdit,parseIssueBody,normalizeExecution,canonicalJson,deriveRequestId,validateRequest,validateWriteSet,assertAuthorizedActor,main};
+module.exports={MARKER,CANONICAL_STATUS_MARKER,validateFilePath,validateWriteSetPath,extractCommentRequestText,dispatchCommentPayload,shouldExecuteCommentEdit,parseCommentBody,normalizeExecution,canonicalJson,deriveRequestId,validateRequest,validateWriteSet,assertAuthorizedActor,main};

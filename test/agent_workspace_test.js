@@ -51,7 +51,7 @@ test("issue dispatch can target an exact feature-branch SHA without changing the
   }, tasks, {
     SOURCE_SHA: controllerSha,
     COMMIT_SHA: controllerSha,
-    GITHUB_EVENT_NAME: "issues",
+    GITHUB_EVENT_NAME: "issue_comment",
     GITHUB_RUN_ID: "123456"
   });
   assert.equal(value.sourceSha, controllerSha);
@@ -68,9 +68,11 @@ test("uploaded normalized request bytes reproduce the checkpoint request digest"
     const controllerSha = "a".repeat(40);
     const featureSha = "b".repeat(40);
     const body = [
-      "<!-- authored-by:assistant -->",
-      request.MARKER,
+      request.CANONICAL_STATUS_MARKER,
       "",
+      "Existing status and failure ledger.",
+      "",
+      request.MARKER,
       "```json",
       JSON.stringify({
         schemaVersion: 1,
@@ -84,15 +86,17 @@ test("uploaded normalized request bytes reproduce the checkpoint request digest"
     request.main({
       AGENT_WORKSPACE_INPUT: input,
       AGENT_WORKSPACE_OUTPUT: output,
-      GITHUB_EVENT_NAME: "issues",
+      GITHUB_EVENT_NAME: "issue_comment",
       GITHUB_RUN_ID: "123456",
       SOURCE_SHA: controllerSha,
       COMMIT_SHA: controllerSha,
       CONTROLLER_SHA: controllerSha,
       ISSUE_USER: "Afthen",
       REPOSITORY_OWNER: "Afthen",
-      ISSUE_TITLE: "[AGENT WORKSPACE] checkpoint contract test",
-      ISSUE_BODY: body
+      ISSUE_IS_PULL_REQUEST: "false",
+      ISSUE_USER: "Afthen",
+      COMMENT_USER: "Afthen",
+      COMMENT_BODY: body
     });
     const inputPath = path.join(input, "request.json");
     const outputPath = path.join(output, "request.json");
@@ -162,22 +166,19 @@ test("workspace write operations must fit both the request and task write sets",
   assert.throws(() => executor.loadTask("unregistered-task"));
 });
 
-test("issue dispatch parsing is explicit and edits with unchanged payload do not rerun", () => {
-  const body = [
-    "<!-- authored-by:assistant -->",
-    request.MARKER,
-    "",
-    "```json",
-    JSON.stringify({ schemaVersion: 1, taskId: "repository-checks", executionProfile: "github-hosted-ephemeral", files: [] }),
-    "```"
+test("workspace dispatch uses the owning issue canonical-status comment and deduplicates unchanged edits", () => {
+  const body = [request.CANONICAL_STATUS_MARKER, "", "Current status remains here.", "", request.MARKER, "```json",
+    JSON.stringify({ schemaVersion: 1, taskId: "repository-checks", executionProfile: "github-hosted-ephemeral", files: [] }), "```"
   ].join("\n");
-  assert.equal(JSON.parse(request.extractIssueRequestText(body)).taskId, "repository-checks");
-  assert.equal(request.shouldExecuteIssueEdit(body, body), false);
-  assert.equal(request.shouldExecuteIssueEdit(body, body.replace("repository-checks", "browser-e2e")), true);
+  assert.equal(JSON.parse(request.extractCommentRequestText(body)).taskId, "repository-checks");
+  assert.equal(request.shouldExecuteCommentEdit(body, body), false);
+  assert.equal(request.shouldExecuteCommentEdit(body, body.replace("repository-checks", "browser-e2e")), true);
+  assert.equal(request.shouldExecuteCommentEdit("prior status without a request", body), true);
+  assert.throws(() => request.extractCommentRequestText(body.replace(request.CANONICAL_STATUS_MARKER, "<!-- authored-by:assistant -->")));
+  assert.throws(() => request.extractCommentRequestText(body + "\n" + request.MARKER));
   assert.throws(() => request.assertAuthorizedActor("someone-else", "Afthen"));
   assert.equal(request.assertAuthorizedActor("Afthen", "afthen"), undefined);
 });
-
 test("bounded file application refuses symlink traversal and supports create/delete", () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "bsme-agent-workspace-"));
   const outside = fs.mkdtempSync(path.join(os.tmpdir(), "bsme-agent-outside-"));
