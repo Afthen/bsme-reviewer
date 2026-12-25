@@ -1549,7 +1549,7 @@ test("authored Algebra Q12 loads as a currency-aware percentage-change MCQ set",
   const setId = "authored_algebra_ratios_proportions_and_percentages";
   assert.equal(hasMcqSet(setId), true);
   const manifestEntry = MCQ_MANIFEST.find(entry => entry.id === setId);
-  assert.equal(manifestEntry?.count, 1);
+  assert.equal(manifestEntry?.count, 2);
   const canonicalKnowledge = createEngineeringKnowledgeTheory(MESL_ALGEBRA_TOPICS);
   const canonicalSet = toAuthoredMcqSets(buildAuthoredAlgebraQuestions(canonicalKnowledge))
     .find(set => set.id === setId);
