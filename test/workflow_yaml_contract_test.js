@@ -181,12 +181,11 @@ test("agent workspace task options and read-only caches match the trusted regist
 test("generated-output promotion is owner-only, per-issue serialized, and edit-safe", () => {
   const document = workflow("sync-generated-outputs.yml");
   assert.deepEqual(document.on.issue_comment.types, ["created", "edited"]);
-  assert.equal(document.concurrency.group, "generated-output-sync-${{ github.event.issue.number }}");
+  assert.equal(document.concurrency.group, "generated-output-sync-${{ github.repository }}");
   assert.equal(document.concurrency["cancel-in-progress"], false);
   assert.deepEqual(document.permissions, {
     actions: "write",
     contents: "write",
-    issues: "write",
     "pull-requests": "read"
   });
 
@@ -208,9 +207,13 @@ test("generated-output promotion claims durable receipts and verifies the remote
   const preflight = steps.find(step => step.id === "preflight");
   const generate = steps.find(step => step.id === "generate");
   const handoff = steps.find(step => step.id === "ci_handoff");
-  const outcome = steps.find(step => step.name === "Record generated-output request outcome");
+  const outcome = steps.find(step => step.name === "Record immutable generated-output outcome receipt");
 
-  assert.ok(preflight.run.includes("generated-output-sync:receipts:v1:start"));
+  assert.ok(preflight.run.includes("generatedOutputReceiptRefs"));
+  assert.ok(preflight.run.includes("generated-output-sync/v1/claim/"));
+  assert.ok(preflight.run.includes("git ls-remote --refs origin"));
+  assert.ok(preflight.run.includes("git push origin"));
+  assert.ok(preflight.run.includes("rejected-stale"));
   assert.ok(preflight.run.includes("requestId"));
   assert.ok(generate.run.includes("validateSourcePaths"));
   assert.ok(generate.run.includes("run-generated-output-profile.mjs"));
@@ -218,8 +221,12 @@ test("generated-output promotion claims durable receipts and verifies the remote
   assert.ok(generate.run.includes(String.fromCharCode(10) + "NODE" + String.fromCharCode(10)));
   assert.ok(handoff.run.includes("verify_remote_head"));
   assert.ok(handoff.run.includes("git ls-remote --heads origin"));
+  assert.ok(outcome.run.includes("generatedOutputReceiptRefs"));
+  assert.ok(outcome.run.includes("generated-output-sync/v1/result/"));
+  assert.ok(outcome.run.includes("git push origin"));
   assert.ok(outcome.run.includes("succeeded"));
   assert.ok(outcome.run.includes("failed"));
+  assert.ok(!outcome.run.includes("/issues/comments/"));
 });
 
 test("draft CI remains targeted while strict TypeScript stays in the full verification tier", () => {

@@ -9,11 +9,10 @@ on:
 permissions:
   actions: write
   contents: write
-  issues: write
   pull-requests: read
 
 concurrency:
-  group: generated-output-sync-${{ github.event.issue.number }}
+  group: generated-output-sync-${{ github.repository }}
   cancel-in-progress: false
 
 jobs:
@@ -47,6 +46,7 @@ jobs:
       - name: Preserve trusted generated-output workflow and CI policy
         run: |
           cp .github/workflows/sync-generated-outputs.yml "$RUNNER_TEMP/sync-generated-outputs.yml"
+          cp scripts/validate-generated-output-request.cjs "$RUNNER_TEMP/validate-generated-output-request.cjs"
           cp scripts/ci_verification_plan.mjs scripts/test_file_selection.js scripts/audit-workflow-coalescing.cjs scripts/structured-text.cjs "$RUNNER_TEMP/"
 
       - name: Compare the request with the previous canonical comment revision
@@ -110,68 +110,69 @@ jobs:
         if: steps.request.outcome == 'success'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          TRUSTED_VALIDATOR_PATH: ${{ runner.temp }}/validate-generated-output-request.cjs
           REQUEST_ID: ${{ steps.request.outputs.request_id }}
           EXPECTED_HEAD_SHA: ${{ steps.request.outputs.expected_head_sha }}
           SOURCE_PATHS_JSON: ${{ steps.request.outputs.source_paths_json }}
+          TARGET_BRANCH: ${{ steps.request.outputs.target_branch }}
+          PROFILE: ${{ steps.request.outputs.profile }}
         run: |
           node --input-type=commonjs <<'NODE'
           const fs = require("node:fs");
           const { execFileSync } = require("node:child_process");
-          const START = "<!-- generated-output-sync:receipts:v1:start -->";
-          const END = "<!-- generated-output-sync:receipts:v1:end -->";
-          const LEDGER_MARKER = "<!-- authored-by:assistant | canonical-status -->";
-          const repo = process.env.GITHUB_REPOSITORY;
-          const issue = process.env.ISSUE_NUMBER;
-          const runUrl = process.env.GITHUB_SERVER_URL + "/" + repo + "/actions/runs/" + process.env.GITHUB_RUN_ID;
-          const readComments = () => {
-            const raw = execFileSync("gh", ["api", "--paginate", "--slurp", "repos/" + repo + "/issues/" + issue + "/comments?per_page=100"], { encoding: "utf8" });
-            const pages = JSON.parse(raw);
-            return Array.isArray(pages[0]) ? pages.flat() : pages;
-          };
-          const readReceipts = body => {
-            const start = body.indexOf(START);
-            const end = body.indexOf(END, start + START.length);
-            if (start === -1 && end === -1) return [];
-            if (start === -1 || end === -1) throw new Error("Canonical ledger receipt block is malformed.");
-            const receipts = JSON.parse(body.slice(start + START.length, end).trim());
-            if (!Array.isArray(receipts)) throw new Error("Canonical ledger receipts must be an array.");
-            return receipts;
-          };
-          const writeReceipts = (ledger, receipts) => {
-            const block = START + "\n" + JSON.stringify(receipts) + "\n" + END;
-            const start = ledger.body.indexOf(START);
-            const end = ledger.body.indexOf(END, start + START.length);
-            const body = start === -1 ? ledger.body.trimEnd() + "\n\n" + block + "\n" : ledger.body.slice(0, start) + block + ledger.body.slice(end + END.length);
-            execFileSync("gh", ["api", "--method", "PATCH", "repos/" + repo + "/issues/comments/" + ledger.id, "-f", "body=" + body], { encoding: "utf8" });
-          };
-          const comments = readComments();
-          const ledger = comments.find(comment => typeof comment.body === "string" && comment.body.includes(LEDGER_MARKER));
-          if (!ledger) throw new Error("Canonical status ledger comment was not found; refusing to process an unrecorded request.");
-          const receipts = readReceipts(ledger.body);
-          const requestId = process.env.REQUEST_ID;
-          const existing = receipts.find(receipt => receipt.requestId === requestId);
+          const validator = require(process.env.TRUSTED_VALIDATOR_PATH);
+          const { claimRef } = validator.generatedOutputReceiptRefs(process.env.REQUEST_ID);
+          const claimTag = claimRef.slice("refs/tags/".length);
+          execFileSync("gh", ["auth", "setup-git"], { stdio: "inherit" });
+          const existing = execFileSync("git", ["ls-remote", "--refs", "origin", claimRef], { encoding: "utf8" }).trim();
           if (existing) {
-            console.log("Generated-output request " + requestId + " was already consumed (" + existing.status + "); replay is a no-op.");
-            fs.appendFileSync(process.env.GITHUB_OUTPUT, "execute=false\n");
+            console.log("Generated-output request " + process.env.REQUEST_ID + " already has an immutable claim receipt; replay is a no-op.");
+            fs.appendFileSync(process.env.GITHUB_OUTPUT, "execute=false\nrequest_claimed=false\nreplay=true\n");
             process.exit(0);
           }
           const actualHead = execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim();
-          const sourcePaths = JSON.parse(process.env.SOURCE_PATHS_JSON || "[]");
-          const baseReceipt = { requestId, expectedHeadSha: process.env.EXPECTED_HEAD_SHA, sourcePaths, workflowRunId: process.env.GITHUB_RUN_ID, workflowRunUrl: runUrl, recordedAt: new Date().toISOString() };
-          if (actualHead !== process.env.EXPECTED_HEAD_SHA) {
-            receipts.push({ ...baseReceipt, status: "rejected-stale", actualHeadSha: actualHead });
-            writeReceipts(ledger, receipts);
-            console.log("Rejected stale generated-output request before dependency installation or compilation.");
-            fs.appendFileSync(process.env.GITHUB_OUTPUT, "execute=false\n");
-            process.exit(0);
-          }
-          receipts.push({ ...baseReceipt, status: "accepted", outputHeadSha: null, completedAt: null, failureStage: null });
-          writeReceipts(ledger, receipts);
-          console.log("Consumed generated-output request " + requestId + " at exact source head " + actualHead + ".");
-          fs.appendFileSync(process.env.GITHUB_OUTPUT, "execute=true\n");
+          const stale = actualHead !== process.env.EXPECTED_HEAD_SHA;
+          const receipt = {
+            schema: "bsme.generated-output-receipt/v1",
+            phase: "claim",
+            requestId: process.env.REQUEST_ID,
+            status: stale ? "rejected-stale" : "accepted",
+            targetBranch: process.env.TARGET_BRANCH,
+            profile: process.env.PROFILE,
+            expectedHeadSha: process.env.EXPECTED_HEAD_SHA,
+            actualHeadSha: actualHead,
+            sourcePaths: JSON.parse(process.env.SOURCE_PATHS_JSON || "[]"),
+            workflowRunId: process.env.GITHUB_RUN_ID,
+            workflowRunUrl: process.env.GITHUB_SERVER_URL + "/" + process.env.GITHUB_REPOSITORY + "/actions/runs/" + process.env.GITHUB_RUN_ID,
+            recordedAt: new Date().toISOString()
+          };
+          const receiptPath = process.env.RUNNER_TEMP + "/generated-output-claim.json";
+          fs.writeFileSync(receiptPath, JSON.stringify(receipt, null, 2) + "\n");
+          execFileSync("git", ["config", "user.name", "github-actions[bot]"]);
+          execFileSync("git", ["config", "user.email", "41898282+github-actions[bot]@users.noreply.github.com"]);
+          execFileSync("git", ["tag", "-a", claimTag, actualHead, "-F", receiptPath]);
+          execFileSync("git", ["push", "origin", claimRef], { stdio: "inherit" });
+          fs.appendFileSync(
+            process.env.GITHUB_OUTPUT,
+            "execute=" + (stale ? "false" : "true") + "\n" +
+            "request_claimed=true\n" +
+            "rejected_stale=" + (stale ? "true" : "false") + "\n" +
+            "actual_head_sha=" + actualHead + "\n"
+          );
+          console.log(stale
+            ? "Claimed and durably rejected stale request before dependency installation or compilation."
+            : "Claimed generated-output request " + process.env.REQUEST_ID + " at exact source head " + actualHead + ".");
           NODE
 
+      - name: Reject stale generated-output request
+        id: reject_stale
+        if: steps.preflight.outputs.rejected_stale == 'true'
+        env:
+          EXPECTED_HEAD_SHA: ${{ steps.request.outputs.expected_head_sha }}
+          ACTUAL_HEAD_SHA: ${{ steps.preflight.outputs.actual_head_sha }}
+        run: |
+          echo "::error::Stale generated-output request: expected $EXPECTED_HEAD_SHA, found $ACTUAL_HEAD_SHA."
+          exit 1
       - name: Set up Node.js
         if: steps.preflight.outputs.execute == 'true'
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -429,53 +430,90 @@ jobs:
             exit 1
           fi
           verify_remote_head
-      - name: Record generated-output request outcome
-        if: always() && steps.preflight.outputs.execute == 'true'
+      - name: Record immutable generated-output outcome receipt
+        if: always() && steps.preflight.outputs.request_claimed == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          TRUSTED_VALIDATOR_PATH: ${{ runner.temp }}/validate-generated-output-request.cjs
           REQUEST_ID: ${{ steps.request.outputs.request_id }}
           EXPECTED_HEAD_SHA: ${{ steps.request.outputs.expected_head_sha }}
           SOURCE_PATHS_JSON: ${{ steps.request.outputs.source_paths_json }}
-          OUTPUT_HEAD_SHA: ${{ steps.commit_outputs.outputs.head_sha ||
-            steps.request.outputs.expected_head_sha }}
+          TARGET_BRANCH: ${{ steps.request.outputs.target_branch }}
+          PROFILE: ${{ steps.request.outputs.profile }}
+          OUTPUT_HEAD_SHA: ${{ steps.commit_outputs.outputs.head_sha || steps.preflight.outputs.actual_head_sha || steps.request.outputs.expected_head_sha }}
+          ACTUAL_HEAD_SHA: ${{ steps.preflight.outputs.actual_head_sha }}
           JOB_STATUS: ${{ job.status }}
+          REJECTED_STALE: ${{ steps.preflight.outputs.rejected_stale }}
           STEP_REQUEST: ${{ steps.request.outcome }}
           STEP_PREFLIGHT: ${{ steps.preflight.outcome }}
+          STEP_REJECT_STALE: ${{ steps.reject_stale.outcome }}
           STEP_GENERATE: ${{ steps.generate.outcome }}
           STEP_VALIDATE_OUTPUTS: ${{ steps.validate_outputs.outcome }}
           STEP_COMMIT_OUTPUTS: ${{ steps.commit_outputs.outcome }}
           STEP_CI_HANDOFF: ${{ steps.ci_handoff.outcome }}
         run: |
           node --input-type=commonjs <<'NODE'
+          const fs = require("node:fs");
           const { execFileSync } = require("node:child_process");
-          const START = "<!-- generated-output-sync:receipts:v1:start -->";
-          const END = "<!-- generated-output-sync:receipts:v1:end -->";
-          const LEDGER_MARKER = "<!-- authored-by:assistant | canonical-status -->";
-          const repo = process.env.GITHUB_REPOSITORY;
-          const issue = process.env.ISSUE_NUMBER;
-          const runUrl = process.env.GITHUB_SERVER_URL + "/" + repo + "/actions/runs/" + process.env.GITHUB_RUN_ID;
-          const raw = execFileSync("gh", ["api", "--paginate", "--slurp", "repos/" + repo + "/issues/" + issue + "/comments?per_page=100"], { encoding: "utf8" });
-          const pages = JSON.parse(raw);
-          const comments = Array.isArray(pages[0]) ? pages.flat() : pages;
-          const ledger = comments.find(comment => typeof comment.body === "string" && comment.body.includes(LEDGER_MARKER));
-          if (!ledger) throw new Error("Canonical status ledger comment was not found while recording the request result.");
-          const start = ledger.body.indexOf(START);
-          const end = ledger.body.indexOf(END, start + START.length);
-          if (start === -1 || end === -1) throw new Error("Canonical ledger receipt block is missing or malformed.");
-          const receipts = JSON.parse(ledger.body.slice(start + START.length, end).trim());
-          const receipt = receipts.find(item => item.requestId === process.env.REQUEST_ID);
-          if (!receipt) throw new Error("Consumed request receipt was not found in the canonical ledger.");
-          const stages = [["request-validation", process.env.STEP_REQUEST], ["request-preflight", process.env.STEP_PREFLIGHT], ["generated-build", process.env.STEP_GENERATE], ["generated-write-set", process.env.STEP_VALIDATE_OUTPUTS], ["generated-commit", process.env.STEP_COMMIT_OUTPUTS], ["exact-head-ci", process.env.STEP_CI_HANDOFF]];
+          const validator = require(process.env.TRUSTED_VALIDATOR_PATH);
+          const { resultRef } = validator.generatedOutputReceiptRefs(process.env.REQUEST_ID);
+          const resultTag = resultRef.slice("refs/tags/".length);
+          execFileSync("gh", ["auth", "setup-git"], { stdio: "inherit" });
+          const existing = execFileSync("git", ["ls-remote", "--refs", "origin", resultRef], { encoding: "utf8" }).trim();
+          if (existing) {
+            console.log("Generated-output result receipt already exists; preserving the first immutable outcome.");
+            process.exit(0);
+          }
+          const status = process.env.REJECTED_STALE === "true"
+            ? "rejected-stale"
+            : process.env.JOB_STATUS === "success"
+              ? "succeeded"
+              : process.env.JOB_STATUS === "cancelled"
+                ? "cancelled"
+                : "failed";
+          const stages = [
+            ["request-validation", process.env.STEP_REQUEST],
+            ["request-preflight", process.env.STEP_PREFLIGHT],
+            ["stale-head-rejection", process.env.STEP_REJECT_STALE],
+            ["generated-build", process.env.STEP_GENERATE],
+            ["generated-write-set", process.env.STEP_VALIDATE_OUTPUTS],
+            ["generated-commit", process.env.STEP_COMMIT_OUTPUTS],
+            ["exact-head-ci", process.env.STEP_CI_HANDOFF]
+          ];
           const failedStage = stages.find(([, outcome]) => outcome === "failure");
-          receipt.status = process.env.JOB_STATUS === "success" ? "succeeded" : process.env.JOB_STATUS === "cancelled" ? "cancelled" : "failed";
-          receipt.outputHeadSha = process.env.OUTPUT_HEAD_SHA || null;
-          receipt.completedAt = new Date().toISOString();
-          receipt.workflowRunId = process.env.GITHUB_RUN_ID;
-          receipt.workflowRunUrl = runUrl;
-          receipt.failureStage = receipt.status === "succeeded" ? null : (failedStage?.[0] || "unknown");
-          const block = START + "\n" + JSON.stringify(receipts) + "\n" + END;
-          const body = ledger.body.slice(0, start) + block + ledger.body.slice(end + END.length);
-          execFileSync("gh", ["api", "--method", "PATCH", "repos/" + repo + "/issues/comments/" + ledger.id, "-f", "body=" + body], { encoding: "utf8" });
-          console.log("Recorded generated-output request " + process.env.REQUEST_ID + " as " + receipt.status + ".");
+          const receipt = {
+            schema: "bsme.generated-output-receipt/v1",
+            phase: "result",
+            requestId: process.env.REQUEST_ID,
+            status,
+            failureStage: status === "succeeded" ? null : (failedStage?.[0] || "unknown"),
+            targetBranch: process.env.TARGET_BRANCH,
+            profile: process.env.PROFILE,
+            expectedHeadSha: process.env.EXPECTED_HEAD_SHA,
+            actualHeadSha: process.env.ACTUAL_HEAD_SHA || null,
+            outputHeadSha: process.env.OUTPUT_HEAD_SHA || null,
+            sourcePaths: JSON.parse(process.env.SOURCE_PATHS_JSON || "[]"),
+            workflowRunId: process.env.GITHUB_RUN_ID,
+            workflowRunUrl: process.env.GITHUB_SERVER_URL + "/" + process.env.GITHUB_REPOSITORY + "/actions/runs/" + process.env.GITHUB_RUN_ID,
+            recordedAt: new Date().toISOString()
+          };
+          const receiptPath = process.env.RUNNER_TEMP + "/generated-output-result.json";
+          fs.writeFileSync(receiptPath, JSON.stringify(receipt, null, 2) + "\n");
+          execFileSync("git", ["config", "user.name", "github-actions[bot]"]);
+          execFileSync("git", ["config", "user.email", "41898282+github-actions[bot]@users.noreply.github.com"]);
+          const receiptCommit = process.env.ACTUAL_HEAD_SHA || process.env.EXPECTED_HEAD_SHA;
+          execFileSync("git", ["tag", "-a", resultTag, receiptCommit, "-F", receiptPath]);
+          execFileSync("git", ["push", "origin", resultRef], { stdio: "inherit" });
+          fs.appendFileSync(
+            process.env.GITHUB_STEP_SUMMARY,
+            "# Generated-output request receipt\n\n" +
+            "- Request: `" + process.env.REQUEST_ID + "`\n" +
+            "- Status: **" + status + "**\n" +
+            "- Expected source head: `" + process.env.EXPECTED_HEAD_SHA + "`\n" +
+            "- Output head: `" + (process.env.OUTPUT_HEAD_SHA || "not produced") + "`\n" +
+            "- Claim tag: `generated-output-sync/v1/claim/" + process.env.REQUEST_ID + "`\n" +
+            "- Result tag: `generated-output-sync/v1/result/" + process.env.REQUEST_ID + "`\n" +
+            "- Workflow run: " + receipt.workflowRunUrl + "\n"
+          );
+          console.log("Recorded immutable generated-output request " + process.env.REQUEST_ID + " as " + status + " in " + resultRef + ".");
           NODE

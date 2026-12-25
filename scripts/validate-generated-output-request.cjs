@@ -367,6 +367,16 @@ function validateGeneratedWriteSet(changedPaths, outputPaths, options = {}) {
   return changed.slice().sort();
 }
 
+function generatedOutputReceiptRefs(requestId) {
+  if (typeof requestId !== "string" || !/^[a-f0-9]{64}$/.test(requestId)) {
+    fail("Generated-output receipt requires a canonical 64-character SHA-256 request ID.");
+  }
+  return Object.freeze({
+    claimRef: "refs/tags/generated-output-sync/v1/claim/" + requestId,
+    resultRef: "refs/tags/generated-output-sync/v1/result/" + requestId
+  });
+}
+
 module.exports = {
   REQUEST_MARKER,
   CANONICAL_STATUS_MARKER,
@@ -375,6 +385,7 @@ module.exports = {
   DEFAULT_TSCONFIG_PATHS,
   deriveOutputPaths,
   parseGeneratedOutputRequest,
+  generatedOutputReceiptRefs,
   validateSourcePaths,
   validateTrustedBuildContract,
   parseGitStatusPaths,

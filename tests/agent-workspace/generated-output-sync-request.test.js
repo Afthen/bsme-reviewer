@@ -409,3 +409,13 @@ test("generated-output profiles isolate registry promotion and include registrie
     command.argv.join(" ") === "npm run gen:registry"
   ));
 });
+
+
+test("generated-output receipt refs are stable, namespaced, and reject invalid request IDs", () => {
+  const requestId = "a".repeat(64);
+  assert.deepEqual(validator.generatedOutputReceiptRefs(requestId), {
+    claimRef: "refs/tags/generated-output-sync/v1/claim/" + requestId,
+    resultRef: "refs/tags/generated-output-sync/v1/result/" + requestId
+  });
+  assert.throws(() => validator.generatedOutputReceiptRefs("not-a-request-id"), /64-character SHA-256/);
+});
