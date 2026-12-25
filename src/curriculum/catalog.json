@@ -3348,6 +3348,14 @@
         "classification": "supplemental-foundation-bank"
       },
       {
+        "contentId": "authored_algebra_ratios_proportions_and_percentages",
+        "title": "Algebra and Advanced Algebra — Ratios, proportions, and percentages",
+        "primaryCourseId": "advanced-mathematics-me",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [],
+        "classification": "supplemental-foundation-bank"
+      },
+      {
         "contentId": "mcq_control_engineering_block_diagrams_01",
         "title": "Block Diagrams in Control Systems",
         "primaryCourseId": "control-engineering",

@@ -75,13 +75,15 @@ test("PR #759 Algebra source corpus and independent answer oracles remain preser
 test("the canonical Algebra Q81 retains its source oracle and supplemental curriculum scope", () => {
   const knowledge = createEngineeringKnowledgeTheory(MESL_ALGEBRA_TOPICS);
   const authoredQuestions = buildAuthoredAlgebraQuestions(knowledge);
-  assert.equal(authoredQuestions.length, 3);
+  assert.equal(authoredQuestions.length, 4);
   const question = authoredQuestions.find(item => item.origin.sourceQuestionId === "81");
   const linear = authoredQuestions.find(item => item.origin.sourceQuestionId === "57");
   const quadratic = authoredQuestions.find(item => item.origin.sourceQuestionId === "73");
+  const percentage = authoredQuestions.find(item => item.origin.sourceQuestionId === "12");
   assert.ok(question);
   assert.ok(linear);
   assert.ok(quadratic);
+  assert.ok(percentage);
   assert.equal(question.origin.sourceQuestionId, "81");
   assert.equal(question.origin.sourceId, "pr759-algebra-bank");
   assert.equal(question.solution.oracleId, "pr759-algebra-q81-independent-oracle");
@@ -108,6 +110,14 @@ test("the canonical Algebra Q81 retains its source oracle and supplemental curri
   assert.deepEqual(linearCrosswalk.prcGroupIds, []);
   assert.equal(MCQ_MANIFEST.find(entry => entry.id === linearCrosswalk.contentId)?.count, 1);
 
+  const percentageCrosswalk = catalog.contentCrosswalk.multipleChoiceBanks.find(entry =>
+    entry.contentId === "authored_algebra_ratios_proportions_and_percentages");
+  assert.ok(percentageCrosswalk);
+  assert.equal(percentageCrosswalk.primaryCourseId, "advanced-mathematics-me");
+  assert.equal(percentageCrosswalk.classification, "supplemental-foundation-bank");
+  assert.deepEqual(percentageCrosswalk.prcGroupIds, []);
+  assert.equal(MCQ_MANIFEST.find(entry => entry.id === percentageCrosswalk.contentId)?.count, 1);
+
   const quadraticCrosswalk = catalog.contentCrosswalk.multipleChoiceBanks.find(entry =>
     entry.contentId === "authored_algebra_quadratic_equations_and_functions");
   assert.ok(quadraticCrosswalk);
@@ -115,6 +125,18 @@ test("the canonical Algebra Q81 retains its source oracle and supplemental curri
   assert.equal(quadraticCrosswalk.classification, "supplemental-foundation-bank");
   assert.deepEqual(quadraticCrosswalk.prcGroupIds, []);
   assert.equal(MCQ_MANIFEST.find(entry => entry.id === quadraticCrosswalk.contentId)?.count, 1);
+
+  assert.equal(percentage.solution.oracleId, "pr759-algebra-q12-independent-oracle");
+  assert.equal(percentage.solution.independentlyValidated, true);
+  assert.equal(percentage.solution.steps.length, 3);
+  assert.equal(percentage.origin.sectionId, "ratios-proportions-and-percentages");
+  const percentageCorrect = percentage.response.choices.find(choice => choice.role === "correct");
+  assert.equal(percentageCorrect?.text, independentAnswerOracles.get(12));
+  assert.ok(percentage.origin.provenance.some(item =>
+    item.sourceField === "src/mcq/mathematics/algebra/set.json#question-12"));
+  assert.deepEqual(percentage.solution.steps.map(step => step.dependsOn), [
+    [], ["calculate-absolute-change"], ["calculate-relative-change"]
+  ]);
 
   assert.equal(linear.solution.oracleId, "pr759-algebra-q57-independent-oracle");
   assert.equal(linear.solution.independentlyValidated, true);

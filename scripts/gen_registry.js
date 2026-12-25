@@ -388,6 +388,12 @@ const authoredMcqEntries = [{
   subject: "Mathematical Foundations",
   category: "Quadratic equations and functions",
   count: 1
+}, {
+  id: "authored_algebra_ratios_proportions_and_percentages",
+  title: "Algebra and Advanced Algebra — Ratios, proportions, and percentages",
+  subject: "Mathematical Foundations",
+  category: "Ratios, proportions, and percentages",
+  count: 1
 }];
 for (const entry of authoredMcqEntries) {
   if (seenMcqIds.has(entry.id)) throw new Error(`Duplicate authored MCQ set id "${entry.id}".`);
