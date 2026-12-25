@@ -5,7 +5,7 @@
  */
 
 import { defineRelation } from "../../../core/relation_builder.js";
-import { defineCircularCrossSectionAreaRelation } from "../../../core/geometry_relations.js";
+import { defineCircularCrossSectionAreaRelation } from "../../common/geometry_relations.js";
 
 export const EQ_BASE_SHAFT_OMEGA = defineRelation({
   id: "eq_base_shaft_omega",

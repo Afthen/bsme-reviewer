@@ -1,5 +1,5 @@
 import { defineRelation } from "../../../../core/relation_builder.js";
-import { defineCircularCrossSectionAreaRelation } from "../../../../core/geometry_relations.js";
+import { defineCircularCrossSectionAreaRelation } from "../../../common/geometry_relations.js";
 export const PIPING_HYDRAULICS_RELATIONS = Object.freeze([
  defineCircularCrossSectionAreaRelation({id:"eq_base_pipe_area",name:"Circular Pipe Flow Area",areaVariable:"A",diameterVariable:"D",canonicalTex:"A=\\frac{\\pi D^2}{4}"}),
  defineRelation({id:"eq_pp_pipe_velocity",name:"Mean Velocity from Volumetric Flow",canonicalTex:"V=\\frac{Q}{A}",formula:"V = Q / A"}),
