@@ -232,7 +232,7 @@ try {
     const expectedResult = sourcePaPerUnit / targetPaPerUnit;
     const relativeError = Math.abs(result - expectedResult) / Math.max(Math.abs(expectedResult), Number.MIN_VALUE);
     if (relativeError > 1e-4) {
-      throw new Error(`Pressure conversion disagrees with independent NIST-style factor oracle: ${JSON.stringify({ source: "inH2O", target: originalTarget, result, expectedResult, relativeError })}`);
+      throw new Error(`Pressure conversion disagrees with independent NIST-style factor oracle: ${JSON.stringify({ source: selectedSource, target: originalTarget, result, expectedResult, relativeError })}`);
     }
     if (errors.length) throw new Error(`Browser page errors at ${viewport.width}px: ${JSON.stringify(errors)}`);
 
