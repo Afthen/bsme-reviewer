@@ -165,7 +165,7 @@ The 252 unpaired sources remain to be migrated or explicitly classified; root `a
 
 The migration gate remains a compiler/build invariant over the complete application source graph. Generated JavaScript remains checked in for static hosting and must be emitted deterministically from strict TypeScript and rejected when stale. Do not bulk-rename JavaScript or add broad implicit-any suppressions to make the count look better.
 
-## Current PR #879 state
+## Historical PR #879 state snapshot (2026-12-22; superseded)
 
 - PR #879 is open and remains **draft**. It is based on `main` at `7f79f430eb423283fc5bb20962be3f823cd70f0d`, is mergeable, and currently has **35 commits / 90 changed files**. The current head is `d100c0d439e6c356babe69ca75b72f106d153b50`.
 - The targeted regression and strict TypeScript/generated-output freshness passed at exact head in workflow-dispatch run [51111653482](https://github.com/Afthen/bsme-reviewer/actions/runs/51111653482). Matrix, REST, and full jobs were skipped by draft policy. Browser journeys, UI/accessibility, performance, statement corpus, and deployment verification remain outstanding.
@@ -252,13 +252,43 @@ This supplements the measured throughput findings above; it does not replace exa
 - End-to-end task duration was **30.46 seconds**: TypeScript runtime build **17.05s**, registry generation **0.56s**, and strict type verification **12.71s**. The strict verification suite passed **44 tests, 0 failures**.
 - The artifact's SHA-256 manifest and checkpoint were verified. The patch was **30,694 bytes** and contained exactly three changed paths: `src/core/assessment_authored_algebra.js`, `src/core/assessment_authoring.js`, and `src/mcq/index.js`. Patch SHA-256: `e6fa38b7478fda707512630731e2cc46ee679cb212ea03b791071e948a522fd5`.
 - Two earlier iterations exposed a real collector defect: the trusted output allowlist included four paths absent from the feature tree, and `git add` rejected those untracked missing pathspecs. The defect was fixed and merged in [PR #893](https://github.com/Afthen/bsme-reviewer/pull/893); the feature-branch copy is kept aligned here. Do not use or promote the disposable sentinels from the diagnostic iteration.
-- The three generated files are verified artifacts, **not yet committed**. They remain a required output-promotion and exact-head CI gate for PR #879; do not describe the source fix as fully integrated until that gate passes.
+- At this historical checkpoint the three generated files had not yet been committed. They were subsequently promoted in commit [`439f7ac`](https://github.com/Afthen/bsme-reviewer/commit/439f7ac7c0b4c51bed1d4aa841c3dbc79cb3826d); later exact-head checks are recorded in the canonical #875 status comment.
 
 
-## Exact-SHA TypeScript output generation via Level 1 workspace (2026-12-25)
 
-- Trusted Agent Workspace run [51747218256](https://github.com/Afthen/bsme-reviewer/actions/runs/51747218256) executed `typescript-focused` against exact feature SHA `5dbb48e482ceaac175fb898e8472468b3a5d7e7a`, using controller SHA `c7c60828f8286b91aff628421c12403e79b0a85b`.
-- End-to-end task duration was **30.46 seconds**: TypeScript runtime build **17.05s**, registry generation **0.56s**, and strict type verification **12.71s**. The strict verification suite passed **44 tests, 0 failures**.
-- The artifact's SHA-256 manifest and checkpoint were verified. The patch was **30,694 bytes** and contained exactly three changed paths: `src/core/assessment_authored_algebra.js`, `src/core/assessment_authoring.js`, and `src/mcq/index.js`. Patch SHA-256: `e6fa38b7478fda707512630731e2cc46ee679cb212ea03b791071e948a522fd5`.
-- Two earlier iterations exposed a real collector defect: the trusted output allowlist included four paths absent from the feature tree, and `git add` rejected those untracked missing pathspecs. The defect was fixed and merged in [PR #893](https://github.com/Afthen/bsme-reviewer/pull/893); the feature-branch copy is kept aligned here. Do not use or promote the disposable sentinels from the diagnostic iteration.
-- The three generated files are verified artifacts, **not yet committed**. They remain a required output-promotion and exact-head CI gate for PR #879; do not describe the source fix as fully integrated until that gate passes.
+## Current anti-pattern audit and remediation (2026-12-25)
+
+### Exact live state
+
+- Main is `c7c60828f8286b91aff628421c12403e79b0a85b`. PR [#879](https://github.com/Afthen/bsme-reviewer/pull/879) remains open and draft at `6a334d01237841f7cd0b8e6e20574de5add1d5f1`, based on that main SHA. It contains **361 commits and 542 changed files** (63,846 additions / 14,328 deletions). This is a substantial reviewability risk; no shared history was rewritten. Keep the PR draft until full acceptance is complete; use a squash integration if repository merge policy permits rather than importing hundreds of commits into main.
+- The live inventory has **3 open issues and 3 open PRs**, restoring the mandatory one-issue/one-PR bijection after workspace dispatch issue [#894](https://github.com/Afthen/bsme-reviewer/issues/894) was closed as completed once its verified outputs were integrated.
+- The branch list still contains **117 branches** (100 on page 1, 17 on page 2). Safe Branch Cleanup validation [51758497611](https://github.com/Afthen/bsme-reviewer/actions/runs/51758497611) passed, but preview/delete were skipped for this draft-PR event; no branches were deleted. Do not bulk-delete historical or unmerged branches based on age/name alone.
+
+### Current anti-patterns corrected on the PR branch
+
+- Removed the foreign Wallet Money Tracker operating-model override from the branch's `AGENTS.md`. The remaining generic Wallet process reference explicitly says not to import its product assumptions.
+- Removed the obsolete `[MASTER PLAN]` / recursive-child convention and `#145 operations hub` dependency from `docs/learning-design.md`. It now directs live planning to the CORE_RULES M-05 issue DAG. Main remains unchanged until PR #879 is integrated.
+- Updated the TypeScript output allowlist, migration baseline, and inventory narrative together for MESL Engineering Economics. The current inventory is **361 TypeScript / 508 JavaScript under src**, comprising 298 runtime TypeScript implementations with paired outputs, 63 declaration files, 158 unpaired first-party src JavaScript files, 50 vendored JavaScript files, and 2 generated registry manifests. Outside src are 252 JavaScript-like files; repository-wide totals are **760 JavaScript-like / 418 TypeScript-like**, with 410 unpaired first-party JavaScript sources. The inventory regression and output-allowlist tests passed.
+- Promoted the two compiler-generated Engineering Economics outputs from manifest-verified workspace run [51753976435](https://github.com/Afthen/bsme-reviewer/actions/runs/51753976435). The run passed the four-project TypeScript build, registry generation, and 44 strict-type tests; all artifact file hashes were checked. The emitted Engineering Economics JS blob now matches the verified artifact byte-for-byte.
+- Corrected the new graph test to count only nodes with `type === "model"`; the model view also contains relation and quantity nodes, so comparing its total node count with `diagnostics.modelCount` was a semantic test defect.
+
+### Exact-head verification and failures
+
+- Exact-head PR run [51758722153](https://github.com/Afthen/bsme-reviewer/actions/runs/51758722153) passed TypeScript and targeted regression: **1,710 tests passed, 0 failed across 103 files**. Matrix, REST, and full aggregate jobs were skipped under draft policy; this is not full acceptance. UI/accessibility, browser journeys/performance, spatial visual, statement corpus, and deployment verification remain outstanding.
+- Trusted generated-output promotion run [51758322314](https://github.com/Afthen/bsme-reviewer/actions/runs/51758322314) failed before generation because the feature branch's `package-lock.json` differs from trusted main. This is the existing fail-closed dependency-lock contract, not a compiler failure. No guard was weakened and this request must not be replayed unchanged. The output artifact was instead generated in the isolated workspace and promoted through the bounded Level 0 path.
+- The first manual artifact transfer produced one malformed array delimiter; exact-head CI [51758038687](https://github.com/Afthen/bsme-reviewer/actions/runs/51758038687) caught the syntax error. It was corrected, and the emitted blob SHA was checked against the locally reconstructed artifact output before the successful TypeScript run.
+- Targeted run [51758497512](https://github.com/Afthen/bsme-reviewer/actions/runs/51758497512) then exposed one incorrect test assertion (model count versus all model-view nodes). The assertion was corrected in `6a334d0`; the succeeding exact-head run is [51758722153](https://github.com/Afthen/bsme-reviewer/actions/runs/51758722153).
+- The generated-output request was initially posted as a separate issue comment instead of updating the existing canonical status comment. Its marker was removed after the trusted workflow rejected it; the canonical #875 checkpoint remains the durable status and failure ledger. Future requests must update that existing comment in place.
+
+### Prevention rules for the next increments
+
+1. One semantic migration batch contains its TypeScript source, compiler-emitted JavaScript, emitting-project membership, trusted output allowlist, inventory baseline, independent tests, and relevant documentation. Generate outputs; never hand-edit them.
+2. Keep one canonical issue and one owning PR per outcome. Do not leave workspace dispatch or generated-output receipt issues open without their own implementation PR. Close completed dispatch records and use the existing issue's canonical status transport.
+3. Do not retry a known lockfile-rejected promotion request without a changed, validated dependency-lock hypothesis. Preserve the trusted lock guard; use the isolated artifact path when its provenance and exact source SHA are independently verified.
+4. Batch the full write set before committing. This audit pass required separate documentation, generated-output/inventory, generated-output correction, and test-semantic commits; the extra correction was a preventable transfer error, not a desired workflow.
+5. Preserve the single canonical engineering-knowledge model and treat the graph as a derived projection. Do not add parallel topic registries, assessment engines, manually duplicated topic maps, or generic evidence abstractions that erase response-mode semantics.
+6. Keep learning-policy intervals, weights, thresholds, and mastery classifications as testable hypotheses, not permanent truths. Retain provenance and separate observed learner evidence from inferred diagnoses.
+
+### Protected automation boundary
+
+The workspace dispatch transport still needs a durable way to run against an existing owning issue without creating an open dispatch-only issue. The completed #894 request was closed to restore E-21, but the transport design itself was not changed here. The relevant trusted workflow is protected by CORE_RULES I-10; no workflow, validator, secret, permission, or repository setting was modified in this pass.
