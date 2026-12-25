@@ -1526,7 +1526,7 @@ test("authored Algebra Q81 compiles into the canonical question and MCQ projecti
     question.response.choices.filter(choice => choice.role === "distractor").map(choice => choice.distractor.derivation),
     ["2 × 4 = 8.", "2 × (4 − 1) = 6.", "2 × 4 + 1 = 9."]
   );
-  const projected = toAuthoredMcqSets([question]);
+  const projected = toAuthoredMcqSets(questions);
   assert.equal(projected.length, 6);
   const functionsSet = projected.find(set => set.id === "authored_algebra_functions_domains_composition_inverses");
   const linearSet = projected.find(set => set.id === "authored_algebra_linear_equations_inequalities_and_absolute_value");
