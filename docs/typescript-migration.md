@@ -78,12 +78,12 @@ Current whole-repository inventory at the PR #879 checkpoint:
 | Repository root | 1 | 0 | 1 |
 | `.github/scripts/` | 2 | 0 | 2 |
 | `scripts/` | 83 | 0 | 83 |
-| `test/` | 160 | 3 | 160 |
+| `test/` | 161 | 3 | 161 |
 | `tests/` | 4 | 52 | 4 |
 | `types/` | 0 | 2 | 0 |
-| **Total** | **757** | **417** | **408** |
+| **Total** | **758** | **417** | **409** |
 
-JavaScript-like counts include `.js`, `.cjs`, and `.mjs`; TypeScript-like counts include `.ts`, `.cts`, and `.mts`. The 55 TypeScript files under `test/` and `tests/` are test/type-support sources, not runtime application implementations. The two files under `types/` are shared type support. The manifest records exact unpaired source paths outside `src/` as well as the existing `src/` remainder. Across the 757 JavaScript-like files, 728 are `.js`, 25 are `.cjs`, and 4 are `.mjs`. The 25 CommonJS and 4 ESM files are Node tooling; `app.js` is the browser entrypoint, and JavaScript under `test/` and `tests/` is Node test support. The 83 files under `scripts/` comprise 56 `.js`, 25 `.cjs`, and 2 `.mjs`; `.github/scripts/` adds 2 `.mjs` files.
+JavaScript-like counts include `.js`, `.cjs`, and `.mjs`; TypeScript-like counts include `.ts`, `.cts`, and `.mts`. The 55 TypeScript files under `test/` and `tests/` are test/type-support sources, not runtime application implementations. The two files under `types/` are shared type support. The manifest records exact unpaired source paths outside `src/` as well as the existing `src/` remainder. Across the 758 JavaScript-like files, 729 are `.js`, 25 are `.cjs`, and 4 are `.mjs`. The 25 CommonJS and 4 ESM files are Node tooling; `app.js` is the browser entrypoint, and JavaScript under `test/` and `tests/` is Node test support. The 83 files under `scripts/` comprise 56 `.js`, 25 `.cjs`, and 2 `.mjs`; `.github/scripts/` adds 2 `.mjs` files. The preserved PR #759 Algebra corpus is a test-only migration fixture, not a learner-facing runtime bank; 21 independent answer oracles protect its source integrity while the remaining questions are re-authored into the unified knowledge and assessment model.
 
 Declaration-only `.d.ts` files do not count as migrated runtime code. Track the inventory as slices land; the JavaScript remainder must shrink rather than grow without an explicit migration reason.
 
