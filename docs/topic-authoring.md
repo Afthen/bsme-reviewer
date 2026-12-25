@@ -15,8 +15,8 @@ Topic folders are the current authoring and migration partitions, not the canoni
 - Preserve equations, quantity metadata, physical domains, assumptions, and source provenance as canonical facts. Solver-ready relations and curriculum/knowledge graphs are derived projections.
 - Similar variable names or compatible dimensions produce discovery candidates, not automatic equivalence. Cross-topic composition requires a validated boundary equality or another explicit physical connection.
 - Do not author prerequisite DAGs, topic-pair matrices, or parallel question banks to fill perceived gaps. Discover connections from typed facts; record uncertainty and fail closed when evidence is insufficient.
-- The shared assessment contract supports conceptual MCQs, numerical MCQs, word/scenario problems, proportionality questions, multi-step questions, and free response. A topic contributes engineering knowledge and independent truth, not a topic-specific MCQ engine.
-- Numerical MCQs and free-response numerical problems must use the same physical validation and independent oracle. MCQ distractors must come from explicit misconception models and produce exactly one defensible correct option.
+- The shared assessment contract supports conceptual/theoretical and scenario MCQs, numerical MCQs, word/scenario problems, proportionality questions, multi-step MCQs, and structured multi-step assessments. Response modes are limited to single-choice, constrained numeric, and structured fields with explicit deterministic grading; open-ended prose, essays, and free-response questions are out of scope. A topic contributes engineering knowledge and independent truth, not a topic-specific MCQ engine.
+- Numerical MCQs and constrained numeric or structured numeric fields must use the same physical validation and independent oracle. MCQ distractors must come from explicit misconception models and produce exactly one defensible correct option.
 
 ## Equation inventory
 
