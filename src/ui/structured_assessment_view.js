@@ -1,5 +1,6 @@
 import { evaluateAssessmentResponse } from "../core/assessment_validation.js";
 import { renderTopicReferencePanel } from "./topic_reference_view.js";
+import { attachUnitClicks } from "./unit_click_view.js";
 const EVIDENCE_STORAGE_KEY = "bsme.assessmentEvidence.v1";
 const DRAFT_STORAGE_KEY = "bsme.assessmentDraft.v1";
 const MAX_STORED_ATTEMPTS = 200;
@@ -211,7 +212,7 @@ function renderEvaluation(target, question, evaluation, saved) {
     const persistence = element("p", "structured-assessment-persistence", saved ? "Attempt saved on this device." : "This attempt could not be saved locally.");
     target.append(persistence);
 }
-export function renderStructuredAssessmentView(view, question, topicReference = null, currentApplicationId = null, activityId = null) {
+export function renderStructuredAssessmentView(view, question, topicReference = null, currentApplicationId = null, activityId = null, unitClickProblem = null) {
     if (question.kind !== "structured-multi-step" || question.response.kind !== "structured") {
         throw new TypeError("The structured assessment view requires a structured multi-step question.");
     }
@@ -237,6 +238,7 @@ export function renderStructuredAssessmentView(view, question, topicReference = 
     for (const context of question.prompt.context) {
         statement.append(element("p", "structured-assessment-context", context));
     }
+    attachUnitClicks(unitClickProblem, statement);
     let referenceSlot = view.querySelector("#p-topic-reference");
     if (topicReference !== null) {
         if (!referenceSlot) {

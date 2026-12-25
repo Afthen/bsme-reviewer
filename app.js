@@ -702,7 +702,8 @@ function renderCurrentProblem() {
       question,
       currentTopic?.applicationReference ?? null,
       currentProblem?.system?.shaft_application ?? null,
-      studyCurrentActivity?.activityId ?? null
+      studyCurrentActivity?.activityId ?? null,
+      currentProblem
     ),
     renderProblem: renderProblemView,
     renderTopicBadge

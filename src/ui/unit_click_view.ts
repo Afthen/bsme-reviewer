@@ -22,10 +22,10 @@ export interface UnitClickProblem {
 const isConstantKey = (key:string):key is keyof typeof CONSTANTS_DB =>
   Object.prototype.hasOwnProperty.call(CONSTANTS_DB,key);
 
-export function attachUnitClicks(problem: UnitClickProblem | null | undefined): void {
+export function attachUnitClicks(problem: UnitClickProblem | null | undefined, root: ParentNode = document): void {
   const S = problem?.system || {};
   const varsDb = problem?.varsDb || {};
-  document.querySelectorAll<HTMLElement>(".interactive-unit").forEach(el => {
+  root.querySelectorAll<HTMLElement>(".interactive-unit").forEach(el => {
     const varKey = el.dataset?.var;
     if (!varKey) return;
     el.addEventListener("click", (e:MouseEvent) => {

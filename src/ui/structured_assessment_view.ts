@@ -1,6 +1,7 @@
 import type { AssessmentQuestion, StructuredResponseSpec } from "../core/assessment_types.js";
 import { evaluateAssessmentResponse } from "../core/assessment_validation.js";
 import { renderTopicReferencePanel } from "./topic_reference_view.js";
+import { attachUnitClicks, type UnitClickProblem } from "./unit_click_view.js";
 import type {
   AssessmentFieldEvaluation,
   AssessmentResponseEvaluation,
@@ -276,7 +277,8 @@ export function renderStructuredAssessmentView(
   question: AssessmentQuestion,
   topicReference: unknown = null,
   currentApplicationId: string | null = null,
-  activityId: string | null = null
+  activityId: string | null = null,
+  unitClickProblem: UnitClickProblem | null = null
 ): void {
   if (question.kind !== "structured-multi-step" || question.response.kind !== "structured") {
     throw new TypeError("The structured assessment view requires a structured multi-step question.");
@@ -303,6 +305,7 @@ export function renderStructuredAssessmentView(
   for (const context of question.prompt.context) {
     statement.append(element("p", "structured-assessment-context", context));
   }
+  attachUnitClicks(unitClickProblem, statement);
   let referenceSlot = view.querySelector<HTMLElement>("#p-topic-reference");
   if (topicReference !== null) {
     if (!referenceSlot) {
