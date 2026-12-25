@@ -1623,8 +1623,12 @@ test("authored Algebra Q27 preserves the nonnegative-domain radical identity", a
   assert.deepEqual(question.assessment.solution.steps.map(step => step.dependsOn), [
     [], ["evaluate-principal-coefficient-root"]
   ]);
+  const xFact = question.assessment.premise.facts.find(item => item.id === "variable-domain");
+  assert.ok(xFact);
   assert.ok(question.assessment.premise.constraints.some(item =>
-    item.variable === "x" && item.nonNegative === true
+    item.kind === "variable-domain" &&
+    item.quantityId === xFact.quantityId &&
+    item.domain.nonNegative === true
   ));
 });
 

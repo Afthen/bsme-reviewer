@@ -165,8 +165,13 @@ test("MESL radical knowledge encodes the principal-root domain", () => {
   const theory = createEngineeringKnowledgeTheory(MESL_ALGEBRA_TOPICS);
   const model = theory.models.find(item => item.topicId === "mesl-algebra-radicals");
   assert.ok(model);
+  const xQuantity = theory.quantities.find(item => item.modelId === model.id && item.localKey === "x");
+  assert.ok(xQuantity);
   assert.ok(theory.constraints.some(item =>
-    item.modelId === model.id && item.variable === "x" && item.nonNegative === true
+    item.modelId === model.id &&
+    item.kind === "variable-domain" &&
+    item.quantityId === xQuantity.id &&
+    item.domain.nonNegative === true
   ));
   assert.equal(Math.sqrt(144), 12);
 });
