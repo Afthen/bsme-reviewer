@@ -6,7 +6,7 @@ export function buildAuthoredAlgebraQuestions(knowledge) {
     const model = knowledge.models.find(item => item.topicId === TOPIC_ID);
     if (!model)
         throw new Error(`Missing authored-question knowledge model ${TOPIC_ID}.`);
-    const relation = knowledge.relations.find(item => item.modelId === model.id && item.id.endsWith(":linear-function"));
+    const relation = knowledge.relations.find(item => item.modelId === model.id && item.sourceRelationId === "linear-function");
     if (!relation)
         throw new Error("Missing linear-function relation for authored Algebra Q81.");
     const quantityId = (localKey) => {
