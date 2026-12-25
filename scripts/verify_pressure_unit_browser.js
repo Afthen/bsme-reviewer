@@ -173,12 +173,12 @@ try {
     // variants must be force units. Pressure presets belong to whole-side forms,
     // not to a dimensionally different numerator slot.
     const expected = ["lbf", "klbf"];
-    const missing = expected.filter(label => !optionLabels.some(option => option.replace(/\\s+/g, "") === label));
+    const missing = expected.filter(label => !optionLabels.some(option => option.replace(/\s+/g, "") === label));
     if (missing.length) {
       throw new Error(`Pressure numerator dial is missing registered force forms at ${viewport.width}px: ${JSON.stringify({ missing, optionLabels, clickedUnitText, originalSource, originalTarget })}`);
     }
 
-    const targetIndex = optionLabels.findIndex(label => label.replace(/\\s+/g, "") === "lbf");
+    const targetIndex = optionLabels.findIndex(label => label.replace(/\s+/g, "") === "lbf");
     if (targetIndex < 0) throw new Error("lbf is not selectable in the pressure numerator dial.");
     const normalizeOption = value => value.replace(/\s+/g, "");
     const readSelectedIndex = async () => focusedOptions.evaluateAll(options => {
