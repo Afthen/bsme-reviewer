@@ -34,6 +34,18 @@ function currencyAmount(name, symbol, aliases = []) {
         provenance: OPENSTAX_ALGEBRA
     });
 }
+function volume(name, symbol, aliases = []) {
+    return Object.freeze({
+        name,
+        symbol,
+        aliases,
+        dimension: DIMENSIONS.VOLUME,
+        unit: "L",
+        engineeringConceptId: "fluid.volume",
+        semanticRole: "volume",
+        provenance: OPENSTAX_ALGEBRA
+    });
+}
 function algebraModel(input) {
     return Object.freeze({
         subject: "Mathematical Foundations",
@@ -69,7 +81,9 @@ export const MESL_ALGEBRA_TOPICS = Object.freeze([
         varsDb: {
             n: scalar("Ratio numerator", "n", ["numerator"]),
             d: scalar("Ratio denominator", "d", ["denominator"]),
-            r: scalar("Ratio value", "r", ["ratio", "quotient"])
+            r: scalar("Ratio value", "r", ["ratio", "quotient"]),
+            C: volume("Concentrate volume", "C", ["first component volume"]),
+            W: volume("Water volume", "W", ["second component volume"])
         },
         equations: [{
                 id: "ratio-definition",
@@ -79,9 +93,18 @@ export const MESL_ALGEBRA_TOPICS = Object.freeze([
                 solverCapable: true,
                 assumptions: ["The divisor must be nonzero."],
                 provenance: OPENSTAX_ALGEBRA
+            }, {
+                id: "mixture-proportion",
+                name: "Mixture component proportion",
+                baseFormula: "C / W = n / d",
+                kind: "algebraic-definition",
+                solverCapable: true,
+                assumptions: ["The water-parts denominator and water volume must be nonzero."],
+                provenance: OPENSTAX_ALGEBRA
             }],
         constraints: [
-            { variable: "d", nonzero: true, provenance: OPENSTAX_ALGEBRA }
+            { variable: "d", nonzero: true, provenance: OPENSTAX_ALGEBRA },
+            { variable: "W", nonzero: true, provenance: OPENSTAX_ALGEBRA }
         ]
     }),
     algebraModel({
