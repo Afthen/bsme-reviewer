@@ -4,7 +4,7 @@
  */
 
 export const MCQ_MANIFEST = Object.freeze([
-  Object.freeze({"id":"authored_algebra_functions_domains_composition_inverses","title":"Algebra and Advanced Algebra — Functions, Domains, Composition, and Inverses","subject":"Mathematical Foundations","category":"Functions, Domains, Composition, and Inverses","count":1}),
+  Object.freeze({"id":"authored_algebra_functions_domains_composition_inverses","title":"Algebra and Advanced Algebra — Functions, Domains, Composition, and Inverses","subject":"Mathematical Foundations","category":"Functions, Domains, Composition, and Inverses","count":2}),
   Object.freeze({"id":"mcq_control_engineering_block_diagrams_01","title":"Block Diagrams in Control Systems","subject":"Control Engineering","category":"Block Diagrams & Transfer Functions","count":50}),
   Object.freeze({"id":"mcq_control_engineering_foundations_01","title":"Introduction to Control Engineering","subject":"Control Engineering","category":"Foundations & Process Control","count":174}),
   Object.freeze({"id":"mcq_control_engineering_plc_01","title":"Programmable Logic Controllers","subject":"Control Engineering","category":"Programmable Logic Controllers","count":96}),

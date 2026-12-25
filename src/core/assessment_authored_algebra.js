@@ -125,5 +125,164 @@ export function buildAuthoredAlgebraQuestions(knowledge) {
             validationStatus: "verified"
         })
     });
-    return Object.freeze([compileAuthoredAssessmentQuestion(question)]);
+    const quadraticModel = knowledge.models.find(item => item.topicId === "mesl-advanced-algebra-quadratic-formula");
+    if (!quadraticModel)
+        throw new Error("Missing authored-question knowledge model mesl-advanced-algebra-quadratic-formula.");
+    const quadraticRelation = (sourceRelationId) => {
+        const found = knowledge.relations.find(item => item.modelId === quadraticModel.id && item.sourceRelationId === sourceRelationId);
+        if (!found)
+            throw new Error(`Missing ${sourceRelationId} relation for authored Algebra Q73.`);
+        return found;
+    };
+    const discriminantRelation = quadraticRelation("quadratic-discriminant");
+    const positiveRootRelation = quadraticRelation("quadratic-root-plus");
+    const negativeRootRelation = quadraticRelation("quadratic-root-minus");
+    const quadraticQuantityId = (localKey) => {
+        const quantity = knowledge.quantities.find(item => item.modelId === quadraticModel.id && item.localKey === localKey);
+        if (!quantity)
+            throw new Error(`Missing ${localKey} quantity in quadratic-formula model.`);
+        return quantity.id;
+    };
+    const aId = quadraticQuantityId("a");
+    const quadraticBId = quadraticQuantityId("b");
+    const cId = quadraticQuantityId("c");
+    const discriminantId = quadraticQuantityId("d");
+    const positiveRootId = quadraticQuantityId("u");
+    const negativeRootId = quadraticQuantityId("v");
+    const quadraticSourceProvenance = Object.freeze({
+        modelId: quadraticModel.id,
+        sourceEntityId: "PR #759 Algebra and Advanced Algebra question bank",
+        sourceField: "src/mcq/mathematics/algebra/set.json#question-73",
+        evidenceKind: "authored",
+        description: "Original supplemental-principles item. The bank lists OpenStax College Algebra 2e and Algebra and Trigonometry 2e as bank-level references; it supplies no question-level page locator.",
+        citation: "OpenStax College Algebra 2e; OpenStax Algebra and Trigonometry 2e (bank-level references)"
+    });
+    const quadraticProvenance = Object.freeze([quadraticModel.provenance, quadraticSourceProvenance]);
+    const quadraticConstraints = Object.freeze(knowledge.constraints.filter(item => item.modelId === quadraticModel.id));
+    const quadraticRelationIds = Object.freeze([
+        discriminantRelation.id,
+        positiveRootRelation.id,
+        negativeRootRelation.id
+    ]);
+    const quadraticQuantityIds = Object.freeze([
+        aId, quadraticBId, cId, discriminantId, positiveRootId, negativeRootId
+    ]);
+    const quadraticQuestion = Object.freeze({
+        id: "authored:algebra:73",
+        version: 1,
+        kind: "multi-step-mcq",
+        difficulty: "intermediate",
+        prompt: Object.freeze({
+            stem: "Solve x² − 5x + 6 = 0.",
+            context: Object.freeze([]),
+            instructions: Object.freeze(["Use the discriminant and quadratic formula to determine both real roots."]),
+            targetQuantityIds: Object.freeze([positiveRootId, negativeRootId])
+        }),
+        premise: Object.freeze({
+            id: "authored:algebra:73:premise",
+            version: 1,
+            facts: Object.freeze([
+                Object.freeze({ id: "quadratic-equation", role: "context", text: "The equation is x² − 5x + 6 = 0.", provenance: quadraticProvenance }),
+                Object.freeze({ id: "leading-coefficient", role: "given", text: "The leading coefficient is a=1.", quantityId: aId, value: 1, provenance: quadraticProvenance }),
+                Object.freeze({ id: "linear-coefficient", role: "given", text: "The linear coefficient is b=−5.", quantityId: quadraticBId, value: -5, provenance: quadraticProvenance }),
+                Object.freeze({ id: "constant-coefficient", role: "given", text: "The constant coefficient is c=6.", quantityId: cId, value: 6, provenance: quadraticProvenance })
+            ]),
+            assumptions: Object.freeze(quadraticModel.assumptions.map(item => item.statement)),
+            constraints: quadraticConstraints,
+            sourceModelIds: Object.freeze([quadraticModel.id]),
+            seed: "authored:algebra:73"
+        }),
+        response: Object.freeze({
+            kind: "single-choice",
+            choices: Object.freeze([
+                Object.freeze({ id: "a", text: "x = 2 or x = 3", role: "correct" }),
+                Object.freeze({
+                    id: "b", text: "x = −2 or x = −3", role: "distractor",
+                    distractor: Object.freeze({
+                        id: "reverse-both-root-signs", text: "x = −2 or x = −3",
+                        misconceptionId: "quadratic-roots-both-signs-reversed",
+                        diagnostic: "Reverses the signs of both roots when solving the factors or applying the quadratic formula.",
+                        derivation: "Treats x² − 5x + 6 as if its linear coefficient were positive."
+                    })
+                }),
+                Object.freeze({
+                    id: "c", text: "x = 1 or x = 6", role: "distractor",
+                    distractor: Object.freeze({
+                        id: "confuse-root-sum-product", text: "x = 1 or x = 6",
+                        misconceptionId: "quadratic-roots-confuse-sum-and-product",
+                        diagnostic: "Selects a factor pair of 6 without checking that the roots sum to 5.",
+                        derivation: "1 × 6 = 6, but 1 + 6 = 7 rather than 5."
+                    })
+                }),
+                Object.freeze({
+                    id: "d", text: "x = −2 or x = 3", role: "distractor",
+                    distractor: Object.freeze({
+                        id: "reverse-one-root-sign", text: "x = −2 or x = 3",
+                        misconceptionId: "quadratic-roots-one-sign-reversed",
+                        diagnostic: "Reverses the sign of only the root obtained from x−2=0.",
+                        derivation: "Reads x−2=0 as x=−2 while retaining x=3 from the other factor."
+                    })
+                })
+            ]),
+            correctChoiceId: "a"
+        }),
+        solution: Object.freeze({
+            steps: Object.freeze([
+                Object.freeze({
+                    id: "calculate-discriminant",
+                    relationId: discriminantRelation.id,
+                    targetQuantityId: discriminantId,
+                    inputQuantityIds: Object.freeze([quadraticBId, aId, cId]),
+                    explanation: "D = b² − 4ac = 25 − 24 = 1.",
+                    dependsOn: Object.freeze([])
+                }),
+                Object.freeze({
+                    id: "calculate-positive-root",
+                    relationId: positiveRootRelation.id,
+                    targetQuantityId: positiveRootId,
+                    inputQuantityIds: Object.freeze([aId, quadraticBId, discriminantId]),
+                    explanation: "x₁ = (−b + √D)/(2a) = (5 + 1)/2 = 3.",
+                    dependsOn: Object.freeze(["calculate-discriminant"])
+                }),
+                Object.freeze({
+                    id: "calculate-negative-root",
+                    relationId: negativeRootRelation.id,
+                    targetQuantityId: negativeRootId,
+                    inputQuantityIds: Object.freeze([aId, quadraticBId, discriminantId]),
+                    explanation: "x₂ = (−b − √D)/(2a) = (5 − 1)/2 = 2.",
+                    dependsOn: Object.freeze(["calculate-discriminant"])
+                })
+            ]),
+            finalQuantityIds: Object.freeze([positiveRootId, negativeRootId]),
+            oracleId: "pr759-algebra-q73-independent-oracle",
+            independentlyValidated: true
+        }),
+        reasoning: Object.freeze({ kind: "relation-chain", relationIds: quadraticRelationIds }),
+        knowledge: Object.freeze({
+            modelId: quadraticModel.id,
+            quantityIds: quadraticQuantityIds,
+            relationIds: quadraticRelationIds,
+            constraintIds: Object.freeze(quadraticConstraints.map(item => item.id)),
+            conceptIds: Object.freeze([]),
+            provenance: quadraticProvenance
+        }),
+        explanation: "The discriminant is 1. The quadratic formula gives roots 3 and 2, so x = 2 or x = 3.",
+        origin: Object.freeze({
+            kind: "authored",
+            sourceId: "pr759-algebra-bank",
+            collectionId: COLLECTION_ID,
+            collectionTitle: "Algebra and Advanced Algebra",
+            subject: quadraticModel.subject ?? "Mathematics",
+            sectionId: "quadratic-equations-and-functions",
+            sectionTitle: "Quadratic equations and functions",
+            sourceQuestionId: "73",
+            sourcePage: Object.freeze([]),
+            provenance: quadraticProvenance,
+            validationStatus: "verified"
+        })
+    });
+    return Object.freeze([
+        compileAuthoredAssessmentQuestion(question),
+        compileAuthoredAssessmentQuestion(quadraticQuestion)
+    ]);
 }
