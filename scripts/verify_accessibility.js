@@ -113,6 +113,23 @@ async function scan(page, label) {
           fontSize: style.fontSize,
           fontWeight: style.fontWeight
         };
+      }),
+      contrastTargets: [...document.querySelectorAll("#mcq-toolbar-progress, .btn-generate-next > span")].map(element => {
+        const ancestors = [];
+        for (let current = element; current && ancestors.length < 7; current = current.parentElement) {
+          const style = getComputedStyle(current);
+          ancestors.push({
+            tag: current.tagName,
+            id: current.id || null,
+            className: typeof current.className === "string" ? current.className : null,
+            color: style.color,
+            backgroundColor: style.backgroundColor,
+            opacity: style.opacity,
+            filter: style.filter,
+            mixBlendMode: style.mixBlendMode
+          });
+        }
+        return { text: (element.textContent || "").trim(), ancestors };
       })
     };
   }, { label, tags });
@@ -166,6 +183,7 @@ for (const viewport of viewports) {
       console.log(JSON.stringify({
         scenario: report.label,
         themeTokens: report.themeTokens,
+        contrastTargets: report.contrastTargets,
         renderedTargets: report.renderedStyleSamples.filter(item =>
           item.id === "mcq-toolbar-progress" || item.className?.includes("btn-generate-next")
         ),
