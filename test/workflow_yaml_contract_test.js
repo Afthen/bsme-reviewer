@@ -2,7 +2,9 @@ import { selectTestsForChangedPaths } from "../scripts/test_file_selection.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
+import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { parseDocument } from "yaml";
 
@@ -304,4 +306,164 @@ test("workflow changes select parser-based workflow contracts in draft CI", () =
   assert.ok(selected.includes("test/run_hygiene_test.js"));
 
   assert.ok(selected.includes("test/typescript_migration_inventory_test.js"));
+});
+
+
+test("generated-output workflow claim and result scripts execute idempotent Git receipts", () => {
+  const steps = stepsFor(workflow("sync-generated-outputs.yml"), "sync");
+  const preflight = steps.find(step => step.id === "preflight");
+  const outcome = steps.find(step => step.name === "Record immutable generated-output outcome receipt");
+  assert.ok(preflight?.run);
+  assert.ok(outcome?.run);
+  const extractNodeScript = run => {
+    const marker = "node --input-type=commonjs <<'NODE'\\n";
+    const start = run.indexOf(marker);
+    const end = run.lastIndexOf("\\nNODE");
+    assert.ok(start >= 0 && end > start, "workflow step must contain an executable Node heredoc");
+    return run.slice(start + marker.length, end);
+  };
+  const preflightScript = extractNodeScript(preflight.run);
+  const outcomeScript = extractNodeScript(outcome.run);
+  const temp = fs.mkdtempSync(path.join(os.tmpdir(), "bsme-output-receipts-"));
+  try {
+    const remote = path.join(temp, "remote.git");
+    const repository = path.join(temp, "work");
+    const bin = path.join(temp, "bin");
+    const runnerTemp = path.join(temp, "runner");
+    fs.mkdirSync(bin);
+    fs.mkdirSync(runnerTemp);
+    execFileSync("git", ["init", "--bare", remote], { stdio: "ignore" });
+    execFileSync("git", ["init", repository], { stdio: "ignore" });
+    execFileSync("git", ["checkout", "-b", "feature/receipt-test"], { cwd: repository, stdio: "ignore" });
+    execFileSync("git", ["config", "user.name", "Receipt Test"], { cwd: repository });
+    execFileSync("git", ["config", "user.email", "receipt-test@example.invalid"], { cwd: repository });
+    fs.writeFileSync(path.join(repository, "source.ts"), "export const receiptTest = true;\\n");
+    execFileSync("git", ["add", "source.ts"], { cwd: repository });
+    execFileSync("git", ["commit", "-m", "receipt test source"], { cwd: repository, stdio: "ignore" });
+    const actualHead = execFileSync("git", ["rev-parse", "HEAD"], { cwd: repository, encoding: "utf8" }).trim();
+    execFileSync("git", ["remote", "add", "origin", remote], { cwd: repository });
+    execFileSync("git", ["push", "--set-upstream", "origin", "feature/receipt-test"], { cwd: repository, stdio: "ignore" });
+    const ghStub = path.join(bin, "gh");
+    fs.writeFileSync(ghStub, "#!/bin/sh\\nexit 0\\n");
+    fs.chmodSync(ghStub, 0o755);
+    const outputPath = path.join(temp, "github-output.txt");
+    const summaryPath = path.join(temp, "step-summary.md");
+    fs.writeFileSync(outputPath, "");
+    fs.writeFileSync(summaryPath, "");
+    const baseEnv = {
+      ...process.env,
+      PATH: bin + path.delimiter + (process.env.PATH || ""),
+      GH_TOKEN: "local-test-token",
+      TRUSTED_VALIDATOR_PATH: path.join(ROOT, "scripts/validate-generated-output-request.cjs"),
+      RUNNER_TEMP: runnerTemp,
+      GITHUB_OUTPUT: outputPath,
+      GITHUB_STEP_SUMMARY: summaryPath,
+      GITHUB_SERVER_URL: "https://github.com",
+      GITHUB_REPOSITORY: "Afthen/bsme-reviewer",
+      GITHUB_RUN_ID: "receipt-test-run",
+      SOURCE_PATHS_JSON: JSON.stringify(["src/example.ts"]),
+      TARGET_BRANCH: "feature/receipt-test",
+      PROFILE: "test"
+    };
+    const runScript = (script, env) => execFileSync(
+      process.execPath,
+      ["--input-type=commonjs"],
+      { cwd: repository, env, input: script, encoding: "utf8" }
+    );
+    const claimRef = requestId => "refs/tags/generated-output-sync/v1/claim/" + requestId;
+    const resultRef = requestId => "refs/tags/generated-output-sync/v1/result/" + requestId;
+    const remoteHas = ref => execFileSync(
+      "git",
+      ["ls-remote", "--refs", "origin", ref],
+      { cwd: repository, encoding: "utf8" }
+    ).trim().length > 0;
+    const tagReceipt = ref => {
+      const raw = execFileSync("git", ["cat-file", "-p", ref], { cwd: repository, encoding: "utf8" });
+      const separator = raw.indexOf("\\n\\n");
+      assert.ok(separator >= 0, "annotated tag must contain a receipt message");
+      return JSON.parse(raw.slice(separator + 2).trim());
+    };
+
+    const firstRequestId = "a".repeat(64);
+    const firstEnv = {
+      ...baseEnv,
+      REQUEST_ID: firstRequestId,
+      EXPECTED_HEAD_SHA: actualHead
+    };
+    runScript(preflightScript, firstEnv);
+    assert.match(fs.readFileSync(outputPath, "utf8"), /execute=true/);
+    assert.match(fs.readFileSync(outputPath, "utf8"), /request_claimed=true/);
+    assert.ok(remoteHas(claimRef(firstRequestId)));
+    assert.equal(tagReceipt(claimRef(firstRequestId)).status, "accepted");
+
+    fs.writeFileSync(outputPath, "");
+    runScript(preflightScript, firstEnv);
+    assert.match(fs.readFileSync(outputPath, "utf8"), /execute=false/);
+    assert.match(fs.readFileSync(outputPath, "utf8"), /request_claimed=false/);
+    assert.match(fs.readFileSync(outputPath, "utf8"), /replay=true/);
+    assert.equal(remoteHas(resultRef(firstRequestId)), false);
+
+    const staleRequestId = "b".repeat(64);
+    const staleExpectedHead = "f".repeat(40);
+    const staleEnv = {
+      ...baseEnv,
+      REQUEST_ID: staleRequestId,
+      EXPECTED_HEAD_SHA: staleExpectedHead
+    };
+    fs.writeFileSync(outputPath, "");
+    runScript(preflightScript, staleEnv);
+    assert.match(fs.readFileSync(outputPath, "utf8"), /execute=false/);
+    assert.match(fs.readFileSync(outputPath, "utf8"), /request_claimed=true/);
+    assert.match(fs.readFileSync(outputPath, "utf8"), /rejected_stale=true/);
+    assert.equal(tagReceipt(claimRef(staleRequestId)).status, "rejected-stale");
+    runScript(outcomeScript, {
+      ...staleEnv,
+      OUTPUT_HEAD_SHA: actualHead,
+      ACTUAL_HEAD_SHA: actualHead,
+      JOB_STATUS: "failure",
+      REJECTED_STALE: "true",
+      STEP_REQUEST: "success",
+      STEP_PREFLIGHT: "success",
+      STEP_REJECT_STALE: "failure",
+      STEP_GENERATE: "skipped",
+      STEP_VALIDATE_OUTPUTS: "skipped",
+      STEP_COMMIT_OUTPUTS: "skipped",
+      STEP_CI_HANDOFF: "skipped"
+    });
+    const staleResult = tagReceipt(resultRef(staleRequestId));
+    assert.equal(staleResult.status, "rejected-stale");
+    assert.equal(staleResult.failureStage, "stale-head-rejection");
+    assert.equal(staleResult.expectedHeadSha, staleExpectedHead);
+    assert.equal(staleResult.actualHeadSha, actualHead);
+
+    const successRequestId = "c".repeat(64);
+    const successEnv = {
+      ...baseEnv,
+      REQUEST_ID: successRequestId,
+      EXPECTED_HEAD_SHA: actualHead
+    };
+    fs.writeFileSync(outputPath, "");
+    runScript(preflightScript, successEnv);
+    runScript(outcomeScript, {
+      ...successEnv,
+      OUTPUT_HEAD_SHA: actualHead,
+      ACTUAL_HEAD_SHA: actualHead,
+      JOB_STATUS: "success",
+      REJECTED_STALE: "false",
+      STEP_REQUEST: "success",
+      STEP_PREFLIGHT: "success",
+      STEP_REJECT_STALE: "skipped",
+      STEP_GENERATE: "success",
+      STEP_VALIDATE_OUTPUTS: "success",
+      STEP_COMMIT_OUTPUTS: "success",
+      STEP_CI_HANDOFF: "success"
+    });
+    const successResult = tagReceipt(resultRef(successRequestId));
+    assert.equal(successResult.status, "succeeded");
+    assert.equal(successResult.failureStage, null);
+    assert.equal(successResult.actualHeadSha, actualHead);
+    assert.match(fs.readFileSync(summaryPath, "utf8"), /Generated-output request receipt/);
+  } finally {
+    fs.rmSync(temp, { recursive: true, force: true });
+  }
 });
