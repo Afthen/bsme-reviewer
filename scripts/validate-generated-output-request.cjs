@@ -6,6 +6,7 @@ const crypto = require("node:crypto");
 const { execFileSync } = require("node:child_process");
 
 const REQUEST_MARKER = "<!-- generated-output-sync:v1 -->";
+const CANONICAL_STATUS_MARKER = "<!-- authored-by:assistant | canonical-status -->";
 const TARGET_BRANCH_PATTERN = /^(?:feat|fix|migration|test)\/[a-z0-9-]+$/;
 const SHA1_PATTERN = /^[0-9a-f]{40}$/;
 const DEFAULT_TSCONFIG_PATHS = Object.freeze([
@@ -108,10 +109,26 @@ function extractJsonFencePayload(body) {
   return payload;
 }
 
+function extractGeneratedOutputRequestPayload(body) {
+  if (typeof body !== "string" || Buffer.byteLength(body, "utf8") > 65536) fail("Generated-output status comment is missing or exceeds 64 KiB.");
+  if (body.split(/\r?\n/, 1)[0] !== CANONICAL_STATUS_MARKER) fail("Generated-output requests must use the canonical-status comment.");
+  const markerIndex = body.indexOf(REQUEST_MARKER);
+  if (markerIndex < 0 || body.indexOf(REQUEST_MARKER, markerIndex + REQUEST_MARKER.length) >= 0) fail("Canonical status comment must contain exactly one generated-output request marker.");
+  if (markerIndex > 0 && body[markerIndex - 1] !== "\n") fail("Generated-output request marker must begin on its own line.");
+  const requestBody = body.slice(markerIndex + REQUEST_MARKER.length);
+  const firstContentLine = requestBody.split(/\r?\n/).find(line => line.trim() !== "");
+  if (firstContentLine?.trim() !== String.fromCharCode(96).repeat(3) + "json") fail("Generated-output request marker must be followed immediately by one fenced JSON object.");
+  const payload = extractJsonFencePayload(requestBody);
+  if (payload === null) fail("Generated-output request must contain one fenced JSON object.");
+  return payload;
+}
+function shouldExecuteGeneratedOutputCommentEdit(previousBody, currentBody) {
+  try { return extractGeneratedOutputRequestPayload(previousBody) !== extractGeneratedOutputRequestPayload(currentBody); }
+  catch { return true; }
+}
+
 function parseGeneratedOutputRequest(body, trustedTasks) {
-  if (typeof body !== "string" || !body.includes(REQUEST_MARKER)) fail("Missing generated-output request marker.");
-  const payload = extractJsonFencePayload(body);
-  if (payload === null) fail("Generated-output request must contain a fenced JSON object.");
+  const payload = extractGeneratedOutputRequestPayload(body);
   let request;
   try {
     request = JSON.parse(payload);
@@ -352,6 +369,9 @@ function validateGeneratedWriteSet(changedPaths, outputPaths, options = {}) {
 
 module.exports = {
   REQUEST_MARKER,
+  CANONICAL_STATUS_MARKER,
+  extractGeneratedOutputRequestPayload,
+  shouldExecuteGeneratedOutputCommentEdit,
   DEFAULT_TSCONFIG_PATHS,
   deriveOutputPaths,
   parseGeneratedOutputRequest,

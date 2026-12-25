@@ -40,7 +40,7 @@ const tasks = {
 
 function body(request) {
   const fence = String.fromCharCode(96).repeat(3);
-  return "<!-- generated-output-sync:v1 -->\n\n" + fence + "json\n" + JSON.stringify(request, null, 2) + "\n" + fence + "\n";
+  return validator.CANONICAL_STATUS_MARKER + "\n\nCurrent status and failure ledger.\n\n<!-- generated-output-sync:v1 -->\n" + fence + "json\n" + JSON.stringify(request, null, 2) + "\n" + fence + "\n";
 }
 
 test("source-derived requests combine compiler outputs with the trusted profile allowlist", () => {
@@ -138,30 +138,22 @@ test("source-derived requests reject traversal, absolute, vendor, invalid-extens
   }
 });
 
-test("request parser locates one JSON fence structurally and ignores other fenced languages", () => {
-  const request = {
-    targetBranch: "migration/hvac-family",
-    expectedHeadSha: "d".repeat(40),
-    profile: "typescript-focused"
-  };
+test("request parser scopes one JSON fence to the canonical-status request marker and deduplicates edits", () => {
+  const request = { targetBranch: "migration/hvac-family", expectedHeadSha: "d".repeat(40), profile: "typescript-focused" };
   const fence = String.fromCharCode(96).repeat(3);
-  const mixed = "<!-- generated-output-sync:v1 -->\n\n" +
-    fence + "text\nnot the request\n" + fence + "\n" +
-    fence + "json\n" + JSON.stringify(request, null, 2) + "\n" + fence + "\n";
+  const mixed = validator.CANONICAL_STATUS_MARKER + "\n\n" + fence + "text\nstatus note\n" + fence + "\n" +
+    "Current status continues here.\n\n<!-- generated-output-sync:v1 -->\n" + fence + "json\n" + JSON.stringify(request, null, 2) + "\n" + fence + "\n";
   const parsed = validator.parseGeneratedOutputRequest(mixed, tasks);
   assert.equal(parsed.targetBranch, request.targetBranch);
   assert.equal(parsed.sourceDerived, false);
-  assert.throws(() => validator.parseGeneratedOutputRequest(
-    "<!-- generated-output-sync:v1 -->\n\n" + fence + "text\n{}\n" + fence,
-    tasks
-  ), /fenced JSON object/);
-  assert.throws(() => validator.parseGeneratedOutputRequest(body(request) + body(request), tasks), /exactly one/);
-  assert.throws(() => validator.parseGeneratedOutputRequest(
-    "<!-- generated-output-sync:v1 -->\n\n" + fence + "json\n{}",
-    tasks
-  ), /fenced JSON object/);
+  assert.equal(validator.shouldExecuteGeneratedOutputCommentEdit(mixed, mixed), false);
+  assert.equal(validator.shouldExecuteGeneratedOutputCommentEdit("old status without request", mixed), true);
+  assert.equal(validator.shouldExecuteGeneratedOutputCommentEdit(mixed, mixed.replace("migration/hvac-family", "fix/legacy-generated-output")), true);
+  assert.throws(() => validator.parseGeneratedOutputRequest(mixed.replace(validator.CANONICAL_STATUS_MARKER, "<!-- authored-by:assistant -->"), tasks), /canonical-status/);
+  assert.throws(() => validator.parseGeneratedOutputRequest(mixed + "\n<!-- generated-output-sync:v1 -->", tasks), /exactly one/);
+  assert.throws(() => validator.parseGeneratedOutputRequest(validator.CANONICAL_STATUS_MARKER + "\n\n<!-- generated-output-sync:v1 -->\n" + fence + "text\n{}\n" + fence, tasks), /immediately/);
+  assert.throws(() => validator.parseGeneratedOutputRequest(validator.CANONICAL_STATUS_MARKER + "\n\n<!-- generated-output-sync:v1 -->\n" + fence + "json\n{}\n" + fence + "\n" + fence + "json\n{}\n" + fence, tasks), /exactly one/);
 });
-
 test("request parser rejects unknown fields, malformed SHAs, and untrusted output overrides", () => {
   const base = {
     targetBranch: "migration/hvac-family",

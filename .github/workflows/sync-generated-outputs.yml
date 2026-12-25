@@ -4,6 +4,7 @@ on:
   issue_comment:
     types:
       - created
+      - edited
 
 permissions:
   actions: write
@@ -23,6 +24,7 @@ jobs:
       github.repository_owner && github.event.issue.user.login ==
       github.repository_owner && github.event.issue.state == 'open' &&
       github.event.issue.pull_request == null &&
+      startsWith(github.event.comment.body, '<!-- authored-by:assistant | canonical-status -->') &&
       contains(github.event.comment.body, '<!-- generated-output-sync:v1 -->')
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -47,10 +49,29 @@ jobs:
           cp .github/workflows/sync-generated-outputs.yml "$RUNNER_TEMP/sync-generated-outputs.yml"
           cp scripts/ci_verification_plan.mjs scripts/test_file_selection.js scripts/audit-workflow-coalescing.cjs scripts/structured-text.cjs "$RUNNER_TEMP/"
 
+      - name: Compare the request with the previous canonical comment revision
+        id: dispatch_key
+        if: github.event.action == 'edited'
+        env:
+          COMMENT_BODY: ${{ github.event.comment.body }}
+          PREVIOUS_COMMENT_BODY: ${{ github.event.changes.body.from }}
+        run: |
+          node --input-type=commonjs <<'NODE'
+          const fs = require("node:fs");
+          const validator = require("./scripts/validate-generated-output-request.cjs");
+          const current = validator.extractGeneratedOutputRequestPayload(process.env.COMMENT_BODY || "");
+          const previous = process.env.PREVIOUS_COMMENT_BODY || "";
+          let execute = true;
+          try { execute = validator.extractGeneratedOutputRequestPayload(previous) !== current; } catch {}
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, "execute=" + String(execute) + "\n");
+          console.log("Generated-output request changed: " + execute);
+          NODE
+
       - name: Validate promotion request
         id: request
+        if: github.event.action != 'edited' || (steps.dispatch_key.outcome == 'success' && steps.dispatch_key.outputs.execute == 'true')
         env:
-          ISSUE_BODY: ${{ github.event.comment.body }}
+          COMMENT_BODY: ${{ github.event.comment.body }}
         run: |
           node --input-type=commonjs <<'NODE'
           const fs = require("node:fs");
@@ -59,7 +80,7 @@ jobs:
           const trustedTasks = JSON.parse(fs.readFileSync("scripts/agent-workspace/tasks.json", "utf8"));
           const trustedPackage = JSON.parse(fs.readFileSync("package.json", "utf8"));
           const trustedLockSha = crypto.createHash("sha256").update(fs.readFileSync("package-lock.json")).digest("hex");
-          const request = validator.parseGeneratedOutputRequest(process.env.ISSUE_BODY || "", trustedTasks);
+          const request = validator.parseGeneratedOutputRequest(process.env.COMMENT_BODY || "", trustedTasks);
           const outputs = {
             target_branch: request.targetBranch,
             expected_head_sha: request.expectedHeadSha,
