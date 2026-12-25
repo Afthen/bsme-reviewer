@@ -1528,6 +1528,13 @@ test("authored Algebra questions are registered and load through the existing MC
   assert.equal(hasMcqSet(setId), true);
   const manifestEntry = MCQ_MANIFEST.find(entry => entry.id === setId);
   assert.equal(manifestEntry?.count, 1);
+  const canonicalKnowledge = createEngineeringKnowledgeTheory(MESL_ALGEBRA_TOPICS);
+  const canonicalSet = toAuthoredMcqSets(buildAuthoredAlgebraQuestions(canonicalKnowledge))[0];
+  assert.ok(canonicalSet);
+  assert.equal(manifestEntry?.title, canonicalSet.title);
+  assert.equal(manifestEntry?.subject, canonicalSet.subject);
+  assert.equal(manifestEntry?.category, canonicalSet.category);
+  assert.equal(manifestEntry?.count, canonicalSet.count);
   const loaded = await loadMcqSet(setId);
   assert.ok(loaded);
   assert.equal(loaded.count, 1);

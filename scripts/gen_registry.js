@@ -386,10 +386,10 @@ mcqEntries.sort((a, b) => a.id.localeCompare(b.id));
 const allMcqEntries = [...mcqEntries, ...authoredMcqEntries].sort((a, b) => a.id.localeCompare(b.id));
 const mcqManifestLines = allMcqEntries
   .map(e => `  Object.freeze(${JSON.stringify({ id: e.id, title: e.title, subject: e.subject, category: e.category, count: e.count })})`)
-  .join(",\\n");
+  .join(",\n");
 const mcqPathLines = mcqEntries
   .map(e => `  ${JSON.stringify(e.id)}: Object.freeze({ relPath: ${JSON.stringify(e.relPath)}, baseDir: ${JSON.stringify(e.baseDir)} })`)
-  .join(",\\n");
+  .join(",\n");
 const authoredLoaderLines = authoredMcqEntries.map(entry => `  ${JSON.stringify(entry.id)}: async () => {
     const [
       { buildAuthoredAlgebraQuestions },
@@ -404,7 +404,7 @@ const authoredLoaderLines = authoredMcqEntries.map(entry => `  ${JSON.stringify(
     ]);
     const knowledge = createEngineeringKnowledgeTheory(MESL_ALGEBRA_TOPICS);
     return toAuthoredMcqSets(buildAuthoredAlgebraQuestions(knowledge)).find(set => set.id === ${JSON.stringify(entry.id)}) ?? null;
-  }`).join(",\\n");
+  }`).join(",\n");
 
 const mcqOutput = `/**
  * src/mcq/index.js
