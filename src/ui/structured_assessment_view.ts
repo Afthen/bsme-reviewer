@@ -1,5 +1,6 @@
 import type { AssessmentQuestion, StructuredResponseSpec } from "../core/assessment_types.js";
 import { evaluateAssessmentResponse } from "../core/assessment_validation.js";
+import { renderTopicReferencePanel } from "./topic_reference_view.js";
 import type {
   AssessmentFieldEvaluation,
   AssessmentResponseEvaluation,
@@ -8,6 +9,7 @@ import type {
 } from "../core/assessment_validation.js";
 
 const EVIDENCE_STORAGE_KEY = "bsme.assessmentEvidence.v1";
+const DRAFT_STORAGE_KEY = "bsme.assessmentDraft.v1";
 const MAX_STORED_ATTEMPTS = 200;
 
 interface PersistedAssessmentAttempt {
@@ -16,6 +18,14 @@ interface PersistedAssessmentAttempt {
   readonly submittedAt: number;
   readonly submission: AssessmentResponseSubmission;
   readonly evaluation: AssessmentResponseEvaluation;
+}
+
+interface PersistedAssessmentDraft {
+  readonly version: 1;
+  readonly questionId: string;
+  readonly activityId: string;
+  readonly updatedAt: number;
+  readonly submission: Extract<AssessmentResponseSubmission, { readonly kind: "structured" }>;
 }
 
 interface FieldControls {
@@ -124,6 +134,57 @@ function latestAttempt(question: AssessmentQuestion): PersistedAssessmentAttempt
   return null;
 }
 
+function readDrafts(): unknown[] {
+  try {
+    const raw = globalThis.localStorage?.getItem(DRAFT_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter((value): value is Record<string, unknown> =>
+      isRecord(value) && value.version === 1 &&
+      typeof value.questionId === "string" && typeof value.activityId === "string" &&
+      typeof value.updatedAt === "number" && Number.isFinite(value.updatedAt) &&
+      isRecord(value.submission)
+    ).slice(-MAX_STORED_ATTEMPTS);
+  } catch { return []; }
+}
+function latestDraft(question: AssessmentQuestion, activityId: string): PersistedAssessmentDraft | null {
+  const drafts = readDrafts();
+  for (let index = drafts.length - 1; index >= 0; index--) {
+    const value = drafts[index];
+    if (!isRecord(value) || value.version !== 1 || value.questionId !== question.id ||
+        value.activityId !== activityId || typeof value.updatedAt !== "number" ||
+        !Number.isFinite(value.updatedAt)) continue;
+    const submission = normalizeStructuredSubmission(value.submission);
+    if (submission) return { version: 1, questionId: question.id, activityId, updatedAt: value.updatedAt, submission };
+  }
+  return null;
+}
+function persistDraft(
+  questionId: string,
+  activityId: string,
+  submission: Extract<AssessmentResponseSubmission, { readonly kind: "structured" }>
+): boolean {
+  try {
+    const drafts = readDrafts().filter(value =>
+      !isRecord(value) || value.questionId !== questionId || value.activityId !== activityId
+    );
+    drafts.push({ version: 1, questionId, activityId, updatedAt: Date.now(), submission } satisfies PersistedAssessmentDraft);
+    globalThis.localStorage?.setItem(DRAFT_STORAGE_KEY, JSON.stringify(drafts.slice(-MAX_STORED_ATTEMPTS)));
+    return true;
+  } catch { return false; }
+}
+function clearDraft(questionId: string, activityId: string): void {
+  try {
+    const drafts = readDrafts().filter(value =>
+      !isRecord(value) || value.questionId !== questionId || value.activityId !== activityId
+    );
+    globalThis.localStorage?.setItem(DRAFT_STORAGE_KEY, JSON.stringify(drafts));
+  } catch {
+    // Submitted evidence remains valid even if draft cleanup fails.
+  }
+}
+
 function element<K extends keyof HTMLElementTagNameMap>(
   tag: K,
   className?: string,
@@ -156,11 +217,11 @@ function renderMath(root: HTMLElement): void {
 }
 
 function savedFieldSubmission(
-  attempt: PersistedAssessmentAttempt | null,
+  submission: AssessmentResponseSubmission | null,
   fieldId: string
 ): AssessmentStructuredFieldSubmission | null {
-  if (attempt?.submission.kind !== "structured") return null;
-  const value = attempt.submission.fields[fieldId];
+  if (submission?.kind !== "structured") return null;
+  const value = submission.fields[fieldId];
   if (value?.kind === "numeric" && !Number.isFinite(value.value)) return null;
   return value ?? null;
 }
@@ -212,7 +273,10 @@ function renderEvaluation(
 
 export function renderStructuredAssessmentView(
   view: HTMLElement,
-  question: AssessmentQuestion
+  question: AssessmentQuestion,
+  topicReference: unknown = null,
+  currentApplicationId: string | null = null,
+  activityId: string | null = null
 ): void {
   if (question.kind !== "structured-multi-step" || question.response.kind !== "structured") {
     throw new TypeError("The structured assessment view requires a structured multi-step question.");
@@ -220,6 +284,10 @@ export function renderStructuredAssessmentView(
 
   const response: StructuredResponseSpec = question.response;
   const previous = latestAttempt(question);
+  const draftActivityId = activityId ?? question.id;
+  const draft = latestDraft(question, draftActivityId);
+  const useDraft = Boolean(draft && (!previous || draft.updatedAt > previous.submittedAt));
+  const restoredSubmission = useDraft ? draft?.submission ?? null : previous?.submission ?? null;
   const title = view.querySelector<HTMLElement>("#p-title");
   const statement = view.querySelector<HTMLElement>("#p-statement");
   const diagram = view.querySelector<HTMLElement>("#p-spatial-diagram");
@@ -234,6 +302,17 @@ export function renderStructuredAssessmentView(
   statement.innerHTML = question.prompt.stem;
   for (const context of question.prompt.context) {
     statement.append(element("p", "structured-assessment-context", context));
+  }
+  let referenceSlot = view.querySelector<HTMLElement>("#p-topic-reference");
+  if (topicReference !== null) {
+    if (!referenceSlot) {
+      referenceSlot = document.createElement("div");
+      referenceSlot.id = "p-topic-reference";
+      statement.after(referenceSlot);
+    }
+    renderTopicReferencePanel(referenceSlot, topicReference, currentApplicationId);
+  } else {
+    referenceSlot?.replaceChildren();
   }
   if (diagram) diagram.replaceChildren();
 
@@ -266,6 +345,8 @@ export function renderStructuredAssessmentView(
 
   const form = element("form", "structured-assessment-form");
   form.noValidate = true;
+  form.dataset.questionId = question.id;
+  form.dataset.activityId = draftActivityId;
   const controls: FieldControls[] = [];
   for (const field of response.fields) {
     const fieldset = element("fieldset", "structured-assessment-field");
@@ -276,7 +357,7 @@ export function renderStructuredAssessmentView(
     const legend = element("legend", undefined, field.label);
     fieldset.append(legend);
 
-    const saved = savedFieldSubmission(previous, field.id);
+    const saved = savedFieldSubmission(restoredSubmission, field.id);
     const valueInput = element("input", "structured-assessment-value");
     valueInput.id = "assessment-" + field.id;
     valueInput.required = true;
@@ -331,15 +412,7 @@ export function renderStructuredAssessmentView(
     form.append(fieldset);
   }
 
-  const submit = element("button", "btn structured-assessment-submit", "Check steps");
-  submit.type = "submit";
-  form.append(submit);
-  const feedback = element("section", "structured-assessment-feedback");
-  feedback.setAttribute("aria-live", "polite");
-  feedback.setAttribute("aria-atomic", "true");
-  form.append(feedback);
-  form.addEventListener("submit", event => {
-    event.preventDefault();
+  const collectSubmission = (): Extract<AssessmentResponseSubmission, { readonly kind: "structured" }> => {
     const fields: Record<string, AssessmentStructuredFieldSubmission> = {};
     for (const field of response.fields) {
       const control = controls.find(item => item.fieldId === field.id);
@@ -358,8 +431,21 @@ export function renderStructuredAssessmentView(
         fields[field.id] = { kind: "selection", optionId: control.valueInput.value };
       }
     }
-
-    const submission: AssessmentResponseSubmission = { kind: "structured", fields };
+    return { kind: "structured", fields };
+  };
+  const saveDraft = () => { persistDraft(question.id, draftActivityId, collectSubmission()); };
+  form.addEventListener("input", saveDraft);
+  form.addEventListener("change", saveDraft);
+  const submit = element("button", "btn structured-assessment-submit", "Check steps");
+  submit.type = "submit";
+  form.append(submit);
+  const feedback = element("section", "structured-assessment-feedback");
+  feedback.setAttribute("aria-live", "polite");
+  feedback.setAttribute("aria-atomic", "true");
+  form.append(feedback);
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    const submission = collectSubmission();
     const evaluation = evaluateAssessmentResponse(question, submission);
     const attempt: PersistedAssessmentAttempt = {
       version: 1,
@@ -369,6 +455,7 @@ export function renderStructuredAssessmentView(
       evaluation
     };
     const saved = persistAttempt(attempt);
+    if (saved) clearDraft(question.id, draftActivityId);
     renderEvaluation(feedback, question, evaluation, saved);
     for (const control of controls) {
       const result = evaluation.fieldResults?.find(item => item.fieldId === control.fieldId);
@@ -382,7 +469,7 @@ export function renderStructuredAssessmentView(
     }));
   });
 
-  if (previous) {
+  if (previous && !useDraft) {
     renderEvaluation(feedback, question, previous.evaluation, true);
     for (const control of controls) {
       const result = previous.evaluation.fieldResults?.find(item => item.fieldId === control.fieldId);

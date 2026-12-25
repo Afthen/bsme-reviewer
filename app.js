@@ -697,7 +697,13 @@ function renderCurrentProblem() {
     getActivity: () => studyCurrentActivity,
     getNextButton: () => document.getElementById("btn-generate-next"),
     getProblemRoot: () => document.getElementById("view-problem"),
-    renderStructuredAssessment: renderStructuredAssessmentView,
+    renderStructuredAssessment: (root, question) => renderStructuredAssessmentView(
+      root,
+      question,
+      currentTopic?.applicationReference ?? null,
+      currentProblem?.system?.shaft_application ?? null,
+      studyCurrentActivity?.activityId ?? null
+    ),
     renderProblem: renderProblemView,
     renderTopicBadge
   });

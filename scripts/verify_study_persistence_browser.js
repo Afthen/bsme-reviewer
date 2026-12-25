@@ -802,19 +802,17 @@ try {
     await context.close();
   }
 
-  // Problem solving: preserve the in-progress answer and current activity.
+  // Structured problem solving: preserve a draft separately from submitted learner evidence.
   {
     const { context, page, errors } = await createStudyPage();
     await startRecipe(page, "problem-focus");
     await page.waitForFunction(
       () => document.querySelector("#study-session-bar")?.textContent.includes("Problem solving") &&
         Boolean(document.querySelector("#p-title")?.textContent.trim()) &&
-        document.querySelector("#p-solution-flow .step-ans-input"),
+        Boolean(document.querySelector(".structured-assessment-form .structured-assessment-value")),
       null,
       { timeout: 60000 }
     );
-    // Exercise the real problem-screen click target and the actual converter
-    // overlay. The tool must start from neutral input, never the hidden answer.
     const unitControl = page.locator("#view-problem .interactive-unit").first();
     await unitControl.waitFor({ state: "visible", timeout: 30000 });
     await unitControl.click();
@@ -822,58 +820,90 @@ try {
     await converter.waitFor({ state: "visible", timeout: 30000 });
     const converterValue = await converter.locator(".uc-value").inputValue();
     const converterResult = await converter.locator(".uc-result").textContent();
-    if (converterValue !== "1" ||
-        !["1", "#"].includes(converterResult?.trim() || "")) {
+    if (converterValue !== "1" || !["1", "#"].includes(converterResult?.trim() || "")) {
       throw new Error(`Unit converter did not open with neutral input/result: ${JSON.stringify({ converterValue, converterResult })}`);
     }
     await converter.locator(".uc-back").click();
     await converter.waitFor({ state: "detached", timeout: 30000 });
 
-    const answer = page.locator("#p-solution-flow .step-ans-input").first();
-    await answer.fill("1e100");
-    await answer.press("Enter");
+    const answer = page.locator(".structured-assessment-form .structured-assessment-value").first();
+    await answer.fill("999999999");
+    await page.waitForFunction(() => {
+      const form = document.querySelector(".structured-assessment-form");
+      const drafts = JSON.parse(localStorage.getItem("bsme.assessmentDraft.v1") || "[]");
+      return drafts.some(draft => draft.questionId === form?.dataset.questionId &&
+        draft.activityId === form?.dataset.activityId);
+    }, null, { timeout: 30000 });
+    const attemptsBeforeSubmit = await page.evaluate(() =>
+      JSON.parse(localStorage.getItem("bsme.assessmentEvidence.v1") || "[]").length
+    );
+    await resumeAfterRefresh(page);
     await page.waitForFunction(
-      () => document.querySelector("#p-solution-flow .step-ans-input")?.classList.contains("state-wrong"),
+      () => document.querySelector(".structured-assessment-form .structured-assessment-value")?.value === "999999999",
+      null,
+      { timeout: 60000 }
+    );
+    const draftState = await page.evaluate(() => {
+      const form = document.querySelector(".structured-assessment-form");
+      const input = form?.querySelector(".structured-assessment-value");
+      const session = JSON.parse(localStorage.getItem("bsme.studySession.v1") || "null");
+      const drafts = JSON.parse(localStorage.getItem("bsme.assessmentDraft.v1") || "[]");
+      const attempts = JSON.parse(localStorage.getItem("bsme.assessmentEvidence.v1") || "[]");
+      return {
+        value: input?.value ?? null,
+        matchingDraft: drafts.some(draft => draft.questionId === form?.dataset.questionId &&
+          draft.activityId === form?.dataset.activityId),
+        attemptCount: attempts.length,
+        sessionBar: document.querySelector("#study-session-bar")?.textContent,
+        session: session && { status: session.status, cursor: session.cursor },
+        resumeButtonVisible: Boolean(document.querySelector("#view-study .study-resume-button"))
+      };
+    });
+    if (draftState.value !== "999999999" || !draftState.matchingDraft ||
+        draftState.attemptCount !== attemptsBeforeSubmit ||
+        !draftState.sessionBar?.includes("Problem solving") ||
+        draftState.session?.status !== "active" || draftState.session?.cursor !== 0 ||
+        draftState.resumeButtonVisible) {
+      throw new Error(`Structured assessment draft did not survive refresh without becoming evidence: ${JSON.stringify({ draftState, attemptsBeforeSubmit })}`);
+    }
+
+    await page.locator(".structured-assessment-submit").click();
+    await page.waitForFunction(
+      () => document.querySelector(".structured-assessment-form .structured-assessment-value")?.classList.contains("state-wrong"),
       null,
       { timeout: 30000 }
     );
     await resumeAfterRefresh(page);
-    await page.waitForTimeout(5000);
+    await page.waitForFunction(
+      () => document.querySelector(".structured-assessment-form .structured-assessment-value")?.classList.contains("state-wrong"),
+      null,
+      { timeout: 60000 }
+    );
     const restoredState = await page.evaluate(() => {
-      const input = document.querySelector("#p-solution-flow .step-ans-input");
-      let session = null;
-      let problemSession = null;
-      try { session = JSON.parse(localStorage.getItem("bsme.studySession.v1") || "null"); } catch {}
-      try { problemSession = JSON.parse(localStorage.getItem("bsme.studyProblemSession") || "null"); } catch {}
+      const form = document.querySelector(".structured-assessment-form");
+      const input = form?.querySelector(".structured-assessment-value");
+      const session = JSON.parse(localStorage.getItem("bsme.studySession.v1") || "null");
+      const drafts = JSON.parse(localStorage.getItem("bsme.assessmentDraft.v1") || "[]");
+      const attempts = JSON.parse(localStorage.getItem("bsme.assessmentEvidence.v1") || "[]");
       return {
         value: input?.value ?? null,
         stateWrong: input?.classList.contains("state-wrong") ?? false,
-        statePartial: input?.classList.contains("state-partial") ?? false,
-        stateCorrect: input?.classList.contains("state-correct") ?? false,
         sessionBar: document.querySelector("#study-session-bar")?.textContent,
-        title: document.querySelector("#p-title")?.textContent,
-        activePanel: document.querySelector("main > .panel-view.active")?.id,
-        resumeButtonVisible: Boolean(document.querySelector("#view-study .study-resume-button")),
-        session: session && {
-          status: session.status,
-          cursor: session.cursor,
-          queue: session.queue,
-          currentActivityState: session.currentActivityState
-        },
-        problemSession: problemSession && {
-          topicId: problemSession.topicId,
-          statement: problemSession.problem?.statement,
-          firstAnswer: problemSession.problem?.solution?.[0]?.userAnswer
-        }
+        session: session && { status: session.status, cursor: session.cursor },
+        attemptCount: attempts.length,
+        draftCleared: !drafts.some(draft => draft.questionId === form?.dataset.questionId &&
+          draft.activityId === form?.dataset.activityId),
+        resumeButtonVisible: Boolean(document.querySelector("#view-study .study-resume-button"))
       };
     });
-    if (restoredState.value !== "1e100" || !restoredState.stateWrong ||
+    if (restoredState.value !== "999999999" || !restoredState.stateWrong ||
         !restoredState.sessionBar?.includes("Problem solving") ||
-        restoredState.session?.status !== "active" ||
-        restoredState.session?.cursor !== 0 || restoredState.resumeButtonVisible || errors.length) {
-      throw new Error(`Problem checkpoint did not survive refresh: ${JSON.stringify({ restoredState, errors })}`);
+        restoredState.session?.status !== "active" || restoredState.session?.cursor !== 0 ||
+        restoredState.attemptCount !== attemptsBeforeSubmit + 1 ||
+        !restoredState.draftCleared || restoredState.resumeButtonVisible || errors.length) {
+      throw new Error(`Structured assessment submission did not survive refresh: ${JSON.stringify({ restoredState, errors })}`);
     }
-    console.log(JSON.stringify({ check: "problem-activity-refresh", restoredState }));
+    console.log(JSON.stringify({ check: "structured-problem-draft-and-evidence-refresh", draftState, restoredState }));
     await context.close();
   }
 
