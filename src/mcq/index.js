@@ -4,14 +4,14 @@
  */
 
 export const MCQ_MANIFEST = Object.freeze([
+  Object.freeze({"id":"authored_algebra_exponents_radicals_and_logarithms","title":"Algebra and Advanced Algebra — Exponents, radicals, and logarithms","subject":"Mathematical Foundations","category":"Exponents, radicals, and logarithms","count":1}),
   Object.freeze({"id":"authored_algebra_functions_domains_composition_inverses","title":"Algebra and Advanced Algebra — Functions, Domains, Composition, and Inverses","subject":"Mathematical Foundations","category":"Functions, Domains, Composition, and Inverses","count":1}),
   Object.freeze({"id":"authored_algebra_linear_equations_inequalities_and_absolute_value","title":"Algebra and Advanced Algebra — Linear equations, inequalities, and absolute value","subject":"Mathematical Foundations","category":"Linear equations, inequalities, and absolute value","count":1}),
+  Object.freeze({"id":"authored_algebra_polynomial_operations","title":"Algebra and Advanced Algebra — Polynomial operations","subject":"Mathematical Foundations","category":"Polynomial operations","count":1}),
   Object.freeze({"id":"authored_algebra_quadratic_equations_and_functions","title":"Algebra and Advanced Algebra — Quadratic equations and functions","subject":"Mathematical Foundations","category":"Quadratic equations and functions","count":1}),
   Object.freeze({"id":"authored_algebra_ratios_proportions_and_percentages","title":"Algebra and Advanced Algebra — Ratios, proportions, and percentages","subject":"Mathematical Foundations","category":"Ratios, proportions, and percentages","count":3}),
   Object.freeze({"id":"authored_algebra_real_numbers_and_operations","title":"Algebra and Advanced Algebra — Real numbers and operations","subject":"Mathematical Foundations","category":"Real numbers and operations","count":3}),
   Object.freeze({"id":"authored_algebra_scientific_notation","title":"Algebra and Advanced Algebra — Scientific notation","subject":"Mathematical Foundations","category":"Scientific notation","count":2}),
-  Object.freeze({"id":"authored_algebra_exponents_radicals_and_logarithms","title":"Algebra and Advanced Algebra — Exponents, radicals, and logarithms","subject":"Mathematical Foundations","category":"Exponents, radicals, and logarithms","count":1}),
-  Object.freeze({"id":"authored_algebra_polynomial_operations","title":"Algebra and Advanced Algebra — Polynomial operations","subject":"Mathematical Foundations","category":"Polynomial operations","count":1}),
   Object.freeze({"id":"mcq_control_engineering_block_diagrams_01","title":"Block Diagrams in Control Systems","subject":"Control Engineering","category":"Block Diagrams & Transfer Functions","count":50}),
   Object.freeze({"id":"mcq_control_engineering_foundations_01","title":"Introduction to Control Engineering","subject":"Control Engineering","category":"Foundations & Process Control","count":174}),
   Object.freeze({"id":"mcq_control_engineering_plc_01","title":"Programmable Logic Controllers","subject":"Control Engineering","category":"Programmable Logic Controllers","count":96}),
@@ -225,8 +225,7 @@ const AUTHORED_LOADERS = Object.freeze({
     ]);
     const knowledge = createEngineeringKnowledgeTheory(MESL_ALGEBRA_TOPICS);
     return toAuthoredMcqSets(buildAuthoredAlgebraQuestions(knowledge)).find(set => set.id === "authored_algebra_scientific_notation") ?? null;
-  }
-,
+  },
   "authored_algebra_exponents_radicals_and_logarithms": async () => {
     const [
       { buildAuthoredAlgebraQuestions },

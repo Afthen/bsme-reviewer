@@ -20,6 +20,8 @@ export function validateAuthoredAssessmentQuestion(question) {
     }
     if (!nonEmpty(question.prompt.stem))
         issues.push("Authored question stem is empty.");
+    if (question.premise.version !== 1)
+        issues.push("Authored premise version must be supported.");
     if (!nonEmpty(question.explanation))
         issues.push("Authored question explanation is required.");
     if (!question.premise.seed.startsWith("authored:"))
