@@ -160,3 +160,26 @@ test("MESL algebra enters canonical knowledge as scoped, sourced relations", () 
   assert.equal(generated.questions[0]?.kind, "conceptual-mcq");
   assert.equal(generated.questions[0]?.knowledge.modelId, generated.questions[0]?.generation.selectedModelIds[0]);
 });
+
+test("MESL radical knowledge encodes the principal-root domain", () => {
+  const theory = createEngineeringKnowledgeTheory(MESL_ALGEBRA_TOPICS);
+  const model = theory.models.find(item => item.topicId === "mesl-algebra-radicals");
+  assert.ok(model);
+  assert.ok(theory.constraints.some(item =>
+    item.modelId === model.id && item.variable === "x" && item.nonNegative === true
+  ));
+  assert.equal(Math.sqrt(144), 12);
+});
+
+test("MESL polynomial addition has separate like-term coefficient relations", () => {
+  const theory = createEngineeringKnowledgeTheory(MESL_ALGEBRA_TOPICS);
+  const model = theory.models.find(item => item.topicId === "mesl-algebra-polynomial-addition");
+  assert.ok(model);
+  const relationIds = theory.relations.filter(item => item.modelId === model.id).map(item => item.sourceRelationId);
+  assert.deepEqual(relationIds, [
+    "add-quadratic-coefficients",
+    "add-linear-coefficients",
+    "add-constant-terms"
+  ]);
+  assert.deepEqual([3 + 1, 2 - 7, -5 + 4], [4, -5, -1]);
+});

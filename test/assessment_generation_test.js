@@ -1509,7 +1509,7 @@ test("authored Algebra Q3 remains a candidate until its answer is independently 
 test("authored Algebra Q81 compiles into the canonical question and MCQ projection", () => {
   const knowledge = createEngineeringKnowledgeTheory(MESL_ALGEBRA_TOPICS);
   const questions = buildAuthoredAlgebraQuestions(knowledge);
-  assert.equal(questions.length, 11);
+  assert.equal(questions.length, 13);
   const question = questions[0];
   const validation = validateAuthoredAssessmentQuestion(question);
   assert.equal(validation.valid, true, validation.issues.join("; "));
@@ -1527,19 +1527,25 @@ test("authored Algebra Q81 compiles into the canonical question and MCQ projecti
     ["2 × 4 = 8.", "2 × (4 − 1) = 6.", "2 × 4 + 1 = 9."]
   );
   const projected = toAuthoredMcqSets(questions);
-  assert.equal(projected.length, 6);
+  assert.equal(projected.length, 8);
   const functionsSet = projected.find(set => set.id === "authored_algebra_functions_domains_composition_inverses");
   const linearSet = projected.find(set => set.id === "authored_algebra_linear_equations_inequalities_and_absolute_value");
   const quadraticSet = projected.find(set => set.id === "authored_algebra_quadratic_equations_and_functions");
   const percentageSet = projected.find(set => set.id === "authored_algebra_ratios_proportions_and_percentages");
   const realNumbersSet = projected.find(set => set.id === "authored_algebra_real_numbers_and_operations");
   const scientificSet = projected.find(set => set.id === "authored_algebra_scientific_notation");
+  const radicalSet = projected.find(set => set.id === "authored_algebra_exponents_radicals_and_logarithms");
+  const polynomialSet = projected.find(set => set.id === "authored_algebra_polynomial_operations");
   assert.ok(functionsSet);
   assert.ok(linearSet);
   assert.ok(quadraticSet);
   assert.ok(percentageSet);
   assert.ok(realNumbersSet);
   assert.ok(scientificSet);
+  assert.ok(radicalSet);
+  assert.ok(polynomialSet);
+  assert.equal(radicalSet.count, 1);
+  assert.equal(polynomialSet.count, 1);
   assert.equal(scientificSet.count, 2);
   assert.equal(functionsSet.isGenerated, false);
   assert.equal(functionsSet.count, 1);
@@ -1598,6 +1604,36 @@ test("authored Algebra Q9 uses dimensioned mixture proportions", async () => {
   assert.equal(mixture.answer, "20 L");
   assert.equal(mixture.assessment.solution.oracleId, "pr759-algebra-q9-independent-oracle");
   assert.equal(mixture.assessment.knowledge.modelId, mixture.assessment.premise.sourceModelIds[0]);
+});
+
+test("authored Algebra Q27 preserves the nonnegative-domain radical identity", async () => {
+  const loaded = await loadMcqSet("authored_algebra_exponents_radicals_and_logarithms");
+  assert.ok(loaded);
+  assert.equal(loaded.count, 1);
+  const question = loaded.questions.find(item => item.assessment.origin.sourceQuestionId === "27");
+  assert.ok(question);
+  assert.equal(question.answer, "12x");
+  assert.equal(question.assessment.solution.oracleId, "pr759-algebra-q27-independent-oracle");
+  assert.equal(question.assessment.solution.independentlyValidated, true);
+  assert.deepEqual(question.assessment.solution.steps.map(step => step.dependsOn), [
+    [], ["evaluate-principal-coefficient-root"]
+  ]);
+  assert.ok(question.assessment.premise.constraints.some(item =>
+    item.variable === "x" && item.nonNegative === true
+  ));
+});
+
+test("authored Algebra Q33 combines polynomial coefficients by like powers", async () => {
+  const loaded = await loadMcqSet("authored_algebra_polynomial_operations");
+  assert.ok(loaded);
+  assert.equal(loaded.count, 1);
+  const question = loaded.questions.find(item => item.assessment.origin.sourceQuestionId === "33");
+  assert.ok(question);
+  assert.equal(question.answer, "4x² − 5x − 1");
+  assert.equal(question.assessment.solution.oracleId, "pr759-algebra-q33-independent-oracle");
+  assert.equal(question.assessment.solution.independentlyValidated, true);
+  assert.equal(question.assessment.solution.steps.length, 3);
+  assert.deepEqual([3 + 1, 2 - 7, -5 + 4], [4, -5, -1]);
 });
 
 test("authored Algebra Q17 and Q19 load through the scientific-notation knowledge model", async () => {
