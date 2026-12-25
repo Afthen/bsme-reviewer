@@ -81,6 +81,8 @@
     "tests/types/spatial-svg-renderer.contract.ts",
     "tests/types/study.contract.ts",
     "tests/types/unit-conversion-view.contract.ts",
-    "tests/types/unit-dial.contract.ts"
+    "tests/types/unit-dial.contract.ts",
+    "app.ts",
+    "src/ui/problem_view.ts"
   ]
 }

@@ -25,11 +25,11 @@ const tasks = {
   tasks: {
     "typescript-focused": {
       commands: [{ id: "build-types", argv: ["npm", "run", "build:types"] }],
-      outputPaths: ["src/core/existing.js"]
+      outputPaths: ["src/core/existing.js", "app.js", "src/ui/problem_view.js"]
     },
     "full-verification": {
       commands: [{ id: "full", argv: ["npm", "run", "build:types"] }],
-      outputPaths: ["src/core/existing.js", "src/topics/index.js", "src/mcq/index.js"]
+      outputPaths: ["src/core/existing.js", "app.js", "src/ui/problem_view.js", "src/topics/index.js", "src/mcq/index.js"]
     },
     "repository-checks": {
       commands: [{ id: "test", argv: ["npm", "test"] }],
@@ -53,6 +53,8 @@ test("source-derived requests combine compiler outputs with the trusted profile 
   assert.equal(parsed.sourceDerived, true);
   assert.deepEqual(parsed.outputPaths, [
     "src/core/existing.js",
+    "app.js",
+    "src/ui/problem_view.js",
     "src/topics/hvac/cooling_tower/index.js",
     "src/topics/hvac/dryers/system.js"
   ]);
@@ -108,7 +110,7 @@ test("legacy profile-only requests retain their trusted output allowlist", () =>
     profile: "full-verification"
   }), tasks);
   assert.equal(parsed.sourceDerived, false);
-  assert.deepEqual(parsed.outputPaths, ["src/core/existing.js", "src/topics/index.js", "src/mcq/index.js"]);
+  assert.deepEqual(parsed.outputPaths, ["src/core/existing.js", "app.js", "src/ui/problem_view.js", "src/topics/index.js", "src/mcq/index.js"]);
 });
 
 test("source-derived requests reject profiles without the trusted TypeScript build", () => {
@@ -418,4 +420,27 @@ test("generated-output receipt refs are stable, namespaced, and reject invalid r
     resultRef: "refs/tags/generated-output-sync/v1/result/" + requestId
   });
   assert.throws(() => validator.generatedOutputReceiptRefs("not-a-request-id"), /64-character SHA-256/);
+});
+
+
+test("root app.ts is the only permitted root TypeScript source and maps to app.js", () => {
+  assert.deepEqual(validator.deriveOutputPaths(["app.ts"]), ["app.js"]);
+  assert.throws(() => validator.deriveOutputPaths(["other.ts"]), /explicit root app.ts entrypoint/);
+  assert.throws(() => validator.deriveOutputPaths(["app.js"]));
+});
+
+test("root app.ts must exist in an emitting project and its app.js output must be present", () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "generated-sync-root-app-"));
+  try {
+    fs.writeFileSync(path.join(root, "app.ts"), "export const ready: boolean = true;\\n");
+    fs.writeFileSync(path.join(root, "app.js"), "export const ready = true;\\n");
+    fs.writeFileSync(path.join(root, "tsconfig.study.json"), JSON.stringify({
+      compilerOptions: { target: "ES2022", module: "ESNext", moduleResolution: "Bundler", noEmit: false, strict: true },
+      include: ["app.ts"]
+    }));
+    assert.deepEqual(validator.validateSourcePaths(["app.ts"], { root, ts, tsconfigPaths: ["tsconfig.study.json"] }), ["app.js"]);
+    assert.deepEqual(validator.validateGeneratedWriteSet(["app.js"], ["app.js"], { sourceDerived: true, requiredOutputPaths: ["app.js"], root }), ["app.js"]);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
 });

@@ -410,7 +410,9 @@
         "src/ui/unit_conversion_view.js",
         "src/ui/unit_dial_model.js",
         "src/ui/unit_dial_view.js",
-        "src/ui/xmb_model.js"
+        "src/ui/xmb_model.js",
+        "app.js",
+        "src/ui/problem_view.js"
       ],
       "writePaths": [
         "src",
@@ -433,7 +435,9 @@
         ".gitattributes",
         ".jscpd.json",
         "knip.json",
-        "index.html"
+        "index.html",
+        "app.ts",
+        "tsconfig.study.json"
       ]
     },
     "ui-quality": {
@@ -796,13 +800,33 @@
         "src/ui/unit_conversion_view.js",
         "src/ui/unit_dial_model.js",
         "src/ui/unit_dial_view.js",
-        "src/ui/xmb_model.js"
+        "src/ui/xmb_model.js",
+        "app.js",
+        "src/ui/problem_view.js"
       ],
       "writePaths": [
         "src",
         "tests",
         "tsconfig.physical-domain.json",
-        "types"
+        "types",
+        "app.ts",
+        "app.js",
+        "tsconfig.json",
+        "tsconfig.study.json",
+        "scripts/typescript-migration-baseline.json",
+        "scripts/test_file_selection.js",
+        "scripts/audit-workflow-coalescing.cjs",
+        "test/problem_session_test.js",
+        "test/unit_catalog_test.js",
+        "test/strict_answer_frame_test.js",
+        "test/typescript_output_allowlist_test.js",
+        "test/ci_verification_plan_test.js",
+        "test/run_test.js",
+        "test/architecture_invariants_test.js",
+        "test/github_platform_contract_test.js",
+        "test/run_hygiene_test.js",
+        "tests/typescript.test.js",
+        "docs/typescript-migration.md"
       ]
     },
     "derivation-focused": {

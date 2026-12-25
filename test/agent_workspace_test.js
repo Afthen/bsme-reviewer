@@ -35,7 +35,9 @@ test("workspace request accepts only a registered profile and an exact source SH
   assert.equal(value.sourceSha, sha);
   assert.equal(value.commitSha, sha);
   assert.equal(value.files[0].path, "src/core/example.ts");
-  assert.equal(request.validateFilePath("app.js"), "app.js");
+  assert.equal(request.validateFilePath("app.ts"), "app.ts");
+  assert.equal(request.validateFilePath("tsconfig.study.json"), "tsconfig.study.json");
+  assert.throws(() => request.validateFilePath("app.js"), /generated output/);
   assert.deepEqual(value.writeSet, ["src"]);
 });
 
@@ -150,7 +152,9 @@ test("workspace request rejects traversal, governance, generated, and workflow p
     ".github/workflows/tests.yml",
     "src/topics/index.js",
     "src/mcq/index.js",
-    "src/core/physical-domain.js"
+    "src/core/physical-domain.js",
+    "app.js",
+    "src/ui/problem_view.js"
   ]) {
     assert.throws(() => request.validateFilePath(file), undefined, file);
   }
@@ -158,6 +162,7 @@ test("workspace request rejects traversal, governance, generated, and workflow p
 
 test("workspace write operations must fit both the request and task write sets", () => {
   assert.equal(request.validateWriteSet(["src/core/feature.ts"], ["src"]), true);
+  assert.equal(request.validateWriteSet(["app.ts", "app.js", "src/ui/problem_view.ts"], ["app.ts", "app.js", "src"]), true);
   assert.throws(() => request.validateWriteSet(["scripts/unsafe.cjs"], ["src"]));
   assert.throws(() => request.validateWriteSet(["src/core/feature.ts"], []));
   assert.equal(executor.loadTask("full-verification").requiresChromium, true);

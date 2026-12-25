@@ -71,8 +71,9 @@ test("all emitting application TypeScript projects reject explicit any and compi
     const parsed = ts.parseJsonConfigFileContent(config.config, ts.sys, root, undefined, configPath);
     assert.equal(parsed.errors.length, 0, relativeConfig + " must parse without diagnostics");
     for (const fileName of parsed.fileNames) {
-      const relative = path.relative(path.join(root, "src"), fileName);
-      if (relative.startsWith("..") || path.isAbsolute(relative) || !relative.endsWith(".ts") || relative.endsWith(".d.ts")) continue;
+      const relative = path.relative(root, fileName).split(path.sep).join("/");
+      const isRootEntrypoint = relative === "app.ts";
+      if (!isRootEntrypoint && (!relative.startsWith("src/") || !relative.endsWith(".ts") || relative.endsWith(".d.ts"))) continue;
       sourcePaths.add(path.resolve(fileName));
     }
   }
@@ -122,10 +123,11 @@ test("every emitted application TypeScript module is covered by trusted output-p
     if (parsed.options.noEmit) continue;
     for (const fileName of parsed.fileNames) {
       const sourcePath = path.relative(root, fileName).split(path.sep).join("/");
-      if (!sourcePath.startsWith("src/") || !sourcePath.endsWith(".ts") || sourcePath.endsWith(".d.ts")) continue;
+      const isRootEntrypoint = sourcePath === "app.ts";
+      if (!isRootEntrypoint && (!sourcePath.startsWith("src/") || !sourcePath.endsWith(".ts") || sourcePath.endsWith(".d.ts"))) continue;
       for (const outputFile of ts.getOutputFileNames(parsed, fileName, false)) {
         const outputPath = path.relative(root, outputFile).split(path.sep).join("/");
-        if (outputPath.startsWith("src/") && outputPath.endsWith(".js")) emittedOutputs.add(outputPath);
+        if (outputPath === "app.js" || (outputPath.startsWith("src/") && outputPath.endsWith(".js"))) emittedOutputs.add(outputPath);
       }
     }
   }
