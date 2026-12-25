@@ -1513,6 +1513,11 @@ test("authored Algebra Q81 compiles into the canonical question and MCQ projecti
   const question = questions[0];
   const validation = validateAuthoredAssessmentQuestion(question);
   assert.equal(validation.valid, true, validation.issues.join("; "));
+  const unsupportedPremiseVersion = structuredClone(question);
+  unsupportedPremiseVersion.premise.version = 2;
+  const rejectedVersion = validateAuthoredAssessmentQuestion(unsupportedPremiseVersion);
+  assert.equal(rejectedVersion.valid, false);
+  assert.ok(rejectedVersion.issues.includes("Authored premise version must be supported."));
   assert.equal(question.origin.kind, "authored");
   assert.equal(question.origin.sourceId, "pr759-algebra-bank");
   assert.equal(question.origin.sourceQuestionId, "81");

@@ -31,6 +31,7 @@ export function validateAuthoredAssessmentQuestion(
   }
 
   if (!nonEmpty(question.prompt.stem)) issues.push("Authored question stem is empty.");
+  if (question.premise.version !== 1) issues.push("Authored premise version must be supported.");
   if (!nonEmpty(question.explanation)) issues.push("Authored question explanation is required.");
   if (!question.premise.seed.startsWith("authored:")) issues.push("Authored premise seed must use the authored: namespace.");
   if (!question.premise.sourceModelIds.includes(knowledge.modelId)) issues.push("Premise source models must include the anchored knowledge model.");

@@ -1520,6 +1520,7 @@ export function buildAuthoredAlgebraQuestions(
     }),
     premise: Object.freeze({
       id: "authored:algebra:27:premise",
+      version: 1,
       facts: Object.freeze([
         Object.freeze({ id: "radicand-coefficient", role: "given", text: "The coefficient inside the radical is 144.", quantityId: q27A, value: 144, provenance: q27Provenance }),
         Object.freeze({ id: "variable-domain", role: "given", text: "The variable satisfies x ≥ 0.", quantityId: q27X, provenance: q27Provenance })
@@ -1596,6 +1597,7 @@ export function buildAuthoredAlgebraQuestions(
     }),
     premise: Object.freeze({
       id: "authored:algebra:33:premise",
+      version: 1,
       facts: Object.freeze([
         Object.freeze({ id: "first-quadratic-coefficient", role: "given", text: "The first x² coefficient is 3.", quantityId: q33A, value: 3, provenance: q33Provenance }),
         Object.freeze({ id: "first-linear-coefficient", role: "given", text: "The first x coefficient is 2.", quantityId: q33B, value: 2, provenance: q33Provenance }),
