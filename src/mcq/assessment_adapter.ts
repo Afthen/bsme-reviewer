@@ -24,7 +24,7 @@ function isVerifiedAuthoredMcq(question: AssessmentQuestion): question is Author
   if (!isMcqKind(question) || question.response.kind !== "single-choice" ||
       question.origin.validationStatus !== "verified" ||
       !question.solution.independentlyValidated || !question.solution.oracleId) return false;
-  return validateAuthoredAssessmentQuestion(question).valid;
+  return validateAuthoredAssessmentQuestion(question as AuthoredAssessmentQuestion).valid;
 }
 
 function formatExplanation(question: AssessmentQuestion): string {

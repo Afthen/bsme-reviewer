@@ -5,6 +5,7 @@ import type {
   AssessmentGenerationTrace,
   AssessmentPremise,
   AssessmentPrompt,
+  AssessmentQuestion,
   GeneratedAssessmentQuestion,
   AssessmentSolution,
   AssessmentSolutionStep,
