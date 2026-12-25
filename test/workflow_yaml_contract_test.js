@@ -178,7 +178,7 @@ test("agent workspace task options and read-only caches match the trusted regist
   assert.equal(finalizer.env.STEP_BROWSER_VERIFY, "${{ steps.browser_verify.outcome }}");
 });
 
-test("generated-output promotion is owner-only, per-issue serialized, and edit-safe", () => {
+test("generated-output promotion is owner-only, repository-serialized, and edit-safe", () => {
   const document = workflow("sync-generated-outputs.yml");
   assert.deepEqual(document.on.issue_comment.types, ["created", "edited"]);
   assert.equal(document.concurrency.group, "generated-output-sync-${{ github.repository }}");
@@ -211,8 +211,8 @@ test("generated-output promotion claims durable receipts and verifies the remote
 
   assert.ok(preflight.run.includes("generatedOutputReceiptRefs"));
   assert.ok(preflight.run.includes("claimRef"));
-  assert.ok(preflight.run.includes("git ls-remote --refs origin"));
-  assert.ok(preflight.run.includes("git push origin"));
+  assert.ok(preflight.run.includes('execFileSync("git", ["ls-remote", "--refs", "origin", claimRef]'));
+  assert.ok(preflight.run.includes('execFileSync("git", ["push", "origin", claimRef]'));
   assert.ok(preflight.run.includes("rejected-stale"));
   assert.ok(preflight.run.includes("requestId"));
   assert.ok(generate.run.includes("validateSourcePaths"));
@@ -223,7 +223,7 @@ test("generated-output promotion claims durable receipts and verifies the remote
   assert.ok(handoff.run.includes("git ls-remote --heads origin"));
   assert.ok(outcome.run.includes("generatedOutputReceiptRefs"));
   assert.ok(outcome.run.includes("generated-output-sync/v1/result/"));
-  assert.ok(outcome.run.includes("git push origin"));
+  assert.ok(outcome.run.includes('execFileSync("git", ["push", "origin", resultRef]'));
   assert.ok(outcome.run.includes("succeeded"));
   assert.ok(outcome.run.includes("failed"));
   assert.ok(!outcome.run.includes("/issues/comments/"));
