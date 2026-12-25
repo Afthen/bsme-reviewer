@@ -27,6 +27,15 @@ const tags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 const reports = [];
 
 async function scan(page, label) {
+  await page.evaluate(async () => {
+    const finiteAnimations = document.getAnimations().filter(animation => {
+      const timing = animation.effect?.getComputedTiming();
+      return Number.isFinite(timing?.endTime) &&
+        (animation.playState === "running" || animation.playState === "pending");
+    });
+    await Promise.all(finiteAnimations.map(animation => animation.finished.catch(() => undefined)));
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  });
   const result = await page.evaluate(async ({ label, tags }) => {
     const axeResult = await window.axe.run(document, {
       runOnly: { type: "tag", values: tags },
@@ -231,6 +240,15 @@ for (const viewport of viewports) {
           blockingFindings.map(item => item.id).join(", ")
         );
       }
+    }
+    const blockingFindings = report.violations.filter(item =>
+      item.impact === "critical" || item.impact === "serious"
+    );
+    if (blockingFindings.length > 0) {
+      throw new Error(
+        report.label + " has serious or critical accessibility findings: " +
+        blockingFindings.map(item => item.id).join(", ")
+      );
     }
   }
 }
