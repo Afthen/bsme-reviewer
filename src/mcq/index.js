@@ -208,8 +208,7 @@ const AUTHORED_LOADERS = Object.freeze({
     ]);
     const knowledge = createEngineeringKnowledgeTheory(MESL_ALGEBRA_TOPICS);
     return toAuthoredMcqSets(buildAuthoredAlgebraQuestions(knowledge)).find(set => set.id === "authored_algebra_real_numbers_and_operations") ?? null;
-  }
-,
+  },
   "authored_algebra_scientific_notation": async () => {
     const [
       { buildAuthoredAlgebraQuestions },
