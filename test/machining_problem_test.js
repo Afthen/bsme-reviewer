@@ -42,7 +42,7 @@ test("machining mixed-unit removal-rate and removed-volume derivations preserve 
   await assertMixedUnitDerivation("manufacturing_machining_parameters", "SI", "eq_mfg_material_removal_rate", "MRR", {
     MRR: "L/h", v_f: "ft/min", d_cut: "in", w_cut: "cm"
   });
-  assertMixedUnitDerivation(machiningParametersTopic, "manufacturing_machining_parameters", "SI", "eq_mfg_removed_volume", "V_removed", {
+  await assertMixedUnitDerivation("manufacturing_machining_parameters", "SI", "eq_mfg_removed_volume", "V_removed", {
     V_removed: "mL", L_cut: "mm", d_cut: "cm", w_cut: "mm"
   });
 });

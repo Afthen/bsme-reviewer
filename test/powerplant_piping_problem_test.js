@@ -53,7 +53,7 @@ test("piping mixed-unit velocity and Reynolds derivations preserve dimensional c
 });
 
 test("US pump-power derivation converts coherent foot-pound force per second to horsepower", async () => {
-  assertMixedUnitDerivation(pipingHydraulicsTopic, "powerplant_design_piping_hydraulics", "US", "eq_pp_pipe_pump_power", "P_pump", {
+  await assertMixedUnitDerivation("powerplant_design_piping_hydraulics", "US", "eq_pp_pipe_pump_power", "P_pump", {
     P_pump: "hp", rho: "kg/m^3", g: "m/s^2", Q: "L/h", H_total: "m", eta_p: "dimless"
   });
 });
