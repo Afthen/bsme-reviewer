@@ -406,6 +406,18 @@ const authoredMcqEntries = [{
   subject: "Mathematical Foundations",
   category: "Scientific notation",
   count: 2
+}, {
+  id: "authored_algebra_exponents_radicals_and_logarithms",
+  title: "Algebra and Advanced Algebra — Exponents, radicals, and logarithms",
+  subject: "Mathematical Foundations",
+  category: "Exponents, radicals, and logarithms",
+  count: 1
+}, {
+  id: "authored_algebra_polynomial_operations",
+  title: "Algebra and Advanced Algebra — Polynomial operations",
+  subject: "Mathematical Foundations",
+  category: "Polynomial operations",
+  count: 1
 }];
 for (const entry of authoredMcqEntries) {
   if (seenMcqIds.has(entry.id)) throw new Error(`Duplicate authored MCQ set id "${entry.id}".`);
