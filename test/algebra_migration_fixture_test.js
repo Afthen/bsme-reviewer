@@ -1,0 +1,96 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { buildAuthoredAlgebraQuestions } from "../src/core/assessment_authored_algebra.js";
+import { createEngineeringKnowledgeTheory } from "../src/core/engineering_theory.js";
+import { MESL_ALGEBRA_TOPICS } from "../src/curriculum/mesl/algebra.js";
+
+const source = JSON.parse(readFileSync(
+  new URL("./fixtures/migration_inputs/algebra_pr759_source.json", import.meta.url),
+  "utf8"
+));
+const catalog = JSON.parse(readFileSync(
+  new URL("../src/curriculum/catalog.json", import.meta.url),
+  "utf8"
+));
+
+const independentAnswerOracles = new Map([
+  [1, "0"], [2, "31"], [8, "2/3"], [9, "20 L"],
+  [10, "₱680"], [12, "25%"], [17, "5.6 × 10⁻⁴"],
+  [19, "6 × 10⁷"], [27, "12x"], [33, "4x² − 5x − 1"],
+  [41, "(x + 3)(x + 4)"], [49, "x + 3"],
+  [57, "5"], [59, "x < −3"], [65, "x = 6, y = 3"],
+  [73, "x = 2 or x = 3"], [81, "7"],
+  [89, "−1"], [90, "7 − 3i"], [91, "5"], [96, "80"]
+]);
+
+test("PR #759 Algebra source corpus and independent answer oracles remain preserved", () => {
+  assert.equal(source.id, "mcq_mathematics_algebra_01");
+  assert.equal(source.questions.length, 96);
+  assert.equal(new Set(source.questions.map(question => question.id)).size, 96);
+  assert.equal(independentAnswerOracles.size, 21);
+
+  const sectionCounts = new Map();
+  const normalizedPrompts = new Set();
+  for (const question of source.questions) {
+    assert.ok(Number.isSafeInteger(question.id) && question.id > 0);
+    assert.ok(typeof question.section === "string" && question.section.trim());
+    sectionCounts.set(question.section, (sectionCounts.get(question.section) ?? 0) + 1);
+    assert.ok(typeof question.q === "string" && question.q.trim());
+    assert.equal(question.options.length, 4, `Question ${question.id} must have four options`);
+    assert.equal(new Set(question.options).size, 4, `Question ${question.id} has duplicate options`);
+    assert.equal(question.options.filter(option => option === question.answer).length, 1,
+      `Question ${question.id} must have exactly one keyed answer`);
+    assert.ok(typeof question.explanation === "string" && question.explanation.trim());
+    assert.equal(question.provenance, "supplemental_principles");
+    assert.deepEqual(question.sourcePage, [],
+      `Question ${question.id} must not claim a textbook page locator`);
+    const normalized = question.q.replace(/\\s+/g, " ").trim().toLowerCase();
+    assert.ok(!normalizedPrompts.has(normalized), `Duplicate question wording: ${question.q}`);
+    normalizedPrompts.add(normalized);
+  }
+
+  assert.equal(sectionCounts.size, 12);
+  assert.ok([...sectionCounts.values()].every(count => count === 8));
+  assert.ok(source.source.references.some(reference =>
+    reference.url === "https://openstax.org/details/books/college-algebra-2e"));
+  assert.ok(source.source.references.some(reference =>
+    reference.url === "https://openstax.org/details/books/algebra-and-trigonometry-2e"));
+  assert.match(source.source.coverage, /independently authored/i);
+  assert.match(source.source.coverage, /not copied/i);
+
+  const questionsById = new Map(source.questions.map(question => [question.id, question]));
+  for (const [questionId, expectedAnswer] of independentAnswerOracles) {
+    assert.equal(questionsById.get(questionId)?.answer, expectedAnswer,
+      `Independent answer oracle failed for Algebra question ${questionId}`);
+  }
+});
+
+test("the canonical Algebra Q81 retains its source oracle and supplemental curriculum scope", () => {
+  const knowledge = createEngineeringKnowledgeTheory(MESL_ALGEBRA_TOPICS);
+  const [question] = buildAuthoredAlgebraQuestions(knowledge);
+  assert.ok(question);
+  assert.equal(question.origin.sourceQuestionId, "81");
+  assert.equal(question.origin.sourceId, "pr759-algebra-bank");
+  assert.equal(question.solution.oracleId, "pr759-algebra-q81-independent-oracle");
+  assert.equal(question.solution.independentlyValidated, true);
+
+  const correctChoice = question.response.choices.find(choice => choice.role === "correct");
+  assert.equal(correctChoice?.text, questionsAnswer(81));
+  assert.ok(question.origin.provenance.some(item =>
+    item.sourceField === "src/mcq/mathematics/algebra/set.json#question-81"));
+
+  const crosswalk = catalog.contentCrosswalk.multipleChoiceBanks.find(entry =>
+    entry.contentId === "authored_algebra_functions_domains_composition_inverses");
+  assert.ok(crosswalk);
+  assert.equal(crosswalk.primaryCourseId, "advanced-mathematics-me");
+  assert.equal(crosswalk.classification, "supplemental-foundation-bank");
+  assert.deepEqual(crosswalk.prcGroupIds, [],
+    "supplemental Algebra foundations must not be represented as direct PRC examination coverage");
+});
+
+function questionsAnswer(questionId) {
+  const question = source.questions.find(item => item.id === questionId);
+  if (!question) throw new Error(`Missing source Algebra question ${questionId}`);
+  return question.answer;
+}
