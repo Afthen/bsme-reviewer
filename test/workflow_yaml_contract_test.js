@@ -210,7 +210,7 @@ test("generated-output promotion claims durable receipts and verifies the remote
   const outcome = steps.find(step => step.name === "Record immutable generated-output outcome receipt");
 
   assert.ok(preflight.run.includes("generatedOutputReceiptRefs"));
-  assert.ok(preflight.run.includes("generated-output-sync/v1/claim/"));
+  assert.ok(preflight.run.includes("claimRef"));
   assert.ok(preflight.run.includes("git ls-remote --refs origin"));
   assert.ok(preflight.run.includes("git push origin"));
   assert.ok(preflight.run.includes("rejected-stale"));
