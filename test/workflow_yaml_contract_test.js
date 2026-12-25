@@ -1,0 +1,276 @@
+import { selectTestsForChangedPaths } from "../scripts/test_file_selection.js";
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { parseDocument } from "yaml";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const WORKFLOW_DIRECTORY = path.join(ROOT, ".github/workflows");
+const WORKFLOW_FILES = fs.readdirSync(WORKFLOW_DIRECTORY)
+  .filter(file => file.endsWith(".yml") || file.endsWith(".yaml"))
+  .sort();
+
+function readWorkflow(filename) {
+  const source = fs.readFileSync(path.join(WORKFLOW_DIRECTORY, filename), "utf8");
+  const document = parseDocument(source, { uniqueKeys: true });
+  assert.equal(document.errors.length, 0, filename + " must parse as valid YAML");
+  return { source, value: document.toJS() };
+}
+
+const workflows = new Map(WORKFLOW_FILES.map(filename => [filename, readWorkflow(filename)]));
+const workflow = filename => {
+  const result = workflows.get(filename);
+  assert.ok(result, "missing workflow " + filename);
+  return result.value;
+};
+const stepsFor = (document, jobId) => {
+  const job = document.jobs?.[jobId];
+  assert.ok(job, "missing job " + jobId);
+  return job.steps ?? [];
+};
+const allSteps = document => Object.values(document.jobs ?? {}).flatMap(job => job.steps ?? []);
+const allActionReferences = document => Object.values(document.jobs ?? {}).flatMap(job => [
+  ...(job.uses ? [job.uses] : []),
+  ...(job.steps ?? []).flatMap(step => step.uses ? [step.uses] : [])
+]);
+const hasKey = (value, key) => {
+  if (Array.isArray(value)) return value.some(item => hasKey(item, key));
+  if (value === null || typeof value !== "object") return false;
+  return Object.entries(value).some(([entryKey, entryValue]) =>
+    entryKey === key || hasKey(entryValue, key)
+  );
+};
+const isPinnedReference = reference => {
+  const separator = reference.lastIndexOf("@");
+  if (separator <= 0) return false;
+  const digest = reference.slice(separator + 1);
+  return digest.length === 40 && Array.from(digest).every(character =>
+    "0123456789abcdef".includes(character)
+  );
+};
+const taskRegistry = JSON.parse(fs.readFileSync(
+  path.join(ROOT, "scripts/agent-workspace/tasks.json"), "utf8"
+));
+
+test("all GitHub Actions workflow documents parse and expose string run scalars", () => {
+  assert.ok(WORKFLOW_FILES.length > 0);
+  for (const filename of WORKFLOW_FILES) {
+    const document = workflow(filename);
+    for (const [jobId, job] of Object.entries(document.jobs ?? {})) {
+      for (const step of job.steps ?? []) {
+        if (Object.hasOwn(step, "run")) {
+          assert.equal(typeof step.run, "string", filename + ":" + jobId + " run must be a YAML string scalar");
+        }
+      }
+    }
+  }
+});
+
+test("external workflow actions are SHA-pinned and local reusable workflows resolve", () => {
+  for (const filename of WORKFLOW_FILES) {
+    for (const reference of allActionReferences(workflow(filename))) {
+      if (reference.startsWith("./")) {
+        const localPath = path.resolve(ROOT, reference);
+        assert.ok(fs.existsSync(localPath), filename + " references missing local action/workflow " + reference);
+        if (reference.endsWith(".yml") || reference.endsWith(".yaml")) {
+          const local = parseDocument(fs.readFileSync(localPath, "utf8"), { uniqueKeys: true });
+          assert.equal(local.errors.length, 0, reference + " must parse as YAML");
+          assert.ok(local.toJS().on?.workflow_call, reference + " must expose workflow_call");
+        }
+      } else {
+        assert.ok(isPinnedReference(reference), filename + " has an unpinned action " + reference);
+      }
+    }
+  }
+});
+
+test("every Linux runner job declares a fixed image and explicit timeout", () => {
+  for (const filename of WORKFLOW_FILES) {
+    for (const [jobId, job] of Object.entries(workflow(filename).jobs ?? {})) {
+      const runners = Array.isArray(job["runs-on"]) ? job["runs-on"] : [job["runs-on"]];
+      if (runners.some(runner => typeof runner === "string" && runner.startsWith("ubuntu-"))) {
+        assert.ok(!runners.includes("ubuntu-latest"), filename + ":" + jobId + " must not use a floating Ubuntu image");
+        assert.ok(Number.isInteger(job["timeout-minutes"]) && job["timeout-minutes"] > 0,
+          filename + ":" + jobId + " must have an explicit timeout");
+      }
+    }
+  }
+});
+
+test("only generated-output promotion receives Actions write permission", () => {
+  for (const filename of WORKFLOW_FILES) {
+    const document = workflow(filename);
+    const permissionMaps = [
+      document.permissions,
+      ...Object.values(document.jobs ?? {}).map(job => job.permissions)
+    ].filter(value => value && typeof value === "object");
+    const hasActionsWrite = permissionMaps.some(permissions => permissions.actions === "write");
+    assert.equal(hasActionsWrite, filename === "sync-generated-outputs.yml",
+      filename + " Actions permission scope");
+  }
+});
+
+test("agent workspace dispatch is owner-only, read-only, and exact-SHA", () => {
+  const document = workflow("agent-workspace.yml");
+  const job = document.jobs.execute;
+  assert.deepEqual(document.permissions, { contents: "read", issues: "read" });
+  assert.deepEqual(job.permissions, { contents: "read", issues: "read" });
+  assert.ok(job.if.includes("github.actor == github.repository_owner"));
+  assert.ok(job.if.includes("github.event.issue.user.login == github.repository_owner"));
+  assert.ok(job.if.includes("startsWith(github.event.issue.title, '[AGENT WORKSPACE]')"));
+  assert.ok(job.if.includes("contains(github.event.issue.body, '<!-- agent-workspace:dispatch:v1 -->')"));
+  assert.equal(hasKey(document, "GITHUB_TOKEN"), false);
+
+  const steps = stepsFor(document, "execute");
+  const controlCheckout = steps.find(step => step.id === "control_checkout");
+  const targetCheckout = steps.find(step => step.id === "target_checkout");
+  assert.equal(controlCheckout.with.ref, "${{ github.sha }}");
+  assert.equal(controlCheckout.with["persist-credentials"], false);
+  assert.equal(targetCheckout.with.ref, "${{ steps.request.outputs.commit_sha }}");
+  assert.equal(targetCheckout.with["persist-credentials"], false);
+
+  for (const task of Object.values(taskRegistry.tasks)) {
+    for (const command of task.commands) {
+      assert.ok(!["git", "gh"].includes(command.argv[0]),
+        "registered workspace commands must not directly invoke Git or GitHub write tools");
+    }
+  }
+});
+
+test("agent workspace task options and read-only caches match the trusted registry", () => {
+  const document = workflow("agent-workspace.yml");
+  const options = document.on.workflow_dispatch.inputs.task_id.options;
+  assert.deepEqual(options, Object.keys(taskRegistry.tasks));
+
+  const steps = stepsFor(document, "execute");
+  const npmCache = steps.find(step => step.id === "npm_cache");
+  const browserCache = steps.find(step => step.id === "browser_cache");
+  assert.equal(npmCache.with.key,
+    "node-cache-${{ runner.os }}-x64-npm-${{ hashFiles('workspace/package-lock.json') }}");
+  assert.equal(browserCache.with.key,
+    "${{ runner.os }}-ubuntu-24.04-playwright-core-${{ hashFiles('workspace/package-lock.json') }}-chromium");
+  assert.equal(npmCache.with["lookup-only"], true);
+  assert.equal(browserCache.with["lookup-only"], true);
+  assert.equal(npmCache.with["restore-keys"], undefined);
+  assert.equal(browserCache.with["restore-keys"], undefined);
+
+  const browserVerify = steps.find(step => step.id === "browser_verify");
+  assert.equal(browserVerify.name, "Verify Chromium launch before browser task execution");
+  const finalizer = steps.find(step => step.name === "Finalize machine-readable result");
+  assert.equal(finalizer.env.STEP_BROWSER_VERIFY, "${{ steps.browser_verify.outcome }}");
+});
+
+test("generated-output promotion is owner-only, per-issue serialized, and edit-safe", () => {
+  const document = workflow("sync-generated-outputs.yml");
+  assert.deepEqual(document.on.issue_comment.types, ["created"]);
+  assert.equal(document.concurrency.group, "generated-output-sync-${{ github.event.issue.number }}");
+  assert.equal(document.concurrency["cancel-in-progress"], false);
+  assert.deepEqual(document.permissions, {
+    actions: "write",
+    contents: "write",
+    issues: "write",
+    "pull-requests": "read"
+  });
+
+  const job = document.jobs.sync;
+  assert.ok(job.if.includes("github.actor == github.repository_owner"));
+  assert.ok(job.if.includes("github.event.comment.user.login == github.repository_owner"));
+  assert.ok(job.if.includes("github.event.issue.pull_request == null"));
+  assert.ok(job.if.includes("contains(github.event.comment.body, '<!-- generated-output-sync:v1 -->')"));
+});
+
+test("generated-output promotion claims durable receipts and verifies the remote exact head", () => {
+  const steps = stepsFor(workflow("sync-generated-outputs.yml"), "sync");
+  const preflight = steps.find(step => step.id === "preflight");
+  const generate = steps.find(step => step.id === "generate");
+  const handoff = steps.find(step => step.id === "ci_handoff");
+  const outcome = steps.find(step => step.name === "Record generated-output request outcome");
+
+  assert.ok(preflight.run.includes("generated-output-sync:receipts:v1:start"));
+  assert.ok(preflight.run.includes("requestId"));
+  assert.ok(generate.run.includes("validateSourcePaths"));
+  assert.ok(generate.run.includes("run-generated-output-profile.mjs"));
+  assert.ok(generate.run.includes("generated-output-profile-commands.mjs"));;
+  assert.ok(generate.run.includes(String.fromCharCode(10) + "NODE" + String.fromCharCode(10)));
+  assert.ok(handoff.run.includes("verify_remote_head"));
+  assert.ok(handoff.run.includes("git ls-remote --heads origin"));
+  assert.ok(outcome.run.includes("succeeded"));
+  assert.ok(outcome.run.includes("failed"));
+});
+
+test("draft CI remains targeted while strict TypeScript stays in the full verification tier", () => {
+  const document = workflow("tests.yml");
+  assert.ok(document.jobs.targeted.if.includes("github.event.pull_request.draft"));
+  assert.ok(document.jobs.matrix.if.includes("!github.event.pull_request.draft"));
+  assert.ok(document.jobs.rest.if.includes("!github.event.pull_request.draft"));
+  assert.ok(document.jobs.full.needs.includes("typescript"));
+  assert.ok(document.jobs.typescript.steps.some(step =>
+    step.name === "Enforce strict TypeScript contracts"
+  ));
+});
+
+test("UI, browser, spatial, and statement workflows use exact-head path-scoped PR triggers", () => {
+  const cases = [
+    ["ui-quality.yml", ["app.js", "src/**", "styles/**", "tsconfig*.json"]],
+    ["browser-performance.yml", ["app.js", "src/**", "scripts/benchmark_browser_startup.js"]],
+    ["spatial-visual.yml", ["src/**/spatial_*", "src/spatial_extensions/**", "tsconfig*.json"]],
+    ["statement-review-corpus.yml", ["app.js", "src/topics/**", "scripts/render_statement_review_corpus.mjs"]]
+  ];
+  for (const [filename, requiredPaths] of cases) {
+    const document = workflow(filename);
+    assert.deepEqual(document.on.pull_request.branches, ["**"]);
+    assert.ok(document.on.pull_request.types.includes("synchronize"));
+    for (const requiredPath of requiredPaths) {
+      assert.ok(document.on.pull_request.paths.includes(requiredPath),
+        filename + " missing path filter " + requiredPath);
+    }
+    assert.equal(document.concurrency["cancel-in-progress"], true);
+    assert.ok(document.concurrency.group.includes("${{ github.event_name }}"));
+  }
+});
+
+test("post-CI task graph and branch lifecycle audits remain exact-head and non-cancelling", () => {
+  const graph = workflow("agent-task-graph-workflow-run.yml");
+  assert.deepEqual(graph.on.workflow_run.types, ["completed"]);
+  for (const name of [
+    "BSME Reviewer Tests",
+    "UI Quality",
+    "Browser Performance Baseline",
+    "Spatial Diagram Visual Verification",
+    "Statement Corpus Review"
+  ]) assert.ok(graph.on.workflow_run.workflows.includes(name));
+  assert.equal(graph.jobs.audit.uses, "./.github/workflows/agent-task-graph-core.yml");
+  assert.equal(graph.concurrency["cancel-in-progress"], false);
+
+  const lifecycle = workflow("branch-lifecycle-audit.yml");
+  assert.deepEqual(lifecycle.on.push.branches, ["main"]);
+  assert.ok(lifecycle.on.schedule.some(schedule => schedule.cron === "17 */6 * * *"));
+  assert.equal(lifecycle.jobs.audit.uses, "./.github/workflows/branch-lifecycle-core.yml");
+  assert.equal(lifecycle.concurrency["cancel-in-progress"], false);
+});
+
+test("performance baselines and issue/PR bijection retain separate trigger scopes", () => {
+  const performance = workflow("performance-baselines.yml");
+  assert.ok(performance.on.push.branches.includes("perf/**"));
+  assert.equal(performance.on.pull_request, undefined);
+
+  const bijection = workflow("issue-pr-bijection.yml");
+  assert.deepEqual(bijection.on.issues.types, ["opened", "edited", "closed", "reopened"]);
+  assert.deepEqual(bijection.on.pull_request.types, ["opened", "edited", "closed", "reopened"]);
+});
+
+test("PR and standalone verification events have distinct concurrency groups", () => {
+  for (const filename of ["tests.yml", "ui-quality.yml", "browser-performance.yml"]) {
+    const group = workflow(filename).concurrency.group;
+    assert.ok(group.includes("${{ github.event_name }}"), filename + " must isolate event types");
+  }
+});
+
+test("workflow changes select parser-based workflow contracts in draft CI", () => {
+  const selected = selectTestsForChangedPaths([".github/workflows/tests.yml"]);
+  assert.ok(selected.includes("test/audit_workflow_coalescing_test.js"));
+  assert.ok(selected.includes("test/workflow_yaml_contract_test.js"));
+  assert.ok(selected.includes("test/run_hygiene_test.js"));
+});

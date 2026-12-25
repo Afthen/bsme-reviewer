@@ -26,17 +26,6 @@ const {
   selectPostCiAudit
 } = require("../scripts/audit-workflow-coalescing.cjs");
 
-const uiWorkflow = fs.readFileSync(path.resolve(__dirname, "../.github/workflows/ui-quality.yml"), "utf8");
-const testsWorkflow = fs.readFileSync(path.resolve(__dirname, "../.github/workflows/tests.yml"), "utf8");
-const issuePrWorkflow = fs.readFileSync(path.resolve(__dirname, "../.github/workflows/issue-pr-bijection.yml"), "utf8");
-const browserPerformanceWorkflow = fs.readFileSync(path.resolve(__dirname, "../.github/workflows/browser-performance.yml"), "utf8");
-const performanceBaselinesWorkflow = fs.readFileSync(path.resolve(__dirname, "../.github/workflows/performance-baselines.yml"), "utf8");
-const statementReviewWorkflow = fs.readFileSync(path.resolve(__dirname, "../.github/workflows/statement-review-corpus.yml"), "utf8");
-const syncGeneratedWorkflow = fs.readFileSync(path.resolve(__dirname, "../.github/workflows/sync-generated-outputs.yml"), "utf8");
-const taskGraphWorkflow = fs.readFileSync(path.resolve(__dirname, "../.github/workflows/agent-task-graph-workflow-run.yml"), "utf8");
-const branchLifecycleWorkflow = fs.readFileSync(path.resolve(__dirname, "../.github/workflows/branch-lifecycle-audit.yml"), "utf8");
-const spatialVisualWorkflow = fs.readFileSync(path.resolve(__dirname, "../.github/workflows/spatial-visual.yml"), "utf8");
-
 function fixture({ uiQualityRequired = true, includeUiRun = true } = {}) {
   const headSha = "a".repeat(40);
   const pullRequest = { number: 42, state: "open", head: { sha: headSha } };
@@ -56,37 +45,6 @@ function fixture({ uiQualityRequired = true, includeUiRun = true } = {}) {
     uiQualityRequired
   };
 }
-
-test("UI-quality matcher mirrors the workflow's path-scoped contract", () => {
-  assert.match(uiWorkflow, /push:\n    branches: \[main\]/);
-  assert.match(uiWorkflow, /pull_request:/);
-  assert.ok(uiWorkflow.includes('branches: ["**"]'));
-  assert.match(uiWorkflow, /types: \[opened, synchronize, reopened, ready_for_review\]/);
-  assert.match(uiWorkflow, /if: github\.event_name != 'pull_request' \|\| !github\.event\.pull_request\.draft/);
-  for (const filename of UI_QUALITY_EXACT_PATHS) {
-    assert.ok(uiWorkflow.includes('- "' + filename + '"') || uiWorkflow.includes("- '" + filename + "'"), "workflow path missing: " + filename);
-  }
-  for (const prefix of UI_QUALITY_DIRECTORY_PREFIXES) {
-    if (prefix === "docs/spatial-") assert.ok(uiWorkflow.includes('"docs/spatial-*.md"'));
-    else if (prefix === "tsconfig.") assert.ok(uiWorkflow.includes('"tsconfig*.json"'));
-    else assert.ok(uiWorkflow.includes('"' + prefix + '**"'), "workflow directory path missing: " + prefix);
-  }
-});
-
-test("post-CI task graph audit is coalesced and branch lifecycle audit is event-driven", () => {
-  assert.match(taskGraphWorkflow, /require\('\.\/scripts\/audit-workflow-coalescing\.cjs'\)/);
-  for (const workflowName of ["BSME Reviewer Tests", "UI Quality", "Browser Performance Baseline", "Spatial Diagram Visual Verification", "Statement Corpus Review"]) {
-    assert.ok(taskGraphWorkflow.includes('"'+workflowName+'"'), "task-graph post-CI trigger missing "+workflowName);
-  }
-  assert.match(taskGraphWorkflow, /requiresUiQuality/);
-  assert.match(taskGraphWorkflow, /requiresBrowserPerformance/);
-  assert.match(taskGraphWorkflow, /requiresSpatialVisualVerification/);
-  assert.match(taskGraphWorkflow, /requiresStatementCorpusReview/);
-  assert.match(taskGraphWorkflow, /pulls\.listFiles/);
-  assert.match(taskGraphWorkflow, /pr\.data\.head\?\.sha !== sourceRun\.head_sha/);
-  assert.match(branchLifecycleWorkflow, /uses: \.\/\.github\/workflows\/branch-lifecycle-core\.yml/);
-  assert.match(branchLifecycleWorkflow, /schedule:/);
-});
 
 test("UI-quality matcher recognizes UI files and ignores unrelated workflow/product files", () => {
   assert.equal(requiresUiQuality([
@@ -186,9 +144,6 @@ test("browser-performance is required for runtime-affecting paths and must pass 
 const branchLifecyclePostCiWorkflow = fs.readFileSync(
   path.resolve(__dirname, "../.github/workflows/branch-lifecycle-workflow-run.yml"), "utf8"
 );
-const workspaceWorkflow = fs.readFileSync(
-  path.resolve(__dirname, "../.github/workflows/agent-workspace.yml"), "utf8"
-);
 const taskProfiles = JSON.parse(fs.readFileSync(
   path.resolve(__dirname, "../scripts/agent-workspace/tasks.json"), "utf8"
 )).tasks;
@@ -223,47 +178,12 @@ test("branch-lifecycle post-CI audit waits for every applicable exact-head check
   assert.doesNotMatch(marker, /actions:\s*write/);
 });
 
-test("manual workspace dispatch exposes every registered task profile exactly once", () => {
-  const match = workspaceWorkflow.match(/task_id:[\s\S]*?options:\s*\[([^\]]+)\]/);
-  assert.ok(match, "workflow_dispatch must expose a bounded task profile choice");
-  const exposed = match[1].split(",").map(value => value.trim()).filter(Boolean).sort();
-  assert.deepEqual(exposed, Object.keys(taskProfiles).sort());
-});
-
 test("already-completed post-CI audits are coalesced without another snapshot", () => {
   const input = fixture({ uiQualityRequired: false, includeUiRun: false });
   assert.deepEqual(selectPostCiAudit({ ...input, alreadyCompleted: true }), {
     shouldRun: false,
     reason: "audit-already-completed-for-this-pr-head"
   });
-});
-
-
-test("read-only workspace performs cache lookup without requesting cache-write authority", () => {
-  const cacheSteps = workspaceWorkflow.split(/(?=      - (?:name|uses):)/g).filter(step => step.includes("uses: actions/cache@"));
-  assert.equal(cacheSteps.length, 2, "npm and Playwright caches are the only workspace caches");
-  for (const step of cacheSteps) assert.ok(step.includes("lookup-only: true"));
-});
-
-
-test("spatial-visual matcher mirrors the narrow source, topic, and browser-test paths", () => {
-  for (const filename of SPATIAL_VISUAL_EXACT_PATHS) {
-    assert.ok(spatialVisualWorkflow.includes('- "' + filename + '"') || spatialVisualWorkflow.includes("- '" + filename + "'"), "workflow path missing: " + filename);
-  }
-  for (const prefix of SPATIAL_VISUAL_DIRECTORY_PREFIXES) {
-    const pattern = prefix === "tsconfig." ? "tsconfig*.json" : prefix + "**";
-    assert.ok(spatialVisualWorkflow.includes('- "' + pattern + '"'), "workflow prefix missing: " + pattern);
-  }
-  assert.ok(spatialVisualWorkflow.includes('"src/**/spatial_*"'));
-  assert.equal(requiresSpatialVisualVerification(["src/other/spatial_renderer.ts"]), true);
-  for (const pattern of ['"src/topics/**/index.js"', '"src/topics/**/index.ts"', '"src/topics/**/spatial_composition.js"', '"src/topics/**/spatial_composition.ts"', '"src/topics/**/diagram.js"', '"src/topics/**/diagram.ts"', '"test/spatial_*_test.js"']) {
-    assert.ok(spatialVisualWorkflow.includes(pattern), "workflow pattern missing: " + pattern);
-  }
-  assert.equal(requiresSpatialVisualVerification(["src/topics/hvac/air_handling/pure_outside_air/index.js"]), true);
-  assert.equal(requiresSpatialVisualVerification(["src/topics/hvac/air_handling/pure_outside_air/index.ts"]), true);
-  assert.equal(requiresSpatialVisualVerification(["src/topics/machine_design/spur_gears/diagram.js"]), true);
-  assert.equal(requiresSpatialVisualVerification(["src/core/spatial_new_runtime.ts"]), true);
-  assert.equal(requiresSpatialVisualVerification(["docs/architecture.md"]), false);
 });
 
 test("post-CI waits for spatial visual verification when topic index paths trigger it", () => {
@@ -302,67 +222,6 @@ test("post-CI completion markers are exact-head successful check runs only", () 
 });
 
 
-test("statement-corpus matcher mirrors both push and PR paths", () => {
-  for (const filename of STATEMENT_REVIEW_EXACT_PATHS) {
-    assert.ok(statementReviewWorkflow.includes('- "' + filename + '"') || statementReviewWorkflow.includes("- '" + filename + "'"), "statement workflow path missing: " + filename);
-  }
-  for (const prefix of STATEMENT_REVIEW_DIRECTORY_PREFIXES) {
-    const pattern = prefix === "tsconfig." ? "tsconfig*.json" : prefix + "**";
-    assert.ok(statementReviewWorkflow.includes('- "' + pattern + '"'), "statement workflow prefix missing: " + pattern);
-  }
-  assert.equal(requiresStatementCorpusReview(["src/topics/machine_design/shafting/example/schema.ts"]), true);
-  assert.equal(requiresStatementCorpusReview(["src/core/problem_gen.ts"]), true);
-  assert.equal(requiresStatementCorpusReview(["docs/architecture.md"]), false);
-  assert.match(statementReviewWorkflow, /concurrency:/);
-  assert.match(statementReviewWorkflow, /cancel-in-progress: true/);
-});
-
-test("workflow-policy changes select the policy regression test in the draft fast tier", () => {
-  assert.match(testsWorkflow, /targeted:[\s\S]*pull_request.*draft/);
-  assert.match(testsWorkflow, /matrix:[\s\S]*pull_request.*!github\.event\.pull_request\.draft/);
-  assert.match(testsWorkflow, /rest:[\s\S]*pull_request.*!github\.event\.pull_request\.draft/);
-  assert.match(testsWorkflow, /needs: \[matrix, rest, typescript\]/);
-  assert.match(testsWorkflow, /ci_verification_plan\.mjs/);
-  assert.ok(selectTestsForChangedPaths([".github/workflows/tests.yml"]).includes("test/audit_workflow_coalescing_test.js"));
-  assert.ok(selectTestsForChangedPaths(["package.json"]).includes("test/run_hygiene_test.js"));
-  assert.match(issuePrWorkflow, /actions\/checkout@[0-9a-f]{40}/);
-  assert.match(issuePrWorkflow, /actions\/setup-node@[0-9a-f]{40}/);
-  assert.doesNotMatch(issuePrWorkflow, /actions\/(?:checkout|setup-node)@v\d+/);
-});
-
-test("browser-performance required paths are actually wired to its PR trigger", () => {
-  assert.equal(requiresBrowserPerformance(["scripts/verify_github_interface.js"]), false);
-  assert.equal(requiresBrowserPerformance(["scripts/verify_learner_journeys_browser.js"]), true);
-  assert.ok(browserPerformanceWorkflow.includes('"scripts/verify_learner_journeys_browser.js"'));
-  assert.equal(requiresBrowserPerformance(["tsconfig.study.json"]), true);
-  for (const [workflowName, workflow] of [
-    ["UI Quality", uiWorkflow],
-    ["Browser Performance", browserPerformanceWorkflow],
-    ["Spatial visual", spatialVisualWorkflow],
-    ["Statement corpus", statementReviewWorkflow]
-  ]) {
-    for (const eventName of ["push", "pull_request"]) {
-      const block = workflow.split("  " + eventName + ":")[1].split(/\n  [a-z_]+:/)[0];
-      for (const pathPattern of ['"package.json"', '"package-lock.json"', '".nvmrc"', '"tsconfig*.json"']) {
-        assert.ok(block.includes(pathPattern), workflowName + " " + eventName + " path missing " + pathPattern);
-      }
-      const pathEntries = [...block.matchAll(/^      - "([^"]+)"$/gm)].map(match => match[1]);
-      assert.equal(new Set(pathEntries).size, pathEntries.length, workflowName + " " + eventName + " contains duplicate path filters");
-    }
-  }
-  for (const prefix of BROWSER_PERFORMANCE_DIRECTORY_PREFIXES) {
-    const pattern = prefix === "tsconfig." ? "tsconfig*.json" : prefix + "**";
-    assert.ok(browserPerformanceWorkflow.includes('"' + pattern + '"'), "browser path prefix missing: " + pattern);
-  }
-  assert.ok(uiWorkflow.includes('"src/**"'));
-  assert.ok(browserPerformanceWorkflow.includes('"src/**"'));
-  assert.equal(requiresBrowserPerformance(["tsconfig.study.json"]), true);
-  assert.equal(requiresUiQuality(["tsconfig.mcq.json"]), true);
-  assert.equal(requiresSpatialVisualVerification(["tsconfig.derivation.json"]), true);
-  assert.equal(requiresStatementCorpusReview(["tsconfig.physical-domain.json"]), true);
-});
-
-
 test("statement-corpus requirement waits for its exact-head review run", () => {
   const input = fixture({ uiQualityRequired: false, includeUiRun: false });
   input.statementCorpusRequired = true;
@@ -380,132 +239,4 @@ test("statement-corpus requirement waits for its exact-head review run", () => {
   });
   input.workflowRuns[1].conclusion = "failure";
   assert.equal(selectPostCiAudit(input).shouldRun, false);
-});
-
-
-test("generated-output promotion consumes the canonical verification plan and waits for every applicable exact-head check", () => {
-  assert.ok(syncGeneratedWorkflow.includes("ci_verification_plan.mjs"));
-  assert.ok(syncGeneratedWorkflow.includes("requiredWorkflows"));
-  assert.ok(syncGeneratedWorkflow.includes("testFiles"));
-  assert.ok(syncGeneratedWorkflow.includes("git diff --name-only -z"));
-  assert.ok(syncGeneratedWorkflow.includes('spatial-visual.yml'));
-  assert.ok(syncGeneratedWorkflow.includes('statement-review-corpus.yml'));
-  assert.ok(syncGeneratedWorkflow.includes('timeout 8m gh run watch "$run_id" --exit-status'));
-  assert.ok(syncGeneratedWorkflow.includes('run_ids_file="$RUNNER_TEMP/generated-output-ci-runs.tsv"'));
-  assert.ok(syncGeneratedWorkflow.includes('watch_pids+=("$!")'));
-  assert.ok(syncGeneratedWorkflow.includes('for pid in "${watch_pids[@]}"; do'));
-  assert.ok(syncGeneratedWorkflow.includes('if ! wait "$pid"; then watch_failed=1; fi'));
-  assert.ok(syncGeneratedWorkflow.includes('$PROMOTED_HEAD_SHA|success'));
-  assert.ok(syncGeneratedWorkflow.includes('conclusion == "action_required"'));
-  assert.ok(syncGeneratedWorkflow.includes('workflow_dispatch'));
-  assert.ok(syncGeneratedWorkflow.includes("issues: write"));
-  assert.ok(syncGeneratedWorkflow.includes("types: [created]"));
-  assert.ok(!syncGeneratedWorkflow.includes("types: [created, edited]"));
-  assert.ok(syncGeneratedWorkflow.includes("generated-output-sync:receipts:v1:start"));
-  assert.ok(syncGeneratedWorkflow.includes("steps.preflight.outputs.execute"));
-  assert.ok(syncGeneratedWorkflow.indexOf("Claim request and reject stale expected head") < syncGeneratedWorkflow.indexOf("Set up Node.js"));
-});
-
-
-test("browser workflows share a lockfile-keyed Chromium cache and skip reinstall on cache hits", () => {
-  const cacheKey = "${{ runner.os }}-ubuntu-24.04-playwright-core-${{ hashFiles('package-lock.json') }}-chromium";
-  for (const [name, workflow] of [
-    ["UI Quality", uiWorkflow],
-    ["Browser Performance", browserPerformanceWorkflow],
-    ["Spatial visual", spatialVisualWorkflow]
-  ]) {
-    assert.ok(workflow.includes(cacheKey), name + " does not share the canonical Chromium cache key");
-    assert.match(workflow, /actions\/cache\/restore@/);
-    assert.match(workflow, /actions\/cache\/save@/);
-    assert.match(workflow, /playwright-cache\.outputs\.cache-hit != 'true'/);
-  }
-  assert.match(spatialVisualWorkflow, /concurrency:/);
-  assert.match(spatialVisualWorkflow, /cancel-in-progress: true/);
-  assert.match(performanceBaselinesWorkflow, /concurrency:/);
-  assert.match(performanceBaselinesWorkflow, /cancel-in-progress: true/);
-  assert.match(performanceBaselinesWorkflow, /runs-on: ubuntu-24\.04/);
-});
-
-
-test("workflow inline run scalars do not contain YAML mapping delimiters", () => {
-  const workflowDirectory = path.resolve(__dirname, "../.github/workflows");
-  for (const filename of fs.readdirSync(workflowDirectory).filter(name => name.endsWith(".yml") || name.endsWith(".yaml"))) {
-    const source = fs.readFileSync(path.join(workflowDirectory, filename), "utf8");
-    for (const [index, line] of source.split(/\r?\n/).entries()) {
-      const match = line.match(/^\s*run:\s+(.+)$/);
-      if (!match) continue;
-      const value = match[1].trim();
-      if (value.startsWith("|") || value.startsWith(">") || value.startsWith('"') || value.startsWith("'")) continue;
-      assert.ok(!value.includes(": "), filename + ":" + (index + 1) + " has an inline run scalar with an unquoted YAML mapping delimiter; use a block scalar");
-    }
-  }
-});
-
-
-test("every Linux runner job uses a pinned image and an explicit timeout", () => {
-  const workflowDirectory = path.resolve(__dirname, "../.github/workflows");
-  for (const filename of fs.readdirSync(workflowDirectory).filter(name => name.endsWith(".yml") || name.endsWith(".yaml"))) {
-    const source = fs.readFileSync(path.join(workflowDirectory, filename), "utf8");
-    assert.doesNotMatch(source, /runs-on:\s*ubuntu-latest\b/, filename + " uses a floating Ubuntu image");
-    const lines = source.split("\n");
-    let inJobs = false;
-    let currentJob = null;
-    let hasRunner = false;
-    let hasTimeout = false;
-    const verifyJob = () => {
-      if (currentJob && hasRunner) {
-        assert.ok(hasTimeout, filename + " job " + currentJob + " has no explicit timeout");
-      }
-    };
-    for (const line of lines) {
-      if (line === "jobs:") {
-        inJobs = true;
-        continue;
-      }
-      if (!inJobs) continue;
-      if (/^  [A-Za-z0-9_-]+:\s*$/.test(line)) {
-        verifyJob();
-        currentJob = line.trim().replace(/:$/, "");
-        hasRunner = false;
-        hasTimeout = false;
-        continue;
-      }
-      if (/^    runs-on:\s*/.test(line)) hasRunner = true;
-      if (/^    timeout-minutes:\s*/.test(line)) hasTimeout = true;
-    }
-    verifyJob();
-  }
-});
-
-
-test("only generated-output promotion receives Actions write permission", () => {
-  const workflowDirectory = path.resolve(__dirname, "../.github/workflows");
-  for (const filename of fs.readdirSync(workflowDirectory).filter(name => name.endsWith(".yml") || name.endsWith(".yaml"))) {
-    const source = fs.readFileSync(path.join(workflowDirectory, filename), "utf8");
-    if (filename === "sync-generated-outputs.yml") {
-      assert.match(source, /^  actions: write$/m);
-    } else {
-      assert.doesNotMatch(source, /^\s*actions: write\s*$/m, filename + " has unnecessary Actions write permission");
-    }
-  }
-});
-
-
-test("all external workflow actions are SHA pinned and local reusable workflows exist", () => {
-  const workflowDirectory = path.resolve(__dirname, "../.github/workflows");
-  for (const filename of fs.readdirSync(workflowDirectory).filter(name => name.endsWith(".yml") || name.endsWith(".yaml"))) {
-    const source = fs.readFileSync(path.join(workflowDirectory, filename), "utf8");
-    for (const match of source.matchAll(/^\s*uses:\s*([^\s#]+)/gm)) {
-      const reference = match[1];
-      if (reference.startsWith("./")) {
-        const localPath = path.resolve(__dirname, "..", reference);
-        assert.ok(fs.existsSync(localPath), filename + " references missing local action/workflow " + reference);
-        if (reference.startsWith("./.github/workflows/")) {
-          assert.match(fs.readFileSync(localPath, "utf8"), /workflow_call:/, reference + " is not a reusable workflow");
-        }
-      } else {
-        assert.match(reference, /^[^@]+@[a-f0-9]{40}$/i, filename + " uses an unpinned external action " + reference);
-      }
-    }
-  }
 });

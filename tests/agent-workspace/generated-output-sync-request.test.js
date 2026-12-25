@@ -339,52 +339,6 @@ test("git status parser strips one benign leading dot segment but rejects traver
 });
 
 
-test("source-derived workflow maps TypeScript paths to JavaScript paths with the extension separator", () => {
-  const workflowPath = process.env.TRUSTED_SYNC_WORKFLOW_PATH ||
-    path.join(process.cwd(), ".github/workflows/sync-generated-outputs.yml");
-  const workflow = fs.readFileSync(workflowPath, "utf8");
-  assert.ok(workflow.includes('source.slice(0, -3) + ".js"'));
-});
-
-test("source-derived workflow heredoc terminator survives YAML block indentation", () => {
-  const workflowPath = process.env.TRUSTED_SYNC_WORKFLOW_PATH || path.join(process.cwd(), ".github/workflows/sync-generated-outputs.yml");
-  const lines = fs.readFileSync(workflowPath, "utf8").split(/\r?\n/);
-  const conditionalIndex = lines.findIndex(line => line.includes('if [[ "$SOURCE_DERIVED" == "true" ]]'));
-  assert.notEqual(conditionalIndex, -1, "source-derived validation conditional must exist");
-  const openerIndex = lines.findIndex((line, index) =>
-    index > conditionalIndex && line.includes("node --input-type=commonjs <<'NODE'")
-  );
-  assert.notEqual(openerIndex, -1, "source-derived validation here-document must exist");
-  const terminatorIndex = lines.findIndex((line, index) =>
-    index > openerIndex && line.trim() === "NODE"
-  );
-  assert.notEqual(terminatorIndex, -1, "source-derived validation here-document must close");
-  let runBlockIndex = -1;
-  for (let index = 0; index < openerIndex; index++) {
-    if (lines[index].trim() === "run: |") runBlockIndex = index;
-  }
-  assert.notEqual(runBlockIndex, -1, "source-derived shell script must belong to a literal run block");
-  const firstScriptLine = lines.slice(runBlockIndex + 1).find(line => line.trim().length > 0);
-  const runBlockIndent = firstScriptLine.match(/^ */)[0].length;
-  assert.equal(
-    lines[terminatorIndex].match(/^ */)[0].length,
-    runBlockIndent,
-    "YAML strips the run-block indentation; the shell here-document terminator must then start at column zero"
-  );
-  assert.ok(terminatorIndex < lines.findIndex((line, index) => index > terminatorIndex && line.trim() === "fi"));
-});
-
-
-test("generated-output promotions serialize per issue without blocking independent outcomes", () => {
-  const workflow = fs.readFileSync(
-    process.env.TRUSTED_SYNC_WORKFLOW_PATH || path.join(process.cwd(), ".github/workflows/sync-generated-outputs.yml"),
-    "utf8"
-  );
-  assert.match(workflow, /^  group: generated-output-sync-\$\{\{ github\.event\.issue\.number \}\}$/m);
-  assert.match(workflow, /^  cancel-in-progress: false$/m);
-});
-
-
 test("incidental compiler siblings are removed without disturbing requested outputs", () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "generated-output-cleanup-"));
   const write = (relativePath, value) => {
@@ -441,47 +395,6 @@ test("source-derived promotion accepts a complete 153-file migration batch but r
       `src/core/promotion-batch-extra-${index}.ts`
     )
   ]), /between 1 and 200 TypeScript source paths/);
-});
-
-test("generated-output promotion reuses exact-head canonical workflow checks before dispatch fallback", () => {
-  const workflowPath = process.env.TRUSTED_SYNC_WORKFLOW_PATH || path.join(process.cwd(), ".github/workflows/sync-generated-outputs.yml");
-  const workflow = fs.readFileSync(workflowPath, "utf8");
-  assert.match(workflow, /^  actions: write$/m);
-  assert.ok(workflow.includes("ci_verification_plan.mjs"));
-  assert.ok(workflow.includes("requiredWorkflows"));
-  assert.ok(workflow.includes("git diff --name-only -z"));
-  assert.ok(workflow.includes('types: [created, edited]'));
-  assert.ok(workflow.includes("github.event.comment.body"));
-  assert.ok(workflow.includes("github.actor == github.repository_owner"));
-  assert.ok(workflow.includes('issues: write'));
-  assert.ok(workflow.includes('generated-output-sync:receipts:v1:start'));
-  assert.ok(workflow.includes('steps.preflight.outputs.execute'));
-  assert.ok(workflow.indexOf('Claim request and reject stale expected head') < workflow.indexOf('Set up Node.js'));
-  assert.ok(workflow.indexOf('rev-parse', workflow.indexOf('Claim request and reject stale expected head')) < workflow.indexOf('npm ci --ignore-scripts'));
-  assert.ok(workflow.includes('failureStage'));
-  assert.ok(workflow.includes('PROMOTED_HEAD_SHA:'));
-  assert.ok(workflow.includes('gh run view "$run_id" --json headSha,conclusion'));
-  const handoffStart = workflow.indexOf("name: Reuse or dispatch canonical exact-head CI");
-  const handoffEnd = workflow.indexOf("name: Record generated-output request outcome", handoffStart);
-  const handoff = workflow.slice(handoffStart, handoffEnd);
-  assert.equal((handoff.match(/verify_remote_head/g) || []).length, 3);
-  assert.ok(handoff.indexOf("verify_remote_head") < handoff.indexOf("gh pr list"));
-  assert.ok(handoff.lastIndexOf("verify_remote_head") > handoff.indexOf("watch_failed"));
-  for (const filename of ["tests.yml", "ui-quality.yml", "browser-performance.yml", "spatial-visual.yml", "statement-review-corpus.yml"]) {
-    assert.ok(workflow.includes(filename), filename + " must be supported by canonical dispatch");
-  }
-  assert.ok(workflow.includes('timeout 8m gh run watch "$run_id" --exit-status'));
-  assert.ok(workflow.includes('run_ids_file="$RUNNER_TEMP/generated-output-ci-runs.tsv"'));
-  assert.ok(workflow.includes('watch_pids+=("$!")'));
-  assert.ok(workflow.includes('if ! wait "$pid"; then watch_failed=1; fi'));
-  assert.ok(workflow.includes('$PROMOTED_HEAD_SHA|success'));
-});
-
-test("pull-request and standalone promotion CI runs do not cancel each other", () => {
-  for (const workflowName of ["tests.yml", "ui-quality.yml", "browser-performance.yml"]) {
-    const workflow = fs.readFileSync(path.join(process.cwd(), ".github/workflows", workflowName), "utf8");
-    assert.match(workflow, /github\.event_name/);
-  }
 });
 
 test("generated-output profiles isolate registry promotion and include registries in TypeScript promotion", () => {

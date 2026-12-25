@@ -16,7 +16,6 @@ import finalizer from "../scripts/agent-workspace/finalize.cjs";
 import runtime from "../scripts/agent-workspace/execute-runtime.cjs";
 import { buildProfileCommands } from "../.github/scripts/generated-output-profile-commands.mjs";
 const tasks = JSON.parse(fs.readFileSync(new URL("../scripts/agent-workspace/tasks.json", import.meta.url), "utf8"));
-const workflowText = fs.readFileSync(new URL("../.github/workflows/agent-workspace.yml", import.meta.url), "utf8");
 const requestSchema = JSON.parse(fs.readFileSync(new URL("../schemas/agent-workspace/request.v1.schema.json", import.meta.url), "utf8"));
 
 test("workspace request accepts only a registered profile and an exact source SHA", () => {
@@ -217,32 +216,6 @@ test("artifact manifest detects changed and missing evidence", () => {
   }
 });
 
-test("workspace executor contains no GitHub write or commit operation", () => {
-  const source = fs.readFileSync(new URL("../scripts/agent-workspace/execute.cjs", import.meta.url), "utf8");
-  assert.doesNotMatch(source, /git\s+(?:push|commit|merge)\b|gh\s+(?:pr|issue)\s+(?:create|edit|merge)/i);
-  assert.equal(typeof verifier.verifyArtifact, "function");
-  assert.equal(typeof checkpoint.createCheckpoint, "function");
-  assert.equal(typeof checkpointVerifier.verifyCheckpoint, "function");
-  assert.equal(typeof finalizer.finalize, "function");
-  assert.equal(typeof runtime.runCommand, "function");
-});
-
-test("Level 1 workflow is owner-only, read-only, exact-SHA, and action-pinned", () => {
-  assert.match(workflowText, /github\.actor == github\.repository_owner/);
-  assert.match(workflowText, /contents:\s*read/);
-  assert.match(workflowText, /issues:\s*read/);
-  assert.doesNotMatch(workflowText, /contents:\s*write|issues:\s*write|pull-requests:\s*write|actions:\s*write|id-token:\s*write/);
-  assert.doesNotMatch(workflowText, /GITHUB_TOKEN:/);
-  assert.match(workflowText, /persist-credentials:\s*false/);
-  assert.match(workflowText, /actions\/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1/);
-  assert.match(workflowText, /actions\/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce/);
-  assert.match(workflowText, /actions\/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f/);
-  const actionRefs = [...workflowText.matchAll(/^\s*uses:\s*([^\s]+)/gm)].map(match => match[1]);
-  assert.equal(actionRefs.every(reference => /@[a-f0-9]{40}$/.test(reference)), true);
-  assert.match(workflowText, /ref:\s*\$\{\{\s*steps\.request\.outputs\.commit_sha\s*\}\}/);
-  assert.doesNotMatch(workflowText, /git\s+(?:push|commit|merge)\b/);
-});
-
 test("request schema and trusted task registry expose the same fixed profiles", () => {
   assert.deepEqual(requestSchema.properties.taskId.enum.sort(), Object.keys(tasks.tasks).sort());
   assert.equal(requestSchema.properties.writeSet.type, "array");
@@ -334,18 +307,6 @@ test("trusted generated-output profiles install pinned Chromium before browser c
 
   const repository = executor.loadTask("repository-checks");
   assert.deepEqual(buildProfileCommands(repository), repository.commands);
-});
-
-
-test("agent workspace restores the shared trusted npm and Chromium caches read-only", () => {
-  const npmKey = "node-cache-${{ runner.os }}-x64-npm-${{ hashFiles('workspace/package-lock.json') }}";
-  const browserKey = "${{ runner.os }}-ubuntu-24.04-playwright-core-${{ hashFiles('workspace/package-lock.json') }}-chromium";
-  assert.ok(workflowText.includes(npmKey));
-  assert.ok(workflowText.includes(browserKey));
-  assert.equal((workflowText.match(/lookup-only: true/g) || []).length, 2);
-  assert.doesNotMatch(workflowText, /agent-workspace-(?:npm|playwright)-/);
-  assert.match(workflowText, /Verify Chromium launch before browser task execution/);
-  assert.match(workflowText, /STEP_BROWSER_VERIFY/);
 });
 
 test("agent workspace finalizer records Chromium verification failures", () => {

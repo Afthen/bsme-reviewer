@@ -203,7 +203,7 @@ export function selectTestsForChangedPaths(changedPaths, { fileExists = () => tr
     }
 
     if (file.startsWith(".github/")) {
-      add(["test/audit_workflow_coalescing_test.js", "test/run_hygiene_test.js"]);
+      add(["test/audit_workflow_coalescing_test.js", "test/run_hygiene_test.js", "test/workflow_yaml_contract_test.js"]);
       continue;
     }
 
