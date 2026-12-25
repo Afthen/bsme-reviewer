@@ -301,6 +301,7 @@ export function renderStructuredAssessmentView(view, question, topicReference = 
             valueInput.type = "number";
             valueInput.step = "any";
             valueInput.inputMode = "decimal";
+            valueInput.setAttribute("enterkeyhint", "done");
             valueInput.setAttribute("aria-label", field.label + " value");
             if (saved?.kind === "numeric")
                 valueInput.value = String(saved.value);

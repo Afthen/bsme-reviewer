@@ -1128,23 +1128,23 @@ try {
     await context.close();
   }
 
-  // Mobile numeric-keyboard action must submit the active answer, not advance focus.
+  // Mobile numeric-keyboard action submits a structured assessment in place.
   {
     const { context, page, errors } = await createStudyPage({ mobile: true });
     await startRecipe(page, "problem-focus");
     await page.waitForFunction(
-      () => document.querySelector("#p-solution-flow .step-ans-input"),
+      () => document.querySelector(".structured-assessment-form .structured-assessment-value"),
       null,
       { timeout: 60000 }
     );
-    const answer = page.locator("#p-solution-flow .step-ans-input").first();
+    const answer = page.locator(".structured-assessment-form .structured-assessment-value").first();
     const enterHint = await answer.getAttribute("enterkeyhint");
-    if (enterHint !== "done") throw new Error(`Problem answer keyboard hint should be done, received ${enterHint}`);
-    await answer.fill("1e100");
+    if (enterHint !== "done") throw new Error(`Structured assessment keyboard hint should be done, received ${enterHint}`);
+    await answer.fill("999999999");
     await answer.press("Enter");
     await page.waitForFunction(
       () => {
-        const input = document.querySelector("#p-solution-flow .step-ans-input");
+        const input = document.querySelector(".structured-assessment-form .structured-assessment-value");
         return input?.classList.contains("state-wrong") || input?.classList.contains("state-partial");
       },
       null,
@@ -1155,12 +1155,12 @@ try {
       (input.classList.contains("state-wrong") || input.classList.contains("state-partial"))
     );
     if (!submittedAndFocused || errors.length) {
-      throw new Error(`Mobile Enter did not commit the answer in place: ${JSON.stringify({ submittedAndFocused, errors })}`);
+      throw new Error(`Mobile Enter did not commit the structured answer in place: ${JSON.stringify({ submittedAndFocused, errors })}`);
     }
     await answer.press("Tab");
     const tabMovedFocus = await answer.evaluate(input => document.activeElement !== input);
     if (!tabMovedFocus) throw new Error("Tab must retain its normal focus-navigation behavior after Enter submission.");
-    console.log(JSON.stringify({ check: "mobile-problem-enter-submit", enterHint, tabMovedFocus }));
+    console.log(JSON.stringify({ check: "mobile-structured-assessment-enter-submit", enterHint, tabMovedFocus }));
     await context.close();
   }
 
