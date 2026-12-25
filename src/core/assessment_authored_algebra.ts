@@ -1485,6 +1485,161 @@ export function buildAuthoredAlgebraQuestions(
     })
   });
 
+  const radicalModel = knowledge.models.find(item => item.topicId === "mesl-algebra-radicals");
+  if (!radicalModel) throw new Error("Missing authored-question knowledge model mesl-algebra-radicals.");
+  const radicalRelation = (sourceRelationId: string) => {
+    const found = knowledge.relations.find(item => item.modelId === radicalModel.id && item.sourceRelationId === sourceRelationId);
+    if (!found) throw new Error(`Missing ${sourceRelationId} relation for authored Algebra Q27.`);
+    return found;
+  };
+  const radicalQuantityId = (localKey: string): string => {
+    const quantity = knowledge.quantities.find(item => item.modelId === radicalModel.id && item.localKey === localKey);
+    if (!quantity) throw new Error(`Missing ${localKey} quantity in radical model.`);
+    return quantity.id;
+  };
+  const radicalConstraints = Object.freeze(knowledge.constraints.filter(item => item.modelId === radicalModel.id));
+  const q27Provenance = Object.freeze([radicalModel.provenance, Object.freeze({
+    modelId: radicalModel.id,
+    sourceEntityId: "PR #759 Algebra and Advanced Algebra question bank",
+    sourceField: "src/mcq/mathematics/algebra/set.json#question-27",
+    evidenceKind: "authored",
+    description: "Original supplemental-principles radical simplification item. The bank lists OpenStax College Algebra 2e and Algebra and Trigonometry 2e as bank-level references; it supplies no question-level page locator.",
+    citation: "OpenStax College Algebra 2e; OpenStax Algebra and Trigonometry 2e (bank-level references)"
+  })]);
+  const q27A = radicalQuantityId("a"), q27X = radicalQuantityId("x");
+  const q27C = radicalQuantityId("c"), q27R = radicalQuantityId("r");
+  const principalRootRelation = radicalRelation("principal-square-root-coefficient");
+  const simplifyRadicalRelation = radicalRelation("simplify-square-variable-radical");
+  const radicalQuestion27: AuthoredAssessmentQuestion = Object.freeze({
+    id: "authored:algebra:27", version: 1, kind: "multi-step-mcq", difficulty: "foundational",
+    prompt: Object.freeze({
+      stem: "Simplify √(144x²) for x ≥ 0.",
+      context: Object.freeze([]),
+      instructions: Object.freeze(["Use the principal square root and the stated domain restriction."]),
+      targetQuantityIds: Object.freeze([q27R])
+    }),
+    premise: Object.freeze({
+      id: "authored:algebra:27:premise",
+      facts: Object.freeze([
+        Object.freeze({ id: "radicand-coefficient", role: "given", text: "The coefficient inside the radical is 144.", quantityId: q27A, value: 144, provenance: q27Provenance }),
+        Object.freeze({ id: "variable-domain", role: "given", text: "The variable satisfies x ≥ 0.", quantityId: q27X, provenance: q27Provenance })
+      ]),
+      assumptions: Object.freeze(radicalModel.assumptions.map(item => item.statement)),
+      constraints: radicalConstraints, sourceModelIds: Object.freeze([radicalModel.id]), seed: "authored:algebra:27"
+    }),
+    response: Object.freeze({
+      kind: "single-choice",
+      choices: Object.freeze([
+        Object.freeze({ id: "a", text: "12x²", role: "distractor", distractor: Object.freeze({ id: "retain-variable-square", text: "12x²", misconceptionId: "radical-variable-square-not-extracted", diagnostic: "Extracts the numerical square root but leaves x squared under the radical rule.", derivation: "√144 · x² = 12x²." }) }),
+        Object.freeze({ id: "b", text: "6x", role: "distractor", distractor: Object.freeze({ id: "halve-square-root-coefficient", text: "6x", misconceptionId: "radical-coefficient-arithmetic", diagnostic: "Uses half of 12 instead of the principal square root of 144.", derivation: "√144 = 12, not 6." }) }),
+        Object.freeze({ id: "c", text: "12x", role: "correct" }),
+        Object.freeze({ id: "d", text: "144x", role: "distractor", distractor: Object.freeze({ id: "retain-radicand-coefficient", text: "144x", misconceptionId: "radical-coefficient-not-rooted", diagnostic: "Carries the radicand coefficient through without taking its square root.", derivation: "The principal square root of 144 is 12." }) })
+      ]),
+      correctChoiceId: "c"
+    }),
+    solution: Object.freeze({
+      steps: Object.freeze([
+        Object.freeze({ id: "evaluate-principal-coefficient-root", relationId: principalRootRelation.id, targetQuantityId: q27C, inputQuantityIds: Object.freeze([q27A]), explanation: "√144 = 12.", dependsOn: Object.freeze([]) }),
+        Object.freeze({ id: "extract-nonnegative-variable", relationId: simplifyRadicalRelation.id, targetQuantityId: q27R, inputQuantityIds: Object.freeze([q27C, q27X]), explanation: "√(x²) = |x| = x because x ≥ 0; therefore the result is 12x.", dependsOn: Object.freeze(["evaluate-principal-coefficient-root"]) })
+      ]),
+      finalQuantityIds: Object.freeze([q27R]), oracleId: "pr759-algebra-q27-independent-oracle", independentlyValidated: true
+    }),
+    reasoning: Object.freeze({ kind: "relation-chain", relationIds: Object.freeze([principalRootRelation.id, simplifyRadicalRelation.id]) }),
+    knowledge: Object.freeze({
+      modelId: radicalModel.id, quantityIds: Object.freeze([q27A, q27X, q27C, q27R]),
+      relationIds: Object.freeze([principalRootRelation.id, simplifyRadicalRelation.id]),
+      constraintIds: Object.freeze(radicalConstraints.map(item => item.id)), conceptIds: Object.freeze([]), provenance: q27Provenance
+    }),
+    explanation: "The principal square root gives √144 = 12, and √(x²) = |x| = x because x is nonnegative.",
+    origin: Object.freeze({
+      kind: "authored", sourceId: "pr759-algebra-bank", collectionId: COLLECTION_ID,
+      collectionTitle: "Algebra and Advanced Algebra", subject: radicalModel.subject ?? "Mathematics",
+      sectionId: "exponents-radicals-and-logarithms", sectionTitle: "Exponents, radicals, and logarithms",
+      sourceQuestionId: "27", sourcePage: Object.freeze([]), provenance: q27Provenance, validationStatus: "verified"
+    })
+  });
+
+  const polynomialModel = knowledge.models.find(item => item.topicId === "mesl-algebra-polynomial-addition");
+  if (!polynomialModel) throw new Error("Missing authored-question knowledge model mesl-algebra-polynomial-addition.");
+  const polynomialRelation = (sourceRelationId: string) => {
+    const found = knowledge.relations.find(item => item.modelId === polynomialModel.id && item.sourceRelationId === sourceRelationId);
+    if (!found) throw new Error(`Missing ${sourceRelationId} relation for authored Algebra Q33.`);
+    return found;
+  };
+  const polynomialQuantityId = (localKey: string): string => {
+    const quantity = knowledge.quantities.find(item => item.modelId === polynomialModel.id && item.localKey === localKey);
+    if (!quantity) throw new Error(`Missing ${localKey} quantity in polynomial-addition model.`);
+    return quantity.id;
+  };
+  const polynomialConstraints = Object.freeze(knowledge.constraints.filter(item => item.modelId === polynomialModel.id));
+  const q33Provenance = Object.freeze([polynomialModel.provenance, Object.freeze({
+    modelId: polynomialModel.id,
+    sourceEntityId: "PR #759 Algebra and Advanced Algebra question bank",
+    sourceField: "src/mcq/mathematics/algebra/set.json#question-33",
+    evidenceKind: "authored",
+    description: "Original supplemental-principles polynomial-addition item. The bank lists OpenStax College Algebra 2e and Algebra and Trigonometry 2e as bank-level references; it supplies no question-level page locator.",
+    citation: "OpenStax College Algebra 2e; OpenStax Algebra and Trigonometry 2e (bank-level references)"
+  })]);
+  const q33A = polynomialQuantityId("a"), q33B = polynomialQuantityId("b"), q33C = polynomialQuantityId("c");
+  const q33D = polynomialQuantityId("d"), q33E = polynomialQuantityId("e"), q33F = polynomialQuantityId("f");
+  const q33G = polynomialQuantityId("g"), q33H = polynomialQuantityId("h"), q33I = polynomialQuantityId("i");
+  const addQuadraticCoefficients = polynomialRelation("add-quadratic-coefficients");
+  const addLinearCoefficients = polynomialRelation("add-linear-coefficients");
+  const addConstantTerms = polynomialRelation("add-constant-terms");
+  const polynomialQuestion33: AuthoredAssessmentQuestion = Object.freeze({
+    id: "authored:algebra:33", version: 1, kind: "multi-step-mcq", difficulty: "foundational",
+    prompt: Object.freeze({
+      stem: "Simplify (3x² + 2x − 5) + (x² − 7x + 4).",
+      context: Object.freeze([]),
+      instructions: Object.freeze(["Combine coefficients of like powers of x."]),
+      targetQuantityIds: Object.freeze([q33G, q33H, q33I])
+    }),
+    premise: Object.freeze({
+      id: "authored:algebra:33:premise",
+      facts: Object.freeze([
+        Object.freeze({ id: "first-quadratic-coefficient", role: "given", text: "The first x² coefficient is 3.", quantityId: q33A, value: 3, provenance: q33Provenance }),
+        Object.freeze({ id: "first-linear-coefficient", role: "given", text: "The first x coefficient is 2.", quantityId: q33B, value: 2, provenance: q33Provenance }),
+        Object.freeze({ id: "first-constant", role: "given", text: "The first constant term is −5.", quantityId: q33C, value: -5, provenance: q33Provenance }),
+        Object.freeze({ id: "second-quadratic-coefficient", role: "given", text: "The second x² coefficient is 1.", quantityId: q33D, value: 1, provenance: q33Provenance }),
+        Object.freeze({ id: "second-linear-coefficient", role: "given", text: "The second x coefficient is −7.", quantityId: q33E, value: -7, provenance: q33Provenance }),
+        Object.freeze({ id: "second-constant", role: "given", text: "The second constant term is 4.", quantityId: q33F, value: 4, provenance: q33Provenance })
+      ]),
+      assumptions: Object.freeze(polynomialModel.assumptions.map(item => item.statement)),
+      constraints: polynomialConstraints, sourceModelIds: Object.freeze([polynomialModel.id]), seed: "authored:algebra:33"
+    }),
+    response: Object.freeze({
+      kind: "single-choice",
+      choices: Object.freeze([
+        Object.freeze({ id: "a", text: "4x² − 5x − 1", role: "correct" }),
+        Object.freeze({ id: "b", text: "4x² + 9x − 1", role: "distractor", distractor: Object.freeze({ id: "linear-sign-reversal", text: "4x² + 9x − 1", misconceptionId: "polynomial-like-term-sign", diagnostic: "Adds the absolute values of the linear coefficients instead of preserving the negative sign.", derivation: "2 + 7 = 9." }) }),
+        Object.freeze({ id: "c", text: "2x² − 5x − 9", role: "distractor", distractor: Object.freeze({ id: "quadratic-coefficient-subtraction", text: "2x² − 5x − 9", misconceptionId: "polynomial-coefficient-subtraction", diagnostic: "Subtracts the quadratic coefficients rather than adding like terms.", derivation: "3 − 1 = 2." }) }),
+        Object.freeze({ id: "d", text: "4x² − 5x + 1", role: "distractor", distractor: Object.freeze({ id: "constant-sign-error", text: "4x² − 5x + 1", misconceptionId: "polynomial-constant-sign", diagnostic: "Combines the constant terms with an incorrect sign.", derivation: "−5 + 4 is −1, not +1." }) })
+      ]),
+      correctChoiceId: "a"
+    }),
+    solution: Object.freeze({
+      steps: Object.freeze([
+        Object.freeze({ id: "combine-quadratic-terms", relationId: addQuadraticCoefficients.id, targetQuantityId: q33G, inputQuantityIds: Object.freeze([q33A, q33D]), explanation: "Add x² coefficients: 3 + 1 = 4.", dependsOn: Object.freeze([]) }),
+        Object.freeze({ id: "combine-linear-terms", relationId: addLinearCoefficients.id, targetQuantityId: q33H, inputQuantityIds: Object.freeze([q33B, q33E]), explanation: "Add x coefficients: 2 + (−7) = −5.", dependsOn: Object.freeze([]) }),
+        Object.freeze({ id: "combine-constant-terms", relationId: addConstantTerms.id, targetQuantityId: q33I, inputQuantityIds: Object.freeze([q33C, q33F]), explanation: "Add constants: −5 + 4 = −1.", dependsOn: Object.freeze([]) })
+      ]),
+      finalQuantityIds: Object.freeze([q33G, q33H, q33I]), oracleId: "pr759-algebra-q33-independent-oracle", independentlyValidated: true
+    }),
+    reasoning: Object.freeze({ kind: "relation-chain", relationIds: Object.freeze([addQuadraticCoefficients.id, addLinearCoefficients.id, addConstantTerms.id]) }),
+    knowledge: Object.freeze({
+      modelId: polynomialModel.id, quantityIds: Object.freeze([q33A, q33B, q33C, q33D, q33E, q33F, q33G, q33H, q33I]),
+      relationIds: Object.freeze([addQuadraticCoefficients.id, addLinearCoefficients.id, addConstantTerms.id]),
+      constraintIds: Object.freeze(polynomialConstraints.map(item => item.id)), conceptIds: Object.freeze([]), provenance: q33Provenance
+    }),
+    explanation: "Combine like terms: (3 + 1)x² + (2 − 7)x + (−5 + 4) = 4x² − 5x − 1.",
+    origin: Object.freeze({
+      kind: "authored", sourceId: "pr759-algebra-bank", collectionId: COLLECTION_ID,
+      collectionTitle: "Algebra and Advanced Algebra", subject: polynomialModel.subject ?? "Mathematics",
+      sectionId: "polynomial-operations", sectionTitle: "Polynomial operations", sourceQuestionId: "33",
+      sourcePage: Object.freeze([]), provenance: q33Provenance, validationStatus: "verified"
+    })
+  });
+
   return Object.freeze([
     compileAuthoredAssessmentQuestion(question),
     compileAuthoredAssessmentQuestion(linearQuestion),
@@ -1496,6 +1651,8 @@ export function buildAuthoredAlgebraQuestions(
     compileAuthoredAssessmentQuestion(orderQuestion1),
     compileAuthoredAssessmentQuestion(orderQuestion2),
     compileAuthoredAssessmentQuestion(scientificQuestion17),
-    compileAuthoredAssessmentQuestion(scientificQuestion19)
+    compileAuthoredAssessmentQuestion(scientificQuestion19),
+    compileAuthoredAssessmentQuestion(radicalQuestion27),
+    compileAuthoredAssessmentQuestion(polynomialQuestion33)
   ]);
 }
