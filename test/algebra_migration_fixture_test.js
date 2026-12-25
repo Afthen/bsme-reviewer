@@ -75,7 +75,7 @@ test("PR #759 Algebra source corpus and independent answer oracles remain preser
 test("the canonical Algebra Q81 retains its source oracle and supplemental curriculum scope", () => {
   const knowledge = createEngineeringKnowledgeTheory(MESL_ALGEBRA_TOPICS);
   const authoredQuestions = buildAuthoredAlgebraQuestions(knowledge);
-  assert.equal(authoredQuestions.length, 2);
+  assert.equal(authoredQuestions.length, 3);
   const question = authoredQuestions.find(item => item.origin.sourceQuestionId === "81");
   const linear = authoredQuestions.find(item => item.origin.sourceQuestionId === "57");
   const quadratic = authoredQuestions.find(item => item.origin.sourceQuestionId === "73");
