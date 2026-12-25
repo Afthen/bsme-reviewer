@@ -66,6 +66,26 @@ test("MESL algebra enters canonical knowledge as scoped, sourced relations", () 
     percentageRelations.map(relation => relation.sourceRelationId),
     ["absolute-change", "relative-change", "percentage-change"]
   );
+  const orderOfOperationsModel = theory.models.find(model =>
+    model.topicId === "mesl-algebra-order-of-operations"
+  );
+  assert.ok(orderOfOperationsModel);
+  const orderRelations = theory.relations.filter(relation => relation.modelId === orderOfOperationsModel.id);
+  assert.deepEqual(
+    orderRelations.map(relation => relation.sourceRelationId),
+    [
+      "evaluate-parentheses",
+      "multiply-grouped-sum",
+      "subtract-grouped-product",
+      "evaluate-exponent",
+      "multiply-power",
+      "add-power-product"
+    ]
+  );
+  const independentlyEvaluatedQ1 = 18 - 3 * (4 + 2);
+  const independentlyEvaluatedQ2 = 7 + (2 ** 3) * 3;
+  assert.equal(independentlyEvaluatedQ1, 0);
+  assert.equal(independentlyEvaluatedQ2, 31);
   const ratioModel = theory.models.find(model => model.topicId === "mesl-algebra-ratio");
   assert.ok(ratioModel);
   const mixtureRelation = theory.relations.find(relation =>
