@@ -48,6 +48,7 @@ export const DIMENSIONS = Object.freeze({
     THERMAL_EXPANSION: "Thermal Expansion Coefficient",
     TORSIONAL_STIFFNESS: "Torsional Stiffness",
     COUNT: "Count",
+    CURRENCY: "Currency",
     ENERGY: "Energy / Work",
     ENERGY_PER_AREA: "Energy per Area / Irradiation",
     SPECIFIC_ENERGY: "Specific Energy / Enthalpy",
