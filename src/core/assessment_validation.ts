@@ -1,6 +1,7 @@
 import { convertUnitValue } from "../cas/units/index.js";
 import type {
   AssessmentQuestion,
+  GeneratedAssessmentQuestion,
   NumericResponseSpec,
   SingleChoiceResponseSpec,
   StructuredResponseSpec,

@@ -100,6 +100,7 @@ const TEST_GROUPS = Object.freeze({
 
 const EXACT_TEST_RULES = Object.freeze([
   { paths: ["src/ui/topic_mastery_tree.js", "src/mastery/aggregation.js"], tests: ["test/topic_mastery_tree_test.js"] },
+  { paths: ["src/mcq/assessment_adapter.js"], tests: ["test/assessment_generation_test.js", ...TEST_GROUPS.mcq] },
   { paths: ["src/mastery/engine.js"], tests: ["test/taxonomy_test.js", "test/mastery_selection_test.js"] },
   { paths: ["src/ui/problem_view.js", "src/core/problem_session.js"], tests: ["test/problem_session_test.js", "test/unit_catalog_test.js"] },
   { paths: ["src/core/problem_gen.js"], tests: ["test/unit_catalog_test.js", "test/physical_constraints_test.js", "test/powerplant_design_topics_test.js", "test/problem_statement_test.js"] },

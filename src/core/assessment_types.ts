@@ -136,7 +136,7 @@ export interface AssessmentSolutionStep {
 export interface AssessmentSolution {
   readonly steps: readonly AssessmentSolutionStep[];
   readonly finalQuantityIds: readonly string[];
-  readonly oracleId: string;
+  readonly oracleId: string | null;
   readonly independentlyValidated: boolean;
 }
 
@@ -187,7 +187,7 @@ export type AssessmentReasoning =
   | ConceptualReasoning
   | ScenarioReasoning;
 
-export interface AssessmentQuestion {
+export interface AssessmentQuestionBase {
   readonly id: string;
   readonly version: 1;
   readonly kind: AssessmentQuestionKind;
@@ -198,8 +198,35 @@ export interface AssessmentQuestion {
   readonly solution: AssessmentSolution;
   readonly reasoning: AssessmentReasoning;
   readonly knowledge: KnowledgeAnchor;
+  readonly explanation?: string;
+}
+
+export interface GeneratedAssessmentQuestion extends AssessmentQuestionBase {
+  readonly origin: { readonly kind: "generated" };
   readonly generation: AssessmentGenerationTrace;
 }
+
+export interface AuthoredAssessmentQuestionOrigin {
+  readonly kind: "authored";
+  readonly sourceId: string;
+  readonly collectionId: string;
+  readonly collectionTitle: string;
+  readonly subject: string;
+  readonly sectionId: string;
+  readonly sectionTitle: string;
+  readonly sourceQuestionId: string;
+  readonly sourcePage: readonly (string | number)[];
+  readonly provenance: readonly KnowledgeProvenance[];
+  readonly validationStatus: "candidate" | "verified";
+}
+
+export interface AuthoredAssessmentQuestion extends AssessmentQuestionBase {
+  readonly kind: "conceptual-mcq" | "scenario-mcq" | "numerical-mcq" | "multi-step-mcq";
+  readonly response: SingleChoiceResponseSpec;
+  readonly origin: AuthoredAssessmentQuestionOrigin;
+}
+
+export type AssessmentQuestion = GeneratedAssessmentQuestion | AuthoredAssessmentQuestion;
 
 export interface AssessmentGenerationRequest {
   readonly count: number;
@@ -214,15 +241,15 @@ export interface AssessmentGenerationRequest {
 
 export interface AssessmentGeneratedProblemArtifact {
   readonly questionId: string;
-  readonly question: AssessmentQuestion;
+  readonly question: GeneratedAssessmentQuestion;
   readonly topic: SelectedProblemResult["topic"];
-  readonly problem: SelectedProblemResult["problem"] & { readonly assessmentQuestion: AssessmentQuestion };
+  readonly problem: SelectedProblemResult["problem"] & { readonly assessmentQuestion: GeneratedAssessmentQuestion };
   readonly generationMode: SelectedProblemResult["generationMode"];
 }
 
 export interface AssessmentGenerationResult {
   readonly status: "complete" | "partial" | "unavailable";
-  readonly questions: readonly AssessmentQuestion[];
+  readonly questions: readonly GeneratedAssessmentQuestion[];
   readonly artifacts: readonly AssessmentGeneratedProblemArtifact[];
   readonly diagnostics: readonly {
     readonly code: string;

@@ -8,7 +8,10 @@ import { evaluatePhysicalAST } from "../src/cas/units/index.js";
 import { createAssessmentEngine } from "../src/core/assessment_engine.js";
 import { createAssessmentRuntime, evaluateGeneratedProblemOracle, evaluateGeneratedProblemTrace, generateAssessmentBatch } from "../src/core/assessment_runtime.js";
 import { createEngineeringKnowledgeTheory } from "../src/core/engineering_theory.js";
-import { toGeneratedMcqSets } from "../src/mcq/assessment_adapter.js";
+import { toGeneratedMcqSets, toAuthoredMcqSets } from "../src/mcq/assessment_adapter.js";
+import { buildAuthoredAlgebraQuestions } from "../src/core/assessment_authored_algebra.js";
+import { validateAuthoredAssessmentQuestion } from "../src/core/assessment_authoring.js";
+import { MESL_ALGEBRA_TOPICS } from "../src/curriculum/mesl/algebra.js";
 import { evaluateAssessmentResponse } from "../src/core/assessment_validation.js";
 import { buildSessionItems } from "../src/mcq/engine.js";
 import { discoverProportionalityModels } from "../src/core/proportionality_discovery.js";
@@ -1487,4 +1490,33 @@ test("numeric structured grading covers unit conversion and inclusive tolerance 
   assert.equal(mismatched.status, "invalid");
   const missing = evaluateAssessmentResponse(question, { kind: "numeric", value: Number.NaN, unit: "m" });
   assert.equal(missing.status, "invalid");
+});
+
+
+test("authored Algebra Q81 compiles into the canonical question and MCQ projection", () => {
+  const knowledge = createEngineeringKnowledgeTheory(MESL_ALGEBRA_TOPICS);
+  const questions = buildAuthoredAlgebraQuestions(knowledge);
+  assert.equal(questions.length, 1);
+  const question = questions[0];
+  const validation = validateAuthoredAssessmentQuestion(question);
+  assert.equal(validation.valid, true, validation.issues.join("; "));
+  assert.equal(question.origin.kind, "authored");
+  assert.equal(question.origin.sourceId, "pr759-algebra-bank");
+  assert.equal(question.origin.sourceQuestionId, "81");
+  assert.deepEqual(question.origin.sourcePage, []);
+  assert.equal(question.solution.independentlyValidated, true);
+  assert.equal(question.solution.oracleId, "pr759-algebra-q81-independent-oracle");
+  const correct = question.response.choices.find(choice => choice.role === "correct");
+  assert.equal(2 * 4 - 1, 7);
+  assert.equal(correct.text, "7");
+  assert.deepEqual(
+    question.response.choices.filter(choice => choice.role === "distractor").map(choice => choice.distractor.derivation),
+    ["2 × 4 = 8.", "2 × (4 − 1) = 6.", "2 × 4 + 1 = 9."]
+  );
+  const projected = toAuthoredMcqSets(questions);
+  assert.equal(projected.length, 1);
+  assert.equal(projected[0].id, "authored_algebra_functions_domains_composition_inverses");
+  assert.equal(projected[0].isGenerated, false);
+  assert.equal(projected[0].questions[0].assessment.origin.kind, "authored");
+  assert.equal(projected[0].questions[0].answer, "7");
 });

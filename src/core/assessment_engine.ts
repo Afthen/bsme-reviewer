@@ -6,6 +6,7 @@ import type {
   AssessmentGenerationTrace,
   AssessmentGeneratedProblemArtifact,
   AssessmentQuestion,
+  GeneratedAssessmentQuestion,
   StructuredResponseSpec,
   SelectionResponseSpec,
   KnowledgeAnchor,
@@ -262,7 +263,7 @@ function isValidSelectionResponse(question: AssessmentQuestion, response: Select
 }
 
 function isValidQuestion(
-  question: AssessmentQuestion,
+  question: GeneratedAssessmentQuestion,
   request: AssessmentGenerationRequest
 ): boolean {
   const validOracle = question.solution.independentlyValidated === true;
@@ -443,7 +444,7 @@ function createGeneratedProblemAnchor(
 
 function makeResult(
   knowledge: EngineeringKnowledgeTheory | null,
-  questions: readonly AssessmentQuestion[],
+  questions: readonly GeneratedGeneratedAssessmentQuestion[],
   artifacts: readonly AssessmentGeneratedProblemArtifact[],
   diagnostics: readonly { readonly code: string; readonly message: string; readonly candidateId?: string }[],
   requestedCount: number
@@ -501,7 +502,7 @@ export function createAssessmentEngine(options: AssessmentEngineOptions = {}): A
       const requestedModels = request.modelIds ? new Set(request.modelIds) : null;
       const requestedTargets = request.targetQuantityIds ? new Set(request.targetQuantityIds) : null;
       const difficulties = request.difficulty?.length ? request.difficulty : ["intermediate" as const];
-      const questions: AssessmentQuestion[] = [];
+      const questions: GeneratedAssessmentQuestion[] = [];
       const artifacts: AssessmentGeneratedProblemArtifact[] = [];
       const requiredKinds = requestedKinds.filter(kind => SUPPORTED_KINDS.has(kind)).slice(0, request.count);
       const hasEnoughCandidates = (): boolean =>
@@ -511,7 +512,7 @@ export function createAssessmentEngine(options: AssessmentEngineOptions = {}): A
       let candidateEvaluations = 0;
       let generatedIndex = 0;
 
-      const addQuestion = (question: AssessmentQuestion | null, candidateId: string): boolean => {
+      const addQuestion = (question: GeneratedAssessmentQuestion | null, candidateId: string): boolean => {
         if (!question) {
           diagnostics.push({
             code: "CANDIDATE_REJECTED",
@@ -804,7 +805,7 @@ export function createAssessmentEngine(options: AssessmentEngineOptions = {}): A
       }
 
       const sortedQuestions = questions.sort((left, right) => left.id.localeCompare(right.id));
-      const selectedQuestions: AssessmentQuestion[] = [];
+      const selectedQuestions: GeneratedAssessmentQuestion[] = [];
       const selectedIds = new Set<string>();
       for (const kind of requestedKinds) {
         const candidate = sortedQuestions.find(question => question.kind === kind && !selectedIds.has(question.id));

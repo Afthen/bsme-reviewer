@@ -178,3 +178,10 @@ test("re-intaken engineering topics route to independent numerical oracles from 
     assert.ok(fromTs.includes("test/physical_constraints_test.js"));
   }
 });
+
+
+test("authored assessment adapter changes select the canonical integration suite", () => {
+  const selected = selectTestsForChangedPaths(["src/mcq/assessment_adapter.ts"]);
+  assert.ok(selected.includes("test/assessment_generation_test.js"));
+  assert.ok(selected.includes("test/assessment_sessions_test.js"));
+});

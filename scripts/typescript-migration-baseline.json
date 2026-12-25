@@ -1,12 +1,12 @@
 {
   "schemaVersion": 2,
   "counts": {
-    "applicationJavaScript": 505,
-    "typescriptFiles": 358,
-    "runtimeTypeScriptImplementations": 295,
+    "applicationJavaScript": 507,
+    "typescriptFiles": 360,
+    "runtimeTypeScriptImplementations": 297,
     "typeOnlySourceModules": 0,
     "declarationFiles": 63,
-    "pairedJavaScript": 295,
+    "pairedJavaScript": 297,
     "legacyUnpairedJavaScript": 158,
     "vendoredJavaScript": 50,
     "generatedManifestOutputs": 2,
@@ -23,9 +23,9 @@
     "typeSupportTypeScriptSources": 2,
     "outsideSrcJavaScriptSources": 250,
     "outsideSrcTypeScriptSources": 57,
-    "wholeRepositoryJavaScriptSources": 755,
-    "wholeRepositoryTypeScriptSources": 415,
-    "firstPartyJavaScriptSources": 703,
+    "wholeRepositoryJavaScriptSources": 757,
+    "wholeRepositoryTypeScriptSources": 417,
+    "firstPartyJavaScriptSources": 705,
     "firstPartyUnpairedJavaScriptSources": 408,
     "outsideSrcJavaScriptByExtension": {
       ".js": 221,
@@ -33,7 +33,7 @@
       ".mjs": 4
     },
     "wholeRepositoryJavaScriptByExtension": {
-      ".js": 726,
+      ".js": 728,
       ".cjs": 25,
       ".mjs": 4
     },
@@ -213,7 +213,7 @@
     "src/ui/problem_view.js",
     "src/ui/spatial_svg_atlas.js"
   ],
-  "baselineLabel": "PR #879 whole-repository strict-TypeScript inventory after topic re-intake and shared geometry extraction, 2026-12-25",
+  "baselineLabel": "PR #879 whole-repository strict-TypeScript inventory after authored-assessment compiler and first canonical Algebra item, 2026-12-25",
   "baselineCommit": "4bd8cd38793bfebb6ccf1d5c0fbc6d3049652e9a",
   "legacyUnpairedOutsideSrcSources": [
     ".github/scripts/generated-output-profile-commands.mjs",

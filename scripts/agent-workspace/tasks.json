@@ -407,7 +407,9 @@
         "src/topics/powerplant_design/piping/piping_hydraulics/relations.js",
         "src/topics/powerplant_design/piping/piping_hydraulics/schema.js",
         "src/topics/powerplant_design/piping/piping_hydraulics/system.js",
-        "src/topics/common/geometry_relations.js"
+        "src/topics/common/geometry_relations.js",
+        "src/core/assessment_authoring.js",
+        "src/core/assessment_authored_algebra.js"
       ],
       "writePaths": [
         "src",
@@ -790,7 +792,9 @@
         "src/topics/powerplant_design/piping/piping_hydraulics/relations.js",
         "src/topics/powerplant_design/piping/piping_hydraulics/schema.js",
         "src/topics/powerplant_design/piping/piping_hydraulics/system.js",
-        "src/topics/common/geometry_relations.js"
+        "src/topics/common/geometry_relations.js",
+        "src/core/assessment_authoring.js",
+        "src/core/assessment_authored_algebra.js"
       ],
       "writePaths": [
         "src",

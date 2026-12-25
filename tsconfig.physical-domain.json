@@ -168,6 +168,8 @@
     "tests/types/topic-selection-projection.contract.ts",
     "tests/types/unit-catalog.contract.ts",
     "tests/types/unit-conversion-core.contract.ts",
-    "tests/types/unit-forms.contract.ts"
+    "tests/types/unit-forms.contract.ts",
+    "src/core/assessment_authoring.ts",
+    "src/core/assessment_authored_algebra.ts"
   ]
 }

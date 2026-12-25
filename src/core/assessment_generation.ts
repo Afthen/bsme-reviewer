@@ -5,7 +5,7 @@ import type {
   AssessmentGenerationTrace,
   AssessmentPremise,
   AssessmentPrompt,
-  AssessmentQuestion,
+  GeneratedAssessmentQuestion,
   AssessmentSolution,
   AssessmentSolutionStep,
   AssessmentPremiseFact,
@@ -36,14 +36,14 @@ function nonEmpty(value: unknown): value is string {
 }
 
 /**
- * Constructs a shared AssessmentQuestion from a discovered, independently
+ * Constructs a shared GeneratedAssessmentQuestion from a discovered, independently
  * validated proportionality relation. The same truth model supports MCQ and
  * numeric response modes; it never fabricates missing MCQ distractors.
  */
 export function createProportionalityAssessment(
   draft: ProportionalityAssessmentDraft,
   responseMode: ProportionalityResponseMode
-): AssessmentQuestion | null {
+): GeneratedAssessmentQuestion | null {
   if (!draft || !nonEmpty(draft.id) || !nonEmpty(draft.prompt.stem) ||
       !nonEmpty(draft.solution.oracleId) || draft.solution.independentlyValidated !== true ||
       draft.premise.seed !== draft.generation.seed || draft.premise.facts.length === 0 ||
@@ -143,7 +143,7 @@ function explanationForStep(step: ProblemStep): string {
  */
 
 export type GeneratedProblemAssessmentResult =
-  | { readonly status: "accepted"; readonly question: AssessmentQuestion }
+  | { readonly status: "accepted"; readonly question: GeneratedAssessmentQuestion }
   | { readonly status: "rejected"; readonly reason: string };
 
 /**
@@ -312,7 +312,7 @@ export function createGeneratedProblemAssessment(
   });
   const relationIds = [...new Set(solutionSteps.map(step => step.relationId))];
   const problemTitle = problem.title;
-  const question: AssessmentQuestion = Object.freeze({
+  const question: GeneratedAssessmentQuestion = Object.freeze({
     id: "assessment:" + problem.topicId + ":" + context.generation.seed + ":" + goalVar,
     version: 1,
     kind: "word-problem",
@@ -341,6 +341,7 @@ export function createGeneratedProblemAssessment(
     }),
     reasoning: Object.freeze({ kind: "relation-chain", relationIds: Object.freeze(relationIds) }),
     knowledge: context.knowledge,
+    origin: Object.freeze({ kind: "generated" as const }),
     generation: context.generation
   });
   return { status: "accepted", question };
@@ -349,7 +350,7 @@ export function createGeneratedProblemAssessment(
 export function adaptGeneratedProblemToAssessment(
   problem: GeneratedProblem,
   context: GeneratedProblemAssessmentContext
-): AssessmentQuestion | null {
+): GeneratedAssessmentQuestion | null {
   const result = createGeneratedProblemAssessment(problem, context);
   return result.status === "accepted" ? result.question : null;
 }
@@ -360,10 +361,10 @@ export function adaptGeneratedProblemToAssessment(
  * Each intermediate/final value has its own unit-aware expected-value oracle.
  */
 export function createStructuredMultiStepAssessment(
-  question: AssessmentQuestion,
+  question: GeneratedAssessmentQuestion,
   problem: GeneratedProblem,
   oracleStepValues: Readonly<Record<string, number>>
-): AssessmentQuestion | null {
+): GeneratedAssessmentQuestion | null {
   if (!question || question.kind !== "word-problem" || question.response.kind !== "numeric" ||
       !problem || problem.solution.length < 2 || !oracleStepValues) return null;
   const fields: StructuredResponseSpec["fields"][number][] = [];
@@ -563,6 +564,7 @@ export function buildProportionalityAssessmentDraft(
       independentlyValidated: true
     }),
     knowledge: context.knowledge,
+    origin: Object.freeze({ kind: "generated" as const }),
     generation: context.generation
   });
 }
@@ -572,7 +574,7 @@ export function generateProportionalityAssessment(
   model: ProportionalityQuestionModel,
   context: ProportionalityPremiseContext,
   responseMode: ProportionalityResponseMode
-): AssessmentQuestion | null {
+): GeneratedAssessmentQuestion | null {
   const draft = buildProportionalityAssessmentDraft(model, context);
   return draft ? createProportionalityAssessment(draft, responseMode) : null;
 }
@@ -605,7 +607,7 @@ export interface ProportionalityScenarioContext extends ProportionalityConceptua
 export function createProportionalityScenarioAssessment(
   model: ProportionalityQuestionModel,
   context: ProportionalityScenarioContext
-): AssessmentQuestion | null {
+): GeneratedAssessmentQuestion | null {
   if (!context || !nonEmpty(context.scenarioTitle) ||
       !Number.isFinite(context.scenarioChangeFactor) || context.scenarioChangeFactor <= 0 ||
       !Number.isFinite(context.oracleExpectedOutputFactor) || context.oracleExpectedOutputFactor <= 0 ||
@@ -730,6 +732,7 @@ export function createProportionalityScenarioAssessment(
       assumptionIds: Object.freeze([...context.assumptionIds])
     }),
     knowledge: context.knowledge,
+    origin: Object.freeze({ kind: "generated" as const }),
     generation: context.generation
   });
 }
@@ -768,7 +771,7 @@ function proportionalityStatement(
 export function createProportionalityConceptualAssessment(
   model: ProportionalityQuestionModel,
   context: ProportionalityConceptualContext
-): AssessmentQuestion | null {
+): GeneratedAssessmentQuestion | null {
   if (!model || !context || !context.relationValidated || !nonEmpty(context.oracleId) ||
       !nonEmpty(context.generation.seed) || !nonEmpty(context.independentQuantityId) ||
       !context.knowledge.provenance.length || !context.knowledge.modelId ||
@@ -926,6 +929,7 @@ export function createProportionalityConceptualAssessment(
       misconceptionModelIds: Object.freeze(distractorSpecs.map(item => item.id))
     }),
     knowledge: context.knowledge,
+    origin: Object.freeze({ kind: "generated" as const }),
     generation: context.generation
   });
 }
@@ -944,9 +948,9 @@ interface NumericalDistractorCandidate {
 
 /** Converts a multi-step, independently validated word problem into a misconception-backed MCQ. */
 export function createMultiStepNumericalMcq(
-  question: AssessmentQuestion,
+  question: GeneratedAssessmentQuestion,
   problem: GeneratedProblem
-): AssessmentQuestion | null {
+): GeneratedAssessmentQuestion | null {
   if (!question || !problem || question.kind !== "word-problem" ||
       question.response.kind !== "numeric" ||
       question.solution.independentlyValidated !== true ||
