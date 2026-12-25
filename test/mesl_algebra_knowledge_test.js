@@ -31,7 +31,7 @@ test("MESL algebra enters canonical knowledge as scoped, sourced relations", () 
   const nonzeroDomains = theory.constraints.filter(constraint =>
     constraint.kind === "variable-domain" && constraint.domain.nonzero === true
   );
-  assert.equal(nonzeroDomains.length, 5);
+  assert.equal(nonzeroDomains.length, 6);
   const percentageChangeModel = theory.models.find(model =>
     model.topicId === "mesl-algebra-percentage-change"
   );
@@ -66,6 +66,28 @@ test("MESL algebra enters canonical knowledge as scoped, sourced relations", () 
     percentageRelations.map(relation => relation.sourceRelationId),
     ["absolute-change", "relative-change", "percentage-change"]
   );
+  const ratioModel = theory.models.find(model => model.topicId === "mesl-algebra-ratio");
+  assert.ok(ratioModel);
+  const mixtureRelation = theory.relations.find(relation =>
+    relation.modelId === ratioModel.id && relation.sourceRelationId === "mixture-proportion"
+  );
+  assert.ok(mixtureRelation);
+  const concentrateVolume = theory.quantities.find(quantity =>
+    quantity.modelId === ratioModel.id && quantity.localKey === "C"
+  );
+  const waterVolume = theory.quantities.find(quantity =>
+    quantity.modelId === ratioModel.id && quantity.localKey === "W"
+  );
+  assert.ok(concentrateVolume && waterVolume);
+  assert.equal(concentrateVolume.dimensionLabel, DIMENSIONS.VOLUME);
+  assert.equal(waterVolume.dimensionLabel, DIMENSIONS.VOLUME);
+  assert.equal(concentrateVolume.unit, "L");
+  assert.equal(waterVolume.unit, "L");
+  assert.equal(concentrateVolume.unitSemantics.status, "known");
+  assert.equal(waterVolume.unitSemantics.status, "known");
+  assert.equal(concentrateVolume.unitSemantics.dimension.L, 3);
+  assert.equal(waterVolume.unitSemantics.dimension.L, 3);
+  assert.equal((12 * 5) / 3, 20);
   const independentlyComputedPercentage = ((1000 - 800) / 800) * 100;
   assert.equal(independentlyComputedPercentage, 25);
   const signedDiscountRatio = -15 / 100;

@@ -1497,7 +1497,7 @@ test("numeric structured grading covers unit conversion and inclusive tolerance 
 test("authored Algebra Q81 compiles into the canonical question and MCQ projection", () => {
   const knowledge = createEngineeringKnowledgeTheory(MESL_ALGEBRA_TOPICS);
   const questions = buildAuthoredAlgebraQuestions(knowledge);
-  assert.equal(questions.length, 6);
+  assert.equal(questions.length, 7);
   const question = questions[0];
   const validation = validateAuthoredAssessmentQuestion(question);
   assert.equal(validation.valid, true, validation.issues.join("; "));
@@ -1536,9 +1536,10 @@ test("authored Algebra Q81 compiles into the canonical question and MCQ projecti
   assert.equal(quadraticSet.count, 1);
   assert.equal(quadraticSet.questions[0].assessment.origin.sourceQuestionId, "73");
   assert.equal(quadraticSet.questions[0].assessment.kind, "multi-step-mcq");
-  assert.equal(percentageSet.count, 2);
+  assert.equal(percentageSet.count, 3);
   assert.ok(percentageSet.questions.some(question => question.assessment.origin.sourceQuestionId === "12" && question.answer === "25%"));
   assert.ok(percentageSet.questions.some(question => question.assessment.origin.sourceQuestionId === "10" && question.answer === "₱680"));
+  assert.ok(percentageSet.questions.some(question => question.assessment.origin.sourceQuestionId === "9" && question.answer === "20 L"));
   assert.equal(realNumbersSet.count, 1);
   assert.equal(realNumbersSet.questions[0].assessment.origin.sourceQuestionId, "8");
   assert.equal(realNumbersSet.questions[0].answer, "2/3");
@@ -1568,6 +1569,17 @@ test("authored Algebra Q12 loads as a currency-aware percentage-change MCQ set",
     percentageIncrease.assessment.knowledge.modelId,
     canonicalSet.questions.find(question => question.assessment.origin.sourceQuestionId === "12").assessment.knowledge.modelId
   );
+});
+
+test("authored Algebra Q9 uses dimensioned mixture proportions", async () => {
+  const loaded = await loadMcqSet("authored_algebra_ratios_proportions_and_percentages");
+  assert.ok(loaded);
+  assert.equal(loaded.count, 3);
+  const mixture = loaded.questions.find(question => question.assessment.origin.sourceQuestionId === "9");
+  assert.ok(mixture);
+  assert.equal(mixture.answer, "20 L");
+  assert.equal(mixture.assessment.solution.oracleId, "pr759-algebra-q9-independent-oracle");
+  assert.equal(mixture.assessment.knowledge.modelId, mixture.assessment.premise.sourceModelIds[0]);
 });
 
 test("authored Algebra Q8 loads through the canonical real-number operations set", async () => {
