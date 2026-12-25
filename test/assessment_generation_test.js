@@ -1497,7 +1497,7 @@ test("numeric structured grading covers unit conversion and inclusive tolerance 
 test("authored Algebra Q81 compiles into the canonical question and MCQ projection", () => {
   const knowledge = createEngineeringKnowledgeTheory(MESL_ALGEBRA_TOPICS);
   const questions = buildAuthoredAlgebraQuestions(knowledge);
-  assert.equal(questions.length, 4);
+  assert.equal(questions.length, 5);
   const question = questions[0];
   const validation = validateAuthoredAssessmentQuestion(question);
   assert.equal(validation.valid, true, validation.issues.join("; "));
@@ -1534,9 +1534,9 @@ test("authored Algebra Q81 compiles into the canonical question and MCQ projecti
   assert.equal(quadraticSet.count, 1);
   assert.equal(quadraticSet.questions[0].assessment.origin.sourceQuestionId, "73");
   assert.equal(quadraticSet.questions[0].assessment.kind, "multi-step-mcq");
-  assert.equal(percentageSet.count, 1);
-  assert.equal(percentageSet.questions[0].assessment.origin.sourceQuestionId, "12");
-  assert.equal(percentageSet.questions[0].answer, "25%");
+  assert.equal(percentageSet.count, 2);
+  assert.ok(percentageSet.questions.some(question => question.assessment.origin.sourceQuestionId === "12" && question.answer === "25%"));
+  assert.ok(percentageSet.questions.some(question => question.assessment.origin.sourceQuestionId === "10" && question.answer === "₱680"));
 });
 
 
@@ -1554,14 +1554,29 @@ test("authored Algebra Q12 loads as a currency-aware percentage-change MCQ set",
   assert.equal(manifestEntry?.category, canonicalSet.category);
   const loaded = await loadMcqSet(setId);
   assert.ok(loaded);
-  assert.equal(loaded.count, 1);
-  assert.equal(loaded.questions[0].answer, "25%");
-  assert.equal(loaded.questions[0].assessment.kind, "multi-step-mcq");
-  assert.equal(loaded.questions[0].assessment.origin.sourceQuestionId, "12");
+  assert.equal(loaded.count, 2);
+  const percentageIncrease = loaded.questions.find(question => question.assessment.origin.sourceQuestionId === "12");
+  assert.ok(percentageIncrease);
+  assert.equal(percentageIncrease.answer, "25%");
+  assert.equal(percentageIncrease.assessment.kind, "multi-step-mcq");
   assert.equal(
-    loaded.questions[0].assessment.knowledge.modelId,
-    canonicalSet.questions[0].assessment.knowledge.modelId
+    percentageIncrease.assessment.knowledge.modelId,
+    canonicalSet.questions.find(question => question.assessment.origin.sourceQuestionId === "12").assessment.knowledge.modelId
   );
+});
+
+test("authored Algebra Q10 uses negative percentage change for a discounted sale price", async () => {
+  const loaded = await loadMcqSet("authored_algebra_ratios_proportions_and_percentages");
+  assert.ok(loaded);
+  assert.equal(loaded.count, 2);
+  const discount = loaded.questions.find(question => question.assessment.origin.sourceQuestionId === "10");
+  assert.ok(discount);
+  assert.equal(discount.answer, "₱680");
+  assert.equal(discount.assessment.kind, "multi-step-mcq");
+  assert.equal(discount.assessment.solution.oracleId, "pr759-algebra-q10-independent-oracle");
+  assert.deepEqual(discount.assessment.solution.steps.map(step => step.dependsOn), [
+    [], ["convert-discount-rate"], ["calculate-discount-amount"]
+  ]);
 });
 
 test("authored Algebra Q57 loads as its own canonical linear-equation MCQ set", async () => {

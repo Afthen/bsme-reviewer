@@ -68,6 +68,11 @@ test("MESL algebra enters canonical knowledge as scoped, sourced relations", () 
   );
   const independentlyComputedPercentage = ((1000 - 800) / 800) * 100;
   assert.equal(independentlyComputedPercentage, 25);
+  const signedDiscountRatio = -15 / 100;
+  const independentlyComputedDiscountAmount = signedDiscountRatio * 800;
+  const independentlyComputedSalePrice = 800 + independentlyComputedDiscountAmount;
+  assert.equal(independentlyComputedDiscountAmount, -120);
+  assert.equal(independentlyComputedSalePrice, 680);
   assert.ok(discovery.quantityCorrespondences.every(candidate => candidate.canUnify === false));
 
   const generated = createAssessmentEngine().generate(theory, {
