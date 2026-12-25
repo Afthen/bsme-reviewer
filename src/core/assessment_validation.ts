@@ -38,6 +38,37 @@ function nonEmpty(value: unknown): value is string {
   return typeof value === "string" && value.trim().length > 0;
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function isAssessmentStructuredFieldSubmission(
+  value: unknown
+): value is AssessmentStructuredFieldSubmission {
+  if (!isRecord(value)) return false;
+  if (value.kind === "numeric") {
+    return typeof value.value === "number" &&
+      (value.unit === undefined || typeof value.unit === "string");
+  }
+  if (value.kind === "symbolic") return typeof value.expression === "string";
+  if (value.kind === "selection") return typeof value.optionId === "string";
+  return false;
+}
+
+function isAssessmentResponseSubmission(value: unknown): value is AssessmentResponseSubmission {
+  if (!isRecord(value)) return false;
+  if (value.kind === "single-choice") return typeof value.choiceId === "string";
+  if (value.kind === "numeric") {
+    return typeof value.value === "number" &&
+      (value.unit === undefined || typeof value.unit === "string");
+  }
+  if (value.kind === "structured") {
+    return isRecord(value.fields) &&
+      Object.values(value.fields).every(isAssessmentStructuredFieldSubmission);
+  }
+  return false;
+}
+
 function responseResult(
   status: AssessmentResponseEvaluation["status"],
   isCorrect: boolean | null,
@@ -267,9 +298,10 @@ function evaluateStructured(
 /** Evaluates every supported learner response through the shared assessment contract. */
 export function evaluateAssessmentResponse(
   question: AssessmentQuestion,
-  submission: AssessmentResponseSubmission
+  submission: unknown
 ): AssessmentResponseEvaluation {
-  if (!question || !submission || question.response.kind !== submission.kind) {
+  if (!question || !isAssessmentResponseSubmission(submission) ||
+      question.response.kind !== submission.kind) {
     return responseResult("invalid", null, null, "The submitted response does not match this question's response type.");
   }
 

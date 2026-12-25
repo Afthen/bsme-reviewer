@@ -2,6 +2,37 @@ import { convertUnitValue } from "../cas/units/index.js";
 function nonEmpty(value) {
     return typeof value === "string" && value.trim().length > 0;
 }
+function isRecord(value) {
+    return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+function isAssessmentStructuredFieldSubmission(value) {
+    if (!isRecord(value))
+        return false;
+    if (value.kind === "numeric") {
+        return typeof value.value === "number" &&
+            (value.unit === undefined || typeof value.unit === "string");
+    }
+    if (value.kind === "symbolic")
+        return typeof value.expression === "string";
+    if (value.kind === "selection")
+        return typeof value.optionId === "string";
+    return false;
+}
+function isAssessmentResponseSubmission(value) {
+    if (!isRecord(value))
+        return false;
+    if (value.kind === "single-choice")
+        return typeof value.choiceId === "string";
+    if (value.kind === "numeric") {
+        return typeof value.value === "number" &&
+            (value.unit === undefined || typeof value.unit === "string");
+    }
+    if (value.kind === "structured") {
+        return isRecord(value.fields) &&
+            Object.values(value.fields).every(isAssessmentStructuredFieldSubmission);
+    }
+    return false;
+}
 function responseResult(status, isCorrect, score, feedback, extras = {}) {
     return Object.freeze({ status, isCorrect, score, feedback, ...extras });
 }
@@ -193,7 +224,8 @@ function evaluateStructured(spec, submission) {
 }
 /** Evaluates every supported learner response through the shared assessment contract. */
 export function evaluateAssessmentResponse(question, submission) {
-    if (!question || !submission || question.response.kind !== submission.kind) {
+    if (!question || !isAssessmentResponseSubmission(submission) ||
+        question.response.kind !== submission.kind) {
         return responseResult("invalid", null, null, "The submitted response does not match this question's response type.");
     }
     switch (submission.kind) {

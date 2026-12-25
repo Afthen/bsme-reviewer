@@ -72,7 +72,7 @@ export function restorePersistedAssessmentAttempt(question, value) {
         questionId: question.id,
         submittedAt: value.submittedAt,
         submission,
-        evaluation: evaluateAssessmentResponse(question, submission)
+        evaluation: evaluateAssessmentResponse(question, value.submission)
     });
 }
 function persistAttempt(attempt) {
