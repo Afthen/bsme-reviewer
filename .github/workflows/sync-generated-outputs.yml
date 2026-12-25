@@ -184,8 +184,15 @@ jobs:
         if: steps.validate_outputs.outputs.changed == 'true'
         env:
           TARGET_BRANCH: ${{ steps.request.outputs.target_branch }}
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # A GitHub App installation token or fine-grained PAT is required here.
+          # GITHUB_TOKEN pushes cause the resulting pull_request synchronize run
+          # to enter GitHub's action_required state instead of running unattended.
+          GH_TOKEN: ${{ secrets.BSME_AUTOMATION_TOKEN }}
         run: |
+          if [[ -z "${GH_TOKEN:-}" ]]; then
+            echo "::error::Configure the repository Actions secret BSME_AUTOMATION_TOKEN (repository-scoped Contents: write) to allow generated-output commits to trigger pull_request CI without manual approval."
+            exit 1
+          fi
           gh auth setup-git
           git config user.name "github-actions[bot]"
           git config user.email "41898282+Afthen@users.noreply.github.com"
