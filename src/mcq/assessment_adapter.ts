@@ -20,8 +20,8 @@ function isGeneratedMcq(question: AssessmentQuestion): question is GeneratedAsse
 }
 
 function isVerifiedAuthoredMcq(question: AssessmentQuestion): question is AuthoredAssessmentQuestion {
-  if (question.origin.kind !== "authored" || !isMcqKind(question) ||
-      question.response.kind !== "single-choice" ||
+  if (question.origin.kind !== "authored") return false;
+  if (!isMcqKind(question) || question.response.kind !== "single-choice" ||
       question.origin.validationStatus !== "verified" ||
       !question.solution.independentlyValidated || !question.solution.oracleId) return false;
   return validateAuthoredAssessmentQuestion(question).valid;
@@ -44,13 +44,14 @@ function formatExplanation(question: AssessmentQuestion): string {
 }
 
 function toMcqQuestion(question: AssessmentQuestion): McqQuestion | null {
-  if (question.response.kind !== "single-choice") return null;
-  const correct = question.response.choices.find(choice => choice.id === question.response.correctChoiceId);
+  const response = question.response;
+  if (response.kind !== "single-choice") return null;
+  const correct = response.choices.find(choice => choice.id === response.correctChoiceId);
   if (!correct) return null;
   return Object.freeze({
     id: question.id,
     q: question.prompt.stem,
-    options: Object.freeze(question.response.choices.map(choice => choice.text)) as unknown as string[],
+    options: Object.freeze(response.choices.map(choice => choice.text)) as unknown as string[],
     answer: correct.text,
     explanation: formatExplanation(question),
     assessment: question
@@ -101,7 +102,9 @@ export function toAuthoredMcqSets(questions: readonly AssessmentQuestion[]): rea
   }
   const sets: McqSet[] = [];
   for (const [, group] of [...grouped.entries()].sort(([left], [right]) => left.localeCompare(right))) {
-    const origin = group[0].origin;
+    const first = group[0];
+    if (!first) continue;
+    const origin = first.origin;
     const items = group.map(toMcqQuestion).filter((item): item is McqQuestion => item !== null);
     if (items.length === 0) continue;
     sets.push(Object.freeze({

@@ -112,6 +112,7 @@ export function createProportionalityAssessment(
       trend: evaluation.trend
     }),
     knowledge: draft.knowledge,
+    origin: Object.freeze({ kind: "generated" as const }),
     generation: draft.generation
   });
 }

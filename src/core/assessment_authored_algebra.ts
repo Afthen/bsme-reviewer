@@ -34,7 +34,7 @@ export function buildAuthoredAlgebraQuestions(
     citation: "OpenStax College Algebra 2e; OpenStax Algebra and Trigonometry 2e (bank-level references)"
   });
   const provenance = Object.freeze([model.provenance, sourceProvenance]);
-  const constraints = Object.freeze(knowledge.constraints.filter(item => item.modelId === model.id).map(item => item.id));
+  const constraints = Object.freeze(knowledge.constraints.filter(item => item.modelId === model.id));
 
   const question: AuthoredAssessmentQuestion = Object.freeze({
     id: "authored:algebra:81",
@@ -113,7 +113,7 @@ export function buildAuthoredAlgebraQuestions(
       modelId: model.id,
       quantityIds: Object.freeze([mId, xId, bId, yId]),
       relationIds: Object.freeze([relation.id]),
-      constraintIds: constraints,
+      constraintIds: Object.freeze(constraints.map(item => item.id)),
       conceptIds: Object.freeze([]),
       provenance
     }),

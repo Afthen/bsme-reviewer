@@ -444,7 +444,7 @@ function createGeneratedProblemAnchor(
 
 function makeResult(
   knowledge: EngineeringKnowledgeTheory | null,
-  questions: readonly GeneratedGeneratedAssessmentQuestion[],
+  questions: readonly GeneratedAssessmentQuestion[],
   artifacts: readonly AssessmentGeneratedProblemArtifact[],
   diagnostics: readonly { readonly code: string; readonly message: string; readonly candidateId?: string }[],
   requestedCount: number
