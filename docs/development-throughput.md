@@ -292,3 +292,58 @@ This supplements the measured throughput findings above; it does not replace exa
 ### Protected automation boundary
 
 The Level 1 workspace and generated-output promotion transports now both consume the existing owning issue's canonical-status comment through `issue_comment` created/edited events. Both require an owner-authored open task issue, owner-authored comment, canonical-status first-line marker, and exactly one bounded request marker; both suppress status-only edits whose request payload is unchanged. Generated-output promotion records immutable claim/result tags under `generated-output-sync/v1/{claim,result}/<requestId>`; the workflow no longer mutates issue comments and does not need `issues: write`. The separate branch-push credential dependency remains tracked by [PR #889](https://github.com/Afthen/bsme-reviewer/pull/889) and [issue #888](https://github.com/Afthen/bsme-reviewer/issues/888); #879 must preserve that fail-closed `BSME_AUTOMATION_TOKEN` design before activation. These protected workflow changes are on PR #879 only; GitHub does not run `issue_comment` workflows until the workflow exists on the default branch, so operational activation awaits integration. No new token permissions or repository settings were broadened.
+
+## 2026-12-25 continuation — mixed-unit contracts and migration enablement
+
+This addendum supersedes the live PR/head figures in the earlier anti-pattern snapshot above; the historical measurements remain intact.
+
+### Live implementation state
+
+- Main: `c7c60828f8286b91aff628421c12403e79b0a85b`.
+- PR [#879](https://github.com/Afthen/bsme-reviewer/pull/879): open, draft, branch `feat/875-unified-question-architecture`, exact head `dfa281c6ec1e979033b58804ad43ef7cc7a26cb5`.
+- Current review surface: **383 commits, 544 files, 64,716 additions, 14,422 deletions**. No shared history was rewritten.
+- Owning issue #875 remains open. No deployment or merged-main artifact is claimed.
+
+### Engineering-unit defect isolated and corrected
+
+The first complete repository audit of the two new piping and machining topic families exposed **259 derivation failures** across the 4,042-case matrix. The defect was in the declared US calculation frames, not in the physical formulas:
+
+- Non-coherent `lb_m` mass units produced 720 US piping failures.
+- Replacing them with coherent `slug` units removed that mismatch, but pump power still failed because the equation's raw result is `ft-lb_f/s`, not `hp`.
+- The final relation contract evaluates in coherent slug units and `ft-lb_f/s`, then emits an explicit conversion row to the target variable's `hp` unit.
+- SI/US `systemUnitVariants` now declare the calculation frame separately from the displayed answer unit for piping and machining relations. This keeps unit conversion outside the physical equations and preserves dimensional meaning.
+
+Focused workspace matrix run [51783898394](https://github.com/Afthen/bsme-reviewer/actions/runs/51783898394) passed **4,042 cases / 0 failures**. Permanent regression coverage now checks piping velocity, Reynolds number, US pump power, machining material-removal rate, and removed volume. The first two permanent-test attempts exposed fixture mistakes (raw topic objects and two unawaited call sites); commit `eec7433` corrected them.
+
+### Change-aware validation and root-entrypoint migration preparation
+
+Commit [d5e94aa](https://github.com/Afthen/bsme-reviewer/commit/d5e94aad4eb92514774b8852949b8e7a6b6af399) routes root `app.ts`/generated `app.js` through the same app integration tests and required UI, performance, and statement-review workflows. It also adds strict answer-frame regression to the problem-presenter route.
+
+Commit [dfa281c](https://github.com/Afthen/bsme-reviewer/commit/dfa281c6ec1e979033b58804ad43ef7cc7a26cb5) prepares the bounded TypeScript task profile for the remaining application migration:
+
+- `app.ts` is the sole explicit root TypeScript source exception and derives only to `app.js`.
+- `src/ui/problem_view.ts` remains under the ordinary `src/**/*.ts` rule and derives to `src/ui/problem_view.js`.
+- The workspace request allowlist, generated-output validator, `typescript-focused` and `full-verification` output profiles, strict/emitting tsconfigs, output-coverage tests, and workspace docs now agree on these paths.
+- Generated JavaScript remains compiler output, not a writable source input. The public `/app.js` URL and `dispatchStudyCommand` export must remain stable.
+- The actual `app.ts` and `problem_view.ts` source migration is not yet done. Treat both sources, both outputs, emitting-project membership, inventory, tests, and migration docs as one complete batch.
+
+### Exact-head and workspace evidence
+
+- Exact-head BSME run [51786886600](https://github.com/Afthen/bsme-reviewer/actions/runs/51786886600) passed **1,726 tests / 0 failures across 104 files**. Strict TypeScript build, generated-output parity, and type-contract checks passed.
+- Exact-head workspace diagnostic [51787131292](https://github.com/Afthen/bsme-reviewer/actions/runs/51787131292), checked out at `dfa281c6ec1e979033b58804ad43ef7cc7a26cb5), passed `build:types`, `gen:registry`, and `verify:types`; the latter ran **75 tests / 0 failures**, including the four REST-contract areas that had failed on main: agent-ready-queue audit triggering, workflow coalescing for browser performance/branch lifecycle, and Pages preview browser-performance registry-output verification. Temporary diagnostic imports were not committed.
+- Workspace request `req-c362a35e531f612c061af75315389ce1`, execution `exec-0a3ae891-5bf9-496e-b6ce-03b50a1958f2`, event `evt-0b3ea7e9-2e9c-4475-a73e-0f77b312912b`, run [51783898394](https://github.com/Afthen/bsme-reviewer/actions/runs/51783898394), checked out `d5e94aad4eb92514774b8852949b8e7a6b6af399). `build:types`, `gen:registry`, and `verify:types` exited 0. The inner `SHA256SUMS.json` manifest was independently checked against all eight artifact payloads. Patch SHA-256: `2ab59c330462cc0476c134cee055129571cf11c790db45bc339b8efdd4032637`. The relation source/output patch was integrated in commit [5c9cd5d](https://github.com/Afthen/bsme-reviewer/commit/5c9cd5de1c7d577013284f3a160f0e90eb4c9137); current-head TypeScript parity passed.
+- The first Level 1 verification-only `repository-checks` round trip against exact current main is running as [51787593475](https://github.com/Afthen/bsme-reviewer/actions/runs/51787593475). Do not declare Level 1 the default until its result is inspected and the full request → checkpoint → artifact integrity → evidence round trip is recorded.
+- The four mainline REST-contract tests pass on the PR branch in run 51787131292, but main remains unintegrated and still needs a fresh green post-integration run.
+
+### Remaining constraints
+
+- PR #879 remains draft. Full matrix/REST/aggregate, UI/accessibility, browser journeys/performance, spatial visual verification, statement-corpus review, and exact merged-main Pages artifact verification remain outstanding.
+- CORE_RULES I-10 protects `.github/workflows/**` and root `AGENTS.md`; the applicable owner-approval requirement remains unresolved. Do not bypass it.
+- #888/#889 still require the dedicated `BSME_AUTOMATION_TOKEN` repository secret. Never substitute `GITHUB_TOKEN`.
+- The canonical-status dispatch and durable generated-output claim/result lifecycle remain on the PR branch until integrated. The default-branch controller continues to use its trusted-main task registry and validated owner-authored body-edit transport.
+- Local container checkout/network and pinned-TypeScript limitations remain; the hosted runner successfully used the repository-pinned toolchain. Do not hand-author generated outputs.
+
+### Next executable increment
+
+Inspect the exact result and artifact for verification-only run 51787593475. If its checkpoint and artifact manifest validate, record the first Level 1 adoption round trip. Then continue the app/presenter TypeScript migration only through the now-bounded task profile after that profile is active on the trusted default branch; keep the migration as one source/generated-output/inventory/test/docs batch.
+
