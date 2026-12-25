@@ -406,7 +406,8 @@
         "src/topics/powerplant_design/piping/piping_hydraulics/index.js",
         "src/topics/powerplant_design/piping/piping_hydraulics/relations.js",
         "src/topics/powerplant_design/piping/piping_hydraulics/schema.js",
-        "src/topics/powerplant_design/piping/piping_hydraulics/system.js"
+        "src/topics/powerplant_design/piping/piping_hydraulics/system.js",
+        "src/core/geometry_relations.js"
       ],
       "writePaths": [
         "src",
@@ -788,7 +789,8 @@
         "src/topics/powerplant_design/piping/piping_hydraulics/index.js",
         "src/topics/powerplant_design/piping/piping_hydraulics/relations.js",
         "src/topics/powerplant_design/piping/piping_hydraulics/schema.js",
-        "src/topics/powerplant_design/piping/piping_hydraulics/system.js"
+        "src/topics/powerplant_design/piping/piping_hydraulics/system.js",
+        "src/core/geometry_relations.js"
       ],
       "writePaths": [
         "src",

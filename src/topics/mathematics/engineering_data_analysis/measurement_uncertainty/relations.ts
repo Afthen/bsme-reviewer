@@ -7,6 +7,7 @@ export const MEASUREMENT_UNCERTAINTY_RELATIONS=Object.freeze([
  defineRelation({id:"eq_math_measurement_lower_bound",name:"Lower Expanded-Uncertainty Bound",canonicalTex:"x_L=\\bar{x}-U",formula:"x_lower = x_mean - U"}),
  defineRelation({id:"eq_math_measurement_upper_bound",name:"Upper Expanded-Uncertainty Bound",canonicalTex:"x_U=\\bar{x}+U",formula:"x_upper = x_mean + U"}),
  defineRelation({id:"eq_math_measurement_relative_bias",name:"Relative Measurement Bias",canonicalTex:"b_r=\\frac{b}{x_{ref}}",formula:"relative_bias = bias / x_ref"}),
- defineRelation({id:"eq_math_measurement_pct_bias",name:"Percentage Measurement Bias",canonicalTex:"b_\\%=100b_r",formula:"pct_bias = 100 * relative_bias"}),
+ // The percent unit has a 0.01 base scale; this solver formula is expressed in coherent fractional base units.
+ defineRelation({id:"eq_math_measurement_pct_bias",name:"Percentage Measurement Bias",canonicalTex:"b_\\%=100b_r",formula:"pct_bias = relative_bias"}),
  defineRelation({id:"eq_math_measurement_cv",name:"Coefficient of Variation",canonicalTex:"CV=\\frac{s}{\\bar{x}}",formula:"CV = s / x_mean"})
 ]);

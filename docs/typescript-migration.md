@@ -74,14 +74,14 @@ Current whole-repository inventory at the PR #879 checkpoint:
 
 | Area | JavaScript-like files | TypeScript-like files | Unpaired JavaScript-like sources |
 |---|---:|---:|---:|
-| `src/` | 504 | 357 | 158 |
+| `src/` | 505 | 358 | 158 |
 | Repository root | 1 | 0 | 1 |
 | `.github/scripts/` | 2 | 0 | 2 |
 | `scripts/` | 83 | 0 | 83 |
 | `test/` | 160 | 3 | 160 |
 | `tests/` | 4 | 52 | 4 |
 | `types/` | 0 | 2 | 0 |
-| **Total** | **754** | **414** | **408** |
+| **Total** | **755** | **415** | **408** |
 
 JavaScript-like counts include `.js`, `.cjs`, and `.mjs`; TypeScript-like counts include `.ts`, `.cts`, and `.mts`. The 55 TypeScript files under `test/` and `tests/` are test/type-support sources, not runtime application implementations. The two files under `types/` are shared type support. The manifest records exact unpaired source paths outside `src/` as well as the existing `src/` remainder. Across the 754 JavaScript-like files, 725 are `.js`, 25 are `.cjs`, and 4 are `.mjs`. The 25 CommonJS and 4 ESM files are Node tooling; `app.js` is the browser entrypoint, and JavaScript under `test/` and `tests/` is Node test support. The 83 files under `scripts/` comprise 56 `.js`, 25 `.cjs`, and 2 `.mjs`; `.github/scripts/` adds 2 `.mjs` files.
 

@@ -2699,6 +2699,16 @@
         "classification": "repository-topic"
       },
       {
+        "contentId": "engineering_economics_cash_flow_equivalence",
+        "title": "Engineering Economics: Cash-Flow Equivalence",
+        "primaryCourseId": "engineering-economics",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-mathematics-economics-basic-sciences"
+        ],
+        "classification": "repository-topic"
+      },
+      {
         "contentId": "helical_gears",
         "title": "Helical Gears",
         "primaryCourseId": "machine-elements",
@@ -2775,6 +2785,30 @@
         "secondaryCourseIds": [],
         "prcGroupIds": [
           "prc-machine-design-materials-shop-practice"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "manufacturing_machining_parameters",
+        "title": "Machining Time and Material Removal",
+        "primaryCourseId": "machine-shop-theory",
+        "secondaryCourseIds": [
+          "manufacturing-industrial-processes"
+        ],
+        "prcGroupIds": [
+          "prc-machine-design-materials-shop-practice"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "mathematics_measurement_uncertainty",
+        "title": "Engineering Measurement Error and Uncertainty",
+        "primaryCourseId": "engineering-data-analysis",
+        "secondaryCourseIds": [
+          "me-laboratory-1"
+        ],
+        "prcGroupIds": [
+          "prc-mathematics-economics-basic-sciences"
         ],
         "classification": "repository-topic"
       },
@@ -2900,6 +2934,18 @@
         "secondaryCourseIds": [],
         "prcGroupIds": [
           "prc-mathematics-economics-basic-sciences",
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "powerplant_design_piping_hydraulics",
+        "title": "Power Plant Piping Hydraulics",
+        "primaryCourseId": "power-plant-design-renewable-energy",
+        "secondaryCourseIds": [
+          "fluid-mechanics"
+        ],
+        "prcGroupIds": [
           "prc-power-plant-engineering"
         ],
         "classification": "repository-topic"

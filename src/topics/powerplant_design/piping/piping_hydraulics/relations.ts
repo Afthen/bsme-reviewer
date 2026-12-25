@@ -1,6 +1,7 @@
 import { defineRelation } from "../../../../core/relation_builder.js";
+import { defineCircularCrossSectionAreaRelation } from "../../../../core/geometry_relations.js";
 export const PIPING_HYDRAULICS_RELATIONS = Object.freeze([
- defineRelation({id:"eq_pp_pipe_area",name:"Circular Pipe Flow Area",canonicalTex:"A=\\frac{\\pi D^2}{4}",formula:"A = (pi * (D^2)) / 4"}),
+ defineCircularCrossSectionAreaRelation({id:"eq_base_pipe_area",name:"Circular Pipe Flow Area",areaVariable:"A",diameterVariable:"D",canonicalTex:"A=\\frac{\\pi D^2}{4}"}),
  defineRelation({id:"eq_pp_pipe_velocity",name:"Mean Velocity from Volumetric Flow",canonicalTex:"V=\\frac{Q}{A}",formula:"V = Q / A"}),
  defineRelation({id:"eq_pp_pipe_reynolds",name:"Pipe Reynolds Number",canonicalTex:"Re=\\frac{\\rho V D}{\\mu}",formula:"Re = (rho * V * D) / mu"}),
  defineRelation({id:"eq_pp_pipe_major_loss",name:"Darcy-Weisbach Major Head Loss",canonicalTex:"h_f=f_D\\frac{L}{D}\\frac{V^2}{2g}",formula:"h_f = f_D * (L / D) * ((V^2) / (2 * g))"}),
