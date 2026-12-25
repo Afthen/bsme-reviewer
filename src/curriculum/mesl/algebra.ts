@@ -160,6 +160,29 @@ export const MESL_ALGEBRA_TOPICS: readonly KnowledgeTopicInput[] = Object.freeze
     constraints: []
   }),
   algebraModel({
+    id: "mesl-algebra-scientific-notation",
+    title: "MESL — Scientific Notation",
+    varsDb: {
+      x: scalar("Decimal value", "x"), d: scalar("Decimal places shifted", "d"),
+      n: scalar("Power-of-ten exponent", "n"), p: scalar("Power of ten", "p"),
+      c: scalar("Scientific-notation coefficient", "c"), a: scalar("First coefficient", "a"),
+      b: scalar("Second coefficient", "b"), m: scalar("First exponent", "m"),
+      k: scalar("Second exponent", "k"), r: scalar("Product coefficient", "r"),
+      s: scalar("Product exponent", "s"), v: scalar("Product power of ten", "v"),
+      y: scalar("Scientific-notation product", "y")
+    },
+    equations: [
+      { id: "set-negative-exponent", name: "Decimal-to-scientific exponent", baseFormula: "n = -d", kind: "algebraic-identity", solverCapable: true, assumptions: ["The decimal point is shifted right to normalize a positive value smaller than one."], provenance: OPENSTAX_ALGEBRA },
+      { id: "evaluate-power-of-ten", name: "Evaluate power of ten", baseFormula: "p = 10 ^ n", kind: "algebraic-identity", solverCapable: true, provenance: OPENSTAX_ALGEBRA },
+      { id: "normalize-scientific-coefficient", name: "Normalize scientific-notation coefficient", baseFormula: "c = x / p", kind: "algebraic-identity", solverCapable: true, assumptions: ["The normalized coefficient has magnitude at least one and less than ten."], provenance: OPENSTAX_ALGEBRA },
+      { id: "multiply-scientific-coefficients", name: "Multiply scientific-notation coefficients", baseFormula: "r = a * b", kind: "algebraic-identity", solverCapable: true, provenance: OPENSTAX_ALGEBRA },
+      { id: "add-scientific-exponents", name: "Add scientific-notation exponents", baseFormula: "s = m + k", kind: "algebraic-identity", solverCapable: true, provenance: OPENSTAX_ALGEBRA },
+      { id: "evaluate-product-power-of-ten", name: "Evaluate product power of ten", baseFormula: "v = 10 ^ s", kind: "algebraic-identity", solverCapable: true, provenance: OPENSTAX_ALGEBRA },
+      { id: "combine-scientific-product", name: "Combine coefficient and power", baseFormula: "y = r * v", kind: "algebraic-identity", solverCapable: true, provenance: OPENSTAX_ALGEBRA }
+    ],
+    constraints: []
+  }),
+  algebraModel({
     id: "mesl-algebra-ratio",
     title: "MESL — Ratios and Division",
     varsDb: {
