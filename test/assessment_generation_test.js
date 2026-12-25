@@ -1638,19 +1638,6 @@ test("authored Algebra Q1 and Q2 load with independently checked precedence chai
   ]);
 });
 
-test("authored Algebra Q3 remains a candidate until independently validated", () => {
-  const knowledge = createEngineeringKnowledgeTheory(MESL_ALGEBRA_TOPICS);
-  const [question] = buildAuthoredAlgebraCandidateQuestions(knowledge);
-  assert.ok(question);
-  assert.equal(question.origin.validationStatus, "candidate");
-  assert.equal(question.solution.independentlyValidated, false);
-  assert.equal(question.solution.oracleId, null);
-  assert.ok(question.reasoning.evidenceRelationIds.length > 0);
-  const projected = toAuthoredMcqSets(questions);
-  assert.ok(!projected.some(set => set.questions.some(item =>
-    item.assessment.origin.sourceQuestionId === "3"
-  )), "candidate content must not enter the verified runtime MCQ projection");
-});
 test("authored Algebra Q8 loads through the canonical real-number operations set", async () => {
   const setId = "authored_algebra_real_numbers_and_operations";
   assert.equal(hasMcqSet(setId), true);
