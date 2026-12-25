@@ -83,6 +83,77 @@ export const MESL_ALGEBRA_TOPICS: readonly KnowledgeTopicInput[] = Object.freeze
     }]
   }),
   algebraModel({
+    id: "mesl-algebra-order-of-operations",
+    title: "MESL — Order of Operations and Numerical Evaluation",
+    varsDb: {
+      a: scalar("Minuend", "a"),
+      b: scalar("Multiplier", "b"),
+      c: scalar("First addend", "c"),
+      d: scalar("Second addend", "d"),
+      g: scalar("Grouped sum", "g"),
+      p: scalar("Grouped product", "p"),
+      y: scalar("Difference", "y"),
+      x: scalar("Power base", "x"),
+      n: scalar("Exponent", "n"),
+      e: scalar("Power value", "e"),
+      m: scalar("Power multiplier", "m"),
+      t: scalar("Power product", "t"),
+      k: scalar("Addend", "k"),
+      z: scalar("Final sum", "z")
+    },
+    equations: [
+      {
+        id: "evaluate-parentheses",
+        name: "Evaluate grouped addition",
+        baseFormula: "g = c + d",
+        kind: "algebraic-identity",
+        solverCapable: true,
+        provenance: OPENSTAX_ALGEBRA
+      },
+      {
+        id: "multiply-grouped-sum",
+        name: "Multiply grouped sum",
+        baseFormula: "p = b * g",
+        kind: "algebraic-identity",
+        solverCapable: true,
+        provenance: OPENSTAX_ALGEBRA
+      },
+      {
+        id: "subtract-grouped-product",
+        name: "Subtract grouped product",
+        baseFormula: "y = a - p",
+        kind: "algebraic-identity",
+        solverCapable: true,
+        provenance: OPENSTAX_ALGEBRA
+      },
+      {
+        id: "evaluate-exponent",
+        name: "Evaluate exponent",
+        baseFormula: "e = x ^ n",
+        kind: "algebraic-identity",
+        solverCapable: true,
+        provenance: OPENSTAX_ALGEBRA
+      },
+      {
+        id: "multiply-power",
+        name: "Multiply power",
+        baseFormula: "t = m * e",
+        kind: "algebraic-identity",
+        solverCapable: true,
+        provenance: OPENSTAX_ALGEBRA
+      },
+      {
+        id: "add-power-product",
+        name: "Add power product",
+        baseFormula: "z = k + t",
+        kind: "algebraic-identity",
+        solverCapable: true,
+        provenance: OPENSTAX_ALGEBRA
+      }
+    ],
+    constraints: []
+  }),
+  algebraModel({
     id: "mesl-algebra-ratio",
     title: "MESL — Ratios and Division",
     varsDb: {
