@@ -57,8 +57,8 @@ function validateSourcePathSyntax(sourcePath) {
 }
 
 function deriveOutputPaths(sourcePaths) {
-  if (!Array.isArray(sourcePaths) || sourcePaths.length === 0 || sourcePaths.length > 100) {
-    fail("sourcePaths must contain between 1 and 100 TypeScript source paths.");
+  if (!Array.isArray(sourcePaths) || sourcePaths.length === 0 || sourcePaths.length > 200) {
+    fail("sourcePaths must contain between 1 and 200 TypeScript source paths.");
   }
   const seen = new Set();
   return sourcePaths.map(sourcePath => {
