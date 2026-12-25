@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { pipingHydraulicsTopic } from "../src/topics/powerplant_design/piping/piping_hydraulics/index.js";
+import { checkStep, collectSteps, restate, withSeededRandom } from "./matrix_helpers.js";
 test("power-plant piping problems preserve independent hydraulic ground truth",()=>{
  const s=pipingHydraulicsTopic.createSystem({sys:"SI",rng:()=>0.5});
  const A=Math.PI*s.D**2/4,V=s.Q/A,Re=s.rho*V*s.D/s.mu;
@@ -18,4 +19,38 @@ test("power-plant piping problems project the same physical case into customary 
  const us=pipingHydraulicsTopic.createSystem({sys:"US",rng:()=>0.5});
  assert.equal(us._u.D,"ft");assert.equal(us._u.Q,"ft^3/s");assert.equal(us._u.P_pump,"hp");
  assert.ok(Math.abs(us.H_total/si.H_total-3.280839895013123)<1e-8);
+});
+
+
+function assertMixedUnitDerivation(topic, topicId, sys, relationId, targetVar, unitsByToken, seed = 1) {
+  const state = withSeededRandom(seed, () => topic.createSystem({ sys }));
+  const step = collectSteps(topic, sys, state, { targetVars: [targetVar] })
+    .find(item => item.id === relationId && item.targetVar === targetVar);
+  assert.ok(step, `Missing ${relationId} -> ${targetVar} for ${topicId}.`);
+  const mixedState = restate(state, step.nodes, unitsByToken, topic.varsDb, sys);
+  const result = checkStep({
+    step: { ...step, expectedVal: mixedState[targetVar] },
+    S: mixedState,
+    varsDb: topic.varsDb,
+    relations: topic.solverRelations,
+    where: `${topicId} ${relationId} -> ${targetVar}`,
+    topicTag: topicId,
+    validateLatexFn: () => {}
+  });
+  assert.deepEqual(result.failures, [], `Mixed-unit derivation failed: ${JSON.stringify(result.failures)}`);
+}
+
+test("piping mixed-unit velocity and Reynolds derivations preserve dimensional correctness", () => {
+  assertMixedUnitDerivation(pipingHydraulicsTopic, "powerplant_design_piping_hydraulics", "SI", "eq_pp_pipe_velocity", "V", {
+    V: "m/min", Q: "gpm", A: "mm^2"
+  });
+  assertMixedUnitDerivation(pipingHydraulicsTopic, "powerplant_design_piping_hydraulics", "SI", "eq_pp_pipe_reynolds", "Re", {
+    Re: "dimless", rho: "lb_m/ft^3", V: "m/min", D: "in", mu: "cP"
+  });
+});
+
+test("US pump-power derivation converts coherent foot-pound force per second to horsepower", () => {
+  assertMixedUnitDerivation(pipingHydraulicsTopic, "powerplant_design_piping_hydraulics", "US", "eq_pp_pipe_pump_power", "P_pump", {
+    P_pump: "hp", rho: "kg/m^3", g: "m/s^2", Q: "L/h", H_total: "m", eta_p: "dimless"
+  });
 });

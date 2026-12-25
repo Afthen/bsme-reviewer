@@ -1,11 +1,11 @@
-import { defineRelation } from "../../../../core/relation_builder.js";
+import { defineRelation, systemUnitVariants } from "../../../../core/relation_builder.js";
 import { defineCircularCrossSectionAreaRelation } from "../../../common/geometry_relations.js";
 export const PIPING_HYDRAULICS_RELATIONS = Object.freeze([
     defineCircularCrossSectionAreaRelation({ id: "eq_base_pipe_area", name: "Circular Pipe Flow Area", areaVariable: "A", diameterVariable: "D", canonicalTex: "A=\\frac{\\pi D^2}{4}" }),
-    defineRelation({ id: "eq_pp_pipe_velocity", name: "Mean Velocity from Volumetric Flow", canonicalTex: "V=\\frac{Q}{A}", formula: "V = Q / A" }),
-    defineRelation({ id: "eq_pp_pipe_reynolds", name: "Pipe Reynolds Number", canonicalTex: "Re=\\frac{\\rho V D}{\\mu}", formula: "Re = (rho * V * D) / mu" }),
-    defineRelation({ id: "eq_pp_pipe_major_loss", name: "Darcy-Weisbach Major Head Loss", canonicalTex: "h_f=f_D\\frac{L}{D}\\frac{V^2}{2g}", formula: "h_f = f_D * (L / D) * ((V^2) / (2 * g))" }),
-    defineRelation({ id: "eq_pp_pipe_minor_loss", name: "Combined Fitting and Valve Head Loss", canonicalTex: "h_m=K\\frac{V^2}{2g}", formula: "h_m = K_total * ((V^2) / (2 * g))" }),
-    defineRelation({ id: "eq_pp_pipe_total_head", name: "Total Pipe-System Head Loss", canonicalTex: "H_L=h_f+h_m", formula: "H_total = h_f + h_m" }),
-    defineRelation({ id: "eq_pp_pipe_pump_power", name: "Pump Input Power from Hydraulic Duty", canonicalTex: "P_{pump}=\\frac{\\rho g Q H_L}{\\eta_p}", formula: "P_pump = (rho * g * Q * H_total) / eta_p" })
+    defineRelation({ id: "eq_pp_pipe_velocity", name: "Mean Velocity from Volumetric Flow", canonicalTex: "V=\\frac{Q}{A}", formula: "V = Q / A", ...systemUnitVariants("V = Q / A", { Q: "m^3/s", A: "m^2", V: "m/s" }, { Q: "ft^3/s", A: "ft^2", V: "ft/s" }) }),
+    defineRelation({ id: "eq_pp_pipe_reynolds", name: "Pipe Reynolds Number", canonicalTex: "Re=\\frac{\\rho V D}{\\mu}", formula: "Re = (rho * V * D) / mu", ...systemUnitVariants("Re = (rho * V * D) / mu", { rho: "kg/m^3", V: "m/s", D: "m", mu: "Pa*s", Re: "dimless" }, { rho: "slug/ft^3", V: "ft/s", D: "ft", mu: "slug/(ft*s)", Re: "dimless" }) }),
+    defineRelation({ id: "eq_pp_pipe_major_loss", name: "Darcy-Weisbach Major Head Loss", canonicalTex: "h_f=f_D\\frac{L}{D}\\frac{V^2}{2g}", formula: "h_f = f_D * (L / D) * ((V^2) / (2 * g))", ...systemUnitVariants("h_f = f_D * (L / D) * ((V^2) / (2 * g))", { f_D: "dimless", L: "m", D: "m", V: "m/s", g: "m/s^2", h_f: "m" }, { f_D: "dimless", L: "ft", D: "ft", V: "ft/s", g: "ft/s^2", h_f: "ft" }) }),
+    defineRelation({ id: "eq_pp_pipe_minor_loss", name: "Combined Fitting and Valve Head Loss", canonicalTex: "h_m=K\\frac{V^2}{2g}", formula: "h_m = K_total * ((V^2) / (2 * g))", ...systemUnitVariants("h_m = K_total * ((V^2) / (2 * g))", { K_total: "dimless", V: "m/s", g: "m/s^2", h_m: "m" }, { K_total: "dimless", V: "ft/s", g: "ft/s^2", h_m: "ft" }) }),
+    defineRelation({ id: "eq_pp_pipe_total_head", name: "Total Pipe-System Head Loss", canonicalTex: "H_L=h_f+h_m", formula: "H_total = h_f + h_m", ...systemUnitVariants("H_total = h_f + h_m", { h_f: "m", h_m: "m", H_total: "m" }, { h_f: "ft", h_m: "ft", H_total: "ft" }) }),
+    defineRelation({ id: "eq_pp_pipe_pump_power", name: "Pump Input Power from Hydraulic Duty", canonicalTex: "P_{pump}=\\frac{\\rho g Q H_L}{\\eta_p}", formula: "P_pump = (rho * g * Q * H_total) / eta_p", ...systemUnitVariants("P_pump = (rho * g * Q * H_total) / eta_p", { rho: "kg/m^3", g: "m/s^2", Q: "m^3/s", H_total: "m", eta_p: "dimless", P_pump: "W" }, { rho: "slug/ft^3", g: "ft/s^2", Q: "ft^3/s", H_total: "ft", eta_p: "dimless", P_pump: "ft-lb_f/s" }) })
 ]);
