@@ -1,0 +1,495 @@
+{
+  "sourcePullRequest": 835,
+  "sourceCommit": "3f9ef734bf84bbc5db093c1ffd89296fe92cbe23",
+  "migrationStatus": "preserved-test-fixture-not-runtime-bank",
+  "banks": [
+    {
+      "id": "mcq_mele_industrial_plant_01",
+      "title": "Industrial Plant Engineering and Maintenance",
+      "subject": "MELE — Power Plant Engineering",
+      "category": "Industrial Plant Engineering",
+      "source": {
+        "kind": "original_authoring",
+        "references": [
+          "Power Plant Engineering: standard plant operation and performance principles",
+          "Engineering Economy: standard feasibility and cash-flow methods",
+          "Fluid Mechanics: standard pipe-flow and hydraulic principles",
+          "Power Plant Engineering: standard load and dispatch terminology"
+        ],
+        "notes": "Newly authored assessment items; references ground subject scope and principles, not verbatim exam questions."
+      },
+      "questions": [
+        {
+          "id": 1,
+          "q": "The primary purpose of a plant layout is to:",
+          "options": [
+            "Arrange facilities to support safe and efficient flow of people, materials and work",
+            "Maximize travel distance",
+            "Eliminate all maintenance access",
+            "Place every machine against an exterior wall"
+          ],
+          "answer": "Arrange facilities to support safe and efficient flow of people, materials and work",
+          "explanation": "A good layout balances process flow, handling, safety, supervision, utilities and future flexibility.",
+          "provenance": "original_authoring"
+        },
+        {
+          "id": 2,
+          "q": "A preventive maintenance program is primarily intended to:",
+          "options": [
+            "Reduce failure likelihood through planned inspection and servicing",
+            "Repair only after catastrophic failure",
+            "Eliminate the need for operators",
+            "Increase unplanned downtime"
+          ],
+          "answer": "Reduce failure likelihood through planned inspection and servicing",
+          "explanation": "Preventive maintenance is scheduled by time or usage to reduce deterioration-related failures.",
+          "provenance": "original_authoring"
+        },
+        {
+          "id": 3,
+          "q": "For a critical pump, a condition-monitoring indicator of developing bearing damage is:",
+          "options": [
+            "A sustained change in vibration spectrum",
+            "Paint color",
+            "Ambient room lighting",
+            "Pipe label font"
+          ],
+          "answer": "A sustained change in vibration spectrum",
+          "explanation": "Bearing defects often produce characteristic vibration components; trend analysis helps identify degradation.",
+          "provenance": "original_authoring"
+        },
+        {
+          "id": 4,
+          "q": "A plant's availability is commonly defined as:",
+          "options": [
+            "Uptime divided by total required time",
+            "Downtime divided by uptime",
+            "Output divided by fuel input",
+            "Maintenance cost divided by capital cost"
+          ],
+          "answer": "Uptime divided by total required time",
+          "explanation": "Availability measures the fraction of required time that equipment is capable of operating.",
+          "provenance": "original_authoring"
+        },
+        {
+          "id": 5,
+          "q": "A bottleneck in a production system is the operation that:",
+          "options": [
+            "Limits the throughput of the overall system",
+            "Has the lowest purchase price",
+            "Uses the least floor area",
+            "Has the newest equipment"
+          ],
+          "answer": "Limits the throughput of the overall system",
+          "explanation": "The slowest capacity-constrained stage limits system throughput unless flow or capacity is changed.",
+          "provenance": "original_authoring"
+        },
+        {
+          "id": 6,
+          "q": "A lockout/tagout procedure is used to:",
+          "options": [
+            "Isolate hazardous energy before servicing",
+            "Increase machine speed",
+            "Verify product dimensions",
+            "Lubricate a running shaft"
+          ],
+          "answer": "Isolate hazardous energy before servicing",
+          "explanation": "Energy isolation prevents unexpected startup or release of stored electrical, mechanical, hydraulic, pneumatic or thermal energy.",
+          "provenance": "original_authoring"
+        },
+        {
+          "id": 7,
+          "q": "A reliability block diagram with two independent components in series has system reliability:",
+          "options": [
+            "R₁R₂",
+            "R₁+R₂",
+            "1−R₁R₂",
+            "R₁/R₂"
+          ],
+          "answer": "R₁R₂",
+          "explanation": "For a series system, both components must function; with independence, system reliability is the product.",
+          "provenance": "original_authoring"
+        },
+        {
+          "id": 8,
+          "q": "A planned shutdown is commonly scheduled to:",
+          "options": [
+            "Perform major inspection and maintenance while controlling production impact",
+            "Increase emergency failure frequency",
+            "Avoid all inspection work",
+            "Keep equipment operating beyond safe limits"
+          ],
+          "answer": "Perform major inspection and maintenance while controlling production impact",
+          "explanation": "A planned outage coordinates work scope, resources, spares, isolation and restart to reduce lifecycle risk.",
+          "provenance": "original_authoring"
+        }
+      ]
+    },
+    {
+      "id": "mcq_mele_piping_insulation_01",
+      "title": "Power Plant Piping and Insulation",
+      "subject": "MELE — Power Plant Engineering",
+      "category": "Piping and Insulation",
+      "source": {
+        "kind": "original_authoring",
+        "references": [
+          "Power Plant Engineering: standard plant operation and performance principles",
+          "Engineering Economy: standard feasibility and cash-flow methods",
+          "Fluid Mechanics: standard pipe-flow and hydraulic principles",
+          "Power Plant Engineering: standard load and dispatch terminology"
+        ],
+        "notes": "Newly authored assessment items; references ground subject scope and principles, not verbatim exam questions."
+      },
+      "questions": [
+        {
+          "id": 1,
+          "q": "For steady incompressible flow in a pipe, continuity requires:",
+          "options": [
+            "A₁V₁=A₂V₂",
+            "P₁V₁=P₂V₂",
+            "A₁/A₂=V₁/V₂",
+            "V₁+V₂=0"
+          ],
+          "answer": "A₁V₁=A₂V₂",
+          "explanation": "Conservation of mass for constant density gives constant volumetric flow rate Q=AV.",
+          "provenance": "original_authoring"
+        },
+        {
+          "id": 2,
+          "q": "For fully developed laminar flow in a circular pipe, the Darcy friction factor is:",
+          "options": [
+            "64/Re",
+            "0.316/Re^0.25",
+            "Re/64",
+            "64Re"
+          ],
+          "answer": "64/Re",
+          "explanation": "For laminar flow in a circular pipe, the Darcy friction factor is exactly 64/Re under the usual definition.",
+          "provenance": "original_authoring"
+        },
+        {
+          "id": 3,
+          "q": "The major head loss in a straight pipe using Darcy–Weisbach is:",
+          "options": [
+            "f(L/D)(V²/2g)",
+            "(D/L)(V²/2g)",
+            "f(D/L)(2g/V²)",
+            "LV/D"
+          ],
+          "answer": "f(L/D)(V²/2g)",
+          "explanation": "Darcy–Weisbach head loss is proportional to friction factor, length-to-diameter ratio and velocity head.",
+          "provenance": "original_authoring"
+        },
+        {
+          "id": 4,
+          "q": "Thermal expansion loops in hot piping are provided primarily to:",
+          "options": [
+            "Accommodate thermal movement and limit excessive stress",
+            "Increase fluid density",
+            "Prevent all pressure drop",
+            "Reduce pipe wall thickness"
+          ],
+          "answer": "Accommodate thermal movement and limit excessive stress",
+          "explanation": "Flexible routing or expansion devices accommodate temperature-driven length change and reduce loads on anchors and equipment.",
+          "provenance": "original_authoring"
+        },
+        {
+          "id": 5,
+          "q": "Insulation on a hot pipe primarily reduces:",
+          "options": [
+            "Heat loss to the surroundings",
+            "Fluid mass flow",
+            "Pipe internal pressure",
+            "Pump rotational speed"
+          ],
+          "answer": "Heat loss to the surroundings",
+          "explanation": "Thermal insulation increases thermal resistance between the hot fluid and ambient surroundings.",
+          "provenance": "original_authoring"
+        },
+        {
+          "id": 6,
+          "q": "A pressure-relief valve is installed to:",
+          "options": [
+            "Limit system pressure by discharging when set conditions are reached",
+            "Increase normal operating pressure without limit",
+            "Measure flow rate only",
+            "Remove dissolved oxygen"
+          ],
+          "answer": "Limit system pressure by discharging when set conditions are reached",
+          "explanation": "A relief device protects equipment from overpressure by opening at its set pressure under specified capacity and service conditions.",
+          "provenance": "original_authoring"
+        },
+        {
+          "id": 7,
+          "q": "Cavitation in a pump can occur when local pressure falls below:",
+          "options": [
+            "The liquid vapour pressure",
+            "Atmospheric pressure in every case",
+            "The discharge pressure",
+            "The pipe material yield stress"
+          ],
+          "answer": "The liquid vapour pressure",
+          "explanation": "When local static pressure falls below vapour pressure, vapour cavities form and can collapse as pressure recovers.",
+          "provenance": "original_authoring"
+        },
+        {
+          "id": 8,
+          "q": "A pipe support that allows axial movement while carrying vertical load is commonly a:",
+          "options": [
+            "Sliding support",
+            "Rigid anchor",
+            "Blind flange",
+            "Check valve"
+          ],
+          "answer": "Sliding support",
+          "explanation": "A sliding support carries vertical load while permitting thermal axial movement; anchors intentionally restrain movement.",
+          "provenance": "original_authoring"
+        }
+      ]
+    },
+    {
+      "id": "mcq_mele_project_feasibility_01",
+      "title": "Power Project Feasibility and Economics",
+      "subject": "MELE — Power Plant Engineering",
+      "category": "Project Feasibility",
+      "source": {
+        "kind": "original_authoring",
+        "references": [
+          "Power Plant Engineering: standard plant operation and performance principles",
+          "Engineering Economy: standard feasibility and cash-flow methods",
+          "Fluid Mechanics: standard pipe-flow and hydraulic principles",
+          "Power Plant Engineering: standard load and dispatch terminology"
+        ],
+        "notes": "Newly authored assessment items; references ground subject scope and principles, not verbatim exam questions."
+      },
+      "questions": [
+        {
+          "id": 1,
+          "q": "A project's net present value is:",
+          "options": [
+            "Present worth of benefits minus present worth of costs",
+            "Annual revenue divided by fuel use",
+            "Initial cost plus undiscounted revenue",
+            "Salvage value only"
+          ],
+          "answer": "Present worth of benefits minus present worth of costs",
+          "explanation": "NPV discounts all relevant cash flows to a common base date and subtracts the present worth of costs from benefits.",
+          "provenance": "original_authoring"
+        },
+        {
+          "id": 2,
+          "q": "A positive NPV at the specified MARR generally indicates that a project:",
+          "options": [
+            "Meets the return requirement under the modeled assumptions",
+            "Has zero risk",
+            "Has no operating cost",
+            "Must be selected regardless of constraints"
+          ],
+          "answer": "Meets the return requirement under the modeled assumptions",
+          "explanation": "Positive NPV means the project exceeds the minimum attractive rate of return in the stated cash-flow model.",
+          "provenance": "original_authoring"
+        },
+        {
+          "id": 3,
+          "q": "A sensitivity analysis is used to determine:",
+          "options": [
+            "How results change when uncertain input assumptions vary",
+            "The exact future value of every input",
+            "Whether units can be ignored",
+            "The physical dimensions of a turbine"
+          ],
+          "answer": "How results change when uncertain input assumptions vary",
+          "explanation": "Sensitivity analysis tests how outcomes such as NPV respond to changes in fuel price, demand, capital cost or efficiency.",
+          "provenance": "original_authoring"
+        },
+        {
+          "id": 4,
+          "q": "The capacity factor of a power plant is:",
+          "options": [
+            "Actual energy generated divided by energy possible at rated output over the period",
+            "Rated output divided by fuel cost",
+            "Operating hours divided by maintenance hours",
+            "Peak demand divided by average demand"
+          ],
+          "answer": "Actual energy generated divided by energy possible at rated output over the period",
+          "explanation": "Capacity factor compares actual generation with the energy that would be produced continuously at rated capacity.",
+          "provenance": "original_authoring"
+        },
+        {
+          "id": 5,
+          "q": "A levelized cost of electricity calculation generally annualizes:",
+          "options": [
+            "Capital, operation, maintenance and fuel costs over lifetime generation",
+            "Only initial capital cost",
+            "Only labor cost",
+            "Only emissions cost"
+          ],
+          "answer": "Capital, operation, maintenance and fuel costs over lifetime generation",
+          "explanation": "LCOE relates discounted or annualized lifetime costs to lifetime electricity output; the precise convention must be stated.",
+          "provenance": "original_authoring"
+        },
+        {
+          "id": 6,
+          "q": "If fuel price rises while plant efficiency and output remain fixed, variable generation cost generally:",
+          "options": [
+            "Increases",
+            "Decreases",
+            "Remains zero",
+            "Becomes independent of heat rate"
+          ],
+          "answer": "Increases",
+          "explanation": "Fuel cost per unit electricity is proportional to fuel price and heat rate, so higher fuel price raises variable cost.",
+          "provenance": "original_authoring"
+        },
+        {
+          "id": 7,
+          "q": "A contingency allowance in a project estimate is intended to:",
+          "options": [
+            "Cover identified uncertainty and estimating risk within the defined scope",
+            "Replace all engineering design",
+            "Guarantee a profit",
+            "Hide omitted scope"
+          ],
+          "answer": "Cover identified uncertainty and estimating risk within the defined scope",
+          "explanation": "Contingency is a risk allowance for uncertainty in the estimate; it should not be used to conceal known scope omissions.",
+          "provenance": "original_authoring"
+        },
+        {
+          "id": 8,
+          "q": "The simple payback period ignores:",
+          "options": [
+            "Time value of money and cash flows after payback",
+            "Initial investment",
+            "Annual net cash flow",
+            "The number of years to recover cost"
+          ],
+          "answer": "Time value of money and cash flows after payback",
+          "explanation": "Simple payback is an undiscounted recovery-time metric and does not measure later cash flows or the time value of money.",
+          "provenance": "original_authoring"
+        }
+      ]
+    },
+    {
+      "id": "mcq_mele_variable_loads_01",
+      "title": "Power Plant Variable Loads and Performance",
+      "subject": "MELE — Power Plant Engineering",
+      "category": "Variable Loads",
+      "source": {
+        "kind": "original_authoring",
+        "references": [
+          "Power Plant Engineering: standard plant operation and performance principles",
+          "Engineering Economy: standard feasibility and cash-flow methods",
+          "Fluid Mechanics: standard pipe-flow and hydraulic principles",
+          "Power Plant Engineering: standard load and dispatch terminology"
+        ],
+        "notes": "Newly authored assessment items; references ground subject scope and principles, not verbatim exam questions."
+      },
+      "questions": [
+        {
+          "id": 1,
+          "q": "A plant load factor is the ratio of:",
+          "options": [
+            "Average load to peak load over the same period",
+            "Peak load to installed capacity",
+            "Fuel input to heat rejected",
+            "Operating hours to calendar days"
+          ],
+          "answer": "Average load to peak load over the same period",
+          "explanation": "Load factor is average demand divided by maximum demand during the period.",
+          "provenance": "original_authoring"
+        },
+        {
+          "id": 2,
+          "q": "A load-duration curve is formed by arranging load values in:",
+          "options": [
+            "Descending order of magnitude",
+            "Chronological order only",
+            "Ascending order of fuel price",
+            "Order of generator age"
+          ],
+          "answer": "Descending order of magnitude",
+          "explanation": "A load-duration curve sorts demand from highest to lowest and shows the duration for which each load is equalled or exceeded.",
+          "provenance": "original_authoring"
+        },
+        {
+          "id": 3,
+          "q": "If a generator's output is reduced while its fixed losses remain nearly constant, its efficiency often:",
+          "options": [
+            "Decreases at sufficiently low load",
+            "Must increase linearly",
+            "Remains exactly constant",
+            "Becomes 100%"
+          ],
+          "answer": "Decreases at sufficiently low load",
+          "explanation": "Fixed losses become a larger fraction of output at part load, often reducing efficiency; actual behavior depends on the machine.",
+          "provenance": "original_authoring"
+        },
+        {
+          "id": 4,
+          "q": "The heat rate of a power plant is:",
+          "options": [
+            "Fuel energy input per unit electrical energy output",
+            "Electrical output per unit fuel mass only",
+            "Cooling-water flow per unit output",
+            "Stack temperature divided by pressure"
+          ],
+          "answer": "Fuel energy input per unit electrical energy output",
+          "explanation": "Heat rate is the inverse of thermal efficiency on a consistent energy basis, commonly expressed in kJ/kWh.",
+          "provenance": "original_authoring"
+        },
+        {
+          "id": 5,
+          "q": "A spinning reserve is:",
+          "options": [
+            "Synchronized capacity available to increase output promptly",
+            "Energy stored only in the fuel tank",
+            "A unit already disconnected from the grid",
+            "The annual average load"
+          ],
+          "answer": "Synchronized capacity available to increase output promptly",
+          "explanation": "Spinning reserve is online generation headroom that can respond to contingencies or load changes.",
+          "provenance": "original_authoring"
+        },
+        {
+          "id": 6,
+          "q": "For a plant with 40 MW average load and 50 MW peak load, the load factor is:",
+          "options": [
+            "0.80",
+            "1.25",
+            "0.20",
+            "90"
+          ],
+          "answer": "0.80",
+          "explanation": "Load factor=average/peak=40/50=0.80 or 80%.",
+          "provenance": "original_authoring"
+        },
+        {
+          "id": 7,
+          "q": "A two-part electricity tariff commonly includes:",
+          "options": [
+            "Demand and energy charges",
+            "Only a fixed tax",
+            "Only power factor",
+            "Only installed transformer mass"
+          ],
+          "answer": "Demand and energy charges",
+          "explanation": "A two-part tariff typically charges for maximum demand (kW or kVA) and energy consumed (kWh), subject to tariff design.",
+          "provenance": "original_authoring"
+        },
+        {
+          "id": 8,
+          "q": "When dispatching units to meet demand economically, operators generally consider:",
+          "options": [
+            "Incremental operating cost subject to operating and network constraints",
+            "Only the age of each generator",
+            "Only the colour of the generator",
+            "Ignoring ramp limits and minimum stable load"
+          ],
+          "answer": "Incremental operating cost subject to operating and network constraints",
+          "explanation": "Economic dispatch allocates output to minimize total operating cost while respecting unit, reserve and network constraints.",
+          "provenance": "original_authoring"
+        }
+      ]
+    }
+  ]
+}
