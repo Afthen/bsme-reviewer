@@ -26,6 +26,19 @@ function scalar(name: string, symbol: string, aliases: readonly string[] = []) {
   });
 }
 
+function currencyAmount(name: string, symbol: string, aliases: readonly string[] = []) {
+  return Object.freeze({
+    name,
+    symbol,
+    aliases,
+    dimension: DIMENSIONS.CURRENCY,
+    unit: "PHP",
+    engineeringConceptId: "finance.currency-amount",
+    semanticRole: "currency-amount",
+    provenance: OPENSTAX_ALGEBRA
+  });
+}
+
 function algebraModel(input: KnowledgeTopicInput): KnowledgeTopicInput {
   return Object.freeze({
     subject: "Mathematical Foundations",
@@ -133,6 +146,47 @@ export const MESL_ALGEBRA_TOPICS: readonly KnowledgeTopicInput[] = Object.freeze
     constraints: [
       { left: "p", operator: ">=", right: 0, provenance: OPENSTAX_ALGEBRA },
       { left: "p", operator: "<=", right: 100, provenance: OPENSTAX_ALGEBRA }
+    ]
+  }),
+  algebraModel({
+    id: "mesl-algebra-percentage-change",
+    title: "MESL — Percentage Change in Currency Values",
+    varsDb: {
+      b: currencyAmount("Base value", "b", ["initial value", "original price"]),
+      f: currencyAmount("Final value", "f", ["new value", "final price"]),
+      c: currencyAmount("Absolute change", "c", ["difference", "increase", "decrease"]),
+      r: scalar("Relative change", "r", ["fractional change", "relative difference"]),
+      p: scalar("Percentage change", "p", ["percentage increase", "percentage decrease"])
+    },
+    equations: [
+      {
+        id: "absolute-change",
+        name: "Absolute change",
+        baseFormula: "c = f - b",
+        kind: "difference",
+        solverCapable: true,
+        provenance: OPENSTAX_ALGEBRA
+      },
+      {
+        id: "relative-change",
+        name: "Relative change",
+        baseFormula: "r = c / b",
+        kind: "ratio-definition",
+        solverCapable: true,
+        assumptions: ["The base value must be nonzero."],
+        provenance: OPENSTAX_ALGEBRA
+      },
+      {
+        id: "percentage-change",
+        name: "Percentage change",
+        baseFormula: "p / 100 = r",
+        kind: "ratio-definition",
+        solverCapable: true,
+        provenance: OPENSTAX_ALGEBRA
+      }
+    ],
+    constraints: [
+      { variable: "b", nonzero: true, provenance: OPENSTAX_ALGEBRA }
     ]
   }),
   algebraModel({
