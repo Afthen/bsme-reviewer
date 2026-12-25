@@ -831,12 +831,125 @@ export function buildAuthoredAlgebraQuestions(
     })
   });
 
+  const mixtureRelation = knowledge.relations.find(item =>
+    item.modelId === ratioModel.id && item.sourceRelationId === "mixture-proportion"
+  );
+  if (!mixtureRelation) throw new Error("Missing mixture-proportion relation for authored Algebra Q9.");
+  const concentrateVolumeId = ratioQuantityId("C");
+  const waterVolumeId = ratioQuantityId("W");
+  const mixtureSourceProvenance: KnowledgeProvenance = Object.freeze({
+    modelId: ratioModel.id,
+    sourceEntityId: "PR #759 Algebra and Advanced Algebra question bank",
+    sourceField: "src/mcq/mathematics/algebra/set.json#question-9",
+    evidenceKind: "authored",
+    description: "Original supplemental-principles mixture-ratio item. The bank lists OpenStax College Algebra 2e and Algebra and Trigonometry 2e as bank-level references; it supplies no question-level page locator.",
+    citation: "OpenStax College Algebra 2e; OpenStax Algebra and Trigonometry 2e (bank-level references)"
+  });
+  const mixtureProvenance = Object.freeze([ratioModel.provenance, mixtureSourceProvenance]);
+  const mixtureQuestion: AuthoredAssessmentQuestion = Object.freeze({
+    id: "authored:algebra:9",
+    version: 1,
+    kind: "numerical-mcq",
+    difficulty: "foundational",
+    prompt: Object.freeze({
+      stem: "A mixture uses 3 parts concentrate for every 5 parts water. How much water is needed for 12 L of concentrate?",
+      context: Object.freeze([]),
+      instructions: Object.freeze(["Keep the component ratio consistent when scaling the mixture."]),
+      targetQuantityIds: Object.freeze([waterVolumeId])
+    }),
+    premise: Object.freeze({
+      id: "authored:algebra:9:premise",
+      version: 1,
+      facts: Object.freeze([
+        Object.freeze({ id: "mixture-context", role: "context", text: "The concentrate-to-water ratio is 3:5.", provenance: mixtureProvenance }),
+        Object.freeze({ id: "concentrate-parts", role: "given", text: "The mixture has 3 parts concentrate.", quantityId: ratioNumeratorId, value: 3, provenance: mixtureProvenance }),
+        Object.freeze({ id: "water-parts", role: "given", text: "The mixture has 5 parts water.", quantityId: ratioDenominatorId, value: 5, provenance: mixtureProvenance }),
+        Object.freeze({ id: "concentrate-volume", role: "given", text: "The concentrate volume is 12 L.", quantityId: concentrateVolumeId, value: 12, provenance: mixtureProvenance })
+      ]),
+      assumptions: Object.freeze(ratioModel.assumptions.map(item => item.statement)),
+      constraints: ratioConstraints,
+      sourceModelIds: Object.freeze([ratioModel.id]),
+      seed: "authored:algebra:9"
+    }),
+    response: Object.freeze({
+      kind: "single-choice",
+      choices: Object.freeze([
+        Object.freeze({ id: "a", text: "20 L", role: "correct" }),
+        Object.freeze({
+          id: "b", text: "7.2 L", role: "distractor",
+          distractor: Object.freeze({
+            id: "reverse-mixture-ratio", text: "7.2 L",
+            misconceptionId: "mixture-ratio-inversion",
+            diagnostic: "Uses the concentrate-to-water ratio directly instead of the required water-to-concentrate scale.",
+            derivation: "12 × (3/5) = 7.2 L."
+          })
+        }),
+        Object.freeze({
+          id: "c", text: "15 L", role: "distractor",
+          distractor: Object.freeze({
+            id: "parts-count-as-scale", text: "15 L",
+            misconceptionId: "mixture-parts-count-as-volume",
+            diagnostic: "Multiplies the 5 water parts by the 3 concentrate parts instead of first finding the 4 L per part scale.",
+            derivation: "5 × 3 = 15 L."
+          })
+        }),
+        Object.freeze({
+          id: "d", text: "24 L", role: "distractor",
+          distractor: Object.freeze({
+            id: "parts-difference-as-scale", text: "24 L",
+            misconceptionId: "mixture-parts-difference-as-scale",
+            diagnostic: "Uses the difference between the part counts as a multiplier rather than their ratio.",
+            derivation: "12 × (5 − 3) = 24 L."
+          })
+        })
+      ]),
+      correctChoiceId: "a"
+    }),
+    solution: Object.freeze({
+      steps: Object.freeze([Object.freeze({
+        id: "scale-mixture-components",
+        relationId: mixtureRelation.id,
+        targetQuantityId: waterVolumeId,
+        inputQuantityIds: Object.freeze([concentrateVolumeId, ratioNumeratorId, ratioDenominatorId]),
+        explanation: "12 L / W = 3/5, so W = 12 × 5/3 = 20 L.",
+        dependsOn: Object.freeze([])
+      })]),
+      finalQuantityIds: Object.freeze([waterVolumeId]),
+      oracleId: "pr759-algebra-q9-independent-oracle",
+      independentlyValidated: true
+    }),
+    reasoning: Object.freeze({ kind: "relation-chain", relationIds: Object.freeze([mixtureRelation.id]) }),
+    knowledge: Object.freeze({
+      modelId: ratioModel.id,
+      quantityIds: Object.freeze([ratioNumeratorId, ratioDenominatorId, concentrateVolumeId, waterVolumeId]),
+      relationIds: Object.freeze([mixtureRelation.id]),
+      constraintIds: Object.freeze(ratioConstraints.map(item => item.id)),
+      conceptIds: Object.freeze([]),
+      provenance: mixtureProvenance
+    }),
+    explanation: "The scale factor is 12/3 = 4 L per part. Water requires 5 parts, so 5 × 4 = 20 L.",
+    origin: Object.freeze({
+      kind: "authored",
+      sourceId: "pr759-algebra-bank",
+      collectionId: COLLECTION_ID,
+      collectionTitle: "Algebra and Advanced Algebra",
+      subject: ratioModel.subject ?? "Mathematics",
+      sectionId: "ratios-proportions-and-percentages",
+      sectionTitle: "Ratios, proportions, and percentages",
+      sourceQuestionId: "9",
+      sourcePage: Object.freeze([]),
+      provenance: mixtureProvenance,
+      validationStatus: "verified"
+    })
+  });
+
   return Object.freeze([
     compileAuthoredAssessmentQuestion(question),
     compileAuthoredAssessmentQuestion(linearQuestion),
     compileAuthoredAssessmentQuestion(quadraticQuestion),
     compileAuthoredAssessmentQuestion(percentageQuestion),
     compileAuthoredAssessmentQuestion(discountQuestion),
-    compileAuthoredAssessmentQuestion(ratioQuestion)
+    compileAuthoredAssessmentQuestion(ratioQuestion),
+    compileAuthoredAssessmentQuestion(mixtureQuestion)
   ]);
 }
