@@ -7,6 +7,23 @@
 **Canonical implementation branch:** `feat/875-unified-question-architecture`  
 **Status:** Historical audit findings preserved for continuity. Refresh all live GitHub state before acting.
 
+## 1.1 Fresh canonical-ledger checkpoint (2026-12-25)
+
+The canonical #875 ledger was re-read after this report was first written. It contains newer, more precise state than the earlier audit snapshot; this subsection takes precedence wherever the two differ.
+
+- Issue #875 is open. PR #879 is open and draft. It remains the sole architecture implementation PR.
+- The ledger records feature-branch head `d317196a41922f71cd069864da00787cd5063946` and main head `931df9c813644b1d6b55cabfa631dcb7bdfbbf3b` at that checkpoint. Refresh both before acting.
+- Governance PR [#885](https://github.com/Afthen/bsme-reviewer/pull/885) is merged at main commit `931df9c`. It enables the trusted main workflow's owner-authored issue-comment path and registers the focused registry/TypeScript profiles.
+- Bounded promotion-limit PR [#887](https://github.com/Afthen/bsme-reviewer/pull/887) is also merged. The trusted source-path limit is now 200, with regression coverage for a 153-path batch and rejection above the bound. It is a narrow CI prerequisite, not a second architecture implementation PR.
+- The canonical ledger describes a 153-file strict-TypeScript migration in PR #879. An initial output promotion at `d317196` compiled all four emitting projects and regenerated both registries, but only promoted the pre-existing allowlist. Newly introduced derived output `src/ui/sidebar_view.js` was omitted, causing exact-head output parity and learner-navigation failures. Do not treat that promotion as completion.
+- A subsequent 153-path request was rejected before compilation because `src/core/spatial_component_view.ts` was not in an emitting TypeScript project. That source was added to `tsconfig.study.json` in commit `0df9947`; no generated output was committed by that failed attempt.
+- The ledger's pending request still names expected source head `0df994786f39e782e09f7c2615a99d82e2ae1b96`, while the ledger records the later generated-output promotion commit `d317196...` as branch head. Therefore the pending request must not be replayed unchanged. Refresh the live branch and issue ledger, then create a new request identity for the current exact source head and complete bounded source set.
+- The current ledger explicitly says the trusted validator rejected an optional `requestNonce`; the intended request identity is deterministic from target branch, expected head, profile and source paths. Do not add unsupported request fields.
+- The current ledger's next actions are to promote all TypeScript-derived JavaScript and both registries from the exact current head, inspect the promotion commit and exact-head CI, then complete learner journeys, independent engineering oracles and MCQ restore proof. PR #879 remains draft.
+
+This checkpoint corrects older audit wording that implied the workflow prerequisite and promotion-limit work were still pending. It does not prove the final 153-file promotion, exact-head acceptance, merge or deployment.
+
+
 > This document is a durable audit record, not a competing roadmap or status dashboard. Issue #875 owns task scope, dependencies, acceptance and checkpoints; PR #879 owns implementation review and exact-head verification; the repository's governing docs remain authoritative for product and agent contracts.
 
 ## 1. Executive assessment
@@ -66,9 +83,7 @@ The audit's broader structural inventory also found substantial JavaScript outsi
 
 ### 4.2 Generated-output workflow: branch fix exists; default-branch runtime remains a gate
 
-The earlier audit of the trusted default-branch workflow found a serious request-replay and stale-work risk: persistent comment markers could retrigger work on comment edits, request identity/consumption was not enforced, and stale SHA rejection happened too late.
-
-The feature branch's current `.github/workflows/sync-generated-outputs.yml` contains a materially stronger design:
+The earlier audit of the trusted default-branch workflow found a serious request-replay and stale-work risk. Since then, governance PR #885 has merged to main and the current feature-branch `.github/workflows/sync-generated-outputs.yml` contains a materially stronger request lifecycle design:
 
 - A request ID is parsed by the trusted validator.
 - A durable receipt block is stored in the canonical issue ledger.
@@ -78,7 +93,7 @@ The feature branch's current `.github/workflows/sync-generated-outputs.yml` cont
 - Generated writes are constrained to the authorized write set.
 - Exact-head CI is resolved and checked before the request is treated as complete.
 
-This is important progress, but it is **not proof that the live default-branch workflow has adopted or successfully executed this implementation**. The issue-comment workflow runs from the default branch. Static branch tests cannot substitute for runtime verification after integration. Preserve the distinction between branch implementation, trusted-main behavior and deployed behavior.
+PR #885 has updated the trusted default-branch workflow path and focused profiles, and PR #887 has raised the bounded source-path limit to 200. The feature branch's receipt-based request lifecycle still needs exact reconciliation with the trusted main implementation and runtime verification on the actual default-branch workflow. The issue-comment workflow executes from the default branch; static branch tests cannot substitute for that runtime evidence. Preserve the distinction between branch implementation, trusted-main behavior and deployed behavior.
 
 ### 4.3 Emitting TypeScript project inclusion and output promotion
 
