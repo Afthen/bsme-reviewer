@@ -76,6 +76,27 @@ test("MESL algebra enters canonical knowledge as scoped, sourced relations", () 
     distributiveRelation.quantityIds.map(id => theory.quantities.find(quantity => quantity.id === id)?.localKey).sort(),
     ["a", "b", "c"]
   );
+  const scientificNotationModel = theory.models.find(model =>
+    model.topicId === "mesl-algebra-scientific-notation"
+  );
+  assert.ok(scientificNotationModel);
+  assert.deepEqual(
+    theory.relations.filter(relation => relation.modelId === scientificNotationModel.id)
+      .map(relation => relation.sourceRelationId),
+    [
+      "set-negative-exponent",
+      "evaluate-power-of-ten",
+      "normalize-scientific-coefficient",
+      "multiply-scientific-coefficients",
+      "add-scientific-exponents",
+      "evaluate-product-power-of-ten",
+      "combine-scientific-product"
+    ]
+  );
+  const independentlyEvaluatedQ17 = 5.6 * 10 ** -4;
+  const independentlyEvaluatedQ19 = (3 * 10 ** 4) * (2 * 10 ** 3);
+  assert.equal(independentlyEvaluatedQ17, 0.00056);
+  assert.equal(independentlyEvaluatedQ19, 6 * 10 ** 7);
   const orderOfOperationsModel = theory.models.find(model =>
     model.topicId === "mesl-algebra-order-of-operations"
   );

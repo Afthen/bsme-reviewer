@@ -75,7 +75,7 @@ test("PR #759 Algebra source corpus and independent answer oracles remain preser
 test("the canonical Algebra Q81 retains its source oracle and supplemental curriculum scope", () => {
   const knowledge = createEngineeringKnowledgeTheory(MESL_ALGEBRA_TOPICS);
   const authoredQuestions = buildAuthoredAlgebraQuestions(knowledge);
-  assert.equal(authoredQuestions.length, 10);
+  assert.equal(authoredQuestions.length, 12);
   const question = authoredQuestions.find(item => item.origin.sourceQuestionId === "81");
   const linear = authoredQuestions.find(item => item.origin.sourceQuestionId === "57");
   const quadratic = authoredQuestions.find(item => item.origin.sourceQuestionId === "73");
@@ -84,6 +84,8 @@ test("the canonical Algebra Q81 retains its source oracle and supplemental curri
   const ratio = authoredQuestions.find(item => item.origin.sourceQuestionId === "8");
   const orderOperationsOne = authoredQuestions.find(item => item.origin.sourceQuestionId === "1");
   const orderOperationsTwo = authoredQuestions.find(item => item.origin.sourceQuestionId === "2");
+  const scientificNotation17 = authoredQuestions.find(item => item.origin.sourceQuestionId === "17");
+  const scientificNotation19 = authoredQuestions.find(item => item.origin.sourceQuestionId === "19");
   const distributive = authoredQuestions.find(item => item.origin.sourceQuestionId === "3");
   const mixture = authoredQuestions.find(item => item.origin.sourceQuestionId === "9");
   assert.ok(question);
@@ -95,6 +97,12 @@ test("the canonical Algebra Q81 retains its source oracle and supplemental curri
   assert.ok(mixture);
   assert.ok(orderOperationsOne);
   assert.ok(orderOperationsTwo);
+  assert.ok(scientificNotation17);
+  assert.ok(scientificNotation19);
+  assert.equal(scientificNotation17.solution.oracleId, "pr759-algebra-q17-independent-oracle");
+  assert.equal(scientificNotation19.solution.oracleId, "pr759-algebra-q19-independent-oracle");
+  assert.equal(scientificNotation17.solution.independentlyValidated, true);
+  assert.equal(scientificNotation19.solution.independentlyValidated, true);
   assert.ok(distributive);
   assert.equal(distributive.kind, "conceptual-mcq");
   assert.equal(distributive.origin.validationStatus, "candidate");
@@ -138,6 +146,14 @@ test("the canonical Algebra Q81 retains its source oracle and supplemental curri
   assert.equal(ratioCrosswalk.classification, "supplemental-foundation-bank");
   assert.deepEqual(ratioCrosswalk.prcGroupIds, []);
   assert.equal(MCQ_MANIFEST.find(entry => entry.id === ratioCrosswalk.contentId)?.count, 3);
+
+  const scientificCrosswalk = catalog.contentCrosswalk.multipleChoiceBanks.find(entry =>
+    entry.contentId === "authored_algebra_scientific_notation");
+  assert.ok(scientificCrosswalk);
+  assert.equal(scientificCrosswalk.primaryCourseId, "advanced-mathematics-me");
+  assert.equal(scientificCrosswalk.classification, "supplemental-foundation-bank");
+  assert.deepEqual(scientificCrosswalk.prcGroupIds, []);
+  assert.equal(MCQ_MANIFEST.find(entry => entry.id === scientificCrosswalk.contentId)?.count, 2);
 
   const percentageCrosswalk = catalog.contentCrosswalk.multipleChoiceBanks.find(entry =>
     entry.contentId === "authored_algebra_ratios_proportions_and_percentages");

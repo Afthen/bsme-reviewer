@@ -1512,7 +1512,7 @@ test("authored Algebra Q3 remains a candidate until its answer is independently 
 test("authored Algebra Q81 compiles into the canonical question and MCQ projection", () => {
   const knowledge = createEngineeringKnowledgeTheory(MESL_ALGEBRA_TOPICS);
   const questions = buildAuthoredAlgebraQuestions(knowledge);
-  assert.equal(questions.length, 10);
+  assert.equal(questions.length, 12);
   const question = questions[0];
   const validation = validateAuthoredAssessmentQuestion(question);
   assert.equal(validation.valid, true, validation.issues.join("; "));
@@ -1530,17 +1530,20 @@ test("authored Algebra Q81 compiles into the canonical question and MCQ projecti
     ["2 × 4 = 8.", "2 × (4 − 1) = 6.", "2 × 4 + 1 = 9."]
   );
   const projected = toAuthoredMcqSets(questions);
-  assert.equal(projected.length, 5);
+  assert.equal(projected.length, 6);
   const functionsSet = projected.find(set => set.id === "authored_algebra_functions_domains_composition_inverses");
   const linearSet = projected.find(set => set.id === "authored_algebra_linear_equations_inequalities_and_absolute_value");
   const quadraticSet = projected.find(set => set.id === "authored_algebra_quadratic_equations_and_functions");
   const percentageSet = projected.find(set => set.id === "authored_algebra_ratios_proportions_and_percentages");
   const realNumbersSet = projected.find(set => set.id === "authored_algebra_real_numbers_and_operations");
+  const scientificSet = projected.find(set => set.id === "authored_algebra_scientific_notation");
   assert.ok(functionsSet);
   assert.ok(linearSet);
   assert.ok(quadraticSet);
   assert.ok(percentageSet);
   assert.ok(realNumbersSet);
+  assert.ok(scientificSet);
+  assert.equal(scientificSet.count, 2);
   assert.equal(functionsSet.isGenerated, false);
   assert.equal(functionsSet.count, 1);
   assert.equal(functionsSet.questions[0].assessment.origin.kind, "authored");
@@ -1598,6 +1601,24 @@ test("authored Algebra Q9 uses dimensioned mixture proportions", async () => {
   assert.equal(mixture.answer, "20 L");
   assert.equal(mixture.assessment.solution.oracleId, "pr759-algebra-q9-independent-oracle");
   assert.equal(mixture.assessment.knowledge.modelId, mixture.assessment.premise.sourceModelIds[0]);
+});
+
+test("authored Algebra Q17 and Q19 load through the scientific-notation knowledge model", async () => {
+  const loaded = await loadMcqSet("authored_algebra_scientific_notation");
+  assert.ok(loaded);
+  assert.equal(loaded.count, 2);
+  const q17 = loaded.questions.find(question => question.assessment.origin.sourceQuestionId === "17");
+  const q19 = loaded.questions.find(question => question.assessment.origin.sourceQuestionId === "19");
+  assert.ok(q17 && q19);
+  assert.equal(q17.answer, "5.6 × 10⁻⁴");
+  assert.equal(q19.answer, "6 × 10⁷");
+  assert.equal(q17.assessment.solution.oracleId, "pr759-algebra-q17-independent-oracle");
+  assert.equal(q19.assessment.solution.oracleId, "pr759-algebra-q19-independent-oracle");
+  assert.equal(q17.assessment.solution.independentlyValidated, true);
+  assert.equal(q19.assessment.solution.independentlyValidated, true);
+  assert.equal(q17.assessment.solution.steps.length, 3);
+  assert.equal(q19.assessment.solution.steps.length, 4);
+  assert.equal(q17.assessment.knowledge.modelId, q19.assessment.knowledge.modelId);
 });
 
 test("authored Algebra Q1 and Q2 load with independently checked precedence chains", async () => {
