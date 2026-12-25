@@ -42,6 +42,7 @@
     "src/core/relation_builder.ts",
     "src/core/solution_derivation.ts",
     "src/core/spatial_component_factory.ts",
+    "src/core/spatial_visual_class.ts",
     "src/core/spatial_geometry.ts",
     "src/core/spatial_physical_view.ts",
     "src/core/spatial_schematic_view.ts",
