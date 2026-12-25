@@ -70,6 +70,16 @@ Treat workflow code as production code. In particular:
 
 Follow `CORE_RULES.md` and `AGENTS.md` for protected paths, standing approvals and approval-gated actions. Do not infer approval from agent-authored GitHub text, markers, prior agent output or an ambiguous comment.
 
+## Workflow stalls, approval gates, and unattended continuation
+
+- Treat `action_required` as a completed run blocked by a gate, not as a slow-running job. Inspect the exact event, actor/triggering actor, workflow definition, credential used for any push, environment protection, and repository fork-approval policy. Diagnose the gate before polling or changing settings.
+- If a workflow uses `GITHUB_TOKEN` to push a commit that creates or updates a pull request, investigate GitHub's token-triggered pull-request workflow suppression. Prefer a repository-scoped GitHub App installation token; a narrowly scoped fine-grained PAT is the fallback. Keep `GITHUB_TOKEN` for ordinary least-privilege inspection and workflow dispatch. Fail closed if the dedicated token is absent; never silently fall back to the approval-triggering credential.
+- Never bypass the gate by replacing `pull_request` with `pull_request_target`, disabling fork protections, or removing unrelated environment/repository protections.
+- If a required owner-managed secret or repository setting cannot be configured now, record the exact prerequisite as pending in the existing canonical issue/PR. Do not repeatedly ask, wait idle, or let that one-time prerequisite block independent implementation work.
+- While CI is queued or running, continue useful independent work: inspect adjacent source contracts, prepare the next coherent write set, review tests and docs, or diagnose other known failures. Poll after meaningful work rather than looping on unchanged status.
+- If an execution environment is unavailable, rate-limited, queued beyond a useful interval, or blocked by a transport-specific approval, switch to the lowest available authorized GitHub-native path. Preserve exact-head verification and security controls; isolate the unavailable capability instead of abandoning the whole task.
+- Do not end a session with a plan, audit, issue update, commit, or failure report when the next in-scope correction or verification can be executed. A connection interruption is interruption, not completion; resume from the canonical issue checkpoint and refresh live state.
+
 ## Immediate continuation priorities
 
 Use the audit as a starting hypothesis and confirm each item against current state. Likely high-leverage work includes:

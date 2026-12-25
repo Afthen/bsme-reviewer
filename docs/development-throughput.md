@@ -224,3 +224,23 @@ The user identified that CI should not repeatedly run the expensive full suite b
 - **Manual diagnostics:** targeted test selection remains available through workflow dispatch. Expensive workflows can also be manually dispatched when investigating a specific change before merge.
 
 This keeps pre-merge feedback small while preserving authoritative post-merge acceptance. A failing mainline check is a real integration defect: fix it in a coherent batch and rerun the affected check; do not turn post-merge CI into a reason to ignore failures. Deployment remains gated by successful exact-SHA BSME Reviewer Tests on main, then verifies the publicly served release manifest against that SHA.
+
+## Approval-gate diagnosis and unattended continuation (2026-12-25)
+
+The generated-output promotion investigation for PR #879 identified a workflow gate that had previously looked like a long wait:
+
+- Six pull-request runs for a generated-output commit completed with `action_required`; they were not still executing or queued for a runner.
+- The workflow had pushed the generated commit with `secrets.GITHUB_TOKEN`. GitHub suppresses the resulting pull-request workflow event for commits made with that token. The first-time-contributor approval setting and environment-reviewer configuration were not the root cause.
+- The durable correction is tracked in [PR #889](https://github.com/Afthen/bsme-reviewer/pull/889) and [issue #888](https://github.com/Afthen/bsme-reviewer/issues/888): use a repository-scoped `BSME_AUTOMATION_TOKEN` for generated-output branch pushes, fail closed if it is missing, and retain `GITHUB_TOKEN` for ordinary least-privilege operations.
+- The one-time repository secret configuration is pending because the owner is unavailable. This does not block independent work on #875; do not merge the fail-closed workflow change until the secret is configured.
+
+Operational lessons for future sessions:
+
+1. Inspect the run conclusion and triggering identity before deciding that a workflow is slow. `action_required` is a terminal gate, not a job that will eventually finish by waiting.
+2. Diagnose token-triggered events, fork approval policy, environment reviewers, and repository settings separately. Change only the actual cause.
+3. Never use `pull_request_target` or weaken fork protections as an approval bypass.
+4. When an owner-only prerequisite is unavailable, record it once as pending in the canonical issue and continue independent implementation, review, tests, documentation, and exact-head diagnosis.
+5. While a workflow is genuinely queued or running, make useful progress on independent work and poll again after that progress. Do not spend a session repeatedly checking an unchanged status.
+6. Keep the one-issue/one-PR invariant, update the existing canonical checkpoint in place, and distinguish passed, failed, skipped, cancelled, stale, and action-required checks precisely.
+
+This supplements the measured throughput findings above; it does not replace exact-SHA verification, least privilege, or any required security gate.

@@ -92,7 +92,9 @@ Do not treat dispatch acceptance as execution success. Verify the artifact manif
 
 ## Level 0 fallback
 
-If Actions is unavailable, queued beyond a useful time, or rate-limited, switch to Level 0: read-only GitHub and Firecrawl inspection. Continue issue/PR/branch reconciliation, source analysis, test-gap discovery, CI diagnosis, architecture review, and patch design. Do not bypass the read-only fallback by claiming unperformed writes or tests. Resume Level 1 when it is available and materially advances the task.
+If Actions is unavailable, queued beyond a useful time, rate-limited, or blocked by a transport-specific approval, switch to Level 0 GitHub-native execution. **Level 0 is write-capable for ordinary repository work; it is not defined as read-only.** Use the connected GitHub REST and Git Data APIs to inspect state, create short-lived feature branches, create blobs/trees/commits, advance feature refs with expected-head checks, and update the owning issue/PR. Keep all changes on the authorized feature branch and use the ordinary PR path.
+
+Level 0 does not provide a local shell, package manager, browser, arbitrary remote command execution, secret management, or permission to bypass protected changes. Do not claim tests or generated outputs were executed when they were not. If one capability is unavailable (for example, a repository secret cannot be configured through the connector), record that precise prerequisite as pending and continue every independent executable task. Never bypass fork protections, environment approvals, or protected-change rules. Resume Level 1 when it is available and materially advances the next operation.
 
 ## Operational evidence
 
