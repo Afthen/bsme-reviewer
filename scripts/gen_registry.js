@@ -375,7 +375,13 @@ const authoredMcqEntries = [{
   title: "Algebra and Advanced Algebra — Functions, Domains, Composition, and Inverses",
   subject: "Mathematical Foundations",
   category: "Functions, Domains, Composition, and Inverses",
-  count: 2
+  count: 1
+}, {
+  id: "authored_algebra_quadratic_equations_and_functions",
+  title: "Algebra and Advanced Algebra — Quadratic Equations and Functions",
+  subject: "Mathematical Foundations",
+  category: "Quadratic Equations and Functions",
+  count: 1
 }];
 for (const entry of authoredMcqEntries) {
   if (seenMcqIds.has(entry.id)) throw new Error(`Duplicate authored MCQ set id "${entry.id}".`);

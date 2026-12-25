@@ -1515,21 +1515,29 @@ test("authored Algebra Q81 compiles into the canonical question and MCQ projecti
     ["2 × 4 = 8.", "2 × (4 − 1) = 6.", "2 × 4 + 1 = 9."]
   );
   const projected = toAuthoredMcqSets(questions);
-  assert.equal(projected.length, 1);
-  assert.equal(projected[0].id, "authored_algebra_functions_domains_composition_inverses");
-  assert.equal(projected[0].isGenerated, false);
-  assert.equal(projected[0].questions[0].assessment.origin.kind, "authored");
-  assert.equal(projected[0].questions[0].answer, "7");
+  assert.equal(projected.length, 2);
+  const functionsSet = projected.find(set => set.id === "authored_algebra_functions_domains_composition_inverses");
+  const quadraticSet = projected.find(set => set.id === "authored_algebra_quadratic_equations_and_functions");
+  assert.ok(functionsSet);
+  assert.ok(quadraticSet);
+  assert.equal(functionsSet.isGenerated, false);
+  assert.equal(functionsSet.count, 1);
+  assert.equal(functionsSet.questions[0].assessment.origin.kind, "authored");
+  assert.equal(functionsSet.questions[0].answer, "7");
+  assert.equal(quadraticSet.count, 1);
+  assert.equal(quadraticSet.questions[0].assessment.origin.sourceQuestionId, "73");
+  assert.equal(quadraticSet.questions[0].assessment.kind, "multi-step-mcq");
 });
 
 
-test("authored Algebra questions are registered and load through the existing MCQ manifest", async () => {
-  const setId = "authored_algebra_functions_domains_composition_inverses";
+test("authored Algebra Q73 loads as its own canonical quadratic multi-step MCQ set", async () => {
+  const setId = "authored_algebra_quadratic_equations_and_functions";
   assert.equal(hasMcqSet(setId), true);
   const manifestEntry = MCQ_MANIFEST.find(entry => entry.id === setId);
-  assert.equal(manifestEntry?.count, 2);
+  assert.equal(manifestEntry?.count, 1);
   const canonicalKnowledge = createEngineeringKnowledgeTheory(MESL_ALGEBRA_TOPICS);
-  const canonicalSet = toAuthoredMcqSets(buildAuthoredAlgebraQuestions(canonicalKnowledge))[0];
+  const canonicalSet = toAuthoredMcqSets(buildAuthoredAlgebraQuestions(canonicalKnowledge))
+    .find(set => set.id === setId);
   assert.ok(canonicalSet);
   assert.equal(manifestEntry?.title, canonicalSet.title);
   assert.equal(manifestEntry?.subject, canonicalSet.subject);
@@ -1537,7 +1545,28 @@ test("authored Algebra questions are registered and load through the existing MC
   assert.equal(manifestEntry?.count, canonicalSet.count);
   const loaded = await loadMcqSet(setId);
   assert.ok(loaded);
-  assert.equal(loaded.count, 2);
+  assert.equal(loaded.count, 1);
+  assert.equal(loaded.questions[0].assessment.kind, "multi-step-mcq");
+  assert.equal(loaded.questions[0].answer, "x = 2 or x = 3");
+  assert.equal(loaded.questions[0].assessment.origin.sourceQuestionId, "73");
+});
+
+test("authored Algebra questions are registered and load through the existing MCQ manifest", async () => {
+  const setId = "authored_algebra_functions_domains_composition_inverses";
+  assert.equal(hasMcqSet(setId), true);
+  const manifestEntry = MCQ_MANIFEST.find(entry => entry.id === setId);
+  assert.equal(manifestEntry?.count, 1);
+  const canonicalKnowledge = createEngineeringKnowledgeTheory(MESL_ALGEBRA_TOPICS);
+  const canonicalSets = toAuthoredMcqSets(buildAuthoredAlgebraQuestions(canonicalKnowledge));
+  const canonicalSet = canonicalSets.find(set => set.id === setId);
+  assert.ok(canonicalSet);
+  assert.equal(manifestEntry?.title, canonicalSet.title);
+  assert.equal(manifestEntry?.subject, canonicalSet.subject);
+  assert.equal(manifestEntry?.category, canonicalSet.category);
+  assert.equal(manifestEntry?.count, canonicalSet.count);
+  const loaded = await loadMcqSet(setId);
+  assert.ok(loaded);
+  assert.equal(loaded.count, 1);
   assert.equal(loaded.questions[0].answer, "7");
   assert.equal(loaded.questions[0].assessment.origin.kind, "authored");
   assert.equal(loaded.questions[0].assessment.origin.sourceQuestionId, "81");

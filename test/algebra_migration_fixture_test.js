@@ -98,6 +98,14 @@ test("the canonical Algebra Q81 retains its source oracle and supplemental curri
   assert.deepEqual(crosswalk.prcGroupIds, [],
     "supplemental Algebra foundations must not be represented as direct PRC examination coverage");
 
+  const quadraticCrosswalk = catalog.contentCrosswalk.multipleChoiceBanks.find(entry =>
+    entry.contentId === "authored_algebra_quadratic_equations_and_functions");
+  assert.ok(quadraticCrosswalk);
+  assert.equal(quadraticCrosswalk.primaryCourseId, "advanced-mathematics-me");
+  assert.equal(quadraticCrosswalk.classification, "supplemental-foundation-bank");
+  assert.deepEqual(quadraticCrosswalk.prcGroupIds, []);
+  assert.equal(MCQ_MANIFEST.find(entry => entry.id === quadraticCrosswalk.contentId)?.count, 1);
+
   assert.equal(quadratic.kind, "multi-step-mcq");
   assert.equal(quadratic.solution.oracleId, "pr759-algebra-q73-independent-oracle");
   assert.equal(quadratic.solution.independentlyValidated, true);

@@ -4,7 +4,8 @@
  */
 
 export const MCQ_MANIFEST = Object.freeze([
-  Object.freeze({"id":"authored_algebra_functions_domains_composition_inverses","title":"Algebra and Advanced Algebra — Functions, Domains, Composition, and Inverses","subject":"Mathematical Foundations","category":"Functions, Domains, Composition, and Inverses","count":2}),
+  Object.freeze({"id":"authored_algebra_functions_domains_composition_inverses","title":"Algebra and Advanced Algebra — Functions, Domains, Composition, and Inverses","subject":"Mathematical Foundations","category":"Functions, Domains, Composition, and Inverses","count":1}),
+  Object.freeze({"id":"authored_algebra_quadratic_equations_and_functions","title":"Algebra and Advanced Algebra — Quadratic Equations and Functions","subject":"Mathematical Foundations","category":"Quadratic Equations and Functions","count":1}),
   Object.freeze({"id":"mcq_control_engineering_block_diagrams_01","title":"Block Diagrams in Control Systems","subject":"Control Engineering","category":"Block Diagrams & Transfer Functions","count":50}),
   Object.freeze({"id":"mcq_control_engineering_foundations_01","title":"Introduction to Control Engineering","subject":"Control Engineering","category":"Foundations & Process Control","count":174}),
   Object.freeze({"id":"mcq_control_engineering_plc_01","title":"Programmable Logic Controllers","subject":"Control Engineering","category":"Programmable Logic Controllers","count":96}),
@@ -143,6 +144,21 @@ const AUTHORED_LOADERS = Object.freeze({
     ]);
     const knowledge = createEngineeringKnowledgeTheory(MESL_ALGEBRA_TOPICS);
     return toAuthoredMcqSets(buildAuthoredAlgebraQuestions(knowledge)).find(set => set.id === "authored_algebra_functions_domains_composition_inverses") ?? null;
+  },
+  "authored_algebra_quadratic_equations_and_functions": async () => {
+    const [
+      { buildAuthoredAlgebraQuestions },
+      { toAuthoredMcqSets },
+      { createEngineeringKnowledgeTheory },
+      { MESL_ALGEBRA_TOPICS }
+    ] = await Promise.all([
+      import("../core/assessment_authored_algebra.js"),
+      import("./assessment_adapter.js"),
+      import("../core/engineering_theory.js"),
+      import("../curriculum/mesl/algebra.js")
+    ]);
+    const knowledge = createEngineeringKnowledgeTheory(MESL_ALGEBRA_TOPICS);
+    return toAuthoredMcqSets(buildAuthoredAlgebraQuestions(knowledge)).find(set => set.id === "authored_algebra_quadratic_equations_and_functions") ?? null;
   }
 });
 const CACHE = new Map();
