@@ -13,7 +13,11 @@ const TOPIC_IDS = [
   "hvac_bypass_air",
   "powerplant_design_diesel_cycle",
   "powerplant_design_diesel_engine",
-  "powerplant_design_diesel_heat_balance"
+  "powerplant_design_diesel_heat_balance",
+  "engineering_economics_cash_flow_equivalence",
+  "mathematics_measurement_uncertainty",
+  "manufacturing_machining_parameters",
+  "powerplant_design_piping_hydraulics"
 ];
 
 test("SI-first topic generators project the same ground truth into SI and US", async () => {

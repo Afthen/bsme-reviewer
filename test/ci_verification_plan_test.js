@@ -160,3 +160,21 @@ test("whole-repository migration inventory runs for root, tooling, and test-supp
     assert.ok(selected.includes("test/typescript_migration_inventory_test.js"), changedPath);
   }
 });
+
+
+test("re-intaken engineering topics route to independent numerical oracles from TS and generated JS paths", () => {
+  const cases = [
+    ["src/topics/engineering_economics/project_analysis/cash_flow_equivalence/index.ts", "src/topics/engineering_economics/project_analysis/cash_flow_equivalence/index.js", "test/engineering_economics_problem_test.js"],
+    ["src/topics/mathematics/engineering_data_analysis/measurement_uncertainty/index.ts", "src/topics/mathematics/engineering_data_analysis/measurement_uncertainty/index.js", "test/measurement_uncertainty_problem_test.js"],
+    ["src/topics/manufacturing/machining/machining_parameters/index.ts", "src/topics/manufacturing/machining/machining_parameters/index.js", "test/machining_problem_test.js"],
+    ["src/topics/powerplant_design/piping/piping_hydraulics/index.ts", "src/topics/powerplant_design/piping/piping_hydraulics/index.js", "test/powerplant_piping_problem_test.js"]
+  ];
+  for (const [source, generated, oracle] of cases) {
+    const fromTs = selectTestsForChangedPaths([source]);
+    const fromJs = selectTestsForChangedPaths([generated]);
+    assert.deepEqual(fromTs, fromJs);
+    assert.ok(fromTs.includes(oracle), oracle);
+    assert.ok(fromTs.includes("test/topic_system_contract_test.js"));
+    assert.ok(fromTs.includes("test/physical_constraints_test.js"));
+  }
+});

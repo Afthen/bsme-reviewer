@@ -914,3 +914,13 @@ test("compound unit formatting preserves fractional exponents in typed derived u
   assert.ok(unitToTex(usUnit).includes("^{0.5}"),
     "US Buckingham coefficient units must render the square-root exponent");
 });
+
+
+test("Philippine peso is a distinct currency dimension with no implied foreign-exchange conversion", () => {
+  assert.ok(isRegisteredUnitChoice("PHP"));
+  const php = getUnitAtomBag("PHP");
+  assert.equal(php.isUnknown, false);
+  assert.deepEqual(php.dimMap, { Cur: 1 });
+  assert.equal(convertUnitValue(1250, "PHP", "PHP"), 1250);
+  assert.throws(() => convertUnitValue(1, "PHP", "USD"), /unit|dimension|unknown/i);
+});
