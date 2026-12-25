@@ -118,3 +118,50 @@ These are repeatable lab baselines, not physical-device guarantees. Use the same
 At the current PR #879 checkpoint recorded by `scripts/typescript-migration-baseline.json`, `src/` contains 361 TypeScript files: 298 runtime implementations and 63 declaration files. Its 508 JavaScript files comprise 298 paired compiler outputs, 158 unpaired first-party application sources, 50 vendored files, and 2 generated registry manifests. Outside `src/`, the repository contains 252 JavaScript-like sources: root `app.js` (1008 lines), 2 `.github/scripts/` files, 83 `scripts/` files, 162 `test/` files, and 4 `tests/` files. The repository-wide inventory therefore contains 760 JavaScript-like and 418 TypeScript-like files, with 410 unpaired first-party JavaScript sources in total. The 55 test-support TypeScript files and 2 shared type files are tracked separately from runtime implementations. Numerical quadrature, theme contrast, mastery events, math typesetting, the mastery palette, the curriculum explorer, the unified assessment modules, the study-session elapsed-time formatter, validated learner-selection storage, study problem-session storage-key lifecycle, and migrated MESL topic knowledge including Engineering Economics are authored in strict TypeScript with deterministic generated siblings. This is not repository-wide completion; root orchestration, first-party scripts, and substantial test support remain outside the strict TypeScript graph. Update this paragraph and the inventory manifest together whenever a migration batch changes the counts.
 
 The quadrature module's type contract now constrains the supported method set, rule descriptors, coefficient output, and integration/formula APIs. Its existing exactness and admissibility tests remain the behavioral oracle. The TypeScript build emits to the existing native ES-module path; no browser runtime compiler is introduced.
+
+## Next runtime slice: root application composition and problem presenter
+
+This is the next complete runtime migration batch. It is prepared in the task registry and compiler configuration, but the two TypeScript source files have **not** been authored yet.
+
+### Stable runtime contract
+
+- Preserve the public browser entrypoint `/app.js`; do not move it under `src/` or introduce a bundler.
+- Preserve the named export `dispatchStudyCommand(command, payload)`. Browser learner journeys and Node integration checks use this stable entrypoint and export.
+- Keep generated browser JavaScript compiler-produced and committed. Root `app.ts` is the one explicit root-source exception and emits only `app.js`.
+
+### Source dependency boundary
+
+- Root `app.js` is 1,008 lines with 41 local imports. 38 imports resolve to strict TypeScript siblings; the two generated topic/MCQ manifests already have declaration files.
+- The only direct unpaired runtime dependency imported by `app.js` is `src/ui/problem_view.js` (1,150 lines). All 17 local modules imported by that presenter already have TypeScript siblings.
+- The emitting `tsconfig.study.json` and strict `tsconfig.json` now explicitly include `app.ts` and `src/ui/problem_view.ts`. Their generated outputs are allowlisted as `app.js` and `src/ui/problem_view.js`. No other root TypeScript implementation is permitted.
+
+### Existing behavior and consumers to preserve
+
+The presenter exports `renderProblemView`, `isAnswerCorrect`, `classifyAnswer`, `classifyVariableAnswer`, `closeAutomaticSolutionSteps`, and the `parseAnswerInput` re-export. Preserve these names and semantics.
+
+Direct regression consumers include:
+
+- `test/problem_session_test.js` — persisted problem-session and automatic-step behavior.
+- `test/unit_catalog_test.js` — answer parsing/classification and registered-unit semantics.
+- `test/strict_answer_frame_test.js` — exact answer-frame grading.
+- `test/run_test.js` — presenter integration/export contract.
+- `scripts/verify_learner_journeys_browser.js` — live browser learner journey.
+
+The root entrypoint also composes topic/MCQ registries, problem generation, assessment sessions, study command dispatch, local persistence, browser UI controllers, and recovery. Reuse existing typed contracts from `src/core/study_commands.ts`, `src/core/problem_session.ts`, `src/core/problem_gen.ts`, the study/session modules, and `types/engineering.ts`. Define narrow presenter/application interfaces for active problems, solution steps, relations, topic references, and command payloads. Keep DOM and persisted-data boundaries validated; do not introduce blanket `any`, unchecked casts, or a parallel generic application model.
+
+### Required one-batch write set
+
+The migration must include both TypeScript sources, both compiler-generated JavaScript outputs, strict and emitting project membership, the migration inventory/baseline, generated-output and output-coverage allowlists, change-aware test routing, presenter and application regression tests, browser journey coverage, and this migration documentation. Generate outputs using the pinned repository TypeScript compiler; never hand-edit them.
+
+The `typescript-focused` task profile now explicitly permits this bounded write set and the two output paths. The generated-output request validator permits only root `app.ts` as an exception to the `src/**/*.ts` rule. The full-verification profile carries the same output allowlist. The change-aware selector routes `app.ts` like `app.js` and includes strict answer-frame tests for the presenter.
+
+### Acceptance for this slice
+
+1. Strict `tsconfig.json` and emitting `tsconfig.study.json` pass with both sources.
+2. Generated `app.js` and `problem_view.js` match compiler output byte-for-byte.
+3. TypeScript output inventory and migration baseline shrink by exactly the migrated runtime sources, without counting declarations or generated manifests as runtime implementations.
+4. Existing presenter, answer-frame, problem-session, app integration, command-dispatch, persistence, and browser learner journeys pass unchanged in meaning.
+5. The exact-head targeted suite passes, followed by ready-tier matrix/REST, UI/accessibility, browser journeys/performance, spatial verification, statement-corpus review, and merged-main Pages artifact verification.
+
+Do not start a source-only half migration. Keep the existing `app.js` URL and `dispatchStudyCommand` export until the complete batch is ready.
+
