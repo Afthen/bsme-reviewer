@@ -373,7 +373,7 @@ for (const file of findMcqJsonFiles(MCQ_ROOT).sort()) {
 const authoredMcqEntries = [{
   id: "authored_algebra_functions_domains_composition_inverses",
   title: "Algebra and Advanced Algebra — Functions, Domains, Composition, and Inverses",
-  subject: "Mathematics",
+  subject: "Mathematical Foundations",
   category: "Functions, Domains, Composition, and Inverses",
   count: 1
 }];
