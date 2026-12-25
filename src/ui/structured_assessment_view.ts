@@ -103,12 +103,16 @@ export function restorePersistedAssessmentAttempt(
   }
   const submission = normalizeStructuredSubmission(value.submission);
   if (!submission) return null;
+  const hasStructuredFieldContainer = isRecord(value.submission) && isRecord(value.submission.fields);
   return Object.freeze({
     version: 1,
     questionId: question.id,
     submittedAt: value.submittedAt,
     submission,
-    evaluation: evaluateAssessmentResponse(question, submission)
+    evaluation: evaluateAssessmentResponse(
+      question,
+      hasStructuredFieldContainer ? submission : value.submission
+    )
   });
 }
 
