@@ -126,7 +126,17 @@ async function scan(page, label) {
             backgroundColor: style.backgroundColor,
             opacity: style.opacity,
             filter: style.filter,
-            mixBlendMode: style.mixBlendMode
+            mixBlendMode: style.mixBlendMode,
+            backgroundImage: style.backgroundImage,
+            backgroundBlendMode: style.backgroundBlendMode,
+            before: (() => {
+              const pseudo = getComputedStyle(current, "::before");
+              return { content: pseudo.content, backgroundColor: pseudo.backgroundColor, backgroundImage: pseudo.backgroundImage, opacity: pseudo.opacity };
+            })(),
+            after: (() => {
+              const pseudo = getComputedStyle(current, "::after");
+              return { content: pseudo.content, backgroundColor: pseudo.backgroundColor, backgroundImage: pseudo.backgroundImage, opacity: pseudo.opacity };
+            })()
           });
         }
         return { text: (element.textContent || "").trim(), ancestors };
