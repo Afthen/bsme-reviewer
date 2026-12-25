@@ -1540,7 +1540,7 @@ test("authored Algebra Q81 compiles into the canonical question and MCQ projecti
   assert.ok(percentageSet.questions.some(question => question.assessment.origin.sourceQuestionId === "12" && question.answer === "25%"));
   assert.ok(percentageSet.questions.some(question => question.assessment.origin.sourceQuestionId === "10" && question.answer === "₱680"));
   assert.ok(percentageSet.questions.some(question => question.assessment.origin.sourceQuestionId === "9" && question.answer === "20 L"));
-  assert.equal(realNumbersSet.count, 3);
+  assert.equal(realNumbersSet.count, 4);
   const fractionDivision = realNumbersSet.questions.find(question =>
     question.assessment.origin.sourceQuestionId === "8"
   );
@@ -1623,10 +1623,10 @@ test("authored Algebra Q8 loads through the canonical real-number operations set
   const setId = "authored_algebra_real_numbers_and_operations";
   assert.equal(hasMcqSet(setId), true);
   const manifestEntry = MCQ_MANIFEST.find(entry => entry.id === setId);
-  assert.equal(manifestEntry?.count, 3);
+  assert.equal(manifestEntry?.count, 4);
   const loaded = await loadMcqSet(setId);
   assert.ok(loaded);
-  assert.equal(loaded.count, 3);
+  assert.equal(loaded.count, 4);
   const fractionDivision = loaded.questions.find(question => question.assessment.origin.sourceQuestionId === "8");
   assert.ok(fractionDivision);
   assert.equal(fractionDivision.answer, "2/3");
