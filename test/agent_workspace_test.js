@@ -13,6 +13,8 @@ import verifier from "../scripts/agent-workspace/verify-artifact.cjs";
 import checkpoint from "../scripts/agent-workspace/create-checkpoint.cjs";
 import checkpointVerifier from "../scripts/agent-workspace/verify-checkpoint.cjs";
 import finalizer from "../scripts/agent-workspace/finalize.cjs";
+import progress from "../scripts/agent-workspace/progress.cjs";
+import summary from "../scripts/agent-workspace/summary.cjs";
 import runtime from "../scripts/agent-workspace/execute-runtime.cjs";
 import { buildProfileCommands } from "../.github/scripts/generated-output-profile-commands.mjs";
 const tasks = JSON.parse(fs.readFileSync(new URL("../scripts/agent-workspace/tasks.json", import.meta.url), "utf8"));
@@ -38,6 +40,7 @@ test("workspace request accepts only a registered profile and an exact source SH
   assert.equal(value.files[0].path, "src/core/example.ts");
   assert.equal(request.validateFilePath("app.js"), "app.js");
   assert.deepEqual(value.writeSet, ["src"]);
+  assert.deepEqual(value.durationHistoryMs, []);
 });
 
 test("issue dispatch can target an exact feature-branch SHA without changing the trusted controller SHA", () => {
@@ -335,3 +338,7 @@ test("trusted generated-output profiles install pinned Chromium before browser c
   const repository = executor.loadTask("repository-checks");
   assert.deepEqual(buildProfileCommands(repository), repository.commands);
 });
+
+test("workspace ETA is evidence-labelled and never substitutes the budget deadline",()=>{const c=[{timeoutSeconds:100},{timeoutSeconds:300}],base={taskId:"repository-checks",currentStage:"strict-types",stageIndex:1,totalStages:2,completedStages:0,startedAt:"2026-12-25T00:00:00.000Z",elapsedMs:12000,timeBudgetSeconds:1800,commands:c,completedCommands:0,now:new Date("2026-12-25T00:00:12.000Z")};const none=progress.createProgress({...base,durationHistoryMs:[]});assert.equal(none.eta.estimatedFinishAt,null);assert.equal(none.eta.confidence,"none");const median=progress.createProgress({...base,durationHistoryMs:[100000,120000,140000]});assert.equal(median.eta.estimatedTotalMs,120000);assert.equal(median.eta.confidence,"medium");assert.equal(median.budgetDeadlineAt,"2026-12-25T00:30:00.000Z");});
+test("workspace progress and summary report stage, elapsed time, ETA, and independent artifact states",()=>{const root=fs.mkdtempSync(path.join(os.tmpdir(),"bsme-progress-"));try{const p=progress.createProgress({taskId:"repository-checks",status:"running",currentStage:"strict-types",stageIndex:1,totalStages:2,completedStages:0,startedAt:"2026-12-25T00:00:00.000Z",elapsedMs:15000,timeBudgetSeconds:1800});progress.writeProgress(root,p);fs.writeFileSync(path.join(root,"result.json"),JSON.stringify({taskId:"repository-checks",status:"success",durationMs:15000,progress:p}));const out=summary.publishSummary({outputDir:root,outcomes:{artifactUpload:"success",checkpointVerification:"success"}});assert.match(out,/strict-types/);assert.match(out,/Artifact upload \| success/);assert.match(out,/Checkpoint verification \| success/);assert.match(out,/hard limit, not ETA/);}finally{fs.rmSync(root,{recursive:true,force:true});}});
+test("workspace workflow publishes a user-visible execution summary",()=>{assert.match(workflowText,/Publish execution summary/);assert.match(workflowText,/STEP_ARTIFACT_UPLOAD/);assert.match(workflowText,/STEP_VERIFY_CHECKPOINT/);});

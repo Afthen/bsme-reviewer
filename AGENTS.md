@@ -84,6 +84,8 @@ The runner receives no secrets, repository write token, deployment credential, o
 
 The Level 1 workspace is not yet considered adopted merely because a workflow file exists. Its request-to-run-to-artifact-to-verified-patch round trip must be demonstrated on this repository before it is treated as the default implementation environment.
 
+**Mandatory progress/ETA protocol:** Read `docs/agent-workspace.md` before dispatching or waiting on workspace tasks. Retain run ID and exact SHA; use `progress.json`, `result.json`, and the Actions summary; treat ETA as confidence-labelled and the budget deadline as an upper bound. Supply up to 20 comparable successful duration samples when available. Never invent an ETA. Prefer completion events; otherwise poll adaptively with a planned next-check time. Continue independent work while waiting. Verify execution, artifact upload, and independent checkpoint integrity separately. This applies to every agent and fresh conversation.
+
 ## Level 0 — write-capable GitHub-native fallback
 
 When Level 1 is unavailable, rate-limited, quota-exhausted, or unable to make progress, switch to Level 0 and continue the same task through the lowest available authorized GitHub-native execution path. **Level 0 is not read-only.** Read-only inspection is only one capability within it, not its definition.

@@ -76,7 +76,7 @@ function deriveRequestId(value,sourceSha) {
 }
 function validateRequest(v,tasks,env=process.env){
  if(!v||typeof v!=="object"||Array.isArray(v))throw Error("request must be a JSON object.");
- const allowed=["schemaVersion","taskId","executionProfile","commitSha","files","execution","retryReason","writeSet"];
+ const allowed=["schemaVersion","taskId","executionProfile","commitSha","files","execution","retryReason","writeSet","durationHistoryMs"];
  if(Object.keys(v).some(k=>!allowed.includes(k)))throw Error("request contains an unknown field.");
  if(v.schemaVersion!==1)throw Error("schemaVersion must equal 1.");
  if(typeof v.taskId!=="string"||!isTaskProfileId(v.taskId)||!tasks.tasks||!Object.hasOwn(tasks.tasks,v.taskId))throw Error("taskId is not registered.");
@@ -86,6 +86,8 @@ function validateRequest(v,tasks,env=process.env){
  const commitSha=v.commitSha||env.COMMIT_SHA||sourceSha;
  if(typeof sourceSha!=="string"||!isHexSha(sourceSha.toLowerCase()))throw Error("immutable source SHA must be derived from task metadata or the triggering GitHub event.");
  if(typeof commitSha!=="string"||!isHexSha(commitSha.toLowerCase()))throw Error("checkout commit SHA must be an exact task-branch checkpoint.");
+ const durationHistoryMs=v.durationHistoryMs===undefined?[]:v.durationHistoryMs;
+ if(!Array.isArray(durationHistoryMs)||durationHistoryMs.length>20||durationHistoryMs.some(x=>!Number.isSafeInteger(x)||x<1000||x>18000000))throw Error("durationHistoryMs must contain at most 20 measured durations from 1 second to 5 hours.");
  const requestId=deriveRequestId(v,sourceSha+":"+commitSha);
  const execution=normalizeExecution(v.execution,v.taskId,env);
  const writeSet=v.writeSet===undefined?[]:v.writeSet;
@@ -106,7 +108,7 @@ function validateRequest(v,tasks,env=process.env){
   total+=size;if(total>192*1024)throw Error("combined file content exceeds 192 KiB.");
   return {operation:"write",path:filePath,content:f.content};
  });
- return {schemaVersion:1,requestId,taskId:v.taskId,executionProfile:v.executionProfile,sourceSha:sourceSha.toLowerCase(),commitSha:commitSha.toLowerCase(),execution,files:normalized,writeSet:normalizedWriteSet,...(v.retryReason?{retryReason:v.retryReason}:{})};
+ return {schemaVersion:1,requestId,taskId:v.taskId,executionProfile:v.executionProfile,sourceSha:sourceSha.toLowerCase(),commitSha:commitSha.toLowerCase(),execution,files:normalized,writeSet:normalizedWriteSet,durationHistoryMs:durationHistoryMs.slice(-20),...(v.retryReason?{retryReason:v.retryReason}:{})};
 }
 function writeJson(file,v){fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file,JSON.stringify(v,null,2)+"\n");}
 function assertAuthorizedActor(actor,owner){if(typeof actor!=="string"||typeof owner!=="string"||!actor||!owner||actor.toLowerCase()!==owner.toLowerCase())throw Error("workspace dispatch is restricted to the repository owner.");}

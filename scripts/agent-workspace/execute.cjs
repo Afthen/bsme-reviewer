@@ -6,6 +6,7 @@ const path = require("node:path");
 const { spawn, execFileSync } = require("node:child_process");
 const { validateFilePath, validateWriteSetPath, normalizeExecution } = require("./request.cjs");
 const { validateEventMetadata } = require("../agent-event-metadata.cjs");
+const { createProgress, writeProgress } = require("./progress.cjs");
 const { isTaskProfileId, isHexSha, isScriptIdentifier, isCommandLogFilename, isPosixRelativePath } = require("../structured-text.cjs");
 
 const TASKS_PATH = path.join(__dirname, "tasks.json");
@@ -79,7 +80,7 @@ function killProcessGroup(child, signal) {
   catch { try { child.kill(signal); } catch {} }
 }
 
-function runCommand(command, cwd, logPath, maxLogBytes = LOG_LIMIT_BYTES, taskId = null) {
+function runCommand(command, cwd, logPath, maxLogBytes = LOG_LIMIT_BYTES, taskId = null, onProgress = null) {
   return new Promise(resolve => {
     const output = fs.createWriteStream(logPath, { flags: "wx" });
     const started = Date.now();
@@ -96,6 +97,7 @@ function runCommand(command, cwd, logPath, maxLogBytes = LOG_LIMIT_BYTES, taskId
     let timedOut = false;
     let settled = false;
     let killTimer = null;
+    const heartbeat = onProgress ? setInterval(() => onProgress(Date.now() - started), 15000) : null;
     const timeout = setTimeout(() => {
       timedOut = true;
       killProcessGroup(child, "SIGTERM");
@@ -118,6 +120,7 @@ function runCommand(command, cwd, logPath, maxLogBytes = LOG_LIMIT_BYTES, taskId
       if (settled) return;
       settled = true;
       clearTimeout(timeout);
+      if (heartbeat) clearInterval(heartbeat);
       if (killTimer) clearTimeout(killTimer);
       output.end(() => resolve({
         ...result,
@@ -279,7 +282,7 @@ function validateResult(result) {
       !Number.isInteger(result.durationMs) || result.durationMs < 0 ||
       !Array.isArray(result.commands) || !Array.isArray(result.changedPaths) ||
       !Array.isArray(result.artifacts) || !Array.isArray(result.errors) ||
-      !Array.isArray(result.limitations) || !result.runner ||
+      !Array.isArray(result.limitations) || !result.progress || result.progress.schemaVersion !== 1 || !result.progress.eta || !result.runner ||
       typeof result.runner.os !== "string" || typeof result.runner.nodeVersion !== "string") {
     throw new Error("Execution result does not satisfy the v1 result contract.");
   }
@@ -328,6 +331,9 @@ async function execute({ requestPath, workspace, outputDir, controllerSha }) {
       throw new Error("Validated request is missing bounded execution identity and iteration metadata.");
     }
     const deadline = Date.now() + execution.timeBudgetSeconds * 1000;
+    const durationHistoryMs=request.durationHistoryMs||[], progressCommands=task.commands;
+    const updateProgress=(stage,index,completed,elapsed=Date.now()-started,status="running")=>{const p=createProgress({taskId:request.taskId,status,currentStage:stage,stageIndex:index,totalStages:progressCommands.length,completedStages:completed,startedAt,elapsedMs:elapsed,timeBudgetSeconds:execution.timeBudgetSeconds,durationHistoryMs,commands:progressCommands,completedCommands:completed});writeProgress(outputDir,p);process.stdout.write("::notice::Stage "+stage+" ("+completed+"/"+progressCommands.length+"); elapsed "+Math.round(p.elapsedMs/1000)+"s; ETA "+(p.eta.estimatedRemainingMs===null?"unavailable":Math.round(p.eta.estimatedRemainingMs/1000)+"s")+" ["+p.eta.confidence+"]\n");return p;};
+    let progress=updateProgress("validating-checkout",0,0);
     let totalLogBytes = 0;
     checkedOutCommitSha = execFileSync("git", ["rev-parse", "HEAD"], {
       cwd: workspace, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"]
@@ -356,6 +362,7 @@ async function execute({ requestPath, workspace, outputDir, controllerSha }) {
         errors.push("Execution output budget exhausted before command: " + command.id);
         break;
       }
+      updateProgress(command.id,index+1,commands.length);
       const boundedCommand = {
         ...command,
         timeoutSeconds: Math.min(command.timeoutSeconds, Math.max(1, Math.ceil(remainingMs / 1000)))
@@ -365,7 +372,8 @@ async function execute({ requestPath, workspace, outputDir, controllerSha }) {
         workspace,
         path.join(outputDir, logFile),
         Math.min(LOG_LIMIT_BYTES, remainingOutputBytes),
-        request.taskId
+        request.taskId,
+        () => updateProgress(command.id,index+1,commands.length)
       );
       totalLogBytes += outcome.logBytes;
       commands.push({
@@ -375,16 +383,20 @@ async function execute({ requestPath, workspace, outputDir, controllerSha }) {
         ...outcome
       });
       artifacts.push(logFile);
+      progress=updateProgress(command.id,index+1,commands.length);
       if (outcome.exitCode !== 0 || outcome.overflow || outcome.timedOut) {
         errors.push("Registered command failed: " + command.id);
         break;
       }
     }
+    progress=updateProgress("collecting-patch-and-evidence",task.commands.length,commands.length);
     const collected = collectPatch(workspace, outputDir, requestedPaths, task.outputPaths, execution.fileBudget);
     changedPaths = collected.changedPaths;
     const patchFile = collected.patchFile;
     artifacts.push(patchFile);
     artifacts.push(...copyEvidence(workspace, outputDir, task.evidencePaths));
+    progress=updateProgress("complete",task.commands.length,commands.length,Date.now()-started,errors.length?"failed":"completed");
+    artifacts.push("progress.json");
     const result = validateResult({
       schemaVersion: 1,
       status: errors.length ? "failure" : "success",
@@ -399,6 +411,7 @@ async function execute({ requestPath, workspace, outputDir, controllerSha }) {
       startedAt,
       finishedAt: new Date().toISOString(),
       durationMs: Date.now() - started,
+      progress,
       commands,
       changedPaths,
       patchFile,
@@ -428,6 +441,7 @@ async function execute({ requestPath, workspace, outputDir, controllerSha }) {
       startedAt,
       finishedAt: new Date().toISOString(),
       durationMs: Date.now() - started,
+      progress:createProgress({taskId:request?.taskId||null,status:"failed",currentStage:"failed",stageIndex:commands.length,totalStages:task?.commands.length||0,completedStages:commands.length,startedAt,elapsedMs:Date.now()-started,timeBudgetSeconds:request?.execution?.timeBudgetSeconds||1800,durationHistoryMs:request?.durationHistoryMs||[],commands:task?.commands||[],completedCommands:commands.length}),
       commands,
       changedPaths,
       patchFile: null,

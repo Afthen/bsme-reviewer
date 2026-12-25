@@ -276,6 +276,131 @@
       "items": {
         "type": "string"
       }
+    },
+    "progress": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "taskId",
+        "status",
+        "currentStage",
+        "stageIndex",
+        "totalStages",
+        "completedStages",
+        "startedAt",
+        "lastProgressAt",
+        "elapsedMs",
+        "timeBudgetSeconds",
+        "budgetDeadlineAt",
+        "eta"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "taskId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "status": {
+          "enum": [
+            "running",
+            "completed",
+            "failed",
+            "rejected"
+          ]
+        },
+        "currentStage": {
+          "type": "string"
+        },
+        "stageIndex": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "totalStages": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "completedStages": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "startedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "lastProgressAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "elapsedMs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "timeBudgetSeconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 18000
+        },
+        "budgetDeadlineAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "eta": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "estimatedTotalMs",
+            "estimatedRemainingMs",
+            "estimatedFinishAt",
+            "confidence",
+            "basis",
+            "sampleCount"
+          ],
+          "properties": {
+            "estimatedTotalMs": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "estimatedRemainingMs": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "estimatedFinishAt": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "confidence": {
+              "enum": [
+                "none",
+                "low",
+                "medium",
+                "high"
+              ]
+            },
+            "basis": {
+              "type": "string"
+            },
+            "sampleCount": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 20
+            }
+          }
+        }
+      }
     }
   }
 }

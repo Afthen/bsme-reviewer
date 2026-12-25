@@ -90,6 +90,23 @@ The artifact contains:
 
 Do not treat dispatch acceptance as execution success. Verify the artifact manifest and checkpoint, inspect the patch, then apply accepted changes to an isolated feature branch. Run normal PR CI on the final exact head. The workspace runner itself never mutates GitHub source state.
 
+## Progress, ETA, and waiting protocol
+
+Every execution writes `progress.json` and embeds it in `result.json`: current command/stage, stage index, completed/total stages, start and last-update timestamps, elapsed time, budget deadline, and ETA with basis/confidence.
+
+ETA is an estimate, never a deadline. Supply up to 20 `durationHistoryMs` samples from recent successful runs of the same profile, materially unchanged command set, and comparable runner class. With at least three samples, ETA uses their median (medium confidence for 3–4, high for 5–20). With fewer samples, the current run may expose a low-confidence extrapolation weighted by configured command timeouts. With no completed stage and insufficient history, ETA remains null. The configured budget deadline is a hard upper bound, never a predicted finish.
+
+The Actions summary reports execution, artifact upload, and checkpoint verification separately. Execution success does not prove upload or integrity verification.
+
+### Agent waiting behavior
+
+1. Retain the workflow run ID and exact requested SHA; dispatch acceptance is not completion.
+2. Before upload, use live workflow/job state for current stage and elapsed time. Do not assume a progress artifact already exists.
+3. Use ETA only as a confidence-labelled scheduling estimate. If unavailable, do independent work; use the budget deadline only as an outer bound.
+4. Prefer supported host completion events. GitHub `workflow_run` triggers dependent workflows but does not inherently wake a separate conversational agent. Otherwise use bounded adaptive polling with a planned next-check time.
+5. Continue independent inspection, issue/PR reconciliation, test preparation, and other ready work while waiting.
+6. Separately confirm execution completion, artifact upload, and checkpoint/artifact integrity before accepting a patch.
+
 ## Level 0 fallback
 
 If Actions is unavailable, queued beyond a useful time, or rate-limited, switch to Level 0: read-only GitHub and Firecrawl inspection. Continue issue/PR/branch reconciliation, source analysis, test-gap discovery, CI diagnosis, architecture review, and patch design. Do not bypass the read-only fallback by claiming unperformed writes or tests. Resume Level 1 when it is available and materially advances the task.
