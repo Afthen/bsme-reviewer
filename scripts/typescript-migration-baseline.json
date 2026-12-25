@@ -214,7 +214,7 @@
     "src/ui/spatial_svg_atlas.js"
   ],
   "baselineLabel": "PR #879 whole-repository strict-TypeScript inventory after topic re-intake and shared geometry extraction, 2026-12-25",
-  "baselineCommit": "0e702eb6fee4bf05bcf48e7c00bc5de1cf8ea0bf",
+  "baselineCommit": "4bd8cd38793bfebb6ccf1d5c0fbc6d3049652e9a",
   "legacyUnpairedOutsideSrcSources": [
     ".github/scripts/generated-output-profile-commands.mjs",
     ".github/scripts/run-generated-output-profile.mjs",
