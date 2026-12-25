@@ -347,3 +347,40 @@ Commit [dfa281c](https://github.com/Afthen/bsme-reviewer/commit/dfa281c6ec1e9790
 
 Inspect the exact result and artifact for verification-only run 51787593475. If its checkpoint and artifact manifest validate, record the first Level 1 adoption round trip. Then continue the app/presenter TypeScript migration only through the now-bounded task profile after that profile is active on the trusted default branch; keep the migration as one source/generated-output/inventory/test/docs batch.
 
+## 2026-12-25 continuation — complete PR-head repository verification
+
+### Exact-head repository audit
+
+The first verification-only `repository-checks` execution against current `main` completed as run [51787593475](https://github.com/Afthen/bsme-reviewer/actions/runs/51787593475). The trusted-main runner checked out exactly `c7c60828f8286b91aff628421c12403e79b0a85b`; strict TypeScript verification passed, but `npm run audit` exited nonzero after the read-only audit exposed the four known REST-contract failures:
+
+1. `test/agent_ready_queue_test.js`: second task-graph audit was not recognized as a ready-queue trigger.
+2. `test/audit_workflow_coalescing_test.js`: browser-performance workflow requirement was not included.
+3. `test/audit_workflow_coalescing_test.js`: branch-lifecycle audit did not wait for path-required UI, browser-performance, and spatial workflows.
+4. `test/pages_preview_build_test.js`: Pages preview validation did not require browser-performance registry-output verification.
+
+The result was correctly marked failed; no files were written or promoted. The checkpoint and artifact manifest were successfully generated and independently verified. This run does **not** satisfy the Level 1 green-main adoption gate.
+
+The same verification-only `repository-checks` task then ran against the exact PR head `1b48fd0156f6dcb449adf739095367a00496c59b` as [51788306238](https://github.com/Afthen/bsme-reviewer/actions/runs/51788306238). It checked out the requested SHA and completed both commands successfully:
+
+- `npm run verify:types`: exit 0.
+- `npm run audit`: exit 0.
+- Complete repository regression: **1,961 passed / 0 failed across 143 files**.
+- Derivation matrix: completed; 44,281 unit levels outside the significant-figure display range were intentionally skipped by the sampler.
+- The four REST-contract test areas listed above all passed.
+- No changed paths; the returned patch is empty.
+- Checkpoint, SHA-256 manifest, and artifact payload integrity verification all passed.
+
+The artifact's inner manifest was checked against the actual extracted payload sizes and SHA-256 digests. The checkpoint binds request `req-79f856debc23f07d741d2a4b8a547447`, execution `exec-9fc64d5f-00ee-4734-b03d-04210fd993b9`, event `evt-64a9b3d4-2c16-4e72-b3af-bcee3bdad80b`, run 51788306238, requested/checked-out SHA `1b48fd0156f6dcb449adf739095367a00496c59b`, and controller SHA `c7c60828f8286b91aff628421c12403e79b0a85b`. The runner was Node v22.16.0. No write set or output promotion was requested.
+
+### Updated acceptance status
+
+- The full Node regression and static audit is now green on the exact PR head. This supersedes the earlier targeted-only evidence for those tests.
+- Main remains red on the four workflow-contract cases above. Do not report main as green and do not declare Level 1 the default based on the PR-head result.
+- The ordinary PR test workflow [51788077047](https://github.com/Afthen/bsme-reviewer/actions/runs/51788077047) also succeeded at the same head, but its matrix, REST, and aggregate jobs were skipped under draft policy. UI Quality [51788077039](https://github.com/Afthen/bsme-reviewer/actions/runs/51788077039), Browser Performance [51788077077](https://github.com/Afthen/bsme-reviewer/actions/runs/51788077077), Spatial Verification [51788076982](https://github.com/Afthen/bsme-reviewer/actions/runs/51788076982), and Statement Corpus Review [51788076958](https://github.com/Afthen/bsme-reviewer/actions/runs/51788076958) were also skipped. These are outstanding, not passes.
+- The branch head for this evidence is `1b48fd0156f6dcb449adf739095367a00496c59b`. PR #879 remains open and draft; issue #875 remains open. No merge or deployment is claimed.
+- The verification-only PR-head run proves the hosted runner can execute the full read-only audit with the pinned toolchain and return a verifiable artifact. It does not activate the branch's new dispatch/receipt workflows on trusted main, satisfy the dedicated automation-token requirement, or resolve CORE_RULES I-10 protected-change approval.
+
+### Next work
+
+Continue implementation and close the four mainline REST-contract failures through the existing #875/#879 workstream. Do not treat PR-only green tests as a green-main adoption round trip. Keep the protected workflow/root-agent approval, dedicated secret, remaining UI/browser/spatial/corpus acceptance, and merged-main Pages artifact checks visible. The bounded `app.ts` plus `problem_view.ts` runtime migration remains a later complete batch; do not start it before the trusted-main workspace profile can execute the required output path safely.
+
