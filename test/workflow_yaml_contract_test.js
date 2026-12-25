@@ -316,9 +316,9 @@ test("generated-output workflow claim and result scripts execute idempotent Git 
   assert.ok(preflight?.run);
   assert.ok(outcome?.run);
   const extractNodeScript = run => {
-    const marker = "node --input-type=commonjs <<'NODE'\\n";
+    const marker = "node --input-type=commonjs <<'NODE'\n";
     const start = run.indexOf(marker);
-    const end = run.lastIndexOf("\\nNODE");
+    const end = run.lastIndexOf("\nNODE");
     assert.ok(start >= 0 && end > start, "workflow step must contain an executable Node heredoc");
     return run.slice(start + marker.length, end);
   };
@@ -337,14 +337,14 @@ test("generated-output workflow claim and result scripts execute idempotent Git 
     execFileSync("git", ["checkout", "-b", "feature/receipt-test"], { cwd: repository, stdio: "ignore" });
     execFileSync("git", ["config", "user.name", "Receipt Test"], { cwd: repository });
     execFileSync("git", ["config", "user.email", "receipt-test@example.invalid"], { cwd: repository });
-    fs.writeFileSync(path.join(repository, "source.ts"), "export const receiptTest = true;\\n");
+    fs.writeFileSync(path.join(repository, "source.ts"), "export const receiptTest = true;\n");
     execFileSync("git", ["add", "source.ts"], { cwd: repository });
     execFileSync("git", ["commit", "-m", "receipt test source"], { cwd: repository, stdio: "ignore" });
     const actualHead = execFileSync("git", ["rev-parse", "HEAD"], { cwd: repository, encoding: "utf8" }).trim();
     execFileSync("git", ["remote", "add", "origin", remote], { cwd: repository });
     execFileSync("git", ["push", "--set-upstream", "origin", "feature/receipt-test"], { cwd: repository, stdio: "ignore" });
     const ghStub = path.join(bin, "gh");
-    fs.writeFileSync(ghStub, "#!/bin/sh\\nexit 0\\n");
+    fs.writeFileSync(ghStub, "#!/bin/sh\nexit 0\n");
     fs.chmodSync(ghStub, 0o755);
     const outputPath = path.join(temp, "github-output.txt");
     const summaryPath = path.join(temp, "step-summary.md");
@@ -379,7 +379,7 @@ test("generated-output workflow claim and result scripts execute idempotent Git 
     ).trim().length > 0;
     const tagReceipt = ref => {
       const raw = execFileSync("git", ["cat-file", "-p", ref], { cwd: repository, encoding: "utf8" });
-      const separator = raw.indexOf("\\n\\n");
+      const separator = raw.indexOf("\n\n");
       assert.ok(separator >= 0, "annotated tag must contain a receipt message");
       return JSON.parse(raw.slice(separator + 2).trim());
     };
