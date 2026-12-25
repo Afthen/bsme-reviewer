@@ -156,6 +156,21 @@ for (const viewport of viewports) {
       violationNodes: violations,
       incompleteRules: report.incomplete.length
     }));
+    if (scenario.id === "mcq") {
+      console.log(JSON.stringify({
+        scenario: report.label,
+        accessibilityFindings: report.violations.map(item => ({
+          id: item.id,
+          impact: item.impact,
+          help: item.help,
+          nodes: item.nodes.map(node => ({
+            target: node.target,
+            html: node.html,
+            failureSummary: node.failureSummary
+          }))
+        }))
+      }, null, 2));
+    }
     if (scenario.id === "problem") {
       console.log(JSON.stringify({
         scenario: report.label,
