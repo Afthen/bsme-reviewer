@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { buildAuthoredAlgebraQuestions } from "../src/core/assessment_authored_algebra.js";
+import { buildAuthoredAlgebraCandidateQuestions, buildAuthoredAlgebraQuestions } from "../src/core/assessment_authored_algebra.js";
 import { createEngineeringKnowledgeTheory } from "../src/core/engineering_theory.js";
 import { MESL_ALGEBRA_TOPICS } from "../src/curriculum/mesl/algebra.js";
 import { MCQ_MANIFEST } from "../src/mcq/index.js";
@@ -75,7 +75,7 @@ test("PR #759 Algebra source corpus and independent answer oracles remain preser
 test("the canonical Algebra Q81 retains its source oracle and supplemental curriculum scope", () => {
   const knowledge = createEngineeringKnowledgeTheory(MESL_ALGEBRA_TOPICS);
   const authoredQuestions = buildAuthoredAlgebraQuestions(knowledge);
-  assert.equal(authoredQuestions.length, 12);
+  assert.equal(authoredQuestions.length, 11);
   const question = authoredQuestions.find(item => item.origin.sourceQuestionId === "81");
   const linear = authoredQuestions.find(item => item.origin.sourceQuestionId === "57");
   const quadratic = authoredQuestions.find(item => item.origin.sourceQuestionId === "73");
@@ -86,7 +86,7 @@ test("the canonical Algebra Q81 retains its source oracle and supplemental curri
   const orderOperationsTwo = authoredQuestions.find(item => item.origin.sourceQuestionId === "2");
   const scientificNotation17 = authoredQuestions.find(item => item.origin.sourceQuestionId === "17");
   const scientificNotation19 = authoredQuestions.find(item => item.origin.sourceQuestionId === "19");
-  const distributive = authoredQuestions.find(item => item.origin.sourceQuestionId === "3");
+  const [distributiveCandidate] = buildAuthoredAlgebraCandidateQuestions(knowledge);
   const mixture = authoredQuestions.find(item => item.origin.sourceQuestionId === "9");
   assert.ok(question);
   assert.ok(linear);
@@ -103,12 +103,12 @@ test("the canonical Algebra Q81 retains its source oracle and supplemental curri
   assert.equal(scientificNotation19.solution.oracleId, "pr759-algebra-q19-independent-oracle");
   assert.equal(scientificNotation17.solution.independentlyValidated, true);
   assert.equal(scientificNotation19.solution.independentlyValidated, true);
-  assert.ok(distributive);
-  assert.equal(distributive.kind, "conceptual-mcq");
-  assert.equal(distributive.origin.validationStatus, "candidate");
-  assert.equal(distributive.solution.oracleId, null);
-  assert.equal(distributive.solution.independentlyValidated, false);
-  assert.equal(distributive.reasoning.evidenceRelationIds.length, 1);
+  assert.ok(distributiveCandidate);
+  assert.equal(distributiveCandidate.kind, "conceptual-mcq");
+  assert.equal(distributiveCandidate.origin.validationStatus, "candidate");
+  assert.equal(distributiveCandidate.solution.oracleId, null);
+  assert.equal(distributiveCandidate.solution.independentlyValidated, false);
+  assert.equal(distributiveCandidate.reasoning.evidenceRelationIds.length, 1);
   assert.equal(orderOperationsOne.solution.oracleId, "pr759-algebra-q1-independent-oracle");
   assert.equal(orderOperationsTwo.solution.oracleId, "pr759-algebra-q2-independent-oracle");
   assert.equal(orderOperationsOne.solution.steps.length, 3);

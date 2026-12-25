@@ -9,7 +9,7 @@ import { createAssessmentEngine } from "../src/core/assessment_engine.js";
 import { createAssessmentRuntime, evaluateGeneratedProblemOracle, evaluateGeneratedProblemTrace, generateAssessmentBatch } from "../src/core/assessment_runtime.js";
 import { createEngineeringKnowledgeTheory } from "../src/core/engineering_theory.js";
 import { toGeneratedMcqSets, toAuthoredMcqSets } from "../src/mcq/assessment_adapter.js";
-import { buildAuthoredAlgebraQuestions } from "../src/core/assessment_authored_algebra.js";
+import { buildAuthoredAlgebraCandidateQuestions, buildAuthoredAlgebraQuestions } from "../src/core/assessment_authored_algebra.js";
 import { validateAuthoredAssessmentQuestion } from "../src/core/assessment_authoring.js";
 import { MESL_ALGEBRA_TOPICS } from "../src/curriculum/mesl/algebra.js";
 import { MCQ_MANIFEST, hasMcqSet, loadMcqSet } from "../src/mcq/index.js";
@@ -1512,7 +1512,7 @@ test("authored Algebra Q3 remains a candidate until its answer is independently 
 test("authored Algebra Q81 compiles into the canonical question and MCQ projection", () => {
   const knowledge = createEngineeringKnowledgeTheory(MESL_ALGEBRA_TOPICS);
   const questions = buildAuthoredAlgebraQuestions(knowledge);
-  assert.equal(questions.length, 12);
+  assert.equal(questions.length, 11);
   const question = questions[0];
   const validation = validateAuthoredAssessmentQuestion(question);
   assert.equal(validation.valid, true, validation.issues.join("; "));
@@ -1643,8 +1643,7 @@ test("authored Algebra Q1 and Q2 load with independently checked precedence chai
 
 test("authored Algebra Q3 remains a candidate until independently validated", () => {
   const knowledge = createEngineeringKnowledgeTheory(MESL_ALGEBRA_TOPICS);
-  const questions = buildAuthoredAlgebraQuestions(knowledge);
-  const question = questions.find(item => item.origin.sourceQuestionId === "3");
+  const [question] = buildAuthoredAlgebraCandidateQuestions(knowledge);
   assert.ok(question);
   assert.equal(question.origin.validationStatus, "candidate");
   assert.equal(question.solution.independentlyValidated, false);
@@ -1655,7 +1654,6 @@ test("authored Algebra Q3 remains a candidate until independently validated", ()
     item.assessment.origin.sourceQuestionId === "3"
   )), "candidate content must not enter the verified runtime MCQ projection");
 });
-
 test("authored Algebra Q8 loads through the canonical real-number operations set", async () => {
   const setId = "authored_algebra_real_numbers_and_operations";
   assert.equal(hasMcqSet(setId), true);
