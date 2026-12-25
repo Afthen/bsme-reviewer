@@ -4,11 +4,14 @@ import type {
   AssessmentEngine,
   AssessmentResponseAdapter,
   AssessmentQuestionKind,
+  AssessmentResponseKind,
+  AssessmentResponseSpec,
   AssessmentReasoning,
   SingleChoiceResponseSpec,
   NumericResponseSpec
 } from "../../src/core/assessment_types.js";
 import type { EngineeringKnowledgeTheory } from "../../src/core/engineering_theory.js";
+import type { AssessmentResponseSubmission } from "../../src/core/assessment_validation.js";
 import type { ProportionalityAssessmentDraft, GeneratedProblemAssessmentContext, ProportionalityPremiseContext, ProportionalityConceptualContext } from "../../src/core/assessment_generation.js";
 import { adaptGeneratedProblemToAssessment, buildProportionalityAssessmentDraft, createProportionalityAssessment, createProportionalityConceptualAssessment, generateProportionalityAssessment } from "../../src/core/assessment_generation.js";
 import { createAssessmentEngine } from "../../src/core/assessment_engine.js";
@@ -83,6 +86,15 @@ const reasoning: AssessmentReasoning = {
   trend: "unchanged"
 };
 const presented = adapter.present(question);
+const supportedResponseKinds: readonly AssessmentResponseKind[] = ["single-choice", "numeric", "structured"];
+// @ts-expect-error Free-form response kinds are intentionally excluded from question contracts.
+const unsupportedQuestionKind: AssessmentQuestionKind = "free-response";
+// @ts-expect-error Free-form response kinds are intentionally excluded from adapter contracts.
+const unsupportedResponseKind: AssessmentResponseKind = "free-response";
+// @ts-expect-error Question response specifications must be single-choice, numeric, or structured.
+const unsupportedResponseSpec: AssessmentResponseSpec = { kind: "free-response" };
+// @ts-expect-error Persisted learner submissions cannot contain free-form text responses.
+const unsupportedResponseSubmission: AssessmentResponseSubmission = { kind: "free-response", text: "explain" };
 declare const proportionalityDraft: ProportionalityAssessmentDraft;
 const generatedProportionality: AssessmentQuestion | null = createProportionalityAssessment(proportionalityDraft, "single-choice");
 declare const generatedProblem: GeneratedProblem;
@@ -102,4 +114,4 @@ const engineOptions: AssessmentEngineOptions = {};
 const assessmentEngine = createAssessmentEngine(engineOptions);
 const engineResult = assessmentEngine.generate(knowledge, request);
 const problemProvider: AssessmentProblemProvider = { generate: () => null };
-void [kinds, choice, numeric, generated, questionKind, presented, reasoning, generatedProportionality, adaptedProblem, generatedDraft, generatedByMode, conceptualQuestion, engineResult, problemProvider, runtimeResult];
+void [kinds, choice, numeric, generated, questionKind, presented, supportedResponseKinds, unsupportedQuestionKind, unsupportedResponseKind, unsupportedResponseSpec, unsupportedResponseSubmission, reasoning, generatedProportionality, adaptedProblem, generatedDraft, generatedByMode, conceptualQuestion, engineResult, problemProvider, runtimeResult];

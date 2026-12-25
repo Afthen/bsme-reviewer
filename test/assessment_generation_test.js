@@ -746,6 +746,7 @@ test("shared response evaluator grades units, MCQ identity, symbolic forms, stru
   assert.equal(evaluateAssessmentResponse(numericQuestion, { kind: "numeric", value: 0.005, unit: "kW" }).status, "correct");
   assert.equal(evaluateAssessmentResponse(numericQuestion, { kind: "numeric", value: 6, unit: "W" }).status, "incorrect");
   assert.equal(evaluateAssessmentResponse(numericQuestion, { kind: "numeric", value: 5, unit: "unknown-unit" }).status, "invalid");
+  assert.equal(evaluateAssessmentResponse(numericQuestion, { kind: "free-response", text: "explain your derivation" }).status, "invalid");
 
   const symbolicQuestion = {
     ...baseQuestion,
