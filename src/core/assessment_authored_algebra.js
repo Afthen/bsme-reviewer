@@ -456,9 +456,9 @@ export function buildAuthoredAlgebraQuestions(knowledge) {
             id: "authored:algebra:12:premise",
             version: 1,
             facts: Object.freeze([
-                Object.freeze({ id: "price-increase-context", role: "context", text: "The original price is PHP 800 and the final price is PHP 1,000.", provenance: percentageProvenance }),
-                Object.freeze({ id: "base-price", role: "given", text: "The original price is PHP 800.", quantityId: baseValueId, value: 800, provenance: percentageProvenance }),
-                Object.freeze({ id: "final-price", role: "given", text: "The final price is PHP 1,000.", quantityId: finalValueId, value: 1000, provenance: percentageProvenance })
+                Object.freeze({ id: "price-increase-context", role: "context", text: "The original price is ₱800 and the final price is ₱1,000.", provenance: percentageProvenance }),
+                Object.freeze({ id: "base-price", role: "given", text: "The original price is ₱800.", quantityId: baseValueId, value: 800, provenance: percentageProvenance }),
+                Object.freeze({ id: "final-price", role: "given", text: "The final price is ₱1,000.", quantityId: finalValueId, value: 1000, provenance: percentageProvenance })
             ]),
             assumptions: Object.freeze(percentageChangeModel.assumptions.map(item => item.statement)),
             constraints: percentageConstraints,

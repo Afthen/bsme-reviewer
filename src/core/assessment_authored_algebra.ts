@@ -482,9 +482,9 @@ export function buildAuthoredAlgebraQuestions(
       id: "authored:algebra:12:premise",
       version: 1,
       facts: Object.freeze([
-        Object.freeze({ id: "price-increase-context", role: "context", text: "The original price is PHP 800 and the final price is PHP 1,000.", provenance: percentageProvenance }),
+        Object.freeze({ id: "price-increase-context", role: "context", text: "The original price is ₱800 and the final price is ₱1,000.", provenance: percentageProvenance }),
         Object.freeze({ id: "base-price", role: "given", text: "The original price is ₱800.", quantityId: baseValueId, value: 800, provenance: percentageProvenance }),
-        Object.freeze({ id: "final-price", role: "given", text: "The final price is PHP 1,000.", quantityId: finalValueId, value: 1000, provenance: percentageProvenance })
+        Object.freeze({ id: "final-price", role: "given", text: "The final price is ₱1,000.", quantityId: finalValueId, value: 1000, provenance: percentageProvenance })
       ]),
       assumptions: Object.freeze(percentageChangeModel.assumptions.map(item => item.statement)),
       constraints: percentageConstraints,
@@ -605,8 +605,8 @@ export function buildAuthoredAlgebraQuestions(
       id: "authored:algebra:10:premise",
       version: 1,
       facts: Object.freeze([
-        Object.freeze({ id: "discount-context", role: "context", text: "A component has an original price of PHP 800 and receives a 15% discount.", provenance: discountProvenance }),
-        Object.freeze({ id: "base-price", role: "given", text: "The original price is PHP 800.", quantityId: baseValueId, value: 800, provenance: discountProvenance }),
+        Object.freeze({ id: "discount-context", role: "context", text: "The original price is ₱800 and receives a 15% discount.", provenance: discountProvenance }),
+        Object.freeze({ id: "base-price", role: "given", text: "The original price is ₱800.", quantityId: baseValueId, value: 800, provenance: discountProvenance }),
         Object.freeze({ id: "percentage-discount", role: "given", text: "A 15% discount is a percentage change of −15%.", quantityId: percentageChangeId, value: -15, provenance: discountProvenance })
       ]),
       assumptions: Object.freeze(percentageChangeModel.assumptions.map(item => item.statement)),
