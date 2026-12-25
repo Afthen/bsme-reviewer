@@ -52,6 +52,9 @@ test("interactive Study and navigation surfaces retain semantic foreground/backg
   assert.equal(declarationsFor(study, ".unit-conversion-answer-input").background, "var(--surface, #fff)");
   assert.equal(declarationsFor(study, ".unit-conversion-answer-input").color, "inherit");
 
+  const mcq = parseCssRules(fs.readFileSync(new URL("../styles/mcq.css", import.meta.url), "utf8"));
+  assert.equal(declarationsFor(mcq, ".mcq-progress-label").color, "var(--text-muted)");
+
   const problem = parseCssRules(fs.readFileSync(new URL("../styles/problem.css", import.meta.url), "utf8"));
   assert.equal(declarationsFor(problem, ".btn-generate-next").background, "var(--button-primary-bg)");
   assert.equal(declarationsFor(problem, ".btn-generate-next").color, "var(--button-primary-text)");
