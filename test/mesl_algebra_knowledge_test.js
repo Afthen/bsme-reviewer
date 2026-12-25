@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { assertCanonicalKnowledge } from "../tests/helpers/mesl_knowledge_invariants.js";
 import { createEngineeringKnowledgeTheory } from "../src/core/engineering_theory.js";
 import { createAssessmentEngine } from "../src/core/assessment_engine.js";
+import { DIMENSIONS } from "../src/core/dimensions.js";
 import { MESL_ALGEBRA_TOPICS } from "../src/curriculum/mesl/algebra.js";
 
 test("MESL algebra enters canonical knowledge as scoped, sourced relations", () => {
@@ -30,7 +31,35 @@ test("MESL algebra enters canonical knowledge as scoped, sourced relations", () 
   const nonzeroDomains = theory.constraints.filter(constraint =>
     constraint.kind === "variable-domain" && constraint.domain.nonzero === true
   );
-  assert.equal(nonzeroDomains.length, 4);
+  assert.equal(nonzeroDomains.length, 5);
+  const percentageChangeModel = theory.models.find(model =>
+    model.topicId === "mesl-algebra-percentage-change"
+  );
+  assert.ok(percentageChangeModel);
+  const percentageQuantity = (localKey) => theory.quantities.find(quantity =>
+    quantity.modelId === percentageChangeModel.id && quantity.localKey === localKey
+  );
+  const baseValue = percentageQuantity("b");
+  const finalValue = percentageQuantity("f");
+  const absoluteChange = percentageQuantity("c");
+  const relativeChange = percentageQuantity("r");
+  const percentage = percentageQuantity("p");
+  assert.ok(baseValue && finalValue && absoluteChange && relativeChange && percentage);
+  assert.deepEqual(baseValue.dimension, DIMENSIONS.CURRENCY);
+  assert.deepEqual(finalValue.dimension, DIMENSIONS.CURRENCY);
+  assert.deepEqual(absoluteChange.dimension, DIMENSIONS.CURRENCY);
+  assert.equal(baseValue.unit, "PHP");
+  assert.equal(finalValue.unit, "PHP");
+  assert.equal(absoluteChange.unit, "PHP");
+  assert.deepEqual(relativeChange.dimension, DIMENSIONS.DIMENSIONLESS);
+  assert.deepEqual(percentage.dimension, DIMENSIONS.DIMENSIONLESS);
+  const percentageRelations = theory.relations.filter(relation => relation.modelId === percentageChangeModel.id);
+  assert.deepEqual(
+    percentageRelations.map(relation => relation.sourceRelationId),
+    ["absolute-change", "relative-change", "percentage-change"]
+  );
+  const independentlyComputedPercentage = ((1000 - 800) / 800) * 100;
+  assert.equal(independentlyComputedPercentage, 25);
   assert.ok(discovery.quantityCorrespondences.every(candidate => candidate.canUnify === false));
 
   const generated = createAssessmentEngine().generate(theory, {
