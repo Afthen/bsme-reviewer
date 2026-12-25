@@ -1496,17 +1496,14 @@ test("numeric structured grading covers unit conversion and inclusive tolerance 
 
 test("authored Algebra Q3 remains a candidate until its answer is independently validated", () => {
   const knowledge = createEngineeringKnowledgeTheory(MESL_ALGEBRA_TOPICS);
-  const questions = buildAuthoredAlgebraQuestions(knowledge);
-  const question = questions.find(item => item.origin.sourceQuestionId === "3");
+  const [question] = buildAuthoredAlgebraCandidateQuestions(knowledge);
   assert.ok(question);
   assert.equal(question.origin.validationStatus, "candidate");
   assert.equal(question.solution.independentlyValidated, false);
   assert.equal(question.solution.oracleId, null);
   assert.ok(question.reasoning.evidenceRelationIds.length > 0);
-  const projected = toAuthoredMcqSets(questions);
-  assert.ok(!projected.some(set => set.questions.some(item =>
-    item.assessment.origin.sourceQuestionId === "3"
-  )), "candidate content must not enter the verified runtime MCQ projection");
+  const projected = toAuthoredMcqSets([question]);
+  assert.equal(projected.length, 0, "candidate content must not enter the verified runtime MCQ projection");
 });
 
 test("authored Algebra Q81 compiles into the canonical question and MCQ projection", () => {
