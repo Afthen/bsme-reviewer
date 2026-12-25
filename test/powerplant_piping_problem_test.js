@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { pipingHydraulicsTopic } from "../src/topics/powerplant_design/piping/piping_hydraulics/index.js";
 import { checkStep, collectSteps, restate, withSeededRandom } from "./matrix_helpers.js";
+import { loadTopics } from "../src/topics/index.js";
 test("power-plant piping problems preserve independent hydraulic ground truth",()=>{
  const s=pipingHydraulicsTopic.createSystem({sys:"SI",rng:()=>0.5});
  const A=Math.PI*s.D**2/4,V=s.Q/A,Re=s.rho*V*s.D/s.mu;
@@ -22,7 +23,9 @@ test("power-plant piping problems project the same physical case into customary 
 });
 
 
-function assertMixedUnitDerivation(topic, topicId, sys, relationId, targetVar, unitsByToken, seed = 1) {
+async function assertMixedUnitDerivation(topicId, sys, relationId, targetVar, unitsByToken, seed = 1) {
+  const [topic] = await loadTopics([topicId]);
+  assert.ok(topic, `Missing loaded topic ${topicId}.`);
   const state = withSeededRandom(seed, () => topic.createSystem({ sys }));
   const step = collectSteps(topic, sys, state, { targetVars: [targetVar] })
     .find(item => item.id === relationId && item.targetVar === targetVar);
@@ -32,7 +35,7 @@ function assertMixedUnitDerivation(topic, topicId, sys, relationId, targetVar, u
     step: { ...step, expectedVal: mixedState[targetVar] },
     S: mixedState,
     varsDb: topic.varsDb,
-    relations: topic.equations,
+    relations: topic.solverRelations,
     where: `${topicId} ${relationId} -> ${targetVar}`,
     topicTag: topicId,
     validateLatexFn: () => {}
@@ -40,16 +43,16 @@ function assertMixedUnitDerivation(topic, topicId, sys, relationId, targetVar, u
   assert.deepEqual(result.failures, [], `Mixed-unit derivation failed: ${JSON.stringify(result.failures)}`);
 }
 
-test("piping mixed-unit velocity and Reynolds derivations preserve dimensional correctness", () => {
-  assertMixedUnitDerivation(pipingHydraulicsTopic, "powerplant_design_piping_hydraulics", "SI", "eq_pp_pipe_velocity", "V", {
+test("piping mixed-unit velocity and Reynolds derivations preserve dimensional correctness", async () => {
+  await assertMixedUnitDerivation("powerplant_design_piping_hydraulics", "SI", "eq_pp_pipe_velocity", "V", {
     V: "m/min", Q: "gpm", A: "mm^2"
   });
-  assertMixedUnitDerivation(pipingHydraulicsTopic, "powerplant_design_piping_hydraulics", "SI", "eq_pp_pipe_reynolds", "Re", {
+  await assertMixedUnitDerivation("powerplant_design_piping_hydraulics", "SI", "eq_pp_pipe_reynolds", "Re", {
     Re: "dimless", rho: "lb_m/ft^3", V: "m/min", D: "in", mu: "cP"
   });
 });
 
-test("US pump-power derivation converts coherent foot-pound force per second to horsepower", () => {
+test("US pump-power derivation converts coherent foot-pound force per second to horsepower", async () => {
   assertMixedUnitDerivation(pipingHydraulicsTopic, "powerplant_design_piping_hydraulics", "US", "eq_pp_pipe_pump_power", "P_pump", {
     P_pump: "hp", rho: "kg/m^3", g: "m/s^2", Q: "L/h", H_total: "m", eta_p: "dimless"
   });
