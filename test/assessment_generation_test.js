@@ -1558,7 +1558,10 @@ test("authored Algebra Q12 loads as a currency-aware percentage-change MCQ set",
   assert.equal(loaded.questions[0].answer, "25%");
   assert.equal(loaded.questions[0].assessment.kind, "multi-step-mcq");
   assert.equal(loaded.questions[0].assessment.origin.sourceQuestionId, "12");
-  assert.equal(loaded.questions[0].assessment.knowledge.modelId, "mesl-algebra-percentage-change");
+  assert.equal(
+    loaded.questions[0].assessment.knowledge.modelId,
+    canonicalSet.questions[0].assessment.knowledge.modelId
+  );
 });
 
 test("authored Algebra Q57 loads as its own canonical linear-equation MCQ set", async () => {

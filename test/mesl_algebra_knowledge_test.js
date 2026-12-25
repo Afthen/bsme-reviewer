@@ -45,14 +45,22 @@ test("MESL algebra enters canonical knowledge as scoped, sourced relations", () 
   const relativeChange = percentageQuantity("r");
   const percentage = percentageQuantity("p");
   assert.ok(baseValue && finalValue && absoluteChange && relativeChange && percentage);
-  assert.deepEqual(baseValue.dimension, DIMENSIONS.CURRENCY);
-  assert.deepEqual(finalValue.dimension, DIMENSIONS.CURRENCY);
-  assert.deepEqual(absoluteChange.dimension, DIMENSIONS.CURRENCY);
+  assert.equal(baseValue.dimensionLabel, DIMENSIONS.CURRENCY);
+  assert.equal(finalValue.dimensionLabel, DIMENSIONS.CURRENCY);
+  assert.equal(absoluteChange.dimensionLabel, DIMENSIONS.CURRENCY);
   assert.equal(baseValue.unit, "PHP");
   assert.equal(finalValue.unit, "PHP");
   assert.equal(absoluteChange.unit, "PHP");
-  assert.deepEqual(relativeChange.dimension, DIMENSIONS.DIMENSIONLESS);
-  assert.deepEqual(percentage.dimension, DIMENSIONS.DIMENSIONLESS);
+  assert.equal(baseValue.unitSemantics.status, "known");
+  assert.equal(finalValue.unitSemantics.status, "known");
+  assert.equal(absoluteChange.unitSemantics.status, "known");
+  assert.equal(baseValue.unitSemantics.dimension.Cur, 1);
+  assert.equal(finalValue.unitSemantics.dimension.Cur, 1);
+  assert.equal(absoluteChange.unitSemantics.dimension.Cur, 1);
+  assert.equal(relativeChange.dimensionLabel, DIMENSIONS.DIMENSIONLESS);
+  assert.equal(percentage.dimensionLabel, DIMENSIONS.DIMENSIONLESS);
+  assert.equal(relativeChange.unitSemantics.isDimensionless, true);
+  assert.equal(percentage.unitSemantics.isDimensionless, true);
   const percentageRelations = theory.relations.filter(relation => relation.modelId === percentageChangeModel.id);
   assert.deepEqual(
     percentageRelations.map(relation => relation.sourceRelationId),
