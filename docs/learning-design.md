@@ -3,7 +3,7 @@
 **Status:** Normative product specification; implementation and empirical claims remain subject to the evidence rules below.  
 **Scope:** Learning outcomes, retrieval, diagnosis, scaffolding, interleaving, conceptual understanding, cross-domain knowledge, notation literacy, learner analytics, validation, and learning-critical usability.
 
-This document is the canonical home for stable pedagogical product requirements. It consolidates issue [#315](https://github.com/Afthen/bsme-reviewer/issues/315), including workstreams P0–P7, X, Y, Z, cross-cutting governance, and the source-level notation/accessibility audit. The original issue remains the intake, roadmap, decision history, and provenance index; it is not a competing specification.
+This document is the canonical home for stable pedagogical product requirements. It consolidates the requirements and source workstreams recorded in issue [#315](https://github.com/Afthen/bsme-reviewer/issues/315), including P0–P7, X, Y, Z, cross-cutting governance, and the source-level notation/accessibility audit. Issue #315 is retained as historical intake and provenance; current execution scope, dependencies, decisions, blockers, and acceptance evidence belong in the relevant live GitHub issues and PRs.
 
 ## 1. Authority and document boundaries
 
@@ -16,11 +16,11 @@ The repository has deliberately separate authority layers. A document may link t
 | Product overview | [README.md](../README.md) | Product identity, architecture orientation, product-wide invariants, links | Detailed learning-design requirements |
 | Pedagogical product contract | This document | What learning outcomes the product should support, evidence semantics, learning interaction requirements, notation literacy, and validation principles | Current implementation details owned by subsystem specs; live task status |
 | Subsystem implementation contracts | Owning files under `docs/`, especially [Mastery](mastery.md) and [Architecture](architecture.md) | Current data models, subsystem boundaries, persistence, algorithm and interface contracts | The full pedagogical rationale or live roadmap |
-| Live execution and decisions | GitHub issues and PRs; [#145 operations hub](https://github.com/Afthen/bsme-reviewer/issues/145) | Candidate plans, child plans, task status, decisions, blockers, evidence, review and delivery | Stable product specification |
+| Live execution and decisions | The relevant GitHub issues and PRs | Bounded task scope, dependencies, decisions, blockers, current status, acceptance evidence, review and delivery | Stable product specification |
 
 **LD-GOV-001 — One authority per fact.** Requirements in this document are normative unless explicitly labeled as a hypothesis or recommendation. Existing implementation contracts remain authoritative for the exact behavior they already define. If this document and a subsystem contract appear to conflict, do not resolve the conflict by silently copying one rule into the other: record the discrepancy in the owning task, determine whether the product requirement or implementation contract is stale, and update the correct authority.
 
-**LD-GOV-002 — Keep plans out of product specifications.** This document describes durable product requirements. It must not become a live implementation roadmap, PR checklist, issue hierarchy, or status dashboard. Each independently mergeable change has its own `[MASTER PLAN]` issue and recursively linked task issues under CORE_RULES M-05.
+**LD-GOV-002 — Keep plans out of product specifications.** This document describes durable product requirements. It must not become a live implementation roadmap, PR checklist, issue hierarchy, or status dashboard. GitHub issues are the sole planning authority under CORE_RULES M-05. Create or reuse one issue for each bounded outcome when durable coordination, dependencies, ownership, or evidence warrant it; link dependencies explicitly and create structural parent/child relationships only when they materially improve ownership or execution. There is no required `[MASTER PLAN]` root, special title, label, or recursively nested issue hierarchy.
 
 **LD-GOV-003 — Separate agent, product, and execution rules.** Universal agent conduct belongs in CORE_RULES; repository agent workflow belongs in AGENTS; product behavior belongs in README and the owning `docs/` contract; task-specific plans and evidence belong in GitHub issues/PRs. Do not move product requirements into agent instructions merely because agents implement them.
 
@@ -375,7 +375,7 @@ The following is a dependency recommendation, not a mandated number of PRs and n
 7. Analytics and empirical validation (P6/P7), reporting the separate outcomes and uncertainty.
 8. Cross-domain graph (X), notation/identity foundation (Y), and usability/accessibility (Z) may form independent candidates when dependencies and evidence permit. Y's semantic identity contract is a prerequisite for safe cross-domain alignment; Z remains cross-cutting acceptance.
 
-This order may change when a source audit finds an existing capability, a dependency, or a more urgent correctness issue. Create one M-05 Master Plan per independently mergeable candidate. Do not create a single mega-PR for the whole roadmap, and do not fold the independent spatial candidate #267 into this initiative.
+This order may change when a source audit finds an existing capability, a dependency, or a more urgent correctness issue. Use the live issue graph to coordinate bounded outcomes; do not create a mandatory master-plan root or artificial issue hierarchy. Keep independent outcomes in separate issue/PR pairs when they can be implemented and verified independently, and do not fold the independent spatial candidate #267 into this initiative.
 
 ## 16. Traceability to source workstreams
 
