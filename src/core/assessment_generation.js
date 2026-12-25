@@ -4,7 +4,7 @@ function nonEmpty(value) {
     return typeof value === "string" && value.trim().length > 0;
 }
 /**
- * Constructs a shared AssessmentQuestion from a discovered, independently
+ * Constructs a shared GeneratedAssessmentQuestion from a discovered, independently
  * validated proportionality relation. The same truth model supports MCQ and
  * numeric response modes; it never fabricates missing MCQ distractors.
  */
@@ -75,6 +75,7 @@ export function createProportionalityAssessment(draft, responseMode) {
             trend: evaluation.trend
         }),
         knowledge: draft.knowledge,
+        origin: Object.freeze({ kind: "generated" }),
         generation: draft.generation
     });
 }
@@ -288,6 +289,7 @@ export function createGeneratedProblemAssessment(problem, context) {
         }),
         reasoning: Object.freeze({ kind: "relation-chain", relationIds: Object.freeze(relationIds) }),
         knowledge: context.knowledge,
+        origin: Object.freeze({ kind: "generated" }),
         generation: context.generation
     });
     return { status: "accepted", question };
@@ -490,6 +492,7 @@ export function buildProportionalityAssessmentDraft(model, context) {
             independentlyValidated: true
         }),
         knowledge: context.knowledge,
+        origin: Object.freeze({ kind: "generated" }),
         generation: context.generation
     });
 }
@@ -628,6 +631,7 @@ export function createProportionalityScenarioAssessment(model, context) {
             assumptionIds: Object.freeze([...context.assumptionIds])
         }),
         knowledge: context.knowledge,
+        origin: Object.freeze({ kind: "generated" }),
         generation: context.generation
     });
 }
@@ -803,6 +807,7 @@ export function createProportionalityConceptualAssessment(model, context) {
             misconceptionModelIds: Object.freeze(distractorSpecs.map(item => item.id))
         }),
         knowledge: context.knowledge,
+        origin: Object.freeze({ kind: "generated" }),
         generation: context.generation
     });
 }
