@@ -132,7 +132,7 @@ const pressurePaPerUnit = Object.freeze({
   "inh2o(4°c)": 249.082, "inh2o(60°f)": 248.84, inh2o: 249.0889,
   "fth2o(4°c)": 2988.98, fth2o: 2989.067, mh2o: 9806.65,
   "dyn/cm2": 0.1, "pdl/ft2": 1.48816394357, "kgf/cm2": 98066.5,
-  psi: 6894.757293168, "lbf/in2": 6894.757293168, klbfin2: 6894757.293168, psf: 47.8802589803,
+  psi: 6894.757293168, "lbf/in2": 6894.757293168, lbfin2: 6894.757293168, klbfin2: 6894757.293168, psf: 47.8802589803,
   "lbf/ft2": 47.8802589803
 });
 
@@ -169,21 +169,17 @@ try {
 
     const focusedOptions = dial.locator(".ud-slot.ud-focus .ud-opt");
     const optionLabels = (await focusedOptions.allTextContents()).map(value => value.trim());
-    const expected = [
-      "atm", "at", "Torr", "mmHg", "cmHg(0°C)", "cmHg", "ftHg",
-      "inHg(32°F)", "inHg(60°F)", "inHg",
-      "mmH2O(4°C)", "mmH2O", "cmH2O(4°C)", "cmH2O",
-      "inH2O(4°C)", "inH2O(60°F)", "inH2O",
-      "ftH2O(4°C)", "ftH2O", "mH2O",
-      "dyn/cm^2", "pdl/ft^2", "kgf/cm^2"
-    ];
-    const missing = expected.filter(label => !optionLabels.some(option => option.replace(/\s+/g, "") === label.replace(/\s+/g, "")));
+    // The focused chip is the pressure numerator (force), so its horizontal
+    // variants must be force units. Pressure presets belong to whole-side forms,
+    // not to a dimensionally different numerator slot.
+    const expected = ["lbf", "klbf"];
+    const missing = expected.filter(label => !optionLabels.some(option => option.replace(/\\s+/g, "") === label));
     if (missing.length) {
-      throw new Error(`Pressure dial is missing registered forms at ${viewport.width}px: ${JSON.stringify({ missing, optionLabels, clickedUnitText, originalSource, originalTarget })}`);
+      throw new Error(`Pressure numerator dial is missing registered force forms at ${viewport.width}px: ${JSON.stringify({ missing, optionLabels, clickedUnitText, originalSource, originalTarget })}`);
     }
 
-    const targetIndex = optionLabels.findIndex(label => label.replace(/\s+/g, "") === "inH2O");
-    if (targetIndex < 0) throw new Error("inH2O is not selectable in the pressure unit dial.");
+    const targetIndex = optionLabels.findIndex(label => label.replace(/\\s+/g, "") === "lbf");
+    if (targetIndex < 0) throw new Error("lbf is not selectable in the pressure numerator dial.");
     const normalizeOption = value => value.replace(/\s+/g, "");
     const readSelectedIndex = async () => focusedOptions.evaluateAll(options => {
       const slot = options[0]?.parentElement;
@@ -216,22 +212,24 @@ try {
     }
     const finalSelectedText = optionLabels[selectedIndex] || "";
     if (normalizeOption(finalSelectedText) !== normalizeOption(optionLabels[targetIndex])) {
-      throw new Error(`Could not navigate the pressure dial to inH2O: ${JSON.stringify({ finalSelectedText, selectedIndex, targetIndex, optionLabels })}`);
+      throw new Error(`Could not navigate the pressure numerator dial to lbf: ${JSON.stringify({ finalSelectedText, selectedIndex, targetIndex, optionLabels })}`);
     }
 
     await page.keyboard.press("Enter");
     await dial.waitFor({ state: "detached", timeout: 30000 });
     const selectedSource = (await converter.locator(".uc-frac").first().innerText()).replace(/\s+/g, "");
     const result = Number((await converter.locator(".uc-result").textContent()).trim());
-    if (!selectedSource.includes("inH2O") || !Number.isFinite(result) || result <= 0 || result === 1) {
-      throw new Error(`Pressure conversion did not commit a valid inH2O conversion at ${viewport.width}px: ${JSON.stringify({ selectedSource, originalTarget, result })}`);
-    }
+    const sourceUnitKey = normalizedPressureUnit(selectedSource);
     const targetUnitKey = normalizedPressureUnit(originalTarget);
-    const targetPaPerUnit = pressurePaPerUnit[targetUnitKey];
-    if (!Number.isFinite(targetPaPerUnit)) {
-      throw new Error(`Independent pressure oracle has no published factor for target unit [${originalTarget}]`);
+    if (sourceUnitKey !== "lbfin2" || !Number.isFinite(result) || result <= 0 || result === 1) {
+      throw new Error(`Pressure conversion did not commit the expected lbf/in² numerator conversion at ${viewport.width}px: ${JSON.stringify({ sourceUnitKey, targetUnitKey, selectedSource, originalTarget, result })}`);
     }
-    const expectedResult = 249.0889 / targetPaPerUnit;
+    const sourcePaPerUnit = pressurePaPerUnit[sourceUnitKey];
+    const targetPaPerUnit = pressurePaPerUnit[targetUnitKey];
+    if (!Number.isFinite(sourcePaPerUnit) || !Number.isFinite(targetPaPerUnit)) {
+      throw new Error(`Independent pressure oracle has no published factor for source/target units [${sourceUnitKey}] / [${targetUnitKey}]`);
+    }
+    const expectedResult = sourcePaPerUnit / targetPaPerUnit;
     const relativeError = Math.abs(result - expectedResult) / Math.max(Math.abs(expectedResult), Number.MIN_VALUE);
     if (relativeError > 1e-4) {
       throw new Error(`Pressure conversion disagrees with independent NIST-style factor oracle: ${JSON.stringify({ source: "inH2O", target: originalTarget, result, expectedResult, relativeError })}`);
