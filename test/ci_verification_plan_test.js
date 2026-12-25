@@ -199,6 +199,8 @@ test("authored Algebra source and curriculum changes select migration-preservati
     const selected = selectTestsForChangedPaths([changedPath]);
     assert.ok(selected.includes("test/algebra_migration_fixture_test.js"), changedPath);
   }
+  const algebraModelTests = selectTestsForChangedPaths(["src/curriculum/mesl/algebra.ts"]);
+  assert.ok(algebraModelTests.includes("test/mesl_algebra_knowledge_test.js"));
 });
 
 test("registry generator changes select both topic and MCQ registry suites", () => {

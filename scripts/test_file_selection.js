@@ -99,7 +99,7 @@ const TEST_GROUPS = Object.freeze({
 });
 
 const EXACT_TEST_RULES = Object.freeze([
-  { paths: ["src/core/assessment_authored_algebra.js", "src/curriculum/mesl/algebra.js", "src/curriculum/catalog.json"], tests: ["test/algebra_migration_fixture_test.js", "test/assessment_generation_test.js", "test/curriculum_catalog_test.js"] },
+  { paths: ["src/core/assessment_authored_algebra.js", "src/curriculum/mesl/algebra.js", "src/curriculum/catalog.json"], tests: ["test/algebra_migration_fixture_test.js", "test/assessment_generation_test.js", "test/curriculum_catalog_test.js", "test/mesl_algebra_knowledge_test.js"] },
   { paths: ["src/ui/topic_mastery_tree.js", "src/mastery/aggregation.js"], tests: ["test/topic_mastery_tree_test.js"] },
   { paths: ["src/mcq/assessment_adapter.js"], tests: ["test/assessment_generation_test.js", ...TEST_GROUPS.mcq] },
   { paths: ["src/mastery/engine.js"], tests: ["test/taxonomy_test.js", "test/mastery_selection_test.js"] },
