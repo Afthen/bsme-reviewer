@@ -125,12 +125,7 @@ test("agent workspace dispatch uses the owning canonical-status comment, remains
   assert.ok(job.if.includes("github.event.issue.user.login == github.repository_owner"));
   assert.ok(job.if.includes("github.event.comment.user.login == github.repository_owner"));
   assert.ok(job.if.includes("startsWith(github.event.comment.body, '<!-- authored-by:assistant | canonical-status -->')"));
-  assert.ok(job.if.includes("github.event.issue.pull_request == null"));
-  assert.ok(job.if.includes("startsWith(github.event.comment.body, '<!-- authored-by:assistant | canonical-status -->')"));
-  assert.ok(job.if.includes("contains(github.event.comment.body, '<!-- generated-output-sync:v1 -->')"));
-  const dispatchKey = stepsFor(document, "sync").find(step => step.id === "dispatch_key");
-  assert.ok(dispatchKey.run.includes("extractGeneratedOutputRequestPayload"));
-  assert.ok(dispatchKey.run.includes("PREVIOUS_COMMENT_BODY"));
+  assert.ok(job.if.includes("contains(github.event.comment.body, '<!-- agent-workspace:dispatch:v1 -->')"));
   assert.ok(!job.if.includes("[AGENT WORKSPACE]"));
   assert.equal(hasKey(document, "GITHUB_TOKEN"), false);
 
@@ -199,7 +194,13 @@ test("generated-output promotion is owner-only, per-issue serialized, and edit-s
   assert.ok(job.if.includes("github.actor == github.repository_owner"));
   assert.ok(job.if.includes("github.event.comment.user.login == github.repository_owner"));
   assert.ok(job.if.includes("github.event.issue.pull_request == null"));
+  assert.ok(job.if.includes("startsWith(github.event.comment.body, '<!-- authored-by:assistant | canonical-status -->')"));
   assert.ok(job.if.includes("contains(github.event.comment.body, '<!-- generated-output-sync:v1 -->')"));
+  const dispatchKey = stepsFor(document, "sync").find(step => step.id === "dispatch_key");
+  assert.ok(dispatchKey.run.includes("extractGeneratedOutputRequestPayload"));
+  assert.ok(dispatchKey.run.includes("PREVIOUS_COMMENT_BODY"));
+  const request = stepsFor(document, "sync").find(step => step.id === "request");
+  assert.ok(request.if.includes("steps.dispatch_key.outputs.execute == 'true'"));
 });
 
 test("generated-output promotion claims durable receipts and verifies the remote exact head", () => {
