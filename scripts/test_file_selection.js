@@ -104,7 +104,7 @@ const EXACT_TEST_RULES = Object.freeze([
   { paths: ["src/ui/topic_mastery_tree.js", "src/mastery/aggregation.js"], tests: ["test/topic_mastery_tree_test.js"] },
   { paths: ["src/mcq/assessment_adapter.js"], tests: ["test/assessment_generation_test.js", ...TEST_GROUPS.mcq] },
   { paths: ["src/mastery/engine.js"], tests: ["test/taxonomy_test.js", "test/mastery_selection_test.js"] },
-  { paths: ["src/ui/problem_view.js", "src/core/problem_session.js"], tests: ["test/problem_session_test.js", "test/unit_catalog_test.js"] },
+  { paths: ["src/ui/problem_view.js", "src/core/problem_session.js"], tests: ["test/problem_session_test.js", "test/unit_catalog_test.js", "test/strict_answer_frame_test.js"] },
   { paths: ["src/core/problem_gen.js"], tests: ["test/unit_catalog_test.js", "test/physical_constraints_test.js", "test/powerplant_design_topics_test.js", "test/problem_statement_test.js"] },
   { paths: ["src/core/physical_constraints.js", "src/core/graph_solver.js", "src/core/relation_builder.js"], tests: ["test/physical_constraints_test.js"] },
   { paths: ["src/core/problem_statement.js"], tests: ["test/problem_statement_test.js", "test/statement_ir_test.js"] },
@@ -168,6 +168,8 @@ const PREFIX_TEST_RULES = Object.freeze([
 ]);
 
 function canonicalGeneratedSourcePath(file) {
+  // Keep the public /app.js entrypoint while treating root app.ts as its source.
+  if (file === "app.ts") return "app.js";
   if (file.startsWith("src/") && file.endsWith(".ts") && !file.endsWith(".d.ts")) {
     return file.slice(0, -3) + ".js";
   }
@@ -209,7 +211,12 @@ export function selectTestsForChangedPaths(changedPaths, { fileExists = () => tr
       continue;
     }
 
-    if (file === "app.js" || file.startsWith("types/")) {
+    if (file === "app.js") {
+      add(["test/typescript_migration_inventory_test.js", ...TEST_GROUPS.ui, "test/run_hygiene_test.js"]);
+      continue;
+    }
+
+    if (file.startsWith("types/")) {
       add(["test/typescript_migration_inventory_test.js"]);
       continue;
     }

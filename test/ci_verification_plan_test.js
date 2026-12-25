@@ -223,3 +223,33 @@ test("registry generator changes select both topic and MCQ registry suites", () 
   assert.ok(selected.includes("test/mcq_test.js"));
   assert.ok(selected.includes("test/topic_system_contract_test.js"));
 });
+
+
+test("root app TypeScript source and generated entrypoint share app tests and required workflows", () => {
+  const source = createCiVerificationPlan(["app.ts"]);
+  const generated = createCiVerificationPlan(["app.js"]);
+  assert.deepEqual(source.testFiles, generated.testFiles);
+  for (const file of [
+    "test/typescript_migration_inventory_test.js",
+    "test/run_test.js",
+    "test/architecture_invariants_test.js",
+    "test/github_platform_contract_test.js",
+    "test/run_hygiene_test.js"
+  ]) assert.ok(source.testFiles.includes(file), file);
+  for (const workflow of [
+    "UI Quality",
+    "Browser Performance Baseline",
+    "Statement Corpus Review"
+  ]) assert.ok(source.requiredWorkflows.includes(workflow), workflow);
+});
+
+test("problem presenter TypeScript and generated JavaScript route to answer-frame and persistence suites", () => {
+  const source = selectTestsForChangedPaths(["src/ui/problem_view.ts"]);
+  const generated = selectTestsForChangedPaths(["src/ui/problem_view.js"]);
+  assert.deepEqual(source, generated);
+  for (const file of [
+    "test/problem_session_test.js",
+    "test/unit_catalog_test.js",
+    "test/strict_answer_frame_test.js"
+  ]) assert.ok(source.includes(file), file);
+});

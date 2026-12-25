@@ -10,7 +10,7 @@ const REQUIRED_CI_WORKFLOWS = Object.freeze([
   "Statement Corpus Review"
 ]);
 const UI_QUALITY_EXACT_PATHS = Object.freeze([
-  "app.js", "index.html", "README.md", "package.json", "package-lock.json", ".nvmrc",
+  "app.js", "app.ts", "index.html", "README.md", "package.json", "package-lock.json", ".nvmrc",
   ".github/workflows/ui-quality.yml", "scripts/browser_test_harness.js",
   "scripts/verify_accessibility.js", "scripts/verify_clean_checkout_browser.js",
   "scripts/verify_github_interface.js", "scripts/check_contrast.js"
@@ -19,7 +19,7 @@ const UI_QUALITY_DIRECTORY_PREFIXES = Object.freeze([
   "src/", "styles/", "docs/spatial-", "tsconfig."
 ]);
 const BROWSER_PERFORMANCE_EXACT_PATHS = Object.freeze([
-  "app.js", "index.html", "package.json", "package-lock.json", ".nvmrc",
+  "app.js", "app.ts", "index.html", "package.json", "package-lock.json", ".nvmrc",
   ".github/workflows/browser-performance.yml", "scripts/benchmark_browser_startup.js",
   "scripts/browser_test_harness.js", "scripts/verify_browser_harness.js",
   "scripts/verify_learner_journeys_browser.js", "scripts/verify_equation_selection_browser.js",
@@ -42,7 +42,7 @@ const SPATIAL_VISUAL_DIRECTORY_PREFIXES = Object.freeze([
   "src/topics/machine_design/shafting/rigidity_deflection/", "src/spatial_extensions/", "tsconfig."
 ]);
 const STATEMENT_REVIEW_EXACT_PATHS = Object.freeze([
-  "app.js",
+  "app.js", "app.ts",
   "src/core/problem_statement.js", "src/core/problem_statement.ts",
   "src/core/problem_gen.js", "src/core/problem_gen.ts",
   "src/core/assessment_generation.js", "src/core/assessment_generation.ts",
