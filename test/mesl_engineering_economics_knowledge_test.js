@@ -19,6 +19,7 @@ test("MESL break-even model preserves contribution margin, volume and cost relat
     .map(item => item.sourceRelationId);
   assert.deepEqual(relationIds, [
     "unit-contribution-margin",
+    "break-even-condition",
     "break-even-production-volume",
     "production-total-revenue",
     "production-total-variable-cost",

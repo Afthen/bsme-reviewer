@@ -88,6 +88,14 @@ export const MESL_ENGINEERING_ECONOMICS_TOPICS: readonly KnowledgeTopicInput[] =
         provenance: LIBRETEXTS_BREAK_EVEN
       },
       {
+        id: "break-even-condition",
+        name: "Break-even condition",
+        baseFormula: "totalRevenue = totalCost",
+        kind: "economic-condition",
+        solverCapable: false,
+        provenance: LIBRETEXTS_BREAK_EVEN
+      },
+      {
         id: "break-even-production-volume",
         name: "Break-even production volume",
         baseFormula: "breakEvenVolume = fixedCost / contributionMarginPerUnit",
