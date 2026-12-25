@@ -66,6 +66,16 @@ test("MESL algebra enters canonical knowledge as scoped, sourced relations", () 
     percentageRelations.map(relation => relation.sourceRelationId),
     ["absolute-change", "relative-change", "percentage-change"]
   );
+  const additiveModel = theory.models.find(model => model.topicId === "mesl-algebra-addition");
+  assert.ok(additiveModel);
+  const distributiveRelation = theory.relations.find(relation =>
+    relation.modelId === additiveModel.id && relation.sourceRelationId === "distributive-property"
+  );
+  assert.ok(distributiveRelation);
+  assert.deepEqual(
+    distributiveRelation.quantityIds.map(id => theory.quantities.find(quantity => quantity.id === id)?.localKey).sort(),
+    ["a", "b", "c"]
+  );
   const orderOfOperationsModel = theory.models.find(model =>
     model.topicId === "mesl-algebra-order-of-operations"
   );

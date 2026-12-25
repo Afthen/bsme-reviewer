@@ -73,6 +73,12 @@ export const MESL_ALGEBRA_TOPICS = Object.freeze([
                 baseFormula: "a + b = c",
                 kind: "algebraic-identity",
                 provenance: OPENSTAX_ALGEBRA
+            }, {
+                id: "distributive-property",
+                name: "Distributive property of multiplication over addition",
+                baseFormula: "a * (b + c) = a * b + a * c",
+                kind: "algebraic-identity",
+                provenance: OPENSTAX_ALGEBRA
             }]
     }),
     algebraModel({

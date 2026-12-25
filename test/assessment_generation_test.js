@@ -1605,6 +1605,20 @@ test("authored Algebra Q1 and Q2 load with independently checked precedence chai
   ]);
 });
 
+test("authored Algebra Q3 is relation-backed and remains an unvalidated conceptual candidate", async () => {
+  const set = await loadMcqSet("authored_algebra_real_numbers_and_operations");
+  assert.ok(set);
+  assert.equal(set.count, 4);
+  const question = set.questions.find(item => item.assessment.origin.sourceQuestionId === "3");
+  assert.ok(question);
+  assert.equal(question.assessment.kind, "conceptual-mcq");
+  assert.equal(question.answer, "Distributive property");
+  assert.equal(question.assessment.solution.oracleId, null);
+  assert.equal(question.assessment.solution.independentlyValidated, false);
+  assert.equal(question.assessment.origin.validationStatus, "candidate");
+  assert.equal(question.assessment.knowledge.relationIds.length, 1);
+});
+
 test("authored Algebra Q8 loads through the canonical real-number operations set", async () => {
   const setId = "authored_algebra_real_numbers_and_operations";
   assert.equal(hasMcqSet(setId), true);

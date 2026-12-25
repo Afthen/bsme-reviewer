@@ -75,7 +75,7 @@ test("PR #759 Algebra source corpus and independent answer oracles remain preser
 test("the canonical Algebra Q81 retains its source oracle and supplemental curriculum scope", () => {
   const knowledge = createEngineeringKnowledgeTheory(MESL_ALGEBRA_TOPICS);
   const authoredQuestions = buildAuthoredAlgebraQuestions(knowledge);
-  assert.equal(authoredQuestions.length, 9);
+  assert.equal(authoredQuestions.length, 10);
   const question = authoredQuestions.find(item => item.origin.sourceQuestionId === "81");
   const linear = authoredQuestions.find(item => item.origin.sourceQuestionId === "57");
   const quadratic = authoredQuestions.find(item => item.origin.sourceQuestionId === "73");
@@ -84,6 +84,7 @@ test("the canonical Algebra Q81 retains its source oracle and supplemental curri
   const ratio = authoredQuestions.find(item => item.origin.sourceQuestionId === "8");
   const orderOperationsOne = authoredQuestions.find(item => item.origin.sourceQuestionId === "1");
   const orderOperationsTwo = authoredQuestions.find(item => item.origin.sourceQuestionId === "2");
+  const distributive = authoredQuestions.find(item => item.origin.sourceQuestionId === "3");
   const mixture = authoredQuestions.find(item => item.origin.sourceQuestionId === "9");
   assert.ok(question);
   assert.ok(linear);
@@ -94,6 +95,12 @@ test("the canonical Algebra Q81 retains its source oracle and supplemental curri
   assert.ok(mixture);
   assert.ok(orderOperationsOne);
   assert.ok(orderOperationsTwo);
+  assert.ok(distributive);
+  assert.equal(distributive.kind, "conceptual-mcq");
+  assert.equal(distributive.origin.validationStatus, "candidate");
+  assert.equal(distributive.solution.oracleId, null);
+  assert.equal(distributive.solution.independentlyValidated, false);
+  assert.equal(distributive.reasoning.evidenceRelationIds.length, 1);
   assert.equal(orderOperationsOne.solution.oracleId, "pr759-algebra-q1-independent-oracle");
   assert.equal(orderOperationsTwo.solution.oracleId, "pr759-algebra-q2-independent-oracle");
   assert.equal(orderOperationsOne.solution.steps.length, 3);
