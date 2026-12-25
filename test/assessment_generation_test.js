@@ -1585,6 +1585,26 @@ test("authored Algebra Q9 uses dimensioned mixture proportions", async () => {
   assert.equal(mixture.assessment.knowledge.modelId, mixture.assessment.premise.sourceModelIds[0]);
 });
 
+test("authored Algebra Q1 and Q2 load with independently checked precedence chains", async () => {
+  const loaded = await loadMcqSet("authored_algebra_real_numbers_and_operations");
+  assert.ok(loaded);
+  const q1 = loaded.questions.find(question => question.assessment.origin.sourceQuestionId === "1");
+  const q2 = loaded.questions.find(question => question.assessment.origin.sourceQuestionId === "2");
+  assert.ok(q1 && q2);
+  assert.equal(q1.answer, "0");
+  assert.equal(q2.answer, "31");
+  assert.equal(q1.assessment.solution.oracleId, "pr759-algebra-q1-independent-oracle");
+  assert.equal(q2.assessment.solution.oracleId, "pr759-algebra-q2-independent-oracle");
+  assert.equal(q1.assessment.solution.independentlyValidated, true);
+  assert.equal(q2.assessment.solution.independentlyValidated, true);
+  assert.deepEqual(q1.assessment.solution.steps.map(step => step.dependsOn), [
+    [], ["evaluate-grouped-addition"], ["multiply-grouped-result"]
+  ]);
+  assert.deepEqual(q2.assessment.solution.steps.map(step => step.dependsOn), [
+    [], ["evaluate-power"], ["multiply-power-by-three"]
+  ]);
+});
+
 test("authored Algebra Q8 loads through the canonical real-number operations set", async () => {
   const setId = "authored_algebra_real_numbers_and_operations";
   assert.equal(hasMcqSet(setId), true);
