@@ -3328,10 +3328,8 @@
         "title": "Algebra and Advanced Algebra — Functions, Domains, Composition, and Inverses",
         "primaryCourseId": "advanced-mathematics-me",
         "secondaryCourseIds": [],
-        "prcGroupIds": [
-          "prc-mathematics-economics-basic-sciences"
-        ],
-        "classification": "repository-mcq-bank"
+        "prcGroupIds": [],
+        "classification": "supplemental-foundation-bank"
       },
       {
         "contentId": "mcq_control_engineering_block_diagrams_01",
