@@ -71,17 +71,6 @@
     "src/ui/unit_dial_model.ts",
     "src/ui/unit_dial_view.ts",
     "src/ui/xmb_model.ts",
-    "tests/types/mastery-colors.contract.ts",
-    "tests/types/math-typesetting.contract.ts",
-    "tests/types/mcq-ui.contract.ts",
-    "tests/types/open-belt-drive.contract.ts",
-    "tests/types/spatial-composition.contract.ts",
-    "tests/types/spatial-process-view.contract.ts",
-    "tests/types/spatial-scene-view.contract.ts",
-    "tests/types/spatial-svg-renderer.contract.ts",
-    "tests/types/study.contract.ts",
-    "tests/types/unit-conversion-view.contract.ts",
-    "tests/types/unit-dial.contract.ts",
     "app.ts",
     "src/ui/problem_view.ts"
   ]

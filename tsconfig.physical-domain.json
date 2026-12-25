@@ -157,18 +157,6 @@
     "src/topics/powerplant_design/internal_combustion_engines/diesel_heat_balance/system.ts",
     "src/ui/assessment_sessions.ts",
     "src/ui/structured_assessment_view.ts",
-    "tests/types/contrast.contract.ts",
-    "tests/types/hvac-cooling-tower-dryers.contract.ts",
-    "tests/types/machine-design-springs.contract.ts",
-    "tests/types/numerical-quadrature.contract.ts",
-    "tests/types/powerplant-diesel.contract.ts",
-    "tests/types/problem-generator.contract.ts",
-    "tests/types/problem-selection.contract.ts",
-    "tests/types/topic-connections.contract.ts",
-    "tests/types/topic-selection-projection.contract.ts",
-    "tests/types/unit-catalog.contract.ts",
-    "tests/types/unit-conversion-core.contract.ts",
-    "tests/types/unit-forms.contract.ts",
     "src/core/assessment_authoring.ts",
     "src/core/assessment_authored_algebra.ts"
   ]
