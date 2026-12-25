@@ -393,7 +393,7 @@ const authoredMcqEntries = [{
   title: "Algebra and Advanced Algebra — Ratios, proportions, and percentages",
   subject: "Mathematical Foundations",
   category: "Ratios, proportions, and percentages",
-  count: 2
+  count: 3
 }, {
   id: "authored_algebra_real_numbers_and_operations",
   title: "Algebra and Advanced Algebra — Real numbers and operations",
