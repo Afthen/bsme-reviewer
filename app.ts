@@ -235,7 +235,7 @@ const masteryFor = (_topic: MasteryTopic | null): MasteryLookupWithDetails => {
   return Object.assign(lookup, { details: (equation: Parameters<MasteryLookup>[0]) => getMasteryDetails(equation) });
 };
 const topicMasteryDetailsFor: TopicResolver = (_topic: TopicSelectionTopic) =>
-  equation => getDecayedMastery(equation.id || "");
+  equation => getMasteryDetails(equation.id || "");
 function markAppPerformance(name: string): void {
   if (typeof performance !== "undefined" && typeof performance.mark === "function") {
     performance.mark(`bsme:${name}`);
@@ -261,7 +261,7 @@ async function ensureEquationManifest() {
       equationManifest = manifest;
       configureMasteryModel(equationManifest);
       masteryModelHasFullInventory = true;
-      refreshCurriculumSelector({ topics: selectionMaterialManifest });
+      refreshCurriculumSelector();
       markAppPerformance("equation-manifest-ready");
       markAppPerformance("topic-tree-ready");
       return equationManifest;
@@ -418,15 +418,36 @@ const topicSelectionManifest: readonly TopicSelectionManifestEntry[] = TOPIC_MAN
   id: entry.id, title: entry.title, subject: entry.subject,
   ...(entry.category ? { category: entry.category } : {}), categoryPath: entry.categoryPath
 }));
+function toMaterialTopicsFromEquationManifest(manifest: readonly TopicEquationManifestEntry[]): MaterialTopic[] {
+  return manifest.map(topic => ({
+    id: topic.id,
+    equations: topic.equations.filter(equation => typeof equation.id === "string").map(equation => ({
+      id: equation.id as string,
+      ...(typeof equation.masteryId === "string" ? { masteryId: equation.masteryId } : {}),
+      ...(typeof equation["eqId"] === "string" ? { eqId: equation["eqId"] } : {}),
+      ...(typeof equation["mastery"] === "boolean" ? { mastery: equation["mastery"] } : {}),
+      ...(typeof equation["complexity"] === "number" ? { complexity: equation["complexity"] } : {}),
+      ...(typeof equation["materialWeight"] === "number" ? { materialWeight: equation["materialWeight"] } : {}),
+      ...(typeof equation["baseFormula"] === "string" ? { baseFormula: equation["baseFormula"] } : {}),
+      ...(typeof equation["formula"] === "string" ? { formula: equation["formula"] } : {}),
+      ...(typeof equation["canonicalTex"] === "string" ? { canonicalTex: equation["canonicalTex"] } : {}),
+      ...(typeof equation["name"] === "string" ? { name: equation["name"] } : {}),
+      ...(typeof equation["kind"] === "string" ? { kind: equation["kind"] } : {}),
+      ...(typeof equation["solverCapable"] === "boolean" ? { solverCapable: equation["solverCapable"] } : {}),
+      ...(Array.isArray(equation["nodes"]) && equation["nodes"].every(node => typeof node === "string")
+        ? { nodes: equation["nodes"] as string[] } : {})
+    }))
+  }));
+}
 function getCurriculumTreeOptions(overrides: Partial<TopicMasteryTreeOptions> = {}): TopicMasteryTreeOptions {
   return {
     manifest: TOPIC_MANIFEST,
-    topics: selectionMaterialManifest,
+    topics: toMaterialTopicsFromEquationManifest(equationManifest),
     mcqManifests: getAllMcqManifests(),
     selectedTopicIds,
     selectedMcqIds,
     mcqMasteryById: liveMcqMastery,
-    getMastery: relation => getDecayedMastery(relation.id || ""),
+    getMastery: relation => getMasteryDetails(relation.id || ""),
     onSelectionChange: onCurriculumSelectionChange,
     onDeleteMcqSet: id => { if (id) void deleteImportedMcqSet(id); },
     ...overrides
