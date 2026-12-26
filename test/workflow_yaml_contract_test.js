@@ -162,15 +162,19 @@ test("agent workspace task options and read-only caches match the trusted regist
   assert.equal(browserCache.with["lookup-only"], true);
   assert.ok(npmCache.with.key.includes("hashFiles('workspace/package-lock.json')"));
   assert.ok(browserCache.with.key.includes("hashFiles('workspace/package-lock.json')"));
-  assert.equal(npmCache.with["restore-keys"], undefined);
-  assert.equal(browserCache.with["restore-keys"], undefined);
+  assert.deepEqual(npmCache.with["restore-keys"].trim().split("\n"), [
+    "agent-workspace-npm-${{ runner.os }}-node22-"
+  ]);
+  assert.deepEqual(browserCache.with["restore-keys"].trim().split("\n"), [
+    "agent-workspace-playwright-${{ runner.os }}-playwright-core-"
+  ]);
   assert.equal(document.jobs.execute["runs-on"], "ubuntu-24.04");
 });
 
 test("generated-output promotion is owner-only, repository-serialized, and edit-safe", () => {
   const document = workflow("sync-generated-outputs.yml");
   assert.deepEqual(document.on.issue_comment.types, ["created", "edited"]);
-  assert.equal(document.concurrency.group, "generated-output-sync-${{ github.repository }}");
+  assert.equal(document.concurrency.group, "generated-output-sync-${{ github.event.issue.number }}");
   assert.equal(document.concurrency["cancel-in-progress"], false);
   assert.deepEqual(document.permissions, {
     actions: "write",
@@ -184,45 +188,40 @@ test("generated-output promotion is owner-only, repository-serialized, and edit-
   assert.ok(job.if.includes("github.event.issue.pull_request == null"));
   assert.ok(job.if.includes("startsWith(github.event.comment.body, '<!-- authored-by:assistant | canonical-status -->')"));
   assert.ok(job.if.includes("contains(github.event.comment.body, '<!-- generated-output-sync:v1 -->')"));
-  const dispatchKey = stepsFor(document, "sync").find(step => step.id === "dispatch_key");
-  assert.ok(dispatchKey.run.includes("extractGeneratedOutputRequestPayload"));
-  assert.ok(dispatchKey.run.includes("PREVIOUS_COMMENT_BODY"));
   const request = stepsFor(document, "sync").find(step => step.id === "request");
-  assert.ok(request.if.includes("steps.dispatch_key.outputs.execute == 'true'"));
+  assert.equal(request.name, "Validate promotion request");
+  assert.equal(request.env.ISSUE_BODY, "${{ github.event.comment.body }}");
+  assert.ok(request.run.includes("parseGeneratedOutputRequest"));
+  assert.ok(request.run.includes("trustedTasks"));
 });
 
-test("generated-output promotion claims durable receipts and verifies the remote exact head", () => {
+test("generated-output promotion validates the exact head and limits commits to generated outputs", () => {
   const steps = stepsFor(workflow("sync-generated-outputs.yml"), "sync");
-  const preflight = steps.find(step => step.id === "preflight");
-  const generate = steps.find(step => step.id === "generate");
-  const handoff = steps.find(step => step.id === "ci_handoff");
-  const outcome = steps.find(step => step.name === "Record immutable generated-output outcome receipt");
+  const validate = steps.find(step => step.id === "validate_outputs");
+  const commit = steps.find(step => step.id === "commit_outputs");
+  const handoff = steps.find(step => step.name === "Reuse or dispatch exact-head CI");
 
-  assert.ok(preflight.run.includes("generatedOutputReceiptRefs"));
-  assert.ok(preflight.run.includes("claimRef"));
-  assert.ok(preflight.run.includes('execFileSync("git", ["ls-remote", "--refs", "origin", claimRef]'));
-  assert.ok(preflight.run.includes('execFileSync("git", ["push", "origin", claimRef]'));
-  assert.ok(preflight.run.includes("rejected-stale"));
-  assert.ok(preflight.run.includes("requestId"));
-  assert.ok(generate.run.includes("validateSourcePaths"));
-  assert.ok(generate.run.includes("run-generated-output-profile.mjs"));
-  assert.ok(generate.run.includes("generated-output-profile-commands.mjs"));;
-  assert.ok(generate.run.includes(String.fromCharCode(10) + "NODE" + String.fromCharCode(10)));
-  assert.ok(handoff.run.includes("verify_remote_head"));
-  assert.ok(handoff.run.includes("git ls-remote --heads origin"));
-  assert.ok(outcome.run.includes("generatedOutputReceiptRefs"));
-  assert.ok(outcome.run.includes("generated-output-sync/v1/result/"));
-  assert.ok(outcome.run.includes('execFileSync("git", ["push", "origin", resultRef]'));
-  assert.ok(outcome.run.includes("succeeded"));
-  assert.ok(outcome.run.includes("failed"));
-  assert.ok(!outcome.run.includes("/issues/comments/"));
+  assert.ok(validate.run.includes('git rev-parse HEAD'));
+  assert.ok(validate.run.includes("validateGeneratedWriteSet"));
+  assert.ok(validate.run.includes("EXPECTED_HEAD_SHA"));
+  assert.ok(validate.run.includes("tmp/generated-output-sync-paths.txt"));
+  assert.equal(commit.env.GH_TOKEN, "${{ secrets.BSME_AUTOMATION_TOKEN }}");
+  assert.ok(commit.run.includes('if [[ -z "${GH_TOKEN:-}" ]]'));
+  assert.ok(commit.run.includes('git add -- "${changed[@]}"'));
+  assert.ok(commit.run.includes('git push origin "HEAD:$TARGET_BRANCH"'));
+  assert.ok(!commit.run.includes("secrets.GITHUB_TOKEN"));
+  assert.ok(handoff.env.PROMOTED_HEAD_SHA.includes("steps.commit_outputs.outputs.head_sha"));
+  assert.ok(handoff.run.includes("gh run list"));
+  assert.ok(handoff.run.includes("PROMOTED_HEAD_SHA"));
 });
 
 test("draft CI remains targeted while strict TypeScript stays in the full verification tier", () => {
   const document = workflow("tests.yml");
-  assert.ok(document.jobs.targeted.if.includes("github.event.pull_request.draft"));
+  assert.ok(document.jobs.targeted.if.includes("github.event_name == 'pull_request'"));
   assert.ok(document.jobs.matrix.if.includes("!github.event.pull_request.draft"));
   assert.ok(document.jobs.rest.if.includes("!github.event.pull_request.draft"));
+  assert.ok(document.jobs.full.if.includes("always()"));
+  assert.ok(!document.jobs.typescript.if);
   assert.ok(document.jobs.full.needs.includes("typescript"));
   assert.ok(document.jobs.typescript.steps.some(step =>
     step.name === "Enforce strict TypeScript contracts"
