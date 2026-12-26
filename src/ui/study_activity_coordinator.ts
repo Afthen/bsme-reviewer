@@ -1,3 +1,4 @@
+import type { EquationSelectionExercise } from "../core/problem_types.js";
 import type {
   StudyQueueItem,
   StudyTransitionResult
@@ -32,11 +33,11 @@ export interface StudyActivityCoordinatorServices<Topic extends { readonly id: s
   readonly setProblemContext: (topic: Topic, problem: Problem) => void;
   readonly showProblem: () => void;
   readonly markPresented: (activityId: string) => void;
-  readonly buildEquationSelectionExercise: (problem: Problem) => unknown;
+  readonly buildEquationSelectionExercise: (problem: Problem) => EquationSelectionExercise;
   readonly getStudyRoot: () => HTMLElement | null;
   readonly renderEquationSelectionView: (
     root: HTMLElement,
-    exercise: unknown,
+    exercise: EquationSelectionExercise,
     options: StudyEquationSelectionOptions
   ) => void;
   readonly checkpoint: (snapshot: Record<string, unknown>) => StudyTransitionResult;

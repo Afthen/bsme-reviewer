@@ -81,6 +81,7 @@ import type { EquationEntityLike } from "./src/core/equation.js";
 import type { VariableMetadata } from "./src/cas/algebra.js";
 import type { StudySessionLauncherServices } from "./src/core/study_session_launcher.js";
 import type { StudySessionCompletionServices } from "./src/core/study_session_completion.js";
+import type { UnitConversionCheckpoint } from "./src/ui/study_unit_conversion_activity.js";
 import type { McqSet, McqManifestEntry, CustomMcqManifest, McqManifestReviewSummary } from "./src/mcq/mcq_types.js";
 import type { McqStudyCompletionResult } from "./src/ui/study_mcq_activity.js";
 import type { MasteryLookup } from "./src/core/graph_solver.js";
@@ -90,6 +91,10 @@ import type { MasteryTopic } from "./src/mastery/types.js";
 
 type MasteryLookupWithDetails = MasteryLookup & {
   readonly details: (equation: Parameters<MasteryLookup>[0]) => ReturnType<typeof getMasteryDetails>;
+};
+type CurrentProblem = Parameters<typeof renderProblemView>[0] & {
+  readonly assessmentQuestion?: AssessmentQuestion;
+  readonly system: Parameters<typeof renderProblemView>[0]["system"] & { readonly shaft_application?: string };
 };
 type CurrentTopic = ProblemTopic & {
   readonly id: string;
@@ -116,6 +121,81 @@ function isStudyActivityOutcomeStatus(value: unknown): value is StudyActivityOut
 }
 function isStringRecord(value: unknown): value is Readonly<Record<string, string>> {
   return isRecord(value) && Object.values(value).every(item => typeof item === "string");
+}
+function normalizeCurrentTopic(value: unknown): CurrentTopic | null {
+  if (!isRecord(value) || typeof value.id !== "string") return null;
+  const base = value as unknown as ProblemTopic;
+  return {
+    ...base,
+    id: value.id,
+    ...(typeof value.title === "string" ? { title: value.title } : {}),
+    ...(typeof value.subject === "string" ? { subject: value.subject } : {}),
+    ...(typeof value.category === "string" ? { category: value.category } : {}),
+    ...(Array.isArray(value.categoryPath) && value.categoryPath.every(item => typeof item === "string")
+      ? { categoryPath: value.categoryPath as string[] } : {}),
+    ...(typeof value.applicationReference === "string" ? { applicationReference: value.applicationReference } : {})
+  };
+}
+function isCurrentProblemStep(value: unknown): value is CurrentProblem["solution"][number] {
+  return isRecord(value) && typeof value.targetVar === "string" && typeof value.expectedVal === "number";
+}
+function isEquationRelation(value: unknown): value is EquationEntityLike {
+  return isRecord(value) && typeof value.id === "string";
+}
+function normalizeCurrentProblem(
+  value: unknown,
+  topic: CurrentTopic,
+  assessmentQuestion?: AssessmentQuestion
+): CurrentProblem | null {
+  if (!isRecord(value) || typeof value.topicId !== "string" || typeof value.statement !== "string" ||
+      !isRecord(value.system) || !Array.isArray(value.solution) || !value.solution.every(isCurrentProblemStep) ||
+      !Array.isArray(value.equations) || !value.equations.every(isEquationRelation) ||
+      !Array.isArray(value.solverRelations) || !value.solverRelations.every(isEquationRelation)) return null;
+  const varsDbSource = isRecord(value.varsDb) ? value.varsDb : {};
+  const varsDb = Object.fromEntries(Object.entries(varsDbSource).map(([key, metadata]) => {
+    if (!isRecord(metadata)) return [key, undefined];
+    return [key, {
+      ...metadata,
+      ...(metadata.isConstant === true ? { isConstant: true } : {}),
+      ...(metadata.isInteger === true ? { isInteger: true } : {}),
+      ...(typeof metadata.tolerance === "number" ? { tolerance: metadata.tolerance } : {})
+    }];
+  })) as CurrentProblem["varsDb"];
+  const systemSource = value.system;
+  const system = {
+    ...systemSource,
+    ...(isStringRecord(systemSource._u) ? { _u: systemSource._u } : {}),
+    ...(isStringRecord(systemSource._displaySymbols) ? { _displaySymbols: systemSource._displaySymbols } : {}),
+    ...(isStringRecord(systemSource._displayNames) ? { _displayNames: systemSource._displayNames } : {}),
+    ...(typeof systemSource.shaft_application === "string" ? { shaft_application: systemSource.shaft_application } : {})
+  } as CurrentProblem["system"];
+  const title = typeof value.title === "string" ? value.title : topic.title || topic.id;
+  const question = assessmentQuestion ??
+    (isRecord(value.assessmentQuestion) && typeof value.assessmentQuestion.kind === "string"
+      ? value.assessmentQuestion as unknown as AssessmentQuestion
+      : undefined);
+  const { spatialView: _spatialView, ...problemFields } = value;
+  const normalized: CurrentProblem = {
+    ...problemFields,
+    title,
+    topicId: value.topicId,
+    statement: value.statement,
+    solution: value.solution,
+    equations: value.equations,
+    solverRelations: value.solverRelations,
+    system,
+    varsDb,
+    givens: Array.isArray(value.givens) && value.givens.every(item => typeof item === "string") ? value.givens as string[] : [],
+    ...(question ? { assessmentQuestion: question } : {}),
+    ...(Array.isArray(value.distractors) && value.distractors.every(item => typeof item === "string") ? { distractors: value.distractors as string[] } : {}),
+    ...(value.sciVars instanceof Set && [...value.sciVars].every(item => typeof item === "string") ? { sciVars: value.sciVars as ReadonlySet<string> } : {})
+  };
+  if (isRecord(_spatialView) &&
+      ((_spatialView.kind === "legacy-model" && isRecord(_spatialView.model)) ||
+       (_spatialView.kind === "projection-layout" && isRecord(_spatialView.projection) && isRecord(_spatialView.layout)))) {
+    normalized.spatialView = _spatialView as CurrentProblem["spatialView"];
+  }
+  return normalized;
 }
 const masteryFor = (_topic: MasteryTopic | null): MasteryLookupWithDetails => {
   const lookup: MasteryLookup = equation => {
@@ -205,7 +285,7 @@ const studyCommands = configureStudyCommandDispatcher({
   settings: (payload: unknown) => updateStudySessionSettings(payload),
   start: (payload: unknown) => startStudySession(payload),
   answer: payload => handleMcqAnswerCommand(payload),
-  submit: payload => handleMcqSubmitCommand(payload),
+  submit: () => handleMcqSubmitCommand(),
   complete: (payload: unknown) => {
     const record = isRecord(payload) ? payload : {};
     const status = isStudyActivityOutcomeStatus(record.status) ? record.status : "completed";
@@ -407,6 +487,7 @@ function checkpointStudyCommand(snapshot: unknown): StudyTransitionResult {
 }
 
 function markCurrentStudyActivityPresented(activityId: string): boolean {
+  if (!studyState) return false;
   const transition = markStudyActivityPresented(studyState, activityId);
   if (!transition.success) return false;
   studyState = transition.state;
@@ -423,7 +504,7 @@ function startStudySessionTimer(): void {
   studySessionTimer.start();
 }
 
-function expireTestStudySession(): StudyTransitionResult {
+function expireTestStudySession(): StudyTransitionResult | null {
   return expireStudyTestSession(studySessionCompletionServices);
 }
 
@@ -552,18 +633,19 @@ function updateProblemContinueButton(): void {
 }
 
 async function renderCurrentStudyActivity(): Promise<void> {
-  return renderStudyActivityWithRecovery({
-    getCurrentActivityId: () => getCurrentStudyActivity(studyState)?.activityId ?? null,
+  await renderStudyActivityWithRecovery({
+    getCurrentActivityId: () => studyState ? getCurrentStudyActivity(studyState)?.activityId ?? null : null,
     isCurrentActiveActivity: activityId => Boolean(
       studyState?.status === "active" &&
       getCurrentStudyActivity(studyState)?.activityId === activityId
     ),
-    recordPreparationFailure: activityId =>
-      recordStudyPreparationFailure(studyState, activityId),
+    recordPreparationFailure: activityId => studyState
+      ? recordStudyPreparationFailure(studyState, activityId)
+      : { success: false, reason: "no_session" },
     getFailureCount: activityId => studyState?.preparationFailures?.[activityId] || 0,
     setState: state => { studyState = state; },
     persist: persistStudyState,
-    renderActivityError: renderStudyActivityError,
+    renderActivityError: (error, retry) => renderStudyActivityError(error, retry ?? undefined),
     renderUnsafe: renderCurrentStudyActivityUnsafe,
     retryLimit: STUDY_ACTIVITY_PREPARATION_RETRY_LIMIT
   });
@@ -584,7 +666,7 @@ async function renderCurrentStudyActivityUnsafe(): Promise<void> {
       generateExercise: activityId => generateUnitConversionExercise({ seed: activityId }),
       getSnapshot: activityId => {
         const snapshot = isRecord(studyState?.currentActivityState) ? studyState.currentActivityState : null;
-        return snapshot?.activityId === activityId && isRecord(snapshot.unitConversion) ? snapshot.unitConversion : null;
+        return snapshot?.activityId === activityId && isRecord(snapshot.unitConversion) ? snapshot.unitConversion as UnitConversionCheckpoint : null;
       },
       recordAttempt: attempt => recordUnitConversionAttempt(
         attempt.skillId,
@@ -651,20 +733,40 @@ async function renderCurrentStudyActivityUnsafe(): Promise<void> {
         studyState?.status === "active" &&
         getCurrentStudyActivity(studyState)?.activityId === activityId
       ),
-      loadTopics,
+      loadTopics: getSelectedTopics,
       getStorageKey: getStudyProblemSessionStorageKey,
-      restoreProblemSession: (topic, topicId, storageKey) =>
-        restoreProblemSession([topic], [topicId], undefined, storageKey),
-      restoreLegacyProblemSession: (topic, topicId) =>
-        restoreProblemSession([topic], [topicId], undefined, STUDY_PROBLEM_SESSION_STORAGE_KEY),
+      restoreProblemSession: (topic, topicId, storageKey) => {
+        const restored = restoreProblemSession([topic], [topicId], undefined, storageKey);
+        const normalizedTopic = normalizeCurrentTopic(topic);
+        const problem = normalizedTopic && restored ? normalizeCurrentProblem(restored.problem, normalizedTopic) : null;
+        return normalizedTopic && problem ? { topic, problem } : null;
+      },
+      restoreLegacyProblemSession: (topic, topicId) => {
+        const restored = restoreProblemSession([topic], [topicId], undefined, STUDY_PROBLEM_SESSION_STORAGE_KEY);
+        const normalizedTopic = normalizeCurrentTopic(topic);
+        const problem = normalizedTopic && restored ? normalizeCurrentProblem(restored.problem, normalizedTopic) : null;
+        return normalizedTopic && problem ? { topic, problem } : null;
+      },
       saveProblemSession: (topicId, problem, storageKey) =>
         saveProblemSession(topicId, problem, undefined, storageKey),
-      generateStructuredProblem: (topic, seed) =>
-        assessmentSessionController.generateStructuredProblem([topic], seed, 2),
-      generateProblem: (topic, seed) =>
-        assessmentSessionController.generateProblem([topic], seed, 2),
-      generateEquationProblem: (topic, seed) =>
-        assessmentSessionController.generateProblem([topic], seed, 1),
+      generateStructuredProblem: (topic, seed) => {
+        const artifact = assessmentSessionController.generateStructuredProblem([topic], seed, 2);
+        const normalizedTopic = normalizeCurrentTopic(topic);
+        const problem = normalizedTopic && artifact ? normalizeCurrentProblem(artifact.problem, normalizedTopic, artifact.question) : null;
+        return normalizedTopic && problem ? { topic, problem } : null;
+      },
+      generateProblem: (topic, seed) => {
+        const artifact = assessmentSessionController.generateProblem([topic], seed, 2);
+        const normalizedTopic = normalizeCurrentTopic(topic);
+        const problem = normalizedTopic && artifact ? normalizeCurrentProblem(artifact.problem, normalizedTopic, artifact.question) : null;
+        return normalizedTopic && problem ? { topic, problem } : null;
+      },
+      generateEquationProblem: (topic, seed) => {
+        const artifact = assessmentSessionController.generateProblem([topic], seed, 1);
+        const normalizedTopic = normalizeCurrentTopic(topic);
+        const problem = normalizedTopic && artifact ? normalizeCurrentProblem(artifact.problem, normalizedTopic, artifact.question) : null;
+        return normalizedTopic && problem ? { topic, problem } : null;
+      },
       checkpoint: snapshot => checkpointStudyCommand(snapshot),
       setState: state => { studyState = state; },
       persist: persistStudyState
@@ -768,9 +870,9 @@ function renderSelectionPrompt(): void {
 function renderTopicBadge(topic: CurrentTopic): void {
   renderProblemTopicBadge(document.getElementById("view-problem"), {
     title: topic.title || topic.id,
-    subject: topic.subject,
-    category: topic.category,
-    categoryPath: topic.categoryPath
+    ...(topic.subject ? { subject: topic.subject } : {}),
+    ...(topic.category ? { category: topic.category } : {}),
+    ...(topic.categoryPath ? { categoryPath: topic.categoryPath } : {})
   });
 }
 
@@ -834,7 +936,11 @@ async function refreshMcqMode(): Promise<void> {
 
 function loadMcqMasteryProjection(): void {
   liveMcqMastery.clear();
-  for (const summary of getMcqManifestReviewSummary(getAllMcqManifests())) {
+  const manifests: McqManifestEntry[] = getAllMcqManifests().map(manifest => ({
+    id: manifest.id, title: manifest.title, subject: manifest.subject || "Custom",
+    category: manifest.category || "Custom", count: manifest.count
+  }));
+  for (const summary of getMcqManifestReviewSummary(manifests)) {
     liveMcqMastery.set(summary.id, summary);
   }
 }
@@ -1039,15 +1145,22 @@ async function restoreOrGenerateProblem(): Promise<void> {
   const pool = await getSelectedTopics();
   if (seq !== selectionSeq) return;
 
-  const restored = restoreProblemSession(pool, selectedTopicIds);
+  const restored = restoreProblemSession(pool, selectedTopicIds, undefined);
   if (!restored) {
     clearProblemSession(undefined);
     await generateNewProblem();
     return;
   }
 
-  currentTopic = restored.topic;
-  currentProblem = restored.problem;
+  const restoredTopic = normalizeCurrentTopic(restored.topic);
+  const restoredProblem = restoredTopic ? normalizeCurrentProblem(restored.problem, restoredTopic) : null;
+  if (!restoredTopic || !restoredProblem) {
+    clearProblemSession(undefined);
+    await generateNewProblem();
+    return;
+  }
+  currentTopic = restoredTopic;
+  currentProblem = restoredProblem;
   clearSelectionPrompt();
   renderCurrentProblem();
 }
@@ -1070,7 +1183,7 @@ async function generateNewProblem(): Promise<void> {
   if (pool.length === 0) {
     currentTopic = null;
     currentProblem = null;
-    clearProblemSession();
+    clearProblemSession(undefined);
     renderSelectionPrompt();
     openCurriculumSelector();
     return;
@@ -1088,13 +1201,17 @@ async function generateNewProblem(): Promise<void> {
     renderSelectionPrompt();
     return;
   }
-  const selection = {
-    topic: artifact.topic,
-    problem: artifact.problem,
-    generationMode: artifact.generationMode
-  };
-  currentTopic = selection.topic;
-  currentProblem = selection.problem;
-  saveProblemSession(selection.topic.id, currentProblem);
+  const normalizedTopic = normalizeCurrentTopic(artifact.topic);
+  const normalizedProblem = normalizedTopic ? normalizeCurrentProblem(artifact.problem, normalizedTopic, artifact.question) : null;
+  if (!normalizedTopic || !normalizedProblem) {
+    console.warn("Generated problem did not satisfy the typed presenter contract.");
+    currentTopic = null;
+    currentProblem = null;
+    renderSelectionPrompt();
+    return;
+  }
+  currentTopic = normalizedTopic;
+  currentProblem = normalizedProblem;
+  saveProblemSession(normalizedTopic.id, normalizedProblem);
   renderCurrentProblem();
 }
