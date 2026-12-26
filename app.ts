@@ -68,24 +68,42 @@ import { hydrateOcticons } from "./src/ui/octicons.js";
 import {
   initTopicMasteryTree, updateTopicMasteryTree
 } from "./src/ui/topic_mastery_tree.js";
+import type { TopicEquationManifestEntry } from "./src/topics/index.js";
+import type { CrossSubjectTopic } from "./src/core/topic_connections.js";
+import type { GeneratedProblem, PersistedProblem, ProblemStep, ProblemTopic, ProblemSystem } from "./src/core/problem_types.js";
+import type { AssessmentQuestion } from "./src/core/assessment_types.js";
+import type { StudySessionState, StudyQueueItem, StudyActivityOutcomeStatus, StudyTransitionResult } from "./src/core/study_session.js";
+import type { StudyActivityType, StudyLaunchMode } from "./src/core/study_types.js";
+import type { StudySessionSettings, StudyMcqSettings } from "./src/core/study_preferences.js";
+import type { StudySessionLauncherServices } from "./src/core/study_session_launcher.js";
+import type { StudySessionCompletionServices } from "./src/core/study_session_completion.js";
+import type { McqSet, McqManifestEntry, CustomMcqManifest, McqManifestReviewSummary } from "./src/mcq/mcq_types.js";
+import type { McqStudyCompletionResult } from "./src/ui/study_mcq_activity.js";
+import type { MasteryLookup } from "./src/core/graph_solver.js";
+import type { TopicSelectionTopic, TopicSelectionManifestEntry, TopicResolver } from "./src/core/topic_mix.js";
+import type { MasteryTopic } from "./src/mastery/types.js";
 
-const masteryFor = _topic => {
-  const lookup = equation => getDecayedMastery(equation);
-  lookup.details = equation => getMasteryDetails(equation);
-  return lookup;
+
+const masteryFor = (_topic: MasteryTopic | null): MasteryLookupWithDetails => {
+  const lookup: MasteryLookup = equation => {
+    const result = getDecayedMastery(equation);
+    return typeof result === "number" ? result : result.selectionMastery;
+  };
+  return Object.assign(lookup, { details: (equation: Parameters<MasteryLookup>[0]) => getMasteryDetails(equation) });
 };
-const topicMasteryDetailsFor = _topic => equation => getMasteryDetails(equation);
-function markAppPerformance(name) {
+const topicMasteryDetailsFor: TopicResolver = (_topic: TopicSelectionTopic) =>
+  equation => getMasteryDetails(equation);
+function markAppPerformance(name: string): void {
   if (typeof performance !== "undefined" && typeof performance.mark === "function") {
     performance.mark(`bsme:${name}`);
   }
 }
 
-let equationManifest = TOPIC_EQUATION_MANIFEST;
-let equationManifestPromise = null;
+let equationManifest: readonly TopicEquationManifestEntry[] = TOPIC_EQUATION_MANIFEST;
+let equationManifestPromise: Promise<readonly TopicEquationManifestEntry[]> | null = null;
 let masteryModelHasFullInventory = equationManifest.length > 0;
-const observedTopicInventory = new Map();
-let selectionMaterialManifest = [];
+const observedTopicInventory = new Map<string, CrossSubjectTopic>();
+let selectionMaterialManifest: ReturnType<typeof buildEquationMaterialProjection>["topics"] = [];
 
 async function ensureEquationManifest() {
   if (equationManifest.length > 0) {
@@ -220,7 +238,7 @@ function getSelectedMcqQuestionCountMax() {
   return selectedMcqIds.reduce((total, id) => total + (counts.get(id) || 0), 0);
 }
 
-function getCurriculumTreeOptions(overrides = {}) {
+function getCurriculumTreeOptions(overrides: Record<string, unknown> = {}) {
   return {
     manifest: TOPIC_MANIFEST,
     topics: equationManifest,
@@ -235,11 +253,11 @@ function getCurriculumTreeOptions(overrides = {}) {
   };
 }
 
-function refreshCurriculumSelector(overrides = {}) {
+function refreshCurriculumSelector(overrides: Record<string, unknown> = {}): void {
   updateTopicMasteryTree(getCurriculumTreeOptions(overrides));
 }
 
-async function deleteImportedMcqSet(id) {
+async function deleteImportedMcqSet(id: string): Promise<void> {
   await deleteCustomSet(id);
   selectedMcqIds = selectedMcqIds.filter(value => value !== id);
   try { localStorage.setItem(SELECTED_MCQS_KEY, JSON.stringify(selectedMcqIds)); } catch (_) {}
@@ -256,7 +274,7 @@ async function openCurriculumExplorer() {
   await curriculumExplorerController.open();
 }
 
-function updateStudyActivitySelector() {
+function updateStudyActivitySelector(): void {
   const root = document.getElementById("study-activity-selector");
   if (!root) return;
   root.hidden = false;
@@ -266,7 +284,7 @@ function updateStudyActivitySelector() {
   });
 }
 
-function updateStudyLaunchMode(mode) {
+function updateStudyLaunchMode(mode: unknown) {
   const saved = saveStudyLaunchMode(mode);
   if (!saved.success) {
     console.warn("Study launch mode could not be persisted:", saved.reason);
@@ -277,8 +295,9 @@ function updateStudyLaunchMode(mode) {
   return saved;
 }
 
-function updateStudySessionSettings(patch) {
-  const next = { ...studySessionSettings, ...patch };
+function updateStudySessionSettings(patch: unknown) {
+  const patchRecord = isRecord(patch) ? patch : {};
+  const next = { ...studySessionSettings, ...patchRecord };
   const saved = saveStudySessionSettings(next);
   if (!saved.success) {
     console.warn("Study session settings could not be persisted:", saved.reason);
@@ -288,7 +307,7 @@ function updateStudySessionSettings(patch) {
   return saved;
 }
 
-function renderStudyHome() {
+function renderStudyHome(): void {
   renderStudyHomeView({
     root: document.getElementById("view-study"),
     sessionBar: document.getElementById("study-session-bar"),
@@ -311,13 +330,13 @@ function renderStudyHome() {
   });
 }
 
-function renderStudySessionBar() {
+function renderStudySessionBar(): void {
   renderStudySessionBarView(document.getElementById("study-session-bar"), studyState, {
     onSkip: activityId => studyCommands.dispatch("skip", { activityId }),
     onEnd: () => studyCommands.dispatch("finish")
   });
 }
-function renderStudyActivityError(error, retry = renderCurrentStudyActivity) {
+function renderStudyActivityError(error: unknown, retry: () => void = () => { void renderCurrentStudyActivity(); }): void {
   renderStudyActivityErrorView({
     root: document.getElementById("view-study"),
     error,
@@ -328,15 +347,16 @@ function renderStudyActivityError(error, retry = renderCurrentStudyActivity) {
   });
 }
 
-function persistStudyState() {
+function persistStudyState(): void {
   if (studyState) saveStudySession(studyState);
 }
 
-function checkpointStudyCommand(snapshot) {
-  return studyCommands.dispatch("checkpoint", { snapshot });
+function checkpointStudyCommand(snapshot: unknown): StudyTransitionResult {
+  const result = studyCommands.dispatch("checkpoint", { snapshot });
+  return isStudyTransitionResult(result) ? result : { success: false, reason: "invalid_checkpoint_result" };
 }
 
-function markCurrentStudyActivityPresented(activityId) {
+function markCurrentStudyActivityPresented(activityId: string): boolean {
   const transition = markStudyActivityPresented(studyState, activityId);
   if (!transition.success) return false;
   studyState = transition.state;
@@ -345,26 +365,26 @@ function markCurrentStudyActivityPresented(activityId) {
   return true;
 }
 
-function stopStudySessionTimer() {
+function stopStudySessionTimer(): void {
   studySessionTimer.stop();
 }
 
-function startStudySessionTimer() {
+function startStudySessionTimer(): void {
   studySessionTimer.start();
 }
 
-function expireTestStudySession() {
+function expireTestStudySession(): StudyTransitionResult {
   return expireStudyTestSession(studySessionCompletionServices);
 }
 
 
-function clearStudyProblemSessions(session) {
+function clearStudyProblemSessions(session: StudySessionState | null | undefined): void {
   for (const key of getStudyProblemSessionStorageKeys(session?.queue)) {
     clearProblemSession(undefined, key);
   }
 }
 
-function clearArchivedStudyProblemSessions() {
+function clearArchivedStudyProblemSessions(): void {
   let storage;
   try {
     storage = globalThis.localStorage;
@@ -376,7 +396,7 @@ function clearArchivedStudyProblemSessions() {
   }
 }
 
-function resumeStudySessionFromStorage() {
+function resumeStudySessionFromStorage(): void {
   if (!studyState || studyState.status !== "paused") return;
   const transition = resumeStudySession(studyState);
   if (!transition.success) return;
@@ -410,9 +430,9 @@ const studySessionLauncherServices = {
   random: () => Math.random()
 };
 
-async function startStudySession({ activityTypes = [], questionQuota = studySessionSettings.questionCount } = {}) {
+async function startStudySession({ activityTypes = [], questionQuota = studySessionSettings.questionCount }: StudyStartConfig = {}): Promise<unknown> {
   return launchStudySession({
-    activityTypes,
+    activityTypes: [...activityTypes],
     selectedActivityTypes: selectedStudyActivityTypes,
     topicIds: selectedTopicIds,
     selectedMcqIds,
@@ -421,7 +441,8 @@ async function startStudySession({ activityTypes = [], questionQuota = studySess
     testTimerSeconds: studySessionSettings.testTimerSeconds
   }, studySessionLauncherServices);
 }
-function skipCurrentStudyActivity(activityId) {
+function skipCurrentStudyActivity(activityId: string) {
+  if (!studyState) return { success: false, reason: "no_session" };
   const current = getCurrentStudyActivity(studyState);
   if (!current || current.activityId !== activityId) return { success: false, reason: "activity_mismatch" };
   const details = current.type === "unit-conversion"
@@ -443,15 +464,15 @@ const studySessionCompletionServices = {
   now: () => Date.now()
 };
 
-function completeCurrentStudyActivity(status = "completed", details = {}, activityId) {
+function completeCurrentStudyActivity(status: StudyActivityOutcomeStatus = "completed", details: Record<string, unknown> = {}, activityId?: string): StudyTransitionResult {
   return completeStudyActivityLifecycle(status, details, activityId, studySessionCompletionServices);
 }
 
-function endStudySessionEarly() {
+function endStudySessionEarly(): StudyTransitionResult {
   return finishStudySessionEarly(studySessionCompletionServices);
 }
 
-function renderStudySummary() {
+function renderStudySummary(): void {
   if (!studyState) return;
   renderStudySummaryView(document.getElementById("view-study"), studyState, {
     onBackToActivities: () => {
@@ -467,15 +488,15 @@ function renderStudySummary() {
   studyActivePanel = "view-study";
   renderStudySessionBar();
 }
-function updateProblemContinueButton() {
+function updateProblemContinueButton(): void {
   updateStudyProblemContinueButton({
     isStudyProblem: () => appMode === "study" && studyCurrentActivity?.type === "problem",
-    getButton: () => document.getElementById("btn-generate-next"),
+    getButton: () => document.querySelector<HTMLButtonElement>("#btn-generate-next"),
     getProblem: () => currentProblem
   });
 }
 
-async function renderCurrentStudyActivity() {
+async function renderCurrentStudyActivity(): Promise<void> {
   return renderStudyActivityWithRecovery({
     getCurrentActivityId: () => getCurrentStudyActivity(studyState)?.activityId ?? null,
     isCurrentActiveActivity: activityId => Boolean(
@@ -493,7 +514,8 @@ async function renderCurrentStudyActivity() {
   });
 }
 
-async function renderCurrentStudyActivityUnsafe() {
+async function renderCurrentStudyActivityUnsafe(): Promise<void> {
+  if (!studyState) return;
   const activity = getCurrentStudyActivity(studyState);
   await coordinateStudyActivity(activity, {
     setCurrentActivity: current => { studyCurrentActivity = current; },
@@ -632,7 +654,7 @@ async function renderCurrentStudyActivityUnsafe() {
   });
 }
 
-async function getMcqSetById(id) {
+async function getMcqSetById(id: string): Promise<McqSet | null> {
   if (hasMcqSet(id)) {
     const [set] = await loadMcqSets([id]);
     return set || null;
@@ -643,17 +665,17 @@ async function getMcqSetById(id) {
   return null;
 }
 
-async function getSelectedMcqSets(ids = selectedMcqIds) {
+async function getSelectedMcqSets(ids: readonly string[] = selectedMcqIds): Promise<McqSet[]> {
   const repoIds = ids.filter(hasMcqSet);
   const customIds = ids.filter(id => customMcqManifests.some(m => m.id === id));
   const [repoSets, customSets] = await Promise.all([
     loadMcqSets(repoIds),
     Promise.all(customIds.map(loadCustomSet))
   ]);
-  return [...repoSets, ...customSets.filter(Boolean)];
+  return [...repoSets, ...customSets.filter((set): set is McqSet => set !== null)];
 }
 
-function startMcqActivityForLauncher(banks, activity, onComplete, savedMode = null) {
+function startMcqActivityForLauncher(banks: McqSet[], activity: StudyQueueItem, onComplete: (result: McqStudyCompletionResult) => void, savedMode: string | null = null): boolean {
   const totalQuestions = banks.reduce((sum, bank) => sum + (bank.questions?.length || 0), 0);
   if (totalQuestions < 1) return false;
   const requestedCount = Math.max(1, Math.min(
@@ -678,19 +700,19 @@ function startMcqActivityForLauncher(banks, activity, onComplete, savedMode = nu
   );
 }
 
-function clearSelectionPrompt() {
+function clearSelectionPrompt(): void {
   clearProblemSelectionPrompt(document.getElementById("view-problem"));
 }
 
-function renderSelectionPrompt() {
+function renderSelectionPrompt(): void {
   renderProblemSelectionPrompt(document.getElementById("view-problem"), openCurriculumSelector);
 }
 
-function renderTopicBadge(topic) {
+function renderTopicBadge(topic: ProblemTopic): void {
   renderProblemTopicBadge(document.getElementById("view-problem"), topic);
 }
 
-function renderCurrentProblem() {
+function renderCurrentProblem(): void {
   renderCurrentProblemView({
     getTopic: () => currentTopic,
     getProblem: () => currentProblem,
@@ -710,7 +732,7 @@ function renderCurrentProblem() {
   });
 }
 
-function renderMcqEmptyPrompt() {
+function renderMcqEmptyPrompt(): void {
   renderMcqEmptyPromptView(document.getElementById("view-mcq"), openCurriculumSelector);
 }
 
@@ -729,7 +751,7 @@ const assessmentSessionController = createAssessmentSessionController({
   }
 });
 
-async function refreshMcqMode() {
+async function refreshMcqMode(): Promise<void> {
   if (assessmentSessionController.isActive()) return;
   const sets = await getSelectedMcqSets();
   const view = document.getElementById("view-mcq");
@@ -748,19 +770,19 @@ async function refreshMcqMode() {
   refreshMcqMasteryProjection(sets);
 }
 
-function loadMcqMasteryProjection() {
+function loadMcqMasteryProjection(): void {
   liveMcqMastery.clear();
   for (const summary of getMcqManifestReviewSummary(getAllMcqManifests())) {
     liveMcqMastery.set(summary.id, summary);
   }
 }
 
-function refreshMcqMasteryProjection() {
+function refreshMcqMasteryProjection(): void {
   loadMcqMasteryProjection();
   refreshCurriculumSelector();
 }
 
-function applyAppMode() {
+function applyAppMode(): void {
   applyStudyWorkspaceMode({
     carousel: document.getElementById("view-carousel"),
     activitySelector: document.getElementById("study-activity-selector"),
@@ -868,7 +890,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 });
 
 
-async function onCurriculumSelectionChange(selection) {
+async function onCurriculumSelectionChange(selection: unknown): Promise<void> {
   const knownMcqIds = new Set(getAllMcqManifests().map(entry => entry.id));
   const normalized = normalizeCurriculumSelection(
     selection,
@@ -903,7 +925,7 @@ async function onCurriculumSelectionChange(selection) {
     selectionSeq++;
     currentTopic = null;
     currentProblem = null;
-    clearProblemSession();
+    clearProblemSession(undefined);
     renderSelectionPrompt();
     return;
   }
@@ -914,7 +936,7 @@ async function onCurriculumSelectionChange(selection) {
   }
 }
 
-function setupHeaderActions() {
+function setupHeaderActions(): void {
   initMasteryTransfer({
     exportMasteryJSON,
     parseMasteryPayload,
@@ -944,7 +966,7 @@ function setupHeaderActions() {
   }
 }
 
-async function restoreOrGenerateProblem() {
+async function restoreOrGenerateProblem(): Promise<void> {
   if (selectedTopicIds.length === 0) {
     await generateNewProblem();
     return;
@@ -964,10 +986,10 @@ async function restoreOrGenerateProblem() {
   currentTopic = restored.topic;
   currentProblem = restored.problem;
   clearSelectionPrompt();
-  renderCurrentProblem(pool);
+  renderCurrentProblem();
 }
 
-async function generateNewProblem() {
+async function generateNewProblem(): Promise<void> {
   if (selectedTopicIds.length === 0) {
     selectionSeq++;
     currentTopic = null;
@@ -987,7 +1009,7 @@ async function generateNewProblem() {
     currentProblem = null;
     clearProblemSession();
     renderSelectionPrompt();
-    openDropdown();
+    openCurriculumSelector();
     return;
   }
 
