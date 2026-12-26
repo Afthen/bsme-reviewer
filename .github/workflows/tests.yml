@@ -331,6 +331,7 @@ jobs:
           if-no-files-found: ignore
 
   full:
+    timeout-minutes: 10
     if: >-
       always() &&
       (github.event_name == 'push' ||
