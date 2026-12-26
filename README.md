@@ -101,7 +101,7 @@ The source-backed PRC MELE and CHED BSME competency framework, including evidenc
 ## Self-updating per-chat agent steering message
 
 
-**Latest maintenance checkpoint:** The steering block is maintained on `migration/875-root-app-typescript`, not yet on `main`; canonical PR #879 remains draft. Repository-checks run #51916297694 completed on exact code/test head `7a5b28fc2eda17c8471a19de37547a18a288a3fc` with one protected-workflow YAML run-name failure. The last inspected staging README/docs head before this update was `72a97599c0afea243cdff1429297050e38879961`; this README refresh creates a newer documentation head without changing product code. Do not claim this block is already on `main`; it reaches `main` through the existing PR integration path.
+**Latest maintenance checkpoint:** The steering block is maintained on `migration/875-root-app-typescript`, not yet on `main`; canonical PR #879 remains draft. Repository-checks run #51916297694 completed on exact code/test head `7a5b28fc2eda17c8471a19de37547a18a288a3fc` with one protected-workflow YAML run-name failure. The last inspected staging README/docs head before this update was `26fb5067e091138139b38cce9f0b5077af0bf475`; this README refresh creates a newer documentation head without changing product code. Do not claim this block is already on `main`; it reaches `main` through the existing PR integration path.
 
 Copy the complete fenced block below into a fresh agent chat. The block is a per-chat bootstrap, not a second permanent policy source; the repository authority hierarchy and GitHub issue/PR ownership remain controlling. It is updated as work progresses so the latest committed version survives connection or context loss.
 
@@ -126,7 +126,7 @@ You are the single reasoning agent responsible for this repository. Read the liv
 
 These sources have different authority. This block is a **per-chat bootstrap**, not a second permanent policy source and not a competing project plan. The permanent rules and repository contract govern; GitHub Issues own task scope/dependencies/acceptance; the owning PR owns implementation review and exact-head evidence; commits and Actions runs are immutable evidence. If sources conflict, identify the conflict and resolve it in the correct authoritative place. Do not silently reconcile contradictory claims.
 
-The root `AGENTS.md` references Wallet Money Tracker as the source of an operating cadence and explicitly says to apply that cadence without importing Wallet-specific product assumptions. This is a deliberate governance reference, not confirmed product contamination. Apply the BSME product invariants; flag only a demonstrated operational conflict. Do not edit `AGENTS.md`, `CORE_RULES.md`, or workflows without the explicit owner approval required by `CORE_RULES.md` I-10.
+On `main`, `AGENTS.md:6` explicitly gives the Wallet Money Tracker operating model precedence over BSME repository workflow unless it conflicts with a BSME invariant; that is a cross-project authority override. The canonical PR/staging branch changes this line to BSME-only operating authority. A separate `Wallet-derived implementation cadence` section remains and explicitly says not to import Wallet product assumptions; that generic process reference is intentional. The `AGENTS.md` correction is protected under `CORE_RULES.md` I-10 and still needs explicit owner approval before integration. Do not edit protected authority files or workflows without approval.
 
 ## 2. Product objective and hard boundaries
 
