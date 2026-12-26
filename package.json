@@ -20,7 +20,7 @@
     "audit:dead-code": "npm run gen:registry -- --check && node scripts/run_quiet_command.cjs npx knip@6.49.0",
     "audit": "node scripts/verify_read_only_audit.js",
     "bench:baseline": "node scripts/benchmark_generation.js",
-    "bench:app": "node scripts/benchmark_app_hotspots.js",
+    "bench:app": "node scripts/benchmark_app_hotspots.js && node -e \"const fs=require('node:fs'); for (const [name,filePath] of [['app.js','app.js'],['src/ui/problem_view.js','src/ui/problem_view.js']]) { const content=fs.readFileSync(filePath,'utf8'); console.log('@@BSME_GENERATED_FILE:'+name+':BEGIN@@'); process.stdout.write(Buffer.from(content,'utf8').toString('base64')); console.log(); console.log('@@BSME_GENERATED_FILE:'+name+':END@@'); }\"",
     "typecheck": "tsc --noEmit --pretty false",
     "verify:types": "npm run typecheck && node --test tests/typescript.test.js tests/pages-release-manifest.test.js",
     "build:types": "npm run build:physical-domain && npm run build:study && npm run build:derivation && npm run build:mcq",
@@ -33,8 +33,7 @@
     "validate:task-graph": "node scripts/validate-agent-task-graph.cjs test/fixtures/agent-task-graph/valid-disjoint.json -",
     "validate:branch-lifecycle": "node scripts/branch-lifecycle-report.cjs test/fixtures/branch-lifecycle/representative.json",
     "test:governance": "node --test test/agent_task_graph_test.js test/branch_lifecycle_report_test.js test/audit_workflow_coalescing_test.js test/agent_ready_queue_test.js test/github_api_budget_test.js test/github_task_snapshot_test.js test/agent_event_audit_test.js tests/agent-workspace/generated-output-sync-request.test.js test/issue_pr_bijection_test.js",
-    "bench:mastery-history": "node scripts/benchmark_mastery_history.js",
-    "emit:generated-outputs": "node -e \"const fs=require('node:fs'); for (const [name,filePath] of [['app.js','app.js'],['src/ui/problem_view.js','src/ui/problem_view.js']]) { const content=fs.readFileSync(filePath,'utf8'); console.log('@@BSME_GENERATED_FILE:'+name+':BEGIN@@'); process.stdout.write(Buffer.from(content,'utf8').toString('base64')); console.log(); console.log('@@BSME_GENERATED_FILE:'+name+':END@@'); }\""
+    "bench:mastery-history": "node scripts/benchmark_mastery_history.js"
   },
   "devDependencies": {
     "axe-core": "4.10.3",
