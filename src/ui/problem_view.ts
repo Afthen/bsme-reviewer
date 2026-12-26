@@ -8,6 +8,12 @@
  *   are reinforced upon correct submission and penalized upon failure.
  */
 
+import type { VariableMetadata, VariableDatabase } from "../cas/algebra.js";
+import type { EquationEntityLike } from "../core/equation.js";
+import type { DerivationDefinition } from "../core/relation_builder.js";
+import type { ProblemStep, GeneratedProblem, ProblemSystem } from "../core/problem_types.js";
+import type { ParsedAnswerInput } from "../core/numeric_answer_input.js";
+import type { AlignedDerivationResult } from "../core/derivation.js";
 import { createOcticon } from "./octicons.js";
 import { buildAlignedDerivationWithAnalysis } from "../core/derivation.js";
 import { renderEquationDerivation, renderSolutionDerivationLayers } from "./equation_derivation_view.js";
@@ -35,6 +41,74 @@ import {
   projectLearnerKnowledge
 } from "../core/learner_knowledge.js";
 
+
+type ProblemVariableMetadata = VariableMetadata & {
+  readonly isConstant?: boolean;
+  readonly isInteger?: boolean;
+  readonly tolerance?: number;
+};
+type ProblemVariableDatabase = Readonly<Record<string, ProblemVariableMetadata | undefined>>;
+type ProblemViewStep = Omit<ProblemStep, "expectedVal"> & {
+  readonly expectedVal?: number;
+  isFaded?: boolean;
+  isAnswered?: boolean;
+  isRevealed?: boolean;
+  isInferred?: boolean;
+  openedBy?: "automatic" | "manual";
+  userVal?: number | string;
+  draftValue?: string;
+  draftStatus?: "partial" | "wrong";
+  draftFeedback?: string;
+  partialAttempts?: number;
+  partialCredit?: number;
+  systemEqIds?: readonly string[];
+  fadedAncestorEqIds?: readonly string[];
+  fadedAncestorFeedback?: readonly (string | { readonly id?: string; readonly masteryId?: string; readonly weight?: number })[];
+  _pendingPrerequisiteInference?: boolean;
+};
+type ProblemSystemView = ProblemSystem & {
+  readonly sys?: string;
+  readonly _u?: Readonly<Record<string, string>>;
+  readonly _displaySymbols?: Readonly<Record<string, string>>;
+  readonly _displayNames?: Readonly<Record<string, string>>;
+};
+type ProblemMeasurementEvent = {
+  readonly eventId: string;
+  readonly targets: readonly string[];
+  readonly success: boolean;
+  readonly partial?: boolean;
+  readonly topicScope: string;
+  readonly source: string;
+  readonly diagnostic?: unknown;
+};
+type ProblemViewModel = Omit<GeneratedProblem, "solution" | "varsDb" | "system" | "givens"> & {
+  readonly title: string;
+  readonly topicId: string;
+  readonly statement: string;
+  solution: ProblemViewStep[];
+  readonly allSteps?: readonly ProblemViewStep[];
+  readonly varsDb: ProblemVariableDatabase;
+  readonly system: ProblemSystemView;
+  readonly givens: readonly string[];
+  readonly sciVars?: ReadonlySet<string>;
+  readonly distractors?: readonly string[];
+  _pendingMeasurementEvents?: ProblemMeasurementEvent[];
+  _masteryFeedbackIds?: Set<string>;
+  spatialView?: Parameters<typeof renderSpatialModel>[0];
+};
+type AncestorFeedback = string | { readonly id?: string; readonly masteryId?: string; readonly weight?: number };
+type ConversionFlagContext = {
+  readonly equationId: string;
+  readonly targetVar: string;
+  readonly targetUnit: string;
+  readonly systemMode: string;
+  readonly unitFrame: Readonly<Record<string, string>>;
+};
+type VariableAnswerResult =
+  | { readonly status: "correct-variable"; readonly variable: string }
+  | { readonly status: "wrong-variable"; readonly variable: string; readonly role: "another-required" | "given" | "dag-connected"; readonly unitClass: "correct" | "equivalent-unit"; readonly credit: number };
+type UnitConversionFlag = ReturnType<typeof getUnitConversionFactorFlags>[number];
+
 export const PROBLEM_SESSION_CHANGED_EVENT = "bsme:problem-session-changed";
 
 // Alternative equation choices belong only to the live view, never to saved problem data.
@@ -47,7 +121,7 @@ function notifyProblemSessionChanged() {
   return detail.persisted === true;
 }
 
-function stepMasteryTargets(step, includeConstants, activeProblem) {
+function stepMasteryTargets(step: ProblemViewStep, includeConstants: boolean, activeProblem: ProblemViewModel) {
   const targets = Array.isArray(step.systemEqIds) && step.systemEqIds.length
     ? [...step.systemEqIds]
     : [step.masteryId || step.eqId || step.id];
@@ -63,7 +137,7 @@ function stepMasteryTargets(step, includeConstants, activeProblem) {
   return [...new Set(targets)];
 }
 
-function replayPendingMeasurementEvents(activeProblem) {
+function replayPendingMeasurementEvents(activeProblem: ProblemViewModel) {
   const pending = Array.isArray(activeProblem?._pendingMeasurementEvents)
     ? activeProblem._pendingMeasurementEvents
     : [];
@@ -89,7 +163,7 @@ function replayPendingMeasurementEvents(activeProblem) {
   }
 }
 
-function recordProblemMeasurement(activeProblem, step, stepIndex, {
+function recordProblemMeasurement(activeProblem: ProblemViewModel, step: ProblemViewStep, stepIndex: number, {
   targets,
   success,
   partial = false,
@@ -122,13 +196,13 @@ function recordProblemMeasurement(activeProblem, step, stepIndex, {
   return true;
 }
 
-function resolveMeta(varKey, varsDb = {}) {
+function resolveMeta(varKey: string, varsDb: ProblemVariableDatabase = {}): ProblemVariableMetadata {
   return varsDb[varKey] || CONSTANTS_DB[varKey] || { name: varKey, symbol: varKey, unit: "" };
 }
 
 // A faded prerequisite can support a real transfer-of-learning observation,
 // but it should only be counted once within a generated problem.
-function applyAncestorFeedback(activeProblem, ancestorFeedback, success, topicScope, evidenceScale = 1) {
+function applyAncestorFeedback(activeProblem: ProblemViewModel, ancestorFeedback: readonly AncestorFeedback[], success: boolean, topicScope: string, evidenceScale = 1) {
   if (!Array.isArray(ancestorFeedback) || ancestorFeedback.length === 0) return;
   if (!(activeProblem._masteryFeedbackIds instanceof Set)) {
     activeProblem._masteryFeedbackIds = new Set();
@@ -155,7 +229,7 @@ function applyAncestorFeedback(activeProblem, ancestorFeedback, success, topicSc
   else penalizeAncestors(unseen, topicScope);
 }
 
-export function renderProblemView(activeProblem, relations = [], topicId = "spur_gears", equations = [], topicReference = null) {
+export function renderProblemView(activeProblem: ProblemViewModel, relations: readonly EquationEntityLike[] = [], topicId = "spur_gears", equations: readonly EquationEntityLike[] = [], topicReference: unknown = null): void {
   if (!activeProblem) return;
   replayPendingMeasurementEvents(activeProblem);
   for (const [index, step] of activeProblem.solution.entries()) {
@@ -346,7 +420,7 @@ export function renderProblemView(activeProblem, relations = [], topicId = "spur
   attachUnitClicks(activeProblem);
 }
 
-function conversionFlagContext(activeProblem, step, derivation) {
+function conversionFlagContext(activeProblem: ProblemViewModel, step: ProblemViewStep, derivation: ProblemStep | null | undefined): ConversionFlagContext {
   const targetVar = step.targetVar;
   const meta = resolveMeta(targetVar, activeProblem.varsDb);
   const unitFrame = Object.fromEntries(
@@ -361,7 +435,7 @@ function conversionFlagContext(activeProblem, step, derivation) {
   };
 }
 
-function conversionFlagId(context, factorIndex, factorValue) {
+function conversionFlagId(context: ConversionFlagContext, factorIndex: number, factorValue: number): string {
   return "unit-factor:" + JSON.stringify([
     context.equationId,
     context.targetVar,
@@ -374,15 +448,15 @@ function conversionFlagId(context, factorIndex, factorValue) {
 }
 
 function renderConversionFactorFeedback(
-  body,
-  derivationResult,
-  step,
-  activeProblem,
-  derivation,
-  relations,
-  knownVariables,
-  equations
-) {
+  body: HTMLElement,
+  derivationResult: AlignedDerivationResult,
+  step: ProblemViewStep,
+  activeProblem: ProblemViewModel,
+  derivation: ProblemStep,
+  relations: readonly EquationEntityLike[],
+  knownVariables: ReadonlySet<string>,
+  equations: readonly EquationEntityLike[]
+): void {
   body.querySelector(".conversion-factor-feedback")?.remove();
   const context = conversionFlagContext(activeProblem, step, derivation);
   const factors = (derivationResult.conversionScalars || [])
@@ -511,7 +585,7 @@ function renderConversionFactorFeedback(
   body.appendChild(panel);
 }
 
-function refreshStepDerivations(activeProblem, relations, equations = relations) {
+function refreshStepDerivations(activeProblem: ProblemViewModel, relations: readonly EquationEntityLike[], equations: readonly EquationEntityLike[] = relations): void {
   const activeSteps = activeProblem.solution.filter(s => !s.isFaded);
   const answeredVars = new Set(
     activeProblem.solution.filter(s => s.isAnswered).map(s => s.targetVar)
@@ -616,7 +690,7 @@ function refreshStepDerivations(activeProblem, relations, equations = relations)
   }
 }
 
-export function isAnswerCorrect(value, expected, tolerance) {
+export function isAnswerCorrect(value: number, expected: number, tolerance: number): boolean {
   return Number.isFinite(value) && Number.isFinite(expected) &&
     Number.isFinite(tolerance) && tolerance >= 0 &&
     Math.abs(value - expected) <= tolerance;
@@ -627,14 +701,14 @@ export function isAnswerCorrect(value, expected, tolerance) {
  * representation matched. Quantity-kind and dimensional checks stay in the
  * canonical unit converter.
  */
-function sameDimensionMap(a = {}, b = {}) {
+function sameDimensionMap(a: Readonly<Record<string, number>> = {}, b: Readonly<Record<string, number>> = {}): boolean {
   const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
   return [...keys].every(key => Math.abs((a[key] || 0) - (b[key] || 0)) < 1e-12);
 }
 
 const compoundRatioCandidateCache = new Map();
 
-function compoundRatioCandidates(targetUnit, references) {
+function compoundRatioCandidates(targetUnit: string, references: ReturnType<typeof getRegisteredUnitReferences>): string[] {
   const cacheKey = String(targetUnit);
   if (compoundRatioCandidateCache.has(cacheKey)) return compoundRatioCandidateCache.get(cacheKey);
   const parts = String(targetUnit).split("/");
@@ -676,7 +750,7 @@ function compoundRatioCandidates(targetUnit, references) {
 }
 
 /** Canonical semantic identity of a registered unit frame, independent of aliases. */
-function unitFrameSignature(unit, dimension) {
+function unitFrameSignature(unit: string, dimension?: string): string {
   const factors = parseUnitToSemanticAST(unit, dimension)
     .map(factor => ({ base: factor.base, prefix: factor.prefix || null, power: factor.power }))
     .sort((a, b) => a.base.localeCompare(b.base)
@@ -691,7 +765,7 @@ function unitFrameSignature(unit, dimension) {
  * Dimensioned quantities require the requested registered unit frame explicitly.
  * The only alternate-frame warning is the dimensionless ratio/percentage bridge.
  */
-export function classifyAnswer(value, expected, tolerance, targetUnit, dimension, submittedUnit = "") {
+export function classifyAnswer(value: number, expected: number, tolerance: number, targetUnit: string, dimension: string | undefined, submittedUnit = ""): "correct" | "incorrect" | "equivalent-unit" {
   if (!Number.isFinite(value) || !targetUnit) return "incorrect";
 
   const isPercentUnit = unit => unit === "%" || unit === "\\%";
@@ -752,7 +826,7 @@ export function classifyAnswer(value, expected, tolerance, targetUnit, dimension
  * coincidence. The named variable must exist in this generated problem and
  * the submitted value/unit must match that variable's actual solved value.
  */
-export function classifyVariableAnswer(parsed, step, problem, tolerance) {
+export function classifyVariableAnswer(parsed: ParsedAnswerInput, step: ProblemViewStep, problem: ProblemViewModel, tolerance: number): VariableAnswerResult | null {
   if (!parsed?.variable) return null;
   const token = parsed.variable.toLocaleLowerCase();
   const matches = Object.keys(problem.varsDb || {}).filter(key => {
@@ -813,7 +887,7 @@ export function classifyVariableAnswer(parsed, step, problem, tolerance) {
 }
 
 /** Close only application-opened solution steps; preserve student intent. */
-export function closeAutomaticSolutionSteps(steps = [], preserveIndex = -1) {
+export function closeAutomaticSolutionSteps(steps: ProblemViewStep[] = [], preserveIndex = -1): number[] {
   const closed = [];
   steps.forEach((step, index) => {
     if (index === preserveIndex || step?.openedBy !== "automatic") return;
@@ -823,7 +897,7 @@ export function closeAutomaticSolutionSteps(steps = [], preserveIndex = -1) {
   return closed;
 }
 
-function creditInferredPrerequisites(step, activeProblem, relations, topicScope) {
+function creditInferredPrerequisites(step: ProblemViewStep, activeProblem: ProblemViewModel, relations: readonly EquationEntityLike[], topicScope: string): ProblemViewStep[] | null {
   const known = new Set([
     ...(activeProblem.givens || []),
     ...(activeProblem.solution || []).filter(item => item.isAnswered).map(item => item.targetVar)
@@ -876,7 +950,7 @@ function creditInferredPrerequisites(step, activeProblem, relations, topicScope)
   return inferred;
 }
 
-function checkStepAnswer(idx, inputEl, activeProblem, relations, equations = relations) {
+function checkStepAnswer(idx: number, inputEl: HTMLInputElement, activeProblem: ProblemViewModel, relations: readonly EquationEntityLike[], equations: readonly EquationEntityLike[] = relations): void {
   const activeSteps = activeProblem.solution.filter(s => !s.isFaded);
   const step = activeSteps[idx];
   if (!step) return;
@@ -1047,7 +1121,7 @@ function checkStepAnswer(idx, inputEl, activeProblem, relations, equations = rel
   updateToggleAllButton(activeProblem);
 }
 
-function revealStepAnswer(idx, inputEl, activeProblem, relations, openedBy = "automatic", equations = relations) {
+function revealStepAnswer(idx: number, inputEl: HTMLInputElement, activeProblem: ProblemViewModel, relations: readonly EquationEntityLike[], openedBy: "automatic" | "manual" = "automatic", equations: readonly EquationEntityLike[] = relations): void {
   const activeSteps = activeProblem.solution.filter(s => !s.isFaded);
   const step = activeSteps[idx];
   if (!step) return;
@@ -1086,7 +1160,7 @@ function revealStepAnswer(idx, inputEl, activeProblem, relations, openedBy = "au
   updateToggleAllButton(activeProblem);
 }
 
-function renderDistractorBanner(activeProblem) {
+function renderDistractorBanner(activeProblem: ProblemViewModel): void {
   const banner = document.getElementById("distractor-banner");
   if (!banner) return;
 
@@ -1117,7 +1191,7 @@ function renderDistractorBanner(activeProblem) {
   }
 }
 
-function updateToggleAllButton(activeProblem) {
+function updateToggleAllButton(activeProblem: ProblemViewModel): void {
   const btn = document.getElementById("btn-toggle-all");
   const items = document.querySelectorAll(".solution-item");
   if (!btn || items.length === 0) return;
