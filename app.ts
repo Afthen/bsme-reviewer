@@ -82,6 +82,7 @@ import type { VariableMetadata } from "./src/cas/algebra.js";
 import type { StudySessionLauncherServices } from "./src/core/study_session_launcher.js";
 import type { StudySessionCompletionServices } from "./src/core/study_session_completion.js";
 import type { UnitConversionCheckpoint } from "./src/ui/study_unit_conversion_activity.js";
+import type { UnitClickProblem, UnitClickVariable } from "./src/ui/unit_click_view.js";
 import type { McqSet, McqManifestEntry, CustomMcqManifest, McqManifestReviewSummary } from "./src/mcq/mcq_types.js";
 import type { McqStudyCompletionResult } from "./src/ui/study_mcq_activity.js";
 import type { MasteryLookup } from "./src/core/graph_solver.js";
@@ -122,6 +123,30 @@ function isStudyActivityOutcomeStatus(value: unknown): value is StudyActivityOut
 }
 function isStringRecord(value: unknown): value is Readonly<Record<string, string>> {
   return isRecord(value) && Object.values(value).every(item => typeof item === "string");
+}
+function isUnitConversionCheckpoint(value: unknown): value is UnitConversionCheckpoint {
+  if (!isRecord(value) || typeof value.answer !== "string" || typeof value.attemptCount !== "number" || typeof value.completed !== "boolean") return false;
+  return value.attempts === undefined || (Array.isArray(value.attempts) && value.attempts.every(attempt =>
+    isRecord(attempt) && typeof attempt.skillId === "string" && typeof attempt.success === "boolean" && typeof attempt.eventId === "string"
+  ));
+}
+function toUnitClickProblem(problem: CurrentProblem): UnitClickProblem {
+  const varsDb: Record<string, UnitClickVariable> = {};
+  for (const [key, metadata] of Object.entries(problem.varsDb)) {
+    if (!metadata) continue;
+    varsDb[key] = {
+      ...(typeof metadata.name === "string" ? { name: metadata.name } : {}),
+      ...(typeof metadata.unit === "string" ? { unit: metadata.unit } : {}),
+      ...(typeof metadata.dimension === "string" ? { dimension: metadata.dimension } : metadata.dimension === null ? { dimension: null } : {})
+    };
+  }
+  return {
+    system: {
+      ...(isStringRecord(problem.system._displayNames) ? { _displayNames: { ...problem.system._displayNames } } : {}),
+      ...(isStringRecord(problem.system._u) ? { _u: { ...problem.system._u } } : {})
+    },
+    varsDb
+  };
 }
 function normalizeCurrentTopic(value: unknown): CurrentTopic | null {
   if (!isRecord(value) || typeof value.id !== "string") return null;
@@ -194,7 +219,7 @@ function normalizeCurrentProblem(
   if (isRecord(_spatialView) &&
       ((_spatialView.kind === "legacy-model" && isRecord(_spatialView.model)) ||
        (_spatialView.kind === "projection-layout" && isRecord(_spatialView.projection) && isRecord(_spatialView.layout)))) {
-    normalized.spatialView = _spatialView as CurrentProblem["spatialView"];
+    normalized.spatialView = _spatialView as NonNullable<CurrentProblem["spatialView"]>;
   }
   return normalized;
 }
@@ -649,7 +674,9 @@ function updateProblemContinueButton(): void {
   updateStudyProblemContinueButton({
     isStudyProblem: () => appMode === "study" && studyCurrentActivity?.type === "problem",
     getButton: () => document.querySelector<HTMLButtonElement>("#btn-generate-next"),
-    getProblem: () => currentProblem
+    getProblem: () => currentProblem ? {
+      solution: currentProblem.solution.map(step => ({ isFaded: step.isFaded === true, isAnswered: step.isAnswered === true }))
+    } : null
   });
 }
 
@@ -687,7 +714,7 @@ async function renderCurrentStudyActivityUnsafe(): Promise<void> {
       generateExercise: activityId => generateUnitConversionExercise({ seed: activityId }),
       getSnapshot: activityId => {
         const snapshot = isRecord(studyState?.currentActivityState) ? studyState.currentActivityState : null;
-        return snapshot?.activityId === activityId && isRecord(snapshot.unitConversion) ? snapshot.unitConversion as UnitConversionCheckpoint : null;
+        return snapshot?.activityId === activityId && isUnitConversionCheckpoint(snapshot.unitConversion) ? snapshot.unitConversion : null;
       },
       recordAttempt: attempt => recordUnitConversionAttempt(
         attempt.skillId,
@@ -910,7 +937,7 @@ function renderCurrentProblem(): void {
       currentTopic?.applicationReference ?? null,
       currentProblem?.system?.shaft_application ?? null,
       studyCurrentActivity?.activityId ?? null,
-      currentProblem
+      currentProblem ? toUnitClickProblem(currentProblem) : null
     ),
     renderProblem: renderProblemView,
     renderTopicBadge
