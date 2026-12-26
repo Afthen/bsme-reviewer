@@ -101,7 +101,7 @@ The source-backed PRC MELE and CHED BSME competency framework, including evidenc
 ## Self-updating per-chat agent steering message
 
 
-**Latest maintenance checkpoint:** The steering block is maintained on `migration/875-root-app-typescript`, not yet on `main`; canonical PR #879 remains draft. Repository-checks run #51916297694 completed on exact code/test head `7a5b28fc2eda17c8471a19de37547a18a288a3fc` with one protected-workflow YAML run-name failure. The last inspected staging README/docs head before this update was `26fb5067e091138139b38cce9f0b5077af0bf475`; this README refresh creates a newer documentation head without changing product code. Do not claim this block is already on `main`; it reaches `main` through the existing PR integration path.
+**Latest maintenance checkpoint:** This block is maintained on `migration/875-root-app-typescript`, not yet on `main`; canonical PR #879 remains draft. The last exact repository-checks evidence is on code/test head `7a5b28fc2eda17c8471a19de37547a18a288a3fc` with one protected-workflow YAML run-name failure. Later staging commits are documentation-only and have not had a new exact-head run. Fetch the live README commit and branch head at session start rather than trusting an embedded self-referential SHA. This block reaches `main` only through the existing PR integration path.
 
 Copy the complete fenced block below into a fresh agent chat. The block is a per-chat bootstrap, not a second permanent policy source; the repository authority hierarchy and GitHub issue/PR ownership remain controlling. It is updated as work progresses so the latest committed version survives connection or context loss.
 
@@ -155,7 +155,7 @@ Current known pointers (2026-12-26 snapshot; **not proof of live state**):
 - Sole architecture PR: [#879](https://github.com/Afthen/bsme-reviewer/pull/879), currently open and draft in the last live inspection.
 - PR branch: `feat/875-unified-question-architecture`; last inspected head `6e7acdea7dd485829d08e8bcc9de1a2f03c1361e`.
 - Staging branch: `migration/875-root-app-typescript`; last repository-checks-tested code/test head `7a5b28fc2eda17c8471a19de37547a18a288a3fc`. The current README/docs head was `938de072a9f78c026f6da9c1b1933d3f4fd54087` before this update; documentation commits after the tested code head have not had a new exact-head run.
-- Staging was 473 commits ahead of `main` and 61 commits ahead of the PR branch; the PR branch was an ancestor of staging. Do not treat staging as an independent product line or transfer it until exact-head acceptance is complete.
+- Staging was 477 commits ahead of `main` and 65 commits ahead of the PR branch; the PR branch was an ancestor of staging. Do not treat staging as an independent product line or transfer it until exact-head acceptance is complete.
 - `main` at last inspection: `c7c60828f8286b91aff628421c12403e79b0a85b`.
 - Other live infrastructure pairs: issue/PR #888/#889 (dedicated generated-output automation token) and #890/#891 (workspace progress/ETA telemetry). Re-fetch their state and do not create duplicate work.
 - Open issue/PR inventory was three issues and three PRs, with the three one-to-one pairs above. Recheck the bijection after every issue/PR transition.
@@ -188,9 +188,9 @@ The last live tree inspection of `main` contained 1,254 tree entries / 1,049 blo
 Raw main source inventory:
 
 - `src/`: 446 JavaScript files, 139 non-declaration TypeScript files, and 57 declaration files.
-- 135 JavaScript files had same-path TypeScript siblings; 311 JavaScript files had no same-path TypeScript sibling. Those 311 include 50 vendor files and 261 first-party files (222 under topics, 22 UI, 14 core, 2 MCQ, 1 spatial extension). This is a raw inventory, not a claim that every unpaired file is hand-authored; classify generated, vendor, and legacy files explicitly.
-- The staging snapshot contained 508 `src/` JavaScript files, 299 runtime TypeScript files, 299 JS/TS pairs, and 209 unpaired JavaScript files: 157 first-party topic sources, 50 vendor files, one MCQ source, and one UI source.
-- The staging root `app.ts` was 1,293 lines; `src/ui/problem_view.ts` was 1,237 lines. The root is not yet a thin composition root. The first-party topic migration is not complete.
+- 135 JavaScript files had same-path TypeScript siblings; 311 JavaScript files had no same-path TypeScript sibling. This is a raw tree count, not a count of hand-authored migration debt: it includes vendor code and generated registry outputs. Do not classify unpaired files as legacy source until checking the generated-output inventory and migration baseline.
+- The staging snapshot contained 508 `src/` JavaScript files, 299 runtime TypeScript files, 299 JS/TS pairs, and 209 raw unpaired JavaScript files. The committed migration baseline classifies 157 first-party legacy sources: 156 topic modules and one UI module (`src/ui/spatial_svg_atlas.js`). The remaining raw unpaired entries include 50 vendor files and two generated registries (`src/topics/index.js`, `src/mcq/index.js`); those generated registries are not hand-authored migration debt.
+- The staging root `app.ts` was 1,293 lines; `src/ui/problem_view.ts` was 1,237 lines. The root is not yet a thin composition root. The first-party topic migration is not complete. Generated `src/topics/index.js` is 324,158 bytes and `src/mcq/index.js` is 31,299 bytes; `app.ts` imports both manifests on startup. `src/curriculum/catalog.json` is 172,308 bytes and is fetched through the curriculum-explorer service when opened. These are startup/payload candidates to measure, not assumed bottlenecks.
 - These numbers are snapshots. Recompute them from the live tree, inspect emitting project membership and generated-output allowlists, and distinguish source files from deterministic compiler output before reporting progress.
 
 ## 6. Whole-repository adversarial audit — mandatory after every meaningful subtask

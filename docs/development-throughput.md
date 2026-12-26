@@ -438,3 +438,8 @@ This is the first concrete stale output found by the repository-wide check. Earl
 - The public Pages `release.json` reports deployed source `7f79f430eb423283fc5bb20962be3f823cd70f0d`, seven commits behind main `c7c60828...`. Main CI failed, so the deployment workflow correctly did not publish the failing head. The site and manifest are reachable, but the deployed product is stale relative to main.
 - The 19 inspected workflows use full-SHA-pinned third-party actions. The repository has no `.github/dependabot.yml`, CodeQL workflow, or dependency-security workflow in the inspected tree; alert/secret-scanning settings were not accessible, so do not claim a clean supply-chain audit.
 - The root mainline `AGENTS.md:6` still has the Wallet Money Tracker precedence override; the PR/staging branch removes it while retaining the generic Wallet-derived cadence that forbids importing Wallet product assumptions. The `AGENTS.md` change remains approval-gated.
+
+
+## Steering-message maintenance lesson — 2026-12-26
+
+The initial self-auditing bootstrap was updated through several small consecutive README-only commits while the audit corrected incomplete interpretations (Wallet authority wording, workflow triggers, and migration-baseline classification). This was avoidable commit fragmentation. Keep the latest bootstrap in README and continue updating it at each meaningful audit checkpoint, but batch all findings from one checkpoint into one coherent documentation commit. Do not create a commit for each individual correction or status poll. Preserve the existing history; do not rewrite it.
