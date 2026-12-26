@@ -14,6 +14,7 @@ import type { DerivationDefinition } from "../core/relation_builder.js";
 import type { ProblemStep, GeneratedProblem, ProblemSystem } from "../core/problem_types.js";
 import type { ParsedAnswerInput } from "../core/numeric_answer_input.js";
 import type { AlignedDerivationResult } from "../core/derivation.js";
+import type { MeasurementSource } from "../mastery/types.js";
 import { createOcticon } from "./octicons.js";
 import { buildAlignedDerivationWithAnalysis } from "../core/derivation.js";
 import { renderEquationDerivation, renderSolutionDerivationLayers } from "./equation_derivation_view.js";
@@ -110,13 +111,13 @@ type VariableAnswerResult =
   | { readonly status: "correct-variable"; readonly variable: string }
   | { readonly status: "wrong-variable"; readonly variable: string; readonly role: "another-required" | "given" | "dag-connected"; readonly unitClass: "correct" | "equivalent-unit"; readonly credit: number };
 type UnitConversionFlag = ReturnType<typeof getUnitConversionFactorFlags>[number];
-type MeasurementOptions = { readonly targets: readonly string[]; readonly success: boolean; readonly partial?: boolean; readonly source?: string; readonly diagnostic?: unknown; readonly fingerprint?: unknown };
+type MeasurementOptions = { readonly targets: readonly string[]; readonly success: boolean; readonly partial?: boolean; readonly source?: MeasurementSource; readonly diagnostic?: unknown; readonly fingerprint?: unknown };
 
 export const PROBLEM_SESSION_CHANGED_EVENT = "bsme:problem-session-changed";
 
 // Alternative equation choices belong only to the live view, never to saved problem data.
-const sessionDerivationOverrides = new WeakMap();
-const sessionAvoidedFactors = new WeakMap();
+const sessionDerivationOverrides = new WeakMap<ProblemViewStep, ProblemStep>();
+const sessionAvoidedFactors = new WeakMap<ProblemViewStep, UnitConversionFlag[]>();
 
 function notifyProblemSessionChanged() {
   const detail = { persisted: true };
@@ -277,7 +278,7 @@ export function renderProblemView(activeProblem: ProblemViewModel, relations: re
     } else if (spatialView?.kind === "legacy-model") {
       spatialSlot.appendChild(renderSpatialModel(spatialView.model));
     } else if (spatialView != null) {
-      throw new TypeError(`Unsupported spatial view kind [${spatialView.kind}].`);
+      throw new TypeError("Unsupported spatial view kind.");
     }
   }
 
@@ -309,7 +310,7 @@ export function renderProblemView(activeProblem: ProblemViewModel, relations: re
     const unitTex = unit && unit !== "dimless" && unit !== "ratio"
       ? unitToTex(unit, true, meta.dimension)
       : null;
-    const labelText = targetLabel(activeProblem.system._displayNames?.[step.targetVar] || meta.name, symSpan, unit, unitTex, step.targetVar);
+    const labelText = targetLabel(activeProblem.system._displayNames?.[step.targetVar] || meta.name || step.targetVar, symSpan, unit, unitTex, step.targetVar);
 
     const targetSpan = document.createElement("span");
     targetSpan.innerHTML = `Step ${idx + 1}: ${labelText}`;
@@ -340,7 +341,7 @@ export function renderProblemView(activeProblem: ProblemViewModel, relations: re
     );
     if (step.isAnswered) {
       input.value = step.userVal !== undefined
-        ? step.userVal
+        ? String(step.userVal)
         : fmtSigFig(step.expectedVal, 6, false, { scientific: isSciStep });
       input.classList.add(step.isRevealed ? "state-revealed" : "state-correct");
       input.disabled = true;
@@ -377,7 +378,7 @@ export function renderProblemView(activeProblem: ProblemViewModel, relations: re
       } else if (!step.isAnswered) {
         revealStepAnswer(idx, input, activeProblem, relations, "manual", equations);
       } else {
-        item.classList.add("open");
+        item?.classList.add("open");
         step.openedBy = "manual";
         refreshStepDerivations(activeProblem, relations, equations);
       }
@@ -422,7 +423,6 @@ export function renderProblemView(activeProblem: ProblemViewModel, relations: re
         { left: "[", right: "]", display: true },
         { left: "$", right: "$", display: false }
       ],
-      strict: false,
       throwOnError: false
     });
   }
@@ -611,7 +611,7 @@ function refreshStepDerivations(activeProblem: ProblemViewModel, relations: read
     knownVariables
   });
 
-  const userOverrides = {};
+  const userOverrides: Record<string, number | string> = {};
   activeProblem.solution.forEach(s => {
     if (s.isAnswered && s.userVal !== undefined) {
       userOverrides[s.targetVar] = s.userVal;
@@ -647,7 +647,7 @@ function refreshStepDerivations(activeProblem: ProblemViewModel, relations: read
         relations,
         // The composer needs only the active unit-system selector. Learner
         // knowledge is supplied separately and never inferred from ground truth.
-        system: { sys: activeProblem.system?.sys },
+        system: activeProblem.system?.sys ? { sys: activeProblem.system.sys } : {},
         varsDb: activeProblem.varsDb,
         knownVariables
       });
@@ -690,8 +690,9 @@ function refreshStepDerivations(activeProblem: ProblemViewModel, relations: read
     }
   });
 
-  if (window.renderMathInElement) {
-    window.renderMathInElement(document.getElementById("p-solution-flow"), {
+  const solutionFlow = document.getElementById("p-solution-flow");
+  if (window.renderMathInElement && solutionFlow) {
+    window.renderMathInElement(solutionFlow, {
       delimiters: [
         { left: "$$", right: "$$", display: true },
         { left: "[", right: "]", display: true },
@@ -1030,7 +1031,7 @@ function checkStepAnswer(idx: number, inputEl: HTMLInputElement, activeProblem: 
     }
     (inferredPrerequisites || []).forEach(inferred => {
       const inferredIndex = activeSteps.indexOf(inferred);
-      const inferredInput = document.querySelector(`#step-item-${inferredIndex} .step-ans-input`);
+      const inferredInput = document.querySelector<HTMLInputElement>(`#step-item-${inferredIndex} .step-ans-input`);
       if (!inferredInput) return;
       const isSci = Boolean(activeProblem.sciVars?.has(inferred.targetVar));
       inferredInput.value = fmtSigFig(inferred.expectedVal, 6, false, { scientific: isSci });
@@ -1117,9 +1118,7 @@ function checkStepAnswer(idx: number, inputEl: HTMLInputElement, activeProblem: 
     delete step.draftFeedback;
     inputEl.classList.add("state-wrong", "shake-trigger");
 
-    const diagnostics = variableResult?.status === "wrong-variable"
-      ? [{ code: "wrong-variable", role: variableResult.role }]
-      : [{ code: "unknown" }];
+    const diagnostics = [{ code: "unknown" }];
     recordProblemMeasurement(activeProblem, step, idx, {
       targets: stepMasteryTargets(step, true, activeProblem),
       success: false,
@@ -1199,7 +1198,6 @@ function renderDistractorBanner(activeProblem: ProblemViewModel): void {
           { left: "$$", right: "$$", display: true },
           { left: "$", right: "$", display: false }
         ],
-        output: "html",
         strict: false,
         throwOnError: false
       });
