@@ -1,3 +1,5 @@
+import type { AssessmentQuestion } from "../core/assessment_types.js";
+import type { EquationEntityLike } from "../core/equation.js";
 import type {
   StudyQueueItem,
   StudySessionState,
@@ -189,13 +191,13 @@ export interface ProblemTopicViewModel {
   readonly id: string;
   readonly solverRelations?: unknown;
   readonly equations?: unknown;
-  readonly applicationReference?: unknown;
+  readonly applicationReference?: string | null;
 }
 
 export interface ProblemViewModel {
-  readonly assessmentQuestion?: unknown;
-  readonly solverRelations?: unknown;
-  readonly equations?: unknown;
+  readonly assessmentQuestion?: AssessmentQuestion;
+  readonly solverRelations?: readonly EquationEntityLike[];
+  readonly equations?: readonly EquationEntityLike[];
 }
 
 export interface CurrentProblemViewServices<
@@ -207,13 +209,13 @@ export interface CurrentProblemViewServices<
   readonly getActivity: () => StudyQueueItem | null;
   readonly getNextButton: () => HTMLButtonElement | null;
   readonly getProblemRoot: () => HTMLElement | null;
-  readonly renderStructuredAssessment: (root: HTMLElement, question: Record<string, unknown>) => void;
+  readonly renderStructuredAssessment: (root: HTMLElement, question: AssessmentQuestion) => void;
   readonly renderProblem: (
     problem: Problem,
-    relations: unknown,
+    relations: readonly EquationEntityLike[],
     topicId: string,
-    equations: unknown,
-    reference: unknown
+    equations: readonly EquationEntityLike[],
+    reference: string | null
   ) => void;
   readonly renderTopicBadge: (topic: Topic) => void;
 }

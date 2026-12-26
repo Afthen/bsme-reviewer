@@ -75,6 +75,9 @@ import type { AssessmentQuestion } from "./src/core/assessment_types.js";
 import type { StudySessionState, StudyQueueItem, StudyActivityOutcomeStatus, StudyTransitionResult } from "./src/core/study_session.js";
 import type { StudyActivityType, StudyLaunchMode } from "./src/core/study_types.js";
 import type { StudySessionSettings, StudyMcqSettings } from "./src/core/study_preferences.js";
+import type { TopicMasteryTreeOptions } from "./src/ui/topic_mastery_tree.js";
+import type { EquationEntityLike } from "./src/core/equation.js";
+import type { VariableMetadata } from "./src/cas/algebra.js";
 import type { StudySessionLauncherServices } from "./src/core/study_session_launcher.js";
 import type { StudySessionCompletionServices } from "./src/core/study_session_completion.js";
 import type { McqSet, McqManifestEntry, CustomMcqManifest, McqManifestReviewSummary } from "./src/mcq/mcq_types.js";
@@ -153,47 +156,56 @@ const curriculumExplorerController = new CurriculumExplorerController({
   logError: error => console.error("Could not load BSME curriculum catalog:", error)
 });
 
-let appMode = "study";
-let selectedTopicIds = loadSelectedTopicIds(localStorage, hasTopic);
-let selectedStudyActivityTypes = loadStudyActivityTypes();
-let studyLaunchMode = loadStudyLaunchMode();
-let studyMcqSettings = loadStudyMcqSettings();
-let studySessionSettings = loadStudySessionSettings();
+let appMode: "study" | "problems" | "mcq" = "study";
+let selectedTopicIds: string[] = loadSelectedTopicIds(localStorage, hasTopic);
+let selectedStudyActivityTypes: StudyActivityType[] = loadStudyActivityTypes();
+let studyLaunchMode: StudyLaunchMode = loadStudyLaunchMode();
+let studyMcqSettings: StudyMcqSettings = loadStudyMcqSettings();
+let studySessionSettings: StudySessionSettings = loadStudySessionSettings();
 let studyLaunchPending = false;
 const studyCommands = configureStudyCommandDispatcher({
-  "activity-selection": payload => {
-    const saved = saveStudyActivityTypes(payload.activityTypes);
+  "activity-selection": (payload: unknown) => {
+    const payloadRecord = isRecord(payload) ? payload : {};
+    const saved = saveStudyActivityTypes(payloadRecord.activityTypes);
     if (saved.success) selectedStudyActivityTypes = saved.value;
     if (!studyState || studyState.status !== "active") renderStudyHome();
     return saved;
   },
-  "launch-mode": payload => updateStudyLaunchMode(payload.mode),
-  settings: payload => updateStudySessionSettings(payload),
-  start: payload => startStudySession(payload),
+  "launch-mode": (payload: unknown) => updateStudyLaunchMode(isRecord(payload) ? payload.mode : undefined),
+  settings: (payload: unknown) => updateStudySessionSettings(payload),
+  start: (payload: unknown) => startStudySession(payload),
   answer: payload => handleMcqAnswerCommand(payload),
   submit: payload => handleMcqSubmitCommand(payload),
-  complete: payload => completeCurrentStudyActivity(payload.status, payload.details || {}, payload.activityId),
-  skip: payload => skipCurrentStudyActivity(payload.activityId),
+  complete: (payload: unknown) => {
+    const record = isRecord(payload) ? payload : {};
+    const status = isStudyActivityOutcomeStatus(record.status) ? record.status : "completed";
+    const details = isRecord(record.details) ? record.details : {};
+    const activityId = typeof record.activityId === "string" ? record.activityId : undefined;
+    return completeCurrentStudyActivity(status, details, activityId);
+  },
+  skip: (payload: unknown) => skipCurrentStudyActivity(isRecord(payload) && typeof payload.activityId === "string" ? payload.activityId : ""),
   finish: () => endStudySessionEarly(),
   restore: () => resumeStudySessionFromStorage(),
   timeout: () => expireTestStudySession(),
-  checkpoint: payload => {
-    const transition = checkpointStudyActivity(studyState, payload.snapshot);
+  checkpoint: (payload: unknown) => {
+    if (!studyState) return { success: false, reason: "no_session" };
+    const snapshot = isRecord(payload) ? payload.snapshot : null;
+    const transition = checkpointStudyActivity(studyState, snapshot);
     if (transition.success) { studyState = transition.state; persistStudyState(); }
     return transition;
   }
 });
-export function dispatchStudyCommand(command, payload) {
+export function dispatchStudyCommand(command: string, payload?: unknown): unknown {
   return studyCommands.dispatch(command, payload);
 }
 
-let selectedMcqIds = loadSelectedMcqIds(localStorage);
-let customMcqManifests = [];
-const liveMcqMastery = new Map();
-let currentTopic = null;
-let currentProblem = null;
+let selectedMcqIds: string[] = loadSelectedMcqIds(localStorage);
+let customMcqManifests: CustomMcqManifest[] = [];
+const liveMcqMastery = new Map<string, McqManifestReviewSummary>();
+let currentTopic: CurrentTopic | null = null;
+let currentProblem: CurrentProblem | null = null;
 let selectionSeq = 0;
-let studyState = null;
+let studyState: StudySessionState | null = null;
 const studySessionTimer = new StudySessionTimer({
   getState: () => studyState,
   renderRemainingTime: seconds => {
@@ -205,13 +217,17 @@ const studySessionTimer = new StudySessionTimer({
   setInterval: (callback, intervalMs) => globalThis.setInterval(callback, intervalMs),
   clearInterval: handle => globalThis.clearInterval(handle)
 });
-let studyCurrentActivity = null;
-let studyActivePanel = null;
+let studyCurrentActivity: StudyQueueItem | null = null;
+let studyActivePanel: "view-study" | "view-problem" | "view-mcq" | null = null;
 
 export { TOPIC_MANIFEST, loadTopic };
 
-async function getSelectedTopics() {
-  const topics = await loadTopics(selectedTopicIds);
+async function getSelectedTopics(): Promise<CrossSubjectTopic[]> {
+  const loadedTopics: KnowledgeTopicInput[] = await loadTopics(selectedTopicIds);
+  const topics = loadedTopics.filter(isCrossSubjectTopic);
+  if (topics.length !== loadedTopics.length) {
+    throw new TypeError("A selected topic is missing the typed system factory or equation relations required by the solver.");
+  }
   for (const topic of topics) observedTopicInventory.set(topic.id, topic);
 
   if (!masteryModelHasFullInventory && observedTopicInventory.size > 0) {
@@ -226,11 +242,11 @@ async function getSelectedTopics() {
   return topics;
 }
 
-function getAllMcqManifests() {
+function getAllMcqManifests(): (McqManifestEntry | CustomMcqManifest)[] {
   return [...MCQ_MANIFEST, ...customMcqManifests];
 }
 
-function getSelectedMcqQuestionCountMax() {
+function getSelectedMcqQuestionCountMax(): number {
   const counts = new Map(getAllMcqManifests().map(manifest => [
     manifest.id,
     Number.isSafeInteger(manifest.count) ? Math.max(0, manifest.count) : 0
@@ -238,10 +254,10 @@ function getSelectedMcqQuestionCountMax() {
   return selectedMcqIds.reduce((total, id) => total + (counts.get(id) || 0), 0);
 }
 
-function getCurriculumTreeOptions(overrides: Record<string, unknown> = {}) {
+function getCurriculumTreeOptions(overrides: Partial<TopicMasteryTreeOptions> = {}): TopicMasteryTreeOptions {
   return {
     manifest: TOPIC_MANIFEST,
-    topics: equationManifest,
+    topics: selectionMaterialManifest,
     mcqManifests: getAllMcqManifests(),
     selectedTopicIds,
     selectedMcqIds,
@@ -253,7 +269,7 @@ function getCurriculumTreeOptions(overrides: Record<string, unknown> = {}) {
   };
 }
 
-function refreshCurriculumSelector(overrides: Record<string, unknown> = {}): void {
+function refreshCurriculumSelector(overrides: Partial<TopicMasteryTreeOptions> = {}): void {
   updateTopicMasteryTree(getCurriculumTreeOptions(overrides));
 }
 
@@ -428,11 +444,14 @@ const studySessionLauncherServices = {
   renderStudyHome,
   now: () => Date.now(),
   random: () => Math.random()
-};
+} satisfies StudySessionLauncherServices;
 
-async function startStudySession({ activityTypes = [], questionQuota = studySessionSettings.questionCount }: StudyStartConfig = {}): Promise<unknown> {
+async function startStudySession(input: unknown = {}): Promise<unknown> {
+  const config = isRecord(input) ? input : {};
+  const activityTypes = Array.isArray(config.activityTypes) ? config.activityTypes.filter((item): item is StudyActivityType => item === "problem" || item === "mcq" || item === "equation-selection" || item === "unit-conversion") : [];
+  const questionQuota = typeof config.questionQuota === "number" ? config.questionQuota : studySessionSettings.questionCount;
   return launchStudySession({
-    activityTypes: [...activityTypes],
+    activityTypes,
     selectedActivityTypes: selectedStudyActivityTypes,
     topicIds: selectedTopicIds,
     selectedMcqIds,
@@ -445,8 +464,10 @@ function skipCurrentStudyActivity(activityId: string) {
   if (!studyState) return { success: false, reason: "no_session" };
   const current = getCurrentStudyActivity(studyState);
   if (!current || current.activityId !== activityId) return { success: false, reason: "activity_mismatch" };
+  const currentSnapshot = isRecord(studyState.currentActivityState) ? studyState.currentActivityState : {};
+  const unitConversion = isRecord(currentSnapshot.unitConversion) ? currentSnapshot.unitConversion : {};
   const details = current.type === "unit-conversion"
-    ? { attempts: studyState.currentActivityState?.unitConversion?.attempts?.length || 0 }
+    ? { attempts: Array.isArray(unitConversion.attempts) ? unitConversion.attempts.length : 0 }
     : {};
   return studyCommands.dispatch("complete", { activityId, status: "skipped", details });
 }
@@ -462,7 +483,7 @@ const studySessionCompletionServices = {
   renderSummary: renderStudySummary,
   renderNextActivity: renderCurrentStudyActivity,
   now: () => Date.now()
-};
+} satisfies StudySessionCompletionServices;
 
 function completeCurrentStudyActivity(status: StudyActivityOutcomeStatus = "completed", details: Record<string, unknown> = {}, activityId?: string): StudyTransitionResult {
   return completeStudyActivityLifecycle(status, details, activityId, studySessionCompletionServices);
@@ -708,8 +729,13 @@ function renderSelectionPrompt(): void {
   renderProblemSelectionPrompt(document.getElementById("view-problem"), openCurriculumSelector);
 }
 
-function renderTopicBadge(topic: ProblemTopic): void {
-  renderProblemTopicBadge(document.getElementById("view-problem"), topic);
+function renderTopicBadge(topic: CurrentTopic): void {
+  renderProblemTopicBadge(document.getElementById("view-problem"), {
+    title: topic.title || topic.id,
+    subject: topic.subject,
+    category: topic.category,
+    categoryPath: topic.categoryPath
+  });
 }
 
 function renderCurrentProblem(): void {
@@ -717,7 +743,7 @@ function renderCurrentProblem(): void {
     getTopic: () => currentTopic,
     getProblem: () => currentProblem,
     getActivity: () => studyCurrentActivity,
-    getNextButton: () => document.getElementById("btn-generate-next"),
+    getNextButton: () => document.querySelector<HTMLButtonElement>("#btn-generate-next"),
     getProblemRoot: () => document.getElementById("view-problem"),
     renderStructuredAssessment: (root, question) => renderStructuredAssessmentView(
       root,
@@ -757,7 +783,7 @@ async function refreshMcqMode(): Promise<void> {
   const view = document.getElementById("view-mcq");
   if (!view) return;
   if (assessmentSessionController.restoreMcqSession(sets)) {
-    refreshMcqMasteryProjection(sets);
+    refreshMcqMasteryProjection();
     return;
   }
   if (sets.length === 0) {
@@ -806,7 +832,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   if (masteryModelHasFullInventory) configureMasteryModel(equationManifest);
   loadMastery();
   const savedStudy = loadStudySession();
-  if (savedStudy.success && ["paused", "ended"].includes(savedStudy.state.status)) studyState = savedStudy.state;
+  if (savedStudy.success && "state" in savedStudy && ["paused", "ended"].includes(savedStudy.state.status)) studyState = savedStudy.state;
   customMcqManifests = await listCustomManifests();
   loadMcqMasteryProjection();
   markAppPerformance("custom-mcq-manifests-ready");
@@ -837,7 +863,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   markAppPerformance("topic-tree-initialized");
   setupHeaderActions();
 
-  document.addEventListener(PROBLEM_SESSION_CHANGED_EVENT, event => {
+  document.addEventListener(PROBLEM_SESSION_CHANGED_EVENT, rawEvent => {
+    const event = rawEvent as CustomEvent<{ persisted?: boolean }>;
     if (appMode === "problems" && currentTopic && currentProblem) {
       event.detail.persisted = saveProblemSession(currentTopic.id, currentProblem);
     } else if (appMode === "study" && studyCurrentActivity &&
@@ -951,7 +978,7 @@ function setupHeaderActions(): void {
     }
   });
 
-  const nextBtn = document.getElementById("btn-generate-next");
+  const nextBtn = document.querySelector<HTMLButtonElement>("#btn-generate-next");
   if (nextBtn) {
     nextBtn.addEventListener("click", () => {
       if (appMode === "study" && studyCurrentActivity?.type === "problem") {
@@ -978,7 +1005,7 @@ async function restoreOrGenerateProblem(): Promise<void> {
 
   const restored = restoreProblemSession(pool, selectedTopicIds);
   if (!restored) {
-    clearProblemSession();
+    clearProblemSession(undefined);
     await generateNewProblem();
     return;
   }
@@ -994,7 +1021,7 @@ async function generateNewProblem(): Promise<void> {
     selectionSeq++;
     currentTopic = null;
     currentProblem = null;
-    clearProblemSession();
+    clearProblemSession(undefined);
     renderSelectionPrompt();
     openCurriculumSelector();
     return;
@@ -1033,5 +1060,5 @@ async function generateNewProblem(): Promise<void> {
   currentTopic = selection.topic;
   currentProblem = selection.problem;
   saveProblemSession(selection.topic.id, currentProblem);
-  renderCurrentProblem(pool);
+  renderCurrentProblem();
 }
