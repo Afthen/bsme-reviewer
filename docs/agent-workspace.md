@@ -68,7 +68,7 @@ Task definitions live in `scripts/agent-workspace/tasks.json`, not in the reques
 | `registry-focused` | Canonical topic and MCQ registry generation and verification | No |
 | `governance-checks` | Read-only task-graph, branch-lifecycle, rate-budget, coalescing, and ready-queue checks | No |
 
-The committed registry is `scripts/agent-workspace/tasks.json`. Manual workflow-dispatch choices and request schema task IDs must match its keys exactly. A profile present only in JSON but unavailable through a supported transport is not operationally exposed. Keep profiles aligned with this repository's npm scripts; do not copy Wallet-specific profiles or output paths. The task profile determines the fixed command list, timeouts, evidence paths, generated output paths, and allowed write paths. Requests cannot override these controls.
+The committed registry is `scripts/agent-workspace/tasks.json`. Manual workflow-dispatch choices and request schema task IDs must match its keys exactly. A profile present only in JSON but unavailable through a supported transport is not operationally exposed. Keep profiles aligned with this repository's npm scripts and BSME acceptance requirements; do not copy task profiles or output paths from unrelated projects. The task profile determines the fixed command list, timeouts, evidence paths, generated output paths, and allowed write paths. Requests cannot override these controls.
 
 ## Request and execution limits
 
