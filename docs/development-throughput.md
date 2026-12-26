@@ -398,7 +398,7 @@ The canonical implementation remains issue [#875](https://github.com/Afthen/bsme
 
 ### Current acceptance constraints
 
-- PR #879 remains draft. The full matrix/REST/aggregate jobs and the UI-quality, spatial-visual, and statement-corpus PR jobs explicitly skip draft pull requests. UI Quality also has a manual-dispatch trigger; spatial visual and statement corpus do not. The available GitHub connection can inspect and rerun jobs but cannot start arbitrary workflow-dispatch runs.
+- PR #879 remains draft. The full matrix/REST/aggregate jobs and the UI-quality, spatial-visual, and statement-corpus PR jobs explicitly skip draft pull requests. All four workflow families expose `workflow_dispatch` triggers, so their gates can run without marking the PR ready. The connected GitHub actions available here can inspect and rerun jobs but expose no workflow-dispatch operation; the GitHub fetch action is GET-only. This is an integration capability limitation, not a missing workflow trigger.
 - Do not mark the PR ready before acceptance, modify protected workflows, push to `main`, or create a duplicate PR to bypass these gates. Keep the limitation visible until the owner-authorized release path can run the checks.
 - `BSME_AUTOMATION_TOKEN` remains a separate pending repository-secret prerequisite. Do not substitute `GITHUB_TOKEN`.
 - The M-07 canonical-status comment remains fail-closed: the retrievable status comment does not begin with the required marker. Do not edit or replace it without reconciliation.
