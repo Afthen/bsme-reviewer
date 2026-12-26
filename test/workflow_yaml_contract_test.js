@@ -186,9 +186,9 @@ test("generated-output promotion is owner-only, repository-serialized, and edit-
   assert.ok(job.if.includes("github.actor == github.repository_owner"));
   assert.ok(job.if.includes("github.event.comment.user.login == github.repository_owner"));
   assert.ok(job.if.includes("github.event.issue.pull_request == null"));
-  assert.ok(request.run.includes("parseGeneratedOutputRequest"));
   assert.ok(job.if.includes("contains(github.event.comment.body, '<!-- generated-output-sync:v1 -->')"));
   const request = stepsFor(document, "sync").find(step => step.id === "request");
+  assert.ok(request.run.includes("parseGeneratedOutputRequest"));
   assert.equal(request.name, "Validate promotion request");
   assert.equal(request.env.ISSUE_BODY, "${{ github.event.comment.body }}");
   assert.ok(request.run.includes("parseGeneratedOutputRequest"));
