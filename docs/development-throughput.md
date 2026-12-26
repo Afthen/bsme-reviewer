@@ -457,3 +457,29 @@ The initial self-auditing bootstrap was updated through several small consecutiv
 - The audited BSME governance, README, agent documentation, and task-snapshot test no longer refer to another project's authority, process, profiles, or history. The last external-project wording in the Pages workflow was only an inline action comment; this checkpoint removes it without changing workflow behavior.
 - Product risks remain: partial MESL assessment/validation coverage, incomplete unit acceptance checks, localStorage cross-tab/import atomicity gaps, no in-app delete-all control, external KaTeX CDN dependency without SRI, and unaccepted performance budgets.
 - Commit cadence remains a throughput risk: the staging-to-PR increment and subsequent steering corrections created too many small documentation commits. Batch the next code, generated-output, test, workflow, and documentation write set; do not repeat status-poll commits or rewrite history.
+
+
+## 11. Exact-head audit cost and parallel acceptance — 2026-12-26
+
+### Measured workspace runs
+
+| Run | Exact checked-out SHA | `verify:types` | `npm run audit` | `derivation_matrix_test.js` | Result |
+|---|---|---:|---:|---:|---|
+| [#51921348437](https://github.com/Afthen/bsme-reviewer/actions/runs/51921348437) | `31e732ead1de813c413cd41bcedcab9d3e0de90f` | 11.075 s | 366.530 s | 285.22 s | 1,966 passed / 0 failed |
+| [#51922183646](https://github.com/Afthen/bsme-reviewer/actions/runs/51922183646) | `20ce6d504046d5ce544eba698e5ab7a4215f9906` | 15.190 s | 463.149 s | 359.38 s | 1,966 passed / 0 failed |
+
+Both runs checked out the requested SHA exactly. Their artifact ZIP digests matched GitHub's published digests, and every internal manifest entry verified. The audit test-suite summaries were 360.23 s and 455.29 s respectively. The matrix alone consumed about 78% of each audit. An earlier run on `7a5b28f` measured 289.587 s for the audit and 224.63 s for the matrix. These are three observations, not a stable performance distribution; the matrix's measured range is 224.63–359.38 s.
+
+### Parallel CI comparison
+
+Mainline run [#51920023009](https://github.com/Afthen/bsme-reviewer/actions/runs/51920023009) on `f9de505` had all 16 matrix shards and strict TypeScript pass. The slowest matrix shard took about 81.5 s; the REST job took about 47.5 s but failed four workflow-contract assertions. The unsharded workspace profile therefore spends several additional minutes repeating the matrix serially instead of using the existing parallel acceptance workflow.
+
+### Corrective change
+
+This checkpoint adds `audit:rest`, a cross-platform wrapper that sets `BSME_EXCLUDE_TEST_FILES=test/derivation_matrix_test.js` and runs the unchanged full audit for all remaining tests and static checks. The `repository-checks` and `full-verification` profiles use this REST audit. The matrix remains mandatory in 16 shards. The canonical feature branch is added to push triggers for `tests.yml`, browser performance, UI quality, spatial visuals, and statement-review corpus, so the exact branch head receives the same parallel acceptance gates even while its PR is draft. Browser performance uses the PR-sized sample count on that branch. Verify the new exact-head workflow runs before treating this optimization as complete.
+
+Do not optimize the matrix algorithm or reduce case coverage solely from elapsed time. First compare the new REST-only profile and all 16 shard durations on at least three comparable runs, including queue/setup/execution time and tail imbalance. The matrix continues to report 44,281 unit levels outside the significant-figure display range; that is a documented domain filter, not permission to remove in-range coverage.
+
+### Remaining operational blocker
+
+The PR branch's workspace workflow is comment-dispatched, but the current #875 canonical status comment fails the M-07 first-line marker check. The connected GitHub integration does not expose `workflow_dispatch`. Until the marker is manually reconciled or an owner-authorized issue-body fallback is restored, workspace task dispatch after merge is not operational. The generated-output promotion token `BSME_AUTOMATION_TOKEN` also remains owner-managed and pending.

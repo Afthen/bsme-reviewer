@@ -4,7 +4,7 @@ on:
   push:
     branches:
       - main
-      - "perf/browser-*"
+      - "perf/browser-*"\n    - "feat/875-unified-question-architecture"
     paths:
       - "app.js"
       - "package.json"
@@ -57,8 +57,8 @@ jobs:
     runs-on: ubuntu-24.04
     env:
       # Pull requests need a fast directional signal; full statistical sampling remains on main/manual runs.
-      BROWSER_BENCH_REPETITIONS: ${{ github.event_name == 'pull_request' && '3' || '10' }}
-      BROWSER_INTERACTION_REPETITIONS: ${{ github.event_name == 'pull_request' && '10' || '20' }}
+      BROWSER_BENCH_REPETITIONS: ${{ (github.event_name == 'pull_request' || github.ref_name == 'feat/875-unified-question-architecture') && '3' || '10' }}
+      BROWSER_INTERACTION_REPETITIONS: ${{ (github.event_name == 'pull_request' || github.ref_name == 'feat/875-unified-question-architecture') && '10' || '20' }}
     timeout-minutes: 40
     steps:
       - name: Checkout exact verification head

@@ -16,6 +16,7 @@ import checkpointVerifier from "../scripts/agent-workspace/verify-checkpoint.cjs
 import finalizer from "../scripts/agent-workspace/finalize.cjs";
 import runtime from "../scripts/agent-workspace/execute-runtime.cjs";
 import { buildProfileCommands } from "../.github/scripts/generated-output-profile-commands.mjs";
+import restAudit from "../scripts/verify_read_only_audit_rest.cjs";
 const tasks = JSON.parse(fs.readFileSync(new URL("../scripts/agent-workspace/tasks.json", import.meta.url), "utf8"));
 const packageScripts = JSON.parse(fs.readFileSync(new URL("../package.json", import.meta.url), "utf8")).scripts;
 const requestSchema = JSON.parse(fs.readFileSync(new URL("../schemas/agent-workspace/request.v1.schema.json", import.meta.url), "utf8"));
@@ -384,4 +385,21 @@ test("every registered task command satisfies the trusted executor contract and 
     cwd: path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."),
     encoding: "utf8"
   });
+});
+
+
+test("workspace verification profiles use the REST audit while the 16-shard matrix remains a separate gate", () => {
+  const environment = restAudit.buildRestAuditEnvironment({
+    PATH: process.env.PATH,
+    BSME_EXCLUDE_TEST_FILES: "test/stale-test.js"
+  });
+  assert.equal(environment.BSME_EXCLUDE_TEST_FILES, "test/derivation_matrix_test.js");
+  assert.equal(environment.PATH, process.env.PATH);
+
+  for (const taskId of ["repository-checks", "full-verification"]) {
+    const commandNames = tasks.tasks[taskId].commands.map((command) => command.argv[2]);
+    assert.ok(commandNames.includes("audit:rest"), `${taskId} must use the REST audit`);
+    assert.equal(commandNames.includes("audit"), false, `${taskId} must not run the matrix unsharded`);
+  }
+  assert.equal(packageScripts["audit:rest"], "node scripts/verify_read_only_audit_rest.cjs");
 });

@@ -2,7 +2,7 @@ name: Statement Corpus Review
 
 on:
   push:
-    branches: [main]
+    branches: [main, feat/875-unified-question-architecture]
     paths:
       - "app.js"
       - "src/core/problem_statement.js"

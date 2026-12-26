@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "tasks": {
     "repository-checks": {
-      "description": "Run strict TypeScript compilation, generated-output parity, focused semantics, full Node regression, and static repository audits.",
+      "description": "Strict TypeScript and REST/static regression audit. The derivation matrix remains a separate required 16-shard tests.yml gate.",
       "requiresChromium": false,
       "evidencePaths": [
         "tmp/test_out.txt"
@@ -22,7 +22,7 @@
           "argv": [
             "npm",
             "run",
-            "audit"
+            "audit:rest"
           ],
           "timeoutSeconds": 1800
         }
@@ -49,7 +49,7 @@
       "writePaths": []
     },
     "full-verification": {
-      "description": "Run strict TypeScript, full regression/static audit, browser learner journeys, and deterministic app/browser benchmarks.",
+      "description": "TypeScript build, generated registry verification, strict types, REST/static audit, Chromium learner journeys, and app benchmark. The derivation matrix remains a separate required 16-shard tests.yml gate.",
       "requiresChromium": true,
       "evidencePaths": [
         "tmp/test_out.txt"
@@ -96,7 +96,7 @@
           "argv": [
             "npm",
             "run",
-            "audit"
+            "audit:rest"
           ],
           "timeoutSeconds": 1800
         },

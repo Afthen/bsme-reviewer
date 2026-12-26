@@ -160,3 +160,12 @@ The emitting `tsconfig.study.json` project explicitly includes root `app.ts` and
 - Continue rejecting traversal, symlinks, non-regular targets, ignored files, and over-budget patches. Never add placeholder/sentinel files to a promoted patch merely to satisfy stale pathspecs.
 - A successful workspace artifact is not a repository commit. Verify exact requested/checked-out SHA, request/result/checkpoint correlation, SHA-256 manifest, and the actual changed-path inventory; inspect the patch and promote only the approved generated outputs on the owning feature branch.
 - When the PR base branch advances, refresh the PR's base SHA and trigger a new synchronize event. Rerunning an older workflow run retains its original event payload; it cannot validate against a newer merge-base identity.
+
+
+## REST audit and exact-head matrix split
+
+The `repository-checks` and `full-verification` profiles use `npm run audit:rest`. This runs the full REST/static regression suite while excluding only `test/derivation_matrix_test.js`, which remains a required, separate 16-shard gate in `.github/workflows/tests.yml`. Do not remove or reduce the matrix to make workspace runs faster. The canonical branch `feat/875-unified-question-architecture` is included in the push triggers for the full test, browser-performance, UI-quality, spatial-visual, and statement-review-corpus workflows. This makes the full acceptance set run against an exact branch head while the PR remains a draft. The browser-performance branch run uses the candidate sample size (3 benchmark repetitions and 10 interaction repetitions), not the mainline baseline sample size.
+
+## Current dispatch caveat
+
+The PR branch's `.github/workflows/agent-workspace.yml` accepts canonical-status comment dispatch and manual `workflow_dispatch`. The current #875 status comment (ID `7948619556`) does not begin with the exact M-07 marker, so comment dispatch fails closed. The connected GitHub integration exposes no workflow-dispatch action. Do not edit or replace that canonical comment without manual reconciliation. Keep this limitation visible; do not claim workspace dispatch is operational after merging until the marker is reconciled or an owner-authorized issue-body fallback is restored.

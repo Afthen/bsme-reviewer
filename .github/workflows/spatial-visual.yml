@@ -2,7 +2,7 @@ name: Spatial Diagram Visual Verification
 
 on:
   push:
-    branches: [main]
+    branches: [main, feat/875-unified-question-architecture]
     paths:
       - "src/**/spatial_*"
       - "src/spatial_extensions/**"
