@@ -2,7 +2,7 @@ name: UI Quality
 
 on:
   push:
-    branches: [main, feat/875-unified-question-architecture]
+    branches: [main, feat/875-unified-question-architecture] # exact-head acceptance for canonical architecture PR
     paths:
       - "app.js"
       - "index.html"

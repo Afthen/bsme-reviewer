@@ -4,7 +4,8 @@ on:
   push:
     branches:
       - main
-      - "perf/browser-*"\n    - "feat/875-unified-question-architecture"
+      - "perf/browser-*"
+      - "feat/875-unified-question-architecture" # exact-head candidate run for canonical architecture PR
     paths:
       - "app.js"
       - "package.json"

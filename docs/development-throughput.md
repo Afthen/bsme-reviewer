@@ -483,3 +483,8 @@ Do not optimize the matrix algorithm or reduce case coverage solely from elapsed
 ### Remaining operational blocker
 
 The PR branch's workspace workflow is comment-dispatched, but the current #875 canonical status comment fails the M-07 first-line marker check. The connected GitHub integration does not expose `workflow_dispatch`. Until the marker is manually reconciled or an owner-authorized issue-body fallback is restored, workspace task dispatch after merge is not operational. The generated-output promotion token `BSME_AUTOMATION_TOKEN` also remains owner-managed and pending.
+
+
+### Workflow-trigger correction — 2026-12-26
+
+The first branch-push checkpoint exposed an editing error: `browser-performance.yml` contained a literal backslash-n sequence in the branch list, so GitHub rejected the workflow before creating jobs ([run #51924116676](https://github.com/Afthen/bsme-reviewer/actions/runs/51924116676)). The first `tests.yml` branch-list replacement also failed to match, so the full matrix/REST workflow did not start. The branch-list YAML and `tests.yml` trigger/REST command are corrected in the follow-up checkpoint. A YAML-parser test now requires all five exact-head push workflows and checks the browser candidate-sample expressions. The statement corpus push run on the first checkpoint succeeded; UI-quality and spatial visual were still running at correction time. Revalidate all five workflows on the corrected exact head; do not reuse predecessor results as current-head acceptance.

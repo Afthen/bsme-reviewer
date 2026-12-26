@@ -2,7 +2,7 @@ name: BSME Reviewer Tests
 
 on:
   push:
-    branches: [main]
+    branches: [main, feat/875-unified-question-architecture] # exact-head acceptance for canonical architecture PR
   pull_request:
     branches: ["**"]
     types: [opened, synchronize, reopened, ready_for_review]
@@ -188,9 +188,8 @@ jobs:
         run: mkdir -p tmp
       - name: Run full audit excluding the separately sharded matrix
         env:
-          BSME_EXCLUDE_TEST_FILES: test/derivation_matrix_test.js
           BSME_TEST_TIMINGS: "1"
-        run: npm run audit
+        run: npm run audit:rest
       - name: Upload remaining test log on failure
         if: failure()
         uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0

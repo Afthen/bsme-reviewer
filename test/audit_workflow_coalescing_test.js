@@ -244,3 +244,26 @@ test("statement-corpus requirement waits for its exact-head review run", () => {
   input.workflowRuns[1].conclusion = "failure";
   assert.equal(selectPostCiAudit(input).shouldRun, false);
 });
+
+
+test("canonical architecture branch receives exact-head acceptance workflows on push", () => {
+  const branch = "feat/875-unified-question-architecture";
+  const workflowPaths = [
+    ".github/workflows/tests.yml",
+    ".github/workflows/browser-performance.yml",
+    ".github/workflows/ui-quality.yml",
+    ".github/workflows/spatial-visual.yml",
+    ".github/workflows/statement-review-corpus.yml",
+  ];
+
+  for (const workflowPath of workflowPaths) {
+    const workflow = parseYaml(fs.readFileSync(path.join(__dirname, "..", workflowPath), "utf8"));
+    assert.ok(workflow.on.push.branches.includes(branch), `${workflowPath} must run on canonical branch pushes`);
+  }
+
+  const browser = parseYaml(fs.readFileSync(path.join(__dirname, "..", ".github/workflows/browser-performance.yml"), "utf8"));
+  const browserJob = Object.values(browser.jobs).find((job) => job.env?.BROWSER_BENCH_REPETITIONS);
+  assert.ok(browserJob, "browser performance job must expose candidate sample settings");
+  assert.equal(browserJob.env.BROWSER_BENCH_REPETITIONS.includes("feat/875-unified-question-architecture"), true);
+  assert.equal(browserJob.env.BROWSER_INTERACTION_REPETITIONS.includes("feat/875-unified-question-architecture"), true);
+});
