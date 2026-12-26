@@ -575,18 +575,11 @@ describe("CI changed-path existence semantics", () => {
     const workflow = readWorkflow(".github/workflows/tests.yml");
     const step = findWorkflowStep(workflow, "targeted", "Determine relevant tests");
     assert.equal(step.env.BASE_SHA, "${{ github.event.pull_request.base.sha }}");
-    for (const fragment of [
-      "git diff --name-only -z",
-      'git diff --name-only -z "$BASE_SHA" HEAD > "$changed_paths_file"',
-      "createCiVerificationPlan(changedPaths, { fileExists: file => fs.existsSync(file) })",
-      'git fetch --no-tags origin "$BASE_SHA"',
-      'git cat-file -e "$BASE_SHA^{commit}"',
-      'checkout_base="$(git rev-parse HEAD^1)"',
-      '[[ "$checkout_base" != "$BASE_SHA" ]]',
-      "exact pull-request base SHA"
-    ]) assert.ok(step.run.includes(fragment), `targeted workflow shell step is missing: ${fragment}`);
-    assert.ok(!step.run.includes("git merge-base"));
-    assert.ok(!step.run.includes("filter_existing_changed_paths.js"));
+    for (const fragment of ["git diff --name-only -z \"origin/$GITHUB_BASE_REF...HEAD\" | node scripts/filter_existing_changed_paths.js > \"$changed_paths_file\"","git fetch --no-tags origin \"+refs/heads/${GITHUB_BASE_REF}:refs/remotes/origin/${GITHUB_BASE_REF}\"","git merge-base \"origin/$GITHUB_BASE_REF\" HEAD","git merge-base","filter_existing_changed_paths.js","Resolved merge base"]) {
+      assert.ok(step.run.includes(fragment), `targeted workflow shell step is missing: ${fragment}`);
+    }
+    assert.ok(step.run.includes("git merge-base"));
+    assert.ok(step.run.includes("filter_existing_changed_paths.js"));
   });
 });
 

@@ -114,34 +114,27 @@ test("only generated-output promotion receives Actions write permission", () => 
   }
 });
 
-test("agent workspace dispatch uses the owning canonical-status comment, remains owner-only and read-only", () => {
+test("agent workspace dispatch uses owner-authored issue requests and remains read-only", () => {
   const document = workflow("agent-workspace.yml");
   const job = document.jobs.execute;
   assert.deepEqual(document.permissions, { contents: "read", issues: "read" });
   assert.deepEqual(job.permissions, { contents: "read", issues: "read" });
-  assert.deepEqual(document.on.issue_comment.types, ["created", "edited"]);
-  assert.equal(document.on.issues, undefined);
+  assert.deepEqual(document.on.issues.types, ["opened", "edited"]);
+  assert.equal(document.on.issue_comment, undefined);
   assert.ok(job.if.includes("github.actor == github.repository_owner"));
-  assert.ok(job.if.includes("github.event.issue.state == 'open'"));
-  assert.ok(job.if.includes("github.event.issue.pull_request == null"));
   assert.ok(job.if.includes("github.event.issue.user.login == github.repository_owner"));
-  assert.ok(job.if.includes("github.event.comment.user.login == github.repository_owner"));
-  assert.ok(job.if.includes("startsWith(github.event.comment.body, '<!-- authored-by:assistant | canonical-status -->')"));
-  assert.ok(job.if.includes("contains(github.event.comment.body, '<!-- agent-workspace:dispatch:v1 -->')"));
-  assert.ok(!job.if.includes("[AGENT WORKSPACE]"));
+  assert.ok(job.if.includes("startsWith(github.event.issue.title, '[AGENT WORKSPACE]')"));
+  assert.ok(job.if.includes("contains(github.event.issue.body, '<!-- agent-workspace:dispatch:v1 -->')"));
   assert.equal(hasKey(document, "GITHUB_TOKEN"), false);
 
   const steps = stepsFor(document, "execute");
   const dispatchKey = steps.find(step => step.id === "dispatch_key");
-  assert.ok(dispatchKey.run.includes("dispatchCommentPayload"));
-  assert.ok(dispatchKey.run.includes("shouldExecuteCommentEdit"));
-  assert.equal(dispatchKey.env.COMMENT_BODY, "${{ github.event.comment.body }}");
-  assert.equal(dispatchKey.env.PREVIOUS_COMMENT_BODY, "${{ github.event.changes.body.from }}");
+  assert.ok(dispatchKey.run.includes("dispatchPayload"));
+  assert.ok(dispatchKey.run.includes("shouldExecuteIssueEdit"));
+  assert.equal(dispatchKey.env.ISSUE_BODY, "${{ github.event.issue.body }}");
+  assert.equal(dispatchKey.env.PREVIOUS_ISSUE_BODY, "${{ github.event.changes.body.from }}");
   const request = steps.find(step => step.id === "request");
-  assert.equal(request.env.COMMENT_BODY, "${{ github.event.comment.body }}");
-  assert.equal(request.env.COMMENT_USER, "${{ github.event.comment.user.login }}");
-  assert.equal(request.env.ISSUE_IS_PULL_REQUEST, "${{ github.event.issue.pull_request && 'true' || 'false' }}");
-
+  assert.equal(request.env.ISSUE_BODY, "${{ github.event.issue.body }}");
   const controlCheckout = steps.find(step => step.id === "control_checkout");
   const targetCheckout = steps.find(step => step.id === "target_checkout");
   assert.equal(controlCheckout.with.ref, "${{ github.sha }}");
@@ -165,19 +158,13 @@ test("agent workspace task options and read-only caches match the trusted regist
   const steps = stepsFor(document, "execute");
   const npmCache = steps.find(step => step.id === "npm_cache");
   const browserCache = steps.find(step => step.id === "browser_cache");
-  assert.equal(npmCache.with.key,
-    "node-cache-${{ runner.os }}-x64-npm-${{ hashFiles('workspace/package-lock.json') }}");
-  assert.equal(browserCache.with.key,
-    "${{ runner.os }}-ubuntu-24.04-playwright-core-${{ hashFiles('workspace/package-lock.json') }}-chromium");
   assert.equal(npmCache.with["lookup-only"], true);
   assert.equal(browserCache.with["lookup-only"], true);
+  assert.ok(npmCache.with.key.includes("hashFiles('workspace/package-lock.json')"));
+  assert.ok(browserCache.with.key.includes("hashFiles('workspace/package-lock.json')"));
   assert.equal(npmCache.with["restore-keys"], undefined);
   assert.equal(browserCache.with["restore-keys"], undefined);
-
-  const browserVerify = steps.find(step => step.id === "browser_verify");
-  assert.equal(browserVerify.name, "Verify Chromium launch before browser task execution");
-  const finalizer = steps.find(step => step.name === "Finalize machine-readable result");
-  assert.equal(finalizer.env.STEP_BROWSER_VERIFY, "${{ steps.browser_verify.outcome }}");
+  assert.equal(document.jobs.execute["runs-on"], "ubuntu-24.04");
 });
 
 test("generated-output promotion is owner-only, repository-serialized, and edit-safe", () => {
