@@ -11,7 +11,7 @@ import type {
 
 const EVIDENCE_STORAGE_KEY = "bsme.assessmentEvidence.v1";
 const DRAFT_STORAGE_KEY = "bsme.assessmentDraft.v1";
-const MAX_STORED_ATTEMPTS = 200;
+const MAX_STORED_DRAFTS = 200;
 
 interface PersistedAssessmentAttempt {
   readonly version: 1;
@@ -52,7 +52,7 @@ function readAttempts(): unknown[] {
       typeof value.submittedAt === "number" &&
       Number.isFinite(value.submittedAt) &&
       isRecord(value.submission)
-    ).slice(-MAX_STORED_ATTEMPTS);
+    );
   } catch {
     return [];
   }
@@ -116,13 +116,13 @@ export function restorePersistedAssessmentAttempt(
   });
 }
 
-function persistAttempt(attempt: PersistedAssessmentAttempt): boolean {
+export function persistAssessmentAttempt(attempt: PersistedAssessmentAttempt): boolean {
   try {
     const attempts = readAttempts();
     attempts.push(attempt);
     globalThis.localStorage?.setItem(
       EVIDENCE_STORAGE_KEY,
-      JSON.stringify(attempts.slice(-MAX_STORED_ATTEMPTS))
+      JSON.stringify(attempts)
     );
     return true;
   } catch {
@@ -130,7 +130,7 @@ function persistAttempt(attempt: PersistedAssessmentAttempt): boolean {
   }
 }
 
-function latestAttempt(question: AssessmentQuestion): PersistedAssessmentAttempt | null {
+export function restoreLatestPersistedAssessmentAttempt(question: AssessmentQuestion): PersistedAssessmentAttempt | null {
   const attempts = readAttempts();
   for (let index = attempts.length - 1; index >= 0; index--) {
     const attempt = restorePersistedAssessmentAttempt(question, attempts[index]);
@@ -150,7 +150,7 @@ function readDrafts(): unknown[] {
       typeof value.questionId === "string" && typeof value.activityId === "string" &&
       typeof value.updatedAt === "number" && Number.isFinite(value.updatedAt) &&
       isRecord(value.submission)
-    ).slice(-MAX_STORED_ATTEMPTS);
+    ).slice(-MAX_STORED_DRAFTS);
   } catch { return []; }
 }
 function latestDraft(question: AssessmentQuestion, activityId: string): PersistedAssessmentDraft | null {
@@ -175,7 +175,7 @@ function persistDraft(
       !isRecord(value) || value.questionId !== questionId || value.activityId !== activityId
     );
     drafts.push({ version: 1, questionId, activityId, updatedAt: Date.now(), submission } satisfies PersistedAssessmentDraft);
-    globalThis.localStorage?.setItem(DRAFT_STORAGE_KEY, JSON.stringify(drafts.slice(-MAX_STORED_ATTEMPTS)));
+    globalThis.localStorage?.setItem(DRAFT_STORAGE_KEY, JSON.stringify(drafts.slice(-MAX_STORED_DRAFTS)));
     return true;
   } catch { return false; }
 }
@@ -289,7 +289,7 @@ export function renderStructuredAssessmentView(
   }
 
   const response: StructuredResponseSpec = question.response;
-  const previous = latestAttempt(question);
+  const previous = restoreLatestPersistedAssessmentAttempt(question);
   const draftActivityId = activityId ?? question.id;
   const draft = latestDraft(question, draftActivityId);
   const useDraft = Boolean(draft && (!previous || draft.updatedAt > previous.submittedAt));
@@ -462,7 +462,7 @@ export function renderStructuredAssessmentView(
       submission,
       evaluation
     };
-    const saved = persistAttempt(attempt);
+    const saved = persistAssessmentAttempt(attempt);
     if (saved) clearDraft(question.id, draftActivityId);
     renderEvaluation(feedback, question, evaluation, saved);
     for (const control of controls) {

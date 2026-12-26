@@ -256,3 +256,71 @@ test("persisted structured assessment can recover when cached evaluation is abse
   assert.equal(restored.evaluation.status, "correct");
   assert.equal(restored.evaluation.score, 1);
 });
+
+
+test("structured assessment evidence retains attempts beyond the former 200-record cap", async t => {
+  const {
+    persistAssessmentAttempt,
+    restoreLatestPersistedAssessmentAttempt
+  } = await import("../src/ui/structured_assessment_view.js");
+  const key = "bsme.assessmentEvidence.v1";
+  const previous = globalThis.localStorage;
+  const values = new Map();
+  globalThis.localStorage = {
+    getItem(name) { return values.get(name) ?? null; },
+    setItem(name, value) { values.set(name, String(value)); },
+    removeItem(name) { values.delete(name); }
+  };
+  t.after(() => {
+    if (previous === undefined) delete globalThis.localStorage;
+    else globalThis.localStorage = previous;
+  });
+
+  const question = {
+    id: "structured:persistence:retained-history",
+    kind: "structured-multi-step",
+    response: {
+      kind: "structured",
+      fields: [{
+        id: "mass",
+        label: "Mass",
+        response: {
+          kind: "numeric",
+          targetQuantityId: "mass",
+          expectedValue: 10,
+          unit: "kg",
+          absoluteTolerance: 0,
+          relativeTolerance: 0
+        }
+      }]
+    }
+  };
+  const submission = {
+    kind: "structured",
+    fields: { mass: { kind: "numeric", value: 5, unit: "kg" } }
+  };
+  const existing = Array.from({ length: 204 }, (_, index) => ({
+    version: 1,
+    questionId: index === 0 ? question.id : "structured:other:" + index,
+    submittedAt: index + 1,
+    submission,
+    evaluation: { status: "incorrect", isCorrect: false, score: 0, feedback: "cached" }
+  }));
+  values.set(key, JSON.stringify(existing));
+
+  assert.equal(persistAssessmentAttempt({
+    version: 1,
+    questionId: "structured:other:latest",
+    submittedAt: 205,
+    submission,
+    evaluation: { status: "incorrect", isCorrect: false, score: 0, feedback: "cached" }
+  }), true);
+
+  const persisted = JSON.parse(values.get(key));
+  assert.equal(persisted.length, 205);
+  assert.equal(persisted[0].questionId, question.id);
+  const restored = restoreLatestPersistedAssessmentAttempt(question);
+  assert.ok(restored);
+  assert.equal(restored.submittedAt, 1);
+  assert.equal(restored.evaluation.status, "incorrect");
+});

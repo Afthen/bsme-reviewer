@@ -3,7 +3,7 @@ import { renderTopicReferencePanel } from "./topic_reference_view.js";
 import { attachUnitClicks } from "./unit_click_view.js";
 const EVIDENCE_STORAGE_KEY = "bsme.assessmentEvidence.v1";
 const DRAFT_STORAGE_KEY = "bsme.assessmentDraft.v1";
-const MAX_STORED_ATTEMPTS = 200;
+const MAX_STORED_DRAFTS = 200;
 function isRecord(value) {
     return typeof value === "object" && value !== null && !Array.isArray(value);
 }
@@ -20,7 +20,7 @@ function readAttempts() {
             typeof value.questionId === "string" &&
             typeof value.submittedAt === "number" &&
             Number.isFinite(value.submittedAt) &&
-            isRecord(value.submission)).slice(-MAX_STORED_ATTEMPTS);
+            isRecord(value.submission));
     }
     catch {
         return [];
@@ -79,18 +79,18 @@ export function restorePersistedAssessmentAttempt(question, value) {
         evaluation: evaluateAssessmentResponse(question, hasStructuredFieldContainer ? submission : value.submission)
     });
 }
-function persistAttempt(attempt) {
+export function persistAssessmentAttempt(attempt) {
     try {
         const attempts = readAttempts();
         attempts.push(attempt);
-        globalThis.localStorage?.setItem(EVIDENCE_STORAGE_KEY, JSON.stringify(attempts.slice(-MAX_STORED_ATTEMPTS)));
+        globalThis.localStorage?.setItem(EVIDENCE_STORAGE_KEY, JSON.stringify(attempts));
         return true;
     }
     catch {
         return false;
     }
 }
-function latestAttempt(question) {
+export function restoreLatestPersistedAssessmentAttempt(question) {
     const attempts = readAttempts();
     for (let index = attempts.length - 1; index >= 0; index--) {
         const attempt = restorePersistedAssessmentAttempt(question, attempts[index]);
@@ -110,7 +110,7 @@ function readDrafts() {
         return parsed.filter((value) => isRecord(value) && value.version === 1 &&
             typeof value.questionId === "string" && typeof value.activityId === "string" &&
             typeof value.updatedAt === "number" && Number.isFinite(value.updatedAt) &&
-            isRecord(value.submission)).slice(-MAX_STORED_ATTEMPTS);
+            isRecord(value.submission)).slice(-MAX_STORED_DRAFTS);
     }
     catch {
         return [];
@@ -134,7 +134,7 @@ function persistDraft(questionId, activityId, submission) {
     try {
         const drafts = readDrafts().filter(value => !isRecord(value) || value.questionId !== questionId || value.activityId !== activityId);
         drafts.push({ version: 1, questionId, activityId, updatedAt: Date.now(), submission });
-        globalThis.localStorage?.setItem(DRAFT_STORAGE_KEY, JSON.stringify(drafts.slice(-MAX_STORED_ATTEMPTS)));
+        globalThis.localStorage?.setItem(DRAFT_STORAGE_KEY, JSON.stringify(drafts.slice(-MAX_STORED_DRAFTS)));
         return true;
     }
     catch {
@@ -218,7 +218,7 @@ export function renderStructuredAssessmentView(view, question, topicReference = 
         throw new TypeError("The structured assessment view requires a structured multi-step question.");
     }
     const response = question.response;
-    const previous = latestAttempt(question);
+    const previous = restoreLatestPersistedAssessmentAttempt(question);
     const draftActivityId = activityId ?? question.id;
     const draft = latestDraft(question, draftActivityId);
     const useDraft = Boolean(draft && (!previous || draft.updatedAt > previous.submittedAt));
@@ -397,7 +397,7 @@ export function renderStructuredAssessmentView(view, question, topicReference = 
             submission,
             evaluation
         };
-        const saved = persistAttempt(attempt);
+        const saved = persistAssessmentAttempt(attempt);
         if (saved)
             clearDraft(question.id, draftActivityId);
         renderEvaluation(feedback, question, evaluation, saved);

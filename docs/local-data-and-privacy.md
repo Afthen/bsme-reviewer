@@ -48,6 +48,13 @@ Formula, MCQ, and unit-conversion mastery are not one combined score or one shar
 
 The suffixed `bsme.studyProblemSession:*` entries are dynamic keys, not a single literal key. A complete reset must enumerate the base key and every key with that prefix.
 
+### Structured assessment evidence and drafts
+
+| Browser key | Purpose | Retention |
+|---|---|---|
+| `bsme.assessmentEvidence.v1` | Submitted structured multi-step assessment attempts, including response fields and submission time. | Retained locally without a fixed attempt-count cap; not included in the portable mastery export. A browser storage-quota failure is reported rather than intentionally discarding older attempts. |
+| `bsme.assessmentDraft.v1` | In-progress structured assessment responses, scoped by question and activity. | Ephemeral drafts only; the latest 200 valid draft records are retained. Drafts are not mastery evidence and are cleared after successful submission when possible. |
+
 ### Preferences and selections
 
 | Browser key | Purpose |
@@ -91,6 +98,7 @@ The flattened values are convenience/compatibility projections. The replica reco
 The portable mastery file is **not a full application backup**. It does not include:
 
 - Active standalone problems or active Study/Test session queues and snapshots.
+- Submitted structured assessment attempts and in-progress structured assessment drafts.
 - Selected topics, selected MCQ banks, selected Study activities, app mode, launch mode, session settings, or theme preference.
 - The content of previously imported custom MCQ banks in IndexedDB.
 - Repository-authored topic or MCQ source content.
@@ -117,6 +125,7 @@ The application currently has no single in-app **delete all local data** control
 - Mastery evidence remains in the browser's local storage until the owning application flow changes it or the site's stored data is cleared. Mastery decay changes the calculated evidence/selection state; it is not a promise that the underlying history is erased.
 - Preferences and selections remain until changed by the user or removed with the site's browser data.
 - Active problem and Study/Test session snapshots remain subject to their owning session lifecycle and browser storage.
+- Structured assessment attempts remain in local storage without a fixed count cap; when browser quota prevents a new write, the interface reports that the attempt was not saved instead of truncating older attempts. In-progress structured drafts are separate, non-evidence state and retain only the latest 200 valid records.
 - Previously imported MCQ banks remain in IndexedDB until removed individually or the site's browser data is cleared.
 
 For a complete manual removal today, use the browser's site-data controls for `afthen.github.io` and remove the site's stored data. This removes the application's localStorage and IndexedDB data, including preferences and active sessions, not just mastery. The exact menu names vary by browser. Export any progress you want to keep before clearing site data.
