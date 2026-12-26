@@ -113,7 +113,7 @@ The committed registry is `scripts/agent-workspace/tasks.json`. The manual workf
 | `derivation-focused` | Focused derivation build plus strict type/parity verification | No |
 | `governance-checks` | Read-only task-graph, branch-lifecycle, rate-budget, event-audit, coalescing, and ready-queue contract checks | No |
 
-The profile—not the request—owns the command list, timeout, output paths, evidence paths, and permitted write paths. Keep profiles aligned with actual BSME npm scripts and generated-output mappings. Do not copy Wallet's Firefox/PWA profiles or wallet-specific generated-output paths into this repository.
+The profile—not the request—owns the command list, timeout, output paths, evidence paths, and permitted write paths. Keep profiles aligned with actual BSME npm scripts and generated-output mappings. Do not copy unrelated browser/platform profiles or generated-output paths into this repository.
 
 ## Workspace execution and acceptance boundaries
 
