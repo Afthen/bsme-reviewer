@@ -34,7 +34,7 @@
     "validate:branch-lifecycle": "node scripts/branch-lifecycle-report.cjs test/fixtures/branch-lifecycle/representative.json",
     "test:governance": "node --test test/agent_task_graph_test.js test/branch_lifecycle_report_test.js test/audit_workflow_coalescing_test.js test/agent_ready_queue_test.js test/github_api_budget_test.js test/github_task_snapshot_test.js test/agent_event_audit_test.js tests/agent-workspace/generated-output-sync-request.test.js test/issue_pr_bijection_test.js",
     "bench:mastery-history": "node scripts/benchmark_mastery_history.js",
-    "emit:generated-outputs": "node scripts/emit_generated_outputs.cjs"
+    "emit:generated-outputs": "node -e \"const fs=require('node:fs'); for (const [name,filePath] of [['app.js','app.js'],['src/ui/problem_view.js','src/ui/problem_view.js']]) { const content=fs.readFileSync(filePath,'utf8'); console.log('@@BSME_GENERATED_FILE:'+name+':BEGIN@@'); process.stdout.write(Buffer.from(content,'utf8').toString('base64')); console.log(); console.log('@@BSME_GENERATED_FILE:'+name+':END@@'); }\""
   },
   "devDependencies": {
     "axe-core": "4.10.3",
