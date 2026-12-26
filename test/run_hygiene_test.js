@@ -506,6 +506,8 @@ describe("CI test inventory integrity", () => {
     fs.mkdirSync(path.join(fixtureRoot, "test"), { recursive: true });
     const owner = path.join(fixtureRoot, "test/run_test.js");
     try {
+      fs.writeFileSync(owner, 'const example = "./helper_test.js";\n// import "./helper_test.js";');
+      assert.throws(() => validateHelperImports(helpers, fixtureRoot), /found 0 references/);
       fs.writeFileSync(owner, 'import { run } from "./helper_test.js";');
       assert.equal(validateHelperImports(helpers, fixtureRoot), true);
       fs.writeFileSync(owner, 'import "./helper_test.js";\nimport "./helper_test.js";');

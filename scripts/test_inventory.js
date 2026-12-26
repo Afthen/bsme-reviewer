@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import ts from "typescript";
 
 function findDuplicates(values) {
   const seen = new Set();
@@ -91,9 +92,22 @@ export function validateHelperImports(helperTestFiles, rootDir) {
     if (!fs.existsSync(ownerPath)) {
       throw new Error(`Helper owner file is missing: ${owner}`);
     }
-    const source = fs.readFileSync(ownerPath, "utf8");
+    const source = ts.createSourceFile(
+      ownerPath,
+      fs.readFileSync(ownerPath, "utf8"),
+      ts.ScriptTarget.Latest,
+      true,
+      ts.ScriptKind.JS
+    );
+    if (source.parseDiagnostics.length > 0) {
+      throw new Error(`Unable to parse helper owner source: ${owner}`);
+    }
     const importPath = `./${path.posix.basename(helper)}`;
-    const count = source.split(importPath).length - 1;
+    const count = source.statements.filter(statement =>
+      ts.isImportDeclaration(statement) &&
+      ts.isStringLiteral(statement.moduleSpecifier) &&
+      statement.moduleSpecifier.text === importPath
+    ).length;
     if (count !== 1) {
       throw new Error(`Expected ${helper} to be imported exactly once by ${owner}; found ${count} references.`);
     }
