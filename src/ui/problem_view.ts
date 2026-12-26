@@ -11,7 +11,7 @@
 import type { VariableMetadata, VariableDatabase } from "../cas/algebra.js";
 import type { EquationEntityLike } from "../core/equation.js";
 import type { DerivationDefinition } from "../core/relation_builder.js";
-import type { ProblemStep, GeneratedProblem, ProblemSystem } from "../core/problem_types.js";
+import type { ProblemStep, GeneratedProblem, ProblemSystem, LearnerDerivation } from "../core/problem_types.js";
 import type { ParsedAnswerInput } from "../core/numeric_answer_input.js";
 import type { AlignedDerivationResult } from "../core/derivation.js";
 import type { MeasurementSource } from "../mastery/types.js";
@@ -56,7 +56,7 @@ interface ProblemViewStep extends ProblemStep {
   isRevealed?: boolean;
   isInferred?: boolean;
   openedBy?: "automatic" | "manual";
-  userVal?: number | string;
+  userVal?: number;
   draftValue?: string;
   draftStatus?: "partial" | "wrong";
   draftFeedback?: string;
@@ -79,7 +79,7 @@ type ProblemMeasurementEvent = {
   readonly success: boolean;
   readonly partial?: boolean;
   readonly topicScope: string;
-  readonly source: string;
+  readonly source: MeasurementSource;
   readonly diagnostic?: unknown;
 };
 type ProblemSpatialView =
@@ -116,7 +116,7 @@ type MeasurementOptions = { readonly targets: readonly string[]; readonly succes
 export const PROBLEM_SESSION_CHANGED_EVENT = "bsme:problem-session-changed";
 
 // Alternative equation choices belong only to the live view, never to saved problem data.
-const sessionDerivationOverrides = new WeakMap<ProblemViewStep, ProblemStep>();
+const sessionDerivationOverrides = new WeakMap<ProblemViewStep, LearnerDerivation>();
 const sessionAvoidedFactors = new WeakMap<ProblemViewStep, UnitConversionFlag[]>();
 
 function notifyProblemSessionChanged() {
@@ -611,7 +611,7 @@ function refreshStepDerivations(activeProblem: ProblemViewModel, relations: read
     knownVariables
   });
 
-  const userOverrides: Record<string, number | string> = {};
+  const userOverrides: Record<string, number> = {};
   activeProblem.solution.forEach(s => {
     if (s.isAnswered && s.userVal !== undefined) {
       userOverrides[s.targetVar] = s.userVal;
@@ -1052,7 +1052,7 @@ function checkStepAnswer(idx: number, inputEl: HTMLInputElement, activeProblem: 
     const item = document.getElementById(`step-item-${idx}`);
     if (step.openedBy !== "manual") {
       step.openedBy = "automatic";
-      item.classList.add("open");
+      item?.classList.add("open");
     }
     for (const candidateIdx of closeAutomaticSolutionSteps(activeSteps, idx)) {
       document.getElementById(`step-item-${candidateIdx}`)?.classList.remove("open");
@@ -1198,7 +1198,6 @@ function renderDistractorBanner(activeProblem: ProblemViewModel): void {
           { left: "$$", right: "$$", display: true },
           { left: "$", right: "$", display: false }
         ],
-        strict: false,
         throwOnError: false
       });
     }
