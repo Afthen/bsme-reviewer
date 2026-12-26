@@ -65,6 +65,15 @@
           "timeoutSeconds": 300
         },
         {
+          "id": "capture-generated-output-content",
+          "argv": [
+            "npm",
+            "run",
+            "emit:generated-outputs"
+          ],
+          "timeoutSeconds": 60
+        },
+        {
           "id": "generate-registries",
           "argv": [
             "npm",
