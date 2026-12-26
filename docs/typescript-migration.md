@@ -159,9 +159,9 @@ The `typescript-focused` task profile now explicitly permits this bounded write 
 
 ### Acceptance for this slice
 
-1. <badge color="success">Passed</badge> Strict `tsconfig.json` and emitting `tsconfig.study.json` compile both sources without diagnostics.
+1. **Passed** Strict `tsconfig.json` and emitting `tsconfig.study.json` compile both sources without diagnostics.
 2. Pending: generated `app.js` and `problem_view.js` must match compiler output byte-for-byte.
-3. <badge color="success">Updated</badge> The TypeScript inventory now records exactly two additional runtime implementations and two fewer unpaired JavaScript sources; declarations and generated manifests remain excluded from runtime counts.
+3. **Updated** The TypeScript inventory now records exactly two additional runtime implementations and two fewer unpaired JavaScript sources; declarations and generated manifests remain excluded from runtime counts.
 4. Pending: existing presenter, answer-frame, problem-session, app integration, command-dispatch, persistence, and browser learner journeys must pass unchanged in meaning.
 5. Pending: exact-head targeted suite, ready-tier matrix/REST, UI/accessibility, browser journeys/performance, spatial verification, statement-corpus review, and merged-main Pages artifact verification.
 
