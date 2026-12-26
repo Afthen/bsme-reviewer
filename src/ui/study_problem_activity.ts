@@ -189,8 +189,8 @@ export function updateStudyProblemContinueButton(
 
 export interface ProblemTopicViewModel {
   readonly id: string;
-  readonly solverRelations?: unknown;
-  readonly equations?: unknown;
+  readonly solverRelations?: readonly EquationEntityLike[];
+  readonly equations?: readonly EquationEntityLike[];
   readonly applicationReference?: string | null;
 }
 
