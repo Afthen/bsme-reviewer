@@ -3,7 +3,7 @@
 ## Authority and canonical information
 
 - `CORE_RULES.md` is a derived, read-only snapshot of the universal rules. Never edit it locally.
-- This file owns the repository operating model. When repository workflow or governance conflicts with the current Wallet Money Tracker operating model, use the Wallet model unless it conflicts with a non-negotiable universal rule or a BSME product invariant.
+- This file owns BSME Reviewer's repository operating model. BSME product invariants, repository-local contracts, and current owner instructions govern this repository; another project's instructions or operating model have no authority here.
 - `README.md` owns product-wide behavior and invariants. Files under `docs/` own stable subsystem contracts. Issues own task scope, acceptance criteria, dependencies, decisions, blockers, and checkpoints. PRs own implementation review and exact-head verification evidence. Commits own source changes.
 - GitHub's live issue/PR/branch/check/deployment state is authoritative. Do not rely on chat summaries, stale indexes, or a separate work-hub issue as a substitute for live state.
 - Use the issue dependency graph for planning. Do not create competing master plans, dashboards, duplicate issue inventories, or status diaries.
@@ -170,9 +170,9 @@ Use fast focused checks during iteration, then the authoritative exact-head chec
 - Do not claim background execution. Before yielding, leave the exact current state, evidence, remaining work, blockers, and next action in the canonical task issue.
 
 
-## Wallet-derived implementation cadence
+## BSME-owned implementation cadence
 
-The Wallet repository is the reference for how work is investigated, batched, verified, and completed. Apply the following cadence to BSME without importing Wallet-specific product assumptions:
+This is BSME Reviewer's own repository-local standard for how engineering work is investigated, batched, verified, and completed. Apply it in service of BSME's product invariants and current task acceptance criteria:
 
 1. **Understand the complete affected path first.** Trace the user-visible or engineering outcome through its entry points, state/data flow, domain contracts, shared dependencies, generated outputs, tests, CI, and deployment implications. Inspect the full relevant interaction and neighboring failure modes before editing.
 2. **Diagnose causes, not isolated symptoms.** Group observed failures by violated invariant and root cause. Do not turn each assertion, display detail, generated file, or compiler diagnostic into a separate implementation milestone.
