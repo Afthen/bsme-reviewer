@@ -23,7 +23,7 @@
     "bench:app": "node scripts/benchmark_app_hotspots.js",
     "typecheck": "tsc --noEmit --pretty false",
     "verify:types": "npm run typecheck && node --test tests/typescript.test.js tests/pages-release-manifest.test.js",
-    "build:types": "npm run build:physical-domain && npm run build:study && npm run build:derivation && npm run build:mcq && node -e \"const fs=require('node:fs'); const b=fs.readFileSync('app.js').toString('base64'); const start=0; const end=Math.min(start+20000,b.length); console.log('@@BSME_CAPTURE:app.js:'+start+':'+b.length+':BEGIN@@'); process.stdout.write(b.slice(start,end)); console.log(); console.log('@@BSME_CAPTURE:app.js:'+start+':'+b.length+':END@@');\"",
+    "build:types": "npm run build:physical-domain && npm run build:study && npm run build:derivation && npm run build:mcq",
     "browser:e2e": "node scripts/verify_browser_harness.js && node scripts/verify_learner_journeys_browser.js && node scripts/verify_equation_selection_browser.js && node scripts/verify_study_persistence_browser.js && node scripts/verify_pressure_unit_browser.js && node scripts/verify_github_interface.js && node scripts/benchmark_browser_startup.js",
     "ui:quality": "npm run check:contrast && npm run audit:a11y && node scripts/verify_github_interface.js",
     "build:physical-domain": "tsc -p tsconfig.physical-domain.json --pretty false",
