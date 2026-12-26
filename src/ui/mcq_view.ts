@@ -200,7 +200,8 @@ export function handleMcqAnswerCommand(payload: unknown = undefined): McqCommand
     : selectStudyOption(letter);
 }
 
-export function handleMcqSubmitCommand(_payload?: unknown): McqCommandResult {
+export function handleMcqSubmitCommand(_payload?: unknown): McqCommandResult;
+export function handleMcqSubmitCommand(): McqCommandResult {
   return submitExamSheet();
 }
 
