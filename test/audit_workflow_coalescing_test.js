@@ -9,6 +9,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
+import { parse as parseYaml } from "yaml";
 const {
   REQUIRED_CI_WORKFLOWS,
   UI_QUALITY_EXACT_PATHS,
@@ -141,41 +142,44 @@ test("browser-performance is required for runtime-affecting paths and must pass 
 });
 
 
-const branchLifecyclePostCiWorkflow = fs.readFileSync(
+const branchLifecyclePostCiWorkflow = parseYaml(fs.readFileSync(
   path.resolve(__dirname, "../.github/workflows/branch-lifecycle-workflow-run.yml"), "utf8"
-);
+));
 const taskProfiles = JSON.parse(fs.readFileSync(
   path.resolve(__dirname, "../scripts/agent-workspace/tasks.json"), "utf8"
 )).tasks;
 
 test("branch-lifecycle post-CI audit waits for every applicable exact-head check", () => {
+  const workflowNames = branchLifecyclePostCiWorkflow.on.workflow_run.workflows;
   for (const workflowName of ["BSME Reviewer Tests", "UI Quality", "Browser Performance Baseline", "Spatial Diagram Visual Verification", "Statement Corpus Review"]) {
-    assert.ok(branchLifecyclePostCiWorkflow.includes('"'+workflowName+'"'), "branch-lifecycle trigger missing "+workflowName);
+    assert.ok(workflowNames.includes(workflowName), "branch-lifecycle trigger missing " + workflowName);
   }
-  assert.match(branchLifecyclePostCiWorkflow, /requiresUiQuality/);
-  assert.match(branchLifecyclePostCiWorkflow, /requiresBrowserPerformance/);
-  assert.match(branchLifecyclePostCiWorkflow, /requiresSpatialVisualVerification/);
-  assert.match(branchLifecyclePostCiWorkflow, /requiresStatementCorpusReview/);
-  assert.match(branchLifecyclePostCiWorkflow, /pulls\.listFiles/);
-  assert.match(branchLifecyclePostCiWorkflow, /selectPostCiAudit/);
-  assert.match(branchLifecyclePostCiWorkflow, /pr\.data\.head\?\.sha !== sourceRun\.head_sha/);
-  assert.ok(branchLifecyclePostCiWorkflow.includes("branch-lifecycle-post-ci:"));
-  assert.match(branchLifecyclePostCiWorkflow, /uses: \.\/\.github\/workflows\/branch-lifecycle-core\.yml/);
-  assert.ok(branchLifecyclePostCiWorkflow.includes("run-name: Branch lifecycle audit PR #"));
-  const preflight = branchLifecyclePostCiWorkflow.split("  preflight:")[1].split("  audit:")[0];
-  const audit = branchLifecyclePostCiWorkflow.split("  audit:")[1].split("  mark-complete:")[0];
-  const marker = branchLifecyclePostCiWorkflow.split("  mark-complete:")[1];
-  assert.match(preflight, /actions:\s*read/);
-  assert.doesNotMatch(preflight, /actions:\s*write/);
-  assert.match(audit, /actions:\s*read/);
-  assert.doesNotMatch(audit, /actions:\s*write/);
-  assert.ok(branchLifecyclePostCiWorkflow.includes("checks.listForRef"));
-  assert.ok(branchLifecyclePostCiWorkflow.includes("hasSuccessfulPostCiAuditMarker"));
-  assert.ok(branchLifecyclePostCiWorkflow.includes("checks.create"));
-  assert.ok(branchLifecyclePostCiWorkflow.includes("external_id: markerId"));
-  assert.ok(!branchLifecyclePostCiWorkflow.includes("actions/cache/save"));
-  assert.match(marker, /permissions:\s*checks:\s*write/);
-  assert.doesNotMatch(marker, /actions:\s*write/);
+  const preflightScript = branchLifecyclePostCiWorkflow.jobs.preflight.steps
+    .find(step => step.name === "Reject stale, failed, incomplete, and duplicate CI completions").with.script;
+  for (const fragment of [
+    "requiresUiQuality", "requiresBrowserPerformance", "requiresSpatialVisualVerification",
+    "requiresStatementCorpusReview", "pulls.listFiles", "selectPostCiAudit",
+    "pr.data.head?.sha !== sourceRun.head_sha", "branch-lifecycle-post-ci:",
+    "checks.listForRef", "hasSuccessfulPostCiAuditMarker"
+  ]) assert.ok(preflightScript.includes(fragment), `post-CI preflight is missing ${fragment}`);
+  const auditJob = branchLifecyclePostCiWorkflow.jobs.audit;
+  assert.equal(auditJob.uses, "./.github/workflows/branch-lifecycle-core.yml");
+  assert.ok(branchLifecyclePostCiWorkflow["run-name"].includes("Branch lifecycle audit PR #"));
+  const markerScript = branchLifecyclePostCiWorkflow.jobs["mark-complete"].steps
+    .find(step => step.name === "Publish immutable exact-head completion marker").with.script;
+  assert.ok(markerScript.includes("checks.create"));
+  assert.ok(markerScript.includes("external_id: markerId"));
+  assert.ok(!branchLifecyclePostCiWorkflow.jobs["mark-complete"].steps.some(step =>
+    typeof step.uses === "string" && step.uses.includes("actions/cache/save")
+  ));
+  for (const permissions of [
+    branchLifecyclePostCiWorkflow.jobs.preflight.permissions,
+    auditJob.permissions
+  ]) {
+    assert.equal(permissions.actions, "read");
+    assert.ok(Object.values(permissions).every(permission => permission === "read"));
+  }
+  assert.deepEqual(branchLifecyclePostCiWorkflow.jobs["mark-complete"].permissions, { checks: "write" });
 });
 
 test("already-completed post-CI audits are coalesced without another snapshot", () => {

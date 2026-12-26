@@ -8,9 +8,16 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
+import { parse as parseYaml } from "yaml";
 const { escapeMarkdown, renderReadyQueue, buildArtifact, extractQueueFromLogs, shouldPublishHandoff } = require("../scripts/render-agent-ready-queue.cjs");
 
 const root = path.resolve(__dirname, "..");
+const loadWorkflow = name => parseYaml(fs.readFileSync(path.join(root, ".github/workflows", name), "utf8"));
+const findStep = (workflow, jobName, stepName) => {
+  const step = workflow.jobs?.[jobName]?.steps?.find(candidate => candidate.name === stepName);
+  assert.ok(step, `Missing workflow step ${jobName}/${stepName}`);
+  return step;
+};
 
 function queue(overrides = {}) {
   return {
@@ -110,21 +117,27 @@ test("extracts exactly one successful queue record from completed audit logs", (
 });
 
 test("handoff workflow consumes the completed audit run without recapturing repository state", () => {
-  const workflow = fs.readFileSync(path.join(root, ".github/workflows/agent-ready-queue-handoff.yml"), "utf8");
-  assert.match(workflow, /workflow_run:/);
-  assert.match(workflow, /workflows: \["Agent task graph audit"\]/);
-  assert.match(workflow, /needs: preflight/);
-  assert.match(workflow, /needs\.preflight\.outputs\.should_publish == 'true'/);
-  assert.match(workflow, /listJobsForWorkflowRun/);
-  assert.match(workflow, /shouldPublishHandoff/);
-  assert.match(workflow, /gh run view "\$SOURCE_RUN_ID".*--log/);
-  assert.match(workflow, /render-agent-ready-queue\.cjs/);
-  assert.match(workflow, /actions\/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f/);
-  assert.match(workflow, /actions: read/);
-  assert.match(workflow, /contents: read/);
-  assert.equal(workflow.includes("contents: write"), false);
-  assert.equal(workflow.toLowerCase().includes("workflow_dispatch"), false);
-  assert.equal(workflow.includes("workflow_dispatch:"), false);
+  const workflow = loadWorkflow("agent-ready-queue-handoff.yml");
+  assert.deepEqual(workflow.on.workflow_run.workflows, ["Agent task graph audit"]);
+  assert.deepEqual(workflow.on.workflow_run.types, ["completed"]);
+  assert.equal(workflow.jobs.preflight.name, "Require a completed successful audit job");
+  assert.equal(workflow.jobs.publish.needs, "preflight");
+  assert.equal(workflow.jobs.publish.if, "needs.preflight.outputs.should_publish == 'true'");
+  const preflightScript = findStep(workflow, "preflight", "Inspect source workflow jobs").with.script;
+  assert.ok(preflightScript.includes("listJobsForWorkflowRun"));
+  assert.ok(preflightScript.includes("shouldPublishHandoff"));
+  assert.ok(findStep(workflow, "publish", "Retrieve the completed audit's existing logs").run.includes(
+    'gh run view "$SOURCE_RUN_ID" --repo "$GITHUB_REPOSITORY" --log'
+  ));
+  assert.ok(findStep(workflow, "publish", "Render the ready queue without recapturing GitHub state").run.includes("render-agent-ready-queue.cjs"));
+  assert.equal(findStep(workflow, "publish", "Upload machine-readable ready-queue snapshot").uses,
+    "actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f");
+  assert.equal(workflow.permissions.actions, "read");
+  assert.equal(workflow.permissions.contents, "read");
+  for (const job of Object.values(workflow.jobs)) {
+    assert.ok(Object.values(job.permissions ?? {}).every(permission => permission === "read"));
+  }
+  assert.equal(workflow.on.workflow_dispatch, undefined);
 });
 
 test("handoff is derived from the source audit and explicitly keeps AI activation owner-only", () => {
