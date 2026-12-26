@@ -34,7 +34,7 @@ Additional measured facts and limits:
 - A structured `/api/chat` test proved that MiMo can emit a correctly shaped function/tool call. It did **not** prove that a caller can execute the tool, return its result, or continue the model conversation. That multi-turn execution loop remains to be implemented and tested.
 - The Ollama API returned the installed model from `/api/tags`. An empty `ollama ps` means no model was loaded at that instant; it does not mean the model is unavailable.
 - The owner does not maintain a current local clone as part of the normal GitHub/ChatGPT workflow. The existing `$HOME\bsme-reviewer` folder was identified as an old checkout and must not be treated as current source.
-- A proposed `$HOME\bsme-local-agent` directory has not yet been confirmed as created.
+- The separate `$HOME\bsme-local-agent` directory was created successfully by the owner on 2026-12-26; implementation files have not yet been created.
 
 Do not record, print, prompt with, or commit authentication tokens. The local GitHub CLI uses the OS credential/keyring mechanism; only the CLI process should access that credential.
 
