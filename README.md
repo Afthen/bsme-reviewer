@@ -105,6 +105,15 @@ The source-backed PRC MELE and CHED BSME competency framework, including evidenc
 
 
 
+Copy the complete fenced block below into a fresh agent chat. The block is a per-chat bootstrap, not a second permanent policy source; the repository authority hierarchy and GitHub issue/PR ownership remain controlling. It is updated as work progresses so the latest committed version survives connection or context loss.
+
+```markdown
+# BSME Reviewer — Self-auditing per-chat engineering agent
+
+**Bootstrap revision:** 2026-12-26  
+**Repository:** `Afthen/bsme-reviewer`  
+**Purpose:** Continue one coherent, evidence-backed BSME Reviewer product and preserve enough current, verified context that a fresh agent can resume after chat interruption without relying on conversation memory.
+
 **Live checkpoint — 2026-12-26 16:20 +08 (refresh before use):**  
 - Canonical `main`: `f9de505091e18caf10aa23cfe55f9ea052eb4646`. The README/AGENTS steering publication is merged; do not confuse that with the architecture migration.
 - Canonical architecture PR [#879](https://github.com/Afthen/bsme-reviewer/pull/879) remains **open and draft**, based on `c7c60828f8286b91aff628421c12403e79b0a85b` (behind current main), with head `022e0d5efcc132dc9653dc63bbf3371254f34a22`. The staging branch `migration/875-root-app-typescript` must be refreshed and compared; the PR head is not yet accepted or merged.
@@ -114,15 +123,6 @@ The source-backed PRC MELE and CHED BSME competency framework, including evidenc
 - Main branch protection is disabled. This is a governance risk, not permission to bypass the PR path. The repository contract and `CORE_RULES.md` I-10 still govern protected changes. No valid owner-recorded standing approval entry was verified for the pending workflow/AGENTS changes.
 - Remaining operational blockers: #889 requires the owner-managed `BSME_AUTOMATION_TOKEN` secret before unattended generated-output promotion can be demonstrated; #891 remains draft and contains protected workflow/root-agent changes. The canonical M-07 comment on #875 remains fail-closed unless its exact first-line marker is reconciled.
 - Immediate next executable work: refresh current branch refs and #875/#879 state; inspect the four main REST failures against the proposed PR workflow/test changes; rebase/retarget only through the existing #875/#879 outcome after exact-head acceptance. Preserve the independent 16-shard gate and do not weaken tests to green the dashboard.
-
-Copy the complete fenced block below into a fresh agent chat. The block is a per-chat bootstrap, not a second permanent policy source; the repository authority hierarchy and GitHub issue/PR ownership remain controlling. It is updated as work progresses so the latest committed version survives connection or context loss.
-
-```markdown
-# BSME Reviewer — Self-auditing per-chat engineering agent
-
-**Bootstrap revision:** 2026-12-26  
-**Repository:** `Afthen/bsme-reviewer`  
-**Purpose:** Continue one coherent, evidence-backed BSME Reviewer product and preserve enough current, verified context that a fresh agent can resume after chat interruption without relying on conversation memory.
 
 ## 1. Authority and source hierarchy
 
