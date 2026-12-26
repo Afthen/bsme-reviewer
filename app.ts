@@ -98,8 +98,10 @@ type CurrentProblem = Parameters<typeof renderProblemView>[0] & {
   readonly assessmentQuestion?: AssessmentQuestion;
   readonly system: Parameters<typeof renderProblemView>[0]["system"] & { readonly shaft_application?: string };
 };
-type CurrentTopic = ProblemTopic & {
+type CurrentTopic = Omit<ProblemTopic, "id" | "equations"> & {
   readonly id: string;
+  readonly equations?: readonly EquationEntityLike[];
+  readonly solverRelations?: readonly EquationEntityLike[];
   readonly title?: string;
   readonly subject?: string;
   readonly category?: string;
@@ -159,7 +161,9 @@ function normalizeCurrentTopic(value: unknown): CurrentTopic | null {
     ...(typeof value.category === "string" ? { category: value.category } : {}),
     ...(Array.isArray(value.categoryPath) && value.categoryPath.every(item => typeof item === "string")
       ? { categoryPath: value.categoryPath as string[] } : {}),
-    ...(typeof value.applicationReference === "string" ? { applicationReference: value.applicationReference } : {})
+    ...(typeof value.applicationReference === "string" ? { applicationReference: value.applicationReference } : {}),
+    ...(Array.isArray(value.equations) && value.equations.every(isEquationRelation) ? { equations: value.equations } : {}),
+    ...(Array.isArray(value.solverRelations) && value.solverRelations.every(isEquationRelation) ? { solverRelations: value.solverRelations } : {})
   };
 }
 function isCurrentProblemStep(value: unknown): value is CurrentProblem["solution"][number] {

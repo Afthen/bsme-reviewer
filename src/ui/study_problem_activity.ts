@@ -246,9 +246,9 @@ export function renderCurrentProblemView<
   } else {
     services.renderProblem(
       problem,
-      problem.solverRelations || topic.solverRelations,
+      problem.solverRelations || topic.solverRelations || [],
       topic.id,
-      problem.equations || topic.equations,
+      problem.equations || topic.equations || [],
       topic.applicationReference ?? null
     );
   }
