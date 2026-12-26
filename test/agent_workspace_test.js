@@ -14,11 +14,14 @@ import verifier from "../scripts/agent-workspace/verify-artifact.cjs";
 import checkpoint from "../scripts/agent-workspace/create-checkpoint.cjs";
 import checkpointVerifier from "../scripts/agent-workspace/verify-checkpoint.cjs";
 import finalizer from "../scripts/agent-workspace/finalize.cjs";
+import progress from "../scripts/agent-workspace/progress.cjs";
+import summary from "../scripts/agent-workspace/summary.cjs";
 import runtime from "../scripts/agent-workspace/execute-runtime.cjs";
 import { buildProfileCommands } from "../.github/scripts/generated-output-profile-commands.mjs";
 const tasks = JSON.parse(fs.readFileSync(new URL("../scripts/agent-workspace/tasks.json", import.meta.url), "utf8"));
 const packageScripts = JSON.parse(fs.readFileSync(new URL("../package.json", import.meta.url), "utf8")).scripts;
 const requestSchema = JSON.parse(fs.readFileSync(new URL("../schemas/agent-workspace/request.v1.schema.json", import.meta.url), "utf8"));
+const workflowText = fs.readFileSync(new URL("../.github/workflows/agent-workspace.yml", import.meta.url), "utf8");
 
 test("workspace request accepts only a registered profile and an exact source SHA", () => {
   const sha = "a".repeat(40);
@@ -41,6 +44,7 @@ test("workspace request accepts only a registered profile and an exact source SH
   assert.equal(request.validateFilePath("tsconfig.study.json"), "tsconfig.study.json");
   assert.throws(() => request.validateFilePath("app.js"), /generated output/);
   assert.deepEqual(value.writeSet, ["src"]);
+  assert.deepEqual(value.durationHistoryMs, []);
 });
 
 test("canonical comment dispatch can target an exact feature-branch SHA without changing the trusted controller SHA", () => {
@@ -395,3 +399,27 @@ test("workspace verification profiles use the REST audit while the 16-shard matr
   }
   assert.equal(packageScripts["audit:rest"], "node scripts/verify_read_only_audit.js --rest-only");
 });
+
+
+test("issue dispatch can target an exact feature-branch SHA without changing the trusted controller SHA", () => {
+  const controllerSha = "a".repeat(40);
+  const featureSha = "b".repeat(40);
+  const value = request.validateRequest({
+    schemaVersion: 1,
+    taskId: "repository-checks",
+    executionProfile: "github-hosted-ephemeral",
+    commitSha: featureSha,
+    files: []
+  }, tasks, {
+    SOURCE_SHA: controllerSha,
+    COMMIT_SHA: controllerSha,
+    GITHUB_EVENT_NAME: "issues",
+    GITHUB_RUN_ID: "123456"
+  });
+  assert.equal(value.sourceSha, controllerSha);
+  assert.equal(value.commitSha, featureSha);
+});
+
+test("workspace ETA is evidence-labelled and never substitutes the budget deadline",()=>{const c=[{timeoutSeconds:100},{timeoutSeconds:300}],base={taskId:"repository-checks",currentStage:"strict-types",stageIndex:1,totalStages:2,completedStages:0,startedAt:"2026-12-25T00:00:00.000Z",elapsedMs:12000,timeBudgetSeconds:1800,commands:c,completedCommands:0,now:new Date("2026-12-25T00:00:12.000Z")};const none=progress.createProgress({...base,durationHistoryMs:[]});assert.equal(none.eta.estimatedFinishAt,null);assert.equal(none.eta.confidence,"none");const median=progress.createProgress({...base,durationHistoryMs:[100000,120000,140000]});assert.equal(median.eta.estimatedTotalMs,120000);assert.equal(median.eta.confidence,"medium");assert.equal(median.budgetDeadlineAt,"2026-12-25T00:30:00.000Z");const done=progress.createProgress({...base,status:"completed",durationHistoryMs:[100000,120000,140000]});assert.equal(done.eta.estimatedRemainingMs,0);assert.equal(done.eta.estimatedFinishAt,done.lastProgressAt);});
+test("workspace progress and summary report stage, elapsed time, ETA, and independent artifact states",()=>{const root=fs.mkdtempSync(path.join(os.tmpdir(),"bsme-progress-"));try{const p=progress.createProgress({taskId:"repository-checks",status:"running",currentStage:"strict-types",stageIndex:1,totalStages:2,completedStages:0,startedAt:"2026-12-25T00:00:00.000Z",elapsedMs:15000,timeBudgetSeconds:1800});progress.writeProgress(root,p);fs.writeFileSync(path.join(root,"result.json"),JSON.stringify({taskId:"repository-checks",status:"success",durationMs:15000,progress:p}));const out=summary.publishSummary({outputDir:root,outcomes:{artifactUpload:"success",checkpointVerification:"success"}});assert.match(out,/strict-types/);assert.match(out,/Artifact upload \| success/);assert.match(out,/Checkpoint verification \| success/);assert.match(out,/hard limit, not ETA/);}finally{fs.rmSync(root,{recursive:true,force:true});}});
+test("workspace workflow publishes a user-visible execution summary",()=>{assert.match(workflowText,/Publish execution summary/);assert.match(workflowText,/STEP_ARTIFACT_UPLOAD/);assert.match(workflowText,/STEP_VERIFY_CHECKPOINT/);});

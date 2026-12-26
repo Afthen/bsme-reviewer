@@ -47,6 +47,10 @@ function finalize(outputDir, outcomes) {
     if (!Array.isArray(result[key])) result[key] = [];
   }
   if (result.patchFile === undefined) result.patchFile = null;
+  const {createProgress,writeProgress}=require("./progress.cjs");
+  if(!result.progress)result.progress=createProgress({taskId:result.taskId,status:result.status==="rejected"?"rejected":result.status==="success"?"completed":"failed",currentStage:result.status==="success"?"complete":result.status,stageIndex:0,totalStages:0,completedStages:0,startedAt:result.startedAt,elapsedMs:result.durationMs,timeBudgetSeconds:result.execution?.timeBudgetSeconds||1800});
+  else {result.progress.status=result.status==="success"?"completed":result.status==="rejected"?"rejected":"failed";result.progress.lastProgressAt=now;result.progress.elapsedMs=result.durationMs;}
+  writeProgress(outputDir,result.progress);if(!result.artifacts.includes("progress.json"))result.artifacts.push("progress.json");
   fs.writeFileSync(file, JSON.stringify(result, null, 2) + "\n");
   return result;
 }

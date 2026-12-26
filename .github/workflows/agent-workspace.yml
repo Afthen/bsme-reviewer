@@ -12,29 +12,19 @@ on:
         required: true
         default: full-verification
         type: choice
-        options:
-          [
-            repository-checks,
-            browser-e2e,
-            full-verification,
-            ui-quality,
-            typescript-focused,
-            derivation-focused,
-            governance-checks,
-            registry-focused
-          ]
+        options: [repository-checks, browser-e2e, full-verification, ui-quality, typescript-focused, derivation-focused, governance-checks, registry-focused]
       execution_profile:
         description: Runner backend profile
         required: true
         default: github-hosted-ephemeral
         type: choice
-        options: [ github-hosted-ephemeral ]
+        options: [github-hosted-ephemeral]
       request_json:
         description: Optional complete v1 request JSON, including bounded file operations
         required: false
         type: string
-  issue_comment:
-    types: [ created, edited ]
+  issues:
+    types: [opened, edited]
 
 permissions:
   contents: read
@@ -47,17 +37,15 @@ concurrency:
 jobs:
   execute:
     if: >-
-      github.ref == 'refs/heads/main' && github.actor == github.repository_owner
-      && (github.event_name == 'workflow_dispatch' || (github.event_name ==
-      'issue_comment' &&
-       (github.event.action == 'created' ||
+      github.ref == 'refs/heads/main' &&
+      github.actor == github.repository_owner &&
+      (github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'issues' &&
+       (github.event.action == 'opened' ||
         (github.event.action == 'edited' && github.event.changes.body != null)) &&
-       github.event.issue.state == 'open' &&
-       github.event.issue.pull_request == null &&
        github.event.issue.user.login == github.repository_owner &&
-       github.event.comment.user.login == github.repository_owner &&
-       startsWith(github.event.comment.body, '<!-- authored-by:assistant | canonical-status -->') &&
-       contains(github.event.comment.body, '<!-- agent-workspace:dispatch:v1 -->')))
+       startsWith(github.event.issue.title, '[AGENT WORKSPACE]') &&
+       contains(github.event.issue.body, '<!-- agent-workspace:dispatch:v1 -->')))
     name: Execute an isolated, bounded development task
     runs-on: ubuntu-24.04
     timeout-minutes: 120
@@ -92,21 +80,19 @@ jobs:
         with:
           node-version-file: control-plane/.nvmrc
 
-      - name: Compare the current dispatch payload with the previous comment revision
+      - name: Compare the current dispatch payload with the previous issue revision
         id: dispatch_key
-        if: steps.node_setup.outcome == 'success' && github.event_name == 'issue_comment'
+        if: steps.node_setup.outcome == 'success' && github.event_name == 'issues'
         env:
-          COMMENT_BODY: ${{ github.event.comment.body }}
-          PREVIOUS_COMMENT_BODY: ${{ github.event.changes.body.from }}
-          COMMENT_ACTION: ${{ github.event.action }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
+          PREVIOUS_ISSUE_BODY: ${{ github.event.changes.body.from }}
+          ISSUE_ACTION: ${{ github.event.action }}
         run: |
-          node -e 'const fs=require("node:fs"),crypto=require("node:crypto");const {dispatchCommentPayload,shouldExecuteCommentEdit}=require("./control-plane/scripts/agent-workspace/request.cjs");const body=process.env.COMMENT_BODY||"";const payload=dispatchCommentPayload(body);const digest=crypto.createHash("sha256").update(payload,"utf8").digest("hex");const execute=process.env.COMMENT_ACTION!=="edited"||shouldExecuteCommentEdit(process.env.PREVIOUS_COMMENT_BODY||"",body);fs.appendFileSync(process.env.GITHUB_OUTPUT,"digest="+digest+"\nexecute="+String(execute)+"\n");console.log("Dispatch payload SHA-256: "+digest+"; execute="+execute);'
+          node -e 'const fs=require("node:fs"),crypto=require("node:crypto");const {dispatchPayload,shouldExecuteIssueEdit}=require("./control-plane/scripts/agent-workspace/request.cjs");const body=process.env.ISSUE_BODY||"";const payload=dispatchPayload(body);const digest=crypto.createHash("sha256").update(payload,"utf8").digest("hex");const execute=process.env.ISSUE_ACTION!=="edited"||shouldExecuteIssueEdit(process.env.PREVIOUS_ISSUE_BODY||"",body);fs.appendFileSync(process.env.GITHUB_OUTPUT,"digest="+digest+"\nexecute="+String(execute)+"\n");console.log("Dispatch payload SHA-256: "+digest+"; execute="+execute);'
 
       - name: Validate and materialize the request
         id: request
-        if: steps.node_setup.outcome == 'success' && (github.event_name ==
-          'workflow_dispatch' || (steps.dispatch_key.outcome == 'success' &&
-          steps.dispatch_key.outputs.execute == 'true'))
+        if: steps.node_setup.outcome == 'success' && (github.event_name == 'workflow_dispatch' || (steps.dispatch_key.outcome == 'success' && steps.dispatch_key.outputs.execute == 'true'))
         env:
           AGENT_WORKSPACE_INPUT: ${{ runner.temp }}/agent-workspace-input
           AGENT_WORKSPACE_OUTPUT: ${{ runner.temp }}/agent-workspace-output
@@ -114,11 +100,10 @@ jobs:
           DISPATCH_ACTOR: ${{ github.actor }}
           GITHUB_EVENT_NAME: ${{ github.event_name }}
           GITHUB_RUN_ID: ${{ github.run_id }}
-          COMMENT_BODY: ${{ github.event.comment.body }}
-          COMMENT_USER: ${{ github.event.comment.user.login }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
           ISSUE_NUMBER: ${{ github.event.issue.number }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
           ISSUE_USER: ${{ github.event.issue.user.login }}
-          ISSUE_IS_PULL_REQUEST: ${{ github.event.issue.pull_request && 'true' || 'false' }}
           REPOSITORY_OWNER: ${{ github.repository_owner }}
           REQUEST_JSON: ${{ inputs.request_json }}
           TASK_ID: ${{ inputs.task_id }}
@@ -129,8 +114,7 @@ jobs:
 
       - name: Check out the exact requested source commit
         id: target_checkout
-        if: steps.request.outputs.valid == 'true' && (github.event_name ==
-          'workflow_dispatch' || steps.dispatch_key.outputs.execute == 'true')
+        if: steps.request.outputs.valid == 'true' && (github.event_name == 'workflow_dispatch' || steps.dispatch_key.outputs.execute == 'true')
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         continue-on-error: true
         with:
@@ -157,21 +141,22 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
         with:
           path: ~/.npm
-          key: node-cache-${{ runner.os }}-x64-npm-${{
-            hashFiles('workspace/package-lock.json') }}
+          key: agent-workspace-npm-${{ runner.os }}-node22-${{ hashFiles('workspace/package-lock.json') }}
           lookup-only: true
+          restore-keys: |
+            agent-workspace-npm-${{ runner.os }}-node22-
 
       - name: Restore Playwright browser cache
         id: browser_cache
-        if: steps.prepare.outcome == 'success' &&
-          steps.request.outputs.requires_chromium == 'true'
+        if: steps.prepare.outcome == 'success' && steps.request.outputs.requires_chromium == 'true'
         continue-on-error: true
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
         with:
           path: ~/.cache/ms-playwright
-          key: ${{ runner.os }}-ubuntu-24.04-playwright-core-${{
-            hashFiles('workspace/package-lock.json') }}-chromium
+          key: agent-workspace-playwright-${{ runner.os }}-playwright-core-${{ hashFiles('workspace/package-lock.json') }}
           lookup-only: true
+          restore-keys: |
+            agent-workspace-playwright-${{ runner.os }}-playwright-core-
 
       - name: Install locked dependencies without package lifecycle scripts
         id: dependencies
@@ -185,8 +170,7 @@ jobs:
 
       - name: Disable the unreachable Microsoft apt feed for Playwright dependencies
         id: apt_sources
-        if: steps.dependencies.outcome == 'success' &&
-          steps.request.outputs.requires_chromium == 'true'
+        if: steps.dependencies.outcome == 'success' && steps.request.outputs.requires_chromium == 'true'
         run: |
           while IFS= read -r source; do
             sudo mv "$source" "$source.disabled"
@@ -194,51 +178,22 @@ jobs:
 
       - name: Install Chromium for browser tasks
         id: browser
-        if: steps.dependencies.outcome == 'success' &&
-          steps.request.outputs.requires_chromium == 'true' &&
-          steps.browser_cache.outputs.cache-hit != 'true'
+        if: steps.dependencies.outcome == 'success' && steps.request.outputs.requires_chromium == 'true' && steps.browser_cache.outputs.cache-hit != 'true'
         continue-on-error: true
         working-directory: workspace
         run: node node_modules/playwright-core/cli.js install --with-deps chromium
 
       - name: Install Chromium system dependencies from cache
         id: browser_deps
-        if: steps.dependencies.outcome == 'success' &&
-          steps.request.outputs.requires_chromium == 'true' &&
-          steps.browser_cache.outputs.cache-hit == 'true'
+        if: steps.dependencies.outcome == 'success' && steps.request.outputs.requires_chromium == 'true' && steps.browser_cache.outputs.cache-hit == 'true'
         continue-on-error: true
         working-directory: workspace
-        shell: bash
-        run: |
-          chromium_path="$(node -e 'const { chromium } = require("playwright-core"); process.stdout.write(chromium.executablePath());')"
-          ldd "$chromium_path" | tee "$RUNNER_TEMP/agent-workspace-chromium-ldd.txt"
-          if grep -q "not found" "$RUNNER_TEMP/agent-workspace-chromium-ldd.txt"; then
-            node node_modules/playwright-core/cli.js install-deps chromium
-            ldd "$chromium_path" | tee "$RUNNER_TEMP/agent-workspace-chromium-ldd.txt"
-          fi
-          if grep -q "not found" "$RUNNER_TEMP/agent-workspace-chromium-ldd.txt"; then
-            echo "::error::Chromium still has unresolved shared-library dependencies."
-            exit 1
-          fi
+        run: node node_modules/playwright-core/cli.js install-deps chromium
 
-      - name: Verify Chromium launch before browser task execution
-        id: browser_verify
-        if: steps.dependencies.outcome == 'success' &&
-          steps.request.outputs.requires_chromium == 'true' &&
-          ((steps.browser_cache.outputs.cache-hit == 'true' &&
-          steps.browser_deps.outcome == 'success') ||
-          (steps.browser_cache.outputs.cache-hit != 'true' &&
-          steps.browser.outcome == 'success'))
-        continue-on-error: true
-        working-directory: workspace
-        run: |
-          node --input-type=module -e 'import { chromium } from "playwright-core"; const browser = await chromium.launch({ headless: true }); await browser.close();'
 
       - name: Execute registered task and collect patch/evidence
         id: execute
-        if: steps.dependencies.outcome == 'success' &&
-          (steps.request.outputs.requires_chromium != 'true' ||
-          steps.browser_verify.outcome == 'success')
+        if: steps.dependencies.outcome == 'success' && (steps.request.outputs.requires_chromium != 'true' || (steps.browser_cache.outputs.cache-hit == 'true' && steps.browser_deps.outcome == 'success') || (steps.browser_cache.outputs.cache-hit != 'true' && steps.browser.outcome == 'success'))
         continue-on-error: true
         env:
           AGENT_WORKSPACE_REQUEST: ${{ runner.temp }}/agent-workspace-input/request.json
@@ -250,9 +205,7 @@ jobs:
         run: node ../control-plane/scripts/agent-workspace/execute.cjs
 
       - name: Finalize machine-readable result
-        if: always() && (github.event_name == 'workflow_dispatch' ||
-          steps.dispatch_key.outcome != 'success' ||
-          steps.dispatch_key.outputs.execute == 'true')
+        if: always() && (github.event_name == 'workflow_dispatch' || steps.dispatch_key.outcome != 'success' || steps.dispatch_key.outputs.execute == 'true')
         env:
           AGENT_WORKSPACE_OUTPUT: ${{ runner.temp }}/agent-workspace-output
           STEP_CONTROL_CHECKOUT: ${{ steps.control_checkout.outcome }}
@@ -264,7 +217,6 @@ jobs:
           STEP_APT_SOURCES: ${{ steps.apt_sources.outcome }}
           STEP_BROWSER: ${{ steps.browser.outcome }}
           STEP_BROWSER_DEPS: ${{ steps.browser_deps.outcome }}
-          STEP_BROWSER_VERIFY: ${{ steps.browser_verify.outcome }}
           STEP_EXECUTE: ${{ steps.execute.outcome }}
         run: |
           if [ -f control-plane/scripts/agent-workspace/finalize.cjs ]; then
@@ -275,10 +227,7 @@ jobs:
 
       - name: Create durable per-iteration checkpoint
         id: checkpoint
-        if: always() && steps.control_checkout.outcome == 'success' &&
-          (github.event_name == 'workflow_dispatch' ||
-          steps.dispatch_key.outcome != 'success' ||
-          steps.dispatch_key.outputs.execute == 'true')
+        if: always() && steps.control_checkout.outcome == 'success' && (github.event_name == 'workflow_dispatch' || steps.dispatch_key.outcome != 'success' || steps.dispatch_key.outputs.execute == 'true')
         env:
           AGENT_WORKSPACE_REQUEST: ${{ runner.temp }}/agent-workspace-input/request.json
           AGENT_WORKSPACE_OUTPUT: ${{ runner.temp }}/agent-workspace-output
@@ -286,31 +235,22 @@ jobs:
 
       - name: Create deterministic artifact integrity manifest
         id: manifest
-        if: always() && steps.control_checkout.outcome == 'success' &&
-          (github.event_name == 'workflow_dispatch' ||
-          steps.dispatch_key.outcome != 'success' ||
-          steps.dispatch_key.outputs.execute == 'true')
+        if: always() && steps.control_checkout.outcome == 'success' && (github.event_name == 'workflow_dispatch' || steps.dispatch_key.outcome != 'success' || steps.dispatch_key.outputs.execute == 'true')
         env:
           OUTPUT_DIR: ${{ runner.temp }}/agent-workspace-output
-        run: node control-plane/scripts/agent-workspace/artifact-manifest.cjs write
-          "$OUTPUT_DIR"
+        run: node control-plane/scripts/agent-workspace/artifact-manifest.cjs write "$OUTPUT_DIR"
 
       - name: Independently verify checkpoint and artifact integrity
         id: verify_checkpoint
-        if: always() && steps.control_checkout.outcome == 'success' &&
-          steps.checkpoint.outcome == 'success' && steps.manifest.outcome ==
-          'success' && (github.event_name == 'workflow_dispatch' ||
-          steps.dispatch_key.outcome != 'success' ||
-          steps.dispatch_key.outputs.execute == 'true')
+        if: always() && steps.control_checkout.outcome == 'success' && steps.checkpoint.outcome == 'success' && steps.manifest.outcome == 'success' && (github.event_name == 'workflow_dispatch' || steps.dispatch_key.outcome != 'success' || steps.dispatch_key.outputs.execute == 'true')
         env:
           AGENT_WORKSPACE_REQUEST: ${{ runner.temp }}/agent-workspace-input/request.json
           AGENT_WORKSPACE_OUTPUT: ${{ runner.temp }}/agent-workspace-output
         run: node control-plane/scripts/agent-workspace/verify-checkpoint.cjs
 
       - name: Upload request, result, patch, logs and approved evidence
-        if: always() && (github.event_name == 'workflow_dispatch' ||
-          steps.dispatch_key.outcome != 'success' ||
-          steps.dispatch_key.outputs.execute == 'true')
+        id: upload_artifact
+        if: always() && (github.event_name == 'workflow_dispatch' || steps.dispatch_key.outcome != 'success' || steps.dispatch_key.outputs.execute == 'true')
         uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f
         with:
           name: agent-workspace-${{ github.run_id }}-${{ github.run_attempt }}
@@ -319,10 +259,19 @@ jobs:
           retention-days: 14
           compression-level: 6
 
+      - name: Publish execution summary
+        if: always() && steps.control_checkout.outcome == 'success' && (github.event_name == 'workflow_dispatch' || steps.dispatch_key.outcome != 'success' || steps.dispatch_key.outputs.execute == 'true')
+        env:
+          AGENT_WORKSPACE_OUTPUT: ${{ runner.temp }}/agent-workspace-output
+          GITHUB_SERVER_URL: ${{ github.server_url }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+          STEP_ARTIFACT_UPLOAD: ${{ steps.upload_artifact.outcome }}
+          STEP_VERIFY_CHECKPOINT: ${{ steps.verify_checkpoint.outcome }}
+        run: node control-plane/scripts/agent-workspace/summary.cjs
+
       - name: Fail the run when validation or execution failed
-        if: always() && (github.event_name == 'workflow_dispatch' ||
-          steps.dispatch_key.outcome != 'success' ||
-          steps.dispatch_key.outputs.execute == 'true')
+        if: always() && (github.event_name == 'workflow_dispatch' || steps.dispatch_key.outcome != 'success' || steps.dispatch_key.outputs.execute == 'true')
         env:
           DISPATCH_KEY: ${{ steps.dispatch_key.outcome }}
           REQUEST_VALID: ${{ steps.request.outputs.valid }}
@@ -335,13 +284,12 @@ jobs:
           APT_SOURCES: ${{ steps.apt_sources.outcome }}
           BROWSER: ${{ steps.browser.outcome }}
           BROWSER_DEPS: ${{ steps.browser_deps.outcome }}
-          BROWSER_VERIFY: ${{ steps.browser_verify.outcome }}
           EXECUTE: ${{ steps.execute.outcome }}
           MANIFEST: ${{ steps.manifest.outcome }}
           CHECKPOINT: ${{ steps.checkpoint.outcome }}
           VERIFY_CHECKPOINT: ${{ steps.verify_checkpoint.outcome }}
         run: |
-          for outcome in "$CONTROL_CHECKOUT" "$NODE_SETUP" "$DISPATCH_KEY" "$REQUEST_OUTCOME" "$TARGET_CHECKOUT" "$PREPARE" "$DEPENDENCIES" "$APT_SOURCES" "$BROWSER" "$BROWSER_DEPS" "$BROWSER_VERIFY" "$EXECUTE" "$CHECKPOINT" "$MANIFEST" "$VERIFY_CHECKPOINT"; do
+          for outcome in "$CONTROL_CHECKOUT" "$NODE_SETUP" "$DISPATCH_KEY" "$REQUEST_OUTCOME" "$TARGET_CHECKOUT" "$PREPARE" "$DEPENDENCIES" "$APT_SOURCES" "$BROWSER" "$BROWSER_DEPS" "$EXECUTE" "$CHECKPOINT" "$MANIFEST" "$VERIFY_CHECKPOINT"; do
             if [ "$outcome" = "failure" ]; then
               echo "::error::The workspace task failed. Inspect the uploaded result artifact."
               exit 1

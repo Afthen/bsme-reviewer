@@ -100,6 +100,23 @@ The artifact contains:
 
 Do not treat dispatch acceptance as execution success. Verify the artifact manifest and checkpoint, inspect the patch, then apply accepted changes to an isolated feature branch. Run normal PR CI on the final exact head. The workspace runner itself never mutates GitHub source state.
 
+## Progress, ETA, and waiting protocol
+
+Every execution writes `progress.json` and embeds it in `result.json`: current command/stage, stage index, completed/total stages, start and last-update timestamps, elapsed time, budget deadline, and ETA with basis/confidence. The elapsed clock and ETA begin when the registered executor starts; they exclude Actions queue time, dependency installation, and browser provisioning. Treat the live workflow run/job state as the source for those earlier phases.
+
+ETA is an estimate, never a deadline. Supply up to 20 `durationHistoryMs` samples from recent successful runs of the same profile, materially unchanged command set, and comparable runner class. With at least three samples, ETA uses their median (medium confidence for 3–4, high for 5–20). With fewer samples, the current run may expose a low-confidence extrapolation weighted by configured command timeouts. With no completed stage and insufficient history, ETA remains null. The configured budget deadline is a hard upper bound, never a predicted finish.
+
+The Actions summary reports execution, artifact upload, and checkpoint verification separately. Execution success does not prove upload or integrity verification.
+
+### Agent waiting behavior
+
+1. Retain the workflow run ID and exact requested SHA; dispatch acceptance is not completion.
+2. Before upload, use live workflow/job state for current stage and elapsed time. Do not assume a progress artifact already exists.
+3. Use ETA only as a confidence-labelled scheduling estimate. If unavailable, do independent work; use the budget deadline only as an outer bound.
+4. Prefer supported host completion events. GitHub `workflow_run` triggers dependent workflows but does not inherently wake a separate conversational agent. Otherwise use bounded adaptive polling with a planned next-check time.
+5. Continue independent inspection, issue/PR reconciliation, test preparation, and other ready work while waiting.
+6. Separately confirm execution completion, artifact upload, and checkpoint/artifact integrity before accepting a patch.
+
 ## Level 0 fallback
 
 If Actions is unavailable, queued beyond a useful time, rate-limited, or blocked by a transport-specific approval, switch to Level 0 GitHub-native execution. **Level 0 is write-capable for ordinary repository work; it is not defined as read-only.** Use the connected GitHub REST and Git Data APIs to inspect state, create short-lived feature branches, create blobs/trees/commits, advance feature refs with expected-head checks, and update the owning issue/PR. Keep all changes on the authorized feature branch and use the ordinary PR path.
@@ -168,4 +185,4 @@ The `repository-checks` and `full-verification` profiles use `npm run audit:rest
 
 ## Current dispatch caveat
 
-The PR branch's `.github/workflows/agent-workspace.yml` accepts canonical-status comment dispatch and manual `workflow_dispatch`. The current #875 status comment (ID `7948619556`) does not begin with the exact M-07 marker, so comment dispatch fails closed. The connected GitHub integration exposes no workflow-dispatch action. Do not edit or replace that canonical comment without manual reconciliation. Keep this limitation visible; do not claim workspace dispatch is operational after merging until the marker is reconciled or an owner-authorized issue-body fallback is restored.
+The default-branch `.github/workflows/agent-workspace.yml` accepts owner-authored issue-body edits and manual `workflow_dispatch`; its request validator compares payload identity and executes only a changed, validated request. The PR branch now adopts this issue-body transport and the progress/ETA protocol. The generated-output sync workflow remains comment-dispatched and requires the canonical-status marker plus `generated-output-sync:v1`; its activation is separately blocked by the unconfigured `BSME_AUTOMATION_TOKEN` and the malformed #875 status-comment marker.

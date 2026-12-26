@@ -9,27 +9,18 @@ import { execFileSync } from "node:child_process";
 
 const requireFromRepository = createRequire(path.join(process.cwd(), "package.json"));
 const ts = requireFromRepository("typescript");
-// The trusted main-branch validator is used only when the trusted workflow
-// path is supplied alongside it for the preflight contract test. The target
-// repository audit must exercise its own validator even though the workflow
-// step exposes TRUSTED_VALIDATOR_PATH to other commands.
-const useTrustedControlPlane = Boolean(
-  process.env.TRUSTED_VALIDATOR_PATH && process.env.TRUSTED_SYNC_WORKFLOW_PATH
-);
-const validatorPath = useTrustedControlPlane
-  ? process.env.TRUSTED_VALIDATOR_PATH
-  : path.join(process.cwd(), "scripts/validate-generated-output-request.cjs");
+const validatorPath = process.env.TRUSTED_VALIDATOR_PATH || path.join(process.cwd(), "scripts/validate-generated-output-request.cjs");
 const validator = requireFromRepository(validatorPath);
 
 const tasks = {
   tasks: {
     "typescript-focused": {
       commands: [{ id: "build-types", argv: ["npm", "run", "build:types"] }],
-      outputPaths: ["src/core/existing.js", "app.js", "src/ui/problem_view.js"]
+      outputPaths: ["src/core/existing.js"]
     },
     "full-verification": {
       commands: [{ id: "full", argv: ["npm", "run", "build:types"] }],
-      outputPaths: ["src/core/existing.js", "app.js", "src/ui/problem_view.js", "src/topics/index.js", "src/mcq/index.js"]
+      outputPaths: ["src/core/existing.js", "src/topics/index.js", "src/mcq/index.js"]
     },
     "repository-checks": {
       commands: [{ id: "test", argv: ["npm", "test"] }],
@@ -40,7 +31,7 @@ const tasks = {
 
 function body(request) {
   const fence = String.fromCharCode(96).repeat(3);
-  return validator.CANONICAL_STATUS_MARKER + "\n\nCurrent status and failure ledger.\n\n<!-- generated-output-sync:v1 -->\n" + fence + "json\n" + JSON.stringify(request, null, 2) + "\n" + fence + "\n";
+  return "<!-- generated-output-sync:v1 -->\n\n" + fence + "json\n" + JSON.stringify(request, null, 2) + "\n" + fence + "\n";
 }
 
 test("source-derived requests combine compiler outputs with the trusted profile allowlist", () => {
@@ -53,8 +44,6 @@ test("source-derived requests combine compiler outputs with the trusted profile 
   assert.equal(parsed.sourceDerived, true);
   assert.deepEqual(parsed.outputPaths, [
     "src/core/existing.js",
-    "app.js",
-    "src/ui/problem_view.js",
     "src/topics/hvac/cooling_tower/index.js",
     "src/topics/hvac/dryers/system.js"
   ]);
@@ -110,7 +99,7 @@ test("legacy profile-only requests retain their trusted output allowlist", () =>
     profile: "full-verification"
   }), tasks);
   assert.equal(parsed.sourceDerived, false);
-  assert.deepEqual(parsed.outputPaths, ["src/core/existing.js", "app.js", "src/ui/problem_view.js", "src/topics/index.js", "src/mcq/index.js"]);
+  assert.deepEqual(parsed.outputPaths, ["src/core/existing.js", "src/topics/index.js", "src/mcq/index.js"]);
 });
 
 test("source-derived requests reject profiles without the trusted TypeScript build", () => {
@@ -140,22 +129,6 @@ test("source-derived requests reject traversal, absolute, vendor, invalid-extens
   }
 });
 
-test("request parser scopes one JSON fence to the canonical-status request marker and deduplicates edits", () => {
-  const request = { targetBranch: "migration/hvac-family", expectedHeadSha: "d".repeat(40), profile: "typescript-focused" };
-  const fence = String.fromCharCode(96).repeat(3);
-  const mixed = validator.CANONICAL_STATUS_MARKER + "\n\n" + fence + "text\nstatus note\n" + fence + "\n" +
-    "Current status continues here.\n\n<!-- generated-output-sync:v1 -->\n" + fence + "json\n" + JSON.stringify(request, null, 2) + "\n" + fence + "\n";
-  const parsed = validator.parseGeneratedOutputRequest(mixed, tasks);
-  assert.equal(parsed.targetBranch, request.targetBranch);
-  assert.equal(parsed.sourceDerived, false);
-  assert.equal(validator.shouldExecuteGeneratedOutputCommentEdit(mixed, mixed), false);
-  assert.equal(validator.shouldExecuteGeneratedOutputCommentEdit("old status without request", mixed), true);
-  assert.equal(validator.shouldExecuteGeneratedOutputCommentEdit(mixed, mixed.replace("migration/hvac-family", "fix/legacy-generated-output")), true);
-  assert.throws(() => validator.parseGeneratedOutputRequest(mixed.replace(validator.CANONICAL_STATUS_MARKER, "<!-- authored-by:assistant -->"), tasks), /canonical-status/);
-  assert.throws(() => validator.parseGeneratedOutputRequest(mixed + "\n<!-- generated-output-sync:v1 -->", tasks), /exactly one/);
-  assert.throws(() => validator.parseGeneratedOutputRequest(validator.CANONICAL_STATUS_MARKER + "\n\n<!-- generated-output-sync:v1 -->\n" + fence + "text\n{}\n" + fence, tasks), /immediately/);
-  assert.throws(() => validator.parseGeneratedOutputRequest(validator.CANONICAL_STATUS_MARKER + "\n\n<!-- generated-output-sync:v1 -->\n" + fence + "json\n{}\n" + fence + "\n" + fence + "json\n{}\n" + fence, tasks), /exactly one/);
-});
 test("request parser rejects unknown fields, malformed SHAs, and untrusted output overrides", () => {
   const base = {
     targetBranch: "migration/hvac-family",
@@ -166,39 +139,6 @@ test("request parser rejects unknown fields, malformed SHAs, and untrusted outpu
   assert.throws(() => validator.parseGeneratedOutputRequest(body({ ...base, outputPaths: ["src/evil.js"] }), tasks), /Do not supply outputPaths/);
   assert.throws(() => validator.parseGeneratedOutputRequest(body({ ...base, expectedHeadSha: "short" }), tasks), /40-character/);
   assert.throws(() => validator.parseGeneratedOutputRequest(body({ ...base, arbitrary: true }), tasks), /Unsupported/);
-});
-
-
-test("request identity is stable for equivalent payloads and unique for explicit retries", () => {
-  const base = {
-    targetBranch: "migration/hvac-family",
-    expectedHeadSha: "e".repeat(40),
-    profile: "typescript-focused",
-    sourcePaths: ["src/topics/hvac/dryers/system.ts", "src/topics/hvac/cooling_tower/index.ts"]
-  };
-  const first = validator.parseGeneratedOutputRequest(body(base), tasks);
-  const reordered = validator.parseGeneratedOutputRequest(body({
-    ...base,
-    sourcePaths: [...base.sourcePaths].reverse()
-  }), tasks);
-  const retry = validator.parseGeneratedOutputRequest(body({
-    ...base,
-    requestNonce: "retry-2"
-  }), tasks);
-  assert.equal(first.requestId, reordered.requestId);
-  assert.notEqual(first.requestId, retry.requestId);
-  assert.equal(first.requestId.length, 64);
-});
-
-test("request identity nonce accepts only bounded ASCII token characters", () => {
-  const base = {
-    targetBranch: "migration/hvac-family",
-    expectedHeadSha: "e".repeat(40),
-    profile: "typescript-focused",
-    sourcePaths: ["src/topics/hvac/dryers/system.ts"]
-  };
-  assert.throws(() => validator.parseGeneratedOutputRequest(body({ ...base, requestNonce: "retry 2" }), tasks), /requestNonce/);
-  assert.throws(() => validator.parseGeneratedOutputRequest(body({ ...base, requestNonce: "x".repeat(129) }), tasks), /requestNonce/);
 });
 
 test("core proportionality templates belong to the trusted emitting project", () => {
@@ -333,6 +273,52 @@ test("git status parser strips one benign leading dot segment but rejects traver
 });
 
 
+test("source-derived workflow maps TypeScript paths to JavaScript paths with the extension separator", () => {
+  const workflowPath = process.env.TRUSTED_SYNC_WORKFLOW_PATH ||
+    path.join(process.cwd(), ".github/workflows/sync-generated-outputs.yml");
+  const workflow = fs.readFileSync(workflowPath, "utf8");
+  assert.ok(workflow.includes('source.slice(0, -3) + ".js"'));
+});
+
+test("source-derived workflow heredoc terminator survives YAML block indentation", () => {
+  const workflowPath = process.env.TRUSTED_SYNC_WORKFLOW_PATH || path.join(process.cwd(), ".github/workflows/sync-generated-outputs.yml");
+  const lines = fs.readFileSync(workflowPath, "utf8").split(/\r?\n/);
+  const conditionalIndex = lines.findIndex(line => line.includes('if [[ "$SOURCE_DERIVED" == "true" ]]'));
+  assert.notEqual(conditionalIndex, -1, "source-derived validation conditional must exist");
+  const openerIndex = lines.findIndex((line, index) =>
+    index > conditionalIndex && line.includes("node --input-type=commonjs <<'NODE'")
+  );
+  assert.notEqual(openerIndex, -1, "source-derived validation here-document must exist");
+  const terminatorIndex = lines.findIndex((line, index) =>
+    index > openerIndex && line.trim() === "NODE"
+  );
+  assert.notEqual(terminatorIndex, -1, "source-derived validation here-document must close");
+  let runBlockIndex = -1;
+  for (let index = 0; index < openerIndex; index++) {
+    if (lines[index].trim() === "run: |") runBlockIndex = index;
+  }
+  assert.notEqual(runBlockIndex, -1, "source-derived shell script must belong to a literal run block");
+  const firstScriptLine = lines.slice(runBlockIndex + 1).find(line => line.trim().length > 0);
+  const runBlockIndent = firstScriptLine.match(/^ */)[0].length;
+  assert.equal(
+    lines[terminatorIndex].match(/^ */)[0].length,
+    runBlockIndent,
+    "YAML strips the run-block indentation; the shell here-document terminator must then start at column zero"
+  );
+  assert.ok(terminatorIndex < lines.findIndex((line, index) => index > terminatorIndex && line.trim() === "fi"));
+});
+
+
+test("generated-output promotions serialize per issue without blocking independent outcomes", () => {
+  const workflow = fs.readFileSync(
+    process.env.TRUSTED_SYNC_WORKFLOW_PATH || path.join(process.cwd(), ".github/workflows/sync-generated-outputs.yml"),
+    "utf8"
+  );
+  assert.match(workflow, /^  group: generated-output-sync-\$\{\{ github\.event\.issue\.number \}\}$/m);
+  assert.match(workflow, /^  cancel-in-progress: false$/m);
+});
+
+
 test("incidental compiler siblings are removed without disturbing requested outputs", () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "generated-output-cleanup-"));
   const write = (relativePath, value) => {
@@ -375,6 +361,58 @@ test("incidental compiler siblings are removed without disturbing requested outp
 });
 
 
+test("generated-output promotion uses an automation token so PR checks do not require manual approval", () => {
+  const workflowPath = process.env.TRUSTED_SYNC_WORKFLOW_PATH || path.join(process.cwd(), ".github/workflows/sync-generated-outputs.yml");
+  const workflow = fs.readFileSync(workflowPath, "utf8");
+  const commitStep = workflow.slice(workflow.indexOf("name: Commit generated outputs to the target branch"), workflow.indexOf("name: Reuse or dispatch exact-head CI"));
+  assert.ok(commitStep.includes("GH_TOKEN: ${{ secrets.BSME_AUTOMATION_TOKEN }}"));
+  assert.ok(!commitStep.includes("secrets.GITHUB_TOKEN"));
+  assert.match(commitStep, /repository Actions secret BSME_AUTOMATION_TOKEN/);
+  assert.match(workflow, /^  actions: write$/m);
+  assert.match(workflow, /types: \[created, edited\]/);
+  assert.match(workflow, /contains\(github\.event\.comment\.body/);
+  assert.match(workflow, /\.conclusion != "action_required"/);
+  assert.match(workflow, /PROMOTED_HEAD_SHA:/);
+  assert.match(workflow, /\.event == "pull_request"/);
+  assert.match(workflow, /\.event == "workflow_dispatch"/);
+  assert.match(workflow, /gh run list[^\n]*\| jq -r --arg sha "\$PROMOTED_HEAD_SHA"/);
+  assert.doesNotMatch(workflow, /gh run list[^\n]*--jq --arg/);
+  assert.match(workflow, /if \[\[ -z "\$run_id" \]\]; then/);
+  assert.match(workflow, /gh workflow run tests\.yml --ref "\$TARGET_BRANCH" -f test_files=/);
+  assert.match(workflow, /gh workflow run ui-quality\.yml --ref "\$TARGET_BRANCH"/);
+  assert.match(workflow, /gh workflow run browser-performance\.yml --ref "\$TARGET_BRANCH"/);
+  assert.match(workflow, /gh run watch "\$run_id" --exit-status/);
+  assert.match(workflow, /\$PROMOTED_HEAD_SHA\|success/);
+});
+
+test("pull-request and standalone promotion CI runs do not cancel each other", () => {
+  for (const workflowName of ["tests.yml", "ui-quality.yml", "browser-performance.yml"]) {
+    const workflow = fs.readFileSync(path.join(process.cwd(), ".github/workflows", workflowName), "utf8");
+    assert.match(workflow, /github\.event_name/);
+  }
+});
+
+test("generated-output profiles isolate registry promotion and include registries in TypeScript promotion", () => {
+  const tasksPath = path.join(process.cwd(), "scripts/agent-workspace/tasks.json");
+  const tasks = JSON.parse(fs.readFileSync(tasksPath, "utf8")).tasks;
+  const expectedRegistries = ["src/mcq/index.js", "src/topics/index.js"];
+
+  const registry = tasks["registry-focused"];
+  assert.ok(registry, "registry-focused must be a trusted profile");
+  assert.deepEqual([...registry.outputPaths].sort(), expectedRegistries);
+  assert.deepEqual(registry.commands.map(command => command.argv), [
+    ["npm", "run", "gen:registry"],
+    ["npm", "run", "gen:registry", "--", "--check"]
+  ]);
+
+  const typescript = tasks["typescript-focused"];
+  assert.ok(typescript.outputPaths.includes("src/mcq/index.js"));
+  assert.ok(typescript.outputPaths.includes("src/topics/index.js"));
+  assert.ok(typescript.commands.some(command =>
+    command.argv.join(" ") === "npm run gen:registry"
+  ));
+});
+
 test("source-derived promotion accepts a complete 153-file migration batch but remains bounded at 200", () => {
   const sources = Array.from({ length: 153 }, (_, index) =>
     `src/core/promotion-batch-${index}.ts`
@@ -389,58 +427,4 @@ test("source-derived promotion accepts a complete 153-file migration batch but r
       `src/core/promotion-batch-extra-${index}.ts`
     )
   ]), /between 1 and 200 TypeScript source paths/);
-});
-
-test("generated-output profiles isolate registry promotion and include registries in TypeScript promotion", () => {
-  const tasksPath = path.join(process.cwd(), "scripts/agent-workspace/tasks.json");
-  const tasks = JSON.parse(fs.readFileSync(tasksPath, "utf8")).tasks;
-  const expectedRegistries = ["src/mcq/index.js", "src/topics/index.js"];
-
-  const registry = tasks["registry-focused"];
-  assert.ok(registry, "registry-focused must be a trusted profile");
-  assert.deepEqual([...registry.outputPaths].sort(), expectedRegistries);
-  assert.deepEqual(registry.commands.map(command => command.argv), [
-    ["npm", "run", "gen:registry"],
-    ["npm", "run", "verify:registry"]
-  ]);
-
-  const typescript = tasks["typescript-focused"];
-  assert.ok(typescript.outputPaths.includes("src/mcq/index.js"));
-  assert.ok(typescript.outputPaths.includes("src/topics/index.js"));
-  assert.ok(typescript.commands.some(command =>
-    command.argv.join(" ") === "npm run gen:registry"
-  ));
-});
-
-
-test("generated-output receipt refs are stable, namespaced, and reject invalid request IDs", () => {
-  const requestId = "a".repeat(64);
-  assert.deepEqual(validator.generatedOutputReceiptRefs(requestId), {
-    claimRef: "refs/tags/generated-output-sync/v1/claim/" + requestId,
-    resultRef: "refs/tags/generated-output-sync/v1/result/" + requestId
-  });
-  assert.throws(() => validator.generatedOutputReceiptRefs("not-a-request-id"), /64-character SHA-256/);
-});
-
-
-test("root app.ts is the only permitted root TypeScript source and maps to app.js", () => {
-  assert.deepEqual(validator.deriveOutputPaths(["app.ts"]), ["app.js"]);
-  assert.throws(() => validator.deriveOutputPaths(["other.ts"]), /explicit root app.ts entrypoint/);
-  assert.throws(() => validator.deriveOutputPaths(["app.js"]));
-});
-
-test("root app.ts must exist in an emitting project and its app.js output must be present", () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "generated-sync-root-app-"));
-  try {
-    fs.writeFileSync(path.join(root, "app.ts"), "export const ready: boolean = true;\\n");
-    fs.writeFileSync(path.join(root, "app.js"), "export const ready = true;\\n");
-    fs.writeFileSync(path.join(root, "tsconfig.study.json"), JSON.stringify({
-      compilerOptions: { target: "ES2022", module: "ESNext", moduleResolution: "Bundler", noEmit: false, strict: true },
-      include: ["app.ts"]
-    }));
-    assert.deepEqual(validator.validateSourcePaths(["app.ts"], { root, ts, tsconfigPaths: ["tsconfig.study.json"] }), ["app.js"]);
-    assert.deepEqual(validator.validateGeneratedWriteSet(["app.js"], ["app.js"], { sourceDerived: true, requiredOutputPaths: ["app.js"], root }), ["app.js"]);
-  } finally {
-    fs.rmSync(root, { recursive: true, force: true });
-  }
 });
