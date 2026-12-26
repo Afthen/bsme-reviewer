@@ -193,6 +193,25 @@ test("current problem view falls back to the canonical problem renderer and topi
   assert.deepEqual(calls[1], ["badge", topic]);
 });
 
+test("current problem view supplies empty relation and equation arrays when both sources omit them", async () => {
+  const { renderCurrentProblemView } = await import("../src/ui/study_problem_activity.js");
+  const topic = { id: "topic-a", applicationReference: null };
+  const problem = { assessmentQuestion: null };
+  const calls = [];
+  renderCurrentProblemView({
+    getTopic: () => topic,
+    getProblem: () => problem,
+    getActivity: () => null,
+    getNextButton: () => null,
+    getProblemRoot: () => null,
+    renderStructuredAssessment: (...args) => calls.push(["structured", ...args]),
+    renderProblem: (...args) => calls.push(["problem", ...args]),
+    renderTopicBadge: value => calls.push(["badge", value])
+  });
+  assert.deepEqual(calls[0], ["problem", problem, [], "topic-a", [], null]);
+  assert.deepEqual(calls[1], ["badge", topic]);
+});
+
 test("current problem view leaves the page unchanged when topic or problem is missing", async () => {
   const { renderCurrentProblemView } = await import("../src/ui/study_problem_activity.js");
   let reads = 0;
