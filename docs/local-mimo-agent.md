@@ -6,7 +6,7 @@ This document describes a companion **developer tool**, not a BSME Reviewer appl
 
 The BSME Reviewer learner application remains static/browser-based, deterministic, local-first, and free of AI/ML/LLM runtime dependencies. Do not import this companion agent into the application, its browser bundle, learner data path, or production deployment.
 
-GitHub remains authoritative for repository source, issues, pull requests, commits, checks, and deployment. The companion agent is not a replacement for the repository's issue/PR governance, Level 0 GitHub-native execution, or Level 1 GitHub Actions workspace. The repository is also the agent's **durable project memory**: canonical instructions, architecture, decisions, research, operational procedures, and verified findings live there. The local task journal preserves execution continuity, not a competing copy of project truth.
+GitHub is the canonical source of truth for repository source, issues, pull requests, commits, checks, and deployment. Development is **local-first, GitHub-synchronized**: the agent owns and maintains its own managed repository clone, creates isolated task worktrees, edits and tests locally, and pushes meaningful checkpoints to short-lived remote feature branches. GitHub remains authoritative; the local clone is a cache and execution environment, never a competing source of truth. The companion agent is not a replacement for issue/PR governance, Level 0 GitHub-native execution, or Level 1 GitHub Actions. The repository is also the agent's **durable project memory**: canonical instructions, architecture, decisions, research, procedures, and verified findings live there. The local task journal preserves execution continuity, not project truth.
 
 ## Owner environment baseline
 
@@ -48,13 +48,15 @@ Local Node.js orchestrator
    |---- repository-backed context retrieval (canonical project memory)
    |---- durable task journal / checkpoints (execution continuity)
    |---- bounded tool registry and argument validation
-   |---- disposable workspace manager
+   |---- managed Git clone + isolated task worktree manager
    |---- fixed command runner and output/time limits
    |---- GitHub CLI/API adapter (credentials stay outside model context)
    |
    +---- Ollama HTTP API ---- MiMo reasoning/tool-call generation
    |
-   +---- fresh GitHub source SHA -> temporary checkout -> tests
+   +---- GitHub fetch -> exact-SHA feature worktree -> local tests
+   |
+   +---- checkpoint commits -> feature-branch pushes -> PR / CI
    |
    +---- feature branch / PR -> GitHub CI and independent verification
 ```
@@ -86,7 +88,7 @@ Start read-only. Add capabilities in small, testable groups.
 | Workspace | Report active workspace, current SHA, changed paths, and task checkpoint |
 | Diagnostics | Check Ollama reachability, model availability, and installed runtime versions |
 
-After the read-only loop is verified, add bounded workspace edits, fixed repository test profiles, branch creation/commit, and PR creation. Every mutating tool must require an explicit task write set and expected source/head SHA.
+After the read-only loop is verified, add bounded workspace edits, fixed repository test profiles, and agent-managed branch/commit/push/PR operations. Every mutation must require an explicit task write set and expected source/head SHA. The model may request an operation through a narrow schema; it never receives arbitrary `git`, `gh`, or shell execution.
 
 ### Execution and safety boundaries
 
@@ -101,22 +103,27 @@ After the read-only loop is verified, add bounded workspace edits, fixed reposit
 - Do not include learner records, imported question banks, browser profiles, or personal data in prompts, test artifacts, or logs.
 - Do not create parallel reasoning agents. One reasoning agent owns the task; deterministic tools and independent tests may run concurrently.
 
-## Workspace lifecycle
+## Local-first Git and workspace lifecycle
+
+The agent owns all repository clones and workspaces under `$HOME\\bsme-local-agent`; the owner does not maintain or synchronize a BSME checkout. Use one managed, non-bare clone as the shared object store, for example `$HOME\\bsme-local-agent\\repos\\Afthen\\bsme-reviewer`, and create one Git worktree per task under `$HOME\\bsme-local-agent\\workspaces\\<task-id>`. This keeps the shared clone's working tree separate from task edits while allowing worktrees to share Git objects efficiently. Do not use or modify the stale `$HOME\\bsme-reviewer` checkout.
 
 For each task:
 
-1. Read the live repository metadata and current default-branch SHA from GitHub.
-2. Create a unique task workspace under the companion agent's own data directory, not inside the old checkout.
-3. Clone/fetch the repository and check out the exact selected SHA.
-4. Read `CORE_RULES.md`, `AGENTS.md`, `README.md`, and the relevant subsystem contracts from that exact checkout.
-5. Reconcile the task against current issues, PRs, branch state, dependencies, and checks.
-6. Execute read-only inspection first. Any later write is bounded by the issue/PR scope and explicit path set.
-7. Run the repository's registered verification commands. Do not invent passing results or treat skipped checks as passed.
-8. Inspect the complete diff and verify the final exact branch head.
-9. Submit through an ordinary PR and inspect exact-head CI and required independent evidence.
-10. Preserve the task checkpoint and workspace reference. Clean up only after the task is safely integrated or explicitly abandoned and its recovery evidence is retained.
+1. Ensure the managed clone exists. If absent, clone `https://github.com/Afthen/bsme-reviewer.git` into the agent-owned repository directory. If present, validate its remote and repository identity before use.
+2. Fetch/prune `origin` and resolve the selected base ref to an exact commit SHA. Never base work on a stale local branch or an unverified summary.
+3. Reconcile the task against live issues, PRs, remote branch state, dependencies, and checks. If resuming, inspect the existing task worktree and remote branch before creating anything.
+4. Create a unique short-lived feature branch from the exact SHA and add a task worktree at the corresponding workspace path. Record repository path, worktree path, branch, base SHA, and task ID in the journal.
+5. Read `CORE_RULES.md`, `AGENTS.md`, `README.md`, and relevant subsystem contracts from that exact worktree/base SHA before editing.
+6. Execute read-only inspection first. Bound all later writes by the issue/PR scope and declared path set.
+7. Edit and run only registered verification commands locally. Use fixed executables and validated argument arrays; never expose arbitrary shell execution to MiMo.
+8. Commit coherent, reviewable checkpoints locally. Push meaningful milestones to the task's remote feature branch—not every individual edit—using the expected remote head and safe fast-forward semantics. Never push directly to the default branch. Do not force-push; any exceptional recovery must be separately authorized and use an explicit expected-head lease.
+9. On restart, fetch the remote branch and reconcile local HEAD, upstream HEAD, unpushed commits, dirty files, and journal state before retrying any operation. A successful push/commit must not be duplicated merely because its response was not journaled.
+10. Inspect the complete diff, verify the final exact branch head, open/update the ordinary PR, and inspect exact-head CI plus required independent evidence.
+11. After merge or explicit abandonment, preserve the journal and verification evidence. Remove a task worktree only when clean or when all uncommitted work is safely retained; keep the managed clone/cache. Never automatically discard uncommitted changes.
 
-The workspace manager should not assume the old checkout is current or that the user will manually keep a clone synchronized.
+Git authentication must use a configured OS credential helper or Git Credential Manager / GitHub CLI integration. Detect and verify the available mechanism during setup; do not assume it exists. Never put tokens in remote URLs, command arguments, environment variables exposed to MiMo, prompts, logs, or artifacts. The orchestrator may invoke a fixed Git operation using the host credential helper, but the model cannot invoke arbitrary `git` or `gh` commands.
+
+The workspace manager must not assume the old checkout is current or that the user will manually keep a clone synchronized. Local execution is not a hostile-code sandbox; retain the documented residual-risk controls.
 
 ## Durable state and resumption
 
@@ -194,12 +201,12 @@ Use whichever execution path can safely perform the next operation. Do not claim
 6. [ ] Implement repository-backed session bootstrap and context retrieval alongside the Ollama client and multi-turn tool execution loop.
 7. [ ] Add strict schemas, tool allowlisting, bounded outputs/timeouts, cancellation, and error handling.
 8. [ ] Add safe read-only GitHub inspection tools.
-9. [ ] Add exact-SHA disposable workspace lifecycle.
-10. [ ] Add durable checkpoints and restart/resumption tests.
-11. [ ] Add bounded edits, fixed test profiles, branch-scoped Git operations, and PR creation.
-12. [ ] Verify a complete end-to-end task on a disposable branch with exact-head CI evidence.
+9. [ ] Implement the agent-owned managed clone and exact-SHA per-task Git worktree lifecycle.
+10. [ ] Add durable checkpoints and restart/resumption tests, including remote/local branch reconciliation.
+11. [ ] Add bounded edits, fixed test profiles, local commits, safe feature-branch checkpoint pushes, and PR creation.
+12. [ ] Verify a complete end-to-end task on a disposable feature branch with exact-head CI evidence.
 
-The first implementation milestone is deliberately small: one read-only tool call, executed by the orchestrator, with its real result returned to MiMo in a second model turn. Do not add arbitrary shell execution or write tools before this loop is correct.
+The first implementation milestone is deliberately small: one read-only tool call, executed by the orchestrator, with its real result returned to MiMo in a second model turn. Then implement managed clone/worktree creation and recovery before enabling local writes. Do not add arbitrary shell execution or broad write tools.
 
 ## Session handoff
 
