@@ -235,7 +235,7 @@ const masteryFor = (_topic: MasteryTopic | null): MasteryLookupWithDetails => {
   return Object.assign(lookup, { details: (equation: Parameters<MasteryLookup>[0]) => getMasteryDetails(equation) });
 };
 const topicMasteryDetailsFor: TopicResolver = (_topic: TopicSelectionTopic) =>
-  equation => getMasteryDetails(equation.id || "");
+  equation => getMasteryDetails(equation.masteryId || equation.eqId || equation.id || "");
 function markAppPerformance(name: string): void {
   if (typeof performance !== "undefined" && typeof performance.mark === "function") {
     performance.mark(`bsme:${name}`);
@@ -368,6 +368,7 @@ function toMaterialTopics(topics: readonly CrossSubjectTopic[]): MaterialTopic[]
     equations: topic.equations.map(equation => ({
       id: equation.id,
       ...(equation.masteryId ? { masteryId: equation.masteryId } : {}),
+      ...(typeof equation["eqId"] === "string" ? { eqId: equation["eqId"] } : {}),
       ...(equation.mastery !== undefined ? { mastery: equation.mastery } : {}),
       ...(typeof equation["complexity"] === "number" ? { complexity: equation["complexity"] } : {}),
       ...(typeof equation.baseFormula === "string" ? { baseFormula: equation.baseFormula } : {}),
@@ -447,7 +448,7 @@ function getCurriculumTreeOptions(overrides: Partial<TopicMasteryTreeOptions> = 
     selectedTopicIds,
     selectedMcqIds,
     mcqMasteryById: liveMcqMastery,
-    getMastery: relation => getMasteryDetails(relation.id || ""),
+    getMastery: relation => getMasteryDetails(relation.masteryId || relation.eqId || relation.id || ""),
     onSelectionChange: onCurriculumSelectionChange,
     onDeleteMcqSet: id => { if (id) void deleteImportedMcqSet(id); },
     ...overrides
