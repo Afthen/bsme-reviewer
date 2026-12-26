@@ -698,8 +698,6 @@ function refreshStepDerivations(activeProblem: ProblemViewModel, relations: read
         { left: "[", right: "]", display: true },
         { left: "$", right: "$", display: false }
       ],
-      output: "html",
-      strict: false,
       throwOnError: false
     });
   }
