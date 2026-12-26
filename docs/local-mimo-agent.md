@@ -6,7 +6,7 @@ This document describes a companion **developer tool**, not a BSME Reviewer appl
 
 The BSME Reviewer learner application remains static/browser-based, deterministic, local-first, and free of AI/ML/LLM runtime dependencies. Do not import this companion agent into the application, its browser bundle, learner data path, or production deployment.
 
-GitHub remains authoritative for repository source, issues, pull requests, commits, checks, and deployment. The companion agent is not a replacement for the repository's issue/PR governance, Level 0 GitHub-native execution, or Level 1 GitHub Actions workspace.
+GitHub remains authoritative for repository source, issues, pull requests, commits, checks, and deployment. The companion agent is not a replacement for the repository's issue/PR governance, Level 0 GitHub-native execution, or Level 1 GitHub Actions workspace. The repository is also the agent's **durable project memory**: canonical instructions, architecture, decisions, research, operational procedures, and verified findings live there. The local task journal preserves execution continuity, not a competing copy of project truth.
 
 ## Owner environment baseline
 
@@ -45,7 +45,8 @@ Owner task
    |
    v
 Local Node.js orchestrator
-   |---- durable task state / checkpoints
+   |---- repository-backed context retrieval (canonical project memory)
+   |---- durable task journal / checkpoints (execution continuity)
    |---- bounded tool registry and argument validation
    |---- disposable workspace manager
    |---- fixed command runner and output/time limits
@@ -135,6 +136,46 @@ Persist at least:
 
 A restart must load the last durable state and inspect GitHub/workspace reality before repeating a mutation. Never assume an operation failed merely because the process stopped before recording its response.
 
+## Repository-backed durable context
+
+The repository is the long-term memory for the project. A fresh session reconstructs its working context from authoritative project records instead of depending on a previous conversation.
+
+Keep three kinds of context distinct:
+
+1. **Canonical project memory (GitHub repository):** governing instructions, product invariants, architecture, subsystem contracts, accepted/rejected decisions, research records, validation procedures, and durable engineering findings. These are version-controlled, reviewable, attributable, and available to every future session.
+2. **Live operational truth (GitHub state):** current source SHA, issues, PRs, reviews, commits, CI runs, and branch state. Always refresh this; never treat a written summary as proof of current status.
+3. **Execution continuity (local task journal):** current task ID, user request, source SHA, retrieved context references, conversation/tool-call state, completed operations, uncommitted workspace changes, verification evidence, and next safe action. This is resumable process state, not canonical project memory.
+
+### Session bootstrap and retrieval
+
+At the start of every task or resumed session:
+
+1. Resolve the repository and fetch its current default-branch SHA.
+2. Read CORE_RULES.md, AGENTS.md, and README.md from that exact SHA.
+3. Read the task's issue/PR and current branch/check state, if applicable.
+4. Classify the task (product area, subsystem, risk, and expected write set).
+5. Retrieve only the relevant canonical documentation, decision records, research, source files, and tests. Follow links/references in those records when needed.
+6. Build a compact context manifest containing each source path, exact commit SHA, and relevant line/range or content digest. Include retrieved excerpts in the model context, not the entire repository.
+7. If the task changes direction or reveals a dependency, retrieve additional context before acting.
+
+The context engine should prefer, in order: explicit governing instructions; canonical subsystem/decision/research records; current source and tests; current issue/PR discussion; then task-local observations. A lower-authority source cannot silently override a higher-authority invariant.
+
+### Knowledge write-back
+
+At task completion or a meaningful milestone, classify discoveries:
+
+- **Canonical and reusable:** update the existing authoritative document or decision record through the normal branch/PR workflow.
+- **Task-specific status:** update the linked issue/PR and local task journal.
+- **Transient reasoning:** do not write it to the repository.
+
+Update an existing canonical record rather than creating duplicate summaries. When a decision changes, revise or supersede the old decision explicitly and preserve provenance. Do not let generated session summaries become a second policy source. Documentation changes are ordinary repository changes and receive normal review and verification.
+
+### Retrieval implementation
+
+Do not introduce a vector database, embeddings service, or separate knowledge-management product for the first implementation. Start with GitHub's repository tree, file/content APIs, code/issue search where available, Markdown links/headings, and exact-SHA local checkout search. Add a local lexical index only if measured retrieval latency or coverage justifies it; make it rebuildable from GitHub and disposable. Any future semantic index is a cache, never the source of truth.
+
+The model should receive a bounded, task-specific context pack. Track token/character budgets, source provenance, freshness, and truncation. If an important governing or subsystem source cannot be retrieved, stop and report the missing evidence rather than inventing its contents.
+
 ## Relationship to existing BSME execution levels
 
 - **Level 0** is the write-capable GitHub-native path described by root `AGENTS.md`; it can inspect and mutate ordinary authorized repository state through GitHub APIs, but it does not provide a local shell or execute project tests.
@@ -149,8 +190,8 @@ Use whichever execution path can safely perform the next operation. Do not claim
 2. [x] Confirm GitHub CLI authentication and repository access.
 3. [x] Confirm Node.js, npm, Git, and GitHub CLI versions.
 4. [x] Confirm MiMo structured tool-call generation.
-5. [ ] Create and verify the separate companion-agent directory.
-6. [ ] Implement Ollama client and a multi-turn tool execution loop.
+5. [x] Create the separate companion-agent directory (owner-confirmed PowerShell output, 2026-12-26).
+6. [ ] Implement repository-backed session bootstrap and context retrieval alongside the Ollama client and multi-turn tool execution loop.
 7. [ ] Add strict schemas, tool allowlisting, bounded outputs/timeouts, cancellation, and error handling.
 8. [ ] Add safe read-only GitHub inspection tools.
 9. [ ] Add exact-SHA disposable workspace lifecycle.
