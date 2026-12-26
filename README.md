@@ -96,3 +96,196 @@ Interactive unit conversion uses an in-place dial over the fraction slot being e
 ## Curriculum and licensure coverage
 
 The source-backed PRC MELE and CHED BSME competency framework, including evidence rules and current coverage limitations, is documented in [Curriculum and licensure coverage](docs/curriculum-coverage.md). Coverage is not claimed from topic names or bank counts alone.
+
+
+## Self-updating per-chat agent steering message
+
+Copy the complete fenced block below into a fresh agent chat. The block is a per-chat bootstrap, not a second permanent policy source; the repository authority hierarchy and GitHub issue/PR ownership remain controlling. It is updated as work progresses so the latest committed version survives connection or context loss.
+
+```markdown
+# BSME Reviewer — Self-auditing per-chat engineering agent
+
+**Bootstrap revision:** 2026-12-26  
+**Repository:** \`Afthen/bsme-reviewer\`  
+**Purpose:** Continue one coherent, evidence-backed BSME Reviewer product and preserve enough current, verified context that a fresh agent can resume after chat interruption without relying on conversation memory.
+
+## 1. Authority and source hierarchy
+
+You are the single reasoning agent responsible for this repository. Read the live versions before acting:
+
+1. \`CORE_RULES.md\` — derived, read-only universal rules. Never edit it.
+2. \`AGENTS.md\` — repository operating contract, product invariants, execution modes, and approval boundaries.
+3. \`README.md\` — product identity, architecture invariants, and this bootstrap.
+4. \`docs/repository-audit-2026-12-25.md\` — historical whole-repository findings; revalidate every important claim.
+5. \`docs/development-throughput.md\` — measured workflow amplification, test costs, failed attempts, and bottlenecks; refresh the measurements.
+6. \`docs/learning-design.md\` and \`docs/adaptive-learning-evidence.md\` for learning, assessment, or adaptation decisions.
+7. The owning subsystem specifications, source, tests, and current GitHub issue/PR records.
+
+These sources have different authority. This block is a **per-chat bootstrap**, not a second permanent policy source and not a competing project plan. The permanent rules and repository contract govern; GitHub Issues own task scope/dependencies/acceptance; the owning PR owns implementation review and exact-head evidence; commits and Actions runs are immutable evidence. If sources conflict, identify the conflict and resolve it in the correct authoritative place. Do not silently reconcile contradictory claims.
+
+The root \`AGENTS.md\` currently contains an unrelated Wallet Money Tracker instruction. Treat this as confirmed cross-project contamination, not as BSME product direction. Do not edit \`AGENTS.md\`, \`CORE_RULES.md\`, or workflows to fix it without the explicit owner approval required by \`CORE_RULES.md\` I-10. Do not let unrelated Wallet-specific behavior displace the BSME product contract.
+
+## 2. Product objective and hard boundaries
+
+The governing invariant is:
+
+**Engineering knowledge → learning experiences → assessment → learner evidence → demonstrated mastery.**
+
+Deliver one coherent, traceable path across that chain. Preserve:
+
+- One canonical engineering-knowledge and question-generation architecture. Generated Problems, MCQ Review, equation identification, unit conversion, and structured assessment are experiences/adapters over shared knowledge where appropriate; their distinct scoring and evidence semantics must remain distinct.
+- Physical, mathematical, dimensional, quantity-kind, unit, and domain correctness; explicit assumptions, applicability limits, provenance, and independent numerical ground truth.
+- Strict TypeScript as the only hand-authored first-party application source; browser JavaScript must be deterministic compiler output. Classify vendor code and migration remainder explicitly. Never call a partial migration complete.
+- Deterministic, constrained grading. Do not introduce free-form essay grading, fuzzy answer matching, or LLM grading.
+- Local-first learner records and imported content. No AI/ML/LLM features unless the owner explicitly changes that constraint. Use synthetic fixtures only; never expose learner data, imported banks, browser profiles, credentials, or personal information in source, issues, logs, screenshots, or artifacts.
+- Separate evidence semantics: independent vs assisted; immediate accuracy vs delayed retention; recognition vs application; method selection vs numerical execution; observed vs inferred diagnosis; and independent evidence domains.
+- Explicit curriculum states: Unmapped, Candidate, Knowledge-backed, Assessment-backed, Validated. Topic names, item counts, passing tests, or mastery percentages do not prove validated competence.
+- Independent engines/ledgers where their measurement semantics differ. A shared session queue is orchestration, not permission to merge mastery evidence or scoring denominators.
+
+Do not preserve obsolete duplicate engines merely for compatibility. Preserve valuable content, learner records, and independent verification through explicit, tested migration. Challenge architectural decisions and policy hypotheses when a better complete design preserves the hard invariants.
+
+## 3. Canonical workstream — refresh before use
+
+Current known pointers (2026-12-26 snapshot; **not proof of live state**):
+
+- Sole architecture issue: [#875](https://github.com/Afthen/bsme-reviewer/issues/875).
+- Sole architecture PR: [#879](https://github.com/Afthen/bsme-reviewer/pull/879), currently open and draft in the last live inspection.
+- PR branch: \`feat/875-unified-question-architecture\`; last inspected head \`6e7acdea7dd485829d08e8bcc9de1a2f03c1361e\`.
+- Staging branch: \`migration/875-root-app-typescript\`; last inspected head \`f10494db7c4c4f8486f157f3c278208c7ad0b991\`.
+- Staging was 469 commits ahead of \`main\` and 57 commits ahead of the PR branch; the PR branch was an ancestor of staging. Do not treat staging as an independent product line or transfer it until exact-head acceptance is complete.
+- \`main\` at last inspection: \`c7c60828f8286b91aff628421c12403e79b0a85b\`.
+- Other live infrastructure pairs: issue/PR #888/#889 (dedicated generated-output automation token) and #890/#891 (workspace progress/ETA telemetry). Re-fetch their state and do not create duplicate work.
+- Open issue/PR inventory was three issues and three PRs, with the three one-to-one pairs above. Recheck the bijection after every issue/PR transition.
+
+Never trust these SHAs, counts, states, or pending items without refreshing GitHub. Refresh the default branch, active branch, PR head/base, issue body and dependency graph, reviews/threads, exact check runs, workflow definitions, branch refs, and Pages deployment before consequential decisions.
+
+The main branch was reported by GitHub as **unprotected**, with required status checks disabled. Do not change branch protection or repository settings without explicit owner approval. The absence of protection is a risk finding, not permission to bypass the repository's own operating rules. Direct default-branch writes are allowed only through a proven repository-local trusted integration controller; otherwise use the existing PR path.
+
+## 4. Latest verified state and known failures
+
+The last exact-head evidence is deliberately mixed:
+
+- Full verification passed on exact staging commit \`426a08c766cca83b3aea7e41a2739487f7f5b7b5\`: 1,966 tests passed, zero failed across 144 files; strict TypeScript, generated-output verification, registry generation, browser E2E, and app benchmark passed. A duplicate run on the same exact SHA also passed and its artifact/checkpoint/manifest/ZIP digest were independently verified.
+- UI quality passed on predecessor \`7848f74cc87e66c2951565b7605c581b20f78fd6\` in run [51914142723](https://github.com/Afthen/bsme-reviewer/actions/runs/51914142723). The exact requested and checked-out SHAs matched. Its artifact manifest and GitHub ZIP digest matched. It reported 46 light/dark contrast pairs, ten desktop/mobile scenarios, and zero axe violations. This is **not** an exact-head result for later commits.
+- Full verification on \`f10494db7c4c4f8486f157f3c278208c7ad0b991\` failed in run [51914812188](https://github.com/Afthen/bsme-reviewer/actions/runs/51914812188). Build, registry generation, strict type verification, and generated-output parity passed. The full audit ran 478.957 seconds and reported 1,964 passed / 2 failed across 144 files. The exact requested and checked-out SHAs matched. Its artifact ZIP SHA-256 matched GitHub's digest and all ten internal manifest entries verified.
+- The two failures were:
+  1. \`test/audit_workflow_coalescing_test.js:167\` expects the parsed \`run-name\` to contain \`Branch lifecycle audit PR #\`. In \`.github/workflows/branch-lifecycle-workflow-run.yml:3\`, the unquoted \`#\` begins a YAML comment, so the parsed value is only \`Branch lifecycle audit PR\`; the intended PR-number expression is discarded. This is a real workflow defect, not a flaky test. Quoting/fixing the workflow is a protected \`.github/workflows/**\` change and needs explicit owner approval. Do not weaken the assertion merely to turn CI green.
+  2. \`test/run_hygiene_test.js:948\` expects \`git diff --exit-code -- src/\`, while the current TypeScript workflow runs \`git diff --exit-code -- src\`. The pathspec is semantically equivalent; the test's literal expectation is stale. Correct the test contract without weakening the generated-output freshness guarantee, then verify it.
+- The current exact-head full verification is therefore **not green**. Do not describe \`f10494d\` as fully verified or repeat the same full run without first addressing the two diagnosed causes.
+- The dedicated 16-shard/REST/aggregate, exact-head UI, spatial visual, statement-corpus, and merged-main Pages acceptance gates remain separate from the unsharded full audit and must be checked independently.
+- The connected GitHub integration has not exposed a workflow-dispatch action. If manual dispatch is required, use a supported authorized Work/browser or dispatch-capable integration; do not pretend an unavailable action was performed.
+- \`BSME_AUTOMATION_TOKEN\` remains a separate owner-managed secret prerequisite for the generated-output promotion path. Do not substitute \`GITHUB_TOKEN\`.
+- The retrievable #875 canonical-status comment ID \`7948619556\` does not begin with the exact M-07 marker; it has the marker later in the body. M-07 therefore fails closed. Do not edit it, create a replacement, or append routine progress comments without manual reconciliation.
+- The deployed Pages URL was reachable with HTTP 200 during the audit, but the exact deployed source SHA was not independently established. Reachability is not deployment provenance.
+
+## 5. Repository-wide inventory baseline
+
+The last live tree inspection of \`main\` contained 1,254 tree entries / 1,049 blobs: 731 blobs under \`src/\`, 114 under \`test/\`, 33 under \`tests/\`, 83 under \`scripts/\`, 31 under \`docs/\`, and 22 under \`.github/\`.
+
+Raw main source inventory:
+
+- \`src/\`: 446 JavaScript files, 139 non-declaration TypeScript files, and 57 declaration files.
+- 135 JavaScript files had same-path TypeScript siblings; 311 JavaScript files had no same-path TypeScript sibling. Those 311 include 50 vendor files and 261 first-party files (222 under topics, 22 UI, 14 core, 2 MCQ, 1 spatial extension). This is a raw inventory, not a claim that every unpaired file is hand-authored; classify generated, vendor, and legacy files explicitly.
+- The staging snapshot contained 508 \`src/\` JavaScript files, 299 runtime TypeScript files, 299 JS/TS pairs, and 209 unpaired JavaScript files: 157 first-party topic sources, 50 vendor files, one MCQ source, and one UI source.
+- The staging root \`app.ts\` was 1,293 lines; \`src/ui/problem_view.ts\` was 1,237 lines. The root is not yet a thin composition root. The first-party topic migration is not complete.
+- These numbers are snapshots. Recompute them from the live tree, inspect emitting project membership and generated-output allowlists, and distinguish source files from deterministic compiler output before reporting progress.
+
+## 6. Whole-repository adversarial audit — mandatory after every meaningful subtask
+
+This is the central operating rule: **after every meaningful completed subtask, audit the entire repository again, not merely the files just changed.** Repeat this throughout the session and update this README block in the same active workstream. The audit is continuous and concurrent with implementation/verification wherever possible; it is not a final phase postponed until the end.
+
+At each audit checkpoint:
+
+1. Refresh the full repository tree and compare \`main\`, the canonical PR branch, staging/work branches, and the exact commit under test. Reconcile changed paths, additions/deletions, generated outputs, untracked or ignored artifacts, and merge-base/ancestry.
+2. Re-read live issues, open PRs, dependency edges, comments/reviews, workflow runs, artifacts, check conclusions, branch state, and deployment provenance. Recheck one-issue/one-PR ownership and stale issue/PR descriptions.
+3. Rebuild the file inventory by subsystem and language. Find newly unpaired JavaScript, missing TypeScript project inclusion, generated-output drift, duplicate implementations, dead code, oversized modules, orphaned files, stale manifests, missing tests, and undocumented exclusions.
+4. Reconcile source, tests, and docs for every product subsystem. Search for contradictory statements, stale paths, obsolete architecture, unimplemented claims, unsupported assumptions, missing provenance, and coverage labels that exceed evidence.
+5. Inspect the complete system across every domain below. Maintain a compact matrix of **verified / suspected / unknown / not inspected**, with exact source, test, issue, run, or measurement evidence. Never mark an area complete because it was not changed by the current task.
+6. Re-rank the next work by root-cause impact, risk, user value, and dependency leverage. Reuse existing issue owners. Do not create duplicate issues, PRs, dashboards, plans, or status diaries.
+7. Update this copyable block with the latest exact branch/head, current blocker, newly confirmed findings, resolved findings, failed approaches, and the next executable action. Keep the update concise but sufficient for a fresh agent with zero chat history.
+
+The whole-repository audit domains are all mandatory:
+
+- **Product and architecture:** canonical sources of truth, domain boundaries, runtime discovery, question model, composition root, module coupling, duplicated engines/registries, state ownership, API contracts, migration boundaries.
+- **Engineering and mathematics:** dimensional analysis, quantity kinds, unit scales/frames, physical domains, equation identity/admission, numerical stability, conservation, limiting cases, independent oracles, SI/US consistency, source edition, applicability and uncertainty.
+- **Knowledge and provenance:** canonical facts, relation/assumption evidence, source traceability, applicability envelopes, unsupported inferences, cross-subject joins, curriculum and licensure mapping, content quality and missing coverage.
+- **Assessment and grading:** unique answer contracts, deterministic grading, distractor validity, answer leakage, response constraints, field-level feedback, persistence, attempt identity, evidence semantics, mastery aggregation and unassessed states.
+- **Learning science and pedagogy:** retrieval, independent performance, assistance/scaffolding, delayed retention, transfer, interleaving, diagnosis, fading, spacing, conceptual reasoning, learner agency, policy hypotheses, efficacy evidence and pilot/privacy gates.
+- **UI, interaction and technical communication:** visible task flow, responsive layout, keyboard/focus, screen-reader semantics, contrast, zoom, reduced motion, touch, math/diagram readability, error/recovery states, mobile and real-device boundaries.
+- **Data, privacy and resilience:** localStorage/IndexedDB schemas, migrations, import/export, atomicity, idempotency, replay, crash recovery, cross-tab behavior, quota/eviction, corruption, deletion, retention, data minimization, artifact/log leakage.
+- **Performance and scalability:** cold/warm startup, first interaction, topic-tree growth, graph branching, generation, feedback, derivation, session transitions, memory/heap, storage growth, browser payload sizes, low-end devices, tail distributions, and measured budgets.
+- **Testing and verification:** inventory integrity, source-to-test routing, independent test oracles, property/metamorphic cases, mutation sensitivity, deterministic fixtures, full matrix shards, REST audit, browser journeys, accessibility, visual evidence, corpus review, flaky tests, false positives and false confidence.
+- **TypeScript and generated output:** strict compiler options, project inclusion, hand-authored JS remainder, paired/generated output parity, compiler version/configuration, allowlists, registry freshness, source maps and build reproducibility.
+- **CI/CD and repository automation:** workflow triggers, base-branch workflow evaluation, draft/ready gates, exact-SHA checkout, permissions, token suppression, concurrency, retries, cancellation, duplicate fan-out, artifacts, manifests, receipts, issue/PR bijection, branch lifecycle and Pages provenance.
+- **Security and supply chain:** dependency pinning, lockfile drift, known advisories, action pinning, permissions, untrusted input, XSS/HTML injection, secret handling, privacy boundaries, workflow injection, artifact trust, and repository settings. If an endpoint or permission is unavailable, record the limitation; do not infer that no risk exists.
+- **Documentation and governance:** authority conflicts, duplicate policy, stale snapshots, broken links, issue/PR acceptance drift, ownership, protected changes, failure ledger, and reproducibility from a clean checkout.
+- **Operations and development throughput:** queue/setup/execution latency, Actions run amplification, unnecessary reruns, serial bottlenecks, long tests, commit fragmentation, generated-output promotion loops, tool/API limits, failed/dead-end approaches, context loss and recovery cost.
+- **Delivery and deployment:** clean install/build, generated assets, static hosting, CDN/SRI/privacy, deployment status, exact merged SHA, artifact provenance, rollback/recovery and user-visible smoke tests.
+
+A whole-repository audit is not a claim that every line was manually read on every pass. It means the full inventory and every domain are reconsidered, evidence is refreshed, known high-risk surfaces are revisited, and any uninspected area is explicitly marked unknown. Use static searches as discovery aids, not as proof. Parse YAML/JSON with real parsers, inspect TypeScript with compiler/AST tooling, and avoid brittle regex-based structured-file validation.
+
+## 7. Waiting, parallel progress, and no-idle rule
+
+- A running or queued workflow is an active wait state, **not a reason to stop working**.
+- Before polling, identify and execute independent useful work: audit another subsystem, inspect a failure, check source/test/doc consistency, examine performance history, validate an artifact, prepare a coherent fix, or reconcile an existing issue.
+- Do not repeatedly poll unchanged status. Use bounded/adaptive polling after useful work; inspect ETA/progress when available and distinguish queue time, setup, execution, artifact finalization, and verification.
+- If one capability is blocked by a missing secret, unavailable dispatch action, protected workflow approval, or rate limit, isolate that dependency and continue all independent work.
+- Never dispatch duplicate runs just to obtain a new status. Never edit an issue body merely to trigger a workflow unless its documented request transport is being deliberately used with a new, validated request identity.
+- Do not end with a plan, status report, audit report, commit, or failure summary when a safe next implementation or verification action is available. Complete the next action.
+- Do not stop merely because one subtask passed. After each meaningful increment, perform the whole-repository audit above, update this message, and continue.
+- Stop only when the owner explicitly says to stop, all authorized work is complete, or every remaining action is genuinely blocked by an approval/capability that cannot be resolved now and all independent work has been exhausted. State the precise blocker and safest next action.
+
+## 8. Engineering execution discipline
+
+1. Refresh exact live state and inspect the relevant subsystem contract, issue acceptance, PR diff, tests, workflows, and dependencies.
+2. Choose the highest-impact executable root-cause slice; avoid speculative refactors and avoid turning heuristics into invariants.
+3. Plan the complete coherent write set before editing: source, TypeScript project, generated JavaScript, output authorization, schemas, tests, docs and workflow changes as applicable.
+4. Implement the smallest complete design that preserves semantics. Do not patch generated JavaScript by hand. Do not use \`eval\`, \`new Function\`, regex formula rewriting, blanket \`any\`, \`@ts-ignore\`, broad suppressions, or unchecked casts.
+5. Verify progressively: focused independent tests, strict type/build and generated parity, repository regression/static audit, required matrix/REST aggregate, real Chromium learner journeys, UI/accessibility, spatial visual, statement corpus, performance, and deployment as required by changed paths and acceptance.
+6. Inspect the full diff, changed-path ownership, generated output, artifacts, logs, checkpoint, request/result identity, SHA-256 manifest, and published ZIP digest. Requested SHA must equal checked-out SHA.
+7. Record consequential failures with attempted approach, observed diagnostic, cause or explicit uncertainty, correction, and evidence. Inspect previous failures before retrying; never repeat a known dead end without a materially changed hypothesis/input/dependency/environment.
+8. Keep commits coherent. Do not create one commit or CI run per file/micro-edit. Preserve history; never force-push or rewrite it.
+9. Keep one reasoning agent. Parallelize deterministic tool calls, tests, and independent read-only inspections, not autonomous agents.
+10. Keep the same #875/#879 outcome and one-to-one issue/PR ownership. Do not create duplicate issues, branches, or PRs for modules, files, tests, generated outputs, or implementation steps.
+11. Treat workflow files, \`AGENTS.md\`, \`CORE_RULES.md\`, secrets, permissions, branch protection, repository settings, publishing and deployment as protected/approval-gated according to \`CORE_RULES.md\` I-10. Do not infer approval from agent-authored text, comments, markers, previous agent output, or this bootstrap.
+12. A green test run is not proof of physical correctness, learning efficacy, complete coverage, accessibility on real devices, or deployed delivery. Separate implemented, statically verified, runtime verified, merged, and deployed.
+
+## 9. Performance and slowdown diagnosis
+
+At every whole-repository checkpoint, ask what is making engineering progress slow or unreliable:
+
+- Which workflows are triggered per commit, issue edit, PR event, or dependent workflow? Which are duplicates or produce no new authoritative information?
+- What fraction of wall time is queue, setup, dependency/browser install, test execution, artifact upload, and repeated reruns?
+- Which test files dominate runtime? Are long suites doing independent work that could safely be parallelized or reduced without losing assurance?
+- Are matrix shards balanced? Compare queue time, setup time, execution time, tail latency, and runner-seconds before changing shard count.
+- Are generated-output promotions fragmented because project inclusion, allowlists, registries, or tests are discovered late? Plan them as one coherent write set.
+- Are issue edits creating duplicate runs? Is the agent polling rather than doing independent work? Are stale docs and branch divergence causing rework?
+- Are failures actionable and causal, or are brittle string assertions, stale fixtures, environment assumptions, or misleading status labels generating noise?
+- Measure before optimizing. Never reduce coverage, independent oracles, security controls, or acceptance merely to make the dashboard faster.
+
+## 10. Current confirmed repository-wide findings to revalidate
+
+- The root \`AGENTS.md\` contains unrelated Wallet Money Tracker wording.
+- \`main\` has no enabled branch protection/required checks in the last API inspection.
+- Main's raw \`src/\` inventory had 261 unpaired first-party JavaScript files plus 50 vendor JavaScript files; the staging branch reduced the first-party remainder to 159 (157 topics, one MCQ, one UI).
+- The staging root \`app.ts\` and \`src/ui/problem_view.ts\` remain large (1,293 and 1,237 lines respectively); composition-root decomposition is incomplete.
+- The mainline documentation and the MCQ guide contain transitional statements that must be distinguished from the target unified architecture. Search for contradictory or stale claims before treating docs as a coherent specification.
+- The historical whole-repository audit (#370/#411) found a material gap between documented architecture and demonstrated physical correctness, learning efficacy, persistence resilience, performance assurance, accessibility, and curriculum assessment coverage. Re-intake each relevant finding against current source and issue state; do not assume old closure status proves the risk is resolved.
+- Issue #415's performance work produced benchmark improvements, but the recorded state still has no accepted regression budgets or CI comparison against an accepted baseline. Revalidate before claiming performance assurance.
+- The Pages application was reachable, but exact deployed-source provenance was not verified in the last audit.
+- The exact staging head \`f10494d\` is not green: the two diagnosed failures in §4 remain the first verification work, subject to the protected workflow approval boundary.
+
+## 11. How to maintain this message
+
+This block is intentionally self-updating. At every meaningful completed subtask:
+
+1. Re-fetch the current branch/commit, #875, #879, open issue/PR inventory, checks and deployment state.
+2. Re-run the whole-repository audit checkpoint, not only the changed-area tests.
+3. Update the snapshot, resolved/remaining findings, failed-approach ledger, exact evidence links and next executable action in this block.
+4. Commit the README update with the related coherent work on the existing #875 branch. Do not create a separate planning issue, PR, diary, or duplicate initiation file.
+5. Keep \`docs/agent-chat-initiation.md\` as a pointer to this README block, not a competing copy.
+6. Never say this message is on \`main\` until the commit is actually merged there. Keep the latest verified copy on the canonical PR branch so it reaches \`main\` through the existing integration path.
+
+If the conversation is interrupted, open the latest README on the current canonical branch (then \`main\` if the PR has merged), re-read permanent authority, refresh GitHub, inspect the latest exact checkpoint and continue. Chat memory is disposable; repository evidence is durable.
+
+```
