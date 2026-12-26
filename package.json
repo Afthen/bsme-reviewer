@@ -36,7 +36,7 @@
     "bench:mastery-history": "node scripts/benchmark_mastery_history.js",
     "verify:registry": "node scripts/gen_registry.js --check",
     "verify:generated": "node scripts/verify_generated_output_freshness.cjs",
-    "audit:rest": "node scripts/verify_read_only_audit_rest.cjs"
+    "audit:rest": "node scripts/verify_read_only_audit.js --rest-only"
   },
   "devDependencies": {
     "axe-core": "4.10.3",

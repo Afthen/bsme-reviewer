@@ -488,3 +488,20 @@ The PR branch's workspace workflow is comment-dispatched, but the current #875 c
 ### Workflow-trigger correction — 2026-12-26
 
 The first branch-push checkpoint exposed an editing error: `browser-performance.yml` contained a literal backslash-n sequence in the branch list, so GitHub rejected the workflow before creating jobs ([run #51924116676](https://github.com/Afthen/bsme-reviewer/actions/runs/51924116676)). The first `tests.yml` branch-list replacement also failed to match, so the full matrix/REST workflow did not start. The branch-list YAML and `tests.yml` trigger/REST command are corrected in the follow-up checkpoint. A YAML-parser test now requires all five exact-head push workflows and checks the browser candidate-sample expressions. The statement corpus push run on the first checkpoint succeeded; UI-quality and spatial visual were still running at correction time. Revalidate all five workflows on the corrected exact head; do not reuse predecessor results as current-head acceptance.
+
+
+### Exact-head push acceptance on 96cec07 — 2026-12-26
+
+The first complete branch-push acceptance set produced the following exact-SHA results:
+
+| Workflow | Run | Result | Duration / detail |
+|---|---|---|---|
+| BSME Reviewer Tests | [#51924413528](https://github.com/Afthen/bsme-reviewer/actions/runs/51924413528) | Failed | 16/16 matrix shards passed; slowest shard 64 s. REST job 115 s; 1,963 passed / 3 failed. |
+| UI Quality | [#51924413619](https://github.com/Afthen/bsme-reviewer/actions/runs/51924413619) | Passed | Exact SHA `96cec07`. |
+| Browser Performance | [#51924413585](https://github.com/Afthen/bsme-reviewer/actions/runs/51924413585) | Passed | 171 s; candidate profile used 3 benchmark / 10 interaction repetitions. |
+| Statement Corpus | [#51924413561](https://github.com/Afthen/bsme-reviewer/actions/runs/51924413561) | Passed | 17 s. |
+| Spatial Visual | [#51924413513](https://github.com/Afthen/bsme-reviewer/actions/runs/51924413513) | Failed | 87 s; isolated SVG/atlas checks passed, actual app problem view had no attached spatial figure. |
+
+The REST failures were test-contract drift, not reduced test coverage: two hygiene assertions still expected the old `main`-only push branch list and old browser benchmark expression; the third failure came from adding a new CJS helper file outside the migration inventory. The corrective change moves the fixed `--rest-only` switch into the existing `verify_read_only_audit.js`, removes the new helper file, and updates those two assertions. The REST suite took 97.52 s of test execution (115 s job), versus 463.149 s for the preceding unsharded full audit; the 16-shard matrix remains required and all shards passed.
+
+The spatial visual failure occurred after `#view-problem.active` became visible but before a spatial figure attached. The isolated renderer gallery (18 legacy figures, five recursive projections, SVG atlas) passed its layout, accessibility, overlap, and overflow assertions. The app-path test previously seeded browser randomness but only pre-saved the Wind Powerplant session. This correction pre-generates and persists deterministic sessions for all 14 spatial scenarios, asserts each generated projection ID, and captures the actual app DOM, relevant localStorage sessions, and a screenshot if the diagram still fails. Treat this as an unresolved app-path defect until the corrected exact-head run passes; do not downgrade the visual acceptance gate.

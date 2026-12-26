@@ -916,7 +916,7 @@ test("statement corpus review runs for relevant ready PRs and main pushes", () =
   assert.ok(paths.includes("src/core/problem_statement.ts"));
   assert.ok(paths.includes("src/core/assessment_generation.ts"));
   assert.ok(paths.includes("src/topics/**"));
-  assert.deepEqual(workflow.on.push.branches, ["main"]);
+  assert.deepEqual(workflow.on.push.branches, ["main", "feat/875-unified-question-architecture"]);
   assert.deepEqual(pullRequest.branches, ["**"]);
   assert.deepEqual(pullRequest.types, ["opened", "synchronize", "reopened", "ready_for_review"]);
   assert.equal(workflow.jobs["review-corpus"].if, "github.event_name != 'pull_request' || !github.event.pull_request.draft");
@@ -938,7 +938,7 @@ test("browser and spatial acceptance workflows are exact-head ready-PR gates", (
     assert.equal(workflow.concurrency["cancel-in-progress"], true);
   }
   assert.equal(browser.jobs["browser-baseline"].env.BROWSER_BENCH_REPETITIONS,
-    "${{ github.event_name == 'pull_request' && '3' || '10' }}");
+    "${{ (github.event_name == 'pull_request' || github.ref_name == 'feat/875-unified-question-architecture') && '3' || '10' }}");
 });
 
 test("TypeScript output freshness is checked at build level, not by per-module transpile snapshots", () => {
