@@ -1,6 +1,6 @@
 name: Branch lifecycle audit after PR checks
 
-run-name: Branch lifecycle audit PR #${{ github.event.workflow_run.pull_requests[0].number || 'unassociated' }} @ ${{ github.event.workflow_run.head_sha || 'unknown' }}
+run-name: "Branch lifecycle audit PR #${{ github.event.workflow_run.pull_requests[0].number || 'unassociated' }} @ ${{ github.event.workflow_run.head_sha || 'unknown' }}"
 
 on:
   workflow_run:
