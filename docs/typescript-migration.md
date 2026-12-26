@@ -125,6 +125,14 @@ The quadrature module's type contract now constrains the supported method set, r
 
 The root `app.ts` and `src/ui/problem_view.ts` sources, strict project membership, migration inventory, and compiler-generated JavaScript siblings are staged on `migration/875-root-app-typescript`. The generated `app.js` and `src/ui/problem_view.js` outputs were promoted with the pinned compiler in commit `e55568995e030e55ddf0aba9ef0017679484e157`. Exact-head runs `51906666473` (source `30002fce`) and `51909129081` (source `e0580858`) both passed `build:types`, registry generation, and strict TypeScript verification; both reported an empty generated-output patch. Their full audits stopped on task-registry contract regressions, not application-source diagnostics, so neither run reached browser E2E or the app benchmark. Run `51910173726` exercised the new repository-wide output freshness gate and found one stale compiler output, `src/ui/study_problem_activity.js`; the strict-type command failed before the full audit. A bounded one-file promotion in commit `338b0f8c6c05d0a8af44796fae28d28dcafa265e` now matches the generated JavaScript to `study_problem_activity.ts`. Full verification then passed on `7d32b825` (1,965 tests, browser E2E, app benchmark) and again on exact latest code commit `426a08c7` (1,966 tests, browser E2E, app benchmark); the latter run checked out the exact requested SHA and returned no generated-output patch drift.
 
+### Remaining composition-root decomposition
+
+The TypeScript conversion is not yet the required thin-composition-root decomposition. At this checkpoint, `app.ts` remains 1,293 lines and still owns curriculum selection, study-session orchestration, MCQ loading/selection, problem restoration/generation, and application event wiring. Treating the JavaScript entrypoint as generated output is necessary, but does not by itself satisfy the architectural requirement to move those responsibilities into typed owners.
+
+Continue from the existing owners—`study_session_launcher.ts`, `study_session_completion.ts`, `study_activity_coordinator.ts`, `study_problem_activity.ts`, `curriculum_explorer_controller.ts`, and the MCQ view modules—rather than duplicating their responsibilities. Keep `app.ts` focused on composition, dependency wiring, and startup. Do not mark PR #879 merge-ready until this decomposition is complete and behavior/persistence contracts remain covered.
+
+The migration inventory also still records 157 unpaired first-party JavaScript sources under `src/` (299 paired runtime outputs against 508 application JavaScript files, with 157 legacy unpaired sources). This is not a completed repository-wide strict-TypeScript migration.
+
 ### Stable runtime contract
 
 - Preserve the public browser entrypoint `/app.js`; do not move it under `src/` or introduce a bundler.
@@ -163,7 +171,7 @@ The `typescript-focused` task profile now explicitly permits this bounded write 
 2. **Passed on exact code head `426a08c7`** Root `app.js`, `src/ui/problem_view.js`, and `src/ui/study_problem_activity.js` are committed from the pinned compiler. Repository-wide `verify:generated` passed with no changed output paths.
 3. **Passed** The TypeScript inventory records the two additional runtime implementations and two fewer unpaired JavaScript sources; declarations and generated manifests remain excluded from runtime counts.
 4. **Passed on exact code head `426a08c7`** The full regression audit passed (1,966/1,966 across 144 files), and browser E2E passed across learner journeys, equation selection, persistence, pressure conversion, GitHub Primer, Curriculum Explorer, Principle/Application/Instance, and desktop/mobile performance checks.
-5. Pending: exact-head full regression/browser/benchmark acceptance, ready-tier 16-shard matrix and REST/aggregate checks, UI/accessibility, spatial visual verification, statement-corpus review, and merged-main Pages artifact verification.
+5. **Core exact-head verification passed on `426a08c7`; latest staging head still pending** A fresh run is required after the subsequent parser-based workflow-test and documentation commits. Remaining release gates are the dedicated 16-shard matrix/REST/aggregate workflow, UI/accessibility, spatial visual verification, statement-corpus review, and merged-main Pages artifact verification. The root composition-root decomposition above is also still required.
 
 Do not start a source-only half migration. Keep the existing `app.js` URL and `dispatchStudyCommand` export until the complete batch is ready.
 
