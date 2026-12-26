@@ -837,12 +837,9 @@
         {
           "id": "build-derivation-runtime",
           "argv": [
-            "npx",
-            "tsc",
-            "-p",
-            "tsconfig.derivation.json",
-            "--pretty",
-            "false"
+            "npm",
+            "run",
+            "build:derivation"
           ],
           "timeoutSeconds": 300
         },

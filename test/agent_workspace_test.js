@@ -363,3 +363,12 @@ test("agent workspace finalizer records Chromium verification failures", () => {
     fs.rmSync(outputDir, { recursive: true, force: true });
   }
 });
+
+test("every registered task command satisfies the trusted executor contract", () => {
+  for (const taskId of Object.keys(tasks.tasks).sort()) {
+    assert.doesNotThrow(
+      () => executor.loadTask(taskId),
+      `registered task profile ${taskId} must use an allowed npm script command and bounded timeout`
+    );
+  }
+});
