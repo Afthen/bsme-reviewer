@@ -196,9 +196,10 @@ test("every emitting src TypeScript implementation has its deterministic JavaScr
   assert.equal(runtimeSources.length, manifest.counts.runtimeTypeScriptImplementations);
 });
 
-test("the root application entrypoint remains visible until migrated to TypeScript", () => {
-  assert.ok(outsideLegacy.includes("app.js"));
-  assert.equal(rootTypeScript.length, 0);
+test("the root browser entrypoint remains JavaScript with a paired TypeScript source", () => {
+  assert.deepEqual(rootJavaScript, ["app.js"]);
+  assert.deepEqual(rootTypeScript, ["app.ts"]);
+  assert.ok(!outsideLegacy.includes("app.js"));
   assert.equal(manifest.counts.rootJavaScriptSources, 1);
-  assert.equal(manifest.counts.rootTypeScriptSources, 0);
+  assert.equal(manifest.counts.rootTypeScriptSources, 1);
 });
