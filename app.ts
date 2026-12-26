@@ -70,6 +70,7 @@ import {
 } from "./src/ui/topic_mastery_tree.js";
 import type { TopicEquationManifestEntry } from "./src/topics/index.js";
 import type { CrossSubjectTopic } from "./src/core/topic_connections.js";
+import type { KnowledgeTopicInput } from "./src/core/engineering_theory.js";
 import type { GeneratedProblem, PersistedProblem, ProblemStep, ProblemTopic, ProblemSystem } from "./src/core/problem_types.js";
 import type { AssessmentQuestion } from "./src/core/assessment_types.js";
 import type { StudySessionState, StudyQueueItem, StudyActivityOutcomeStatus, StudyTransitionResult } from "./src/core/study_session.js";
@@ -87,6 +88,35 @@ import type { TopicSelectionTopic, TopicSelectionManifestEntry, TopicResolver } 
 import type { MasteryTopic } from "./src/mastery/types.js";
 
 
+type MasteryLookupWithDetails = MasteryLookup & {
+  readonly details: (equation: Parameters<MasteryLookup>[0]) => ReturnType<typeof getMasteryDetails>;
+};
+type CurrentTopic = ProblemTopic & {
+  readonly id: string;
+  readonly title?: string;
+  readonly subject?: string;
+  readonly category?: string;
+  readonly categoryPath?: readonly string[];
+  readonly applicationReference?: string | null;
+};
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+function isCrossSubjectTopic(value: unknown): value is CrossSubjectTopic {
+  if (!isRecord(value) || typeof value.id !== "string" || typeof value.createSystem !== "function" ||
+      !isRecord(value.varsDb) || !Array.isArray(value.equations)) return false;
+  return value.equations.every(equation => isRecord(equation) && typeof equation.id === "string");
+}
+function isStudyTransitionResult(value: unknown): value is StudyTransitionResult {
+  return isRecord(value) && typeof value.success === "boolean" &&
+    (!value.success || isRecord(value.state));
+}
+function isStudyActivityOutcomeStatus(value: unknown): value is StudyActivityOutcomeStatus {
+  return value === "completed" || value === "skipped" || value === "abandoned";
+}
+function isStringRecord(value: unknown): value is Readonly<Record<string, string>> {
+  return isRecord(value) && Object.values(value).every(item => typeof item === "string");
+}
 const masteryFor = (_topic: MasteryTopic | null): MasteryLookupWithDetails => {
   const lookup: MasteryLookup = equation => {
     const result = getDecayedMastery(equation);
@@ -254,21 +284,21 @@ function getSelectedMcqQuestionCountMax(): number {
   return selectedMcqIds.reduce((total, id) => total + (counts.get(id) || 0), 0);
 }
 
-const topicSelectionManifest: TopicMasteryTreeOptions["manifest"] = TOPIC_MANIFEST.map(entry => ({
+const topicSelectionManifest: readonly TopicSelectionManifestEntry[] = TOPIC_MANIFEST.map(entry => ({
   id: entry.id, title: entry.title, subject: entry.subject,
   ...(entry.category ? { category: entry.category } : {}), categoryPath: entry.categoryPath
 }));
 function getCurriculumTreeOptions(overrides: Partial<TopicMasteryTreeOptions> = {}): TopicMasteryTreeOptions {
   return {
-    manifest: topicSelectionManifest,
+    manifest: TOPIC_MANIFEST,
     topics: selectionMaterialManifest,
     mcqManifests: getAllMcqManifests(),
     selectedTopicIds,
     selectedMcqIds,
     mcqMasteryById: liveMcqMastery,
-    getMastery: (relation, topic) => getMasteryDetails(relation, topic),
+    getMastery: (relation, topic) => getMasteryDetails(relation, typeof topic === "object" && topic !== null && typeof topic.id === "string" ? topic as MasteryTopic : null),
     onSelectionChange: onCurriculumSelectionChange,
-    onDeleteMcqSet: deleteImportedMcqSet,
+    onDeleteMcqSet: id => { if (id) void deleteImportedMcqSet(id); },
     ...overrides
   };
 }
