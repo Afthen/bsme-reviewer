@@ -139,6 +139,16 @@
       "type": "string",
       "pattern": "^[a-fA-F0-9]{40}([a-fA-F0-9]{24})?$",
       "description": "Optional exact source checkout commit. For owner-authored issue dispatch, sourceSha remains the trusted triggering main commit while commitSha may target a disposable feature-branch commit."
+    },
+    "durationHistoryMs": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "type": "integer",
+        "minimum": 1000,
+        "maximum": 18000000
+      },
+      "description": "Recent successful duration samples from the same task profile and materially unchanged command set; ETA input only."
     }
   },
   "allOf": [
