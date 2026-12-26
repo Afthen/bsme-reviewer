@@ -152,9 +152,9 @@ function toUnitClickProblem(problem: CurrentProblem): UnitClickProblem {
 }
 function normalizeCurrentTopic(value: unknown): CurrentTopic | null {
   if (!isRecord(value) || typeof value.id !== "string") return null;
-  const base = value as unknown as ProblemTopic;
+  const { id: _baseId, equations: _baseEquations, ...baseFields } = value as unknown as ProblemTopic;
   return {
-    ...base,
+    ...baseFields,
     id: value.id,
     ...(typeof value.title === "string" ? { title: value.title } : {}),
     ...(typeof value.subject === "string" ? { subject: value.subject } : {}),
