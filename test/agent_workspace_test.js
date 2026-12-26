@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import crypto from "node:crypto";
 import { execFileSync } from "node:child_process";
 import request from "../scripts/agent-workspace/request.cjs";
@@ -379,4 +380,8 @@ test("every registered task command satisfies the trusted executor contract and 
         `registered task profile ${taskId} references missing package script ${command.argv[2]}`);
     }
   }
+  execFileSync("npm", ["run", "verify:registry"], {
+    cwd: path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."),
+    encoding: "utf8"
+  });
 });
