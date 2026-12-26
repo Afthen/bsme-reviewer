@@ -121,7 +121,7 @@ async function ensureEquationManifest() {
       equationManifest = manifest;
       configureMasteryModel(equationManifest);
       masteryModelHasFullInventory = true;
-      refreshCurriculumSelector({ topics: equationManifest });
+      refreshCurriculumSelector({ topics: selectionMaterialManifest });
       markAppPerformance("equation-manifest-ready");
       markAppPerformance("topic-tree-ready");
       return equationManifest;
@@ -254,9 +254,13 @@ function getSelectedMcqQuestionCountMax(): number {
   return selectedMcqIds.reduce((total, id) => total + (counts.get(id) || 0), 0);
 }
 
+const topicSelectionManifest: TopicMasteryTreeOptions["manifest"] = TOPIC_MANIFEST.map(entry => ({
+  id: entry.id, title: entry.title, subject: entry.subject,
+  ...(entry.category ? { category: entry.category } : {}), categoryPath: entry.categoryPath
+}));
 function getCurriculumTreeOptions(overrides: Partial<TopicMasteryTreeOptions> = {}): TopicMasteryTreeOptions {
   return {
-    manifest: TOPIC_MANIFEST,
+    manifest: topicSelectionManifest,
     topics: selectionMaterialManifest,
     mcqManifests: getAllMcqManifests(),
     selectedTopicIds,
@@ -548,9 +552,10 @@ async function renderCurrentStudyActivityUnsafe(): Promise<void> {
     renderUnitConversion: current => renderUnitConversionStudyActivity(current, {
       getRoot: () => document.getElementById("view-study"),
       generateExercise: activityId => generateUnitConversionExercise({ seed: activityId }),
-      getSnapshot: activityId => studyState.currentActivityState?.activityId === activityId
-        ? studyState.currentActivityState.unitConversion
-        : null,
+      getSnapshot: activityId => {
+        const snapshot = isRecord(studyState?.currentActivityState) ? studyState.currentActivityState : null;
+        return snapshot?.activityId === activityId && isRecord(snapshot.unitConversion) ? snapshot.unitConversion : null;
+      },
       recordAttempt: attempt => recordUnitConversionAttempt(
         attempt.skillId,
         attempt.success,
@@ -587,9 +592,10 @@ async function renderCurrentStudyActivityUnsafe(): Promise<void> {
         getCurrentStudyActivity(studyState)?.activityId === activityId
       ),
       getSelectedMcqSets,
-      getSnapshot: activityId => studyState?.currentActivityState?.activityId === activityId
-        ? studyState.currentActivityState.mcq
-        : null,
+      getSnapshot: activityId => {
+        const snapshot = isRecord(studyState?.currentActivityState) ? studyState.currentActivityState : null;
+        return snapshot?.activityId === activityId ? snapshot.mcq ?? null : null;
+      },
       setActivePanel: panel => {
         studyActivePanel = panel;
         setActivePanel(panel);
@@ -766,7 +772,7 @@ const assessmentSessionController = createAssessmentSessionController({
   getTopics: getSelectedTopics,
   getMastery: masteryFor(null),
   getTopicMastery: topicMasteryDetailsFor,
-  topicManifest: TOPIC_MANIFEST,
+  topicManifest: topicSelectionManifest,
   getMaterialManifest: () => selectionMaterialManifest,
   mcq: {
     eventName: MCQ_STUDY_STATE_CHANGED_EVENT,
