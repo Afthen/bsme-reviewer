@@ -917,9 +917,7 @@
           "argv": [
             "npm",
             "run",
-            "gen:registry",
-            "--",
-            "--check"
+            "verify:registry"
           ],
           "timeoutSeconds": 300
         }
