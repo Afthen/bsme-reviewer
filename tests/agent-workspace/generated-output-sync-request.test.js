@@ -402,7 +402,7 @@ test("generated-output profiles isolate registry promotion and include registrie
   assert.deepEqual([...registry.outputPaths].sort(), expectedRegistries);
   assert.deepEqual(registry.commands.map(command => command.argv), [
     ["npm", "run", "gen:registry"],
-    ["npm", "run", "gen:registry", "--", "--check"]
+    ["npm", "run", "verify:registry"]
   ]);
 
   const typescript = tasks["typescript-focused"];
