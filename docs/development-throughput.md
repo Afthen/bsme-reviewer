@@ -148,9 +148,9 @@ The assessment core has one typed response evaluator for canonical single-choice
 - The generated-output promotion workflow itself had two governance defects: the trusted-main script initially ran the full matrix for draft promotions, and the draft verification step lacked the `SOURCE_PATHS_JSON` environment binding. Both are fixed in the trusted-main workflow. Draft source promotions now request only the relevant targeted test and strict TypeScript verification; ready-for-review acceptance retains full matrix/UI/browser checks.
 
 
-## Strict-TypeScript migration inventory (exact PR #879 head)
+## Historical strict-TypeScript migration inventory (2026-12-22; superseded)
 
-The recursive Git tree at `b7adfbb04bd23836695882f9f01557b9e4210977` contains:
+At the historical 2026-12-22 checkpoint `b7adfbb04bd23836695882f9f01557b9e4210977`, the recursive Git tree contained:
 
 - `src/**/*.ts`: **214**
 - `src/**/*.js`: **457**
@@ -161,7 +161,7 @@ The recursive Git tree at `b7adfbb04bd23836695882f9f01557b9e4210977` contains:
 - Vendored JavaScript: **50**
 - Generated registry manifests: **2**
 
-The 252 unpaired sources remain to be migrated or explicitly classified; root `app.js` is still hand-authored JavaScript and remains a critical migration blocker. Strict compiler flags do not establish whole-application strictness while the remaining runtime modules are outside the emitting/checked TypeScript graph. The inventory test prevents new unpaired JavaScript from entering silently, but is a measurement and regression guard—not migration completion.
+At that checkpoint, the 252 unpaired sources remained to be migrated or explicitly classified; root `app.js` was still hand-authored JavaScript and remained a critical migration blocker. This statement is historical and is superseded by the 2026-12-26 continuation below, which records the later root app and problem presenter TypeScript promotion. Strict compiler flags do not establish whole-application strictness while the remaining runtime modules are outside the emitting/checked TypeScript graph. The inventory test prevents new unpaired JavaScript from entering silently, but is a measurement and regression guard—not migration completion.
 
 The migration gate remains a compiler/build invariant over the complete application source graph. Generated JavaScript remains checked in for static hosting and must be emitted deterministically from strict TypeScript and rejected when stale. Do not bulk-rename JavaScript or add broad implicit-any suppressions to make the count look better.
 
