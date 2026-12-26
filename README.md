@@ -100,6 +100,9 @@ The source-backed PRC MELE and CHED BSME competency framework, including evidenc
 
 ## Self-updating per-chat agent steering message
 
+
+**Latest maintenance checkpoint:** The steering block is maintained on `migration/875-root-app-typescript`, not yet on `main`; canonical PR #879 remains draft. The last tested code-bearing head was `7a5b28fc2eda17c8471a19de37547a18a288a3fc`; run #51916297694 (`repository-checks`) was executing against that exact SHA when this note was written. This README-only audit correction creates a newer unverified documentation head. Do not claim this block is already on `main`; it reaches `main` through the existing PR integration path.
+
 Copy the complete fenced block below into a fresh agent chat. The block is a per-chat bootstrap, not a second permanent policy source; the repository authority hierarchy and GitHub issue/PR ownership remain controlling. It is updated as work progresses so the latest committed version survives connection or context loss.
 
 ```markdown
@@ -123,7 +126,7 @@ You are the single reasoning agent responsible for this repository. Read the liv
 
 These sources have different authority. This block is a **per-chat bootstrap**, not a second permanent policy source and not a competing project plan. The permanent rules and repository contract govern; GitHub Issues own task scope/dependencies/acceptance; the owning PR owns implementation review and exact-head evidence; commits and Actions runs are immutable evidence. If sources conflict, identify the conflict and resolve it in the correct authoritative place. Do not silently reconcile contradictory claims.
 
-The root `AGENTS.md` currently contains an unrelated Wallet Money Tracker instruction. Treat this as confirmed cross-project contamination, not as BSME product direction. Do not edit `AGENTS.md`, `CORE_RULES.md`, or workflows to fix it without the explicit owner approval required by `CORE_RULES.md` I-10. Do not let unrelated Wallet-specific behavior displace the BSME product contract.
+The root `AGENTS.md` references Wallet Money Tracker as the source of an operating cadence and explicitly says to apply that cadence without importing Wallet-specific product assumptions. This is a deliberate governance reference, not confirmed product contamination. Apply the BSME product invariants; flag only a demonstrated operational conflict. Do not edit `AGENTS.md`, `CORE_RULES.md`, or workflows without the explicit owner approval required by `CORE_RULES.md` I-10.
 
 ## 2. Product objective and hard boundaries
 
@@ -269,11 +272,11 @@ At every whole-repository checkpoint, ask what is making engineering progress sl
 - `main` has no enabled branch protection/required checks in the last API inspection.
 - Main's raw `src/` inventory had 261 unpaired first-party JavaScript files plus 50 vendor JavaScript files; the staging branch reduced the first-party remainder to 159 (157 topics, one MCQ, one UI).
 - The staging root `app.ts` and `src/ui/problem_view.ts` remain large (1,293 and 1,237 lines respectively); composition-root decomposition is incomplete.
-- The mainline documentation and the MCQ guide contain transitional statements that must be distinguished from the target unified architecture. Search for contradictory or stale claims before treating docs as a coherent specification.
-- The historical whole-repository audit (#370/#411) found a material gap between documented architecture and demonstrated physical correctness, learning efficacy, persistence resilience, performance assurance, accessibility, and curriculum assessment coverage. Re-intake each relevant finding against current source and issue state; do not assume old closure status proves the risk is resolved.
-- Issue #415's performance work produced benchmark improvements, but the recorded state still has no accepted regression budgets or CI comparison against an accepted baseline. Revalidate before claiming performance assurance.
+- `docs/multiple-choice.md` explicitly labels the legacy bank/engine separation as transitional and says not to extend it into the target knowledge architecture. Separate bank IDs, content ownership, and MCQ mastery evidence remain valid where measurement semantics differ; do not mistake those boundaries for a second permanent knowledge engine. Reconcile every statement against the target architecture before calling it contradictory.
+- The historical whole-repository audit (#370/#411) found a material gap between documented architecture and demonstrated physical correctness, dimensional validity, robust recovery, learning effectiveness, accessibility, and scale. Re-intake each finding against current source and issue state. In particular, #385/#413/#414 were absorbed into #422; #422 closed with a design-only no-go and explicitly no production persistence/race/import/reset changes. These closures are dispositions, not evidence those runtime risks were fixed. #315's learning-effectiveness roadmap remains deferred behind its pilot/approval gate despite the inbox issue being closed by consolidation. Do not assume historical closure status proves risk resolution.
+- Issue #415 is closed even though its body and merged PR #708 explicitly leave accepted performance budgets, CI baseline comparison, stratified workloads, and realistic browser-storage measurements unfinished. PR #708 says the broader work remains tracked in #415, but that issue is now closed. This is an orphaned acceptance/ownership record, not completed performance assurance. Reconcile ownership before claiming budgets exist or creating duplicate work.
 - The Pages application was reachable, but exact deployed-source provenance was not verified in the last audit.
-- The last tested staging head `f10494d` is red; the test expectation has since been corrected, while the protected workflow `run-name` defect remains. Refresh the exact current branch head and continue verification without repeating an unchanged failed run.
+- The last tested staging head `f10494d` is red. The stale `run_hygiene_test.js` pathspec assertion was corrected in commit `7a5b28f`; repository-checks run `51916297694` was dispatched against that exact SHA and was active at the last inspection. The protected workflow `run-name` defect remains. Refresh the exact current branch head and inspect that run before any retry.
 
 ## 11. How to maintain this message
 
