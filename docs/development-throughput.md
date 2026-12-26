@@ -403,3 +403,11 @@ The canonical implementation remains issue [#875](https://github.com/Afthen/bsme
 - `BSME_AUTOMATION_TOKEN` remains a separate pending repository-secret prerequisite. Do not substitute `GITHUB_TOKEN`.
 - The M-07 canonical-status comment remains fail-closed: the retrievable status comment does not begin with the required marker. Do not edit or replace it without reconciliation.
 - No merge, deployment, Pages release, or completed-product claim is made.
+
+## 2026-12-26 continuation — generated-output freshness repair
+
+The exact-head run [51910173726](https://github.com/Afthen/bsme-reviewer/actions/runs/51910173726) on `dbad66e0fdbd8209492679717d58b5e03ff6fe45` passed `build:types` and registry generation. Its updated `verify:types` passed 45 TypeScript contract tests, then correctly failed the new `verify:generated` check because `src/ui/study_problem_activity.js` was stale relative to `src/ui/study_problem_activity.ts`.
+
+A bounded `typescript-focused` request on exact source `9c976595b917f4f1b79a7365c18c7b3b42d8eddb` used `writeSet: ["src/ui/study_problem_activity.js"]` and returned exactly that one changed path. The compiler patch added the missing empty-array fallbacks for `solverRelations` and `equations`, matching the TypeScript source. Artifact [17897223004](https://github.com/Afthen/bsme-reviewer/actions/runs/51910387591) passed independent checkpoint and SHA-256 manifest verification; the ZIP digest matched GitHub's published digest. The generated output was promoted in commit `338b0f8c6c05d0a8af44796fae28d28dcafa265e`.
+
+This is the first concrete stale output found by the repository-wide check. Earlier workspace runs could not report it because the trusted-main output allowlist omitted this path; the explicit request write set safely recovered the compiler output without widening the task's one-file budget. A fresh full-verification run on the latest staging head is still required.
