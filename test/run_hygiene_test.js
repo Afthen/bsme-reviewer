@@ -945,6 +945,6 @@ test("TypeScript output freshness is checked at build level, not by per-module t
   const workflow = readWorkflow(".github/workflows/tests.yml");
   const scripts = workflowRunScripts(workflow, "typescript");
   assert.ok(scripts.some(script => script.includes("npm run build:types")));
-  assert.ok(scripts.some(script => script.includes("git diff --exit-code -- src/")));
+  assert.ok(scripts.some(script => script.includes("git diff --exit-code -- src")));
   assert.ok(!scripts.some(script => script.includes("git status --porcelain -- src/")));
 });
