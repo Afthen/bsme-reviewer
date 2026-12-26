@@ -209,9 +209,9 @@ Use fast focused checks during iteration, then the authoritative exact-head chec
 - Do not claim background execution. Before yielding, leave the exact current state, evidence, remaining work, blockers, and next action in the canonical task issue.
 
 
-## Wallet-derived implementation cadence
+## BSME-owned implementation cadence
 
-The Wallet repository is the reference for how work is investigated, batched, verified, and completed. Apply the following cadence to BSME without importing Wallet-specific product assumptions:
+This is BSME Reviewer's repository-local standard for how engineering work is investigated, batched, verified, and completed. Apply it in service of BSME's product invariants and current task acceptance criteria:
 
 1. **Understand the complete affected path first.** Trace the user-visible or engineering outcome through its entry points, state/data flow, domain contracts, shared dependencies, generated outputs, tests, CI, and deployment implications. Inspect the full relevant interaction and neighboring failure modes before editing.
 2. **Diagnose causes, not isolated symptoms.** Group observed failures by violated invariant and root cause. Do not turn each assertion, display detail, generated file, or compiler diagnostic into a separate implementation milestone.
