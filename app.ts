@@ -316,12 +316,14 @@ const studyCommands = configureStudyCommandDispatcher({
   start: (payload: unknown) => startStudySession(payload),
   answer: payload => handleMcqAnswerCommand(payload),
   submit: payload => handleMcqSubmitCommand(payload),
-  complete: (payload: unknown) => {
-    const record = isRecord(payload) ? payload : {};
-    const status = isStudyActivityOutcomeStatus(record.status) ? record.status : "completed";
-    const details = isRecord(record.details) ? record.details : {};
-    const activityId = typeof record.activityId === "string" ? record.activityId : undefined;
-    return completeCurrentStudyActivity(status, details, activityId);
+  complete: (rawPayload: unknown) => {
+    const payload: { status: StudyActivityOutcomeStatus; details?: Record<string, unknown>; activityId?: string } =
+      isRecord(rawPayload) ? {
+        status: isStudyActivityOutcomeStatus(rawPayload.status) ? rawPayload.status : "completed",
+        details: isRecord(rawPayload.details) ? rawPayload.details : {},
+        ...(typeof rawPayload.activityId === "string" ? { activityId: rawPayload.activityId } : {})
+      } : { status: "completed" };
+    return completeCurrentStudyActivity(payload.status, payload.details || {}, payload.activityId);
   },
   skip: (payload: unknown) => skipCurrentStudyActivity(isRecord(payload) && typeof payload.activityId === "string" ? payload.activityId : ""),
   finish: () => endStudySessionEarly(),
