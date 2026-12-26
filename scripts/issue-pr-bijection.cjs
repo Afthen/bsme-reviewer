@@ -2,7 +2,6 @@
 
 const OWNER = "Afthen";
 const REPO = "bsme-reviewer";
-const EXTERNAL_PREREQUISITE_MARKER = "<!-- external-prerequisite: owner-action -->";
 const API = "https://api.github.com";
 
 function closingReferences(body) {
@@ -10,15 +9,10 @@ function closingReferences(body) {
   return matches.map(match => ({ keyword: match[1].toLowerCase(), issueNumber: Number(match[2]) }));
 }
 
-function isExternalPrerequisite(issue) {
-  return String(issue.body || "").includes(EXTERNAL_PREREQUISITE_MARKER);
-}
-
 function validateIssuePrBijection({ issues, pullRequests }) {
   const errors = [];
   const openIssueCandidates = (issues || []).filter(item => item.state === "open" && !item.pull_request);
-  const externalPrerequisiteIssues = openIssueCandidates.filter(isExternalPrerequisite);
-  const openIssues = openIssueCandidates.filter(issue => !isExternalPrerequisite(issue));
+  const openIssues = openIssueCandidates;
   const openPrs = (pullRequests || []).filter(item => item.state === "open");
   const issueByNumber = new Map(openIssues.map(item => [item.number, item]));
   const prByIssue = new Map();
@@ -66,8 +60,6 @@ function validateIssuePrBijection({ issues, pullRequests }) {
     ok: errors.length === 0,
     openIssueCount: openIssues.length,
     openPullRequestCount: openPrs.length,
-    externalPrerequisiteIssueCount: externalPrerequisiteIssues.length,
-    externalPrerequisiteIssueNumbers: externalPrerequisiteIssues.map(issue => issue.number).sort((a, b) => a - b),
     errors
   };
 }

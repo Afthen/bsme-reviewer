@@ -60,24 +60,17 @@ test("issue-PR ownership does not rerun for code-only PR synchronize events", ()
 });
 
 
-test("exempts explicitly marked owner-managed external prerequisites from implementation PR bijection", () => {
+test("does not exempt owner-managed external prerequisites from the absolute issue-PR bijection", () => {
   const report = validateIssuePrBijection({
     issues: [
       { number: 10, state: "open" },
       { number: 11, state: "open", body: "Owner-managed secret configuration. <!-- external-prerequisite: owner-action -->" }
     ],
-    pullRequests: [{ number: 20, state: "open", body: "Implements the code path. Closes #10" }]
+    pullRequests: [{ number: 20, state: "open", body: "Implements the outcome. Closes #10" }]
   });
-  assert.equal(report.ok, true);
-  assert.equal(report.openIssueCount, 1);
+  assert.equal(report.ok, false);
+  assert.equal(report.openIssueCount, 2);
   assert.equal(report.openPullRequestCount, 1);
-  assert.equal(report.externalPrerequisiteIssueCount, 1);
-  assert.deepEqual(report.externalPrerequisiteIssueNumbers, [11]);
-
-  const invalid = validateIssuePrBijection({
-    issues: [{ number: 11, state: "open", body: "<!-- external-prerequisite: owner-action -->" }],
-    pullRequests: [{ number: 21, state: "open", body: "Closes #11" }]
-  });
-  assert.equal(invalid.ok, false);
-  assert.ok(invalid.errors.some(error => error.includes("is not an open issue")));
+  assert.ok(report.errors.some(error => error.includes("open issue #11 has no unique owning PR")));
+  assert.ok(report.errors.some(error => error.includes("2 issues, 1 PRs")));
 });
