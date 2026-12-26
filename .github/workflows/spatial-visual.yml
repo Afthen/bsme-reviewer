@@ -1,26 +1,56 @@
 name: Spatial Diagram Visual Verification
+
 on:
   push:
-    branches: [main]
+    branches: [main, feat/875-unified-question-architecture] # exact-head acceptance for canonical architecture PR
     paths:
-      - "src/core/spatial_model.js"
-      - "src/core/spatial_composition.js"
-      - "src/core/spatial_component_factory.js"
-      - "src/core/spatial_component_view.js"
-      - "src/core/spatial_physical_view.js"
-      - "src/core/spatial_state_plot_view.js"
-      - "src/core/spatial_schematic_view.js"
-      - "src/core/spatial_geometry.js"
-      - "src/core/spatial_layout.js"
-      - "src/ui/spatial_scene_view.js"
-      - "src/ui/spatial_svg_renderer.js"
+      - "src/**/spatial_*"
+      - "src/spatial_extensions/**"
+      - "src/core/problem_gen.js"
+      - "src/core/problem_gen.ts"
+      - "src/ui/problem_view.js"
+      - "src/ui/problem_view.ts"
       - "src/topics/**/spatial_composition.js"
+      - "src/topics/**/spatial_composition.ts"
       - "src/topics/**/diagram.js"
+      - "src/topics/**/diagram.ts"
       - "src/topics/**/index.js"
+      - "src/topics/**/index.ts"
       - "src/topics/machine_design/spur_gears/**"
       - "src/topics/machine_design/shafting/rigidity_deflection/**"
+      - "package.json"
+      - "package-lock.json"
+      - ".nvmrc"
+      - "tsconfig*.json"
+      - "index.html"
+      - "styles/problem.css"
+      - "test/spatial_visual.html"
+      - "test/spatial_*_test.js"
+      - "test/spatial_renderer_visual.html"
+      - "scripts/verify_spatial_visual.js"
+      - ".github/workflows/spatial-visual.yml"
+  pull_request:
+    branches: ["**"]
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - "src/**/spatial_*"
+      - "src/spatial_extensions/**"
       - "src/core/problem_gen.js"
+      - "src/core/problem_gen.ts"
       - "src/ui/problem_view.js"
+      - "src/ui/problem_view.ts"
+      - "src/topics/**/spatial_composition.js"
+      - "src/topics/**/spatial_composition.ts"
+      - "src/topics/**/diagram.js"
+      - "src/topics/**/diagram.ts"
+      - "src/topics/**/index.js"
+      - "src/topics/**/index.ts"
+      - "src/topics/machine_design/spur_gears/**"
+      - "src/topics/machine_design/shafting/rigidity_deflection/**"
+      - "package.json"
+      - "package-lock.json"
+      - ".nvmrc"
+      - "tsconfig*.json"
       - "index.html"
       - "styles/problem.css"
       - "test/spatial_visual.html"
@@ -29,21 +59,62 @@ on:
       - "scripts/verify_spatial_visual.js"
       - ".github/workflows/spatial-visual.yml"
   workflow_dispatch:
+
+concurrency:
+  group: spatial-visual-${{ github.workflow }}-${{ github.head_ref || github.ref_name }}-${{ github.event_name }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
+
 jobs:
   rendered-visuals:
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Checkout exact verification head
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Verify checked-out SHA
+        env:
+          EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - name: Install pinned Chromium browser
-        run: node node_modules/playwright-core/cli.js install --with-deps chromium
+      - name: Restore shared pinned Playwright Chromium cache
+        id: playwright-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-ubuntu-24.04-playwright-core-${{ hashFiles('package-lock.json') }}-chromium
+      - name: Install pinned Chromium browser on cache miss
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: node node_modules/playwright-core/cli.js install chromium
+      - name: Verify Chromium dependencies and launch
+        shell: bash
+        run: |
+          chromium_path="$(node -e "const { chromium } = require('playwright-core'); process.stdout.write(chromium.executablePath());")"
+          ldd "$chromium_path" | tee "$RUNNER_TEMP/spatial-chromium-ldd.txt"
+          if grep -q "not found" "$RUNNER_TEMP/spatial-chromium-ldd.txt"; then
+            node node_modules/playwright-core/cli.js install-deps chromium
+            ldd "$chromium_path" | tee "$RUNNER_TEMP/spatial-chromium-ldd.txt"
+          fi
+          if grep -q "not found" "$RUNNER_TEMP/spatial-chromium-ldd.txt"; then
+            echo "::error::Chromium still has unresolved shared-library dependencies."
+            exit 1
+          fi
+          node --input-type=module -e 'import { chromium } from "playwright-core"; const browser = await chromium.launch({ headless: true }); await browser.close();'
+      - name: Save shared pinned Playwright Chromium cache
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ steps.playwright-cache.outputs.cache-primary-key }}
       - name: Render and verify desktop/mobile diagrams
         run: node scripts/verify_spatial_visual.js
       - name: Upload rendered screenshots and vector atlas evidence

@@ -17,7 +17,6 @@ import { parseZipArchive } from "../src/mcq/zip_reader.js";
 import { listCustomManifests, loadCustomSet, deleteCustomSet } from "../src/mcq/custom_store.js";
 import { MATH_DELIMITERS, typesetMath } from "../src/ui/math_typesetting.js";
 import { createControlEngineeringDiagramView } from "../src/mcq/control_engineering/spatial_diagram.js";
-
 function buildTestZip(entries) {
   const localParts = [];
   const cdParts = [];
@@ -473,7 +472,7 @@ export async function runMcqTests() {
     setTitle: "Projection test",
     baseUrl: null,
     item: {
-      id: "q-1",
+      id: 1,
       q: "Which option is correct?",
       options: ["Correct", "Distractor 1", "Distractor 2", "Distractor 3", "Distractor 4", "Distractor 5"],
       answer: "A"
@@ -482,7 +481,7 @@ export async function runMcqTests() {
   const [builtProjectionItem] = buildSessionItems([projectionSource]);
   const savedProjection = {
     setId: projectionSource.setId,
-    questionId: projectionSource.item.id,
+    questionId: String(projectionSource.item.id),
     displayedOptionIndices: builtProjectionItem.displayedOptionIndices,
     sourceFingerprint: builtProjectionItem.sourceFingerprint
   };

@@ -68,6 +68,43 @@ if(!saveProblemSession(windTopic.id,windProblem,windSessionStorage)||typeof wind
   throw new Error("Could not serialize the deterministic Wind Powerplant visual problem session.");
 }
 const windProblemSession=windSessionStorage.value;
+const appScenarios = [
+  {name:"shaft",topicId:"shafting_rigidity_deflection",viewKind:"projection-layout",viewId:"shaft-bearing-span-projection"},
+  {name:"spur-gears",topicId:"spur_gears",viewKind:"projection-layout",viewId:"spur-gear-pitch-projection"},
+  {name:"bevel-gears",topicId:"bevel_gears",viewKind:"projection-layout",viewId:"straight-bevel-gear-pitch-cones-projection"},
+  {name:"thick-cylinder",topicId:"pv_thick_walled_cylinders",viewKind:"projection-layout",viewId:"thick-cylinder-radial-section"},
+  {name:"boiler",topicId:"powerplant_design_boiler",viewKind:"projection-layout",viewId:"boiler-process-flow-projection"},
+  {name:"brayton",topicId:"powerplant_design_brayton_ideal",viewKind:"projection-layout",viewId:"brayton-gas-turbine-process-projection"},
+  {name:"actual-brayton",topicId:"powerplant_design_actual_brayton",viewKind:"projection-layout",viewId:"brayton-gas-turbine-process-projection"},
+  {name:"diesel-cycle",topicId:"powerplant_design_diesel_cycle",viewKind:"projection-layout",viewId:"diesel-cycle-tv-diagram-projection"},
+  {name:"open-feedwater",topicId:"powerplant_design_open_feedwater_heater",viewKind:"projection-layout",viewId:"open-feedwater-heater-flow"},
+  {name:"closed-feedwater",topicId:"powerplant_design_closed_feedwater_heater",viewKind:"projection-layout",viewId:"closed-feedwater-heater-flow-projection"},
+  {name:"plant-energy",topicId:"powerplant_design_energy_balance",viewKind:"projection-layout",viewId:"powerplant-energy-balance-boundary-projection"},
+  {name:"combustion",topicId:"powerplant_design_combustion",viewKind:"projection-layout",viewId:"combustion-process-flow-projection"},
+  {name:"wind",topicId:"powerplant_design_wind_powerplant",viewKind:"projection-layout",viewId:"wind-turbine-energy-conversion-projection"},
+  {name:"chimney",topicId:"powerplant_design_chimney",viewKind:"projection-layout",viewId:"chimney-natural-draft-flow-projection"}
+];
+const appProblemSessions = new Map([["wind", windProblemSession]]);
+for (const scenario of appScenarios) {
+  if (scenario.name === "wind") continue;
+  const sourceTopic = await loadTopic(scenario.topicId);
+  const topic = typeof sourceTopic.instantiate === "function"
+    ? { ...sourceTopic, ...sourceTopic.instantiate(12, DEFAULT_QUADRATURE_METHOD) }
+    : sourceTopic;
+  const problem = withSeededRandom(
+    seedFor(`${scenario.name}:desktop`),
+    () => generateProblem(topic, Math.random, { mode: "SI", generationProfile: { disableFading: true } })
+  );
+  if (problem?.spatialView?.kind !== scenario.viewKind ||
+      problem.spatialView.projection?.id !== scenario.viewId) {
+    throw new Error(`${scenario.name}: deterministic generator did not produce expected spatial view ${scenario.viewId}; got ${problem?.spatialView?.projection?.id ?? "none"}.`);
+  }
+  const sessionStorage = { value: null, setItem(_key, value) { this.value = value; } };
+  if (!saveProblemSession(topic.id, problem, sessionStorage) || typeof sessionStorage.value !== "string") {
+    throw new Error(`${scenario.name}: could not serialize deterministic spatial problem session.`);
+  }
+  appProblemSessions.set(scenario.name, sessionStorage.value);
+}
 const server=spawn("python3",["-m","http.server",String(port)],{stdio:"ignore"});
 let browser;
 try{
@@ -232,24 +269,9 @@ try{
 
   // Verify the actual application path as well as the isolated renderer fixture.
   for(const viewport of [{name:"desktop",width:1440,height:1000,dpr:1},{name:"mobile",width:390,height:844,dpr:2},{name:"narrow-mobile",width:320,height:720,dpr:2}]){
-    for(const scenario of [
-      {name:"shaft",topicId:"shafting_rigidity_deflection",viewKind:"projection-layout",viewId:"shaft-bearing-span-projection"},
-      {name:"spur-gears",topicId:"spur_gears",viewKind:"projection-layout",viewId:"spur-gear-pitch-projection"},
-      {name:"bevel-gears",topicId:"bevel_gears",viewKind:"projection-layout",viewId:"straight-bevel-gear-pitch-cones-projection"},
-      {name:"thick-cylinder",topicId:"pv_thick_walled_cylinders",viewKind:"projection-layout",viewId:"thick-cylinder-radial-section"},
-      {name:"boiler",topicId:"powerplant_design_boiler",viewKind:"projection-layout",viewId:"boiler-process-flow-projection"},
-      {name:"brayton",topicId:"powerplant_design_brayton_ideal",viewKind:"projection-layout",viewId:"brayton-gas-turbine-process-projection"},
-      {name:"actual-brayton",topicId:"powerplant_design_actual_brayton",viewKind:"projection-layout",viewId:"brayton-gas-turbine-process-projection"},
-      {name:"diesel-cycle",topicId:"powerplant_design_diesel_cycle",viewKind:"projection-layout",viewId:"diesel-cycle-tv-diagram-projection"},
-      {name:"open-feedwater",topicId:"powerplant_design_open_feedwater_heater",viewKind:"projection-layout",viewId:"open-feedwater-heater-flow"},
-      {name:"closed-feedwater",topicId:"powerplant_design_closed_feedwater_heater",viewKind:"projection-layout",viewId:"closed-feedwater-heater-flow-projection"},
-      {name:"plant-energy",topicId:"powerplant_design_energy_balance",viewKind:"projection-layout",viewId:"powerplant-energy-balance-boundary-projection"},
-      {name:"combustion",topicId:"powerplant_design_combustion",viewKind:"projection-layout",viewId:"combustion-process-flow-projection"},
-      {name:"wind",topicId:"powerplant_design_wind_powerplant",viewKind:"projection-layout",viewId:"wind-turbine-energy-conversion-projection"},
-      {name:"chimney",topicId:"powerplant_design_chimney",viewKind:"projection-layout",viewId:"chimney-natural-draft-flow-projection"}
-    ]){
+    for(const scenario of appScenarios){
       const context=await browser.newContext({viewport:{width:viewport.width,height:viewport.height},deviceScaleFactor:viewport.dpr});
-      await context.addInitScript(({topicId,windSession,problemSessionKey,seed})=>{
+      await context.addInitScript(({topicId,problemSession,problemSessionKey,seed})=>{
         let state=seed>>>0;
         Math.random=()=>{
           state=(Math.imul(state,1664525)+1013904223)>>>0;
@@ -257,12 +279,10 @@ try{
         };
         localStorage.setItem("bsme.selectedTopicIds",JSON.stringify([topicId]));
         localStorage.setItem("bsme.studyActivityTypes.v1",JSON.stringify(["problem"]));
-        if(topicId==="powerplant_design_wind_powerplant"&&windSession) {
-          localStorage.setItem(problemSessionKey,windSession);
-        }
+        localStorage.setItem(problemSessionKey,problemSession);
       },{
         topicId:scenario.topicId,
-        windSession:scenario.name==="wind"?windProblemSession:null,
+        problemSession:appProblemSessions.get(scenario.name),
         problemSessionKey:PROBLEM_SESSION_STORAGE_KEY,
         seed:seedFor(`${scenario.name}:${viewport.name}`)
       });
@@ -308,7 +328,31 @@ try{
         throw new Error(`${scenario.name}/${viewport.name}: problem view did not activate; pageErrors=${JSON.stringify(errors)}; consoleErrors=${JSON.stringify(consoleErrors)}; state=${JSON.stringify(state)}; cause=${error.message}`);
       }
       const diagram=page.locator("#view-problem.active #p-spatial-diagram .spatial-figure, #view-problem.active #p-spatial-diagram .spatial-svg-figure").first();
-      await diagram.waitFor({state:"attached",timeout:60000});
+      try {
+        await diagram.waitFor({state:"attached",timeout:60000});
+      } catch (error) {
+        const state=await page.evaluate((problemSessionKey)=>({
+          activeViewIds:[...document.querySelectorAll(".view.active")].map(view=>view.id),
+          problemViewClass:document.getElementById("view-problem")?.className??null,
+          studyViewClass:document.getElementById("view-study")?.className??null,
+          selectedTopics:localStorage.getItem("bsme.selectedTopicIds"),
+          sessionKeys:Object.keys(localStorage).filter(key=>/problem|study/i.test(key)),
+          sessions:Object.keys(localStorage).filter(key=>/problem|study/i.test(key)).map(key=>{
+            const raw=localStorage.getItem(key);
+            let parsed=null;
+            try{parsed=JSON.parse(raw);}catch{}
+            const problem=parsed?.problem??parsed?.currentProblem??null;
+            return {key,topicId:parsed?.topicId??problem?.topicId??null,spatialKind:problem?.spatialView?.kind??null,projectionId:problem?.spatialView?.projection?.id??null,rawLength:raw?.length??0};
+          }),
+          expectedProblemSessionKey:problemSessionKey,
+          title:document.querySelector("#p-title")?.textContent??null,
+          statement:document.querySelector("#p-statement")?.textContent?.slice(0,1200)??null,
+          problemSlot:document.getElementById("p-spatial-diagram")?.innerHTML?.slice(0,1000)??null,
+          bodyTail:document.body.innerText.slice(-1800)
+        }),PROBLEM_SESSION_STORAGE_KEY);
+        await page.screenshot({path:`artifacts/app-${scenario.name}-${viewport.name}-diagram-timeout.png`,fullPage:true});
+        throw new Error(`${scenario.name}/${viewport.name}: expected spatial figure did not attach; pageErrors=${JSON.stringify(errors)}; consoleErrors=${JSON.stringify(consoleErrors)}; state=${JSON.stringify(state)}; cause=${error.message}`);
+      }
       await diagram.scrollIntoViewIfNeeded();
       const visible=await diagram.isVisible();
       if(!visible) {

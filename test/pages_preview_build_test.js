@@ -207,21 +207,34 @@ test("preview fails closed when the browser refuses the storage override", () =>
   assert.equal(lockedStorage.getItem("mastery"), "production-progress");
 });
 
-test("Pages deployment is gated by exact successful main CI and strict TypeScript output", async () => {
+test("Pages deployment is gated by exact-head release prerequisites and strict TypeScript output", async () => {
   const workflow = await fs.readFile(new URL("../.github/workflows/deploy.yml", import.meta.url), "utf8");
   assert.match(workflow, /workflow_run:/);
   assert.match(workflow, /branches:\s*\n\s*- main/);
   assert.doesNotMatch(workflow, /^\s*push:/m);
-  assert.match(workflow, /workflows:\s*\n\s*- BSME Reviewer Tests/);
+  for (const name of [
+    "BSME Reviewer Tests",
+    "UI Quality",
+    "Browser Performance Baseline",
+    "Spatial Diagram Visual Verification",
+    "Statement Corpus Review"
+  ]) {
+    assert.ok(workflow.includes("- " + name), "deployment trigger omits " + name);
+  }
   assert.match(workflow, /head_branch == 'main'/);
-  assert.match(workflow, /workflow_run\.conclusion == 'success'/);
+  assert.match(workflow, /needs\.validation_gate\.result == 'success'/);
+  assert.doesNotMatch(workflow, /github\.event\.workflow_run\.conclusion == 'success'/);
   assert.match(workflow, /workflow_dispatch:/);
   assert.match(workflow, /github\.actor == github\.repository_owner/);
   assert.match(workflow, /WORKFLOW_SHA:/);
   assert.match(workflow, /MANUAL_SHA:/);
   assert.match(workflow, /actions: read/);
-  assert.match(workflow, /Require successful exact-head CI for manual recovery/);
-  assert.match(workflow, /actions\/workflows\/429662238\/runs/);
+  assert.match(workflow, /Validate exact-head release prerequisites/);
+  assert.match(workflow, /createCiVerificationPlan/);
+  assert.match(workflow, /gh run list --branch main --commit/);
+  assert.match(workflow, /select\(\.name == "full"\)/);
+  assert.doesNotMatch(workflow, /actions\/workflows\/429662238\/runs/);
+  assert.doesNotMatch(workflow, /Require successful exact-head CI for manual recovery/);
   assert.match(workflow, /git ls-remote/);
   assert.match(workflow, /npm run verify:types --prefix main-source/);
   assert.match(workflow, /npm run gen:registry --prefix main-source -- --check/);
@@ -241,7 +254,5 @@ test("deployment and browser performance verify generated registries without mut
   assert.match(deploy, /npm run gen:registry --prefix main-source -- --check/);
   assert.match(deploy, /npm run gen:registry --prefix dev-source -- --check/);
   assert.match(browser, /npm run gen:registry -- --check/);
-  assert.match(browser, /src\/cas\/\*\*/);
-  assert.match(browser, /src\/topics\/index\.js/);
-  assert.match(browser, /src\/mcq\/\*\*/);
+  assert.match(browser, /"src\/\*\*"/);
 });

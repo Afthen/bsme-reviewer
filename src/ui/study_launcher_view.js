@@ -1,5 +1,7 @@
 import { createOcticon } from "./octicons.js";
 import { renderMcqLauncherTimerControl } from "./mcq_setup_view.js";
+import { getCurrentStudyActivity } from "../core/study_session.js";
+import { formatStudySessionTime } from "../core/study_session_format.js";
 function element(tag, className, text) {
     const node = document.createElement(tag);
     if (className)
@@ -233,4 +235,101 @@ export function renderStudyLauncherView(root, { topicCount = 0, mcqBankCount = 0
         selectedActivityTypes: [...selectedActivityTypes],
         sessionSettings: { ...sessionSettings }
     };
+}
+/** Renders the active finite-session progress, timer, and lifecycle controls. */
+export function renderStudySessionBar(root, state, actions) {
+    if (!root)
+        return;
+    if (!state) {
+        root.hidden = true;
+        root.replaceChildren();
+        return;
+    }
+    root.hidden = false;
+    root.replaceChildren();
+    const current = getCurrentStudyActivity(state);
+    const activityLabels = {
+        problem: "Problem solving",
+        mcq: "Question review",
+        "equation-selection": "Equation identification",
+        "unit-conversion": "Unit conversion"
+    };
+    const left = element("div", "study-session-progress");
+    left.textContent = current
+        ? `Question ${state.cursor + 1} / ${state.queue.length} · ${activityLabels[current.type]}`
+        : `Presented ${state.outcomes.length + (state.presentedActivityId ? 1 : 0)} of ${state.queue.length} questions`;
+    root.appendChild(left);
+    if (state.testDeadlineAt !== null) {
+        const timer = element("span", "study-session-timer");
+        timer.setAttribute("aria-live", "polite");
+        timer.textContent = "Time remaining: " + formatStudySessionTime(Math.max(0, Math.ceil((state.testDeadlineAt - Date.now()) / 1000)));
+        root.appendChild(timer);
+    }
+    if (!current)
+        return;
+    const skip = element("button", "btn", "Skip");
+    skip.type = "button";
+    skip.disabled = state.presentedActivityId !== current.activityId;
+    skip.addEventListener("click", () => actions.onSkip(current.activityId));
+    const end = element("button", "btn", "End session");
+    end.type = "button";
+    end.addEventListener("click", actions.onEnd);
+    root.append(skip, end);
+}
+/** Renders the deterministic outcome summary for one completed Study/Test session. */
+export function renderStudySummaryView(root, state, actions) {
+    if (!root || !state)
+        return;
+    root.replaceChildren();
+    root.classList.remove("study-launcher", "equation-selection-activity", "unit-conversion-activity");
+    root.classList.add("study-summary");
+    const completed = state.outcomes.filter(outcome => outcome.status === "completed").length;
+    const skipped = state.outcomes.filter(outcome => outcome.status === "skipped").length;
+    const abandoned = state.outcomes.filter(outcome => outcome.status === "abandoned").length;
+    const heading = element("h1", "", state.plan.launchMode === "test" ? "Test session complete" : "Study session complete");
+    const presented = state.outcomes.length + (state.presentedActivityId ? 1 : 0);
+    const outcomeSummary = `${completed} completed · ${skipped} skipped · ${abandoned} abandoned`;
+    const summary = element("p");
+    summary.textContent = state.endReason === "test-timeout"
+        ? `Time expired · ${outcomeSummary} · ${presented} of ${state.queue.length} questions presented. Unanswered work was not graded as incorrect.`
+        : `${outcomeSummary} · ${presented} of ${state.queue.length} presented`;
+    root.append(heading, summary);
+    const breakdown = element("ul", "study-summary-breakdown");
+    const activityLabels = {
+        problem: "Problem solving",
+        mcq: "MCQ review",
+        "equation-selection": "Equation identification",
+        "unit-conversion": "Unit conversion"
+    };
+    const activityOrder = [
+        "problem",
+        "equation-selection",
+        "unit-conversion",
+        "mcq"
+    ];
+    for (const type of activityOrder) {
+        const total = state.outcomes.filter(outcome => outcome.type === type).length;
+        if (total === 0)
+            continue;
+        breakdown.appendChild(element("li", "", `${activityLabels[type]}: ${total}`));
+    }
+    const unitOutcomes = state.outcomes.filter(outcome => outcome.type === "unit-conversion");
+    if (unitOutcomes.length > 0) {
+        const completedConversions = unitOutcomes.filter(outcome => outcome.status === "completed").length;
+        const conversionAttempts = unitOutcomes.reduce((sum, outcome) => sum + (Number(outcome.attempts) || 0), 0);
+        breakdown.appendChild(element("li", "", `Unit conversions completed: ${completedConversions} / ${unitOutcomes.length} · ${conversionAttempts} answer attempts`));
+    }
+    const mcqOutcomes = state.outcomes.filter((outcome) => outcome.type === "mcq" &&
+        typeof outcome.correct === "number" && Number.isFinite(outcome.correct) &&
+        typeof outcome.total === "number" && Number.isFinite(outcome.total));
+    if (mcqOutcomes.length > 0) {
+        const correct = mcqOutcomes.reduce((sum, outcome) => sum + outcome.correct, 0);
+        const total = mcqOutcomes.reduce((sum, outcome) => sum + outcome.total, 0);
+        breakdown.appendChild(element("li", "", `MCQ answers correct: ${correct} / ${total} (${total ? Math.round(correct / total * 100) : 0}%)`));
+    }
+    root.appendChild(breakdown);
+    const back = element("button", "btn-generate-next", "Back to study activities");
+    back.type = "button";
+    back.addEventListener("click", actions.onBackToActivities);
+    root.appendChild(back);
 }

@@ -1,5 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { createSpatialCompositionFromComponents } from "../src/core/spatial_component_factory.js";
+import { createPhysicalSpatialView } from "../src/core/spatial_physical_view.js";
+import { createDeclaredSchematicSpatialView } from "../src/core/spatial_schematic_view.js";
+import { createStatePlotSpatialView } from "../src/core/spatial_state_plot_view.js";
+import { isValidSpatialVisualClass } from "../src/core/spatial_visual_class.js";
 import {
   SpatialLayoutError,
   createDeclaredSchematicStrategy,
@@ -329,4 +334,60 @@ test("declared schematic strategy rejects missing routes instead of silently lay
   };
   expectCode(() => resolveSpatialLayout(projection, { strategies: [createDeclaredSchematicStrategy()] }),
     "missing-schematic-route");
+});
+
+
+test("physical, schematic and state-plot view adapters select their declared preservation strategies", () => {
+  const composition = representation => createSpatialCompositionFromComponents({
+    id: "spatial-adapter-test",
+    domainId: "test.spatial-adapter",
+    representation,
+    frame: { dimension: 2, coordinateSystem: "cartesian", unit: "mm", handedness: "right" },
+    components: [{
+      id: "body",
+      kind: "test-body",
+      geometry: { kind: "rectangle", x: 0, y: 0, width: 20, height: 10 }
+    }]
+  });
+  const common = { id: "adapter-test", title: "Adapter test", description: "A deterministic spatial adapter test." };
+  const physical = createPhysicalSpatialView({
+    ...common, composition: composition("physical-geometry")
+  });
+  const schematic = createDeclaredSchematicSpatialView({
+    ...common, composition: composition("schematic-topology")
+  });
+  const statePlot = createStatePlotSpatialView({
+    ...common, composition: composition("state-plot")
+  });
+  assert.equal(physical.projection.validation.validatorId, "spatial.physical.recursive-composition");
+  assert.equal(physical.layout.strategy.id, "spatial.physical.preserve-geometry");
+  assert.equal(schematic.projection.frame.yDirection, "down");
+  assert.equal(schematic.layout.strategy.id, "spatial.schematic.preserve-declared-geometry");
+  assert.equal(statePlot.layout.strategy.id, "spatial.state-plot.preserve-declared-geometry");
+});
+
+test("spatial visual class validation accepts safe tokens and rejects malformed classes", () => {
+  assert.equal(isValidSpatialVisualClass("node"), true);
+  assert.equal(isValidSpatialVisualClass("node node-selected"), true);
+  assert.equal(isValidSpatialVisualClass("node\tstate-2"), true);
+  assert.equal(isValidSpatialVisualClass("Node"), false);
+  assert.equal(isValidSpatialVisualClass("node selected!"), false);
+  assert.equal(isValidSpatialVisualClass(" node"), false);
+  assert.equal(isValidSpatialVisualClass("node "), false);
+  assert.equal(isValidSpatialVisualClass(""), false);
+  assert.equal(isValidSpatialVisualClass(null), false);
+});
+
+test("spatial component factory rejects invalid visual class tokens", () => {
+  assert.throws(() => createSpatialCompositionFromComponents({
+    id: "invalid-visual-class",
+    domainId: "test.visual-class",
+    frame: { dimension: 2, coordinateSystem: "cartesian", unit: "mm" },
+    components: [{
+      id: "body",
+      kind: "test-body",
+      geometry: { kind: "rectangle", x: 0, y: 0, width: 10, height: 10 },
+      visualClass: "Invalid!"
+    }]
+  }), /visualClass must be one safe CSS class token/);
 });

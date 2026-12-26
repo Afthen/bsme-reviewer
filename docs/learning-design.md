@@ -3,7 +3,7 @@
 **Status:** Normative product specification; implementation and empirical claims remain subject to the evidence rules below.  
 **Scope:** Learning outcomes, retrieval, diagnosis, scaffolding, interleaving, conceptual understanding, cross-domain knowledge, notation literacy, learner analytics, validation, and learning-critical usability.
 
-This document is the canonical home for stable pedagogical product requirements. It consolidates issue [#315](https://github.com/Afthen/bsme-reviewer/issues/315), including workstreams P0–P7, X, Y, Z, cross-cutting governance, and the source-level notation/accessibility audit. The original issue remains the intake, roadmap, decision history, and provenance index; it is not a competing specification.
+This document is the canonical home for stable pedagogical product requirements. It consolidates the requirements and source workstreams recorded in issue [#315](https://github.com/Afthen/bsme-reviewer/issues/315), including P0–P7, X, Y, Z, cross-cutting governance, and the source-level notation/accessibility audit. Issue #315 is retained as historical intake and provenance; current execution scope, dependencies, decisions, blockers, and acceptance evidence belong in the relevant live GitHub issues and PRs.
 
 ## 1. Authority and document boundaries
 
@@ -16,11 +16,11 @@ The repository has deliberately separate authority layers. A document may link t
 | Product overview | [README.md](../README.md) | Product identity, architecture orientation, product-wide invariants, links | Detailed learning-design requirements |
 | Pedagogical product contract | This document | What learning outcomes the product should support, evidence semantics, learning interaction requirements, notation literacy, and validation principles | Current implementation details owned by subsystem specs; live task status |
 | Subsystem implementation contracts | Owning files under `docs/`, especially [Mastery](mastery.md) and [Architecture](architecture.md) | Current data models, subsystem boundaries, persistence, algorithm and interface contracts | The full pedagogical rationale or live roadmap |
-| Live execution and decisions | GitHub issues and PRs; [#145 operations hub](https://github.com/Afthen/bsme-reviewer/issues/145) | Candidate plans, child plans, task status, decisions, blockers, evidence, review and delivery | Stable product specification |
+| Live execution and decisions | The relevant GitHub issues and PRs | Bounded task scope, dependencies, decisions, blockers, current status, acceptance evidence, review and delivery | Stable product specification |
 
 **LD-GOV-001 — One authority per fact.** Requirements in this document are normative unless explicitly labeled as a hypothesis or recommendation. Existing implementation contracts remain authoritative for the exact behavior they already define. If this document and a subsystem contract appear to conflict, do not resolve the conflict by silently copying one rule into the other: record the discrepancy in the owning task, determine whether the product requirement or implementation contract is stale, and update the correct authority.
 
-**LD-GOV-002 — Keep plans out of product specifications.** This document describes durable product requirements. It must not become a live implementation roadmap, PR checklist, issue hierarchy, or status dashboard. Each independently mergeable change has its own `[MASTER PLAN]` issue and recursively linked task issues under CORE_RULES M-05.
+**LD-GOV-002 — Keep plans out of product specifications.** This document describes durable product requirements. It must not become a live implementation roadmap, PR checklist, issue hierarchy, or status dashboard. GitHub issues are the sole planning authority under CORE_RULES M-05. Create or reuse one issue for each bounded outcome when durable coordination, dependencies, ownership, or evidence warrant it; link dependencies explicitly and create structural parent/child relationships only when they materially improve ownership or execution. There is no required `[MASTER PLAN]` root, special title, label, or recursively nested issue hierarchy.
 
 **LD-GOV-003 — Separate agent, product, and execution rules.** Universal agent conduct belongs in CORE_RULES; repository agent workflow belongs in AGENTS; product behavior belongs in README and the owning `docs/` contract; task-specific plans and evidence belong in GitHub issues/PRs. Do not move product requirements into agent instructions merely because agents implement them.
 
@@ -28,18 +28,34 @@ The repository has deliberately separate authority layers. A document may link t
 
 ## 2. Epistemic status and normative language
 
-Requirements are classified into four distinct levels:
+Classify each statement by what kind of authority it has; these categories must not be conflated:
 
-1. **Product invariants** — constraints that learning features must never violate.
-2. **Learning principles** — desired instructional properties and the rationale behind them.
-3. **Observable product contracts** — behavior that a learner or test can observe and verify.
-4. **Experimental hypotheses** — tunable policies or claims that require evidence; they are not permanent truths.
+1. **Hard product/domain invariants** — correctness and integrity constraints that learning features must never violate (engineering validity, honest evidence, assessment integrity, provenance, privacy/security).
+2. **Owner-approved product constraints** — deliberate product boundaries, currently including no AI/ML/LLM features and local-first learner data. These are binding product decisions, not universal claims about pedagogy.
+3. **Architectural and implementation decisions** — current technical choices and contracts. They govern compatibility while current, but may be deliberately replaced when a better complete design preserves the invariants and product constraints.
+4. **Learning principles and observable product contracts** — evidence-informed instructional directions and behavior a learner or test can observe. Principles guide design; contracts specify what the product currently promises. Neither by itself proves efficacy.
+5. **Experimental hypotheses** — tunable policies and claims (for example intervals, selection weights, fading thresholds, sequencing, and difficulty rules) that require evaluation; they are not permanent truths.
 
-The words **MUST**, **MUST NOT**, **SHOULD**, and **MAY** express normative force. A MUST requirement is a release/acceptance constraint. A SHOULD requirement may be departed from only with a documented reason and evidence that the alternative preserves the intended outcome. Hypotheses must not be promoted to MUST-level product facts merely because an implementation uses them.
+The words **MUST**, **MUST NOT**, **SHOULD**, and **MAY** express normative force within the relevant authority class. A MUST attached to an invariant or current product contract is an acceptance constraint; it does not turn an empirical hypothesis into a scientific fact. A SHOULD may be departed from with a documented rationale. Hypotheses must not be promoted to MUST-level product facts merely because an implementation uses them.
 
 **LD-GOV-005 — Distinguish requirement from evidence.** A product can implement a learning feature without proving that the feature improves learning. Feature completion, engagement, immediate accuracy, and visual polish are not efficacy evidence.
 
 **LD-GOV-006 — Label uncertainty.** Observations, inferences, hypotheses, and validated findings must remain distinguishable in stored evidence, analytics, documentation, and user-facing claims.
+
+## 2.1 Evidence-informed policy governance
+
+This specification defines product outcomes and integrity contracts; it does not make every current instructional policy immutable. Before designing or changing adaptation, agents and contributors MUST consult [Adaptive Learning Evidence and Decision Record](adaptive-learning-evidence.md), which records the current research synthesis, AI-free product boundary, deterministic personalization pattern, and explicit decisions about existing heuristics.
+
+The evidence hierarchy is:
+1. Engineering/domain correctness, truthful evidence, privacy/security, and assessment integrity are hard invariants.
+2. The no-AI/ML/LLM direction and local-first learner-data boundary are current owner-approved product constraints, not claims about universal pedagogy.
+3. Architecture and current algorithms are revisable implementation decisions.
+4. Retrieval, spacing, interleaving, scaffolding, feedback, and personalization are evidence-informed principles whose effects depend on context and implementation.
+5. Intervals, weights, thresholds, sequencing, difficulty rules, and fading schedules are hypotheses until evaluated.
+
+No implementation choice becomes a learning-science fact through repetition. In particular, round-robin activity selection is not automatically interleaving; a mastery score or next-answer prediction is not automatically demonstrated competence; and dynamic difficulty adjustment alone is not proof of effective personalization.
+
+A material policy proposal MUST name the target outcome, learner/context assumptions, evidence and limitations, baseline comparison, policy version, and evaluation plan. Prefer simple, deterministic, explainable policies; evaluate independent performance, delayed retention, method selection, and transfer separately. Update this specification when the durable product contract changes, and update the evidence record when research interpretation changes.
 
 ## 3. North-star outcomes and measurement contract (P0)
 
@@ -195,13 +211,13 @@ A learner can execute algebra while misunderstanding the physical system, assump
 
 **LD-CON-003 — Predict before calculating.** Use prediction-before-calculation when it tests a meaningful physical expectation and does not disclose the target result.
 
-**LD-CON-004 — Reliable evaluation.** Free-form rationale should be assessed only when a reliable evaluator or independent oracle exists. Otherwise use structured choices, constrained responses, or a separately verified rubric.
+**LD-CON-004 — Deterministic response contract.** Do not request or grade free-form written rationales, essays, or arbitrary prose. Assess reasoning through structured choices, constrained numerical fields, explicit assumptions/constraints, governing-equation selection, and individually verifiable intermediate decisions. Every response field must have a deterministic grading rule and, where numerical, an independent oracle and explicit tolerance.
 
 **LD-CON-005 — Attribution boundaries.** Conceptual evidence is attributed only to the concept actually tested. It does not automatically update formula mastery, unit mastery, or MCQ mastery.
 
 **LD-CON-006 — Independent rationale.** Correctness rationales must be source-backed or independently validated. Distractors should represent plausible misconceptions, not arbitrary wrong statements.
 
-**LD-CON-007 — Separate evidence.** Conceptual outcomes remain separate from numeric and MCQ outcomes unless a validated mapping explicitly supports a relationship. Transfer tasks should ask learners to explain or predict before calculating when appropriate.
+**LD-CON-007 — Separate evidence.** Conceptual outcomes remain separate from numeric and MCQ outcomes unless a validated mapping explicitly supports a relationship. Transfer tasks may ask learners to select or record a structured prediction before calculating; do not require free-form explanation.
 
 ## 9. Cross-domain engineering knowledge and emergent connections (X)
 
@@ -359,7 +375,7 @@ The following is a dependency recommendation, not a mandated number of PRs and n
 7. Analytics and empirical validation (P6/P7), reporting the separate outcomes and uncertainty.
 8. Cross-domain graph (X), notation/identity foundation (Y), and usability/accessibility (Z) may form independent candidates when dependencies and evidence permit. Y's semantic identity contract is a prerequisite for safe cross-domain alignment; Z remains cross-cutting acceptance.
 
-This order may change when a source audit finds an existing capability, a dependency, or a more urgent correctness issue. Create one M-05 Master Plan per independently mergeable candidate. Do not create a single mega-PR for the whole roadmap, and do not fold the independent spatial candidate #267 into this initiative.
+This order may change when a source audit finds an existing capability, a dependency, or a more urgent correctness issue. Use the live issue graph to coordinate bounded outcomes; do not create a mandatory master-plan root or artificial issue hierarchy. Keep independent outcomes in separate issue/PR pairs when they can be implemented and verified independently, and do not fold the independent spatial candidate #267 into this initiative.
 
 ## 16. Traceability to source workstreams
 

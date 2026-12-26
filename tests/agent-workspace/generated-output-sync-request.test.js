@@ -31,7 +31,7 @@ const tasks = {
 
 function body(request) {
   const fence = String.fromCharCode(96).repeat(3);
-  return "<!-- generated-output-sync:v1 -->\n\n" + fence + "json\n" + JSON.stringify(request, null, 2) + "\n" + fence + "\n";
+  return "<!-- authored-by:assistant | canonical-status -->\n<!-- generated-output-sync:v1 -->\n" + fence + "json\n" + JSON.stringify(request, null, 2) + "\n" + fence + "\n";
 }
 
 test("source-derived requests combine compiler outputs with the trusted profile allowlist", () => {
@@ -402,7 +402,7 @@ test("generated-output profiles isolate registry promotion and include registrie
   assert.deepEqual([...registry.outputPaths].sort(), expectedRegistries);
   assert.deepEqual(registry.commands.map(command => command.argv), [
     ["npm", "run", "gen:registry"],
-    ["npm", "run", "gen:registry", "--", "--check"]
+    ["npm", "run", "verify:registry"]
   ]);
 
   const typescript = tasks["typescript-focused"];

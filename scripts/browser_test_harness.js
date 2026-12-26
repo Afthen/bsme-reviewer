@@ -99,7 +99,7 @@ export async function withBrowserCase({
   if (typeof run !== "function") throw new TypeError("withBrowserCase requires a test callback.");
 
   const label = safeName(name);
-  const diagnostics = { name: label, viewport, pageErrors: [], consoleErrors: [], failedRequests: [], serverErrors: [] };
+  const diagnostics = { name: label, viewport, pageErrors: [], consoleErrors: [], failedRequests: [], httpErrors: [], serverErrors: [] };
   let server;
   let browser;
   let context;
@@ -113,6 +113,16 @@ export async function withBrowserCase({
     await mkdir(artifactsDirectory, { recursive: true });
     diagnostics.failure = { name: error?.name, message: error?.message, stack: error?.stack };
     if (page && !page.isClosed()) {
+      diagnostics.url = page.url();
+      try {
+        Object.assign(diagnostics, await page.evaluate(() => ({
+          documentReadyState: document.readyState,
+          appReadyMarks: performance.getEntriesByName("bsme:app-ready").length,
+          scriptSources: Array.from(document.scripts, script => script.src || "inline")
+        })));
+      } catch (diagnosticError) {
+        diagnostics.domSnapshotError = diagnosticError?.message || String(diagnosticError);
+      }
       try {
         await page.screenshot({
           path: path.join(artifactsDirectory, `${label}.png`),
@@ -132,6 +142,7 @@ export async function withBrowserCase({
       }
     }
     await writeFile(path.join(artifactsDirectory, `${label}.json`), JSON.stringify(diagnostics, null, 2));
+    console.error("[browser] " + label + " failure diagnostics:\n" + JSON.stringify(diagnostics, null, 2));
   };
 
   try {
@@ -177,10 +188,11 @@ export async function withBrowserCase({
       error: request.failure()?.errorText || "unknown"
     }));
     page.on("response", response => {
-      if (response.status() >= 500) diagnostics.serverErrors.push({
-        url: response.url(),
-        status: response.status()
-      });
+      if (response.status() >= 400) {
+        const failure = { url: response.url(), status: response.status() };
+        diagnostics.httpErrors.push(failure);
+        if (response.status() >= 500) diagnostics.serverErrors.push(failure);
+      }
     });
 
     await page.goto(server.url, { waitUntil: "load", timeout });

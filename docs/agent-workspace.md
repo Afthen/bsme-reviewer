@@ -13,20 +13,23 @@ The workflow is intentionally separate from the source branch:
 
 ## Dispatch
 
-### Issue dispatch
+### Owning-issue canonical-status dispatch
 
-Create an issue as the repository owner with a title beginning `[AGENT WORKSPACE]`. The body must begin with the provenance marker (when present), then the dispatch marker, followed immediately by one fenced JSON request:
+Update the existing canonical-status comment on the task's owning issue. Do not create a temporary `[AGENT WORKSPACE]` issue or a second receipt comment. The comment begins with the exact status marker, retains its current status and failure ledger, and places one request block after the existing text:
 
-<!-- authored-by:assistant -->
+````markdown
+<!-- authored-by:assistant | canonical-status -->
+
+Current task status and the cumulative failure ledger remain above.
+
 <!-- agent-workspace:dispatch:v1 -->
-
 ```json
 {
   "schemaVersion": 1,
-  "taskId": "full-verification",
+  "taskId": "repository-checks",
   "executionProfile": "github-hosted-ephemeral",
-  "commitSha": "optional exact 40- or 64-character source commit",
-  "writeSet": ["src", "test"],
+  "commitSha": "exact 40- or 64-character source commit",
+  "writeSet": [],
   "files": [],
   "execution": {
     "iteration": 1,
@@ -37,10 +40,14 @@ Create an issue as the repository owner with a title beginning `[AGENT WORKSPACE
   }
 }
 ```
+````
 
-For code changes, add bounded `files` operations and narrow `writeSet` entries to the smallest relevant paths. The request is rejected if any path is outside either the request's declared write set or the selected task profile's static write-path allowlist.
+The request block must immediately follow its marker and contain one fenced JSON object. The workflow accepts only a comment created or edited by the repository owner on an open, owner-authored task issue (not a PR conversation). The comment must begin with the exact canonical-status marker and contain exactly one dispatch marker. The request parser validates the full payload and registered task profile before checkout.
 
-An issue edit triggers a new run only when the request payload changes. Duplicate issue edits do not create duplicate runs.
+A comment edit starts a run only when its exact request JSON payload changes. Routine status edits that leave those request bytes unchanged do not rerun the workspace. Removing the request marker disables dispatch; changing the request payload triggers a fresh validation.
+
+Generated-output promotion uses the same canonical-status comment with one `<!-- generated-output-sync:v1 -->` marker followed immediately by one fenced JSON request. Its validator rejects comments without the canonical first-line marker, duplicate request markers, oversized comments, and request blocks not immediately following the marker. Both workflows listen for comment creation and edits; receipt/status-only edits with unchanged request payload do not execute the task again. Generated-output consumption uses an immutable claim tag and completion uses an immutable result tag under `generated-output-sync/v1/{claim,result}/<requestId>`. Each annotated tag records the request identity, expected and actual/output SHAs, source paths, workflow run, status, and failure stage. The canonical status comment remains the agent-maintained task ledger; the workflow does not mutate issue comments and therefore needs no `issues: write` permission.
+The workflow file must exist on the repository's default branch for GitHub's `issue_comment` event to trigger it. Therefore, a new or changed comment transport in a draft PR is not operational until that workflow change is integrated into the default branch.
 
 ### Workflow dispatch
 
@@ -56,18 +63,21 @@ Task definitions live in `scripts/agent-workspace/tasks.json`, not in the reques
 | `browser-e2e` | Canonical browser harness and learner journeys | Yes |
 | `full-verification` | Strict typing, full regression/audits, browser journeys, deterministic benchmarks | Yes |
 | `ui-quality` | Contrast, accessibility, and browser-interface checks | Yes |
-| `governance-checks` | Task-graph, branch-lifecycle, rate-budget, coalescing, and ready-queue contracts | No |
+| `typescript-focused` | Strict TypeScript build, deterministic emit, type contracts, focused migration write set | No |
+| `derivation-focused` | Focused derivation build and strict type/parity verification | No |
+| `registry-focused` | Canonical topic and MCQ registry generation and verification | No |
+| `governance-checks` | Read-only task-graph, branch-lifecycle, rate-budget, coalescing, and ready-queue checks | No |
 
-The task profile determines the fixed command list, timeouts, evidence paths, generated output paths, and allowed write paths. Requests cannot override these controls.
+The committed registry is `scripts/agent-workspace/tasks.json`. Manual workflow-dispatch choices and request schema task IDs must match its keys exactly. A profile present only in JSON but unavailable through a supported transport is not operationally exposed. Keep profiles aligned with this repository's npm scripts and BSME acceptance requirements; do not copy task profiles or output paths from unrelated projects. The task profile determines the fixed command list, timeouts, evidence paths, generated output paths, and allowed write paths. Requests cannot override these controls.
 
 ## Request and execution limits
 
 The versioned request contract is `schemas/agent-workspace/request.v1.schema.json`.
 
 - Only the repository owner can dispatch.
-- The trusted triggering main SHA and checkout SHA are recorded separately. Owner-authored issue requests may specify an optional exact `commitSha` to test a disposable feature-branch commit; it must be a full 40- or 64-character SHA. The controller SHA remains the triggering `main` commit.
+- The trusted triggering main SHA and checkout SHA are recorded separately. Owner-authored canonical-status comment requests may specify an exact `commitSha` to test a disposable feature-branch commit; it must be a full 40- or 64-character SHA. The controller SHA remains the triggering `main` commit.
 - Maximum 20 file operations.
-- Maximum 48 KiB per written file and 192 KiB combined file content; the issue-dispatch body itself is capped at 64 KiB by the transport.
+- Maximum 48 KiB per written file and 192 KiB combined file content; the canonical-status comment itself is capped at 64 KiB by the transport.
 - Only relative POSIX paths within approved repository areas are accepted.
 - Path traversal, symlinks, `.github`, `.env*`, secrets, `AGENTS.md`, `CORE_RULES.md`, and generated registry files are rejected.
 - Commands come only from the trusted task profile.
@@ -109,39 +119,25 @@ The Actions summary reports execution, artifact upload, and checkpoint verificat
 
 ## Level 0 fallback
 
-If Actions is unavailable, queued beyond a useful time, or rate-limited, switch to Level 0: read-only GitHub and Firecrawl inspection. Continue issue/PR/branch reconciliation, source analysis, test-gap discovery, CI diagnosis, architecture review, and patch design. Do not bypass the read-only fallback by claiming unperformed writes or tests. Resume Level 1 when it is available and materially advances the task.
+If Actions is unavailable, queued beyond a useful time, rate-limited, or blocked by a transport-specific approval, switch to Level 0 GitHub-native execution. **Level 0 is write-capable for ordinary repository work; it is not defined as read-only.** Use the connected GitHub REST and Git Data APIs to inspect state, create short-lived feature branches, create blobs/trees/commits, advance feature refs with expected-head checks, and update the owning issue/PR. Keep all changes on the authorized feature branch and use the ordinary PR path.
+
+Level 0 does not provide a local shell, package manager, browser, arbitrary remote command execution, secret management, or permission to bypass protected changes. Do not claim tests or generated outputs were executed when they were not. If one capability is unavailable (for example, a repository secret cannot be configured through the connector), record that precise prerequisite as pending and continue every independent executable task. Never bypass fork protections, environment approvals, or protected-change rules. Resume Level 1 when it is available and materially advances the next operation.
 
 ## Operational evidence
 
 The first end-to-end request must be a verification-only `repository-checks` dispatch against an exact current `main` SHA. After its artifact is verified, run a second controlled request that changes a disposable test fixture on an isolated branch and returns a patch. Do not declare Level 1 adopted until both round trips succeed and the workflow's permissions, path controls, artifact integrity, and no-write behavior are independently verified.
 
 
-## BSME profile registry and verification scope
-
-The committed registry is `scripts/agent-workspace/tasks.json`. The manual workflow-dispatch choices must remain exactly synchronized with its task keys; a profile that exists only in JSON but cannot be selected through the supported transport is not fully exposed. The current BSME profiles are:
-
-| Profile | Intended use | Browser requirement |
-|---|---|---|
-| `repository-checks` | Strict type verification, generated-output parity, Node regression, and static repository audits | No |
-| `browser-e2e` | Canonical Chromium learner journeys and browser harness | Yes |
-| `full-verification` | Build/generate, strict typing, full regression/audit, browser journeys, and deterministic application benchmark | Yes |
-| `ui-quality` | Contrast, accessibility, and browser-interface quality checks | Yes |
-| `typescript-focused` | Strict TypeScript build and generated-output verification for a focused migration slice | No |
-| `derivation-focused` | Focused derivation build plus strict type/parity verification | No |
-| `governance-checks` | Read-only task-graph, branch-lifecycle, rate-budget, event-audit, coalescing, and ready-queue contract checks | No |
-
-The profile—not the request—owns the command list, timeout, output paths, evidence paths, and permitted write paths. Keep profiles aligned with actual BSME npm scripts and generated-output mappings. Do not copy unrelated browser/platform profiles or generated-output paths into this repository.
-
 ## Workspace execution and acceptance boundaries
 
-- Level 1 is the default execution environment when a registered profile can perform the required work. It is disposable compute, not a persistent terminal or autonomous reasoning agent.
+- Level 1 is preferred only when the active default-branch transport, exact-SHA request, execution, artifact integrity, and patch-application round trip have been independently verified. Until that adoption gate is met, use the write-capable Level 0 fallback rather than treating a workflow file's presence as proof of operational readiness. It is disposable compute, not a persistent terminal or autonomous reasoning agent.
 - The trusted controller checkout and requested source checkout are separate identities. Record and verify both; a request may not replace controller-owned identity or inject commands.
 - The runner has no repository write token, secrets, OIDC, deployment authority, or permission to commit, push, mutate PRs, or write to `main`. Accepted patches return through an isolated branch and ordinary PR.
 - Use only synthetic learner data. Never include real learner records, imported question banks, browser profiles, or personal data in requests, logs, screenshots, traces, fixtures, or artifacts.
 - Dispatch acceptance is not execution success. Execution success is not patch acceptance. Verify request/result/checkpoint correlation, artifact manifest digests, actual file inventory, and the returned patch independently.
 - A continuation is a new bounded execution against an exact source SHA. It must reference the prior execution and exact checkpoint digest; the checkpoint preserves recovery evidence but does not resume reasoning or create a persistent runner.
 - Before accepting a write-bearing patch, select a profile at least as strong as the changed paths require. Repository/tooling changes require repository checks; application behavior requires full verification; UI/runtime changes require full UI verification where that profile is available. Read-only governance checks must never be used to publish source changes.
-- If Actions is unavailable, rate-limited, or cannot safely perform the next operation, switch to Level 0 read-only inspection and continue analysis, diagnosis, architecture review, and patch design. Do not repeat an unchanged failed dispatch or claim unperformed execution.
+- If Actions is unavailable, rate-limited, queued beyond a useful interval, or cannot safely perform the next operation, switch to the write-capable Level 0 GitHub-native fallback described above. Continue authorized feature-branch edits, commits, issue/PR maintenance, source analysis, diagnosis, architecture review, and test-gap work through the connected GitHub APIs. If only a specific operation is unavailable (such as configuring a repository secret), record that prerequisite as pending and continue independent work. Do not repeat an unchanged failed dispatch or claim unperformed execution.
 
 
 ## Cache permissions
@@ -154,7 +150,7 @@ The workspace has no Actions write permission. npm and Playwright caches are the
 The owner-triggered `[SYNC GENERATED OUTPUTS]` workflow supports two request forms:
 
 - **Legacy profile-only:** provide `targetBranch`, `expectedHeadSha`, and a trusted `profile`. The workflow uses that profile's pre-registered `outputPaths`.
-- **Source-derived:** use any trusted profile that runs `npm run build:types` and provide `sourcePaths` instead of `outputPaths`. Each path must be a regular `src/**/*.ts` implementation file included in an emitting TypeScript build project. The workflow combines each derived sibling `.js` output with that profile's fixed, trusted `outputPaths`; request data cannot replace or widen the profile allowlist.
+- **Source-derived:** use any trusted profile that runs `npm run build:types` and provide `sourcePaths` instead of `outputPaths`. Each path must be a regular `src/**/*.ts` implementation file or the one explicit root entrypoint `app.ts`, included in an emitting TypeScript build project. Root `app.ts` derives only to root `app.js`; no other root TypeScript path is accepted. The workflow combines each derived sibling `.js` output with that profile's fixed, trusted `outputPaths`; request data cannot replace or widen the profile allowlist.
 
 Example request:
 
@@ -170,4 +166,23 @@ Example request:
 }
 ```
 
-The physical-domain TypeScript project includes all topic modules under `src/topics/**/*.ts`. Reusable core modules outside that topic tree must be explicitly included in the emitting project and covered by the generated-output contract test before source-derived promotion. The workflow still checks out the exact requested branch head, validates sources against emitting TypeScript projects, runs the trusted compiler profile, requires the changed JavaScript set to equal the combined trusted-and-derived output set exactly, and commits only compiler-produced siblings. Existing profile-only requests remain compatible.
+The emitting `tsconfig.study.json` project explicitly includes root `app.ts` and `src/ui/problem_view.ts` for the application migration. The trusted output profiles explicitly allow root `app.js` and `src/ui/problem_view.js`. The root entrypoint is a narrow exception, not permission for arbitrary root TypeScript sources. The physical-domain project includes all topic modules under `src/topics/**/*.ts`; reusable core modules outside that tree must be explicitly included in an emitting project and covered by generated-output contract tests before source-derived promotion. The workflow still checks out the exact requested branch head, validates sources against emitting TypeScript projects, runs the trusted compiler profile, requires the changed JavaScript set to equal the combined trusted-and-derived output set exactly, and commits only compiler-produced siblings. Existing profile-only requests remain compatible.
+
+
+## Exact-SHA generated-output patch collection (2026-12-25)
+
+- `typescript-focused` runs the trusted `build:types`, `gen:registry`, and `verify:types` commands against the exact requested source commit. `registry-focused` runs only registry generation and its deterministic `--check` verification.
+- The request schema's fixed `taskId` enum must match the trusted `scripts/agent-workspace/tasks.json` keys exactly. A profile present in one but absent from the other is a contract failure.
+- Task `outputPaths` are a bounded allowlist, not proof that every path exists in every requested branch. Patch collection includes paths that exist in the workspace or remain tracked in the Git index; absent, untracked allowlist entries are skipped. Tracked deletions remain eligible so legitimate removals are preserved.
+- Continue rejecting traversal, symlinks, non-regular targets, ignored files, and over-budget patches. Never add placeholder/sentinel files to a promoted patch merely to satisfy stale pathspecs.
+- A successful workspace artifact is not a repository commit. Verify exact requested/checked-out SHA, request/result/checkpoint correlation, SHA-256 manifest, and the actual changed-path inventory; inspect the patch and promote only the approved generated outputs on the owning feature branch.
+- When the PR base branch advances, refresh the PR's base SHA and trigger a new synchronize event. Rerunning an older workflow run retains its original event payload; it cannot validate against a newer merge-base identity.
+
+
+## REST audit and exact-head matrix split
+
+The `repository-checks` and `full-verification` profiles use `npm run audit:rest`. This runs the full REST/static regression suite while excluding only `test/derivation_matrix_test.js`, which remains a required, separate 16-shard gate in `.github/workflows/tests.yml`. Do not remove or reduce the matrix to make workspace runs faster. The canonical branch `feat/875-unified-question-architecture` is included in the push triggers for the full test, browser-performance, UI-quality, spatial-visual, and statement-review-corpus workflows. This makes the full acceptance set run against an exact branch head while the PR remains a draft. The browser-performance branch run uses the candidate sample size (3 benchmark repetitions and 10 interaction repetitions), not the mainline baseline sample size.
+
+## Current dispatch caveat
+
+The default-branch `.github/workflows/agent-workspace.yml` accepts owner-authored issue-body edits and manual `workflow_dispatch`; its request validator compares payload identity and executes only a changed, validated request. The PR branch now adopts this issue-body transport and the progress/ETA protocol. The generated-output sync workflow remains comment-dispatched and requires the canonical-status marker plus `generated-output-sync:v1`; its activation is separately blocked by the unconfigured `BSME_AUTOMATION_TOKEN` and the malformed #875 status-comment marker.

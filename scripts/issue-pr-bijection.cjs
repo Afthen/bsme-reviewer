@@ -11,7 +11,8 @@ function closingReferences(body) {
 
 function validateIssuePrBijection({ issues, pullRequests }) {
   const errors = [];
-  const openIssues = (issues || []).filter(item => item.state === "open" && !item.pull_request);
+  const openIssueCandidates = (issues || []).filter(item => item.state === "open" && !item.pull_request);
+  const openIssues = openIssueCandidates;
   const openPrs = (pullRequests || []).filter(item => item.state === "open");
   const issueByNumber = new Map(openIssues.map(item => [item.number, item]));
   const prByIssue = new Map();
@@ -55,7 +56,12 @@ function validateIssuePrBijection({ issues, pullRequests }) {
   if (openIssues.length !== openPrs.length) {
     errors.push(`open issue/PR counts differ: ${openIssues.length} issues, ${openPrs.length} PRs`);
   }
-  return { ok: errors.length === 0, openIssueCount: openIssues.length, openPullRequestCount: openPrs.length, errors };
+  return {
+    ok: errors.length === 0,
+    openIssueCount: openIssues.length,
+    openPullRequestCount: openPrs.length,
+    errors
+  };
 }
 
 async function githubList(path, token) {

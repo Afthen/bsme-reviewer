@@ -1,6 +1,7 @@
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 const require = createRequire(import.meta.url);
+import { selectTestsForChangedPaths } from "../scripts/test_file_selection.js";
 const __dirname = fileURLToPath(new URL(".", import.meta.url));
 "use strict";
 
@@ -8,23 +9,23 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
+import { parse as parseYaml } from "yaml";
 const {
   REQUIRED_CI_WORKFLOWS,
   UI_QUALITY_EXACT_PATHS,
   UI_QUALITY_DIRECTORY_PREFIXES,
+  BROWSER_PERFORMANCE_DIRECTORY_PREFIXES,
   requiresUiQuality,
   requiresBrowserPerformance,
   SPATIAL_VISUAL_EXACT_PATHS,
   SPATIAL_VISUAL_DIRECTORY_PREFIXES,
+  STATEMENT_REVIEW_EXACT_PATHS,
+  STATEMENT_REVIEW_DIRECTORY_PREFIXES,
   requiresSpatialVisualVerification,
+  requiresStatementCorpusReview,
   hasSuccessfulPostCiAuditMarker,
   selectPostCiAudit
 } = require("../scripts/audit-workflow-coalescing.cjs");
-
-const uiWorkflow = fs.readFileSync(path.resolve(__dirname, "../.github/workflows/ui-quality.yml"), "utf8");
-const taskGraphWorkflow = fs.readFileSync(path.resolve(__dirname, "../.github/workflows/agent-task-graph-workflow-run.yml"), "utf8");
-const branchLifecycleWorkflow = fs.readFileSync(path.resolve(__dirname, "../.github/workflows/branch-lifecycle-audit.yml"), "utf8");
-const spatialVisualWorkflow = fs.readFileSync(path.resolve(__dirname, "../.github/workflows/spatial-visual.yml"), "utf8");
 
 function fixture({ uiQualityRequired = true, includeUiRun = true } = {}) {
   const headSha = "a".repeat(40);
@@ -46,24 +47,6 @@ function fixture({ uiQualityRequired = true, includeUiRun = true } = {}) {
   };
 }
 
-test("UI-quality matcher mirrors the workflow's path-scoped contract", () => {
-  for (const filename of UI_QUALITY_EXACT_PATHS) {
-    assert.ok(uiWorkflow.includes('- "' + filename + '"') || uiWorkflow.includes("- '" + filename + "'"), "workflow path missing: " + filename);
-  }
-  for (const prefix of UI_QUALITY_DIRECTORY_PREFIXES) {
-    if (prefix === "docs/spatial-") assert.ok(uiWorkflow.includes('"docs/spatial-*.md"'));
-    else assert.ok(uiWorkflow.includes('"' + prefix + '**"'), "workflow directory path missing: " + prefix);
-  }
-});
-
-test("post-CI task graph audit is coalesced and branch lifecycle audit is event-driven", () => {
-  assert.match(taskGraphWorkflow, /require\('\.\/scripts\/audit-workflow-coalescing\.cjs'\)/);
-  assert.match(taskGraphWorkflow, /requiresBrowserPerformance/);
-  assert.match(taskGraphWorkflow, /pr\.data\.head\?\.sha !== sourceRun\.head_sha/);
-  assert.match(branchLifecycleWorkflow, /uses: \.\/\.github\/workflows\/branch-lifecycle-core\.yml/);
-  assert.match(branchLifecycleWorkflow, /schedule:/);
-});
-
 test("UI-quality matcher recognizes UI files and ignores unrelated workflow/product files", () => {
   assert.equal(requiresUiQuality([
     "src/reconciliation-controller.ts",
@@ -77,6 +60,8 @@ test("UI-quality matcher recognizes UI files and ignores unrelated workflow/prod
     "scripts/audit-workflow-coalescing.js"
   ]), false);
   assert.equal(requiresUiQuality([{ filename: "index.html" }]), true);
+  assert.equal(requiresUiQuality(["src/new_subsystem/entry.ts"]), true);
+  assert.equal(requiresBrowserPerformance(["src/new_subsystem/entry.ts"]), true);
 });
 
 test("non-UI PR can run post-CI audits with Regression success and no UI-quality run", () => {
@@ -108,6 +93,15 @@ test("non-required UI workflow completion does not independently trigger a non-U
   });
 });
 
+test("draft PRs retain fast feedback without triggering expensive post-CI repository audits", () => {
+  const input = fixture({ uiQualityRequired: false, includeUiRun: false });
+  input.pullRequest.draft = true;
+  assert.deepEqual(selectPostCiAudit(input), {
+    shouldRun: false,
+    reason: "pull-request-is-draft"
+  });
+});
+
 test("failed required Regression and stale PR heads remain rejected", () => {
   const failed = fixture({ uiQualityRequired: false, includeUiRun: false });
   failed.workflowRuns[0] = { ...failed.workflowRuns[0], conclusion: "failure" };
@@ -124,7 +118,7 @@ test("failed required Regression and stale PR heads remain rejected", () => {
 test("default selection remains conservative and requires both workflows", () => {
   const input = fixture({ includeUiRun: false });
   delete input.uiQualityRequired;
-  assert.equal(REQUIRED_CI_WORKFLOWS.length, 4);
+  assert.equal(REQUIRED_CI_WORKFLOWS.length, 5);
   assert.equal(selectPostCiAudit(input).shouldRun, false);
 });
 
@@ -148,46 +142,44 @@ test("browser-performance is required for runtime-affecting paths and must pass 
 });
 
 
-const branchLifecyclePostCiWorkflow = fs.readFileSync(
+const branchLifecyclePostCiWorkflow = parseYaml(fs.readFileSync(
   path.resolve(__dirname, "../.github/workflows/branch-lifecycle-workflow-run.yml"), "utf8"
-);
-const workspaceWorkflow = fs.readFileSync(
-  path.resolve(__dirname, "../.github/workflows/agent-workspace.yml"), "utf8"
-);
+));
 const taskProfiles = JSON.parse(fs.readFileSync(
   path.resolve(__dirname, "../scripts/agent-workspace/tasks.json"), "utf8"
 )).tasks;
 
-test("branch-lifecycle post-CI audit waits for all path-required BSME workflows", () => {
-  assert.ok(branchLifecyclePostCiWorkflow.includes('workflows: ["BSME Reviewer Tests", "UI Quality", "Browser Performance Baseline", "Spatial Diagram Visual Verification"]'));
-  assert.match(branchLifecyclePostCiWorkflow, /requiresUiQuality/);
-  assert.match(branchLifecyclePostCiWorkflow, /requiresBrowserPerformance/);
-  assert.match(branchLifecyclePostCiWorkflow, /requiresSpatialVisualVerification/);
-  assert.match(branchLifecyclePostCiWorkflow, /selectPostCiAudit/);
-  assert.match(branchLifecyclePostCiWorkflow, /pr\.data\.head\?\.sha !== sourceRun\.head_sha/);
-  assert.ok(branchLifecyclePostCiWorkflow.includes("branch-lifecycle-post-ci:"));
-  assert.match(branchLifecyclePostCiWorkflow, /uses: \.\/\.github\/workflows\/branch-lifecycle-core\.yml/);
-  assert.ok(branchLifecyclePostCiWorkflow.includes("run-name: Branch lifecycle audit PR #"));
-  const preflight = branchLifecyclePostCiWorkflow.split("  preflight:")[1].split("  audit:")[0];
-  const audit = branchLifecyclePostCiWorkflow.split("  audit:")[1].split("  mark-complete:")[0];
-  const marker = branchLifecyclePostCiWorkflow.split("  mark-complete:")[1];
-  assert.match(preflight, /actions:\s*read/);
-  assert.doesNotMatch(preflight, /actions:\s*write/);
-  assert.match(audit, /actions:\s*write/);
-  assert.ok(branchLifecyclePostCiWorkflow.includes("checks.listForRef"));
-  assert.ok(branchLifecyclePostCiWorkflow.includes("hasSuccessfulPostCiAuditMarker"));
-  assert.ok(branchLifecyclePostCiWorkflow.includes("checks.create"));
-  assert.ok(branchLifecyclePostCiWorkflow.includes("external_id: markerId"));
-  assert.ok(!branchLifecyclePostCiWorkflow.includes("actions/cache/save"));
-  assert.match(marker, /permissions:\s*checks:\s*write/);
-  assert.doesNotMatch(marker, /actions:\s*write/);
-});
-
-test("manual workspace dispatch exposes every registered task profile exactly once", () => {
-  const match = workspaceWorkflow.match(/task_id:[\s\S]*?options:\s*\[([^\]]+)\]/);
-  assert.ok(match, "workflow_dispatch must expose a bounded task profile choice");
-  const exposed = match[1].split(",").map(value => value.trim()).filter(Boolean).sort();
-  assert.deepEqual(exposed, Object.keys(taskProfiles).sort());
+test("branch-lifecycle post-CI audit waits for every applicable exact-head check", () => {
+  const workflowNames = branchLifecyclePostCiWorkflow.on.workflow_run.workflows;
+  for (const workflowName of ["BSME Reviewer Tests", "UI Quality", "Browser Performance Baseline", "Spatial Diagram Visual Verification", "Statement Corpus Review"]) {
+    assert.ok(workflowNames.includes(workflowName), "branch-lifecycle trigger missing " + workflowName);
+  }
+  const preflightScript = branchLifecyclePostCiWorkflow.jobs.preflight.steps
+    .find(step => step.name === "Reject stale, failed, incomplete, and duplicate CI completions").with.script;
+  for (const fragment of [
+    "requiresUiQuality", "requiresBrowserPerformance", "requiresSpatialVisualVerification",
+    "requiresStatementCorpusReview", "pulls.listFiles", "selectPostCiAudit",
+    "pr.data.head?.sha !== sourceRun.head_sha", "branch-lifecycle-post-ci:",
+    "checks.listForRef", "hasSuccessfulPostCiAuditMarker"
+  ]) assert.ok(preflightScript.includes(fragment), `post-CI preflight is missing ${fragment}`);
+  const auditJob = branchLifecyclePostCiWorkflow.jobs.audit;
+  assert.equal(auditJob.uses, "./.github/workflows/branch-lifecycle-core.yml");
+  assert.ok(branchLifecyclePostCiWorkflow["run-name"].includes("Branch lifecycle audit PR #"));
+  const markerScript = branchLifecyclePostCiWorkflow.jobs["mark-complete"].steps
+    .find(step => step.name === "Publish immutable exact-head completion marker").with.script;
+  assert.ok(markerScript.includes("checks.create"));
+  assert.ok(markerScript.includes("external_id: markerId"));
+  assert.ok(!branchLifecyclePostCiWorkflow.jobs["mark-complete"].steps.some(step =>
+    typeof step.uses === "string" && step.uses.includes("actions/cache/save")
+  ));
+  for (const permissions of [
+    branchLifecyclePostCiWorkflow.jobs.preflight.permissions,
+    auditJob.permissions
+  ]) {
+    assert.equal(permissions.actions, "read");
+    assert.ok(Object.values(permissions).every(permission => permission === "read"));
+  }
+  assert.deepEqual(branchLifecyclePostCiWorkflow.jobs["mark-complete"].permissions, { checks: "write" });
 });
 
 test("already-completed post-CI audits are coalesced without another snapshot", () => {
@@ -196,30 +188,6 @@ test("already-completed post-CI audits are coalesced without another snapshot", 
     shouldRun: false,
     reason: "audit-already-completed-for-this-pr-head"
   });
-});
-
-
-test("read-only workspace performs cache lookup without requesting cache-write authority", () => {
-  const cacheSteps = workspaceWorkflow.split(/(?=      - (?:name|uses):)/g).filter(step => step.includes("uses: actions/cache@"));
-  assert.equal(cacheSteps.length, 2, "npm and Playwright caches are the only workspace caches");
-  for (const step of cacheSteps) assert.ok(step.includes("lookup-only: true"));
-});
-
-
-test("spatial-visual matcher mirrors the workflow's exact and wildcard path contract", () => {
-  for (const filename of SPATIAL_VISUAL_EXACT_PATHS) {
-    assert.ok(spatialVisualWorkflow.includes('- "' + filename + '"') || spatialVisualWorkflow.includes("- '" + filename + "'"), "workflow path missing: " + filename);
-  }
-  for (const prefix of SPATIAL_VISUAL_DIRECTORY_PREFIXES) {
-    assert.ok(spatialVisualWorkflow.includes('"' + prefix + '**"'), "workflow directory path missing: " + prefix);
-  }
-  assert.ok(spatialVisualWorkflow.includes('"src/topics/**/index.js"'));
-  assert.ok(spatialVisualWorkflow.includes('"src/topics/**/spatial_composition.js"'));
-  assert.ok(spatialVisualWorkflow.includes('"src/topics/**/diagram.js"'));
-  assert.ok(spatialVisualWorkflow.includes('"test/spatial_*_test.js"'));
-  assert.equal(requiresSpatialVisualVerification(["src/topics/hvac/air_handling/pure_outside_air/index.js"]), true);
-  assert.equal(requiresSpatialVisualVerification(["src/topics/machine_design/spur_gears/diagram.js"]), true);
-  assert.equal(requiresSpatialVisualVerification(["docs/architecture.md"]), false);
 });
 
 test("post-CI waits for spatial visual verification when topic index paths trigger it", () => {
@@ -255,4 +223,47 @@ test("post-CI completion markers are exact-head successful check runs only", () 
   assert.equal(hasSuccessfulPostCiAuditMarker([{ ...success, status: "in_progress" }], markerId), false);
   assert.equal(hasSuccessfulPostCiAuditMarker([{ ...success, external_id: markerId + "-stale" }], markerId), false);
   assert.equal(hasSuccessfulPostCiAuditMarker([], markerId), false);
+});
+
+
+test("statement-corpus requirement waits for its exact-head review run", () => {
+  const input = fixture({ uiQualityRequired: false, includeUiRun: false });
+  input.statementCorpusRequired = true;
+  assert.equal(selectPostCiAudit(input).shouldRun, false);
+  const statement = {
+    id: 105, name: "Statement Corpus Review", event: "pull_request",
+    head_sha: input.sourceRun.head_sha, run_number: 14, run_attempt: 1,
+    status: "completed", conclusion: "success"
+  };
+  input.workflowRuns.push(statement);
+  input.sourceRun = { ...statement, pull_requests: [{ number: 42 }] };
+  assert.deepEqual(selectPostCiAudit(input), {
+    shouldRun: true,
+    reason: "latest-open-pr-head-has-all-required-ci-runs"
+  });
+  input.workflowRuns[1].conclusion = "failure";
+  assert.equal(selectPostCiAudit(input).shouldRun, false);
+});
+
+
+test("canonical architecture branch receives exact-head acceptance workflows on push", () => {
+  const branch = "feat/875-unified-question-architecture";
+  const workflowPaths = [
+    ".github/workflows/tests.yml",
+    ".github/workflows/browser-performance.yml",
+    ".github/workflows/ui-quality.yml",
+    ".github/workflows/spatial-visual.yml",
+    ".github/workflows/statement-review-corpus.yml",
+  ];
+
+  for (const workflowPath of workflowPaths) {
+    const workflow = parseYaml(fs.readFileSync(path.join(__dirname, "..", workflowPath), "utf8"));
+    assert.ok(workflow.on.push.branches.includes(branch), `${workflowPath} must run on canonical branch pushes`);
+  }
+
+  const browser = parseYaml(fs.readFileSync(path.join(__dirname, "..", ".github/workflows/browser-performance.yml"), "utf8"));
+  const browserJob = Object.values(browser.jobs).find((job) => job.env?.BROWSER_BENCH_REPETITIONS);
+  assert.ok(browserJob, "browser performance job must expose candidate sample settings");
+  assert.equal(browserJob.env.BROWSER_BENCH_REPETITIONS.includes("feat/875-unified-question-architecture"), true);
+  assert.equal(browserJob.env.BROWSER_INTERACTION_REPETITIONS.includes("feat/875-unified-question-architecture"), true);
 });

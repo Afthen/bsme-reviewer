@@ -49,6 +49,27 @@ function isTopicManifest(val) {
   );
 }
 
+
+const TOPIC_MODEL_CLASSIFICATIONS = new Set([
+  "idealized-teaching-model", "synthetic-teaching-model", "theoretical-model",
+  "empirical-correlation-model", "validated-empirical-model"
+]);
+
+function validateTopicMetadata(topic, file) {
+  if (topic.modelClassification !== undefined && !TOPIC_MODEL_CLASSIFICATIONS.has(topic.modelClassification)) {
+    throw new Error("Topic \"" + topic.id + "\" in " + file + " has an unsupported modelClassification.");
+  }
+  if (topic.empiricalValidation !== undefined && typeof topic.empiricalValidation !== "boolean") {
+    throw new Error("Topic \"" + topic.id + "\" empiricalValidation must be boolean.");
+  }
+  for (const key of ["modelAssumptions", "sources"]) {
+    const value = topic[key];
+    if (value !== undefined && (!Array.isArray(value) || value.some(item => typeof item !== "string" || !item.trim()))) {
+      throw new Error("Topic \"" + topic.id + "\" " + key + " must be an array of non-empty strings.");
+    }
+  }
+}
+
 /** Compare display labels with filesystem slugs without relying on title casing. */
 function normalizeCategorySegment(value) {
   return String(value).toLowerCase().replace(/[^a-z0-9]/g, "");
@@ -108,6 +129,7 @@ for (const file of findLeafIndexes(TOPICS_ROOT).sort()) {
   }
 
   const [exportName, topic] = found;
+  validateTopicMetadata(topic, file);
   if (seenIds.has(topic.id)) {
     throw new Error(`Duplicate topic id "${topic.id}" found in ${file}`);
   }
@@ -137,6 +159,10 @@ for (const file of findLeafIndexes(TOPICS_ROOT).sort()) {
     subject: topic.subject,
     category: topic.category ?? topic.categoryPath?.[0] ?? null,
     categoryPath: resolveCategoryPath(file, topic),
+    modelClassification: topic.modelClassification,
+    empiricalValidation: topic.empiricalValidation,
+    modelAssumptions: topic.modelAssumptions,
+    sources: topic.sources,
     exportName,
     relImport,
     equations: topicEquations
@@ -168,7 +194,14 @@ const materialByTopic = new Map(
 );
 
 const manifestLines = entries
-  .map(e => `  Object.freeze(${JSON.stringify({ id: e.id, title: e.title, subject: e.subject, category: e.category, categoryPath: e.categoryPath })})`)
+  .map(e => {
+    const manifest = { id: e.id, title: e.title, subject: e.subject, category: e.category, categoryPath: e.categoryPath };
+    if (e.modelClassification !== undefined) manifest.modelClassification = e.modelClassification;
+    if (e.empiricalValidation !== undefined) manifest.empiricalValidation = e.empiricalValidation;
+    if (e.modelAssumptions !== undefined) manifest.modelAssumptions = e.modelAssumptions;
+    if (e.sources !== undefined) manifest.sources = e.sources;
+    return `  Object.freeze(${JSON.stringify(manifest)})`;
+  })
   .join(",\n");
 
 const loaderLines = entries
@@ -218,49 +251,58 @@ export async function loadTopic(id) {
   if (CACHE.has(id)) return CACHE.get(id);
   const loader = LOADERS[id];
   if (!loader) return null;
-  const loadedTopic = await loader();
-  const equations = loadedTopic.equations;
-  if (!Array.isArray(equations)) {
-    throw new Error("Topic [" + id + "] must expose its canonical equations array.");
-  }
-  const varsDb = loadedTopic.varsDb || {};
-  const equationAdmissions = {};
-  const collectAdmissions = items => {
-    for (const equation of Array.isArray(items) ? items : []) {
-      if (Array.isArray(equation)) {
-        collectAdmissions(equation);
-        continue;
-      }
-      if (!equation || typeof equation !== "object" || !Array.isArray(equation.nodes)) continue;
-      equationAdmissions[equation.id] = applyDimensionalSolverAdmission(equation, varsDb);
+  const pending = (async () => {
+    const loadedTopic = await loader();
+    const equations = loadedTopic.equations;
+    if (!Array.isArray(equations)) {
+      throw new Error("Topic [" + id + "] must expose its canonical equations array.");
     }
-  };
-  collectAdmissions(equations);
+    const varsDb = loadedTopic.varsDb || {};
+    const equationAdmissions = {};
+    const collectAdmissions = items => {
+      for (const equation of Array.isArray(items) ? items : []) {
+        if (Array.isArray(equation)) {
+          collectAdmissions(equation);
+          continue;
+        }
+        if (!equation || typeof equation !== "object" || !Array.isArray(equation.nodes)) continue;
+        equationAdmissions[equation.id] = applyDimensionalSolverAdmission(equation, varsDb);
+      }
+    };
+    collectAdmissions(equations);
 
-  // Keep the canonical topic inventory and its shared relation objects intact.
-  // Admission decisions are schema-specific sidecar metadata, never replacements.
-  const canonicalEquations = Object.isFrozen(equations)
-    ? equations
-    : Object.freeze([...equations]);
-  validateEquationDerivations(canonicalEquations);
-  const solverRelations = getSolverRelations(canonicalEquations, varsDb);
-  const admissionEntries = Object.entries(equationAdmissions);
-  const solverExclusions = Object.freeze(admissionEntries
-    .filter(([, admission]) => admission?.solverAdmission?.admitted === false)
-    .map(([equationId, admission]) => Object.freeze({
-      equationId,
-      reason: admission.solverAdmission.reason,
-      failures: admission.solverAdmission.audits.filter(audit => audit.status !== "consistent")
-    })));
-  const normalizedTopic = Object.freeze({
-    ...loadedTopic,
-    equations: canonicalEquations,
-    equationAdmissions: Object.freeze(equationAdmissions),
-    solverRelations,
-    solverExclusions
-  });
-  CACHE.set(id, normalizedTopic);
-  return normalizedTopic;
+    // Keep the canonical topic inventory and its shared relation objects intact.
+    // Admission decisions are schema-specific sidecar metadata, never replacements.
+    const canonicalEquations = Object.isFrozen(equations)
+      ? equations
+      : Object.freeze([...equations]);
+    validateEquationDerivations(canonicalEquations);
+    const solverRelations = getSolverRelations(canonicalEquations, varsDb);
+    const admissionEntries = Object.entries(equationAdmissions);
+    const solverExclusions = Object.freeze(admissionEntries
+      .filter(([, admission]) => admission?.solverAdmission?.admitted === false)
+      .map(([equationId, admission]) => Object.freeze({
+        equationId,
+        reason: admission.solverAdmission.reason,
+        failures: admission.solverAdmission.audits.filter(audit => audit.status !== "consistent")
+      })));
+    return Object.freeze({
+      ...loadedTopic,
+      equations: canonicalEquations,
+      equationAdmissions: Object.freeze(equationAdmissions),
+      solverRelations,
+      solverExclusions
+    });
+  })();
+  CACHE.set(id, pending);
+  try {
+    const topic = await pending;
+    CACHE.set(id, topic);
+    return topic;
+  } catch (error) {
+    if (CACHE.get(id) === pending) CACHE.delete(id);
+    throw error;
+  }
 }
 
 export async function loadTopics(ids = []) {
@@ -328,15 +370,83 @@ for (const file of findMcqJsonFiles(MCQ_ROOT).sort()) {
   });
 }
 
-mcqEntries.sort((a, b) => a.id.localeCompare(b.id));
+const authoredMcqEntries = [{
+  id: "authored_algebra_functions_domains_composition_inverses",
+  title: "Algebra and Advanced Algebra — Functions, Domains, Composition, and Inverses",
+  subject: "Mathematical Foundations",
+  category: "Functions, Domains, Composition, and Inverses",
+  count: 1
+}, {
+  id: "authored_algebra_linear_equations_inequalities_and_absolute_value",
+  title: "Algebra and Advanced Algebra — Linear equations, inequalities, and absolute value",
+  subject: "Mathematical Foundations",
+  category: "Linear equations, inequalities, and absolute value",
+  count: 1
+}, {
+  id: "authored_algebra_quadratic_equations_and_functions",
+  title: "Algebra and Advanced Algebra — Quadratic equations and functions",
+  subject: "Mathematical Foundations",
+  category: "Quadratic equations and functions",
+  count: 1
+}, {
+  id: "authored_algebra_ratios_proportions_and_percentages",
+  title: "Algebra and Advanced Algebra — Ratios, proportions, and percentages",
+  subject: "Mathematical Foundations",
+  category: "Ratios, proportions, and percentages",
+  count: 3
+}, {
+  id: "authored_algebra_real_numbers_and_operations",
+  title: "Algebra and Advanced Algebra — Real numbers and operations",
+  subject: "Mathematical Foundations",
+  category: "Real numbers and operations",
+  count: 3
+}, {
+  id: "authored_algebra_scientific_notation",
+  title: "Algebra and Advanced Algebra — Scientific notation",
+  subject: "Mathematical Foundations",
+  category: "Scientific notation",
+  count: 2
+}, {
+  id: "authored_algebra_exponents_radicals_and_logarithms",
+  title: "Algebra and Advanced Algebra — Exponents, radicals, and logarithms",
+  subject: "Mathematical Foundations",
+  category: "Exponents, radicals, and logarithms",
+  count: 1
+}, {
+  id: "authored_algebra_polynomial_operations",
+  title: "Algebra and Advanced Algebra — Polynomial operations",
+  subject: "Mathematical Foundations",
+  category: "Polynomial operations",
+  count: 1
+}];
+for (const entry of authoredMcqEntries) {
+  if (seenMcqIds.has(entry.id)) throw new Error(`Duplicate authored MCQ set id "${entry.id}".`);
+  seenMcqIds.add(entry.id);
+}
 
-const mcqManifestLines = mcqEntries
+mcqEntries.sort((a, b) => a.id.localeCompare(b.id));
+const allMcqEntries = [...mcqEntries, ...authoredMcqEntries].sort((a, b) => a.id.localeCompare(b.id));
+const mcqManifestLines = allMcqEntries
   .map(e => `  Object.freeze(${JSON.stringify({ id: e.id, title: e.title, subject: e.subject, category: e.category, count: e.count })})`)
   .join(",\n");
-
 const mcqPathLines = mcqEntries
   .map(e => `  ${JSON.stringify(e.id)}: Object.freeze({ relPath: ${JSON.stringify(e.relPath)}, baseDir: ${JSON.stringify(e.baseDir)} })`)
   .join(",\n");
+const authoredLoaderLines = authoredMcqEntries.map(entry => `  ${JSON.stringify(entry.id)}: async () => {
+    const [
+      { buildAuthoredAlgebraQuestions },
+      { toAuthoredMcqSets },
+      { createEngineeringKnowledgeTheory },
+      { MESL_ALGEBRA_TOPICS }
+    ] = await Promise.all([
+      import("../core/assessment_authored_algebra.js"),
+      import("./assessment_adapter.js"),
+      import("../core/engineering_theory.js"),
+      import("../curriculum/mesl/algebra.js")
+    ]);
+    const knowledge = createEngineeringKnowledgeTheory(MESL_ALGEBRA_TOPICS);
+    return toAuthoredMcqSets(buildAuthoredAlgebraQuestions(knowledge)).find(set => set.id === ${JSON.stringify(entry.id)}) ?? null;
+  }`).join(",\n");
 
 const mcqOutput = `/**
  * src/mcq/index.js
@@ -350,6 +460,9 @@ ${mcqManifestLines}
 const MANIFEST_BY_ID = new Map(MCQ_MANIFEST.map(m => [m.id, m]));
 const PATHS = Object.freeze({
 ${mcqPathLines}
+});
+const AUTHORED_LOADERS = Object.freeze({
+${authoredLoaderLines}
 });
 const CACHE = new Map();
 
@@ -370,32 +483,46 @@ export function hasMcqSet(id) {
 export async function loadMcqSet(id) {
   if (CACHE.has(id)) return CACHE.get(id);
   const entry = PATHS[id];
+  const authoredLoader = AUTHORED_LOADERS[id];
   const meta = MANIFEST_BY_ID.get(id);
-  if (!entry || !meta) return null;
+  if ((!entry && !authoredLoader) || !meta) return null;
 
-  const fileUrl = new URL(entry.relPath, import.meta.url);
-  const data = await readJson(fileUrl, "MCQ set " + id);
-  const baseUrl = new URL(entry.baseDir, import.meta.url);
-  const sourceQuestions = Array.isArray(data.questions) ? data.questions : [];
-  const diagramIds = [...new Set(sourceQuestions.map(question => question.diagramId).filter(Boolean))];
-  const diagramEntries = await Promise.all(diagramIds.map(async diagramId => {
-    const diagramUrl = new URL("diagrams/" + encodeURIComponent(diagramId) + ".json", baseUrl);
-    return [diagramId, await readJson(diagramUrl, "diagram " + diagramId + " in " + id)];
-  }));
-  const diagrams = new Map(diagramEntries);
-  const questions = sourceQuestions.map(question => {
-    if (!question.diagramId) return question;
-    const diagram = diagrams.get(question.diagramId);
-    if (!diagram) throw new Error("Missing diagram model " + question.diagramId + " in MCQ set " + id);
-    return { ...question, diagram };
-  });
-  const setObj = Object.freeze({
-    ...meta,
-    baseUrl: baseUrl.href,
-    questions
-  });
-  CACHE.set(id, setObj);
-  return setObj;
+  const pending = (async () => {
+    if (authoredLoader) {
+      const authoredSet = await authoredLoader();
+      return authoredSet ? Object.freeze({ ...meta, ...authoredSet }) : null;
+    }
+    const fileUrl = new URL(entry.relPath, import.meta.url);
+    const data = await readJson(fileUrl, "MCQ set " + id);
+    const baseUrl = new URL(entry.baseDir, import.meta.url);
+    const sourceQuestions = Array.isArray(data.questions) ? data.questions : [];
+    const diagramIds = [...new Set(sourceQuestions.map(question => question.diagramId).filter(Boolean))];
+    const diagramEntries = await Promise.all(diagramIds.map(async diagramId => {
+      const diagramUrl = new URL("diagrams/" + encodeURIComponent(diagramId) + ".json", baseUrl);
+      return [diagramId, await readJson(diagramUrl, "diagram " + diagramId + " in " + id)];
+    }));
+    const diagrams = new Map(diagramEntries);
+    const questions = sourceQuestions.map(question => {
+      if (!question.diagramId) return question;
+      const diagram = diagrams.get(question.diagramId);
+      if (!diagram) throw new Error("Missing diagram model " + question.diagramId + " in MCQ set " + id);
+      return { ...question, diagram };
+    });
+    return Object.freeze({
+      ...meta,
+      baseUrl: baseUrl.href,
+      questions
+    });
+  })();
+  CACHE.set(id, pending);
+  try {
+    const setObj = await pending;
+    CACHE.set(id, setObj);
+    return setObj;
+  } catch (error) {
+    if (CACHE.get(id) === pending) CACHE.delete(id);
+    throw error;
+  }
 }
 
 export async function loadMcqSets(ids = []) {
@@ -406,7 +533,7 @@ export async function loadMcqSets(ids = []) {
 
 if (!CHECK_ONLY) fs.mkdirSync(MCQ_ROOT, { recursive: true });
 emitGeneratedOutput(MCQ_OUT_FILE, mcqOutput);
-if (!CHECK_ONLY) console.log(`Generated src/mcq/index.js (${mcqEntries.length} MCQ sets).`);
+if (!CHECK_ONLY) console.log(`Generated src/mcq/index.js (${allMcqEntries.length} MCQ sets).`);
 if (CHECK_ONLY && staleGeneratedFiles.length > 0) {
   console.error(`Stale generated registry output:\n${staleGeneratedFiles.sort().map(file => `- ${file}`).join("\n")}`);
   process.exitCode = 1;

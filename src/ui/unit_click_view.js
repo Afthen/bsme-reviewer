@@ -5,10 +5,10 @@
 import { openUnitCard } from "./unit_card_view.js";
 import { CONSTANTS_DB } from "../core/constants_registry.js";
 const isConstantKey = (key) => Object.prototype.hasOwnProperty.call(CONSTANTS_DB, key);
-export function attachUnitClicks(problem) {
+export function attachUnitClicks(problem, root = document) {
     const S = problem?.system || {};
     const varsDb = problem?.varsDb || {};
-    document.querySelectorAll(".interactive-unit").forEach(el => {
+    root.querySelectorAll(".interactive-unit").forEach(el => {
         const varKey = el.dataset?.var;
         if (!varKey)
             return;

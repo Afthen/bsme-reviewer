@@ -2,16 +2,11 @@ name: UI Quality
 
 on:
   push:
-    branches: [main]
+    branches: [main, feat/875-unified-question-architecture] # exact-head acceptance for canonical architecture PR
     paths:
       - "app.js"
       - "index.html"
-      - "src/ui/**"
-      - "src/core/**"
-      - "src/cas/**"
-      - "src/mastery/**"
-      - "src/topics/**"
-      - "src/mcq/**"
+      - "src/**"
       - "styles/**"
       - "scripts/browser_test_harness.js"
       - "scripts/verify_accessibility.js"
@@ -20,6 +15,28 @@ on:
       - "scripts/check_contrast.js"
       - "package.json"
       - "package-lock.json"
+      - ".nvmrc"
+      - "tsconfig*.json"
+      - "README.md"
+      - "docs/spatial-*.md"
+      - ".github/workflows/ui-quality.yml"
+  pull_request:
+    branches: ["**"]
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - "app.js"
+      - "index.html"
+      - "src/**"
+      - "styles/**"
+      - "scripts/browser_test_harness.js"
+      - "scripts/verify_accessibility.js"
+      - "scripts/verify_clean_checkout_browser.js"
+      - "scripts/verify_github_interface.js"
+      - "scripts/check_contrast.js"
+      - "package.json"
+      - "package-lock.json"
+      - ".nvmrc"
+      - "tsconfig*.json"
       - "README.md"
       - "docs/spatial-*.md"
       - ".github/workflows/ui-quality.yml"
@@ -34,6 +51,7 @@ permissions:
 
 jobs:
   ui-quality:
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -54,8 +72,25 @@ jobs:
           cache: npm
       - name: Install project dependencies
         run: npm ci
-      - name: Install pinned Chromium browser
+      - name: Restore shared pinned Playwright Chromium cache
+        id: playwright-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-ubuntu-24.04-playwright-core-${{ hashFiles('package-lock.json') }}-chromium
+      - name: Install pinned Chromium browser on cache miss
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
         run: node node_modules/playwright-core/cli.js install chromium
+      - name: Verify cached Chromium can launch
+        run: |
+          node --input-type=module -e 'import { chromium } from "playwright-core"; const browser = await chromium.launch({ headless: true }); await browser.close();'
+      - name: Save shared pinned Playwright Chromium cache
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ steps.playwright-cache.outputs.cache-primary-key }}
+
       - name: Verify committed generated registry
         run: npm run gen:registry -- --check
       - name: Verify documented clean-checkout static-server path in Chromium

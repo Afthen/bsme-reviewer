@@ -92,7 +92,7 @@ function makeBank(id, questionId) {
     title: id,
     baseUrl: null,
     questions: [{
-      id: questionId,
+      id: String(questionId),
       q: `Question ${id}`,
       options: ["Correct", "Wrong A", "Wrong B", "Wrong C"],
       answer: "A"
@@ -188,7 +188,7 @@ test("interrupted launcher Test restores its pooled questions and total-timer st
   cancelMcqStudyActivity();
 
   let completed = null;
-  assert.doesNotThrow(() => restoreMcqStudyActivity(banks, saved, result => { completed = result; }));
+  assert.equal(restoreMcqStudyActivity(banks, saved, result => { completed = result; }), true);
   const restored = getMcqStudySnapshot();
   assert.equal(restored.mcqMode, "exam");
   assert.equal(restored.examTimerSeconds, 90);
@@ -198,6 +198,33 @@ test("interrupted launcher Test restores its pooled questions and total-timer st
   assert.equal(restored.phase, "active");
   assert.equal(completed, null);
   assert.ok(root.children.length > 0);
+});
+
+test("restoration rejects malformed persisted state without mutating the active session", t => {
+  installEnvironment(t);
+  const banks = [makeBank("bank-a", 1)];
+  assert.equal(startMcqStudyActivity(banks, 1, () => {}), true);
+  const saved = getMcqStudySnapshot();
+  assert.ok(saved);
+  const malformedSnapshots = [
+    { ...saved, answers: { 0: 7 } },
+    { ...saved, currentIndex: saved.sessionItems.length },
+    { ...saved, timedOutItems: [saved.sessionItems.length] }
+  ];
+
+  for (const malformed of malformedSnapshots) {
+    assert.throws(
+      () => restoreMcqStudyActivity(banks, malformed, () => {}),
+      /Unsupported saved MCQ Study activity/
+    );
+  }
+
+  const after = getMcqStudySnapshot();
+  assert.ok(after);
+  assert.equal(after.phase, saved.phase);
+  assert.equal(after.currentIndex, saved.currentIndex);
+  assert.deepEqual(after.answers, saved.answers);
+  assert.deepEqual(after.sessionItems, saved.sessionItems);
 });
 
 test("Test total-timer expiry submits once and transitions to the existing graded summary", t => {
@@ -245,6 +272,15 @@ test("submitted Test snapshot retains its graded result for the session orchestr
     answered: 1,
     unanswered: 0
   });
+
+  cancelMcqStudyActivity();
+  assert.equal(restoreMcqStudyActivity([makeBank("bank-a", 1)], snapshot, () => {}), true);
+  const restored = getMcqStudySnapshot();
+  assert.ok(restored);
+  assert.equal(restored.phase, "summary");
+  assert.equal(restored.examSubmitted, true);
+  assert.deepEqual(restored.result, snapshot.result);
+  assert.deepEqual(restored.answers, snapshot.answers);
 });
 
 test("launcher does not start an MCQ activity when selected banks contain no questions", t => {

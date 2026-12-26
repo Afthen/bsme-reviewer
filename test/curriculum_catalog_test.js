@@ -63,10 +63,52 @@ test("BSME curriculum catalog has unique IDs and valid source provenance", () =>
   const mesl = catalog.curriculum.integrativeScopes.find(scope => scope.id === "mesl-bsme-integrative");
   assert.ok(mesl);
   assert.equal(mesl.provenance, "owner-supplied-subject-scope");
+  const meslCurriculum = catalog.curriculum.meslCurriculum;
+  assert.equal(meslCurriculum.schemaVersion, 1);
+  assert.equal(meslCurriculum.provenance, "owner-supplied-subject-scope");
+  assert.equal(meslCurriculum.foundations.length, 10);
+  assert.equal(meslCurriculum.courses.length, 7);
+  assert.equal(meslCurriculum.professionalPracticeTopics.length, 4);
+  const studyReferenceIds = uniqueIds(meslCurriculum.studyReferences, "MESL study reference");
+  const usedStudyReferenceIds = new Set();
+  for (const reference of meslCurriculum.studyReferences) {
+    assert.match(reference.url, /^https:\/\//, "study references must use HTTPS");
+    assert.equal(reference.authorityStatus, "recommended-study-resource-not-official-requirement");
+    assert.ok(reference.scope.length > 20, "study reference scope must be explicit");
+  }
+  for (const item of [...meslCurriculum.foundations, ...meslCurriculum.courses]) {
+    for (const module of item.modules) {
+      for (const referenceId of module.referenceIds ?? []) {
+        assert.ok(studyReferenceIds.has(referenceId), `unknown MESL study reference ${referenceId}`);
+        usedStudyReferenceIds.add(referenceId);
+      }
+    }
+  }
+  assert.deepEqual([...usedStudyReferenceIds].sort(), [...studyReferenceIds].sort(),
+    "every MESL study reference must be mapped to an authored module");
+  const geometryFoundation = meslCurriculum.foundations.find(item => item.id === "plane-solid-geometry");
+  assert.equal(geometryFoundation.referenceCoverageStatus, "partial");
+  assert.match(geometryFoundation.referenceCoverageNote, /solid-geometry reference remains unassigned/i);
+  assert.deepEqual(mesl.foundationIds, meslCurriculum.foundations.map(item => item.id));
+  assert.deepEqual(mesl.courseIds, meslCurriculum.courses.map(item => item.id));
+  assert.deepEqual(mesl.professionalPracticeTopicIds, meslCurriculum.professionalPracticeTopics.map(item => item.id));
   for (const id of mesl.foundationIds) assert.ok(foundationIds.has(id), `unknown MESL foundation ${id}`);
-  for (const id of mesl.courseIds) assert.ok(courseIds.has(id), `unknown MESL course ${id}`);
-  for (const id of mesl.professionalPracticeTopicIds) {
-    assert.ok(professionalPracticeIds.has(id), `unknown MESL professional-practice topic ${id}`);
+  for (const course of meslCurriculum.courses) {
+    assert.ok(course.relatedCatalogCourseIds.length > 0, `MESL course lacks a BSME mapping: ${course.id}`);
+    for (const id of course.relatedCatalogCourseIds) assert.ok(courseIds.has(id), `unknown related BSME course ${id}`);
+  }
+  for (const topic of meslCurriculum.professionalPracticeTopics) {
+    assert.ok(professionalPracticeIds.has(topic.id), `unknown MESL professional-practice topic ${topic.id}`);
+    assert.ok(sourceIds.has(topic.sourceId), `unknown professional-practice source ${topic.sourceId}`);
+  }
+  for (const item of [...meslCurriculum.foundations, ...meslCurriculum.courses, ...meslCurriculum.professionalPracticeTopics]) {
+    assert.ok(item.modules.length >= 2, `MESL item needs an authored outline: ${item.id}`);
+    assert.equal(new Set(item.modules.map(module => module.id)).size, item.modules.length);
+    for (const module of item.modules) {
+      assert.ok(module.topics.length > 0);
+      assert.ok(module.learningOutcomes.length > 0);
+      assert.ok(module.assessmentPatterns.length > 0);
+    }
   }
   assert.equal(
     catalog.licensure.examinationGroups[0].competencies

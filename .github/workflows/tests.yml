@@ -2,7 +2,7 @@ name: BSME Reviewer Tests
 
 on:
   push:
-    branches: [main]
+    branches: [main, feat/875-unified-question-architecture] # exact-head acceptance for canonical architecture PR
   pull_request:
     branches: ["**"]
     types: [opened, synchronize, reopened, ready_for_review]
@@ -27,7 +27,7 @@ jobs:
     if: >-
       github.event_name == 'pull_request' ||
       (github.event_name == 'workflow_dispatch' && inputs.test_files != '')
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - name: Checkout
@@ -243,13 +243,14 @@ jobs:
   matrix:
     if: >-
       github.event_name == 'push' ||
+      (github.event_name == 'pull_request' && !github.event.pull_request.draft) ||
       (github.event_name == 'workflow_dispatch' && inputs.test_files == '')
     strategy:
       fail-fast: false
       max-parallel: 16
       matrix:
         shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - name: Checkout exact verification head
@@ -291,8 +292,9 @@ jobs:
   rest:
     if: >-
       github.event_name == 'push' ||
+      (github.event_name == 'pull_request' && !github.event.pull_request.draft) ||
       (github.event_name == 'workflow_dispatch' && inputs.test_files == '')
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - name: Checkout exact verification head
@@ -318,9 +320,8 @@ jobs:
         run: mkdir -p tmp
       - name: Run full audit excluding the separately sharded matrix
         env:
-          BSME_EXCLUDE_TEST_FILES: test/derivation_matrix_test.js
           BSME_TEST_TIMINGS: "1"
-        run: npm run audit
+        run: npm run audit:rest
       - name: Upload remaining test log on failure
         if: failure()
         uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
@@ -330,12 +331,14 @@ jobs:
           if-no-files-found: ignore
 
   full:
+    timeout-minutes: 10
     if: >-
       always() &&
       (github.event_name == 'push' ||
+      (github.event_name == 'pull_request' && !github.event.pull_request.draft) ||
       (github.event_name == 'workflow_dispatch' && inputs.test_files == ''))
     needs: [matrix, rest]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Require every matrix shard and the remaining audit to pass
         env:
@@ -348,7 +351,7 @@ jobs:
           test "$REST_RESULT" = "success"
 
   typescript:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - name: Checkout exact triggering source

@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs";
 import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
@@ -49,4 +50,27 @@ test("requires the literal Closes keyword rather than Fixes or Resolves", () => 
   });
   assert.equal(report.ok, false);
   assert.ok(report.errors.some(error => error.includes("exactly one closing reference")));
+});
+
+
+test("issue-PR ownership does not rerun for code-only PR synchronize events", () => {
+  const workflow = fs.readFileSync(new URL("../.github/workflows/issue-pr-bijection.yml", import.meta.url), "utf8");
+  assert.match(workflow, /types: \[opened, edited, closed, reopened\]/);
+  assert.doesNotMatch(workflow, /types: \[[^\]]*synchronize/);
+});
+
+
+test("does not exempt owner-managed external prerequisites from the absolute issue-PR bijection", () => {
+  const report = validateIssuePrBijection({
+    issues: [
+      { number: 10, state: "open" },
+      { number: 11, state: "open", body: "Owner-managed secret configuration. <!-- external-prerequisite: owner-action -->" }
+    ],
+    pullRequests: [{ number: 20, state: "open", body: "Implements the outcome. Closes #10" }]
+  });
+  assert.equal(report.ok, false);
+  assert.equal(report.openIssueCount, 2);
+  assert.equal(report.openPullRequestCount, 1);
+  assert.ok(report.errors.some(error => error.includes("open issue #11 has no unique owning PR")));
+  assert.ok(report.errors.some(error => error.includes("2 issues, 1 PRs")));
 });

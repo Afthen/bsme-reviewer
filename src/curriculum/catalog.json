@@ -28,13 +28,132 @@
       "id": "prc-resolution-57-2013",
       "authority": "PRC Board of Mechanical Engineering",
       "title": "Resolution No. 57, s. 2013 — Tables of Specifications for the Registered Mechanical Engineer Licensure Examination",
-      "url": "https://www.prc.gov.ph/sites/default/files/Board%20of%20Mechanical%20Engineering%20-%20Syllabi_0.pdf",
+      "url": "https://www.prc.gov.ph/uploaded/documents/Board%20of%20Mechanical%20Engineering-SB1.pdf",
       "sections": [
         "Annex A-3: Mathematics, Engineering Economics and Basic Engineering Sciences (35%)",
         "Annex A-3: Machine Design, Materials and Shop Practice (30%)",
         "Annex A-3: Power Plant Engineering (35%)"
       ],
-      "notes": "Official PRC Board TOS currently identified by PRC as the ongoing TOS; retain source revision metadata and revalidate if PRC issues a replacement."
+      "notes": "Official PRC Resolution No. 57, s. 2013 and Annexes A/B. The PRC landing page announces the adopted TOS and links this current official PDF; source checked 2026-12-22.",
+      "landingPageUrl": "https://www.prc.gov.ph/article/board-mechanical-engineering-adopts-new-syllabi/2933"
+    },
+    {
+      "id": "prc-ra-8495",
+      "authority": "Professional Regulation Commission",
+      "title": "Republic Act No. 8495 — Philippine Mechanical Engineering Act of 1998",
+      "url": "https://www.prc.gov.ph/sites/default/files/Mechanical%20Engineering%20-%20Board%20Law_1.PDF",
+      "sections": [
+        "Articles I–V",
+        "Professional practice and authorized fields of action"
+      ],
+      "notes": "PRC-hosted copy of the enacted law; use the statute text, not summaries, for legal question keys."
+    },
+    {
+      "id": "prc-code-me-ethics",
+      "authority": "Professional Regulation Commission / Board of Mechanical Engineering",
+      "title": "Code of Mechanical Engineering Ethics in the Philippines",
+      "url": "https://www.prc.gov.ph/uploaded/documents/Board%20of%20Mechanical%20Engineering-CE.pdf",
+      "sections": [
+        "General Principles",
+        "Rules governing professional conduct"
+      ],
+      "notes": "PRC-hosted Board document; preserve its stated legal basis and version metadata."
+    },
+    {
+      "id": "ra-386-civil-code",
+      "authority": "Official Gazette of the Republic of the Philippines",
+      "title": "Republic Act No. 386 — Civil Code of the Philippines",
+      "url": "https://officialgazette.gov.ph/1949/06/18/republic-act-no-386/",
+      "sections": [
+        "Book IV: Obligations and Contracts"
+      ],
+      "notes": "Primary statutory source for the obligations-and-contracts study area."
+    },
+    {
+      "id": "psme-me-code-2012",
+      "authority": "Philippine Society of Mechanical Engineers",
+      "title": "Philippine Mechanical Engineering Code, 2012 edition",
+      "url": "https://www.psme.org/product-page/philippine-mechanical-engineering-code-2012-hard-bound",
+      "sections": [
+        "2012 edition"
+      ],
+      "notes": "PRC's October 15, 2025 FOI response identifies this as the online source for the 2012 edition. Clause-level authoring requires access to the actual code text."
+    },
+    {
+      "id": "prc-foi-me-code",
+      "authority": "Professional Regulation Commission",
+      "title": "PRC FOI response: Mechanical Engineering Code of the Philippines",
+      "url": "https://www.foi.gov.ph/agencies/prc/mechanical-engineering-code-of-the-philippines/",
+      "sections": [
+        "PRC response dated October 15, 2025"
+      ],
+      "notes": "Confirms the requested code is available as the 2012 edition through PSME; the response is provenance for edition/source, not a substitute for the code text."
+    },
+    {
+      "id": "openstax-university-physics-volume-1",
+      "authority": "OpenStax",
+      "title": "University Physics Volume 1",
+      "url": "https://openstax.org/details/books/university-physics-volume-1",
+      "sections": [
+        "§12.1 Conditions for Static Equilibrium",
+        "§12.2 Examples of Static Equilibrium",
+        "§6.2 Friction"
+      ],
+      "notes": "Open textbook source for force/moment equilibrium and dry-friction models."
+    },
+    {
+      "id": "libretexts-geometric-properties",
+      "authority": "Engineering LibreTexts",
+      "title": "Strength of Materials — Chapter 8: Geometric Properties",
+      "url": "https://eng.libretexts.org/Bookshelves/Mechanical_Engineering/Strength_of_Materials/08%3A_Geometric_Properties",
+      "sections": [
+        "§8.1 Centroid",
+        "§8.2 Second Moment of Area"
+      ],
+      "notes": "Open chapter for composite-area centroid and second moment of area; the rectangle formula is restricted to centroidal axes."
+    },
+    {
+      "id": "libretexts-statics-center-of-mass",
+      "authority": "Engineering LibreTexts",
+      "title": "Engineering Mechanics: Statics — Center of Mass, Composite Shapes",
+      "url": "https://eng.libretexts.org/Bookshelves/Mechanical_Engineering/Engineering_Mechanics_-_Statics_(Osgood_Cameron_and_Christensen)/07%3A_Inertia/7.02%3A_Center_of_Mass-_Composite_Shapes",
+      "sections": [
+        "§7.2 Center of Mass — Composite Shapes"
+      ],
+      "notes": "Open source for mass-weighted center-of-mass coordinates using a common origin."
+    },
+    {
+      "id": "libretexts-strength-of-materials",
+      "authority": "Engineering LibreTexts / Virginia Tech",
+      "title": "Strength of Materials",
+      "url": "https://eng.libretexts.org/Bookshelves/Mechanical_Engineering/Strength_of_Materials",
+      "notes": "Open textbook by Lord, Richardson, Davison, and Dillard; the course scope includes axial, torsional, bending, shear, pressure-vessel, combined-load, and column behavior."
+    },
+    {
+      "id": "mit-18-02-multivariable-calculus",
+      "authority": "MIT OpenCourseWare",
+      "title": "18.02 Multivariable Calculus",
+      "url": "https://ocw.mit.edu/courses/18-02-multivariable-calculus-fall-2007/",
+      "notes": "Vectors and matrices, partial derivatives, double and triple integrals, and vector calculus in two and three dimensions."
+    },
+    {
+      "id": "mit-18-03sc-differential-equations",
+      "authority": "MIT OpenCourseWare",
+      "title": "18.03SC Differential Equations",
+      "url": "https://ocw.mit.edu/courses/18-03sc-differential-equations-fall-2011/",
+      "notes": "Linear differential equations and engineering applications, including Laplace transforms, unit-step and impulse response."
+    },
+    {
+      "id": "libretexts-engineering-economics-jccc",
+      "authority": "Johnson County Community College / Engineering LibreTexts",
+      "title": "Engineering Economics — Engineering Orientation, Chapter 12",
+      "url": "https://eng.libretexts.org/Courses/Johnson_County_Community_College/Engineering_Orientation/12%3A_Engineering_Economics",
+      "sections": [
+        "§12.5 Break Even Point",
+        "§12.6 Return on Investment",
+        "§12.8 End-of-Chapter Problems 2–3"
+      ],
+      "notes": "Open instructional source by Susan Johnson, last updated 2026-11-20, licensed CC BY-NC 4.0. Use its stated equations and worked problem data with their assumptions; do not treat its sector ROI benchmarks as universal engineering decision rules."
     }
   ],
   "curriculum": {
@@ -949,6 +1068,12 @@
         "title": "Solid Mensuration",
         "classification": "supplemental-foundation",
         "notes": "Useful prerequisite or supporting coverage; not asserted as a separately named CHED CMO 97 sample course or PRC TOS examination group."
+      },
+      {
+        "id": "differential-equations",
+        "title": "Differential Equations",
+        "classification": "supplemental-foundation",
+        "notes": "Owner-supplied MESL foundation; also appears as a CHED sample course. This cross-listing does not create a second academic course."
       }
     ],
     "creditUnitSummary": {
@@ -1079,16 +1204,16 @@
           "analytic-geometry",
           "differential-calculus",
           "integral-calculus",
-          "engineering-mathematics"
+          "differential-equations"
         ],
         "courseIds": [
-          "differential-equations",
-          "advanced-mathematics-me",
-          "statics-rigid-bodies",
-          "dynamics-rigid-bodies",
-          "mechanics-deformable-bodies",
-          "engineering-economics",
-          "me-laws-ethics-codes-standards"
+          "mesl-advanced-mathematics",
+          "mesl-statics",
+          "mesl-dynamics",
+          "mesl-strength-of-materials",
+          "mesl-engineering-economics",
+          "mesl-contracts-laws-ethics",
+          "mesl-bsme-code"
         ],
         "professionalPracticeTopicIds": [
           "philippine-mechanical-engineering-act",
@@ -1097,7 +1222,1215 @@
           "mechanical-engineering-code"
         ]
       }
-    ]
+    ],
+    "meslCurriculum": {
+      "schemaVersion": 1,
+      "provenance": "owner-supplied-subject-scope",
+      "status": "authored-initial-outline",
+      "notes": "Local MESL study scope, not an official CHED curriculum group or PRC examination subject. The seven course entries map to BSME catalog courses where defensible. No prerequisite edges are authored here; learning relationships are discovered from typed engineering and mathematical facts.",
+      "foundations": [
+        {
+          "id": "algebra",
+          "title": "Algebra",
+          "modules": [
+            {
+              "id": "algebraic-operations",
+              "title": "Algebraic language and operations",
+              "topics": [
+                "Real numbers, order, absolute value, ratios, proportions, signed quantities",
+                "Algebraic expressions, substitution, evaluation, equivalent forms"
+              ],
+              "learningOutcomes": [
+                "Translate verbal conditions into algebraic expressions",
+                "Preserve equality and inequality under valid operations"
+              ],
+              "assessmentPatterns": [
+                "Conceptual operation-validity MCQ",
+                "Ratio and proportionality item"
+              ],
+              "referenceIds": [
+                "openstax-algebra-trigonometry-2e"
+              ]
+            },
+            {
+              "id": "equations-polynomials",
+              "title": "Equations, polynomials, and radicals",
+              "topics": [
+                "Linear equations/inequalities and systems",
+                "Polynomials, factoring, rational expressions, exponents, radicals"
+              ],
+              "learningOutcomes": [
+                "Solve and verify equations while preserving domain restrictions",
+                "Rearrange formulas to isolate engineering variables"
+              ],
+              "assessmentPatterns": [
+                "Variable-isolation problem",
+                "Misconception-backed algebra distractors"
+              ],
+              "referenceIds": [
+                "openstax-algebra-trigonometry-2e"
+              ]
+            }
+          ],
+          "referenceCoverageStatus": "provisional"
+        },
+        {
+          "id": "advanced-algebra",
+          "title": "Advanced Algebra",
+          "modules": [
+            {
+              "id": "functions-polynomials",
+              "title": "Functions and polynomial equations",
+              "topics": [
+                "Function notation, domain, range, composition, inverse",
+                "Polynomial equations, roots, multiplicity, and factor ideas"
+              ],
+              "learningOutcomes": [
+                "Analyze function domains and behavior",
+                "Solve polynomial equations and check extraneous roots"
+              ],
+              "assessmentPatterns": [
+                "Function interpretation MCQ",
+                "Polynomial-root selection"
+              ],
+              "referenceIds": [
+                "openstax-precalculus-2e"
+              ]
+            },
+            {
+              "id": "exponential-complex",
+              "title": "Exponential, logarithmic, and complex models",
+              "topics": [
+                "Exponential/logarithmic laws and growth/decay",
+                "Complex arithmetic and polar form",
+                "Sequences and series"
+              ],
+              "learningOutcomes": [
+                "Transform between exponential and logarithmic forms",
+                "Perform complex arithmetic and interpret magnitude/phase"
+              ],
+              "assessmentPatterns": [
+                "Growth/decay proportionality MCQ",
+                "Complex-number conceptual MCQ"
+              ],
+              "referenceIds": [
+                "openstax-precalculus-2e"
+              ]
+            }
+          ],
+          "referenceCoverageStatus": "provisional"
+        },
+        {
+          "id": "plane-trigonometry",
+          "title": "Plane Trigonometry",
+          "modules": [
+            {
+              "id": "angles-triangles",
+              "title": "Angles and triangles",
+              "topics": [
+                "Degree/radian measure and reference angles",
+                "Right-triangle ratios and inverse functions",
+                "Law of sines and law of cosines"
+              ],
+              "learningOutcomes": [
+                "Convert angle units and resolve planar vectors",
+                "Solve oblique triangles and detect ambiguous cases"
+              ],
+              "assessmentPatterns": [
+                "Angle/quadrant MCQ",
+                "Geometry word problem"
+              ],
+              "referenceIds": [
+                "openstax-algebra-trigonometry-2e",
+                "openstax-precalculus-2e"
+              ]
+            },
+            {
+              "id": "identities-applications",
+              "title": "Identities and applications",
+              "topics": [
+                "Fundamental, reciprocal, and compound-angle identities",
+                "Trigonometric equations and solution intervals",
+                "Bearings, inclinations, and planar mechanisms"
+              ],
+              "learningOutcomes": [
+                "Select transformations that preserve equivalence",
+                "Use trigonometry to recover engineering dimensions"
+              ],
+              "assessmentPatterns": [
+                "Identity-equivalence MCQ",
+                "Mechanism/scenario problem"
+              ],
+              "referenceIds": [
+                "openstax-algebra-trigonometry-2e",
+                "openstax-precalculus-2e"
+              ]
+            }
+          ],
+          "referenceCoverageStatus": "provisional"
+        },
+        {
+          "id": "spherical-trigonometry",
+          "title": "Spherical Trigonometry",
+          "modules": [
+            {
+              "id": "spherical-geometry",
+              "title": "Spherical geometry",
+              "topics": [
+                "Spherical sides, arcs, angles, and great circles",
+                "Spherical excess and spherical-triangle conventions"
+              ],
+              "learningOutcomes": [
+                "Distinguish spherical from plane-triangle geometry",
+                "Interpret angular and arc measures on a sphere"
+              ],
+              "assessmentPatterns": [
+                "Plane-versus-spherical MCQ",
+                "Diagram interpretation"
+              ],
+              "referenceIds": [
+                "todhunter-spherical-trigonometry"
+              ]
+            },
+            {
+              "id": "spherical-relations",
+              "title": "Spherical triangle relations",
+              "topics": [
+                "Spherical laws of sines and cosines",
+                "Right spherical triangles and navigation-style applications"
+              ],
+              "learningOutcomes": [
+                "Choose a valid relation for a spherical triangle",
+                "Check whether a planar approximation is justified"
+              ],
+              "assessmentPatterns": [
+                "Equation-selection MCQ",
+                "Structured spherical-triangle response"
+              ],
+              "referenceIds": [
+                "todhunter-spherical-trigonometry"
+              ]
+            }
+          ],
+          "referenceCoverageStatus": "provisional"
+        },
+        {
+          "id": "plane-solid-geometry",
+          "title": "Plane and Solid Geometry",
+          "modules": [
+            {
+              "id": "plane-geometry",
+              "title": "Plane geometry",
+              "topics": [
+                "Pythagorean theorem",
+                "Circle geometry and area"
+              ],
+              "learningOutcomes": [
+                "Use right-triangle relations with explicit side roles",
+                "Calculate circle area with dimensional consistency"
+              ],
+              "assessmentPatterns": [
+                "Pythagorean relation MCQ",
+                "Circle-area numerical MCQ"
+              ],
+              "referenceIds": [
+                "euclid-first-six-books",
+                "openstax-prealgebra-2e"
+              ]
+            },
+            {
+              "id": "measurement-spatial",
+              "title": "Measurement and spatial geometry",
+              "topics": [
+                "Rectangular-prism volume",
+                "Cylinder, cone, and sphere volume",
+                "Length, area, and volume unit semantics"
+              ],
+              "learningOutcomes": [
+                "Select the correct solid-volume relation",
+                "Preserve cubic units through geometric calculations"
+              ],
+              "assessmentPatterns": [
+                "Solid-volume numerical MCQ",
+                "Geometry model-selection MCQ"
+              ],
+              "referenceIds": [
+                "openstax-prealgebra-2e"
+              ]
+            }
+          ],
+          "referenceCoverageStatus": "partial",
+          "referenceCoverageNote": "Classical plane geometry is referenced through Euclid Books I–VI; coordinate and vector geometry is supported by Precalculus 2e. A dedicated, source-verified solid-geometry reference remains unassigned, so this foundation's reference coverage is partial."
+        },
+        {
+          "id": "statistics-probability",
+          "title": "Statistics and Probability",
+          "modules": [
+            {
+              "id": "descriptive-data",
+              "title": "Descriptive statistics",
+              "topics": [
+                "Arithmetic and weighted means",
+                "Sample variance and standard deviation",
+                "Z-scores and standard error",
+                "Simple linear regression"
+              ],
+              "learningOutcomes": [
+                "Calculate descriptive statistics from normalized observations",
+                "Interpret standardized values and sampling variability",
+                "Interpret the slope and intercept of a simple regression model"
+              ],
+              "assessmentPatterns": [
+                "Descriptive-statistics numerical MCQ",
+                "Z-score interpretation MCQ",
+                "Regression-parameter MCQ"
+              ],
+              "referenceIds": [
+                "openstax-introductory-statistics-2e"
+              ]
+            },
+            {
+              "id": "probability-inference",
+              "title": "Probability and inference",
+              "topics": [
+                "Complement and addition rules",
+                "Conditional probability and independence",
+                "Bayes' theorem"
+              ],
+              "learningOutcomes": [
+                "Apply probability rules to unions, complements, and intersections",
+                "Distinguish conditional probability from independence",
+                "Apply Bayes' theorem to update event probabilities"
+              ],
+              "assessmentPatterns": [
+                "Probability-rule MCQ",
+                "Conditional-probability numerical MCQ",
+                "Independence conceptual MCQ"
+              ],
+              "referenceIds": [
+                "openstax-introductory-statistics-2e"
+              ]
+            }
+          ],
+          "referenceCoverageStatus": "provisional"
+        },
+        {
+          "id": "analytic-geometry",
+          "title": "Analytic Geometry",
+          "modules": [
+            {
+              "id": "coordinates-lines",
+              "title": "Coordinates and lines",
+              "topics": [
+                "Cartesian point coordinates",
+                "Distance between points",
+                "Slope and slope-intercept line equation"
+              ],
+              "learningOutcomes": [
+                "Calculate coordinate distance and slope",
+                "Interpret slope and intercept in a line model"
+              ],
+              "assessmentPatterns": [
+                "Coordinate-distance numerical MCQ",
+                "Line-relation MCQ"
+              ],
+              "referenceIds": [
+                "openstax-precalculus-2e"
+              ]
+            },
+            {
+              "id": "conics-3d",
+              "title": "Conics and 3D analytic geometry",
+              "topics": [
+                "Standard circle equation",
+                "Parabola, ellipse, and hyperbola equations"
+              ],
+              "learningOutcomes": [
+                "Identify standard conic forms",
+                "Interpret center, radius, focal parameter, and semi-axes"
+              ],
+              "assessmentPatterns": [
+                "Conic-identification MCQ",
+                "Conic-parameter interpretation MCQ"
+              ],
+              "referenceIds": [
+                "openstax-precalculus-2e"
+              ]
+            }
+          ],
+          "referenceCoverageStatus": "provisional"
+        },
+        {
+          "id": "differential-calculus",
+          "title": "Differential Calculus",
+          "modules": [
+            {
+              "id": "limits-derivatives",
+              "title": "Limits and differentiation",
+              "topics": [
+                "Limit laws, continuity, and piecewise functions",
+                "Derivative definition and interpretation as an instantaneous rate",
+                "Constant, power, constant-multiple, sum, and difference rules",
+                "Product and quotient rules",
+                "Trigonometric, exponential, and logarithmic derivatives",
+                "Chain rule and composite functions",
+                "Implicit, logarithmic, and higher derivatives"
+              ],
+              "learningOutcomes": [
+                "Explain a derivative as the limiting instantaneous rate of change",
+                "Differentiate elementary functions using the basic differentiation rules",
+                "Apply product, quotient, and chain rules to composite expressions",
+                "Preserve and interpret the physical units of derivatives"
+              ],
+              "assessmentPatterns": [
+                "Conceptual derivative-rule MCQ",
+                "Differentiation numerical MCQ",
+                "Unit-aware rate-of-change question"
+              ],
+              "referenceIds": [
+                "openstax-calculus-volume-1"
+              ]
+            },
+            {
+              "id": "derivative-applications",
+              "title": "Applications of derivatives",
+              "topics": [
+                "Related rates and implicit differentiation",
+                "Linearization and differentials",
+                "Monotonicity, concavity, and curve analysis",
+                "Critical points, local/global extrema, and constrained optimization"
+              ],
+              "learningOutcomes": [
+                "Translate changing physical quantities into related-rate models",
+                "Use derivatives to analyze monotonicity, concavity, and local behavior",
+                "Construct and solve constrained optimization models",
+                "Interpret stationary points within physical and domain constraints"
+              ],
+              "assessmentPatterns": [
+                "Related-rates scenario MCQ",
+                "Linearization numerical MCQ",
+                "Optimization scenario with independently checked numerical oracle"
+              ],
+              "referenceIds": [
+                "openstax-calculus-volume-1"
+              ]
+            }
+          ],
+          "referenceCoverageStatus": "provisional"
+        },
+        {
+          "id": "integral-calculus",
+          "title": "Integral Calculus",
+          "modules": [
+            {
+              "id": "integral-theory",
+              "title": "Antiderivatives and definite integrals",
+              "topics": [
+                "Antiderivatives and basic integration rules",
+                "Definite integrals, Riemann sums, and net accumulation",
+                "Fundamental Theorem of Calculus, Parts 1 and 2",
+                "Properties of definite integrals and average value"
+              ],
+              "learningOutcomes": [
+                "Interpret a definite integral as signed/net accumulation",
+                "Evaluate definite integrals using antiderivatives and the Fundamental Theorem",
+                "Apply integral properties and determine average function values"
+              ],
+              "assessmentPatterns": [
+                "Conceptual accumulation MCQ",
+                "Definite-integral evaluation MCQ",
+                "Average-value numerical question"
+              ],
+              "referenceIds": [
+                "openstax-calculus-volume-1",
+                "openstax-calculus-volume-2"
+              ]
+            },
+            {
+              "id": "integration-applications",
+              "title": "Techniques and engineering applications",
+              "topics": [
+                "Substitution and integration by parts",
+                "Area between curves and volume by slicing/disk methods",
+                "Work from variable force and arc length",
+                "Numerical integration and error-aware approximation"
+              ],
+              "learningOutcomes": [
+                "Select an integration technique from the integrand structure",
+                "Translate geometric and mechanical accumulation into definite integrals",
+                "Apply numerical integration with stated assumptions and approximation limits"
+              ],
+              "assessmentPatterns": [
+                "Method-selection MCQ",
+                "Area/volume/work structured numerical problem",
+                "Numerical quadrature question with independent oracle"
+              ],
+              "referenceIds": [
+                "openstax-calculus-volume-2"
+              ]
+            }
+          ],
+          "referenceCoverageStatus": "provisional"
+        },
+        {
+          "id": "differential-equations",
+          "title": "Differential Equations",
+          "modules": [
+            {
+              "id": "first-order-odes",
+              "title": "First-order differential equations",
+              "topics": [
+                "Separable first-order differential equations",
+                "First-order linear equations and integrating factors",
+                "Initial-value problems and exponential growth/decay",
+                "Newton's law of cooling and first-order engineering models"
+              ],
+              "learningOutcomes": [
+                "Classify first-order differential equations by structure",
+                "Solve separable and first-order linear equations under stated conditions",
+                "Interpret first-order models of growth, decay, and thermal response"
+              ],
+              "assessmentPatterns": [
+                "ODE classification MCQ",
+                "First-order solution-form MCQ",
+                "Exponential growth/decay numerical problem"
+              ],
+              "referenceIds": [
+                "openstax-calculus-volume-2"
+              ]
+            },
+            {
+              "id": "higher-order-systems",
+              "title": "Higher-order equations and systems",
+              "topics": [
+                "Second-order homogeneous and nonhomogeneous linear equations",
+                "Characteristic equations and root classification",
+                "Undamped, damped, and forced spring-mass vibration models"
+              ],
+              "learningOutcomes": [
+                "Construct characteristic equations for constant-coefficient ODEs",
+                "Select the general-solution form from characteristic-root structure",
+                "Interpret normalized vibration models and their damping/forcing terms"
+              ],
+              "assessmentPatterns": [
+                "Characteristic-root conceptual MCQ",
+                "Second-order solution-form MCQ",
+                "Spring-mass vibration structured numerical problem with independent oracle"
+              ],
+              "referenceIds": [
+                "openstax-calculus-volume-3"
+              ]
+            }
+          ],
+          "referenceCoverageStatus": "provisional"
+        }
+      ],
+      "courses": [
+        {
+          "id": "mesl-advanced-mathematics",
+          "title": "Advanced Mathematics",
+          "relatedCatalogCourseIds": [
+            "advanced-mathematics-me"
+          ],
+          "modules": [
+            {
+              "id": "linear-algebra",
+              "title": "Linear algebra and matrices",
+              "topics": [
+                "Vectors and matrices",
+                "Determinants and rank",
+                "Linear systems and Cramer's rule",
+                "Eigenvalues, eigenvectors and diagonalization"
+              ],
+              "learningOutcomes": [
+                "Interpret matrix representations of linear engineering systems",
+                "Solve a nonsingular 2×2 linear system and explain the determinant condition",
+                "Determine eigenvalues from a stated matrix structure and interpret their role in coupled systems"
+              ],
+              "assessmentPatterns": [
+                "Determinant and Cramer's-rule numerical MCQ with independent substitution oracle",
+                "Eigenvalue concept and calculation MCQ with characteristic-polynomial oracle"
+              ],
+              "referenceIds": [
+                "mit-18-06sc-linear-algebra"
+              ]
+            },
+            {
+              "id": "advanced-analysis",
+              "title": "Multivariable calculus and transforms",
+              "topics": [
+                "Partial derivatives and gradients",
+                "Double and triple integrals and vector calculus",
+                "Laplace transforms and transform-domain conditions",
+                "Fourier series and numerical methods"
+              ],
+              "learningOutcomes": [
+                "Compute partial derivatives while holding other independent variables constant",
+                "Set up and evaluate a multiple integral over an explicitly stated domain",
+                "Select and apply a Laplace transform pair only within its convergence domain",
+                "Distinguish transform-domain restrictions from algebraic manipulation"
+              ],
+              "assessmentPatterns": [
+                "Partial-derivative numerical MCQ with symbolic derivative oracle",
+                "Multiple-integral scenario with independent geometric integral oracle",
+                "Laplace-transform selection and numerical evaluation with domain checks"
+              ],
+              "referenceIds": [
+                "mit-18-02-multivariable-calculus",
+                "mit-18-03sc-differential-equations",
+                "openstax-calculus-volume-3"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "mesl-statics",
+          "title": "Statics of Rigid Bodies",
+          "relatedCatalogCourseIds": [
+            "statics-rigid-bodies"
+          ],
+          "modules": [
+            {
+              "id": "force-equilibrium",
+              "title": "Force systems and equilibrium",
+              "topics": [
+                "Force vectors and rectangular components",
+                "Resultants and equivalent force/couple systems",
+                "Moments, couples, and planar rigid-body equilibrium",
+                "Free-body diagrams and support reactions",
+                "Uniform distributed loads and equivalent resultants"
+              ],
+              "learningOutcomes": [
+                "Resolve planar forces into signed Cartesian components",
+                "Construct complete free-body diagrams with correct support reactions",
+                "Apply force and moment equilibrium with a consistent sign convention",
+                "Reduce uniform distributed loads to equivalent resultants"
+              ],
+              "assessmentPatterns": [
+                "Force-component and resultant MCQ",
+                "Free-body-diagram interpretation MCQ",
+                "Simply supported beam reaction problem with independent equilibrium oracle"
+              ],
+              "referenceIds": [
+                "openstax-university-physics-volume-1"
+              ]
+            },
+            {
+              "id": "structures-friction",
+              "title": "Structures, friction, and section properties",
+              "topics": [
+                "Two-member truss-joint equilibrium",
+                "Static and kinetic dry friction",
+                "Composite-area centroids and centers of mass",
+                "Second moment of area and section properties"
+              ],
+              "learningOutcomes": [
+                "Solve a determinate truss joint from planar equilibrium equations",
+                "Distinguish limiting static friction from kinetic friction",
+                "Calculate composite centroid and center-of-mass coordinates from a common origin",
+                "Determine rectangular-section second moments of area about centroidal axes"
+              ],
+              "assessmentPatterns": [
+                "Truss-member force scenario",
+                "Friction-regime conceptual MCQ",
+                "Composite-centroid numerical question",
+                "Section-property numerical question with unit checks"
+              ],
+              "referenceIds": [
+                "openstax-university-physics-volume-1",
+                "libretexts-geometric-properties",
+                "libretexts-statics-center-of-mass"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "mesl-dynamics",
+          "title": "Dynamics of Rigid Bodies",
+          "relatedCatalogCourseIds": [
+            "dynamics-rigid-bodies"
+          ],
+          "modules": [
+            {
+              "id": "kinematics",
+              "title": "Kinematics",
+              "topics": [
+                "Rectilinear motion with constant acceleration",
+                "Projectile motion without air resistance",
+                "Uniform circular motion and centripetal acceleration"
+              ],
+              "learningOutcomes": [
+                "Choose coordinates and sign conventions for one- and two-dimensional motion",
+                "Relate position, velocity, and acceleration under stated kinematic assumptions",
+                "Distinguish tangential velocity from centripetal acceleration"
+              ],
+              "assessmentPatterns": [
+                "Motion-graph interpretation MCQ",
+                "Constant-acceleration numerical problem with independent oracle",
+                "Circular-motion scenario"
+              ],
+              "referenceIds": [
+                "openstax-university-physics-volume-1"
+              ]
+            },
+            {
+              "id": "kinetics-vibration",
+              "title": "Kinetics, energy, momentum, and vibration",
+              "topics": [
+                "Newton's laws and force-motion models",
+                "Work, kinetic energy, and power",
+                "Linear momentum, impulse, and collisions",
+                "Fixed-axis rotation and rolling without slipping"
+              ],
+              "learningOutcomes": [
+                "Select a system boundary and apply Newton's second law",
+                "Choose force-acceleration, work-energy, or impulse-momentum methods using stated assumptions",
+                "Relate angular acceleration, torque, and mass moment of inertia"
+              ],
+              "assessmentPatterns": [
+                "Force-motion scenario MCQ",
+                "Work-energy and impulse-momentum numerical problems",
+                "Rotational dynamics numerical problem"
+              ],
+              "referenceIds": [
+                "openstax-university-physics-volume-1"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "mesl-strength-of-materials",
+          "title": "Strength of Materials",
+          "relatedCatalogCourseIds": [
+            "mechanics-deformable-bodies"
+          ],
+          "modules": [
+            {
+              "id": "stress-deformation",
+              "title": "Stress, strain, and deformation",
+              "topics": [
+                "Normal stress and strain",
+                "Stress-strain response and elastic constants",
+                "Uniaxial Hooke's law and axial deformation",
+                "Thermal strain and constrained thermal effects"
+              ],
+              "learningOutcomes": [
+                "Distinguish applied load, internal resultant, stress, strain, and deformation",
+                "Apply linear-elastic constitutive relations only within their assumptions",
+                "Calculate axial and thermal deformation with consistent material and geometry data"
+              ],
+              "assessmentPatterns": [
+                "Stress/strain conceptual MCQ",
+                "Axial deformation numerical problem with independent oracle",
+                "Thermal-strain scenario with restraint assumptions"
+              ],
+              "referenceIds": [
+                "libretexts-strength-of-materials"
+              ]
+            },
+            {
+              "id": "torsion-bending-failure",
+              "title": "Torsion, bending, and failure",
+              "topics": [
+                "Torsion and angle of twist",
+                "Beam bending stress and deflection",
+                "Thin-walled pressure vessels",
+                "Factor of safety and Euler column buckling"
+              ],
+              "learningOutcomes": [
+                "Calculate torsional stress and twist for circular elastic shafts",
+                "Apply flexure and cantilever-deflection formulas within their beam assumptions",
+                "Distinguish hoop and longitudinal stress in closed-end thin-wall cylinders",
+                "Evaluate yield safety factor and ideal Euler buckling load with stated assumptions"
+              ],
+              "assessmentPatterns": [
+                "Shaft torsion numerical problem",
+                "Beam stress/deflection numerical problem",
+                "Pressure-vessel stress comparison",
+                "Column stability and design-safety scenario"
+              ],
+              "referenceIds": [
+                "libretexts-strength-of-materials"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "mesl-engineering-economics",
+          "title": "Engineering Economics",
+          "relatedCatalogCourseIds": [
+            "engineering-economics"
+          ],
+          "modules": [
+            {
+              "id": "time-value",
+              "title": "Time value and depreciation",
+              "topics": [
+                "Cash-flow diagrams, interest conventions, equivalence",
+                "Uniform/gradient series and depreciation methods"
+              ],
+              "learningOutcomes": [
+                "Place cash flows on a consistent timeline",
+                "Compute worth and depreciation under stated conventions"
+              ],
+              "assessmentPatterns": [
+                "Interest-convention MCQ",
+                "Present/future worth problem"
+              ]
+            },
+            {
+              "id": "alternatives-risk",
+              "title": "Economic alternatives and decisions",
+              "topics": [
+                "Present/annual worth, rate of return, replacement",
+                "Break-even, sensitivity, risk, and uncertainty"
+              ],
+              "learningOutcomes": [
+                "Compare alternatives on consistent bases",
+                "Evaluate how changed assumptions affect an economic decision"
+              ],
+              "assessmentPatterns": [
+                "Alternative-selection MCQ",
+                "Increase/decrease break-even scenario"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "mesl-contracts-laws-ethics",
+          "title": "Contracts Laws and Ethics",
+          "relatedCatalogCourseIds": [
+            "me-laws-ethics-codes-standards"
+          ],
+          "modules": [
+            {
+              "id": "obligations-contracts",
+              "title": "Obligations and contracts",
+              "topics": [
+                "Sources and classifications of obligations",
+                "Contract requisites, performance, breach, damages, extinguishment, remedies"
+              ],
+              "learningOutcomes": [
+                "Identify legal relationships and sources of obligations",
+                "Analyze contract scenarios using only stated facts"
+              ],
+              "assessmentPatterns": [
+                "Case-based issue-spotting MCQ",
+                "Contract-performance scenario"
+              ]
+            },
+            {
+              "id": "professional-law-ethics",
+              "title": "Professional law and ethics",
+              "topics": [
+                "RA 8495 scope, licensing categories, and authorized practice",
+                "Public safety, competence, integrity, conflicts, truthful reporting"
+              ],
+              "learningOutcomes": [
+                "Distinguish professional roles and legally bounded practice",
+                "Select ethically defensible action under competing duties"
+              ],
+              "assessmentPatterns": [
+                "Statute-application scenario",
+                "Ethical dilemma MCQ"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "mesl-bsme-code",
+          "title": "BSME Code",
+          "relatedCatalogCourseIds": [
+            "me-laws-ethics-codes-standards"
+          ],
+          "modules": [
+            {
+              "id": "code-authority",
+              "title": "Code structure and authority",
+              "topics": [
+                "Purpose, scope, definitions, edition, and applicability",
+                "Distinguish statutes, regulations, professional codes, and standards"
+              ],
+              "learningOutcomes": [
+                "Identify the authority governing a stated decision",
+                "Record edition and clause rather than rely on memory"
+              ],
+              "assessmentPatterns": [
+                "Authority hierarchy MCQ",
+                "Code applicability scenario"
+              ]
+            },
+            {
+              "id": "compliance-practice",
+              "title": "Engineering compliance",
+              "topics": [
+                "Design documentation, installation, inspection, testing, commissioning",
+                "Operation, maintenance, safety, records, and professional accountability"
+              ],
+              "learningOutcomes": [
+                "Build a clause-traceable compliance decision",
+                "Fail closed when the applicable code text/edition is unavailable"
+              ],
+              "assessmentPatterns": [
+                "Compliance scenario MCQ",
+                "Evidence-backed structured decision"
+              ]
+            }
+          ]
+        }
+      ],
+      "professionalPracticeTopics": [
+        {
+          "id": "philippine-mechanical-engineering-act",
+          "title": "Philippine Mechanical Engineering Act of 1998 (RA 8495)",
+          "sourceId": "prc-ra-8495",
+          "authorityType": "enacted-law",
+          "modules": [
+            {
+              "id": "ra8495-framework",
+              "title": "Regulatory framework",
+              "topics": [
+                "Purpose, scope, definitions, Board of Mechanical Engineering, and PRC roles"
+              ],
+              "learningOutcomes": [
+                "Identify the Act's scope and regulatory actors",
+                "Distinguish license categories and professional privileges"
+              ],
+              "assessmentPatterns": [
+                "Statute interpretation MCQ"
+              ]
+            },
+            {
+              "id": "ra8495-practice",
+              "title": "Practice boundaries and accountability",
+              "topics": [
+                "Authorized fields of action, restrictions, supervision, plans, and plant personnel requirements"
+              ],
+              "learningOutcomes": [
+                "Determine whether an activity falls within a regulated professional role",
+                "Apply statutory requirements to bounded scenarios"
+              ],
+              "assessmentPatterns": [
+                "Professional-scope scenario"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "code-of-ethics-mechanical-engineers",
+          "title": "Code of Ethics for Mechanical Engineers",
+          "sourceId": "prc-code-me-ethics",
+          "authorityType": "professional-ethics-code",
+          "modules": [
+            {
+              "id": "ethics-principles",
+              "title": "Ethical principles",
+              "topics": [
+                "Public welfare, safety, environmental responsibility, competence, and integrity",
+                "Duties to clients, employers, colleagues, profession, and public"
+              ],
+              "learningOutcomes": [
+                "Prioritize public safety and truthful professional judgment",
+                "Recognize conflicts of interest and limits of competence"
+              ],
+              "assessmentPatterns": [
+                "Ethical dilemma MCQ"
+              ]
+            },
+            {
+              "id": "ethics-practice",
+              "title": "Ethics in practice",
+              "topics": [
+                "Confidentiality, disclosure, certification, supervision, continuing development"
+              ],
+              "learningOutcomes": [
+                "Choose defensible actions in realistic professional dilemmas",
+                "Explain why technically possible actions may be professionally unacceptable"
+              ],
+              "assessmentPatterns": [
+                "Professional conduct scenario"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "obligations-and-contracts",
+          "title": "Obligations and Contracts",
+          "sourceId": "ra-386-civil-code",
+          "authorityType": "enacted-civil-code",
+          "modules": [
+            {
+              "id": "civil-obligations",
+              "title": "Obligations",
+              "topics": [
+                "Sources, nature, and effects of obligations",
+                "Performance, breach, damages, and extinguishment"
+              ],
+              "learningOutcomes": [
+                "Classify obligations from facts",
+                "Determine consequences supported by the applicable Civil Code provisions"
+              ],
+              "assessmentPatterns": [
+                "Obligation classification MCQ"
+              ]
+            },
+            {
+              "id": "civil-contracts",
+              "title": "Contracts",
+              "topics": [
+                "Consent, object, cause, form, interpretation, performance, and remedies"
+              ],
+              "learningOutcomes": [
+                "Identify contract requisites and potential defects",
+                "Analyze engineering procurement/service contract scenarios"
+              ],
+              "assessmentPatterns": [
+                "Contract scenario MCQ"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "mechanical-engineering-code",
+          "title": "Mechanical Engineering Code of the Philippines",
+          "sourceId": "psme-me-code-2012",
+          "authorityType": "technical-professional-code",
+          "modules": [
+            {
+              "id": "code-use",
+              "title": "Code use and authority",
+              "topics": [
+                "Code scope, edition, definitions, and relationship to laws/regulations",
+                "Finding and interpreting applicable provisions"
+              ],
+              "learningOutcomes": [
+                "Identify applicable code edition and clause",
+                "Distinguish mandatory law from code provisions and referenced standards"
+              ],
+              "assessmentPatterns": [
+                "Edition/version MCQ"
+              ]
+            },
+            {
+              "id": "code-compliance",
+              "title": "Engineering compliance",
+              "topics": [
+                "Design, construction, installation, operation, inspection, and maintenance provisions",
+                "Documentation, safety, and professional accountability"
+              ],
+              "learningOutcomes": [
+                "Build a clause-traceable compliance decision",
+                "Escalate unresolved code conflicts instead of guessing"
+              ],
+              "assessmentPatterns": [
+                "Compliance scenario MCQ"
+              ]
+            }
+          ]
+        }
+      ],
+      "studyReferences": [
+        {
+          "id": "openstax-algebra-trigonometry-2e",
+          "title": "Algebra and Trigonometry 2e",
+          "authors": [
+            "Jay Abramson and contributing authors"
+          ],
+          "publisher": "OpenStax",
+          "resourceType": "open-textbook",
+          "url": "https://openstax.org/details/books/algebra-and-trigonometry-2e",
+          "scope": "Real-number operations, equations, inequalities, polynomials, exponents and radicals, functions, trigonometric functions, identities and applications.",
+          "authorityStatus": "recommended-study-resource-not-official-requirement"
+        },
+        {
+          "id": "openstax-precalculus-2e",
+          "title": "Precalculus 2e",
+          "authors": [
+            "OpenStax contributing authors"
+          ],
+          "publisher": "OpenStax",
+          "resourceType": "open-textbook",
+          "url": "https://openstax.org/details/books/precalculus-2e",
+          "scope": "Functions, polynomial and rational models, exponential/logarithmic functions, trigonometry, analytic geometry and introductory calculus.",
+          "authorityStatus": "recommended-study-resource-not-official-requirement"
+        },
+        {
+          "id": "openstax-introductory-statistics-2e",
+          "title": "Introductory Statistics 2e",
+          "authors": [
+            "OpenStax contributing authors"
+          ],
+          "publisher": "OpenStax",
+          "resourceType": "open-textbook",
+          "url": "https://openstax.org/details/books/introductory-statistics-2e",
+          "scope": "Descriptive statistics, probability, distributions, sampling, confidence intervals, hypothesis tests and regression.",
+          "authorityStatus": "recommended-study-resource-not-official-requirement"
+        },
+        {
+          "id": "openstax-calculus-volume-1",
+          "title": "Calculus Volume 1",
+          "authors": [
+            "Gilbert Strang",
+            "Edwin (Jed) Herman and contributing authors"
+          ],
+          "publisher": "OpenStax",
+          "resourceType": "open-textbook",
+          "url": "https://openstax.org/details/books/calculus-volume-1",
+          "scope": "Functions, limits, continuity, derivatives, derivative applications and introductory integration.",
+          "authorityStatus": "recommended-study-resource-not-official-requirement"
+        },
+        {
+          "id": "openstax-calculus-volume-2",
+          "title": "Calculus Volume 2",
+          "authors": [
+            "Gilbert Strang",
+            "Edwin (Jed) Herman and contributing authors"
+          ],
+          "publisher": "OpenStax",
+          "resourceType": "open-textbook",
+          "url": "https://openstax.org/details/books/calculus-volume-2",
+          "scope": "Integration techniques and applications, differential equations, sequences and series, parametric equations and polar coordinates.",
+          "authorityStatus": "recommended-study-resource-not-official-requirement"
+        },
+        {
+          "id": "openstax-calculus-volume-3",
+          "title": "Calculus Volume 3",
+          "authors": [
+            "Gilbert Strang",
+            "Edwin (Jed) Herman and contributing authors"
+          ],
+          "publisher": "OpenStax",
+          "resourceType": "open-textbook",
+          "url": "https://openstax.org/details/books/calculus-volume-3",
+          "scope": "Vectors, functions of several variables, multiple integration and second-order differential equations.",
+          "authorityStatus": "recommended-study-resource-not-official-requirement"
+        },
+        {
+          "id": "mit-18-06sc-linear-algebra",
+          "title": "18.06SC Linear Algebra",
+          "authors": [
+            "Gilbert Strang"
+          ],
+          "publisher": "MIT OpenCourseWare",
+          "resourceType": "open-course",
+          "url": "https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/",
+          "scope": "Undergraduate linear algebra: vectors, matrices, linear systems, subspaces, eigenvalues and eigenvectors; includes lecture materials, problem sets and exams.",
+          "authorityStatus": "recommended-study-resource-not-official-requirement"
+        },
+        {
+          "id": "todhunter-spherical-trigonometry",
+          "title": "Spherical Trigonometry: For the Use of Colleges and Schools",
+          "authors": [
+            "I. Todhunter"
+          ],
+          "publisher": "Project Gutenberg",
+          "resourceType": "public-domain-text",
+          "url": "https://www.gutenberg.org/ebooks/19770",
+          "scope": "Dedicated spherical-triangle geometry, spherical laws and spherical-trigonometry methods.",
+          "authorityStatus": "recommended-study-resource-not-official-requirement"
+        },
+        {
+          "id": "euclid-first-six-books",
+          "title": "The First Six Books of the Elements of Euclid",
+          "authors": [
+            "Euclid",
+            "John Casey (editor)"
+          ],
+          "publisher": "Project Gutenberg",
+          "resourceType": "public-domain-text",
+          "url": "https://www.gutenberg.org/ebooks/21076",
+          "scope": "Classical Euclidean plane geometry; this edition covers Books I–VI and is not a complete solid-geometry reference.",
+          "authorityStatus": "recommended-study-resource-not-official-requirement"
+        },
+        {
+          "id": "openstax-prealgebra-2e",
+          "title": "Prealgebra 2e",
+          "authors": [
+            "OpenStax contributing authors"
+          ],
+          "publisher": "OpenStax",
+          "resourceType": "open-textbook",
+          "url": "https://openstax.org/details/books/prealgebra-2e",
+          "scope": "Foundational plane and solid geometry, circle area, and volume of rectangular solids, cylinders, cones, and spheres.",
+          "authorityStatus": "recommended-study-resource-not-official-requirement"
+        },
+        {
+          "id": "openstax-university-physics-volume-1",
+          "title": "University Physics Volume 1",
+          "authors": [
+            "Samuel J. Ling, Jeff Sanny, and William Moebs"
+          ],
+          "publisher": "OpenStax",
+          "resourceType": "open-textbook",
+          "url": "https://openstax.org/details/books/university-physics-volume-1",
+          "scope": "Mechanics including kinematics, Newton's laws, work and energy, linear momentum, fixed-axis rotation, static equilibrium, and oscillations.",
+          "authorityStatus": "recommended-study-resource-not-official-requirement"
+        },
+        {
+          "id": "libretexts-geometric-properties",
+          "title": "Strength of Materials — Geometric Properties",
+          "authors": [
+            "Engineering LibreTexts contributors"
+          ],
+          "publisher": "Engineering LibreTexts",
+          "resourceType": "open-textbook-chapter",
+          "url": "https://eng.libretexts.org/Bookshelves/Mechanical_Engineering/Strength_of_Materials/08%3A_Geometric_Properties",
+          "scope": "Centroids and second moments of area for common and composite cross-sections.",
+          "authorityStatus": "recommended-study-resource-not-official-requirement"
+        },
+        {
+          "id": "libretexts-statics-center-of-mass",
+          "title": "Engineering Mechanics: Statics — Center of Mass",
+          "authors": [
+            "Osgood, Cameron, and Christensen"
+          ],
+          "publisher": "Engineering LibreTexts",
+          "resourceType": "open-textbook-chapter",
+          "url": "https://eng.libretexts.org/Bookshelves/Mechanical_Engineering/Engineering_Mechanics_-_Statics_(Osgood_Cameron_and_Christensen)/07%3A_Inertia/7.02%3A_Center_of_Mass-_Composite_Shapes",
+          "scope": "Mass-weighted center-of-mass calculations for composite shapes.",
+          "authorityStatus": "recommended-study-resource-not-official-requirement"
+        },
+        {
+          "id": "libretexts-strength-of-materials",
+          "title": "Strength of Materials",
+          "authors": [
+            "James K. Lord",
+            "Amy Richardson",
+            "Sneha Davison",
+            "David A. Dillard"
+          ],
+          "publisher": "Engineering LibreTexts / Virginia Tech",
+          "resourceType": "open-textbook",
+          "url": "https://eng.libretexts.org/Bookshelves/Mechanical_Engineering/Strength_of_Materials",
+          "scope": "Introductory mechanics of materials: stress, strain, mechanical properties, axial loading, torsion, beams, geometric properties, bending, beam shear and deflection, stress transformation, thin-walled pressure vessels, combined loads, and column buckling.",
+          "authorityStatus": "recommended-study-resource-not-official-requirement"
+        },
+        {
+          "id": "mit-18-02-multivariable-calculus",
+          "title": "18.02 Multivariable Calculus",
+          "authors": [
+            "MIT OpenCourseWare"
+          ],
+          "publisher": "Massachusetts Institute of Technology",
+          "resourceType": "open-courseware",
+          "url": "https://ocw.mit.edu/courses/18-02-multivariable-calculus-fall-2007/",
+          "scope": "Vectors and matrices, partial derivatives, double and triple integrals, and vector calculus in two and three dimensions.",
+          "authorityStatus": "recommended-study-resource-not-official-requirement"
+        },
+        {
+          "id": "mit-18-03sc-differential-equations",
+          "title": "18.03SC Differential Equations",
+          "authors": [
+            "MIT OpenCourseWare"
+          ],
+          "publisher": "Massachusetts Institute of Technology",
+          "resourceType": "open-courseware",
+          "url": "https://ocw.mit.edu/courses/18-03sc-differential-equations-fall-2011/",
+          "scope": "Linear differential equations and engineering applications, including Laplace transforms, unit-step and impulse response.",
+          "authorityStatus": "recommended-study-resource-not-official-requirement"
+        }
+      ]
+    }
   },
   "licensure": {
     "sourceId": "prc-resolution-57-2013",
@@ -1378,6 +2711,16 @@
         "classification": "repository-topic"
       },
       {
+        "contentId": "engineering_economics_cash_flow_equivalence",
+        "title": "Engineering Economics: Cash-Flow Equivalence",
+        "primaryCourseId": "engineering-economics",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-mathematics-economics-basic-sciences"
+        ],
+        "classification": "repository-topic"
+      },
+      {
         "contentId": "helical_gears",
         "title": "Helical Gears",
         "primaryCourseId": "machine-elements",
@@ -1454,6 +2797,30 @@
         "secondaryCourseIds": [],
         "prcGroupIds": [
           "prc-machine-design-materials-shop-practice"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "manufacturing_machining_parameters",
+        "title": "Machining Time and Material Removal",
+        "primaryCourseId": "machine-shop-theory",
+        "secondaryCourseIds": [
+          "manufacturing-industrial-processes"
+        ],
+        "prcGroupIds": [
+          "prc-machine-design-materials-shop-practice"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "mathematics_measurement_uncertainty",
+        "title": "Engineering Measurement Error and Uncertainty",
+        "primaryCourseId": "engineering-data-analysis",
+        "secondaryCourseIds": [
+          "me-laboratory-1"
+        ],
+        "prcGroupIds": [
+          "prc-mathematics-economics-basic-sciences"
         ],
         "classification": "repository-topic"
       },
@@ -1579,6 +2946,18 @@
         "secondaryCourseIds": [],
         "prcGroupIds": [
           "prc-mathematics-economics-basic-sciences",
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "powerplant_design_piping_hydraulics",
+        "title": "Power Plant Piping Hydraulics",
+        "primaryCourseId": "power-plant-design-renewable-energy",
+        "secondaryCourseIds": [
+          "fluid-mechanics"
+        ],
+        "prcGroupIds": [
           "prc-power-plant-engineering"
         ],
         "classification": "repository-topic"
@@ -1956,6 +3335,70 @@
       }
     ],
     "multipleChoiceBanks": [
+      {
+        "contentId": "authored_algebra_functions_domains_composition_inverses",
+        "title": "Algebra and Advanced Algebra — Functions, Domains, Composition, and Inverses",
+        "primaryCourseId": "advanced-mathematics-me",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [],
+        "classification": "supplemental-foundation-bank"
+      },
+      {
+        "contentId": "authored_algebra_linear_equations_inequalities_and_absolute_value",
+        "title": "Algebra and Advanced Algebra — Linear equations, inequalities, and absolute value",
+        "primaryCourseId": "advanced-mathematics-me",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [],
+        "classification": "supplemental-foundation-bank"
+      },
+      {
+        "contentId": "authored_algebra_quadratic_equations_and_functions",
+        "title": "Algebra and Advanced Algebra — Quadratic equations and functions",
+        "primaryCourseId": "advanced-mathematics-me",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [],
+        "classification": "supplemental-foundation-bank"
+      },
+      {
+        "contentId": "authored_algebra_ratios_proportions_and_percentages",
+        "title": "Algebra and Advanced Algebra — Ratios, proportions, and percentages",
+        "primaryCourseId": "advanced-mathematics-me",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [],
+        "classification": "supplemental-foundation-bank"
+      },
+      {
+        "contentId": "authored_algebra_real_numbers_and_operations",
+        "title": "Algebra and Advanced Algebra — Real numbers and operations",
+        "primaryCourseId": "advanced-mathematics-me",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [],
+        "classification": "supplemental-foundation-bank"
+      },
+      {
+        "contentId": "authored_algebra_scientific_notation",
+        "title": "Algebra and Advanced Algebra — Scientific notation",
+        "primaryCourseId": "advanced-mathematics-me",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [],
+        "classification": "supplemental-foundation-bank"
+      },
+      {
+        "contentId": "authored_algebra_exponents_radicals_and_logarithms",
+        "title": "Algebra and Advanced Algebra — Exponents, radicals, and logarithms",
+        "primaryCourseId": "advanced-mathematics-me",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [],
+        "classification": "supplemental-foundation-bank"
+      },
+      {
+        "contentId": "authored_algebra_polynomial_operations",
+        "title": "Algebra and Advanced Algebra — Polynomial operations",
+        "primaryCourseId": "advanced-mathematics-me",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [],
+        "classification": "supplemental-foundation-bank"
+      },
       {
         "contentId": "mcq_control_engineering_block_diagrams_01",
         "title": "Block Diagrams in Control Systems",

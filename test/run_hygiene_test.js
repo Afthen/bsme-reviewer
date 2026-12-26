@@ -1,10 +1,12 @@
 /**
  * test/run_test_hygiene.js
  * In-Tree Domain Hygiene, Dead Code, Duplication, and Architecture Contract Suite.
- * Runs natively in Node.js without third-party dependencies.
+ * Runs in Node.js using the repository's declared development dependencies.
  */
 
 import { test, describe } from "node:test";
+import ts from "typescript";
+import { parse as parseYaml } from "yaml";
 import { analyzeWriteSetConflicts, collectTargetBranchChanges, normalizeRepoPath, parseWriteSetDeclaration } from "../scripts/write_set_conflicts.js";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -16,8 +18,9 @@ import { CONSTANTS_DB } from "../src/core/constants_registry.js";
 import { DIMENSIONS } from "../src/core/dimensions.js";
 import { getUnitAtomBag, hasPointTempInCompound } from "../src/cas/units/index.js";
 import { isReservedMathToken } from "../src/cas/algebra.js";
-import { selectTestFiles, filterExistingChangedPaths } from "../scripts/test_file_selection.js";
-import { validateTestInventory, validateHelperImports } from "../scripts/test_inventory.js";
+import { selectTestFiles, filterExistingChangedPaths, selectTestsForChangedPaths } from "../scripts/test_file_selection.js";
+import quietReporter from "../scripts/quiet_reporter.js";
+import { discoverTestFiles, validateTestInventory, validateHelperImports } from "../scripts/test_inventory.js";
 import {
   buildMatrixWorkItems,
   estimateMatrixWorkItemWeight,
@@ -27,6 +30,68 @@ import {
 } from "../scripts/test_matrix_sharding.js";
 
 const ALL_TOPICS = await loadAllTopics();
+
+function readWorkflow(relativePath) {
+  return parseYaml(fs.readFileSync(path.resolve(relativePath), "utf8"));
+}
+
+function findWorkflowStep(workflow, jobName, stepName) {
+  const step = workflow.jobs?.[jobName]?.steps?.find(candidate => candidate.name === stepName);
+  assert.ok(step, `Missing workflow step ${jobName}/${stepName}`);
+  return step;
+}
+
+function workflowRunScripts(workflow, jobName) {
+  return (workflow.jobs?.[jobName]?.steps ?? [])
+    .flatMap(step => typeof step.run === "string" ? [step.run] : []);
+}
+
+test("quiet reporter preserves nested leaf failure details without duplicating parent suite failures", async () => {
+  const events = [
+    {
+      type: "test:fail",
+      data: {
+        name: "nested leaf failure",
+        file: path.resolve("test/example.test.js"),
+        line: 12,
+        details: {
+          type: "test",
+          error: {
+            failureType: "subtestFailed",
+            message: "choice index exceeds displayed option count",
+            stack: "AssertionError: choice index exceeds displayed option count"
+          }
+        }
+      }
+    },
+    {
+      type: "test:fail",
+      data: {
+        name: "parent suite",
+        file: path.resolve("test/example.test.js"),
+        details: {
+          type: "suite",
+          error: {
+            failureType: "subtestFailed",
+            message: "1 subtest failed"
+          }
+        }
+      }
+    }
+  ];
+  async function* source() {
+    for (const event of events) yield event;
+  }
+  const output = [];
+  for await (const chunk of quietReporter(source())) output.push(chunk);
+  const rendered = output.join("");
+  assert.match(rendered, /nested leaf failure/);
+  assert.match(rendered, /choice index exceeds displayed option count/);
+  assert.doesNotMatch(rendered, /parent suite/);
+  assert.match(rendered, /1 failed/);
+});
+
+
 
 // ============================================================================
 // 1. LEGACY SIBLING SHADOW & DEAD FILE DETECTOR
@@ -311,24 +376,36 @@ describe("Hygiene: Strict Δ Compound Units & Registry Integrity", () => {
 // TARGETED CI SOURCE-TO-TEST COVERAGE CONTRACT
 // ============================================================================
 describe("CI targeted source-to-test mappings", () => {
-  const workflow = fs.readFileSync(path.resolve(".github/workflows/tests.yml"), "utf8");
-  const caseLines = workflow.split(/\r?\n/);
+  const workflow = readWorkflow(".github/workflows/tests.yml");
 
-  function mappingBodyFor(sourcePath) {
-    const index = caseLines.findIndex(line =>
-      line.trim().split("|").some(pattern => pattern === sourcePath || pattern === `${sourcePath})`)
-    );
-    assert.notEqual(index, -1, `No targeted workflow case pattern for ${sourcePath}`);
-    const end = caseLines.findIndex((line, position) => position > index && line.includes(";;"));
-    assert.notEqual(end, -1, `Unterminated targeted workflow case for ${sourcePath}`);
-    return caseLines.slice(index, end + 1).join("\n");
-  }
+  const directMappings = [
+    ["src/core/equation_path.js", "test/equation_path_test.js"],
+    ["src/core/learner_knowledge.js", "test/learner_knowledge_test.js"],
+    ["src/core/numerical_quadrature.js", "test/numerical_quadrature_test.js"],
+    ["src/core/solution_derivation.js", "test/solution_derivation_test.js"],
+    ["src/core/unit_catalog.js", "test/unit_catalog_test.js"],
+    ["src/core/unit_conversion_activity.js", "test/unit_conversion_activity_test.js"],
+    ["src/core/unit_forms.js", "test/unit_forms_test.js"],
+    ["src/ui/equation_selection_view.js", "test/equation_selection_view_test.js"],
+    ["src/ui/mcq_math_typesetting.js", "test/mcq_math_typesetting_test.js"],
+    ["src/ui/assessment_sessions.js", "test/assessment_sessions_test.js"],
+    ["src/ui/mcq_view.js", "test/mcq_launcher_activity_test.js"],
+    ["src/ui/mcq_question_media.js", "test/mcq_question_media_test.js"],
+    ["src/ui/carousel_view.js", "test/carousel_tooltip_view_test.js"],
+    ["src/ui/tooltip_view.js", "test/carousel_tooltip_view_test.js"],
+    ["src/ui/mcq_setup_view.js", "test/mcq_setup_view_test.js"],
+    ["src/ui/mcq_timer.js", "test/mcq_timer_test.js"],
+    ["src/ui/study_topic_tags.js", "test/study_topic_tags_test.js"],
+    ["src/ui/spatial_svg_atlas.js", "test/spatial_svg_atlas_test.js"],
+    ["src/ui/theme_controller.js", "test/theme_controller_test.js"],
+    ["src/ui/topic_reference_view.js", "test/topic_reference_view_test.js"],
+    ["src/ui/unit_conversion_view.js", "test/unit_conversion_view_test.js"],
+    ["src/ui/xmb_model.js", "test/xmb_model_test.js"]
+  ];
 
-  const directMappings = [["src/core/equation_path.js","test/equation_path_test.js"],["src/core/learner_knowledge.js","test/learner_knowledge_test.js"],["src/core/numerical_quadrature.js","test/numerical_quadrature_test.js"],["src/core/solution_derivation.js","test/solution_derivation_test.js"],["src/core/unit_catalog.js","test/unit_catalog_test.js"],["src/core/unit_conversion_activity.js","test/unit_conversion_activity_test.js"],["src/core/unit_forms.js","test/unit_forms_test.js"],["src/ui/equation_selection_view.js","test/equation_selection_view_test.js"],["src/ui/mcq_math_typesetting.js","test/mcq_math_typesetting_test.js"],["src/ui/mcq_question_media.js","test/mcq_question_media_test.js"],["src/ui/mcq_setup_view.js","test/mcq_setup_view_test.js"],["src/ui/mcq_timer.js","test/mcq_timer_test.js"],["src/ui/study_topic_tags.js","test/study_topic_tags_test.js"],
-    ["src/ui/spatial_svg_atlas.js", "test/spatial_svg_atlas_test.js"],["src/ui/theme_controller.js","test/theme_controller_test.js"],["src/ui/topic_reference_view.js","test/topic_reference_view_test.js"],["src/ui/unit_conversion_view.js","test/unit_conversion_view_test.js"],["src/ui/xmb_model.js","test/xmb_model_test.js"]];
   for (const [sourcePath, testPath] of directMappings) {
     test(`${sourcePath} selects ${testPath}`, () => {
-      assert.ok(mappingBodyFor(sourcePath).includes(testPath));
+      assert.ok(selectTestsForChangedPaths([sourcePath]).includes(testPath));
     });
   }
 
@@ -338,14 +415,25 @@ describe("CI targeted source-to-test mappings", () => {
     ["src/core/spatial_process_view.js", "test/spatial_process_view_test.js"]
   ]) {
     test(`${sourcePath} selects its dedicated spatial suite`, () => {
-      assert.ok(mappingBodyFor(sourcePath).includes(testPath));
+      assert.ok(selectTestsForChangedPaths([sourcePath]).includes(testPath));
     });
   }
 
+  test("TypeScript source and generated JavaScript select the same tests", () => {
+    assert.deepEqual(
+      selectTestsForChangedPaths(["src/core/equation_path.ts"]),
+      selectTestsForChangedPaths(["src/core/equation_path.js"])
+    );
+  });
+
+  test("shaft power-and-loads source selects its dedicated regression suite", () => {
+    assert.ok(selectTestsForChangedPaths([
+      "src/topics/machine_design/shafting/power_and_loads/index.ts"
+    ]).includes("test/shaft_power_loads_test.js"));
+  });
+
   test("the explicit matrix shard list contains every shard exactly once", () => {
-    const matrix = workflow.match(/shard:\s*\[([^\]]+)\]/);
-    assert.ok(matrix, "workflow must declare a derivation matrix shard list");
-    const shards = matrix[1].split(",").map(value => Number(value.trim()));
+    const shards = workflow.jobs.matrix.strategy.matrix.shard;
     assert.deepEqual(shards, Array.from({ length: 16 }, (_, index) => index));
   });
 });
@@ -353,7 +441,58 @@ describe("CI targeted source-to-test mappings", () => {
 // TEST INVENTORY AND CHANGED-PATH INTEGRITY
 // ============================================================================
 describe("CI test inventory integrity", () => {
+  test("default runner derives its suite from discovered test roots rather than a duplicated manual list", () => {
+    const runnerSource = fs.readFileSync(new URL("../scripts/run_tests.js", import.meta.url), "utf8");
+    const source = ts.createSourceFile("scripts/run_tests.js", runnerSource, ts.ScriptTarget.Latest, true, ts.ScriptKind.JS);
+    assert.equal(source.parseDiagnostics.length, 0);
+    const declarations = new Map();
+    for (const statement of source.statements) {
+      if (!ts.isVariableStatement(statement)) continue;
+      for (const declaration of statement.declarationList.declarations) {
+        if (ts.isIdentifier(declaration.name)) declarations.set(declaration.name.text, declaration.initializer);
+      }
+    }
+    const discovered = declarations.get("discoveredTestFiles");
+    assert.ok(discovered && ts.isCallExpression(discovered));
+    assert.ok(ts.isIdentifier(discovered.expression));
+    assert.equal(discovered.expression.text, "discoverTestFiles");
+    assert.equal(discovered.arguments.length, 1);
+    assert.ok(ts.isIdentifier(discovered.arguments[0]));
+    assert.equal(discovered.arguments[0].text, "ROOT");
+
+    const available = declarations.get("availableTestFiles");
+    assert.ok(available && ts.isCallExpression(available));
+    assert.ok(ts.isPropertyAccessExpression(available.expression));
+    assert.ok(ts.isIdentifier(available.expression.expression));
+    assert.equal(available.expression.expression.text, "discoveredTestFiles");
+    assert.equal(available.expression.name.text, "filter");
+  });
+
   const helpers = { "test/helper_test.js": "test/run_test.js" };
+
+  test("discovers nested test suites from both canonical roots in stable order", () => {
+    const fixtureRoot = fs.mkdtempSync(path.join(process.cwd(), "tmp", "test-discovery-"));
+    try {
+      fs.mkdirSync(path.join(fixtureRoot, "test", "nested"), { recursive: true });
+      fs.mkdirSync(path.join(fixtureRoot, "tests", "agent-workspace"), { recursive: true });
+      for (const file of [
+        "test/a_test.js",
+        "test/nested/b.test.js",
+        "tests/agent-workspace/c.test.js",
+        "test/not-a-test.js",
+        "tests/agent-workspace/ignored.ts"
+      ]) {
+        fs.writeFileSync(path.join(fixtureRoot, file), "");
+      }
+      assert.deepEqual(discoverTestFiles(fixtureRoot), [
+        "test/a_test.js",
+        "test/nested/b.test.js",
+        "tests/agent-workspace/c.test.js"
+      ]);
+    } finally {
+      fs.rmSync(fixtureRoot, { recursive: true, force: true });
+    }
+  });
 
   test("accepts a complete standalone inventory with explicitly owned helpers", () => {
     assert.deepEqual(
@@ -402,6 +541,8 @@ describe("CI test inventory integrity", () => {
     fs.mkdirSync(path.join(fixtureRoot, "test"), { recursive: true });
     const owner = path.join(fixtureRoot, "test/run_test.js");
     try {
+      fs.writeFileSync(owner, 'const example = "./helper_test.js";\n// import "./helper_test.js";');
+      assert.throws(() => validateHelperImports(helpers, fixtureRoot), /found 0 references/);
       fs.writeFileSync(owner, 'import { run } from "./helper_test.js";');
       assert.equal(validateHelperImports(helpers, fixtureRoot), true);
       fs.writeFileSync(owner, 'import "./helper_test.js";\nimport "./helper_test.js";');
@@ -430,16 +571,15 @@ describe("CI changed-path existence semantics", () => {
     }
   });
 
-  test("targeted workflow delegates NUL-safe changed paths to the tested filter", () => {
-    const workflow = fs.readFileSync(path.resolve(".github/workflows/tests.yml"), "utf8");
-    assert.ok(workflow.includes("git diff --name-only -z"));
-    assert.ok(workflow.includes("node scripts/filter_existing_changed_paths.js"));
-    assert.ok(workflow.includes('done < "$changed_paths_file"'));
-    assert.ok(workflow.includes("while IFS= read -r -d '' file"));
-    assert.ok(workflow.includes("BASE_SHA: ${{ github.event.pull_request.base.sha }}"));
-    assert.ok(workflow.includes('git fetch --no-tags origin "$BASE_SHA"'));
-    assert.ok(workflow.includes('git merge-base "$BASE_SHA" HEAD'));
-    assert.ok(workflow.includes("exact pull-request base SHA"));
+  test("targeted workflow preserves NUL-safe deleted paths and delegates routing to the canonical plan", () => {
+    const workflow = readWorkflow(".github/workflows/tests.yml");
+    const step = findWorkflowStep(workflow, "targeted", "Determine relevant tests");
+    assert.equal(step.env.BASE_SHA, "${{ github.event.pull_request.base.sha }}");
+    for (const fragment of ["git diff --name-only -z \"origin/$GITHUB_BASE_REF...HEAD\" | node scripts/filter_existing_changed_paths.js > \"$changed_paths_file\"","git fetch --no-tags origin \"+refs/heads/${GITHUB_BASE_REF}:refs/remotes/origin/${GITHUB_BASE_REF}\"","git merge-base \"origin/$GITHUB_BASE_REF\" HEAD","git merge-base","filter_existing_changed_paths.js","Resolved merge base"]) {
+      assert.ok(step.run.includes(fragment), `targeted workflow shell step is missing: ${fragment}`);
+    }
+    assert.ok(step.run.includes("git merge-base"));
+    assert.ok(step.run.includes("filter_existing_changed_paths.js"));
   });
 });
 
@@ -750,17 +890,54 @@ describe("Hygiene: E-18 write-set collision preflight", () => {
 
 
 describe("Hygiene: TypeScript compiler-only JavaScript siblings", () => {
-  test("Knip excludes only the four known type-only compiler siblings", () => {
+  test("type-only modules are declarations and need no generated JavaScript ignore", () => {
     const config = JSON.parse(fs.readFileSync(path.resolve("knip.json"), "utf8"));
-    const expected = [
-      "src/core/problem_types.js",
-      "src/core/statement_types.js",
-      "src/mastery/types.js",
-      "src/topics/machine_design/springs/types.js"
-    ].sort();
+    const expected = [];
     const sourceIgnores = config.ignore.filter(entry =>
       typeof entry === "string" && entry.startsWith("src/") && !entry.startsWith("src/vendor/")
     ).sort();
     assert.deepEqual(sourceIgnores, expected);
   });
+});
+
+test("statement corpus review runs for relevant ready PRs and main pushes", () => {
+  const workflow = readWorkflow(".github/workflows/statement-review-corpus.yml");
+  const pushPaths = workflow.on.push.paths;
+  const pullRequest = workflow.on.pull_request;
+  const paths = [...pushPaths, ...pullRequest.paths];
+  assert.ok(!paths.includes("docs/architecture.md"));
+  assert.ok(paths.includes("src/core/problem_statement.ts"));
+  assert.ok(paths.includes("src/core/assessment_generation.ts"));
+  assert.ok(paths.includes("src/topics/**"));
+  assert.deepEqual(workflow.on.push.branches, ["main", "feat/875-unified-question-architecture"]);
+  assert.deepEqual(pullRequest.branches, ["**"]);
+  assert.deepEqual(pullRequest.types, ["opened", "synchronize", "reopened", "ready_for_review"]);
+  assert.equal(workflow.jobs["review-corpus"].if, "github.event_name != 'pull_request' || !github.event.pull_request.draft");
+  const checkout = findWorkflowStep(workflow, "review-corpus", "Checkout exact review head");
+  assert.equal(checkout.with.ref, "${{ github.event.pull_request.head.sha || github.sha }}");
+  assert.equal(workflow.concurrency["cancel-in-progress"], true);
+});
+
+test("browser and spatial acceptance workflows are exact-head ready-PR gates", () => {
+  const browser = readWorkflow(".github/workflows/browser-performance.yml");
+  const spatial = readWorkflow(".github/workflows/spatial-visual.yml");
+  const expectedTypes = ["opened", "synchronize", "reopened", "ready_for_review"];
+  for (const [workflow, jobName] of [[browser, "browser-baseline"], [spatial, "rendered-visuals"]]) {
+    assert.deepEqual(workflow.on.pull_request.branches, ["**"]);
+    assert.deepEqual(workflow.on.pull_request.types, expectedTypes);
+    assert.equal(workflow.jobs[jobName].if, "github.event_name != 'pull_request' || !github.event.pull_request.draft");
+    const checkout = findWorkflowStep(workflow, jobName, "Checkout exact verification head");
+    assert.equal(checkout.with.ref, "${{ github.event.pull_request.head.sha || github.sha }}");
+    assert.equal(workflow.concurrency["cancel-in-progress"], true);
+  }
+  assert.equal(browser.jobs["browser-baseline"].env.BROWSER_BENCH_REPETITIONS,
+    "${{ (github.event_name == 'pull_request' || github.ref_name == 'feat/875-unified-question-architecture') && '3' || '10' }}");
+});
+
+test("TypeScript output freshness is checked at build level, not by per-module transpile snapshots", () => {
+  const workflow = readWorkflow(".github/workflows/tests.yml");
+  const scripts = workflowRunScripts(workflow, "typescript");
+  assert.ok(scripts.some(script => script.includes("npm run build:types")));
+  assert.ok(scripts.some(script => script.includes("git diff --exit-code -- src")));
+  assert.ok(!scripts.some(script => script.includes("git status --porcelain -- src/")));
 });

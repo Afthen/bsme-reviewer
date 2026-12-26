@@ -4,7 +4,7 @@
 
 Task metadata describes the intended work item. Event metadata describes a specific source-native occurrence in that work's lifecycle. They are separate contracts: issue numbers, PR numbers, branch names, run IDs, and task IDs must not be treated as interchangeable identities.
 
-The repository uses the shared event format adopted for BSME Reviewer. Its universal rules live in `CORE_RULES.md`; this document records only the repository-specific adoption and implementation paths.
+The repository uses a shared event metadata format adapted for BSME Reviewer. Its universal rules live in `CORE_RULES.md`; this document records only the repository-specific adoption and implementation paths.
 
 ## Sources of truth
 
@@ -43,7 +43,7 @@ The audit does not authenticate human authorship from GitHub account identity or
 
 The task graph may retain historical issues and pull requests when they are needed to understand dependencies, closing relationships, or integration state. That retention does not make every linked historical record part of the active event-audit population. Event-audit eligibility is determined independently from the BSME activation boundary and source-native creation/merge records. A pre-activation PR referenced by a post-activation issue remains available to task-graph reasoning but is not retroactively required to carry post-activation event metadata.
 
-The BSME activation boundary is the source-native merge record for PR #740. PR #739 is bootstrap history. Do not import another repository's historical exception lists or remediation records. The BSME remediation manifest remains empty unless a future exact-record remediation is separately authorized and documented.
+The BSME activation boundary is the source-native merge record for PR #740. PR #739 is bootstrap history. Do not import exception lists or remediation records from unrelated projects. The BSME remediation manifest remains empty unless a future exact-record remediation is separately authorized and documented.
 
 ## Post-CI audit coalescing
 

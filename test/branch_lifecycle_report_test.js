@@ -4,11 +4,13 @@ import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
+import { parse as parseYaml } from "yaml";
 
 const require = createRequire(import.meta.url);
 const { buildBranchLifecycleReport, compareLocalRefs } = require("../scripts/branch-lifecycle-report.cjs");
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const fixture = () => JSON.parse(readFileSync(path.join(root, "test/fixtures/branch-lifecycle/representative.json"), "utf8"));
+const loadWorkflow = name => parseYaml(readFileSync(path.join(root, ".github/workflows", name), "utf8"));
 
 test("classifies merged, active, superseded, and untracked branches from explicit evidence", () => {
   const report = buildBranchLifecycleReport(fixture());
@@ -55,16 +57,22 @@ test("local Git comparison returns exact ahead/behind evidence and fails closed 
   assert.equal(result.sensitivePathWarning, false);
 });
 test("trusted branch lifecycle core runs the local CommonJS report and propagates failures", () => {
-  const workflow = readFileSync(path.join(root, ".github/workflows/branch-lifecycle-core.yml"), "utf8");
-  assert.ok(workflow.includes("node scripts/branch-lifecycle-report.cjs /tmp/branch-lifecycle-snapshot.json"));
-  assert.ok(workflow.includes("set -o pipefail"));
+  const workflow = loadWorkflow("branch-lifecycle-core.yml");
+  const scripts = workflow.jobs.report.steps.map(step => step.run).filter(value => typeof value === "string");
+  assert.ok(scripts.some(script => script.includes("node scripts/branch-lifecycle-report.cjs /tmp/branch-lifecycle-snapshot.json")));
+  assert.ok(scripts.some(script => script.includes("set -o pipefail")));
 });
 
 
 test("branch lifecycle audit is repository-read-only and persists only its Actions cache", () => {
-  const workflow = readFileSync(path.join(root, ".github/workflows/branch-lifecycle-core.yml"), "utf8");
-  assert.ok(workflow.includes("ref: ${{ github.event.repository.default_branch }}"));
-  assert.ok(workflow.includes("actions: write"));
-  assert.ok(workflow.includes("contents: read"));
-  assert.doesNotMatch(workflow, /contents:\s*write|issues:\s*write|pull-requests:\s*write/);
+  const workflow = loadWorkflow("branch-lifecycle-core.yml");
+  const checkout = workflow.jobs.report.steps.find(step => step.name === "Check out exact triggering source and branch history");
+  assert.equal(checkout.with.ref, "${{ github.event.repository.default_branch }}");
+  for (const permissions of [workflow.permissions, workflow.jobs.report.permissions]) {
+    assert.equal(permissions.actions, "read");
+    assert.equal(permissions.contents, "read");
+    assert.equal(permissions.issues, "read");
+    assert.equal(permissions["pull-requests"], "read");
+    assert.ok(Object.values(permissions).every(permission => permission === "read"));
+  }
 });

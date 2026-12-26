@@ -72,30 +72,40 @@ export function getAnswerText(item: McqQuestion | null | undefined): string {
 }
 
 function resolveCorrectIndex(item: Partial<McqQuestion> | null | undefined, opts: readonly string[]): number {
+  if (item?.assessment) {
+    const response = item.assessment.response;
+    if (response.kind !== "single-choice") {
+      throw new TypeError("An assessment-backed MCQ must use the canonical single-choice response contract.");
+    }
+    const correctChoice = response.choices.find(choice => choice.id === response.correctChoiceId);
+    if (!correctChoice) throw new TypeError("Assessment MCQ is missing its canonical correct choice.");
+    const index = opts.findIndex(option => normalizeText(option) === normalizeText(correctChoice.text));
+    if (index < 0) throw new TypeError("Canonical assessment answer is absent from the MCQ option list.");
+    return index;
+  }
+
   const rawAns = String(item?.answer || item?.correctAnswer || "").trim();
   if (!rawAns) return 0;
-
   const normAns = normalizeText(rawAns);
-  const byText = opts.findIndex(o => normalizeText(o) === normAns);
+  const byText = opts.findIndex(option => normalizeText(option) === normAns);
   if (byText !== -1) return byText;
 
   const letterMatch = rawAns.match(/\b([A-Za-z])\b/);
   if (letterMatch) {
     const letter = letterMatch[1];
     if (!letter) return 0;
-    const idx = letter.toUpperCase().charCodeAt(0) - 65;
-    if (idx >= 0 && idx < opts.length) return idx;
+    const index = letter.toUpperCase().charCodeAt(0) - 65;
+    if (index >= 0 && index < opts.length) return index;
   }
 
-  const numMatch = rawAns.match(/\b(\d+)\b/);
-  if (numMatch) {
-    const digits = numMatch[1];
+  const numberMatch = rawAns.match(/\b(\d+)\b/);
+  if (numberMatch) {
+    const digits = numberMatch[1];
     if (!digits) return 0;
-    const n = parseInt(digits, 10);
-    if (n >= 0 && n < opts.length) return n;
-    if (n >= 1 && n <= opts.length) return n - 1;
+    const number = Number.parseInt(digits, 10);
+    if (number >= 0 && number < opts.length) return number;
+    if (number >= 1 && number <= opts.length) return number - 1;
   }
-
   return 0;
 }
 
@@ -226,11 +236,11 @@ export function shuffleArray<T extends {}>(arr: readonly T[], random: () => numb
   return copy;
 }
 
-function getMcqKey(setId: string, qId: string): string {
-  return `${setId}::${qId}`;
+function getMcqKey(setId: string, qId: string | number): string {
+  return `${setId}::${String(qId)}`;
 }
 
-export function getQuestionRecord(setId: string, qId: string): McqMasteryRecord {
+export function getQuestionRecord(setId: string, qId: string | number): McqMasteryRecord {
   const store = readMcqMasteryStore();
   return store[getMcqKey(setId, qId)] || { attempts: [], seen: 0 };
 }
@@ -253,12 +263,12 @@ function questionMasteryFromRecord(record: Partial<McqMasteryRecord> | null | un
   return MASTERY_PRIOR_MEAN + confidence * (observedMastery - MASTERY_PRIOR_MEAN);
 }
 
-export function getQuestionMastery(setId: string, qId: string): number {
+export function getQuestionMastery(setId: string, qId: string | number): number {
   return questionMasteryFromRecord(getQuestionRecord(setId, qId));
 }
 
-export function recordQuestionAttempt(setId: string, qId: string, success: boolean): void {
-  appendMcqMasteryAttempt(setId, qId, success);
+export function recordQuestionAttempt(setId: string, qId: string | number, success: boolean): void {
+  appendMcqMasteryAttempt(setId, String(qId), success);
 }
 
 /**
