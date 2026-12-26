@@ -74,6 +74,15 @@
           "timeoutSeconds": 300
         },
         {
+          "id": "verify-registries",
+          "argv": [
+            "npm",
+            "run",
+            "verify:registry"
+          ],
+          "timeoutSeconds": 300
+        },
+        {
           "id": "strict-types",
           "argv": [
             "npm",
