@@ -5,6 +5,8 @@
  */
 
 import { test, describe } from "node:test";
+import ts from "typescript";
+import { parse as parseYaml } from "yaml";
 import { analyzeWriteSetConflicts, collectTargetBranchChanges, normalizeRepoPath, parseWriteSetDeclaration } from "../scripts/write_set_conflicts.js";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -28,6 +30,21 @@ import {
 } from "../scripts/test_matrix_sharding.js";
 
 const ALL_TOPICS = await loadAllTopics();
+
+function readWorkflow(relativePath) {
+  return parseYaml(fs.readFileSync(path.resolve(relativePath), "utf8"));
+}
+
+function findWorkflowStep(workflow, jobName, stepName) {
+  const step = workflow.jobs?.[jobName]?.steps?.find(candidate => candidate.name === stepName);
+  assert.ok(step, `Missing workflow step ${jobName}/${stepName}`);
+  return step;
+}
+
+function workflowRunScripts(workflow, jobName) {
+  return (workflow.jobs?.[jobName]?.steps ?? [])
+    .flatMap(step => typeof step.run === "string" ? [step.run] : []);
+}
 
 test("quiet reporter preserves nested leaf failure details without duplicating parent suite failures", async () => {
   const events = [
@@ -359,7 +376,7 @@ describe("Hygiene: Strict Δ Compound Units & Registry Integrity", () => {
 // TARGETED CI SOURCE-TO-TEST COVERAGE CONTRACT
 // ============================================================================
 describe("CI targeted source-to-test mappings", () => {
-  const workflow = fs.readFileSync(path.resolve(".github/workflows/tests.yml"), "utf8");
+  const workflow = readWorkflow(".github/workflows/tests.yml");
 
   const directMappings = [
     ["src/core/equation_path.js", "test/equation_path_test.js"],
@@ -416,9 +433,7 @@ describe("CI targeted source-to-test mappings", () => {
   });
 
   test("the explicit matrix shard list contains every shard exactly once", () => {
-    const matrix = workflow.match(/shard:\s*\[([^\]]+)\]/);
-    assert.ok(matrix, "workflow must declare a derivation matrix shard list");
-    const shards = matrix[1].split(",").map(value => Number(value.trim()));
+    const shards = workflow.jobs.matrix.strategy.matrix.shard;
     assert.deepEqual(shards, Array.from({ length: 16 }, (_, index) => index));
   });
 });
@@ -428,9 +443,29 @@ describe("CI targeted source-to-test mappings", () => {
 describe("CI test inventory integrity", () => {
   test("default runner derives its suite from discovered test roots rather than a duplicated manual list", () => {
     const runnerSource = fs.readFileSync(new URL("../scripts/run_tests.js", import.meta.url), "utf8");
-    assert.match(runnerSource, /const discoveredTestFiles = discoverTestFiles\(ROOT\)/);
-    assert.match(runnerSource, /const availableTestFiles = discoveredTestFiles\.filter/);
-    assert.doesNotMatch(runnerSource, /const availableTestFiles = \[/);
+    const source = ts.createSourceFile("scripts/run_tests.js", runnerSource, ts.ScriptTarget.Latest, true, ts.ScriptKind.JS);
+    assert.equal(source.parseDiagnostics.length, 0);
+    const declarations = new Map();
+    for (const statement of source.statements) {
+      if (!ts.isVariableStatement(statement)) continue;
+      for (const declaration of statement.declarationList.declarations) {
+        if (ts.isIdentifier(declaration.name)) declarations.set(declaration.name.text, declaration.initializer);
+      }
+    }
+    const discovered = declarations.get("discoveredTestFiles");
+    assert.ok(discovered && ts.isCallExpression(discovered));
+    assert.ok(ts.isIdentifier(discovered.expression));
+    assert.equal(discovered.expression.text, "discoverTestFiles");
+    assert.equal(discovered.arguments.length, 1);
+    assert.ok(ts.isIdentifier(discovered.arguments[0]));
+    assert.equal(discovered.arguments[0].text, "ROOT");
+
+    const available = declarations.get("availableTestFiles");
+    assert.ok(available && ts.isCallExpression(available));
+    assert.ok(ts.isPropertyAccessExpression(available.expression));
+    assert.ok(ts.isIdentifier(available.expression.expression));
+    assert.equal(available.expression.expression.text, "discoveredTestFiles");
+    assert.equal(available.expression.name.text, "filter");
   });
 
   const helpers = { "test/helper_test.js": "test/run_test.js" };
@@ -537,18 +572,21 @@ describe("CI changed-path existence semantics", () => {
   });
 
   test("targeted workflow preserves NUL-safe deleted paths and delegates routing to the canonical plan", () => {
-    const workflow = fs.readFileSync(path.resolve(".github/workflows/tests.yml"), "utf8");
-    assert.ok(workflow.includes("git diff --name-only -z"));
-    assert.ok(workflow.includes('git diff --name-only -z "$BASE_SHA" HEAD > "$changed_paths_file"'));
-    assert.ok(workflow.includes("createCiVerificationPlan(changedPaths, { fileExists: file => fs.existsSync(file) })"));
-    assert.ok(workflow.includes("BASE_SHA: ${{ github.event.pull_request.base.sha }}"));
-    assert.ok(workflow.includes('git fetch --no-tags origin "$BASE_SHA"'));
-    assert.ok(workflow.includes('git cat-file -e "$BASE_SHA^{commit}"'));
-    assert.ok(workflow.includes('checkout_base="$(git rev-parse HEAD^1)"'));
-    assert.ok(workflow.includes('[[ "$checkout_base" != "$BASE_SHA" ]]'));
-    assert.ok(workflow.includes("exact pull-request base SHA"));
-    assert.doesNotMatch(workflow, /git merge-base/);
-    assert.doesNotMatch(workflow, /filter_existing_changed_paths\.js/);
+    const workflow = readWorkflow(".github/workflows/tests.yml");
+    const step = findWorkflowStep(workflow, "targeted", "Determine relevant tests");
+    assert.equal(step.env.BASE_SHA, "${{ github.event.pull_request.base.sha }}");
+    for (const fragment of [
+      "git diff --name-only -z",
+      'git diff --name-only -z "$BASE_SHA" HEAD > "$changed_paths_file"',
+      "createCiVerificationPlan(changedPaths, { fileExists: file => fs.existsSync(file) })",
+      'git fetch --no-tags origin "$BASE_SHA"',
+      'git cat-file -e "$BASE_SHA^{commit}"',
+      'checkout_base="$(git rev-parse HEAD^1)"',
+      '[[ "$checkout_base" != "$BASE_SHA" ]]',
+      "exact pull-request base SHA"
+    ]) assert.ok(step.run.includes(fragment), `targeted workflow shell step is missing: ${fragment}`);
+    assert.ok(!step.run.includes("git merge-base"));
+    assert.ok(!step.run.includes("filter_existing_changed_paths.js"));
   });
 });
 
@@ -870,36 +908,43 @@ describe("Hygiene: TypeScript compiler-only JavaScript siblings", () => {
 });
 
 test("statement corpus review runs for relevant ready PRs and main pushes", () => {
-  const workflow = fs.readFileSync(path.resolve(".github/workflows/statement-review-corpus.yml"), "utf8");
-  assert.doesNotMatch(workflow, /docs\/architecture\.md/);
-  assert.match(workflow, /src\/core\/problem_statement\.ts/);
-  assert.match(workflow, /src\/core\/assessment_generation\.ts/);
-  assert.match(workflow, /src\/topics\/\*\*/);
-  assert.match(workflow, /push:\n    branches: \[main\]/);
-  assert.match(workflow, /pull_request:/);
-  assert.ok(workflow.includes('branches: ["**"]'));
-  assert.match(workflow, /types: \[opened, synchronize, reopened, ready_for_review\]/);
-  assert.match(workflow, /if: github\.event_name != 'pull_request' \|\| !github\.event\.pull_request\.draft/);
-  assert.match(workflow, /ref: \$\{\{ github\.event\.pull_request\.head\.sha \|\| github\.sha \}\}/);
-  assert.match(workflow, /cancel-in-progress: true/);
+  const workflow = readWorkflow(".github/workflows/statement-review-corpus.yml");
+  const pushPaths = workflow.on.push.paths;
+  const pullRequest = workflow.on.pull_request;
+  const paths = [...pushPaths, ...pullRequest.paths];
+  assert.ok(!paths.includes("docs/architecture.md"));
+  assert.ok(paths.includes("src/core/problem_statement.ts"));
+  assert.ok(paths.includes("src/core/assessment_generation.ts"));
+  assert.ok(paths.includes("src/topics/**"));
+  assert.deepEqual(workflow.on.push.branches, ["main"]);
+  assert.deepEqual(pullRequest.branches, ["**"]);
+  assert.deepEqual(pullRequest.types, ["opened", "synchronize", "reopened", "ready_for_review"]);
+  assert.equal(workflow.jobs["review-corpus"].if, "github.event_name != 'pull_request' || !github.event.pull_request.draft");
+  const checkout = findWorkflowStep(workflow, "review-corpus", "Checkout exact review head");
+  assert.equal(checkout.with.ref, "${{ github.event.pull_request.head.sha || github.sha }}");
+  assert.equal(workflow.concurrency["cancel-in-progress"], true);
 });
 
 test("browser and spatial acceptance workflows are exact-head ready-PR gates", () => {
-  const browser = fs.readFileSync(path.resolve(".github/workflows/browser-performance.yml"), "utf8");
-  const spatial = fs.readFileSync(path.resolve(".github/workflows/spatial-visual.yml"), "utf8");
-  for (const workflow of [browser, spatial]) {
-    assert.match(workflow, /pull_request:/);
-    assert.ok(workflow.includes('branches: ["**"]'));
-    assert.match(workflow, /types: \[opened, synchronize, reopened, ready_for_review\]/);
-    assert.match(workflow, /if: github\.event_name != 'pull_request' \|\| !github\.event\.pull_request\.draft/);
-    assert.match(workflow, /ref: \$\{\{ github\.event\.pull_request\.head\.sha \|\| github\.sha \}\}/);
+  const browser = readWorkflow(".github/workflows/browser-performance.yml");
+  const spatial = readWorkflow(".github/workflows/spatial-visual.yml");
+  const expectedTypes = ["opened", "synchronize", "reopened", "ready_for_review"];
+  for (const [workflow, jobName] of [[browser, "browser-baseline"], [spatial, "rendered-visuals"]]) {
+    assert.deepEqual(workflow.on.pull_request.branches, ["**"]);
+    assert.deepEqual(workflow.on.pull_request.types, expectedTypes);
+    assert.equal(workflow.jobs[jobName].if, "github.event_name != 'pull_request' || !github.event.pull_request.draft");
+    const checkout = findWorkflowStep(workflow, jobName, "Checkout exact verification head");
+    assert.equal(checkout.with.ref, "${{ github.event.pull_request.head.sha || github.sha }}");
+    assert.equal(workflow.concurrency["cancel-in-progress"], true);
   }
-  assert.match(browser, /BROWSER_BENCH_REPETITIONS: \$\{\{ github\.event_name == 'pull_request' && '3' \|\| '10' \}\}/);
+  assert.equal(browser.jobs["browser-baseline"].env.BROWSER_BENCH_REPETITIONS,
+    "${{ github.event_name == 'pull_request' && '3' || '10' }}");
 });
 
 test("TypeScript output freshness is checked at build level, not by per-module transpile snapshots", () => {
-  const workflow = fs.readFileSync(path.resolve(".github/workflows/tests.yml"), "utf8");
-  assert.match(workflow, /npm run build:types/);
-  assert.match(workflow, /git diff --exit-code -- src/);
-  assert.doesNotMatch(workflow, /git status --porcelain -- src/);
+  const workflow = readWorkflow(".github/workflows/tests.yml");
+  const scripts = workflowRunScripts(workflow, "typescript");
+  assert.ok(scripts.some(script => script.includes("npm run build:types")));
+  assert.ok(scripts.some(script => script.includes("git diff --exit-code -- src/")));
+  assert.ok(!scripts.some(script => script.includes("git status --porcelain -- src/")));
 });
