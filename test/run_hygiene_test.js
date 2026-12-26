@@ -1,7 +1,7 @@
 /**
  * test/run_test_hygiene.js
  * In-Tree Domain Hygiene, Dead Code, Duplication, and Architecture Contract Suite.
- * Runs natively in Node.js without third-party dependencies.
+ * Runs in Node.js using the repository's declared development dependencies.
  */
 
 import { test, describe } from "node:test";
