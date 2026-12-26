@@ -384,3 +384,22 @@ The artifact's inner manifest was checked against the actual extracted payload s
 
 Continue implementation and close the four mainline REST-contract failures through the existing #875/#879 workstream. Do not treat PR-only green tests as a green-main adoption round trip. Keep the protected workflow/root-agent approval, dedicated secret, remaining UI/browser/spatial/corpus acceptance, and merged-main Pages artifact checks visible. The bounded `app.ts` plus `problem_view.ts` runtime migration remains a later complete batch; do not start it before the trusted-main workspace profile can execute the required output path safely.
 
+## 2026-12-26 continuation — root app/presenter promotion and task-contract repairs
+
+The canonical implementation remains issue [#875](https://github.com/Afthen/bsme-reviewer/issues/875) and draft PR [#879](https://github.com/Afthen/bsme-reviewer/pull/879). The staging branch `migration/875-root-app-typescript` is at `2e82c173118d9a1d695a92e5dc8d694fd4ef1ee0`; PR #879 remains at `6e7acdea7dd485829d08e8bcc9de1a2f03c1361e`. The staging branch is 39 commits ahead of the PR branch and one commit behind current `main`. Do not transfer or merge the staging tree until exact-head acceptance is complete.
+
+### Verification failures and corrections
+
+- Run [51906666473](https://github.com/Afthen/bsme-reviewer/actions/runs/51906666473), requested/checked-out source `30002fce3777eccb6066187c741250a368a6614e`: TypeScript build, registry generation, and strict type verification passed. The audit reported 1,963 passing tests and one failure: the `registry-focused` task profile used a command shape rejected by the trusted executor.
+- Run [51909129081](https://github.com/Afthen/bsme-reviewer/actions/runs/51909129081), requested/checked-out source `e05808583957ce7746368f63fa05cdc516ec3307`: the same first three commands passed. The audit reported 1,963 passing tests and one failure: `tests/agent-workspace/generated-output-sync-request.test.js` still asserted the old registry command.
+- Both runs created durable checkpoints and passed independent artifact-manifest verification. The second artifact ZIP SHA-256 matched GitHub's published digest; all ten internal artifact files matched their manifest entries.
+- The staging branch now adds `verify:registry`, changes the `registry-focused` task to the executor-compatible `npm run verify:registry`, checks every task profile against the trusted command contract and real package scripts, and updates the stale generated-output profile assertion.
+- The `verify:types` script now runs `verify:generated`, which checks root `app.js` and all tracked `src/**/*.js` outputs against `HEAD`. This closes the root-entrypoint gap in the existing CI stale-output check. A regression test verifies both root and nested output drift are rejected and TypeScript-only edits are ignored. The check was exercised in a temporary Git repository; hosted exact-head verification remains pending on `2e82c173`.
+
+### Current acceptance constraints
+
+- PR #879 remains draft. The full matrix/REST/aggregate jobs and the UI-quality, spatial-visual, and statement-corpus PR jobs explicitly skip draft pull requests. UI Quality also has a manual-dispatch trigger; spatial visual and statement corpus do not. The available GitHub connection can inspect and rerun jobs but cannot start arbitrary workflow-dispatch runs.
+- Do not mark the PR ready before acceptance, modify protected workflows, push to `main`, or create a duplicate PR to bypass these gates. Keep the limitation visible until the owner-authorized release path can run the checks.
+- `BSME_AUTOMATION_TOKEN` remains a separate pending repository-secret prerequisite. Do not substitute `GITHUB_TOKEN`.
+- The M-07 canonical-status comment remains fail-closed: the retrievable status comment does not begin with the required marker. Do not edit or replace it without reconciliation.
+- No merge, deployment, Pages release, or completed-product claim is made.

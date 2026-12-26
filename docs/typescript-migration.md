@@ -121,9 +121,9 @@ At the current PR #879 checkpoint recorded by `scripts/typescript-migration-base
 
 The quadrature module's type contract now constrains the supported method set, rule descriptors, coefficient output, and integration/formula APIs. Its existing exactness and admissibility tests remain the behavioral oracle. The TypeScript build emits to the existing native ES-module path; no browser runtime compiler is introduced.
 
-## Root application composition and problem presenter migration (in progress)
+## Root application composition and problem presenter migration (staged; exact-head acceptance pending)
 
-The root `app.ts` and `src/ui/problem_view.ts` sources have been authored, and the strict emitting project now compiles them without diagnostics. The first exact-head compiler acceptance run passed `build:types`, registry generation, and `verify:types`. The two JavaScript siblings still require compiler-output promotion and byte-for-byte parity verification; the full behavioral/browser acceptance remains outstanding. The canonical PR branch is intentionally unchanged until the entire batch is verified.
+The root `app.ts` and `src/ui/problem_view.ts` sources, strict project membership, migration inventory, and compiler-generated JavaScript siblings are staged on `migration/875-root-app-typescript`. The generated `app.js` and `src/ui/problem_view.js` outputs were promoted with the pinned compiler in commit `e55568995e030e55ddf0aba9ef0017679484e157`. Exact-head runs `51906666473` (source `30002fce`) and `51909129081` (source `e0580858`) both passed `build:types`, registry generation, and strict TypeScript verification; both reported an empty generated-output patch. Their full audits stopped on task-registry contract regressions, not application-source diagnostics, so neither run reached browser E2E or the app benchmark. Those executor/test defects are corrected in the latest staging commits, and the next exact-head run must verify the complete batch.
 
 ### Stable runtime contract
 
@@ -153,17 +153,17 @@ The root entrypoint also composes topic/MCQ registries, problem generation, asse
 
 ### Required one-batch write set
 
-The complete batch includes both TypeScript sources, both compiler-generated JavaScript outputs, strict and emitting project membership, the migration inventory/baseline, generated-output and output-coverage allowlists, change-aware test routing, presenter and application regression tests, browser journey coverage, and this migration documentation. The source files, strict project membership, and inventory update are staged; generated-output promotion/parity and behavioral/browser acceptance are still pending. Generate outputs using the pinned repository TypeScript compiler; never hand-edit them.
+The complete batch includes both TypeScript sources, both compiler-generated JavaScript outputs, strict and emitting project membership, the migration inventory/baseline, generated-output and output-coverage allowlists, change-aware test routing, presenter and application regression tests, browser journey coverage, and this migration documentation. The source files, generated siblings, strict project membership, inventory, and output allowlists are staged. `verify:types` now invokes `verify:generated`, which checks root `app.js` and every tracked `src/**/*.js` output against `HEAD`; its regression test covers root and nested output drift while ignoring TypeScript-only edits. The hosted exact-head run for this additional freshness gate is pending. Generate outputs using the pinned repository TypeScript compiler; never hand-edit them.
 
 The `typescript-focused` task profile now explicitly permits this bounded write set and the two output paths. The generated-output request validator permits only root `app.ts` as an exception to the `src/**/*.ts` rule. The full-verification profile carries the same output allowlist. The change-aware selector routes `app.ts` like `app.js` and includes strict answer-frame tests for the presenter.
 
 ### Acceptance for this slice
 
 1. **Passed** Strict `tsconfig.json` and emitting `tsconfig.study.json` compile both sources without diagnostics.
-2. Pending: generated `app.js` and `problem_view.js` must match compiler output byte-for-byte.
-3. **Updated** The TypeScript inventory now records exactly two additional runtime implementations and two fewer unpaired JavaScript sources; declarations and generated manifests remain excluded from runtime counts.
-4. Pending: existing presenter, answer-frame, problem-session, app integration, command-dispatch, persistence, and browser learner journeys must pass unchanged in meaning.
-5. Pending: exact-head targeted suite, ready-tier matrix/REST, UI/accessibility, browser journeys/performance, spatial verification, statement-corpus review, and merged-main Pages artifact verification.
+2. **Compiler output promoted; parity observed** Both generated siblings are committed. The exact-head build runs at `30002fce` and `e0580858` returned no changed output paths; the new explicit `verify:generated` gate still needs its hosted exact-head run.
+3. **Passed** The TypeScript inventory records the two additional runtime implementations and two fewer unpaired JavaScript sources; declarations and generated manifests remain excluded from runtime counts.
+4. **Predecessor passed; latest exact-head rerun pending** Presenter, answer-frame, problem-session, application integration, command-dispatch, persistence, and browser journey checks passed on the prior promoted checkpoint. The two later full-verification attempts stopped in governance tests before browser E2E; rerun on the corrected latest head.
+5. Pending: exact-head full regression/browser/benchmark acceptance, ready-tier 16-shard matrix and REST/aggregate checks, UI/accessibility, spatial visual verification, statement-corpus review, and merged-main Pages artifact verification.
 
 Do not start a source-only half migration. Keep the existing `app.js` URL and `dispatchStudyCommand` export until the complete batch is ready.
 
