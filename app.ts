@@ -87,6 +87,7 @@ import type { McqStudyCompletionResult } from "./src/ui/study_mcq_activity.js";
 import type { MasteryLookup } from "./src/core/graph_solver.js";
 import type { TopicSelectionTopic, TopicSelectionManifestEntry, TopicResolver } from "./src/core/topic_mix.js";
 import type { MasteryTopic } from "./src/mastery/types.js";
+import type { MaterialTopic } from "./src/mastery/material.js";
 
 
 type MasteryLookupWithDetails = MasteryLookup & {
@@ -205,7 +206,7 @@ const masteryFor = (_topic: MasteryTopic | null): MasteryLookupWithDetails => {
   return Object.assign(lookup, { details: (equation: Parameters<MasteryLookup>[0]) => getMasteryDetails(equation) });
 };
 const topicMasteryDetailsFor: TopicResolver = (_topic: TopicSelectionTopic) =>
-  equation => getMasteryDetails(equation);
+  equation => getDecayedMastery(equation.id || "");
 function markAppPerformance(name: string): void {
   if (typeof performance !== "undefined" && typeof performance.mark === "function") {
     performance.mark(`bsme:${name}`);
@@ -332,6 +333,25 @@ let studyActivePanel: "view-study" | "view-problem" | "view-mcq" | null = null;
 
 export { TOPIC_MANIFEST, loadTopic };
 
+function toMaterialTopics(topics: readonly CrossSubjectTopic[]): MaterialTopic[] {
+  return topics.map(topic => ({
+    id: topic.id,
+    equations: topic.equations.map(equation => ({
+      id: equation.id,
+      ...(equation.masteryId ? { masteryId: equation.masteryId } : {}),
+      ...(equation.mastery !== undefined ? { mastery: equation.mastery } : {}),
+      ...(typeof equation["complexity"] === "number" ? { complexity: equation["complexity"] } : {}),
+      ...(typeof equation.baseFormula === "string" ? { baseFormula: equation.baseFormula } : {}),
+      ...(typeof equation["formula"] === "string" ? { formula: equation["formula"] } : {}),
+      ...(typeof equation.canonicalTex === "string" ? { canonicalTex: equation.canonicalTex } : {}),
+      ...(typeof equation.name === "string" ? { name: equation.name } : {}),
+      ...(typeof equation.kind === "string" ? { kind: equation.kind } : {}),
+      ...(typeof equation.solverCapable === "boolean" ? { solverCapable: equation.solverCapable } : {}),
+      ...(Array.isArray(equation.nodes) ? { nodes: equation.nodes } : {}),
+      ...(typeof equation["materialWeight"] === "number" ? { materialWeight: equation["materialWeight"] } : {})
+    }))
+  }));
+}
 async function getSelectedTopics(): Promise<CrossSubjectTopic[]> {
   const loadedTopics: KnowledgeTopicInput[] = await loadTopics(selectedTopicIds);
   const topics = loadedTopics.filter(isCrossSubjectTopic);
@@ -340,15 +360,16 @@ async function getSelectedTopics(): Promise<CrossSubjectTopic[]> {
   }
   for (const topic of topics) observedTopicInventory.set(topic.id, topic);
 
+  const materialTopics = toMaterialTopics(topics);
   if (!masteryModelHasFullInventory && observedTopicInventory.size > 0) {
     const observedProjection = buildEquationMaterialProjection(
-      [...observedTopicInventory.values()]
+      toMaterialTopics([...observedTopicInventory.values()])
     );
     configureMasteryModel(observedProjection.topics);
   }
 
-  selectionMaterialManifest = buildEquationMaterialProjection(topics).topics;
-  configureMasteryPool(topics);
+  selectionMaterialManifest = buildEquationMaterialProjection(materialTopics).topics;
+  configureMasteryPool(materialTopics);
   return topics;
 }
 
@@ -376,7 +397,7 @@ function getCurriculumTreeOptions(overrides: Partial<TopicMasteryTreeOptions> = 
     selectedTopicIds,
     selectedMcqIds,
     mcqMasteryById: liveMcqMastery,
-    getMastery: (relation, topic) => getMasteryDetails(relation, typeof topic === "object" && topic !== null && typeof topic.id === "string" ? topic as MasteryTopic : null),
+    getMastery: relation => getDecayedMastery(relation.id || ""),
     onSelectionChange: onCurriculumSelectionChange,
     onDeleteMcqSet: id => { if (id) void deleteImportedMcqSet(id); },
     ...overrides
@@ -931,7 +952,7 @@ async function refreshMcqMode(): Promise<void> {
     renderMcqSets(sets);
   }
   assessmentSessionController.mountMcqLauncher(sets);
-  refreshMcqMasteryProjection(sets);
+  refreshMcqMasteryProjection();
 }
 
 function loadMcqMasteryProjection(): void {
@@ -1114,7 +1135,7 @@ function setupHeaderActions(): void {
       refreshCurriculumSelector();
       if (appMode === "mcq") {
         const sets = await getSelectedMcqSets();
-        refreshMcqMasteryProjection(sets);
+        refreshMcqMasteryProjection();
       }
       document.dispatchEvent(new CustomEvent(MASTERY_CHANGED_EVENT));
     }
@@ -1197,7 +1218,7 @@ async function generateNewProblem(): Promise<void> {
     console.warn("Unified assessment engine rejected all generated problem candidates.");
     currentTopic = null;
     currentProblem = null;
-    clearProblemSession();
+    clearProblemSession(undefined);
     renderSelectionPrompt();
     return;
   }
