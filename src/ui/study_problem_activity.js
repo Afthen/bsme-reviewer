@@ -117,7 +117,7 @@ export function renderCurrentProblemView(services) {
         services.renderStructuredAssessment(problemRoot, question);
     }
     else {
-        services.renderProblem(problem, problem.solverRelations || topic.solverRelations, topic.id, problem.equations || topic.equations, topic.applicationReference ?? null);
+        services.renderProblem(problem, problem.solverRelations || topic.solverRelations || [], topic.id, problem.equations || topic.equations || [], topic.applicationReference ?? null);
     }
     services.renderTopicBadge(topic);
 }
