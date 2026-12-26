@@ -16,6 +16,7 @@ import finalizer from "../scripts/agent-workspace/finalize.cjs";
 import runtime from "../scripts/agent-workspace/execute-runtime.cjs";
 import { buildProfileCommands } from "../.github/scripts/generated-output-profile-commands.mjs";
 const tasks = JSON.parse(fs.readFileSync(new URL("../scripts/agent-workspace/tasks.json", import.meta.url), "utf8"));
+const packageScripts = JSON.parse(fs.readFileSync(new URL("../package.json", import.meta.url), "utf8")).scripts;
 const requestSchema = JSON.parse(fs.readFileSync(new URL("../schemas/agent-workspace/request.v1.schema.json", import.meta.url), "utf8"));
 
 test("workspace request accepts only a registered profile and an exact source SHA", () => {
@@ -364,11 +365,18 @@ test("agent workspace finalizer records Chromium verification failures", () => {
   }
 });
 
-test("every registered task command satisfies the trusted executor contract", () => {
+test("every registered task command satisfies the trusted executor contract and resolves to a package script", () => {
   for (const taskId of Object.keys(tasks.tasks).sort()) {
     assert.doesNotThrow(
       () => executor.loadTask(taskId),
       `registered task profile ${taskId} must use an allowed npm script command and bounded timeout`
     );
+    for (const command of tasks.tasks[taskId].commands) {
+      assert.equal(command.argv.length, 3);
+      assert.equal(command.argv[0], "npm");
+      assert.equal(command.argv[1], "run");
+      assert.equal(typeof packageScripts[command.argv[2]], "string",
+        `registered task profile ${taskId} references missing package script ${command.argv[2]}`);
+    }
   }
 });
