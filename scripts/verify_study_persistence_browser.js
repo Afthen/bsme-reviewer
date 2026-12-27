@@ -183,18 +183,24 @@ try {
         scrollHeight: label.scrollHeight,
         lineHeight: Number.parseFloat(getComputedStyle(label).lineHeight) || 0
       }));
+      const details = [...(selector?.querySelectorAll(".study-mode-choice-detail") || [])].map(detail => ({
+        whiteSpace: getComputedStyle(detail).whiteSpace,
+        height: detail.clientHeight,
+        scrollHeight: detail.scrollHeight
+      }));
       const firstChip = selector?.querySelector(".study-mode-choice");
       const selectorRect = selector?.getBoundingClientRect();
       const chipRect = firstChip?.getBoundingClientRect();
       const disclosure = document.querySelector("#weight-bars-el .topic-mastery-disclosure");
       const customBankActions = [...document.querySelectorAll("button,[role=button]")].filter(element =>
-        /^(?:add|import)\\b.*(?:question|custom)\\s*bank/i.test(
+        /^(?:add|import)\b.*(?:question|custom)\s*bank/i.test(
           (element.getAttribute("aria-label") || element.textContent || "").trim()
         )
       );
       const fileInputIds = [...document.querySelectorAll('input[type="file"]')].map(input => input.id);
       return {
         labels,
+        details,
         paddingTop: Number.parseFloat(getComputedStyle(selector).paddingTop) || 0,
         paddingLeft: Number.parseFloat(getComputedStyle(selector).paddingLeft) || 0,
         chipInsetTop: selectorRect && chipRect ? chipRect.top - selectorRect.top : 0,
@@ -207,13 +213,14 @@ try {
       };
     });
     if (uiContract.labels.length !== 4 ||
-        uiContract.labels.some(label => label.whiteSpace !== "nowrap" || label.scrollHeight > label.height + 1) ||
+        uiContract.labels.some(label => label.whiteSpace !== "normal" || label.scrollHeight > label.height + 1) ||
+        uiContract.details.length !== 4 || uiContract.details.some(detail => detail.whiteSpace !== "normal" || detail.scrollHeight > detail.height + 1) ||
         uiContract.paddingTop < 12 || uiContract.paddingLeft < 12 ||
         uiContract.chipInsetTop < 12 || uiContract.chipInsetLeft < 12 ||
         uiContract.disclosureIconCount !== 1 || uiContract.disclosureBefore !== "none" ||
         uiContract.customBankActions.length || uiContract.fileInputIds.some(id => id !== "mastery-file-input") ||
         uiContract.masteryImportLabel !== "Import data") {
-      throw new Error("Study UI spacing, one-line labels, icon uniqueness, or question-bank import boundary failed: " + JSON.stringify(uiContract));
+      throw new Error("Study UI spacing, wrapping activity descriptions, icon uniqueness, or question-bank import boundary failed: " + JSON.stringify(uiContract));
     }
     const selected = await page.evaluate(() => ({
       problem: document.querySelector('#study-activity-selector [data-activity-type="problem"]')?.getAttribute("aria-checked"),

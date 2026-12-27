@@ -60,9 +60,11 @@ test("interactive Study and navigation surfaces retain semantic foreground/backg
   assert.equal(declarationsFor(problem, ".btn-generate-next").color, "var(--button-primary-text)");
 
   const github = parseCssRules(fs.readFileSync(new URL("../styles/github.css", import.meta.url), "utf8"));
-  assert.equal(declarationsFor(github, ".study-modes-list").display, "flex");
-  assert.equal(declarationsFor(github, ".study-modes-list")["flex-wrap"], "wrap");
-  assert.equal(declarationsFor(github, ".study-mode-choice")["border-radius"], "999px");
+  assert.equal(declarationsFor(github, ".study-modes-list").display, "grid");
+  assert.equal(declarationsFor(github, ".study-modes-list")["grid-template-columns"], "minmax(0, 1fr)");
+  assert.equal(declarationsFor(github, ".study-mode-choice")["border-radius"], "8px");
+  assert.equal(declarationsFor(github, ".study-mode-choice-detail")["font-size"], "12px");
+  assert.equal(declarationsFor(github, ".study-mode-choice-detail")["white-space"], "normal");
   assert.equal(declarationsFor(github, ".study-mode-choice").color, "var(--fgColor-default)");
   assert.equal(declarationsFor(github, ".study-mode-choice.is-selected").color, "var(--fgColor-default)");
   assert.equal(declarationsFor(github, ".study-modes-action").color, "var(--fgColor-default)");
