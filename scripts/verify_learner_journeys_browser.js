@@ -681,6 +681,36 @@ async function runMixedScopeFallbackJourney() {
 
 
 
+
+async function runActivityStartCollapsesSidebarJourney() {
+  return withBrowserCase({
+    name: "journey-started-activity-reclaims-primary-workspace",
+    viewport: { width: 928, height: 1000 },
+    storageSeed: {
+      "bsme.selectedTopicIds": JSON.stringify([topicId]),
+      "bsme.selectedMcqIds": "[]",
+      "bsme.studyActivityTypes.v1": JSON.stringify(["problem"]),
+      "bsme.studyLaunchMode.v1": "study",
+      "bsme.studySessionSettings.v1": JSON.stringify({ questionCount: 2, testTimerSeconds: 0 })
+    },
+    seed: 32043
+  }, async ({ page }) => {
+    await waitForApp(page);
+    assert.equal(await page.locator("#btn-hamburger").getAttribute("aria-expanded"), "true");
+    await page.locator("#view-study .study-launcher-start").click();
+    await page.locator("#view-problem #p-title").waitFor({ state: "visible", timeout: 60000 });
+    const state = await page.evaluate(() => ({
+      sidebarCollapsed: document.getElementById("sidebar-drawer")?.classList.contains("collapsed"),
+      sidebarExpanded: document.getElementById("btn-hamburger")?.getAttribute("aria-expanded"),
+      activityTitle: document.querySelector("#view-problem #p-title")?.textContent || ""
+    }));
+    assert.equal(state.sidebarCollapsed, true);
+    assert.equal(state.sidebarExpanded, "false");
+    assert.ok(state.activityTitle.length > 0);
+    return state;
+  });
+}
+
 async function runEmptyStudyLauncherActivitySelectionJourney() {
   return withBrowserCase({
     name: "journey-empty-study-launcher-opens-activity-selector",
@@ -2111,6 +2141,7 @@ results.push(await runProductionMcqDispatcherJourney());
 results.push(await runSubmittedMcqTimeoutJourney());
 results.push(await runUnansweredMcqTimeoutJourney());
 results.push(await runMixedScopeFallbackJourney());
+results.push(await runActivityStartCollapsesSidebarJourney());
 results.push(await runEmptyStudyLauncherActivitySelectionJourney());
 results.push(await runTestModeEligibilityJourney());
 results.push(await runUntouchedSkipJourney());

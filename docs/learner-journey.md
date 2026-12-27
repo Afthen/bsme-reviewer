@@ -100,3 +100,8 @@ Test mode supports Problem solving and MCQ Review. Equation Identification and U
 ## Empty-launch recovery
 
 The Study launcher's Choose activities action must open the Study sidebar activity selector, preserve Study as the active workspace destination, and must not redirect to the Curriculum/Topics destination. Curriculum scope selection remains a separate learner task.
+
+
+## Active workspace focus
+
+When a Study/Test session starts, collapse the next-session and curriculum sidebar so the current engineering task owns the primary workspace. Keep navigation available through the hamburger. Learner-facing activity names must be consistent between the sidebar selector and the main launch summary.

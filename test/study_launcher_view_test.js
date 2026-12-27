@@ -247,6 +247,9 @@ test("launcher preserves selected activity order in Study and filtered Test queu
   });
   assert.deepEqual(study.availableActivityTypes, selected);
   assert.deepEqual(all(studyRoot, "study-launcher-item").map(item => item.dataset.activityType), selected);
+  assert.deepEqual(all(studyRoot, "study-launcher-item").map(item => item.children[0].children[0].textContent), [
+    "Equation Identification", "Problem solving", "MCQ Review", "Unit Conversion"
+  ]);
 
   const testRoot = new FakeElement();
   const test = renderStudyLauncherView(testRoot, {
