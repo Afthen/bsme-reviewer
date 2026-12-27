@@ -166,7 +166,7 @@ async function runCustomStoreTests() {
         title: "Custom Set",
         subject: "Thermodynamics",
         category: "Cycles",
-        count: 12,
+        count: 1,
         isCustom: true
       },
       {

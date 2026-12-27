@@ -12,6 +12,7 @@ const MAX_SET_QUESTIONS = 5000;
 const MAX_QUESTION_TEXT = 20000;
 const MAX_OPTION_TEXT = 8000;
 const MAX_EXPLANATION_TEXT = 20000;
+const MAX_SET_TEXT = 5_000_000;
 
 type UnknownRecord = Record<string, unknown>;
 
@@ -68,7 +69,7 @@ function safeImageSource(value: unknown): value is string {
 function safeQuestion(value: unknown, ids: Set<string>): McqQuestion | null {
   if (!isRecord(value) || !validQuestionId(value.id) ||
       typeof value.id === "number" && !Number.isSafeInteger(value.id) ||
-      !boundedText(value.q, MAX_QUESTION_TEXT) ||
+      !boundedText(value.q, MAX_QUESTION_TEXT) || !value.q.trim() ||
       !Array.isArray(value.options) || value.options.length < 2 || value.options.length > 6 ||
       !value.options.every(option => boundedText(option, MAX_OPTION_TEXT) && option.trim().length > 0)) {
     return null;
@@ -143,9 +144,13 @@ function validateCustomSet(value: unknown, expectedId: string): McqSet | null {
 
   const ids = new Set<string>();
   const questions: McqQuestion[] = [];
+  let totalText = 0;
   for (const candidate of value.questions) {
     const question = safeQuestion(candidate, ids);
     if (!question) return null;
+    totalText += question.q.length + question.options.reduce((sum, option) => sum + option.length, 0) +
+      (question.explanation?.length ?? 0);
+    if (totalText > MAX_SET_TEXT) return null;
     questions.push(question);
   }
 

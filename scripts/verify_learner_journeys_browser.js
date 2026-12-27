@@ -1803,6 +1803,11 @@ async function runMcqStoredContentSecurityJourney() {
     seed: 32091
   }, async ({ page }) => {
     await waitForApp(page);
+    let externalRequests = 0;
+    await page.route("https://example.invalid/**", async route => {
+      externalRequests++;
+      await route.abort();
+    });
     const result = await page.evaluate(async () => {
       const { renderMcqSafeContent } = await import("/src/ui/mcq_safe_content.js");
       const target = document.createElement("div");
@@ -1826,6 +1831,7 @@ async function runMcqStoredContentSecurityJourney() {
       };
     });
     assert.equal(result.injected, false, "stored MCQ content must not execute script or event handlers");
+    assert.equal(externalRequests, 0, "inert parsing must not request external resources from stored markup");
     assert.equal(result.activeElements, 0, "active and externally loading elements must be dropped");
     assert.ok(!result.attributes.some(name => name.startsWith("on") || name === "style" || name === "class" || name === "href" || name === "src"),
       "untrusted attributes and URL-bearing attributes must not survive reconstruction");
