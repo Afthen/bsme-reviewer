@@ -453,6 +453,61 @@ test("study summary keeps normal completion language and handles an empty root s
   renderStudySummaryView(root, state, { onBackToActivities: () => {} });
   assert.equal(root.children[0].textContent, "Study session complete");
   assert.equal(root.children[1].textContent, "1 completed · 0 skipped · 0 abandoned · 1 of 1 presented");
+});
+
+test("early-ended session is not presented as completed when an unanswered activity was in progress", t => {
+  installDom(t);
+  const root = new FakeElement();
+  const state = {
+    version: 1,
+    plan: { launchMode: "study" },
+    queue: [{ activityId: "activity-1", type: "problem" }, { activityId: "activity-2", type: "problem" }, { activityId: "activity-3", type: "mcq" }],
+    cursor: 0,
+    currentActivityState: null,
+    presentedActivityId: "activity-1",
+    preparationFailures: {},
+    outcomes: [],
+    status: "ended",
+    endReason: "finished-early",
+    testDeadlineAt: null,
+    timedOutActivityId: null,
+    createdAt: 1,
+    updatedAt: 2,
+    pausedAt: null,
+    endedAt: 2
+  };
+  renderStudySummaryView(root, state, { onBackToActivities: () => {} });
+  assert.equal(root.children[0].textContent, "Study session ended early");
+  assert.equal(root.children[1].textContent, "0 completed · 0 skipped · 0 abandoned · 1 of 3 presented");
+  assert.doesNotMatch(root.children[0].textContent, /complete/i);
+});
+
+test("early-ended test session uses distinct non-completion language", t => {
+  installDom(t);
+  const root = new FakeElement();
+  const state = {
+    version: 1,
+    plan: { launchMode: "test" },
+    queue: [{ activityId: "activity-1", type: "problem" }],
+    cursor: 0,
+    currentActivityState: null,
+    presentedActivityId: null,
+    preparationFailures: {},
+    outcomes: [],
+    status: "ended",
+    endReason: "finished-early",
+    testDeadlineAt: null,
+    timedOutActivityId: null,
+    createdAt: 1,
+    updatedAt: 2,
+    pausedAt: null,
+    endedAt: 2
+  };
+  renderStudySummaryView(root, state, { onBackToActivities: () => {} });
+  assert.equal(root.children[0].textContent, "Test session ended early");
+});
+
+test("study summary keeps normal completion language and handles an empty root safely", t => {
   assert.doesNotThrow(() => renderStudySummaryView(null, state, { onBackToActivities: () => {} }));
 });
 
