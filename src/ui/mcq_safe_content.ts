@@ -22,7 +22,7 @@ const DROP_SUBTREE_TAGS = new Set([
 
 function copyBoundedSpan(source: Element, target: Element, name: "colspan" | "rowspan"): void {
   const raw = source.getAttribute(name);
-  if (!raw || !/^\\d{1,2}$/.test(raw)) return;
+  if (!raw || !/^\d{1,2}$/.test(raw)) return;
   const value = Number(raw);
   if (Number.isSafeInteger(value) && value >= 1 && value <= 12) {
     target.setAttribute(name, String(value));

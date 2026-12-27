@@ -29,7 +29,7 @@ function validQuestionId(value: unknown): value is string | number {
 }
 
 function normalizeAnswer(value: string): string {
-  return value.trim().toLowerCase().replace(/\\s+/g, " ");
+  return value.trim().toLowerCase().replace(/\s+/g, " ");
 }
 
 function isResolvableAnswer(value: unknown, options: readonly string[]): value is string | number {
@@ -42,7 +42,7 @@ function isResolvableAnswer(value: unknown, options: readonly string[]): value i
   if (/^[a-f]$/i.test(value.trim())) {
     return value.trim().toUpperCase().charCodeAt(0) - 65 < options.length;
   }
-  if (/^\\d{1,2}$/.test(value.trim())) {
+  if (/^\d{1,2}$/.test(value.trim())) {
     const index = Number(value.trim());
     return index >= 0 && index <= options.length;
   }
@@ -51,15 +51,16 @@ function isResolvableAnswer(value: unknown, options: readonly string[]): value i
 
 function safeBaseUrl(value: unknown): string | null {
   if (typeof value !== "string" || value.length > 2048) return null;
-  if (/^https:\\/\\//i.test(value) || /^blob:https:\\/\\//i.test(value)) return value;
+  if (/^https:\/\/\//i.test(value) || /^blob:https:\/\/\//i.test(value)) return value;
   return null;
 }
 
 function safeImageSource(value: unknown): value is string {
   if (typeof value !== "string" || value.length === 0 || value.length > 1_000_000) return false;
-  if (/^https:\\/\\//i.test(value) || /^blob:https:\\/\\//i.test(value)) return true;
-  if (/^data:image\\/(?:png|jpeg|gif|webp|avif);base64,/i.test(value)) return true;
-  if (value.startsWith("/") || value.startsWith("\\\\") || value.includes("\\\\") || value.includes(":")) return false;
+  if (/^https:\/\/\//i.test(value) || /^blob:https:\/\/\//i.test(value)) return true;
+  if (/^data:image\/(?:png|jpeg|gif|webp|avif);base64,/i.test(value)) return true;
+  const backslash = String.fromCharCode(92);
+  if (value.startsWith("/") || value.includes(backslash) || value.includes(":")) return false;
   const path = value.startsWith("./") ? value.slice(2) : value;
   return path.length > 0 && path.split("/").every(part => part.length > 0 && part !== "." && part !== "..");
 }
@@ -76,7 +77,10 @@ function safeQuestion(value: unknown, ids: Set<string>): McqQuestion | null {
   const questionKey = String(value.id);
   if (ids.has(questionKey)) return null;
   ids.add(questionKey);
-  const options = value.options as string[];
+  const options = value.options.filter((option: unknown): option is string =>
+    boundedText(option, MAX_OPTION_TEXT) && option.trim().length > 0
+  );
+  if (options.length !== value.options.length) return null;
   if (new Set(options.map(normalizeAnswer)).size !== options.length) return null;
 
   const answer = value.answer ?? value.correctAnswer;
@@ -108,12 +112,15 @@ function safeQuestion(value: unknown, ids: Set<string>): McqQuestion | null {
     };
   }
 
-  if (Array.isArray(value.sourcePage) && value.sourcePage.length <= 100 &&
-      value.sourcePage.every(page =>
-        (typeof page === "string" && page.length <= 100) ||
-        (typeof page === "number" && Number.isSafeInteger(page) && page >= 0)
-      )) {
-    question.sourcePage = value.sourcePage as number[] | string[];
+  if (Array.isArray(value.sourcePage) && value.sourcePage.length <= 100) {
+    const stringPages = value.sourcePage.filter((page: unknown): page is string =>
+      typeof page === "string" && page.length <= 100
+    );
+    const numberPages = value.sourcePage.filter((page: unknown): page is number =>
+      typeof page === "number" && Number.isSafeInteger(page) && page >= 0
+    );
+    if (stringPages.length === value.sourcePage.length) question.sourcePage = stringPages;
+    else if (numberPages.length === value.sourcePage.length) question.sourcePage = numberPages;
   }
 
   if (Array.isArray(value.shuffle) && value.shuffle.length <= 6 &&
@@ -208,7 +215,7 @@ export async function loadCustomSet(id: string): Promise<McqSet | null> {
   return new Promise((resolve, reject) => {
     const tx = db.transaction(STORE_NAME, "readonly");
     const req = tx.objectStore(STORE_NAME).get(id);
-    req.onsuccess = () => resolve(validateCustomSet(req.result as unknown, id));
+    req.onsuccess = () => resolve(validateCustomSet(req.result, id));
     req.onerror = () => reject(req.error ?? new Error("Failed to load custom MCQ set."));
   });
 }
