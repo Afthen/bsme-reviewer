@@ -17,7 +17,7 @@ function collectFiles(directory) {
   });
 }
 
-const futureOutputs = new Set(["app.js", "src/ui/problem_view.js"]);
+const futureOutputs = new Set(["app.js", "src/ui/problem_view.js", "src/ui/study_activity_definitions.js"]);
 const runtimeSources = [...collectFiles(sourceRoot), join(repositoryRoot, "app.ts")];
 const runtimeOutputs = runtimeSources
   .filter(path => path.endsWith(".ts") && !path.endsWith(".d.ts"))
