@@ -158,11 +158,10 @@ test("MCQ mastery appears on its typed leaf inside the shared curriculum tree", 
     const leaf = host.querySelectorAll(".topic-mastery-mcq-set")[0];
     assert.ok(leaf);
     const percentage = leaf.children[0].children.find(child => child.classList.contains("topic-mastery-percentage"));
-    assert.equal(percentage.textContent, "20% · 2/10 · 8 not assessed");
-    assert.equal(percentage.title, "2 of 10 items currently retain evidence; 0 previously assessed but decayed; 8 never assessed.");
+    assert.equal(percentage.textContent, "Evidence retained: 2/10 · 8 not assessed");
+    assert.match(percentage.title, /No aggregate mastery estimate is shown/);
     const bar = leaf.children.find(child => child.classList.contains("topic-mastery-bar"));
-    assert.equal(bar.className, "topic-mastery-bar", "MCQ leaves use the same student-facing progress bar");
-    assert.equal(bar.children[0].style.width, "20%");
+    assert.equal(bar, undefined, "partial MCQ evidence must not be shown as a mastery bar");
   });
 });
 
