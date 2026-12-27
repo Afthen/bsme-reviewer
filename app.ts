@@ -36,7 +36,7 @@ import {
   getMcqStudySnapshot, restoreMcqStudyActivity, MCQ_STUDY_STATE_CHANGED_EVENT,
   handleMcqAnswerCommand, handleMcqSubmitCommand
 } from "./src/ui/mcq_view.js";
-import { initSidebarView, openSidebar, initWorkspaceNavigation, setActivePanel, setSidebarNavSelection, activateWorkspacePanel } from "./src/ui/sidebar_view.js";
+import { initSidebarView, openSidebar, closeSidebar, initWorkspaceNavigation, setActivePanel, setSidebarNavSelection, activateWorkspacePanel } from "./src/ui/sidebar_view.js";
 import { MASTERY_CHANGED_EVENT } from "./src/ui/mastery_events.js";
 import { initMasteryTransfer } from "./src/ui/mastery_transfer_view.js";
 import { renderMcqEmptyPrompt as renderMcqEmptyPromptView } from "./src/ui/mcq_empty_prompt_view.js";
@@ -271,6 +271,11 @@ async function ensureEquationManifest() {
     });
   }
   return equationManifestPromise;
+}
+
+function openStudyActivitiesSelector() {
+  setSidebarNavSelection("study");
+  openSidebar();
 }
 
 function openCurriculumSelector() {
@@ -546,7 +551,7 @@ function renderStudyHome(): void {
     onLaunchModeChange: mode => studyCommands.dispatch("launch-mode", { mode }),
     onSessionSettingsChange: patch => studyCommands.dispatch("settings", patch),
     onStart: config => studyCommands.dispatch("start", config),
-    onOpenCurriculum: openCurriculumSelector,
+    onOpenActivities: openStudyActivitiesSelector,
     setSidebarNavSelection,
     setActivePanel
   });
@@ -648,7 +653,6 @@ const studySessionLauncherServices = {
   startTimer: startStudySessionTimer,
   renderCurrentActivity: renderCurrentStudyActivity,
   renderActivityError: (error, retry) => renderStudyActivityError(error, retry),
-  renderStudyHome,
   now: () => Date.now(),
   random: () => Math.random()
 } satisfies StudySessionLauncherServices;
@@ -657,6 +661,8 @@ async function startStudySession(input: unknown = {}): Promise<unknown> {
   const config = isRecord(input) ? input : {};
   const activityTypes = Array.isArray(config.activityTypes) ? config.activityTypes.filter((item): item is StudyActivityType => item === "problem" || item === "mcq" || item === "equation-selection" || item === "unit-conversion") : [];
   const questionQuota = typeof config.questionQuota === "number" ? config.questionQuota : studySessionSettings.questionCount;
+  // The activity workspace is the primary learning surface; hide next-session controls.
+  closeSidebar();
   return launchStudySession({
     activityTypes,
     selectedActivityTypes: selectedStudyActivityTypes,
@@ -702,6 +708,9 @@ function endStudySessionEarly(): StudyTransitionResult {
 
 function renderStudySummary(): void {
   if (!studyState) return;
+  // The sidebar contains next-session controls and dense curriculum navigation;
+  // collapse it so the learner can focus on the just-finished session summary.
+  closeSidebar();
   renderStudySummaryView(document.getElementById("view-study"), studyState, {
     onBackToActivities: () => {
       studyState = null;
@@ -1095,9 +1104,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
   });
   updateStudyActivitySelector();
-  initTopicMasteryTree(getCurriculumTreeOptions({
-    initialExpandedNodeIds: ["subject:Machine Design", "subject:PIPE-CNS"]
-  }));
+  initTopicMasteryTree(getCurriculumTreeOptions());
   markAppPerformance("topic-tree-initialized");
   setupHeaderActions();
 

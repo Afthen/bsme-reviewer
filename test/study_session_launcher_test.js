@@ -93,10 +93,14 @@ test("active, paused, or pending sessions cannot be launched twice", async () =>
   }
 });
 
-test("failed session launch reports the failure, offers return to launcher, and clears pending state", async () => {
+test("failed session launch reports the failure, offers an activity retry, and clears pending state", async () => {
   const failure = new Error("No eligible activity could be prepared.");
+  let renderAttempts = 0;
   const harness = createServices({
-    renderCurrentActivity: async () => { throw failure; }
+    renderCurrentActivity: async () => {
+      renderAttempts++;
+      if (renderAttempts === 1) throw failure;
+    }
   });
   const result = await launchStudySession({
     activityTypes: ["problem"], selectedActivityTypes: ["problem"],
@@ -106,7 +110,12 @@ test("failed session launch reports the failure, offers return to launcher, and 
   assert.equal(result.success, false);
   assert.equal(result.reason, "session_start_failed");
   assert.equal(result.error, failure);
-  assert.equal(harness.calls.find(call => call[0] === "error")[1], failure);
+  const errorCall = harness.calls.find(call => call[0] === "error");
+  assert.equal(errorCall[1], failure);
+  assert.equal(typeof errorCall[2], "function");
+  await errorCall[2]();
+  assert.equal(renderAttempts, 2, "the Retry activity action must retry the current activity, not return to the launcher");
+  assert.equal(harness.calls.some(call => call[0] === "home"), false);
   assert.equal(harness.calls.at(-1)[0], "pending");
   assert.equal(harness.calls.at(-1)[1], false);
 });
