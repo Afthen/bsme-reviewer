@@ -160,6 +160,8 @@ The agent-workspace issue-body transport is operational on main. The bounded exe
 
 The README's latest security inventory reports that `main` is not protected and no repository rulesets were returned; the integration could not read the classic protection detail endpoint (403). Therefore automated required-check enforcement is not established by available evidence. This is distinct from a human-approval gate: a zero-human-review policy can still require deterministic status checks and prohibit force pushes. No repository setting was changed in this assessment.
 
+**Follow-up:** [issue #954](https://github.com/Afthen/bsme-reviewer/issues/954) tracks the deeper file-level, TOS, physical-domain, evidence-lineage, and CI-cost work. This report closes the preliminary assessment deliverable; it does not claim those follow-ups complete.
+
 ## Root-cause hypotheses to test next
 
 | Hypothesis | Evidence so far | What remains to prove |
