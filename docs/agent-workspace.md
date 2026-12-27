@@ -181,8 +181,15 @@ The emitting `tsconfig.study.json` project explicitly includes root `app.ts` and
 
 ## REST audit and exact-head matrix split
 
-The `repository-checks` and `full-verification` profiles use `npm run audit:rest`. This runs the full REST/static regression suite while excluding only `test/derivation_matrix_test.js`, which remains a required, separate 16-shard gate in `.github/workflows/tests.yml`. Do not remove or reduce the matrix to make workspace runs faster. The canonical branch `feat/875-unified-question-architecture` is included in the push triggers for the full test, browser-performance, UI-quality, spatial-visual, and statement-review-corpus workflows. This makes the full acceptance set run against an exact branch head while the PR remains a draft. The browser-performance branch run uses the candidate sample size (3 benchmark repetitions and 10 interaction repetitions), not the mainline baseline sample size.
+The `repository-checks` and `full-verification` profiles use `npm run audit:rest`. This runs the full REST/static regression suite while excluding only `test/derivation_matrix_test.js`, which remains a required, separate 16-shard gate in `.github/workflows/tests.yml`. Do not remove or reduce the matrix to make workspace runs faster. Full acceptance is triggered by ready-for-review pull requests and main/performance-branch pushes; draft pull-request updates run only changed-area targeted regression plus strict TypeScript. Do not add a feature-branch push trigger for a draft PR, because push events do not carry the pull-request draft gate. Browser-performance PR runs use the candidate sample size (3 benchmark repetitions and 10 interaction repetitions), not the mainline baseline sample size.
 
 ## Current dispatch caveat
 
 The default-branch `.github/workflows/agent-workspace.yml` accepts owner-authored issue-body edits and manual `workflow_dispatch`; its request validator compares payload identity and executes only a changed, validated request. The PR branch now adopts this issue-body transport and the progress/ETA protocol. The generated-output sync workflow remains comment-dispatched and requires the canonical-status marker plus `generated-output-sync:v1`; its activation is separately blocked by the unconfigured `BSME_AUTOMATION_TOKEN` and the malformed #875 status-comment marker.
+
+
+## 2026-12-27 CI and task-profile correction
+
+The five full-acceptance workflows no longer include the canonical feature branch in their push filters. Full acceptance is initiated by ready-for-review PR events (and configured main/performance pushes); draft PR updates run only changed-area targeted regression and strict TypeScript. PR-head workflow definitions are active for PR events, as confirmed by live runs on PR #879, so do not assume workflow changes wait until merge into the base branch.
+
+Both TypeScript task profiles run strict type/generated-output verification before invoking the compiler. They then generate and verify registries; the TypeScript-focused profile now includes the registry verification step. This avoids running the clean-generated-output check after the build has intentionally changed generated files.

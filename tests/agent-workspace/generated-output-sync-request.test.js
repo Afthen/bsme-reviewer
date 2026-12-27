@@ -6,6 +6,7 @@ import os from "node:os";
 import path from "node:path";
 import { createRequire } from "node:module";
 import { execFileSync } from "node:child_process";
+import { parse as parseYaml } from "yaml";
 
 const requireFromRepository = createRequire(path.join(process.cwd(), "package.json"));
 const ts = requireFromRepository("typescript");
@@ -427,4 +428,39 @@ test("source-derived promotion accepts a complete 153-file migration batch but r
       `src/core/promotion-batch-extra-${index}.ts`
     )
   ]), /between 1 and 200 TypeScript source paths/);
+});
+
+
+test("trusted task profiles verify strict types before generating outputs and verify registries afterward", () => {
+  const tasks = JSON.parse(fs.readFileSync(path.join(process.cwd(), "scripts/agent-workspace/tasks.json"), "utf8")).tasks;
+  const full = tasks["full-verification"].commands.map(command => command.id);
+  const focused = tasks["typescript-focused"].commands.map(command => command.id);
+  assert.ok(full.indexOf("strict-types") < full.indexOf("build-typescript-runtime"));
+  assert.ok(full.indexOf("build-typescript-runtime") < full.indexOf("generate-registries"));
+  assert.ok(full.indexOf("generate-registries") < full.indexOf("verify-registries"));
+  assert.ok(full.includes("node-regression-and-static-audits"));
+  assert.ok(focused.indexOf("strict-types") < focused.indexOf("build-typescript-runtime"));
+  assert.ok(focused.indexOf("build-typescript-runtime") < focused.indexOf("generate-registries"));
+  assert.ok(focused.indexOf("generate-registries") < focused.indexOf("verify-registries"));
+});
+
+test("full acceptance workflows run only on main/performance pushes or ready pull requests", () => {
+  const root = process.cwd();
+  const cases = [
+    { file: ".github/workflows/tests.yml", expectedPush: ["main"], jobs: ["matrix", "rest", "full"] },
+    { file: ".github/workflows/browser-performance.yml", expectedPush: ["main", "perf/browser-*"], jobs: ["browser-baseline"] },
+    { file: ".github/workflows/ui-quality.yml", expectedPush: ["main"], jobs: ["ui-quality"] },
+    { file: ".github/workflows/spatial-visual.yml", expectedPush: ["main"], jobs: ["rendered-visuals"] },
+    { file: ".github/workflows/statement-review-corpus.yml", expectedPush: ["main"], jobs: ["review-corpus"] }
+  ];
+  for (const item of cases) {
+    const workflow = parseYaml(fs.readFileSync(path.join(root, item.file), "utf8"));
+    assert.deepEqual(workflow.on.push.branches, item.expectedPush, item.file + " push branches");
+    assert.ok(workflow.on.pull_request, item.file + " retains pull_request trigger");
+    assert.ok(workflow.on.pull_request.types.includes("ready_for_review"), item.file + " accepts ready_for_review");
+    for (const jobName of item.jobs) {
+      const condition = String(workflow.jobs[jobName]?.if || "");
+      assert.match(condition, /!github\\.event\\.pull_request\\.draft/, item.file + " " + jobName);
+    }
+  }
 });

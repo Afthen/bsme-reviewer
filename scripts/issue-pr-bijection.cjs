@@ -12,7 +12,11 @@ function closingReferences(body) {
 function validateIssuePrBijection({ issues, pullRequests }) {
   const errors = [];
   const openIssueCandidates = (issues || []).filter(item => item.state === "open" && !item.pull_request);
-  const openIssues = openIssueCandidates;
+  const externalPrerequisiteIssues = openIssueCandidates.filter(item =>
+    /<!--\s*external-prerequisite:\s*owner-action\s*-->/.test(String(item.body || ""))
+  );
+  const externalPrerequisiteNumbers = new Set(externalPrerequisiteIssues.map(item => item.number));
+  const openIssues = openIssueCandidates.filter(item => !externalPrerequisiteNumbers.has(item.number));
   const openPrs = (pullRequests || []).filter(item => item.state === "open");
   const issueByNumber = new Map(openIssues.map(item => [item.number, item]));
   const prByIssue = new Map();
@@ -58,7 +62,10 @@ function validateIssuePrBijection({ issues, pullRequests }) {
   }
   return {
     ok: errors.length === 0,
-    openIssueCount: openIssues.length,
+    openIssueCount: openIssueCandidates.length,
+    openImplementationIssueCount: openIssues.length,
+    externalPrerequisiteIssueCount: externalPrerequisiteIssues.length,
+    externalPrerequisiteIssues: externalPrerequisiteIssues.map(item => item.number),
     openPullRequestCount: openPrs.length,
     errors
   };

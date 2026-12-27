@@ -2,7 +2,7 @@ name: BSME Reviewer Tests
 
 on:
   push:
-    branches: [main, feat/875-unified-question-architecture] # exact-head acceptance for canonical architecture PR
+    branches: [main]
   pull_request:
     branches: ["**"]
     types: [opened, synchronize, reopened, ready_for_review]

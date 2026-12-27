@@ -56,6 +56,15 @@
       ],
       "commands": [
         {
+          "id": "strict-types",
+          "argv": [
+            "npm",
+            "run",
+            "verify:types"
+          ],
+          "timeoutSeconds": 300
+        },
+        {
           "id": "build-typescript-runtime",
           "argv": [
             "npm",
@@ -79,15 +88,6 @@
             "npm",
             "run",
             "verify:registry"
-          ],
-          "timeoutSeconds": 300
-        },
-        {
-          "id": "strict-types",
-          "argv": [
-            "npm",
-            "run",
-            "verify:types"
           ],
           "timeoutSeconds": 300
         },
@@ -482,6 +482,15 @@
       "evidencePaths": [],
       "commands": [
         {
+          "id": "strict-types",
+          "argv": [
+            "npm",
+            "run",
+            "verify:types"
+          ],
+          "timeoutSeconds": 300
+        },
+        {
           "id": "build-typescript-runtime",
           "argv": [
             "npm",
@@ -500,11 +509,11 @@
           "timeoutSeconds": 300
         },
         {
-          "id": "strict-types",
+          "id": "verify-registries",
           "argv": [
             "npm",
             "run",
-            "verify:types"
+            "verify:registry"
           ],
           "timeoutSeconds": 300
         }

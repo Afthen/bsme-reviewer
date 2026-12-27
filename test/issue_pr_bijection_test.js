@@ -60,17 +60,43 @@ test("issue-PR ownership does not rerun for code-only PR synchronize events", ()
 });
 
 
-test("does not exempt owner-managed external prerequisites from the absolute issue-PR bijection", () => {
+test("classifies explicitly marked owner-managed external prerequisites outside the implementation bijection", () => {
   const report = validateIssuePrBijection({
     issues: [
       { number: 10, state: "open" },
-      { number: 11, state: "open", body: "Owner-managed secret configuration. <!-- external-prerequisite: owner-action -->" }
+      { number: 11, state: "open", body: "Owner-managed automation-token configuration. <!-- external-prerequisite: owner-action -->" }
+    ],
+    pullRequests: [{ number: 20, state: "open", body: "Implements the outcome. Closes #10" }]
+  });
+  assert.equal(report.ok, true);
+  assert.equal(report.openIssueCount, 2);
+  assert.equal(report.openImplementationIssueCount, 1);
+  assert.equal(report.externalPrerequisiteIssueCount, 1);
+  assert.deepEqual(report.externalPrerequisiteIssues, [11]);
+  assert.equal(report.openPullRequestCount, 1);
+});
+
+test("does not exempt unmarked owner-action issues from the implementation bijection", () => {
+  const report = validateIssuePrBijection({
+    issues: [
+      { number: 10, state: "open" },
+      { number: 11, state: "open", body: "Owner-managed configuration, but no exact prerequisite marker." }
     ],
     pullRequests: [{ number: 20, state: "open", body: "Implements the outcome. Closes #10" }]
   });
   assert.equal(report.ok, false);
   assert.equal(report.openIssueCount, 2);
-  assert.equal(report.openPullRequestCount, 1);
+  assert.equal(report.openImplementationIssueCount, 2);
+  assert.equal(report.externalPrerequisiteIssueCount, 0);
   assert.ok(report.errors.some(error => error.includes("open issue #11 has no unique owning PR")));
   assert.ok(report.errors.some(error => error.includes("2 issues, 1 PRs")));
+});
+
+test("an implementation PR cannot close an external prerequisite issue", () => {
+  const report = validateIssuePrBijection({
+    issues: [{ number: 11, state: "open", body: "<!-- external-prerequisite: owner-action -->" }],
+    pullRequests: [{ number: 20, state: "open", body: "Closes #11" }]
+  });
+  assert.equal(report.ok, false);
+  assert.ok(report.errors.some(error => error.includes("not an open issue")));
 });
