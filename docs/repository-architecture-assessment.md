@@ -54,6 +54,20 @@ Generated JavaScript is committed because the application uses native browser ES
 
 **Strength:** a shared, typed knowledge-to-assessment direction exists and is documented. **Unresolved:** the complete production call graph from every topic module through ingestion/discovery, equation admission, problem generation, question generation, and UI is not yet established. In particular, the remaining unpaired JavaScript topic modules may still carry authoritative content or logic outside the newer typed model.
 
+### 2a. Representative typed execution path
+
+The inspected modules establish the following component contracts:
+
+1. **Knowledge construction:** `createEngineeringKnowledgeTheory(topics)` in `src/core/engineering_theory.ts` creates the typed theory from topic inputs. `composeEngineeringKnowledgeTheory(...)` combines scoped inputs, while `discoverEngineeringKnowledgeStructures(...)` returns evidence-bearing structural correspondence candidates rather than silently merging similar quantities.
+2. **Graph projection:** `buildEngineeringKnowledgeGraph(...)` in `src/core/knowledge_graph.ts` projects typed theory into graph nodes and edges. Its node and edge types distinguish quantities, relations, derivations, concepts, models, topics, and subjects; discovery candidates remain distinguishable from asserted derivations.
+3. **Assessment orchestration:** `createAssessmentEngine(options)` in `src/core/assessment_engine.ts` accepts an `AssessmentProblemProvider`. For word-problem, multi-step MCQ, and structured multi-step requests, it explicitly refuses to proceed without a provider; when one is supplied it calls `problemProvider.generate(knowledge, model, request)`.
+4. **Assessment adaptation:** `src/core/assessment_generation.ts` exposes adapters such as `createGeneratedProblemAssessment(...)`, `adaptGeneratedProblemToAssessment(...)`, and `createStructuredMultiStepAssessment(...)` to convert generated problem candidates into typed assessment forms.
+5. **Response evaluation:** `evaluateAssessmentResponse(...)` in `src/core/assessment_validation.ts` evaluates submitted responses and returns structured field/response evaluations, keeping correctness and unsupported/invalid states explicit.
+6. **Curriculum boundary:** `isCurriculumCatalog(value)` in `src/ui/curriculum_explorer_controller.ts` validates unknown catalog input before the explorer controller uses it. This validates shape, not the completeness or assessment coverage of every catalog entry.
+7. **Learner activity orchestration:** `coordinateStudyActivity(...)` and `renderStudyActivityWithRecovery(...)` in `src/ui/study_activity_coordinator.ts` route activity work through injected services and explicit recovery behavior.
+
+This is a real architectural spine: typed knowledge, graph projection, provider-based problem generation, assessment adaptation, response evaluation, catalog validation, and learner orchestration have explicit module contracts. It is not yet a proven end-to-end production trace for every topic. In particular, the runtime composition root that injects each `AssessmentProblemProvider`, the active consumers of legacy topic modules, and the persistence path from evaluation to longitudinal learner evidence still require call-site tracing.
+
 ### 3. Physical quantities, units, and validation
 
 `src/core/physical-domain.ts` provides a canonical physical-domain evaluator. `src/core/physical_constraints.ts` imports that evaluator and `src/cas/units/definitions.ts`, performs unit conversion before domain/constraint comparisons, and models variable-domain, linear, and relational constraints. `src/cas/units/definitions.ts` imports the shared dimensional definitions from `src/core/dimensions.ts` and contains semantic unit definitions, prefixes, and aliases.
