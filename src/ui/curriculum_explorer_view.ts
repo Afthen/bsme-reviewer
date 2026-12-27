@@ -9,6 +9,7 @@ export interface CurriculumModule {
   learningOutcomes: string[];
   assessmentPatterns: string[];
   referenceIds?: string[];
+  knowledgeTopicIds?: string[];
 }
 
 export interface CurriculumCatalog {
@@ -224,7 +225,7 @@ function list(container: HTMLElement, items: string[], empty = "No entries."): v
   container.append(ul);
 }
 
-function renderMeslCurriculumSection(model: ExplorerModel): HTMLElement {
+function renderMeslCurriculumSection(model: ExplorerModel, options: CurriculumExplorerOptions): HTMLElement {
   const section = el("section", "curriculum-reference-section");
   section.id = "curriculum-mesl-scope";
   section.append(
@@ -243,6 +244,12 @@ function renderMeslCurriculumSection(model: ExplorerModel): HTMLElement {
       if (includeAssessment) {
         container.append(el("p", "curriculum-detail-heading", "Assessment patterns"));
         list(container, module.assessmentPatterns);
+      }
+      if (module.knowledgeTopicIds?.length && options.onPracticeTopics) {
+        const practice = el("button", "btn btn-primary curriculum-practice-module", "Practice vector operations");
+        practice.type = "button";
+        practice.addEventListener("click", () => options.onPracticeTopics?.(module.knowledgeTopicIds ?? []));
+        container.append(practice);
       }
       const references = (module.referenceIds ?? []).flatMap(id => {
         const reference = referenceById.get(id);
@@ -509,7 +516,10 @@ function renderKnowledgeGraphSection(): HTMLElement {
   return section;
 }
 
-export interface CurriculumExplorerOptions { onOpenTopics?: () => void; }
+export interface CurriculumExplorerOptions {
+  onOpenTopics?: () => void;
+  onPracticeTopics?: (topicIds: readonly string[]) => void;
+}
 
 export function renderCurriculumExplorerView(root: HTMLElement, catalog: CurriculumCatalog, options: CurriculumExplorerOptions = {}): ExplorerModel {
   const model = buildCurriculumExplorerModel(catalog);
@@ -528,7 +538,7 @@ export function renderCurriculumExplorerView(root: HTMLElement, catalog: Curricu
   }
   page.append(header);
   page.append(renderKnowledgeGraphSection());
-  page.append(renderMeslCurriculumSection(model));
+  page.append(renderMeslCurriculumSection(model, options));
 
   const metrics = el("section", "curriculum-metrics");
   metrics.setAttribute("aria-label", "Curriculum summary");

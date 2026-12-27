@@ -351,9 +351,12 @@
               "gapNotes": []
             },
             "assessmentMapping": {
-              "status": "unmapped",
-              "assessmentModelIds": [],
-              "gapNote": "No direct assessment of vector cross/dot operations is implemented. The existing moment-of-force conceptual MCQ is not a direct assessment of this outcome."
+              "status": "assessment-backed",
+              "assessmentModelIds": [
+                "mesl-statics-vector-dot-product",
+                "mesl-statics-vector-cross-product"
+              ],
+              "gapNote": "Direct numerical execution is assessed; method selection and broader vector-application competence remain outside this mapping. Learner evidence is not validated."
             },
             "learnerEvidenceStatus": "not-validated",
             "coverageStatus": "unmapped"
@@ -1974,10 +1977,14 @@
                 "Force-component and resultant MCQ",
                 "Free-body-diagram interpretation MCQ",
                 "Simply supported beam reaction problem with independent equilibrium oracle",
-                "3D vector dot/cross calculation with independently checked numerical results (proposed; not yet learner-facing)"
+                "Deterministic 3D vector dot/cross method-selection and numerical MCQs with independent vector oracles, SI-unit validation, and existing Study/Test session launch (implemented; learner evidence not validated)"
               ],
               "referenceIds": [
                 "openstax-university-physics-volume-1"
+              ],
+              "knowledgeTopicIds": [
+                "mesl-statics-vector-dot-product",
+                "mesl-statics-vector-cross-product"
               ]
             },
             {

@@ -35,6 +35,156 @@ async function waitForApp(page) {
   );
 }
 
+async function openCurriculumOnMobile(page) {
+  const hamburger = page.locator("#btn-hamburger");
+  if (await hamburger.getAttribute("aria-expanded") !== "true") await hamburger.click();
+  await page.locator('[data-sidebar-nav="curriculum"]').click();
+  if (await hamburger.getAttribute("aria-expanded") === "true") {
+    await page.locator("#btn-close-sidebar").click();
+  }
+  await page.waitForFunction(() =>
+    document.getElementById("btn-hamburger")?.getAttribute("aria-expanded") === "false"
+  );
+}
+
+async function runMeslVectorAssessmentJourney() {
+  return withBrowserCase({
+    name: "journey-mesl-vector-assessment-study-recovery",
+    viewport: { width: 390, height: 844 },
+    storageSeed: {
+      "bsme.selectedTopicIds": "[]",
+      "bsme.selectedMcqIds": "[]",
+      "bsme.studySessionSettings.v1": JSON.stringify({ questionCount: 6, testTimerSeconds: 0 })
+    },
+    seed: 32031
+  }, async ({ page }) => {
+    await waitForApp(page);
+    await openCurriculumOnMobile(page);
+    const course = page.locator('#view-curriculum [data-curriculum-id="mesl-statics"]');
+    await course.locator("summary").click();
+    const practice = course.locator(".curriculum-practice-module");
+    await practice.waitFor({ state: "visible", timeout: 30000 });
+    await practice.click();
+
+    await page.locator("#view-mcq").waitFor({ state: "visible", timeout: 30000 });
+    await page.waitForFunction(() => {
+      const sets = JSON.parse(localStorage.getItem("bsme.generatedMcqSets.v1") || "null");
+      return Array.isArray(sets) && sets.reduce((sum, set) => sum + (Array.isArray(set.questions) ? set.questions.length : 0), 0) === 6;
+    }, null, { timeout: 60000 });
+    const generated = await page.evaluate(() => {
+      const sets = JSON.parse(localStorage.getItem("bsme.generatedMcqSets.v1") || "[]");
+      const questions = sets.flatMap(set => set.questions || []);
+      return {
+        count: questions.length,
+        methodSelectionCount: questions.filter(question => question.assessment?.kind === "conceptual-mcq").length,
+        numericalCount: questions.filter(question => question.assessment?.kind === "numerical-mcq").length,
+        oracleIds: questions.map(question => question.assessment?.solution?.oracleId),
+        modelIds: [...new Set(questions.map(question => question.assessment?.knowledge?.modelId))]
+      };
+    });
+    assert.equal(generated.count, 6);
+    assert.equal(generated.methodSelectionCount, 2);
+    assert.equal(generated.numericalCount, 4);
+    assert.ok(generated.oracleIds.includes("vector3-operation-selection-oracle-v1"));
+    assert.ok(generated.oracleIds.includes("vector3-dot-product-oracle-v1"));
+    assert.equal(generated.oracleIds.filter(id => id === "vector3-cross-product-oracle-v1").length, 3);
+    assert.equal(generated.modelIds.length, 2);
+
+    const options = page.locator("#mcq-stage .mcq-option-btn");
+    await options.first().waitFor({ state: "visible", timeout: 30000 });
+    const prompt = (await page.locator("#mcq-stage .mcq-question-text").innerText()).trim();
+    await options.first().click();
+    await page.waitForFunction(() =>
+      [...document.querySelectorAll("#mcq-stage .mcq-option-btn")]
+        .some(button => button.classList.contains("correct") || button.classList.contains("wrong"))
+    );
+    const selected = await page.locator("#mcq-stage .mcq-option-btn.correct, #mcq-stage .mcq-option-btn.wrong")
+      .first().locator(".mcq-option-key").innerText();
+    await page.reload({ waitUntil: "load", timeout: 60000 });
+    await waitForApp(page);
+    await page.locator("#view-mcq").waitFor({ state: "visible", timeout: 30000 });
+    await page.waitForFunction(() => {
+      const feedback = document.querySelector("#mcq-stage .mcq-option-btn.correct, #mcq-stage .mcq-option-btn.wrong");
+      const notice = document.querySelector("#view-mcq .mcq-generated-notice");
+      return Boolean(feedback || notice);
+    }, null, { timeout: 30000 });
+    const restored = await page.locator("#mcq-stage .mcq-option-btn.correct, #mcq-stage .mcq-option-btn.wrong")
+      .first().locator(".mcq-option-key").innerText();
+    const notice = await page.locator("#view-mcq .mcq-generated-notice").count();
+    assert.equal(notice, 0, "MESL generated assessment must restore through the existing local session path");
+    assert.equal(restored, selected, "the selected response and feedback must survive reload");
+    return { prompt, generated, selected: selected.trim(), restored: restored.trim() };
+  });
+}
+
+async function runMeslVectorAssessmentTestJourney() {
+  return withBrowserCase({
+    name: "journey-mesl-vector-assessment-test-recovery-and-submit",
+    viewport: { width: 390, height: 844 },
+    storageSeed: {
+      "bsme.selectedTopicIds": "[]",
+      "bsme.selectedMcqIds": "[]",
+      "bsme.studySessionSettings.v1": JSON.stringify({ questionCount: 6, testTimerSeconds: 0 })
+    },
+    seed: 32032
+  }, async ({ page }) => {
+    await waitForApp(page);
+    const launchMode = await page.evaluate(async () => {
+      const { dispatchStudyCommand } = await import(new URL("/app.js", location.origin).href);
+      return dispatchStudyCommand("launch-mode", { mode: "test" });
+    });
+    assert.equal(launchMode?.success, true);
+    await openCurriculumOnMobile(page);
+    const course = page.locator('#view-curriculum [data-curriculum-id="mesl-statics"]');
+    await course.locator("summary").click();
+    const practice = course.locator(".curriculum-practice-module");
+    await practice.waitFor({ state: "visible", timeout: 30000 });
+    await practice.click();
+
+    await page.locator("#view-mcq").waitFor({ state: "visible", timeout: 30000 });
+    await page.waitForFunction(() => {
+      const sets = JSON.parse(localStorage.getItem("bsme.generatedMcqSets.v1") || "null");
+      return Array.isArray(sets) && sets.reduce((sum, set) => sum + (set.questions?.length || 0), 0) === 6;
+    }, null, { timeout: 60000 });
+    const generated = await page.evaluate(() => {
+      const sets = JSON.parse(localStorage.getItem("bsme.generatedMcqSets.v1") || "[]");
+      const questions = sets.flatMap(set => set.questions || []);
+      return {
+        count: questions.length,
+        methodSelectionCount: questions.filter(question => question.assessment?.kind === "conceptual-mcq").length,
+        numericalCount: questions.filter(question => question.assessment?.kind === "numerical-mcq").length,
+        oracleIds: questions.map(question => question.assessment?.solution?.oracleId)
+      };
+    });
+    assert.equal(generated.count, 6);
+    assert.equal(generated.methodSelectionCount, 2);
+    assert.equal(generated.numericalCount, 4);
+    assert.ok(generated.oracleIds.includes("vector3-operation-selection-oracle-v1"));
+
+    const examItems = page.locator("#mcq-stage .mcq-exam-list .mcq-exam-item");
+    await examItems.first().waitFor({ state: "visible", timeout: 30000 });
+    assert.equal(await examItems.count(), 6);
+    for (const item of await examItems.all()) {
+      await item.locator(".mcq-option-btn").first().click();
+    }
+    const selectedBeforeReload = await page.locator("#mcq-stage .mcq-option-btn.selected").count();
+    assert.equal(selectedBeforeReload, 6);
+    await page.reload({ waitUntil: "load", timeout: 60000 });
+    await waitForApp(page);
+    await page.locator("#view-mcq").waitFor({ state: "visible", timeout: 30000 });
+    await page.locator("#mcq-stage .mcq-exam-list .mcq-exam-item").first().waitFor({ state: "visible", timeout: 30000 });
+    const selectedAfterReload = await page.locator("#mcq-stage .mcq-option-btn.selected").count();
+    assert.equal(selectedAfterReload, 6, "all six Test responses must restore from the local snapshot");
+    const submitted = await page.evaluate(async () => {
+      const { dispatchStudyCommand } = await import(new URL("/app.js", location.origin).href);
+      return dispatchStudyCommand("submit");
+    });
+    assert.ok(submitted);
+    await page.locator("#mcq-stage #mcq-summary-title").waitFor({ state: "visible", timeout: 30000 });
+    return { generated, selectedBeforeReload, selectedAfterReload, submitted: Boolean(submitted) };
+  });
+}
+
 async function runMeslReferenceJourney() {
   return withBrowserCase({
     name: "journey-mesl-reference-provenance",
@@ -1875,6 +2025,8 @@ async function runMcqStoredContentSecurityJourney() {
 
 const results = [];
 results.push(await runMeslReferenceJourney());
+results.push(await runMeslVectorAssessmentJourney());
+results.push(await runMeslVectorAssessmentTestJourney());
 results.push(await runCorrectProblemGradingJourney());
 results.push(await runPartialProblemGradingJourney());
 results.push(await runRatioPercentagePartialFeedbackJourney("light"));

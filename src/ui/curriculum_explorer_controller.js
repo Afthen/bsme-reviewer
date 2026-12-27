@@ -59,7 +59,10 @@ export class CurriculumExplorerController {
                 });
             }
             const catalog = await this.catalogPromise;
-            this.services.render(root, catalog, { onOpenTopics: this.services.onOpenTopics });
+            this.services.render(root, catalog, {
+                onOpenTopics: this.services.onOpenTopics,
+                onPracticeTopics: this.services.onPracticeTopics
+            });
         }
         catch (error) {
             root.replaceChildren();

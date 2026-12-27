@@ -66,8 +66,10 @@ test("Curriculum explorer shows loading state, caches one fetch, and renders the
     render: (view, loaded, options) => {
       calls.push(["render", view, loaded]);
       options.onOpenTopics();
+      options.onPracticeTopics(["mesl-statics-vector-dot-product"]);
     },
     onOpenTopics: () => calls.push(["topics"]),
+    onPracticeTopics: topicIds => calls.push(["practice", topicIds]),
     logError: error => calls.push(["error", error])
   });
   const first = controller.open();
@@ -78,6 +80,7 @@ test("Curriculum explorer shows loading state, caches one fetch, and renders the
   await Promise.all([first, second]);
   assert.equal(calls.filter(call => Array.isArray(call) && call[0] === "render").length, 2);
   assert.ok(calls.some(call => call[0] === "topics"));
+  assert.ok(calls.some(call => call[0] === "practice" && call[1][0] === "mesl-statics-vector-dot-product"));
 });
 
 test("failed Curriculum fetch displays a retry action and retries with a fresh request", async () => {
@@ -95,6 +98,7 @@ test("failed Curriculum fetch displays a retry action and retries with a fresh r
     },
     render: () => calls.push("rendered"),
     onOpenTopics: () => {},
+    onPracticeTopics: () => {},
     logError: error => calls.push(error.message)
   });
   await controller.open();
@@ -115,6 +119,7 @@ test("Curriculum controller does nothing when its view is unavailable", async ()
     fetchCatalog: async () => { throw new Error("must not fetch"); },
     render: () => {},
     onOpenTopics: () => {},
+    onPracticeTopics: () => {},
     logError: () => {}
   });
   await controller.open();

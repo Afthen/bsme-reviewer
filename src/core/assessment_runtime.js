@@ -167,7 +167,7 @@ function createProblemProvider(sources) {
     };
 }
 export function createAssessmentRuntime(sources) {
-    const knowledge = createEngineeringKnowledgeTheory(sources.topics);
+    const knowledge = createEngineeringKnowledgeTheory([...sources.topics, ...(sources.knowledgeTopics ?? [])]);
     const engine = createAssessmentEngine({ problemProvider: createProblemProvider(sources) });
     return Object.freeze({ knowledge, engine });
 }
