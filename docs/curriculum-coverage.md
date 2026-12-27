@@ -105,6 +105,23 @@ The repository already has dynamically discovered typed engineering-theory struc
 The remaining work is owned by [architecture issue #875](https://github.com/Afthen/bsme-reviewer/issues/875) and its sole implementation PR [#879](https://github.com/Afthen/bsme-reviewer/pull/879).
 
 
+
+### CHED Statics course-outcome traceability
+
+CHED CMO No. 97, s. 2017, Annex III specifies five course outcomes for *Statics of Rigid Bodies*. The canonical BSME course record stores them as \`courseLearningOutcomes\` with stable IDs \`ched-bsme-statics-clo-1\` through \`ched-bsme-statics-clo-5\`.
+
+| CHED course outcome | Existing MESL Statics knowledge | Explicit gap |
+|---|---|---|
+| Vector operations, including cross and dot products | Rectangular force components and planar resultants | No cross-product or dot-product model |
+| Forces in 2D and 3D structures | Planar equilibrium, moments/couples, distributed loads, a simply supported beam, and a two-member truss joint | No 3D structural equilibrium or 3D vector resolution |
+| Static, wedge, and belt friction | Limiting static and kinetic dry friction | No wedge or belt/capstan friction model |
+| Centroids, center of mass, and center of gravity | Composite-area centroid and two-particle center of mass | No distinct center-of-gravity model or explicit uniform-gravity relationship |
+| Area and mass moments of inertia | Rectangular second moment of area | No general/composite area moment; mass moment of inertia is represented in MESL Dynamics, not Statics |
+
+These are reviewer-audited **partial knowledge mappings**, not CHED-provided mappings from individual course outcomes to MESL topic IDs. Each record identifies the relevant MESL course/module/topic IDs and the missing concepts. Assessment mapping remains \`unmapped\` for all five outcomes; the existing moment-of-force MCQ is a related concept but does not directly assess any full CLO. The MESL module \`assessmentPatterns\` are design patterns, not proof of implemented assessments. Learner evidence remains \`not-validated\`, and end-to-end \`coverageStatus\` remains \`unmapped\`.
+
+The mass-moment models \`mesl-dynamics-rotational-equation\` and \`mesl-dynamics-rotational-kinetic-energy\` are recorded as related out-of-course knowledge only. They are not counted as Statics coverage. Similarly, shafting belt-drive torque/tension equations are not counted as belt-friction knowledge.
+
 ### MESL-first authoring status
 
 The first authored MESL outline contains:

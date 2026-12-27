@@ -328,7 +328,166 @@
         "prerequisiteIds": [],
         "units": 3,
         "prerequisiteStatus": "not-specified-in-this-catalog",
-        "prcCoverageStatus": "related"
+        "prcCoverageStatus": "related",
+        "courseLearningOutcomes": [
+          {
+            "id": "ched-bsme-statics-clo-1",
+            "statement": "Undertake vector operations such as vector cross and dot product;",
+            "sourceId": "ched-cmo-97-2017",
+            "sourceSection": "Annex III — Course Specification: Statics of Rigid Bodies",
+            "knowledgeMapping": {
+              "status": "partial",
+              "basis": "reviewer-audit",
+              "meslCourseId": "mesl-statics",
+              "moduleIds": [
+                "force-equilibrium"
+              ],
+              "topicIds": [
+                "mesl-statics-force-components",
+                "mesl-statics-force-resultant"
+              ],
+              "gapNotes": [
+                "The current Statics models resolve rectangular components and planar resultants but do not model vector cross products or dot products."
+              ]
+            },
+            "assessmentMapping": {
+              "status": "unmapped",
+              "assessmentModelIds": [],
+              "gapNote": "No direct assessment of vector cross/dot operations is implemented. The existing moment-of-force conceptual MCQ is not a direct assessment of this outcome."
+            },
+            "learnerEvidenceStatus": "not-validated",
+            "coverageStatus": "unmapped"
+          },
+          {
+            "id": "ched-bsme-statics-clo-2",
+            "statement": "Determine forces of 2D and 3D structures;",
+            "sourceId": "ched-cmo-97-2017",
+            "sourceSection": "Annex III — Course Specification: Statics of Rigid Bodies",
+            "knowledgeMapping": {
+              "status": "partial",
+              "basis": "reviewer-audit",
+              "meslCourseId": "mesl-statics",
+              "moduleIds": [
+                "force-equilibrium",
+                "structures-friction"
+              ],
+              "topicIds": [
+                "mesl-statics-force-components",
+                "mesl-statics-force-resultant",
+                "mesl-statics-planar-equilibrium",
+                "mesl-statics-moment-of-force",
+                "mesl-statics-couple-moment",
+                "mesl-statics-uniform-distributed-load",
+                "mesl-statics-simply-supported-beam-point-load",
+                "mesl-statics-truss-joint-two-members"
+              ],
+              "gapNotes": [
+                "Existing models cover planar force systems, equilibrium, a two-member truss joint, and a simply supported beam with one point load.",
+                "Three-dimensional structural equilibrium and 3D force/moment-vector resolution are not modeled."
+              ]
+            },
+            "assessmentMapping": {
+              "status": "unmapped",
+              "assessmentModelIds": [],
+              "relatedButNotDirectAssessmentModelIds": [
+                "mesl-statics-moment-of-force"
+              ],
+              "gapNote": "A validated conceptual moment-of-force MCQ exists, but it does not directly assess the full 2D/3D structural-force outcome. No direct CLO assessment is mapped."
+            },
+            "learnerEvidenceStatus": "not-validated",
+            "coverageStatus": "unmapped"
+          },
+          {
+            "id": "ched-bsme-statics-clo-3",
+            "statement": "Apply the principles of static, wedge and belt friction to solve problems;",
+            "sourceId": "ched-cmo-97-2017",
+            "sourceSection": "Annex III — Course Specification: Statics of Rigid Bodies",
+            "knowledgeMapping": {
+              "status": "partial",
+              "basis": "reviewer-audit",
+              "meslCourseId": "mesl-statics",
+              "moduleIds": [
+                "structures-friction"
+              ],
+              "topicIds": [
+                "mesl-statics-dry-friction"
+              ],
+              "gapNotes": [
+                "The current model covers limiting static and kinetic dry friction.",
+                "Wedge friction and belt/capstan friction are not modeled. The shafting belt-drive torque/tension relations are not a belt-friction model and are not counted."
+              ]
+            },
+            "assessmentMapping": {
+              "status": "unmapped",
+              "assessmentModelIds": [],
+              "gapNote": "No direct wedge-friction or belt-friction assessment is implemented; no Statics CLO assessment is mapped."
+            },
+            "learnerEvidenceStatus": "not-validated",
+            "coverageStatus": "unmapped"
+          },
+          {
+            "id": "ched-bsme-statics-clo-4",
+            "statement": "Determine centroids, center of mass and center of gravity of objects; and,",
+            "sourceId": "ched-cmo-97-2017",
+            "sourceSection": "Annex III — Course Specification: Statics of Rigid Bodies",
+            "knowledgeMapping": {
+              "status": "partial",
+              "basis": "reviewer-audit",
+              "meslCourseId": "mesl-statics",
+              "moduleIds": [
+                "structures-friction"
+              ],
+              "topicIds": [
+                "mesl-statics-composite-area-centroid",
+                "mesl-statics-center-of-mass"
+              ],
+              "gapNotes": [
+                "Composite-area centroid and a two-particle center-of-mass model exist.",
+                "A distinct center-of-gravity model and an explicit uniform-gravitational-field relationship are not modeled."
+              ]
+            },
+            "assessmentMapping": {
+              "status": "unmapped",
+              "assessmentModelIds": [],
+              "gapNote": "No direct CLO assessment is mapped for centroid, center of mass, or center of gravity."
+            },
+            "learnerEvidenceStatus": "not-validated",
+            "coverageStatus": "unmapped"
+          },
+          {
+            "id": "ched-bsme-statics-clo-5",
+            "statement": "Determine moment of inertia, mass moment of inertia.",
+            "sourceId": "ched-cmo-97-2017",
+            "sourceSection": "Annex III — Course Specification: Statics of Rigid Bodies",
+            "knowledgeMapping": {
+              "status": "partial",
+              "basis": "reviewer-audit",
+              "meslCourseId": "mesl-statics",
+              "moduleIds": [
+                "structures-friction"
+              ],
+              "topicIds": [
+                "mesl-statics-rectangular-area-moments"
+              ],
+              "relatedOutOfCourseTopicIds": [
+                "mesl-dynamics-rotational-equation",
+                "mesl-dynamics-rotational-kinetic-energy"
+              ],
+              "gapNotes": [
+                "Statics currently models rectangular second moment of area only.",
+                "Mass moment of inertia is modeled in the separate MESL Dynamics course and is not counted as Statics course coverage.",
+                "General/composite area moments and additional section-property cases are not modeled in the current Statics topic set."
+              ]
+            },
+            "assessmentMapping": {
+              "status": "unmapped",
+              "assessmentModelIds": [],
+              "gapNote": "No direct Statics CLO assessment is mapped for area moment or mass moment of inertia."
+            },
+            "learnerEvidenceStatus": "not-validated",
+            "coverageStatus": "unmapped"
+          }
+        ]
       },
       {
         "id": "dynamics-rigid-bodies",

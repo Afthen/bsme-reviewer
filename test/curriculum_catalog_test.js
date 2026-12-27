@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { TOPIC_MANIFEST } from "../src/topics/index.js";
 import { MCQ_MANIFEST } from "../src/mcq/index.js";
+import { MESL_STATICS_TOPICS } from "../src/curriculum/mesl/courses/statics.js";
+import { MESL_DYNAMICS_TOPICS } from "../src/curriculum/mesl/courses/dynamics.js";
 
 const catalog = JSON.parse(readFileSync(
   new URL("../src/curriculum/catalog.json", import.meta.url),
@@ -295,4 +297,62 @@ test("CHED Annex II maps every sample course to stable program outcomes without 
     catalog.curriculum.courses.find(course => course.id === "supplemental-general-education").sourceStatus,
     "supplemental-not-ched-core"
   );
+});
+
+
+test("CHED Statics course outcomes retain partial knowledge mappings and explicit evidence gaps", () => {
+  const course = catalog.curriculum.courses.find(item => item.id === "statics-rigid-bodies");
+  assert.ok(course);
+  const outcomes = course.courseLearningOutcomes;
+  assert.equal(outcomes.length, 5);
+  const ids = uniqueIds(outcomes, "CHED Statics course outcome");
+  assert.deepEqual(
+    outcomes.map(item => item.id),
+    [
+      "ched-bsme-statics-clo-1",
+      "ched-bsme-statics-clo-2",
+      "ched-bsme-statics-clo-3",
+      "ched-bsme-statics-clo-4",
+      "ched-bsme-statics-clo-5"
+    ]
+  );
+  const staticsTopicIds = new Set(MESL_STATICS_TOPICS.map(topic => topic.id));
+  const dynamicsTopicIds = new Set(MESL_DYNAMICS_TOPICS.map(topic => topic.id));
+  const meslCourse = catalog.curriculum.meslCurriculum.courses.find(item => item.id === "mesl-statics");
+  assert.ok(meslCourse);
+  const moduleIds = new Set(meslCourse.modules.map(module => module.id));
+
+  for (const outcome of outcomes) {
+    assert.ok(ids.has(outcome.id));
+    assert.equal(outcome.sourceId, "ched-cmo-97-2017");
+    assert.equal(outcome.sourceSection, "Annex III — Course Specification: Statics of Rigid Bodies");
+    assert.equal(outcome.knowledgeMapping.status, "partial");
+    assert.equal(outcome.knowledgeMapping.basis, "reviewer-audit");
+    assert.equal(outcome.knowledgeMapping.meslCourseId, "mesl-statics");
+    assert.equal(outcome.assessmentMapping.status, "unmapped");
+    assert.deepEqual(outcome.assessmentMapping.assessmentModelIds, []);
+    assert.equal(outcome.learnerEvidenceStatus, "not-validated");
+    assert.equal(outcome.coverageStatus, "unmapped");
+    assert.ok(outcome.knowledgeMapping.gapNotes.length > 0);
+    for (const moduleId of outcome.knowledgeMapping.moduleIds) {
+      assert.ok(moduleIds.has(moduleId), "unknown MESL Statics module " + moduleId);
+    }
+    for (const topicId of outcome.knowledgeMapping.topicIds) {
+      assert.ok(staticsTopicIds.has(topicId), "unknown MESL Statics topic " + topicId);
+    }
+  }
+
+  const clo1 = outcomes.find(item => item.id === "ched-bsme-statics-clo-1");
+  assert.ok(clo1.knowledgeMapping.gapNotes.some(note => /cross products or dot products/i.test(note)));
+  const clo2 = outcomes.find(item => item.id === "ched-bsme-statics-clo-2");
+  assert.ok(clo2.knowledgeMapping.gapNotes.some(note => /three-dimensional structural equilibrium/i.test(note)));
+  assert.deepEqual(clo2.assessmentMapping.relatedButNotDirectAssessmentModelIds, ["mesl-statics-moment-of-force"]);
+  const clo3 = outcomes.find(item => item.id === "ched-bsme-statics-clo-3");
+  assert.ok(clo3.knowledgeMapping.gapNotes.some(note => /wedge friction and belt\/capstan friction/i.test(note)));
+  const clo4 = outcomes.find(item => item.id === "ched-bsme-statics-clo-4");
+  assert.ok(clo4.knowledgeMapping.gapNotes.some(note => /center-of-gravity model/i.test(note)));
+  const clo5 = outcomes.find(item => item.id === "ched-bsme-statics-clo-5");
+  assert.ok(clo5.knowledgeMapping.relatedOutOfCourseTopicIds.every(id => dynamicsTopicIds.has(id)));
+  assert.ok(clo5.knowledgeMapping.relatedOutOfCourseTopicIds.every(id => !staticsTopicIds.has(id)));
+  assert.ok(clo5.knowledgeMapping.gapNotes.some(note => /not counted as Statics course coverage/i.test(note)));
 });
