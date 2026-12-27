@@ -48,11 +48,33 @@ The six cognitive columns in the PRC TOS distinguish knowledge, comprehension/un
 
 ## BSME program outcomes and curriculum context
 
-CHED CMO No. 97, s. 2017, Article IV, Section 6.2 defines twelve minimum BSME program outcomes. The canonical register is `catalog.programOutcomes`, with stable IDs `ched-bsme-po-a` through `ched-bsme-po-l` and exact source statements. All twelve are deliberately marked `unmapped` until a defensible source-backed relationship to courses, canonical engineering knowledge, valid assessment, and learner evidence is established.
+CHED CMO No. 97, s. 2017, Article IV, Section 6.2 defines twelve minimum BSME program outcomes. The canonical register is `catalog.programOutcomes`, with stable IDs `ched-bsme-po-a` through `ched-bsme-po-l` and exact source statements. Annex II supplies course-to-outcome curriculum intent; all twelve outcomes now have `courseMappingStatus: mapped` while their end-to-end `coverageStatus` remains `unmapped` until canonical knowledge, valid assessment, and learner evidence are separately established.
 
 The twelve outcomes concern: (a) mathematics and science application; (b) experiment design and data interpretation; (c) constrained system/component/process design; (d) multidisciplinary and multicultural teamwork; (e) complex mechanical-engineering problem solving; (f) professional and ethical responsibility; (g) effective communication; (h) global, economic, environmental, and societal impact; (i) lifelong learning; (j) contemporary issues; (k) engineering techniques, skills, and modern tools; and (l) engineering/management principles, team leadership, and multidisciplinary project management.
 
-This register is a requirements inventory, **not** a course map, knowledge-coverage claim, assessment-backed claim, or learner-competence result. Section 7 supplies sample performance indicators and Section 8 describes program assessment/evaluation; those should be modeled and mapped only when their exact source scope and actual product evidence are audited. Do not infer that a course title or the existence of a quiz demonstrates attainment of a program outcome.
+### Annex II course-to-program-outcome curriculum map
+
+The canonical register contains **65 Annex II source rows** covering all **67 CHED sample-course IDs** in the catalog. Grouped source rows (three GEC elective slots, four PE courses, and two NSTP courses) and split source components (two ME Elective rows and the Control Engineering Laboratory row) are represented explicitly. The non-CHED supplemental course is intentionally outside this map.
+
+The source levels are preserved exactly:
+
+- **I — Introductory:** the course introduces the outcome.
+- **E — Enabling:** the course strengthens the outcome.
+- **D — Demonstrating:** the course is designated to demonstrate the outcome.
+
+These levels describe the curriculum map, not an assessment result or learner-evidence status. A \`D\` link does not make an outcome assessment-backed or validated. \`programOutcomes.items[].courseMappingStatus\` records the Annex II curriculum relationship; \`coverageStatus\` remains \`unmapped\` pending independent knowledge, assessment, and learner-evidence traceability.
+
+Source reconciliation is explicit:
+
+- Annex II places Technopreneurship under Allied Courses, while Article V, Section 11.1 places Technopreneurship 101 under Basic Engineering Sciences. The catalog follows Section 11.1 and retains the Annex II source group on the mapping row.
+- Annex II separates Control Engineering Laboratory, while Section 11.1 lists one Control Engineering course with lecture and laboratory units. The lab row maps to a laboratory component of that course, not an invented extra course.
+- Annex II lists Mechanical Engineering Electives 1 and 2, while Section 11.1 lists one 4-unit ME Electives slot. The two rows map to separate components of that single slot.
+- The two ME Elective rows contain a printed \`L\` mark for outcome l, although the Annex II legend defines only I/E/D. The raw mark is preserved as an unresolved source anomaly; it is not normalized to I.
+
+The machine-readable crosswalk is in \`catalog.programOutcomes.courseMappings\`; source discrepancies are in \`catalog.programOutcomes.sourceDiscrepancies\`. All course IDs and outcome IDs are stable domain identities; the raw CHED labels and group names preserve source traceability.
+
+
+The Annex II map is a curriculum-design crosswalk, **not** proof of knowledge coverage, valid assessment, or learner attainment. Section 7 supplies sample performance indicators and Section 8 describes program assessment/evaluation; those require separate source-to-product mapping. Do not infer that a course title, an I/E/D curriculum link, or the existence of a quiz demonstrates attainment of a program outcome.
 
 The sample curriculum has 172 credit units: 122 technical and 50 non-technical. Its technical components include mathematics (12), natural/physical sciences (8), basic engineering sciences (19), allied courses (9), fundamental mechanical-engineering courses (50), professional mechanical-engineering courses (20), and ME electives (4) in the itemized Section 11.1 sample. The capstone design experience may be Power Plant Design **or** Industrial Plant Design. These are BSME program/curriculum requirements, not extra MELE examination subjects.
 
@@ -68,7 +90,7 @@ Coverage is evaluated from discovered, provenance-bearing knowledge and actual g
 
 For each external competency, the eventual audit must distinguish:
 
-- **Unmapped:** no defensible discovered knowledge relation or source evidence currently matches the competency.
+- **Unmapped:** no defensible canonical engineering-knowledge relation is established for the competency. A CHED Annex II I/E/D course-map link alone does not upgrade this status.
 - **Candidate:** a lexical/structural candidate exists but has not passed engineering-semantic review.
 - **Knowledge-backed:** typed quantities, relations, constraints/assumptions and source provenance support the competency.
 - **Assessment-backed:** reproducible generated questions exercise the competency with a valid oracle and deterministic response evaluation.
