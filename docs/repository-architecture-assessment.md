@@ -1,9 +1,9 @@
 # Repository architecture assessment — preliminary evidence
 
 **Status:** Draft / evidence collection in progress. This is not a final architecture decision, rewrite plan, or claim that the repository audit is complete.
-**Audited default-branch snapshot:** `44af2bd559f34b40ce02596fed227ead3ef11577` (`main`).
+**Audited default-branch snapshot:** `8f41449d176bed73e645508bb43955ada5a07655` (`main`, refreshed 2026-12-28).
 **Governing assessment issue:** [#950](https://github.com/Afthen/bsme-reviewer/issues/950).
-**Related learner-journey work:** [#946](https://github.com/Afthen/bsme-reviewer/issues/946) / [PR #947](https://github.com/Afthen/bsme-reviewer/pull/947), open at head `1e1140f77f6e143f95d6e5ed43cefdb6b41b6bd0` when this snapshot was prepared.
+**Related learner-journey work:** [#946](https://github.com/Afthen/bsme-reviewer/issues/946) / [PR #947](https://github.com/Afthen/bsme-reviewer/pull/947), open at head `97236a8f6bf64d32e34ac043e035ef6b3408e5e0` at this refresh; exact-head checks are being rerun after generated-output parity correction.
 
 ## Executive assessment
 
@@ -17,7 +17,7 @@ Three facts are already established:
 
 ## Method and evidence boundary
 
-This preliminary pass inspected the live main commit above, the TypeScript migration baseline, architecture and migration contracts, curriculum coverage documentation and catalog, representative physical-domain, unit, equation, knowledge, assessment, learner UI, and CI orchestration modules, plus the live workflow inventory. It also inspected the active learner-journey issue/PR so this assessment does not duplicate that implementation.
+This refreshed pass inspected the live main commit above, the TypeScript migration baseline, architecture and migration contracts, curriculum coverage documentation and catalog, representative physical-domain, unit, equation, knowledge, assessment, learner UI, and CI orchestration modules, plus the live workflow inventory. It traced the production assessment composition root and the generated topic registry into representative legacy topic bundles. It also inspected the active learner-journey issue/PR so this assessment does not duplicate that implementation. The source inventory is reproducible; exhaustive call-graph classification of every legacy file and competency-level TOS coverage remain incomplete.
 
 Only confirmed facts are stated as findings. Where the repository has not yet been traced end to end, the report marks the question unresolved rather than inferring correctness from type declarations, filenames, or documentation claims. The counts below are the repository's committed migration baseline, not a substitute for a fresh file-by-file classification.
 
@@ -89,6 +89,26 @@ The inspected modules establish the following component contracts:
 7. **Learner activity orchestration:** `coordinateStudyActivity(...)` and `renderStudyActivityWithRecovery(...)` in `src/ui/study_activity_coordinator.ts` route activity work through injected services and explicit recovery behavior.
 
 This is a real architectural spine: typed knowledge, graph projection, provider-based problem generation, assessment adaptation, response evaluation, catalog validation, and learner orchestration have explicit module contracts. It is not yet a proven end-to-end production trace for every topic. In particular, the runtime composition root that injects each `AssessmentProblemProvider`, the active consumers of legacy topic modules, and the persistence path from evaluation to longitudinal learner evidence still require call-site tracing.
+
+### 2b. Production assessment composition and evidence boundary
+
+The typed assessment path is connected to the production application; it is not only a set of isolated module tests:
+
+1. **Application composition:** `app.ts` instantiates `createAssessmentSessionController(...)` and supplies `getTopics: getSelectedTopics`. `getSelectedTopics()` calls `loadTopics(selectedTopicIds)` through the generated topic registry, rejects loaded topics without a typed system factory or equation relations, then builds the shared equation-material projection and configures the mastery pool.
+2. **Session orchestration:** `src/ui/assessment_sessions.ts` creates `createAssessmentRuntime(...)` for generated MCQ Review, structured multi-step, and word-problem flows. Generated MCQ artifacts pass through `toGeneratedMcqSets(...)`; the controller exposes the shared `evaluateAssessmentResponse(...)` evaluator to the learner UI.
+3. **Runtime composition:** `createAssessmentRuntime(sources)` builds `EngineeringKnowledgeTheory` from selected topics plus optional knowledge-only topics and injects a `createProblemProvider(...)` into `createAssessmentEngine(...)`. The provider uses seeded randomness and `generateSelectedProblem(...)`; the latter selects a cross-subject composition or calls the existing `generateProblem(...)` path for a single topic.
+4. **Candidate validation:** the provider calculates `evaluateGeneratedProblemTrace(...)` before emitting an assessment candidate. That routine excludes target/intermediate values supplied by the topic's `createSystem` factory and recomputes them by replaying each isolated equation AST through `evaluatePhysicalAST(...)`. This is a distinct recomputation path from the topic system output, but it reuses the same relation AST and physical AST evaluator. It should not be described as a fully independent engineering oracle until it is cross-checked against independently implemented domain calculations and source evidence.
+5. **Response and persistence:** structured assessment rendering calls `evaluateAssessmentResponse(...)` and persists the submitted response plus evaluation under local key `bsme.assessmentEvidence.v1`; in-progress drafts use `bsme.assessmentDraft.v1`. The local-data contract says this structured-attempt store is not included in the portable mastery export. Formula, MCQ, and unit-conversion evidence have separate stores in the mastery subsystem. No production consumer was found that reconciles structured-attempt records into the mastery aggregates. This is an explicit evidence-domain boundary; whether and how structured attempts should contribute to longitudinal learner modeling remains an open product/evidence decision, not an assumption to resolve by merging stores.
+
+`app.ts` also imports `generateProblem(...)` directly for the ordinary Study problem path, while generated assessment modes enter through `assessment_sessions` → `assessment_runtime` → `generateSelectedProblem`. The single-topic path converges on the same lower-level problem generator, but the orchestration and response/evidence adapters differ. This is a real integration seam that should be preserved or deliberately unified based on distinct measurement semantics, not removed by superficial module consolidation.
+
+### 2c. Legacy topic modules are active production inputs
+
+The legacy JavaScript topic files are not all dead migration residue. `app.ts` imports `TOPIC_MANIFEST` and `loadTopics(...)` from the generated `src/topics/index.js`; `getSelectedTopics()` loads the selected topic implementations through that registry. Its generated `LOADERS` table dynamically imports topic `index.js` modules, and `loadTopic(...)` applies dimensional solver admission, validates equation derivations, and projects solver relations before returning the topic.
+
+A representative Machine Design bundle, `bushed_pin_coupling`, has an `index.js` that composes `schema.js`, `relations.js`, and `system.js`. Its schema imports shared TypeScript dimensions, its relation module imports the TypeScript `defineRelation`/`compileRelations` implementation, and its system module supplies a separate SI/US numerical state. A representative ideal Brayton bundle also imports a separate `spatial_composition.js`. These are mixed-language domain plug-ins with live consumers, not interchangeable UI scripts. The migration target should be a typed topic-bundle contract that preserves authored assumptions, unit metadata, independent numerical behavior, and spatial semantics.
+
+**Limit:** this establishes a concrete production path and representative bundle contract; it does not yet classify every one of the 156 unpaired topic files, prove every leaf is reachable from the active registry, or distinguish all shared helpers from topic-owned logic. Those remain file-level inventory work before a migration batch can be authorized.
 
 ### 3. Physical quantities, units, and validation
 
