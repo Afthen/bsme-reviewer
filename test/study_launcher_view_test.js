@@ -556,10 +556,9 @@ test("Test explains excluded Study-only activities and preserves their selection
   });
   assert.deepEqual(view.selectedActivityTypes, selected);
   assert.deepEqual(view.availableActivityTypes, []);
-  assert.match(find(root, "study-launcher-empty").textContent,
-    /Test supports Problem solving and MCQ Review only/);
-  assert.match(find(root, "study-launcher-empty").textContent,
-    /remain selected for your next Study session/);
+  const emptyCopy = find(root, "study-launcher-empty").children.find(child => child.tagName === "p").textContent;
+  assert.match(emptyCopy, /Test supports Problem solving and MCQ Review only/);
+  assert.match(emptyCopy, /remain selected for your next Study session/);
 });
 
 test("mixed Test selections disclose excluded Study-only activities without changing preferences", t => {
