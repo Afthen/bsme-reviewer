@@ -142,7 +142,10 @@ async function runCustomStoreTests() {
       count: 12,
       isCustom: true,
       baseUrl: "https://example.invalid/assets/",
-      questions: [{ id: "q1", q: "What is \\(1+1\\)?", options: ["2", "3"], answer: "2", image: "https://example.invalid/track" }]
+      questions: [
+        { id: "q1", q: "What is \\(1+1\\)?", options: ["2", "3"], answer: "2", image: "https://example.invalid/track" },
+        { id: "q2", q: "Choose the second option.", options: ["A", "B"], answer: 0, correctAnswer: "B" }
+      ]
     },
     {
       id: "broken-set",
@@ -167,7 +170,7 @@ async function runCustomStoreTests() {
         title: "Custom Set",
         subject: "Thermodynamics",
         category: "Cycles",
-        count: 1,
+        count: 2,
         isCustom: true
       },
       {
@@ -183,9 +186,12 @@ async function runCustomStoreTests() {
       title: "Custom Set",
       subject: "Thermodynamics",
       category: "Cycles",
-      count: 1,
+      count: 2,
       isCustom: true,
-      questions: [{ id: "q1", q: "What is \\(1+1\\)?", options: ["2", "3"], answer: "2" }]
+      questions: [
+        { id: "q1", q: "What is \\(1+1\\)?", options: ["2", "3"], answer: "2" },
+        { id: "q2", q: "Choose the second option.", options: ["A", "B"], answer: "B" }
+      ]
     });
     assert.equal(await loadCustomSet("broken-set"), null);
     await deleteCustomSet("custom-set");

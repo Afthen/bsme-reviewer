@@ -40,12 +40,16 @@ function isResolvableAnswer(value: unknown, options: readonly string[]): value i
   if (typeof value !== "string" || !value.trim() || value.length > MAX_OPTION_TEXT) return false;
   const normalized = normalizeAnswer(value);
   if (options.some(option => normalizeAnswer(option) === normalized)) return true;
-  if (/^[a-f]$/i.test(value.trim())) {
-    return value.trim().toUpperCase().charCodeAt(0) - 65 < options.length;
+
+  const letterMatch = value.match(/\b([A-F])\b/i);
+  if (letterMatch?.[1]) {
+    const index = letterMatch[1].toUpperCase().charCodeAt(0) - 65;
+    if (index >= 0 && index < options.length) return true;
   }
-  if (/^\d{1,2}$/.test(value.trim())) {
-    const index = Number(value.trim());
-    return index >= 0 && index <= options.length;
+  const numberMatch = value.match(/\b(\d+)\b/);
+  if (numberMatch?.[1]) {
+    const number = Number.parseInt(numberMatch[1], 10);
+    if ((number >= 0 && number < options.length) || (number >= 1 && number <= options.length)) return true;
   }
   return false;
 }
@@ -98,7 +102,7 @@ function safeQuestion(value: unknown, ids: Set<string>): McqQuestion | null {
   if (options.length !== value.options.length) return null;
   if (new Set(options.map(normalizeAnswer)).size !== options.length) return null;
 
-  const answer = value.answer ?? value.correctAnswer;
+  const answer = value.answer || value.correctAnswer || (value.answer === 0 ? 0 : undefined);
   if (!isResolvableAnswer(answer, options)) return null;
 
   const question: McqQuestion = {
@@ -108,9 +112,6 @@ function safeQuestion(value: unknown, ids: Set<string>): McqQuestion | null {
     answer
   };
 
-  if (value.correctAnswer !== undefined && (typeof value.correctAnswer === "string" || typeof value.correctAnswer === "number")) {
-    question.correctAnswer = value.correctAnswer;
-  }
   if (value.explanation === null || boundedText(value.explanation, MAX_EXPLANATION_TEXT)) {
     if (value.explanation !== undefined) question.explanation = value.explanation;
   }
