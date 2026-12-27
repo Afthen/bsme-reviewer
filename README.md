@@ -1,23 +1,17 @@
 ## Current operational checkpoint — 2026-12-27
 
-**Canonical `main` at checkpoint refresh:** `05a4d889e41b8340d32722745a13ef60c73590e6`. This supersedes the stale PR #918 checkpoint below. Refresh this block from live GitHub state whenever `main` changes; never infer deployment or release status from a successful test run.
+**Canonical `main` at checkpoint refresh:** `fde016ca838a87b2ac36c0e6f6901ef4cfb334b2`. The previously listed check runs below belong to the older `05a4d889e41b8340d32722745a13ef60c73590e6` checkpoint and do not establish verification for this SHA. Refresh this block whenever `main` changes; never infer deployment or release status from a successful test run.
 
-**Exact-main checks observed:** push-triggered runs at this SHA completed successfully:
-- [BSME Reviewer Tests](https://github.com/Afthen/bsme-reviewer/actions/runs/52071552176)
-- [UI Quality](https://github.com/Afthen/bsme-reviewer/actions/runs/52071552220)
-- [Agent task graph audit](https://github.com/Afthen/bsme-reviewer/actions/runs/52071552219)
-- [Branch lifecycle audit](https://github.com/Afthen/bsme-reviewer/actions/runs/52071552225)
+**Verification status:** the runs previously listed for `05a4d889e41b8340d32722745a13ef60c73590e6` are historical and do not validate `fde016ca838a87b2ac36c0e6f6901ef4cfb334b2`. Exact-main checks and a fresh deployment/release-manifest identity check for `fde016ca838a87b2ac36c0e6f6901ef4cfb334b2` remain to be re-established.
 
-These are software checks only. A fresh deployment/release-manifest verification at this SHA has **not** been established in this checkpoint.
-
-**Current product-direction work:** issue [#922 — Reconcile product architecture, curriculum completeness, and learner-facing UX](https://github.com/Afthen/bsme-reviewer/issues/922) is the single active umbrella for this pivot. [Discussion #905](https://github.com/Afthen/bsme-reviewer/discussions/905) remains the durable historical audit; revalidate its mutable claims.
+**Current implementation work:** [#922 — Decouple canonical topic taxonomy from physical source paths](https://github.com/Afthen/bsme-reviewer/issues/922) owns the bounded taxonomy/path-independence outcome. Broader curriculum-completeness, learner-journey/UI, and first-party JavaScript migration findings remain unresolved audit leads in [Discussion #905](https://github.com/Afthen/bsme-reviewer/discussions/905), not completed work or part of this implementation.
 
 **Evidence snapshot at the audited tree:**
 - Language counts: `src/` contains 509 JavaScript and 363 TypeScript files (including 63 declaration files). Of the JavaScript, 300 are paired compiler outputs, 50 vendor files, 2 generated manifests, and 157 unpaired first-party runtime sources. Outside `src/`, there are 256 JS-like files and 58 TS files, including tests and tooling. Do not treat GitHub's byte-share metric as the migration denominator; track generated/vendor/declarations/tests/tooling separately from first-party runtime sources.
 - Curriculum catalog: 68 course entries (49 CHED sample curriculum, 18 sample nontechnical, 1 supplemental non-CHED); PRC mapping statuses are 27 direct, 15 related, 26 not in PRC TOS. The PRC TOS has 27 competencies across three examination groups. Crosswalk presence (66 generated-problem topics, 67 MCQ banks) is not validated coverage.
 - MESL outline: 10 mathematical foundations, 7 course entries, 4 professional-practice areas; 34 modules, 90 stated learning outcomes, and 85 proposed assessment patterns. This is an initial authored outline, not proof that all outcomes have authoritative knowledge, valid assessment oracles, learner journeys, and evidence.
 - Study references have stable IDs and modules refer to them by ID, but source/edition/chapter/section-to-outcome verification remains incomplete.
-- Topic discovery still derives category paths and import paths from physical directories; stable topic IDs already exist and should become the durable public identity.
+- Topic IDs are the stable public identity. Declared `categoryPath` metadata is the canonical learner-facing taxonomy; physical directories are implementation organization, and generated lazy-loader imports may be derived from their current locations but must never determine category identity.
 - `docs/interface-system.md` currently names GitHub.com/Primer as the target visual model. Reassess this against learner tasks rather than assuming it is a product invariant. Trace the actual selection → launch → activity → feedback → evidence → resume journey before redesign.
 - `app.ts` remains a large orchestration module; reduce responsibility by demonstrated boundaries, not arbitrary file-size targets.
 
@@ -209,6 +203,7 @@ Never edit `CORE_RULES.md`. Do not weaken rules, checks, branch protections, per
 - Solver output is not its own independent physical oracle. Preserve independent topic/domain verification.
 - Local-first learner records and imported content. Minimize data collection; never expose learner records, imported banks, browser profiles, credentials, or personal information in source, issues, logs, screenshots, or artifacts.
 - Strict TypeScript is the first-party source direction. Generated browser JavaScript is deterministic output, never hand-edited. Explicitly classify vendor, generated, declaration, test, and tooling files; do not call migration complete while first-party debt remains.
+- Stable topic IDs and explicit topic taxonomy are domain identity; physical source paths are implementation details and must not determine learner-facing category or mastery ancestry.
 - Learner evidence must distinguish independent/assisted, immediate/delayed, recognition/application, method selection/numerical execution, observed/inferred, and engagement/learning.
 - Coverage states remain explicit: **Unmapped → Candidate → Knowledge-backed → Assessment-backed → Validated**. A topic name, formula count, passing test, question count, or mastery percentage does not establish validated competence.
 - Preserve learner agency and answer confidentiality. Do not leak hidden ground truth through UI, tools, hints, diagrams, disabled options, or feedback.
