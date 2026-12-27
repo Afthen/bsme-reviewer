@@ -13,7 +13,7 @@ The application is a learning environment, not an administration console. Curric
 | Stage | Learner goal | Current surface / source | Required product behavior | Audit disposition |
 |---|---|---|---|---|
 | Enter | Understand where to begin | App shell, Study launcher | One clear primary learning action, understandable purpose, and accessible routes to curriculum and review | Audit shell and landing state; don't add a second dashboard |
-| Scope | Choose relevant engineering knowledge | Curriculum tree, topic mastery tree, progressive evidence-help disclosure | Explain mastery estimates, MCQ presentation-only counts, and unassessed states without implying weakness or competence | **Improved in PR #947:** a native `How to read this tree` disclosure explains the evidence contract; hierarchy density and learner-task discoverability still need review |
+| Scope | Choose relevant engineering knowledge | Curriculum tree with progressive subject/category disclosure and evidence-help disclosure | Keep the initial scope view compact; expand only the hierarchy the learner chooses; explain mastery estimates, MCQ presentation-only counts, and unassessed states | **Improved in PR #947:** removed hard-coded default expansion of Machine Design and PIPE-CNS; keyboard expand/collapse and evidence explanation are covered. Real learner discoverability remains unvalidated |
 | Choose activity | Understand what each activity asks them to do | Shared `study_activity_definitions.ts`, activities selector, Study/Test session-mode control | Explain learning task, response mode, scope, and meaningful difference between Study and Test | **Implemented in PR #947:** shared activity definitions, learner-facing descriptions, accessible detail links, and explicit Study/Test mode rules |
 | Prepare | Understand planned workload | Session quota and optional test timer | State question count, selected activity types, scope, and test-only time constraint before launch | **Implemented in PR #947:** one shared question count, selected activities/scope, and optional Test-only timer are explained before launch |
 | Participate | Focus on the current engineering task | Activity workspace and session bar | Keep the task primary; expose progress, skip/end controls, and feedback at the moment they are relevant | Browser journeys cover all four activities, refresh persistence, and mobile/desktop task interactions; continue auditing error recovery |
@@ -46,6 +46,12 @@ Study mode supports all selected activities for practice, with one shared questi
 
 Each activity choice is a full-width, wrapping checkbox row. Its explanatory text is associated with the control using `aria-describedby`. The Study/Test mode group is similarly associated with its mode explanation. The layout must remain readable at narrow viewports without horizontal overflow or clipped detail text. The selector also updates a polite live scope note as choices change: topic-based activities map to selected curriculum topics, MCQ Review maps to selected question banks, and Unit Conversion maps to the registered engineering unit catalogue.
 
+
+## Curriculum tree progressive disclosure
+
+The application previously initialized the topic tree with `Machine Design` and `PIPE-CNS` hard-coded as expanded subjects. That made the first view depend on two fixed subject IDs and exposed deep labels before the learner had chosen a scope. The application now uses the tree's generic collapsed default: all subject branches start closed, and learners expand/collapse branches with the keyboard or pointer. The topic-tree model already tests the generic collapsed default and ArrowRight/ArrowLeft behavior; the browser journey now verifies those behaviors in the production sidebar.
+
+This reduces initial hierarchy density without changing topic taxonomy, selection semantics, mastery ordering, or the 292px desktop sidebar. The sidebar is intentionally collapsed for the Study summary and active learning workspace. A narrower fixed sidebar was not introduced because it would further reduce label width. The remaining question is not whether the tree can disclose progressively, but whether learners can find their intended topic efficiently; that requires task-based usability evidence rather than another taxonomy redesign inferred from one screenshot.
 
 ## Evidence semantics
 
@@ -87,7 +93,7 @@ A proposed design is accepted only when its behavior is traced to the canonical 
 
 ## Initial verified findings (2026-12-27)
 
-- The supplied 928px-wide Study screenshot shows a 292px fixed desktop sidebar, causing the curriculum taxonomy to dominate the viewport; subject labels wrap into narrow multi-line blocks.
+- The supplied 928px-wide Study screenshot shows a 292px fixed desktop sidebar, causing the curriculum taxonomy to dominate the viewport; subject labels wrap into narrow multi-line blocks. PR #947 now collapses the sidebar for session summaries and removes the arbitrary default expansion of two subject branches; the remaining 292px scope-navigation width is unchanged and requires learner-task validation.
 - The screenshot shows `Study session complete` with zero completed/skipped/abandoned outcomes and one of five activities presented.
 - `renderStudySummaryView()` previously selected the headline from launch mode only. It did not inspect `endReason`.
 - The canonical session model records `finished-early` separately from `completed` and `test-timeout`. The counters can accurately describe early termination while the headline is false.

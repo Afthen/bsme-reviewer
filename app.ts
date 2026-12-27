@@ -1105,9 +1105,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
   });
   updateStudyActivitySelector();
-  initTopicMasteryTree(getCurriculumTreeOptions({
-    initialExpandedNodeIds: ["subject:Machine Design", "subject:PIPE-CNS"]
-  }));
+  initTopicMasteryTree(getCurriculumTreeOptions());
   markAppPerformance("topic-tree-initialized");
   setupHeaderActions();
 

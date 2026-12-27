@@ -193,6 +193,23 @@ async function runMeslReferenceJourney() {
     seed: 32023
   }, async ({ page }) => {
     await waitForApp(page);
+    const topicTree = page.locator("#sidebar-drawer .topic-mastery-tree");
+    await topicTree.waitFor({ state: "visible", timeout: 30000 });
+    const subjectItems = topicTree.locator('.topic-mastery-node[role="treeitem"][data-node-type="subject"]');
+    const initiallyExpanded = await subjectItems.evaluateAll(nodes =>
+      nodes.filter(node => node.getAttribute("aria-expanded") === "true")
+        .map(node => node.getAttribute("aria-label"))
+    );
+    assert.deepEqual(initiallyExpanded, [],
+      "the curriculum tree must not hard-code particular subjects as initially expanded");
+    const firstSubject = subjectItems.first();
+    await firstSubject.focus();
+    await firstSubject.press("ArrowRight");
+    assert.equal(await firstSubject.getAttribute("aria-expanded"), "true",
+      "learners must be able to progressively expand a subject with the keyboard");
+    await firstSubject.press("ArrowLeft");
+    assert.equal(await firstSubject.getAttribute("aria-expanded"), "false",
+      "learners must be able to collapse a subject with the keyboard");
     await page.locator('[data-sidebar-nav="curriculum"]').click();
     const section = page.locator("#view-curriculum #curriculum-mesl-scope");
     await section.waitFor({ state: "visible", timeout: 30000 });
