@@ -1867,7 +1867,7 @@ async function runMcqStoredContentSecurityJourney() {
     assert.equal(result.activeElements, 0, "active and externally loading elements must be dropped");
     assert.ok(!result.attributes.some(name => name.startsWith("on") || name === "style" || name === "class" || name === "href" || name === "src"),
       "untrusted attributes and URL-bearing attributes must not survive reconstruction");
-    assert.match(result.text, /Safe formatting and \\(1\+1\\\)\./, "safe formatting and TeX text must remain visible");
+    assert.ok(result.text.includes("Safe formatting and \\(1+1\\)."), "safe formatting and TeX text must remain visible");
     assert.match(result.text, /link text/, "unknown passive elements should preserve their text");
     return { activeElements: result.activeElements, attributes: result.attributes, texPreserved: true };
   });
