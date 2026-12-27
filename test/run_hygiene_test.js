@@ -931,7 +931,7 @@ test("browser and spatial acceptance workflows are exact-head ready-PR gates", (
     assert.equal(workflow.concurrency["cancel-in-progress"], true);
   }
   assert.equal(browser.jobs["browser-baseline"].env.BROWSER_BENCH_REPETITIONS,
-    "${{ (github.event_name == 'pull_request' || github.ref_name == 'feat/875-unified-question-architecture') && '3' || '10' }}");
+    "${{ (github.event_name == 'pull_request') && '3' || '10' }}");
 });
 
 test("TypeScript output freshness is checked at build level, not by per-module transpile snapshots", () => {
