@@ -19,9 +19,18 @@ The application is a learning environment, not an administration console. Curric
 | Participate | Focus on the current engineering task | Activity workspace and session bar | Keep the task primary; expose progress, skip/end controls, and feedback at the moment they are relevant | Browser journeys cover all four activities, refresh persistence, and mobile/desktop task interactions; continue auditing error recovery |
 | End / timeout | Understand why work stopped | Canonical StudySession endReason | Distinguish completed, ended early, and timed out without grading unanswered work as incorrect | **Corrected in PR #947:** summary now distinguishes early end, timeout, and planned completion; broader journey audit remains open |
 | Review | Understand what happened | Study summary and MCQ summary | Separate presented, attempted, completed, skipped, abandoned, and scored evidence; show only supported metrics | Audit summary projections and labels |
-| Continue | Know a useful next step | Return navigation and curriculum selection | Offer a contextually justified next action while preserving learner agency | Review next-step behavior; no unsupported mastery recommendations |
+| Continue | Know a useful next step | Study session summary and return navigation | Offer a contextually justified next action while preserving learner agency | **Implemented in PR #947:** completion, early end, and timeout each receive process-based next-step guidance; no unsupported mastery recommendations |
 | Revisit | Interpret progress over time | Mastery tree, MCQ bank evidence, Data | Explain evidence source, denominator, assessment status, and limitations | **Corrected in PR #947:** MCQ bank exposure is `Presented` only; no aggregate mastery percentage or bar is derived from exposure. Wider longitudinal evidence remains open |
 
+## Session-summary next step
+
+The summary distinguishes completion, early end, and Test timeout, then provides a next action based only on the persisted lifecycle and presented count:
+
+- **Completed:** review the outcomes, then choose what to practice next.
+- **Ended early:** if planned activities remain unpresented, state how many and offer a return to activity setup to continue or adjust the plan; otherwise ask the learner to review outcomes before choosing what to do next.
+- **Test timeout:** direct the learner to review completed answers separately from unanswered items before setting up another Test.
+
+These are process/navigation recommendations, not mastery recommendations. Unanswered work is never described as incorrect, and the next-step copy does not infer competence from exposure or completion.
 ## Activity choice contract
 
 `src/ui/study_activity_definitions.ts` is the single typed source for activity names, learner-facing descriptions, and scope. The sidebar selector and session launcher consume the same definitions so labels and explanations cannot drift.

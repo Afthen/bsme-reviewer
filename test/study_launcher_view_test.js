@@ -428,6 +428,7 @@ test("session summary reports timeout, completed work, skipped work, and determi
   assert.equal(root.children[1].textContent, "Planned activities: Problem solving, Unit conversion, MCQ review · 5 questions.");
   assert.equal(root.children[2].textContent, "The Test time limit expired. Unanswered work was not graded as incorrect.");
   assert.equal(root.children[3].textContent, "3 completed · 1 skipped · 1 abandoned · 5 of 5 presented");
+  assert.equal(root.children.find(child => child.className === "study-summary-next-step").textContent, "The time limit ended this Test. Review completed answers separately from unanswered items before setting up another Test.");
   const breakdown = root.children.find(child => child.className === "study-summary-breakdown");
   const details = breakdown.children.map(child => child.textContent);
   assert.ok(details.includes("Problem solving: 2"));
@@ -463,6 +464,7 @@ test("study summary keeps normal completion language and handles an empty root s
   assert.equal(root.children[1].textContent, "Planned activities: Equation identification · 1 question.");
   assert.equal(root.children[2].textContent, "You reached the end of the planned session.");
   assert.equal(root.children[3].textContent, "1 completed · 0 skipped · 0 abandoned · 1 of 1 presented");
+  assert.equal(root.children.find(child => child.className === "study-summary-next-step").textContent, "You reached the end of the planned session. Review the outcomes above, then choose what to practice next.");
   assert.doesNotThrow(() => renderStudySummaryView(null, state, { onBackToActivities: () => {} }));
 });
 
@@ -493,6 +495,7 @@ test("early-ended session is not presented as completed when an unanswered activ
   assert.equal(root.children[1].textContent, "Planned activities: Problem solving, MCQ review · 3 questions.");
   assert.equal(root.children[2].textContent, "You ended this session before the planned queue was finished.");
   assert.equal(root.children[3].textContent, "0 completed · 0 skipped · 0 abandoned · 1 of 3 presented");
+  assert.match(root.children.find(child => child.className === "study-summary-next-step").textContent, /2 planned activities not yet presented/);
   assert.doesNotMatch(root.children[0].textContent, /complete/i);
 });
 
@@ -519,6 +522,7 @@ test("early-ended test session uses distinct non-completion language", t => {
   };
   renderStudySummaryView(root, state, { onBackToActivities: () => {} });
   assert.equal(root.children[0].textContent, "Test session ended early");
+  assert.match(root.children.find(child => child.className === "study-summary-next-step").textContent, /1 planned activity not yet presented/);
 });
 
 test("session summary omits malformed MCQ score evidence rather than coercing it", t => {

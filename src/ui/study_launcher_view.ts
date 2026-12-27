@@ -450,6 +450,19 @@ export function renderStudySummaryView(
   }
   root.appendChild(breakdown);
 
+  const unpresented = Math.max(0, state.queue.length - presented);
+  const nextStepText = state.endReason === "finished-early"
+    ? unpresented > 0
+      ? `The session stopped with ${unpresented} planned ${unpresented === 1 ? "activity" : "activities"} not yet presented. Return to activity setup to continue the remaining plan or adjust it.`
+      : "The session ended before the presented work was fully completed. Review the outcomes above, then choose what to do next."
+    : state.endReason === "test-timeout"
+      ? "The time limit ended this Test. Review completed answers separately from unanswered items before setting up another Test."
+      : "You reached the end of the planned session. Review the outcomes above, then choose what to practice next.";
+  root.append(
+    element("h2", "study-summary-next-step-heading", "Next step"),
+    element("p", "study-summary-next-step", nextStepText)
+  );
+
   const back = element("button", "btn-generate-next", "Back to study activities");
   back.type = "button";
   back.addEventListener("click", actions.onBackToActivities);
