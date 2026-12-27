@@ -725,8 +725,8 @@ test("MCQ banks use the same topic mastery presentation and sort by their own ev
       "MCQ bank leaves receive the same topic styling as generated-topic leaves");
     assert.equal(lowPercentage.textContent, "Mastery estimate 20% · 2/10 · 8 not assessed");
     assert.match(lowPercentage.getAttribute("aria-label"), /not a validated measure of independent competence/);
-    assert.equal(lowPercentage.title,
-      "2 of 10 items currently retain evidence; 0 previously assessed but decayed; 8 never assessed.");
+    assert.match(lowPercentage.title, /Estimated mastery from retained assessment evidence/);
+    assert.match(lowPercentage.title, /not validated independent competence, delayed retention, or transfer/);
 
     const categoryNode = findNode(host, "category", "Control");
     const categoryPercentage = categoryNode.querySelectorAll(".topic-mastery-percentage")[0];
@@ -807,7 +807,7 @@ test("mastery tree distinguishes never-assessed, evidence-decayed, and retained 
     const topic = findNode(host, "topic", "Selection State Topic");
     assert.equal(percentageFor(subject), "Mastery estimate 17% · 1/3 · 1 decayed · 1 not assessed");
     assert.equal(percentageFor(topic), "Mastery estimate 17% · 1/3 · 1 decayed · 1 not assessed");
-    assert.equal(percentageFor(findNode(host, "formula", "Retained evidence")), "50%");
+    assert.equal(percentageFor(findNode(host, "formula", "Retained evidence")), "Mastery estimate 50%");
     assert.equal(percentageFor(findNode(host, "formula", "Decayed evidence")), "Evidence decayed");
     assert.equal(percentageFor(findNode(host, "formula", "Never assessed")), "Not assessed");
   });
