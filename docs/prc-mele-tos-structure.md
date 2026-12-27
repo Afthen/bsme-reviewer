@@ -1,0 +1,36 @@
+# PRC MELE TOS structure and coverage inventory
+
+Source: [PRC Board of Mechanical Engineering Table of Specifications, Board Resolution No. 57, s. 2013](https://www.prc.gov.ph/uploaded/documents/Board%20of%20Mechanical%20Engineering-SB1.pdf). The repository source note records a December 2024 PRC FOI confirmation; reconfirm applicability before a future exam cycle.
+
+## Structure reconciliation
+
+| Exam section | Exam weight | Summary groupings in `docs/curriculum-coverage.md` | Catalog competency entries | Items |
+|---|---:|---:|---:|---:|
+| Machine Design, Materials and Shop Practice | 30% | 4 | 6 | 100 |
+| Power Plant Engineering | 35% | 6 | 13 | 100 |
+| Mathematics, Engineering Economics and Basic Economics | 35% | 8 | 8 | 100 |
+
+The catalog declares 27 competency entries across the three exam groups (Machine Design 6, Power Plant 13, Mathematics 8). The human-readable curriculum summary organizes the same sections into 4, 6, and 8 broader groupings. These are different abstraction levels; the inventory does **not** claim they are one-to-one official TOS headings. Detailed official subtopic/item rows still need row-level normalization.
+
+## Section-level cognitive and difficulty totals
+
+| Section | Knowledge | Comprehension | Application | Analysis | Synthesis | Evaluation | Easy | Moderate | Difficult |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Machine Design, Materials and Shop Practice | 32 | 31 | 19 | 18 | 0 | 0 | 63 | 19 | 18 |
+| Power Plant Engineering | 13 | 34 | 35 | 14 | 1 | 3 | 47 | 35 | 18 |
+| Mathematics, Engineering Economics and Basic Economics | 28 | 22 | 31 | 19 | 0 | 0 | 50 | 31 | 19 |
+
+Difficulty derivation follows the TOS table's column groups: Easy = knowledge + comprehension; Moderate = application; Difficult = analysis + synthesis + evaluation. Only section-total values are recorded here; per-subtopic cognitive allocations are not yet normalized.
+
+## Current catalog crosswalk
+
+- 66 generated-problem topic rows and 67 MCQ-bank rows (133 total).
+- 115 rows link to a broad PRC examination group; 0 link to a specific competency.
+- 18 rows are supplemental: 8 foundation banks and 10 external Civil Service Examination banks.
+- 68 course-to-licensure rows and undefined program outcomes do not substitute for a competency-level assessment trace.
+
+## Guardrail
+
+This is a structure inventory, not a coverage claim. No catalog competency is mapped to an official detailed TOS subtopic, canonical knowledge node, equation, independent numerical oracle, assessment form, or learner-evidence record until that relationship is validated. The PDF parser's per-subtopic numeric output was inconsistent and has intentionally been excluded rather than silently trusted.
+
+Machine-readable source: [`prc-mele-tos-structure.json`](prc-mele-tos-structure.json).

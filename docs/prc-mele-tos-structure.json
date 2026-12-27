@@ -1,0 +1,379 @@
+{
+  "schemaVersion": 1,
+  "title": "PRC MELE Table of Specifications — structure and coverage inventory",
+  "source": {
+    "authority": "Professional Regulation Commission, Board of Mechanical Engineering",
+    "resolution": "Board Resolution No. 57, s. 2013",
+    "pdfUrl": "https://www.prc.gov.ph/uploaded/documents/Board%20of%20Mechanical%20Engineering-SB1.pdf",
+    "foiUrl": "https://www.foi.gov.ph/agencies/prc/table-of-specifications-for-mele/",
+    "repositorySummary": "docs/curriculum-coverage.md",
+    "retrievedAt": "2026-12-28",
+    "pageCount": 10,
+    "statusNote": "The repository's curriculum source note records a December 2024 PRC FOI confirmation that this TOS remains the applicable source. Reconfirm before any future exam-cycle update."
+  },
+  "cognitiveCategories": [
+    "knowledge",
+    "comprehension",
+    "application",
+    "analysis",
+    "synthesis",
+    "evaluation"
+  ],
+  "difficultyDerivation": {
+    "easy": [
+      "knowledge",
+      "comprehension"
+    ],
+    "moderate": [
+      "application"
+    ],
+    "difficult": [
+      "analysis",
+      "synthesis",
+      "evaluation"
+    ]
+  },
+  "sections": [
+    {
+      "id": "machine-design",
+      "officialTosTableTitle": "Machine Design, Materials and Shop Practice",
+      "coverageDocumentTitle": "Machine Design, Materials and Shop Practice",
+      "catalogExamGroup": {
+        "id": "prc-machine-design-materials-shop-practice",
+        "title": "Machine Design, Materials and Shop Practice",
+        "weightPercent": 30,
+        "competencies": [
+          {
+            "id": "kinematics",
+            "title": "Kinematics",
+            "weightPercentWithinGroup": null
+          },
+          {
+            "id": "machine-design",
+            "title": "Machine Design",
+            "weightPercentWithinGroup": null
+          },
+          {
+            "id": "stress-analysis",
+            "title": "Stress Analysis",
+            "weightPercentWithinGroup": null
+          },
+          {
+            "id": "materials-properties",
+            "title": "Materials and Their Properties",
+            "weightPercentWithinGroup": null
+          },
+          {
+            "id": "tolerances-allowances",
+            "title": "Tolerances and Allowances",
+            "weightPercentWithinGroup": null
+          },
+          {
+            "id": "shop-practice",
+            "title": "Shop Practice",
+            "weightPercentWithinGroup": null
+          }
+        ]
+      },
+      "weightPercent": 30,
+      "itemCount": 100,
+      "humanReadableSummaryGroupCount": 4,
+      "humanReadableSummaryGroups": [
+        {
+          "title": "Kinematics",
+          "itemCount": 12
+        },
+        {
+          "title": "Machine Design",
+          "itemCount": 81
+        },
+        {
+          "title": "Shop machinery",
+          "itemCount": 3
+        },
+        {
+          "title": "Shop practice",
+          "itemCount": 4
+        }
+      ],
+      "cognitiveDistribution": {
+        "knowledge": 32,
+        "comprehension": 31,
+        "application": 19,
+        "analysis": 18,
+        "synthesis": 0,
+        "evaluation": 0
+      },
+      "difficultyDistribution": {
+        "easy": 63,
+        "moderate": 19,
+        "difficult": 18
+      },
+      "cognitiveSource": "Official PRC TOS PDF section-total row; values transcribed from the published table. Per-subtopic cognitive allocation has not been normalized or independently reconciled.",
+      "catalogCompetencyCount": 6,
+      "catalogCompetencyMappingStatus": "unmapped-to-verified-official-subtopic",
+      "mappingNote": "Catalog competency entries are not assumed to be one-to-one with the broader groupings in docs/curriculum-coverage.md or detailed official TOS rows."
+    },
+    {
+      "id": "power-plant",
+      "officialTosTableTitle": "Power Plant Engineering",
+      "coverageDocumentTitle": "Power Plant Engineering",
+      "catalogExamGroup": {
+        "id": "prc-power-plant-engineering",
+        "title": "Power Plant Engineering",
+        "weightPercent": 35,
+        "competencies": [
+          {
+            "id": "power-plant-elements",
+            "title": "Power Plant Elements",
+            "weightPercentWithinGroup": null
+          },
+          {
+            "id": "fuels-combustion",
+            "title": "Fuels and Combustion",
+            "weightPercentWithinGroup": null
+          },
+          {
+            "id": "variable-load-problems",
+            "title": "Variable Load Problems",
+            "weightPercentWithinGroup": null
+          },
+          {
+            "id": "thermodynamics",
+            "title": "Thermodynamics",
+            "weightPercentWithinGroup": null
+          },
+          {
+            "id": "internal-combustion-engines",
+            "title": "Internal Combustion Engines",
+            "weightPercentWithinGroup": null
+          },
+          {
+            "id": "heat-transfer",
+            "title": "Heat Transfer",
+            "weightPercentWithinGroup": null
+          },
+          {
+            "id": "power-plant-design",
+            "title": "Power Plant Design",
+            "weightPercentWithinGroup": null
+          },
+          {
+            "id": "industrial-plant-engineering",
+            "title": "Industrial Plant Engineering",
+            "weightPercentWithinGroup": null
+          },
+          {
+            "id": "project-feasibility",
+            "title": "Project Feasibility Study",
+            "weightPercentWithinGroup": null
+          },
+          {
+            "id": "piping-insulation",
+            "title": "Piping System and Insulation",
+            "weightPercentWithinGroup": null
+          },
+          {
+            "id": "instrumentation-control",
+            "title": "Instrumentation and Control",
+            "weightPercentWithinGroup": null
+          },
+          {
+            "id": "refrigeration-engineering-application",
+            "title": "Refrigeration Engineering and Its Application",
+            "weightPercentWithinGroup": null
+          },
+          {
+            "id": "air-conditioning",
+            "title": "Air Conditioning",
+            "weightPercentWithinGroup": null
+          }
+        ]
+      },
+      "weightPercent": 35,
+      "itemCount": 100,
+      "humanReadableSummaryGroupCount": 6,
+      "humanReadableSummaryGroups": [
+        {
+          "title": "Power plant elements",
+          "itemCount": 11
+        },
+        {
+          "title": "Power plant design",
+          "itemCount": 24
+        },
+        {
+          "title": "Industrial plant engineering",
+          "itemCount": 13
+        },
+        {
+          "title": "Industrial plant design",
+          "itemCount": 24
+        },
+        {
+          "title": "Refrigeration engineering and applications",
+          "itemCount": 10
+        },
+        {
+          "title": "Air conditioning",
+          "itemCount": 18
+        }
+      ],
+      "cognitiveDistribution": {
+        "knowledge": 13,
+        "comprehension": 34,
+        "application": 35,
+        "analysis": 14,
+        "synthesis": 1,
+        "evaluation": 3
+      },
+      "difficultyDistribution": {
+        "easy": 47,
+        "moderate": 35,
+        "difficult": 18
+      },
+      "cognitiveSource": "Official PRC TOS PDF section-total row; values transcribed from the published table. Per-subtopic cognitive allocation has not been normalized or independently reconciled.",
+      "catalogCompetencyCount": 13,
+      "catalogCompetencyMappingStatus": "unmapped-to-verified-official-subtopic",
+      "mappingNote": "Catalog competency entries are not assumed to be one-to-one with the broader groupings in docs/curriculum-coverage.md or detailed official TOS rows."
+    },
+    {
+      "id": "mathematics",
+      "officialTosTableTitle": "Mathematics, Engineering Economics and Basic Economics",
+      "coverageDocumentTitle": "Mathematics, Engineering Economics and Basic Engineering Sciences",
+      "catalogExamGroup": {
+        "id": "prc-mathematics-economics-basic-sciences",
+        "title": "Mathematics, Engineering Economics and Basic Engineering Sciences",
+        "weightPercent": 35,
+        "competencies": [
+          {
+            "id": "mathematics",
+            "title": "Mathematics",
+            "weightPercentWithinGroup": 24
+          },
+          {
+            "id": "analytic-geometry",
+            "title": "Analytic Geometry",
+            "weightPercentWithinGroup": 8
+          },
+          {
+            "id": "engineering-economics-me-law-code-ethics",
+            "title": "Engineering Economics, ME Law and Code of Ethics",
+            "weightPercentWithinGroup": 14
+          },
+          {
+            "id": "chemistry",
+            "title": "Chemistry",
+            "weightPercentWithinGroup": 8
+          },
+          {
+            "id": "physics",
+            "title": "Physics",
+            "weightPercentWithinGroup": 10
+          },
+          {
+            "id": "strength-of-materials",
+            "title": "Strength of Materials",
+            "weightPercentWithinGroup": 14
+          },
+          {
+            "id": "thermodynamics",
+            "title": "Thermodynamics",
+            "weightPercentWithinGroup": 12
+          },
+          {
+            "id": "fluid-mechanics",
+            "title": "Fluid Mechanics",
+            "weightPercentWithinGroup": 10
+          }
+        ]
+      },
+      "weightPercent": 35,
+      "itemCount": 100,
+      "humanReadableSummaryGroupCount": 8,
+      "humanReadableSummaryGroups": [
+        {
+          "title": "Mathematics",
+          "itemCount": 32
+        },
+        {
+          "title": "Analytic geometry",
+          "itemCount": 12
+        },
+        {
+          "title": "Engineering economics, ME law and code of ethics",
+          "itemCount": 15
+        },
+        {
+          "title": "Chemistry",
+          "itemCount": 12
+        },
+        {
+          "title": "Physics",
+          "itemCount": 10
+        },
+        {
+          "title": "Strength of materials",
+          "itemCount": 9
+        },
+        {
+          "title": "Thermodynamics",
+          "itemCount": 6
+        },
+        {
+          "title": "Fluid mechanics",
+          "itemCount": 4
+        }
+      ],
+      "cognitiveDistribution": {
+        "knowledge": 28,
+        "comprehension": 22,
+        "application": 31,
+        "analysis": 19,
+        "synthesis": 0,
+        "evaluation": 0
+      },
+      "difficultyDistribution": {
+        "easy": 50,
+        "moderate": 31,
+        "difficult": 19
+      },
+      "cognitiveSource": "Official PRC TOS PDF section-total row; values transcribed from the published table. Per-subtopic cognitive allocation has not been normalized or independently reconciled.",
+      "catalogCompetencyCount": 8,
+      "catalogCompetencyMappingStatus": "unmapped-to-verified-official-subtopic",
+      "mappingNote": "Catalog competency entries are not assumed to be one-to-one with the broader groupings in docs/curriculum-coverage.md or detailed official TOS rows."
+    }
+  ],
+  "catalogCrosswalk": {
+    "generatedProblemTopicRows": 66,
+    "multipleChoiceBankRows": 67,
+    "totalContentRows": 133,
+    "prcGroupLinkedRows": 115,
+    "competencyLinkedRows": 0,
+    "supplementalRows": 18,
+    "supplementalBreakdown": {
+      "foundationBanks": 8,
+      "externalCivilServiceBanks": 10
+    },
+    "courseToLicensureRows": 68
+  },
+  "structuralDiscrepancy": {
+    "catalogCompetencyCounts": {
+      "machineDesign": 6,
+      "powerPlant": 13,
+      "mathematics": 8
+    },
+    "humanReadableSummaryGroupCounts": {
+      "machineDesign": 4,
+      "powerPlant": 6,
+      "mathematics": 8
+    },
+    "alignmentStatus": "unresolved",
+    "note": "The catalog's competency decomposition differs from the broader grouping in docs/curriculum-coverage.md. Neither is treated as a validated row-level transcription of every detailed PRC TOS subtopic."
+  },
+  "extractionCaveats": [
+    "The official PDF contains detailed subtopic/item rows and six cognitive columns. A machine PDF extraction produced inconsistent per-subtopic numeric alignment; those values are deliberately not used here.",
+    "Only section-total cognitive distributions are recorded. Detailed subtopic-level cognitive and difficulty allocations remain to be normalized and independently checked against the PDF.",
+    "No competency-to-topic, competency-to-question, or competency-to-evidence mapping is inferred by this inventory."
+  ]
+}

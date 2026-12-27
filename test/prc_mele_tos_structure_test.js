@@ -1,0 +1,43 @@
+const assert = require("node:assert/strict");
+const { readFileSync } = require("node:fs");
+const { join } = require("node:path");
+const test = require("node:test");
+
+const inventory = JSON.parse(readFileSync(join(__dirname, "../docs/prc-mele-tos-structure.json"), "utf8"));
+
+test("PRC MELE TOS inventory preserves the three weighted 100-item sections", () => {
+  assert.equal(inventory.sections.length, 3);
+  assert.deepEqual(inventory.sections.map(section => section.weightPercent), [30, 35, 35]);
+  assert.deepEqual(inventory.sections.map(section => section.itemCount), [100, 100, 100]);
+  assert.equal(inventory.sections.reduce((sum, section) => sum + section.weightPercent, 0), 100);
+});
+
+test("catalog competencies are kept distinct from the curriculum summary groupings", () => {
+  assert.deepEqual(inventory.sections.map(section => section.catalogCompetencyCount), [6, 13, 8]);
+  assert.deepEqual(inventory.sections.map(section => section.humanReadableSummaryGroupCount), [4, 6, 8]);
+  for (const section of inventory.sections) {
+    assert.equal(section.humanReadableSummaryGroups.reduce((sum, group) => sum + group.itemCount, 0), 100);
+    assert.equal(section.catalogCompetencyMappingStatus, "unmapped-to-verified-official-subtopic");
+  }
+  assert.equal(inventory.structuralDiscrepancy.alignmentStatus, "unresolved");
+});
+
+test("section cognitive and difficulty distributions reconcile to 100 items", () => {
+  for (const section of inventory.sections) {
+    assert.equal(Object.values(section.cognitiveDistribution).reduce((sum, value) => sum + value, 0), 100);
+    assert.equal(Object.values(section.difficultyDistribution).reduce((sum, value) => sum + value, 0), 100);
+    assert.equal(section.difficultyDistribution.easy, section.cognitiveDistribution.knowledge + section.cognitiveDistribution.comprehension);
+    assert.equal(section.difficultyDistribution.moderate, section.cognitiveDistribution.application);
+    assert.equal(section.difficultyDistribution.difficult, section.cognitiveDistribution.analysis + section.cognitiveDistribution.synthesis + section.cognitiveDistribution.evaluation);
+  }
+});
+
+test("crosswalk counts preserve the group-only and supplemental boundaries", () => {
+  assert.equal(inventory.catalogCrosswalk.generatedProblemTopicRows, 66);
+  assert.equal(inventory.catalogCrosswalk.multipleChoiceBankRows, 67);
+  assert.equal(inventory.catalogCrosswalk.totalContentRows, 133);
+  assert.equal(inventory.catalogCrosswalk.prcGroupLinkedRows, 115);
+  assert.equal(inventory.catalogCrosswalk.competencyLinkedRows, 0);
+  assert.equal(inventory.catalogCrosswalk.supplementalRows, 18);
+  assert.deepEqual(inventory.catalogCrosswalk.supplementalBreakdown, { foundationBanks: 8, externalCivilServiceBanks: 10 });
+});
