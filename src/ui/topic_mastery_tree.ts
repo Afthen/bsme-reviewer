@@ -162,15 +162,16 @@ export function renderTopicMasteryTree(container: HTMLElement | null, options: T
     const percentage = document.createElement("span");
     percentage.className = "topic-mastery-percentage";
     const mastery = masteryPresentationForNode(node, summary, mcqMasteryById);
-    const { score, observed, total, hasEvidence, attempted, decayed, unassessed } = mastery;
+    const { score, observed, total, hasEvidence, attempted, decayed, unassessed, presented } = mastery;
     const isMcqBank = node.type === "mcq-set";
     const coverageDetail = [decayed > 0 ? decayed + " decayed" : null, unassessed > 0 ? unassessed + " not assessed" : null].filter(Boolean).join(" · ");
     const completeEvidenceCoverage = total > 0 && observed === total && decayed === 0 && unassessed === 0;
     percentage.textContent = node.type === "formula"
       ? (hasEvidence ? "Mastery estimate " + Math.round(score * 100) + "%" : attempted > 0 ? "Evidence decayed" : "Not assessed")
       : total > 0
-        ? (completeEvidenceCoverage ? "Mastery estimate " + Math.round(score * 100) + "% · " + observed + "/" + total
-          : hasEvidence ? "Evidence retained: " + observed + "/" + total + (coverageDetail ? " · " + coverageDetail : "")
+        ? (isMcqBank ? "Presented: " + presented + "/" + total
+          : completeEvidenceCoverage ? "Mastery estimate " + Math.round(score * 100) + "% · " + observed + "/" + total
+            : hasEvidence ? "Evidence retained: " + observed + "/" + total + (coverageDetail ? " · " + coverageDetail : "")
             : decayed > 0 ? "Evidence decayed · " + decayed + "/" + total + (unassessed > 0 ? " · " + unassessed + " not assessed" : "")
               : "Not assessed · 0/" + total)
         : (isMcqBank ? "No questions" : "—");
@@ -178,16 +179,18 @@ export function renderTopicMasteryTree(container: HTMLElement | null, options: T
       ? (hasEvidence ? "Estimated selection mastery from retained assessment evidence; not a validated measure of independent competence, delayed retention, or transfer. Bayesian posterior remains a separate statistic."
         : attempted > 0 ? "Previously assessed, but discounted evidence has decayed below the retention threshold. Reassess to restore selection evidence."
           : "Never assessed")
-      : (total > 0 ? (completeEvidenceCoverage
-        ? "Estimated selection mastery from retained assessment evidence across all " + total + " items. This is not a validated measure of independent competence, delayed retention, or transfer."
-        : observed > 0 || decayed > 0
+      : (total > 0 ? (isMcqBank
+        ? "Presented count is exposure only; it does not establish an attempt, correctness, independent performance, retention, or transfer. Attempt-level evidence is not available in this bank summary, so no aggregate mastery estimate is shown."
+        : completeEvidenceCoverage
+          ? "Estimated selection mastery from retained assessment evidence across all " + total + " items. This is not a validated measure of independent competence, delayed retention, or transfer."
+          : observed > 0 || decayed > 0
           ? "Retained evidence exists for " + observed + " of " + total + " items; " + decayed + " previously assessed items have decayed; " + unassessed + " items have never been assessed. No aggregate mastery estimate is shown because missing or decayed evidence is not a measure of poor performance. Assessment evidence does not validate independent competence, delayed retention, or transfer."
           : "Not assessed: 0 of " + total + " items have attempt history.")
         : (isMcqBank ? "This question bank contains no questions" : "No mastery items in this branch yet"));
     percentage.setAttribute("aria-label", percentage.textContent + ". " + percentage.title);
     row.appendChild(percentage);
     wrapper.appendChild(row);
-    if (total > 0 && (node.type === "formula" ? hasEvidence : completeEvidenceCoverage)) {
+    if (total > 0 && ((node.type === "formula" && hasEvidence) || (!isMcqBank && completeEvidenceCoverage))) {
       const bar = document.createElement("div");
       bar.className = "topic-mastery-bar";
       bar.style.marginLeft = ((depth + 1) * 0.62 + 1.35) + "rem";
