@@ -545,3 +545,38 @@ test("session summary omits malformed MCQ score evidence rather than coercing it
   const breakdown = root.children.find(child => child.className === "study-summary-breakdown");
   assert.equal(breakdown.children.some(child => child.textContent.startsWith("MCQ answers correct:")), false);
 });
+
+test("Test explains excluded Study-only activities and preserves their selections", t => {
+  installDom(t);
+  const root = new FakeElement();
+  const selected = ["equation-selection", "unit-conversion"];
+  const view = renderStudyLauncherView(root, {
+    selectedActivityTypes: selected,
+    launchMode: "test"
+  });
+  assert.deepEqual(view.selectedActivityTypes, selected);
+  assert.deepEqual(view.availableActivityTypes, []);
+  assert.match(find(root, "study-launcher-empty").textContent,
+    /Test supports Problem solving and MCQ Review only/);
+  assert.match(find(root, "study-launcher-empty").textContent,
+    /remain selected for your next Study session/);
+});
+
+test("mixed Test selections disclose excluded Study-only activities without changing preferences", t => {
+  installDom(t);
+  const root = new FakeElement();
+  const selected = ["problem", "equation-selection", "mcq", "unit-conversion"];
+  const view = renderStudyLauncherView(root, {
+    topicCount: 1,
+    mcqBankCount: 1,
+    mcqQuestionCountMax: 10,
+    selectedActivityTypes: selected,
+    launchMode: "test"
+  });
+  assert.deepEqual(view.availableActivityTypes, ["problem", "mcq"]);
+  assert.deepEqual(view.selectedActivityTypes, selected);
+  assert.match(find(root, "study-launcher-test-exclusions").textContent,
+    /Equation Identification, Unit Conversion/);
+  assert.match(find(root, "study-launcher-test-exclusions").textContent,
+    /preserved for your next Study session/);
+});

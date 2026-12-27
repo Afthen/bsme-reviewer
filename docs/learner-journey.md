@@ -90,3 +90,8 @@ This trace is an initial implementation map, not a pass/fail certification. Exis
 ## Summary experience requirements
 
 The session summary must restore the learner's context from the immutable session plan, not from mutable next-session preferences in the sidebar. When a session ends, collapse the dense next-session sidebar so the summary receives the primary workspace; navigation remains available through the hamburger toggle. It presents planned activity types and planned question count, explains why the session ended, then reports recorded outcomes and how many questions were presented. The summary must not imply that a learner completed work simply because it was planned or presented, and must not infer correctness, independence, retention, or transfer from completion.
+
+
+## Study versus Test eligibility
+
+Test mode supports Problem solving and MCQ Review. Equation Identification and Unit Conversion remain Study activities. When a learner switches to Test, the launcher must explicitly identify selected Study-only activities that are excluded from that Test and confirm that their preferences remain saved for the next Study session. An empty Test state must distinguish no activity selected from only Study-only activities selected.

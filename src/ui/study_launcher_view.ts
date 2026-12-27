@@ -154,6 +154,14 @@ function renderSessionSettings(
   return wrap;
 }
 
+function sessionControlsNotice(root: HTMLElement, excludedActivities: readonly string[]): void {
+  root.appendChild(element(
+    "p",
+    "study-launcher-requirement study-launcher-test-exclusions",
+    "Not included in this Test: " + excludedActivities.join(", ") + ". These selections are preserved for your next Study session."
+  ));
+}
+
 function buildSessionSummaryText(
   available: readonly StudyActivityDefinition[],
   eligible: readonly StudyActivityDefinition[],
@@ -247,7 +255,9 @@ export function renderStudyLauncherView(
     emptyIcon.appendChild(createOcticon("book", { size: 24 }));
     const headingText = launchMode === "test" ? "No test activities selected" : "No activities selected";
     const bodyText = launchMode === "test"
-      ? "Test sessions use Problem Generation and MCQ Review. Choose one or both as activities for this session."
+      ? selectedActivityTypes.length > 0
+        ? "Test supports Problem solving and MCQ Review only. Your selected Study-only activities remain selected for your next Study session."
+        : "Test supports Problem solving and MCQ Review. Choose one or both as activities for this session."
       : "Choose one or more activities for your next session. Study or Test controls how the session is conducted.";
     empty.append(emptyIcon, element("h2", "primer-blankslate-title", headingText));
     empty.appendChild(element("p", "", bodyText));
@@ -282,6 +292,16 @@ export function renderStudyLauncherView(
   }
 
   if (available.length > 0) root.appendChild(list);
+
+  if (launchMode === "test") {
+    const testOnlyActivities = selectedActivityTypes
+      .filter(id => !testActivities.has(id))
+      .map(id => ACTIVITIES.find(activity => activity.id === id)?.title)
+      .filter((label): label is string => Boolean(label));
+    if (testOnlyActivities.length > 0) {
+      sessionControlsNotice(root, testOnlyActivities);
+    }
+  }
 
   const sessionControls = element("section", "study-launcher-session-controls");
   sessionControls.setAttribute("aria-label", "Session settings");
