@@ -180,6 +180,7 @@ export function renderTopicMasteryTree(container: HTMLElement | null, options: T
         : decayed > 0 ? decayed + " previously assessed but evidence decayed; " + unassessed + " never assessed."
           : "Not assessed: 0 of " + total + " items have attempt history.")
         : (isMcqBank ? "This question bank contains no questions" : "No mastery items in this branch yet"));
+    percentage.setAttribute("aria-label", percentage.textContent + ". " + percentage.title);
     row.appendChild(percentage);
     wrapper.appendChild(row);
     if (total > 0) {
