@@ -24,18 +24,27 @@ The catalog declares 27 competency entries across the three exam groups (Machine
 
 Only section-total values are recorded here. Per-subtopic cognitive allocations are not yet normalized.
 
+## Weighting reconciliation
+
+- Machine Design and Power Plant catalog competency entries have no `weightPercentWithinGroup` values.
+- Mathematics catalog competency weights are `24/8/14/8/10/14/12/10`, while the human-readable TOS summary item counts are `32/12/15/12/10/9/6/4`. Both distributions sum to 100 but differ; catalog weights are not the official TOS item allocation.
+
 ## Current catalog crosswalk
 
 - 66 generated-problem topic rows and 67 MCQ-bank rows (133 total).
 - 115 rows link to a broad PRC examination group; 0 link to a specific competency.
 - 18 rows are supplemental: 8 foundation banks and 10 external Civil Service Examination banks.
-- 68 course-to-licensure rows and undefined program outcomes do not substitute for a competency-level assessment trace.
+- 68 course-to-licensure rows and 12 CHED program outcomes do not substitute for a competency-level assessment trace.
 
 ## Course-to-licensure mapping audit
 
 The separate `curriculumToLicensure` catalog contains **68 rows**. **42** include catalog competency IDs, **26** do not, and the rows reference **21 unique catalog competency IDs**. Five catalog entries have no course mapping: `analytic-geometry`, `tolerances-allowances`, `variable-load-problems`, `internal-combustion-engines`, and `piping-insulation`. Four rows contain multiple PRC group IDs and/or multiple competency IDs, so their pairwise associations remain ambiguous.
 
 These are catalog competency IDs, not verified official TOS subtopic IDs. Course-to-licensure mapping does not establish that a generated topic or MCQ bank covers that competency. The separate 133-row `contentCrosswalk` remains group-only (115 linked, 18 supplemental, zero competency-specific links).
+
+## CHED program-outcome evidence status
+
+The catalog defines 12 program outcomes. All 12 currently have `coverageStatus: "unmapped"` even though all 12 have course-mapping status `mapped`. Annex II I/E/D marks describe intended curricular progression, not verified knowledge coverage, valid assessment, learner attainment, or outcome achievement.
 
 ## Guardrail
 

@@ -19,20 +19,6 @@
     "synthesis",
     "evaluation"
   ],
-  "difficultyDerivation": {
-    "easy": [
-      "knowledge",
-      "comprehension"
-    ],
-    "moderate": [
-      "application"
-    ],
-    "difficult": [
-      "analysis",
-      "synthesis",
-      "evaluation"
-    ]
-  },
   "sections": [
     {
       "id": "machine-design",
@@ -170,6 +156,25 @@
           "difficult": 0
         },
         "note": "Printed difficulty totals reconcile with the cognitive-column group sums."
+      },
+      "weightReconciliation": {
+        "catalogWeightsPresent": false,
+        "catalogWeights": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "officialSummaryGroupItemCounts": [
+          12,
+          81,
+          3,
+          4
+        ],
+        "status": "missing-catalog-weights",
+        "note": "No within-group weights are defined for these catalog competencies."
       }
     },
     {
@@ -385,6 +390,34 @@
           "difficult": -8
         },
         "note": "The official PDF's printed difficulty footer does not reconcile with the cognitive-column group sums; preserve both and seek authoritative clarification."
+      },
+      "weightReconciliation": {
+        "catalogWeightsPresent": false,
+        "catalogWeights": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "officialSummaryGroupItemCounts": [
+          11,
+          24,
+          13,
+          24,
+          10,
+          18
+        ],
+        "status": "missing-catalog-weights",
+        "note": "No within-group weights are defined for these catalog competencies."
       }
     },
     {
@@ -561,6 +594,31 @@
           "difficult": 0
         },
         "note": "Printed difficulty totals reconcile with the cognitive-column group sums."
+      },
+      "weightReconciliation": {
+        "catalogWeightsPresent": true,
+        "catalogWeights": [
+          24,
+          8,
+          14,
+          8,
+          10,
+          14,
+          12,
+          10
+        ],
+        "officialSummaryGroupItemCounts": [
+          32,
+          12,
+          15,
+          12,
+          10,
+          9,
+          6,
+          4
+        ],
+        "status": "mismatch",
+        "note": "Catalog within-group weights differ from the human-readable TOS summary item counts; do not present them as official TOS item allocation."
       }
     }
   ],
@@ -575,7 +633,8 @@
       "foundationBanks": 8,
       "externalCivilServiceBanks": 10
     },
-    "courseToLicensureRows": 68
+    "courseToLicensureRows": 68,
+    "programOutcomeCount": 12
   },
   "structuralDiscrepancy": {
     "catalogCompetencyCounts": {
@@ -684,6 +743,45 @@
         ],
         "notes": "PRC Heat Transfer competency."
       }
+    ]
+  },
+  "difficultyHeaderGrouping": {
+    "easy": [
+      "knowledge",
+      "comprehension"
+    ],
+    "moderate": [
+      "application"
+    ],
+    "difficult": [
+      "analysis",
+      "synthesis",
+      "evaluation"
+    ]
+  },
+  "programOutcomeAudit": {
+    "count": 12,
+    "courseMappingStatusCounts": {
+      "mapped": 12,
+      "unmapped": 0
+    },
+    "coverageStatusCounts": {
+      "mapped": 0,
+      "unmapped": 12
+    },
+    "unmappedCoverageOutcomeIds": [
+      "ched-bsme-po-a",
+      "ched-bsme-po-b",
+      "ched-bsme-po-c",
+      "ched-bsme-po-d",
+      "ched-bsme-po-e",
+      "ched-bsme-po-f",
+      "ched-bsme-po-g",
+      "ched-bsme-po-h",
+      "ched-bsme-po-i",
+      "ched-bsme-po-j",
+      "ched-bsme-po-k",
+      "ched-bsme-po-l"
     ]
   }
 }

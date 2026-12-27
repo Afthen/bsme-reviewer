@@ -85,3 +85,23 @@ test("course-to-licensure competency IDs remain separate from verified TOS/conte
     }
   }
 });
+
+test("catalog within-group weights are not silently substituted for official TOS item counts", () => {
+  const machine = inventory.sections.find(section => section.id === "machine-design");
+  const power = inventory.sections.find(section => section.id === "power-plant");
+  const math = inventory.sections.find(section => section.id === "mathematics");
+  assert.equal(machine.weightReconciliation.status, "missing-catalog-weights");
+  assert.equal(power.weightReconciliation.status, "missing-catalog-weights");
+  assert.equal(math.weightReconciliation.status, "mismatch");
+  assert.deepEqual(math.weightReconciliation.catalogWeights, [24, 8, 14, 8, 10, 14, 12, 10]);
+  assert.deepEqual(math.weightReconciliation.officialSummaryGroupItemCounts, [32, 12, 15, 12, 10, 9, 6, 4]);
+  assert.equal(math.weightReconciliation.catalogWeights.reduce((sum, value) => sum + value, 0), 100);
+  assert.equal(math.weightReconciliation.officialSummaryGroupItemCounts.reduce((sum, value) => sum + value, 0), 100);
+});
+
+test("CHED program outcome course progression is not misrepresented as attainment evidence", () => {
+  assert.equal(inventory.programOutcomeAudit.count, 12);
+  assert.deepEqual(inventory.programOutcomeAudit.courseMappingStatusCounts, { mapped: 12, unmapped: 0 });
+  assert.deepEqual(inventory.programOutcomeAudit.coverageStatusCounts, { mapped: 0, unmapped: 12 });
+  assert.equal(inventory.programOutcomeAudit.unmappedCoverageOutcomeIds.length, 12);
+});
