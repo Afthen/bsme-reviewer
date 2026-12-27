@@ -20,16 +20,16 @@ export function renderStudyActivitySelector(root, { selectedActivityTypes = [], 
     root.replaceChildren();
     root.setAttribute("aria-labelledby", "study-modes-heading");
     const heading = make("div", "study-modes-heading");
-    const title = make("h3", "study-modes-title", "Study Modes");
+    const title = make("h3", "study-modes-title", "Activities");
     title.id = "study-modes-heading";
     const count = make("span", "study-modes-count");
     count.setAttribute("aria-live", "polite");
     heading.append(title, count);
     root.appendChild(heading);
-    root.appendChild(make("p", "study-modes-description", "Choose which activities are available in your workspace. Each starts independently."));
+    root.appendChild(make("p", "study-modes-description", "Choose the activities to include in your next session. Study or Test determines how that session is conducted."));
     const list = make("div", "study-modes-list primer-action-list");
     list.setAttribute("role", "group");
-    list.setAttribute("aria-label", "Available study modes");
+    list.setAttribute("aria-label", "Activity types");
     const buttons = new Map();
     const publish = () => {
         count.textContent = `${selected.size} selected`;
