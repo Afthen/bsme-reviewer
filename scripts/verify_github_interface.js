@@ -264,15 +264,21 @@ async function capture(viewport, scenario, theme = "light") {
         if (await collapsed.count() === 0) break;
         await collapsed.first().click();
       }
-      const bankProgress = await page.locator(".topic-mastery-mcq-set").evaluateAll(nodes => nodes.map(node => ({
-        id: node.dataset.mcqId || "",
-        text: node.textContent || ""
-      })));
+      const bankProgress = await page.locator(".topic-mastery-mcq-set").evaluateAll(nodes => nodes.map(node => {
+        const status = node.querySelector(".topic-mastery-percentage");
+        return {
+          id: node.dataset.mcqId || "",
+          text: status?.textContent || node.textContent || "",
+          ariaLabel: status?.getAttribute("aria-label") || "",
+          title: status?.title || ""
+        };
+      }));
       const requiredBanks = bankProgress.filter(bank =>
         bank.id.startsWith("mcq_cse_") || bank.id.startsWith("mcq_pipe_cns_")
       );
       if (requiredBanks.length < 56 || requiredBanks.some(bank =>
-          !/Not assessed · 0\/\d+|\d+% · \d+\/\d+/.test(bank.text))) {
+          !/(?:Presented: \\d+\\/\\d+|Not assessed · 0\\/\\d+|\\d+% · \\d+\\/\\d+)/.test(bank.text) ||
+          !/Presented count is exposure only/.test(bank.ariaLabel + " " + bank.title))) {
         throw new Error("PIPE-CNS and Civil Service banks must expose their denominator and assessment state before selection: " + JSON.stringify(requiredBanks.slice(0, 8)));
       }
       await page.waitForTimeout(250);

@@ -1605,6 +1605,7 @@ async function runUntouchedSkipJourney() {
     await chooseActivity(page, "problem");
     await page.locator("#view-problem #p-title").waitFor({ state: "visible", timeout: 60000 });
     await page.locator("#p-solution-flow .structured-assessment-form").waitFor({ state: "visible", timeout: 30000 });
+    const activeViewport = await assertNoHorizontalOverflow("320px active problem");
     const values = page.locator("#p-solution-flow input.structured-assessment-value");
     const valueCount = await values.count();
     assert.ok(valueCount >= 2);
