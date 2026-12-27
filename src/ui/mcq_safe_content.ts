@@ -63,9 +63,17 @@ export function renderMcqSafeContent(target: HTMLElement, value: unknown): void 
   target.replaceChildren();
   if (typeof value !== "string" || value.length === 0) return;
 
-  const template = target.ownerDocument.createElement("template");
+  const documentRef = target.ownerDocument;
+  // Lightweight DOM test doubles may not model ownerDocument. Render as inert
+  // text in that environment rather than failing or interpreting markup.
+  if (!documentRef) {
+    target.textContent = value;
+    return;
+  }
+
+  const template = documentRef.createElement("template");
   template.innerHTML = value;
-  const fragment = target.ownerDocument.createDocumentFragment();
+  const fragment = documentRef.createDocumentFragment();
   for (const child of Array.from(template.content.childNodes)) {
     appendSafeNode(child, fragment, target.ownerDocument);
   }
