@@ -62,16 +62,16 @@ The source levels are preserved exactly:
 - **E — Enabling:** the course strengthens the outcome.
 - **D — Demonstrating:** the course is designated to demonstrate the outcome.
 
-These levels describe the curriculum map, not an assessment result or learner-evidence status. A \`D\` link does not make an outcome assessment-backed or validated. \`programOutcomes.items[].courseMappingStatus\` records the Annex II curriculum relationship; \`coverageStatus\` remains \`unmapped\` pending independent knowledge, assessment, and learner-evidence traceability.
+These levels describe the curriculum map, not an assessment result or learner-evidence status. A `D` link does not make an outcome assessment-backed or validated. `programOutcomes.items[].courseMappingStatus` records the Annex II curriculum relationship; `coverageStatus` remains `unmapped` pending independent knowledge, assessment, and learner-evidence traceability.
 
 Source reconciliation is explicit:
 
 - Annex II places Technopreneurship under Allied Courses, while Article V, Section 11.1 places Technopreneurship 101 under Basic Engineering Sciences. The catalog follows Section 11.1 and retains the Annex II source group on the mapping row.
 - Annex II separates Control Engineering Laboratory, while Section 11.1 lists one Control Engineering course with lecture and laboratory units. The lab row maps to a laboratory component of that course, not an invented extra course.
 - Annex II lists Mechanical Engineering Electives 1 and 2, while Section 11.1 lists one 4-unit ME Electives slot. The two rows map to separate components of that single slot.
-- The two ME Elective rows contain a printed \`L\` mark for outcome l, although the Annex II legend defines only I/E/D. The raw mark is preserved as an unresolved source anomaly; it is not normalized to I.
+- The two ME Elective rows contain a printed `L` mark for outcome l, although the Annex II legend defines only I/E/D. The raw mark is preserved as an unresolved source anomaly; it is not normalized to I.
 
-The machine-readable crosswalk is in \`catalog.programOutcomes.courseMappings\`; source discrepancies are in \`catalog.programOutcomes.sourceDiscrepancies\`. All course IDs and outcome IDs are stable domain identities; the raw CHED labels and group names preserve source traceability.
+The machine-readable crosswalk is in `catalog.programOutcomes.courseMappings`; source discrepancies are in `catalog.programOutcomes.sourceDiscrepancies`. All course IDs and outcome IDs are stable domain identities; the raw CHED labels and group names preserve source traceability.
 
 
 The Annex II map is a curriculum-design crosswalk, **not** proof of knowledge coverage, valid assessment, or learner attainment. Section 7 supplies sample performance indicators and Section 8 describes program assessment/evaluation; those require separate source-to-product mapping. Do not infer that a course title, an I/E/D curriculum link, or the existence of a quiz demonstrates attainment of a program outcome.
@@ -108,7 +108,7 @@ The remaining work is owned by [architecture issue #875](https://github.com/Afth
 
 ### CHED Statics course-outcome traceability
 
-CHED CMO No. 97, s. 2017, Annex III specifies five course outcomes for *Statics of Rigid Bodies*. The canonical BSME course record stores them as \`courseLearningOutcomes\` with stable IDs \`ched-bsme-statics-clo-1\` through \`ched-bsme-statics-clo-5\`.
+CHED CMO No. 97, s. 2017, Annex III specifies five course outcomes for *Statics of Rigid Bodies*. The canonical BSME course record stores them as `courseLearningOutcomes` with stable IDs `ched-bsme-statics-clo-1` through `ched-bsme-statics-clo-5`.
 
 | CHED course outcome | Existing MESL Statics knowledge | Explicit gap |
 |---|---|---|
@@ -118,9 +118,9 @@ CHED CMO No. 97, s. 2017, Annex III specifies five course outcomes for *Statics 
 | Centroids, center of mass, and center of gravity | Composite-area centroid and two-particle center of mass | No distinct center-of-gravity model or explicit uniform-gravity relationship |
 | Area and mass moments of inertia | Rectangular second moment of area | No general/composite area moment; mass moment of inertia is represented in MESL Dynamics, not Statics |
 
-These are reviewer-audited **partial knowledge mappings**, not CHED-provided mappings from individual course outcomes to MESL topic IDs. Each record identifies the relevant MESL course/module/topic IDs and the missing concepts. Assessment mapping remains \`unmapped\` for all five outcomes; the existing moment-of-force MCQ is a related concept but does not directly assess any full CLO. The MESL module \`assessmentPatterns\` are design patterns, not proof of implemented assessments. Learner evidence remains \`not-validated\`, and end-to-end \`coverageStatus\` remains \`unmapped\`.
+These are reviewer-audited **partial knowledge mappings**, not CHED-provided mappings from individual course outcomes to MESL topic IDs. Each record identifies the relevant MESL course/module/topic IDs and the missing concepts. Assessment mapping remains `unmapped` for all five outcomes; the existing moment-of-force MCQ is a related concept but does not directly assess any full CLO. The MESL module `assessmentPatterns` are design patterns, not proof of implemented assessments. Learner evidence remains `not-validated`, and end-to-end `coverageStatus` remains `unmapped`.
 
-The mass-moment models \`mesl-dynamics-rotational-equation\` and \`mesl-dynamics-rotational-kinetic-energy\` are recorded as related out-of-course knowledge only. They are not counted as Statics coverage. Similarly, shafting belt-drive torque/tension equations are not counted as belt-friction knowledge.
+The mass-moment models `mesl-dynamics-rotational-equation` and `mesl-dynamics-rotational-kinetic-energy` are recorded as related out-of-course knowledge only. They are not counted as Statics coverage. Similarly, shafting belt-drive torque/tension equations are not counted as belt-friction knowledge.
 
 ### MESL-first authoring status
 
