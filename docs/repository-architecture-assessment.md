@@ -134,7 +134,15 @@ A direct inspection of the current machine-readable catalog sharpens the remaini
 
 **Confirmed gap:** a curriculum crosswalk is not yet a complete competency-to-canonical-knowledge-to-valid-assessment-to-learner-evidence trace. The catalog's 65 course-mapping rows and 12 program outcomes do not establish that every PRC TOS competency is represented, independently assessed, or validated in learner journeys. A full MELE topic-by-topic audit remains required; do not substitute course titles, topic counts, or bank counts for it.
 
-### 5. Assessment and learner evidence
+#### 4a. Representative TOS candidate vertical traces
+
+Two representative candidate slices are now documented and regression-tested in draft PR #955:
+
+- **Stress Analysis / Strength of Materials:** ten generated topic IDs resolve through `src/topics/index.js` into active `src/topics/machine_design/stress/**` modules with schema, relation graph, and SI/US system. The existing mechanical regression suite loads all ten and includes textbook-backed independent reference cases (including Beer & Johnston Problem 2.53 and Shigley Example 6-2). The `mechanics-deformable-bodies` course mapping is shared by both group-scoped competencies, so the ten rows remain ambiguous candidates rather than validated coverage.
+- **Thermodynamics / Ideal Brayton:** `powerplant_design_brayton_ideal` resolves through the topic registry with typed schema, SI/US relation variants, deterministic system, and a conceptual spatial process composition. The existing test checked physical inequalities and first-law closure; PR #955 adds a separate closed-form ideal-Brayton efficiency/state oracle and SI/US conversion assertions. The topic is course-mediated candidate content for both Mathematics and Power Plant Thermodynamics because the catalog cross-lists `thermodynamics-1/2` across both groups.
+
+These traces establish live runtime and numerical-test paths, not final PRC coverage. Neither yet maps an exact official TOS subtopic/item row through assessment response evaluation into persisted learner evidence. The group-scoped competency identity and shared course/content associations remain explicit review requirements.
+## 5. Assessment and learner evidence
 
 The typed assessment contracts support conceptual, scenario, numerical, proportionality, word-problem, and structured/multi-step response forms. Response evaluation is explicit and objective; unsupported symbolic equivalence is not silently accepted. The architecture documents that generated problems and MCQ Review are assessment modes over shared knowledge and generation infrastructure, not independent content engines.
 
