@@ -339,6 +339,11 @@ function createVectorProductQuestion(
     kind: "numerical-mcq",
     difficulty: request.difficulty?.[0] ?? "intermediate",
     origin: Object.freeze({ kind: "generated" as const }),
+    response: Object.freeze({
+      kind: "single-choice" as const,
+      choices: Object.freeze(choices),
+      correctChoiceId: "correct"
+    }),
     prompt: Object.freeze({
       stem: dot
         ? "A constant force has the stated Cartesian components and acts through the stated displacement. Calculate the work done, W."
