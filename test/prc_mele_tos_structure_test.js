@@ -172,3 +172,15 @@ test("competency identities are group-scoped where catalog IDs collide", () => {
   assert.deepEqual(inventory.competencyIdentityAudit.ambiguousCourseIds, ["mechanics-deformable-bodies", "thermodynamics-1", "thermodynamics-2", "heat-transfer"]);
   assert.deepEqual(inventory.competencyIdentityAudit.requiredIdentityKey, ["prcGroupId", "competencyId"]);
 });
+
+test("ambiguous course mappings and shared content are not double-counted as independent evidence", () => {
+  assert.equal(inventory.courseMediatedCandidateAudit.ambiguousCandidateCompetencies, 5);
+  assert.equal(inventory.courseMediatedCandidateAudit.sharedCandidateContentRows, 22);
+  assert.equal(inventory.courseMediatedCandidateAudit.sharedCandidateContentAssociations, 44);
+  assert.equal(inventory.courseMediatedCandidateAudit.duplicateCandidateAssociations, 22);
+  assert.deepEqual(inventory.courseMediatedCandidateAudit.sharedCandidateContentBreakdown.map(row => row.rowCount), [10, 12]);
+  for (const candidate of inventory.courseMediatedCandidateCrosswalk.filter(row => row.candidateContentCount > 0 && row.ambiguousCourseIds.length > 0)) {
+    assert.equal(candidate.status, "course-mediated-candidate-ambiguous");
+    assert.equal(candidate.validationStatus, "not-validated");
+  }
+});

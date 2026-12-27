@@ -69,6 +69,15 @@ Candidate rows remain `not-validated`: course/title association does not prove t
 
 Machine-readable candidate details are in `courseMediatedCandidateCrosswalk` in the JSON inventory.
 
+### Shared candidate rows and ambiguity
+
+Five candidate-bearing competencies use ambiguous course mappings. Of 137 candidate associations, 22 content rows are each associated with two group-scoped competencies (22 duplicate associations):
+
+- **10 stress rows** are shared between Mathematics `Strength of Materials` and Machine Design `Stress Analysis` through `mechanics-deformable-bodies`.
+- **12 thermodynamics rows** are shared between Mathematics and Power Plant `Thermodynamics` through `thermodynamics-1` and `thermodynamics-2`.
+
+These overlaps are not independent coverage evidence and must not be double-counted. Competency-to-subtopic mapping must resolve the shared course rows before any candidate becomes knowledge-backed or assessment-backed.
+
 ## CHED program-outcome evidence status
 
 The catalog defines 12 program outcomes. All 12 currently have `coverageStatus: "unmapped"` even though all 12 have course-mapping status `mapped`. Annex II I/E/D marks describe intended curricular progression, not verified knowledge coverage, valid assessment, learner attainment, or outcome achievement.

@@ -919,7 +919,7 @@
       "ambiguousCourseIds": [
         "mechanics-deformable-bodies"
       ],
-      "status": "course-mediated-candidate",
+      "status": "course-mediated-candidate-ambiguous",
       "validationStatus": "not-validated",
       "rationale": "Candidate relation only: a curriculum-to-licensure course mapping and a contentCrosswalk course association intersect. This does not prove that the content teaches or assesses the competency."
     },
@@ -954,7 +954,7 @@
         "thermodynamics-1",
         "thermodynamics-2"
       ],
-      "status": "course-mediated-candidate",
+      "status": "course-mediated-candidate-ambiguous",
       "validationStatus": "not-validated",
       "rationale": "Candidate relation only: a curriculum-to-licensure course mapping and a contentCrosswalk course association intersect. This does not prove that the content teaches or assesses the competency."
     },
@@ -1086,7 +1086,7 @@
       "ambiguousCourseIds": [
         "mechanics-deformable-bodies"
       ],
-      "status": "course-mediated-candidate",
+      "status": "course-mediated-candidate-ambiguous",
       "validationStatus": "not-validated",
       "rationale": "Candidate relation only: a curriculum-to-licensure course mapping and a contentCrosswalk course association intersect. This does not prove that the content teaches or assesses the competency."
     },
@@ -1239,7 +1239,7 @@
         "thermodynamics-1",
         "thermodynamics-2"
       ],
-      "status": "course-mediated-candidate",
+      "status": "course-mediated-candidate-ambiguous",
       "validationStatus": "not-validated",
       "rationale": "Candidate relation only: a curriculum-to-licensure course mapping and a contentCrosswalk course association intersect. This does not prove that the content teaches or assesses the competency."
     },
@@ -1280,7 +1280,7 @@
       "ambiguousCourseIds": [
         "heat-transfer"
       ],
-      "status": "course-mediated-candidate",
+      "status": "course-mediated-candidate-ambiguous",
       "validationStatus": "not-validated",
       "rationale": "Candidate relation only: a curriculum-to-licensure course mapping and a contentCrosswalk course association intersect. This does not prove that the content teaches or assesses the competency."
     },
@@ -1516,7 +1516,52 @@
         "authored_algebra_scientific_notation",
         "powerplant_design_piping_hydraulics"
       ]
-    }
+    },
+    "ambiguousCandidateCompetencies": 5,
+    "sharedCandidateContentRows": 22,
+    "sharedCandidateContentAssociations": 44,
+    "duplicateCandidateAssociations": 22,
+    "sharedCandidateContentBreakdown": [
+      {
+        "relationship": "Strength of Materials ↔ Stress Analysis",
+        "rowCount": 10,
+        "contentIds": [
+          "stress_axial_members",
+          "stress_beam_bending_shear",
+          "stress_combined_loading",
+          "stress_concentration",
+          "stress_fatigue",
+          "stress_shear_and_bearing",
+          "stress_static_failure",
+          "stress_thermal_stress",
+          "stress_torsion",
+          "stress_transformation_mohr"
+        ],
+        "courseId": "mechanics-deformable-bodies"
+      },
+      {
+        "relationship": "Mathematics Thermodynamics ↔ Power Plant Thermodynamics",
+        "rowCount": 12,
+        "contentIds": [
+          "mcq_pipe_cns_03_thermodynamics",
+          "mcq_pipe_cns_04_thermo_laws_properties",
+          "mcq_pipe_cns_04_thermo_processes_cycles",
+          "mcq_pipe_cns_05_thermodynamics",
+          "mcq_pipe_cns_06_gas_dynamics",
+          "powerplant_design_actual_brayton",
+          "powerplant_design_brayton_ideal",
+          "powerplant_design_chimney",
+          "powerplant_design_closed_feedwater_heater",
+          "powerplant_design_diesel_cycle",
+          "powerplant_design_open_feedwater_heater",
+          "powerplant_design_rankine_cycle"
+        ],
+        "courseIds": [
+          "thermodynamics-1",
+          "thermodynamics-2"
+        ]
+      }
+    ]
   },
   "competencyIdentityAudit": {
     "catalogCompetencyEntries": 27,
