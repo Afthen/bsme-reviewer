@@ -679,6 +679,47 @@ async function runMixedScopeFallbackJourney() {
   });
 }
 
+
+async function runTestModeEligibilityJourney() {
+  return withBrowserCase({
+    name: "journey-test-mode-discloses-preserved-study-only-activities",
+    viewport: { width: 928, height: 1000 },
+    storageSeed: {
+      "bsme.selectedTopicIds": JSON.stringify([topicId]),
+      "bsme.selectedMcqIds": "[]",
+      "bsme.studyActivityTypes.v1": JSON.stringify(["equation-selection", "unit-conversion"]),
+      "bsme.studyLaunchMode.v1": "test",
+      "bsme.studySessionSettings.v1": JSON.stringify({ questionCount: 2, testTimerSeconds: 0 })
+    },
+    seed: 32041
+  }, async ({ page }) => {
+    await waitForApp(page);
+    const testState = await page.evaluate(() => ({
+      copy: document.querySelector("#view-study .study-launcher-empty")?.innerText || "",
+      selected: [...document.querySelectorAll("#study-activity-selector [data-activity-type][aria-checked='true']")]
+        .map(node => node.getAttribute("data-activity-type")),
+      startDisabled: document.querySelector("#view-study .study-launcher-start")?.disabled
+    }));
+    assert.match(testState.copy, /Test supports Problem solving and MCQ Review only/);
+    assert.match(testState.copy, /remain selected for your next Study session/);
+    assert.deepEqual(testState.selected, ["equation-selection", "unit-conversion"]);
+    assert.equal(testState.startDisabled, true);
+
+    await page.locator('#view-study .study-launcher-mode-choice[data-launch-mode="study"]').click();
+    await page.locator('#view-study .study-launcher-item[data-activity-type="equation-selection"]').waitFor({ state: "visible" });
+    await page.locator('#view-study .study-launcher-item[data-activity-type="unit-conversion"]').waitFor({ state: "visible" });
+    const studyState = await page.evaluate(() => ({
+      selected: [...document.querySelectorAll("#study-activity-selector [data-activity-type][aria-checked='true']")]
+        .map(node => node.getAttribute("data-activity-type")),
+      available: [...document.querySelectorAll("#view-study .study-launcher-item[data-activity-type]")]
+        .map(node => node.getAttribute("data-activity-type"))
+    }));
+    assert.deepEqual(studyState.selected, ["equation-selection", "unit-conversion"]);
+    assert.deepEqual(studyState.available, ["equation-selection", "unit-conversion"]);
+    return { testState, studyState };
+  });
+}
+
 async function runEarlyEndJourney() {
   return withBrowserCase({
     name: "journey-early-end-preserves-unpresented-quota",
@@ -2046,6 +2087,7 @@ results.push(await runProductionMcqDispatcherJourney());
 results.push(await runSubmittedMcqTimeoutJourney());
 results.push(await runUnansweredMcqTimeoutJourney());
 results.push(await runMixedScopeFallbackJourney());
+results.push(await runTestModeEligibilityJourney());
 results.push(await runUntouchedSkipJourney());
 results.push(await runEarlyEndJourney());
 results.push(await runProblemJourney());
