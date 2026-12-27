@@ -127,3 +127,9 @@ Partial-credit attempts remain in the ordinary attempt count and are tracked sep
 
 
 When a correct answer opens its own solution step automatically, that current step remains open. Previously auto-opened steps close; manually opened steps remain open regardless of their solved state.
+
+## Persistence concurrency and transaction boundary
+
+The current formula, MCQ, and unit-conversion mastery ledgers remain separate localStorage-backed authorities. Their event identities, merge algebras, and replay rules are intentionally distinct. A formula problem's pending measurement identity is persisted in its problem-session snapshot before formula evidence is replayed; this is an idempotent recovery protocol, not a cross-key transaction. Formula saves, MCQ appends, unit-conversion appends/flags, and version-4 through version-7 imports still cross multiple localStorage keys and do not provide cross-tab serialization or multi-ledger atomicity.
+
+The source-backed writer map, failure matrix, design comparison, and provisional IndexedDB transaction target are documented in [ADR: mastery persistence integrity](adr/mastery-persistence-integrity.md). The ADR is design-only. No new storage authority, schema migration, reset, compaction, deletion, or learner-data rewrite is authorized by it. Preserve exact event identities and all supported export versions until a separately authorized, versioned cutover/rollback policy exists.
