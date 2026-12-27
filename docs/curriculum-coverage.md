@@ -90,7 +90,7 @@ Coverage is evaluated from discovered, provenance-bearing knowledge and actual g
 
 For each external competency, the eventual audit must distinguish:
 
-- **Unmapped:** no defensible discovered knowledge relation or source evidence currently matches the competency.
+- **Unmapped:** no defensible canonical engineering-knowledge relation is established for the competency. A CHED Annex II I/E/D course-map link alone does not upgrade this status.
 - **Candidate:** a lexical/structural candidate exists but has not passed engineering-semantic review.
 - **Knowledge-backed:** typed quantities, relations, constraints/assumptions and source provenance support the competency.
 - **Assessment-backed:** reproducible generated questions exercise the competency with a valid oracle and deterministic response evaluation.
