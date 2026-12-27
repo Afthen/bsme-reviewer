@@ -2051,8 +2051,12 @@ async function runMcqMasterySelectionJourney() {
     await reopened.waitFor({ state: "visible", timeout: 30000 });
     assert.equal(await reopened.locator(".topic-mastery-checkbox").isChecked(), true,
       "the MCQ bank selection must restore after refresh");
-    assert.equal((await reopened.locator(".topic-mastery-percentage").innerText()).trim(), mastery,
-      "the MCQ bank's own mastery projection must restore after refresh");
+    assert.equal((await reopened.locator(".topic-mastery-percentage").innerText()).trim(), exposure,
+      "the MCQ bank's exposure-only projection must restore after refresh");
+    assert.match(await reopened.locator(".topic-mastery-percentage").getAttribute("aria-label") || "",
+      /Presented count is exposure only/);
+    assert.equal(await reopened.locator(".topic-mastery-bar").count(), 0,
+      "reloaded exposure must not create a mastery bar");
     const finalTopics = await page.evaluate(() =>
       JSON.parse(localStorage.getItem("bsme.selectedTopicIds") || "[]")
     );
