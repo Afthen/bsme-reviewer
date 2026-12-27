@@ -35,6 +35,71 @@ async function waitForApp(page) {
   );
 }
 
+async function runMeslVectorAssessmentJourney() {
+  return withBrowserCase({
+    name: "journey-mesl-vector-assessment-study-recovery",
+    viewport: { width: 390, height: 844 },
+    storageSeed: {
+      "bsme.selectedTopicIds": "[]",
+      "bsme.selectedMcqIds": "[]",
+      "bsme.studySessionSettings.v1": JSON.stringify({ questionCount: 4, testTimerSeconds: 0 })
+    },
+    seed: 32031
+  }, async ({ page }) => {
+    await waitForApp(page);
+    await page.locator('[data-sidebar-nav="curriculum"]').click();
+    const course = page.locator('#view-curriculum [data-curriculum-id="mesl-statics"]');
+    await course.locator("summary").click();
+    const practice = course.locator(".curriculum-practice-module");
+    await practice.waitFor({ state: "visible", timeout: 30000 });
+    await practice.click();
+
+    await page.locator("#view-mcq").waitFor({ state: "visible", timeout: 30000 });
+    await page.waitForFunction(() => {
+      const sets = JSON.parse(localStorage.getItem("bsme.generatedMcqSets.v1") || "null");
+      return Array.isArray(sets) && sets.some(set => Array.isArray(set.questions) && set.questions.length === 4);
+    }, null, { timeout: 60000 });
+    const generated = await page.evaluate(() => {
+      const sets = JSON.parse(localStorage.getItem("bsme.generatedMcqSets.v1") || "[]");
+      const questions = sets.flatMap(set => set.questions || []);
+      return {
+        count: questions.length,
+        oracleIds: questions.map(question => question.assessment?.solution?.oracleId),
+        modelIds: [...new Set(questions.map(question => question.assessment?.knowledge?.modelId))]
+      };
+    });
+    assert.equal(generated.count, 4);
+    assert.ok(generated.oracleIds.includes("vector3-dot-product-oracle-v1"));
+    assert.equal(generated.oracleIds.filter(id => id === "vector3-cross-product-oracle-v1").length, 3);
+    assert.equal(generated.modelIds.length, 2);
+
+    const options = page.locator("#mcq-stage .mcq-option-btn");
+    await options.first().waitFor({ state: "visible", timeout: 30000 });
+    const prompt = (await page.locator("#mcq-stage .mcq-question-text").innerText()).trim();
+    await options.first().click();
+    await page.waitForFunction(() =>
+      [...document.querySelectorAll("#mcq-stage .mcq-option-btn")]
+        .some(button => button.classList.contains("correct") || button.classList.contains("wrong"))
+    );
+    const selected = await page.locator("#mcq-stage .mcq-option-btn.correct, #mcq-stage .mcq-option-btn.wrong")
+      .first().locator(".mcq-option-key").innerText();
+    await page.reload({ waitUntil: "load", timeout: 60000 });
+    await waitForApp(page);
+    await page.locator("#view-mcq").waitFor({ state: "visible", timeout: 30000 });
+    await page.waitForFunction(() => {
+      const feedback = document.querySelector("#mcq-stage .mcq-option-btn.correct, #mcq-stage .mcq-option-btn.wrong");
+      const notice = document.querySelector("#view-mcq .mcq-generated-notice");
+      return Boolean(feedback || notice);
+    }, null, { timeout: 30000 });
+    const restored = await page.locator("#mcq-stage .mcq-option-btn.correct, #mcq-stage .mcq-option-btn.wrong")
+      .first().locator(".mcq-option-key").innerText();
+    const notice = await page.locator("#view-mcq .mcq-generated-notice").count();
+    assert.equal(notice, 0, "MESL generated assessment must restore through the existing local session path");
+    assert.equal(restored, selected, "the selected response and feedback must survive reload");
+    return { prompt, generated, selected: selected.trim(), restored: restored.trim() };
+  });
+}
+
 async function runMeslReferenceJourney() {
   return withBrowserCase({
     name: "journey-mesl-reference-provenance",
@@ -1875,6 +1940,7 @@ async function runMcqStoredContentSecurityJourney() {
 
 const results = [];
 results.push(await runMeslReferenceJourney());
+results.push(await runMeslVectorAssessmentJourney());
 results.push(await runCorrectProblemGradingJourney());
 results.push(await runPartialProblemGradingJourney());
 results.push(await runRatioPercentagePartialFeedbackJourney("light"));

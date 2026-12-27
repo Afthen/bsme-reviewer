@@ -67,6 +67,15 @@ test("MESL, MELE, content, and search filters return the intended course sets", 
   assert.ok(thermodynamics.some(course => course.id === "thermodynamics-2"));
 });
 
+test("MESL Statics force-equilibrium exposes stable vector assessment topic identities", () => {
+  const module = model.meslCourses.find(course => course.id === "mesl-statics")
+    ?.modules.find(item => item.id === "force-equilibrium");
+  assert.deepEqual(module?.knowledgeTopicIds, [
+    "mesl-statics-vector-dot-product",
+    "mesl-statics-vector-cross-product"
+  ]);
+});
+
 test("PRC weights, MESL scope, and recommended prerequisite labels remain coherent", () => {
   assert.equal(model.prcGroups.reduce((sum, group) => sum + group.weightPercent, 0), 100);
   assert.equal(model.meslFoundations.length, catalog.curriculum.integrativeScopes.find(scope => scope.id === "mesl-bsme-integrative").foundationIds.length);
