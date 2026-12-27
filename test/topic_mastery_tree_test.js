@@ -811,6 +811,9 @@ test("mastery tree distinguishes never-assessed, evidence-decayed, and retained 
     assert.equal(percentageFor(findNode(host, "formula", "Retained evidence")), "Mastery estimate 50%");
     assert.equal(percentageFor(findNode(host, "formula", "Decayed evidence")), "Evidence decayed");
     assert.equal(percentageFor(findNode(host, "formula", "Never assessed")), "Not assessed");
+    assert.equal(findNode(host, "formula", "Retained evidence").querySelectorAll(".topic-mastery-bar").length, 1);
+    assert.equal(findNode(host, "formula", "Decayed evidence").querySelectorAll(".topic-mastery-bar").length, 0);
+    assert.equal(findNode(host, "formula", "Never assessed").querySelectorAll(".topic-mastery-bar").length, 0);
   });
 });
 

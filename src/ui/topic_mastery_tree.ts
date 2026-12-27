@@ -187,7 +187,7 @@ export function renderTopicMasteryTree(container: HTMLElement | null, options: T
     percentage.setAttribute("aria-label", percentage.textContent + ". " + percentage.title);
     row.appendChild(percentage);
     wrapper.appendChild(row);
-    if (total > 0 && (node.type === "formula" || completeEvidenceCoverage)) {
+    if (total > 0 && (node.type === "formula" ? hasEvidence : completeEvidenceCoverage)) {
       const bar = document.createElement("div");
       bar.className = "topic-mastery-bar";
       bar.style.marginLeft = ((depth + 1) * 0.62 + 1.35) + "rem";
