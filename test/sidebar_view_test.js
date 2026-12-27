@@ -5,7 +5,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { renderTopicMasteryTree } from "../src/ui/topic_mastery_tree.js";
 import { MCQ_MANIFEST } from "../src/mcq/index.js";
-import { activateWorkspacePanel, initSidebarView, openSidebar } from "../src/ui/sidebar_view.js";
+import { activateWorkspacePanel, closeSidebar, initSidebarView, openSidebar } from "../src/ui/sidebar_view.js";
 
 class MockElement {
   constructor(tag = "div") {
@@ -350,6 +350,10 @@ test("responsive sidebar keeps hidden controls inert and contains the mobile mod
     assert.equal(hamburger.getAttribute("aria-expanded"), "true");
     openSidebar();
     assert.equal(drawer.classList.contains("collapsed"), false);
+    closeSidebar();
+    assert.equal(drawer.classList.contains("collapsed"), true, "session summary can reclaim the workspace from the sidebar");
+    assert.equal(document.activeElement, hamburger);
+    openSidebar();
 
     // A mobile drawer is a modal dialog: background roots become inert, the
     // drawer remains active, and Tab/Shift+Tab wrap within its focusables.
