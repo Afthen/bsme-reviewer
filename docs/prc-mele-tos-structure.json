@@ -46,32 +46,70 @@
           {
             "id": "kinematics",
             "title": "Kinematics",
-            "weightPercentWithinGroup": null
+            "weightPercentWithinGroup": null,
+            "courseMappingCount": 2,
+            "courseMappingIds": [
+              "dynamics-rigid-bodies",
+              "vibration-engineering"
+            ],
+            "ambiguousCourseMappingIds": []
           },
           {
             "id": "machine-design",
             "title": "Machine Design",
-            "weightPercentWithinGroup": null
+            "weightPercentWithinGroup": null,
+            "courseMappingCount": 6,
+            "courseMappingIds": [
+              "computer-aided-drafting",
+              "computer-applications-me",
+              "engineering-drawing",
+              "machine-design-1",
+              "machine-design-2",
+              "machine-elements"
+            ],
+            "ambiguousCourseMappingIds": []
           },
           {
             "id": "stress-analysis",
             "title": "Stress Analysis",
-            "weightPercentWithinGroup": null
+            "weightPercentWithinGroup": null,
+            "courseMappingCount": 1,
+            "courseMappingIds": [
+              "mechanics-deformable-bodies"
+            ],
+            "ambiguousCourseMappingIds": [
+              "mechanics-deformable-bodies"
+            ]
           },
           {
             "id": "materials-properties",
             "title": "Materials and Their Properties",
-            "weightPercentWithinGroup": null
+            "weightPercentWithinGroup": null,
+            "courseMappingCount": 1,
+            "courseMappingIds": [
+              "materials-science-engineering-me"
+            ],
+            "ambiguousCourseMappingIds": []
           },
           {
             "id": "tolerances-allowances",
             "title": "Tolerances and Allowances",
-            "weightPercentWithinGroup": null
+            "weightPercentWithinGroup": null,
+            "courseMappingCount": 0,
+            "courseMappingIds": [],
+            "ambiguousCourseMappingIds": []
           },
           {
             "id": "shop-practice",
             "title": "Shop Practice",
-            "weightPercentWithinGroup": null
+            "weightPercentWithinGroup": null,
+            "courseMappingCount": 3,
+            "courseMappingIds": [
+              "machine-shop-theory",
+              "manufacturing-industrial-processes",
+              "workshop-theory-practice"
+            ],
+            "ambiguousCourseMappingIds": []
           }
         ]
       },
@@ -146,67 +184,139 @@
           {
             "id": "power-plant-elements",
             "title": "Power Plant Elements",
-            "weightPercentWithinGroup": null
+            "weightPercentWithinGroup": null,
+            "courseMappingCount": 2,
+            "courseMappingIds": [
+              "dc-ac-machinery",
+              "fluid-machineries"
+            ],
+            "ambiguousCourseMappingIds": []
           },
           {
             "id": "fuels-combustion",
             "title": "Fuels and Combustion",
-            "weightPercentWithinGroup": null
+            "weightPercentWithinGroup": null,
+            "courseMappingCount": 1,
+            "courseMappingIds": [
+              "combustion-engineering"
+            ],
+            "ambiguousCourseMappingIds": []
           },
           {
             "id": "variable-load-problems",
             "title": "Variable Load Problems",
-            "weightPercentWithinGroup": null
+            "weightPercentWithinGroup": null,
+            "courseMappingCount": 0,
+            "courseMappingIds": [],
+            "ambiguousCourseMappingIds": []
           },
           {
             "id": "thermodynamics",
             "title": "Thermodynamics",
-            "weightPercentWithinGroup": null
+            "weightPercentWithinGroup": null,
+            "courseMappingCount": 2,
+            "courseMappingIds": [
+              "thermodynamics-1",
+              "thermodynamics-2"
+            ],
+            "ambiguousCourseMappingIds": [
+              "thermodynamics-1",
+              "thermodynamics-2"
+            ]
           },
           {
             "id": "internal-combustion-engines",
             "title": "Internal Combustion Engines",
-            "weightPercentWithinGroup": null
+            "weightPercentWithinGroup": null,
+            "courseMappingCount": 0,
+            "courseMappingIds": [],
+            "ambiguousCourseMappingIds": []
           },
           {
             "id": "heat-transfer",
             "title": "Heat Transfer",
-            "weightPercentWithinGroup": null
+            "weightPercentWithinGroup": null,
+            "courseMappingCount": 1,
+            "courseMappingIds": [
+              "heat-transfer"
+            ],
+            "ambiguousCourseMappingIds": [
+              "heat-transfer"
+            ]
           },
           {
             "id": "power-plant-design",
             "title": "Power Plant Design",
-            "weightPercentWithinGroup": null
+            "weightPercentWithinGroup": null,
+            "courseMappingCount": 1,
+            "courseMappingIds": [
+              "power-plant-design-renewable-energy"
+            ],
+            "ambiguousCourseMappingIds": []
           },
           {
             "id": "industrial-plant-engineering",
             "title": "Industrial Plant Engineering",
-            "weightPercentWithinGroup": null
+            "weightPercentWithinGroup": null,
+            "courseMappingCount": 3,
+            "courseMappingIds": [
+              "basic-occupational-safety-health",
+              "engineering-management",
+              "industrial-plant-engineering"
+            ],
+            "ambiguousCourseMappingIds": []
           },
           {
             "id": "project-feasibility",
             "title": "Project Feasibility Study",
-            "weightPercentWithinGroup": null
+            "weightPercentWithinGroup": null,
+            "courseMappingCount": 3,
+            "courseMappingIds": [
+              "me-project-study-1",
+              "me-project-study-2",
+              "methods-research-me"
+            ],
+            "ambiguousCourseMappingIds": []
           },
           {
             "id": "piping-insulation",
             "title": "Piping System and Insulation",
-            "weightPercentWithinGroup": null
+            "weightPercentWithinGroup": null,
+            "courseMappingCount": 0,
+            "courseMappingIds": [],
+            "ambiguousCourseMappingIds": []
           },
           {
             "id": "instrumentation-control",
             "title": "Instrumentation and Control",
-            "weightPercentWithinGroup": null
+            "weightPercentWithinGroup": null,
+            "courseMappingCount": 3,
+            "courseMappingIds": [
+              "basic-electrical-engineering",
+              "basic-electronics",
+              "control-engineering"
+            ],
+            "ambiguousCourseMappingIds": []
           },
           {
             "id": "refrigeration-engineering-application",
             "title": "Refrigeration Engineering and Its Application",
-            "weightPercentWithinGroup": null
+            "weightPercentWithinGroup": null,
+            "courseMappingCount": 1,
+            "courseMappingIds": [
+              "refrigeration-systems"
+            ],
+            "ambiguousCourseMappingIds": []
           },
           {
             "id": "air-conditioning",
             "title": "Air Conditioning",
-            "weightPercentWithinGroup": null
+            "weightPercentWithinGroup": null,
+            "courseMappingCount": 1,
+            "courseMappingIds": [
+              "airconditioning-ventilation-systems"
+            ],
+            "ambiguousCourseMappingIds": []
           }
         ]
       },
@@ -289,42 +399,92 @@
           {
             "id": "mathematics",
             "title": "Mathematics",
-            "weightPercentWithinGroup": 24
+            "weightPercentWithinGroup": 24,
+            "courseMappingCount": 5,
+            "courseMappingIds": [
+              "advanced-mathematics-me",
+              "calculus-1",
+              "calculus-2",
+              "differential-equations",
+              "engineering-data-analysis"
+            ],
+            "ambiguousCourseMappingIds": []
           },
           {
             "id": "analytic-geometry",
             "title": "Analytic Geometry",
-            "weightPercentWithinGroup": 8
+            "weightPercentWithinGroup": 8,
+            "courseMappingCount": 0,
+            "courseMappingIds": [],
+            "ambiguousCourseMappingIds": []
           },
           {
             "id": "engineering-economics-me-law-code-ethics",
             "title": "Engineering Economics, ME Law and Code of Ethics",
-            "weightPercentWithinGroup": 14
+            "weightPercentWithinGroup": 14,
+            "courseMappingCount": 2,
+            "courseMappingIds": [
+              "engineering-economics",
+              "me-laws-ethics-codes-standards"
+            ],
+            "ambiguousCourseMappingIds": []
           },
           {
             "id": "chemistry",
             "title": "Chemistry",
-            "weightPercentWithinGroup": 8
+            "weightPercentWithinGroup": 8,
+            "courseMappingCount": 1,
+            "courseMappingIds": [
+              "chemistry-for-engineers"
+            ],
+            "ambiguousCourseMappingIds": []
           },
           {
             "id": "physics",
             "title": "Physics",
-            "weightPercentWithinGroup": 10
+            "weightPercentWithinGroup": 10,
+            "courseMappingCount": 1,
+            "courseMappingIds": [
+              "physics-for-engineers"
+            ],
+            "ambiguousCourseMappingIds": []
           },
           {
             "id": "strength-of-materials",
             "title": "Strength of Materials",
-            "weightPercentWithinGroup": 14
+            "weightPercentWithinGroup": 14,
+            "courseMappingCount": 2,
+            "courseMappingIds": [
+              "mechanics-deformable-bodies",
+              "statics-rigid-bodies"
+            ],
+            "ambiguousCourseMappingIds": [
+              "mechanics-deformable-bodies"
+            ]
           },
           {
             "id": "thermodynamics",
             "title": "Thermodynamics",
-            "weightPercentWithinGroup": 12
+            "weightPercentWithinGroup": 12,
+            "courseMappingCount": 2,
+            "courseMappingIds": [
+              "thermodynamics-1",
+              "thermodynamics-2"
+            ],
+            "ambiguousCourseMappingIds": [
+              "thermodynamics-1",
+              "thermodynamics-2"
+            ]
           },
           {
             "id": "fluid-mechanics",
             "title": "Fluid Mechanics",
-            "weightPercentWithinGroup": 10
+            "weightPercentWithinGroup": 10,
+            "courseMappingCount": 1,
+            "courseMappingIds": [
+              "fluid-mechanics"
+            ],
+            "ambiguousCourseMappingIds": []
           }
         ]
       },
@@ -445,5 +605,85 @@
     "coverageBlobSha": "1891e4107bf07c01a8cfd4349a012d8da7da9133",
     "generatedAt": "2026-12-28"
   },
-  "difficultyRelationshipNote": "The PDF visually groups knowledge/comprehension under Easy, application under Moderate, and analysis/synthesis/evaluation under Difficult. However, the printed Power Plant difficulty footer (54/36/10) conflicts with its cognitive-column totals (13/34/35/14/1/3), which imply 47/35/18. The printed difficulty totals are preserved verbatim; they must not be overwritten by a derived distribution."
+  "difficultyRelationshipNote": "The PDF visually groups knowledge/comprehension under Easy, application under Moderate, and analysis/synthesis/evaluation under Difficult. However, the printed Power Plant difficulty footer (54/36/10) conflicts with its cognitive-column totals (13/34/35/14/1/3), which imply 47/35/18. The printed difficulty totals are preserved verbatim; they must not be overwritten by a derived distribution.",
+  "courseMappingAudit": {
+    "rows": 68,
+    "rowsWithCompetencyIds": 42,
+    "rowsWithoutCompetencyIds": 26,
+    "uniqueCatalogCompetencyIdsReferenced": 21,
+    "unmappedCatalogCompetencies": [
+      {
+        "groupId": "prc-machine-design-materials-shop-practice",
+        "competencyId": "tolerances-allowances",
+        "title": "Tolerances and Allowances"
+      },
+      {
+        "groupId": "prc-power-plant-engineering",
+        "competencyId": "variable-load-problems",
+        "title": "Variable Load Problems"
+      },
+      {
+        "groupId": "prc-power-plant-engineering",
+        "competencyId": "internal-combustion-engines",
+        "title": "Internal Combustion Engines"
+      },
+      {
+        "groupId": "prc-power-plant-engineering",
+        "competencyId": "piping-insulation",
+        "title": "Piping System and Insulation"
+      },
+      {
+        "groupId": "prc-mathematics-economics-basic-sciences",
+        "competencyId": "analytic-geometry",
+        "title": "Analytic Geometry"
+      }
+    ],
+    "ambiguousRows": [
+      {
+        "courseId": "mechanics-deformable-bodies",
+        "prcGroupIds": [
+          "prc-mathematics-economics-basic-sciences",
+          "prc-machine-design-materials-shop-practice"
+        ],
+        "competencyIds": [
+          "strength-of-materials",
+          "stress-analysis"
+        ],
+        "notes": "PRC Strength of Materials and stress-analysis competencies."
+      },
+      {
+        "courseId": "thermodynamics-1",
+        "prcGroupIds": [
+          "prc-mathematics-economics-basic-sciences",
+          "prc-power-plant-engineering"
+        ],
+        "competencyIds": [
+          "thermodynamics"
+        ],
+        "notes": "PRC Thermodynamics competency in both applicable examination groups."
+      },
+      {
+        "courseId": "thermodynamics-2",
+        "prcGroupIds": [
+          "prc-mathematics-economics-basic-sciences",
+          "prc-power-plant-engineering"
+        ],
+        "competencyIds": [
+          "thermodynamics"
+        ],
+        "notes": "PRC Thermodynamics competency in both applicable examination groups."
+      },
+      {
+        "courseId": "heat-transfer",
+        "prcGroupIds": [
+          "prc-mathematics-economics-basic-sciences",
+          "prc-power-plant-engineering"
+        ],
+        "competencyIds": [
+          "heat-transfer"
+        ],
+        "notes": "PRC Heat Transfer competency."
+      }
+    ]
+  }
 }

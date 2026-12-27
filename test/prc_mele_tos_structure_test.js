@@ -58,3 +58,30 @@ test("Power Plant preserves the official difficulty-versus-cognitive inconsisten
   assert.deepEqual(power.cognitiveDifficultyReconciliation.difference, { easy: 7, moderate: 1, difficult: -8 });
   assert.match(inventory.difficultyRelationshipNote, /must not be overwritten by a derived distribution/);
 });
+
+test("course-to-licensure competency IDs remain separate from verified TOS/content coverage", () => {
+  const catalog = JSON.parse(fs.readFileSync(path.join(ROOT, "src/curriculum/catalog.json"), "utf8"));
+  const rows = catalog.curriculumToLicensure;
+  const withIds = rows.filter(row => row.competencyIds?.length);
+  const withoutIds = rows.filter(row => !row.competencyIds?.length);
+  const uniqueIds = new Set(rows.flatMap(row => row.competencyIds || []));
+  const ambiguous = rows.filter(row =>
+    (row.prcGroupIds?.length || 0) > 1 || (row.competencyIds?.length || 0) > 1
+  );
+  assert.equal(inventory.courseMappingAudit.rows, 68);
+  assert.equal(inventory.courseMappingAudit.rowsWithCompetencyIds, withIds.length);
+  assert.equal(inventory.courseMappingAudit.rowsWithoutCompetencyIds, withoutIds.length);
+  assert.equal(inventory.courseMappingAudit.uniqueCatalogCompetencyIdsReferenced, uniqueIds.size);
+  assert.equal(inventory.courseMappingAudit.ambiguousRows.length, ambiguous.length);
+  assert.equal(inventory.courseMappingAudit.unmappedCatalogCompetencies.length, 5);
+  for (const section of inventory.sections) {
+    const groupId = section.catalogExamGroup.id;
+    for (const competency of section.catalogExamGroup.competencies) {
+      const matches = rows.filter(row =>
+        row.prcGroupIds?.includes(groupId) && row.competencyIds?.includes(competency.id)
+      );
+      assert.equal(competency.courseMappingCount, matches.length);
+      assert.deepEqual(competency.courseMappingIds, [...new Set(matches.map(row => row.courseId))].sort());
+    }
+  }
+});

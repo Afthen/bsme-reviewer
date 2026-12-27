@@ -31,6 +31,12 @@ Only section-total values are recorded here. Per-subtopic cognitive allocations 
 - 18 rows are supplemental: 8 foundation banks and 10 external Civil Service Examination banks.
 - 68 course-to-licensure rows and undefined program outcomes do not substitute for a competency-level assessment trace.
 
+## Course-to-licensure mapping audit
+
+The separate `curriculumToLicensure` catalog contains **68 rows**. **42** include catalog competency IDs, **26** do not, and the rows reference **21 unique catalog competency IDs**. Five catalog entries have no course mapping: `analytic-geometry`, `tolerances-allowances`, `variable-load-problems`, `internal-combustion-engines`, and `piping-insulation`. Four rows contain multiple PRC group IDs and/or multiple competency IDs, so their pairwise associations remain ambiguous.
+
+These are catalog competency IDs, not verified official TOS subtopic IDs. Course-to-licensure mapping does not establish that a generated topic or MCQ bank covers that competency. The separate 133-row `contentCrosswalk` remains group-only (115 linked, 18 supplemental, zero competency-specific links).
+
 ## Guardrail
 
 This is a structure inventory, not a coverage claim. No catalog competency is mapped to an official detailed TOS subtopic, canonical knowledge node, equation, independent numerical oracle, assessment form, or learner-evidence record until that relationship is validated. The PDF parser's per-subtopic numeric output was inconsistent and has intentionally been excluded rather than silently trusted.

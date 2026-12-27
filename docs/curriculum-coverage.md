@@ -71,7 +71,9 @@ Source reconciliation is explicit:
 - Annex II lists Mechanical Engineering Electives 1 and 2, while Section 11.1 lists one 4-unit ME Electives slot. The two rows map to separate components of that single slot.
 - The two ME Elective rows contain a printed `L` mark for outcome l, although the Annex II legend defines only I/E/D. The raw mark is preserved as an unresolved source anomaly; it is not normalized to I.
 
-The machine-readable crosswalk is in `catalog.programOutcomes.courseMappings`; source discrepancies are in `catalog.programOutcomes.sourceDiscrepancies`. All course IDs and outcome IDs are stable domain identities; the raw CHED labels and group names preserve source traceability.
+The machine-readable crosswalk is in `catalog.programOutcomes.courseMappings`; source discrepancies are in `catalog.programOutcomes.sourceDiscrepancies`.
+
+The separate `curriculumToLicensure` mapping contains 68 rows; 42 carry catalog competency IDs, 26 do not, and 21 unique IDs are represented. Five catalog competency entries have no course mapping, and four rows contain ambiguous multi-group/multi-competency associations. These catalog IDs are not yet reconciled to official TOS subtopic/item identifiers. The 133-row content crosswalk remains group-only, so course mapping does not establish content coverage. All course IDs and outcome IDs are stable domain identities; the raw CHED labels and group names preserve source traceability.
 
 
 The Annex II map is a curriculum-design crosswalk, **not** proof of knowledge coverage, valid assessment, or learner attainment. Section 7 supplies sample performance indicators and Section 8 describes program assessment/evaluation; those require separate source-to-product mapping. Do not infer that a course title, an I/E/D curriculum link, or the existence of a quiz demonstrates attainment of a program outcome.
