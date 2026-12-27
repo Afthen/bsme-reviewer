@@ -5,7 +5,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { renderTopicMasteryTree } from "../src/ui/topic_mastery_tree.js";
 import { MCQ_MANIFEST } from "../src/mcq/index.js";
-import { activateWorkspacePanel, initSidebarView, openSidebar } from "../src/ui/sidebar_view.js";
+import { activateWorkspacePanel, closeSidebar, initSidebarView, openSidebar } from "../src/ui/sidebar_view.js";
 
 class MockElement {
   constructor(tag = "div") {
@@ -158,11 +158,10 @@ test("MCQ mastery appears on its typed leaf inside the shared curriculum tree", 
     const leaf = host.querySelectorAll(".topic-mastery-mcq-set")[0];
     assert.ok(leaf);
     const percentage = leaf.children[0].children.find(child => child.classList.contains("topic-mastery-percentage"));
-    assert.equal(percentage.textContent, "20% · 2/10 · 8 not assessed");
-    assert.equal(percentage.title, "2 of 10 items currently retain evidence; 0 previously assessed but decayed; 8 never assessed.");
+    assert.equal(percentage.textContent, "Presented: 2/10");
+    assert.match(percentage.title, /Presented count is exposure only/);
     const bar = leaf.children.find(child => child.classList.contains("topic-mastery-bar"));
-    assert.equal(bar.className, "topic-mastery-bar", "MCQ leaves use the same student-facing progress bar");
-    assert.equal(bar.children[0].style.width, "20%");
+    assert.equal(bar, undefined, "partial MCQ evidence must not be shown as a mastery bar");
   });
 });
 
@@ -177,11 +176,10 @@ test("unassessed MCQ banks show their denominator and an explicit not-assessed p
     const leaf = host.querySelectorAll(".topic-mastery-mcq-set")[0];
     assert.ok(leaf);
     const percentage = leaf.children[0].children.find(child => child.classList.contains("topic-mastery-percentage"));
-    assert.equal(percentage.textContent, "Not assessed · 0/12");
-    assert.equal(percentage.title, "Not assessed: 0 of 12 items have attempt history.");
+    assert.equal(percentage.textContent, "Not assessed · Presented: 0/12");
+    assert.match(percentage.title, /Presented count is exposure only/);
     const bar = leaf.children.find(child => child.classList.contains("topic-mastery-bar"));
-    assert.ok(bar);
-    assert.equal(bar.children[0].style.width, "0%");
+    assert.equal(bar, undefined, "exposure must not be rendered as mastery evidence");
   });
 });
 
@@ -350,6 +348,10 @@ test("responsive sidebar keeps hidden controls inert and contains the mobile mod
     assert.equal(hamburger.getAttribute("aria-expanded"), "true");
     openSidebar();
     assert.equal(drawer.classList.contains("collapsed"), false);
+    closeSidebar();
+    assert.equal(drawer.classList.contains("collapsed"), true, "session summary can reclaim the workspace from the sidebar");
+    assert.equal(document.activeElement, hamburger);
+    openSidebar();
 
     // A mobile drawer is a modal dialog: background roots become inert, the
     // drawer remains active, and Tab/Shift+Tab wrap within its focusables.

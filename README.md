@@ -45,6 +45,7 @@ The application uses native browser ES modules. It is a local browser applicatio
 | Guide | What it covers |
 |---|---|
 | [Interface System](docs/interface-system.md) | GitHub Primer Product UI patterns, semantic tokens, component behavior, responsive and accessibility rules. |
+| [Learner Journey](docs/learner-journey.md) | End-to-end learner goals, activity/session transitions, evidence semantics, and interface audit method. |
 | [Browser Testing](docs/browser-testing.md) | Canonical Playwright harness, isolated browser cases, local setup, interaction rules, and failure artifacts. |
 | [Agent Instructions](AGENTS.md) | Repository-specific development workflow, runtime, verification, and delivery conventions. Product behavior belongs in the README and subsystem documentation. |
 | [Agent Workspace](docs/agent-workspace.md) | Exact-SHA ephemeral execution, registered task profiles, bounded requests, checkpoints, artifacts, and Level 0 fallback. |

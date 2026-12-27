@@ -60,7 +60,7 @@ export async function launchStudySession(input, services) {
         return { success: true, state: services.getState() ?? nextState };
     }
     catch (error) {
-        services.renderActivityError(error, services.renderStudyHome);
+        services.renderActivityError(error, services.renderCurrentActivity);
         return { success: false, reason: "session_start_failed", error };
     }
     finally {

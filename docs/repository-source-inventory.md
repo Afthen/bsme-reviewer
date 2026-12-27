@@ -1,6 +1,6 @@
 # First-party unpaired JavaScript path inventory
 
-**Audit main SHA:** `8f41449d176bed73e645508bb43955ada5a07655`  
+**Audit main SHA:** `ff32a2fe9d0480da3f5e9d604d44b561fbe8aaa1`  
 **Baseline source:** `scripts/typescript-migration-baseline.json` (baseline commit `8016942e644946b0511a5a6ade3bf4040b8fd7ec`)  
 **Purpose:** Establish a current-tree path inventory for issue [#954](https://github.com/Afthen/bsme-reviewer/issues/954).
 

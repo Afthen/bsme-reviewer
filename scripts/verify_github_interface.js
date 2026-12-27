@@ -98,6 +98,7 @@ async function assertPlatformStyles(page, viewport, label, errors) {
     const sidebar = document.getElementById("sidebar-drawer");
     const modeGroup = document.querySelector("#study-activity-selector .study-modes-list");
     const modeChoices = [...document.querySelectorAll("#study-activity-selector .study-mode-choice")];
+    const modeDetails = modeChoices.map(choice => choice.querySelector(".study-mode-choice-detail")).filter(Boolean);
     const selectedChoices = modeChoices.filter(choice => choice.getAttribute("aria-checked") === "true");
     const selectedChoice = selectedChoices[0];
     const selectedCheck = selectedChoice?.querySelector(".study-mode-choice-check-icon");
@@ -140,8 +141,13 @@ async function assertPlatformStyles(page, viewport, label, errors) {
       navIconMetrics,
       modeChoiceCount: modeChoices.length,
       modeGroupDisplay: modeGroup ? getComputedStyle(modeGroup).display : null,
-      modeGroupDirection: modeGroup ? getComputedStyle(modeGroup).flexDirection : null,
-      modeGroupWrap: modeGroup ? getComputedStyle(modeGroup).flexWrap : null,
+      modeGroupColumns: modeGroup ? getComputedStyle(modeGroup).gridTemplateColumns : null,
+      modeChoiceDetailCount: modeDetails.length,
+      modeChoiceDescriptionLinks: modeChoices.filter(choice => {
+        const detail = choice.querySelector(".study-mode-choice-detail");
+        return detail && choice.getAttribute("aria-describedby") === detail.id;
+      }).length,
+      modeChoiceDetailWhiteSpace: modeDetails[0] ? getComputedStyle(modeDetails[0]).whiteSpace : null,
       modeChoiceRadius: selectedChoice ? getComputedStyle(selectedChoice).borderRadius : null,
       modeActionColor: document.querySelector("#study-activity-selector .study-modes-action")
         ? getComputedStyle(document.querySelector("#study-activity-selector .study-modes-action")).color : null,
@@ -199,11 +205,12 @@ async function assertPlatformStyles(page, viewport, label, errors) {
       !result.buttonRadius || Number.parseFloat(result.buttonRadius) > 8) {
     throw new Error(`${label}: Primer component radius contract missing: ${JSON.stringify(result)}`);
   }
-  if (result.modeChoiceCount !== 4 || result.modeGroupDisplay !== "flex" ||
-      result.modeGroupDirection !== "row" || result.modeGroupWrap !== "wrap" ||
-      result.modeChoiceRadius !== "999px" || result.modeCheckboxCount !== 4 ||
+  if (result.modeChoiceCount !== 4 || result.modeGroupDisplay !== "grid" ||
+      !result.modeGroupColumns || result.modeChoiceDetailCount !== 4 ||
+      result.modeChoiceDescriptionLinks !== 4 || result.modeChoiceDetailWhiteSpace !== "normal" ||
+      result.modeChoiceRadius !== "8px" || result.modeCheckboxCount !== 4 ||
       !result.modeActionColor || !result.activeNavColor) {
-    throw new Error(`${label}: Study Modes do not use a Primer checkbox ActionList: ${JSON.stringify(result)}`);
+    throw new Error(`${label}: Study activity choices must be an accessible, descriptive single-column list: ${JSON.stringify(result)}`);
   }
   if (result.hasLegacySessionBuilder) {
     throw new Error(`${label}: obsolete session-builder UI is still present.`);
@@ -222,7 +229,7 @@ async function assertPlatformStyles(page, viewport, label, errors) {
   if (result.curriculumLabelWhiteSpace !== "normal" ||
       result.curriculumLabelOverflow === "hidden" ||
       result.curriculumLabelTextOverflow !== "clip" ||
-      result.curriculumLabelOverflowWrap !== "anywhere") {
+      result.curriculumLabelOverflowWrap !== "break-word") {
     throw new Error(`${label}: curriculum labels are still clipped instead of wrapping: ${JSON.stringify(result)}`);
   }
   if (label.startsWith("sidebar-") && (!result.selectedModeCheckmark ||
@@ -264,15 +271,21 @@ async function capture(viewport, scenario, theme = "light") {
         if (await collapsed.count() === 0) break;
         await collapsed.first().click();
       }
-      const bankProgress = await page.locator(".topic-mastery-mcq-set").evaluateAll(nodes => nodes.map(node => ({
-        id: node.dataset.mcqId || "",
-        text: node.textContent || ""
-      })));
+      const bankProgress = await page.locator(".topic-mastery-mcq-set").evaluateAll(nodes => nodes.map(node => {
+        const status = node.querySelector(".topic-mastery-percentage");
+        return {
+          id: node.dataset.mcqId || "",
+          text: status?.textContent || node.textContent || "",
+          ariaLabel: status?.getAttribute("aria-label") || "",
+          title: status?.title || ""
+        };
+      }));
       const requiredBanks = bankProgress.filter(bank =>
         bank.id.startsWith("mcq_cse_") || bank.id.startsWith("mcq_pipe_cns_")
       );
       if (requiredBanks.length < 56 || requiredBanks.some(bank =>
-          !/Not assessed · 0\/\d+|\d+% · \d+\/\d+/.test(bank.text))) {
+          !/(?:Presented: \d+\/\d+|Not assessed · (?:Presented: )?0\/\d+|\d+% · \d+\/\d+)/.test(bank.text) ||
+          !/Presented count is exposure only/.test(bank.ariaLabel + " " + bank.title))) {
         throw new Error("PIPE-CNS and Civil Service banks must expose their denominator and assessment state before selection: " + JSON.stringify(requiredBanks.slice(0, 8)));
       }
       await page.waitForTimeout(250);

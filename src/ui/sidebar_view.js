@@ -250,3 +250,8 @@ export function initWorkspaceNavigation(actions) {
     document.querySelector('[data-sidebar-nav="data"]')
         ?.addEventListener("click", () => setSidebarNavSelection("data"));
 }
+/** Closes the workspace sidebar and restores focus to its navigation toggle. */
+export function closeSidebar() {
+    initSidebarView();
+    document.getElementById("btn-close-sidebar")?.click();
+}

@@ -26,23 +26,27 @@ test("responsive navigation follows a GitHub-style mobile drawer rather than an 
   const css = read("../styles/github.css");
   assert.match(css, /width:\s*360px/);
   assert.match(css, /width:\s*min\(360px,\s*calc\(100vw - 24px\)\)/);
-  assert.match(css, /overflow-wrap:\s*anywhere/);
+  assert.match(css, /overflow-wrap:\s*break-word/);
   assert.match(css, /white-space:\s*normal/);
   assert.match(css, /top:\s*56px/);
   assert.match(css, /border-radius:\s*0 8px 8px 0/);
   assert.match(css, /\.workspace > aside\.open\s*\{\s*transform:\s*translateX\(0\)/);
 });
 
-test("Study Modes use a Primer checkbox ActionList with immediate independent multi-select state", () => {
+test("Activity types use an accessible descriptive checkbox list with independent multi-select state", () => {
   const css = read("../styles/github.css");
   const selector = read("../src/ui/study_activity_selector.js");
   const studyCss = read("../styles/study.css");
   assert.match(selector, /setAttribute\("role", "checkbox"\)/);
   assert.match(selector, /setAttribute\("aria-checked"/);
+  assert.match(selector, /setAttribute\("aria-describedby"/);
+  assert.match(selector, /study-mode-choice-detail/);
+  assert.match(selector, /STUDY_ACTIVITY_DEFINITIONS/);
   assert.doesNotMatch(selector, /aria-pressed/);
   assert.doesNotMatch(studyCss, /study-topic-tags|study-topic-tag/);
-  assert.match(css, /\.study-modes-list\s*\{[\s\S]*?flex-wrap:\s*wrap/);
-  assert.match(css, /\.study-mode-choice\s*\{[\s\S]*?min-height:\s*36px[\s\S]*?white-space:\s*nowrap[\s\S]*?border-radius:\s*999px/);
+  assert.match(css, /\.study-modes-list\s*\{[\s\S]*?display:\s*grid[\s\S]*?grid-template-columns:\s*minmax\(0,\s*1fr\)/);
+  assert.match(css, /\.study-mode-choice\s*\{[\s\S]*?width:\s*100%[\s\S]*?white-space:\s*normal[\s\S]*?border-radius:\s*8px/);
+  assert.match(css, /\.study-mode-choice-detail\s*\{[\s\S]*?font-size:\s*12px[\s\S]*?white-space:\s*normal/);
   assert.match(css, /\.study-mode-choice\.is-selected \.study-mode-choice-check-icon/);
   assert.match(selector, /createOcticon\("check"/);
   assert.match(css, /\.study-mode-choice-check-icon/);

@@ -1,7 +1,7 @@
 # Architecture and domain-evidence follow-up
 
 **Owner:** issue #954 / draft PR #955
-**Baseline:** `8f41449d176bed73e645508bb43955ada5a07655`
+**Baseline:** `ff32a2fe9d0480da3f5e9d604d44b561fbe8aaa1`
 **Preliminary assessment:** [docs/repository-architecture-assessment.md](repository-architecture-assessment.md), delivered by #950 / PR #951.
 
 This file is the working acceptance ledger for the deeper audit. It is deliberately separate from the preliminary assessment: no broad rewrite, framework migration, directory move, or mass conversion is authorized by this plan.
@@ -16,6 +16,8 @@ This file is the working acceptance ledger for the deeper audit. It is deliberat
 | Learner evidence lineage | Structured attempts, MCQ, equation, unit-conversion, and mastery records have separate persistence boundaries | Explicit validity/decay/aggregation policy; preserve exposure vs attempt vs correctness vs competence | Partial; integration policy unresolved |
 | Agentic CI/CD cost | Registered workspace profiles and exact-head artifact manifests work; current sample shows coalesced post-CI triggers | Job-level queue/setup/execution/runner-seconds and measured duplicate-work analysis; adaptive profile selection proposal | Partial; job-level cost not measured |
 | Repository protection | Main currently reports unprotected; ruleset inventory empty; classic protection details unavailable to the integration | Automated required checks and force-push protection without human-review requirements, or documented capability blocker | Unresolved |
+| Steering-message integration | README checkpoint still describes main `95f9cc1` and PR #947's predecessor head; README requires steering updates on main, never on feature branches. Main is unprotected, rulesets are empty, classic protection details return 403, and no trusted main-integration controller appears among the 19 workflows. | An authorized main-only update mechanism or explicit owner policy revision; then refresh the README checkpoint from an exact audited source SHA without writing on a feature branch. | Blocked by missing authorized integration capability |
+| Release authorization | `deploy.yml` auto-starts from successful `workflow_run` events for the five exact-head validation workflows and deploys through the `github-pages` environment. The workflow YAML has no explicit owner-approval step; environment reviewer settings are not readable through this integration. | Verify the environment's protection policy and ensure release authorization is explicit without weakening exact-SHA, full-suite, artifact, or public-manifest checks. | Environment policy unknown; no standing owner approval recorded |
 
 ## Required evidence format
 
