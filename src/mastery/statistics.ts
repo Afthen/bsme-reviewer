@@ -3,7 +3,8 @@
  * Beta evidence summaries and posterior sampling for mastery decisions.
  */
 
-type RandomSource = () => number;
+/** Injected source contract: every draw is a numeric finite value in [0, 1). */
+export type RandomSource = () => number;
 
 export function betaVariance(alpha: number, beta: number): number {
   const total = alpha + beta;
