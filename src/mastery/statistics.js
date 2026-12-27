@@ -8,11 +8,15 @@ export function betaVariance(alpha, beta) {
         return 0;
     return (alpha * beta) / (total * total * (total + 1));
 }
+function drawUnitInterval(rng) {
+    const value = rng();
+    if (typeof value !== "number" || !Number.isFinite(value) || value < 0 || value >= 1) {
+        throw new RangeError("Mastery random source must return a finite number in [0, 1).");
+    }
+    return value;
+}
 function uniform(rng) {
-    const value = Number(rng());
-    if (!Number.isFinite(value))
-        return Math.random();
-    return Math.min(1 - Number.EPSILON, Math.max(Number.MIN_VALUE, value));
+    return Math.max(Number.MIN_VALUE, drawUnitInterval(rng));
 }
 function standardNormal(rng) {
     const u = uniform(rng);
@@ -107,10 +111,7 @@ export function sampleCategoricalIndex(probabilities = [], rng = Math.random) {
     const total = safe.reduce((sum, value) => sum + value, 0);
     if (!(total > 0))
         return -1;
-    const raw = Number(rng());
-    const draw = Number.isFinite(raw)
-        ? Math.min(1 - Number.EPSILON, Math.max(0, raw))
-        : Math.random();
+    const draw = drawUnitInterval(rng);
     const threshold = draw * total;
     let cumulative = 0;
     let lastPositive = -1;
