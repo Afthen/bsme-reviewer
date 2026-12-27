@@ -14,13 +14,29 @@ The application is a learning environment, not an administration console. Curric
 |---|---|---|---|---|
 | Enter | Understand where to begin | App shell, Study launcher | One clear primary learning action, understandable purpose, and accessible routes to curriculum and review | Audit shell and landing state; don't add a second dashboard |
 | Scope | Choose relevant engineering knowledge | Curriculum tree, topic mastery tree | Reveal hierarchy progressively; explain scope and evidence without implying unassessed content is weak or mastered | Existing tree and selection behavior must be evaluated against learner tasks |
-| Choose activity | Understand what each activity asks them to do | Activities selector and Study/Test session-mode control | Explain learning task, response mode, scope, and meaningful difference between Study and Test | Keep independent selections independent; clarify concepts in learner language |
-| Prepare | Understand planned workload | Session quota and optional test timer | State question count, selected activity types, scope, and test-only time constraint before launch | Preserve deterministic finite plan and settings |
-| Participate | Focus on the current engineering task | Activity workspace and session bar | Keep the task primary; expose progress, skip/end controls, and feedback at the moment they are relevant | Audit all four activity types and recovery states |
+| Choose activity | Understand what each activity asks them to do | Shared `study_activity_definitions.ts`, activities selector, Study/Test session-mode control | Explain learning task, response mode, scope, and meaningful difference between Study and Test | **Implemented in PR #947:** shared activity definitions, learner-facing descriptions, accessible detail links, and explicit Study/Test mode rules |
+| Prepare | Understand planned workload | Session quota and optional test timer | State question count, selected activity types, scope, and test-only time constraint before launch | **Implemented in PR #947:** one shared question count, selected activities/scope, and optional Test-only timer are explained before launch |
+| Participate | Focus on the current engineering task | Activity workspace and session bar | Keep the task primary; expose progress, skip/end controls, and feedback at the moment they are relevant | Browser journeys cover all four activities, refresh persistence, and mobile/desktop task interactions; continue auditing error recovery |
 | End / timeout | Understand why work stopped | Canonical StudySession endReason | Distinguish completed, ended early, and timed out without grading unanswered work as incorrect | **Corrected in PR #947:** summary now distinguishes early end, timeout, and planned completion; broader journey audit remains open |
 | Review | Understand what happened | Study summary and MCQ summary | Separate presented, attempted, completed, skipped, abandoned, and scored evidence; show only supported metrics | Audit summary projections and labels |
 | Continue | Know a useful next step | Return navigation and curriculum selection | Offer a contextually justified next action while preserving learner agency | Review next-step behavior; no unsupported mastery recommendations |
-| Revisit | Interpret progress over time | Mastery tree, MCQ bank evidence, Data | Explain evidence source, denominator, assessment status, and limitations | No equivalence between activity completion and demonstrated competence |
+| Revisit | Interpret progress over time | Mastery tree, MCQ bank evidence, Data | Explain evidence source, denominator, assessment status, and limitations | **Corrected in PR #947:** MCQ bank exposure is `Presented` only; no aggregate mastery percentage or bar is derived from exposure. Wider longitudinal evidence remains open |
+
+## Activity choice contract
+
+`src/ui/study_activity_definitions.ts` is the single typed source for activity names, learner-facing descriptions, and scope. The sidebar selector and session launcher consume the same definitions so labels and explanations cannot drift.
+
+| Activity | What the learner does | Scope source |
+|---|---|---|
+| Problem solving | Solve a generated engineering problem using the selected curriculum topics. | Selected curriculum topics |
+| MCQ Review | Review questions from the selected question banks. | Selected MCQ banks |
+| Equation Identification | Choose governing equations and build a valid solution path. | Selected curriculum topics |
+| Unit Conversion | Practice registered engineering units and conversions. | Registered unit catalogue; no topic/bank selection |
+
+Study mode supports all selected activities for practice, with one shared question count and learner-paced progression. Test mode supports Problem solving and MCQ Review only; its total time limit is optional. Study-only activity selections remain saved for the next Study session.
+
+Each activity choice is a full-width, wrapping checkbox row. Its explanatory text is associated with the control using `aria-describedby`. The Study/Test mode group is similarly associated with its mode explanation. The layout must remain readable at narrow viewports without horizontal overflow or clipped detail text.
+
 
 ## Evidence semantics
 
