@@ -4,7 +4,7 @@
  */
 import test from "node:test";
 import assert from "node:assert/strict";
-import { normalizeSelectionMasses } from "../src/mastery/statistics.js";
+import { normalizeSelectionMasses, sampleBetaPosterior, sampleCategoricalIndex, weightedSampleOrder } from "../src/mastery/statistics.js";
 import { buildEquationMaterialProjection } from "../src/mastery/material.js";
 import { getTopicSelectionDistribution } from "../src/core/topic_mix.js";
 import { FADING_THRESHOLD, phi } from "../src/mastery/constants.js";
@@ -148,4 +148,36 @@ test("faded prerequisite transfer uses actual DAG ancestry and phi to the graph 
   assert.deepEqual(branchStep.fadedAncestorFeedback, [
     { id: "eq_a", depth: 1, weight: phi(-1) }
   ]);
+});
+
+
+test("mastery random sources reject invalid injected draws without nondeterministic fallback", () => {
+  const invalidValues = [
+    Number.NaN,
+    Number.POSITIVE_INFINITY,
+    Number.NEGATIVE_INFINITY,
+    -0.1,
+    1,
+    "0.5",
+    undefined
+  ];
+
+  for (const invalid of invalidValues) {
+    const invalidSource = () => invalid;
+    assert.throws(
+      () => sampleCategoricalIndex([0.25, 0.75], invalidSource),
+      RangeError
+    );
+    assert.throws(
+      () => sampleBetaPosterior(2, 3, invalidSource),
+      RangeError
+    );
+    assert.throws(
+      () => weightedSampleOrder(["a", "bb"], item => item.length, () => 1, invalidSource),
+      RangeError
+    );
+  }
+
+  assert.equal(sampleCategoricalIndex([1, 1], () => 0), 0);
+  assert.equal(sampleCategoricalIndex([1, 1], () => 1 - Number.EPSILON), 1);
 });
