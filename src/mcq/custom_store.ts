@@ -51,15 +51,29 @@ function isResolvableAnswer(value: unknown, options: readonly string[]): value i
 }
 
 function safeBaseUrl(value: unknown): string | null {
-  if (typeof value !== "string" || value.length > 2048) return null;
-  if (/^https:\/\/\//i.test(value) || /^blob:https:\/\/\//i.test(value)) return value;
-  return null;
+  if (typeof value !== "string" || value.length > 2048 || typeof location === "undefined") return null;
+  try {
+    const url = new URL(value);
+    return url.origin === location.origin &&
+      (url.protocol === "https:" || url.protocol === "http:") ? value : null;
+  } catch {
+    return null;
+  }
 }
 
 function safeImageSource(value: unknown): value is string {
   if (typeof value !== "string" || value.length === 0 || value.length > 1_000_000) return false;
-  if (/^https:\/\/\//i.test(value) || /^blob:https:\/\/\//i.test(value)) return true;
   if (/^data:image\/(?:png|jpeg|gif|webp|avif);base64,/i.test(value)) return true;
+  if (/^(?:https?:|blob:)/i.test(value)) {
+    if (typeof location === "undefined") return false;
+    try {
+      const url = new URL(value);
+      return url.origin === location.origin &&
+        (url.protocol === "https:" || url.protocol === "http:" || url.protocol === "blob:");
+    } catch {
+      return false;
+    }
+  }
   const backslash = String.fromCharCode(92);
   if (value.startsWith("/") || value.includes(backslash) || value.includes(":")) return false;
   const path = value.startsWith("./") ? value.slice(2) : value;

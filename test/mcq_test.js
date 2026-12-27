@@ -141,7 +141,8 @@ async function runCustomStoreTests() {
       category: "Cycles",
       count: 12,
       isCustom: true,
-      questions: [{ id: "q1", q: "What is \\(1+1\\)?", options: ["2", "3"], answer: "2" }]
+      baseUrl: "https://example.invalid/assets/",
+      questions: [{ id: "q1", q: "What is \\(1+1\\)?", options: ["2", "3"], answer: "2", image: "https://example.invalid/track" }]
     },
     {
       id: "broken-set",

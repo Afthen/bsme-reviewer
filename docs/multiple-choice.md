@@ -41,7 +41,7 @@ Use `npm run clean:mcqs` to sanitize repository MCQ banks and `npm test` to run 
 
 ## Legacy persisted-bank trust boundary
 
-Legacy custom MCQ banks are read from IndexedDB as untrusted data. The storage adapter validates the complete bank and each question before exposing it to session construction; malformed records fail closed but remain removable from the curriculum selector. MCQ stems and options are reconstructed through a constrained formatting allowlist. Scripts, active elements, event handlers, arbitrary attributes, and URL-bearing markup are not retained. The existing KaTeX pass runs only after safe DOM reconstruction, so TeX remains text until the math renderer processes it.
+Legacy custom MCQ banks are read from IndexedDB as untrusted data. The storage adapter validates the complete bank and each question before exposing it to session construction; malformed records fail closed but remain removable from the curriculum selector. MCQ stems and options are reconstructed through a constrained formatting allowlist. Scripts, active elements, event handlers, arbitrary attributes, and URL-bearing markup are not retained. Cross-origin image and base URLs from legacy records are rejected; data-raster and bounded relative/same-origin media remain supported. The existing KaTeX pass runs only after safe DOM reconstruction, so TeX remains text until the math renderer processes it.
 
 ## Control Engineering diagram presentation
 

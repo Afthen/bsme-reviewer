@@ -1830,7 +1830,39 @@ async function runMcqStoredContentSecurityJourney() {
         attributes: [...target.querySelectorAll("*")].flatMap(element => [...element.attributes].map(attribute => attribute.name))
       };
     });
+    const persisted = await page.evaluate(async () => {
+      const { loadCustomSet } = await import("/src/mcq/custom_store.js");
+      const db = await new Promise((resolve, reject) => {
+        const request = indexedDB.open("bsme_mcq_custom_v1", 1);
+        request.onupgradeneeded = () => request.result.createObjectStore("sets", { keyPath: "id" });
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+      await new Promise((resolve, reject) => {
+        const transaction = db.transaction("sets", "readwrite");
+        transaction.objectStore("sets").put({
+          id: "remote-image-bank",
+          title: "Remote image bank",
+          baseUrl: "https://example.invalid/assets/",
+          questions: [{
+            id: "q1",
+            q: "Safe question",
+            options: ["A", "B"],
+            answer: "A",
+            image: "https://example.invalid/track"
+          }]
+        });
+        transaction.oncomplete = resolve;
+        transaction.onerror = () => reject(transaction.error);
+      });
+      db.close();
+      const loaded = await loadCustomSet("remote-image-bank");
+      return { image: loaded?.questions[0]?.image ?? null, baseUrl: loaded?.baseUrl ?? null };
+    });
+    assert.deepEqual(persisted, { image: null, baseUrl: null },
+      "legacy custom-bank URLs must not introduce cross-origin image requests");
     assert.equal(result.injected, false, "stored MCQ content must not execute script or event handlers");
+    await page.waitForTimeout(100);
     assert.equal(externalRequests, 0, "inert parsing must not request external resources from stored markup");
     assert.equal(result.activeElements, 0, "active and externally loading elements must be dropped");
     assert.ok(!result.attributes.some(name => name.startsWith("on") || name === "style" || name === "class" || name === "href" || name === "src"),
