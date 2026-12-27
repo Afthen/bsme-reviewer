@@ -222,7 +222,7 @@ async function assertPlatformStyles(page, viewport, label, errors) {
   if (result.curriculumLabelWhiteSpace !== "normal" ||
       result.curriculumLabelOverflow === "hidden" ||
       result.curriculumLabelTextOverflow !== "clip" ||
-      result.curriculumLabelOverflowWrap !== "anywhere") {
+      result.curriculumLabelOverflowWrap !== "break-word") {
     throw new Error(`${label}: curriculum labels are still clipped instead of wrapping: ${JSON.stringify(result)}`);
   }
   if (label.startsWith("sidebar-") && (!result.selectedModeCheckmark ||
