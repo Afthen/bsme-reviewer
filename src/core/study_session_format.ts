@@ -17,10 +17,11 @@ export function formatStudySessionTime(seconds: number): string {
  */
 export function getStudySessionSummaryHeading(
   launchMode: "study" | "test",
-  endReason: "completed" | "finished-early" | "test-timeout"
+  endReason: "completed" | "finished-early" | "test-timeout" | null
 ): string {
   const sessionLabel = launchMode === "test" ? "Test" : "Study";
   if (endReason === "finished-early") return `${sessionLabel} session ended early`;
   if (endReason === "test-timeout") return "Test session ended — time expired";
-  return `${sessionLabel} session complete`;
+  if (endReason === "completed") return `${sessionLabel} session complete`;
+  return `${sessionLabel} session ended`;
 }
