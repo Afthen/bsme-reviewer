@@ -291,7 +291,9 @@ This supplements the measured throughput findings above; it does not replace exa
 
 ### Protected automation boundary
 
-The Level 1 workspace and generated-output promotion transports now both consume the existing owning issue's canonical-status comment through `issue_comment` created/edited events. Both require an owner-authored open task issue, owner-authored comment, canonical-status first-line marker, and exactly one bounded request marker; both suppress status-only edits whose request payload is unchanged. Generated-output promotion records immutable claim/result tags under `generated-output-sync/v1/{claim,result}/<requestId>`; the workflow no longer mutates issue comments and does not need `issues: write`. The separate branch-push credential dependency remains tracked by [PR #889](https://github.com/Afthen/bsme-reviewer/pull/889) and [issue #888](https://github.com/Afthen/bsme-reviewer/issues/888); #879 must preserve that fail-closed `BSME_AUTOMATION_TOKEN` design before activation. These protected workflow changes are on PR #879 only; GitHub does not run `issue_comment` workflows until the workflow exists on the default branch, so operational activation awaits integration. No new token permissions or repository settings were broadened.
+The Level 1 workspace and generated-output promotion transports consume the existing owning issue's canonical-status comment through `issue_comment` created/edited events. Both require an owner-authored open task issue, owner-authored comment, canonical-status first-line marker, and exactly one bounded request marker; both suppress status-only edits whose request payload is unchanged. Generated-output promotion records immutable claim/result tags under `generated-output-sync/v1/{claim,result}/<requestId>`; the workflow no longer mutates issue comments and does not need `issues: write`.
+
+The generated-output branch-push credential prerequisite is resolved: PR [#889](https://github.com/Afthen/bsme-reviewer/pull/889) is merged, issue [#888](https://github.com/Afthen/bsme-reviewer/issues/888) is closed, and the owner-configured `BSME_AUTOMATION_TOKEN` was used successfully in promotions [#52066987805](https://github.com/Afthen/bsme-reviewer/actions/runs/52066987805) and [#52067335117](https://github.com/Afthen/bsme-reviewer/actions/runs/52067335117), which automatically started PR checks. Do not describe this token as unconfigured. The legacy #875 status comment is malformed and the issue is closed; current dispatches must use an active task issue with the canonical-status first line. No new token permissions or repository settings were broadened.
 
 ## 2026-12-25 continuation — mixed-unit contracts and migration enablement
 
@@ -518,3 +520,30 @@ The measured duplicate push/PR workflow durations on the same candidate SHA tota
 Workspace iteration 52041266697 failed at verify:generated because compiler output had been generated earlier in the same task and was dirty relative to the checkout. The task profiles now run strict type/generated-output verification before TypeScript build, then registry generation and verification. typescript-focused now verifies both registries as well.
 
 The full-verification run 52041578133 on exact candidate SHA 6d364919988926fc40ce6bb60468f46d5a67fff4 passed 1,972 tests / 0 failures across 144 files, strict TypeScript, 22 browser learner journeys, and the app hotspot benchmark in 495.136 s. Its controller ran from main and used main's then-current task profile, including the unsharded full audit; the dedicated 16-shard matrix also passed independently in run 52041539137. The artifact digest and internal SHA256SUMS entries were verified. These are predecessor-head results and do not validate subsequent commits.
+## Current event-volume refresh (2026-12-27)
+
+A fresh sample of the 100 most recent Actions workflow-run records covered `2026-12-27T16:06:48Z` through `2026-12-27T22:58:18Z` (about 6 h 52 min) on the then-current main snapshot. The repository still had 19 workflow definitions.
+
+### Observed fan-out
+
+| Workflow | Runs in sample | Result interpretation |
+|---|---:|---|
+| Agent task graph audit after PR checks | 24 | `workflow_run` triggers from the five acceptance workflows; a preflight coalescing gate rejects stale/duplicate completions and runs the expensive audit only when the exact PR head and required checks qualify. Trigger count is not audit-execution count. |
+| Branch lifecycle audit after PR checks | 21 | Similar exact-head/preflight coalescing across PR-check completions. |
+| Agent task graph audit | 8 | Canonical issue-DAG audits. |
+| Publish agent ready-queue handoff | 8 | One downstream handoff per canonical issue-DAG audit; the post-PR audit is no longer a handoff source. |
+| BSME Reviewer Tests | 8 | Includes the active learner-journey exact-head reruns; failure counts in this sample include generated-output parity mistakes that were corrected afterward. |
+| UI Quality / Browser Performance / Statement Corpus | 4 each | Path-gated; three of four runs in each family were skipped for changes that did not require that specialized acceptance. |
+| Spatial Diagram Visual Verification | 3 | All three skipped for non-spatial changes. |
+| Issue-PR Bijection | 3 | All three passed. |
+| Agent development workspace | 2 | Both passed; the latest TypeScript-focused run completed in 35.5 s and returned one generated-runtime patch. |
+| Sync Generated Outputs | 6 | All six were skipped because the triggering comments did not satisfy the canonical request-marker condition; this does not indicate a token failure. |
+
+The coalescing workflows still incur a lightweight preflight for each source completion, but their run counts must not be mistaken for repeated full audits. The current event sample is evidence of substantial orchestration traffic, not proof of duplicate heavy work.
+
+### Measurement limits and current action
+
+The returned run-level API records did not expose reliable queue time in this sample (`created_at` and `run_started_at` collapsed to the same timestamp). Run-level elapsed time is wall-clock, not runner-seconds. A safe consolidation decision still requires job-level queue, setup, execution, cancellation, and runner-seconds by exact PR head and changed-path class.
+
+The agent workspace is operational for bounded verification and generated-output production. The generated-output sync transport is separately active, with its owner-managed token already configured; dispatch it from an active issue's canonical-status comment. Do not use the closed #875 issue or infer missing token configuration from skipped workflow runs.
+

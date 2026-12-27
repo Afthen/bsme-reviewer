@@ -1,7 +1,7 @@
 # Architecture and domain-evidence follow-up
 
 **Owner:** issue #954 / draft PR #955
-**Baseline:** `ff32a2fe9d0480da3f5e9d604d44b561fbe8aaa1`
+**Baseline:** `38de13ebe2814533424c677534794e31299eaf8f`
 **Preliminary assessment:** [docs/repository-architecture-assessment.md](repository-architecture-assessment.md), delivered by #950 / PR #951.
 
 This file is the working acceptance ledger for the deeper audit. It is deliberately separate from the preliminary assessment: no broad rewrite, framework migration, directory move, or mass conversion is authorized by this plan.
