@@ -39,7 +39,7 @@ const ACTIVITIES = Object.freeze([
 function renderLaunchModeSelector(root, launchMode, onChange) {
     const section = element("section", "study-launcher-mode-section");
     section.setAttribute("aria-label", "Launch mode");
-    const label = element("span", "study-launcher-mode-label", "Mode");
+    const label = element("span", "study-launcher-mode-label", "Session mode");
     const group = element("div", "study-launcher-mode-switch primer-segmented-control");
     group.setAttribute("role", "group");
     group.setAttribute("aria-label", "Study or Test mode");
@@ -117,7 +117,7 @@ function buildSessionSummaryText(available, eligible, mcqQuestionCountMax, quest
     return `Session quota: ${questionCount} questions. MCQ questions are counted individually; other selected activities contribute one question per task.`;
 }
 /**
- * Present selected Study Modes as one learner-controlled Study session.
+ * Present selected activity types as one learner-controlled Study/Test session.
  * Study/Test is a separate launch preference; it never rewrites sidebar mode selection.
  */
 export function renderStudyLauncherView(root, { topicCount = 0, mcqBankCount = 0, mcqQuestionCountMax = 10000, selectedActivityTypes = [], launchMode = "study", sessionSettings = { questionCount: 25, testTimerSeconds: 0 }, onLaunchModeChange = () => { }, onSessionSettingsChange = () => { }, onStart = () => { }, onOpenCurriculum = () => { } } = {}) {
@@ -219,7 +219,7 @@ export function renderStudyLauncherView(root, { topicCount = 0, mcqBankCount = 0
     start.appendChild(createOcticon("arrow-right"));
     start.disabled = eligible.length === 0;
     if (available.length === 0)
-        start.title = "Select at least one Study Mode.";
+        start.title = "Select at least one activity.";
     else if (eligible.length === 0)
         start.title = "At least one selected activity needs an available curriculum or question-bank scope.";
     start.addEventListener("click", () => onStart({

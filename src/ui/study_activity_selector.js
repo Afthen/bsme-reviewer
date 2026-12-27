@@ -1,9 +1,9 @@
 import { createOcticon } from "./octicons.js";
 const ACTIVITY_OPTIONS = Object.freeze([
-    { id: "problem", label: "Problem generation" },
+    { id: "problem", label: "Problem solving" },
     { id: "mcq", label: "MCQ review" },
     { id: "equation-selection", label: "Equation identification" },
-    { id: "unit-conversion", label: "Unit conversion test" }
+    { id: "unit-conversion", label: "Unit conversion" }
 ]);
 function make(tag, cls, value) {
     const node = document.createElement(tag);
@@ -18,7 +18,7 @@ export function renderStudyActivitySelector(root, { selectedActivityTypes = [], 
         return;
     const selected = new Set(selectedActivityTypes);
     root.replaceChildren();
-    root.setAttribute("aria-labelledby", "study-modes-heading");
+    root.setAttribute("aria-labelledby", "study-activities-heading");
     const heading = make("div", "study-modes-heading");
     const title = make("h3", "study-modes-title", "Activities");
     title.id = "study-modes-heading";
