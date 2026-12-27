@@ -10,6 +10,8 @@
 
 This is a verified software-delivery checkpoint, **not product completion or learning validation**. The repository-wide audit and target-state analysis remain in [Discussion #905](https://github.com/Afthen/bsme-reviewer/discussions/905); its detailed inventory and live-state claims are historical and must be revalidated. Current source inspection confirms that formula, MCQ, and unit-conversion mastery remain separate localStorage-backed ledgers. Historical issues #413/#414 document cross-tab lost-update and partial-import risks; #422's later decision explicitly deferred storage migration, compaction, and reset until a new replay-safe schema/compatibility decision is authorized. Issue closure is not evidence those behaviors were fixed. Curriculum coverage, independent learning efficacy, delayed retention, transfer, diagnostic calibration, real-device accessibility/performance, and account/repository security settings remain unestablished unless independently evidenced.
 
+**Governance snapshot:** the live `main` branch endpoint reports `protected: false`, and the repository rulesets endpoint returned an empty list. Server-enforced branch protection/required checks are therefore **not established** at this checkpoint. This is an observed configuration state, not authorization to change it; branch-protection and repository-setting changes remain approval-gated under `CORE_RULES.md` I-10.
+
 Refresh this checkpoint whenever canonical `main` changes materially. Never treat this paragraph, the embedded bootstrap, Discussion #905, or chat history as a substitute for live GitHub state or permanent authority files.
 ---
 
