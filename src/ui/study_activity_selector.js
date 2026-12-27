@@ -19,9 +19,9 @@ export function renderStudyActivitySelector(root, { selectedActivityTypes = [], 
     const selected = new Set(selectedActivityTypes);
     root.replaceChildren();
     root.setAttribute("aria-labelledby", "study-activities-heading");
-    const heading = make("div", "study-modes-heading");
+    const heading = make("div", "study-activities-heading");
     const title = make("h3", "study-modes-title", "Activities");
-    title.id = "study-modes-heading";
+    title.id = "study-activities-heading";
     const count = make("span", "study-modes-count");
     count.setAttribute("aria-live", "polite");
     heading.append(title, count);
