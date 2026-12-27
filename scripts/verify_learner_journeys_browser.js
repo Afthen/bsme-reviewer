@@ -1809,7 +1809,7 @@ async function runMcqStoredContentSecurityJourney() {
       await route.abort();
     });
     const result = await page.evaluate(async () => {
-      const { renderMcqSafeContent } = await import("/src/ui/mcq_safe_content.js");
+      const { renderMcqSafeContent } = await import("../src/ui/mcq_safe_content.js");
       const target = document.createElement("div");
       const payload = [
         '<p onclick="window.__mcqInjected = true">Safe <strong>formatting</strong> and \\(1+1\\).</p>',
@@ -1831,7 +1831,7 @@ async function runMcqStoredContentSecurityJourney() {
       };
     });
     const persisted = await page.evaluate(async () => {
-      const { loadCustomSet } = await import("/src/mcq/custom_store.js");
+      const { loadCustomSet } = await import("../src/mcq/custom_store.js");
       const db = await new Promise((resolve, reject) => {
         const request = indexedDB.open("bsme_mcq_custom_v1", 1);
         request.onupgradeneeded = () => request.result.createObjectStore("sets", { keyPath: "id" });
