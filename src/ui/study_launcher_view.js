@@ -1,7 +1,7 @@
 import { createOcticon } from "./octicons.js";
 import { renderMcqLauncherTimerControl } from "./mcq_setup_view.js";
 import { getCurrentStudyActivity } from "../core/study_session.js";
-import { formatStudySessionTime } from "../core/study_session_format.js";
+import { formatStudySessionTime, getStudySessionSummaryHeading } from "../core/study_session_format.js";
 function element(tag, className, text) {
     const node = document.createElement(tag);
     if (className)
@@ -286,7 +286,7 @@ export function renderStudySummaryView(root, state, actions) {
     const completed = state.outcomes.filter(outcome => outcome.status === "completed").length;
     const skipped = state.outcomes.filter(outcome => outcome.status === "skipped").length;
     const abandoned = state.outcomes.filter(outcome => outcome.status === "abandoned").length;
-    const heading = element("h1", "", state.plan.launchMode === "test" ? "Test session complete" : "Study session complete");
+    const heading = element("h1", "", getStudySessionSummaryHeading(state.plan.launchMode, state.endReason));
     const presented = state.outcomes.length + (state.presentedActivityId ? 1 : 0);
     const outcomeSummary = `${completed} completed · ${skipped} skipped · ${abandoned} abandoned`;
     const summary = element("p");
