@@ -42,20 +42,6 @@ test("temporary trusted copies resolve YAML from the repository dependency tree"
   assert.equal(typeof parseYaml, "function");
 });
 
-test("source-derived profiles build generated JavaScript before checking freshness", () => {
-  const trustedTasks = JSON.parse(fs.readFileSync(
-    path.join(process.cwd(), "scripts/agent-workspace/tasks.json"),
-    "utf8"
-  ));
-  for (const profile of ["typescript-focused", "full-verification"]) {
-    const commands = trustedTasks.tasks[profile].commands;
-    const buildIndex = commands.findIndex(command => command.id === "build-typescript-runtime");
-    const verifyIndex = commands.findIndex(command => command.id === "strict-types");
-    assert.ok(buildIndex >= 0 && verifyIndex > buildIndex,
-      profile + " must emit TypeScript outputs before verify:types checks generated-output freshness");
-  }
-});
-
 test("source-derived requests combine compiler outputs with the trusted profile allowlist", () => {
   const parsed = validator.parseGeneratedOutputRequest(body({
     targetBranch: "migration/hvac-family",
@@ -452,15 +438,15 @@ test("source-derived promotion accepts a complete 153-file migration batch but r
 });
 
 
-test("trusted task profiles verify strict types before generating outputs and verify registries afterward", () => {
+test("trusted task profiles emit outputs before verifying strict types and verify registries afterward", () => {
   const tasks = JSON.parse(fs.readFileSync(path.join(process.cwd(), "scripts/agent-workspace/tasks.json"), "utf8")).tasks;
   const full = tasks["full-verification"].commands.map(command => command.id);
   const focused = tasks["typescript-focused"].commands.map(command => command.id);
-  assert.ok(full.indexOf("strict-types") < full.indexOf("build-typescript-runtime"));
+  assert.ok(full.indexOf("build-typescript-runtime") < full.indexOf("strict-types"));
   assert.ok(full.indexOf("build-typescript-runtime") < full.indexOf("generate-registries"));
   assert.ok(full.indexOf("generate-registries") < full.indexOf("verify-registries"));
   assert.ok(full.includes("node-regression-and-static-audits"));
-  assert.ok(focused.indexOf("strict-types") < focused.indexOf("build-typescript-runtime"));
+  assert.ok(focused.indexOf("build-typescript-runtime") < focused.indexOf("strict-types"));
   assert.ok(focused.indexOf("build-typescript-runtime") < focused.indexOf("generate-registries"));
   assert.ok(focused.indexOf("generate-registries") < focused.indexOf("verify-registries"));
 });
