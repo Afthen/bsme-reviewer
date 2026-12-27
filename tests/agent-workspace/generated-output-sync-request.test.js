@@ -10,14 +10,15 @@ import { execFileSync } from "node:child_process";
 const requireFromRepository = createRequire(path.join(process.cwd(), "package.json"));
 const { parse: parseYaml } = requireFromRepository("yaml");
 
-function loadTrustedTaskProfiles(readTrusted, readWorkingTree) {
-  let source;
-  try {
-    source = readTrusted();
-  } catch {
-    source = readWorkingTree();
+function loadTaskProfileSnapshot({ eventName, readTrusted, readWorkingTree }) {
+  if (eventName === "issue_comment" || eventName === "workflow_dispatch") {
+    try {
+      return JSON.parse(readTrusted()).tasks;
+    } catch {
+      return JSON.parse(readWorkingTree()).tasks;
+    }
   }
-  return JSON.parse(source).tasks;
+  return JSON.parse(readWorkingTree()).tasks;
 }
 const ts = requireFromRepository("typescript");
 const validatorPath = process.env.TRUSTED_VALIDATOR_PATH || path.join(process.cwd(), "scripts/validate-generated-output-request.cjs");
@@ -448,29 +449,48 @@ test("source-derived promotion accepts a complete 153-file migration batch but r
 });
 
 
-test("trusted task profile snapshot takes precedence over stale target-branch data", () => {
-  const trusted = JSON.stringify({ tasks: { profile: { source: "main" } } });
-  const stale = JSON.stringify({ tasks: { profile: { source: "target-branch" } } });
-  assert.equal(loadTrustedTaskProfiles(() => trusted, () => stale).profile.source, "main");
-  assert.equal(loadTrustedTaskProfiles(() => { throw new Error("origin/main unavailable"); }, () => stale).profile.source, "target-branch");
+test("verify:types separates prebuild contracts from committed-output freshness", () => {
+  const scripts = JSON.parse(fs.readFileSync(path.join(process.cwd(), "package.json"), "utf8")).scripts;
+  assert.equal(scripts["verify:types:contracts"],
+    "npm run typecheck && node --test tests/typescript.test.js tests/pages-release-manifest.test.js");
+  assert.equal(scripts["verify:types"], "npm run verify:types:contracts && npm run verify:generated");
 });
 
-test("trusted task profiles emit outputs before verifying strict types and verify registries afterward", () => {
-  const tasks = loadTrustedTaskProfiles(
-    () => execFileSync("git", ["show", "origin/main:scripts/agent-workspace/tasks.json"], {
+test("task profile assertions use trusted main during promotion and candidate files in PR tests", () => {
+  const trusted = JSON.stringify({ tasks: { profile: { source: "main" } } });
+  const candidate = JSON.stringify({ tasks: { profile: { source: "candidate" } } });
+  const readTrusted = () => trusted;
+  const readWorkingTree = () => candidate;
+  assert.equal(loadTaskProfileSnapshot({ eventName: "issue_comment", readTrusted, readWorkingTree }).profile.source, "main");
+  assert.equal(loadTaskProfileSnapshot({ eventName: "pull_request", readTrusted, readWorkingTree }).profile.source, "candidate");
+  assert.equal(loadTaskProfileSnapshot({
+    eventName: "issue_comment",
+    readTrusted: () => { throw new Error("origin/main unavailable"); },
+    readWorkingTree
+  }).profile.source, "candidate");
+});
+
+test("trusted task profiles run contracts before emission and verify registries afterward", () => {
+  const tasks = loadTaskProfileSnapshot({
+    eventName: process.env.GITHUB_EVENT_NAME,
+    readTrusted: () => execFileSync("git", ["show", "origin/main:scripts/agent-workspace/tasks.json"], {
       cwd: process.cwd(),
       encoding: "utf8",
       stdio: ["ignore", "pipe", "ignore"]
     }),
-    () => fs.readFileSync(path.join(process.cwd(), "scripts/agent-workspace/tasks.json"), "utf8")
-  );
-  const full = tasks["full-verification"].commands.map(command => command.id);
-  const focused = tasks["typescript-focused"].commands.map(command => command.id);
-  assert.ok(full.indexOf("build-typescript-runtime") < full.indexOf("strict-types"));
+    readWorkingTree: () => fs.readFileSync(path.join(process.cwd(), "scripts/agent-workspace/tasks.json"), "utf8")
+  });
+  const fullCommands = tasks["full-verification"].commands;
+  const focusedCommands = tasks["typescript-focused"].commands;
+  const full = fullCommands.map(command => command.id);
+  const focused = focusedCommands.map(command => command.id);
+  assert.ok(full.indexOf("strict-types") < full.indexOf("build-typescript-runtime"));
+  assert.deepEqual(fullCommands.find(command => command.id === "strict-types").argv, ["npm", "run", "verify:types:contracts"]);
+  assert.deepEqual(focusedCommands.find(command => command.id === "strict-types").argv, ["npm", "run", "verify:types:contracts"]);
   assert.ok(full.indexOf("build-typescript-runtime") < full.indexOf("generate-registries"));
   assert.ok(full.indexOf("generate-registries") < full.indexOf("verify-registries"));
   assert.ok(full.includes("node-regression-and-static-audits"));
-  assert.ok(focused.indexOf("build-typescript-runtime") < focused.indexOf("strict-types"));
+  assert.ok(focused.indexOf("strict-types") < focused.indexOf("build-typescript-runtime"));
   assert.ok(focused.indexOf("build-typescript-runtime") < focused.indexOf("generate-registries"));
   assert.ok(focused.indexOf("generate-registries") < focused.indexOf("verify-registries"));
 });
