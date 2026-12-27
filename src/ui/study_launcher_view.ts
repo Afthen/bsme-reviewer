@@ -4,7 +4,7 @@ import type { StudyActivityType, StudyLaunchMode } from "../core/study_types.js"
 import type { StudyPreferenceResult, StudySessionSettings } from "../core/study_preferences.js";
 import { getCurrentStudyActivity } from "../core/study_session.js";
 import type { StudyActivityOutcome, StudySessionState } from "../core/study_session.js";
-import { formatStudySessionTime, formatStudySessionPlanSummary, getStudySessionEndExplanation, getStudySessionSummaryHeading } from "../core/study_session_format.js";
+import { formatStudySessionTime, formatStudySessionPlanSummary, getStudySessionActivityLabels, getStudySessionEndExplanation, getStudySessionSummaryHeading } from "../core/study_session_format.js";
 
 interface StudyActivityDefinition {
   readonly id: StudyActivityType;
@@ -399,14 +399,8 @@ export function renderStudySummaryView(
   const skipped = state.outcomes.filter(outcome => outcome.status === "skipped").length;
   const abandoned = state.outcomes.filter(outcome => outcome.status === "abandoned").length;
   const heading = element("h1", "", getStudySessionSummaryHeading(state.plan.launchMode, state.endReason));
-  const activityLabels: Readonly<Record<StudyActivityType, string>> = {
-    problem: "Problem solving",
-    mcq: "MCQ review",
-    "equation-selection": "Equation identification",
-    "unit-conversion": "Unit conversion"
-  };
   const plannedTypes = [...new Set(state.queue.map(activity => activity.type))];
-  const plannedLabels = plannedTypes.map(type => activityLabels[type]);
+  const plannedLabels = getStudySessionActivityLabels(plannedTypes);
   const planSummary = element("p", "study-summary-plan",
     formatStudySessionPlanSummary(plannedLabels, state.queue.length));
   const endExplanation = element("p", "study-summary-context",

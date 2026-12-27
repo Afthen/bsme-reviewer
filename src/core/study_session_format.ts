@@ -46,3 +46,18 @@ export function getStudySessionEndExplanation(
   if (endReason === "test-timeout") return "The Test time limit expired. Unanswered work was not graded as incorrect.";
   return "The " + (launchMode === "test" ? "Test" : "Study") + " session ended before its outcome was confirmed.";
 }
+
+import type { StudyActivityType } from "./study_types.js";
+
+/** Converts typed activity IDs to learner-facing names in stable session order. */
+export function getStudySessionActivityLabels(
+  activityTypes: readonly StudyActivityType[]
+): string[] {
+  const labels: Readonly<Record<StudyActivityType, string>> = {
+    problem: "Problem solving",
+    mcq: "MCQ review",
+    "equation-selection": "Equation identification",
+    "unit-conversion": "Unit conversion"
+  };
+  return activityTypes.map(type => labels[type]);
+}
