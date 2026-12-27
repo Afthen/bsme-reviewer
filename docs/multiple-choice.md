@@ -39,6 +39,10 @@ The current MCQ engine and bank registry below describe legacy implementation de
 Use `npm run clean:mcqs` to sanitize repository MCQ banks and `npm test` to run the canonical test pipeline.
 
 
+## Legacy persisted-bank trust boundary
+
+Legacy custom MCQ banks are read from IndexedDB as untrusted data. The storage adapter validates the complete bank and each question before exposing it to session construction; malformed records fail closed but remain removable from the curriculum selector. MCQ stems and options are reconstructed through a constrained formatting allowlist. Scripts, active elements, event handlers, arbitrary attributes, and URL-bearing markup are not retained. The existing KaTeX pass runs only after safe DOM reconstruction, so TeX remains text until the math renderer processes it.
+
 ## Control Engineering diagram presentation
 
 The shared `renderMcqQuestionMedia` boundary wraps every recursive Control Engineering diagram in a native keyboard-operable expand/collapse button. The compact state is a bounded preview; expansion reveals the complete SVG without changing its semantic model, layout, viewBox, or provenance. The control exposes `aria-expanded` and `aria-controls`, and is shared by Study, Exam, and graded Summary. Schematic node, edge, and annotation labels use one rendered-width-relative font-size ratio, keeping their CSS-pixel size consistent across diagram extents; the renderer expands its viewBox around the resulting text bounds. Non-Control-Engineering media and other spatial renderer consumers retain their existing presentation.

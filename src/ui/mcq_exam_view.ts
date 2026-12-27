@@ -5,6 +5,7 @@
  * The session controller remains the sole owner of answers and submission.
  */
 import type { McqSessionItem } from "../mcq/mcq_types.js";
+import { renderMcqSafeContent } from "./mcq_safe_content.js";
 
 type McqExamItem = McqSessionItem;
 
@@ -49,7 +50,7 @@ export function renderMcqExamListDom(graded: boolean, context: McqExamContext): 
     row.dataset.index = String(index);
     const question = document.createElement("div");
     question.className = "mcq-question-text";
-    question.innerHTML = item.q;
+    renderMcqSafeContent(question, item.q);
     row.appendChild(question);
 
     const media = renderQuestionMedia(item);
@@ -98,7 +99,7 @@ export function renderMcqExamListDom(graded: boolean, context: McqExamContext): 
       key.textContent = letter;
       const text = document.createElement("span");
       text.className = "mcq-option-text";
-      text.innerHTML = option;
+      renderMcqSafeContent(text, option);
       button.append(key, text);
       grid.appendChild(button);
     });
