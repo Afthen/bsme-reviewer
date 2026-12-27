@@ -105,6 +105,74 @@ async function runMeslVectorAssessmentJourney() {
   });
 }
 
+async function runMeslVectorAssessmentTestJourney() {
+  return withBrowserCase({
+    name: "journey-mesl-vector-assessment-test-recovery-and-submit",
+    viewport: { width: 390, height: 844 },
+    storageSeed: {
+      "bsme.selectedTopicIds": "[]",
+      "bsme.selectedMcqIds": "[]",
+      "bsme.studySessionSettings.v1": JSON.stringify({ questionCount: 6, testTimerSeconds: 0 })
+    },
+    seed: 32032
+  }, async ({ page }) => {
+    await waitForApp(page);
+    const launchMode = await page.evaluate(async () => {
+      const { dispatchStudyCommand } = await import(new URL("/app.js", location.origin).href);
+      return dispatchStudyCommand("launch-mode", { mode: "test" });
+    });
+    assert.equal(launchMode?.success, true);
+    await page.locator('[data-sidebar-nav="curriculum"]').click();
+    const course = page.locator('#view-curriculum [data-curriculum-id="mesl-statics"]');
+    await course.locator("summary").click();
+    const practice = course.locator(".curriculum-practice-module");
+    await practice.waitFor({ state: "visible", timeout: 30000 });
+    await practice.click();
+
+    await page.locator("#view-mcq").waitFor({ state: "visible", timeout: 30000 });
+    await page.waitForFunction(() => {
+      const sets = JSON.parse(localStorage.getItem("bsme.generatedMcqSets.v1") || "null");
+      return Array.isArray(sets) && sets.reduce((sum, set) => sum + (set.questions?.length || 0), 0) === 6;
+    }, null, { timeout: 60000 });
+    const generated = await page.evaluate(() => {
+      const sets = JSON.parse(localStorage.getItem("bsme.generatedMcqSets.v1") || "[]");
+      const questions = sets.flatMap(set => set.questions || []);
+      return {
+        count: questions.length,
+        methodSelectionCount: questions.filter(question => question.assessment?.kind === "conceptual-mcq").length,
+        numericalCount: questions.filter(question => question.assessment?.kind === "numerical-mcq").length,
+        oracleIds: questions.map(question => question.assessment?.solution?.oracleId)
+      };
+    });
+    assert.equal(generated.count, 6);
+    assert.equal(generated.methodSelectionCount, 2);
+    assert.equal(generated.numericalCount, 4);
+    assert.ok(generated.oracleIds.includes("vector3-operation-selection-oracle-v1"));
+
+    const examItems = page.locator("#mcq-stage .mcq-exam-list .mcq-exam-item");
+    await examItems.first().waitFor({ state: "visible", timeout: 30000 });
+    assert.equal(await examItems.count(), 6);
+    for (const item of await examItems.all()) {
+      await item.locator(".mcq-option-btn").first().click();
+    }
+    const selectedBeforeReload = await page.locator("#mcq-stage .mcq-option-btn.selected").count();
+    assert.equal(selectedBeforeReload, 6);
+    await page.reload({ waitUntil: "load", timeout: 60000 });
+    await waitForApp(page);
+    await page.locator("#view-mcq").waitFor({ state: "visible", timeout: 30000 });
+    await page.locator("#mcq-stage .mcq-exam-list .mcq-exam-item").first().waitFor({ state: "visible", timeout: 30000 });
+    const selectedAfterReload = await page.locator("#mcq-stage .mcq-option-btn.selected").count();
+    assert.equal(selectedAfterReload, 6, "all six Test responses must restore from the local snapshot");
+    const submitted = await page.evaluate(async () => {
+      const { dispatchStudyCommand } = await import(new URL("/app.js", location.origin).href);
+      return dispatchStudyCommand("submit");
+    });
+    assert.ok(submitted);
+    await page.locator("#mcq-stage #mcq-summary-title").waitFor({ state: "visible", timeout: 30000 });
+    return { generated, selectedBeforeReload, selectedAfterReload, submitted: Boolean(submitted) };
+  });
+}
+
 async function runMeslReferenceJourney() {
   return withBrowserCase({
     name: "journey-mesl-reference-provenance",
@@ -1946,6 +2014,7 @@ async function runMcqStoredContentSecurityJourney() {
 const results = [];
 results.push(await runMeslReferenceJourney());
 results.push(await runMeslVectorAssessmentJourney());
+results.push(await runMeslVectorAssessmentTestJourney());
 results.push(await runCorrectProblemGradingJourney());
 results.push(await runPartialProblemGradingJourney());
 results.push(await runRatioPercentagePartialFeedbackJourney("light"));
