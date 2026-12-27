@@ -40,7 +40,7 @@ export function renderTopicMasteryTree(container, options = {}) {
     treeRoot.className = "topic-mastery-tree";
     treeRoot.setAttribute("role", "tree");
     treeRoot.setAttribute("aria-label", "Curriculum and mastery");
-      const evidenceHelp = document.createElement("details");
+    const evidenceHelp = document.createElement("details");
     evidenceHelp.className = "topic-mastery-help";
     const evidenceHelpSummary = document.createElement("summary");
     evidenceHelpSummary.textContent = "How to read this tree";
@@ -58,7 +58,7 @@ export function renderTopicMasteryTree(container, options = {}) {
     evidenceHelp.appendChild(evidenceHelpSummary);
     evidenceHelp.appendChild(evidenceHelpContent);
     container.appendChild(evidenceHelp);
-  container.appendChild(treeRoot);
+    container.appendChild(treeRoot);
     function commitSelection(nextTopics, nextMcqs) {
         const topicIds = manifest.map(entry => entry.id).filter(id => nextTopics.has(id));
         const mcqIds = mcqManifests.map(entry => entry.id).filter(id => nextMcqs.has(id));
