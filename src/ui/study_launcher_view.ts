@@ -23,7 +23,7 @@ export interface StudyLauncherOptions {
   onLaunchModeChange?: (mode: StudyLaunchMode) => void;
   onSessionSettingsChange?: (patch: Partial<StudySessionSettings>) => StudyPreferenceResult<StudySessionSettings> | void;
   onStart?: (request: { activityTypes: StudyActivityType[]; questionQuota: number }) => void;
-  onOpenCurriculum?: () => void;
+  onOpenActivities?: () => void;
 }
 
 export interface StudyLauncherSummary {
@@ -202,7 +202,7 @@ export function renderStudyLauncherView(
     onLaunchModeChange = () => {},
     onSessionSettingsChange = () => {},
     onStart = () => {},
-    onOpenCurriculum = () => {}
+    onOpenActivities = () => {}
   }: StudyLauncherOptions = {}
 ): StudyLauncherSummary {
   if (!root) throw new TypeError("A Study activity launcher root element is required.");
@@ -264,7 +264,7 @@ export function renderStudyLauncherView(
     const choose = element("button", "study-launcher-empty-action", "Choose activities");
     choose.type = "button";
     choose.appendChild(createOcticon("arrow-right"));
-    choose.addEventListener("click", onOpenCurriculum);
+    choose.addEventListener("click", onOpenActivities);
     empty.appendChild(choose);
     root.appendChild(empty);
   }

@@ -95,3 +95,8 @@ The session summary must restore the learner's context from the immutable sessio
 ## Study versus Test eligibility
 
 Test mode supports Problem solving and MCQ Review. Equation Identification and Unit Conversion remain Study activities. When a learner switches to Test, the launcher must explicitly identify selected Study-only activities that are excluded from that Test and confirm that their preferences remain saved for the next Study session. An empty Test state must distinguish no activity selected from only Study-only activities selected.
+
+
+## Empty-launch recovery
+
+The Study launcher's Choose activities action must open the Study sidebar activity selector, preserve Study as the active workspace destination, and must not redirect to the Curriculum/Topics destination. Curriculum scope selection remains a separate learner task.

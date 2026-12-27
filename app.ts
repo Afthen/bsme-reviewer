@@ -273,6 +273,11 @@ async function ensureEquationManifest() {
   return equationManifestPromise;
 }
 
+function openStudyActivitiesSelector() {
+  setSidebarNavSelection("study");
+  openSidebar();
+}
+
 function openCurriculumSelector() {
   setSidebarNavSelection("topics");
   openSidebar();
@@ -546,7 +551,7 @@ function renderStudyHome(): void {
     onLaunchModeChange: mode => studyCommands.dispatch("launch-mode", { mode }),
     onSessionSettingsChange: patch => studyCommands.dispatch("settings", patch),
     onStart: config => studyCommands.dispatch("start", config),
-    onOpenCurriculum: openCurriculumSelector,
+    onOpenActivities: openStudyActivitiesSelector,
     setSidebarNavSelection,
     setActivePanel
   });
