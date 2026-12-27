@@ -680,6 +680,30 @@ async function runMixedScopeFallbackJourney() {
 }
 
 
+
+async function runEmptyStudyLauncherActivitySelectionJourney() {
+  return withBrowserCase({
+    name: "journey-empty-study-launcher-opens-activity-selector",
+    viewport: { width: 928, height: 1000 },
+    storageSeed: {
+      "bsme.selectedTopicIds": JSON.stringify([topicId]),
+      "bsme.selectedMcqIds": "[]",
+      "bsme.studyActivityTypes.v1": "[]",
+      "bsme.studyLaunchMode.v1": "study"
+    },
+    seed: 32042
+  }, async ({ page }) => {
+    await waitForApp(page);
+    await page.getByRole("button", { name: "Choose activities", exact: true }).click();
+    assert.equal(await page.locator("#btn-hamburger").getAttribute("aria-expanded"), "true");
+    assert.equal(await page.locator('[data-sidebar-nav="study"]').getAttribute("aria-current"), "page");
+    assert.equal(await page.locator('[data-sidebar-nav="topics"]').getAttribute("aria-current"), null);
+    const choices = await page.locator("#study-activity-selector [data-activity-type]").count();
+    assert.equal(choices, 4);
+    return { drawerOpen: true, activeDestination: "study", activityChoices: choices };
+  });
+}
+
 async function runTestModeEligibilityJourney() {
   return withBrowserCase({
     name: "journey-test-mode-discloses-preserved-study-only-activities",
@@ -2087,6 +2111,7 @@ results.push(await runProductionMcqDispatcherJourney());
 results.push(await runSubmittedMcqTimeoutJourney());
 results.push(await runUnansweredMcqTimeoutJourney());
 results.push(await runMixedScopeFallbackJourney());
+results.push(await runEmptyStudyLauncherActivitySelectionJourney());
 results.push(await runTestModeEligibilityJourney());
 results.push(await runUntouchedSkipJourney());
 results.push(await runEarlyEndJourney());
