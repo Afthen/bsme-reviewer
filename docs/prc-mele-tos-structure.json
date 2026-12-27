@@ -112,7 +112,27 @@
       "cognitiveSource": "Official PRC TOS PDF section-total row; values transcribed from the published table. Per-subtopic cognitive allocation has not been normalized or independently reconciled.",
       "catalogCompetencyCount": 6,
       "catalogCompetencyMappingStatus": "unmapped-to-verified-official-subtopic",
-      "mappingNote": "Catalog competency entries are not assumed to be one-to-one with the broader groupings in docs/curriculum-coverage.md or detailed official TOS rows."
+      "mappingNote": "Catalog competency entries are not assumed to be one-to-one with the broader groupings in docs/curriculum-coverage.md or detailed official TOS rows.",
+      "pdfTotalRowPageNumber": 5,
+      "cognitiveDifficultyReconciliation": {
+        "status": "consistent",
+        "cognitiveImplied": {
+          "easy": 63,
+          "moderate": 19,
+          "difficult": 18
+        },
+        "reportedDifficulty": {
+          "easy": 63,
+          "moderate": 19,
+          "difficult": 18
+        },
+        "difference": {
+          "easy": 0,
+          "moderate": 0,
+          "difficult": 0
+        },
+        "note": "Printed difficulty totals reconcile with the cognitive-column group sums."
+      }
     },
     {
       "id": "power-plant",
@@ -228,14 +248,34 @@
         "evaluation": 3
       },
       "difficultyDistribution": {
-        "easy": 47,
-        "moderate": 35,
-        "difficult": 18
+        "easy": 54,
+        "moderate": 36,
+        "difficult": 10
       },
       "cognitiveSource": "Official PRC TOS PDF section-total row; values transcribed from the published table. Per-subtopic cognitive allocation has not been normalized or independently reconciled.",
       "catalogCompetencyCount": 13,
       "catalogCompetencyMappingStatus": "unmapped-to-verified-official-subtopic",
-      "mappingNote": "Catalog competency entries are not assumed to be one-to-one with the broader groupings in docs/curriculum-coverage.md or detailed official TOS rows."
+      "mappingNote": "Catalog competency entries are not assumed to be one-to-one with the broader groupings in docs/curriculum-coverage.md or detailed official TOS rows.",
+      "pdfTotalRowPageNumber": 9,
+      "cognitiveDifficultyReconciliation": {
+        "status": "inconsistent",
+        "cognitiveImplied": {
+          "easy": 47,
+          "moderate": 35,
+          "difficult": 18
+        },
+        "reportedDifficulty": {
+          "easy": 54,
+          "moderate": 36,
+          "difficult": 10
+        },
+        "difference": {
+          "easy": 7,
+          "moderate": 1,
+          "difficult": -8
+        },
+        "note": "The official PDF's printed difficulty footer does not reconcile with the cognitive-column group sums; preserve both and seek authoritative clarification."
+      }
     },
     {
       "id": "mathematics",
@@ -341,7 +381,27 @@
       "cognitiveSource": "Official PRC TOS PDF section-total row; values transcribed from the published table. Per-subtopic cognitive allocation has not been normalized or independently reconciled.",
       "catalogCompetencyCount": 8,
       "catalogCompetencyMappingStatus": "unmapped-to-verified-official-subtopic",
-      "mappingNote": "Catalog competency entries are not assumed to be one-to-one with the broader groupings in docs/curriculum-coverage.md or detailed official TOS rows."
+      "mappingNote": "Catalog competency entries are not assumed to be one-to-one with the broader groupings in docs/curriculum-coverage.md or detailed official TOS rows.",
+      "pdfTotalRowPageNumber": 10,
+      "cognitiveDifficultyReconciliation": {
+        "status": "consistent",
+        "cognitiveImplied": {
+          "easy": 50,
+          "moderate": 31,
+          "difficult": 19
+        },
+        "reportedDifficulty": {
+          "easy": 50,
+          "moderate": 31,
+          "difficult": 19
+        },
+        "difference": {
+          "easy": 0,
+          "moderate": 0,
+          "difficult": 0
+        },
+        "note": "Printed difficulty totals reconcile with the cognitive-column group sums."
+      }
     }
   ],
   "catalogCrosswalk": {
@@ -375,5 +435,15 @@
     "The official PDF contains detailed subtopic/item rows and six cognitive columns. A machine PDF extraction produced inconsistent per-subtopic numeric alignment; those values are deliberately not used here.",
     "Only section-total cognitive distributions are recorded. Detailed subtopic-level cognitive and difficulty allocations remain to be normalized and independently checked against the PDF.",
     "No competency-to-topic, competency-to-question, or competency-to-evidence mapping is inferred by this inventory."
-  ]
+  ],
+  "audit": {
+    "repository": "Afthen/bsme-reviewer",
+    "mainSha": "38de13ebe2814533424c677534794e31299eaf8f",
+    "catalogPath": "src/curriculum/catalog.json",
+    "catalogBlobSha": "228bb292eb34c5246db3ef97a3f91ddd44f84d3f",
+    "coveragePath": "docs/curriculum-coverage.md",
+    "coverageBlobSha": "1891e4107bf07c01a8cfd4349a012d8da7da9133",
+    "generatedAt": "2026-12-28"
+  },
+  "difficultyRelationshipNote": "The PDF visually groups knowledge/comprehension under Easy, application under Moderate, and analysis/synthesis/evaluation under Difficult. However, the printed Power Plant difficulty footer (54/36/10) conflicts with its cognitive-column totals (13/34/35/14/1/3), which imply 47/35/18. The printed difficulty totals are preserved verbatim; they must not be overwritten by a derived distribution."
 }

@@ -14,13 +14,15 @@ The catalog declares 27 competency entries across the three exam groups (Machine
 
 ## Section-level cognitive and difficulty totals
 
-| Section | Knowledge | Comprehension | Application | Analysis | Synthesis | Evaluation | Easy | Moderate | Difficult |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Machine Design, Materials and Shop Practice | 32 | 31 | 19 | 18 | 0 | 0 | 63 | 19 | 18 |
-| Power Plant Engineering | 13 | 34 | 35 | 14 | 1 | 3 | 47 | 35 | 18 |
-| Mathematics, Engineering Economics and Basic Economics | 28 | 22 | 31 | 19 | 0 | 0 | 50 | 31 | 19 |
+| Section | Knowledge | Comprehension | Application | Analysis | Synthesis | Evaluation | Easy | Moderate | Difficult | PDF page |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Machine Design, Materials and Shop Practice | 32 | 31 | 19 | 18 | 0 | 0 | 63 | 19 | 18 | 5 |
+| Power Plant Engineering | 13 | 34 | 35 | 14 | 1 | 3 | 54 | 36 | 10 | 9 |
+| Mathematics, Engineering Economics and Basic Economics | 28 | 22 | 31 | 19 | 0 | 0 | 50 | 31 | 19 | 10 |
 
-Difficulty derivation follows the TOS table's column groups: Easy = knowledge + comprehension; Moderate = application; Difficult = analysis + synthesis + evaluation. Only section-total values are recorded here; per-subtopic cognitive allocations are not yet normalized.
+**Important source inconsistency:** the Power Plant PDF footer reports Easy 54, Moderate 36, Difficult 10, while its cognitive-column totals are Knowledge 13, Comprehension 34, Application 35, Analysis 14, Synthesis 1, Evaluation 3. The header grouping would imply 47/35/18, not the printed 54/36/10. Machine Design and Mathematics reconcile; Power Plant does not. Preserve both printed distributions independently and seek authoritative clarification before using difficulty quotas.
+
+Only section-total values are recorded here. Per-subtopic cognitive allocations are not yet normalized.
 
 ## Current catalog crosswalk
 

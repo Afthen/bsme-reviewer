@@ -26,9 +26,9 @@ test("section cognitive and difficulty distributions reconcile to 100 items", ()
   for (const section of inventory.sections) {
     assert.equal(Object.values(section.cognitiveDistribution).reduce((sum, value) => sum + value, 0), 100);
     assert.equal(Object.values(section.difficultyDistribution).reduce((sum, value) => sum + value, 0), 100);
-    assert.equal(section.difficultyDistribution.easy, section.cognitiveDistribution.knowledge + section.cognitiveDistribution.comprehension);
-    assert.equal(section.difficultyDistribution.moderate, section.cognitiveDistribution.application);
-    assert.equal(section.difficultyDistribution.difficult, section.cognitiveDistribution.analysis + section.cognitiveDistribution.synthesis + section.cognitiveDistribution.evaluation);
+    assert.equal(Object.values(section.cognitiveDifficultyReconciliation.reportedDifficulty).reduce((sum, value) => sum + value, 0), 100);
+    assert.equal(Object.values(section.cognitiveDifficultyReconciliation.cognitiveImplied).reduce((sum, value) => sum + value, 0), 100);
+    assert.deepEqual(section.cognitiveDifficultyReconciliation.reportedDifficulty, section.difficultyDistribution);
   }
 });
 
@@ -40,4 +40,13 @@ test("crosswalk counts preserve the group-only and supplemental boundaries", () 
   assert.equal(inventory.catalogCrosswalk.competencyLinkedRows, 0);
   assert.equal(inventory.catalogCrosswalk.supplementalRows, 18);
   assert.deepEqual(inventory.catalogCrosswalk.supplementalBreakdown, { foundationBanks: 8, externalCivilServiceBanks: 10 });
+});
+
+test("Power Plant preserves the official difficulty-versus-cognitive inconsistency instead of deriving it away", () => {
+  const power = inventory.sections.find(section => section.id === "power-plant");
+  assert.equal(power.cognitiveDifficultyReconciliation.status, "inconsistent");
+  assert.deepEqual(power.cognitiveDifficultyReconciliation.cognitiveImplied, { easy: 47, moderate: 35, difficult: 18 });
+  assert.deepEqual(power.cognitiveDifficultyReconciliation.reportedDifficulty, { easy: 54, moderate: 36, difficult: 10 });
+  assert.deepEqual(power.cognitiveDifficultyReconciliation.difference, { easy: 7, moderate: 1, difficult: -8 });
+  assert.match(inventory.difficultyRelationshipNote, /must not be overwritten by a derived distribution/);
 });
