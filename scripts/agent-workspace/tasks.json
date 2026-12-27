@@ -56,20 +56,20 @@
       ],
       "commands": [
         {
-          "id": "strict-types",
-          "argv": [
-            "npm",
-            "run",
-            "verify:types"
-          ],
-          "timeoutSeconds": 300
-        },
-        {
           "id": "build-typescript-runtime",
           "argv": [
             "npm",
             "run",
             "build:types"
+          ],
+          "timeoutSeconds": 300
+        },
+        {
+          "id": "strict-types",
+          "argv": [
+            "npm",
+            "run",
+            "verify:types"
           ],
           "timeoutSeconds": 300
         },
@@ -482,20 +482,20 @@
       "evidencePaths": [],
       "commands": [
         {
-          "id": "strict-types",
-          "argv": [
-            "npm",
-            "run",
-            "verify:types"
-          ],
-          "timeoutSeconds": 300
-        },
-        {
           "id": "build-typescript-runtime",
           "argv": [
             "npm",
             "run",
             "build:types"
+          ],
+          "timeoutSeconds": 300
+        },
+        {
+          "id": "strict-types",
+          "argv": [
+            "npm",
+            "run",
+            "verify:types"
           ],
           "timeoutSeconds": 300
         },

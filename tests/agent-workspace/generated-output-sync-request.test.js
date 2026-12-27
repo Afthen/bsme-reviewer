@@ -42,6 +42,20 @@ test("temporary trusted copies resolve YAML from the repository dependency tree"
   assert.equal(typeof parseYaml, "function");
 });
 
+test("source-derived profiles build generated JavaScript before checking freshness", () => {
+  const trustedTasks = JSON.parse(fs.readFileSync(
+    path.join(process.cwd(), "scripts/agent-workspace/tasks.json"),
+    "utf8"
+  ));
+  for (const profile of ["typescript-focused", "full-verification"]) {
+    const commands = trustedTasks.tasks[profile].commands;
+    const buildIndex = commands.findIndex(command => command.id === "build-typescript-runtime");
+    const verifyIndex = commands.findIndex(command => command.id === "strict-types");
+    assert.ok(buildIndex >= 0 && verifyIndex > buildIndex,
+      profile + " must emit TypeScript outputs before verify:types checks generated-output freshness");
+  }
+});
+
 test("source-derived requests combine compiler outputs with the trusted profile allowlist", () => {
   const parsed = validator.parseGeneratedOutputRequest(body({
     targetBranch: "migration/hvac-family",
