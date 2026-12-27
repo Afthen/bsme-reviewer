@@ -138,3 +138,8 @@ The source-backed writer map, failure matrix, design comparison, and provisional
 ## Learner-facing aggregate display boundary
 
 The internal endpoint-normalized selection-priority index may continue to assign zero contribution to never-assessed and fully decayed identities for deterministic prioritization. That internal index is not a learner-facing competence or progress measure. In aggregate curriculum displays, show a mastery estimate and mastery bar only when every item has retained evidence. If any item is unassessed or decayed, show retained-evidence coverage and the explicit counts without an aggregate percentage or mastery bar. This keeps the internal selection policy separate from the learner's interpretation of evidence.
+
+
+## MCQ presentation boundary
+
+The curriculum tree's MCQ `seen` projection is an exposure count, not an attempt-level assessment denominator. It is labeled Presented and is not used to render an aggregate mastery estimate or mastery bar. Any future MCQ aggregate estimate requires an explicit, tested attempt-level denominator and must preserve independent/assisted and outcome distinctions.
