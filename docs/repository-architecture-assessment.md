@@ -1,0 +1,140 @@
+# Repository architecture assessment — preliminary evidence
+
+**Status:** Draft / evidence collection in progress. This is not a final architecture decision, rewrite plan, or claim that the repository audit is complete.
+**Audited default-branch snapshot:** `44af2bd559f34b40ce02596fed227ead3ef11577` (`main`).
+**Governing assessment issue:** [#950](https://github.com/Afthen/bsme-reviewer/issues/950).
+**Related learner-journey work:** [#946](https://github.com/Afthen/bsme-reviewer/issues/946) / [PR #947](https://github.com/Afthen/bsme-reviewer/pull/947), open at head `1e1140f77f6e143f95d6e5ed43cefdb6b41b6bd0` when this snapshot was prepared.
+
+## Executive assessment
+
+The repository is not a blank-slate architecture problem. It already contains meaningful typed domain infrastructure: a canonical engineering-theory model, evidence-preserving knowledge-graph projections, a typed assessment engine, physical-domain validation, a source-backed CHED/PRC curriculum catalog, and a change-aware CI verification planner. The main architectural risk is **transitional incompleteness and inconsistent ownership at the edges**, not the absence of any coherent model.
+
+Three facts are already established:
+
+1. The stated TypeScript-native target is not yet achieved. The main-branch migration baseline records 510 application JavaScript sources, 364 TypeScript files, 301 paired runtime TypeScript/JavaScript implementations, and 157 legacy unpaired JavaScript sources (with 50 vendored JavaScript files and two generated manifest outputs separately classified). The 157 unpaired files require file-by-file ownership and call-path classification; they must not be treated as a homogeneous migration batch.
+2. Curriculum source coverage and demonstrated learning coverage are deliberately distinct. The canonical catalog carries CHED and PRC source relationships, but the current coverage contract does not claim that catalog presence, course mapping, question-bank presence, or assessment availability proves knowledge coverage or learner attainment.
+3. Agent-led bounded engineering execution is now operationally demonstrated, but it does not replace independent deterministic verification. The issue-body workspace controller has passed both read-only and write-bearing artifact round trips. The broader CI/CD consolidation remains unmeasured and incomplete.
+
+## Method and evidence boundary
+
+This preliminary pass inspected the live main commit above, the TypeScript migration baseline, architecture and migration contracts, curriculum coverage documentation and catalog, representative physical-domain, unit, equation, knowledge, assessment, learner UI, and CI orchestration modules, plus the live workflow inventory. It also inspected the active learner-journey issue/PR so this assessment does not duplicate that implementation.
+
+Only confirmed facts are stated as findings. Where the repository has not yet been traced end to end, the report marks the question unresolved rather than inferring correctness from type declarations, filenames, or documentation claims. The counts below are the repository's committed migration baseline, not a substitute for a fresh file-by-file classification.
+
+## Confirmed current-state findings
+
+### 1. Language ownership and generated output
+
+Main's `scripts/typescript-migration-baseline.json` records:
+
+| Measure | Count | Meaning |
+|---|---:|---|
+| Application JavaScript sources | 510 | Application-owned JavaScript in the migration inventory |
+| TypeScript files | 364 | Repository TypeScript sources under the baseline definition |
+| Paired runtime TypeScript implementations | 301 | TypeScript sources with committed JavaScript runtime counterparts |
+| Legacy unpaired JavaScript sources | 157 | First-party JavaScript without a paired TypeScript source |
+| Vendored JavaScript files | 50 | Separately classified vendor code |
+| Generated manifest outputs | 2 | Topic and MCQ index outputs |
+| Whole-repository JavaScript sources | 768 | Includes scripts, tests, generated outputs, and other repository JavaScript |
+| Whole-repository TypeScript sources | 422 | Includes application, test, tooling, and type-support sources |
+
+The baseline is explicit and reproducible, but the 157 unpaired application sources remain the material migration inventory. The old topic model contains many JavaScript modules; these cannot be mass-converted safely without first determining which are authoritative runtime implementations, data adapters, or obsolete paths. The strict-TypeScript goal must be measured against hand-authored application source, not the raw repository language percentage.
+
+Generated JavaScript is committed because the application uses native browser ES modules. The established migration pattern compiles TypeScript to the existing `.js` import path and verifies output parity. The workspace task profiles use explicit output allowlists; a new TypeScript module must be registered in both the focused and full profiles, and feature-only outputs need a temporary allowlist exemption until merge. This is a sound safety boundary, but it adds a maintenance obligation whenever a new runtime module is introduced.
+
+**Confirmed problem:** the TypeScript-native goal is not complete while 157 legacy unpaired first-party JavaScript sources remain. **Unresolved:** which of those sources are active production paths, duplicate implementations, data-only modules, or safe-to-retire legacy paths. A path-by-path call-graph and consumer audit is required before prioritizing migration.
+
+### 2. Engineering knowledge and domain ownership
+
+`src/core/engineering_theory.ts` defines a typed knowledge model with quantity occurrences, unit semantics, relations, assumptions, constraints, and provenance. Its documentation explicitly says similar quantities are not silently merged and that discovery emits evidence-bearing candidates. `src/core/knowledge_graph.ts` builds evidence-preserving graph projections from that model; candidate correspondences remain separate from asserted derivation edges.
+
+`src/core/equation.ts` owns canonical equation entities and solver-capable relation projections. It keeps the distinction between an equation existing in the knowledge taxonomy and being admitted to the numerical solver. This is an important domain boundary: taxonomy presence must not imply solver capability.
+
+`src/core/assessment_engine.ts` consumes typed engineering knowledge and shared question contracts. The engine delegates generation adapters to `assessment_generation.ts` and response evaluation to `assessment_validation.ts`; the latter distinguishes correct, partial, incorrect, unsupported, and invalid responses. This is a meaningful separation of generation from response evaluation.
+
+**Strength:** a shared, typed knowledge-to-assessment direction exists and is documented. **Unresolved:** the complete production call graph from every topic module through ingestion/discovery, equation admission, problem generation, question generation, and UI is not yet established. In particular, the remaining unpaired JavaScript topic modules may still carry authoritative content or logic outside the newer typed model.
+
+### 3. Physical quantities, units, and validation
+
+`src/core/physical-domain.ts` provides a canonical physical-domain evaluator. `src/core/physical_constraints.ts` imports that evaluator and `src/cas/units/definitions.ts`, performs unit conversion before domain/constraint comparisons, and models variable-domain, linear, and relational constraints. `src/cas/units/definitions.ts` imports the shared dimensional definitions from `src/core/dimensions.ts` and contains semantic unit definitions, prefixes, and aliases.
+
+This is evidence of a deliberate layered design rather than proof of a single fully unified physical-truth path. `src/core/problem_gen.ts` still imports several compatibility surfaces, including `physical_constraints.ts`, equation relations, unit definitions, algebra/AST code, and constants. The problem generator is a large legacy-shaped module with a TypeScript implementation, and its end-to-end admission and oracle path needs a dedicated trace.
+
+**Strength:** dimension and physical-domain validation have explicit typed contracts and unit conversion is not silently mixed into the canonical evaluator. **Unresolved:** a repository-wide audit of quantity-kind compatibility, affine temperatures versus intervals, compound-unit semantics, aliases, conversion boundaries, and independent numerical oracles across all production generators and assessment adapters.
+
+### 4. Curriculum and licensure coverage
+
+`src/curriculum/catalog.json` is a large provenance-bearing catalog with explicit non-claims. `docs/curriculum-coverage.md` records the authoritative PRC MELE Tables of Specifications and CHED CMO No. 97, s. 2017. It distinguishes the three MELE examination subjects from CHED program outcomes and curriculum course groups.
+
+The documented crosswalk contains 65 Annex II source rows covering 67 sample-course IDs and all 12 CHED BSME program outcomes. Course mapping status is deliberately separate from end-to-end coverage status. The catalog preserves source discrepancies, grouped course rows, split components, and the ambiguous Annex II `L` mark rather than silently normalizing them.
+
+The coverage document explicitly states that no overall MELE, MESL, or BSME Integrative coverage percentage is claimed. It defines separate unmapped, candidate, knowledge-backed, assessment-backed, and validated states. This is the correct evidence discipline.
+
+**Confirmed gap:** a curriculum crosswalk is not yet a complete competency-to-canonical-knowledge-to-valid-assessment-to-learner-evidence trace. The catalog's 65 course-mapping rows and 12 program outcomes do not establish that every PRC TOS competency is represented, independently assessed, or validated in learner journeys. A full MELE topic-by-topic audit remains required; do not substitute course titles, topic counts, or bank counts for it.
+
+### 5. Assessment and learner evidence
+
+The typed assessment contracts support conceptual, scenario, numerical, proportionality, word-problem, and structured/multi-step response forms. Response evaluation is explicit and objective; unsupported symbolic equivalence is not silently accepted. The architecture documents that generated problems and MCQ Review are assessment modes over shared knowledge and generation infrastructure, not independent content engines.
+
+The mastery and adaptive-learning contracts distinguish exposure, attempt, correctness, independent performance, retention, and transfer. The curriculum coverage document also prohibits upgrading coverage status merely because a course map or assessment exists.
+
+**Confirmed product risk:** these distinctions must survive every UI projection. The active learner-journey work (#946/#947) has already exposed places where MCQ presentation counts could be mistaken for mastery percentages, and where early session termination could be described as completion. PR #947 is actively correcting these semantics and the learner-facing Study journey; it is not yet merged at the audited point. This assessment therefore treats those corrections as pending exact-head acceptance, not as shipped main behavior.
+
+### 6. UI and learner journey
+
+The current UI has a Study activity coordinator, separate activity renderers, a topic/mastery tree, a session launcher, and MCQ setup/review surfaces. The UI is not simply one page; it coordinates curriculum scope, question banks, problem-solving, equation identification, unit conversion, session lifecycle, and learner evidence.
+
+The active PR #947 is improving the learner-facing contract: shared activity definitions, descriptions for each activity, explicit Study/Test eligibility and timing, a dynamic scope explanation mapping selected activities to curriculum topics, question banks, or the unit catalog, and reason-specific session-summary next steps. It also corrects the MCQ exposure-only presentation contract. These are coherent improvements because the presentation now explains the domain relationships rather than exposing terse internal activity labels.
+
+**Unresolved:** the complete learner journey still needs a final exact-head audit of curriculum discovery, progressive disclosure, topic/bank scope, all activity modes, loading/error/recovery states, review/summary usefulness, narrow viewport behavior, keyboard/screen-reader interaction, and consistency across navigation. Do not infer overall UX completion from isolated UI Quality or browser journey checks.
+
+### 7. Repository layout and CI/CD
+
+The current repository contains 19 GitHub Actions workflow files and eight registered agent-workspace task profiles. The workflows include core regression, a 16-shard derivation matrix, UI Quality, Browser Performance, Spatial Visual Verification, statement-corpus review, deployment, issue/PR bijection, workspace execution, generated-output synchronization, and agent/branch governance workflows.
+
+`scripts/ci_verification_plan.mjs` is a central changed-path validation planner. It selects targeted tests and derives specialized workflow requirements from changed paths. This is a meaningful foundation for adaptive validation. The specialized checks still provide independent verification and must not be removed merely because an agent can choose what to run.
+
+The agent-workspace issue-body transport is now repaired on main. The bounded executor checks exact source SHAs, registered task profiles, output/write allowlists, execution budgets, and artifact manifests; it has no repository write token or deployment authority. Successful verification-only and write-bearing runs have demonstrated artifact correlation and independently verified generated patches. The reasoning agent remains the coordinator and patch applier.
+
+**Unresolved:** no measured baseline yet proves which of the 19 workflows duplicate the same work, how much runner time is repeated, or which wrapper workflows can be safely consolidated. The correct next step is to measure queue time, setup time, command duration, duplicate runner-seconds, reruns, and failure-diagnosis cost by workflow and changed-path class. Preserve the derivation matrix and specialized independent oracles unless an equivalent replacement is demonstrated.
+
+## Root-cause hypotheses to test next
+
+| Hypothesis | Evidence so far | What remains to prove |
+|---|---|---|
+| The main source-language problem is transitional dual ownership, not the raw JS percentage. | 157 legacy unpaired JS sources remain; 301 TS runtime implementations are paired. | Trace each unpaired file to active consumers, data ownership, and retirement/migration cost. |
+| The typed engineering model is a real emerging source of truth but does not yet own every legacy topic path. | Typed theory, equation, physical-domain, and assessment modules exist alongside many unpaired topic modules. | Trace ingestion and runtime generation across representative topics and subjects. |
+| Curriculum source coverage is more complete than assessment/evidence coverage. | CHED/PRC crosswalk is explicit; end-to-end coverage states remain unmapped where evidence is absent. | Complete a TOS competency-by-competency semantic mapping and independent assessment-oracle audit. |
+| UI gaps arise partly from domain relationships being hidden at presentation boundaries. | PR #947 adds shared activity descriptions, scope explanations, and reason-specific summary guidance. | Complete end-to-end usability and recovery audit after PR acceptance. |
+| CI/CD complexity is partly orchestration duplication, but some workflows are genuinely independent acceptance layers. | 19 workflows, eight workspace profiles, central changed-path planner, and specialized acceptance. | Collect runtime/fan-out evidence before any workflow retirement. |
+
+## Alternatives and trade-offs
+
+1. **Incremental modular-monolith evolution (current leading candidate, not final approval).** Preserve native ES modules and static delivery; migrate active first-party runtime slices to strict TypeScript; establish domain-owned contracts and explicit adapters; keep independent engineering oracles and evidence semantics. This has the lowest migration and deployment risk and can be verified in vertical slices.
+2. **Broad rewrite or framework migration.** Could create a cleaner target structure, but would introduce large behavior, persistence, and content migration risk before the current domain boundaries and consumer graph are fully known. No evidence currently justifies it.
+3. **Directory-first reorganization.** May make the tree look cleaner while preserving duplicated sources of truth and cross-layer dependencies. Should follow ownership and dependency findings, not precede them.
+4. **Agent-only CI with deterministic CI removed.** Rejected as a trust model. The agent can adaptively coordinate and execute bounded work, but it is not an independent oracle. Deterministic type checks, domain tests, artifact integrity, browser journeys, and release gates remain necessary.
+
+## Recommended investigation sequence
+
+1. Finish the current learner-journey increment (#946/#947) and preserve honest exposure/attempt/mastery semantics.
+2. Produce a TOS topic-level matrix linking each PRC competency to canonical knowledge, valid assessment/oracle, and learner-evidence state; expose gaps without fabricating content.
+3. Classify all 157 legacy unpaired JavaScript sources by active call path, ownership, duplication, generated/data status, and migration/retirement option.
+4. Trace representative engineering domains end to end: source topic → canonical quantities/relations → equation admission → generated problem/question → independent oracle → response evaluation → evidence persistence → UI.
+5. Audit physical quantity and unit semantics across boundary cases, including quantity-kind compatibility and temperature point/interval behavior.
+6. Measure CI workflow fan-out and duplication, then consolidate only proven duplicate orchestration while preserving specialized acceptance.
+7. Revisit directory/module layout only after the ownership and dependency graph is evidenced.
+
+## Open questions
+
+- Which of the 157 unpaired JavaScript files are still production-authoritative, and which are safe to retire?
+- Does every active topic enter the typed engineering-theory model, or do parallel topic-specific generation paths remain?
+- Are independent numerical oracles complete across all problem/assessment types, or concentrated in selected domains?
+- Which PRC TOS competencies lack canonical knowledge, valid assessment, or learner evidence?
+- Are the CHED program-outcome mappings traceable to course learning outcomes and assessment evidence beyond the currently documented Statics slice?
+- Which UI states remain confusing after the current learner-journey PR is accepted?
+- Which CI workflows duplicate commands, and what is the measured cost of that duplication?
+
+## Completion boundary
+
+This report is intentionally preliminary. It does not satisfy the issue's exit criteria and must not be presented as a completed repository audit. Continue the investigation, add file-level evidence and representative call-graph traces, validate each material finding, and revise recommendations when new evidence contradicts the hypotheses above. Do not start a broad rewrite, framework migration, or directory move based on this draft.
