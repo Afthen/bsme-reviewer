@@ -296,7 +296,6 @@ export function renderStructuredAssessmentView(
   const restoredSubmission = useDraft ? draft?.submission ?? null : previous?.submission ?? null;
   const title = view.querySelector<HTMLElement>("#p-title");
   const statement = view.querySelector<HTMLElement>("#p-statement");
-  const diagram = view.querySelector<HTMLElement>("#p-spatial-diagram");
   const section = view.querySelector<HTMLElement>(".solution-section");
   const banner = view.querySelector<HTMLElement>("#distractor-banner");
   if (!section || !statement) throw new Error("The problem view is missing its assessment mount points.");
@@ -321,7 +320,8 @@ export function renderStructuredAssessmentView(
   } else {
     referenceSlot?.replaceChildren();
   }
-  if (diagram) diagram.replaceChildren();
+  // Preserve the spatial diagram mounted by the canonical problem renderer.
+  // This view replaces the statement and response flow, not the problem geometry.
 
   const solutionTitle = section.querySelector<HTMLElement>(".solution-title");
   const toggle = section.querySelector<HTMLButtonElement>("#btn-toggle-all");

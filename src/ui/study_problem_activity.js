@@ -111,13 +111,17 @@ export function renderCurrentProblemView(services) {
     }
     const question = problem.assessmentQuestion;
     const problemRoot = services.getProblemRoot();
+    const renderProblem = () => services.renderProblem(problem, problem.solverRelations || topic.solverRelations || [], topic.id, problem.equations || topic.equations || [], topic.applicationReference ?? null);
     if (problemRoot &&
         isRecord(question) &&
         question.kind === "structured-multi-step") {
+        // Mount canonical problem context (including its spatial view) before the
+        // structured assessment replaces the statement and response flow.
+        renderProblem();
         services.renderStructuredAssessment(problemRoot, question);
     }
     else {
-        services.renderProblem(problem, problem.solverRelations || topic.solverRelations || [], topic.id, problem.equations || topic.equations || [], topic.applicationReference ?? null);
+        renderProblem();
     }
     services.renderTopicBadge(topic);
 }

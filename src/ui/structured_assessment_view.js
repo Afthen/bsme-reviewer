@@ -225,7 +225,6 @@ export function renderStructuredAssessmentView(view, question, topicReference = 
     const restoredSubmission = useDraft ? draft?.submission ?? null : previous?.submission ?? null;
     const title = view.querySelector("#p-title");
     const statement = view.querySelector("#p-statement");
-    const diagram = view.querySelector("#p-spatial-diagram");
     const section = view.querySelector(".solution-section");
     const banner = view.querySelector("#distractor-banner");
     if (!section || !statement)
@@ -252,8 +251,8 @@ export function renderStructuredAssessmentView(view, question, topicReference = 
     else {
         referenceSlot?.replaceChildren();
     }
-    if (diagram)
-        diagram.replaceChildren();
+    // Preserve the spatial diagram mounted by the canonical problem renderer.
+    // This view replaces the statement and response flow, not the problem geometry.
     const solutionTitle = section.querySelector(".solution-title");
     const toggle = section.querySelector("#btn-toggle-all");
     if (solutionTitle)

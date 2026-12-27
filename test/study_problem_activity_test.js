@@ -157,7 +157,12 @@ test("problem continuation does not mutate controls outside an active Study prob
 test("current problem view preserves queue identity and renders structured assessments", async () => {
   const { renderCurrentProblemView } = await import("../src/ui/study_problem_activity.js");
   const topic = { id: "topic-a", solverRelations: ["topic-relation"], equations: ["topic-equation"], applicationReference: { id: "ref-a" } };
-  const problem = { assessmentQuestion: { kind: "structured-multi-step", steps: [] } };
+  const problem = {
+    assessmentQuestion: { kind: "structured-multi-step", steps: [] },
+    solverRelations: null,
+    equations: null
+  };
+  const problemRoot = { id: "problem-root" };
   const button = { dataset: {} };
   const calls = [];
   renderCurrentProblemView({
@@ -165,13 +170,19 @@ test("current problem view preserves queue identity and renders structured asses
     getProblem: () => problem,
     getActivity: () => ({ activityId: "activity-a", type: "problem" }),
     getNextButton: () => button,
-    getProblemRoot: () => ({ id: "problem-root" }),
+    getProblemRoot: () => problemRoot,
     renderStructuredAssessment: (...args) => calls.push(["structured", ...args]),
     renderProblem: (...args) => calls.push(["problem", ...args]),
     renderTopicBadge: value => calls.push(["badge", value])
   });
   assert.equal(button.dataset.studyActivityId, "activity-a");
-  assert.deepEqual(calls.map(call => call[0]), ["structured", "badge"]);
+  assert.deepEqual(calls.map(call => call[0]), ["problem", "structured", "badge"]);
+  assert.deepEqual(calls[0], [
+    "problem", problem, ["topic-relation"], "topic-a", ["topic-equation"], { id: "ref-a" }
+  ]);
+  assert.deepEqual(calls[1], [
+    "structured", problemRoot, problem.assessmentQuestion
+  ]);
 });
 
 test("current problem view falls back to the canonical problem renderer and topic metadata", async () => {
