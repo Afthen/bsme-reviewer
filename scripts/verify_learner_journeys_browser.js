@@ -1554,23 +1554,9 @@ async function runPartialProblemGradingJourney() {
     storageSeed,
     seed: 32019
   }, async ({ page }) => {
-    const assertNoHorizontalOverflow = async stage => {
-      const dimensions = await page.evaluate(() => ({
-        viewport: window.innerWidth,
-        document: document.documentElement.scrollWidth,
-        body: document.body.scrollWidth,
-        main: document.querySelector("main")?.scrollWidth ?? 0
-      }));
-      assert.ok(dimensions.document <= dimensions.viewport, stage + ": document must not overflow horizontally: " + JSON.stringify(dimensions));
-      assert.ok(dimensions.body <= dimensions.viewport, stage + ": body must not overflow horizontally: " + JSON.stringify(dimensions));
-      assert.ok(dimensions.main <= dimensions.viewport, stage + ": main workspace must not overflow horizontally: " + JSON.stringify(dimensions));
-      return dimensions;
-    };
     await chooseActivity(page, "problem");
     await page.locator("#view-problem #p-title").waitFor({ state: "visible", timeout: 60000 });
     await page.locator("#p-solution-flow .structured-assessment-form").waitFor({ state: "visible", timeout: 30000 });
-    const activeViewport = await assertNoHorizontalOverflow("320px active problem");
-
     const setup = await fillStructuredShaftResponse(page, 0);
     await page.locator("#p-solution-flow .structured-assessment-submit").click();
     await page.locator("#p-solution-flow .structured-assessment-summary").waitFor({ state: "visible", timeout: 30000 });
@@ -1604,6 +1590,18 @@ async function runUntouchedSkipJourney() {
     storageSeed,
     seed: 32021
   }, async ({ page }) => {
+    const assertNoHorizontalOverflow = async stage => {
+      const dimensions = await page.evaluate(() => ({
+        viewport: window.innerWidth,
+        document: document.documentElement.scrollWidth,
+        body: document.body.scrollWidth,
+        main: document.querySelector("main")?.scrollWidth ?? 0
+      }));
+      assert.ok(dimensions.document <= dimensions.viewport, stage + ": document must not overflow horizontally: " + JSON.stringify(dimensions));
+      assert.ok(dimensions.body <= dimensions.viewport, stage + ": body must not overflow horizontally: " + JSON.stringify(dimensions));
+      assert.ok(dimensions.main <= dimensions.viewport, stage + ": main workspace must not overflow horizontally: " + JSON.stringify(dimensions));
+      return dimensions;
+    };
     await chooseActivity(page, "problem");
     await page.locator("#view-problem #p-title").waitFor({ state: "visible", timeout: 60000 });
     await page.locator("#p-solution-flow .structured-assessment-form").waitFor({ state: "visible", timeout: 30000 });
