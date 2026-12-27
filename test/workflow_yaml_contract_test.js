@@ -243,6 +243,20 @@ test("draft CI remains targeted while strict TypeScript stays in the full verifi
   ));
 });
 
+test("Pages deployment policy changes trigger every specialized release validator", () => {
+  for (const filename of [
+    "browser-performance.yml",
+    "spatial-visual.yml",
+    "statement-review-corpus.yml"
+  ]) {
+    const document = workflow(filename);
+    assert.ok(document.on.push.paths.includes(".github/workflows/deploy.yml"),
+      filename + " must rerun on main when Pages release policy changes");
+    assert.ok(document.on.pull_request.paths.includes(".github/workflows/deploy.yml"),
+      filename + " must rerun on PRs when Pages release policy changes");
+  }
+});
+
 test("UI, browser, spatial, and statement workflows use exact-head path-scoped PR triggers", () => {
   const cases = [
     ["ui-quality.yml", ["app.js", "src/**", "styles/**", "tsconfig*.json"]],
