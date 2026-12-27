@@ -653,7 +653,6 @@ const studySessionLauncherServices = {
   startTimer: startStudySessionTimer,
   renderCurrentActivity: renderCurrentStudyActivity,
   renderActivityError: (error, retry) => renderStudyActivityError(error, retry),
-  renderStudyHome,
   now: () => Date.now(),
   random: () => Math.random()
 } satisfies StudySessionLauncherServices;

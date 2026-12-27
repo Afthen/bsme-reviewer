@@ -16,7 +16,7 @@ The application is a learning environment, not an administration console. Curric
 | Scope | Choose relevant engineering knowledge | Curriculum tree with progressive subject/category disclosure and evidence-help disclosure | Keep the initial scope view compact; expand only the hierarchy the learner chooses; explain mastery estimates, MCQ presentation-only counts, and unassessed states | **Improved in PR #947:** removed hard-coded default expansion of Machine Design and PIPE-CNS; keyboard expand/collapse and evidence explanation are covered. Real learner discoverability remains unvalidated |
 | Choose activity | Understand what each activity asks them to do | Shared `study_activity_definitions.ts`, activities selector, Study/Test session-mode control | Explain learning task, response mode, scope, and meaningful difference between Study and Test | **Implemented in PR #947:** shared activity definitions, learner-facing descriptions, accessible detail links, and explicit Study/Test mode rules |
 | Prepare | Understand planned workload | Session quota and optional test timer | State question count, selected activity types, scope, and test-only time constraint before launch | **Implemented in PR #947:** one shared question count, selected activities/scope, and optional Test-only timer are explained before launch |
-| Participate | Focus on the current engineering task | Activity workspace and session bar | Keep the task primary; expose progress, skip/end controls, and feedback at the moment they are relevant | Browser journeys cover all four activities, refresh persistence, and mobile/desktop task interactions; continue auditing error recovery |
+| Participate | Focus on the current engineering task | Activity workspace and session bar | Keep the task primary; expose progress, skip/end controls, and feedback at the moment they are relevant | **Covered in PR #947:** browser journeys exercise all four activities, desktop/mobile interactions, automatic interruption restore, and a forced preparation failure followed by successful retry without consuming the question slot |
 | End / timeout | Understand why work stopped | Canonical StudySession endReason | Distinguish completed, ended early, and timed out without grading unanswered work as incorrect | **Corrected in PR #947:** summary now distinguishes early end, timeout, and planned completion; broader journey audit remains open |
 | Review | Understand what happened | Study summary and MCQ summary | Separate presented, attempted, completed, skipped, abandoned, and scored evidence; show only supported metrics | Audit summary projections and labels |
 | Continue | Know a useful next step | Study session summary and return navigation | Offer a contextually justified next action while preserving learner agency | **Implemented in PR #947:** completion, early end, and timeout each receive process-based next-step guidance; no unsupported mastery recommendations |
@@ -46,6 +46,18 @@ Study mode supports all selected activities for practice, with one shared questi
 
 Each activity choice is a full-width, wrapping checkbox row. Its explanatory text is associated with the control using `aria-describedby`. The Study/Test mode group is similarly associated with its mode explanation. The layout must remain readable at narrow viewports without horizontal overflow or clipped detail text. The selector also updates a polite live scope note as choices change: topic-based activities map to selected curriculum topics, MCQ Review maps to selected question banks, and Unit Conversion maps to the registered engineering unit catalogue.
 
+
+## Interruption, pause, and resume semantics
+
+The product's pause/resume contract is interruption restoration, not a separate manual pause button. `restoreStudySession(...)` normalizes a persisted non-ended session to `paused`; when Study is entered, `resumeStudySessionFromStorage()` resumes the same immutable plan and current activity automatically. There is no resume-confirmation interstitial or `.study-resume-button`. For Test, the absolute deadline is checked before resume; if it elapsed while the learner was away, the session expires instead of gaining extra time.
+
+`scripts/verify_study_persistence_browser.js` exercises reload restoration and asserts the session returns to `active`, the session bar is visible, and no resume button appears. The real-browser journey suite covers problem, MCQ, equation identification, and unit conversion restoration. Core session tests separately cover the pause/resume transitions. A manual pause control is intentionally not part of the current contract; adding one would require a deliberate Test-timer policy.
+
+## Activity preparation failure and recovery
+
+Preparation failure must not consume a queue slot, mark the activity as presented, or silently grade it. The learner sees a specific recoverable error and can retry the same current activity; failures are bounded, and after the retry limit the UI removes Retry while preserving the remaining queue and offering the existing session-end path.
+
+**Covered in PR #947:** the new browser journey aborts the selected topic module's first load, verifies the error state and unchanged cursor/presentation state, removes the fault, retries, and confirms the same question slot loads successfully. Unit tests cover the retry limit and error-view behavior. The launcher-level unexpected-error path now routes its `Retry activity` action back to the current activity rather than the launcher.
 
 ## Curriculum tree progressive disclosure
 

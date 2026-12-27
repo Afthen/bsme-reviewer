@@ -1032,6 +1032,38 @@ async function runStructuredDecisionSubmissionJourney() {
   });
 }
 
+async function runProblemPreparationRecoveryJourney() {
+  return withBrowserCase({
+    name: "journey-study-problem-preparation-error-recovery",
+    viewport: { width: 1365, height: 900 },
+    storageSeed: {
+      ...storageSeed,
+      "bsme.selectedTopicIds": JSON.stringify(["powerplant_design_open_feedwater_heater"]),
+      "bsme.selectedMcqIds": "[]"
+    },
+    seed: 32041
+  }, async ({ page }) => {
+    await waitForApp(page);
+    await page.route("**/open_feedwater_heater/index.js", route => route.abort());
+    await chooseActivity(page, "problem");
+    const errorView = page.locator("#view-study.study-activity-error");
+    await errorView.waitFor({ state: "visible", timeout: 60000 });
+    assert.match(await errorView.innerText(), /This activity could not be prepared/i);
+    const failed = await page.evaluate(() => JSON.parse(localStorage.getItem("bsme.studySession.v1") || "null"));
+    assert.equal(failed?.status, "active");
+    assert.equal(failed?.cursor, 0, "failed preparation must not consume a question slot");
+    assert.equal(failed?.presentedActivityId, null, "failed preparation must not mark the activity presented");
+    assert.equal(failed?.preparationFailures?.[failed?.queue?.[0]?.activityId], 1,
+      "the failed preparation must be recorded against the current activity");
+    await page.unroute("**/open_feedwater_heater/index.js");
+    await errorView.locator(".study-activity-error-actions button").click();
+    await page.locator("#p-title").waitFor({ state: "visible", timeout: 60000 });
+    const recovered = await page.evaluate(() => JSON.parse(localStorage.getItem("bsme.studySession.v1") || "null"));
+    assert.equal(recovered?.status, "active");
+    assert.equal(recovered?.cursor, 0, "successful retry must continue the same question slot");
+    return { errorShown: true, retryRecovered: true, cursor: recovered.cursor };
+  });
+}
 async function runProblemJourney() {
   return withBrowserCase({
     name: "journey-structured-multi-step-problem-desktop",
@@ -2186,6 +2218,7 @@ results.push(await runEmptyStudyLauncherActivitySelectionJourney());
 results.push(await runTestModeEligibilityJourney());
 results.push(await runUntouchedSkipJourney());
 results.push(await runEarlyEndJourney());
+results.push(await runProblemPreparationRecoveryJourney());
 results.push(await runProblemJourney());
 results.push(await runStructuredDecisionSubmissionJourney());
 results.push(await runEquationJourney({
