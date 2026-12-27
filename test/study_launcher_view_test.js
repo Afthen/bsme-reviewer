@@ -71,6 +71,9 @@ test("one session-level question quota controls all selected activities", t => {
   count.change();
   assert.deepEqual(settingsPatch, { questionCount: 22 });
   assert.equal(find(root, "study-launcher-timer-setting"), null);
+  const modeDescription = find(root, "study-launcher-mode-description");
+  assert.match(modeDescription.textContent, /Study mode supports all selected activities/);
+  assert.equal(find(root, "study-launcher-mode-switch").getAttribute("aria-describedby"), modeDescription.id);
   const list = find(root, "study-launcher-list");
   const controls = find(root, "study-launcher-session-controls");
   assert.ok(root.children.indexOf(controls) > root.children.indexOf(list));
@@ -139,15 +142,15 @@ test("launcher omits unavailable lanes and redistributes mixed quota across elig
   assert.equal(find(noEligibleScope, "study-launcher-start").disabled, true);
 });
 
-test("empty selection keeps one disabled launch action and offers navigation to Study Modes", t => {
+test("empty selection keeps one disabled launch action and offers navigation to activity selection", t => {
   installDom(t);
   const root = new FakeElement();
   let opened = false;
   renderStudyLauncherView(root, {
     selectedActivityTypes: [],
-    onOpenCurriculum: () => { opened = true; }
+    onOpenActivities: () => { opened = true; }
   });
-  assert.match(find(root, "study-launcher-empty").children.find(child => child.textContent.includes("Choose a study mode")).textContent, /Choose a study mode/);
+  assert.match(find(root, "study-launcher-empty").children.find(child => child.textContent.includes("Choose activities")).textContent, /Choose activities/);
   find(root, "study-launcher-empty-action").click();
   assert.equal(opened, true);
   assert.equal(all(root, "study-launcher-start").length, 1);
@@ -176,6 +179,7 @@ test("Test mode preserves hidden Study-only selections and exposes one whole-ses
   assert.deepEqual(view.selectedActivityTypes, selected);
   const modeChoices = find(root, "study-launcher-mode-switch").children;
   assert.deepEqual(modeChoices.map(button => button.attributes["aria-pressed"]), ["false", "true"]);
+  assert.match(find(root, "study-launcher-mode-description").textContent, /Test mode includes Problem solving and MCQ Review only/);
   modeChoices[0].click();
   assert.equal(nextMode, "study");
   const count = find(root, "study-launcher-question-setting").children[1];
@@ -247,6 +251,9 @@ test("launcher preserves selected activity order in Study and filtered Test queu
   });
   assert.deepEqual(study.availableActivityTypes, selected);
   assert.deepEqual(all(studyRoot, "study-launcher-item").map(item => item.dataset.activityType), selected);
+  assert.deepEqual(all(studyRoot, "study-launcher-item").map(item => item.children[0].children[0].textContent), [
+    "Equation Identification", "Problem solving", "MCQ Review", "Unit Conversion"
+  ]);
 
   const testRoot = new FakeElement();
   const test = renderStudyLauncherView(testRoot, {
@@ -417,9 +424,11 @@ test("session summary reports timeout, completed work, skipped work, and determi
   const originalState = structuredClone(state);
   renderStudySummaryView(root, state, { onBackToActivities: () => { returned = true; } });
   assert.deepEqual(state, originalState, "rendering the summary must not mutate persisted session evidence");
-  assert.equal(root.children[0].textContent, "Test session complete");
-  assert.match(root.children[1].textContent, /Time expired · 3 completed · 1 skipped · 1 abandoned · 5 of 5 questions presented/);
-  assert.match(root.children[1].textContent, /Unanswered work was not graded as incorrect/);
+  assert.equal(root.children[0].textContent, "Test session ended — time expired");
+  assert.equal(root.children[1].textContent, "Planned activities: Problem solving, Unit conversion, MCQ review · 5 questions.");
+  assert.equal(root.children[2].textContent, "The Test time limit expired. Unanswered work was not graded as incorrect.");
+  assert.equal(root.children[3].textContent, "3 completed · 1 skipped · 1 abandoned · 5 of 5 presented");
+  assert.equal(root.children.find(child => child.className === "study-summary-next-step").textContent, "The time limit ended this Test. Review completed answers separately from unanswered items before setting up another Test.");
   const breakdown = root.children.find(child => child.className === "study-summary-breakdown");
   const details = breakdown.children.map(child => child.textContent);
   assert.ok(details.includes("Problem solving: 2"));
@@ -452,10 +461,69 @@ test("study summary keeps normal completion language and handles an empty root s
   };
   renderStudySummaryView(root, state, { onBackToActivities: () => {} });
   assert.equal(root.children[0].textContent, "Study session complete");
-  assert.equal(root.children[1].textContent, "1 completed · 0 skipped · 0 abandoned · 1 of 1 presented");
+  assert.equal(root.children[1].textContent, "Planned activities: Equation identification · 1 question.");
+  assert.equal(root.children[2].textContent, "You reached the end of the planned session.");
+  assert.equal(root.children[3].textContent, "1 completed · 0 skipped · 0 abandoned · 1 of 1 presented");
+  assert.equal(root.children.find(child => child.className === "study-summary-next-step").textContent, "You reached the end of the planned session. Review the outcomes above, then choose what to practice next.");
   assert.doesNotThrow(() => renderStudySummaryView(null, state, { onBackToActivities: () => {} }));
 });
 
+
+test("early-ended session is not presented as completed when an unanswered activity was in progress", t => {
+  installDom(t);
+  const root = new FakeElement();
+  const state = {
+    version: 1,
+    plan: { launchMode: "study" },
+    queue: [{ activityId: "activity-1", type: "problem" }, { activityId: "activity-2", type: "problem" }, { activityId: "activity-3", type: "mcq" }],
+    cursor: 0,
+    currentActivityState: null,
+    presentedActivityId: "activity-1",
+    preparationFailures: {},
+    outcomes: [],
+    status: "ended",
+    endReason: "finished-early",
+    testDeadlineAt: null,
+    timedOutActivityId: null,
+    createdAt: 1,
+    updatedAt: 2,
+    pausedAt: null,
+    endedAt: 2
+  };
+  renderStudySummaryView(root, state, { onBackToActivities: () => {} });
+  assert.equal(root.children[0].textContent, "Study session ended early");
+  assert.equal(root.children[1].textContent, "Planned activities: Problem solving, MCQ review · 3 questions.");
+  assert.equal(root.children[2].textContent, "You ended this session before the planned queue was finished.");
+  assert.equal(root.children[3].textContent, "0 completed · 0 skipped · 0 abandoned · 1 of 3 presented");
+  assert.match(root.children.find(child => child.className === "study-summary-next-step").textContent, /2 planned activities not yet presented/);
+  assert.doesNotMatch(root.children[0].textContent, /complete/i);
+});
+
+test("early-ended test session uses distinct non-completion language", t => {
+  installDom(t);
+  const root = new FakeElement();
+  const state = {
+    version: 1,
+    plan: { launchMode: "test" },
+    queue: [{ activityId: "activity-1", type: "problem" }],
+    cursor: 0,
+    currentActivityState: null,
+    presentedActivityId: null,
+    preparationFailures: {},
+    outcomes: [],
+    status: "ended",
+    endReason: "finished-early",
+    testDeadlineAt: null,
+    timedOutActivityId: null,
+    createdAt: 1,
+    updatedAt: 2,
+    pausedAt: null,
+    endedAt: 2
+  };
+  renderStudySummaryView(root, state, { onBackToActivities: () => {} });
+  assert.equal(root.children[0].textContent, "Test session ended early");
+  assert.match(root.children.find(child => child.className === "study-summary-next-step").textContent, /1 planned activity not yet presented/);
+});
 
 test("session summary omits malformed MCQ score evidence rather than coercing it", t => {
   installDom(t);
@@ -487,4 +555,38 @@ test("session summary omits malformed MCQ score evidence rather than coercing it
   renderStudySummaryView(root, state, { onBackToActivities: () => {} });
   const breakdown = root.children.find(child => child.className === "study-summary-breakdown");
   assert.equal(breakdown.children.some(child => child.textContent.startsWith("MCQ answers correct:")), false);
+});
+
+test("Test explains excluded Study-only activities and preserves their selections", t => {
+  installDom(t);
+  const root = new FakeElement();
+  const selected = ["equation-selection", "unit-conversion"];
+  const view = renderStudyLauncherView(root, {
+    selectedActivityTypes: selected,
+    launchMode: "test"
+  });
+  assert.deepEqual(view.selectedActivityTypes, selected);
+  assert.deepEqual(view.availableActivityTypes, []);
+  const emptyCopy = find(root, "study-launcher-empty").children.find(child => child.tagName === "p").textContent;
+  assert.match(emptyCopy, /Test supports Problem solving and MCQ Review only/);
+  assert.match(emptyCopy, /remain selected for your next Study session/);
+});
+
+test("mixed Test selections disclose excluded Study-only activities without changing preferences", t => {
+  installDom(t);
+  const root = new FakeElement();
+  const selected = ["problem", "equation-selection", "mcq", "unit-conversion"];
+  const view = renderStudyLauncherView(root, {
+    topicCount: 1,
+    mcqBankCount: 1,
+    mcqQuestionCountMax: 10,
+    selectedActivityTypes: selected,
+    launchMode: "test"
+  });
+  assert.deepEqual(view.availableActivityTypes, ["problem", "mcq"]);
+  assert.deepEqual(view.selectedActivityTypes, selected);
+  assert.match(find(root, "study-launcher-test-exclusions").textContent,
+    /Equation Identification, Unit Conversion/);
+  assert.match(find(root, "study-launcher-test-exclusions").textContent,
+    /preserved for your next Study session/);
 });

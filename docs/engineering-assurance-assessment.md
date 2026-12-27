@@ -1,6 +1,6 @@
 # Engineering assurance assessment
 
-**Audit snapshot:** `8f41449d176bed73e645508bb43955ada5a07655` on `main` (2026-12-28 UTC).  
+**Audit snapshot:** `38de13ebe2814533424c677534794e31299eaf8f` on `main` (2026-12-28 UTC).  
 **Purpose:** Evidence-backed assessment for issue [#952](https://github.com/Afthen/bsme-reviewer/issues/952).  
 **Decision status:** Investigation only. No new testing framework, runtime telemetry system, formal-methods toolchain, or release gate is approved by this document.
 
@@ -82,7 +82,7 @@ The official Lean learning/documentation site describes Lean as a functional pro
 |---|---|---|---|
 | Physical quantities, units, and equations preserve domain semantics | `docs/units-and-formulas.md`, typed quantity/unit contracts, topic models | Strict type contracts, dimensional/unit tests, topic-specific independent numerical oracles, solver-admission tests | Need a traceable coverage map from each high-risk claim to independent oracle and property tests; no Lean conformance bridge |
 | Generated questions preserve canonical knowledge and assessment semantics | `docs/architecture.md`, assessment contracts and generation modules | Runtime validation, generation tests, provenance and misconception-backed distractor checks | Need broader property coverage across generated combinations and clearer claim-level traceability |
-| Assisted/revealed work is not represented as independent learner evidence | `docs/learning-design.md`, `docs/adaptive-learning-evidence.md`, mastery/evidence contracts | Learner-state and mastery tests; #946/#947 journey work adds exposure-only UI semantics and process-based outcomes | Need exhaustive transition-sequence exploration or a bounded formal model; delayed retention and transfer remain separate empirical outcomes |
+| Assisted/revealed work is not represented as independent learner evidence | `docs/learning-design.md`, `docs/adaptive-learning-evidence.md`, mastery/evidence contracts | Learner-state and mastery tests; PR #947 merged the exposure-only UI semantics, process-based outcomes, interruption restore, and retry-preserves-slot behavior after exact-head browser acceptance | Need exhaustive transition-sequence exploration or a bounded formal model; delayed retention and transfer remain separate empirical outcomes |
 | Refresh/retry/timeout/early end preserve session semantics | Study session and persistence subsystem contracts; learner-journey issue #946 | Dedicated Playwright persistence and learner-journey checks | More generated sequences, crash/recovery combinations, and state-model-to-implementation traceability |
 | User-visible failures are diagnosable without leaking private learner data | `docs/local-data-and-privacy.md`, `docs/browser-testing.md` | Browser error/console/request capture, trace, screenshot, JSON artifacts | No demonstrated privacy-reviewed production diagnostics; redaction and artifact policy should be explicit |
 | Release represents the exact validated source | `AGENTS.md`, `docs/agentic-engineering.md`, deploy workflow | Exact-SHA CI/release gates and artifact/manifest design | Every final main SHA still requires a verified successful deployment and public manifest; CI success is not deployment proof |
@@ -140,11 +140,19 @@ Do not add Lean as a repository-wide requirement. If a concrete mathematical cor
 - **Failure handling:** preserve minimized counterexamples as deterministic regression cases; do not auto-waive a violated product invariant. A waiver must identify the claim, scope, risk, owner, expiry/revalidation condition, and evidence.
 - **Cost control:** measure runner minutes, queue/setup time, flake rate, failure yield, replay success, and diagnosis time. Do not infer that a higher workflow count or formal tool count improves assurance.
 
+
+
+### Current release evidence and authorization boundary
+
+The current default branch is `38de13ebe2814533424c677534794e31299eaf8f`; the last verified Pages release is source SHA `ff32a2fe9d0480da3f5e9d604d44b561fbe8aaa1`, deployed by [run #52187896737](https://github.com/Afthen/bsme-reviewer/actions/runs/52187896737). The public `release.json` was checked by the workflow and matched that exact repository/source identity. Main advanced afterward through a documentation-only merge; the deployed application source remains the verified `ff32a2f` snapshot.
+
+**Authorization gap:** the release was triggered automatically after merge, with no direct owner approval recorded. The workflow YAML has no explicit owner-approval step, and the environment reviewer policy could not be inspected through the available integration. Exact release identity is verified; authorization-policy compliance is not. Do not treat successful deployment as evidence that this approval gap is acceptable.
+
 ## 7. Decisions and open work
 
 | Capability | Decision at this audit | Evidence still required |
 |---|---|---|
-| Playwright | Retain as deterministic browser-journey layer | Final exact-head acceptance for current learner-journey PR; continued gap analysis |
+| Playwright | Retain as deterministic browser-journey layer | Exact-head learner-journey acceptance and merge completed in PR #947; broader generated-sequence and empirical learning-evidence gaps remain |
 | Domain property testing | Prioritize a bounded pilot | Pick one high-value invariant with an independent oracle; measure runtime and counterexample quality |
 | Bombadil | Trial further; do not replace Playwright | Full manual/license review and a real-app CI proof of concept with deterministic replay and minimized failures |
 | Runtime diagnostics | Improve existing harness | Redaction review, stable invariant IDs, and evidence correlation; no production telemetry by default |

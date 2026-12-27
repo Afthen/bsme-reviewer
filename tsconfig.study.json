@@ -56,6 +56,7 @@
     "src/ui/spatial_svg_renderer.ts",
     "src/ui/study_activity_coordinator.ts",
     "src/ui/study_activity_selector.ts",
+    "src/ui/study_activity_definitions.ts",
     "src/ui/study_launcher_view.ts",
     "src/ui/study_mcq_activity.ts",
     "src/ui/study_problem_activity.ts",
