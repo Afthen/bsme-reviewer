@@ -582,7 +582,7 @@ try {
       throw new Error("Problem Test refresh changed the queue, checkpoint, or absolute deadline: " + JSON.stringify({ beforeRefresh, afterRefresh, errors }));
     }
     await page.waitForFunction(
-      () => document.querySelector("#view-study h1")?.textContent === "Test session complete",
+      () => document.querySelector("#view-study h1")?.textContent === "Test session ended — time expired",
       null,
       { timeout: 20000 }
     );
@@ -596,7 +596,7 @@ try {
         timedOut: session?.timedOutActivityId,
         presented: session?.presentedActivityId,
         checkpoint: session?.currentActivityState?.activityId,
-        summary: document.querySelector("#view-study p")?.textContent || ""
+        summary: document.querySelector("#view-study .study-summary-context")?.textContent || ""
       };
     });
     if (expired.status !== "ended" || expired.reason !== "test-timeout" ||
