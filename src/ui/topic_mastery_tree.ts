@@ -169,7 +169,7 @@ export function renderTopicMasteryTree(container: HTMLElement | null, options: T
     percentage.textContent = node.type === "formula"
       ? (hasEvidence ? "Mastery estimate " + Math.round(score * 100) + "%" : attempted > 0 ? "Evidence decayed" : "Not assessed")
       : total > 0
-        ? (isMcqBank ? "Presented: " + presented + "/" + total
+        ? (isMcqBank ? (presented > 0 ? "Presented: " + presented + "/" + total : "Not assessed · Presented: 0/" + total)
           : completeEvidenceCoverage ? "Mastery estimate " + Math.round(score * 100) + "% · " + observed + "/" + total
             : hasEvidence ? "Evidence retained: " + observed + "/" + total + (coverageDetail ? " · " + coverageDetail : "")
             : decayed > 0 ? "Evidence decayed · " + decayed + "/" + total + (unassessed > 0 ? " · " + unassessed + " not assessed" : "")
