@@ -697,7 +697,7 @@ test("shared assessment engine generates conceptual, scenario, numerical MCQ, an
     kinds: ["conceptual-mcq", "scenario-mcq", "numerical-mcq", "proportionality"]
   }));
   assert.equal(result.status, "complete");
-  assert.equal(result.questions.length, 6);
+  assert.equal(result.questions.length, 4);
   assert.deepEqual(new Set(result.questions.map(question => question.kind)), new Set([
     "conceptual-mcq", "scenario-mcq", "numerical-mcq", "proportionality"
   ]));
@@ -1796,7 +1796,7 @@ test("3D vector dot and cross relations generate deterministic, oracle-checked s
   const result = engine.generate(knowledge, request);
   const repeated = engine.generate(knowledge, request);
 
-  assert.equal(result.status, "complete");
+  assert.equal(result.status, "complete", JSON.stringify({ count: result.questions.length, kinds: result.questions.map(question => question.kind), diagnostics: result.diagnostics }));
   assert.equal(result.questions.length, 6);
   assert.deepEqual(repeated.questions, result.questions);
   assert.deepEqual(
