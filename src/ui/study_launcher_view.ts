@@ -4,7 +4,7 @@ import type { StudyActivityType, StudyLaunchMode } from "../core/study_types.js"
 import type { StudyPreferenceResult, StudySessionSettings } from "../core/study_preferences.js";
 import { getCurrentStudyActivity } from "../core/study_session.js";
 import type { StudyActivityOutcome, StudySessionState } from "../core/study_session.js";
-import { formatStudySessionTime } from "../core/study_session_format.js";
+import { formatStudySessionTime, getStudySessionSummaryHeading } from "../core/study_session_format.js";
 
 interface StudyActivityDefinition {
   readonly id: StudyActivityType;
@@ -398,13 +398,7 @@ export function renderStudySummaryView(
   const completed = state.outcomes.filter(outcome => outcome.status === "completed").length;
   const skipped = state.outcomes.filter(outcome => outcome.status === "skipped").length;
   const abandoned = state.outcomes.filter(outcome => outcome.status === "abandoned").length;
-  const sessionLabel = state.plan.launchMode === "test" ? "Test" : "Study";
-  const headingText = state.endReason === "finished-early"
-    ? `${sessionLabel} session ended early`
-    : state.endReason === "test-timeout"
-      ? "Test session ended — time expired"
-      : `${sessionLabel} session complete`;
-  const heading = element("h1", "", headingText);
+  const heading = element("h1", "", getStudySessionSummaryHeading(state.plan.launchMode, state.endReason));
   const presented = state.outcomes.length + (state.presentedActivityId ? 1 : 0);
   const outcomeSummary = `${completed} completed · ${skipped} skipped · ${abandoned} abandoned`;
   const summary = element("p");
