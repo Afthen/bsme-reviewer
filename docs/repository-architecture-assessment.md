@@ -3,7 +3,7 @@
 **Status:** Draft / evidence collection in progress. This is not a final architecture decision, rewrite plan, or claim that the repository audit is complete.
 **Audited default-branch snapshot:** `8f41449d176bed73e645508bb43955ada5a07655` (`main`, refreshed 2026-12-28).
 **Governing assessment issue:** [#950](https://github.com/Afthen/bsme-reviewer/issues/950).
-**Related learner-journey work:** [#946](https://github.com/Afthen/bsme-reviewer/issues/946) / [PR #947](https://github.com/Afthen/bsme-reviewer/pull/947), open at head `97236a8f6bf64d32e34ac043e035ef6b3408e5e0` at this refresh; exact-head checks are being rerun after generated-output parity correction.
+**Related learner-journey work:** [#946](https://github.com/Afthen/bsme-reviewer/issues/946) / [PR #947](https://github.com/Afthen/bsme-reviewer/pull/947), open at head `e690bae0c383b16ef73edca824992cb1bfe5c645` at this refresh. Targeted regression and strict TypeScript pass on that exact head; the registered real-browser `browser-e2e` workspace run is pending. The Study compiler project now explicitly includes the shared activity-definition source.
 
 ## Executive assessment
 
