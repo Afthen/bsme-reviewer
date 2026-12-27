@@ -215,6 +215,22 @@ test("generated-output promotion validates the exact head and limits commits to 
   assert.ok(handoff.run.includes("PROMOTED_HEAD_SHA"));
 });
 
+test("Pages release validation pins every GitHub CLI query to the explicit repository", () => {
+  const document = workflow("deploy.yml");
+  const validate = stepsFor(document, "validation_gate").find(step => step.id === "validate");
+  assert.ok(validate, "release validation step must exist");
+  const runListCalls = validate.run.match(/gh run list[^\\n]*/g) ?? [];
+  const runViewCalls = validate.run.match(/gh run view[^\\n]*/g) ?? [];
+  assert.equal(runListCalls.length, 2, "both previous-deployment and exact-head run queries must be present");
+  assert.equal(runViewCalls.length, 1, "full BSME job inspection must be present");
+  for (const command of [...runListCalls, ...runViewCalls]) {
+    assert.ok(command.includes('--repo "$GITHUB_REPOSITORY"'),
+      "GitHub CLI command must not depend on checkout working-directory discovery: " + command);
+  }
+  assert.equal(validate.env.GH_TOKEN, "${{ github.token }}");
+  assert.equal(document.jobs.validation_gate.permissions.actions, "read");
+});
+
 test("draft CI remains targeted while strict TypeScript stays in the full verification tier", () => {
   const document = workflow("tests.yml");
   assert.ok(document.jobs.targeted.if.includes("github.event_name == 'pull_request'"));
