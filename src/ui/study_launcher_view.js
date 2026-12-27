@@ -1,7 +1,7 @@
 import { createOcticon } from "./octicons.js";
 import { renderMcqLauncherTimerControl } from "./mcq_setup_view.js";
 import { getCurrentStudyActivity } from "../core/study_session.js";
-import { formatStudySessionTime, getStudySessionSummaryHeading } from "../core/study_session_format.js";
+import { formatStudySessionTime, formatStudySessionPlanSummary, getStudySessionActivityLabels, getStudySessionEndExplanation, getStudySessionSummaryHeading } from "../core/study_session_format.js";
 function element(tag, className, text) {
     const node = document.createElement(tag);
     if (className)
@@ -287,13 +287,14 @@ export function renderStudySummaryView(root, state, actions) {
     const skipped = state.outcomes.filter(outcome => outcome.status === "skipped").length;
     const abandoned = state.outcomes.filter(outcome => outcome.status === "abandoned").length;
     const heading = element("h1", "", getStudySessionSummaryHeading(state.plan.launchMode, state.endReason));
+    const plannedTypes = [...new Set(state.queue.map(activity => activity.type))];
+    const plannedLabels = getStudySessionActivityLabels(plannedTypes);
+    const planSummary = element("p", "study-summary-plan", formatStudySessionPlanSummary(plannedLabels, state.queue.length));
+    const endExplanation = element("p", "study-summary-context", getStudySessionEndExplanation(state.endReason, state.plan.launchMode));
     const presented = state.outcomes.length + (state.presentedActivityId ? 1 : 0);
-    const outcomeSummary = `${completed} completed · ${skipped} skipped · ${abandoned} abandoned`;
-    const summary = element("p");
-    summary.textContent = state.endReason === "test-timeout"
-        ? `Time expired · ${outcomeSummary} · ${presented} of ${state.queue.length} questions presented. Unanswered work was not graded as incorrect.`
-        : `${outcomeSummary} · ${presented} of ${state.queue.length} presented`;
-    root.append(heading, summary);
+    const outcomeSummary = completed + " completed · " + skipped + " skipped · " + abandoned + " abandoned";
+    const summary = element("p", "study-summary-outcomes", outcomeSummary + " · " + presented + " of " + state.queue.length + " presented");
+    root.append(heading, planSummary, endExplanation, summary);
     const breakdown = element("ul", "study-summary-breakdown");
     const activityLabels = {
         problem: "Problem solving",
