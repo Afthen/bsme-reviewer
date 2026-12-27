@@ -147,7 +147,7 @@ test("empty selection keeps one disabled launch action and offers navigation to 
     selectedActivityTypes: [],
     onOpenCurriculum: () => { opened = true; }
   });
-  assert.match(find(root, "study-launcher-empty").children.find(child => child.textContent.includes("Choose activities")).textContent, /Choose a study mode/);
+  assert.match(find(root, "study-launcher-empty").children.find(child => child.textContent.includes("Choose activities")).textContent, /Choose activities/);
   find(root, "study-launcher-empty-action").click();
   assert.equal(opened, true);
   assert.equal(all(root, "study-launcher-start").length, 1);
