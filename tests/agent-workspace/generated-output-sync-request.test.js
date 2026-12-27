@@ -460,7 +460,7 @@ test("full acceptance workflows run only on main/performance pushes or ready pul
     assert.ok(workflow.on.pull_request.types.includes("ready_for_review"), item.file + " accepts ready_for_review");
     for (const jobName of item.jobs) {
       const condition = String(workflow.jobs[jobName]?.if || "");
-      assert.match(condition, /!github\\.event\\.pull_request\\.draft/, item.file + " " + jobName);
+      assert.ok(condition.includes("!github.event.pull_request.draft"), item.file + " " + jobName + " draft gate");
     }
   }
 });
