@@ -163,7 +163,8 @@ export function renderTopicMasteryTree(container: HTMLElement | null, options: T
     percentage.className = "topic-mastery-percentage";
     const mastery = masteryPresentationForNode(node, summary, mcqMasteryById);
     const { score, observed, total, hasEvidence, attempted, decayed, unassessed, presented } = mastery;
-    const isMcqPresentation = node.type === "mcq-set" || ((node.topicIds?.length || 0) === 0 && (node.mcqIds?.length || 0) > 0);
+    const isMcqBank = node.type === "mcq-set";
+    const isMcqPresentation = isMcqBank || ((node.topicIds?.length || 0) === 0 && (node.mcqIds?.length || 0) > 0);
     const coverageDetail = [decayed > 0 ? decayed + " decayed" : null, unassessed > 0 ? unassessed + " not assessed" : null].filter(Boolean).join(" · ");
     const completeEvidenceCoverage = total > 0 && observed === total && decayed === 0 && unassessed === 0;
     percentage.textContent = node.type === "formula"
@@ -174,7 +175,7 @@ export function renderTopicMasteryTree(container: HTMLElement | null, options: T
             : hasEvidence ? "Evidence retained: " + observed + "/" + total + (coverageDetail ? " · " + coverageDetail : "")
             : decayed > 0 ? "Evidence decayed · " + decayed + "/" + total + (unassessed > 0 ? " · " + unassessed + " not assessed" : "")
               : "Not assessed · 0/" + total)
-        : (isMcqPresentation ? "No questions" : "—");
+        : (isMcqBank ? "No questions" : "—");
     percentage.title = node.type === "formula"
       ? (hasEvidence ? "Estimated selection mastery from retained assessment evidence; not a validated measure of independent competence, delayed retention, or transfer. Bayesian posterior remains a separate statistic."
         : attempted > 0 ? "Previously assessed, but discounted evidence has decayed below the retention threshold. Reassess to restore selection evidence."
@@ -186,7 +187,7 @@ export function renderTopicMasteryTree(container: HTMLElement | null, options: T
           : observed > 0 || decayed > 0
           ? "Retained evidence exists for " + observed + " of " + total + " items; " + decayed + " previously assessed items have decayed; " + unassessed + " items have never been assessed. No aggregate mastery estimate is shown because missing or decayed evidence is not a measure of poor performance. Assessment evidence does not validate independent competence, delayed retention, or transfer."
           : "Not assessed: 0 of " + total + " items have attempt history.")
-        : (isMcqPresentation ? "This question bank contains no questions" : "No mastery items in this branch yet"));
+        : (isMcqBank ? "This question bank contains no questions" : "No mastery items in this branch yet"));
     percentage.setAttribute("aria-label", percentage.textContent + ". " + percentage.title);
     row.appendChild(percentage);
     wrapper.appendChild(row);
