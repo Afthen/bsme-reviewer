@@ -88,7 +88,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          previous_deploy_sha="$(gh run list --workflow deploy.yml --branch main --status success --limit 1 --json headSha --jq '.[0].headSha // empty')"
+          previous_deploy_sha="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow deploy.yml --branch main --status success --limit 1 --json headSha --jq '.[0].headSha // empty')"
           if [[ "$previous_deploy_sha" == "$CANDIDATE_SHA" ]]; then
             echo "already_deployed=true" >> "$GITHUB_OUTPUT"
             echo "This exact source SHA already has a successful Pages deployment."
@@ -129,7 +129,7 @@ jobs:
 
           all_ready=0
           for attempt in $(seq 1 60); do
-            runs_json="$(gh run list --branch main --commit "$CANDIDATE_SHA" --limit 100 --json databaseId,workflowName,headSha,event,conclusion,createdAt)"
+            runs_json="$(gh run list --repo "$GITHUB_REPOSITORY" --branch main --commit "$CANDIDATE_SHA" --limit 100 --json databaseId,workflowName,headSha,event,conclusion,createdAt)"
             all_ready=1
             while IFS= read -r workflow_name; do
               [[ -z "$workflow_name" ]] && continue
@@ -156,7 +156,7 @@ jobs:
 
               if [[ "$workflow_name" == "BSME Reviewer Tests" ]]; then
                 run_id="$(jq -r '.databaseId' <<< "$run_json")"
-                full_state="$(gh run view "$run_id" --json jobs --jq '.jobs[] | select(.name == "full") | (.conclusion // .status)' | head -n1)"
+                full_state="$(gh run view "$run_id" --repo "$GITHUB_REPOSITORY" --json jobs --jq '.jobs[] | select(.name == "full") | (.conclusion // .status)' | head -n1)"
                 if [[ "$full_state" == "skipped" ]]; then
                   echo "::error::Targeted-only BSME test run cannot satisfy release validation."
                   exit 1
