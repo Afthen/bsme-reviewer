@@ -725,13 +725,13 @@ test("MCQ banks use the same topic mastery presentation and sort by their own ev
     assert.ok(low.classList.contains("topic-mastery-topic"),
       "MCQ bank leaves receive the same topic styling as generated-topic leaves");
     assert.equal(lowPercentage.textContent, "Mastery estimate 20% · 2/10 · 8 not assessed");
-    assert.match(lowPercentage.getAttribute("aria-label"), /not a validated measure of independent competence/);
-    assert.match(lowPercentage.title, /Estimated mastery from retained assessment evidence/);
-    assert.match(lowPercentage.title, /not validated independent competence, delayed retention, or transfer/);
+    assert.match(lowPercentage.getAttribute("aria-label"), /No aggregate mastery estimate is shown/);
+    assert.match(lowPercentage.title, /No aggregate mastery estimate is shown/);
+    assert.match(lowPercentage.title, /does not validate independent competence, delayed retention, or transfer/);
 
     const categoryNode = findNode(host, "category", "Control");
     const categoryPercentage = categoryNode.querySelectorAll(".topic-mastery-percentage")[0];
-    assert.equal(categoryPercentage.textContent, "Mastery estimate 50% · 10/20 · 10 not assessed",
+    assert.equal(categoryPercentage.textContent, "Evidence retained: 10/20 · 10 not assessed",
       "a pure-MCQ category displays its MCQ-only weighted aggregate");
 
     const subjectNode = findNode(host, "subject", "Control Engineering");
