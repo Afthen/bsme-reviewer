@@ -453,7 +453,9 @@ test("study summary keeps normal completion language and handles an empty root s
   renderStudySummaryView(root, state, { onBackToActivities: () => {} });
   assert.equal(root.children[0].textContent, "Study session complete");
   assert.equal(root.children[1].textContent, "1 completed · 0 skipped · 0 abandoned · 1 of 1 presented");
+  assert.doesNotThrow(() => renderStudySummaryView(null, state, { onBackToActivities: () => {} }));
 });
+
 
 test("early-ended session is not presented as completed when an unanswered activity was in progress", t => {
   installDom(t);
@@ -506,11 +508,6 @@ test("early-ended test session uses distinct non-completion language", t => {
   renderStudySummaryView(root, state, { onBackToActivities: () => {} });
   assert.equal(root.children[0].textContent, "Test session ended early");
 });
-
-test("study summary keeps normal completion language and handles an empty root safely", t => {
-  assert.doesNotThrow(() => renderStudySummaryView(null, state, { onBackToActivities: () => {} }));
-});
-
 
 test("session summary omits malformed MCQ score evidence rather than coercing it", t => {
   installDom(t);
