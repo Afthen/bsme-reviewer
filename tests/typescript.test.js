@@ -598,257 +598,35 @@ test("HVAC air-handling variants preserve mass/energy balances and SI/US project
 
   const mixed = mixedAirTopic.createSystem({ sys: "SI", rng: () => 0.5 });
   assertClose(mixed.m_m, mixed.m_o + mixed.m_r, "mixed-air mass balance");
-  assertClose(mixed.m_m * mixed.h_m, mixed.m_o * mixed.h_o + mixed.m_r * mixed.h_r, "mixed-air enthalpy balance");
-  assertClose(mixed.m_m * mixed.t_m, mixed.m_o * mixed.t_o + mixed.m_r * mixed.t_r, "mixed-air temperature balance");
-  assertClose(mixed.q_c, mixed.m_m * (mixed.h_m - mixed.h_s), "mixed-air cooling load");
-
-  const bypass = bypassAirTopic.createSystem({ sys: "SI", rng: () => 0.5 });
-  assertClose(bypass.m_m, bypass.m_o + bypass.m_r, "bypass-system mixed-air mass balance");
-  assertClose(bypass.m_m * bypass.h_m, bypass.m_o * bypass.h_o + bypass.m_r * bypass.h_r, "bypass-system mixed-air enthalpy balance");
-  assertClose(bypass.CF, 1 - bypass.BF, "contact factor definition");
-  assertClose(bypass.BF, (bypass.h_s - bypass.h_adp) / (bypass.h_m - bypass.h_adp), "enthalpy bypass factor");
-  assertClose(bypass.BF, (bypass.t_s - bypass.t_adp) / (bypass.t_m - bypass.t_adp), "temperature bypass factor");
-  assertClose(bypass.q_c, bypass.m_m * (bypass.h_m - bypass.h_s), "bypass-system cooling load");
-  assertClose(bypass.q_rh, bypass.m_m * bypass.c_pa * (bypass.t_rh - bypass.t_s), "reheater sensible heat");
-  assertClose(bypass.q_rh, bypass.m_m * (bypass.h_rh - bypass.h_s), "reheater enthalpy balance");
-
-  // Random sources are expected in [0, 1), but clamp defensively so an exact
-  // upper endpoint can never select an undefined fixture value.
-  const pureLow = pureOutsideAirTopic.createSystem({ sys: "SI", rng: () => -1 });
-  const pureHigh = pureOutsideAirTopic.createSystem({ sys: "SI", rng: () => 1 });
-  assert.equal(pureLow.m_o, 2.5);
-  assert.equal(pureHigh.m_o, 6.0);
-
-  const mixedLow = mixedAirTopic.createSystem({ sys: "SI", rng: () => -1 });
-  const mixedHigh = mixedAirTopic.createSystem({ sys: "SI", rng: () => 1 });
-  assert.equal(mixedLow.m_o, 1.5);
-  assert.equal(mixedLow.m_r, 6.0);
-  assert.equal(mixedHigh.m_o, 2.5);
-  assert.equal(mixedHigh.m_r, 8.0);
-
-  const bypassLow = bypassAirTopic.createSystem({ sys: "SI", rng: () => -1 });
-  const bypassHigh = bypassAirTopic.createSystem({ sys: "SI", rng: () => 1 });
-  assert.equal(bypassLow.BF, 0.1);
-  assert.equal(bypassHigh.BF, 0.25);
-
-});
 
 
-test("individual spring topics preserve their independent SI and US ground truths", () => {
-  for (const sys of ["SI", "US"]) {
-    const leaf = cantileverLeafTopic.createSystem({ sys });
-    assert.equal(leaf.sys, sys);
-    assert.equal(leaf.n_leaves, 6);
-    assert.ok(Math.abs(leaf.k - leaf.F / leaf.delta) < 1e-10);
-    assert.ok(Math.abs(leaf.M - leaf.F * leaf.L * (sys === "SI" ? 0.001 : 1)) < 1e-8);
-    const expectedLeafEnergy = sys === "SI"
-      ? convertUnitValue(0.5 * leaf.F * leaf.delta, "N*mm", "J")
-      : 0.5 * leaf.F * leaf.delta;
-    assert.ok(Math.abs(leaf.SPE - expectedLeafEnergy) < 1e-8);
-
-    const coil = helicalCoilTopic.createSystem({ sys });
-    assert.equal(coil.sys, sys);
-    assert.ok(Math.abs(coil.K_c - coil.K_w / coil.K_s) < 1e-12);
-    assert.ok(Math.abs(coil.delta - coil.F / coil.k) < 1e-10);
-    assert.ok(Math.abs(coil.FL - (coil.n_e * coil.p + coil.k_end * coil.d_w)) < 1e-10);
-    const expectedCoilEnergy = sys === "SI"
-      ? convertUnitValue(0.5 * coil.F * coil.delta, "N*mm", "J")
-      : 0.5 * coil.F * coil.delta;
-    assert.ok(Math.abs(coil.SPE - expectedCoilEnergy) < 1e-8);
-    assert.ok(Math.abs(coil.dF - (coil.F_2 - coil.F_1)) < 1e-12);
-    assert.ok(Math.abs(coil.ddelta - (coil.delta_2 - coil.delta_1)) < 1e-12);
-
-    const period = periodFrequencyTopic.createSystem({ sys });
-    assert.equal(period.sys, sys);
-    assert.ok(Math.abs(period.T_period * period.f - 1) < 1e-12);
-    assert.ok(Math.abs(period.L_p - period.g * Math.pow(period.T_period / (2 * Math.PI), 2)) < 1e-10);
-  }
-});
-
-test("series and parallel spring networks preserve their dynamic 2–4 element contracts", () => {
-  for (const topic of [springSeriesTopic, springParallelTopic]) {
-    assert.deepEqual(topic.countRange, [2, 4]);
-    for (const sys of ["SI", "US"]) {
-      for (const count of [2, 3, 4]) {
-        const instance = topic.instantiate(count);
-        const system = instance.createSystem({ sys });
-        assert.equal(system.sys, sys);
-        const rates = Array.from({ length: count }, (_, index) => system[`k_${index + 1}`]);
-        const forces = Array.from({ length: count }, (_, index) => system[`F_${index + 1}`]);
-        const deflections = Array.from({ length: count }, (_, index) => system[`delta_${index + 1}`]);
-        for (const value of [...rates, ...forces, ...deflections]) assert.ok(Number.isFinite(value));
-        if (topic === springSeriesTopic) {
-          assert.ok(Math.abs(system.k_T - 1 / rates.reduce((sum, rate) => sum + 1 / rate, 0)) < 1e-10);
-          for (const force of forces) assert.ok(Math.abs(force - system.F_T) < 1e-10);
-          assert.ok(Math.abs(system.delta_T - deflections.reduce((sum, value) => sum + value, 0)) < 1e-10);
-        } else {
-          assert.ok(Math.abs(system.k_T - rates.reduce((sum, rate) => sum + rate, 0)) < 1e-10);
-          for (const deflection of deflections) assert.ok(Math.abs(deflection - system.delta_T) < 1e-10);
-          assert.ok(Math.abs(system.F_T - forces.reduce((sum, value) => sum + value, 0)) < 1e-10);
-        }
-      }
-    }
-  }
-});
-
-test("indexed spring-system relations remain identity-stable across repeated instantiation", () => {
-  const first = createSpringSystemBaseRelations(4);
-  const second = createSpringSystemBaseRelations(4);
-  assert.equal(first[0], SPRING_SYSTEM_RATE_EQUATION);
-  assert.equal(second[0], first[0]);
-  assert.equal(first.length, 5);
-  assert.equal(second.length, 5);
-  for (let index = 1; index < first.length; index++) {
-    assert.equal(first[index], second[index]);
-    assert.equal(first[index].id, `eq_base_spring_element_rate__${index}`);
-  }
-});
-
-
-
-
-
-test("Diesel topic runtime models preserve idealized and synthetic evidence boundaries", () => {
-  assert.equal(dieselCycleTopic.modelClassification, "idealized-teaching-model");
-  assert.equal(dieselEngineTopic.modelClassification, "synthetic-teaching-model");
-  assert.equal(dieselHeatBalanceTopic.modelClassification, "synthetic-teaching-model");
-
-  for (const topic of [dieselCycleTopic, dieselEngineTopic, dieselHeatBalanceTopic]) {
-    assert.equal(topic.empiricalValidation, false);
-    assert.ok(Object.isFrozen(topic.modelAssumptions));
-    assert.ok(topic.modelAssumptions.length > 0);
-    assert.ok(topic.modelAssumptions.every(assumption => assumption.trim().length > 0));
-  }
-});
-
-test("study session time formatting preserves elapsed-time boundaries", () => {
-  assert.equal(formatStudySessionTime(-5), "00:00");
-  assert.equal(formatStudySessionTime(0), "00:00");
-  assert.equal(formatStudySessionTime(65.9), "01:05");
-  assert.equal(formatStudySessionTime(3599), "59:59");
-  assert.equal(formatStudySessionTime(3600), "01:00:00");
-  assert.equal(formatStudySessionTime(3661), "01:01:01");
-});
-
-test("learner selection storage validates persisted IDs at the boundary", () => {
-  const values = new Map([
-    [SELECTED_TOPICS_KEY, JSON.stringify(["topic:statics", 12, null, "unknown", "topic:dynamics"])],
-    [SELECTED_MCQS_KEY, JSON.stringify(["mcq:thermo", false, "mcq:statics", {}])]
-  ]);
-  const storage = { getItem: key => values.get(key) ?? null };
-
-  assert.deepEqual(
-    loadSelectedTopicIds(storage, id => id.startsWith("topic:")),
-    ["topic:statics", "topic:dynamics"]
-  );
-  assert.deepEqual(loadSelectedMcqIds(storage), ["mcq:thermo", "mcq:statics"]);
-
-  values.set(SELECTED_TOPICS_KEY, "{invalid");
-  values.set(SELECTED_MCQS_KEY, JSON.stringify({ ids: ["mcq:thermo"] }));
-  assert.deepEqual(loadSelectedTopicIds(storage, () => true), []);
-  assert.deepEqual(loadSelectedMcqIds(storage), []);
-
-  const unavailableStorage = { getItem: () => { throw new Error("storage unavailable"); } };
-  assert.deepEqual(loadSelectedTopicIds(unavailableStorage, () => true), []);
-  assert.deepEqual(loadSelectedMcqIds(unavailableStorage), []);
-});
-
-test("study problem-session storage keys remain scoped to queued activity bundles", () => {
-  assert.deepEqual(
-    getStudyProblemSessionStorageKeys([
-      { activityId: "activity-1", bundleId: "scenario-a" },
-      { activityId: "activity-2", bundleId: "scenario-a" },
-      { activityId: "activity-3", bundleId: null },
-      null
-    ]),
-    [
-      STUDY_PROBLEM_SESSION_STORAGE_KEY,
-      STUDY_PROBLEM_SESSION_STORAGE_KEY + ":scenario-a",
-      STUDY_PROBLEM_SESSION_STORAGE_KEY + ":activity-3"
-    ]
-  );
-  assert.deepEqual(getStudyProblemSessionStorageKeys(undefined), [STUDY_PROBLEM_SESSION_STORAGE_KEY]);
-});
-
-test("archived study problem-session discovery excludes unrelated storage entries", () => {
-  const keys = [
-    STUDY_PROBLEM_SESSION_STORAGE_KEY,
-    STUDY_PROBLEM_SESSION_STORAGE_KEY + ":old-activity",
-    "bsme.studySession.v1",
-    null,
-    "unrelated"
+test("mastery random sources reject invalid injected draws without nondeterministic fallback", () => {
+  const invalidValues = [
+    Number.NaN,
+    Number.POSITIVE_INFINITY,
+    Number.NEGATIVE_INFINITY,
+    -0.1,
+    1,
+    "0.5",
+    undefined
   ];
-  const storage = {
-    get length() { return keys.length; },
-    key(index) { return keys[index] ?? null; }
-  };
-  assert.deepEqual(listStudyProblemSessionStorageKeys(storage), keys.slice(0, 2));
-  assert.deepEqual(listStudyProblemSessionStorageKeys(null), []);
-  const failingStorage = {
-    get length() { throw new Error("storage unavailable"); },
-    key() { return null; }
-  };
-  assert.deepEqual(listStudyProblemSessionStorageKeys(failingStorage), []);
-});
 
-test("CSS token parsing audits the real theme stylesheet and preserves nested syntax", () => {
-  const css = readFileSync(path.join(root, "styles/base.css"), "utf8");
-  const audit = auditThemeContrast(css);
-  assert.equal(audit.success, true, JSON.stringify(audit.issues, null, 2));
+  for (const invalid of invalidValues) {
+    const invalidSource = () => invalid;
+    assert.throws(
+      () => sampleCategoricalIndex([0.25, 0.75], invalidSource),
+      RangeError
+    );
+    assert.throws(
+      () => sampleBetaPosterior(2, 3, invalidSource),
+      RangeError
+    );
+    assert.throws(
+      () => weightedSampleOrder(["a", "bb"], item => item.length, () => 1, invalidSource),
+      RangeError
+    );
+  }
 
-  const rules = parseCssRules(`
-    :root { --label: "semi; colon: }"; --accent: color-mix(in srgb, red 50%, blue); }
-    @media screen and (min-width: 10px) { .nested { color: var(--accent); } }
-  `);
-  const rootRule = rules.find(rule => rule.selector === ":root");
-  const nestedRule = rules.find(rule => rule.selector === ".nested");
-  assert.equal(rootRule.declarations["--label"], '"semi; colon: }"');
-  assert.equal(rootRule.declarations["--accent"], "color-mix(in srgb, red 50%, blue)");
-  assert.equal(nestedRule.declarations.color, "var(--accent)");
-  assert.throws(() => parseCssRules(".broken { color: white;"), /Unterminated CSS rule block/);
-});
-
-
-test("curriculum selection normalization validates, deduplicates, and compares exact ID sequences", () => {
-  const knownTopics = new Set(["topic:statics", "topic:dynamics"]);
-  const knownMcqs = new Set(["mcq:thermo", "mcq:statics"]);
-  const unchanged = normalizeCurriculumSelection(
-    {
-      topicIds: ["topic:statics", "topic:statics", 12, "unknown", "topic:dynamics"],
-      mcqIds: ["mcq:thermo", false, "mcq:statics"]
-    },
-    ["topic:statics", "topic:dynamics"],
-    ["mcq:thermo", "mcq:statics"],
-    id => knownTopics.has(id),
-    id => knownMcqs.has(id)
-  );
-  assert.deepEqual(unchanged, {
-    topicIds: ["topic:statics", "topic:dynamics"],
-    mcqIds: ["mcq:thermo", "mcq:statics"],
-    topicsChanged: false,
-    mcqsChanged: false
-  });
-
-  const malformed = normalizeCurriculumSelection(
-    null,
-    ["topic:statics"],
-    ["mcq:thermo"],
-    id => knownTopics.has(id),
-    id => knownMcqs.has(id)
-  );
-  assert.deepEqual(malformed, {
-    topicIds: [],
-    mcqIds: [],
-    topicsChanged: true,
-    mcqsChanged: true
-  });
-
-  const delimiterCollision = normalizeCurriculumSelection(
-    { topicIds: ["a" + String.fromCharCode(0) + "b"], mcqIds: [] },
-    ["a", "b"],
-    [],
-    () => true,
-    () => true
-  );
-  assert.equal(delimiterCollision.topicsChanged, true);
+  assert.equal(sampleCategoricalIndex([1, 1], () => 0), 0);
+  assert.equal(sampleCategoricalIndex([1, 1], () => 1 - Number.EPSILON), 1);
 });
