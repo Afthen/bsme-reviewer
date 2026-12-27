@@ -22,6 +22,7 @@ on:
       - "scripts/verify_study_persistence_browser.js"
       - "scripts/verify_pressure_unit_browser.js"
       - ".github/workflows/browser-performance.yml"
+      - ".github/workflows/deploy.yml"
   pull_request:
     branches: ["**"]
     types: [opened, synchronize, reopened, ready_for_review]
@@ -42,6 +43,7 @@ on:
       - "scripts/verify_study_persistence_browser.js"
       - "scripts/verify_pressure_unit_browser.js"
       - ".github/workflows/browser-performance.yml"
+      - ".github/workflows/deploy.yml"
   workflow_dispatch:
 
 concurrency:
