@@ -2062,7 +2062,7 @@ async function runMcqMasterySelectionJourney() {
     );
     assert.deepEqual(finalTopics, [topicId],
       "MCQ persistence must remain isolated from formula-topic selection");
-    return { bankId, mastery, selectedAfterReload: true, topicSelectionIsolated: true };
+    return { bankId, exposure, selectedAfterReload: true, topicSelectionIsolated: true };
   });
 }
 
