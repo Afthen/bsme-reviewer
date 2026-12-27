@@ -10,7 +10,7 @@
 - **0** are absent from the audited recursive Git tree.
 - **37** are direct generated-registry topic entrypoints among **66** registered loaders.
 - **154** paths are grouped under a directory with a registered topic `index.js`.
-- The inventory contains **2** paths whose role is not inferable from basename alone.
+- All **157** paths now have a bounded role classification; the two atypical `model.js` and `curriculum.js` modules were inspected to classify their actual contents.
 
 | Domain | Files |
 |---|---:|
@@ -26,7 +26,8 @@
 | `topic-system-implementation` | 38 |
 | `topic-schema` | 34 |
 | `spatial-composition` | 8 |
-| `other` | 2 |
+| `demand-hierarchy-model` | 1 |
+| `curriculum-source-reference` | 1 |
 | `spatial-verification-ui` | 1 |
 
 ## What this establishes
@@ -34,7 +35,7 @@
 - The listed legacy paths are checked against the exact current main tree, not assumed to still exist from the older baseline.
 - The generated topic registry provides a concrete set of direct dynamic-import entrypoints.
 - Topic bundle membership is inferred only where a sibling `index.js` exists in the same directory.
-- The JSON records each path, current-tree presence, path-derived role, inferred bundle, and direct registry-entrypoint status.
+- The JSON records each path, current-tree presence, bounded role classification, inferred bundle, and direct registry-entrypoint status. The demand-hierarchy model and wind-power curriculum reference were inspected by source body because their roles are not captured by conventional filenames.
 
 ## What this does not establish
 

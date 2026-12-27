@@ -11,7 +11,7 @@
   "methodology": {
     "source": "scripts/typescript-migration-baseline.json legacyUnpairedSources",
     "currentTreeCheck": "Every listed path is checked against the recursive Git tree at audit.mainSha.",
-    "roleClassification": "Path/basename classification only; no source-body, call-graph, numerical-oracle, or runtime behavior claim.",
+    "roleClassification": "Path/basename classification, with source-body inspection for the two atypical model.js and curriculum.js modules. No import-graph, runtime reachability, or oracle-independence claim.",
     "registryClassification": "Direct topic loader entrypoints are extracted from src/topics/index.js; bundle association is inferred from same-directory index.js presence.",
     "limitations": [
       "Import edges and transitive consumers are not traced.",
@@ -35,14 +35,15 @@
       "topic-system-implementation": 38,
       "topic-schema": 34,
       "spatial-composition": 8,
-      "other": 2,
-      "spatial-verification-ui": 1
+      "spatial-verification-ui": 1,
+      "demand-hierarchy-model": 1,
+      "curriculum-source-reference": 1
     },
     "topicEntryPoints": 66,
     "unpairedTopicEntryPoints": 37,
     "registeredBundlesWithUnpairedFiles": 37,
     "unpairedFilesInRegisteredBundles": 154,
-    "unclassifiedRoles": 2
+    "unclassifiedRoles": 0
   },
   "registeredTopicLoaders": [
     {
@@ -1537,11 +1538,12 @@
       "existsAtAuditSha": true,
       "sourceClass": "first-party-unpaired-javascript",
       "domain": "powerplant_design",
-      "role": "other",
+      "role": "demand-hierarchy-model",
       "bundle": "src/topics/powerplant_design/plant_operation/variable_loads",
       "registryEntryPoint": null,
       "bundleHasRegistryEntryPoint": true,
-      "importGraphStatus": "not-traced-in-this-inventory"
+      "importGraphStatus": "not-traced-in-this-inventory",
+      "classificationEvidence": "Source body exports DEFAULT_DEMAND_HIERARCHY and flattenDemandHierarchy; defines stable node identity, tree topology, and explicit-stack preorder projection."
     },
     {
       "path": "src/topics/powerplant_design/plant_operation/variable_loads/demand_hierarchy/relations.js",
@@ -1669,11 +1671,12 @@
       "existsAtAuditSha": true,
       "sourceClass": "first-party-unpaired-javascript",
       "domain": "powerplant_design",
-      "role": "other",
+      "role": "curriculum-source-reference",
       "bundle": "src/topics/powerplant_design/renewable_power_plants/wind_powerplant",
       "registryEntryPoint": null,
       "bundleHasRegistryEntryPoint": true,
-      "importGraphStatus": "not-traced-in-this-inventory"
+      "importGraphStatus": "not-traced-in-this-inventory",
+      "classificationEvidence": "Source body exports WIND_POWERPLANT_CURRICULUM; contains a source-attributed lecture outline, classifications, stated model boundaries, and worked-example reference values."
     },
     {
       "path": "src/topics/powerplant_design/renewable_power_plants/wind_powerplant/index.js",
