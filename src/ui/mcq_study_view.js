@@ -1,4 +1,5 @@
 import { createOcticon } from "./octicons.js";
+import { renderMcqSafeContent } from "./mcq_safe_content.js";
 /**
  * Study-mode question renderer.
  *
@@ -41,7 +42,7 @@ export function renderMcqStudyView(stage, context) {
     questionCard.className = "mcq-instant-card mcq-pausable";
     const question = document.createElement("div");
     question.className = "mcq-question-text";
-    question.innerHTML = item.q;
+    renderMcqSafeContent(question, item.q);
     questionCard.appendChild(question);
     const media = renderQuestionMedia(item);
     if (media)
@@ -79,7 +80,7 @@ export function renderMcqStudyView(stage, context) {
         key.textContent = letter;
         const text = document.createElement("span");
         text.className = "mcq-option-text";
-        text.innerHTML = option;
+        renderMcqSafeContent(text, option);
         button.append(key, text);
         grid.appendChild(button);
     });

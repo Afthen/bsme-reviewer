@@ -1,3 +1,4 @@
+import { renderMcqSafeContent } from "./mcq_safe_content.js";
 export function renderMcqExamListDom(graded, context) {
     const { sessionItems, letters, isLocked, getAnswer, isPaused, onToggleAnswer, getAnsweredCount, getIsUnansweredPromptOpen, onClearUnansweredPrompt, renderQuestionMedia } = context;
     const list = document.createElement("div");
@@ -13,7 +14,7 @@ export function renderMcqExamListDom(graded, context) {
         row.dataset.index = String(index);
         const question = document.createElement("div");
         question.className = "mcq-question-text";
-        question.innerHTML = item.q;
+        renderMcqSafeContent(question, item.q);
         row.appendChild(question);
         const media = renderQuestionMedia(item);
         if (media)
@@ -68,7 +69,7 @@ export function renderMcqExamListDom(graded, context) {
             key.textContent = letter;
             const text = document.createElement("span");
             text.className = "mcq-option-text";
-            text.innerHTML = option;
+            renderMcqSafeContent(text, option);
             button.append(key, text);
             grid.appendChild(button);
         });
