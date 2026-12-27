@@ -33,7 +33,7 @@ export function formatStudySessionPlanSummary(
   plannedQuestions: number
 ): string {
   const activities = activityLabels.length > 0 ? activityLabels.join(", ") : "No activities recorded";
-  return "Planned activities: " + activities + " · " + plannedQuestions + " questions.";
+  return "Planned activities: " + activities + " · " + plannedQuestions + (plannedQuestions === 1 ? " question." : " questions.");
 }
 
 /** Explains why a session ended without conflating lifecycle state and outcomes. */
@@ -59,5 +59,5 @@ export function getStudySessionActivityLabels(
     "equation-selection": "Equation identification",
     "unit-conversion": "Unit conversion"
   };
-  return activityTypes.map(type => labels[type]);
+  return [...new Set(activityTypes)].map(type => labels[type]);
 }

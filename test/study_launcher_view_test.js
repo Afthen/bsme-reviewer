@@ -420,7 +420,7 @@ test("session summary reports timeout, completed work, skipped work, and determi
   assert.equal(root.children[0].textContent, "Test session ended — time expired");
   assert.equal(root.children[1].textContent, "Planned activities: Problem solving, Unit conversion, MCQ review · 5 questions.");
   assert.equal(root.children[2].textContent, "The Test time limit expired. Unanswered work was not graded as incorrect.");
-  assert.equal(root.children[3].textContent, "3 completed · 1 skipped · 1 abandoned · 5 of 5 presented.");
+  assert.equal(root.children[3].textContent, "3 completed · 1 skipped · 1 abandoned · 5 of 5 presented");
   const breakdown = root.children.find(child => child.className === "study-summary-breakdown");
   const details = breakdown.children.map(child => child.textContent);
   assert.ok(details.includes("Problem solving: 2"));
@@ -453,7 +453,7 @@ test("study summary keeps normal completion language and handles an empty root s
   };
   renderStudySummaryView(root, state, { onBackToActivities: () => {} });
   assert.equal(root.children[0].textContent, "Study session complete");
-  assert.equal(root.children[1].textContent, "Planned activities: Equation identification · 1 questions.");
+  assert.equal(root.children[1].textContent, "Planned activities: Equation identification · 1 question.");
   assert.equal(root.children[2].textContent, "You reached the end of the planned session.");
   assert.equal(root.children[3].textContent, "1 completed · 0 skipped · 0 abandoned · 1 of 1 presented");
   assert.doesNotThrow(() => renderStudySummaryView(null, state, { onBackToActivities: () => {} }));

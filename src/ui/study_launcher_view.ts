@@ -399,8 +399,7 @@ export function renderStudySummaryView(
   const skipped = state.outcomes.filter(outcome => outcome.status === "skipped").length;
   const abandoned = state.outcomes.filter(outcome => outcome.status === "abandoned").length;
   const heading = element("h1", "", getStudySessionSummaryHeading(state.plan.launchMode, state.endReason));
-  const plannedTypes = [...new Set(state.queue.map(activity => activity.type))];
-  const plannedLabels = getStudySessionActivityLabels(plannedTypes);
+  const plannedLabels = getStudySessionActivityLabels(state.queue.map(activity => activity.type));
   const planSummary = element("p", "study-summary-plan",
     formatStudySessionPlanSummary(plannedLabels, state.queue.length));
   const endExplanation = element("p", "study-summary-context",
