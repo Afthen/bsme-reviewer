@@ -22,7 +22,7 @@ export function renderStudyHomeView(services) {
         onLaunchModeChange: services.onLaunchModeChange,
         onSessionSettingsChange: services.onSessionSettingsChange,
         onStart: services.onStart,
-        onOpenCurriculum: services.onOpenCurriculum
+        onOpenActivities: services.onOpenActivities
     });
     if (services.sessionBar) {
         services.sessionBar.hidden = true;

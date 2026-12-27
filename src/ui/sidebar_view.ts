@@ -257,3 +257,10 @@ export function initWorkspaceNavigation(actions: WorkspaceNavigationActions): vo
   document.querySelector<HTMLElement>('[data-sidebar-nav="data"]')
     ?.addEventListener("click", () => setSidebarNavSelection("data"));
 }
+
+
+/** Closes the workspace sidebar and restores focus to its navigation toggle. */
+export function closeSidebar(): void {
+  initSidebarView();
+  document.getElementById("btn-close-sidebar")?.click();
+}

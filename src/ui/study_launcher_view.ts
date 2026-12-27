@@ -2,16 +2,11 @@ import { createOcticon } from "./octicons.js";
 import { renderMcqLauncherTimerControl } from "./mcq_setup_view.js";
 import type { StudyActivityType, StudyLaunchMode } from "../core/study_types.js";
 import type { StudyPreferenceResult, StudySessionSettings } from "../core/study_preferences.js";
+import { STUDY_ACTIVITY_DEFINITIONS } from "./study_activity_definitions.js";
+import type { StudyActivityDefinition } from "./study_activity_definitions.js";
 import { getCurrentStudyActivity } from "../core/study_session.js";
 import type { StudyActivityOutcome, StudySessionState } from "../core/study_session.js";
-import { formatStudySessionTime } from "../core/study_session_format.js";
-
-interface StudyActivityDefinition {
-  readonly id: StudyActivityType;
-  readonly title: string;
-  readonly detail: string;
-  readonly scope: "topics" | "banks" | "none";
-}
+import { formatStudySessionTime, formatStudySessionPlanSummary, getStudySessionActivityLabels, getStudySessionEndExplanation, getStudySessionSummaryHeading } from "../core/study_session_format.js";
 
 export interface StudyLauncherOptions {
   topicCount?: number;
@@ -23,7 +18,7 @@ export interface StudyLauncherOptions {
   onLaunchModeChange?: (mode: StudyLaunchMode) => void;
   onSessionSettingsChange?: (patch: Partial<StudySessionSettings>) => StudyPreferenceResult<StudySessionSettings> | void;
   onStart?: (request: { activityTypes: StudyActivityType[]; questionQuota: number }) => void;
-  onOpenCurriculum?: () => void;
+  onOpenActivities?: () => void;
 }
 
 export interface StudyLauncherSummary {
@@ -45,33 +40,6 @@ function element<K extends keyof HTMLElementTagNameMap>(
   return node;
 }
 
-const ACTIVITIES: readonly StudyActivityDefinition[] = Object.freeze([
-  {
-    id: "problem",
-    title: "Problem Generation",
-    detail: "Solve a generated engineering problem using the selected curriculum topics.",
-    scope: "topics"
-  },
-  {
-    id: "mcq",
-    title: "MCQ Review",
-    detail: "Review questions from the selected question banks.",
-    scope: "banks"
-  },
-  {
-    id: "equation-selection",
-    title: "Equation Identification",
-    detail: "Choose governing equations and build a valid solution path.",
-    scope: "topics"
-  },
-  {
-    id: "unit-conversion",
-    title: "Unit Conversion",
-    detail: "Practice registered engineering units and conversions.",
-    scope: "none"
-  }
-]);
-
 function renderLaunchModeSelector(
   root: HTMLElement,
   launchMode: StudyLaunchMode,
@@ -79,7 +47,7 @@ function renderLaunchModeSelector(
 ): void {
   const section = element("section", "study-launcher-mode-section");
   section.setAttribute("aria-label", "Launch mode");
-  const label = element("span", "study-launcher-mode-label", "Mode");
+  const label = element("span", "study-launcher-mode-label", "Session mode");
   const group = element("div", "study-launcher-mode-switch primer-segmented-control");
   group.setAttribute("role", "group");
   group.setAttribute("aria-label", "Study or Test mode");
@@ -99,7 +67,13 @@ function renderLaunchModeSelector(
     group.appendChild(button);
   }
 
-  section.append(label, group);
+  const description = element("p", "study-launcher-mode-description",
+    launchMode === "test"
+      ? "Test mode includes Problem solving and MCQ Review only. A total time limit is optional; selected Study-only activities remain saved for your next Study session."
+      : "Study mode supports all selected activities for practice. Set one question count for the session, then work through the selected activities at your own pace.");
+  description.id = "study-launcher-mode-description";
+  group.setAttribute("aria-describedby", description.id);
+  section.append(label, group, description);
   root.appendChild(section);
 }
 
@@ -154,6 +128,14 @@ function renderSessionSettings(
   return wrap;
 }
 
+function sessionControlsNotice(root: HTMLElement, excludedActivities: readonly string[]): void {
+  root.appendChild(element(
+    "p",
+    "study-launcher-requirement study-launcher-test-exclusions",
+    "Not included in this Test: " + excludedActivities.join(", ") + ". These selections are preserved for your next Study session."
+  ));
+}
+
 function buildSessionSummaryText(
   available: readonly StudyActivityDefinition[],
   eligible: readonly StudyActivityDefinition[],
@@ -179,7 +161,7 @@ function buildSessionSummaryText(
 }
 
 /**
- * Present selected Study Modes as one learner-controlled Study session.
+ * Present selected activity types as one learner-controlled Study/Test session.
  * Study/Test is a separate launch preference; it never rewrites sidebar mode selection.
  */
 export function renderStudyLauncherView(
@@ -194,7 +176,7 @@ export function renderStudyLauncherView(
     onLaunchModeChange = () => {},
     onSessionSettingsChange = () => {},
     onStart = () => {},
-    onOpenCurriculum = () => {}
+    onOpenActivities = () => {}
   }: StudyLauncherOptions = {}
 ): StudyLauncherSummary {
   if (!root) throw new TypeError("A Study activity launcher root element is required.");
@@ -228,7 +210,7 @@ export function renderStudyLauncherView(
 
   const testActivities = new Set<StudyActivityType>(["problem", "mcq"]);
   const available = selectedActivityTypes.flatMap(id => {
-    const activity = ACTIVITIES.find(candidate => candidate.id === id);
+    const activity = STUDY_ACTIVITY_DEFINITIONS.find(candidate => candidate.id === id);
     return activity && (launchMode !== "test" || testActivities.has(activity.id)) ? [activity] : [];
   });
   const eligible = available.filter(activity =>
@@ -245,16 +227,18 @@ export function renderStudyLauncherView(
     const empty = element("div", "study-launcher-empty primer-blankslate");
     const emptyIcon = element("div", "primer-blankslate-icon");
     emptyIcon.appendChild(createOcticon("book", { size: 24 }));
-    const headingText = launchMode === "test" ? "No test activities selected" : "No study modes selected";
+    const headingText = launchMode === "test" ? "No test activities selected" : "No activities selected";
     const bodyText = launchMode === "test"
-      ? "Test mode uses Problem Generation and MCQ Review. Select either one in Study Modes."
-      : "Choose a study mode to begin. Your selected modes remain available together.";
+      ? selectedActivityTypes.length > 0
+        ? "Test supports Problem solving and MCQ Review only. Your selected Study-only activities remain selected for your next Study session."
+        : "Test supports Problem solving and MCQ Review. Choose one or both as activities for this session."
+      : "Choose one or more activities for your next session. Study or Test controls how the session is conducted.";
     empty.append(emptyIcon, element("h2", "primer-blankslate-title", headingText));
     empty.appendChild(element("p", "", bodyText));
-    const choose = element("button", "study-launcher-empty-action", "Choose modes");
+    const choose = element("button", "study-launcher-empty-action", "Choose activities");
     choose.type = "button";
     choose.appendChild(createOcticon("arrow-right"));
-    choose.addEventListener("click", onOpenCurriculum);
+    choose.addEventListener("click", onOpenActivities);
     empty.appendChild(choose);
     root.appendChild(empty);
   }
@@ -283,6 +267,16 @@ export function renderStudyLauncherView(
 
   if (available.length > 0) root.appendChild(list);
 
+  if (launchMode === "test") {
+    const testOnlyActivities = selectedActivityTypes
+      .filter(id => !testActivities.has(id))
+      .map(id => STUDY_ACTIVITY_DEFINITIONS.find(activity => activity.id === id)?.title)
+      .filter((label): label is string => Boolean(label));
+    if (testOnlyActivities.length > 0) {
+      sessionControlsNotice(root, testOnlyActivities);
+    }
+  }
+
   const sessionControls = element("section", "study-launcher-session-controls");
   sessionControls.setAttribute("aria-label", "Session settings");
   let summary: HTMLParagraphElement | null = null;
@@ -308,7 +302,7 @@ export function renderStudyLauncherView(
   start.setAttribute("aria-label", startLabel);
   start.appendChild(createOcticon("arrow-right"));
   start.disabled = eligible.length === 0;
-  if (available.length === 0) start.title = "Select at least one Study Mode.";
+  if (available.length === 0) start.title = "Select at least one activity.";
   else if (eligible.length === 0) start.title = "At least one selected activity needs an available curriculum or question-bank scope.";
   start.addEventListener("click", () => onStart({
     activityTypes: eligible.map(activity => activity.id),
@@ -398,14 +392,17 @@ export function renderStudySummaryView(
   const completed = state.outcomes.filter(outcome => outcome.status === "completed").length;
   const skipped = state.outcomes.filter(outcome => outcome.status === "skipped").length;
   const abandoned = state.outcomes.filter(outcome => outcome.status === "abandoned").length;
-  const heading = element("h1", "", state.plan.launchMode === "test" ? "Test session complete" : "Study session complete");
+  const heading = element("h1", "", getStudySessionSummaryHeading(state.plan.launchMode, state.endReason));
+  const plannedLabels = getStudySessionActivityLabels(state.queue.map(activity => activity.type));
+  const planSummary = element("p", "study-summary-plan",
+    formatStudySessionPlanSummary(plannedLabels, state.queue.length));
+  const endExplanation = element("p", "study-summary-context",
+    getStudySessionEndExplanation(state.endReason, state.plan.launchMode));
   const presented = state.outcomes.length + (state.presentedActivityId ? 1 : 0);
-  const outcomeSummary = `${completed} completed · ${skipped} skipped · ${abandoned} abandoned`;
-  const summary = element("p");
-  summary.textContent = state.endReason === "test-timeout"
-    ? `Time expired · ${outcomeSummary} · ${presented} of ${state.queue.length} questions presented. Unanswered work was not graded as incorrect.`
-    : `${outcomeSummary} · ${presented} of ${state.queue.length} presented`;
-  root.append(heading, summary);
+  const outcomeSummary = completed + " completed · " + skipped + " skipped · " + abandoned + " abandoned";
+  const summary = element("p", "study-summary-outcomes",
+    outcomeSummary + " · " + presented + " of " + state.queue.length + " presented");
+  root.append(heading, planSummary, endExplanation, summary);
 
   const breakdown = element("ul", "study-summary-breakdown");
   const activityLabels: Readonly<Record<StudyActivityType, string>> = {
@@ -452,6 +449,19 @@ export function renderStudySummaryView(
     ));
   }
   root.appendChild(breakdown);
+
+  const unpresented = Math.max(0, state.queue.length - presented);
+  const nextStepText = state.endReason === "finished-early"
+    ? unpresented > 0
+      ? `The session stopped with ${unpresented} planned ${unpresented === 1 ? "activity" : "activities"} not yet presented. Return to activity setup to continue the remaining plan or adjust it.`
+      : "The session ended before the presented work was fully completed. Review the outcomes above, then choose what to do next."
+    : state.endReason === "test-timeout"
+      ? "The time limit ended this Test. Review completed answers separately from unanswered items before setting up another Test."
+      : "You reached the end of the planned session. Review the outcomes above, then choose what to practice next.";
+  root.append(
+    element("h2", "study-summary-next-step-heading", "Next step"),
+    element("p", "study-summary-next-step", nextStepText)
+  );
 
   const back = element("button", "btn-generate-next", "Back to study activities");
   back.type = "button";

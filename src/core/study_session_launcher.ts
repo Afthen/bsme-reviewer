@@ -39,7 +39,6 @@ export interface StudySessionLauncherServices {
   readonly startTimer: () => void;
   readonly renderCurrentActivity: () => Promise<void>;
   readonly renderActivityError: (error: unknown, retry: () => void) => void;
-  readonly renderStudyHome: () => void;
   readonly now: () => number;
   readonly random: () => number;
 }
@@ -115,7 +114,7 @@ export async function launchStudySession(
     await services.renderCurrentActivity();
     return { success: true, state: services.getState() ?? nextState };
   } catch (error) {
-    services.renderActivityError(error, services.renderStudyHome);
+    services.renderActivityError(error, services.renderCurrentActivity);
     return { success: false, reason: "session_start_failed", error };
   } finally {
     services.setPending(false);

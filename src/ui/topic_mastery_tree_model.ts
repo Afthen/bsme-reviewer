@@ -45,6 +45,7 @@ export interface MasteryPresentation {
   readonly score: number;
   readonly total: number;
   readonly observed: number;
+  readonly presented: number;
   readonly attempted: number;
   readonly decayed: number;
   readonly unassessed: number;
@@ -287,7 +288,7 @@ function mcqMasteryEntry(mcqMasteryById: McqMasteryIndex, id: string): McqMaster
 
 function aggregateMcqMastery(ids: readonly string[], mcqMasteryById: McqMasteryIndex): MasteryPresentation {
   let total = 0;
-  let observed = 0;
+  let presented = 0;
   let weightedScore = 0;
   for (const id of ids || []) {
     const entry = mcqMasteryEntry(mcqMasteryById, id);
@@ -296,17 +297,18 @@ function aggregateMcqMastery(ids: readonly string[], mcqMasteryById: McqMasteryI
     const bankObserved = Math.max(0, Math.min(bankTotal, Math.trunc(Number(entry.seen) || 0)));
     const bankScore = Math.max(0, Math.min(1, Number(entry.mastery) || 0));
     total += bankTotal;
-    observed += bankObserved;
+    presented += bankObserved;
     weightedScore += bankScore * bankTotal;
   }
   return {
     score: total > 0 ? weightedScore / total : 0,
     total,
-    observed,
-    attempted: observed,
+    observed: 0,
+    presented,
+    attempted: 0,
     decayed: 0,
-    unassessed: Math.max(0, total - observed),
-    hasEvidence: observed > 0
+    unassessed: 0,
+    hasEvidence: false
   };
 }
 
@@ -327,6 +329,7 @@ export function masteryPresentationForNode(
     score: recursiveDisplayScore(summary),
     total: Math.max(0, Number(summary?.total) || 0),
     observed: Math.max(0, Number(summary?.observed) || 0),
+    presented: 0,
     attempted: Math.max(0, Number(summary?.attempted) || 0),
     decayed: Math.max(0, Number(summary?.decayed) || 0),
     unassessed: Math.max(0, Number(summary?.unassessed) || 0),

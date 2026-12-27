@@ -1,25 +1,25 @@
 # Repository architecture assessment — preliminary evidence
 
 **Status:** Draft / evidence collection in progress. This is not a final architecture decision, rewrite plan, or claim that the repository audit is complete.
-**Audited default-branch snapshot:** `8f41449d176bed73e645508bb43955ada5a07655` (`main`, refreshed 2026-12-28).
+**Audited default-branch snapshot:** `ff32a2fe9d0480da3f5e9d604d44b561fbe8aaa1` (`main`, refreshed 2026-12-28).
 **Governing assessment issue:** [#950](https://github.com/Afthen/bsme-reviewer/issues/950).
-**Related learner-journey work:** [#946](https://github.com/Afthen/bsme-reviewer/issues/946) / [PR #947](https://github.com/Afthen/bsme-reviewer/pull/947), open at head `e690bae0c383b16ef73edca824992cb1bfe5c645` at this refresh. Targeted regression and strict TypeScript pass on that exact head; the registered real-browser `browser-e2e` workspace run is pending. The Study compiler project now explicitly includes the shared activity-definition source.
+**Related learner-journey work:** [#946](https://github.com/Afthen/bsme-reviewer/issues/946) / [PR #947](https://github.com/Afthen/bsme-reviewer/pull/947) merged at this snapshot. Its exact-head BSME, UI, browser-performance, spatial-visual, statement-corpus, issue/PR governance, and real-browser workspace checks passed. This establishes engineering acceptance for the implemented journeys, not learner competence or pedagogical efficacy.
 
 ## Executive assessment
 
-The repository is not a blank-slate architecture problem. It already contains meaningful typed domain infrastructure: a canonical engineering-theory model, evidence-preserving knowledge-graph projections, a typed assessment engine, physical-domain validation, a source-backed CHED/PRC curriculum catalog, and a change-aware CI verification planner. The main architectural risk is **transitional incompleteness and inconsistent ownership at the edges**, not the absence of any coherent model.
+The repository is not a blank-slate architecture problem. It already contains meaningful typed domain infrastructure: a canonical engineering-theory model, evidence-preserving knowledge-graph projections, a typed assessment engine, physical-domain validation, a source-backed CHED/PRC curriculum catalog, and a change-aware CI verification planner. The main architectural risk is **transitional incompleteness and inconsistent ownership at the edges**, not the absence of any coherent model. The exact current tree has advanced by one paired Study activity-definition module since the committed migration baseline; current tree counts below supersede the older baseline counts.
 
 Three facts are already established:
 
-1. The stated TypeScript-native target is not yet achieved. The main-branch migration baseline records 510 application JavaScript sources, 364 TypeScript files, 301 paired runtime TypeScript/JavaScript implementations, and 157 legacy unpaired JavaScript sources (with 50 vendored JavaScript files and two generated manifest outputs separately classified). A path-level distribution shows 156 of those 157 unpaired sources are under `src/topics` (92 `machine_design`, 64 `powerplant_design`); the remaining file is `src/ui/spatial_svg_atlas.js`. The topic modules are not homogeneous application glue: they form repeated domain bundles with `schema.js`, `relations.js`, `system.js`, `index.js`, and occasional `spatial_composition.js` files. They require a module-contract and domain-validation migration strategy, not a blind conversion batch.
+1. The stated TypeScript-native target is not yet achieved. A fresh recursive-tree count at `ff32a2fe9d0480da3f5e9d604d44b561fbe8aaa1` records 511 application JavaScript sources, 365 TypeScript files, 302 same-path runtime TypeScript/JavaScript pairs, and 157 legacy unpaired first-party JavaScript sources (with 50 vendored JavaScript files and two generated manifest outputs separately classified). The committed migration baseline remains older at 510/364/301; the extra pair is the Study activity-definition module merged in PR #947. A path-level distribution shows 156 of those 157 unpaired sources are under `src/topics` (92 `machine_design`, 64 `powerplant_design`); the remaining file is `src/ui/spatial_svg_atlas.js`. The topic modules are not homogeneous application glue: they form repeated domain bundles with `schema.js`, `relations.js`, `system.js`, `index.js`, and occasional `spatial_composition.js` files. They require a module-contract and domain-validation migration strategy, not a blind conversion batch.
 2. Curriculum source coverage and demonstrated learning coverage are deliberately distinct. The canonical catalog carries CHED and PRC source relationships, but the current coverage contract does not claim that catalog presence, course mapping, question-bank presence, or assessment availability proves knowledge coverage or learner attainment.
 3. Agent-led bounded engineering execution is now operationally demonstrated, but it does not replace independent deterministic verification. The issue-body workspace controller has passed both read-only and write-bearing artifact round trips. The broader CI/CD consolidation remains unmeasured and incomplete.
 
 ## Method and evidence boundary
 
-This refreshed pass inspected the live main commit above, the TypeScript migration baseline, architecture and migration contracts, curriculum coverage documentation and catalog, representative physical-domain, unit, equation, knowledge, assessment, learner UI, and CI orchestration modules, plus the live workflow inventory. It traced the production assessment composition root and the generated topic registry into representative legacy topic bundles. It also inspected the active learner-journey issue/PR so this assessment does not duplicate that implementation. The source inventory is reproducible; exhaustive call-graph classification of every legacy file and competency-level TOS coverage remain incomplete.
+This refreshed pass inspected the live main commit above, the TypeScript migration baseline, architecture and migration contracts, curriculum coverage documentation and catalog, representative physical-domain, unit, equation, knowledge, assessment, learner UI, and CI orchestration modules, plus the live workflow inventory. It traced the production assessment composition root and the generated topic registry into representative legacy topic bundles. It also inspected the active learner-journey issue/PR so this assessment does not duplicate that implementation. A draft follow-up [#954 / PR #955](https://github.com/Afthen/bsme-reviewer/pull/955) now carries a machine-readable 157-path inventory checked against this exact main snapshot, a generated-loader map, and a regression test (3/3 passed). The inventory confirms 66 generated topic loaders, 37 unpaired JavaScript entrypoints, and 154 files grouped under 37 registered bundles. It does not yet trace source-body import edges or transitive consumers. Exhaustive call-graph classification and competency-level TOS coverage remain incomplete.
 
-Only confirmed facts are stated as findings. Where the repository has not yet been traced end to end, the report marks the question unresolved rather than inferring correctness from type declarations, filenames, or documentation claims. The counts below are the repository's committed migration baseline, not a substitute for a fresh file-by-file classification.
+Only confirmed facts are stated as findings. Where the repository has not yet been traced end to end, the report marks the question unresolved rather than inferring correctness from type declarations, filenames, or documentation claims. The counts below are freshly recomputed from the recursive Git tree at the exact audited SHA; the older committed migration baseline is shown separately where relevant.
 
 ### Prior audit evidence and temporal limits
 
@@ -39,14 +39,16 @@ Main's `scripts/typescript-migration-baseline.json` records:
 
 | Measure | Count | Meaning |
 |---|---:|---|
-| Application JavaScript sources | 510 | Application-owned JavaScript in the migration inventory |
-| TypeScript files | 364 | Repository TypeScript sources under the baseline definition |
-| Paired runtime TypeScript implementations | 301 | TypeScript sources with committed JavaScript runtime counterparts |
-| Legacy unpaired JavaScript sources | 157 | First-party JavaScript without a paired TypeScript source |
+| Application JavaScript sources under `src/` | 511 | Current first-party runtime JavaScript in the audited tree |
+| TypeScript files under `src/` | 365 | Current application TypeScript sources |
+| Paired runtime TypeScript/JavaScript implementations under `src/` | 302 | Same-path TypeScript sources with committed JavaScript runtime counterparts |
+| Legacy unpaired JavaScript sources under `src/` | 157 | First-party JavaScript without a same-path TypeScript source |
 | Vendored JavaScript files | 50 | Separately classified vendor code |
 | Generated manifest outputs | 2 | Topic and MCQ index outputs |
-| Whole-repository JavaScript sources | 768 | Includes scripts, tests, generated outputs, and other repository JavaScript |
-| Whole-repository TypeScript sources | 422 | Includes application, test, tooling, and type-support sources |
+| Whole-repository JavaScript-like files | 769 | 737 `.js`, 28 `.cjs`, and 4 `.mjs` files |
+| Whole-repository TypeScript files | 423 | Includes application, test, tooling, and type-support sources |
+
+The older committed migration baseline records 510 application JavaScript sources, 364 TypeScript files, and 301 paired runtime implementations. It is not the current tree count; the extra pair is the Study activity-definition module merged in PR #947.
 
 The baseline is explicit and reproducible. Its `legacyUnpairedSources` array allows a more useful first classification:
 
@@ -60,7 +62,7 @@ The 156 topic modules follow a repeated domain-plugin pattern. A representative 
 
 The basename inventory is 38 `system.js`, 37 `index.js`, 36 `relations.js`, 34 `schema.js`, eight `spatial_composition.js`, and three other files. This suggests a stable module contract that has not yet been expressed as a single typed contract. The next migration step should define and validate the topic bundle interface, add representative type/contract tests, and migrate one domain slice at a time while preserving independent numerical oracles. Each topic formula and SI/US system requires domain review; the raw file count is not a safe conversion plan.
 
-The remaining one unpaired UI file, `src/ui/spatial_svg_atlas.js`, should be audited separately because it has a different ownership and migration path.
+The remaining one unpaired UI file, `src/ui/spatial_svg_atlas.js`, should be audited separately because it has a different ownership and migration path. The 157-path inventory and generated-loader regression are currently in draft PR #955; their passing checks do not complete the source-body import graph.
 
 
 
@@ -202,3 +204,12 @@ The README's latest security inventory reports that `main` is not protected and 
 ## Completion boundary
 
 This report is intentionally preliminary. It does not satisfy the issue's exit criteria and must not be presented as a completed repository audit. Continue the investigation, add file-level evidence and representative call-graph traces, validate each material finding, and revise recommendations when new evidence contradicts the hypotheses above. Do not start a broad rewrite, framework migration, or directory move based on this draft.
+
+## Current governance and release boundary (2026-12-28)
+
+- The exact `main` branch object reports `protected: false`; the repository rulesets endpoint returned an empty list, while the classic branch-protection endpoint returned 403. This does not prove every possible organization-level rule is absent, but no enforced main protection was demonstrated by the available integration.
+- The README's operational steering checkpoint still identifies main as `95f9cc1` and references a predecessor PR #947 head. The README itself requires steering-message updates on main, never on feature branches. No trusted main-integration controller exists among the 19 repository workflows, and `CORE_RULES.md` prohibits direct default-branch writes outside such a controller. Therefore the steering checkpoint is known stale and remains blocked; this assessment PR deliberately does not carry a README edit on its feature branch.
+- `.github/workflows/deploy.yml` automatically starts from successful `workflow_run` events for the five required exact-head validation workflows and uses the `github-pages` environment. Its YAML has no explicit owner-approval step. Environment reviewer settings could not be verified through the available integration. On this audit snapshot, the Pages release validation for main `ff32a2f` was still running; no public release manifest was verified. Do not equate a merge or green CI with a deployed release.
+- The current main snapshot passed BSME Reviewer Tests, UI Quality, Spatial Diagram Visual Verification, and Statement Corpus Review; Browser Performance Baseline was still running at refresh. The exact-head deploy gate was therefore not yet complete.
+
+These are governance and release-evidence gaps, not reasons to weaken exact-SHA validation or to introduce human-review requirements silently. A main-only steering update and deployment authorization need an explicitly supported, auditable path consistent with the owner-approved local-first and no-human-review constraints.
