@@ -579,6 +579,8 @@ async function startStudySession(input = {}) {
     const config = isRecord(input) ? input : {};
     const activityTypes = Array.isArray(config.activityTypes) ? config.activityTypes.filter((item) => item === "problem" || item === "mcq" || item === "equation-selection" || item === "unit-conversion") : [];
     const questionQuota = typeof config.questionQuota === "number" ? config.questionQuota : studySessionSettings.questionCount;
+    // The activity workspace is the primary learning surface; hide next-session controls.
+    closeSidebar();
     return launchStudySession({
         activityTypes,
         selectedActivityTypes: selectedStudyActivityTypes,

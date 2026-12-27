@@ -13,7 +13,7 @@ function element(tag, className, text) {
 const ACTIVITIES = Object.freeze([
     {
         id: "problem",
-        title: "Problem Generation",
+        title: "Problem solving",
         detail: "Solve a generated engineering problem using the selected curriculum topics.",
         scope: "topics"
     },
