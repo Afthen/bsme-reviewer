@@ -4706,7 +4706,8 @@
     "schemaVersion": 1,
     "sourceId": "ched-cmo-97-2017",
     "sourceSections": [
-      "Article IV, Section 6.2"
+      "Article IV, Section 6.2",
+      "Annex II (2018 Sample BSME Curriculum Map)"
     ],
     "coveragePolicy": "Each outcome remains unmapped until an explicit, source-backed course, knowledge, assessment, and learner-evidence relationship has been reviewed. Presence in this register is not evidence of attainment.",
     "items": [
@@ -4715,84 +4716,1759 @@
         "code": "a",
         "statement": "Apply knowledge of mathematics and science to solve complex mechanical engineering problems.",
         "sourceSection": "Article IV, Section 6.2",
-        "coverageStatus": "unmapped"
+        "coverageStatus": "unmapped",
+        "courseMappingStatus": "mapped"
       },
       {
         "id": "ched-bsme-po-b",
         "code": "b",
         "statement": "Design and conduct experiments, as well as to analyze and interpret data.",
         "sourceSection": "Article IV, Section 6.2",
-        "coverageStatus": "unmapped"
+        "coverageStatus": "unmapped",
+        "courseMappingStatus": "mapped"
       },
       {
         "id": "ched-bsme-po-c",
         "code": "c",
         "statement": "Design a system, component, or process to meet desired needs within realistic constraints, in accordance with standards.",
         "sourceSection": "Article IV, Section 6.2",
-        "coverageStatus": "unmapped"
+        "coverageStatus": "unmapped",
+        "courseMappingStatus": "mapped"
       },
       {
         "id": "ched-bsme-po-d",
         "code": "d",
         "statement": "Function in multidisciplinary and multi-cultural teams.",
         "sourceSection": "Article IV, Section 6.2",
-        "coverageStatus": "unmapped"
+        "coverageStatus": "unmapped",
+        "courseMappingStatus": "mapped"
       },
       {
         "id": "ched-bsme-po-e",
         "code": "e",
         "statement": "Identify, formulate, and solve complex mechanical engineering problems.",
         "sourceSection": "Article IV, Section 6.2",
-        "coverageStatus": "unmapped"
+        "coverageStatus": "unmapped",
+        "courseMappingStatus": "mapped"
       },
       {
         "id": "ched-bsme-po-f",
         "code": "f",
         "statement": "Understand professional and ethical responsibility.",
         "sourceSection": "Article IV, Section 6.2",
-        "coverageStatus": "unmapped"
+        "coverageStatus": "unmapped",
+        "courseMappingStatus": "mapped"
       },
       {
         "id": "ched-bsme-po-g",
         "code": "g",
         "statement": "Communicate effectively.",
         "sourceSection": "Article IV, Section 6.2",
-        "coverageStatus": "unmapped"
+        "coverageStatus": "unmapped",
+        "courseMappingStatus": "mapped"
       },
       {
         "id": "ched-bsme-po-h",
         "code": "h",
         "statement": "Understand the impact of mechanical engineering solutions in a global, economic, environmental, and societal context.",
         "sourceSection": "Article IV, Section 6.2",
-        "coverageStatus": "unmapped"
+        "coverageStatus": "unmapped",
+        "courseMappingStatus": "mapped"
       },
       {
         "id": "ched-bsme-po-i",
         "code": "i",
         "statement": "Recognize the need for, and engage in life-long learning.",
         "sourceSection": "Article IV, Section 6.2",
-        "coverageStatus": "unmapped"
+        "coverageStatus": "unmapped",
+        "courseMappingStatus": "mapped"
       },
       {
         "id": "ched-bsme-po-j",
         "code": "j",
         "statement": "Know contemporary issues.",
         "sourceSection": "Article IV, Section 6.2",
-        "coverageStatus": "unmapped"
+        "coverageStatus": "unmapped",
+        "courseMappingStatus": "mapped"
       },
       {
         "id": "ched-bsme-po-k",
         "code": "k",
         "statement": "Use techniques, skills, and modern engineering tools necessary for mechanical engineering practice.",
         "sourceSection": "Article IV, Section 6.2",
-        "coverageStatus": "unmapped"
+        "coverageStatus": "unmapped",
+        "courseMappingStatus": "mapped"
       },
       {
         "id": "ched-bsme-po-l",
         "code": "l",
         "statement": "Know and understand engineering and management principles as a member and leader of a team, and to manage projects in a multidisciplinary environment.",
         "sourceSection": "Article IV, Section 6.2",
-        "coverageStatus": "unmapped"
+        "coverageStatus": "unmapped",
+        "courseMappingStatus": "mapped"
+      }
+    ],
+    "courseMappingPolicy": "Annex II I/E/D entries describe intended curricular progression only: Introductory (I), Enabling (E), and Demonstrating (D). They do not prove knowledge coverage, valid assessment, learner attainment, or program-outcome achievement. A raw L mark in the two ME Elective rows is preserved as an unresolved source anomaly because Annex II's legend defines only I/E/D.",
+    "courseMappings": [
+      {
+        "id": "ched-annex-ii-calculus-1",
+        "sourceSection": "Annex II",
+        "sourceCourseGroup": "A. Mathematics",
+        "sourceCourseLabel": "Calculus 1",
+        "courseIds": [
+          "calculus-1"
+        ],
+        "outcomeLinks": [
+          {
+            "outcomeId": "ched-bsme-po-a",
+            "sourceCode": "I",
+            "relationship": "introductory"
+          }
+        ]
+      },
+      {
+        "id": "ched-annex-ii-calculus-2",
+        "sourceSection": "Annex II",
+        "sourceCourseGroup": "A. Mathematics",
+        "sourceCourseLabel": "Calculus 2",
+        "courseIds": [
+          "calculus-2"
+        ],
+        "outcomeLinks": [
+          {
+            "outcomeId": "ched-bsme-po-a",
+            "sourceCode": "I",
+            "relationship": "introductory"
+          }
+        ]
+      },
+      {
+        "id": "ched-annex-ii-differential-equations",
+        "sourceSection": "Annex II",
+        "sourceCourseGroup": "A. Mathematics",
+        "sourceCourseLabel": "Differential Equations",
+        "courseIds": [
+          "differential-equations"
+        ],
+        "outcomeLinks": [
+          {
+            "outcomeId": "ched-bsme-po-a",
+            "sourceCode": "I",
+            "relationship": "introductory"
+          }
+        ]
+      },
+      {
+        "id": "ched-annex-ii-engineering-data-analysis",
+        "sourceSection": "Annex II",
+        "sourceCourseGroup": "A. Mathematics",
+        "sourceCourseLabel": "Engineering Data Analysis",
+        "courseIds": [
+          "engineering-data-analysis"
+        ],
+        "outcomeLinks": [
+          {
+            "outcomeId": "ched-bsme-po-a",
+            "sourceCode": "I",
+            "relationship": "introductory"
+          },
+          {
+            "outcomeId": "ched-bsme-po-b",
+            "sourceCode": "I",
+            "relationship": "introductory"
+          }
+        ]
+      },
+      {
+        "id": "ched-annex-ii-chemistry-for-engineers",
+        "sourceSection": "Annex II",
+        "sourceCourseGroup": "B. Natural and Physical Sciences",
+        "sourceCourseLabel": "Chemistry for Engineers",
+        "courseIds": [
+          "chemistry-for-engineers"
+        ],
+        "outcomeLinks": [
+          {
+            "outcomeId": "ched-bsme-po-a",
+            "sourceCode": "I",
+            "relationship": "introductory"
+          },
+          {
+            "outcomeId": "ched-bsme-po-b",
+            "sourceCode": "I",
+            "relationship": "introductory"
+          },
+          {
+            "outcomeId": "ched-bsme-po-k",
+            "sourceCode": "I",
+            "relationship": "introductory"
+          }
+        ]
+      },
+      {
+        "id": "ched-annex-ii-physics-for-engineers",
+        "sourceSection": "Annex II",
+        "sourceCourseGroup": "B. Natural and Physical Sciences",
+        "sourceCourseLabel": "Physics for Engineers",
+        "courseIds": [
+          "physics-for-engineers"
+        ],
+        "outcomeLinks": [
+          {
+            "outcomeId": "ched-bsme-po-a",
+            "sourceCode": "I",
+            "relationship": "introductory"
+          },
+          {
+            "outcomeId": "ched-bsme-po-b",
+            "sourceCode": "I",
+            "relationship": "introductory"
+          },
+          {
+            "outcomeId": "ched-bsme-po-k",
+            "sourceCode": "I",
+            "relationship": "introductory"
+          }
+        ]
+      },
+      {
+        "id": "ched-annex-ii-engineering-drawing",
+        "sourceSection": "Annex II",
+        "sourceCourseGroup": "C. Basic Engineering Sciences",
+        "sourceCourseLabel": "Engineering Drawing",
+        "courseIds": [
+          "engineering-drawing"
+        ],
+        "outcomeLinks": [
+          {
+            "outcomeId": "ched-bsme-po-a",
+            "sourceCode": "I",
+            "relationship": "introductory"
+          },
+          {
+            "outcomeId": "ched-bsme-po-k",
+            "sourceCode": "I",
+            "relationship": "introductory"
+          }
+        ]
+      },
+      {
+        "id": "ched-annex-ii-computer-aided-drafting",
+        "sourceSection": "Annex II",
+        "sourceCourseGroup": "C. Basic Engineering Sciences",
+        "sourceCourseLabel": "Computer-Aided Drafting",
+        "courseIds": [
+          "computer-aided-drafting"
+        ],
+        "outcomeLinks": [
+          {
+            "outcomeId": "ched-bsme-po-a",
+            "sourceCode": "I",
+            "relationship": "introductory"
+          },
+          {
+            "outcomeId": "ched-bsme-po-g",
+            "sourceCode": "I",
+            "relationship": "introductory"
+          },
+          {
+            "outcomeId": "ched-bsme-po-k",
+            "sourceCode": "I",
+            "relationship": "introductory"
+          }
+        ]
+      },
+      {
+        "id": "ched-annex-ii-computer-fundamentals-programming",
+        "sourceSection": "Annex II",
+        "sourceCourseGroup": "C. Basic Engineering Sciences",
+        "sourceCourseLabel": "Computer Fundamentals and Programming",
+        "courseIds": [
+          "computer-fundamentals-programming"
+        ],
+        "outcomeLinks": [
+          {
+            "outcomeId": "ched-bsme-po-a",
+            "sourceCode": "I",
+            "relationship": "introductory"
+          },
+          {
+            "outcomeId": "ched-bsme-po-k",
+            "sourceCode": "I",
+            "relationship": "introductory"
+          }
+        ]
+      },
+      {
+        "id": "ched-annex-ii-statics-rigid-bodies",
+        "sourceSection": "Annex II",
+        "sourceCourseGroup": "C. Basic Engineering Sciences",
+        "sourceCourseLabel": "Statics of Rigid Bodies",
+        "courseIds": [
+          "statics-rigid-bodies"
+        ],
+        "outcomeLinks": [
+          {
+            "outcomeId": "ched-bsme-po-a",
+            "sourceCode": "E",
+            "relationship": "enabling"
+          }
+        ]
+      },
+      {
+        "id": "ched-annex-ii-dynamics-rigid-bodies",
+        "sourceSection": "Annex II",
+        "sourceCourseGroup": "C. Basic Engineering Sciences",
+        "sourceCourseLabel": "Dynamic of Rigid Bodies",
+        "courseIds": [
+          "dynamics-rigid-bodies"
+        ],
+        "outcomeLinks": [
+          {
+            "outcomeId": "ched-bsme-po-a",
+            "sourceCode": "E",
+            "relationship": "enabling"
+          }
+        ]
+      },
+      {
+        "id": "ched-annex-ii-mechanics-deformable-bodies",
+        "sourceSection": "Annex II",
+        "sourceCourseGroup": "C. Basic Engineering Sciences",
+        "sourceCourseLabel": "Mechanics of Deformable Bodies",
+        "courseIds": [
+          "mechanics-deformable-bodies"
+        ],
+        "outcomeLinks": [
+          {
+            "outcomeId": "ched-bsme-po-a",
+            "sourceCode": "E",
+            "relationship": "enabling"
+          }
+        ]
+      },
+      {
+        "id": "ched-annex-ii-engineering-economics",
+        "sourceSection": "Annex II",
+        "sourceCourseGroup": "C. Basic Engineering Sciences",
+        "sourceCourseLabel": "Engineering Economics",
+        "courseIds": [
+          "engineering-economics"
+        ],
+        "outcomeLinks": [
+          {
+            "outcomeId": "ched-bsme-po-e",
+            "sourceCode": "E",
+            "relationship": "enabling"
+          },
+          {
+            "outcomeId": "ched-bsme-po-k",
+            "sourceCode": "E",
+            "relationship": "enabling"
+          }
+        ]
+      },
+      {
+        "id": "ched-annex-ii-engineering-management",
+        "sourceSection": "Annex II",
+        "sourceCourseGroup": "C. Basic Engineering Sciences",
+        "sourceCourseLabel": "Engineering Management",
+        "courseIds": [
+          "engineering-management"
+        ],
+        "outcomeLinks": [
+          {
+            "outcomeId": "ched-bsme-po-i",
+            "sourceCode": "I",
+            "relationship": "introductory"
+          },
+          {
+            "outcomeId": "ched-bsme-po-l",
+            "sourceCode": "I",
+            "relationship": "introductory"
+          }
+        ]
+      },
+      {
+        "id": "ched-annex-ii-basic-electrical-engineering",
+        "sourceSection": "Annex II",
+        "sourceCourseGroup": "D. Allied Courses",
+        "sourceCourseLabel": "Basic Electrical Engineering",
+        "courseIds": [
+          "basic-electrical-engineering"
+        ],
+        "outcomeLinks": [
+          {
+            "outcomeId": "ched-bsme-po-a",
+            "sourceCode": "E",
+            "relationship": "enabling"
+          },
+          {
+            "outcomeId": "ched-bsme-po-d",
+            "sourceCode": "I",
+            "relationship": "introductory"
+          },
+          {
+            "outcomeId": "ched-bsme-po-k",
+            "sourceCode": "I",
+            "relationship": "introductory"
+          }
+        ]
+      },
+      {
+        "id": "ched-annex-ii-basic-electronics",
+        "sourceSection": "Annex II",
+        "sourceCourseGroup": "D. Allied Courses",
+        "sourceCourseLabel": "Basic Electronics",
+        "courseIds": [
+          "basic-electronics"
+        ],
+        "outcomeLinks": [
+          {
+            "outcomeId": "ched-bsme-po-a",
+            "sourceCode": "E",
+            "relationship": "enabling"
+          },
+          {
+            "outcomeId": "ched-bsme-po-d",
+            "sourceCode": "I",
+            "relationship": "introductory"
+          },
+          {
+            "outcomeId": "ched-bsme-po-k",
+            "sourceCode": "I",
+            "relationship": "introductory"
+          }
+        ]
+      },
+      {
+        "id": "ched-annex-ii-dc-ac-machinery",
+        "sourceSection": "Annex II",
+        "sourceCourseGroup": "D. Allied Courses",
+        "sourceCourseLabel": "DC and AC Machinery",
+        "courseIds": [
+          "dc-ac-machinery"
+        ],
+        "outcomeLinks": [
+          {
+            "outcomeId": "ched-bsme-po-a",
+            "sourceCode": "E",
+            "relationship": "enabling"
+          },
+          {
+            "outcomeId": "ched-bsme-po-d",
+            "sourceCode": "I",
+            "relationship": "introductory"
+          },
+          {
+            "outcomeId": "ched-bsme-po-k",
+            "sourceCode": "I",
+            "relationship": "introductory"
+          }
+        ]
+      },
+      {
+        "id": "ched-annex-ii-technopreneurship",
+        "sourceSection": "Annex II",
+        "sourceCourseGroup": "D. Allied Courses",
+        "sourceCourseLabel": "Technopreneurship",
+        "courseIds": [
+          "technopreneurship"
+        ],
+        "outcomeLinks": [
+          {
+            "outcomeId": "ched-bsme-po-b",
+            "sourceCode": "I",
+            "relationship": "introductory"
+          },
+          {
+            "outcomeId": "ched-bsme-po-l",
+            "sourceCode": "I",
+            "relationship": "introductory"
+          }
+        ]
+      },
+      {
+        "id": "ched-annex-ii-me-orientation",
+        "sourceSection": "Annex II",
+        "sourceCourseGroup": "E. Fundamental ME Courses",
+        "sourceCourseLabel": "Mechanical Engineering Orientation",
+        "courseIds": [
+          "me-orientation"
+        ],
+        "outcomeLinks": [
+          {
+            "outcomeId": "ched-bsme-po-d",
+            "sourceCode": "I",
+            "relationship": "introductory"
+          },
+          {
+            "outcomeId": "ched-bsme-po-f",
+            "sourceCode": "I",
+            "relationship": "introductory"
+          },
+          {
+            "outcomeId": "ched-bsme-po-g",
+            "sourceCode": "I",
+            "relationship": "introductory"
+          },
+          {
+            "outcomeId": "ched-bsme-po-h",
+            "sourceCode": "I",
+            "relationship": "introductory"
+          }
+        ]
+      },
+      {
+        "id": "ched-annex-ii-workshop-theory-practice",
+        "sourceSection": "Annex II",
+        "sourceCourseGroup": "E. Fundamental ME Courses",
+        "sourceCourseLabel": "Workshop Theory and Practice",
+        "courseIds": [
+          "workshop-theory-practice"
+        ],
+        "outcomeLinks": [
+          {
+            "outcomeId": "ched-bsme-po-c",
+            "sourceCode": "I",
+            "relationship": "introductory"
+          },
+          {
+            "outcomeId": "ched-bsme-po-k",
+            "sourceCode": "I",
+            "relationship": "introductory"
+          }
+        ]
+      },
+      {
+        "id": "ched-annex-ii-machine-shop-theory",
+        "sourceSection": "Annex II",
+        "sourceCourseGroup": "E. Fundamental ME Courses",
+        "sourceCourseLabel": "Machine Shop Theory",
+        "courseIds": [
+          "machine-shop-theory"
+        ],
+        "outcomeLinks": [
+          {
+            "outcomeId": "ched-bsme-po-c",
+            "sourceCode": "E",
+            "relationship": "enabling"
+          },
+          {
+            "outcomeId": "ched-bsme-po-k",
+            "sourceCode": "E",
+            "relationship": "enabling"
+          }
+        ]
+      },
+      {
+        "id": "ched-annex-ii-thermodynamics-1",
+        "sourceSection": "Annex II",
+        "sourceCourseGroup": "E. Fundamental ME Courses",
+        "sourceCourseLabel": "Thermodynamics 1",
+        "courseIds": [
+          "thermodynamics-1"
+        ],
+        "outcomeLinks": [
+          {
+            "outcomeId": "ched-bsme-po-a",
+            "sourceCode": "I",
+            "relationship": "introductory"
+          },
+          {
+            "outcomeId": "ched-bsme-po-e",
+            "sourceCode": "I",
+            "relationship": "introductory"
+          }
+        ]
+      },
+      {
+        "id": "ched-annex-ii-thermodynamics-2",
+        "sourceSection": "Annex II",
+        "sourceCourseGroup": "E. Fundamental ME Courses",
+        "sourceCourseLabel": "Thermodynamics 2",
+        "courseIds": [
+          "thermodynamics-2"
+        ],
+        "outcomeLinks": [
+          {
+            "outcomeId": "ched-bsme-po-a",
+            "sourceCode": "I",
+            "relationship": "introductory"
+          },
+          {
+            "outcomeId": "ched-bsme-po-e",
+            "sourceCode": "I",
+            "relationship": "introductory"
+          }
+        ]
+      },
+      {
+        "id": "ched-annex-ii-advanced-mathematics-me",
+        "sourceSection": "Annex II",
+        "sourceCourseGroup": "E. Fundamental ME Courses",
+        "sourceCourseLabel": "Advanced Mathematics for ME",
+        "courseIds": [
+          "advanced-mathematics-me"
+        ],
+        "outcomeLinks": [
+          {
+            "outcomeId": "ched-bsme-po-a",
+            "sourceCode": "E",
+            "relationship": "enabling"
+          }
+        ]
+      },
+      {
+        "id": "ched-annex-ii-heat-transfer",
+        "sourceSection": "Annex II",
+        "sourceCourseGroup": "E. Fundamental ME Courses",
+        "sourceCourseLabel": "Heat Transfer",
+        "courseIds": [
+          "heat-transfer"
+        ],
+        "outcomeLinks": [
+          {
+            "outcomeId": "ched-bsme-po-a",
+            "sourceCode": "E",
+            "relationship": "enabling"
+          },
+          {
+            "outcomeId": "ched-bsme-po-e",
+            "sourceCode": "E",
+            "relationship": "enabling"
+          }
+        ]
+      },
+      {
+        "id": "ched-annex-ii-fluid-mechanics",
+        "sourceSection": "Annex II",
+        "sourceCourseGroup": "E. Fundamental ME Courses",
+        "sourceCourseLabel": "Fluid Mechanics",
+        "courseIds": [
+          "fluid-mechanics"
+        ],
+        "outcomeLinks": [
+          {
+            "outcomeId": "ched-bsme-po-a",
+            "sourceCode": "E",
+            "relationship": "enabling"
+          },
+          {
+            "outcomeId": "ched-bsme-po-e",
+            "sourceCode": "E",
+            "relationship": "enabling"
+          }
+        ]
+      },
+      {
+        "id": "ched-annex-ii-vibration-engineering",
+        "sourceSection": "Annex II",
+        "sourceCourseGroup": "E. Fundamental ME Courses",
+        "sourceCourseLabel": "Vibration Engineering",
+        "courseIds": [
+          "vibration-engineering"
+        ],
+        "outcomeLinks": [
+          {
+            "outcomeId": "ched-bsme-po-a",
+            "sourceCode": "E",
+            "relationship": "enabling"
+          },
+          {
+            "outcomeId": "ched-bsme-po-e",
+            "sourceCode": "E",
+            "relationship": "enabling"
+          }
+        ]
+      },
+      {
+        "id": "ched-annex-ii-machine-elements",
+        "sourceSection": "Annex II",
+        "sourceCourseGroup": "E. Fundamental ME Courses",
+        "sourceCourseLabel": "Machine Elements",
+        "courseIds": [
+          "machine-elements"
+        ],
+        "outcomeLinks": [
+          {
+            "outcomeId": "ched-bsme-po-a",
+            "sourceCode": "E",
+            "relationship": "enabling"
+          },
+          {
+            "outcomeId": "ched-bsme-po-e",
+            "sourceCode": "E",
+            "relationship": "enabling"
+          }
+        ]
+      },
+      {
+        "id": "ched-annex-ii-methods-research-me",
+        "sourceSection": "Annex II",
+        "sourceCourseGroup": "E. Fundamental ME Courses",
+        "sourceCourseLabel": "Methods of Research for ME",
+        "courseIds": [
+          "methods-research-me"
+        ],
+        "outcomeLinks": [
+          {
+            "outcomeId": "ched-bsme-po-d",
+            "sourceCode": "I",
+            "relationship": "introductory"
+          },
+          {
+            "outcomeId": "ched-bsme-po-e",
+            "sourceCode": "I",
+            "relationship": "introductory"
+          },
+          {
+            "outcomeId": "ched-bsme-po-f",
+            "sourceCode": "I",
+            "relationship": "introductory"
+          },
+          {
+            "outcomeId": "ched-bsme-po-g",
+            "sourceCode": "I",
+            "relationship": "introductory"
+          },
+          {
+            "outcomeId": "ched-bsme-po-i",
+            "sourceCode": "I",
+            "relationship": "introductory"
+          }
+        ]
+      },
+      {
+        "id": "ched-annex-ii-refrigeration-systems",
+        "sourceSection": "Annex II",
+        "sourceCourseGroup": "E. Fundamental ME Courses",
+        "sourceCourseLabel": "Refrigeration Systems",
+        "courseIds": [
+          "refrigeration-systems"
+        ],
+        "outcomeLinks": [
+          {
+            "outcomeId": "ched-bsme-po-a",
+            "sourceCode": "E",
+            "relationship": "enabling"
+          },
+          {
+            "outcomeId": "ched-bsme-po-c",
+            "sourceCode": "E",
+            "relationship": "enabling"
+          },
+          {
+            "outcomeId": "ched-bsme-po-e",
+            "sourceCode": "E",
+            "relationship": "enabling"
+          }
+        ]
+      },
+      {
+        "id": "ched-annex-ii-airconditioning-ventilation-systems",
+        "sourceSection": "Annex II",
+        "sourceCourseGroup": "E. Fundamental ME Courses",
+        "sourceCourseLabel": "Airconditioning and Ventilation Systems",
+        "courseIds": [
+          "airconditioning-ventilation-systems"
+        ],
+        "outcomeLinks": [
+          {
+            "outcomeId": "ched-bsme-po-a",
+            "sourceCode": "E",
+            "relationship": "enabling"
+          },
+          {
+            "outcomeId": "ched-bsme-po-c",
+            "sourceCode": "E",
+            "relationship": "enabling"
+          },
+          {
+            "outcomeId": "ched-bsme-po-e",
+            "sourceCode": "E",
+            "relationship": "enabling"
+          }
+        ]
+      },
+      {
+        "id": "ched-annex-ii-fluid-machineries",
+        "sourceSection": "Annex II",
+        "sourceCourseGroup": "E. Fundamental ME Courses",
+        "sourceCourseLabel": "Fluid Machineries",
+        "courseIds": [
+          "fluid-machineries"
+        ],
+        "outcomeLinks": [
+          {
+            "outcomeId": "ched-bsme-po-a",
+            "sourceCode": "E",
+            "relationship": "enabling"
+          },
+          {
+            "outcomeId": "ched-bsme-po-e",
+            "sourceCode": "E",
+            "relationship": "enabling"
+          }
+        ]
+      },
+      {
+        "id": "ched-annex-ii-combustion-engineering",
+        "sourceSection": "Annex II",
+        "sourceCourseGroup": "E. Fundamental ME Courses",
+        "sourceCourseLabel": "Combustion Engineering",
+        "courseIds": [
+          "combustion-engineering"
+        ],
+        "outcomeLinks": [
+          {
+            "outcomeId": "ched-bsme-po-a",
+            "sourceCode": "E",
+            "relationship": "enabling"
+          },
+          {
+            "outcomeId": "ched-bsme-po-e",
+            "sourceCode": "E",
+            "relationship": "enabling"
+          }
+        ]
+      },
+      {
+        "id": "ched-annex-ii-materials-science-engineering-me",
+        "sourceSection": "Annex II",
+        "sourceCourseGroup": "E. Fundamental ME Courses",
+        "sourceCourseLabel": "Materials Science and Engineering for ME",
+        "courseIds": [
+          "materials-science-engineering-me"
+        ],
+        "outcomeLinks": [
+          {
+            "outcomeId": "ched-bsme-po-a",
+            "sourceCode": "E",
+            "relationship": "enabling"
+          },
+          {
+            "outcomeId": "ched-bsme-po-b",
+            "sourceCode": "E",
+            "relationship": "enabling"
+          },
+          {
+            "outcomeId": "ched-bsme-po-d",
+            "sourceCode": "E",
+            "relationship": "enabling"
+          },
+          {
+            "outcomeId": "ched-bsme-po-g",
+            "sourceCode": "E",
+            "relationship": "enabling"
+          }
+        ]
+      },
+      {
+        "id": "ched-annex-ii-computer-applications-me",
+        "sourceSection": "Annex II",
+        "sourceCourseGroup": "E. Fundamental ME Courses",
+        "sourceCourseLabel": "Computer Applications for ME",
+        "courseIds": [
+          "computer-applications-me"
+        ],
+        "outcomeLinks": [
+          {
+            "outcomeId": "ched-bsme-po-a",
+            "sourceCode": "E",
+            "relationship": "enabling"
+          },
+          {
+            "outcomeId": "ched-bsme-po-c",
+            "sourceCode": "E",
+            "relationship": "enabling"
+          },
+          {
+            "outcomeId": "ched-bsme-po-e",
+            "sourceCode": "E",
+            "relationship": "enabling"
+          }
+        ]
+      },
+      {
+        "id": "ched-annex-ii-me-electives-elective-1",
+        "sourceSection": "Annex II",
+        "sourceCourseGroup": "E. Fundamental ME Courses",
+        "sourceCourseLabel": "Mechanical Engineering Elective 1",
+        "courseIds": [
+          "me-electives"
+        ],
+        "componentId": "elective-1",
+        "outcomeLinks": [
+          {
+            "outcomeId": "ched-bsme-po-a",
+            "sourceCode": "E",
+            "relationship": "enabling"
+          },
+          {
+            "outcomeId": "ched-bsme-po-j",
+            "sourceCode": "E",
+            "relationship": "enabling"
+          },
+          {
+            "outcomeId": "ched-bsme-po-l",
+            "sourceCode": "L",
+            "relationshipStatus": "unresolved-source-anomaly"
+          }
+        ]
+      },
+      {
+        "id": "ched-annex-ii-me-electives-elective-2",
+        "sourceSection": "Annex II",
+        "sourceCourseGroup": "E. Fundamental ME Courses",
+        "sourceCourseLabel": "Mechanical Engineering Elective 2",
+        "courseIds": [
+          "me-electives"
+        ],
+        "componentId": "elective-2",
+        "outcomeLinks": [
+          {
+            "outcomeId": "ched-bsme-po-a",
+            "sourceCode": "E",
+            "relationship": "enabling"
+          },
+          {
+            "outcomeId": "ched-bsme-po-j",
+            "sourceCode": "E",
+            "relationship": "enabling"
+          },
+          {
+            "outcomeId": "ched-bsme-po-l",
+            "sourceCode": "L",
+            "relationshipStatus": "unresolved-source-anomaly"
+          }
+        ]
+      },
+      {
+        "id": "ched-annex-ii-me-laboratory-1",
+        "sourceSection": "Annex II",
+        "sourceCourseGroup": "E. Fundamental ME Courses",
+        "sourceCourseLabel": "Mechanical Engineering Laboratory 1",
+        "courseIds": [
+          "me-laboratory-1"
+        ],
+        "outcomeLinks": [
+          {
+            "outcomeId": "ched-bsme-po-b",
+            "sourceCode": "I",
+            "relationship": "introductory"
+          },
+          {
+            "outcomeId": "ched-bsme-po-d",
+            "sourceCode": "I",
+            "relationship": "introductory"
+          },
+          {
+            "outcomeId": "ched-bsme-po-g",
+            "sourceCode": "I",
+            "relationship": "introductory"
+          }
+        ]
+      },
+      {
+        "id": "ched-annex-ii-me-laboratory-2",
+        "sourceSection": "Annex II",
+        "sourceCourseGroup": "E. Fundamental ME Courses",
+        "sourceCourseLabel": "Mechanical Engineering Laboratory 2",
+        "courseIds": [
+          "me-laboratory-2"
+        ],
+        "outcomeLinks": [
+          {
+            "outcomeId": "ched-bsme-po-b",
+            "sourceCode": "E",
+            "relationship": "enabling"
+          },
+          {
+            "outcomeId": "ched-bsme-po-d",
+            "sourceCode": "E",
+            "relationship": "enabling"
+          },
+          {
+            "outcomeId": "ched-bsme-po-g",
+            "sourceCode": "E",
+            "relationship": "enabling"
+          }
+        ]
+      },
+      {
+        "id": "ched-annex-ii-control-engineering",
+        "sourceSection": "Annex II",
+        "sourceCourseGroup": "E. Fundamental ME Courses",
+        "sourceCourseLabel": "Control Engineering",
+        "courseIds": [
+          "control-engineering"
+        ],
+        "outcomeLinks": [
+          {
+            "outcomeId": "ched-bsme-po-a",
+            "sourceCode": "E",
+            "relationship": "enabling"
+          },
+          {
+            "outcomeId": "ched-bsme-po-e",
+            "sourceCode": "E",
+            "relationship": "enabling"
+          },
+          {
+            "outcomeId": "ched-bsme-po-h",
+            "sourceCode": "E",
+            "relationship": "enabling"
+          }
+        ]
+      },
+      {
+        "id": "ched-annex-ii-control-engineering-laboratory",
+        "sourceSection": "Annex II",
+        "sourceCourseGroup": "E. Fundamental ME Courses",
+        "sourceCourseLabel": "Control Engineering Laboratory",
+        "courseIds": [
+          "control-engineering"
+        ],
+        "componentId": "laboratory",
+        "outcomeLinks": [
+          {
+            "outcomeId": "ched-bsme-po-b",
+            "sourceCode": "E",
+            "relationship": "enabling"
+          },
+          {
+            "outcomeId": "ched-bsme-po-h",
+            "sourceCode": "E",
+            "relationship": "enabling"
+          },
+          {
+            "outcomeId": "ched-bsme-po-l",
+            "sourceCode": "E",
+            "relationship": "enabling"
+          }
+        ]
+      },
+      {
+        "id": "ched-annex-ii-manufacturing-industrial-processes",
+        "sourceSection": "Annex II",
+        "sourceCourseGroup": "E. Fundamental ME Courses",
+        "sourceCourseLabel": "Manufacturing and Industrial Processes with Plant Visits",
+        "courseIds": [
+          "manufacturing-industrial-processes"
+        ],
+        "outcomeLinks": [
+          {
+            "outcomeId": "ched-bsme-po-a",
+            "sourceCode": "E",
+            "relationship": "enabling"
+          },
+          {
+            "outcomeId": "ched-bsme-po-e",
+            "sourceCode": "E",
+            "relationship": "enabling"
+          },
+          {
+            "outcomeId": "ched-bsme-po-h",
+            "sourceCode": "E",
+            "relationship": "enabling"
+          }
+        ]
+      },
+      {
+        "id": "ched-annex-ii-basic-occupational-safety-health",
+        "sourceSection": "Annex II",
+        "sourceCourseGroup": "E. Fundamental ME Courses",
+        "sourceCourseLabel": "Basic Occupational Safety and Health",
+        "courseIds": [
+          "basic-occupational-safety-health"
+        ],
+        "outcomeLinks": [
+          {
+            "outcomeId": "ched-bsme-po-e",
+            "sourceCode": "E",
+            "relationship": "enabling"
+          },
+          {
+            "outcomeId": "ched-bsme-po-f",
+            "sourceCode": "E",
+            "relationship": "enabling"
+          },
+          {
+            "outcomeId": "ched-bsme-po-g",
+            "sourceCode": "E",
+            "relationship": "enabling"
+          },
+          {
+            "outcomeId": "ched-bsme-po-j",
+            "sourceCode": "E",
+            "relationship": "enabling"
+          }
+        ]
+      },
+      {
+        "id": "ched-annex-ii-me-project-study-1",
+        "sourceSection": "Annex II",
+        "sourceCourseGroup": "F. Professional ME Courses",
+        "sourceCourseLabel": "ME Project Study 1",
+        "courseIds": [
+          "me-project-study-1"
+        ],
+        "outcomeLinks": [
+          {
+            "outcomeId": "ched-bsme-po-a",
+            "sourceCode": "E",
+            "relationship": "enabling"
+          },
+          {
+            "outcomeId": "ched-bsme-po-b",
+            "sourceCode": "E",
+            "relationship": "enabling"
+          },
+          {
+            "outcomeId": "ched-bsme-po-c",
+            "sourceCode": "E",
+            "relationship": "enabling"
+          },
+          {
+            "outcomeId": "ched-bsme-po-d",
+            "sourceCode": "E",
+            "relationship": "enabling"
+          },
+          {
+            "outcomeId": "ched-bsme-po-f",
+            "sourceCode": "E",
+            "relationship": "enabling"
+          },
+          {
+            "outcomeId": "ched-bsme-po-g",
+            "sourceCode": "E",
+            "relationship": "enabling"
+          },
+          {
+            "outcomeId": "ched-bsme-po-k",
+            "sourceCode": "E",
+            "relationship": "enabling"
+          }
+        ]
+      },
+      {
+        "id": "ched-annex-ii-me-project-study-2",
+        "sourceSection": "Annex II",
+        "sourceCourseGroup": "F. Professional ME Courses",
+        "sourceCourseLabel": "ME Project Study 2",
+        "courseIds": [
+          "me-project-study-2"
+        ],
+        "outcomeLinks": [
+          {
+            "outcomeId": "ched-bsme-po-a",
+            "sourceCode": "D",
+            "relationship": "demonstrating"
+          },
+          {
+            "outcomeId": "ched-bsme-po-b",
+            "sourceCode": "D",
+            "relationship": "demonstrating"
+          },
+          {
+            "outcomeId": "ched-bsme-po-c",
+            "sourceCode": "D",
+            "relationship": "demonstrating"
+          },
+          {
+            "outcomeId": "ched-bsme-po-d",
+            "sourceCode": "D",
+            "relationship": "demonstrating"
+          },
+          {
+            "outcomeId": "ched-bsme-po-f",
+            "sourceCode": "D",
+            "relationship": "demonstrating"
+          },
+          {
+            "outcomeId": "ched-bsme-po-g",
+            "sourceCode": "D",
+            "relationship": "demonstrating"
+          },
+          {
+            "outcomeId": "ched-bsme-po-k",
+            "sourceCode": "D",
+            "relationship": "demonstrating"
+          }
+        ]
+      },
+      {
+        "id": "ched-annex-ii-machine-design-1",
+        "sourceSection": "Annex II",
+        "sourceCourseGroup": "F. Professional ME Courses",
+        "sourceCourseLabel": "Machine Design 1",
+        "courseIds": [
+          "machine-design-1"
+        ],
+        "outcomeLinks": [
+          {
+            "outcomeId": "ched-bsme-po-a",
+            "sourceCode": "D",
+            "relationship": "demonstrating"
+          },
+          {
+            "outcomeId": "ched-bsme-po-c",
+            "sourceCode": "D",
+            "relationship": "demonstrating"
+          },
+          {
+            "outcomeId": "ched-bsme-po-e",
+            "sourceCode": "D",
+            "relationship": "demonstrating"
+          }
+        ]
+      },
+      {
+        "id": "ched-annex-ii-machine-design-2",
+        "sourceSection": "Annex II",
+        "sourceCourseGroup": "F. Professional ME Courses",
+        "sourceCourseLabel": "Machine Design 2",
+        "courseIds": [
+          "machine-design-2"
+        ],
+        "outcomeLinks": [
+          {
+            "outcomeId": "ched-bsme-po-a",
+            "sourceCode": "D",
+            "relationship": "demonstrating"
+          },
+          {
+            "outcomeId": "ched-bsme-po-c",
+            "sourceCode": "D",
+            "relationship": "demonstrating"
+          },
+          {
+            "outcomeId": "ched-bsme-po-e",
+            "sourceCode": "D",
+            "relationship": "demonstrating"
+          }
+        ]
+      },
+      {
+        "id": "ched-annex-ii-industrial-plant-engineering",
+        "sourceSection": "Annex II",
+        "sourceCourseGroup": "F. Professional ME Courses",
+        "sourceCourseLabel": "Industrial Plant Engineering",
+        "courseIds": [
+          "industrial-plant-engineering"
+        ],
+        "outcomeLinks": [
+          {
+            "outcomeId": "ched-bsme-po-a",
+            "sourceCode": "D",
+            "relationship": "demonstrating"
+          },
+          {
+            "outcomeId": "ched-bsme-po-c",
+            "sourceCode": "D",
+            "relationship": "demonstrating"
+          },
+          {
+            "outcomeId": "ched-bsme-po-e",
+            "sourceCode": "D",
+            "relationship": "demonstrating"
+          },
+          {
+            "outcomeId": "ched-bsme-po-h",
+            "sourceCode": "D",
+            "relationship": "demonstrating"
+          }
+        ]
+      },
+      {
+        "id": "ched-annex-ii-power-plant-design-renewable-energy",
+        "sourceSection": "Annex II",
+        "sourceCourseGroup": "F. Professional ME Courses",
+        "sourceCourseLabel": "Power Plant Design with Renewable Energy",
+        "courseIds": [
+          "power-plant-design-renewable-energy"
+        ],
+        "outcomeLinks": [
+          {
+            "outcomeId": "ched-bsme-po-a",
+            "sourceCode": "D",
+            "relationship": "demonstrating"
+          },
+          {
+            "outcomeId": "ched-bsme-po-c",
+            "sourceCode": "D",
+            "relationship": "demonstrating"
+          },
+          {
+            "outcomeId": "ched-bsme-po-e",
+            "sourceCode": "D",
+            "relationship": "demonstrating"
+          },
+          {
+            "outcomeId": "ched-bsme-po-h",
+            "sourceCode": "D",
+            "relationship": "demonstrating"
+          }
+        ]
+      },
+      {
+        "id": "ched-annex-ii-me-laboratory-3",
+        "sourceSection": "Annex II",
+        "sourceCourseGroup": "F. Professional ME Courses",
+        "sourceCourseLabel": "Mechanical Engineering Laboratory 3",
+        "courseIds": [
+          "me-laboratory-3"
+        ],
+        "outcomeLinks": [
+          {
+            "outcomeId": "ched-bsme-po-c",
+            "sourceCode": "D",
+            "relationship": "demonstrating"
+          },
+          {
+            "outcomeId": "ched-bsme-po-e",
+            "sourceCode": "D",
+            "relationship": "demonstrating"
+          },
+          {
+            "outcomeId": "ched-bsme-po-g",
+            "sourceCode": "D",
+            "relationship": "demonstrating"
+          }
+        ]
+      },
+      {
+        "id": "ched-annex-ii-me-laws-ethics-codes-standards",
+        "sourceSection": "Annex II",
+        "sourceCourseGroup": "F. Professional ME Courses",
+        "sourceCourseLabel": "ME Laws, Ethics, Codes and Standards",
+        "courseIds": [
+          "me-laws-ethics-codes-standards"
+        ],
+        "outcomeLinks": [
+          {
+            "outcomeId": "ched-bsme-po-f",
+            "sourceCode": "E",
+            "relationship": "enabling"
+          },
+          {
+            "outcomeId": "ched-bsme-po-g",
+            "sourceCode": "E",
+            "relationship": "enabling"
+          },
+          {
+            "outcomeId": "ched-bsme-po-j",
+            "sourceCode": "E",
+            "relationship": "enabling"
+          }
+        ]
+      },
+      {
+        "id": "ched-annex-ii-purposive-communication",
+        "sourceSection": "Annex II",
+        "sourceCourseGroup": "II. Non-Technical Courses / A. General Education",
+        "sourceCourseLabel": "Purposive Communication",
+        "courseIds": [
+          "purposive-communication"
+        ],
+        "outcomeLinks": [
+          {
+            "outcomeId": "ched-bsme-po-f",
+            "sourceCode": "I",
+            "relationship": "introductory"
+          },
+          {
+            "outcomeId": "ched-bsme-po-g",
+            "sourceCode": "I",
+            "relationship": "introductory"
+          }
+        ]
+      },
+      {
+        "id": "ched-annex-ii-mathematics-modern-world",
+        "sourceSection": "Annex II",
+        "sourceCourseGroup": "II. Non-Technical Courses / A. General Education",
+        "sourceCourseLabel": "Mathematics in the Modern World",
+        "courseIds": [
+          "mathematics-modern-world"
+        ],
+        "outcomeLinks": [
+          {
+            "outcomeId": "ched-bsme-po-a",
+            "sourceCode": "I",
+            "relationship": "introductory"
+          },
+          {
+            "outcomeId": "ched-bsme-po-d",
+            "sourceCode": "I",
+            "relationship": "introductory"
+          }
+        ]
+      },
+      {
+        "id": "ched-annex-ii-life-works-rizal",
+        "sourceSection": "Annex II",
+        "sourceCourseGroup": "II. Non-Technical Courses / A. General Education",
+        "sourceCourseLabel": "Life and Works of Rizal",
+        "courseIds": [
+          "life-works-rizal"
+        ],
+        "outcomeLinks": [
+          {
+            "outcomeId": "ched-bsme-po-d",
+            "sourceCode": "I",
+            "relationship": "introductory"
+          },
+          {
+            "outcomeId": "ched-bsme-po-i",
+            "sourceCode": "I",
+            "relationship": "introductory"
+          },
+          {
+            "outcomeId": "ched-bsme-po-j",
+            "sourceCode": "I",
+            "relationship": "introductory"
+          }
+        ]
+      },
+      {
+        "id": "ched-annex-ii-understanding-self",
+        "sourceSection": "Annex II",
+        "sourceCourseGroup": "II. Non-Technical Courses / A. General Education",
+        "sourceCourseLabel": "Understanding the Self",
+        "courseIds": [
+          "understanding-self"
+        ],
+        "outcomeLinks": [
+          {
+            "outcomeId": "ched-bsme-po-i",
+            "sourceCode": "I",
+            "relationship": "introductory"
+          },
+          {
+            "outcomeId": "ched-bsme-po-j",
+            "sourceCode": "I",
+            "relationship": "introductory"
+          }
+        ]
+      },
+      {
+        "id": "ched-annex-ii-arts-appreciation",
+        "sourceSection": "Annex II",
+        "sourceCourseGroup": "II. Non-Technical Courses / A. General Education",
+        "sourceCourseLabel": "Arts Appreciation",
+        "courseIds": [
+          "arts-appreciation"
+        ],
+        "outcomeLinks": [
+          {
+            "outcomeId": "ched-bsme-po-d",
+            "sourceCode": "I",
+            "relationship": "introductory"
+          },
+          {
+            "outcomeId": "ched-bsme-po-i",
+            "sourceCode": "I",
+            "relationship": "introductory"
+          },
+          {
+            "outcomeId": "ched-bsme-po-j",
+            "sourceCode": "I",
+            "relationship": "introductory"
+          }
+        ]
+      },
+      {
+        "id": "ched-annex-ii-ethics-general-education",
+        "sourceSection": "Annex II",
+        "sourceCourseGroup": "II. Non-Technical Courses / A. General Education",
+        "sourceCourseLabel": "Ethics",
+        "courseIds": [
+          "ethics-general-education"
+        ],
+        "outcomeLinks": [
+          {
+            "outcomeId": "ched-bsme-po-f",
+            "sourceCode": "I",
+            "relationship": "introductory"
+          },
+          {
+            "outcomeId": "ched-bsme-po-g",
+            "sourceCode": "I",
+            "relationship": "introductory"
+          },
+          {
+            "outcomeId": "ched-bsme-po-h",
+            "sourceCode": "I",
+            "relationship": "introductory"
+          }
+        ]
+      },
+      {
+        "id": "ched-annex-ii-readings-philippine-history",
+        "sourceSection": "Annex II",
+        "sourceCourseGroup": "II. Non-Technical Courses / A. General Education",
+        "sourceCourseLabel": "Readings in Philippine History",
+        "courseIds": [
+          "readings-philippine-history"
+        ],
+        "outcomeLinks": [
+          {
+            "outcomeId": "ched-bsme-po-d",
+            "sourceCode": "I",
+            "relationship": "introductory"
+          },
+          {
+            "outcomeId": "ched-bsme-po-i",
+            "sourceCode": "I",
+            "relationship": "introductory"
+          },
+          {
+            "outcomeId": "ched-bsme-po-j",
+            "sourceCode": "I",
+            "relationship": "introductory"
+          }
+        ]
+      },
+      {
+        "id": "ched-annex-ii-contemporary-world",
+        "sourceSection": "Annex II",
+        "sourceCourseGroup": "II. Non-Technical Courses / A. General Education",
+        "sourceCourseLabel": "Contemporary World",
+        "courseIds": [
+          "contemporary-world"
+        ],
+        "outcomeLinks": [
+          {
+            "outcomeId": "ched-bsme-po-h",
+            "sourceCode": "I",
+            "relationship": "introductory"
+          },
+          {
+            "outcomeId": "ched-bsme-po-i",
+            "sourceCode": "I",
+            "relationship": "introductory"
+          },
+          {
+            "outcomeId": "ched-bsme-po-j",
+            "sourceCode": "I",
+            "relationship": "introductory"
+          }
+        ]
+      },
+      {
+        "id": "ched-annex-ii-science-technology-society",
+        "sourceSection": "Annex II",
+        "sourceCourseGroup": "II. Non-Technical Courses / A. General Education",
+        "sourceCourseLabel": "Science, Technology and Society",
+        "courseIds": [
+          "science-technology-society"
+        ],
+        "outcomeLinks": [
+          {
+            "outcomeId": "ched-bsme-po-h",
+            "sourceCode": "I",
+            "relationship": "introductory"
+          },
+          {
+            "outcomeId": "ched-bsme-po-i",
+            "sourceCode": "I",
+            "relationship": "introductory"
+          },
+          {
+            "outcomeId": "ched-bsme-po-j",
+            "sourceCode": "I",
+            "relationship": "introductory"
+          }
+        ]
+      },
+      {
+        "id": "ched-annex-ii-ge-elective-1",
+        "sourceSection": "Annex II",
+        "sourceCourseGroup": "II. Non-Technical Courses / A. General Education",
+        "sourceCourseLabel": "GEC Elective",
+        "courseIds": [
+          "ge-elective-1"
+        ],
+        "outcomeLinks": [
+          {
+            "outcomeId": "ched-bsme-po-d",
+            "sourceCode": "I",
+            "relationship": "introductory"
+          },
+          {
+            "outcomeId": "ched-bsme-po-h",
+            "sourceCode": "I",
+            "relationship": "introductory"
+          },
+          {
+            "outcomeId": "ched-bsme-po-j",
+            "sourceCode": "I",
+            "relationship": "introductory"
+          }
+        ]
+      },
+      {
+        "id": "ched-annex-ii-ge-elective-2",
+        "sourceSection": "Annex II",
+        "sourceCourseGroup": "II. Non-Technical Courses / A. General Education",
+        "sourceCourseLabel": "GEC Elective",
+        "courseIds": [
+          "ge-elective-2"
+        ],
+        "outcomeLinks": [
+          {
+            "outcomeId": "ched-bsme-po-d",
+            "sourceCode": "I",
+            "relationship": "introductory"
+          },
+          {
+            "outcomeId": "ched-bsme-po-h",
+            "sourceCode": "I",
+            "relationship": "introductory"
+          },
+          {
+            "outcomeId": "ched-bsme-po-j",
+            "sourceCode": "I",
+            "relationship": "introductory"
+          }
+        ]
+      },
+      {
+        "id": "ched-annex-ii-ge-elective-3",
+        "sourceSection": "Annex II",
+        "sourceCourseGroup": "II. Non-Technical Courses / A. General Education",
+        "sourceCourseLabel": "GEC Elective",
+        "courseIds": [
+          "ge-elective-3"
+        ],
+        "outcomeLinks": [
+          {
+            "outcomeId": "ched-bsme-po-d",
+            "sourceCode": "I",
+            "relationship": "introductory"
+          },
+          {
+            "outcomeId": "ched-bsme-po-h",
+            "sourceCode": "I",
+            "relationship": "introductory"
+          },
+          {
+            "outcomeId": "ched-bsme-po-j",
+            "sourceCode": "I",
+            "relationship": "introductory"
+          }
+        ]
+      },
+      {
+        "id": "ched-annex-ii-physical-education-1-physical-education-2-physical-education-3-physical-education-4",
+        "sourceSection": "Annex II",
+        "sourceCourseGroup": "II. Non-Technical Courses / C. Physical Education",
+        "sourceCourseLabel": "Physical Education 1, 2, 3, & 4 (2 units each)",
+        "courseIds": [
+          "physical-education-1",
+          "physical-education-2",
+          "physical-education-3",
+          "physical-education-4"
+        ],
+        "outcomeLinks": [
+          {
+            "outcomeId": "ched-bsme-po-d",
+            "sourceCode": "I",
+            "relationship": "introductory"
+          }
+        ]
+      },
+      {
+        "id": "ched-annex-ii-nstp-1-nstp-2",
+        "sourceSection": "Annex II",
+        "sourceCourseGroup": "II. Non-Technical Courses / D. National Service Training Program",
+        "sourceCourseLabel": "NSTP 1 & 2 (3 units each)",
+        "courseIds": [
+          "nstp-1",
+          "nstp-2"
+        ],
+        "outcomeLinks": [
+          {
+            "outcomeId": "ched-bsme-po-d",
+            "sourceCode": "I",
+            "relationship": "introductory"
+          },
+          {
+            "outcomeId": "ched-bsme-po-j",
+            "sourceCode": "I",
+            "relationship": "introductory"
+          }
+        ]
+      }
+    ],
+    "sourceDiscrepancies": [
+      {
+        "id": "technopreneurship-course-group",
+        "sourceSection": "Annex II",
+        "sourceCourseLabel": "Technopreneurship",
+        "sourceCourseGroup": "D. Allied Courses",
+        "catalogCourseId": "technopreneurship",
+        "catalogGroupId": "basic-engineering-sciences",
+        "resolution": "Retain the Article V, Section 11.1 catalog grouping and preserve Annex II's source group label on the mapping. Do not rewrite the sample-course catalog."
+      },
+      {
+        "id": "control-engineering-laboratory-component",
+        "sourceSection": "Annex II",
+        "sourceCourseLabel": "Control Engineering Laboratory",
+        "catalogCourseId": "control-engineering",
+        "componentId": "laboratory",
+        "resolution": "Represent the Annex II laboratory row as a component mapping of the single Control Engineering course listed in Article V, Section 11.1; do not invent an additional credit-bearing course."
+      },
+      {
+        "id": "me-elective-components",
+        "sourceSection": "Annex II",
+        "sourceCourseLabels": [
+          "Mechanical Engineering Elective 1",
+          "Mechanical Engineering Elective 2"
+        ],
+        "catalogCourseId": "me-electives",
+        "resolution": "Represent the two Annex II rows as elective-1 and elective-2 components of the single 4-unit ME Electives slot in Article V, Section 11.1."
+      },
+      {
+        "id": "me-elective-outcome-l-mark",
+        "sourceSection": "Annex II",
+        "sourceCourseLabels": [
+          "Mechanical Engineering Elective 1",
+          "Mechanical Engineering Elective 2"
+        ],
+        "outcomeId": "ched-bsme-po-l",
+        "rawSourceCode": "L",
+        "resolution": "Preserve the printed L mark as an unresolved source anomaly. The Annex II legend defines I, E, and D only; do not infer or normalize the mark."
+      },
+      {
+        "id": "grouped-general-education-slots",
+        "sourceSection": "Annex II",
+        "sourceCourseLabel": "GEC Elective",
+        "catalogCourseIds": [
+          "ge-elective-1",
+          "ge-elective-2",
+          "ge-elective-3"
+        ],
+        "resolution": "Preserve the three repeated Annex II GEC Elective rows as separate mappings to the three catalog elective slots."
+      },
+      {
+        "id": "grouped-pe-nstp-slots",
+        "sourceSection": "Annex II",
+        "sourceCourseLabels": [
+          "Physical Education 1, 2, 3, & 4 (2 units each)",
+          "NSTP 1 & 2 (3 units each)"
+        ],
+        "catalogCourseIds": [
+          "physical-education-1",
+          "physical-education-2",
+          "physical-education-3",
+          "physical-education-4",
+          "nstp-1",
+          "nstp-2"
+        ],
+        "resolution": "Preserve the grouped source rows and map them to each corresponding catalog course ID without creating duplicate credit units."
       }
     ]
   }

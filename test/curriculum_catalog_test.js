@@ -213,7 +213,7 @@ test("CHED program outcomes are registered with exact source provenance and no i
   const register = catalog.programOutcomes;
   assert.equal(register.schemaVersion, 1);
   assert.equal(register.sourceId, "ched-cmo-97-2017");
-  assert.deepEqual(register.sourceSections, ["Article IV, Section 6.2"]);
+  assert.deepEqual(register.sourceSections, ["Article IV, Section 6.2", "Annex II (2018 Sample BSME Curriculum Map)"]);
   assert.equal(register.items.length, 12);
   const ids = uniqueIds(register.items, "CHED BSME program outcome");
   assert.deepEqual(
@@ -228,4 +228,71 @@ test("CHED program outcomes are registered with exact source provenance and no i
     assert.ok(item.statement.endsWith("."));
   }
   assert.match(register.coveragePolicy, /not evidence of attainment/i);
+});
+
+
+test("CHED Annex II maps every sample course to stable program outcomes without claiming attainment", () => {
+  const register = catalog.programOutcomes;
+  const mappings = register.courseMappings;
+  const mappingIds = uniqueIds(mappings, "CHED Annex II course mapping");
+  const courseIds = new Set(catalog.curriculum.courses.map(course => course.id));
+  const outcomeIds = new Set(register.items.map(item => item.id));
+  const sampleCourseIds = catalog.curriculum.courses
+    .filter(course => course.sourceStatus?.startsWith("ched-sample"))
+    .map(course => course.id);
+  const mappedCourseIds = new Set();
+
+  assert.equal(mappings.length, 65);
+  for (const mapping of mappings) {
+    assert.ok(mappingIds.has(mapping.id));
+    assert.equal(mapping.sourceSection, "Annex II");
+    assert.ok(mapping.sourceCourseGroup.length > 0);
+    assert.ok(mapping.sourceCourseLabel.length > 0);
+    assert.ok(mapping.courseIds.length > 0);
+    for (const courseId of mapping.courseIds) {
+      assert.ok(courseIds.has(courseId), "unknown Annex II course ID " + courseId);
+      mappedCourseIds.add(courseId);
+    }
+    for (const link of mapping.outcomeLinks) {
+      assert.ok(outcomeIds.has(link.outcomeId), "unknown program outcome " + link.outcomeId);
+      if (["I", "E", "D"].includes(link.sourceCode)) {
+        const expected = { I: "introductory", E: "enabling", D: "demonstrating" }[link.sourceCode];
+        assert.equal(link.relationship, expected);
+        assert.equal(link.relationshipStatus, undefined);
+      } else {
+        assert.equal(link.sourceCode, "L");
+        assert.equal(link.outcomeId, "ched-bsme-po-l");
+        assert.equal(link.relationship, undefined);
+        assert.equal(link.relationshipStatus, "unresolved-source-anomaly");
+      }
+    }
+  }
+  assert.deepEqual([...mappedCourseIds].sort(), [...sampleCourseIds].sort());
+  for (const item of register.items) {
+    assert.equal(item.courseMappingStatus, "mapped");
+    assert.equal(item.coverageStatus, "unmapped");
+    assert.ok(mappings.some(mapping =>
+      mapping.outcomeLinks.some(link => link.outcomeId === item.id && ["I", "E", "D"].includes(link.sourceCode))
+    ), "outcome lacks an I/E/D curriculum link: " + item.id);
+  }
+
+  const discrepancies = uniqueIds(register.sourceDiscrepancies, "CHED source discrepancy");
+  for (const id of [
+    "technopreneurship-course-group",
+    "control-engineering-laboratory-component",
+    "me-elective-components",
+    "me-elective-outcome-l-mark",
+    "grouped-general-education-slots",
+    "grouped-pe-nstp-slots"
+  ]) assert.ok(discrepancies.has(id), "missing source reconciliation " + id);
+
+  const electiveLinks = mappings.filter(mapping => mapping.componentId?.startsWith("elective-"));
+  assert.deepEqual(electiveLinks.map(mapping => mapping.componentId).sort(), ["elective-1", "elective-2"]);
+  assert.ok(mappings.some(mapping =>
+    mapping.courseIds.includes("control-engineering") && mapping.componentId === "laboratory"
+  ));
+  assert.equal(
+    catalog.curriculum.courses.find(course => course.id === "supplemental-general-education").sourceStatus,
+    "supplemental-not-ched-core"
+  );
 });
