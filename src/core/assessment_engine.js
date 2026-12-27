@@ -621,7 +621,8 @@ export function createAssessmentEngine(options = {}) {
                     }
                     candidateEvaluations += 1;
                     const modelScope = models.get(relation.modelId);
-                    if (!modelScope || !relation.solverCapable || relation.expression.status !== "parsed") {
+                    const vectorProductRelation = relation.kind === "vector-dot-product" || relation.kind === "vector-cross-product";
+                    if (!modelScope || (!relation.solverCapable && !vectorProductRelation) || relation.expression.status !== "parsed") {
                         diagnostics.push({
                             code: "RELATION_NOT_SOLVER_READY",
                             message: "Relation is missing a loaded model, a parsed expression, or solver-capable source metadata.",
