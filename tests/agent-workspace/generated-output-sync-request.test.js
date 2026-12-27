@@ -9,6 +9,16 @@ import { execFileSync } from "node:child_process";
 
 const requireFromRepository = createRequire(path.join(process.cwd(), "package.json"));
 const { parse: parseYaml } = requireFromRepository("yaml");
+
+function loadTrustedTaskProfiles(readTrusted, readWorkingTree) {
+  let source;
+  try {
+    source = readTrusted();
+  } catch {
+    source = readWorkingTree();
+  }
+  return JSON.parse(source).tasks;
+}
 const ts = requireFromRepository("typescript");
 const validatorPath = process.env.TRUSTED_VALIDATOR_PATH || path.join(process.cwd(), "scripts/validate-generated-output-request.cjs");
 const validator = requireFromRepository(validatorPath);
@@ -438,8 +448,22 @@ test("source-derived promotion accepts a complete 153-file migration batch but r
 });
 
 
+test("trusted task profile snapshot takes precedence over stale target-branch data", () => {
+  const trusted = JSON.stringify({ tasks: { profile: { source: "main" } } });
+  const stale = JSON.stringify({ tasks: { profile: { source: "target-branch" } } });
+  assert.equal(loadTrustedTaskProfiles(() => trusted, () => stale).profile.source, "main");
+  assert.equal(loadTrustedTaskProfiles(() => { throw new Error("origin/main unavailable"); }, () => stale).profile.source, "target-branch");
+});
+
 test("trusted task profiles emit outputs before verifying strict types and verify registries afterward", () => {
-  const tasks = JSON.parse(fs.readFileSync(path.join(process.cwd(), "scripts/agent-workspace/tasks.json"), "utf8")).tasks;
+  const tasks = loadTrustedTaskProfiles(
+    () => execFileSync("git", ["show", "origin/main:scripts/agent-workspace/tasks.json"], {
+      cwd: process.cwd(),
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"]
+    }),
+    () => fs.readFileSync(path.join(process.cwd(), "scripts/agent-workspace/tasks.json"), "utf8")
+  );
   const full = tasks["full-verification"].commands.map(command => command.id);
   const focused = tasks["typescript-focused"].commands.map(command => command.id);
   assert.ok(full.indexOf("build-typescript-runtime") < full.indexOf("strict-types"));
