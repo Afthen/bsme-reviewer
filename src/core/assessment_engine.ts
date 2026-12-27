@@ -6,6 +6,7 @@ import type {
   AssessmentGenerationTrace,
   AssessmentGeneratedProblemArtifact,
   AssessmentQuestion,
+  AssessmentPremiseFact,
   GeneratedAssessmentQuestion,
   StructuredResponseSpec,
   SelectionResponseSpec,
@@ -312,7 +313,7 @@ function createVectorProductQuestion(
       })
     })
   ];
-  const facts = sourceInputs.map((quantity, index) => {
+  const facts: AssessmentPremiseFact[] = sourceInputs.map(quantity => {
     const value = valueOf(quantity.localKey);
     return Object.freeze({
       id: "given:" + quantity.id,
