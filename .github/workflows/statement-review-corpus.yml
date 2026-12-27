@@ -22,6 +22,7 @@ on:
       - ".nvmrc"
       - "tsconfig*.json"
       - ".github/workflows/statement-review-corpus.yml"
+      - ".github/workflows/deploy.yml"
   pull_request:
     branches: ["**"]
     types: [opened, synchronize, reopened, ready_for_review]
@@ -44,6 +45,7 @@ on:
       - ".nvmrc"
       - "tsconfig*.json"
       - ".github/workflows/statement-review-corpus.yml"
+      - ".github/workflows/deploy.yml"
   workflow_dispatch:
 
 permissions:
