@@ -734,7 +734,7 @@ async function runEarlyEndJourney() {
         presented: session?.presentedActivityId,
         outcomes: session?.outcomes?.length,
         problemSnapshotKeys: Object.keys(localStorage).filter(key => key.startsWith("bsme.studyProblemSession:")).sort(),
-        summary: document.querySelector("#view-study.study-summary p")?.textContent || "",
+        summary: document.querySelector("#view-study.study-summary .study-summary-outcomes")?.textContent || "",
         sidebarCollapsed: document.getElementById("sidebar-drawer")?.classList.contains("collapsed"),
         sidebarExpanded: document.getElementById("btn-hamburger")?.getAttribute("aria-expanded")
       };
