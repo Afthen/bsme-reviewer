@@ -46,13 +46,20 @@ These are catalog competency IDs, not verified official TOS subtopic IDs. Course
 
 A reproducible join through `curriculumToLicensure` course IDs and `contentCrosswalk.primaryCourseId/secondaryCourseIds` finds 16 of 27 catalog competencies with candidate content associations (137 competency-to-content associations across 115 unique content rows).
 
-| Exam group | Competencies with candidates | Course-mapped but no candidate content | No course mapping |
-|---|---:|---:|---:|
-| Mathematics, Engineering Economics and Basic Engineering Sciences | 5 | 2 | 1 |
-| Machine Design, Materials and Shop Practice | 4 | 1 | 1 |
-| Power Plant Engineering | 7 | 3 | 3 |
+| Exam group | Competencies with candidates | Course-mapped but no candidate content | No course mapping | Candidate associations | Unique content rows | Cross-group course matches |
+|---|---:|---:|---:|---:|---:|---:|
+| Mathematics, Engineering Economics and Basic Engineering Sciences | 5 | 2 | 1 | 32 | 32 | 9 |
+| Machine Design, Materials and Shop Practice | 4 | 1 | 1 | 41 | 41 | 0 |
+| Power Plant Engineering | 7 | 3 | 3 | 64 | 64 | 0 |
+| **Total** | **16** | **6** | **5** | **137** | **115** | **9** |
 
-Six competencies have a course mapping but no contentCrosswalk row sharing both the course ID and PRC group; five have no course mapping at all. Candidate rows remain `not-validated`: course/title association does not prove that a topic's equations, assumptions, independent oracle, question, or evidence actually exercises the competency. Direct competency links in `contentCrosswalk` remain zero.
+**Course-mapped but no same-group content candidate:** Kinematics; Chemistry; Physics; Power Plant Elements; Industrial Plant Engineering; Project Feasibility Study.
+
+**No course mapping:** Analytic Geometry; Tolerances and Allowances; Variable Load Problems; Internal Combustion Engines; Piping System and Insulation.
+
+Nine additional course-matched rows cross PRC-group boundaries and are excluded from same-group candidates: eight are explicitly supplemental foundation algebra banks, and one is `powerplant_design_piping_hydraulics`, a Power Plant topic associated through a Fluid Mechanics course. The latter requires review; the former remain supplemental rather than MELE coverage.
+
+Candidate rows remain `not-validated`: course/title association does not prove that a topic's equations, assumptions, independent oracle, question, or evidence actually exercises the competency. Direct competency links in `contentCrosswalk` remain zero.
 
 Machine-readable candidate details are in `courseMediatedCandidateCrosswalk` in the JSON inventory.
 

@@ -128,3 +128,33 @@ test("course-mediated content candidates are reproducible but never promoted to 
   }
   assert.equal(inventory.catalogCrosswalk.competencyLinkedRows, 0);
 });
+
+test("course-mediated candidate joins expose group-level gaps and cross-group ambiguities", () => {
+  assert.deepEqual(inventory.courseMediatedCandidateAudit.byGroup.map(group => ({
+    competenciesWithCandidates: group.competenciesWithCandidates,
+    courseMappedCompetenciesWithoutCandidates: group.courseMappedCompetenciesWithoutCandidates,
+    competenciesWithoutCourseMapping: group.competenciesWithoutCourseMapping,
+    candidateContentAssociations: group.candidateContentAssociations,
+    uniqueCandidateContentRows: group.uniqueCandidateContentRows,
+    crossGroupCourseMatchedContentAssociations: group.crossGroupCourseMatchedContentAssociations
+  })), [
+    { competenciesWithCandidates: 5, courseMappedCompetenciesWithoutCandidates: 2, competenciesWithoutCourseMapping: 1, candidateContentAssociations: 32, uniqueCandidateContentRows: 32, crossGroupCourseMatchedContentAssociations: 9 },
+    { competenciesWithCandidates: 4, courseMappedCompetenciesWithoutCandidates: 1, competenciesWithoutCourseMapping: 1, candidateContentAssociations: 41, uniqueCandidateContentRows: 41, crossGroupCourseMatchedContentAssociations: 0 },
+    { competenciesWithCandidates: 7, courseMappedCompetenciesWithoutCandidates: 3, competenciesWithoutCourseMapping: 3, candidateContentAssociations: 64, uniqueCandidateContentRows: 64, crossGroupCourseMatchedContentAssociations: 0 }
+  ]);
+  assert.equal(inventory.courseMediatedCandidateAudit.crossGroupCourseMatchedContentAssociations, 9);
+  assert.deepEqual(inventory.courseMediatedCandidateAudit.crossGroupCourseMatchBreakdown, {
+    supplementalFoundationRows: 8, repositoryTopicRows: 1, otherRows: 0,
+    contentIds: [
+      "authored_algebra_exponents_radicals_and_logarithms",
+      "authored_algebra_functions_domains_composition_inverses",
+      "authored_algebra_linear_equations_inequalities_and_absolute_value",
+      "authored_algebra_polynomial_operations",
+      "authored_algebra_quadratic_equations_and_functions",
+      "authored_algebra_ratios_proportions_and_percentages",
+      "authored_algebra_real_numbers_and_operations",
+      "authored_algebra_scientific_notation",
+      "powerplant_design_piping_hydraulics"
+    ]
+  });
+});
