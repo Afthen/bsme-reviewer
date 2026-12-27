@@ -324,7 +324,7 @@ export function createAssessmentSessionController<TSnapshot>(
     mountMcqLauncher,
     restoreMcqSession,
     generateMcqReview,
-    generateKnowledgeMcqReview: (staticSets, mode) => generateMcqReview(staticSets, null, true, mode),
+    generateKnowledgeMcqReview: (staticSets: McqSet[], mode: "study" | "test") => generateMcqReview(staticSets, null, true, mode),
     generateProblem,
     generateStructuredProblem,
     evaluateResponse: evaluateAssessmentResponse
