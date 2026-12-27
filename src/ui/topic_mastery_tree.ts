@@ -67,6 +67,24 @@ export function renderTopicMasteryTree(container: HTMLElement | null, options: T
   treeRoot.className = "topic-mastery-tree";
   treeRoot.setAttribute("role", "tree");
   treeRoot.setAttribute("aria-label", "Curriculum and mastery");
+  const evidenceHelp = document.createElement("details");
+  evidenceHelp.className = "topic-mastery-help";
+  const evidenceHelpSummary = document.createElement("summary");
+  evidenceHelpSummary.textContent = "How to read this tree";
+  const evidenceHelpContent = document.createElement("div");
+  evidenceHelpContent.className = "topic-mastery-help-content";
+  for (const explanation of [
+    "Mastery estimate: based on retained assessment evidence; it is not a validated measure of independent performance, delayed retention, or transfer.",
+    "Presented: on MCQ banks, this counts question exposure only; it does not establish an attempt, correctness, or competence.",
+    "Not assessed: no qualifying evidence is available for this scope; it is not a zero or a deficit."
+  ]) {
+    const item = document.createElement("p");
+    item.textContent = explanation;
+    evidenceHelpContent.appendChild(item);
+  }
+  evidenceHelp.appendChild(evidenceHelpSummary);
+  evidenceHelp.appendChild(evidenceHelpContent);
+  container.appendChild(evidenceHelp);
   container.appendChild(treeRoot);
 
   function commitSelection(nextTopics: ReadonlySet<string>, nextMcqs: ReadonlySet<string>): void {

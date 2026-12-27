@@ -1998,6 +1998,12 @@ async function runMcqMasterySelectionJourney() {
     await page.waitForFunction(() =>
       document.querySelector("#sidebar-drawer")?.getAttribute("aria-hidden") === "false"
     );
+    const evidenceHelp = drawer.locator(".topic-mastery-help");
+    await evidenceHelp.locator("summary").click();
+    const evidenceExplanation = await evidenceHelp.locator(".topic-mastery-help-content").innerText();
+    assert.match(evidenceExplanation, /Mastery estimate: based on retained assessment evidence/);
+    assert.match(evidenceExplanation, /Presented: on MCQ banks, this counts question exposure only/);
+    assert.match(evidenceExplanation, /Not assessed: no qualifying evidence is available/);
     const subject = drawer.locator('.topic-mastery-node[data-node-id="subject:PIPE-CNS"]');
     await subject.scrollIntoViewIfNeeded();
     if (await subject.getAttribute("aria-expanded") !== "true") {

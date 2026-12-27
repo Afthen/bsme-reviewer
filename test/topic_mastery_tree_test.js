@@ -844,3 +844,19 @@ test("curriculum sibling sorting uses endpoint selection mastery rather than Bay
   assert.deepEqual(tree[0].children.map(node => node.label), ["Posterior High", "Selection High"],
     "the lower selection score sorts first even when its posterior mean is higher");
 });
+
+test("tree exposes progressive evidence interpretation without changing selection state", () => {
+  withMockDocument(() => {
+    const container = new MockElement("div");
+    const selections = [];
+    renderTopicMasteryTree(container, { manifest, topics, onSelectionChange: value => selections.push(value) });
+    const help = container.children.find(child => child.className === "topic-mastery-help");
+    assert.ok(help, "the tree should provide a native progressive-disclosure evidence explanation");
+    assert.equal(help.children[0].textContent, "How to read this tree");
+    const explanation = help.children[1].textContent;
+    assert.match(explanation, /Mastery estimate: based on retained assessment evidence/);
+    assert.match(explanation, /Presented: on MCQ banks, this counts question exposure only/);
+    assert.match(explanation, /Not assessed: no qualifying evidence is available/);
+    assert.deepEqual(selections, [], "opening explanatory help must not mutate learner selection");
+  });
+});

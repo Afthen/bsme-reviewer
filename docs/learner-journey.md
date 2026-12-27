@@ -13,7 +13,7 @@ The application is a learning environment, not an administration console. Curric
 | Stage | Learner goal | Current surface / source | Required product behavior | Audit disposition |
 |---|---|---|---|---|
 | Enter | Understand where to begin | App shell, Study launcher | One clear primary learning action, understandable purpose, and accessible routes to curriculum and review | Audit shell and landing state; don't add a second dashboard |
-| Scope | Choose relevant engineering knowledge | Curriculum tree, topic mastery tree | Reveal hierarchy progressively; explain scope and evidence without implying unassessed content is weak or mastered | Existing tree and selection behavior must be evaluated against learner tasks |
+| Scope | Choose relevant engineering knowledge | Curriculum tree, topic mastery tree, progressive evidence-help disclosure | Explain mastery estimates, MCQ presentation-only counts, and unassessed states without implying weakness or competence | **Improved in PR #947:** a native `How to read this tree` disclosure explains the evidence contract; hierarchy density and learner-task discoverability still need review |
 | Choose activity | Understand what each activity asks them to do | Shared `study_activity_definitions.ts`, activities selector, Study/Test session-mode control | Explain learning task, response mode, scope, and meaningful difference between Study and Test | **Implemented in PR #947:** shared activity definitions, learner-facing descriptions, accessible detail links, and explicit Study/Test mode rules |
 | Prepare | Understand planned workload | Session quota and optional test timer | State question count, selected activity types, scope, and test-only time constraint before launch | **Implemented in PR #947:** one shared question count, selected activities/scope, and optional Test-only timer are explained before launch |
 | Participate | Focus on the current engineering task | Activity workspace and session bar | Keep the task primary; expose progress, skip/end controls, and feedback at the moment they are relevant | Browser journeys cover all four activities, refresh persistence, and mobile/desktop task interactions; continue auditing error recovery |
@@ -134,7 +134,7 @@ When a Study/Test session starts, collapse the next-session and curriculum sideb
 
 ## Mastery display semantics
 
-A percentage in the curriculum tree must be visibly labeled as a mastery estimate, not shown as an unexplained percentage. Its accessible title must identify the evidence basis and explicitly avoid claiming validated independent competence, delayed retention, or transfer. Unassessed and decayed states remain explicit and are not rendered as zero mastery.
+A percentage in the curriculum tree must be visibly labeled as a mastery estimate, not shown as an unexplained percentage. Its accessible title and the progressive `How to read this tree` disclosure identify the evidence basis and explicitly avoid claiming validated independent competence, delayed retention, or transfer. Unassessed and decayed states remain explicit and are not rendered as zero mastery.
 
 
 ## Partial evidence display

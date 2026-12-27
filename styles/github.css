@@ -1822,6 +1822,10 @@ button[data-octicon] > .octicon { margin-right: 6px; }
   outline-offset: 2px;
 }
 
+.topic-mastery-help { margin: 0 0 8px; color: var(--fgColor-muted); font-size: 12px; line-height: 1.45; }
+.topic-mastery-help summary { cursor: pointer; color: var(--fgColor-default); font-weight: 600; }
+.topic-mastery-help-content { display: grid; gap: 4px; padding: 6px 0 0; }
+.topic-mastery-help-content p { margin: 0; }
 .topic-mastery-tree {
   display: flex;
   flex-direction: column;
