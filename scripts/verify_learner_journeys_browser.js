@@ -134,7 +134,7 @@ async function runMeslVectorAssessmentTestJourney() {
       return dispatchStudyCommand("launch-mode", { mode: "test" });
     });
     assert.equal(launchMode?.success, true);
-    await page.locator('[data-sidebar-nav="curriculum"]').click();
+    await openCurriculumOnMobile(page);
     const course = page.locator('#view-curriculum [data-curriculum-id="mesl-statics"]');
     await course.locator("summary").click();
     const practice = course.locator(".curriculum-practice-module");
