@@ -40,6 +40,24 @@ export function renderTopicMasteryTree(container, options = {}) {
     treeRoot.className = "topic-mastery-tree";
     treeRoot.setAttribute("role", "tree");
     treeRoot.setAttribute("aria-label", "Curriculum and mastery");
+    const evidenceHelp = document.createElement("details");
+    evidenceHelp.className = "topic-mastery-help";
+    const evidenceHelpSummary = document.createElement("summary");
+    evidenceHelpSummary.textContent = "How to read this tree";
+    const evidenceHelpContent = document.createElement("div");
+    evidenceHelpContent.className = "topic-mastery-help-content";
+    for (const explanation of [
+        "Mastery estimate: based on retained assessment evidence; it is not a validated measure of independent performance, delayed retention, or transfer.",
+        "Presented: on MCQ banks, this counts question exposure only; it does not establish an attempt, correctness, or competence.",
+        "Not assessed: no qualifying evidence is available for this scope; it is not a zero or a deficit."
+    ]) {
+        const item = document.createElement("p");
+        item.textContent = explanation;
+        evidenceHelpContent.appendChild(item);
+    }
+    evidenceHelp.appendChild(evidenceHelpSummary);
+    evidenceHelp.appendChild(evidenceHelpContent);
+    container.appendChild(evidenceHelp);
     container.appendChild(treeRoot);
     function commitSelection(nextTopics, nextMcqs) {
         const topicIds = manifest.map(entry => entry.id).filter(id => nextTopics.has(id));
@@ -150,27 +168,36 @@ export function renderTopicMasteryTree(container, options = {}) {
         const percentage = document.createElement("span");
         percentage.className = "topic-mastery-percentage";
         const mastery = masteryPresentationForNode(node, summary, mcqMasteryById);
-        const { score, observed, total, hasEvidence, attempted, decayed, unassessed } = mastery;
+        const { score, observed, total, hasEvidence, attempted, decayed, unassessed, presented } = mastery;
         const isMcqBank = node.type === "mcq-set";
+        const isMcqPresentation = isMcqBank || ((node.topicIds?.length || 0) === 0 && (node.mcqIds?.length || 0) > 0);
         const coverageDetail = [decayed > 0 ? decayed + " decayed" : null, unassessed > 0 ? unassessed + " not assessed" : null].filter(Boolean).join(" · ");
+        const completeEvidenceCoverage = total > 0 && observed === total && decayed === 0 && unassessed === 0;
         percentage.textContent = node.type === "formula"
-            ? (hasEvidence ? Math.round(score * 100) + "%" : attempted > 0 ? "Evidence decayed" : "—")
+            ? (hasEvidence ? "Mastery estimate " + Math.round(score * 100) + "%" : attempted > 0 ? "Evidence decayed" : "Not assessed")
             : total > 0
-                ? (hasEvidence ? Math.round(score * 100) + "% · " + observed + "/" + total + (coverageDetail ? " · " + coverageDetail : "")
-                    : decayed > 0 ? "Evidence decayed · " + decayed + "/" + total + (unassessed > 0 ? " · " + unassessed + " not assessed" : "")
-                        : "Not assessed · 0/" + total)
+                ? (isMcqPresentation ? (presented > 0 ? "Presented: " + presented + "/" + total : "Not assessed · Presented: 0/" + total)
+                    : completeEvidenceCoverage ? "Mastery estimate " + Math.round(score * 100) + "% · " + observed + "/" + total
+                        : hasEvidence ? "Evidence retained: " + observed + "/" + total + (coverageDetail ? " · " + coverageDetail : "")
+                            : decayed > 0 ? "Evidence decayed · " + decayed + "/" + total + (unassessed > 0 ? " · " + unassessed + " not assessed" : "")
+                                : "Not assessed · 0/" + total)
                 : (isMcqBank ? "No questions" : "—");
         percentage.title = node.type === "formula"
-            ? (hasEvidence ? Math.round(score * 100) + "% selection mastery from retained evidence; Bayesian posterior remains a separate statistic"
+            ? (hasEvidence ? "Estimated selection mastery from retained assessment evidence; not a validated measure of independent competence, delayed retention, or transfer. Bayesian posterior remains a separate statistic."
                 : attempted > 0 ? "Previously assessed, but discounted evidence has decayed below the retention threshold. Reassess to restore selection evidence."
                     : "Never assessed")
-            : (total > 0 ? (hasEvidence ? observed + " of " + total + " items currently retain evidence; " + decayed + " previously assessed but decayed; " + unassessed + " never assessed."
-                : decayed > 0 ? decayed + " previously assessed but evidence decayed; " + unassessed + " never assessed."
-                    : "Not assessed: 0 of " + total + " items have attempt history.")
+            : (total > 0 ? (isMcqPresentation
+                ? "Presented count is exposure only; it does not establish an attempt, correctness, independent performance, retention, or transfer. Attempt-level evidence is not available in this MCQ aggregate, so no aggregate mastery estimate is shown."
+                : completeEvidenceCoverage
+                    ? "Estimated selection mastery from retained assessment evidence across all " + total + " items. This is not a validated measure of independent competence, delayed retention, or transfer."
+                    : observed > 0 || decayed > 0
+                        ? "Retained evidence exists for " + observed + " of " + total + " items; " + decayed + " previously assessed items have decayed; " + unassessed + " items have never been assessed. No aggregate mastery estimate is shown because missing or decayed evidence is not a measure of poor performance. Assessment evidence does not validate independent competence, delayed retention, or transfer."
+                        : "Not assessed: 0 of " + total + " items have attempt history.")
                 : (isMcqBank ? "This question bank contains no questions" : "No mastery items in this branch yet"));
+        percentage.setAttribute("aria-label", percentage.textContent + ". " + percentage.title);
         row.appendChild(percentage);
         wrapper.appendChild(row);
-        if (total > 0) {
+        if (total > 0 && ((node.type === "formula" && hasEvidence) || (!isMcqPresentation && completeEvidenceCoverage))) {
             const bar = document.createElement("div");
             bar.className = "topic-mastery-bar";
             bar.style.marginLeft = ((depth + 1) * 0.62 + 1.35) + "rem";

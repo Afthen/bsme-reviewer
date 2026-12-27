@@ -31,7 +31,7 @@ function services(overrides = {}) {
     onLaunchModeChange: mode => calls.push(["mode", mode]),
     onSessionSettingsChange: patch => calls.push(["settings", patch]),
     onStart: request => calls.push(["start", request]),
-    onOpenCurriculum: () => calls.push("curriculum"),
+    onOpenActivities: () => calls.push("activities"),
     renderLauncher: (element, options) => calls.push(["launcher", element, options]),
     setSidebarNavSelection: selection => calls.push(["sidebar", selection]),
     setActivePanel: panel => calls.push(["panel", panel]),
@@ -61,10 +61,10 @@ test("active Study home renders the shared launcher and clears the hidden sessio
   launcher[2].onLaunchModeChange("test");
   launcher[2].onSessionSettingsChange({ questionCount: 8 });
   launcher[2].onStart({ activityTypes: ["problem"], questionQuota: 8 });
-  launcher[2].onOpenCurriculum();
+  launcher[2].onOpenActivities();
   assert.deepEqual(calls.slice(-4), [
     ["mode", "test"], ["settings", { questionCount: 8 }],
-    ["start", { activityTypes: ["problem"], questionQuota: 8 }], "curriculum"
+    ["start", { activityTypes: ["problem"], questionQuota: 8 }], "activities"
   ]);
 });
 

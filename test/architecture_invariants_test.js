@@ -187,7 +187,7 @@ test("shared common relations remain canonical and topic-agnostic", async () => 
 });
 
 
-test("Study Modes toggle immediately and launch through one continuous session", () => {
+test("Activity-type selection is distinct from Study/Test launch mode and launches one continuous session", () => {
   const html = read("../index.html");
   const app = read("../app.js");
   const launcher = read("../src/ui/study_launcher_view.js");

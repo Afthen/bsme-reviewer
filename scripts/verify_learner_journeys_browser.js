@@ -193,6 +193,23 @@ async function runMeslReferenceJourney() {
     seed: 32023
   }, async ({ page }) => {
     await waitForApp(page);
+    const topicTree = page.locator("#sidebar-drawer .topic-mastery-tree");
+    await topicTree.waitFor({ state: "visible", timeout: 30000 });
+    const subjectItems = topicTree.locator('.topic-mastery-node[role="treeitem"][data-node-type="subject"]');
+    const initiallyExpanded = await subjectItems.evaluateAll(nodes =>
+      nodes.filter(node => node.getAttribute("aria-expanded") === "true")
+        .map(node => node.getAttribute("aria-label"))
+    );
+    assert.deepEqual(initiallyExpanded, [],
+      "the curriculum tree must not hard-code particular subjects as initially expanded");
+    const firstSubject = subjectItems.first();
+    await firstSubject.focus();
+    await firstSubject.press("ArrowRight");
+    assert.equal(await firstSubject.getAttribute("aria-expanded"), "true",
+      "learners must be able to progressively expand a subject with the keyboard");
+    await firstSubject.press("ArrowLeft");
+    assert.equal(await firstSubject.getAttribute("aria-expanded"), "false",
+      "learners must be able to collapse a subject with the keyboard");
     await page.locator('[data-sidebar-nav="curriculum"]').click();
     const section = page.locator("#view-curriculum #curriculum-mesl-scope");
     await section.waitFor({ state: "visible", timeout: 30000 });
@@ -679,10 +696,105 @@ async function runMixedScopeFallbackJourney() {
   });
 }
 
+
+
+
+async function runActivityStartCollapsesSidebarJourney() {
+  return withBrowserCase({
+    name: "journey-started-activity-reclaims-primary-workspace",
+    viewport: { width: 928, height: 1000 },
+    storageSeed: {
+      "bsme.selectedTopicIds": JSON.stringify([topicId]),
+      "bsme.selectedMcqIds": "[]",
+      "bsme.studyActivityTypes.v1": JSON.stringify(["problem"]),
+      "bsme.studyLaunchMode.v1": "study",
+      "bsme.studySessionSettings.v1": JSON.stringify({ questionCount: 2, testTimerSeconds: 0 })
+    },
+    seed: 32043
+  }, async ({ page }) => {
+    await waitForApp(page);
+    assert.equal(await page.locator("#btn-hamburger").getAttribute("aria-expanded"), "true");
+    await page.locator("#view-study .study-launcher-start").click();
+    await page.locator("#view-problem #p-title").waitFor({ state: "visible", timeout: 60000 });
+    const state = await page.evaluate(() => ({
+      sidebarCollapsed: document.getElementById("sidebar-drawer")?.classList.contains("collapsed"),
+      sidebarExpanded: document.getElementById("btn-hamburger")?.getAttribute("aria-expanded"),
+      activityTitle: document.querySelector("#view-problem #p-title")?.textContent || ""
+    }));
+    assert.equal(state.sidebarCollapsed, true);
+    assert.equal(state.sidebarExpanded, "false");
+    assert.ok(state.activityTitle.length > 0);
+    return state;
+  });
+}
+
+async function runEmptyStudyLauncherActivitySelectionJourney() {
+  return withBrowserCase({
+    name: "journey-empty-study-launcher-opens-activity-selector",
+    viewport: { width: 928, height: 1000 },
+    storageSeed: {
+      "bsme.selectedTopicIds": JSON.stringify([topicId]),
+      "bsme.selectedMcqIds": "[]",
+      "bsme.studyActivityTypes.v1": "[]",
+      "bsme.studyLaunchMode.v1": "study"
+    },
+    seed: 32042
+  }, async ({ page }) => {
+    await waitForApp(page);
+    await page.getByRole("button", { name: "Choose activities", exact: true }).click();
+    assert.equal(await page.locator("#btn-hamburger").getAttribute("aria-expanded"), "true");
+    assert.equal(await page.locator('[data-sidebar-nav="study"]').getAttribute("aria-current"), "page");
+    assert.equal(await page.locator('[data-sidebar-nav="topics"]').getAttribute("aria-current"), null);
+    const choices = await page.locator("#study-activity-selector [data-activity-type]").count();
+    assert.equal(choices, 4);
+    return { drawerOpen: true, activeDestination: "study", activityChoices: choices };
+  });
+}
+
+async function runTestModeEligibilityJourney() {
+  return withBrowserCase({
+    name: "journey-test-mode-discloses-preserved-study-only-activities",
+    viewport: { width: 928, height: 1000 },
+    storageSeed: {
+      "bsme.selectedTopicIds": JSON.stringify([topicId]),
+      "bsme.selectedMcqIds": "[]",
+      "bsme.studyActivityTypes.v1": JSON.stringify(["equation-selection", "unit-conversion"]),
+      "bsme.studyLaunchMode.v1": "test",
+      "bsme.studySessionSettings.v1": JSON.stringify({ questionCount: 2, testTimerSeconds: 0 })
+    },
+    seed: 32041
+  }, async ({ page }) => {
+    await waitForApp(page);
+    const testState = await page.evaluate(() => ({
+      copy: document.querySelector("#view-study .study-launcher-empty")?.innerText || "",
+      selected: [...document.querySelectorAll("#study-activity-selector [data-activity-type][aria-checked='true']")]
+        .map(node => node.getAttribute("data-activity-type")),
+      startDisabled: document.querySelector("#view-study .study-launcher-start")?.disabled
+    }));
+    assert.match(testState.copy, /Test supports Problem solving and MCQ Review only/);
+    assert.match(testState.copy, /remain selected for your next Study session/);
+    assert.deepEqual(testState.selected, ["equation-selection", "unit-conversion"]);
+    assert.equal(testState.startDisabled, true);
+
+    await page.locator('#view-study .study-launcher-mode-choice[data-launch-mode="study"]').click();
+    await page.locator('#view-study .study-launcher-item[data-activity-type="equation-selection"]').waitFor({ state: "visible" });
+    await page.locator('#view-study .study-launcher-item[data-activity-type="unit-conversion"]').waitFor({ state: "visible" });
+    const studyState = await page.evaluate(() => ({
+      selected: [...document.querySelectorAll("#study-activity-selector [data-activity-type][aria-checked='true']")]
+        .map(node => node.getAttribute("data-activity-type")),
+      available: [...document.querySelectorAll("#view-study .study-launcher-item[data-activity-type]")]
+        .map(node => node.getAttribute("data-activity-type"))
+    }));
+    assert.deepEqual(studyState.selected, ["equation-selection", "unit-conversion"]);
+    assert.deepEqual(studyState.available, ["equation-selection", "unit-conversion"]);
+    return { testState, studyState };
+  });
+}
+
 async function runEarlyEndJourney() {
   return withBrowserCase({
     name: "journey-early-end-preserves-unpresented-quota",
-    viewport: { width: 390, height: 844 },
+    viewport: { width: 928, height: 1000 },
     storageSeed: {
       ...storageSeed,
       "bsme.studySessionSettings.v1": JSON.stringify({ questionCount: 3, testTimerSeconds: 0 })
@@ -718,6 +830,10 @@ async function runEarlyEndJourney() {
     assert.equal(before.presented, before.current);
     assert.equal(before.outcomes, 0);
 
+    // Reopen the desktop sidebar during the active task to reproduce the dense
+    // context panel visible in the supplied summary screenshot.
+    await page.locator("#btn-hamburger").click();
+    assert.equal(await page.locator("#btn-hamburger").getAttribute("aria-expanded"), "true");
     await page.getByRole("button", { name: "End session", exact: true }).click();
     await page.locator("#view-study.study-summary h1").waitFor({ state: "visible", timeout: 30000 });
     const ended = await page.evaluate(() => {
@@ -730,7 +846,9 @@ async function runEarlyEndJourney() {
         presented: session?.presentedActivityId,
         outcomes: session?.outcomes?.length,
         problemSnapshotKeys: Object.keys(localStorage).filter(key => key.startsWith("bsme.studyProblemSession:")).sort(),
-        summary: document.querySelector("#view-study.study-summary p")?.textContent || ""
+        summary: document.querySelector("#view-study.study-summary .study-summary-outcomes")?.textContent || "",
+        sidebarCollapsed: document.getElementById("sidebar-drawer")?.classList.contains("collapsed"),
+        sidebarExpanded: document.getElementById("btn-hamburger")?.getAttribute("aria-expanded")
       };
     });
     assert.equal(ended.status, "ended");
@@ -742,10 +860,14 @@ async function runEarlyEndJourney() {
     assert.deepEqual(ended.problemSnapshotKeys, before.problemSnapshotKeys,
       "early end must preserve the exposed problem's partial work");
     assert.match(ended.summary, /1 of 3 presented/);
+    assert.equal(ended.sidebarCollapsed, true, "summary takes the full workspace after the sidebar was open");
+    assert.equal(ended.sidebarExpanded, "false");
 
     await page.reload({ waitUntil: "load", timeout: 60000 });
     await waitForApp(page);
     await page.locator("#view-study.study-summary h1").waitFor({ state: "visible", timeout: 30000 });
+    assert.equal(await page.locator("#sidebar-drawer").evaluate(node => node.classList.contains("collapsed")), true,
+      "restored summary also keeps next-session navigation out of the primary workspace");
     const restored = await page.evaluate(() => {
       const session = JSON.parse(localStorage.getItem("bsme.studySession.v1") || "null");
       return {
@@ -910,6 +1032,38 @@ async function runStructuredDecisionSubmissionJourney() {
   });
 }
 
+async function runProblemPreparationRecoveryJourney() {
+  return withBrowserCase({
+    name: "journey-study-problem-preparation-error-recovery",
+    viewport: { width: 1365, height: 900 },
+    storageSeed: {
+      ...storageSeed,
+      "bsme.selectedTopicIds": JSON.stringify(["powerplant_design_open_feedwater_heater"]),
+      "bsme.selectedMcqIds": "[]"
+    },
+    seed: 32041
+  }, async ({ page }) => {
+    await waitForApp(page);
+    await page.route("**/open_feedwater_heater/index.js", route => route.abort());
+    await chooseActivity(page, "problem");
+    const errorView = page.locator("#view-study.study-activity-error");
+    await errorView.waitFor({ state: "visible", timeout: 60000 });
+    assert.match(await errorView.innerText(), /This activity could not be prepared/i);
+    const failed = await page.evaluate(() => JSON.parse(localStorage.getItem("bsme.studySession.v1") || "null"));
+    assert.equal(failed?.status, "active");
+    assert.equal(failed?.cursor, 0, "failed preparation must not consume a question slot");
+    assert.equal(failed?.presentedActivityId, null, "failed preparation must not mark the activity presented");
+    assert.equal(failed?.preparationFailures?.[failed?.queue?.[0]?.activityId], 1,
+      "the failed preparation must be recorded against the current activity");
+    await page.unroute("**/open_feedwater_heater/index.js");
+    await errorView.locator(".study-activity-error-actions button").click();
+    await page.locator("#p-title").waitFor({ state: "visible", timeout: 60000 });
+    const recovered = await page.evaluate(() => JSON.parse(localStorage.getItem("bsme.studySession.v1") || "null"));
+    assert.equal(recovered?.status, "active");
+    assert.equal(recovered?.cursor, 0, "successful retry must continue the same question slot");
+    return { errorShown: true, retryRecovered: true, cursor: recovered.cursor };
+  });
+}
 async function runProblemJourney() {
   return withBrowserCase({
     name: "journey-structured-multi-step-problem-desktop",
@@ -1485,9 +1639,22 @@ async function runUntouchedSkipJourney() {
     storageSeed,
     seed: 32021
   }, async ({ page }) => {
+    const assertNoHorizontalOverflow = async stage => {
+      const dimensions = await page.evaluate(() => ({
+        viewport: window.innerWidth,
+        document: document.documentElement.scrollWidth,
+        body: document.body.scrollWidth,
+        main: document.querySelector("main")?.scrollWidth ?? 0
+      }));
+      assert.ok(dimensions.document <= dimensions.viewport, stage + ": document must not overflow horizontally: " + JSON.stringify(dimensions));
+      assert.ok(dimensions.body <= dimensions.viewport, stage + ": body must not overflow horizontally: " + JSON.stringify(dimensions));
+      assert.ok(dimensions.main <= dimensions.viewport, stage + ": main workspace must not overflow horizontally: " + JSON.stringify(dimensions));
+      return dimensions;
+    };
     await chooseActivity(page, "problem");
     await page.locator("#view-problem #p-title").waitFor({ state: "visible", timeout: 60000 });
     await page.locator("#p-solution-flow .structured-assessment-form").waitFor({ state: "visible", timeout: 30000 });
+    const activeViewport = await assertNoHorizontalOverflow("320px active problem");
     const values = page.locator("#p-solution-flow input.structured-assessment-value");
     const valueCount = await values.count();
     assert.ok(valueCount >= 2);
@@ -1499,13 +1666,14 @@ async function runUntouchedSkipJourney() {
     await page.getByRole("button", { name: "Skip", exact: true }).click();
     await page.locator("#view-study.study-summary h1").waitFor({ state: "visible", timeout: 30000 });
     const summary = (await page.locator("#view-study.study-summary").innerText()).trim();
+    const summaryViewport = await assertNoHorizontalOverflow("320px session summary");
     assert.match(summary, /Study session complete/);
     assert.match(summary, /1 skipped/);
     assert.doesNotMatch(summary, /1 correct|1 incorrect|1 partial/i,
       "an untouched skip must not be recorded as a learner answer");
     const evidence = await readAssessmentEvidence(page);
     assert.equal(evidence, null, "skipping without submission must not create assessment evidence");
-    return { untouchedStructuredFields: valueCount, summary };
+    return { untouchedStructuredFields: valueCount, summary, activeViewport, summaryViewport };
   });
 }
 
@@ -1879,6 +2047,12 @@ async function runMcqMasterySelectionJourney() {
     await page.waitForFunction(() =>
       document.querySelector("#sidebar-drawer")?.getAttribute("aria-hidden") === "false"
     );
+    const evidenceHelp = drawer.locator(".topic-mastery-help");
+    await evidenceHelp.locator("summary").click();
+    const evidenceExplanation = await evidenceHelp.locator(".topic-mastery-help-content").innerText();
+    assert.match(evidenceExplanation, /Mastery estimate: based on retained assessment evidence/);
+    assert.match(evidenceExplanation, /Presented: on MCQ banks, this counts question exposure only/);
+    assert.match(evidenceExplanation, /Not assessed: no qualifying evidence is available/);
     const subject = drawer.locator('.topic-mastery-node[data-node-id="subject:PIPE-CNS"]');
     await subject.scrollIntoViewIfNeeded();
     if (await subject.getAttribute("aria-expanded") !== "true") {
@@ -1892,14 +2066,13 @@ async function runMcqMasterySelectionJourney() {
     }
     const bank = page.locator(`.topic-mastery-mcq-set[data-mcq-id="${bankId}"]`);
     await bank.waitFor({ state: "visible", timeout: 30000 });
-    const mastery = (await bank.locator(".topic-mastery-percentage").innerText()).trim();
-    assert.match(mastery, /^\d+% · 1\/32 · 31 not assessed$/,
-      "the PIPE-CNS bank leaf must visibly show its own question-level mastery projection");
-    assert.ok(Number.parseInt(mastery, 10) > 50,
-      "one correct attempt must raise the bank's posterior above its neutral prior");
-    const progressWidth = await bank.locator(".topic-mastery-bar-fill").evaluate(node => node.style.width);
-    assert.ok(Number.parseFloat(progressWidth) > 50,
-      "the MCQ bank progress bar must reflect its independent evidence");
+    const exposure = (await bank.locator(".topic-mastery-percentage").innerText()).trim();
+    assert.equal(exposure, "Presented: 1/32",
+      "the MCQ bank must expose its presentation count without treating it as an attempt denominator");
+    const exposureLabel = await bank.locator(".topic-mastery-percentage").getAttribute("aria-label");
+    assert.match(exposureLabel || "", /Presented count is exposure only/);
+    assert.equal(await bank.locator(".topic-mastery-bar").count(), 0,
+      "presentation alone must not render an MCQ mastery bar");
 
     const checkbox = bank.locator(".topic-mastery-checkbox");
     assert.equal(await checkbox.isChecked(), true, "the seeded bank selection must be visible as selected");
@@ -1933,14 +2106,18 @@ async function runMcqMasterySelectionJourney() {
     await reopened.waitFor({ state: "visible", timeout: 30000 });
     assert.equal(await reopened.locator(".topic-mastery-checkbox").isChecked(), true,
       "the MCQ bank selection must restore after refresh");
-    assert.equal((await reopened.locator(".topic-mastery-percentage").innerText()).trim(), mastery,
-      "the MCQ bank's own mastery projection must restore after refresh");
+    assert.equal((await reopened.locator(".topic-mastery-percentage").innerText()).trim(), exposure,
+      "the MCQ bank's exposure-only projection must restore after refresh");
+    assert.match(await reopened.locator(".topic-mastery-percentage").getAttribute("aria-label") || "",
+      /Presented count is exposure only/);
+    assert.equal(await reopened.locator(".topic-mastery-bar").count(), 0,
+      "reloaded exposure must not create a mastery bar");
     const finalTopics = await page.evaluate(() =>
       JSON.parse(localStorage.getItem("bsme.selectedTopicIds") || "[]")
     );
     assert.deepEqual(finalTopics, [topicId],
       "MCQ persistence must remain isolated from formula-topic selection");
-    return { bankId, mastery, selectedAfterReload: true, topicSelectionIsolated: true };
+    return { bankId, exposure, selectedAfterReload: true, topicSelectionIsolated: true };
   });
 }
 
@@ -2036,8 +2213,12 @@ results.push(await runProductionMcqDispatcherJourney());
 results.push(await runSubmittedMcqTimeoutJourney());
 results.push(await runUnansweredMcqTimeoutJourney());
 results.push(await runMixedScopeFallbackJourney());
+results.push(await runActivityStartCollapsesSidebarJourney());
+results.push(await runEmptyStudyLauncherActivitySelectionJourney());
+results.push(await runTestModeEligibilityJourney());
 results.push(await runUntouchedSkipJourney());
 results.push(await runEarlyEndJourney());
+results.push(await runProblemPreparationRecoveryJourney());
 results.push(await runProblemJourney());
 results.push(await runStructuredDecisionSubmissionJourney());
 results.push(await runEquationJourney({

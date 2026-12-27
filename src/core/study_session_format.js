@@ -10,3 +10,42 @@ export function formatStudySessionTime(seconds) {
         ? [hours, minutes, remainder].map(value => String(value).padStart(2, "0")).join(":")
         : [minutes, remainder].map(value => String(value).padStart(2, "0")).join(":");
 }
+/**
+ * Returns learner-facing session language from the canonical lifecycle reason.
+ * An early exit is not successful completion, and timeout is not ordinary completion.
+ */
+export function getStudySessionSummaryHeading(launchMode, endReason) {
+    const sessionLabel = launchMode === "test" ? "Test" : "Study";
+    if (endReason === "finished-early")
+        return `${sessionLabel} session ended early`;
+    if (endReason === "test-timeout")
+        return "Test session ended — time expired";
+    if (endReason === "completed")
+        return `${sessionLabel} session complete`;
+    return `${sessionLabel} session ended`;
+}
+/** Formats the immutable session plan without implying learner performance. */
+export function formatStudySessionPlanSummary(activityLabels, plannedQuestions) {
+    const activities = activityLabels.length > 0 ? activityLabels.join(", ") : "No activities recorded";
+    return "Planned activities: " + activities + " · " + plannedQuestions + (plannedQuestions === 1 ? " question." : " questions.");
+}
+/** Explains why a session ended without conflating lifecycle state and outcomes. */
+export function getStudySessionEndExplanation(endReason, launchMode) {
+    if (endReason === "completed")
+        return "You reached the end of the planned session.";
+    if (endReason === "finished-early")
+        return "You ended this session before the planned queue was finished.";
+    if (endReason === "test-timeout")
+        return "The Test time limit expired. Unanswered work was not graded as incorrect.";
+    return "The " + (launchMode === "test" ? "Test" : "Study") + " session ended before its outcome was confirmed.";
+}
+/** Converts typed activity IDs to learner-facing names in stable session order. */
+export function getStudySessionActivityLabels(activityTypes) {
+    const labels = {
+        problem: "Problem solving",
+        mcq: "MCQ review",
+        "equation-selection": "Equation identification",
+        "unit-conversion": "Unit conversion"
+    };
+    return [...new Set(activityTypes)].map(type => labels[type]);
+}
