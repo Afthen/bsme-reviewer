@@ -22,7 +22,7 @@ import { renderProblemView, PROBLEM_SESSION_CHANGED_EVENT } from "./src/ui/probl
 import { renderStructuredAssessmentView } from "./src/ui/structured_assessment_view.js";
 import { saveProblemSession, restoreProblemSession, clearProblemSession, STUDY_PROBLEM_SESSION_STORAGE_KEY } from "./src/core/problem_session.js";
 import { renderMcqSets, startMcqStudyActivity, startMcqExamActivity, cancelMcqStudyActivity, getMcqStudySnapshot, restoreMcqStudyActivity, MCQ_STUDY_STATE_CHANGED_EVENT, handleMcqAnswerCommand, handleMcqSubmitCommand } from "./src/ui/mcq_view.js";
-import { initSidebarView, openSidebar, initWorkspaceNavigation, setActivePanel, setSidebarNavSelection, activateWorkspacePanel } from "./src/ui/sidebar_view.js";
+import { initSidebarView, openSidebar, closeSidebar, initWorkspaceNavigation, setActivePanel, setSidebarNavSelection, activateWorkspacePanel } from "./src/ui/sidebar_view.js";
 import { MASTERY_CHANGED_EVENT } from "./src/ui/mastery_events.js";
 import { initMasteryTransfer } from "./src/ui/mastery_transfer_view.js";
 import { renderMcqEmptyPrompt as renderMcqEmptyPromptView } from "./src/ui/mcq_empty_prompt_view.js";
@@ -619,6 +619,9 @@ function endStudySessionEarly() {
 function renderStudySummary() {
     if (!studyState)
         return;
+    // The sidebar contains next-session controls and dense curriculum navigation;
+    // collapse it so the learner can focus on the just-finished session summary.
+    closeSidebar();
     renderStudySummaryView(document.getElementById("view-study"), studyState, {
         onBackToActivities: () => {
             studyState = null;
