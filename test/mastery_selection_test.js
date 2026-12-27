@@ -150,7 +150,6 @@ test("faded prerequisite transfer uses actual DAG ancestry and phi to the graph 
   ]);
 });
 
-
 test("mastery random sources reject invalid injected draws without nondeterministic fallback", () => {
   const invalidValues = [
     Number.NaN,
