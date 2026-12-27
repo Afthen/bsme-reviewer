@@ -176,7 +176,7 @@ test("unassessed MCQ banks show their denominator and an explicit not-assessed p
     const leaf = host.querySelectorAll(".topic-mastery-mcq-set")[0];
     assert.ok(leaf);
     const percentage = leaf.children[0].children.find(child => child.classList.contains("topic-mastery-percentage"));
-    assert.equal(percentage.textContent, "Presented: 0/12");
+    assert.equal(percentage.textContent, "Not assessed · Presented: 0/12");
     assert.match(percentage.title, /Presented count is exposure only/);
     const bar = leaf.children.find(child => child.classList.contains("topic-mastery-bar"));
     assert.equal(bar, undefined, "exposure must not be rendered as mastery evidence");
