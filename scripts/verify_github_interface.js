@@ -277,7 +277,7 @@ async function capture(viewport, scenario, theme = "light") {
         bank.id.startsWith("mcq_cse_") || bank.id.startsWith("mcq_pipe_cns_")
       );
       if (requiredBanks.length < 56 || requiredBanks.some(bank =>
-          !/(?:Presented: \\d+\\/\\d+|Not assessed · 0\\/\\d+|\\d+% · \\d+\\/\\d+)/.test(bank.text) ||
+          !/(?:Presented: \d+\/\d+|Not assessed · (?:Presented: )?0\/\d+|\d+% · \d+\/\d+)/.test(bank.text) ||
           !/Presented count is exposure only/.test(bank.ariaLabel + " " + bank.title))) {
         throw new Error("PIPE-CNS and Civil Service banks must expose their denominator and assessment state before selection: " + JSON.stringify(requiredBanks.slice(0, 8)));
       }
