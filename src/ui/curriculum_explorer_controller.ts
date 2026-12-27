@@ -14,6 +14,7 @@ export interface CurriculumExplorerControllerServices {
     options: CurriculumExplorerOptions
   ) => unknown;
   readonly onOpenTopics: () => void;
+  readonly onPracticeTopics: (topicIds: readonly string[]) => void;
   readonly logError: (error: unknown) => void;
 }
 
@@ -77,7 +78,10 @@ export class CurriculumExplorerController {
         });
       }
       const catalog = await this.catalogPromise;
-      this.services.render(root, catalog, { onOpenTopics: this.services.onOpenTopics });
+      this.services.render(root, catalog, {
+        onOpenTopics: this.services.onOpenTopics,
+        onPracticeTopics: this.services.onPracticeTopics
+      });
     } catch (error) {
       root.replaceChildren();
       const panel = document.createElement("div");
