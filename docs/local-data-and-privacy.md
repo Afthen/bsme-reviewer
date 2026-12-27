@@ -1,6 +1,6 @@
 # Local data, portable progress, and privacy
 
-**Source baseline:** `main` at `17d34dc15c18d88ef89ec39f24e1c2c16c8151b7` (2026-12-11).
+**Source baseline:** canonical `main` at audited merge snapshot `99aa3b275e0002d0bb39357e42f2c6cc88391b0d` (2026-12-27).
 
 This guide describes the application's current browser-storage and export behavior. It is an inventory and user guide, not a reset implementation or a promise that the application is fully offline.
 
@@ -136,6 +136,6 @@ Do not use `localStorage.clear()` as an application reset strategy. An applicati
 
 Learner progress, active sessions, preferences, and legacy custom-bank content are stored in browser-managed localStorage and IndexedDB. The inspected application code does not send those records to an application backend.
 
-The page currently loads KaTeX 0.19.1 CSS, JavaScript, and auto-render assets from jsDelivr. A browser therefore makes ordinary static-asset requests to that CDN, which disclose normal request metadata such as the request IP address and user-agent. The asset URLs do not include mastery records, answers, or session content. The current setup is not fully offline, and the KaTeX requests are not currently protected with Subresource Integrity. Asset pinning/self-hosting is tracked separately in [#421](https://github.com/Afthen/bsme-reviewer/issues/421).
+The page loads version-pinned KaTeX 0.19.1 CSS, JavaScript, and auto-render assets from jsDelivr. All three assets in `index.html` carry verified Subresource Integrity (`integrity`) hashes and `crossorigin="anonymous"`; this allows the browser to reject asset bytes that do not match the pinned hashes. The requests still disclose ordinary static-asset metadata, including request IP address, user-agent, and timing, to the CDN. The asset URLs do not include mastery records, answers, or session content. SRI does not make the application fully offline or remove the CDN dependency: if jsDelivr is unavailable, mathematical expressions are shown as literal TeX source rather than receiving full offline KaTeX rendering. The earlier missing-SRI finding in [#421](https://github.com/Afthen/bsme-reviewer/issues/421) was mitigated by [PR #464](https://github.com/Afthen/bsme-reviewer/pull/464); self-hosting/offline rendering remains a separate product decision, not an outstanding SRI defect.
 
 This is a source-based description of the current application, not a claim about browser extensions, the user's device, network intermediaries, or future application versions. Recheck this guide whenever a new persistence key, store, export field, or external runtime asset is introduced.
