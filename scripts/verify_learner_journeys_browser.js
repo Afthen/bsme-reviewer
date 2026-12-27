@@ -69,7 +69,7 @@ async function runMeslVectorAssessmentJourney() {
     await page.locator("#view-mcq").waitFor({ state: "visible", timeout: 30000 });
     await page.waitForFunction(() => {
       const sets = JSON.parse(localStorage.getItem("bsme.generatedMcqSets.v1") || "null");
-      return Array.isArray(sets) && sets.some(set => Array.isArray(set.questions) && set.questions.length === 6);
+      return Array.isArray(sets) && sets.reduce((sum, set) => sum + (Array.isArray(set.questions) ? set.questions.length : 0), 0) === 6;
     }, null, { timeout: 60000 });
     const generated = await page.evaluate(() => {
       const sets = JSON.parse(localStorage.getItem("bsme.generatedMcqSets.v1") || "[]");
