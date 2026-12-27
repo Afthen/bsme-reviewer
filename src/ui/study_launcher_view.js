@@ -1,5 +1,6 @@
 import { createOcticon } from "./octicons.js";
 import { renderMcqLauncherTimerControl } from "./mcq_setup_view.js";
+import { STUDY_ACTIVITY_DEFINITIONS } from "./study_activity_definitions.js";
 import { getCurrentStudyActivity } from "../core/study_session.js";
 import { formatStudySessionTime, formatStudySessionPlanSummary, getStudySessionActivityLabels, getStudySessionEndExplanation, getStudySessionSummaryHeading } from "../core/study_session_format.js";
 function element(tag, className, text) {
@@ -10,32 +11,6 @@ function element(tag, className, text) {
         node.textContent = text;
     return node;
 }
-const ACTIVITIES = Object.freeze([
-    {
-        id: "problem",
-        title: "Problem solving",
-        detail: "Solve a generated engineering problem using the selected curriculum topics.",
-        scope: "topics"
-    },
-    {
-        id: "mcq",
-        title: "MCQ Review",
-        detail: "Review questions from the selected question banks.",
-        scope: "banks"
-    },
-    {
-        id: "equation-selection",
-        title: "Equation Identification",
-        detail: "Choose governing equations and build a valid solution path.",
-        scope: "topics"
-    },
-    {
-        id: "unit-conversion",
-        title: "Unit Conversion",
-        detail: "Practice registered engineering units and conversions.",
-        scope: "none"
-    }
-]);
 function renderLaunchModeSelector(root, launchMode, onChange) {
     const section = element("section", "study-launcher-mode-section");
     section.setAttribute("aria-label", "Launch mode");
@@ -58,7 +33,12 @@ function renderLaunchModeSelector(root, launchMode, onChange) {
         });
         group.appendChild(button);
     }
-    section.append(label, group);
+    const description = element("p", "study-launcher-mode-description", launchMode === "test"
+        ? "Test mode includes Problem solving and MCQ Review only. A total time limit is optional; selected Study-only activities remain saved for your next Study session."
+        : "Study mode supports all selected activities for practice. Set one question count for the session, then work through the selected activities at your own pace.");
+    description.id = "study-launcher-mode-description";
+    group.setAttribute("aria-describedby", description.id);
+    section.append(label, group, description);
     root.appendChild(section);
 }
 function renderQuestionCountControl(settings, onChange) {
@@ -150,7 +130,7 @@ export function renderStudyLauncherView(root, { topicCount = 0, mcqBankCount = 0
     renderLaunchModeSelector(root, launchMode, onLaunchModeChange);
     const testActivities = new Set(["problem", "mcq"]);
     const available = selectedActivityTypes.flatMap(id => {
-        const activity = ACTIVITIES.find(candidate => candidate.id === id);
+        const activity = STUDY_ACTIVITY_DEFINITIONS.find(candidate => candidate.id === id);
         return activity && (launchMode !== "test" || testActivities.has(activity.id)) ? [activity] : [];
     });
     const eligible = available.filter(activity => activity.scope === "none" ||
@@ -203,7 +183,7 @@ export function renderStudyLauncherView(root, { topicCount = 0, mcqBankCount = 0
     if (launchMode === "test") {
         const testOnlyActivities = selectedActivityTypes
             .filter(id => !testActivities.has(id))
-            .map(id => ACTIVITIES.find(activity => activity.id === id)?.title)
+            .map(id => STUDY_ACTIVITY_DEFINITIONS.find(activity => activity.id === id)?.title)
             .filter((label) => Boolean(label));
         if (testOnlyActivities.length > 0) {
             sessionControlsNotice(root, testOnlyActivities);
