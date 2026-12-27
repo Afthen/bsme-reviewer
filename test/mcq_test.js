@@ -141,7 +141,18 @@ async function runCustomStoreTests() {
       category: "Cycles",
       count: 12,
       isCustom: true,
-      questions: [{ id: "q1" }]
+      baseUrl: "https://example.invalid/assets/",
+      questions: [
+        { id: "q1", q: "What is \\(1+1\\)?", options: ["2", "3"], answer: "2", image: "https://example.invalid/track" },
+        { id: "q2", q: "Choose the second option.", options: ["A", "B"], answer: 0, correctAnswer: "B" }
+      ]
+    },
+    {
+      id: "broken-set",
+      title: "Broken legacy set",
+      count: 1,
+      isCustom: true,
+      questions: [{ id: "q1", q: { html: "<script>bad</script>" }, options: ["A", "B"], answer: "A" }]
     },
     {
       id: 42,
@@ -159,17 +170,30 @@ async function runCustomStoreTests() {
         title: "Custom Set",
         subject: "Thermodynamics",
         category: "Cycles",
-        count: 12,
+        count: 2,
         isCustom: true
       },
       {
-        id: "",
-        title: "",
-        count: 0,
-        isCustom: false
+        id: "broken-set",
+        title: "Broken legacy set",
+        count: 1,
+        isCustom: true
       }
     ]);
-    assert.deepEqual(await loadCustomSet("custom-set"), records[0]);
+    const loaded = await loadCustomSet("custom-set");
+    assert.deepEqual(loaded, {
+      id: "custom-set",
+      title: "Custom Set",
+      subject: "Thermodynamics",
+      category: "Cycles",
+      count: 2,
+      isCustom: true,
+      questions: [
+        { id: "q1", q: "What is \\(1+1\\)?", options: ["2", "3"], answer: "2" },
+        { id: "q2", q: "Choose the second option.", options: ["A", "B"], answer: "B" }
+      ]
+    });
+    assert.equal(await loadCustomSet("broken-set"), null);
     await deleteCustomSet("custom-set");
     assert.equal(data.has("custom-set"), false);
   });

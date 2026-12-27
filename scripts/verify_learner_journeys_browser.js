@@ -1794,6 +1794,85 @@ async function runMcqMasterySelectionJourney() {
   });
 }
 
+
+async function runMcqStoredContentSecurityJourney() {
+  return withBrowserCase({
+    name: "journey-mcq-stored-content-security",
+    viewport: { width: 1365, height: 900 },
+    storageSeed: {},
+    seed: 32091
+  }, async ({ page }) => {
+    await waitForApp(page);
+    let externalRequests = 0;
+    await page.route("https://example.invalid/**", async route => {
+      externalRequests++;
+      await route.abort();
+    });
+    const result = await page.evaluate(async () => {
+      const { renderMcqSafeContent } = await import("../src/ui/mcq_safe_content.js");
+      const target = document.createElement("div");
+      const payload = [
+        '<p onclick="window.__mcqInjected = true">Safe <strong>formatting</strong> and \\(1+1\\).</p>',
+        '<img src="https://example.invalid/track" onerror="window.__mcqInjected = true">',
+        '<svg onload="window.__mcqInjected = true"><script>window.__mcqInjected = true</script></svg>',
+        '<iframe src="https://example.invalid/frame"></iframe>',
+        '<a href="javascript:window.__mcqInjected = true">link text</a>',
+        '<span style="position:fixed;inset:0" class="answer-leak">visible text</span>',
+        '<script>window.__mcqInjected = true</script>'
+      ].join("");
+      renderMcqSafeContent(target, payload);
+      document.body.appendChild(target);
+      return {
+        html: target.innerHTML,
+        text: target.textContent,
+        injected: Boolean(window.__mcqInjected),
+        activeElements: target.querySelectorAll("script,style,iframe,svg,img,object,embed,form,input,button").length,
+        attributes: [...target.querySelectorAll("*")].flatMap(element => [...element.attributes].map(attribute => attribute.name))
+      };
+    });
+    const persisted = await page.evaluate(async () => {
+      const { loadCustomSet } = await import("../src/mcq/custom_store.js");
+      const db = await new Promise((resolve, reject) => {
+        const request = indexedDB.open("bsme_mcq_custom_v1", 1);
+        request.onupgradeneeded = () => request.result.createObjectStore("sets", { keyPath: "id" });
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+      await new Promise((resolve, reject) => {
+        const transaction = db.transaction("sets", "readwrite");
+        transaction.objectStore("sets").put({
+          id: "remote-image-bank",
+          title: "Remote image bank",
+          baseUrl: "https://example.invalid/assets/",
+          questions: [{
+            id: "q1",
+            q: "Safe question",
+            options: ["A", "B"],
+            answer: "A",
+            image: "https://example.invalid/track"
+          }]
+        });
+        transaction.oncomplete = resolve;
+        transaction.onerror = () => reject(transaction.error);
+      });
+      db.close();
+      const loaded = await loadCustomSet("remote-image-bank");
+      return { image: loaded?.questions[0]?.image ?? null, baseUrl: loaded?.baseUrl ?? null };
+    });
+    assert.deepEqual(persisted, { image: null, baseUrl: null },
+      "legacy custom-bank URLs must not introduce cross-origin image requests");
+    assert.equal(result.injected, false, "stored MCQ content must not execute script or event handlers");
+    await page.waitForTimeout(100);
+    assert.equal(externalRequests, 0, "inert parsing must not request external resources from stored markup");
+    assert.equal(result.activeElements, 0, "active and externally loading elements must be dropped");
+    assert.ok(!result.attributes.some(name => name.startsWith("on") || name === "style" || name === "class" || name === "href" || name === "src"),
+      "untrusted attributes and URL-bearing attributes must not survive reconstruction");
+    assert.ok(result.text.includes("Safe formatting and \\(1+1\\)."), "safe formatting and TeX text must remain visible");
+    assert.match(result.text, /link text/, "unknown passive elements should preserve their text");
+    return { activeElements: result.activeElements, attributes: result.attributes, texPreserved: true };
+  });
+}
+
 const results = [];
 results.push(await runMeslReferenceJourney());
 results.push(await runCorrectProblemGradingJourney());
@@ -1844,6 +1923,7 @@ results.push(await runMcqJourney({
 }));
 results.push(await runGeneratedMcqJourney());
 results.push(await runMcqMasterySelectionJourney());
+results.push(await runMcqStoredContentSecurityJourney());
 
 console.log(JSON.stringify({ check: "real-learner-journeys", cases: results.length, results }));
 

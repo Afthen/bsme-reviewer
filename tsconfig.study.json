@@ -42,6 +42,7 @@
     "src/ui/mcq_exam_view.ts",
     "src/ui/mcq_math_typesetting.ts",
     "src/ui/mcq_question_media.ts",
+    "src/ui/mcq_safe_content.ts",
     "src/ui/mcq_setup_view.ts",
     "src/ui/mcq_study_view.ts",
     "src/ui/mcq_summary_view.ts",
