@@ -270,7 +270,7 @@ test("Unified tree renders evidence-weighted percentages at every taxonomy level
 
     const machine = findNode(host, "subject", "Machine Design");
     const air = findNode(host, "subject", "Air Conditioning");
-    assert.equal(percentageFor(machine), "Mastery estimate 50% · 3/4 · 1 not assessed");
+    assert.equal(percentageFor(machine), "Evidence retained: 3/4 · 1 not assessed");
     assert.equal(percentageFor(air), "—", "a taxonomy node with no formula material has no mastery denominator to assess");
     assert.equal(childTreeNodes(machine).length, 0, "subjects are collapsed on first render");
 
@@ -281,8 +281,8 @@ test("Unified tree renders evidence-weighted percentages at every taxonomy level
     const shaftConnections = findNode(host, "category", "Shaft Connections");
     disclosureFor(shaftConnections).click();
     const keyTopic = findNode(host, "topic", "Shaft Keys");
-    assert.equal(percentageFor(keys), "Mastery estimate 40% · 2/3 · 1 not assessed");
-    assert.equal(percentageFor(shaftConnections), "Mastery estimate 40% · 2/3 · 1 not assessed");
+    assert.equal(percentageFor(keys), "Evidence retained: 2/3 · 1 not assessed");
+    assert.equal(percentageFor(shaftConnections), "Evidence retained: 2/3 · 1 not assessed");
     assert.equal(percentageFor(keyTopic), "Mastery estimate 60% · 2/2");
     assert.equal(keyTopic.querySelectorAll(".topic-mastery-bar").length, 1, "complete retained evidence may render a mastery bar");
     assert.ok(checkboxFor(machine));
@@ -724,7 +724,7 @@ test("MCQ banks use the same topic mastery presentation and sort by their own ev
     const lowPercentage = low.querySelectorAll(".topic-mastery-percentage")[0];
     assert.ok(low.classList.contains("topic-mastery-topic"),
       "MCQ bank leaves receive the same topic styling as generated-topic leaves");
-    assert.equal(lowPercentage.textContent, "Mastery estimate 20% · 2/10 · 8 not assessed");
+    assert.equal(lowPercentage.textContent, "Presented: 2/10");
     assert.match(lowPercentage.getAttribute("aria-label"), /Presented count is exposure only/);
     assert.match(lowPercentage.title, /Presented count is exposure only/);
     assert.match(lowPercentage.title, /does not establish an attempt, correctness, independent performance, retention, or transfer/);
@@ -736,7 +736,7 @@ test("MCQ banks use the same topic mastery presentation and sort by their own ev
 
     const subjectNode = findNode(host, "subject", "Control Engineering");
     const subjectPercentage = subjectNode.querySelectorAll(".topic-mastery-percentage")[0];
-    assert.equal(subjectPercentage.textContent, "Mastery estimate 50% · 10/20 · 10 not assessed",
+    assert.equal(subjectPercentage.textContent, "Presented: 10/20",
       "a pure-MCQ subject displays the same aggregate presentation");
   });
 });
@@ -806,8 +806,8 @@ test("mastery tree distinguishes never-assessed, evidence-decayed, and retained 
     });
     const subject = findNode(host, "subject", "Engineering");
     const topic = findNode(host, "topic", "Selection State Topic");
-    assert.equal(percentageFor(subject), "Mastery estimate 17% · 1/3 · 1 decayed · 1 not assessed");
-    assert.equal(percentageFor(topic), "Mastery estimate 17% · 1/3 · 1 decayed · 1 not assessed");
+    assert.equal(percentageFor(subject), "Evidence retained: 1/3 · 1 decayed · 1 not assessed");
+    assert.equal(percentageFor(topic), "Evidence retained: 1/3 · 1 decayed · 1 not assessed");
     assert.equal(percentageFor(findNode(host, "formula", "Retained evidence")), "Mastery estimate 50%");
     assert.equal(percentageFor(findNode(host, "formula", "Decayed evidence")), "Evidence decayed");
     assert.equal(percentageFor(findNode(host, "formula", "Never assessed")), "Not assessed");
