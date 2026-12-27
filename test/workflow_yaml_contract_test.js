@@ -219,8 +219,8 @@ test("Pages release validation pins every GitHub CLI query to the explicit repos
   const document = workflow("deploy.yml");
   const validate = stepsFor(document, "validation_gate").find(step => step.id === "validate");
   assert.ok(validate, "release validation step must exist");
-  const runListCalls = validate.run.match(/gh run list[^\\n]*/g) ?? [];
-  const runViewCalls = validate.run.match(/gh run view[^\\n]*/g) ?? [];
+  const runListCalls = validate.run.match(/gh run list[^\n]*/g) ?? [];
+  const runViewCalls = validate.run.match(/gh run view[^\n]*/g) ?? [];
   assert.equal(runListCalls.length, 2, "both previous-deployment and exact-head run queries must be present");
   assert.equal(runViewCalls.length, 1, "full BSME job inspection must be present");
   for (const command of [...runListCalls, ...runViewCalls]) {
