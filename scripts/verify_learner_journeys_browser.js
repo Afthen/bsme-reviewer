@@ -682,7 +682,7 @@ async function runMixedScopeFallbackJourney() {
 async function runEarlyEndJourney() {
   return withBrowserCase({
     name: "journey-early-end-preserves-unpresented-quota",
-    viewport: { width: 390, height: 844 },
+    viewport: { width: 928, height: 1000 },
     storageSeed: {
       ...storageSeed,
       "bsme.studySessionSettings.v1": JSON.stringify({ questionCount: 3, testTimerSeconds: 0 })
@@ -718,6 +718,10 @@ async function runEarlyEndJourney() {
     assert.equal(before.presented, before.current);
     assert.equal(before.outcomes, 0);
 
+    // Reopen the desktop sidebar during the active task to reproduce the dense
+    // context panel visible in the supplied summary screenshot.
+    await page.locator("#btn-hamburger").click();
+    assert.equal(await page.locator("#btn-hamburger").getAttribute("aria-expanded"), "true");
     await page.getByRole("button", { name: "End session", exact: true }).click();
     await page.locator("#view-study.study-summary h1").waitFor({ state: "visible", timeout: 30000 });
     const ended = await page.evaluate(() => {
@@ -730,7 +734,9 @@ async function runEarlyEndJourney() {
         presented: session?.presentedActivityId,
         outcomes: session?.outcomes?.length,
         problemSnapshotKeys: Object.keys(localStorage).filter(key => key.startsWith("bsme.studyProblemSession:")).sort(),
-        summary: document.querySelector("#view-study.study-summary p")?.textContent || ""
+        summary: document.querySelector("#view-study.study-summary p")?.textContent || "",
+        sidebarCollapsed: document.getElementById("sidebar-drawer")?.classList.contains("collapsed"),
+        sidebarExpanded: document.getElementById("btn-hamburger")?.getAttribute("aria-expanded")
       };
     });
     assert.equal(ended.status, "ended");
@@ -742,10 +748,14 @@ async function runEarlyEndJourney() {
     assert.deepEqual(ended.problemSnapshotKeys, before.problemSnapshotKeys,
       "early end must preserve the exposed problem's partial work");
     assert.match(ended.summary, /1 of 3 presented/);
+    assert.equal(ended.sidebarCollapsed, true, "summary takes the full workspace after the sidebar was open");
+    assert.equal(ended.sidebarExpanded, "false");
 
     await page.reload({ waitUntil: "load", timeout: 60000 });
     await waitForApp(page);
     await page.locator("#view-study.study-summary h1").waitFor({ state: "visible", timeout: 30000 });
+    assert.equal(await page.locator("#sidebar-drawer").evaluate(node => node.classList.contains("collapsed")), true,
+      "restored summary also keeps next-session navigation out of the primary workspace");
     const restored = await page.evaluate(() => {
       const session = JSON.parse(localStorage.getItem("bsme.studySession.v1") || "null");
       return {
