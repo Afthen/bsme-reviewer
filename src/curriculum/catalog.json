@@ -1978,6 +1978,10 @@
               ],
               "referenceIds": [
                 "openstax-university-physics-volume-1"
+              ],
+              "knowledgeTopicIds": [
+                "mesl-statics-vector-dot-product",
+                "mesl-statics-vector-cross-product"
               ]
             },
             {
