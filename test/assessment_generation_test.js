@@ -12,6 +12,7 @@ import { toGeneratedMcqSets, toAuthoredMcqSets } from "../src/mcq/assessment_ada
 import { buildAuthoredAlgebraCandidateQuestions, buildAuthoredAlgebraQuestions } from "../src/core/assessment_authored_algebra.js";
 import { validateAuthoredAssessmentQuestion } from "../src/core/assessment_authoring.js";
 import { MESL_ALGEBRA_TOPICS } from "../src/curriculum/mesl/algebra.js";
+import { MESL_STATICS_TOPICS } from "../src/curriculum/mesl/courses/statics.js";
 import { MCQ_MANIFEST, hasMcqSet, loadMcqSet } from "../src/mcq/index.js";
 import { evaluateAssessmentResponse } from "../src/core/assessment_validation.js";
 import { buildSessionItems } from "../src/mcq/engine.js";
@@ -1773,4 +1774,89 @@ test("authored Algebra questions are registered and load through the existing MC
   assert.equal(loaded.questions[0].answer, "7");
   assert.equal(loaded.questions[0].assessment.origin.kind, "authored");
   assert.equal(loaded.questions[0].assessment.origin.sourceQuestionId, "81");
+});
+
+
+test("3D vector dot and cross relations generate deterministic, oracle-checked shared MCQs", () => {
+  const topics = MESL_STATICS_TOPICS.filter(topic =>
+    topic.id === "mesl-statics-vector-dot-product" ||
+    topic.id === "mesl-statics-vector-cross-product"
+  );
+  const knowledge = createEngineeringKnowledgeTheory(topics);
+  const modelIds = knowledge.models.map(model => model.id);
+  const request = {
+    count: 4,
+    kinds: ["numerical-mcq"],
+    modelIds,
+    seed: "statics-vector-products-regression",
+    maxCompositionDepth: 0,
+    maxCandidateEvaluations: 10
+  };
+  const engine = createAssessmentEngine();
+  const result = engine.generate(knowledge, request);
+  const repeated = engine.generate(knowledge, request);
+
+  assert.equal(result.status, "complete");
+  assert.equal(result.questions.length, 4);
+  assert.deepEqual(repeated.questions, result.questions);
+  assert.deepEqual(
+    new Set(result.questions.map(question => question.knowledge.modelId)).size,
+    2
+  );
+  assert.ok(result.questions.some(question =>
+    question.solution.oracleId === "vector3-dot-product-oracle-v1"
+  ));
+  assert.equal(result.questions.filter(question =>
+    question.solution.oracleId === "vector3-cross-product-oracle-v1"
+  ).length, 3);
+
+  for (const question of result.questions) {
+    assertAssessmentInvariants(question);
+    assert.equal(question.kind, "numerical-mcq");
+    assert.equal(question.response.kind, "single-choice");
+    assert.ok(question.premise.facts.every(fact => fact.provenance.length >= 2));
+    const correct = question.response.choices.find(choice => choice.id === question.response.correctChoiceId);
+    assert.ok(correct);
+    const evaluation = evaluateAssessmentResponse(question, {
+      kind: "single-choice",
+      choiceId: question.response.correctChoiceId
+    });
+    assert.equal(evaluation.status, "correct");
+    assert.equal(evaluation.isCorrect, true);
+    assert.ok(question.response.choices.filter(choice => choice.role === "distractor").every(choice =>
+      choice.distractor?.diagnostic.includes("not a learner diagnosis")
+    ));
+  }
+
+  const sets = toGeneratedMcqSets(result, knowledge);
+  assert.equal(sets.length, 2);
+  assert.equal(sets.reduce((total, set) => total + set.questions.length, 0), 4);
+});
+
+test("3D vector assessment fails closed when a required component unit is invalid", () => {
+  const topics = MESL_STATICS_TOPICS.filter(topic =>
+    topic.id === "mesl-statics-vector-dot-product"
+  );
+  const knowledge = createEngineeringKnowledgeTheory(topics);
+  const badQuantity = knowledge.quantities.find(quantity =>
+    quantity.modelId === knowledge.models[0]?.id && quantity.localKey === "Fx"
+  );
+  assert.ok(badQuantity);
+  const invalidKnowledge = Object.freeze({
+    ...knowledge,
+    quantities: Object.freeze(knowledge.quantities.map(quantity =>
+      quantity.id === badQuantity.id ? Object.freeze({ ...quantity, unit: "kg" }) : quantity
+    ))
+  });
+  const result = createAssessmentEngine().generate(invalidKnowledge, {
+    count: 1,
+    kinds: ["numerical-mcq"],
+    modelIds: [knowledge.models[0].id],
+    seed: "invalid-vector-unit",
+    maxCompositionDepth: 0,
+    maxCandidateEvaluations: 5
+  });
+  assert.equal(result.status, "unavailable");
+  assert.equal(result.questions.length, 0);
+  assert.ok(result.diagnostics.some(diagnostic => diagnostic.code === "CANDIDATE_REJECTED"));
 });
