@@ -59,3 +59,14 @@ test("Select all and Clear update the persisted selection deterministically", t 
   actions.find(node => node.textContent === "Clear").click();
   assert.deepEqual(changes.at(-1), []);
 });
+
+test("activity selector uses task names rather than implying each activity is a separate mode", t => {
+  installDom(t);
+  const root = new FakeElement("section");
+  renderStudyActivitySelector(root);
+  const buttons = root.children.find(node => node.className.includes("study-modes-list")).children;
+  assert.deepEqual(buttons.map(node => node.children[1].textContent), [
+    "Problem solving", "MCQ review", "Equation identification", "Unit conversion"
+  ]);
+  assert.equal(root.children[0].children[0].id, "study-activities-heading");
+});

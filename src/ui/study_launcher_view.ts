@@ -79,7 +79,7 @@ function renderLaunchModeSelector(
 ): void {
   const section = element("section", "study-launcher-mode-section");
   section.setAttribute("aria-label", "Launch mode");
-  const label = element("span", "study-launcher-mode-label", "Mode");
+  const label = element("span", "study-launcher-mode-label", "Session mode");
   const group = element("div", "study-launcher-mode-switch primer-segmented-control");
   group.setAttribute("role", "group");
   group.setAttribute("aria-label", "Study or Test mode");
@@ -179,7 +179,7 @@ function buildSessionSummaryText(
 }
 
 /**
- * Present selected Study Modes as one learner-controlled Study session.
+ * Present selected activity types as one learner-controlled Study/Test session.
  * Study/Test is a separate launch preference; it never rewrites sidebar mode selection.
  */
 export function renderStudyLauncherView(
@@ -308,7 +308,7 @@ export function renderStudyLauncherView(
   start.setAttribute("aria-label", startLabel);
   start.appendChild(createOcticon("arrow-right"));
   start.disabled = eligible.length === 0;
-  if (available.length === 0) start.title = "Select at least one Study Mode.";
+  if (available.length === 0) start.title = "Select at least one activity.";
   else if (eligible.length === 0) start.title = "At least one selected activity needs an available curriculum or question-bank scope.";
   start.addEventListener("click", () => onStart({
     activityTypes: eligible.map(activity => activity.id),

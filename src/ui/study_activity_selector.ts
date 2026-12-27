@@ -12,10 +12,10 @@ export interface StudyActivitySelectorOptions {
 }
 
 const ACTIVITY_OPTIONS: readonly StudyActivityOption[] = Object.freeze([
-  { id: "problem", label: "Problem generation" },
+  { id: "problem", label: "Problem solving" },
   { id: "mcq", label: "MCQ review" },
   { id: "equation-selection", label: "Equation identification" },
-  { id: "unit-conversion", label: "Unit conversion test" }
+  { id: "unit-conversion", label: "Unit conversion" }
 ]);
 
 function make<K extends keyof HTMLElementTagNameMap>(
@@ -39,7 +39,7 @@ export function renderStudyActivitySelector(
   if (!root) return;
   const selected = new Set<StudyActivityType>(selectedActivityTypes);
   root.replaceChildren();
-  root.setAttribute("aria-labelledby", "study-modes-heading");
+  root.setAttribute("aria-labelledby", "study-activities-heading");
 
   const heading = make("div", "study-modes-heading");
   const title = make("h3", "study-modes-title", "Activities");

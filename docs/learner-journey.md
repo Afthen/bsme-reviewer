@@ -14,10 +14,10 @@ The application is a learning environment, not an administration console. Curric
 |---|---|---|---|---|
 | Enter | Understand where to begin | App shell, Study launcher | One clear primary learning action, understandable purpose, and accessible routes to curriculum and review | Audit shell and landing state; don't add a second dashboard |
 | Scope | Choose relevant engineering knowledge | Curriculum tree, topic mastery tree | Reveal hierarchy progressively; explain scope and evidence without implying unassessed content is weak or mastered | Existing tree and selection behavior must be evaluated against learner tasks |
-| Choose activity | Understand what each activity asks them to do | Study Modes and Study/Test launcher | Explain learning task, response mode, scope, and meaningful difference between Study and Test | Keep independent selections independent; clarify concepts in learner language |
+| Choose activity | Understand what each activity asks them to do | Activities selector and Study/Test session-mode control | Explain learning task, response mode, scope, and meaningful difference between Study and Test | Keep independent selections independent; clarify concepts in learner language |
 | Prepare | Understand planned workload | Session quota and optional test timer | State question count, selected activity types, scope, and test-only time constraint before launch | Preserve deterministic finite plan and settings |
 | Participate | Focus on the current engineering task | Activity workspace and session bar | Keep the task primary; expose progress, skip/end controls, and feedback at the moment they are relevant | Audit all four activity types and recovery states |
-| End / timeout | Understand why work stopped | Canonical StudySession endReason | Distinguish completed, ended early, and timed out without grading unanswered work as incorrect | **Confirmed defect:** summary headline ignored finished-early |
+| End / timeout | Understand why work stopped | Canonical StudySession endReason | Distinguish completed, ended early, and timed out without grading unanswered work as incorrect | **Corrected in PR #947:** summary now distinguishes early end, timeout, and planned completion; broader journey audit remains open |
 | Review | Understand what happened | Study summary and MCQ summary | Separate presented, attempted, completed, skipped, abandoned, and scored evidence; show only supported metrics | Audit summary projections and labels |
 | Continue | Know a useful next step | Return navigation and curriculum selection | Offer a contextually justified next action while preserving learner agency | Review next-step behavior; no unsupported mastery recommendations |
 | Revisit | Interpret progress over time | Mastery tree, MCQ bank evidence, Data | Explain evidence source, denominator, assessment status, and limitations | No equivalence between activity completion and demonstrated competence |
@@ -66,7 +66,7 @@ A proposed design is accepted only when its behavior is traced to the canonical 
 - The screenshot shows `Study session complete` with zero completed/skipped/abandoned outcomes and one of five activities presented.
 - `renderStudySummaryView()` previously selected the headline from launch mode only. It did not inspect `endReason`.
 - The canonical session model records `finished-early` separately from `completed` and `test-timeout`. The counters can accurately describe early termination while the headline is false.
-- The early-end headline defect is corrected in this change and covered for Study and Test. The full learner-journey audit remains in progress; no claim is made that the wider information architecture or pedagogy is complete.
+- The early-end headline defect is corrected in PR #947 and covered for Study and Test. Activity selection is explicitly named as next-session configuration, while Study/Test is labeled as the session mode. The full learner-journey audit remains in progress; no claim is made that the wider information architecture or pedagogy is complete.
 
 ## Requirement-to-implementation trace (initial audit)
 
