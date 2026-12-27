@@ -159,12 +159,19 @@ test("current problem view preserves queue identity and renders structured asses
   const topic = { id: "topic-a", solverRelations: ["topic-relation"], equations: ["topic-equation"], applicationReference: { id: "ref-a" } };
   const problem = {
     assessmentQuestion: { kind: "structured-multi-step", steps: [] },
+    spatialView: null,
     solverRelations: null,
     equations: null
   };
-  const problemRoot = { id: "problem-root" };
-  const button = { dataset: {} };
   const calls = [];
+  const diagram = { replaceChildren: () => calls.push(["spatial"]) };
+  const problemRoot = {
+    querySelector: selector => {
+      assert.equal(selector, "#p-spatial-diagram");
+      return diagram;
+    }
+  };
+  const button = { dataset: {} };
   renderCurrentProblemView({
     getTopic: () => topic,
     getProblem: () => problem,
@@ -176,10 +183,7 @@ test("current problem view preserves queue identity and renders structured asses
     renderTopicBadge: value => calls.push(["badge", value])
   });
   assert.equal(button.dataset.studyActivityId, "activity-a");
-  assert.deepEqual(calls.map(call => call[0]), ["problem", "structured", "badge"]);
-  assert.deepEqual(calls[0], [
-    "problem", problem, ["topic-relation"], "topic-a", ["topic-equation"], { id: "ref-a" }
-  ]);
+  assert.deepEqual(calls.map(call => call[0]), ["spatial", "structured", "badge"]);
   assert.deepEqual(calls[1], [
     "structured", problemRoot, problem.assessmentQuestion
   ]);
@@ -237,4 +241,61 @@ test("current problem view leaves the page unchanged when topic or problem is mi
     renderTopicBadge: () => { reads += 1; }
   });
   assert.equal(reads, 0);
+});
+
+test("structured assessment spatial context dispatches projection and legacy views without mastery effects", async () => {
+  const { renderStructuredAssessmentSpatialContext } = await import("../src/ui/structured_assessment_view.js");
+  const calls = [];
+  const svgNode = { kind: "svg-node" };
+  const legacyNode = { kind: "legacy-node" };
+  const diagram = {
+    replaceChildren: () => calls.push(["clear"]),
+    appendChild: node => calls.push(["append", node])
+  };
+  const root = {
+    querySelector: selector => {
+      assert.equal(selector, "#p-spatial-diagram");
+      return diagram;
+    }
+  };
+  const renderers = {
+    renderSpatialSvg: value => {
+      calls.push(["projection", value]);
+      return svgNode;
+    },
+    renderSpatialModel: value => {
+      calls.push(["legacy", value]);
+      return legacyNode;
+    }
+  };
+  const projection = {
+    kind: "projection-layout",
+    projection: {},
+    layout: {},
+    title: "shaft",
+    description: "shaft projection"
+  };
+  renderStructuredAssessmentSpatialContext(root, projection, renderers);
+  assert.deepEqual(calls, [
+    ["clear"],
+    ["projection", projection],
+    ["append", svgNode]
+  ]);
+  calls.length = 0;
+
+  const model = { id: "legacy-spatial-model" };
+  renderStructuredAssessmentSpatialContext(root, { kind: "legacy-model", model }, renderers);
+  assert.deepEqual(calls, [
+    ["clear"],
+    ["legacy", model],
+    ["append", legacyNode]
+  ]);
+  calls.length = 0;
+
+  renderStructuredAssessmentSpatialContext(root, null, renderers);
+  assert.deepEqual(calls, [["clear"]]);
+  assert.throws(
+    () => renderStructuredAssessmentSpatialContext(root, { kind: "unsupported" }, renderers),
+    /Unsupported structured-assessment spatial view kind/
+  );
 });

@@ -1,3 +1,5 @@
+import { renderSpatialModel } from "./spatial_scene_view.js";
+import { renderSpatialSvg } from "./spatial_svg_renderer.js";
 import { evaluateAssessmentResponse } from "../core/assessment_validation.js";
 import { renderTopicReferencePanel } from "./topic_reference_view.js";
 import { attachUnitClicks } from "./unit_click_view.js";
@@ -6,6 +8,30 @@ const DRAFT_STORAGE_KEY = "bsme.assessmentDraft.v1";
 const MAX_STORED_DRAFTS = 200;
 function isRecord(value) {
     return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+const defaultStructuredAssessmentSpatialRenderers = {
+    renderSpatialSvg,
+    renderSpatialModel
+};
+/**
+ * Mount only spatial context. The ordinary problem renderer also replays
+ * measurement events and credits inferred prerequisites, which belong to a
+ * different evidence path and must not run for structured assessments.
+ */
+export function renderStructuredAssessmentSpatialContext(view, spatialView, renderers = defaultStructuredAssessmentSpatialRenderers) {
+    const diagram = view.querySelector("#p-spatial-diagram");
+    if (!diagram)
+        return;
+    diagram.replaceChildren();
+    if (spatialView?.kind === "projection-layout") {
+        diagram.appendChild(renderers.renderSpatialSvg(spatialView));
+    }
+    else if (spatialView?.kind === "legacy-model") {
+        diagram.appendChild(renderers.renderSpatialModel(spatialView.model));
+    }
+    else if (spatialView != null) {
+        throw new TypeError("Unsupported structured-assessment spatial view kind.");
+    }
 }
 function readAttempts() {
     try {
@@ -251,8 +277,8 @@ export function renderStructuredAssessmentView(view, question, topicReference = 
     else {
         referenceSlot?.replaceChildren();
     }
-    // Preserve the spatial diagram mounted by the canonical problem renderer.
-    // This view replaces the statement and response flow, not the problem geometry.
+    // Spatial context is mounted by the study-problem orchestrator; this view
+    // intentionally replaces the statement and response flow without clearing it.
     const solutionTitle = section.querySelector(".solution-title");
     const toggle = section.querySelector("#btn-toggle-all");
     if (solutionTitle)

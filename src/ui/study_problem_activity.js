@@ -1,3 +1,4 @@
+import { renderStructuredAssessmentSpatialContext } from "./structured_assessment_view.js";
 function isRecord(value) {
     return typeof value === "object" && value !== null && !Array.isArray(value);
 }
@@ -98,7 +99,7 @@ export function updateStudyProblemContinueButton(services) {
         ? "Continue your Study session"
         : "Complete the visible solution steps, or use Skip";
 }
-/** Render the canonical problem view and preserve the Study queue's activity identity. */
+/** Render the appropriate problem or structured-assessment view and preserve Study queue identity. */
 export function renderCurrentProblemView(services) {
     const topic = services.getTopic();
     const problem = services.getProblem();
@@ -111,17 +112,14 @@ export function renderCurrentProblemView(services) {
     }
     const question = problem.assessmentQuestion;
     const problemRoot = services.getProblemRoot();
-    const renderProblem = () => services.renderProblem(problem, problem.solverRelations || topic.solverRelations || [], topic.id, problem.equations || topic.equations || [], topic.applicationReference ?? null);
     if (problemRoot &&
         isRecord(question) &&
         question.kind === "structured-multi-step") {
-        // Mount canonical problem context (including its spatial view) before the
-        // structured assessment replaces the statement and response flow.
-        renderProblem();
+        renderStructuredAssessmentSpatialContext(problemRoot, problem.spatialView);
         services.renderStructuredAssessment(problemRoot, question);
     }
     else {
-        renderProblem();
+        services.renderProblem(problem, problem.solverRelations || topic.solverRelations || [], topic.id, problem.equations || topic.equations || [], topic.applicationReference ?? null);
     }
     services.renderTopicBadge(topic);
 }

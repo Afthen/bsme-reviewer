@@ -1,4 +1,6 @@
 import type { AssessmentQuestion, StructuredResponseSpec } from "../core/assessment_types.js";
+import { renderSpatialModel } from "./spatial_scene_view.js";
+import { renderSpatialSvg } from "./spatial_svg_renderer.js";
 import { evaluateAssessmentResponse } from "../core/assessment_validation.js";
 import { renderTopicReferencePanel } from "./topic_reference_view.js";
 import { attachUnitClicks, type UnitClickProblem } from "./unit_click_view.js";
@@ -37,6 +39,42 @@ interface FieldControls {
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+export type StructuredAssessmentSpatialView =
+  | (Parameters<typeof renderSpatialSvg>[0] & { readonly kind: "projection-layout" })
+  | { readonly kind: "legacy-model"; readonly model: Parameters<typeof renderSpatialModel>[0] };
+
+export interface StructuredAssessmentSpatialRenderers {
+  readonly renderSpatialSvg: typeof renderSpatialSvg;
+  readonly renderSpatialModel: typeof renderSpatialModel;
+}
+
+const defaultStructuredAssessmentSpatialRenderers: StructuredAssessmentSpatialRenderers = {
+  renderSpatialSvg,
+  renderSpatialModel
+};
+
+/**
+ * Mount only spatial context. The ordinary problem renderer also replays
+ * measurement events and credits inferred prerequisites, which belong to a
+ * different evidence path and must not run for structured assessments.
+ */
+export function renderStructuredAssessmentSpatialContext(
+  view: ParentNode,
+  spatialView: StructuredAssessmentSpatialView | null | undefined,
+  renderers: StructuredAssessmentSpatialRenderers = defaultStructuredAssessmentSpatialRenderers
+): void {
+  const diagram = view.querySelector<HTMLElement>("#p-spatial-diagram");
+  if (!diagram) return;
+  diagram.replaceChildren();
+  if (spatialView?.kind === "projection-layout") {
+    diagram.appendChild(renderers.renderSpatialSvg(spatialView));
+  } else if (spatialView?.kind === "legacy-model") {
+    diagram.appendChild(renderers.renderSpatialModel(spatialView.model));
+  } else if (spatialView != null) {
+    throw new TypeError("Unsupported structured-assessment spatial view kind.");
+  }
 }
 
 function readAttempts(): unknown[] {
@@ -320,8 +358,8 @@ export function renderStructuredAssessmentView(
   } else {
     referenceSlot?.replaceChildren();
   }
-  // Preserve the spatial diagram mounted by the canonical problem renderer.
-  // This view replaces the statement and response flow, not the problem geometry.
+  // Spatial context is mounted by the study-problem orchestrator; this view
+  // intentionally replaces the statement and response flow without clearing it.
 
   const solutionTitle = section.querySelector<HTMLElement>(".solution-title");
   const toggle = section.querySelector<HTMLButtonElement>("#btn-toggle-all");
