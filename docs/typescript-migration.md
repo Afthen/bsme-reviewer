@@ -72,18 +72,18 @@ Baseline on `main` before the first runtime slice (commit `be2fab1be1a52ffacb41d
 | `scripts/` | 51 | 0 | 0 |
 | `test/` | 93 | 0 | 0 |
 
-Current whole-repository inventory at the #875/#879 staging checkpoint:
+Current whole-repository inventory at PR #911 exact head `da3332088a34dafd38ceae7ef0f75e9895da37d2` (2026-12-27):
 
 | Area | JavaScript-like files | TypeScript-like files | Unpaired JavaScript-like sources |
 |---|---:|---:|---:|
-| `src/` | 508 | 362 | 157 |
+| `src/` | 509 | 363 | 157 |
 | Repository root | 1 | 1 | 0 |
 | `.github/scripts/` | 2 | 0 | 2 |
-| `scripts/` | 84 | 0 | 84 |
+| `scripts/` | 86 | 0 | 86 |
 | `test/` | 163 | 3 | 163 |
 | `tests/` | 4 | 52 | 4 |
 | `types/` | 0 | 2 | 0 |
-| **Total** | **762** | **420** | **410** |
+| **Total** | **765** | **421** | **412** |
 
 JavaScript-like counts include `.js`, `.cjs`, and `.mjs`; TypeScript-like counts include `.ts`, `.cts`, and `.mts`. The 55 TypeScript files under `test/` and `tests/` are test/type-support sources, not runtime application implementations. The two files under `types/` are shared type support, and root `app.ts` is the strict TypeScript source for the public `app.js` browser entrypoint. The manifest records exact unpaired source paths outside `src/` as well as the remaining `src/` remainder. Across the 760 JavaScript-like files, 731 are `.js`, 25 are `.cjs`, and 4 are `.mjs`. The 25 CommonJS and 4 ESM files are Node tooling; JavaScript under `test/` and `tests/` is Node test support. The 83 files under `scripts/` comprise 56 `.js`, 25 `.cjs`, and 2 `.mjs`; `.github/scripts/` adds 2 `.mjs` files. The preserved PR #759 Algebra corpus is a test-only migration fixture, not a learner-facing runtime bank; 21 independent answer oracles protect its source integrity while the remaining questions are re-authored into the unified knowledge and assessment model.
 
@@ -117,7 +117,7 @@ These are repeatable lab baselines, not physical-device guarantees. Use the same
 
 ## Current migration checkpoint (PR #879 workstream)
 
-At the current staging checkpoint for the #875/#879 workstream, recorded by `scripts/typescript-migration-baseline.json`, `src/` contains 362 TypeScript files: 299 runtime implementations and 63 declaration files. Its 508 JavaScript files comprise 299 paired compiler outputs, 157 unpaired first-party application sources, 50 vendored files, and 2 generated registry manifests. Outside `src/`, the repository contains 254 JavaScript-like sources: the public root `app.js` entrypoint now has its paired `app.ts` source, plus 2 `.github/scripts/` files, 84 `scripts/` files, 163 `test/` files, and 4 `tests/` files. The repository-wide inventory therefore contains 762 JavaScript-like and 420 TypeScript-like files, with 410 unpaired first-party JavaScript sources in total. The 55 test-support TypeScript files, 2 shared type files, and root `app.ts` are tracked separately from `src/` runtime implementations. Numerical quadrature, theme contrast, mastery events, math typesetting, the mastery palette, the curriculum explorer, unified assessment modules, study-session elapsed-time formatting, validated learner-selection storage, study problem-session storage-key lifecycle, migrated MESL topic knowledge including Engineering Economics, the root application, and the problem presenter are authored in strict TypeScript with deterministic generated siblings. First-party scripts and substantial test support remain outside the strict TypeScript graph. Across the 762 JavaScript-like files, 732 are `.js`, 26 are `.cjs`, and 4 are `.mjs`; the 84 files under `scripts/` comprise 56 `.js`, 26 `.cjs`, and 2 `.mjs`. Update this paragraph and the inventory manifest together whenever a migration batch changes the counts.
+At PR #911 exact head `da3332088a34dafd38ceae7ef0f75e9895da37d2`, recorded by `scripts/typescript-migration-baseline.json`, `src/` contains 363 TypeScript files: 300 runtime implementations and 63 declaration files. Its 509 JavaScript files comprise 300 paired compiler outputs, 157 unpaired first-party application sources, 50 vendored files, and 2 generated registry manifests. The new `src/ui/mcq_safe_content.ts` renderer is part of this strict runtime inventory and its JavaScript sibling is compiler-generated. Outside `src/`, the repository contains 256 JavaScript-like sources: the public root `app.js` entrypoint has its paired `app.ts` source, plus 2 `.github/scripts/` files, 86 `scripts/` files, 163 `test/` files, and 4 `tests/` files. The repository-wide inventory therefore contains 765 JavaScript-like and 421 TypeScript-like files, with 412 unpaired first-party JavaScript sources in total. The 55 test-support TypeScript files, 2 shared type files, and root `app.ts` are tracked separately from `src/` runtime implementations. Numerical quadrature, theme contrast, mastery events, math typesetting, the mastery palette, the curriculum explorer, unified assessment modules, study-session elapsed-time formatting, validated learner-selection storage, study problem-session storage-key lifecycle, migrated MESL topic knowledge including Engineering Economics, the root application, the problem presenter, and the safe MCQ content renderer are authored in strict TypeScript with deterministic generated siblings. First-party scripts and substantial test support remain outside the strict TypeScript graph. Across the 765 JavaScript-like files, 733 are `.js`, 28 are `.cjs`, and 4 are `.mjs`; the 86 files under `scripts/` comprise 56 `.js`, 28 `.cjs`, and 2 `.mjs`. Update this paragraph and the inventory manifest together whenever a migration batch changes the counts.
 
 The quadrature module's type contract now constrains the supported method set, rule descriptors, coefficient output, and integration/formula APIs. Its existing exactness and admissibility tests remain the behavioral oracle. The TypeScript build emits to the existing native ES-module path; no browser runtime compiler is introduced.
 
@@ -131,7 +131,7 @@ The TypeScript conversion is not yet the required thin-composition-root decompos
 
 Continue from the existing owners—`study_session_launcher.ts`, `study_session_completion.ts`, `study_activity_coordinator.ts`, `study_problem_activity.ts`, `curriculum_explorer_controller.ts`, and the MCQ view modules—rather than duplicating their responsibilities. Keep `app.ts` focused on composition, dependency wiring, and startup. Do not mark PR #879 merge-ready until this decomposition is complete and behavior/persistence contracts remain covered.
 
-The migration inventory also still records 157 unpaired first-party JavaScript sources under `src/` (299 paired runtime outputs against 508 application JavaScript files, with 157 legacy unpaired sources). This is not a completed repository-wide strict-TypeScript migration.
+The migration inventory still records 157 unpaired first-party JavaScript sources under `src/` (300 paired runtime outputs against 509 application JavaScript files, with 157 legacy unpaired sources). This is not a completed repository-wide strict-TypeScript migration.
 
 ### Stable runtime contract
 
