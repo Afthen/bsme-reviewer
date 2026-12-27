@@ -246,7 +246,7 @@ test("statement-corpus requirement waits for its exact-head review run", () => {
 });
 
 
-test("canonical architecture branch receives exact-head acceptance workflows on push", () => {
+test("full acceptance workflows are ready-PR gates, not feature-branch push triggers", () => {
   const branch = "feat/875-unified-question-architecture";
   const workflowPaths = [
     ".github/workflows/tests.yml",
@@ -258,12 +258,13 @@ test("canonical architecture branch receives exact-head acceptance workflows on 
 
   for (const workflowPath of workflowPaths) {
     const workflow = parseYaml(fs.readFileSync(path.join(__dirname, "..", workflowPath), "utf8"));
-    assert.ok(workflow.on.push.branches.includes(branch), `${workflowPath} must run on canonical branch pushes`);
+    assert.equal(workflow.on.push.branches.includes(branch), false, `${workflowPath} must not run full acceptance on feature-branch pushes`);
+    assert.ok(workflow.on.pull_request.types.includes("ready_for_review"), `${workflowPath} must run when a PR becomes ready`);
   }
 
   const browser = parseYaml(fs.readFileSync(path.join(__dirname, "..", ".github/workflows/browser-performance.yml"), "utf8"));
   const browserJob = Object.values(browser.jobs).find((job) => job.env?.BROWSER_BENCH_REPETITIONS);
   assert.ok(browserJob, "browser performance job must expose candidate sample settings");
-  assert.equal(browserJob.env.BROWSER_BENCH_REPETITIONS.includes("feat/875-unified-question-architecture"), true);
-  assert.equal(browserJob.env.BROWSER_INTERACTION_REPETITIONS.includes("feat/875-unified-question-architecture"), true);
+  assert.equal(browserJob.env.BROWSER_BENCH_REPETITIONS.includes("github.event_name == 'pull_request'"), true);
+  assert.equal(browserJob.env.BROWSER_INTERACTION_REPETITIONS.includes("github.event_name == 'pull_request'"), true);
 });

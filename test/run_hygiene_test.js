@@ -909,7 +909,7 @@ test("statement corpus review runs for relevant ready PRs and main pushes", () =
   assert.ok(paths.includes("src/core/problem_statement.ts"));
   assert.ok(paths.includes("src/core/assessment_generation.ts"));
   assert.ok(paths.includes("src/topics/**"));
-  assert.deepEqual(workflow.on.push.branches, ["main", "feat/875-unified-question-architecture"]);
+  assert.deepEqual(workflow.on.push.branches, ["main"]);
   assert.deepEqual(pullRequest.branches, ["**"]);
   assert.deepEqual(pullRequest.types, ["opened", "synchronize", "reopened", "ready_for_review"]);
   assert.equal(workflow.jobs["review-corpus"].if, "github.event_name != 'pull_request' || !github.event.pull_request.draft");
