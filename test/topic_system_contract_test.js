@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { loadTopic } from "../src/topics/index.js";
+import { TOPIC_MANIFEST, loadTopic } from "../src/topics/index.js";
 import { convertUnitValue } from "../src/cas/units/index.js";
 import { withSeededRandom } from "./matrix_helpers.js";
 
@@ -13,7 +13,11 @@ const TOPIC_IDS = [
   "hvac_bypass_air",
   "powerplant_design_diesel_cycle",
   "powerplant_design_diesel_engine",
-  "powerplant_design_diesel_heat_balance"
+  "powerplant_design_diesel_heat_balance",
+  "engineering_economics_cash_flow_equivalence",
+  "mathematics_measurement_uncertainty",
+  "manufacturing_machining_parameters",
+  "powerplant_design_piping_hydraulics"
 ];
 
 test("SI-first topic generators project the same ground truth into SI and US", async () => {
@@ -498,4 +502,22 @@ test("torsional vibration scenarios normalize to SI before inertia and frequency
   close(convertUnitValue(us.I_m1, "lb_m*ft^2", "kg*m^2"), inertia1, "US projected rotor inertia");
   close(convertUnitValue(us.J_1, "in^4", "mm^4"), j1, "US projected shaft polar moment");
   close(convertUnitValue(us.k_t1, "lb_f-in/rad", "N-m/rad"), stiffness1, "US projected segment stiffness");
+});
+
+
+test("topic manifests preserve explicit model classification, assumptions, and source provenance", () => {
+  const expected = new Map([
+    ["engineering_economics_cash_flow_equivalence", "synthetic-teaching-model"],
+    ["mathematics_measurement_uncertainty", "synthetic-teaching-model"],
+    ["manufacturing_machining_parameters", "synthetic-teaching-model"],
+    ["powerplant_design_piping_hydraulics", "empirical-correlation-model"]
+  ]);
+  for (const [id, classification] of expected) {
+    const entry = TOPIC_MANIFEST.find(topic => topic.id === id);
+    assert.ok(entry, "Missing manifest entry " + id);
+    assert.equal(entry.modelClassification, classification);
+    assert.equal(entry.empiricalValidation, false);
+    assert.ok(entry.modelAssumptions.length > 0);
+    assert.ok(entry.sources.length > 0);
+  }
 });

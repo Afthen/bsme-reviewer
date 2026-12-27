@@ -4,6 +4,14 @@
  */
 
 export const MCQ_MANIFEST = Object.freeze([
+  Object.freeze({"id":"authored_algebra_exponents_radicals_and_logarithms","title":"Algebra and Advanced Algebra — Exponents, radicals, and logarithms","subject":"Mathematical Foundations","category":"Exponents, radicals, and logarithms","count":1}),
+  Object.freeze({"id":"authored_algebra_functions_domains_composition_inverses","title":"Algebra and Advanced Algebra — Functions, Domains, Composition, and Inverses","subject":"Mathematical Foundations","category":"Functions, Domains, Composition, and Inverses","count":1}),
+  Object.freeze({"id":"authored_algebra_linear_equations_inequalities_and_absolute_value","title":"Algebra and Advanced Algebra — Linear equations, inequalities, and absolute value","subject":"Mathematical Foundations","category":"Linear equations, inequalities, and absolute value","count":1}),
+  Object.freeze({"id":"authored_algebra_polynomial_operations","title":"Algebra and Advanced Algebra — Polynomial operations","subject":"Mathematical Foundations","category":"Polynomial operations","count":1}),
+  Object.freeze({"id":"authored_algebra_quadratic_equations_and_functions","title":"Algebra and Advanced Algebra — Quadratic equations and functions","subject":"Mathematical Foundations","category":"Quadratic equations and functions","count":1}),
+  Object.freeze({"id":"authored_algebra_ratios_proportions_and_percentages","title":"Algebra and Advanced Algebra — Ratios, proportions, and percentages","subject":"Mathematical Foundations","category":"Ratios, proportions, and percentages","count":3}),
+  Object.freeze({"id":"authored_algebra_real_numbers_and_operations","title":"Algebra and Advanced Algebra — Real numbers and operations","subject":"Mathematical Foundations","category":"Real numbers and operations","count":3}),
+  Object.freeze({"id":"authored_algebra_scientific_notation","title":"Algebra and Advanced Algebra — Scientific notation","subject":"Mathematical Foundations","category":"Scientific notation","count":2}),
   Object.freeze({"id":"mcq_control_engineering_block_diagrams_01","title":"Block Diagrams in Control Systems","subject":"Control Engineering","category":"Block Diagrams & Transfer Functions","count":50}),
   Object.freeze({"id":"mcq_control_engineering_foundations_01","title":"Introduction to Control Engineering","subject":"Control Engineering","category":"Foundations & Process Control","count":174}),
   Object.freeze({"id":"mcq_control_engineering_plc_01","title":"Programmable Logic Controllers","subject":"Control Engineering","category":"Programmable Logic Controllers","count":96}),
@@ -127,6 +135,128 @@ const PATHS = Object.freeze({
   "mcq_pipe_cns_06_refrigeration_trends": Object.freeze({ relPath: "./pipe_cns/pipe_cns_06/refrigeration_heat_pumps_cycle_trends/set.json", baseDir: "./pipe_cns/pipe_cns_06/refrigeration_heat_pumps_cycle_trends/" }),
   "mcq_pipe_cns_06_thermo_review": Object.freeze({ relPath: "./pipe_cns/pipe_cns_06/thermodynamic_fundamentals_review/set.json", baseDir: "./pipe_cns/pipe_cns_06/thermodynamic_fundamentals_review/" })
 });
+const AUTHORED_LOADERS = Object.freeze({
+  "authored_algebra_functions_domains_composition_inverses": async () => {
+    const [
+      { buildAuthoredAlgebraQuestions },
+      { toAuthoredMcqSets },
+      { createEngineeringKnowledgeTheory },
+      { MESL_ALGEBRA_TOPICS }
+    ] = await Promise.all([
+      import("../core/assessment_authored_algebra.js"),
+      import("./assessment_adapter.js"),
+      import("../core/engineering_theory.js"),
+      import("../curriculum/mesl/algebra.js")
+    ]);
+    const knowledge = createEngineeringKnowledgeTheory(MESL_ALGEBRA_TOPICS);
+    return toAuthoredMcqSets(buildAuthoredAlgebraQuestions(knowledge)).find(set => set.id === "authored_algebra_functions_domains_composition_inverses") ?? null;
+  },
+  "authored_algebra_linear_equations_inequalities_and_absolute_value": async () => {
+    const [
+      { buildAuthoredAlgebraQuestions },
+      { toAuthoredMcqSets },
+      { createEngineeringKnowledgeTheory },
+      { MESL_ALGEBRA_TOPICS }
+    ] = await Promise.all([
+      import("../core/assessment_authored_algebra.js"),
+      import("./assessment_adapter.js"),
+      import("../core/engineering_theory.js"),
+      import("../curriculum/mesl/algebra.js")
+    ]);
+    const knowledge = createEngineeringKnowledgeTheory(MESL_ALGEBRA_TOPICS);
+    return toAuthoredMcqSets(buildAuthoredAlgebraQuestions(knowledge)).find(set => set.id === "authored_algebra_linear_equations_inequalities_and_absolute_value") ?? null;
+  },
+  "authored_algebra_quadratic_equations_and_functions": async () => {
+    const [
+      { buildAuthoredAlgebraQuestions },
+      { toAuthoredMcqSets },
+      { createEngineeringKnowledgeTheory },
+      { MESL_ALGEBRA_TOPICS }
+    ] = await Promise.all([
+      import("../core/assessment_authored_algebra.js"),
+      import("./assessment_adapter.js"),
+      import("../core/engineering_theory.js"),
+      import("../curriculum/mesl/algebra.js")
+    ]);
+    const knowledge = createEngineeringKnowledgeTheory(MESL_ALGEBRA_TOPICS);
+    return toAuthoredMcqSets(buildAuthoredAlgebraQuestions(knowledge)).find(set => set.id === "authored_algebra_quadratic_equations_and_functions") ?? null;
+  },
+  "authored_algebra_ratios_proportions_and_percentages": async () => {
+    const [
+      { buildAuthoredAlgebraQuestions },
+      { toAuthoredMcqSets },
+      { createEngineeringKnowledgeTheory },
+      { MESL_ALGEBRA_TOPICS }
+    ] = await Promise.all([
+      import("../core/assessment_authored_algebra.js"),
+      import("./assessment_adapter.js"),
+      import("../core/engineering_theory.js"),
+      import("../curriculum/mesl/algebra.js")
+    ]);
+    const knowledge = createEngineeringKnowledgeTheory(MESL_ALGEBRA_TOPICS);
+    return toAuthoredMcqSets(buildAuthoredAlgebraQuestions(knowledge)).find(set => set.id === "authored_algebra_ratios_proportions_and_percentages") ?? null;
+  },
+  "authored_algebra_real_numbers_and_operations": async () => {
+    const [
+      { buildAuthoredAlgebraQuestions },
+      { toAuthoredMcqSets },
+      { createEngineeringKnowledgeTheory },
+      { MESL_ALGEBRA_TOPICS }
+    ] = await Promise.all([
+      import("../core/assessment_authored_algebra.js"),
+      import("./assessment_adapter.js"),
+      import("../core/engineering_theory.js"),
+      import("../curriculum/mesl/algebra.js")
+    ]);
+    const knowledge = createEngineeringKnowledgeTheory(MESL_ALGEBRA_TOPICS);
+    return toAuthoredMcqSets(buildAuthoredAlgebraQuestions(knowledge)).find(set => set.id === "authored_algebra_real_numbers_and_operations") ?? null;
+  },
+  "authored_algebra_scientific_notation": async () => {
+    const [
+      { buildAuthoredAlgebraQuestions },
+      { toAuthoredMcqSets },
+      { createEngineeringKnowledgeTheory },
+      { MESL_ALGEBRA_TOPICS }
+    ] = await Promise.all([
+      import("../core/assessment_authored_algebra.js"),
+      import("./assessment_adapter.js"),
+      import("../core/engineering_theory.js"),
+      import("../curriculum/mesl/algebra.js")
+    ]);
+    const knowledge = createEngineeringKnowledgeTheory(MESL_ALGEBRA_TOPICS);
+    return toAuthoredMcqSets(buildAuthoredAlgebraQuestions(knowledge)).find(set => set.id === "authored_algebra_scientific_notation") ?? null;
+  },
+  "authored_algebra_exponents_radicals_and_logarithms": async () => {
+    const [
+      { buildAuthoredAlgebraQuestions },
+      { toAuthoredMcqSets },
+      { createEngineeringKnowledgeTheory },
+      { MESL_ALGEBRA_TOPICS }
+    ] = await Promise.all([
+      import("../core/assessment_authored_algebra.js"),
+      import("./assessment_adapter.js"),
+      import("../core/engineering_theory.js"),
+      import("../curriculum/mesl/algebra.js")
+    ]);
+    const knowledge = createEngineeringKnowledgeTheory(MESL_ALGEBRA_TOPICS);
+    return toAuthoredMcqSets(buildAuthoredAlgebraQuestions(knowledge)).find(set => set.id === "authored_algebra_exponents_radicals_and_logarithms") ?? null;
+  },
+  "authored_algebra_polynomial_operations": async () => {
+    const [
+      { buildAuthoredAlgebraQuestions },
+      { toAuthoredMcqSets },
+      { createEngineeringKnowledgeTheory },
+      { MESL_ALGEBRA_TOPICS }
+    ] = await Promise.all([
+      import("../core/assessment_authored_algebra.js"),
+      import("./assessment_adapter.js"),
+      import("../core/engineering_theory.js"),
+      import("../curriculum/mesl/algebra.js")
+    ]);
+    const knowledge = createEngineeringKnowledgeTheory(MESL_ALGEBRA_TOPICS);
+    return toAuthoredMcqSets(buildAuthoredAlgebraQuestions(knowledge)).find(set => set.id === "authored_algebra_polynomial_operations") ?? null;
+  }
+});
 const CACHE = new Map();
 
 async function readJson(url, label) {
@@ -146,32 +276,46 @@ export function hasMcqSet(id) {
 export async function loadMcqSet(id) {
   if (CACHE.has(id)) return CACHE.get(id);
   const entry = PATHS[id];
+  const authoredLoader = AUTHORED_LOADERS[id];
   const meta = MANIFEST_BY_ID.get(id);
-  if (!entry || !meta) return null;
+  if ((!entry && !authoredLoader) || !meta) return null;
 
-  const fileUrl = new URL(entry.relPath, import.meta.url);
-  const data = await readJson(fileUrl, "MCQ set " + id);
-  const baseUrl = new URL(entry.baseDir, import.meta.url);
-  const sourceQuestions = Array.isArray(data.questions) ? data.questions : [];
-  const diagramIds = [...new Set(sourceQuestions.map(question => question.diagramId).filter(Boolean))];
-  const diagramEntries = await Promise.all(diagramIds.map(async diagramId => {
-    const diagramUrl = new URL("diagrams/" + encodeURIComponent(diagramId) + ".json", baseUrl);
-    return [diagramId, await readJson(diagramUrl, "diagram " + diagramId + " in " + id)];
-  }));
-  const diagrams = new Map(diagramEntries);
-  const questions = sourceQuestions.map(question => {
-    if (!question.diagramId) return question;
-    const diagram = diagrams.get(question.diagramId);
-    if (!diagram) throw new Error("Missing diagram model " + question.diagramId + " in MCQ set " + id);
-    return { ...question, diagram };
-  });
-  const setObj = Object.freeze({
-    ...meta,
-    baseUrl: baseUrl.href,
-    questions
-  });
-  CACHE.set(id, setObj);
-  return setObj;
+  const pending = (async () => {
+    if (authoredLoader) {
+      const authoredSet = await authoredLoader();
+      return authoredSet ? Object.freeze({ ...meta, ...authoredSet }) : null;
+    }
+    const fileUrl = new URL(entry.relPath, import.meta.url);
+    const data = await readJson(fileUrl, "MCQ set " + id);
+    const baseUrl = new URL(entry.baseDir, import.meta.url);
+    const sourceQuestions = Array.isArray(data.questions) ? data.questions : [];
+    const diagramIds = [...new Set(sourceQuestions.map(question => question.diagramId).filter(Boolean))];
+    const diagramEntries = await Promise.all(diagramIds.map(async diagramId => {
+      const diagramUrl = new URL("diagrams/" + encodeURIComponent(diagramId) + ".json", baseUrl);
+      return [diagramId, await readJson(diagramUrl, "diagram " + diagramId + " in " + id)];
+    }));
+    const diagrams = new Map(diagramEntries);
+    const questions = sourceQuestions.map(question => {
+      if (!question.diagramId) return question;
+      const diagram = diagrams.get(question.diagramId);
+      if (!diagram) throw new Error("Missing diagram model " + question.diagramId + " in MCQ set " + id);
+      return { ...question, diagram };
+    });
+    return Object.freeze({
+      ...meta,
+      baseUrl: baseUrl.href,
+      questions
+    });
+  })();
+  CACHE.set(id, pending);
+  try {
+    const setObj = await pending;
+    CACHE.set(id, setObj);
+    return setObj;
+  } catch (error) {
+    if (CACHE.get(id) === pending) CACHE.delete(id);
+    throw error;
+  }
 }
 
 export async function loadMcqSets(ids = []) {

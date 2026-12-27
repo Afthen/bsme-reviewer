@@ -12,14 +12,30 @@ import { buildStatementIR, composeStatementIR, createStatementChooser, validateS
 const BLOCK_RENDERERS = new Map();
 const INLINE_RENDERERS = new Map();
 function escapeHtml(value) {
-    const entities = {
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;"
-    };
-    return String(value ?? "").replace(/[&<>"']/g, character => entities[character] ?? character);
+    const output = [];
+    for (const character of String(value ?? "")) {
+        switch (character) {
+            case "&":
+                output.push("&amp;");
+                break;
+            case "<":
+                output.push("&lt;");
+                break;
+            case ">":
+                output.push("&gt;");
+                break;
+            case '"':
+                output.push("&quot;");
+                break;
+            case "'":
+                output.push("&#39;");
+                break;
+            default:
+                output.push(character);
+                break;
+        }
+    }
+    return output.join("");
 }
 function renderInlineContent(segments = []) {
     if (!Array.isArray(segments)) {

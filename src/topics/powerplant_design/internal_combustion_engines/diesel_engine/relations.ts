@@ -1,4 +1,4 @@
-import type { RelationSpec } from "../../../../core/relation_builder.js";
+import type { CompiledRelation, RelationSpec } from "../../../../core/relation_builder.js";
 /**
  * src/topics/powerplant/diesel_engine/relations.js
  * Physical relations for stationary diesel engine machinery.
@@ -29,4 +29,4 @@ export const DIESEL_ENGINE_RELATIONS = Object.freeze([
     nodes: ["isfc", "m_f", "IP"]
   },
   { id: "eq_de_ep", name: "Generator Electrical Power", canonicalTex: "EP = BP \\eta_g", baseFormula: "EP = BP * eta_g", nodes: ["EP", "BP", "eta_g"] }
-]) satisfies readonly RelationSpec[];
+]) satisfies readonly (RelationSpec | CompiledRelation)[];

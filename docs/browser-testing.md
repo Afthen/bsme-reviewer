@@ -38,12 +38,16 @@ Desktop/mobile viewport emulation is not real-device validation. Record the exac
 The session acceptance journeys use the real Study launcher, session planner, activity adapters, browser rendering, and persisted state:
 
 - `scripts/verify_study_persistence_browser.js` verifies the shared question quota, Test-only whole-session deadline, MCQ-only availability cap, mixed-session redistribution, one-question MCQ queue entries, refresh recovery, and timeout behavior in both MCQ Review and Problem Generation.
-- `scripts/verify_learner_journeys_browser.js` verifies learner-facing Study journeys, including early skip/end behavior and finite one-question fixtures where a terminal state is expected.
+- `scripts/verify_learner_journeys_browser.js` verifies learner-facing Study journeys, including early skip/end behavior and finite one-question fixtures where a terminal state is expected. Its MESL reference-provenance journey also exercises the lazy engineering knowledge graph: explicit user-triggered loading (including an assertion that the graph loader is absent from startup requests), all four resolution controls, relation selection, and a filtered quantity result. This remains browser acceptance work until the hosted Chromium journey passes on the exact PR head.
 
 Study must have no timer control, countdown DOM, per-question timeout state, or forced advance. Test's deadline is one absolute persisted timestamp across eligible activity transitions and refresh. On expiry, the active checkpoint is retained; an exposed unanswered question is recorded as presented but not as an incorrect attempt, and a task that failed before learner exposure does not consume a question slot. Mixed sessions must continue filling the quota from other selected activity lanes after an MCQ bank is exhausted. MCQ-only sessions must disclose the exact unique available count when the requested quota is larger than the selected bank pool.
 
 The planner and command-dispatch unit tests complement these journeys but do not replace them. Browser checks must assert the rendered question, visible progress, timer ownership, and persisted state; a passing pure planner test is not evidence that the production launcher or engine adapters work.
 
+
+## PR verification tiers
+
+On the current `main` base, `tests.yml` has a pull-request trigger, but PR events run only the changed-area targeted regression and strict TypeScript; the 16-shard matrix, REST audit, and aggregate gate require a push or full `workflow_dispatch`. The current `main` versions of `browser-performance.yml`, `ui-quality.yml`, `spatial-visual.yml`, and `statement-review-corpus.yml` have push and `workflow_dispatch` triggers but no pull-request triggers. This staging branch adds ready-PR triggers and draft gates to those four workflows, but GitHub evaluates pull-request workflows from the base branch, so those proposed triggers do not become active for PR #879 until merged. `performance-baselines.yml` is `perf/**` push/manual only and does not compare candidates with an accepted baseline or enforce budgets. All five workflow families support `workflow_dispatch` on a selected branch; the connected GitHub integration cannot initiate that dispatch. On branches where the proposed browser-performance PR trigger is active, benchmarks use 3 startup and 10 interaction repetitions for a directional signal; main/manual runs retain 10/20 sampling. Functional learner journeys and persistence checks are not replaced by the reduced benchmark sample.
 
 ## Hosted verification (no Codespaces required)
 

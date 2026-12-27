@@ -727,6 +727,16 @@ test("answer grading rejects alternate registered frames across physical dimensi
 test("answer input accepts explicit compound units without leaking the matched unit", () => {
   assert.deepEqual(parseAnswerInput("7,000 gr/lbm"), { value: 7000, unit: "gr/lbm" });
   assert.deepEqual(parseAnswerInput("1 000 N"), { value: 1000, unit: "N" });
+  assert.deepEqual(parseAnswerInput("P = 1,234.5 N"), { value: 1234.5, unit: "N", variable: "P" });
+  assert.deepEqual(parseAnswerInput("x: -2.5e3 kPa"), { value: -2500, unit: "kPa", variable: "x" });
+  assert.deepEqual(parseAnswerInput(".5 m"), { value: 0.5, unit: "m" });
+  assert.deepEqual(parseAnswerInput("1 000 000 kg"), { value: 1000000, unit: "kg" });
+  assert.equal(parseAnswerInput("1,00 N"), null);
+  assert.equal(parseAnswerInput("1 00 N"), null);
+  assert.equal(parseAnswerInput("1,234 567 N"), null);
+  assert.equal(parseAnswerInput("1e N"), null);
+  assert.equal(parseAnswerInput("NaN N"), null);
+  assert.equal(parseAnswerInput(""), null);
   assert.equal(classifyAnswer(7000, 1, 1e-6, "kg/kg", null, "gr/lbm"), "incorrect");
   assert.equal(classifyAnswer(7000, 1, 1e-6, "kg/kg", null), "incorrect");
   assert.equal(classifyAnswer(1000, 1000, 1e-6, "N", DIMENSIONS.FORCE, "N"), "correct");
@@ -903,4 +913,14 @@ test("compound unit formatting preserves fractional exponents in typed derived u
     "SI Buckingham coefficient units must render the square-root exponent");
   assert.ok(unitToTex(usUnit).includes("^{0.5}"),
     "US Buckingham coefficient units must render the square-root exponent");
+});
+
+
+test("Philippine peso is a distinct currency dimension with no implied foreign-exchange conversion", () => {
+  assert.ok(isRegisteredUnitChoice("PHP"));
+  const php = getUnitAtomBag("PHP");
+  assert.equal(php.isUnknown, false);
+  assert.deepEqual(php.dimMap, { Cur: 1 });
+  assert.equal(convertUnitValue(1250, "PHP", "PHP"), 1250);
+  assert.throws(() => convertUnitValue(1, "PHP", "USD"), /unit|dimension|unknown/i);
 });

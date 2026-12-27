@@ -183,6 +183,36 @@ test("convertible units permit concept candidates without merging occurrences", 
   assert.equal(result.quantityCorrespondences[0]?.evidence.some(item => item.kind === "display-name"), true);
 });
 
+test("display-name normalization separates Unicode punctuation while preserving letters and numbers", () => {
+  const topics = [
+    makeTopic("display-a", "A", {
+      a: { name: "Mass_flow.rate 2", symbol: "x", unit: "W", dimension: "Power" }
+    }, "a = a", ["a"]),
+    makeTopic("display-b", "B", {
+      b: { name: "Mass flow rate 2", symbol: "y", unit: "kW", dimension: "Power" }
+    }, "b = b", ["b"])
+  ];
+  const result = discoverEngineeringKnowledgeStructures(createEngineeringKnowledgeTheory(topics));
+  assert.equal(result.quantityCorrespondences.length, 1);
+  assert.ok(result.quantityCorrespondences[0]?.evidence.some(item => item.kind === "display-name"));
+});
+
+test("display-name normalization applies compatibility normalization to Unicode engineering symbols", () => {
+  const topics = [
+    makeTopic("display-unicode-a", "A", {
+      a: { name: "β₂ coefficient", symbol: "x", unit: "W", dimension: "Power" }
+    }, "a = a", ["a"]),
+    makeTopic("display-unicode-b", "B", {
+      b: { name: "β2-coefficient", symbol: "y", unit: "kW", dimension: "Power" }
+    }, "b = b", ["b"])
+  ];
+  const result = discoverEngineeringKnowledgeStructures(createEngineeringKnowledgeTheory(topics));
+  assert.equal(result.quantityCorrespondences.length, 1);
+  assert.ok(result.quantityCorrespondences[0]?.evidence.some(item => item.kind === "display-name"));
+});
+
+
+
 
 test("an exact candidate cap is not reported as truncation", () => {
   const topics = [

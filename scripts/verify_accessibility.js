@@ -27,6 +27,15 @@ const tags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 const reports = [];
 
 async function scan(page, label) {
+  await page.evaluate(async () => {
+    const finiteAnimations = document.getAnimations().filter(animation => {
+      const timing = animation.effect?.getComputedTiming();
+      return Number.isFinite(timing?.endTime) &&
+        (animation.playState === "running" || animation.playState === "pending");
+    });
+    await Promise.all(finiteAnimations.map(animation => animation.finished.catch(() => undefined)));
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  });
   const result = await page.evaluate(async ({ label, tags }) => {
     const axeResult = await window.axe.run(document, {
       runOnly: { type: "tag", values: tags },
@@ -54,6 +63,11 @@ async function scan(page, label) {
       label,
       title: document.title,
       theme: document.documentElement.dataset.theme || null,
+      themeTokens: {
+        successEmphasis: getComputedStyle(document.documentElement).getPropertyValue('--success-emphasis').trim(),
+        buttonPrimaryBackground: getComputedStyle(document.documentElement).getPropertyValue('--button-primary-bg').trim(),
+        buttonPrimaryText: getComputedStyle(document.documentElement).getPropertyValue('--button-primary-text').trim()
+      },
       url: location.pathname,
       violations: axeResult.violations.map(item => ({
         id: item.id,
@@ -82,7 +96,7 @@ async function scan(page, label) {
       // cascade, not token-only declarations. Transparent backgrounds and
       // focus-only states still require separate manual/interactive review.
       renderedStyleSamples: [...document.querySelectorAll(
-        "button,a[href],input,select,textarea,[role='button'],[role='checkbox'],[role='treeitem'],[role='tab'],svg,[data-octicon],.badge,.study-launcher-item"
+        "button,a[href],input,select,textarea,[role='button'],[role='checkbox'],[role='treeitem'],[role='tab'],svg,[data-octicon],.badge,.study-launcher-item,.mcq-progress-label"
       )].filter(element => {
         const style = getComputedStyle(element);
         const rect = element.getBoundingClientRect();
@@ -104,9 +118,37 @@ async function scan(page, label) {
           outlineWidth: style.outlineWidth,
           boxShadow: style.boxShadow,
           opacity: style.opacity,
+          disabled: Boolean(element.disabled),
           fontSize: style.fontSize,
           fontWeight: style.fontWeight
         };
+      }),
+      contrastTargets: [...document.querySelectorAll("#mcq-toolbar-progress, .btn-generate-next > span")].map(element => {
+        const ancestors = [];
+        for (let current = element; current && ancestors.length < 7; current = current.parentElement) {
+          const style = getComputedStyle(current);
+          ancestors.push({
+            tag: current.tagName,
+            id: current.id || null,
+            className: typeof current.className === "string" ? current.className : null,
+            color: style.color,
+            backgroundColor: style.backgroundColor,
+            opacity: style.opacity,
+            filter: style.filter,
+            mixBlendMode: style.mixBlendMode,
+            backgroundImage: style.backgroundImage,
+            backgroundBlendMode: style.backgroundBlendMode,
+            before: (() => {
+              const pseudo = getComputedStyle(current, "::before");
+              return { content: pseudo.content, backgroundColor: pseudo.backgroundColor, backgroundImage: pseudo.backgroundImage, opacity: pseudo.opacity };
+            })(),
+            after: (() => {
+              const pseudo = getComputedStyle(current, "::after");
+              return { content: pseudo.content, backgroundColor: pseudo.backgroundColor, backgroundImage: pseudo.backgroundImage, opacity: pseudo.opacity };
+            })()
+          });
+        }
+        return { text: (element.textContent || "").trim(), ancestors };
       })
     };
   }, { label, tags });
@@ -156,6 +198,26 @@ for (const viewport of viewports) {
       violationNodes: violations,
       incompleteRules: report.incomplete.length
     }));
+    if (scenario.id === "mcq") {
+      console.log(JSON.stringify({
+        scenario: report.label,
+        themeTokens: report.themeTokens,
+        contrastTargets: report.contrastTargets,
+        renderedTargets: report.renderedStyleSamples.filter(item =>
+          item.id === "mcq-toolbar-progress" || item.className?.includes("btn-generate-next")
+        ),
+        accessibilityFindings: report.violations.map(item => ({
+          id: item.id,
+          impact: item.impact,
+          help: item.help,
+          nodes: item.nodes.map(node => ({
+            target: node.target,
+            html: node.html,
+            failureSummary: node.failureSummary
+          }))
+        }))
+      }, null, 2));
+    }
     if (scenario.id === "problem") {
       console.log(JSON.stringify({
         scenario: report.label,
@@ -178,6 +240,15 @@ for (const viewport of viewports) {
           blockingFindings.map(item => item.id).join(", ")
         );
       }
+    }
+    const blockingFindings = report.violations.filter(item =>
+      item.impact === "critical" || item.impact === "serious"
+    );
+    if (blockingFindings.length > 0) {
+      throw new Error(
+        report.label + " has serious or critical accessibility findings: " +
+        blockingFindings.map(item => item.id).join(", ")
+      );
     }
   }
 }

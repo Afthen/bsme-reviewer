@@ -188,7 +188,7 @@ async function assertPlatformStyles(page, viewport, label, errors) {
   if (result.themeTogglePresent) {
     throw new Error(`${label}: the owner-requested global theme-toggle control is still present.`);
   }
-  if (result.navIconMetrics.length !== 4 || result.navIconMetrics.some(metric =>
+  if (result.navIconMetrics.length !== 5 || result.navListCount !== 5 || result.navIconMetrics.some(metric =>
       !metric.hasIcon || metric.display !== "flex" ||
       metric.alignItems !== "center" || metric.justifyContent !== "center" ||
       metric.width !== "16px" || metric.height !== "16px" ||
@@ -249,7 +249,7 @@ async function assertPlatformStyles(page, viewport, label, errors) {
 }
 
 async function capture(viewport, scenario, theme = "light") {
-  const { context, page, errors } = await createPage(viewport, theme, scenario === "sidebar" ? ["problem"] : []);
+  const { context, page, errors } = await createPage(viewport, theme, scenario === "sidebar" ? ["problem"] : [], topicId, 32011);
   try {
     const launcherActions = await page.locator("#view-study .study-launcher-start").count();
     const perActivityActions = await page.locator("#view-study .study-launcher-item .study-launcher-start").count();
@@ -257,19 +257,17 @@ async function capture(viewport, scenario, theme = "light") {
       throw new Error(`${scenario}: expected one bottom-of-list launch action and no per-activity Start buttons (got ${launcherActions} / ${perActivityActions}).`);
     }
     if (scenario === "sidebar" && viewport.name === "desktop" && theme === "light") {
-      const bankProgress = await page.evaluate(() => {
-        for (let index = 0; index < 200; index++) {
-          const collapsed = document.querySelector(
-            ".topic-mastery-node[aria-expanded='false'] > .topic-mastery-row > .topic-mastery-disclosure"
-          );
-          if (!collapsed) break;
-          collapsed.click();
-        }
-        return [...document.querySelectorAll(".topic-mastery-mcq-set")].map(node => ({
-          id: node.dataset.mcqId || "",
-          text: node.textContent || ""
-        }));
-      });
+      const collapsed = page.locator(
+        ".topic-mastery-node[aria-expanded='false'] > .topic-mastery-row > .topic-mastery-disclosure"
+      );
+      for (let index = 0; index < 200; index++) {
+        if (await collapsed.count() === 0) break;
+        await collapsed.first().click();
+      }
+      const bankProgress = await page.locator(".topic-mastery-mcq-set").evaluateAll(nodes => nodes.map(node => ({
+        id: node.dataset.mcqId || "",
+        text: node.textContent || ""
+      })));
       const requiredBanks = bankProgress.filter(bank =>
         bank.id.startsWith("mcq_cse_") || bank.id.startsWith("mcq_pipe_cns_")
       );
@@ -296,6 +294,10 @@ async function capture(viewport, scenario, theme = "light") {
       };
       await page.locator(readySelectors[scenario]).first().waitFor({ state: "visible", timeout: 60000 });
       if (scenario === "problem") {
+        await page.locator("#p-statement .statement-paragraph").first().waitFor({
+          state: "visible",
+          timeout: 10000
+        });
         const problemLayout = await page.evaluate(() => {
           const title = document.getElementById("p-title");
           const statement = document.getElementById("p-statement");

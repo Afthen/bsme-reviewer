@@ -1,5 +1,9 @@
 import { execFileSync, spawnSync } from "node:child_process";
 
+if (process.argv.includes("--rest-only")) {
+  process.env.BSME_EXCLUDE_TEST_FILES = "test/derivation_matrix_test.js";
+}
+
 const root = process.cwd();
 const npm = process.platform === "win32" ? "npm.cmd" : "npm";
 const trackedStatus = () => execFileSync(

@@ -133,6 +133,9 @@ function extractQueueFromLogs(logs) {
 }
 
 function shouldPublishHandoff({ workflowName, conclusion, jobs }) {
+  if (workflowName !== "Agent task graph audit") {
+    return { shouldPublish: false, reason: "post-ci-audit-does-not-change-authoritative-task-graph" };
+  }
   if (conclusion !== "success") {
     return { shouldPublish: false, reason: "source-workflow-did-not-succeed" };
   }
@@ -148,12 +151,6 @@ function shouldPublishHandoff({ workflowName, conclusion, jobs }) {
   }
   if (auditJob.conclusion !== "success") {
     return { shouldPublish: false, reason: "source-audit-job-not-successful" };
-  }
-  if (workflowName === "Agent task graph audit after PR checks") {
-    const markerJob = jobs.find(job => job && job.name === "mark-complete");
-    if (!markerJob || markerJob.conclusion !== "success") {
-      return { shouldPublish: false, reason: "post-ci-success-marker-not-saved" };
-    }
   }
   return { shouldPublish: true, reason: "complete-successful-audit" };
 }

@@ -10,6 +10,6 @@
     "src/mcq/engine.ts",
     "src/mcq/custom_store.ts",
     "src/mcq/zip_reader.ts",
-    "tests/types/mcq.contract.ts"
+    "src/mcq/control_engineering/spatial_diagram.ts"
   ]
 }

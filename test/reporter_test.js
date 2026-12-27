@@ -10,6 +10,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
+import quietReporter from "../scripts/quiet_reporter.js";
 import { spawnSync } from "node:child_process";
 
 const REPORTER = pathToFileURL(path.resolve("scripts/quiet_reporter.js")).href;
@@ -63,6 +64,29 @@ describe("quiet_reporter", () => {
     assert.doesNotMatch(res.stdout, /✖ .*Mixed Suite/);
     assert.match(res.stdout, /✖ .*broken leaf test/);
     assert.match(res.stdout, /\[test\] 1 passed, 1 failed \(\d+\.\d+s\)/);
+  });
+
+  test("safely renders non-Error failure payloads without crashing", async () => {
+    const error = Object.assign(Object.create(null), {
+      failureType: "testCodeFailure",
+      message: "nonstandard error payload"
+    });
+    const events = [{
+      type: "test:fail",
+      data: {
+        name: "nonstandard failure",
+        details: { type: "test", error }
+      }
+    }];
+    async function* source() {
+      for (const event of events) yield event;
+    }
+    const chunks = [];
+    for await (const chunk of quietReporter(source())) chunks.push(chunk);
+    const rendered = chunks.join("");
+    assert.match(rendered, /nonstandard failure/);
+    assert.match(rendered, /nonstandard error payload/);
+    assert.match(rendered, /1 failed/);
   });
 });
 

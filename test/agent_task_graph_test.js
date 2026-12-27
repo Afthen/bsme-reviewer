@@ -4,12 +4,22 @@ import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
+import { parse as parseYaml } from "yaml";
 
 const require = createRequire(import.meta.url);
 const { metadataFromIssue, pathsOverlap, validateTaskGraph, buildTaskQueue } =
   require("../scripts/validate-agent-task-graph.cjs");
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const fixture = name => JSON.parse(readFileSync(path.join(root, "test/fixtures/agent-task-graph", name), "utf8"));
+const loadWorkflow = name => parseYaml(readFileSync(path.join(root, ".github/workflows", name), "utf8"));
+const findStep = (workflow, jobName, stepName) => {
+  const step = workflow.jobs?.[jobName]?.steps?.find(candidate => candidate.name === stepName);
+  assert.ok(step, `Missing workflow step ${jobName}/${stepName}`);
+  return step;
+};
+const allRunScripts = workflow => Object.values(workflow.jobs ?? {})
+  .flatMap(job => job.steps ?? [])
+  .flatMap(step => [step.run, step.with?.script].filter(value => typeof value === "string"));
 const metadata = (issue, parent, children, writeSet = []) => ({
   schemaVersion: 1, issue, parent, children, dependencies: [], writeSet, sharedResources: [],
   readiness: "ready", blockers: [],
@@ -63,23 +73,28 @@ test("queued tasks do not reserve write sets against ready work", () => {
 
 
 test("push audits inspect the exact commit from trusted default-branch history without SHA-256 assumptions", () => {
-  const workflow = readFileSync(path.join(root, ".github/workflows/agent-task-graph-core.yml"), "utf8");
-  assert.ok(workflow.includes("ref: ${{ github.event.repository.default_branch }}"));
-  assert.ok(workflow.includes('git checkout --detach "$GITHUB_SHA"'));
-  assert.ok(workflow.includes("actions: write"));
-  assert.doesNotMatch(workflow, /contents:\s*write/);
-  assert.doesNotMatch(workflow, /init\.defaultObjectFormat sha256/);
+  const workflow = loadWorkflow("agent-task-graph-core.yml");
+  const checkout = findStep(workflow, "detect_merge", "Check out exact pushed commit for structural inspection");
+  assert.equal(checkout.with.ref, "${{ github.event.repository.default_branch }}");
+  const selectCommit = findStep(workflow, "detect_merge", "Select exact pushed commit for parent inspection");
+  assert.ok(selectCommit.run.includes('git checkout --detach "$GITHUB_SHA"'));
+  assert.equal(workflow.permissions.actions, "read");
+  assert.equal(workflow.permissions.contents, "read");
+  assert.ok(Object.values(workflow.permissions).every(permission => permission === "read"));
+  assert.ok(allRunScripts(workflow).every(script => !script.includes("init.defaultObjectFormat sha256")));
 });
 
 
-test("post-CI caller grants Actions cache writes only to audit and completion jobs", () => {
-  const workflow = readFileSync(path.join(root, ".github/workflows/agent-task-graph-workflow-run.yml"), "utf8");
-  const preflight = workflow.split("  preflight:")[1].split("  audit:")[0];
-  const audit = workflow.split("  audit:")[1].split("  mark-complete:")[0];
-  const completion = workflow.split("  mark-complete:")[1];
-  assert.match(workflow, /^permissions:[\s\S]*?actions: write/m);
-  assert.match(preflight, /actions: read/);
-  assert.match(audit, /actions: write/);
-  assert.match(completion, /actions: write/);
-  assert.doesNotMatch(workflow, /contents:\s*write|issues:\s*write|pull-requests:\s*write/);
+test("post-CI caller keeps GITHUB_TOKEN Actions permissions read-only", () => {
+  const workflow = loadWorkflow("agent-task-graph-workflow-run.yml");
+  const permissionSets = [
+    workflow.permissions,
+    workflow.jobs.preflight.permissions,
+    workflow.jobs.audit.permissions,
+    workflow.jobs["mark-complete"].permissions
+  ];
+  for (const permissions of permissionSets) {
+    assert.equal(permissions.actions, "read");
+    assert.ok(Object.values(permissions).every(permission => permission === "read"));
+  }
 });

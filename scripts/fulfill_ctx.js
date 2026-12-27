@@ -82,10 +82,23 @@ const HANDLERS = {
 // HANDLERS is the single verb table; usage text and directive grammar derive from it.
 const VERBS = Object.keys(HANDLERS);
 const USAGE = `Valid: ${VERBS.join(", ")}`;
-const DIRECTIVE_RE = new RegExp(`^(${VERBS.join("|")})(?:\\s+(.*))?$`);
+
+function isDirectiveWhitespace(character) {
+  return character !== undefined && character.trim().length === 0;
+}
+
+function parseDirective(line) {
+  let boundary = 0;
+  while (boundary < line.length && !isDirectiveWhitespace(line[boundary])) boundary++;
+  const verb = line.slice(0, boundary);
+  if (!Object.hasOwn(HANDLERS, verb)) return null;
+  return { verb, arg: line.slice(boundary).trim() };
+}
 
 export function parseDirectives(raw) {
-  return raw.split(/\r?\n/).map((l) => l.trim()).filter((l) => l && !l.startsWith(FENCE));
+  return raw.split("\n")
+    .map(line => (line.endsWith("\r") ? line.slice(0, -1) : line).trim())
+    .filter(line => line && !line.startsWith(FENCE));
 }
 
 function analyzeSourceResult(res, cache) {
@@ -187,12 +200,11 @@ export async function prepareFulfillment(raw, {
 
   for (const line of run) {
     const remaining = Math.max(0, LIMITS.MAX_OUTPUT_LINES - used);
-    const m = line.match(DIRECTIVE_RE);
+    const directive = parseDirective(line);
     let r;
 
-    if (m) {
-      const verb = m[1];
-      const arg = (m[2] || "").trim();
+    if (directive) {
+      const { verb, arg } = directive;
 
       try {
         if (cache && (verb === "READ" || verb === "GREP")) {

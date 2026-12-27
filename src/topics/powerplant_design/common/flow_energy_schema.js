@@ -4,8 +4,8 @@
  */
 import { DIMENSIONS } from "../../../core/dimensions.js";
 export const PP_FLOW_ENERGY_VARS = Object.freeze({
-  m_flow: { name: "Working-Fluid Mass Flow Rate", symbol: "\\dot m", dimension: DIMENSIONS.MASS_FLOW, unit: "kg/s" },
-  h_in: { name: "Inlet Specific Enthalpy", symbol: "h_{in}", dimension: DIMENSIONS.SPECIFIC_ENERGY, unit: "kJ/kg" },
-  h_out: { name: "Outlet Specific Enthalpy", symbol: "h_{out}", dimension: DIMENSIONS.SPECIFIC_ENERGY, unit: "kJ/kg" },
-  Q_flow: { name: "Stream Enthalpy-Rate Increase", symbol: "\\dot Q", dimension: DIMENSIONS.POWER, unit: "kW" }
+    m_flow: { name: "Working-Fluid Mass Flow Rate", symbol: "\\dot m", dimension: DIMENSIONS.MASS_FLOW, unit: "kg/s" },
+    h_in: { name: "Inlet Specific Enthalpy", symbol: "h_{in}", dimension: DIMENSIONS.SPECIFIC_ENERGY, unit: "kJ/kg" },
+    h_out: { name: "Outlet Specific Enthalpy", symbol: "h_{out}", dimension: DIMENSIONS.SPECIFIC_ENERGY, unit: "kJ/kg" },
+    Q_flow: { name: "Stream Enthalpy-Rate Increase", symbol: "\\dot Q", dimension: DIMENSIONS.POWER, unit: "kW" }
 });

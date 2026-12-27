@@ -1,4 +1,4 @@
-import type { RelationSpec } from "../../../../core/relation_builder.js";
+import type { CompiledRelation, RelationSpec } from "../../../../core/relation_builder.js";
 import type { TopicVariableDefinition } from "../../../../../types/engineering.js";
 import { DIESEL_ENGINE_VARS_DB } from "./schema.js";
 import { DIESEL_ENGINE_RELATIONS } from "./relations.js";
@@ -15,7 +15,7 @@ interface DieselEngineTopicDefinition {
   readonly empiricalValidation: false;
   readonly modelAssumptions: readonly string[];
   readonly varsDb: Readonly<Record<string, TopicVariableDefinition>>;
-  readonly equations: readonly RelationSpec[];
+  readonly equations: readonly (RelationSpec | CompiledRelation)[];
   readonly createSystem: typeof createDieselEngineSystem;
 }
 export const dieselEngineTopic = Object.freeze({

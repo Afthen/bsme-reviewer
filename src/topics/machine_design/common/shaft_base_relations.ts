@@ -5,6 +5,7 @@
  */
 
 import { defineRelation } from "../../../core/relation_builder.js";
+import { defineCircularCrossSectionAreaRelation } from "../../common/geometry_relations.js";
 
 export const EQ_BASE_SHAFT_OMEGA = defineRelation({
   id: "eq_base_shaft_omega",
@@ -29,11 +30,12 @@ export const EQ_BASE_SHAFT_MOMENT_RES = defineRelation({
   formula: "M = sqrt((M_h^2) + (M_v^2))"
 });
 
-export const EQ_BASE_SHAFT_SOLID_AREA = defineRelation({
+export const EQ_BASE_SHAFT_SOLID_AREA = defineCircularCrossSectionAreaRelation({
   id: "eq_base_shaft_solid_area",
   name: "Solid Circular Shaft Area",
-  canonicalTex: "A = \\frac{\\pi d^2}{4}",
-  formula: "A = (pi * (d^2)) / 4"
+  areaVariable: "A",
+  diameterVariable: "d",
+  canonicalTex: "A = \\frac{\\pi d^2}{4}"
 });
 
 export const EQ_BASE_SHAFT_SOLID_I = defineRelation({

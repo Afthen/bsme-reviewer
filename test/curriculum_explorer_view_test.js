@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { buildCurriculumExplorerModel, filterCurriculumCourses } from "../src/ui/curriculum_explorer_view.js";
+import { buildCurriculumExplorerModel, buildKnowledgeGraphExplorerModel, filterCurriculumCourses } from "../src/ui/curriculum_explorer_view.js";
+import { loadCurriculumKnowledgeGraph } from "../src/curriculum/knowledge_graph.js";
 
 const catalog = JSON.parse(readFileSync(new URL("../src/curriculum/catalog.json", import.meta.url), "utf8"));
 const model = buildCurriculumExplorerModel(catalog);
@@ -55,7 +56,7 @@ test("MESL, MELE, content, and search filters return the intended course sets", 
   assert.ok(mesl);
   assert.deepEqual(
     filterCurriculumCourses(model.courses, "mesl", "").map(course => course.id).sort(),
-    [...mesl.courseIds].sort()
+    [...new Set(catalog.curriculum.meslCurriculum.courses.flatMap(course => course.relatedCatalogCourseIds))].sort()
   );
   assert.ok(filterCurriculumCourses(model.courses, "mele-direct", "").every(course => course.prcStatus === "direct"));
   assert.ok(filterCurriculumCourses(model.courses, "mele-related", "").every(course => course.prcStatus === "related"));
@@ -69,10 +70,42 @@ test("MESL, MELE, content, and search filters return the intended course sets", 
 test("PRC weights, MESL scope, and recommended prerequisite labels remain coherent", () => {
   assert.equal(model.prcGroups.reduce((sum, group) => sum + group.weightPercent, 0), 100);
   assert.equal(model.meslFoundations.length, catalog.curriculum.integrativeScopes.find(scope => scope.id === "mesl-bsme-integrative").foundationIds.length);
-  assert.equal(model.meslCourses.length, catalog.curriculum.integrativeScopes.find(scope => scope.id === "mesl-bsme-integrative").courseIds.length);
+  assert.equal(model.meslCourses.length, catalog.curriculum.meslCurriculum.courses.length);
+  assert.equal(model.meslPracticeTopics.length, 4);
+  assert.equal(model.meslFoundations.length, 10);
+  assert.equal(model.meslStudyReferences.length, catalog.curriculum.meslCurriculum.studyReferences.length);
+  assert.ok(model.meslStudyReferences.some(reference => reference.publisher === "OpenStax"));
+  assert.ok(model.meslStudyReferences.some(reference => reference.publisher === "MIT OpenCourseWare"));
+  assert.ok(model.meslFoundations.find(item => item.id === "plane-solid-geometry").referenceCoverageNote.includes("solid-geometry"));
   const course = model.courses.find(item => item.prerequisiteIds.length > 0);
   if (course) {
     const expected = course.prerequisiteIds.map(id => catalog.curriculum.courses.find(item => item.id === id)?.title ?? id);
     assert.deepEqual(course.prerequisiteTitles, expected);
   }
+});
+
+
+test("knowledge graph is derived from canonical loaded topic models and preserves candidate-only semantics", async () => {
+  const graph = await loadCurriculumKnowledgeGraph();
+  assert.ok(graph.diagnostics.modelCount > 0);
+  assert.ok(graph.diagnostics.quantityCount > 0);
+  assert.ok(graph.diagnostics.relationCount > 0);
+  assert.equal(graph.views.quantity.nodes.length, graph.diagnostics.quantityCount);
+  assert.ok(graph.views.relation.nodes.some(node => node.type === "relation"));
+  assert.ok(graph.views.model.nodes.some(node => node.type === "model"));
+  assert.ok(graph.views.model.nodes.some(node => node.label.startsWith("MESL Statics")));
+  assert.ok(graph.views.model.nodes.some(node => node.label.startsWith("MESL Dynamics")));
+  assert.ok(graph.views.model.nodes.some(node => node.label.startsWith("MESL Strength")));
+  assert.ok(graph.views.model.nodes.some(node => node.label.startsWith("MESL Advanced Mathematics")));
+  assert.ok(graph.views.model.nodes.some(node => node.label.startsWith("MESL — Derivative of a Constant")));
+  assert.ok(graph.views.subject.nodes.some(node => node.type === "subject"));
+  assert.ok(graph.views.concept.nodes.some(node => node.id === "concept:mathematics.real-scalar"));
+  assert.ok(graph.candidateCorrespondences.every(candidate => candidate.canUnify === false));
+  assert.equal(graph.views.quantity.edges.some(edge => edge.type === "corresponds-to"), false);
+
+  const preview = buildKnowledgeGraphExplorerModel(graph, "quantity", "", 5);
+  assert.equal(preview.totalNodes, graph.views.quantity.nodes.length);
+  assert.equal(preview.nodes.length, Math.min(5, preview.totalNodes));
+  assert.equal(preview.totalEdges, graph.views.quantity.edges.length);
+  assert.equal(preview.candidateCount, graph.candidateCorrespondences.length);
 });

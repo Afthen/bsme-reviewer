@@ -5,7 +5,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { renderTopicMasteryTree } from "../src/ui/topic_mastery_tree.js";
 import { MCQ_MANIFEST } from "../src/mcq/index.js";
-import { initSidebarView, openSidebar } from "../src/ui/sidebar_view.js";
+import { activateWorkspacePanel, initSidebarView, openSidebar } from "../src/ui/sidebar_view.js";
 
 class MockElement {
   constructor(tag = "div") {
@@ -87,6 +87,65 @@ function withMockDocument(run) {
   }
 }
 
+test("workspace destination activation synchronizes navigation, panel, and mobile drawer", () => {
+  const previous = globalThis.document;
+  const createNode = (name, initialClasses = []) => {
+    const classes = new Set(initialClasses);
+    const attributes = {};
+    return {
+      name,
+      attributes,
+      classList: {
+        add(value) { classes.add(value); },
+        remove(value) { classes.delete(value); },
+        contains(value) { return classes.has(value); },
+        toggle(value, force) {
+          const enabled = force === undefined ? !classes.has(value) : Boolean(force);
+          if (enabled) classes.add(value);
+          else classes.delete(value);
+          return enabled;
+        }
+      },
+      setAttribute(key, value) { attributes[key] = String(value); },
+      removeAttribute(key) { delete attributes[key]; },
+      click() { this.clicked = true; drawer.classList.remove("open"); }
+    };
+  };
+  const studyNav = createNode("study-nav", ["is-selected"]);
+  const mcqNav = createNode("mcq-nav");
+  const studyPanel = createNode("study-panel", ["active"]);
+  const mcqPanel = createNode("mcq-panel");
+  const drawer = createNode("drawer", ["open"]);
+  const closeButton = createNode("close-button");
+  globalThis.document = {
+    querySelectorAll(selector) {
+      if (selector === "[data-sidebar-nav]") return [studyNav, mcqNav];
+      if (selector === "main > .panel-view") return [studyPanel, mcqPanel];
+      return [];
+    },
+    getElementById(id) {
+      return id === "view-mcq" ? mcqPanel
+        : id === "sidebar-drawer" ? drawer
+          : id === "btn-close-sidebar" ? closeButton : null;
+    }
+  };
+  try {
+    studyNav.dataset = { sidebarNav: "study" };
+    mcqNav.dataset = { sidebarNav: "mcq" };
+    activateWorkspacePanel("mcq", "view-mcq");
+    assert.equal(mcqNav.classList.contains("is-selected"), true);
+    assert.equal(mcqNav.attributes["aria-current"], "page");
+    assert.equal(studyNav.attributes["aria-current"], undefined);
+    assert.equal(studyPanel.classList.contains("active"), false);
+    assert.equal(mcqPanel.classList.contains("active"), true);
+    assert.equal(closeButton.clicked, true);
+    assert.equal(drawer.classList.contains("open"), false);
+  } finally {
+    if (previous === undefined) delete globalThis.document;
+    else globalThis.document = previous;
+  }
+});
+
 test("MCQ mastery appears on its typed leaf inside the shared curriculum tree", () => {
   withMockDocument(() => {
     const host = new MockElement();
@@ -167,6 +226,7 @@ test("responsive sidebar keeps hidden controls inert and contains the mobile mod
   class SidebarElement {
     constructor(id = "") {
       this.id = id;
+      this.nodeType = 1;
       this.listeners = new Map();
       this.classes = new Set();
       this.attributes = {};
@@ -224,6 +284,7 @@ test("responsive sidebar keeps hidden controls inert and contains the mobile mod
   const previousDocument = globalThis.document;
   const previousWindow = globalThis.window;
   const previousCustomEvent = globalThis.CustomEvent;
+  const previousHTMLElement = globalThis.HTMLElement;
   const header = new SidebarElement("header");
   const dialog = new SidebarElement("mastery-dialog");
   const overlay = new SidebarElement("sidebar-overlay");
@@ -265,6 +326,7 @@ test("responsive sidebar keeps hidden controls inert and contains the mobile mod
     for (const callback of windowListeners.get("resize") || []) callback();
   };
   globalThis.CustomEvent = class { constructor(type) { this.type = type; } };
+  globalThis.HTMLElement = SidebarElement;
 
   try {
     initSidebarView();
@@ -359,5 +421,7 @@ test("responsive sidebar keeps hidden controls inert and contains the mobile mod
     else globalThis.window = previousWindow;
     if (previousCustomEvent === undefined) delete globalThis.CustomEvent;
     else globalThis.CustomEvent = previousCustomEvent;
+    if (previousHTMLElement === undefined) delete globalThis.HTMLElement;
+    else globalThis.HTMLElement = previousHTMLElement;
   }
 });

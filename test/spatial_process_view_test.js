@@ -1,3 +1,4 @@
+import { createBoilerRecursiveSpatialView, deriveBoilerProcessOracle } from "../src/topics/powerplant_design/steam_power_plants/boiler/spatial_composition.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createProcessFlowSpatialView } from "../src/core/spatial_process_view.js";
@@ -69,4 +70,47 @@ test("process view rejects cycles instead of presenting an arbitrary hierarchy",
       ? { ...node, ports: [...node.ports, { id: "out", typeId: "steam.mass-flow", direction: "out" }] }
       : node);
   assert.throws(() => make(cyclicComponents, cyclic), error => error.code === "unsupported-cycle");
+});
+
+
+const boilerSystem = Object.freeze({
+  m_flow: 1,
+  h_in: 100,
+  h_out: 300,
+  m_f: 0.0125,
+  HV: 20000,
+  Q_flow: 200,
+  Q_f: 250,
+  _u: {
+    m_flow: "kg/s",
+    h_in: "kJ/kg",
+    h_out: "kJ/kg",
+    m_f: "kg/s",
+    HV: "kJ/kg",
+    Q_flow: "kW",
+    Q_f: "kW"
+  }
+});
+
+test("boiler process oracle validates energy closure before producing the recursive process view", () => {
+  const oracle = deriveBoilerProcessOracle(boilerSystem);
+  assert.equal(oracle.heatToSteam, 200);
+  assert.equal(oracle.fuelHeatInput, 250);
+  assert.equal(oracle.efficiency, 0.8);
+
+  const view = createBoilerRecursiveSpatialView(boilerSystem);
+  assert.equal(view.oracle.efficiency, 0.8);
+  assert.equal(view.projection.representation.semanticClass, "schematic-topology");
+  assert.equal(view.projection.nodes.length, 4);
+  assert.equal(view.projection.edges.length, 3);
+  assert.equal(view.layout.routes.length, 3);
+
+  assert.throws(
+    () => deriveBoilerProcessOracle({ ...boilerSystem, Q_flow: 201 }),
+    RangeError
+  );
+  assert.throws(
+    () => deriveBoilerProcessOracle({ ...boilerSystem, _u: { ...boilerSystem._u, Q_f: "" } }),
+    RangeError
+  );
 });

@@ -285,62 +285,95 @@ async function measureInteractions(browser, device) {
     }, null, { timeout: 5000 });
     await page.waitForTimeout(250);
 
+    const waitForInteractionState = async (label, predicate, arg = null) => {
+      try {
+        await page.waitForFunction(predicate, arg, { timeout: 60000 });
+      } catch (error) {
+        let pageState = null;
+        try {
+          pageState = await page.evaluate(() => ({
+            title: document.querySelector("#p-title")?.textContent?.trim() ?? null,
+            studyViewClass: document.querySelector("#view-study")?.className ?? null,
+            problemViewClass: document.querySelector("#view-problem")?.className ?? null,
+            sessionBarHidden: document.querySelector("#study-session-bar")?.hidden ?? null,
+            sessionBarText: document.querySelector("#study-session-bar")?.innerText?.slice(0, 500) ?? null,
+            solutionFlowText: document.querySelector("#p-solution-flow")?.innerText?.slice(0, 1200) ?? null,
+            structuredFormCount: document.querySelectorAll("#p-solution-flow .structured-assessment-form").length,
+            structuredFieldCount: document.querySelectorAll("#p-solution-flow .structured-assessment-field").length,
+            numericInputCount: document.querySelectorAll("#p-solution-flow .structured-assessment-value").length,
+            feedbackCount: document.querySelectorAll("#p-solution-flow .structured-assessment-summary").length
+          }));
+        } catch (diagnosticError) {
+          pageState = { diagnosticError: diagnosticError.message };
+        }
+        throw new Error([
+          `Interaction benchmark ${label} timed out on ${device.name}, iteration ${iteration + 1}: ${error.message}`,
+          `pageState=${JSON.stringify(pageState)}`,
+          `pageErrors=${JSON.stringify(pageErrors)}`,
+          `consoleErrors=${JSON.stringify(consoleErrors)}`,
+          `failedRequests=${JSON.stringify(failedRequests)}`,
+          `httpErrors=${JSON.stringify(httpErrors)}`
+        ].join("\n"));
+      }
+    };
+
     const problemStart = page.locator("#view-study .study-launcher-start");
     await problemStart.waitFor({ state: "visible", timeout: 60000 });
     const problemModeGenerationMs = await measure(
       () => problemStart.click(),
-      () => page.waitForFunction(
-        () => document.querySelectorAll("#p-solution-flow .solution-item").length > 0 &&
-          Boolean(document.querySelector("#p-title")?.textContent.trim()) &&
-          document.querySelector("#study-session-bar")?.hidden === false,
-        null,
-        { timeout: 60000 }
+      () => waitForInteractionState("structured problem form", () =>
+        Boolean(document.querySelector("#p-solution-flow .structured-assessment-form")) &&
+        document.querySelectorAll("#p-solution-flow .structured-assessment-field").length > 0 &&
+        Boolean(document.querySelector("#p-title")?.textContent.trim()) &&
+        document.querySelector("#study-session-bar")?.hidden === false
       )
     );
 
-    const answerInput = page.locator("#p-solution-flow .step-ans-input").first();
-    await answerInput.fill("1e100");
-    const answerSubmissionMs = await measure(
-      () => answerInput.press("Enter"),
-      () => page.waitForFunction(() => {
-        const input = document.querySelector("#p-solution-flow .step-ans-input");
-        return input?.classList.contains("state-wrong") ||
-          input?.classList.contains("state-partial") ||
-          input?.classList.contains("state-correct");
-      }, null, { timeout: 60000 })
-    );
-
-    const solutionItems = page.locator("#p-solution-flow .solution-item");
-    if (await solutionItems.count() < 2) {
-      throw new Error("Interaction benchmark topic did not produce two visible solution steps.");
+    const form = page.locator("#p-solution-flow .structured-assessment-form");
+    const activityId = await form.getAttribute("data-activity-id");
+    const questionId = await form.getAttribute("data-question-id");
+    if (!activityId || !questionId) {
+      throw new Error(`Structured assessment benchmark form is missing its question/activity identity: ${JSON.stringify({ activityId, questionId, device: device.name, iteration: iteration + 1 })}`);
     }
-    const expandable = solutionItems.nth(1);
-    const summary = expandable.locator(".chevron");
-    if (await expandable.evaluate(element => element.classList.contains("open"))) await summary.click();
-    const solutionRevealMs = await measure(
-      () => summary.click(),
-      () => page.waitForFunction(
-        () => document.querySelectorAll("#p-solution-flow .solution-item")[1]?.classList.contains("open"),
-        null,
-        { timeout: 60000 }
-      )
-    );
-    const solutionCollapseMs = await measure(
-      () => summary.click(),
-      () => page.waitForFunction(
-        () => !document.querySelectorAll("#p-solution-flow .solution-item")[1]?.classList.contains("open"),
-        null,
-        { timeout: 60000 }
-      )
+    const answerInput = form.locator(".structured-assessment-value").first();
+    const numericInputCount = await form.locator(".structured-assessment-value").count();
+    if (numericInputCount === 0) {
+      throw new Error(`Structured assessment benchmark topic produced no numeric response field: ${JSON.stringify({ questionId, activityId, device: device.name, iteration: iteration + 1 })}`);
+    }
+    await answerInput.waitFor({ state: "visible", timeout: 60000 });
+    const draftCheckpointMs = await measure(
+      () => answerInput.fill("999999999"),
+      () => waitForInteractionState("structured assessment draft checkpoint", expectedActivityId => {
+        const currentForm = document.querySelector("#p-solution-flow .structured-assessment-form");
+        if (!currentForm || currentForm.dataset.activityId !== expectedActivityId) return false;
+        let drafts;
+        try {
+          drafts = JSON.parse(localStorage.getItem("bsme.assessmentDraft.v1") || "[]");
+        } catch {
+          return false;
+        }
+        return Array.isArray(drafts) && drafts.some(draft =>
+          draft?.activityId === expectedActivityId &&
+          draft?.questionId === currentForm.dataset.questionId &&
+          draft?.submission?.kind === "structured"
+        );
+      }, activityId)
     );
 
-    const studySessionStartMs = problemModeGenerationMs;
+    const submitButton = form.locator(".structured-assessment-submit");
+    const answerSubmissionMs = await measure(
+      () => submitButton.click(),
+      () => waitForInteractionState("structured assessment feedback", () => {
+        const summary = document.querySelector("#p-solution-flow .structured-assessment-summary");
+        const results = document.querySelectorAll("#p-solution-flow .structured-assessment-result[data-status]");
+        return Boolean(summary?.textContent?.trim()) && results.length > 0;
+      })
+    );
+
     const studySkipTransitionMs = await measure(
       () => page.locator("#study-session-bar button").filter({ hasText: "Skip" }).click(),
-      () => page.waitForFunction(
-        () => document.querySelector("#view-study")?.classList.contains("study-summary"),
-        null,
-        { timeout: 60000 }
+      () => waitForInteractionState("study summary after skip", () =>
+        document.querySelector("#view-study")?.classList.contains("study-summary")
       )
     );
 
@@ -351,10 +384,8 @@ async function measureInteractions(browser, device) {
     runs.push({
       iteration: iteration + 1,
       study_problem_activity_start_ms: problemModeGenerationMs,
+      structured_draft_checkpoint_ms: draftCheckpointMs,
       answer_submission_feedback_ms: answerSubmissionMs,
-      solution_reveal_ms: solutionRevealMs,
-      solution_collapse_ms: solutionCollapseMs,
-      study_session_start_ms: studySessionStartMs,
       study_skip_transition_ms: studySkipTransitionMs,
       long_task_count: longTasks.length,
       long_task_total_ms: Number(longTasks.reduce((sum, value) => sum + value, 0).toFixed(2)),
@@ -365,10 +396,8 @@ async function measureInteractions(browser, device) {
 
   const metricKeys = [
     "study_problem_activity_start_ms",
+    "structured_draft_checkpoint_ms",
     "answer_submission_feedback_ms",
-    "solution_reveal_ms",
-    "solution_collapse_ms",
-    "study_session_start_ms",
     "study_skip_transition_ms",
     "long_task_total_ms",
     "long_task_max_ms"

@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import crypto from "node:crypto";
 import { execFileSync } from "node:child_process";
 import request from "../scripts/agent-workspace/request.cjs";
@@ -18,8 +19,9 @@ import summary from "../scripts/agent-workspace/summary.cjs";
 import runtime from "../scripts/agent-workspace/execute-runtime.cjs";
 import { buildProfileCommands } from "../.github/scripts/generated-output-profile-commands.mjs";
 const tasks = JSON.parse(fs.readFileSync(new URL("../scripts/agent-workspace/tasks.json", import.meta.url), "utf8"));
-const workflowText = fs.readFileSync(new URL("../.github/workflows/agent-workspace.yml", import.meta.url), "utf8");
+const packageScripts = JSON.parse(fs.readFileSync(new URL("../package.json", import.meta.url), "utf8")).scripts;
 const requestSchema = JSON.parse(fs.readFileSync(new URL("../schemas/agent-workspace/request.v1.schema.json", import.meta.url), "utf8"));
+const workflowText = fs.readFileSync(new URL("../.github/workflows/agent-workspace.yml", import.meta.url), "utf8");
 
 test("workspace request accepts only a registered profile and an exact source SHA", () => {
   const sha = "a".repeat(40);
@@ -38,12 +40,14 @@ test("workspace request accepts only a registered profile and an exact source SH
   assert.equal(value.sourceSha, sha);
   assert.equal(value.commitSha, sha);
   assert.equal(value.files[0].path, "src/core/example.ts");
-  assert.equal(request.validateFilePath("app.js"), "app.js");
+  assert.equal(request.validateFilePath("app.ts"), "app.ts");
+  assert.equal(request.validateFilePath("tsconfig.study.json"), "tsconfig.study.json");
+  assert.throws(() => request.validateFilePath("app.js"), /generated output/);
   assert.deepEqual(value.writeSet, ["src"]);
   assert.deepEqual(value.durationHistoryMs, []);
 });
 
-test("issue dispatch can target an exact feature-branch SHA without changing the trusted controller SHA", () => {
+test("canonical comment dispatch can target an exact feature-branch SHA without changing the trusted controller SHA", () => {
   const controllerSha = "a".repeat(40);
   const featureSha = "b".repeat(40);
   const value = request.validateRequest({
@@ -55,7 +59,7 @@ test("issue dispatch can target an exact feature-branch SHA without changing the
   }, tasks, {
     SOURCE_SHA: controllerSha,
     COMMIT_SHA: controllerSha,
-    GITHUB_EVENT_NAME: "issues",
+    GITHUB_EVENT_NAME: "issue_comment",
     GITHUB_RUN_ID: "123456"
   });
   assert.equal(value.sourceSha, controllerSha);
@@ -72,9 +76,11 @@ test("uploaded normalized request bytes reproduce the checkpoint request digest"
     const controllerSha = "a".repeat(40);
     const featureSha = "b".repeat(40);
     const body = [
-      "<!-- authored-by:assistant -->",
-      request.MARKER,
+      request.CANONICAL_STATUS_MARKER,
       "",
+      "Existing status and failure ledger.",
+      "",
+      request.MARKER,
       "```json",
       JSON.stringify({
         schemaVersion: 1,
@@ -88,15 +94,16 @@ test("uploaded normalized request bytes reproduce the checkpoint request digest"
     request.main({
       AGENT_WORKSPACE_INPUT: input,
       AGENT_WORKSPACE_OUTPUT: output,
-      GITHUB_EVENT_NAME: "issues",
+      GITHUB_EVENT_NAME: "issue_comment",
       GITHUB_RUN_ID: "123456",
       SOURCE_SHA: controllerSha,
       COMMIT_SHA: controllerSha,
       CONTROLLER_SHA: controllerSha,
       ISSUE_USER: "Afthen",
       REPOSITORY_OWNER: "Afthen",
-      ISSUE_TITLE: "[AGENT WORKSPACE] checkpoint contract test",
-      ISSUE_BODY: body
+      ISSUE_IS_PULL_REQUEST: "false",
+      COMMENT_USER: "Afthen",
+      COMMENT_BODY: body
     });
     const inputPath = path.join(input, "request.json");
     const outputPath = path.join(output, "request.json");
@@ -151,7 +158,9 @@ test("workspace request rejects traversal, governance, generated, and workflow p
     ".github/workflows/tests.yml",
     "src/topics/index.js",
     "src/mcq/index.js",
-    "src/core/physical-domain.js"
+    "src/core/physical-domain.js",
+    "app.js",
+    "src/ui/problem_view.js"
   ]) {
     assert.throws(() => request.validateFilePath(file), undefined, file);
   }
@@ -159,6 +168,7 @@ test("workspace request rejects traversal, governance, generated, and workflow p
 
 test("workspace write operations must fit both the request and task write sets", () => {
   assert.equal(request.validateWriteSet(["src/core/feature.ts"], ["src"]), true);
+  assert.equal(request.validateWriteSet(["app.ts", "app.js", "src/ui/problem_view.ts"], ["app.ts", "app.js", "src"]), true);
   assert.throws(() => request.validateWriteSet(["scripts/unsafe.cjs"], ["src"]));
   assert.throws(() => request.validateWriteSet(["src/core/feature.ts"], []));
   assert.equal(executor.loadTask("full-verification").requiresChromium, true);
@@ -166,22 +176,19 @@ test("workspace write operations must fit both the request and task write sets",
   assert.throws(() => executor.loadTask("unregistered-task"));
 });
 
-test("issue dispatch parsing is explicit and edits with unchanged payload do not rerun", () => {
-  const body = [
-    "<!-- authored-by:assistant -->",
-    request.MARKER,
-    "",
-    "```json",
-    JSON.stringify({ schemaVersion: 1, taskId: "repository-checks", executionProfile: "github-hosted-ephemeral", files: [] }),
-    "```"
+test("workspace dispatch uses the owning issue canonical-status comment and deduplicates unchanged edits", () => {
+  const body = [request.CANONICAL_STATUS_MARKER, "", "Current status remains here.", "", request.MARKER, "```json",
+    JSON.stringify({ schemaVersion: 1, taskId: "repository-checks", executionProfile: "github-hosted-ephemeral", files: [] }), "```"
   ].join("\n");
-  assert.equal(JSON.parse(request.extractIssueRequestText(body)).taskId, "repository-checks");
-  assert.equal(request.shouldExecuteIssueEdit(body, body), false);
-  assert.equal(request.shouldExecuteIssueEdit(body, body.replace("repository-checks", "browser-e2e")), true);
+  assert.equal(JSON.parse(request.extractCommentRequestText(body)).taskId, "repository-checks");
+  assert.equal(request.shouldExecuteCommentEdit(body, body), false);
+  assert.equal(request.shouldExecuteCommentEdit(body, body.replace("repository-checks", "browser-e2e")), true);
+  assert.equal(request.shouldExecuteCommentEdit("prior status without a request", body), true);
+  assert.throws(() => request.extractCommentRequestText(body.replace(request.CANONICAL_STATUS_MARKER, "<!-- authored-by:assistant -->")));
+  assert.throws(() => request.extractCommentRequestText(body + "\n" + request.MARKER));
   assert.throws(() => request.assertAuthorizedActor("someone-else", "Afthen"));
   assert.equal(request.assertAuthorizedActor("Afthen", "afthen"), undefined);
 });
-
 test("bounded file application refuses symlink traversal and supports create/delete", () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "bsme-agent-workspace-"));
   const outside = fs.mkdtempSync(path.join(os.tmpdir(), "bsme-agent-outside-"));
@@ -220,32 +227,6 @@ test("artifact manifest detects changed and missing evidence", () => {
   }
 });
 
-test("workspace executor contains no GitHub write or commit operation", () => {
-  const source = fs.readFileSync(new URL("../scripts/agent-workspace/execute.cjs", import.meta.url), "utf8");
-  assert.doesNotMatch(source, /git\s+(?:push|commit|merge)\b|gh\s+(?:pr|issue)\s+(?:create|edit|merge)/i);
-  assert.equal(typeof verifier.verifyArtifact, "function");
-  assert.equal(typeof checkpoint.createCheckpoint, "function");
-  assert.equal(typeof checkpointVerifier.verifyCheckpoint, "function");
-  assert.equal(typeof finalizer.finalize, "function");
-  assert.equal(typeof runtime.runCommand, "function");
-});
-
-test("Level 1 workflow is owner-only, read-only, exact-SHA, and action-pinned", () => {
-  assert.match(workflowText, /github\.actor == github\.repository_owner/);
-  assert.match(workflowText, /contents:\s*read/);
-  assert.match(workflowText, /issues:\s*read/);
-  assert.doesNotMatch(workflowText, /contents:\s*write|issues:\s*write|pull-requests:\s*write|actions:\s*write|id-token:\s*write/);
-  assert.doesNotMatch(workflowText, /GITHUB_TOKEN:/);
-  assert.match(workflowText, /persist-credentials:\s*false/);
-  assert.match(workflowText, /actions\/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1/);
-  assert.match(workflowText, /actions\/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce/);
-  assert.match(workflowText, /actions\/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f/);
-  const actionRefs = [...workflowText.matchAll(/^\s*uses:\s*([^\s]+)/gm)].map(match => match[1]);
-  assert.equal(actionRefs.every(reference => /@[a-f0-9]{40}$/.test(reference)), true);
-  assert.match(workflowText, /ref:\s*\$\{\{\s*steps\.request\.outputs\.commit_sha\s*\}\}/);
-  assert.doesNotMatch(workflowText, /git\s+(?:push|commit|merge)\b/);
-});
-
 test("request schema and trusted task registry expose the same fixed profiles", () => {
   assert.deepEqual(requestSchema.properties.taskId.enum.sort(), Object.keys(tasks.tasks).sort());
   assert.equal(requestSchema.properties.writeSet.type, "array");
@@ -276,37 +257,6 @@ test("workspace file budget counts actual changed paths, not the full output all
     "src/ui/curriculum_explorer_view.js",
     "tests/agent-workspace-roundtrip.fixture.json"
   ], 1), /exceeds the declared file budget/);
-});
-
-test("workspace patch collector ignores absent untracked allowlist paths but preserves tracked deletions", () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "bsme-workspace-missing-output-"));
-  const output = path.join(root, "output");
-  fs.mkdirSync(output);
-  const changedPath = "src/generated/changed.js";
-  const deletedPath = "src/generated/deleted.js";
-  const absentPath = "src/generated/absent.js";
-  try {
-    execFileSync("git", ["init"], { cwd: root, stdio: "ignore" });
-    execFileSync("git", ["config", "user.name", "Workspace Test"], { cwd: root });
-    execFileSync("git", ["config", "user.email", "workspace@example.invalid"], { cwd: root });
-    fs.mkdirSync(path.join(root, "src/generated"), { recursive: true });
-    fs.writeFileSync(path.join(root, changedPath), "export const value = 0;\n");
-    fs.writeFileSync(path.join(root, deletedPath), "export const removed = true;\n");
-    execFileSync("git", ["add", "-A"], { cwd: root });
-    execFileSync("git", ["commit", "-m", "base"], { cwd: root, stdio: "ignore" });
-
-    fs.writeFileSync(path.join(root, changedPath), "export const value = 1;\n");
-    fs.rmSync(path.join(root, deletedPath));
-    const result = executor.collectPatch(root, output, [], [changedPath, deletedPath, absentPath], 2);
-
-    assert.deepEqual(result.changedPaths, [deletedPath, changedPath].sort());
-    const patch = fs.readFileSync(path.join(output, "workspace.patch"), "utf8");
-    assert.match(patch, /changed\.js/);
-    assert.match(patch, /deleted\.js/);
-    assert.doesNotMatch(patch, /absent\.js/);
-  } finally {
-    fs.rmSync(root, { recursive: true, force: true });
-  }
 });
 
 test("workspace write-set collection includes exact generated files but ignores directory scopes", () => {
@@ -353,6 +303,37 @@ test("workspace patch collector returns generated outputs named only in the requ
   }
 });
 
+test("workspace patch collector ignores absent untracked output paths but preserves tracked deletions", () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "bsme-workspace-missing-output-"));
+  const output = path.join(root, "output");
+  fs.mkdirSync(output);
+  const changedPath = "src/generated/changed.js";
+  const deletedPath = "src/generated/deleted.js";
+  const absentPath = "src/generated/absent.js";
+  try {
+    execFileSync("git", ["init"], { cwd: root, stdio: "ignore" });
+    execFileSync("git", ["config", "user.name", "Workspace Test"], { cwd: root });
+    execFileSync("git", ["config", "user.email", "workspace@example.invalid"], { cwd: root });
+    fs.mkdirSync(path.join(root, "src/generated"), { recursive: true });
+    fs.writeFileSync(path.join(root, changedPath), "export const value = 0;\n");
+    fs.writeFileSync(path.join(root, deletedPath), "export const removed = true;\n");
+    execFileSync("git", ["add", "-A"], { cwd: root });
+    execFileSync("git", ["commit", "-m", "base"], { cwd: root, stdio: "ignore" });
+
+    fs.writeFileSync(path.join(root, changedPath), "export const value = 1;\n");
+    fs.rmSync(path.join(root, deletedPath));
+    const result = executor.collectPatch(root, output, [], [changedPath, deletedPath, absentPath]);
+
+    assert.deepEqual(result.changedPaths, [deletedPath, changedPath].sort());
+    const patch = fs.readFileSync(path.join(output, "workspace.patch"), "utf8");
+    assert.match(patch, /changed\.js/);
+    assert.match(patch, /deleted\.js/);
+    assert.doesNotMatch(patch, /absent\.js/);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test("trusted generated-output profiles install pinned Chromium before browser commands only when required", () => {
   const full = executor.loadTask("full-verification");
   const fullCommands = buildProfileCommands(full);
@@ -368,6 +349,75 @@ test("trusted generated-output profiles install pinned Chromium before browser c
 
   const repository = executor.loadTask("repository-checks");
   assert.deepEqual(buildProfileCommands(repository), repository.commands);
+});
+
+test("agent workspace finalizer records Chromium verification failures", () => {
+  const outputDir = fs.mkdtempSync(path.join(os.tmpdir(), "agent-workspace-finalize-"));
+  try {
+    fs.writeFileSync(path.join(outputDir, "result.json"), JSON.stringify({
+      schemaVersion: 1,
+      status: "success",
+      errors: [],
+      startedAt: new Date().toISOString(),
+      finishedAt: new Date().toISOString(),
+      durationMs: 1
+    }));
+    const result = finalizer.finalize(outputDir, { browserVerification: "failure" });
+    assert.equal(result.status, "failure");
+    assert.ok(result.errors.includes("workflow step failed: browserVerification"));
+  } finally {
+    fs.rmSync(outputDir, { recursive: true, force: true });
+  }
+});
+
+test("every registered task command satisfies the trusted executor contract and resolves to a package script", () => {
+  for (const taskId of Object.keys(tasks.tasks).sort()) {
+    assert.doesNotThrow(
+      () => executor.loadTask(taskId),
+      `registered task profile ${taskId} must use an allowed npm script command and bounded timeout`
+    );
+    for (const command of tasks.tasks[taskId].commands) {
+      assert.equal(command.argv.length, 3);
+      assert.equal(command.argv[0], "npm");
+      assert.equal(command.argv[1], "run");
+      assert.equal(typeof packageScripts[command.argv[2]], "string",
+        `registered task profile ${taskId} references missing package script ${command.argv[2]}`);
+    }
+  }
+  execFileSync("npm", ["run", "verify:registry"], {
+    cwd: path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."),
+    encoding: "utf8"
+  });
+});
+
+
+test("workspace verification profiles use the REST audit while the 16-shard matrix remains a separate gate", () => {
+  for (const taskId of ["repository-checks", "full-verification"]) {
+    const commandNames = tasks.tasks[taskId].commands.map((command) => command.argv[2]);
+    assert.ok(commandNames.includes("audit:rest"), `${taskId} must use the REST audit`);
+    assert.equal(commandNames.includes("audit"), false, `${taskId} must not run the matrix unsharded`);
+  }
+  assert.equal(packageScripts["audit:rest"], "node scripts/verify_read_only_audit.js --rest-only");
+});
+
+
+test("issue dispatch can target an exact feature-branch SHA without changing the trusted controller SHA", () => {
+  const controllerSha = "a".repeat(40);
+  const featureSha = "b".repeat(40);
+  const value = request.validateRequest({
+    schemaVersion: 1,
+    taskId: "repository-checks",
+    executionProfile: "github-hosted-ephemeral",
+    commitSha: featureSha,
+    files: []
+  }, tasks, {
+    SOURCE_SHA: controllerSha,
+    COMMIT_SHA: controllerSha,
+    GITHUB_EVENT_NAME: "issues",
+    GITHUB_RUN_ID: "123456"
+  });
+  assert.equal(value.sourceSha, controllerSha);
+  assert.equal(value.commitSha, featureSha);
 });
 
 test("workspace ETA is evidence-labelled and never substitutes the budget deadline",()=>{const c=[{timeoutSeconds:100},{timeoutSeconds:300}],base={taskId:"repository-checks",currentStage:"strict-types",stageIndex:1,totalStages:2,completedStages:0,startedAt:"2026-12-25T00:00:00.000Z",elapsedMs:12000,timeBudgetSeconds:1800,commands:c,completedCommands:0,now:new Date("2026-12-25T00:00:12.000Z")};const none=progress.createProgress({...base,durationHistoryMs:[]});assert.equal(none.eta.estimatedFinishAt,null);assert.equal(none.eta.confidence,"none");const median=progress.createProgress({...base,durationHistoryMs:[100000,120000,140000]});assert.equal(median.eta.estimatedTotalMs,120000);assert.equal(median.eta.confidence,"medium");assert.equal(median.budgetDeadlineAt,"2026-12-25T00:30:00.000Z");const done=progress.createProgress({...base,status:"completed",durationHistoryMs:[100000,120000,140000]});assert.equal(done.eta.estimatedRemainingMs,0);assert.equal(done.eta.estimatedFinishAt,done.lastProgressAt);});

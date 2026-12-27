@@ -2,6 +2,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createStudyCommandDispatcher } from "../src/core/study_commands.js";
 import {
+  getStudyProblemSessionStorageKey,
+  getStudyProblemSessionStorageKeys
+} from "../src/core/study_problem_session_storage.js";
+import {
   createStudyPlan,
   validateStudyPlan,
   materializeStudyQueue,
@@ -22,6 +26,29 @@ import {
   clearStudySession,
   STUDY_SESSION_STORAGE_KEY
 } from "../src/core/study_session.js";
+
+test("Study problem storage keys are shared by linked activities and isolated by activity identity", () => {
+  assert.equal(
+    getStudyProblemSessionStorageKey({ activityId: "problem-a", bundleId: null }),
+    "bsme.studyProblemSession:problem-a"
+  );
+  assert.equal(
+    getStudyProblemSessionStorageKey({ activityId: "apply-a", bundleId: "scenario-a" }),
+    "bsme.studyProblemSession:scenario-a"
+  );
+  assert.deepEqual(
+    getStudyProblemSessionStorageKeys([
+      { activityId: "choose-a", bundleId: "scenario-a" },
+      { activityId: "apply-a", bundleId: "scenario-a" },
+      { activityId: "problem-b", bundleId: null }
+    ]),
+    [
+      "bsme.studyProblemSession",
+      "bsme.studyProblemSession:scenario-a",
+      "bsme.studyProblemSession:problem-b"
+    ]
+  );
+});
 
 test("recipe rounds materialize exact counts, stable IDs, and shared linked-bundle sources", () => {
   const plan = createStudyPlan({

@@ -1,3 +1,4 @@
+import { createShaftBearingSpanSpatialView } from "../src/topics/machine_design/shafting/rigidity_deflection/diagram.js";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
@@ -366,4 +367,27 @@ test("critical-speed generator keeps combined and isolated deflections separate 
     "isolated self-deflections remain distinct from combined total deflections");
   assert.ok(us.delta_11 < us.delta_1 && us.delta_22 < us.delta_2,
     "US isolated self-deflections remain distinct from combined total deflections");
+});
+
+test("shaft bearing-span diagram preserves canonical geometry and rejects invalid span partitions", async () => {
+  const topic = await loadTopic("shafting_rigidity_deflection");
+  assert.ok(topic, "rigidity/deflection topic must be registered");
+  const system = topic.createSystem({ sys: "SI" });
+  const view = createShaftBearingSpanSpatialView(system);
+
+  assert.equal(view.title, "Simply supported shaft span with a transverse point load");
+  assert.equal(view.projection.representation.semanticClass, "physical-geometry");
+  assert.equal(view.projection.frame.unit, "mm");
+  assert.equal(view.projection.frame.yDirection, "up");
+  assert.equal(view.projection.nodes.length, 5);
+  assert.equal(view.projection.annotations.length, 6);
+  assert.equal(
+    view.projection.annotations.find(annotation => annotation.id === "load-label")?.text,
+    "F_v"
+  );
+  assert.ok(Number.isFinite(view.layout.bounds.maxX));
+  assert.throws(
+    () => createShaftBearingSpanSpatialView({ L: 600, a: 360, b: 250 }),
+    RangeError
+  );
 });

@@ -1,11 +1,4 @@
 import { createOcticon } from "./octicons.js";
-/**
- * MCQ setup screen: mode selection, batch sizing, and standalone Exam timer configuration.
- *
- * This renderer owns setup DOM and input mechanics. MCQ session selection,
- * question-bank statistics, and transition decisions are supplied as data or
- * callbacks by mcq_view.js.
- */
 import { secondsToDigitBuffer, formatDigitBuffer, digitBufferToSeconds, formatTimeTrimmed } from "./mcq_timer.js";
 function buildPillGroup(max, currentValue, onSelect, getBatchSteps) {
     const group = document.createElement("div");
@@ -89,7 +82,7 @@ function createTimerInputBlock(mode, getTimerSeconds, setTimerSeconds, labelOver
             input.setSelectionRange(length, length);
         });
     });
-    input.addEventListener("keydown", event => {
+    input.addEventListener("keydown", (event) => {
         if (!isFocused || event.metaKey || event.ctrlKey || event.altKey)
             return;
         if (/^[0-9]$/.test(event.key)) {
@@ -121,7 +114,7 @@ function createTimerInputBlock(mode, getTimerSeconds, setTimerSeconds, labelOver
     return wrap;
 }
 export function renderMcqSetupView(stage, context) {
-    const { mode, sets, totalAvailable, totalSeen, averageMasteryPercent, unseen, getSelectedQuestionCount, getBatchSteps, getSetMax, studyBatchSize, getSetCount, setStudyBatchSize, setSetCount, getTimerSeconds, setTimerSeconds, onModeChange, onStart } = context;
+    const { mode, sets, totalAvailable, averageMasteryPercent, unseen, getSelectedQuestionCount, getBatchSteps, getSetMax, studyBatchSize, getSetCount, setStudyBatchSize, setSetCount, getTimerSeconds, setTimerSeconds, onModeChange, onStart } = context;
     stage.innerHTML = "";
     const card = document.createElement("div");
     card.className = "mcq-setup-card";
@@ -173,16 +166,8 @@ export function renderMcqSetupView(stage, context) {
         next?.click();
     });
     const modes = [
-        {
-            id: "study",
-            title: "Study Mode",
-            desc: "One question at a time with instant feedback, mastery status, and keyboard shortcuts."
-        },
-        {
-            id: "exam",
-            title: "Exam Mode",
-            desc: "Scrollable full sheet with clean letter choices. Grade all answers at the end."
-        }
+        { id: "study", title: "Study Mode", desc: "One question at a time with instant feedback, mastery status, and keyboard shortcuts." },
+        { id: "exam", title: "Exam Mode", desc: "Scrollable full sheet with clean letter choices. Grade all answers at the end." }
     ];
     modes.forEach(option => {
         const button = document.createElement("button");
@@ -240,8 +225,7 @@ export function renderMcqSetupView(stage, context) {
     stage.appendChild(card);
 }
 export function renderMcqLauncherTimerControl(mode, seconds, onChange, labelOverride = null) {
-    if (!["study", "exam"].includes(mode)) {
+    if (!["study", "exam"].includes(mode))
         throw new TypeError("MCQ launcher timer mode must be study or exam.");
-    }
     return createTimerInputBlock(mode, () => seconds, (_mode, value) => onChange(value), labelOverride);
 }

@@ -362,7 +362,7 @@
 
 .mcq-progress-label {
   font-size: 0.78rem;
-  color: var(--text-dim);
+  color: var(--text-muted);
   font-weight: 600;
   letter-spacing: 0.04em;
 }

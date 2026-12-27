@@ -23,16 +23,17 @@ const question: McqQuestion = {
   options: ["A", "B", "C", "D"],
   answer: "A"
 };
+const numericQuestion: McqQuestion = { id: 1, q: "Numeric source identifier", options: ["A", "B"], answer: "A" };
 const set: McqSet = {
   id: "set-1",
   title: "Sample",
-  questions: [question]
+  questions: [question, numericQuestion]
 };
 const packed = selectBatch([set], 10);
 const sessionItems: McqSessionItem[] = buildSessionItems(packed);
 const projections: McqQuestionProjection[] = sessionItems.map(item => ({
   setId: item.setId,
-  questionId: item.item.id,
+  questionId: String(item.item.id),
   sourceFingerprint: getQuestionSourceFingerprint(item),
   displayedOptionIndices: item.displayedOptionIndices
 }));
