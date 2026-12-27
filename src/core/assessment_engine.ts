@@ -273,7 +273,7 @@ function createVectorProductQuestion(
   const trace = createTrace(knowledge, relation, request);
   const unit = output.unit ?? outputUnit;
   const format = (value: number): string => formatAssessmentValue(value) + " " + unit;
-  const choices = [
+  const choices: SingleChoiceResponseSpec["choices"][number][] = [
     Object.freeze({ id: "correct", text: format(expectedValue), role: "correct" as const }),
     Object.freeze({
       id: "sign-reversal",
@@ -281,6 +281,7 @@ function createVectorProductQuestion(
       role: "distractor" as const,
       distractor: Object.freeze({
         id: "candidate-error:sign-reversal",
+        text: "Candidate sign reversal",
         misconceptionId: "candidate-error:sign-reversal",
         diagnostic: "Candidate error model: reversing the vector-product orientation or overall sign. This is not a learner diagnosis.",
         derivation: "Negate the independently calculated vector-product component."
@@ -292,6 +293,7 @@ function createVectorProductQuestion(
       role: "distractor" as const,
       distractor: Object.freeze({
         id: "candidate-error:omitted-component",
+        text: "Candidate omitted component",
         misconceptionId: "candidate-error:omitted-component",
         diagnostic: "Candidate error model: omitting one component contribution. This is not a learner diagnosis.",
         derivation: dot
@@ -305,6 +307,7 @@ function createVectorProductQuestion(
       role: "distractor" as const,
       distractor: Object.freeze({
         id: "candidate-error:wrong-operation",
+        text: "Candidate incorrect component operation",
         misconceptionId: "candidate-error:wrong-operation",
         diagnostic: "Candidate error model: using addition where the signed component formula requires subtraction. This is not a learner diagnosis.",
         derivation: dot
