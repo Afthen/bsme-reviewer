@@ -231,6 +231,8 @@ test("request schema and trusted task registry expose the same fixed profiles", 
   assert.deepEqual(requestSchema.properties.taskId.enum.sort(), Object.keys(tasks.tasks).sort());
   assert.equal(requestSchema.properties.writeSet.type, "array");
   assert.equal(requestSchema.allOf[0].then.required.includes("writeSet"), true);
+  assert.ok(tasks.tasks["typescript-focused"].outputPaths.includes("src/ui/study_activity_definitions.js"),
+    "every new shared TypeScript UI module must have its generated JavaScript in the trusted build output allowlist");
 });
 
 
