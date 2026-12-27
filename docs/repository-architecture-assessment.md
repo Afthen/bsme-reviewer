@@ -21,6 +21,14 @@ This preliminary pass inspected the live main commit above, the TypeScript migra
 
 Only confirmed facts are stated as findings. Where the repository has not yet been traced end to end, the report marks the question unresolved rather than inferring correctness from type declarations, filenames, or documentation claims. The counts below are the repository's committed migration baseline, not a substitute for a fresh file-by-file classification.
 
+### Prior audit evidence and temporal limits
+
+`docs/repository-audit-2026-12-25.md` and `docs/development-throughput.md` already contain substantial historical evidence. The latter records a complete available Actions-history pagination pass of 16,842 runs through 2026-12-22, a 100-run workflow fan-out window, representative suite medians, matrix runner-seconds, commit fragmentation, and exact-head acceptance observations through 2026-12-26. This assessment reuses those records rather than claiming no measurements exist.
+
+The 2026-12-22 measurements include 23 ready-queue handoffs, 20 task-graph audits, and 20 branch-lifecycle audits in the latest 100-run window; representative medians of 105 s for BSME tests, 77 s for UI Quality, and 269 s for Browser Performance; and about 792 runner-seconds for a representative 16-shard matrix. The same document records later trigger-policy corrections and predecessor-head exact-SHA results.
+
+These are historical, time-bounded measurements, not a current post-#949 baseline. Before retiring or consolidating workflows, refresh Actions history and per-job queue/setup/execution data on the current main snapshot. Preserve the historical measurements as a comparison point and explicitly account for workflow-policy changes since their capture.
+
 ## Confirmed current-state findings
 
 ### 1. Language ownership and generated output
@@ -110,7 +118,7 @@ The current repository contains 19 GitHub Actions workflow files and eight regis
 
 The agent-workspace issue-body transport is now repaired on main. The bounded executor checks exact source SHAs, registered task profiles, output/write allowlists, execution budgets, and artifact manifests; it has no repository write token or deployment authority. Successful verification-only and write-bearing runs have demonstrated artifact correlation and independently verified generated patches. The reasoning agent remains the coordinator and patch applier.
 
-**Unresolved:** no measured baseline yet proves which of the 19 workflows duplicate the same work, how much runner time is repeated, or which wrapper workflows can be safely consolidated. The correct next step is to measure queue time, setup time, command duration, duplicate runner-seconds, reruns, and failure-diagnosis cost by workflow and changed-path class. Preserve the derivation matrix and specialized independent oracles unless an equivalent replacement is demonstrated.
+**Unresolved:** historical measurements in `docs/development-throughput.md` establish material workflow amplification and setup cost, but they predate the current main snapshot and later policy changes. They do not yet prove which of the current 19 workflows duplicate the same work or which wrappers can safely be retired. Refresh queue time, setup time, command duration, duplicate runner-seconds, reruns, and failure-diagnosis cost by workflow and changed-path class. Preserve the derivation matrix and specialized independent oracles unless an equivalent replacement is demonstrated.
 
 ## Root-cause hypotheses to test next
 
@@ -136,7 +144,7 @@ The agent-workspace issue-body transport is now repaired on main. The bounded ex
 3. Classify all 157 legacy unpaired JavaScript sources by active call path, ownership, duplication, generated/data status, and migration/retirement option.
 4. Trace representative engineering domains end to end: source topic → canonical quantities/relations → equation admission → generated problem/question → independent oracle → response evaluation → evidence persistence → UI.
 5. Audit physical quantity and unit semantics across boundary cases, including quantity-kind compatibility and temperature point/interval behavior.
-6. Measure CI workflow fan-out and duplication, then consolidate only proven duplicate orchestration while preserving specialized acceptance.
+6. Refresh the historical CI measurements in `docs/development-throughput.md` against current main, then consolidate only proven duplicate orchestration while preserving specialized acceptance.
 7. Revisit directory/module layout only after the ownership and dependency graph is evidenced.
 
 ## Open questions
