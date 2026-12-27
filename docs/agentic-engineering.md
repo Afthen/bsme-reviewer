@@ -52,7 +52,7 @@ Workflow count is not evidence of duplication. Any consolidation must be justifi
 
 The workspace is a deterministic disposable task executor, not a reasoning agent. It has useful safety properties: exact-SHA checkout, fixed registered commands, bounded write paths and budgets, no repository write token or secrets, no push/commit/merge/deploy authority, machine-readable results, checkpoints, and artifact digest verification.
 
-The inspected workflow accepts `workflow_dispatch` and issue events. Its issue-event condition requires the repository owner as actor and issue author, a title beginning `[AGENT WORKSPACE]`, and a dispatch marker in the issue body. The documentation also describes canonical-status-comment transport, prohibits creating a temporary `[AGENT WORKSPACE]` issue, and later describes issue-body dispatch. These instructions conflict. A workflow-dispatch action is not exposed by the connected GitHub tool surface used for this audit.
+The inspected workflow accepts `workflow_dispatch` and owner-authored issue-body events. On the audited main snapshot, the issue-body path is nonfunctional: the workflow imports `shouldExecuteIssueEdit`, but `request.cjs` does not export it; `dispatchPayload` calls an undefined `extractIssueRequestText`; and `main()` rejects the `issues` event instead of parsing `ISSUE_BODY`. The old `docs/agent-workspace.md` also described canonical-status-comment dispatch for this workflow, contrary to the actual issue-body trigger. This PR adds the missing parser, export, owner/title checks, regression tests, and corrected transport documentation. The connected GitHub tool surface used here does not expose manual workflow dispatch.
 
 Therefore Level 1 is not adopted. Do not create a temporary dispatch issue that violates the issue/PR bijection. Resolve the transport contract through the governed workflow/documentation process, then demonstrate both:
 
@@ -108,7 +108,7 @@ Do not claim efficiency improvement until baseline and post-change measurements 
 
 ## Current blockers and next actions
 
-- Reconcile issue-body versus canonical-status-comment dispatch documentation and workflow contract; do not force dispatch through a governance-violating temporary issue.
+- Merge the issue-body parser/export repair through the governed process, then demonstrate verification-only and write-bearing round trips using the existing owning issue; do not create a governance-violating temporary dispatch issue.
 - Obtain and verify the two Level 1 round trips before changing the workspace adoption claim.
 - Measure existing workflow fan-out and runtime before removing static orchestration.
 - Keep active learner-journey and deterministic-RNG work moving; infrastructure must not displace learner outcomes.
