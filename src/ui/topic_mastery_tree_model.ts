@@ -288,7 +288,7 @@ function mcqMasteryEntry(mcqMasteryById: McqMasteryIndex, id: string): McqMaster
 
 function aggregateMcqMastery(ids: readonly string[], mcqMasteryById: McqMasteryIndex): MasteryPresentation {
   let total = 0;
-  let observed = 0;
+  let presented = 0;
   let weightedScore = 0;
   for (const id of ids || []) {
     const entry = mcqMasteryEntry(mcqMasteryById, id);
@@ -297,17 +297,18 @@ function aggregateMcqMastery(ids: readonly string[], mcqMasteryById: McqMasteryI
     const bankObserved = Math.max(0, Math.min(bankTotal, Math.trunc(Number(entry.seen) || 0)));
     const bankScore = Math.max(0, Math.min(1, Number(entry.mastery) || 0));
     total += bankTotal;
-    observed += bankObserved;
+    presented += bankObserved;
     weightedScore += bankScore * bankTotal;
   }
   return {
     score: total > 0 ? weightedScore / total : 0,
     total,
-    observed,
-    attempted: observed,
+    observed: 0,
+    presented,
+    attempted: 0,
     decayed: 0,
-    unassessed: Math.max(0, total - observed),
-    hasEvidence: observed > 0
+    unassessed: 0,
+    hasEvidence: false
   };
 }
 
