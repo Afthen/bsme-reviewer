@@ -344,6 +344,11 @@ test("CHED Statics course outcomes retain partial knowledge mappings and explici
   }
 
   const clo1 = outcomes.find(item => item.id === "ched-bsme-statics-clo-1");
+  const forceEquilibrium = meslCourse.modules.find(module => module.id === "force-equilibrium");
+  assert.ok(forceEquilibrium);
+  assert.ok(forceEquilibrium.topics.includes("Three-dimensional vector dot and cross products (force–displacement work and position–force moment)"));
+  assert.ok(forceEquilibrium.learningOutcomes.includes("Compute force–displacement dot products and right-handed position–force cross products in a common Cartesian frame"));
+  assert.ok(forceEquilibrium.assessmentPatterns.includes("3D vector dot/cross calculation with independently checked numerical results (proposed; not yet learner-facing)"));
   assert.equal(clo1.knowledgeMapping.status, "knowledge-backed");
   assert.ok(clo1.knowledgeMapping.topicIds.includes("mesl-statics-vector-dot-product"));
   assert.ok(clo1.knowledgeMapping.topicIds.includes("mesl-statics-vector-cross-product"));
