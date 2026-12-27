@@ -127,9 +127,13 @@ export function createAssessmentSessionController(dependencies) {
                 ? runtime.knowledge.relations.filter(relation => (relation.kind === "vector-dot-product" || relation.kind === "vector-cross-product") &&
                     (!vectorModelIds || vectorModelIds.includes(relation.modelId))).length
                 : 12;
+            const vectorMethodCandidateCount = knowledgeOnly
+                ? new Set(runtime.knowledge.relations.filter(relation => (relation.kind === "vector-dot-product" || relation.kind === "vector-cross-product") &&
+                    (!vectorModelIds || vectorModelIds.includes(relation.modelId))).map(relation => relation.modelId)).size
+                : 0;
             const request = {
-                count: knowledgeOnly ? vectorCandidateCount : 12,
-                kinds: knowledgeOnly ? ["numerical-mcq"] : ["conceptual-mcq", "scenario-mcq", "numerical-mcq", "multi-step-mcq"],
+                count: knowledgeOnly ? vectorCandidateCount + vectorMethodCandidateCount : 12,
+                kinds: knowledgeOnly ? ["conceptual-mcq", "numerical-mcq"] : ["conceptual-mcq", "scenario-mcq", "numerical-mcq", "multi-step-mcq"],
                 difficulty: ["intermediate"],
                 seed,
                 ...(vectorModelIds ? { modelIds: vectorModelIds } : {}),
