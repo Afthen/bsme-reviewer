@@ -110,3 +110,8 @@ When a Study/Test session starts, collapse the next-session and curriculum sideb
 ## Mastery display semantics
 
 A percentage in the curriculum tree must be visibly labeled as a mastery estimate, not shown as an unexplained percentage. Its accessible title must identify the evidence basis and explicitly avoid claiming validated independent competence, delayed retention, or transfer. Unassessed and decayed states remain explicit and are not rendered as zero mastery.
+
+
+## Partial evidence display
+
+For aggregate curriculum and MCQ nodes, show a mastery estimate and mastery bar only when every item in that aggregate has retained evidence. When any item is unassessed or decayed, show retained-evidence coverage and the explicit missing/decayed counts instead; do not render a partial-coverage aggregate percentage or mastery bar that treats missing evidence as low performance. This presentation rule does not change the internal selection-priority index.

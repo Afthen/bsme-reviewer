@@ -284,6 +284,7 @@ test("Unified tree renders evidence-weighted percentages at every taxonomy level
     assert.equal(percentageFor(keys), "Mastery estimate 40% · 2/3 · 1 not assessed");
     assert.equal(percentageFor(shaftConnections), "Mastery estimate 40% · 2/3 · 1 not assessed");
     assert.equal(percentageFor(keyTopic), "Mastery estimate 60% · 2/2");
+    assert.equal(keyTopic.querySelectorAll(".topic-mastery-bar").length, 1, "complete retained evidence may render a mastery bar");
     assert.ok(checkboxFor(machine));
     assert.ok(checkboxFor(keys));
     assert.ok(checkboxFor(keyTopic));
