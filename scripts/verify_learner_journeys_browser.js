@@ -2011,14 +2011,13 @@ async function runMcqMasterySelectionJourney() {
     }
     const bank = page.locator(`.topic-mastery-mcq-set[data-mcq-id="${bankId}"]`);
     await bank.waitFor({ state: "visible", timeout: 30000 });
-    const mastery = (await bank.locator(".topic-mastery-percentage").innerText()).trim();
-    assert.match(mastery, /^\d+% · 1\/32 · 31 not assessed$/,
-      "the PIPE-CNS bank leaf must visibly show its own question-level mastery projection");
-    assert.ok(Number.parseInt(mastery, 10) > 50,
-      "one correct attempt must raise the bank's posterior above its neutral prior");
-    const progressWidth = await bank.locator(".topic-mastery-bar-fill").evaluate(node => node.style.width);
-    assert.ok(Number.parseFloat(progressWidth) > 50,
-      "the MCQ bank progress bar must reflect its independent evidence");
+    const exposure = (await bank.locator(".topic-mastery-percentage").innerText()).trim();
+    assert.equal(exposure, "Presented: 1/32",
+      "the MCQ bank must expose its presentation count without treating it as an attempt denominator");
+    const exposureLabel = await bank.locator(".topic-mastery-percentage").getAttribute("aria-label");
+    assert.match(exposureLabel || "", /Presented count is exposure only/);
+    assert.equal(await bank.locator(".topic-mastery-bar").count(), 0,
+      "presentation alone must not render an MCQ mastery bar");
 
     const checkbox = bank.locator(".topic-mastery-checkbox");
     assert.equal(await checkbox.isChecked(), true, "the seeded bank selection must be visible as selected");
