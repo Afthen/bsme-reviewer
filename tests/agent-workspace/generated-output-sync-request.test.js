@@ -6,9 +6,9 @@ import os from "node:os";
 import path from "node:path";
 import { createRequire } from "node:module";
 import { execFileSync } from "node:child_process";
-import { parse as parseYaml } from "yaml";
 
 const requireFromRepository = createRequire(path.join(process.cwd(), "package.json"));
+const { parse: parseYaml } = requireFromRepository("yaml");
 const ts = requireFromRepository("typescript");
 const validatorPath = process.env.TRUSTED_VALIDATOR_PATH || path.join(process.cwd(), "scripts/validate-generated-output-request.cjs");
 const validator = requireFromRepository(validatorPath);
@@ -34,6 +34,13 @@ function body(request) {
   const fence = String.fromCharCode(96).repeat(3);
   return "<!-- authored-by:assistant | canonical-status -->\n<!-- generated-output-sync:v1 -->\n" + fence + "json\n" + JSON.stringify(request, null, 2) + "\n" + fence + "\n";
 }
+
+test("temporary trusted copies resolve YAML from the repository dependency tree", () => {
+  const resolved = requireFromRepository.resolve("yaml");
+  assert.ok(resolved.startsWith(path.join(process.cwd(), "node_modules") + path.sep),
+    "YAML must resolve from the checked-out repository, not the temporary test directory");
+  assert.equal(typeof parseYaml, "function");
+});
 
 test("source-derived requests combine compiler outputs with the trusted profile allowlist", () => {
   const parsed = validator.parseGeneratedOutputRequest(body({
