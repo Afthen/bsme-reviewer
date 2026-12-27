@@ -1,139 +1,12 @@
 ## Current operational checkpoint — 2026-12-27
 
-**Canonical `main` at checkpoint refresh:** `73adaf1afc9e479af86e3cfd9b2348cde24cd7db`. This checkpoint follows merged PR #934, which added reusable 3D vector dot/cross operations and knowledge-backed MESL Statics CLO 1 models. It does not imply complete assessment or learner-evidence coverage.
+**Canonical `main`:** `73adaf1afc9e479af86e3cfd9b2348cde24cd7db`. The live Pages `release.json` reports this exact repository and source SHA; the public homepage is reachable. This verifies public source identity, not a complete interactive learner smoke test.
 
-**Exact-main verification:** Re-fetch the current Actions runs for this SHA before making any claim about test, governance, or deployment status. The previous checkpoint's successful runs and Pages release identity refer to `7b7390e65dd12866a25c44d88353da556bdb9aa0`, not this main SHA, and must not be carried forward as current evidence. A successful workflow is not a substitute for verifying the public release manifest.
+**Exact-main verification:** [BSME Reviewer Tests](https://github.com/Afthen/bsme-reviewer/actions/runs/52083073629) passed strict TypeScript, all 16 derivation-matrix shards, REST audit, and the full regression job. [UI Quality](https://github.com/Afthen/bsme-reviewer/actions/runs/52083073598), [Browser Performance Baseline](https://github.com/Afthen/bsme-reviewer/actions/runs/52083073555), [Spatial Diagram Visual Verification](https://github.com/Afthen/bsme-reviewer/actions/runs/52083073652), and [Statement Corpus Review](https://github.com/Afthen/bsme-reviewer/actions/runs/52083073571) passed on the same SHA. The latest [Agent task graph audit](https://github.com/Afthen/bsme-reviewer/actions/runs/52088788525) and [Branch lifecycle audit](https://github.com/Afthen/bsme-reviewer/actions/runs/52088788408) also passed. These are software checks, not proof of curriculum completeness or learning efficacy.
 
-**Current implementation work:** [#935 — Assess 3D vector dot/cross knowledge through the shared learner workflow](https://github.com/Afthen/bsme-reviewer/issues/935) is active. The knowledge models `mesl-statics-vector-dot-product` and `mesl-statics-vector-cross-product` are present and source-backed. PR #936 now adds a dedicated shared-engine numerical-MCQ strategy using independent `dotProduct3` / `crossProduct3` oracles, explicit SI-unit admission, provenance-backed premises, candidate-error distractors, and deterministic grading. Exact-head strict TypeScript and focused regression pass on PR head `5abf26aa1332d0ba91ffe400f0c9594343bf62df` (416 tests across two focused files; 0 failures). The MESL Statics force-equilibrium module now exposes a `Practice vector operations` action keyed by stable `knowledgeTopicIds`. The app passes those canonical MESL topic models into the existing shared assessment runtime, then launches the generated four-question set through the existing MCQ Study or untimed Test bridge selected by the learner's saved launch mode. Generated question sets and the live MCQ snapshot use the existing local persistence/recovery path; response grading and completion remain owned by the existing MCQ engine. Exact generated-output head `418b5ac97edd9a0613c9b3760a7bc4e204280c81` passed strict TypeScript and focused regression: 740 tests across 10 files, 0 failures. The canonical CHED Statics CLO 1 record now marks `assessmentMapping.status` as `assessment-backed` and links the two stable vector topic IDs; its end-to-end `coverageStatus` remains `unmapped` and `learnerEvidenceStatus` remains `not-validated`. The force-equilibrium assessment pattern and `docs/curriculum-coverage.md` now describe the implemented learner route without claiming attainment. Exact generated-output head `418b5ac97edd9a0613c9b3760a7bc4e204280c81` passed strict TypeScript and the expanded focused regression at descendant head `9debc104d1fe2856dd4615be0b66692727ec94c9`: 747 tests across 11 files, 0 failures. Browser-level learner journey, answer feedback, and reload/resume verification remain pending. This does not establish learner competence or end-to-end program-outcome attainment.
+**Current implementation:** [#935 — Assess 3D vector dot/cross knowledge through the shared learner workflow](https://github.com/Afthen/bsme-reviewer/issues/935) is the only open implementation issue and [PR #936](https://github.com/Afthen/bsme-reviewer/pull/936) is its sole owning PR. PR #936 is still draft at exact head `e2a758d742c601ce83109df65d439a3492584908`, based on the exact current main above. Strict TypeScript and targeted regression passed on that head: 748 tests across 11 files, 0 failures ([run #52088766801](https://github.com/Afthen/bsme-reviewer/actions/runs/52088766801)); [issue/PR bijection](https://github.com/Afthen/bsme-reviewer/actions/runs/52089024909) passed. Full matrix, REST/full acceptance, UI Quality, Browser Performance, Spatial Visual, and Statement Corpus checks were skipped for the draft PR. The new browser learner-journey regression has not yet run on this candidate. Do not describe #935 as complete.
 
-**Evidence snapshot at the audited tree:**
-- TypeScript migration manifest: 510 JavaScript files under `src/`, 364 TypeScript files, 301 paired runtime implementations, 63 declaration files, 50 vendor JavaScript files, 2 generated manifests, and 157 unpaired first-party JavaScript runtime sources. Across the whole repository the manifest classifies 768 JavaScript and 422 TypeScript source files, with 414 first-party unpaired JavaScript sources. Do not use extension totals or GitHub byte shares as a migration-completion percentage; preserve source classification.
-- Curriculum catalog: 68 course entries (49 CHED sample curriculum, 18 sample nontechnical, 1 supplemental non-CHED); PRC mapping statuses are 27 direct, 15 related, 26 not in PRC TOS. The PRC TOS has 27 competencies across three examination groups. The catalog has twelve CHED BSME program outcomes and 65 Annex II course-map rows covering 67 CHED sample-course IDs. Curriculum-map status is distinct from knowledge, assessment, and learner-evidence coverage.
-- MESL outline: 10 mathematical foundations, 7 course entries, 4 professional-practice areas; 34 modules, 90 stated learning outcomes, and 85 proposed assessment patterns. This is an initial authored scope, not proof that every outcome has authoritative knowledge, valid assessment oracles, learner journeys, and evidence.
-- Study references have stable IDs and modules refer to them by ID, but source/edition/chapter/section-to-outcome verification remains incomplete.
-- Topic IDs are stable public identities. Declared `categoryPath` metadata is canonical learner-facing taxonomy; physical directories are implementation organization.
-- `app.ts` remains a large orchestration module; reduce responsibility by demonstrated boundaries, not arbitrary file-size targets.
-- The actual learner journey still needs end-to-end verification: curriculum selection → activity launch → learner response → feedback → local evidence → reload/resume. UI labels and progress must reflect the real state/evidence semantics.
-
-**Priority order:** (1) close source-backed curriculum and outcome traceability gaps; (2) make valid assessments reachable through coherent learner journeys and truthful evidence; (3) align learner-facing UX with actual instructional mechanisms; (4) migrate remaining first-party JavaScript with explicit source classification; (5) restructure directories only after boundaries and stable IDs are proven.
-
-**Safety/invariants:** preserve one canonical engineering-knowledge source; independent grading oracles; strict typed contracts; distinct assessment and evidence domains; learner privacy and local-first constraints; no AI/ML/LLM; no answer leakage; generated JS remains generated output; never claim learning efficacy or curriculum completeness from synthetic tests, catalog counts, or question-bank presence. `CORE_RULES.md` is read-only.
-
-This checkpoint is a resumable snapshot, not permanent authority or a live dashboard. Re-fetch exact `main`, issues, PRs, checks, deployments, and public release identity before relying on any mutable status.
-
-## Unified question architecture
-
-The original unified-question architecture increment was tracked in [#875](https://github.com/Afthen/bsme-reviewer/issues/875) and delivered through [#879](https://github.com/Afthen/bsme-reviewer/pull/879). Those records are historical/closed, not the current work queue. Discover active work from live issues and PRs; do not revive or replay a completed request. This README defines the durable product direction; subsystem documents and implementation must be continuously reconciled against it.
-
-**Generated Problems and MCQ Review are first-class assessment modes of one engineering-question system, not separate content engines.** The system discovers engineering knowledge and constructs assessable questions from shared typed domain models. Numerical problems, conceptual and scenario MCQs, word problems, proportionality questions, multi-step scenarios, and cross-subject assessments use the same canonical concepts, relations, constraints, validation, provenance, and solution evidence. Their presentation, response interaction, scoring policy, and mastery evidence may differ; their underlying engineering truth must not be duplicated.
-
-The architecture is compiler-oriented and TypeScript-first:
-
-- **Canonical source:** strict TypeScript defines domain concepts, quantities, relations, constraints, derivations, assessment contracts, and runtime services. Hand-authored JavaScript is not an application source of truth.
-- **Generated JavaScript:** browser-executable JavaScript is deterministic compiler output from TypeScript. Generated files are never edited manually; the checked-in/runtime-consumed output must be reproducible and verified against its TypeScript source.
-- **Discovered knowledge:** topic relationships, cross-topic connections, prerequisite paths, and multi-resolution knowledge/assessment DAGs are derived from canonical typed facts and constraints at runtime. Curated metadata may seed or constrain discovery, but manually maintained graph edges and duplicated topic maps are not authoritative.
-- **One question model:** a common typed question representation supports conceptual, qualitative, proportional, numerical, and scenario-based items. Response formats (MCQ, constrained numeric entry, and structured multi-step response) are adapters over that representation.
-- **One physical truth pipeline:** generated problems and numerical MCQs share dimensional admission, quantity-kind validation, domain constraints, equation/relation selection, independent ground truth, and explainable solution paths. Distractors are generated from explicit misconception/error models and must never compromise the unique correct answer.
-- **First-class assessment modes:** MCQ, constrained numerical entry, and structured multi-step work remain independently configurable learner experiences with appropriate scoring, feedback, persistence, and mastery semantics. Shared knowledge does not imply that unlike evidence or denominators are blindly merged.
-- **Runtime composition:** the system can discover meaningful cross-subject relations and compose new problem premises and question variants without requiring a manually authored bank or graph for every combination. Discovery must be bounded, deterministic where required, explainable, provenance-bearing, and fail closed when evidence is insufficient.
-
-The migration is architectural, not a compatibility exercise. When an old boundary or duplicated representation conflicts with the unified model, replace it rather than preserving it indefinitely. Existing learner data must be handled through an explicit, tested migration policy; it must not dictate the new domain architecture.
-
-
-The application uses native browser ES modules. It is a local browser application; generated-problem progress is stored in `localStorage`. Previously imported MCQ banks remain on-device in `IndexedDB` for existing users; the student interface no longer offers bank uploads. Learner records are not uploaded to the KaTeX asset CDN. The three version-pinned KaTeX 0.19.1 assets use verified SRI, but their requests still disclose ordinary network metadata such as IP address and request timing to jsDelivr. If the CDN is unavailable, math is shown as literal TeX source; this is not full offline rendering.
-
-## Documentation
-
-| Guide | What it covers |
-|---|---|
-| [Interface System](docs/interface-system.md) | GitHub Primer Product UI patterns, semantic tokens, component behavior, responsive and accessibility rules. |
-| [Browser Testing](docs/browser-testing.md) | Canonical Playwright harness, isolated browser cases, local setup, interaction rules, and failure artifacts. |
-| [Agent Instructions](AGENTS.md) | Repository-specific development workflow, runtime, verification, and delivery conventions. Product behavior belongs in the README and subsystem documentation. |
-| [Agent Workspace](docs/agent-workspace.md) | Exact-SHA ephemeral execution, registered task profiles, bounded requests, checkpoints, artifacts, and Level 0 fallback. |
-| [Agent Events](docs/agent-events.md) | Source-native event identity, versioned metadata, commit correlation, and audit boundaries. |
-| [Agent Responsibility Matrix](docs/agentic-responsibility-matrix.md) | Agent/system responsibility boundaries, enforcement paths, and verified adoption status. |
-| [Repository Audit (2026-12-25)](docs/repository-audit-2026-12-25.md) | Durable audit findings, unresolved risks, historical work to re-intake, and continuation priorities. |
-| [Per-chat Agent Initiation](docs/agent-chat-initiation.md) | Reusable session bootstrap; the current copyable bootstrap is maintained below and points to canonical policy, audit evidence, and live task ownership. |
-| [Architecture](docs/architecture.md) | Unified engineering knowledge and question generation, runtime discovery, assessment modes, TypeScript compilation, and persistence boundaries. |
-| [Engineering Knowledge Discovery](docs/engineering-knowledge-discovery.md) | Canonical engineering evidence, runtime discovery, multi-resolution DAG projections, cross-subject premise composition, unified question models, and coverage evidence. |
-| [Local Data and Privacy](docs/local-data-and-privacy.md) | Browser storage inventory, portable mastery export/import scope, retention, deletion, and external asset privacy boundary. |
-| [Spatial Models](docs/spatial-models.md) | Physical 2D scene models, constraints, proportional projection, topic adapters, and visual verification. |
-| [Spatial Composition](docs/spatial-composition.md) | Renderer-independent recursive component definitions, parameterized instances, local frames, typed ports, connections, and validation boundaries. |
-| [Spatial Layout Strategies](docs/spatial-layout-strategies.md) | Capability-based domain-aware layout strategies, physical geometry preservation, schematic DAG arrangement, and explicit unsupported outcomes. |
-| [Spatial Vertical Slices](docs/spatial-vertical-slices.md) | Executable recursive physical geometry and typed process-schematic compositions, with independent domain oracles and real-app visual verification. |
-| [Spatial SVG Renderer](docs/spatial-svg-renderer.md) | Projection-only accessible SVG rendering from validated semantic projections and layout results. |
-| [Spatial Extension Guide](docs/spatial-extension-guide.md) | Contributor workflow for adding an independent domain family through existing composition, projection, strategy, and renderer contracts. |
-| [Spatial SVG Evidence Atlas](docs/spatial-svg-atlas.md) | Multiscale, vector-preserving evidence composition, source SVG contracts, manifests, and resource budgets. |
-| [Spatial Domain Semantics](docs/spatial-domain-semantics.md) | Domain/geometry/layout/rendering ownership, representation semantics, constraint classes, solver capabilities, diagnostics, and independent vertical-slice oracles. |
-| [Units and Formulas](docs/units-and-formulas.md) | Engineering-wide unit coverage, SI/US/CGS systems, dimensional and quantity-kind semantics, conversion models, formula syntax, and source traceability. |
-| [Derivations and Display](docs/derivations-and-display.md) | First-principles derivation graphs and textbook-style mathematical rendering conventions. |
-| [Mastery](docs/mastery.md) | Formula evidence, material-weighted aggregation, problem selection, and practice exposure. |
-| [Adaptive Learning Evidence](docs/adaptive-learning-evidence.md) | Durable research synthesis, deterministic personalization loop, heuristic decisions, and validation protocol. |
-| [Learning Design](docs/learning-design.md) | Normative pedagogical requirements: outcomes, retrieval, diagnosis, scaffolding, interleaving, conceptual learning, cross-domain knowledge, notation, analytics, validation, and accessibility. |
-| [Constant Classification](docs/constant-classification.md) | Scientific parameter classes, goal eligibility, and sampled physical values. |
-| [Multiple-Choice Review](docs/multiple-choice.md) | MCQ as a first-class response/assessment mode, bank import transition, distractor models, and assessment evidence. |
-
-## Local static run
-
-From a clean checkout, generate the topic registry before serving the application:
-
-```sh
-npm ci
-npm run gen:registry
-npm run verify:types
-python3 -m http.server 8000
-```
-
-Open `http://localhost:8000` in a browser. The app uses native ES modules and must be served over HTTP; do not open `index.html` through `file://`. The generated topic registry is derived output (currently transitional)—never hand-edit `src/topics/index.js`; the target curriculum projection is discovered from typed knowledge rather than manually synchronized topic/bank registries. For Playwright setup, supported browser versions, and verification commands, follow [Browser Testing](docs/browser-testing.md).
-
-## Unit converter
-
-Interactive unit conversion uses an in-place dial over the fraction slot being edited. Vertical navigation follows equivalent forms declared by the unit decomposition registry; horizontal navigation selects registered variants for the focused slot. The dial does not create prefixes or compound expressions outside the unit catalog contract. The converter card starts from a neutral value of 1; the caller cannot pass a generated problem answer into its initial value. It presents the value, source unit, converted result, target unit, and factor-label derivation together.
-
-## Project invariants
-
-- Fix root causes rather than symptoms.
-- Audit dimensional validity before equation evaluation or solver admission. Strict unit contracts fail closed on mismatches or unresolved units; known mismatches are never evaluated. Dimensionful empirical coefficients and reference quantities are explicit typed variables, not dimensionless numeric literals.
-- Preserve canonical equation identity across topic leaves. Topic-specific dimensional admission belongs in a sidecar keyed by equation identity and schema; solver relations are identity-preserving filtered projections of the canonical inventory.
-- Keep physical equations free of unit-conversion logic.
-- Maintain one canonical source for topics, equations, and a source-backed engineering-wide unit catalog.
-- Compose generated problem statements from ordered semantic blocks and typed inline segments; structured collections become tables through shared metadata rather than topic-specific markup.
-- Cover documented units used across engineering disciplines, not only units currently present in topic schemas; audit coverage against authoritative standards and handbooks.
-- Keep linear, affine, logarithmic, contextual, and lookup-based measurement scales semantically distinct; never invent a universal conversion for a reference-dependent scale.
-- Keep generated-problem ground truth independent of the solver.
-- Keep engineering diagrams derived from validated spatial models; SVG is a rendering output, never the physical source of truth.
-- Preserve planar proportions and topology; reject underdetermined or contradictory geometry rather than inventing plausible-looking coordinates.
-- Keep assessment evidence semantically typed. Shared question generation does not authorize merging unlike scoring denominators or mastery evidence; retain independent projections where their measurement semantics differ.
-- Keep internal activity-progress orchestration thin; visible Study Modes remain independent multi-select controls, while one bottom-of-launcher CTA creates a finite session over all selected modes and curriculum scope. The queue composes mode-specific response/presentation adapters over shared question generation; it does not merge unlike scoring policies or mastery evidence ledgers.
-- Keep the Study/Test launch preference separate from selected Study activity types and Curriculum scope. Test presentation filters to selected Problem Generation and MCQ Review without clearing hidden activity selections.
-- Keep one session-level question-count preference independent of selected activity modes and curriculum scope. Study is untimed. Test alone has an optional whole-session deadline; zero disables it. Active session plans snapshot the quota, queue, and deadline so later launcher changes cannot mutate in-progress work.
-- Keep Study Modes selection independent from curriculum scope. One discovered curriculum/knowledge projection can expose all eligible assessment modes without requiring parallel topic and bank taxonomies.
-- Enforce knowledge-state isolation with allow-listed exercise projections and unique visible prerequisite-chain inference; keep equation-identification candidates selectable and assess only after learner commitment. Reuse a problem snapshot only when a recipe explicitly declares a shared scenario bundle.
-- Preserve learner decision ownership: do not reveal the intended answer by disabling alternatives before the learner commits; assess explicit reasoning-bearing choices and give diagnostic feedback. Rejection feedback must not disclose the correct output variable or next equation; distinct equation/output hypotheses are separate evidence, while identical retries are idempotent.
-- Isolate learner knowledge from ground truth: learner-facing derivations and tools may use only givens and demonstrated answers; the unit converter always starts at 1 and cannot receive a hidden problem answer.
-
-## Curriculum and licensure coverage
-
-The source-backed PRC MELE and CHED BSME competency framework, including evidence rules and current coverage limitations, is documented in [Curriculum and licensure coverage](docs/curriculum-coverage.md). Coverage is not claimed from topic names or bank counts alone.
-
-
-## Self-updating per-chat agent steering message
-
-The fenced message below is the canonical **per-chat engineering bootstrap**. It is intentionally self-aware: it defines what BSME Reviewer is now, what it is intended to become, how to distinguish the two, how to detect drift, and how every future agent must refresh the distinction indefinitely. It is not a second permanent policy source. The authority hierarchy below remains controlling.
-
-The complete repository-wide audit, evidence, gaps, risk analysis, and target-state design are preserved in [Discussion #905](https://github.com/Afthen/bsme-reviewer/discussions/905). Treat that discussion as a durable audit reference and historical baseline—not as a live dashboard. Revalidate every mutable claim against current source, tests, issues, PRs, workflows, release artifacts, and actual user outcomes.
-
-Copy the complete fenced block into a fresh agent chat. Do not copy only its live checkpoint or rely on prior chat memory.
-
-```markdown
-# BSME Reviewer — Self-aware, self-auditing engineering agent
-
-**Repository:** `Afthen/bsme-reviewer`  
-**Canonical branch:** `main`  
-**Bootstrap purpose:** Continue one coherent, evidence-backed engineering-learning product across interrupted sessions. Preserve durable intent, current reality, target state, evidence, unresolved risks, and the next executable action. Chat context is disposable; repository authority and evidence are durable. **After every completed subtask, update this README steering message in the same workstream before beginning the next subtask.**
-
-**Durable audit reference:** [Discussion #905 — repository-wide audit](https://github.com/Afthen/bsme-reviewer/discussions/905). It contains the 2026-12-27 repository-wide audit and target-state analysis. Use it as an audit checklist and historical baseline. Its SHAs, counts, issue states, workflow results, branch inventory, and deployment state can become stale immediately. Re-fetch and remeasure before relying on any mutable fact.
-
+**Current audit priorities:** close source-backed curriculum and assessment gaps without overstating learner evidence; verify the actual vector assessment journey and response feedback; address known local-storage concurrency/import atomicity risks; reassess the Primer-based UI against learner tasks; continue the 157-file first-party `src/` JavaScript migration and 414-file repository-wide unpaired first-party JavaScript migration; and resolve security/configuration unknowns. The full dated audit and evidence classifications are in §4 and §8 below.
 ---
 
 ## 1. Identity, mission, and self-awareness
@@ -220,31 +93,31 @@ The last full audit is in Discussion #905. Its baseline was `main` at `d94a5e2a4
 - Branch protection/security settings and dependency advisory posture were not fully established.
 - The dedicated `BSME_AUTOMATION_TOKEN` activation remained an owner-managed prerequisite under #888.
 
-### Live checkpoint — refreshed 2026-12-27 (issue #922 product-direction pivot; revalidate on every use)
+### Live checkpoint — full repository audit refreshed 2026-12-27 (exact main `73adaf1afc9e479af86e3cfd9b2348cde24cd7db`)
 
-Exact current `main` at refresh: `05a4d889e41b8340d32722745a13ef60c73590e6`.
+**Live task graph:** exactly one open implementation issue, #935, and one open owning PR, #936. The issue/PR bijection check passed on PR head `e2a758d742c601ce83109df65d439a3492584908`. The former #922 taxonomy/path-decoupling outcome is closed and complete; it is no longer an umbrella for curriculum, UX, or migration work.
 
-- Issue [#922](https://github.com/Afthen/bsme-reviewer/issues/922) is the active umbrella for curriculum truth, learner-facing UX, architecture/path resilience, and first-party JavaScript migration. Do not create duplicate planning issues; update #922 as evidence and implementation progress accrue.
-- Exact-main push runs [#52071552176](https://github.com/Afthen/bsme-reviewer/actions/runs/52071552176) (BSME Reviewer Tests), [#52071552220](https://github.com/Afthen/bsme-reviewer/actions/runs/52071552220) (UI Quality), [#52071552219](https://github.com/Afthen/bsme-reviewer/actions/runs/52071552219) (Agent task graph audit), and [#52071552225](https://github.com/Afthen/bsme-reviewer/actions/runs/52071552225) (Branch lifecycle audit) completed successfully. This does not establish a deployment at this SHA.
-- Language baseline: 157 unpaired first-party JavaScript runtime files remain under `src/`; 300 JS files there are paired compiler output, 50 vendor files, and 2 generated manifests. Include scripts/tests/tooling separately in repository-wide reporting. GitHub language byte share is informative but is not a meaningful migration completion metric by itself.
-- Curriculum baseline: 68 catalog course entries; 27 PRC competencies across three exam groups; 66 generated-problem topic and 67 MCQ-bank crosswalk entries. The 34-module MESL outline states 90 learning outcomes and 85 proposed assessment patterns. These are inventory counts, not end-to-end coverage. Verify each authoritative competency/outcome through knowledge, instruction/practice, assessment oracle, learner journey, and valid evidence. Explicitly record gaps and source/edition/section provenance.
-- References already have stable IDs in part of the curriculum model. Extend stable identity through topic resolution and documentation; physical paths are implementation details. Remove filesystem-derived taxonomy only after a generated resolver and migration checks preserve runtime and tooling behavior.
-- Reassess the Primer/GitHub visual-system assumption against learner tasks. Trace real learner journeys and ensure UI labels/progress/feedback correspond to actual state semantics, not internal engines or registries.
-- No implementation change is implied by this checkpoint. Every completed subtask must update this steering checkpoint in the same workstream/PR with new evidence, decisions, unresolved risks, and the next executable action. Do not report a subtask complete until its implementation or evidence artifact, validation, and steering update are all committed and linked.
-- No deployment, curriculum completeness, learning efficacy, delayed retention, transfer, or diagnostic calibration is established by the current CI runs.
+**Exact-main checks:** BSME Reviewer Tests passed strict TypeScript, 16/16 derivation shards, REST audit, and full regression (run #52083073629). UI Quality (#52083073598), Browser Performance (#52083073555), Spatial Visual (#52083073652), Statement Corpus (#52083073571), Agent task graph (#52088788525), and Branch lifecycle (#52088788408) passed on exact main. Public `release.json` was live-fetched and identifies `Afthen/bsme-reviewer` at the exact main SHA; the homepage is reachable. A matching deployment-run record was not located in the current run listing, and interactive end-use was not exercised.
 
-These are **audit leads**, not current-state assertions. At session start, refresh:
-1. Repository default branch and exact `main` SHA; tree and working-tree state.
-2. Open issues, open PRs, dependencies, all relevant comments/reviews, and current ownership.
-3. Exact PR head/base, changed files, mergeability, and required check runs.
-4. Workflow definitions and current run conclusions at the exact candidate SHA.
-5. Current Pages manifest, deployment run, artifact/source provenance, and user-visible smoke test.
-6. Branch protection/rulesets, repository settings, secrets/automation activation, and security configuration using authoritative connected evidence.
-7. Current file/language/migration inventory, tests, generated output, and documentation.
-8. The actual current application behavior and meaningful end-use status.
+**Repository inventory:** recursive tree has 1,379 tracked blobs. Extensions: 736 `.js`, 28 `.cjs`, 4 `.mjs`, 422 `.ts`, 111 `.json`, 41 `.md`, 19 workflow `.yml`, 9 `.css`, and 4 `.html` files (plus root/configuration files). Raw tree bytes: JS 6,108,376; CJS 321,450; MJS 6,257; TS 2,680,833. These are extension totals, not GitHub's language classifier; the GitHub language endpoint was not accessible through the current connection, so its byte-share result remains unverified.
 
-If a tool cannot inspect a setting or source, mark it **unknown/unverified**. Do not infer absence, presence, success, or failure from an inaccessible endpoint. Do not reuse an old SHA, count, issue state, or workflow conclusion without refresh.
+**TypeScript migration:** the committed inventory reports 510 JS and 364 TS files under `src/`; 301 paired runtime implementations, 63 declarations, 50 vendor JS files, 2 generated manifests, and 157 unpaired first-party JS runtime sources. Whole-repository inventory reports 768 JS-like sources (716 first-party), 422 TS sources, and 414 unpaired first-party JS sources. The 414 includes scripts, tests, and test support; do not conflate it with the 157 runtime-only `src/` remainder. Migration is incomplete.
 
+**Curriculum:** 68 catalog courses: 49 CHED technical sample courses, 18 CHED nontechnical sample courses, and 1 supplemental course. PRC mapping remains 27 direct, 15 related, and 26 not in the PRC TOS; the TOS contains 27 competencies in three examination groups. CHED has 12 program outcomes and 65 Annex II source rows covering 67 sample-course IDs; all 12 have curriculum `courseMappingStatus: mapped`, but all 12 retain end-to-end `coverageStatus: unmapped`. The content crosswalk contains 66 generated-problem topic entries and 67 MCQ-bank entries; presence is not validated coverage.
+
+**Corrected MESL inventory:** the current catalog contains 10 mathematical foundations, 7 course entries, 4 professional-practice areas, 42 modules, 107 stated learning outcomes, 94 proposed assessment patterns, and 16 study references. The previous steering count of 34 modules / 90 outcomes / 85 patterns is stale and superseded by this source-derived count. These are authored-scope counts, not proof of authoritative knowledge, assessment-oracle, learner-journey, or evidence completeness. Source/edition/chapter/section-to-outcome verification remains incomplete.
+
+**Current Statics slice:** on main, all five Statics course outcomes retain explicit knowledge gaps; CLO 1 is knowledge-backed but assessment-unmapped, and learner evidence is not validated. PR #936 proposes a narrow direct assessment mapping for vector dot/cross numerical MCQs; its PR branch marks only that assessment layer backed while keeping end-to-end coverage unmapped and learner evidence not validated. The current candidate generates four numerical MCQs (one dot-product result and three cross-product components); a distinct method-selection form is not yet present. Do not generalize this narrow slice to complete Statics coverage.
+
+**Architecture:** canonical topic IDs and declared `categoryPath` metadata now own domain identity; physical directories no longer define learner taxonomy (#922). Generated lazy imports still reflect physical source locations, which is an implementation detail to keep behind stable identity. Large modules remain: `app.ts` 1,293 lines, `src/core/problem_gen.ts` 1,140, `src/core/assessment_engine.ts` 834, `src/mastery/storage.ts` 759, and `src/mastery/engine.ts` 681. Generated `src/topics/index.js` is about 324 KB. Decompose only at demonstrated responsibility boundaries.
+
+**Trust, persistence, and security:** legacy custom MCQ banks are validated as untrusted IndexedDB data and question/option content is reconstructed through the safe formatting renderer; new bank uploads are not exposed. KaTeX 0.19.1 assets have SRI and `crossorigin` attributes, while ordinary request metadata still reaches jsDelivr. Mastery remains in separate localStorage-backed formula, MCQ, and unit-conversion ledgers. The current import writes multiple keys sequentially rather than atomically; the ADR records no proven same-device cross-tab writer protocol. These remain material data-integrity risks. Main's branch API reports `protected: false`; rulesets returned an empty list, while the detailed branch-protection endpoint was forbidden. Treat required server-side protection as unverified and at risk, not established. Repository metadata has no declared license. Dependency/code-scanning/secret-scanning alert endpoints were inaccessible; security posture is unknown.
+
+**UI, pedagogy, performance, and end-use:** exact-main automated UI quality and browser-performance workflows passed, but this does not establish real screen-reader, low-end-device, long-session, or manual visual acceptance. `docs/interface-system.md` still treats GitHub Primer as the visual target; reassess it against learner tasks. Learning design and adaptive-evidence specifications are substantial, but delayed retention, transfer, diagnostic calibration, and comparative learning efficacy have no demonstrated empirical evidence. Benchmarks exist, but accepted performance budgets are not established. The public homepage loads; meaningful learner use and observed learner outcomes are not established.
+
+**Operations and documentation:** 118 branches were returned across two pages; many are historical feature/migration/archive branches. Branch-lifecycle checks pass, but no broad deletion is justified without ancestry/evidence review. Trusted generated-output promotion has succeeded (run #52086669145); this does not expose or verify secret values. Several older persistence issues (#413/#414/#422) are closed as duplicate/design records while current docs still reference them as tracking authorities; reconcile those links before treating them as active ownership. README checkpoint blocks and issue #935's former "no open issues/PRs" status were stale at audit start; this refresh supersedes those claims.
+
+These findings are classified and expanded in §8. Inaccessible endpoints and unexercised behavior remain explicitly unknown. Re-fetch live state before relying on any mutable fact.
 ## 5. Target product — where the system ought to go
 
 ### 5.1 Canonical engineering knowledge
@@ -355,41 +228,32 @@ Do not invent learner studies, fabricate participation, use personal learner dat
 
 ## 7. Highest-priority audit leads from Discussion #905
 
-Revalidate and rank these against current source and issue ownership. Do not create duplicate issues or assume a historical risk is fixed because its issue was closed.
+Revalidate these against current source and ownership. The historical audit remains useful context, but it is not current evidence. The 2026-12-27 audit in §4/§8 supersedes stale claims and ranks the remaining work.
 
-**Trust and correctness**
-- Fully validate legacy MCQ records at the IndexedDB boundary.
-- Remove unsafe HTML interpretation of imported/persisted question and option content; use text rendering and a constrained math rendering path.
-- Add hostile legacy fixtures and end-to-end browser regressions; confirm there is no stored-content injection path.
-- Resolve local learner-evidence cross-tab races and non-atomic import/update behavior with explicit transaction, recovery, and idempotency semantics.
-- Verify KaTeX version, integrity hashes, crossorigin/CSP/network behavior against actual `index.html`; reconcile contradictory documentation.
-- Establish main-branch protection and required-check enforcement; inspect actual settings.
-- Verify dependency advisories, CodeQL/dependency scanning, secret scanning, SBOM, and repository licence. Unknown is not clean.
+**P0 — learner-data integrity and release/security trust**
+- Resolve localStorage same-device cross-tab lost updates and multi-ledger import atomicity. Current ADR explicitly lacks a proven writer-serialization/transaction protocol; the portable import writes multiple stores sequentially. The older #413/#414/#422 records are closed and must not be treated as active owners.
+- Verify server-enforced main protection and required checks. The branch object currently reports `protected: false`; detailed protection settings were inaccessible. Establish authoritative evidence before calling the branch protected.
+- Verify dependency advisories, CodeQL/dependency scanning, secret scanning, SBOM, action pinning, and license. Several alert endpoints are inaccessible and repository metadata reports no license. Unknown is not clean.
+- Complete end-to-end hostile legacy MCQ fixtures and browser regressions. The IndexedDB adapter and safe renderer are present and source-reviewed; do not assume this substitutes for full exploit-path validation.
 
-**Learning validity and curriculum**
-- Build PRC/CHED competency-to-knowledge traceability with explicit denominators and gaps.
-- Expand assessment-backed coverage only with source-backed facts and independent oracles.
-- Complete engineering-unit inventory with dimensional, scale/context, prefix, ambiguity, picker/sampler/parser, source edition, status, rejection, and round-trip acceptance.
-- Establish delayed-retention, transfer, and diagnostic-calibration pilot design and evidence.
-- Keep Engineering Economics, Dynamics, Strength of Materials, calculus, trigonometry, geometry, statistics, and other known gaps visible until genuinely covered.
+**P1 — learner journey and defensible curriculum coverage**
+- Finish the current vector assessment journey through real browser Study/Test, feedback, local persistence, reload/resume, and exact-head acceptance. The PR candidate currently produces numerical forms only; assess whether a separate method-selection form is required by the outcome.
+- Build the remaining PRC/CHED/MESL requirement → knowledge → instruction → assessment oracle → learner evidence chain. Twelve CHED program outcomes have curriculum-map links, but all end-to-end coverage states remain unmapped. Keep course-level gaps visible.
+- Complete source/edition/section provenance and the engineering-unit implementation matrix. The unit inventory's ten acceptance checks remain unchecked; registry presence and passing subsets are not engineering-wide coverage.
+- Establish predeclared delayed-retention, transfer, and diagnostic-calibration pilots. No efficacy or mastery validity is established.
 
-**Architecture and migration**
-- Recompute and complete the first-party TypeScript migration inventory; preserve vendor/generated/declaration distinctions.
-- Reduce the oversized root application to a composition root and decompose large modules at real responsibility boundaries.
-- Reduce permanent reliance on generated topic/MCQ registries as canonical sources.
-- Complete unified assessment UI/lifecycle integration without merging unlike evidence semantics.
-- Preserve spatial semantic models, independent domain oracles, and renderer-only SVG boundaries.
+**P2 — product coherence and migration**
+- Reassess the Primer/GitHub visual-system assumption against actual learner tasks and instructional mechanisms. Trace selection → launch → practice → feedback → evidence → resume; verify screen-reader, keyboard, touch, zoom, reduced motion, and low-end-device behavior.
+- Continue the first-party TypeScript migration: 157 unpaired runtime JS sources in `src/`, 414 first-party JS sources repository-wide. Preserve vendor/generated/declaration/test/tooling distinctions.
+- Reduce root orchestration and large modules at demonstrated boundaries; keep stable topic IDs and metadata-owned taxonomy independent of physical paths. Reduce permanent dependence on generated registries only when discovery parity and startup behavior remain verified.
+- Establish representative performance budgets and review the 118-branch inventory safely; do not mass-delete historical branches or optimize away correctness.
 
-**Operations and governance**
-- Verify `BSME_AUTOMATION_TOKEN` activation and end-to-end generated-output promotion; never substitute `GITHUB_TOKEN`.
-- Reconcile stale docs, issue references, old branch snapshots, and competing status claims.
-- Review branch sprawl safely; do not mass-delete without ancestry, uniqueness, and evidence checks.
-- Establish accepted performance budgets from representative workloads/devices.
-- Validate real screen-reader, mobile, low-end-device, zoom, keyboard, and long-session behavior.
-- Preserve exact-head release checks and public manifest verification.
+**P3 — release and operational evidence**
+- Continue exact-SHA validation and post-deploy manifest verification. The current public manifest matches main, but deployment-run linkage and interactive learner smoke evidence remain incomplete.
+- Keep generated output deterministic and promoted only through the trusted source-derived workflow. Do not hand-edit generated JavaScript or expose credentials.
+- Reconcile stale issue links, documentation checkpoints, branch snapshots, and competing status claims as part of the owning workstream, not through duplicate planning records.
 
-This list is a prioritized starting point, not an immutable roadmap. Re-rank it as new evidence arrives and keep the authoritative task graph current.
-
+Discussion #905 is the comprehensive historical audit baseline. Revisit it when a material audit finding changes; current actionable scope belongs in the live issue DAG and implementation PR.
 ## 8. Whole-repository audit — continuous, not a one-time report
 
 After every meaningful completed increment, re-audit the entire repository rather than only the changed files. The audit must reconsider every domain below and mark each **verified / suspected / unknown / not inspected**, with evidence. It does not require manually reading every line on every pass; it requires refreshing the full inventory, revisiting high-risk boundaries, and making uninspected areas explicit.
@@ -411,6 +275,28 @@ After every meaningful completed increment, re-audit the entire repository rathe
 - Development throughput, queue/setup/execution latency, duplicate workflow fan-out, matrix balance, reruns, serial bottlenecks, tool limits, dead ends, context recovery, and marginal iteration cost.
 - Release/deployment, clean install/build, CDN/SRI/privacy, artifacts, exact merged SHA, public manifest, rollback, and user-visible smoke test.
 
+### Current audit status matrix — 2026-12-27, main `73adaf1afc9e479af86e3cfd9b2348cde24cd7db`
+
+| Domain | Status | Current evidence and boundary |
+|---|---|---|
+| Product identity, beneficiary activity, end-use | **unknown** | Public homepage loads and identifies the Study workflow; no observed real learner activity or outcome evidence. |
+| Architecture, composition, coupling, registries | **verified — partial** | Main tree and major module sizes inspected; taxonomy is metadata-owned; root composition and generated registries remain substantial. |
+| Engineering/math correctness, units, independent oracles | **verified — partial** | Strict TypeScript/full regression and selected independent oracles pass; the engineering-unit inventory remains unchecked and the full corpus was not independently audited. |
+| Knowledge provenance and curriculum mapping | **verified — partial** | Catalog and source mapping counts recomputed; CHED program-outcome curriculum links exist, but all end-to-end outcome coverage remains unmapped. |
+| Assessment, grading, distractors, feedback, evidence semantics | **verified — partial** | Shared typed engine and safe MCQ projection are present; PR #936 adds a narrow vector numerical route; browser feedback/recovery and method-selection coverage remain unverified. |
+| Pedagogy and learning efficacy | **unknown** | Normative design and research decision records exist; no comparative efficacy, delayed retention, transfer, or calibrated diagnosis study is evidenced. |
+| UI, accessibility, responsive behavior, recovery | **verified — automated subset** | Exact-main UI Quality passes; real screen-reader, low-end-device, long-session, and manual visual acceptance were not inspected. |
+| Storage, migrations, import/export, atomicity, cross-tab | **suspected — material risk** | Custom MCQ IndexedDB boundary validates and safely projects legacy content; localStorage multi-ledger import is sequential and same-device cross-tab serialization is not established. |
+| Startup/performance and accepted budgets | **verified — measurement only** | Browser performance and benchmark workflows pass; no accepted device/tail-latency budgets or real low-end-device validation is established. |
+| Tests, oracles, matrices, browser journeys | **verified — main only** | Main strict types, 16 shards, REST, full regression, UI, performance, spatial, and corpus checks pass; PR #936 full/browser acceptance remains skipped while draft. |
+| TypeScript, generated output, migration inventory | **verified — incomplete** | Manifest and tree counts agree; 157 unpaired first-party runtime JS files in `src/` and 414 repository-wide remain. |
+| CI/CD, exact SHA, tokens, governance, branches | **verified — partial** | Main exact-head workflows, task graph, branch lifecycle, issue/PR bijection, and trusted output promotion pass; 118 branches remain and server protection is unverified. |
+| Security and supply chain | **unknown / suspected** | Main reports `protected: false`; rulesets list is empty; detailed protection and alert endpoints were inaccessible; no repository license is declared. |
+| Documentation and source-of-truth drift | **suspected** | This audit corrected stale README checkpoints and MESL counts; old closed persistence issues are still cited as if they were current trackers. |
+| Development throughput and workflow friction | **unknown — partial evidence** | Current exact-head workflow fan-out and 118-branch inventory inspected; no current end-to-end queue/latency or marginal-cost analysis was performed. |
+| Release, deployment, CDN/SRI, public provenance | **verified — partial** | Live public manifest identifies exact main SHA and homepage loads; SRI is present; matching deploy-run linkage, full interactive smoke, rollback, and CDN outage behavior were not re-exercised. |
+
+`verified` means only the stated evidence boundary was inspected or exercised. It does not mean the entire domain is complete. `suspected` identifies a source-backed risk that still needs an outcome-level fix or full verification. `unknown` means the required evidence was inaccessible or absent. `not inspected` is used where no meaningful source or runtime review was performed.
 Use parsers for YAML/JSON, compiler/AST tooling for TypeScript, independent domain oracles, and actual browser evidence. Static grep is discovery, not proof. Never label an area complete because it was untouched by the current task.
 
 ## 9. Execution discipline and no-idle rule
