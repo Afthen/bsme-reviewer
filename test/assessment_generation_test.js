@@ -1797,7 +1797,7 @@ test("3D vector dot and cross relations generate deterministic, oracle-checked s
   const repeated = engine.generate(knowledge, request);
 
   assert.equal(result.status, "complete");
-  assert.equal(result.questions.length, 4);
+  assert.equal(result.questions.length, 6);
   assert.deepEqual(repeated.questions, result.questions);
   assert.deepEqual(
     new Set(result.questions.map(question => question.knowledge.modelId)).size,
@@ -1808,7 +1808,7 @@ test("3D vector dot and cross relations generate deterministic, oracle-checked s
   assert.equal(methodQuestions.length, 2);
   assert.equal(numericalQuestions.length, 4);
   assert.ok(methodQuestions.every(question => question.kind === "conceptual-mcq"));
-  assert.deepEqual(new Set(methodQuestions.map(question => question.response.correctChoiceId), new Set(["dot-product", "cross-product"]));
+  assert.deepEqual(new Set(methodQuestions.map(question => question.response.correctChoiceId)), new Set(["dot-product", "cross-product"]));
   assert.ok(result.questions.some(question => question.solution.oracleId === "vector3-dot-product-oracle-v1"));
   assert.equal(result.questions.filter(question =>
     question.solution.oracleId === "vector3-cross-product-oracle-v1"
