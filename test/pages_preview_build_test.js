@@ -231,7 +231,7 @@ test("Pages deployment is gated by exact-head release prerequisites and strict T
   assert.match(workflow, /actions: read/);
   assert.match(workflow, /Validate exact-head release prerequisites/);
   assert.match(workflow, /createCiVerificationPlan/);
-  assert.match(workflow, /gh run list --branch main --commit/);
+  assert.match(workflow, /gh run list --repo "\$GITHUB_REPOSITORY" --branch main --commit/);
   assert.match(workflow, /select\(\.name == "full"\)/);
   assert.doesNotMatch(workflow, /actions\/workflows\/429662238\/runs/);
   assert.doesNotMatch(workflow, /Require successful exact-head CI for manual recovery/);
