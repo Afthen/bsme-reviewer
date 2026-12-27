@@ -55,7 +55,7 @@ The portable mastery export is version 7; the parser accepts versions 4, 5, 6, a
 
 For v5-v7 imports, `importMasteryJSON()` computes merges, assigns formula/MCQ/work-vector results to module-local state, then writes unit-conversion replicas, unit-conversion projection, flags, MCQ replicas/projection/signature, formula projection, work clock, formula replicas, and work vector in sequence. A thrown write or interrupted process can leave a mixed persisted generation after in-memory state has already changed. Version-4 imports follow a separate conservative legacy merge path but still finish through multiple writes.
 
-The active problem snapshot (including pending formula measurement events) and per-activity Study snapshots are stored under localStorage keys/prefixes. They are not part of the mastery export. The custom question-bank database `bsme_mcq_custom_v1` is a separate IndexedDB store for imported bank content; it is not the authority for mastery ledgers and must not be confused with a mastery migration already having occurred.
+The active problem snapshot (including pending formula measurement events) and per-activity Study snapshots are stored under localStorage keys/prefixes. They are not part of the mastery export. The storage adapter's `readObject()` converts malformed JSON/non-record values to an empty object, and validated replica readers convert invalid stored schemas to empty replica maps; this is a permissive fallback, not corruption recovery, and a later save can replace the unreadable prior value. A future transaction design must preserve/quarantine invalid bytes and fail closed rather than silently treating corrupted learner evidence as an empty history. The custom question-bank database `bsme_mcq_custom_v1` is a separate IndexedDB store for imported bank content; it is not the authority for mastery ledgers and must not be confused with a mastery migration already having occurred.
 
 ### 2.5 Current test boundary
 
@@ -74,6 +74,7 @@ Existing tests cover MCQ projection equivalence, projection-signature invalidati
 | Formula event crashes between target writes | Pending problem event remains for replay; per-target IDs deduplicate. | Replaying completes missing targets exactly once without double-credit. |
 | Export races an append/import | Export combines in-memory formula state with independently re-read MCQ/unit data. | Export is one consistent readonly snapshot across all domains. |
 | New app version opens while an old tab remains active | Old code continues writing legacy localStorage keys and does not know a new lock/epoch. | Cutover fences stale writers or preserves/reconciles their writes; never silently ignore late learner data. |
+| Corrupt/invalid persisted mastery key | `readObject()` and replica readers normalize parse/schema failures to empty records; a later save can overwrite the prior bytes. | Quarantine and preserve the original bytes; surface recoverable corruption and never silently replace learner history with empty state. |
 | Browser quota/eviction or user clears site data | localStorage writes can throw; browser-managed data may be evicted/cleared. | Fail closed, retain the last committed generation, explain recovery limits, and never truncate history silently. |
 
 These are source-derived failure boundaries, not claims that a production data-loss incident has been reproduced.
@@ -134,6 +135,7 @@ The migration itself must be non-destructive and idempotent: preserve original l
 - Crash/reload after formula pending-event persistence, after ledger transaction commit, and before pending-event clear; replay must be exactly once per target.
 - Consistent export during concurrent append/import; parse/reimport exported versions 4, 5, 6, and 7.
 - Old-tab writes before, during, and after cutover; prove no stale write is ignored or allowed to overwrite newer state.
+- Malformed JSON and schema-invalid persisted keys; preserve/quarantine original bytes and prove no later save silently overwrites them.
 - Quota errors, transaction abort, database blocked/versionchange events, browser eviction/site-data clearing, and recovery messaging.
 - Desktop/mobile browser performance and memory measurements using representative long histories; synthetic benchmarks remain labelled synthetic.
 - No learner data deletion, reset, compaction, or compatibility cutoff without a separately authorized issue and acceptance suite.
