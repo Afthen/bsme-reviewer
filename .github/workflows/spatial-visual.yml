@@ -29,6 +29,7 @@ on:
       - "test/spatial_renderer_visual.html"
       - "scripts/verify_spatial_visual.js"
       - ".github/workflows/spatial-visual.yml"
+      - ".github/workflows/deploy.yml"
   pull_request:
     branches: ["**"]
     types: [opened, synchronize, reopened, ready_for_review]
@@ -58,6 +59,7 @@ on:
       - "test/spatial_renderer_visual.html"
       - "scripts/verify_spatial_visual.js"
       - ".github/workflows/spatial-visual.yml"
+      - ".github/workflows/deploy.yml"
   workflow_dispatch:
 
 concurrency:
