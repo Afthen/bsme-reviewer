@@ -207,3 +207,25 @@ test("Civil Service Exam banks remain supplemental, not falsely labeled as BSME 
     assert.deepEqual(entry.prcGroupIds, []);
   }
 });
+
+
+test("CHED program outcomes are registered with exact source provenance and no implied coverage", () => {
+  const register = catalog.programOutcomes;
+  assert.equal(register.schemaVersion, 1);
+  assert.equal(register.sourceId, "ched-cmo-97-2017");
+  assert.deepEqual(register.sourceSections, ["Article IV, Section 6.2"]);
+  assert.equal(register.items.length, 12);
+  const ids = uniqueIds(register.items, "CHED BSME program outcome");
+  assert.deepEqual(
+    register.items.map(item => item.code),
+    ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l"]
+  );
+  for (const item of register.items) {
+    assert.ok(ids.has(item.id));
+    assert.equal(item.id, `ched-bsme-po-${item.code}`);
+    assert.equal(item.sourceSection, "Article IV, Section 6.2");
+    assert.equal(item.coverageStatus, "unmapped");
+    assert.ok(item.statement.endsWith("."));
+  }
+  assert.match(register.coveragePolicy, /not evidence of attainment/i);
+});

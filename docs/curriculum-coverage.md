@@ -5,7 +5,7 @@ This document defines the external requirements against which the discovered eng
 ## Authoritative sources
 
 1. **PRC Board of Mechanical Engineering, Resolution No. 57, s. 2013 — MELE Tables of Specifications (TOS).** Official PDF: <https://www.prc.gov.ph/uploaded/documents/Board%20of%20Mechanical%20Engineering-SB1.pdf>. The PRC's Mechanical Engineering board page lists Resolution No. 57 s. 2013 and the Tables of Specifications. The PRC also confirmed in its December 3, 2024 FOI response that this remains the ongoing TOS for MELE: <https://www.foi.gov.ph/agencies/prc/table-of-specifications-for-mele/>.
-2. **CHED Memorandum Order No. 97, s. 2017 — Policies, Standards and Guidelines for the BSME Program.** Copy of the official CMO: <https://www.ustp.edu.ph/wp-content/uploads/2023/07/BS-ME_CMO-97-s.-2017-BS-Mechanical-Engineering-program.pdf>. The order defines minimum BSME program outcomes and a sample 172-unit curriculum; HEIs may use a different curriculum route if they demonstrate attainment of the required outcomes.
+2. **CHED Memorandum Order No. 97, s. 2017 — Policies, Standards and Guidelines for the BSME Program.** Official CHED-hosted PDF: <https://legacy.ched.gov.ph/wp-content/uploads/2018/08/CMO-97-s.-2017-BS-Mechanical-Engineering-program.pdf>. Article IV, Section 6.2 defines twelve minimum BSME program outcomes; Article IV, Sections 7–8 provide sample performance indicators and assessment/evaluation guidance; Article V, Sections 10–11 define the sample curriculum. HEIs may use a different curriculum route if they demonstrate attainment of the required outcomes.
 
 ## MELE: official examination structure
 
@@ -48,22 +48,13 @@ The six cognitive columns in the PRC TOS distinguish knowledge, comprehension/un
 
 ## BSME program outcomes and curriculum context
 
-CHED CMO No. 97, s. 2017 defines twelve minimum BSME program outcomes. The learning system must support evidence for the ability to:
+CHED CMO No. 97, s. 2017, Article IV, Section 6.2 defines twelve minimum BSME program outcomes. The canonical register is `catalog.programOutcomes`, with stable IDs `ched-bsme-po-a` through `ched-bsme-po-l` and exact source statements. All twelve are deliberately marked `unmapped` until a defensible source-backed relationship to courses, canonical engineering knowledge, valid assessment, and learner evidence is established.
 
-1. Apply mathematics and science to complex mechanical-engineering problems.
-2. Design and conduct experiments and interpret data.
-3. Design systems, components or processes within realistic constraints and standards.
-4. Function in multidisciplinary and multicultural teams.
-5. Identify, formulate and solve complex mechanical-engineering problems.
-6. Understand professional and ethical responsibility.
-7. Communicate effectively.
-8. Understand global, economic, environmental and societal impacts of engineering solutions.
-9. Recognize the need for and engage in lifelong learning.
-10. Know contemporary issues.
-11. Use techniques, skills and modern engineering tools.
-12. Apply engineering and management principles in teams and multidisciplinary projects.
+The twelve outcomes concern: (a) mathematics and science application; (b) experiment design and data interpretation; (c) constrained system/component/process design; (d) multidisciplinary and multicultural teamwork; (e) complex mechanical-engineering problem solving; (f) professional and ethical responsibility; (g) effective communication; (h) global, economic, environmental, and societal impact; (i) lifelong learning; (j) contemporary issues; (k) engineering techniques, skills, and modern tools; and (l) engineering/management principles, team leadership, and multidisciplinary project management.
 
-The sample curriculum has 172 credit units: 122 technical and 50 non-technical. Its technical components include mathematics (12), natural/physical sciences (8), basic engineering sciences (19), allied courses (9), fundamental mechanical-engineering courses (50), professional mechanical-engineering courses (20), and technical electives (4). The capstone design experience may be Power Plant Design **or** Industrial Plant Design. These are BSME program/curriculum requirements, not extra MELE examination subjects.
+This register is a requirements inventory, **not** a course map, knowledge-coverage claim, assessment-backed claim, or learner-competence result. Section 7 supplies sample performance indicators and Section 8 describes program assessment/evaluation; those should be modeled and mapped only when their exact source scope and actual product evidence are audited. Do not infer that a course title or the existence of a quiz demonstrates attainment of a program outcome.
+
+The sample curriculum has 172 credit units: 122 technical and 50 non-technical. Its technical components include mathematics (12), natural/physical sciences (8), basic engineering sciences (19), allied courses (9), fundamental mechanical-engineering courses (50), professional mechanical-engineering courses (20), and ME electives (4) in the itemized Section 11.1 sample. The capstone design experience may be Power Plant Design **or** Industrial Plant Design. These are BSME program/curriculum requirements, not extra MELE examination subjects.
 
 ## MESL and BSME Integrative scope
 
