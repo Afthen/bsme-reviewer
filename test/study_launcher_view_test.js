@@ -139,7 +139,7 @@ test("launcher omits unavailable lanes and redistributes mixed quota across elig
   assert.equal(find(noEligibleScope, "study-launcher-start").disabled, true);
 });
 
-test("empty selection keeps one disabled launch action and offers navigation to Study Modes", t => {
+test("empty selection keeps one disabled launch action and offers navigation to activity selection", t => {
   installDom(t);
   const root = new FakeElement();
   let opened = false;
@@ -147,7 +147,7 @@ test("empty selection keeps one disabled launch action and offers navigation to 
     selectedActivityTypes: [],
     onOpenCurriculum: () => { opened = true; }
   });
-  assert.match(find(root, "study-launcher-empty").children.find(child => child.textContent.includes("Choose a study mode")).textContent, /Choose a study mode/);
+  assert.match(find(root, "study-launcher-empty").children.find(child => child.textContent.includes("Choose activities")).textContent, /Choose a study mode/);
   find(root, "study-launcher-empty-action").click();
   assert.equal(opened, true);
   assert.equal(all(root, "study-launcher-start").length, 1);

@@ -245,13 +245,13 @@ export function renderStudyLauncherView(
     const empty = element("div", "study-launcher-empty primer-blankslate");
     const emptyIcon = element("div", "primer-blankslate-icon");
     emptyIcon.appendChild(createOcticon("book", { size: 24 }));
-    const headingText = launchMode === "test" ? "No test activities selected" : "No study modes selected";
+    const headingText = launchMode === "test" ? "No test activities selected" : "No activities selected";
     const bodyText = launchMode === "test"
-      ? "Test mode uses Problem Generation and MCQ Review. Select either one in Study Modes."
-      : "Choose a study mode to begin. Your selected modes remain available together.";
+      ? "Test sessions use Problem Generation and MCQ Review. Choose one or both as activities for this session."
+      : "Choose one or more activities for your next session. Study or Test controls how the session is conducted.";
     empty.append(emptyIcon, element("h2", "primer-blankslate-title", headingText));
     empty.appendChild(element("p", "", bodyText));
-    const choose = element("button", "study-launcher-empty-action", "Choose modes");
+    const choose = element("button", "study-launcher-empty-action", "Choose activities");
     choose.type = "button";
     choose.appendChild(createOcticon("arrow-right"));
     choose.addEventListener("click", onOpenCurriculum);

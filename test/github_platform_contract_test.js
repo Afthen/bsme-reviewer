@@ -33,7 +33,7 @@ test("responsive navigation follows a GitHub-style mobile drawer rather than an 
   assert.match(css, /\.workspace > aside\.open\s*\{\s*transform:\s*translateX\(0\)/);
 });
 
-test("Study Modes use a Primer checkbox ActionList with immediate independent multi-select state", () => {
+test("Activity types use a Primer checkbox ActionList with immediate independent multi-select state", () => {
   const css = read("../styles/github.css");
   const selector = read("../src/ui/study_activity_selector.js");
   const studyCss = read("../styles/study.css");

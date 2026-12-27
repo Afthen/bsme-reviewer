@@ -28,7 +28,7 @@ function installDom(t) {
   });
 }
 
-test("each study mode is independently selectable and multiple modes can be enabled", t => {
+test("activity types are independently selectable for a future session", t => {
   installDom(t);
   const root = new FakeElement("section"), changes = [];
   renderStudyActivitySelector(root, {

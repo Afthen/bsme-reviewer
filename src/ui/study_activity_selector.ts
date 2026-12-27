@@ -42,7 +42,7 @@ export function renderStudyActivitySelector(
   root.setAttribute("aria-labelledby", "study-modes-heading");
 
   const heading = make("div", "study-modes-heading");
-  const title = make("h3", "study-modes-title", "Study Modes");
+  const title = make("h3", "study-modes-title", "Activities");
   title.id = "study-modes-heading";
   const count = make("span", "study-modes-count");
   count.setAttribute("aria-live", "polite");
@@ -51,12 +51,12 @@ export function renderStudyActivitySelector(
   root.appendChild(make(
     "p",
     "study-modes-description",
-    "Choose which activities are available in your workspace. Each starts independently."
+    "Choose the activities to include in your next session. Study or Test determines how that session is conducted."
   ));
 
   const list = make("div", "study-modes-list primer-action-list");
   list.setAttribute("role", "group");
-  list.setAttribute("aria-label", "Available study modes");
+  list.setAttribute("aria-label", "Activity types");
   const buttons = new Map<StudyActivityType, HTMLButtonElement>();
   const publish = (): void => {
     count.textContent = `${selected.size} selected`;
