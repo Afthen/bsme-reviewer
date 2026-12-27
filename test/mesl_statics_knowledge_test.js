@@ -58,7 +58,7 @@ test("MESL moment of force is assessment-backed by the shared engine with miscon
 
 test("3D vector dot/cross primitives satisfy independent numerical and algebraic oracles",()=>{
  const a={x:1,y:2,z:3};const b={x:4,y:-5,z:6};
- assert.equal(dotProduct3(a,b),20);
+ assert.equal(dotProduct3(a,b),12);
  assert.deepEqual(crossProduct3(a,b),{x:27,y:6,z:-13});
  assert.equal(dotProduct3(a,b),dotProduct3(b,a));
  assert.deepEqual(crossProduct3(b,a),{x:-27,y:-6,z:13});
