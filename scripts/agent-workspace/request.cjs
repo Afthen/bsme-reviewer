@@ -37,6 +37,16 @@ function shouldExecuteCommentEdit(previousBody,currentBody){
  try{return dispatchCommentPayload(previousBody)!==dispatchCommentPayload(currentBody);}
  catch{return true;}
 }
+function extractIssueRequestText(body){
+ if(typeof body!=="string"||Buffer.byteLength(body,"utf8")>65536)throw Error("issue dispatch body is missing or exceeds 64 KiB.");
+ const first=body.indexOf(MARKER);
+ if(first<0||body.indexOf(MARKER,first+MARKER.length)>=0)throw Error("owning issue body must contain exactly one v1 dispatch marker.");
+ if(first>0&&body[first-1]!=="\n")throw Error("issue dispatch marker must begin on its own line.");
+ const fenced=extractLeadingFencedCode(body.slice(first+MARKER.length),"json");
+ if(!fenced.ok)throw Error("issue dispatch marker must be followed immediately by one fenced JSON request.");
+ return fenced.content;
+}
+function parseIssueBody(body){return JSON.parse(extractIssueRequestText(body));}
 function normalizeExecution(value,taskId,env=process.env){
  const input=value===undefined?{}:value;
  if(!input||typeof input!=="object"||Array.isArray(input))throw Error("execution must be an object.");
@@ -138,7 +148,12 @@ function main(env=process.env){
  fs.mkdirSync(out,{recursive:true});fs.mkdirSync(input,{recursive:true});const started=new Date().toISOString();const fallbackExecution=normalizeExecution(undefined,"rejected",env);
  try{
   let raw;
-  if(env.GITHUB_EVENT_NAME==="issue_comment"){
+  if(env.GITHUB_EVENT_NAME==="issues"){
+   assertAuthorizedActor(env.DISPATCH_ACTOR,env.REPOSITORY_OWNER);
+   assertAuthorizedActor(env.ISSUE_USER,env.REPOSITORY_OWNER);
+   if(typeof env.ISSUE_TITLE!=="string"||!env.ISSUE_TITLE.startsWith("[AGENT WORKSPACE]"))throw Error("issue-body workspace dispatch requires an owning task issue titled with the [AGENT WORKSPACE] prefix.");
+   raw=parseIssueBody(env.ISSUE_BODY||"");
+  }else if(env.GITHUB_EVENT_NAME==="issue_comment"){
    assertAuthorizedActor(env.ISSUE_USER,env.REPOSITORY_OWNER);
    assertAuthorizedActor(env.COMMENT_USER,env.REPOSITORY_OWNER);
    if(env.ISSUE_IS_PULL_REQUEST==="true")throw Error("workspace dispatch must use an owning task issue, not a pull request conversation.");
@@ -166,4 +181,4 @@ function main(env=process.env){
  }
 }
 if(require.main===module){try{main();}catch(e){process.stderr.write(String(e.message||e)+"\n");process.exitCode=1;}}
-module.exports={MARKER,CANONICAL_STATUS_MARKER,validateFilePath,validateWriteSetPath,extractCommentRequestText,dispatchCommentPayload,shouldExecuteCommentEdit,parseCommentBody,normalizeExecution,canonicalJson,deriveRequestId,validateRequest,validateWriteSet,assertAuthorizedActor,main};
+module.exports={MARKER,CANONICAL_STATUS_MARKER,validateFilePath,validateWriteSetPath,extractCommentRequestText,dispatchCommentPayload,shouldExecuteCommentEdit,parseCommentBody,extractIssueRequestText,parseIssueBody,dispatchPayload,shouldExecuteIssueEdit,normalizeExecution,canonicalJson,deriveRequestId,validateRequest,validateWriteSet,assertAuthorizedActor,main};
