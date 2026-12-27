@@ -322,3 +322,13 @@ test("workflow changes select parser-based workflow contracts in draft CI", () =
 
   assert.ok(selected.includes("test/typescript_migration_inventory_test.js"));
 });
+
+test("deeply nested YAML collections produce a bounded parse diagnostic", () => {
+  const source = "[".repeat(5000) + "1" + "]".repeat(5000);
+  const document = parseDocument(source);
+  assert.ok(document.errors.length > 0, "deep nesting must be rejected");
+  assert.ok(
+    document.errors.every(error => error.name === "YAMLParseError"),
+    "deep nesting must produce YAMLParseError diagnostics, not a stack-overflow RangeError"
+  );
+});
