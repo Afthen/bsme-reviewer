@@ -329,7 +329,7 @@ export function masteryPresentationForNode(
     score: recursiveDisplayScore(summary),
     total: Math.max(0, Number(summary?.total) || 0),
     observed: Math.max(0, Number(summary?.observed) || 0),
-    presented: Math.max(0, Number(summary?.presented) || 0),
+    presented: 0,
     attempted: Math.max(0, Number(summary?.attempted) || 0),
     decayed: Math.max(0, Number(summary?.decayed) || 0),
     unassessed: Math.max(0, Number(summary?.unassessed) || 0),
