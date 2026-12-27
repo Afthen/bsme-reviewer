@@ -6,9 +6,20 @@ import os from "node:os";
 import path from "node:path";
 import { createRequire } from "node:module";
 import { execFileSync } from "node:child_process";
-import { parse as parseYaml } from "yaml";
 
 const requireFromRepository = createRequire(path.join(process.cwd(), "package.json"));
+const { parse: parseYaml } = requireFromRepository("yaml");
+
+function loadTaskProfileSnapshot({ eventName, readTrusted, readWorkingTree }) {
+  if (eventName === "issue_comment" || eventName === "workflow_dispatch") {
+    try {
+      return JSON.parse(readTrusted()).tasks;
+    } catch {
+      return JSON.parse(readWorkingTree()).tasks;
+    }
+  }
+  return JSON.parse(readWorkingTree()).tasks;
+}
 const ts = requireFromRepository("typescript");
 const validatorPath = process.env.TRUSTED_VALIDATOR_PATH || path.join(process.cwd(), "scripts/validate-generated-output-request.cjs");
 const validator = requireFromRepository(validatorPath);
@@ -34,6 +45,13 @@ function body(request) {
   const fence = String.fromCharCode(96).repeat(3);
   return "<!-- authored-by:assistant | canonical-status -->\n<!-- generated-output-sync:v1 -->\n" + fence + "json\n" + JSON.stringify(request, null, 2) + "\n" + fence + "\n";
 }
+
+test("temporary trusted copies resolve YAML from the repository dependency tree", () => {
+  const resolved = requireFromRepository.resolve("yaml");
+  assert.ok(resolved.startsWith(path.join(process.cwd(), "node_modules") + path.sep),
+    "YAML must resolve from the checked-out repository, not the temporary test directory");
+  assert.equal(typeof parseYaml, "function");
+});
 
 test("source-derived requests combine compiler outputs with the trusted profile allowlist", () => {
   const parsed = validator.parseGeneratedOutputRequest(body({
@@ -431,11 +449,44 @@ test("source-derived promotion accepts a complete 153-file migration batch but r
 });
 
 
-test("trusted task profiles verify strict types before generating outputs and verify registries afterward", () => {
-  const tasks = JSON.parse(fs.readFileSync(path.join(process.cwd(), "scripts/agent-workspace/tasks.json"), "utf8")).tasks;
-  const full = tasks["full-verification"].commands.map(command => command.id);
-  const focused = tasks["typescript-focused"].commands.map(command => command.id);
+test("verify:types separates prebuild contracts from committed-output freshness", () => {
+  const scripts = JSON.parse(fs.readFileSync(path.join(process.cwd(), "package.json"), "utf8")).scripts;
+  assert.equal(scripts["verify:types:contracts"],
+    "npm run typecheck && node --test tests/typescript.test.js tests/pages-release-manifest.test.js");
+  assert.equal(scripts["verify:types"], "npm run verify:types:contracts && npm run verify:generated");
+});
+
+test("task profile assertions use trusted main during promotion and candidate files in PR tests", () => {
+  const trusted = JSON.stringify({ tasks: { profile: { source: "main" } } });
+  const candidate = JSON.stringify({ tasks: { profile: { source: "candidate" } } });
+  const readTrusted = () => trusted;
+  const readWorkingTree = () => candidate;
+  assert.equal(loadTaskProfileSnapshot({ eventName: "issue_comment", readTrusted, readWorkingTree }).profile.source, "main");
+  assert.equal(loadTaskProfileSnapshot({ eventName: "pull_request", readTrusted, readWorkingTree }).profile.source, "candidate");
+  assert.equal(loadTaskProfileSnapshot({
+    eventName: "issue_comment",
+    readTrusted: () => { throw new Error("origin/main unavailable"); },
+    readWorkingTree
+  }).profile.source, "candidate");
+});
+
+test("trusted task profiles run contracts before emission and verify registries afterward", () => {
+  const tasks = loadTaskProfileSnapshot({
+    eventName: process.env.GITHUB_EVENT_NAME,
+    readTrusted: () => execFileSync("git", ["show", "origin/main:scripts/agent-workspace/tasks.json"], {
+      cwd: process.cwd(),
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"]
+    }),
+    readWorkingTree: () => fs.readFileSync(path.join(process.cwd(), "scripts/agent-workspace/tasks.json"), "utf8")
+  });
+  const fullCommands = tasks["full-verification"].commands;
+  const focusedCommands = tasks["typescript-focused"].commands;
+  const full = fullCommands.map(command => command.id);
+  const focused = focusedCommands.map(command => command.id);
   assert.ok(full.indexOf("strict-types") < full.indexOf("build-typescript-runtime"));
+  assert.deepEqual(fullCommands.find(command => command.id === "strict-types").argv, ["npm", "run", "verify:types:contracts"]);
+  assert.deepEqual(focusedCommands.find(command => command.id === "strict-types").argv, ["npm", "run", "verify:types:contracts"]);
   assert.ok(full.indexOf("build-typescript-runtime") < full.indexOf("generate-registries"));
   assert.ok(full.indexOf("generate-registries") < full.indexOf("verify-registries"));
   assert.ok(full.includes("node-regression-and-static-audits"));
