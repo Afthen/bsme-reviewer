@@ -390,7 +390,9 @@ Revalidate and rank these against current source and issue ownership. The 27 Dec
 - Reconcile stale docs and checkpoints. In particular, refresh `docs/local-data-and-privacy.md` SRI/source-baseline statements and keep historical audit snapshots clearly labelled.
 - Measure queue time, runner time, duplicate workflow fan-out, reruns, and marginal iteration cost before attempting CI simplification.
 
-This is a ranked audit queue, not a claim that every item already has a separate issue. Create or update an implementation issue only for a coherent independently verifiable outcome, with exactly one owning PR under E-21.## 8. Whole-repository audit — continuous, not a one-time report
+This is a ranked audit queue, not a claim that every item already has a separate issue. Create or update an implementation issue only for a coherent independently verifiable outcome, with exactly one owning PR under E-21.
+
+## 8. Whole-repository audit — continuous, not a one-time report
 
 ### Latest whole-repository audit status — audited source snapshot `99aa3b275e0002d0bb39357e42f2c6cc88391b0d` (PR #936 merged)
 
