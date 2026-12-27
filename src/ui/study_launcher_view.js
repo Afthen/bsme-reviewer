@@ -123,7 +123,7 @@ function buildSessionSummaryText(available, eligible, mcqQuestionCountMax, quest
  * Present selected activity types as one learner-controlled Study/Test session.
  * Study/Test is a separate launch preference; it never rewrites sidebar mode selection.
  */
-export function renderStudyLauncherView(root, { topicCount = 0, mcqBankCount = 0, mcqQuestionCountMax = 10000, selectedActivityTypes = [], launchMode = "study", sessionSettings = { questionCount: 25, testTimerSeconds: 0 }, onLaunchModeChange = () => { }, onSessionSettingsChange = () => { }, onStart = () => { }, onOpenCurriculum = () => { } } = {}) {
+export function renderStudyLauncherView(root, { topicCount = 0, mcqBankCount = 0, mcqQuestionCountMax = 10000, selectedActivityTypes = [], launchMode = "study", sessionSettings = { questionCount: 25, testTimerSeconds: 0 }, onLaunchModeChange = () => { }, onSessionSettingsChange = () => { }, onStart = () => { }, onOpenActivities = () => { } } = {}) {
     if (!root)
         throw new TypeError("A Study activity launcher root element is required.");
     if (launchMode !== "study" && launchMode !== "test") {
@@ -175,7 +175,7 @@ export function renderStudyLauncherView(root, { topicCount = 0, mcqBankCount = 0
         const choose = element("button", "study-launcher-empty-action", "Choose activities");
         choose.type = "button";
         choose.appendChild(createOcticon("arrow-right"));
-        choose.addEventListener("click", onOpenCurriculum);
+        choose.addEventListener("click", onOpenActivities);
         empty.appendChild(choose);
         root.appendChild(empty);
     }
