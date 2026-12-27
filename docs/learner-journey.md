@@ -35,7 +35,7 @@ The application is a learning environment, not an administration console. Curric
 
 Study mode supports all selected activities for practice, with one shared question count and learner-paced progression. Test mode supports Problem solving and MCQ Review only; its total time limit is optional. Study-only activity selections remain saved for the next Study session.
 
-Each activity choice is a full-width, wrapping checkbox row. Its explanatory text is associated with the control using `aria-describedby`. The Study/Test mode group is similarly associated with its mode explanation. The layout must remain readable at narrow viewports without horizontal overflow or clipped detail text.
+Each activity choice is a full-width, wrapping checkbox row. Its explanatory text is associated with the control using `aria-describedby`. The Study/Test mode group is similarly associated with its mode explanation. The layout must remain readable at narrow viewports without horizontal overflow or clipped detail text. The selector also updates a polite live scope note as choices change: topic-based activities map to selected curriculum topics, MCQ Review maps to selected question banks, and Unit Conversion maps to the registered engineering unit catalogue.
 
 
 ## Evidence semantics

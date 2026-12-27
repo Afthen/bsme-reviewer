@@ -42,12 +42,17 @@ test("activity types are independently selectable for a future session", t => {
   assert.equal(problemChoice.getAttribute("role"), "checkbox");
   assert.equal(problemChoice.getAttribute("aria-describedby"), "study-activity-problem-detail");
   assert.equal(problemChoice.children[2].textContent, "Solve a generated engineering problem using the selected curriculum topics.");
+  const scopeSummary = root.children.find(node => node.className === "study-activity-scope-summary");
+  assert.equal(scopeSummary.getAttribute("aria-live"), "polite");
+  assert.equal(scopeSummary.textContent, "Problem solving uses your selected curriculum topics.");
   assert.ok(problemChoice.children.some(child => child.children?.some?.(icon => icon.className.includes("study-mode-choice-check-icon"))));
   buttons.find(node => node.dataset.activityType === "mcq").click();
   assert.deepEqual(changes.at(-1), ["problem", "mcq"]);
+  assert.equal(scopeSummary.textContent, "Problem solving uses your selected curriculum topics. MCQ Review draws from your selected question banks.");
   assert.equal(problemChoice.getAttribute("aria-checked"), "true");
   buttons.find(node => node.dataset.activityType === "problem").click();
   assert.deepEqual(changes.at(-1), ["mcq"]);
+  assert.equal(scopeSummary.textContent, "MCQ Review draws from your selected question banks.");
   assert.equal(problemChoice.getAttribute("aria-checked"), "false");
 });
 
@@ -60,6 +65,8 @@ test("Select all and Clear update the persisted selection deterministically", t 
   assert.deepEqual(changes.at(-1), ["problem", "mcq", "equation-selection", "unit-conversion"]);
   actions.find(node => node.textContent === "Clear").click();
   assert.deepEqual(changes.at(-1), []);
+  const scopeSummary = root.children.find(node => node.className === "study-activity-scope-summary");
+  assert.equal(scopeSummary.textContent, "Select an activity to see which curriculum or question-bank content it uses.");
 });
 
 test("activity selector uses task names rather than implying each activity is a separate mode", t => {

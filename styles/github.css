@@ -1253,6 +1253,7 @@ dialog {
   position: relative;
   z-index: 1;
 }
+.study-activity-scope-summary { margin: 8px 2px 0; color: var(--fgColor-muted); font-size: 12px; line-height: 1.45; }
 .study-modes-actions { display: flex; justify-content: flex-end; gap: 12px; padding: 6px 2px 0; }
 .study-modes-action {
   min-height: 24px;

@@ -27,6 +27,22 @@ export function renderStudyActivitySelector(
 ): void {
   if (!root) return;
   const selected = new Set<StudyActivityType>(selectedActivityTypes);
+  const scopeSummary = make("p", "study-activity-scope-summary");
+  scopeSummary.id = "study-activity-scope-summary";
+  scopeSummary.setAttribute("aria-live", "polite");
+  const formatTitles = (titles: string[]): string => titles.length < 2
+    ? (titles[0] || "")
+    : `${titles.slice(0, -1).join(", ")} and ${titles[titles.length - 1]}`;
+  const updateScopeSummary = (): void => {
+    const active = STUDY_ACTIVITY_DEFINITIONS.filter(item => selected.has(item.id));
+    const topicTitles = active.filter(item => item.scope === "topics").map(item => item.title);
+    const bankTitles = active.filter(item => item.scope === "banks").map(item => item.title);
+    const messages: string[] = [];
+    if (topicTitles.length) messages.push(`${formatTitles(topicTitles)} ${topicTitles.length === 1 ? "uses" : "use"} your selected curriculum topics.`);
+    if (bankTitles.length) messages.push(`${formatTitles(bankTitles)} draws from your selected question banks.`);
+    if (active.some(item => item.scope === "none")) messages.push("Unit Conversion uses the registered engineering unit catalogue and does not depend on topic or bank selection.");
+    scopeSummary.textContent = messages.join(" ") || "Select an activity to see which curriculum or question-bank content it uses.";
+  };
   root.replaceChildren();
   root.setAttribute("aria-labelledby", "study-activities-heading");
 
@@ -54,6 +70,7 @@ export function renderStudyActivitySelector(
       button.setAttribute("aria-checked", String(active));
       button.classList.toggle("is-selected", active);
     }
+    updateScopeSummary();
     onSelectionChange([...selected]);
   };
 
@@ -82,6 +99,8 @@ export function renderStudyActivitySelector(
     list.appendChild(button);
   }
   root.appendChild(list);
+  updateScopeSummary();
+  root.appendChild(scopeSummary);
 
   const actions = make("div", "study-modes-actions");
   for (const [label, all] of [["Select all", true], ["Clear", false]] as const) {
