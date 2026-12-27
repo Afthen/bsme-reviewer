@@ -326,14 +326,15 @@ test("CHED Statics course outcomes retain partial knowledge mappings and explici
     assert.ok(ids.has(outcome.id));
     assert.equal(outcome.sourceId, "ched-cmo-97-2017");
     assert.equal(outcome.sourceSection, "Annex III — Course Specification: Statics of Rigid Bodies");
-    assert.equal(outcome.knowledgeMapping.status, "partial");
+    assert.equal(outcome.knowledgeMapping.status, outcome.id === "ched-bsme-statics-clo-1" ? "knowledge-backed" : "partial");
     assert.equal(outcome.knowledgeMapping.basis, "reviewer-audit");
     assert.equal(outcome.knowledgeMapping.meslCourseId, "mesl-statics");
     assert.equal(outcome.assessmentMapping.status, "unmapped");
     assert.deepEqual(outcome.assessmentMapping.assessmentModelIds, []);
     assert.equal(outcome.learnerEvidenceStatus, "not-validated");
     assert.equal(outcome.coverageStatus, "unmapped");
-    assert.ok(outcome.knowledgeMapping.gapNotes.length > 0);
+    if (outcome.id === "ched-bsme-statics-clo-1") assert.deepEqual(outcome.knowledgeMapping.gapNotes, []);
+    else assert.ok(outcome.knowledgeMapping.gapNotes.length > 0);
     for (const moduleId of outcome.knowledgeMapping.moduleIds) {
       assert.ok(moduleIds.has(moduleId), "unknown MESL Statics module " + moduleId);
     }
@@ -343,7 +344,9 @@ test("CHED Statics course outcomes retain partial knowledge mappings and explici
   }
 
   const clo1 = outcomes.find(item => item.id === "ched-bsme-statics-clo-1");
-  assert.ok(clo1.knowledgeMapping.gapNotes.some(note => /cross products or dot products/i.test(note)));
+  assert.equal(clo1.knowledgeMapping.status, "knowledge-backed");
+  assert.ok(clo1.knowledgeMapping.topicIds.includes("mesl-statics-vector-dot-product"));
+  assert.ok(clo1.knowledgeMapping.topicIds.includes("mesl-statics-vector-cross-product"));
   const clo2 = outcomes.find(item => item.id === "ched-bsme-statics-clo-2");
   assert.ok(clo2.knowledgeMapping.gapNotes.some(note => /three-dimensional structural equilibrium/i.test(note)));
   assert.deepEqual(clo2.assessmentMapping.relatedButNotDirectAssessmentModelIds, ["mesl-statics-moment-of-force"]);

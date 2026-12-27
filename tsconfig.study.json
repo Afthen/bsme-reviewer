@@ -25,6 +25,7 @@
     "src/core/study_session_launcher.ts",
     "src/core/study_session_timer.ts",
     "src/core/study_types.ts",
+    "src/core/vector3.ts",
     "src/curriculum/knowledge_graph.ts",
     "src/spatial_extensions/open_belt_drive.ts",
     "src/topics/index.d.ts",

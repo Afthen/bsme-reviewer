@@ -336,7 +336,7 @@
             "sourceId": "ched-cmo-97-2017",
             "sourceSection": "Annex III — Course Specification: Statics of Rigid Bodies",
             "knowledgeMapping": {
-              "status": "partial",
+              "status": "knowledge-backed",
               "basis": "reviewer-audit",
               "meslCourseId": "mesl-statics",
               "moduleIds": [
@@ -344,11 +344,11 @@
               ],
               "topicIds": [
                 "mesl-statics-force-components",
-                "mesl-statics-force-resultant"
+                "mesl-statics-force-resultant",
+                "mesl-statics-vector-dot-product",
+                "mesl-statics-vector-cross-product"
               ],
-              "gapNotes": [
-                "The current Statics models resolve rectangular components and planar resultants but do not model vector cross products or dot products."
-              ]
+              "gapNotes": []
             },
             "assessmentMapping": {
               "status": "unmapped",
