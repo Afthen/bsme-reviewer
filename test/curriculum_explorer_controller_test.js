@@ -68,6 +68,7 @@ test("Curriculum explorer shows loading state, caches one fetch, and renders the
       options.onOpenTopics();
     },
     onOpenTopics: () => calls.push(["topics"]),
+    onPracticeTopics: topicIds => calls.push(["practice", topicIds]),
     logError: error => calls.push(["error", error])
   });
   const first = controller.open();
@@ -95,6 +96,7 @@ test("failed Curriculum fetch displays a retry action and retries with a fresh r
     },
     render: () => calls.push("rendered"),
     onOpenTopics: () => {},
+    onPracticeTopics: () => {},
     logError: error => calls.push(error.message)
   });
   await controller.open();
@@ -115,6 +117,7 @@ test("Curriculum controller does nothing when its view is unavailable", async ()
     fetchCatalog: async () => { throw new Error("must not fetch"); },
     render: () => {},
     onOpenTopics: () => {},
+    onPracticeTopics: () => {},
     logError: () => {}
   });
   await controller.open();

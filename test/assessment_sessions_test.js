@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createAssessmentSessionController } from "../src/ui/assessment_sessions.js";
+import { MESL_STATICS_TOPICS } from "../src/curriculum/mesl/courses/statics.js";
 
 const GENERATED_MCQ_SETS_KEY = "bsme.generatedMcqSets.v1";
 const GENERATED_MCQ_SNAPSHOT_KEY = "bsme.generatedMcqSnapshot.v1";
@@ -323,4 +324,95 @@ test("structured assessment evidence retains attempts beyond the former 200-reco
   assert.ok(restored);
   assert.equal(restored.submittedAt, 1);
   assert.equal(restored.evaluation.status, "incorrect");
+});
+
+
+function installMeslAssessmentEnvironment(t) {
+  const previous = {
+    localStorage: globalThis.localStorage,
+    document: globalThis.document
+  };
+  const values = new Map();
+  globalThis.localStorage = {
+    getItem(key) { return values.get(key) ?? null; },
+    setItem(key, value) { values.set(key, String(value)); },
+    removeItem(key) { values.delete(key); }
+  };
+  const view = {
+    querySelector() { return null; },
+    prepend() {}
+  };
+  globalThis.document = {
+    addEventListener() {},
+    getElementById(id) { return id === "view-mcq" ? view : null; },
+    createElement() {
+      return {
+        addEventListener() {},
+        appendChild() {},
+        className: "",
+        id: "",
+        type: "",
+        textContent: ""
+      };
+    }
+  };
+  t.after(() => {
+    if (previous.localStorage === undefined) delete globalThis.localStorage;
+    else globalThis.localStorage = previous.localStorage;
+    if (previous.document === undefined) delete globalThis.document;
+    else globalThis.document = previous.document;
+  });
+  return values;
+}
+
+function createMeslAssessmentController(start) {
+  const topics = MESL_STATICS_TOPICS.filter(topic =>
+    topic.id === "mesl-statics-vector-dot-product" ||
+    topic.id === "mesl-statics-vector-cross-product"
+  );
+  return createAssessmentSessionController({
+    getTopics: async () => [],
+    getKnowledgeTopics: async () => topics,
+    mcq: {
+      eventName: "bsme:mesl-vector-assessment-state",
+      renderMcqSets() {},
+      startMcqStudyActivity(sets, count) {
+        start("study", sets, count, 0);
+        return true;
+      },
+      startMcqExamActivity(sets, count, timer) {
+        start("test", sets, count, timer);
+        return true;
+      },
+      getMcqStudySnapshot() { return null; },
+      restoreMcqStudyActivity() { return false; }
+    }
+  });
+}
+
+test("MESL vector assessment enters the existing Study session without legacy topic selections", async t => {
+  installMeslAssessmentEnvironment(t);
+  let launched = null;
+  const controller = createMeslAssessmentController((mode, sets, count, timer) => {
+    launched = { mode, sets, count, timer };
+  });
+  await controller.generateKnowledgeMcqReview([], "study");
+  assert.equal(launched.mode, "study");
+  assert.equal(launched.count, 4);
+  assert.equal(launched.sets.length, 2);
+  assert.equal(launched.sets.reduce((sum, set) => sum + set.questions.length, 0), 4);
+  assert.equal(launched.timer, 0);
+});
+
+test("MESL vector assessment enters the existing untimed Test session", async t => {
+  installMeslAssessmentEnvironment(t);
+  let launched = null;
+  const controller = createMeslAssessmentController((mode, sets, count, timer) => {
+    launched = { mode, sets, count, timer };
+  });
+  await controller.generateKnowledgeMcqReview([], "test");
+  assert.equal(launched.mode, "test");
+  assert.equal(launched.count, 4);
+  assert.equal(launched.sets.length, 2);
+  assert.equal(launched.timer, 0);
 });
