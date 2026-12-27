@@ -1517,5 +1517,35 @@
         "powerplant_design_piping_hydraulics"
       ]
     }
+  },
+  "competencyIdentityAudit": {
+    "catalogCompetencyEntries": 27,
+    "uniqueCompetencyIds": 26,
+    "duplicateIds": [
+      {
+        "id": "thermodynamics",
+        "groupIds": [
+          "prc-mathematics-economics-basic-sciences",
+          "prc-power-plant-engineering"
+        ],
+        "titles": [
+          "Thermodynamics",
+          "Thermodynamics"
+        ],
+        "note": "The same competency ID is reused in two exam groups; a competency identity must include its PRC group."
+      }
+    ],
+    "ambiguousCourseMappingRows": 4,
+    "ambiguousCourseIds": [
+      "mechanics-deformable-bodies",
+      "thermodynamics-1",
+      "thermodynamics-2",
+      "heat-transfer"
+    ],
+    "requiredIdentityKey": [
+      "prcGroupId",
+      "competencyId"
+    ],
+    "status": "requires-group-scoped-identity"
   }
 }

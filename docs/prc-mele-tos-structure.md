@@ -42,6 +42,12 @@ The separate `curriculumToLicensure` catalog contains **68 rows**. **42** includ
 
 These are catalog competency IDs, not verified official TOS subtopic IDs. Course-to-licensure mapping does not establish that a generated topic or MCQ bank covers that competency. The separate 133-row `contentCrosswalk` remains group-only (115 linked, 18 supplemental, zero competency-specific links).
 
+## Competency identity and ambiguous course mappings
+
+The catalog has 27 competency entries but only 26 unique competency IDs. `thermodynamics` is reused in both the Mathematics and Power Plant exam groups. Four course mappings are ambiguous: `mechanics-deformable-bodies`, `thermodynamics-1`, `thermodynamics-2`, and `heat-transfer`.
+
+Use the composite identity `{ prcGroupId, competencyId }`; a bare competency ID is insufficient for joins. The candidate crosswalk uses this composite key, but the catalog schema and downstream course mappings still need a controlled migration.
+
 ## Course-mediated content candidates (not validated coverage)
 
 A reproducible join through `curriculumToLicensure` course IDs and `contentCrosswalk.primaryCourseId/secondaryCourseIds` finds 16 of 27 catalog competencies with candidate content associations (137 competency-to-content associations across 115 unique content rows).

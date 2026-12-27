@@ -158,3 +158,17 @@ test("course-mediated candidate joins expose group-level gaps and cross-group am
     ]
   });
 });
+
+test("competency identities are group-scoped where catalog IDs collide", () => {
+  assert.equal(inventory.competencyIdentityAudit.catalogCompetencyEntries, 27);
+  assert.equal(inventory.competencyIdentityAudit.uniqueCompetencyIds, 26);
+  assert.deepEqual(inventory.competencyIdentityAudit.duplicateIds, [{
+    id: "thermodynamics",
+    groupIds: ["prc-mathematics-economics-basic-sciences", "prc-power-plant-engineering"],
+    titles: ["Thermodynamics", "Thermodynamics"],
+    note: "The same competency ID is reused in two exam groups; a competency identity must include its PRC group."
+  }]);
+  assert.equal(inventory.competencyIdentityAudit.ambiguousCourseMappingRows, 4);
+  assert.deepEqual(inventory.competencyIdentityAudit.ambiguousCourseIds, ["mechanics-deformable-bodies", "thermodynamics-1", "thermodynamics-2", "heat-transfer"]);
+  assert.deepEqual(inventory.competencyIdentityAudit.requiredIdentityKey, ["prcGroupId", "competencyId"]);
+});
