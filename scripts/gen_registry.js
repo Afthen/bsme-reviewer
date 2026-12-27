@@ -10,6 +10,7 @@ import { pathToFileURL } from "node:url";
 import { buildEquationMaterialProjection } from "../src/mastery/material.js";
 import { applyDimensionalSolverAdmission } from "../src/core/equation.js";
 import { writeOrCheckGeneratedOutput } from "./generated_output.js";
+import { resolveTopicCategoryPath } from "./topic_taxonomy.js";
 
 const TOPICS_ROOT = path.resolve("src/topics");
 const OUT_FILE = path.join(TOPICS_ROOT, "index.js");
@@ -70,53 +71,6 @@ function validateTopicMetadata(topic, file) {
   }
 }
 
-/** Compare display labels with filesystem slugs without relying on title casing. */
-function normalizeCategorySegment(value) {
-  return String(value).toLowerCase().replace(/[^a-z0-9]/g, "");
-}
-
-/**
- * Explicit categoryPath is a mirror of the real parent-directory chain:
- * subject/<category>/<nested-category>/<topic-leaf>/index.js.
- * The final directory is the topic leaf, not another category.
- */
-function resolveCategoryPath(file, topic) {
-  if (topic.categoryPath !== undefined && !Array.isArray(topic.categoryPath)) {
-    throw new Error(`Topic "${topic.id}" categoryPath must be an array of strings.`);
-  }
-  const declared = Array.isArray(topic.categoryPath)
-    ? topic.categoryPath
-    : (topic.category ? [topic.category] : []);
-  if (declared.some(part => typeof part !== "string" || !part.trim())) {
-    throw new Error(`Topic "${topic.id}" has an invalid categoryPath; use non-empty strings.`);
-  }
-
-  // The folder chain is the ontology for every topic, including legacy
-  // manifests that only declare the one-level category field. Do not allow
-  // the selector, mastery tree, and filesystem to drift into three taxonomies.
-  const folders = path.relative(TOPICS_ROOT, path.dirname(file))
-    .split(path.sep).filter(Boolean);
-  const diskCategories = folders.slice(1, -1);
-  const matches = declared.length === diskCategories.length &&
-    declared.every((part, index) =>
-      normalizeCategorySegment(part) === normalizeCategorySegment(diskCategories[index])
-    );
-
-  if (!matches) {
-    throw new Error(
-      `Topic "${topic.id}" categoryPath [${declared.join(" > ")}] does not match ` +
-      `its parent folders [${diskCategories.join(" > ")}]. Keep the manifest and folder tree aligned.`
-    );
-  }
-  if (topic.category != null && topic.category !== (declared[0] ?? null)) {
-    throw new Error(
-      `Topic "${topic.id}" category must equal categoryPath[0] for legacy consumers.`
-    );
-  }
-
-  return declared;
-}
-
 const entries = [];
 const seenIds = new Set();
 const equationDefinitions = new Map();
@@ -158,7 +112,7 @@ for (const file of findLeafIndexes(TOPICS_ROOT).sort()) {
     title: topic.title,
     subject: topic.subject,
     category: topic.category ?? topic.categoryPath?.[0] ?? null,
-    categoryPath: resolveCategoryPath(file, topic),
+    categoryPath: resolveTopicCategoryPath(topic),
     modelClassification: topic.modelClassification,
     empiricalValidation: topic.empiricalValidation,
     modelAssumptions: topic.modelAssumptions,
