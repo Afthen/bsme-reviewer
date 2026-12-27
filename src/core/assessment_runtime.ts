@@ -5,7 +5,7 @@ import { evaluatePhysicalAST } from "../cas/units/index.js";
 import { CONSTANTS_DB } from "./constants_registry.js";
 import type { AssessmentProblemCandidate, AssessmentProblemProvider } from "./assessment_engine.js";
 import { createEngineeringKnowledgeTheory } from "./engineering_theory.js";
-import type { EngineeringKnowledgeTheory } from "./engineering_theory.js";
+import type { EngineeringKnowledgeTheory, KnowledgeTopicInput } from "./engineering_theory.js";
 import { generateSelectedProblem } from "./problem_selection.js";
 import type { CrossSubjectProblem } from "./topic_connections.js";
 import type { GeneratedProblem } from "./problem_types.js";
@@ -20,6 +20,7 @@ function nonEmpty(value: unknown): value is string {
 
 export interface AssessmentRuntimeSources {
   readonly topics: SelectionArguments[0];
+  readonly knowledgeTopics?: readonly KnowledgeTopicInput[];
   readonly getMastery?: SelectionArguments[1];
   readonly getTopicMastery?: SelectionArguments[2];
   readonly topicManifest?: SelectionArguments[3];
@@ -196,7 +197,7 @@ function createProblemProvider(sources: AssessmentRuntimeSources): AssessmentPro
 }
 
 export function createAssessmentRuntime(sources: AssessmentRuntimeSources): AssessmentRuntime {
-  const knowledge = createEngineeringKnowledgeTheory(sources.topics);
+  const knowledge = createEngineeringKnowledgeTheory([...sources.topics, ...(sources.knowledgeTopics ?? [])]);
   const engine = createAssessmentEngine({ problemProvider: createProblemProvider(sources) });
   return Object.freeze({ knowledge, engine });
 }
