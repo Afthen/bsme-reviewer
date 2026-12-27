@@ -42,6 +42,20 @@ The separate `curriculumToLicensure` catalog contains **68 rows**. **42** includ
 
 These are catalog competency IDs, not verified official TOS subtopic IDs. Course-to-licensure mapping does not establish that a generated topic or MCQ bank covers that competency. The separate 133-row `contentCrosswalk` remains group-only (115 linked, 18 supplemental, zero competency-specific links).
 
+## Course-mediated content candidates (not validated coverage)
+
+A reproducible join through `curriculumToLicensure` course IDs and `contentCrosswalk.primaryCourseId/secondaryCourseIds` finds 16 of 27 catalog competencies with candidate content associations (137 competency-to-content associations across 115 unique content rows).
+
+| Exam group | Competencies with candidates | Course-mapped but no candidate content | No course mapping |
+|---|---:|---:|---:|
+| Mathematics, Engineering Economics and Basic Engineering Sciences | 5 | 2 | 1 |
+| Machine Design, Materials and Shop Practice | 4 | 1 | 1 |
+| Power Plant Engineering | 7 | 3 | 3 |
+
+Six competencies have a course mapping but no contentCrosswalk row sharing both the course ID and PRC group; five have no course mapping at all. Candidate rows remain `not-validated`: course/title association does not prove that a topic's equations, assumptions, independent oracle, question, or evidence actually exercises the competency. Direct competency links in `contentCrosswalk` remain zero.
+
+Machine-readable candidate details are in `courseMediatedCandidateCrosswalk` in the JSON inventory.
+
 ## CHED program-outcome evidence status
 
 The catalog defines 12 program outcomes. All 12 currently have `coverageStatus: "unmapped"` even though all 12 have course-mapping status `mapped`. Annex II I/E/D marks describe intended curricular progression, not verified knowledge coverage, valid assessment, learner attainment, or outcome achievement.

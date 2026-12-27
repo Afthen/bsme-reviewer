@@ -105,3 +105,26 @@ test("CHED program outcome course progression is not misrepresented as attainmen
   assert.deepEqual(inventory.programOutcomeAudit.coverageStatusCounts, { mapped: 0, unmapped: 12 });
   assert.equal(inventory.programOutcomeAudit.unmappedCoverageOutcomeIds.length, 12);
 });
+
+test("course-mediated content candidates are reproducible but never promoted to validated coverage", () => {
+  const catalog = JSON.parse(fs.readFileSync(path.join(ROOT, "src/curriculum/catalog.json"), "utf8"));
+  const content = [...catalog.contentCrosswalk.generatedProblemTopics, ...catalog.contentCrosswalk.multipleChoiceBanks];
+  const candidates = inventory.courseMediatedCandidateCrosswalk;
+  assert.equal(candidates.length, 27);
+  assert.equal(inventory.courseMediatedCandidateAudit.competenciesWithCourseMediatedContentCandidates, 16);
+  assert.equal(inventory.courseMediatedCandidateAudit.courseMappedCompetenciesWithoutContentCandidates, 6);
+  assert.equal(inventory.courseMediatedCandidateAudit.competenciesWithoutCourseMapping, 5);
+  assert.equal(inventory.courseMediatedCandidateAudit.candidateContentAssociations, 137);
+  for (const candidate of candidates) {
+    assert.equal(candidate.validationStatus, "not-validated");
+    const mappedRows = catalog.curriculumToLicensure.filter(row => row.competencyIds?.includes(candidate.competencyId));
+    const courseIds = new Set(mappedRows.flatMap(row => [...(row.courseIds || []), ...(row.courseId ? [row.courseId] : [])]));
+    const expected = content.filter(item =>
+      [...courseIds].some(id => id === item.primaryCourseId || item.secondaryCourseIds?.includes(id)) &&
+      item.prcGroupIds?.includes(candidate.groupId)
+    ).map(item => item.contentId).sort();
+    assert.deepEqual(candidate.candidateContentIds, expected);
+    for (const id of candidate.candidateContentIds) assert.ok(content.some(item => item.contentId === id));
+  }
+  assert.equal(inventory.catalogCrosswalk.competencyLinkedRows, 0);
+});
