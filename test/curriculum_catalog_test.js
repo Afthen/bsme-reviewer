@@ -356,7 +356,7 @@ test("CHED Statics course outcomes retain partial knowledge mappings and explici
   assert.ok(forceEquilibrium);
   assert.ok(forceEquilibrium.topics.includes("Three-dimensional vector dot and cross products (force–displacement work and position–force moment)"));
   assert.ok(forceEquilibrium.learningOutcomes.includes("Compute force–displacement dot products and right-handed position–force cross products in a common Cartesian frame"));
-  assert.ok(forceEquilibrium.assessmentPatterns.some(pattern => /deterministic 3D vector dot\/cross numerical MCQs.*implemented; learner evidence not validated/i.test(pattern)));
+  assert.ok(forceEquilibrium.assessmentPatterns.some(pattern => /deterministic 3D vector dot\/cross method-selection and numerical MCQs.*implemented; learner evidence not validated/i.test(pattern)));
   assert.deepEqual(forceEquilibrium.knowledgeTopicIds, [
     "mesl-statics-vector-dot-product",
     "mesl-statics-vector-cross-product"

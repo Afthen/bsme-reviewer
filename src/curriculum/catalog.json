@@ -1977,7 +1977,7 @@
                 "Force-component and resultant MCQ",
                 "Free-body-diagram interpretation MCQ",
                 "Simply supported beam reaction problem with independent equilibrium oracle",
-                "Deterministic 3D vector dot/cross numerical MCQs with independent vector oracles, SI-unit validation, and existing Study/Test session launch (implemented; learner evidence not validated)"
+                "Deterministic 3D vector dot/cross method-selection and numerical MCQs with independent vector oracles, SI-unit validation, and existing Study/Test session launch (implemented; learner evidence not validated)"
               ],
               "referenceIds": [
                 "openstax-university-physics-volume-1"
