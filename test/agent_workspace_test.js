@@ -176,7 +176,7 @@ test("workspace write operations must fit both the request and task write sets",
   assert.throws(() => executor.loadTask("unregistered-task"));
 });
 
-test("workspace dispatch uses the owning issue canonical-status comment and deduplicates unchanged edits", () => {
+test("canonical-status comment parser remains strict and deduplicates unchanged payloads", () => {
   const body = [request.CANONICAL_STATUS_MARKER, "", "Current status remains here.", "", request.MARKER, "```json",
     JSON.stringify({ schemaVersion: 1, taskId: "repository-checks", executionProfile: "github-hosted-ephemeral", files: [] }), "```"
   ].join("\n");
@@ -231,6 +231,8 @@ test("request schema and trusted task registry expose the same fixed profiles", 
   assert.deepEqual(requestSchema.properties.taskId.enum.sort(), Object.keys(tasks.tasks).sort());
   assert.equal(requestSchema.properties.writeSet.type, "array");
   assert.equal(requestSchema.allOf[0].then.required.includes("writeSet"), true);
+  assert.ok(tasks.tasks["typescript-focused"].outputPaths.includes("src/ui/study_activity_definitions.js"),
+    "every new shared TypeScript UI module must have its generated JavaScript in the trusted build output allowlist");
 });
 
 
@@ -418,6 +420,73 @@ test("issue dispatch can target an exact feature-branch SHA without changing the
   });
   assert.equal(value.sourceSha, controllerSha);
   assert.equal(value.commitSha, featureSha);
+});
+
+test("issue-body dispatch extracts exactly one JSON request and deduplicates unchanged edits", () => {
+  const payload = { schemaVersion: 1, taskId: "repository-checks", executionProfile: "github-hosted-ephemeral", files: [] };
+  const body = ["<!-- authored-by:assistant | task-body -->", "", "Owning task scope remains here.", "", request.MARKER, "```json", JSON.stringify(payload), "```"].join("\n");
+  assert.deepEqual(JSON.parse(request.extractIssueRequestText(body)), payload);
+  assert.equal(request.dispatchPayload(body), JSON.stringify(payload));
+  assert.equal(request.shouldExecuteIssueEdit(body, body), false);
+  assert.equal(request.shouldExecuteIssueEdit(body, body.replace("repository-checks", "browser-e2e")), true);
+  assert.equal(request.shouldExecuteIssueEdit("prior issue body without a request", body), true);
+  assert.throws(() => request.extractIssueRequestText(body + "\n" + request.MARKER));
+  assert.throws(() => request.extractIssueRequestText(body.replace("```json", "```text")));
+  assert.throws(() => request.extractIssueRequestText(body.replace(request.MARKER, "<!-- missing marker -->")));
+});
+
+test("issue-body workspace dispatch accepts an owner-authored task issue and binds controller and checkout SHAs", () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "bsme-workspace-issue-dispatch-"));
+  const input = path.join(root, "input");
+  const output = path.join(root, "output");
+  const controllerSha = "a".repeat(40);
+  const featureSha = "b".repeat(40);
+  const payload = { schemaVersion: 1, taskId: "repository-checks", executionProfile: "github-hosted-ephemeral", commitSha: featureSha, files: [] };
+  const body = ["<!-- authored-by:assistant | task-body -->", "", request.MARKER, "```json", JSON.stringify(payload), "```"].join("\n");
+  try {
+    request.main({
+      AGENT_WORKSPACE_INPUT: input, AGENT_WORKSPACE_OUTPUT: output,
+      GITHUB_EVENT_NAME: "issues", GITHUB_RUN_ID: "123456",
+      SOURCE_SHA: controllerSha, COMMIT_SHA: controllerSha, CONTROLLER_SHA: controllerSha,
+      DISPATCH_ACTOR: "Afthen", ISSUE_USER: "Afthen", ISSUE_TITLE: "[AGENT WORKSPACE] Agentic engineering task",
+      ISSUE_BODY: body, ISSUE_NUMBER: "948", REPOSITORY_OWNER: "Afthen"
+    });
+    const normalized = JSON.parse(fs.readFileSync(path.join(input, "request.json"), "utf8"));
+    const result = JSON.parse(fs.readFileSync(path.join(output, "result.json"), "utf8"));
+    assert.equal(normalized.sourceSha, controllerSha);
+    assert.equal(normalized.commitSha, featureSha);
+    assert.equal(normalized.taskId, "repository-checks");
+    assert.equal(result.status, "not_started");
+  } finally { fs.rmSync(root, { recursive: true, force: true }); }
+});
+
+test("issue-body workspace dispatch rejects non-owner actors, non-owner issues, and unregistered issue titles", () => {
+  const controllerSha = "a".repeat(40);
+  const payload = { schemaVersion: 1, taskId: "repository-checks", executionProfile: "github-hosted-ephemeral", files: [] };
+  const body = ["<!-- authored-by:assistant | task-body -->", "", request.MARKER, "```json", JSON.stringify(payload), "```"].join("\n");
+  for (const overrides of [{ DISPATCH_ACTOR: "other" }, { ISSUE_USER: "other" }, { ISSUE_TITLE: "Ordinary task issue" }]) {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "bsme-workspace-issue-reject-"));
+    try {
+      request.main({
+        AGENT_WORKSPACE_INPUT: path.join(root, "input"), AGENT_WORKSPACE_OUTPUT: path.join(root, "output"),
+        GITHUB_EVENT_NAME: "issues", GITHUB_RUN_ID: "123456", SOURCE_SHA: controllerSha, COMMIT_SHA: controllerSha,
+        CONTROLLER_SHA: controllerSha, DISPATCH_ACTOR: "Afthen", ISSUE_USER: "Afthen",
+        ISSUE_TITLE: "[AGENT WORKSPACE] Agentic engineering task", ISSUE_BODY: body, ISSUE_NUMBER: "948",
+        REPOSITORY_OWNER: "Afthen", ...overrides
+      });
+      const result = JSON.parse(fs.readFileSync(path.join(root, "output", "result.json"), "utf8"));
+      assert.equal(result.status, "rejected");
+      assert.match(result.errors[0], /owner|title/);
+    } finally { fs.rmSync(root, { recursive: true, force: true }); }
+  }
+});
+
+test("issue-body workflow exports and wires its payload-change guard", () => {
+  assert.equal(typeof request.shouldExecuteIssueEdit, "function");
+  assert.equal(typeof request.dispatchPayload, "function");
+  assert.match(workflowText, /ISSUE_BODY:\s*\$\{\{ github\.event\.issue\.body \}\}/);
+  assert.match(workflowText, /ISSUE_TITLE:\s*\$\{\{ github\.event\.issue\.title \}\}/);
+  assert.match(workflowText, /shouldExecuteIssueEdit/);
 });
 
 test("workspace ETA is evidence-labelled and never substitutes the budget deadline",()=>{const c=[{timeoutSeconds:100},{timeoutSeconds:300}],base={taskId:"repository-checks",currentStage:"strict-types",stageIndex:1,totalStages:2,completedStages:0,startedAt:"2026-12-25T00:00:00.000Z",elapsedMs:12000,timeBudgetSeconds:1800,commands:c,completedCommands:0,now:new Date("2026-12-25T00:00:12.000Z")};const none=progress.createProgress({...base,durationHistoryMs:[]});assert.equal(none.eta.estimatedFinishAt,null);assert.equal(none.eta.confidence,"none");const median=progress.createProgress({...base,durationHistoryMs:[100000,120000,140000]});assert.equal(median.eta.estimatedTotalMs,120000);assert.equal(median.eta.confidence,"medium");assert.equal(median.budgetDeadlineAt,"2026-12-25T00:30:00.000Z");const done=progress.createProgress({...base,status:"completed",durationHistoryMs:[100000,120000,140000]});assert.equal(done.eta.estimatedRemainingMs,0);assert.equal(done.eta.estimatedFinishAt,done.lastProgressAt);});

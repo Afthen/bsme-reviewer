@@ -13,15 +13,19 @@ The workflow is intentionally separate from the source branch:
 
 ## Dispatch
 
-### Owning-issue canonical-status dispatch
+### Owning task issue-body dispatch
 
-Update the existing canonical-status comment on the task's owning issue. Do not create a temporary `[AGENT WORKSPACE]` issue or a second receipt comment. The comment begins with the exact status marker, retains its current status and failure ledger, and places one request block after the existing text:
+The default-branch `.github/workflows/agent-workspace.yml` accepts owner-authored `issues.opened` and `issues.edited` events, plus manual `workflow_dispatch`. For issue-body dispatch:
+
+- Use the existing owner-authored task issue; do not create a separate temporary dispatch issue. The issue must retain exactly one owning PR under E-21.
+- The current workflow requires the issue title to begin with `[AGENT WORKSPACE]`. Keep the actual task description in the remainder of the title.
+- The event actor and issue author must both be the repository owner. The workflow runs from the trusted default-branch control plane and checks out the exact requested source SHA separately.
+- Append exactly one `<!-- agent-workspace:dispatch:v1 -->` marker to the issue body, followed immediately by one fenced JSON request. The issue body may retain its task scope, acceptance criteria, and failure ledger above the request.
+- The request cannot supply shell commands. It selects only a registered task profile and may include bounded file operations within that profile's write allowlist.
+
+Example request block:
 
 ````markdown
-<!-- authored-by:assistant | canonical-status -->
-
-Current task status and the cumulative failure ledger remain above.
-
 <!-- agent-workspace:dispatch:v1 -->
 ```json
 {
@@ -29,7 +33,6 @@ Current task status and the cumulative failure ledger remain above.
   "taskId": "repository-checks",
   "executionProfile": "github-hosted-ephemeral",
   "commitSha": "exact 40- or 64-character source commit",
-  "writeSet": [],
   "files": [],
   "execution": {
     "iteration": 1,
@@ -42,16 +45,19 @@ Current task status and the cumulative failure ledger remain above.
 ```
 ````
 
-The request block must immediately follow its marker and contain one fenced JSON object. The workflow accepts only a comment created or edited by the repository owner on an open, owner-authored task issue (not a PR conversation). The comment must begin with the exact canonical-status marker and contain exactly one dispatch marker. The request parser validates the full payload and registered task profile before checkout.
+The workflow's issue-event condition requires the owner as actor and issue author, the title prefix, and the dispatch marker. The request parser independently checks the owner identity, title prefix, marker uniqueness, fenced JSON, request schema, exact SHA, and registered task profile before checkout. The workflow compares the extracted request JSON payload with the previous issue-body revision; ordinary status edits that leave the request bytes unchanged do not rerun the task. Removing the marker disables dispatch.
 
-A comment edit starts a run only when its exact request JSON payload changes. Routine status edits that leave those request bytes unchanged do not rerun the workspace. Removing the request marker disables dispatch; changing the request payload triggers a fresh validation.
+Do not use an issue-comment canonical-status block for this workflow. Its transport is the issue body. The generated-output synchronization workflow below is a separate issue-comment transport.
 
-Generated-output promotion uses the same canonical-status comment with one `<!-- generated-output-sync:v1 -->` marker followed immediately by one fenced JSON request. Its validator rejects comments without the canonical first-line marker, duplicate request markers, oversized comments, and request blocks not immediately following the marker. Both workflows listen for comment creation and edits; receipt/status-only edits with unchanged request payload do not execute the task again. Generated-output consumption uses an immutable claim tag and completion uses an immutable result tag under `generated-output-sync/v1/{claim,result}/<requestId>`. Each annotated tag records the request identity, expected and actual/output SHAs, source paths, workflow run, status, and failure stage. The canonical status comment remains the agent-maintained task ledger; the workflow does not mutate issue comments and therefore needs no `issues: write` permission.
-The workflow file must exist on the repository's default branch for GitHub's `issue_comment` event to trigger it. Therefore, a new or changed comment transport in a draft PR is not operational until that workflow change is integrated into the default branch.
+### Manual workflow dispatch
 
-### Workflow dispatch
+The owner may also dispatch the workflow manually. Select a registered task profile and provide an exact 40- or 64-character commit SHA. A complete `request_json` can carry bounded file operations; without it, the workflow performs verification only. The connected agent must not claim to have dispatched manually unless an actual run is observed.
 
-The owner may also dispatch the workflow manually. Select a registered task profile and provide an exact 40- or 64-character commit SHA. A complete `request_json` can carry bounded file operations; without it, the workflow performs verification only.
+### Generated-output synchronization comment dispatch
+
+Generated-output promotion uses the existing canonical-status comment on the owning issue, with one `<!-- generated-output-sync:v1 -->` marker followed immediately by one fenced JSON request. This is handled by `.github/workflows/sync-generated-outputs.yml`, not the agent-workspace workflow. Its validator rejects comments without the canonical first-line marker, duplicate request markers, oversized comments, and request blocks not immediately following the marker.
+
+Generated-output consumption uses an immutable claim tag and completion uses an immutable result tag under `generated-output-sync/v1/{claim,result}/<requestId>`. Each annotated tag records request identity, expected and actual/output SHAs, source paths, workflow run, status, and failure stage. The canonical status comment remains the agent-maintained task ledger; the workflow does not mutate issue comments and therefore needs no `issues: write` permission. The workflow file must exist on the default branch for its `issue_comment` event to trigger.
 
 ## Registered task profiles
 
@@ -68,7 +74,7 @@ Task definitions live in `scripts/agent-workspace/tasks.json`, not in the reques
 | `registry-focused` | Canonical topic and MCQ registry generation and verification | No |
 | `governance-checks` | Read-only task-graph, branch-lifecycle, rate-budget, coalescing, and ready-queue checks | No |
 
-The committed registry is `scripts/agent-workspace/tasks.json`. Manual workflow-dispatch choices and request schema task IDs must match its keys exactly. A profile present only in JSON but unavailable through a supported transport is not operationally exposed. Keep profiles aligned with this repository's npm scripts and BSME acceptance requirements; do not copy task profiles or output paths from unrelated projects. The task profile determines the fixed command list, timeouts, evidence paths, generated output paths, and allowed write paths. Requests cannot override these controls.
+The committed registry is `scripts/agent-workspace/tasks.json`. Manual workflow-dispatch choices and request schema task IDs must match its keys exactly. A profile present only in JSON but unavailable through a supported transport is not operationally exposed. Keep profiles aligned with this repository's npm scripts and BSME acceptance requirements; do not copy task profiles or output paths from unrelated projects. The task profile determines the fixed command list, timeouts, evidence paths, generated output paths, and allowed write paths. Requests cannot override these controls. Every new TypeScript module with a committed JavaScript runtime counterpart must also be added to the appropriate profile's exact `outputPaths` allowlist and covered by a registry test; otherwise a successful compiler run can omit its generated file from the returned patch. When a new module exists only on a feature branch, register its output in both focused and full profiles and add a temporary `futureOutputs` exemption to `test/typescript_output_allowlist_test.js`; remove that exemption once the source lands on `main`.
 
 ## Request and execution limits
 
@@ -185,7 +191,7 @@ The `repository-checks` and `full-verification` profiles use `npm run audit:rest
 
 ## Current dispatch caveat
 
-The default-branch `.github/workflows/agent-workspace.yml` accepts owner-authored issue-body edits and manual `workflow_dispatch`; its request validator compares payload identity and executes only a changed, validated request. The PR branch now adopts this issue-body transport and the progress/ETA protocol. The generated-output sync workflow remains comment-dispatched and requires the canonical-status marker plus `generated-output-sync:v1`; its activation is separately blocked by the unconfigured `BSME_AUTOMATION_TOKEN` and the malformed #875 status-comment marker.
+The default-branch `.github/workflows/agent-workspace.yml` uses owner-authored issue-body edits and manual `workflow_dispatch`; the issue-body request parser and payload-change guard are covered by `test/agent_workspace_test.js`. The issue-body transport is not considered adopted until its verification-only and write-bearing round trips are independently demonstrated. The generated-output sync workflow remains separately comment-dispatched and requires the canonical-status marker plus `generated-output-sync:v1`; its activation is separately blocked by the unconfigured `BSME_AUTOMATION_TOKEN` and the malformed #875 status-comment marker.
 
 
 ## 2026-12-27 CI and task-profile correction
