@@ -1,0 +1,2042 @@
+{
+  "schemaVersion": 1,
+  "title": "First-party unpaired JavaScript path inventory",
+  "audit": {
+    "repository": "Afthen/bsme-reviewer",
+    "mainSha": "8f41449d176bed73e645508bb43955ada5a07655",
+    "baselineCommit": "8016942e644946b0511a5a6ade3bf4040b8fd7ec",
+    "baselineLabel": "PR #931 exact-head inventory after the reusable Vector3 TypeScript module",
+    "generatedAt": "2026-12-28"
+  },
+  "methodology": {
+    "source": "scripts/typescript-migration-baseline.json legacyUnpairedSources",
+    "currentTreeCheck": "Every listed path is checked against the recursive Git tree at audit.mainSha.",
+    "roleClassification": "Path/basename classification only; no source-body, call-graph, numerical-oracle, or runtime behavior claim.",
+    "registryClassification": "Direct topic loader entrypoints are extracted from src/topics/index.js; bundle association is inferred from same-directory index.js presence.",
+    "limitations": [
+      "Import edges and transitive consumers are not traced.",
+      "Dynamic reachability beyond the generated topic loader is not proven.",
+      "A topic system.js file is not presumed to be an independent oracle.",
+      "No source is classified as dead, safe to delete, or safe to convert."
+    ]
+  },
+  "counts": {
+    "total": 157,
+    "missingAtAuditSha": 0,
+    "byDomain": {
+      "machine_design": 92,
+      "powerplant_design": 64,
+      "ui": 1
+    },
+    "byRole": {
+      "shared-domain-support": 1,
+      "topic-entrypoint": 37,
+      "topic-relations": 36,
+      "topic-system-implementation": 38,
+      "topic-schema": 34,
+      "spatial-composition": 8,
+      "other": 2,
+      "spatial-verification-ui": 1
+    },
+    "topicEntryPoints": 66,
+    "unpairedTopicEntryPoints": 37,
+    "registeredBundlesWithUnpairedFiles": 37,
+    "unpairedFilesInRegisteredBundles": 154,
+    "unclassifiedRoles": 2
+  },
+  "registeredTopicLoaders": [
+    {
+      "id": "bevel_gears",
+      "path": "src/topics/machine_design/bevel_gears/index.js"
+    },
+    {
+      "id": "couplings_flexible_bushed_pin",
+      "path": "src/topics/machine_design/couplings/flexible/bushed_pin_coupling/index.js"
+    },
+    {
+      "id": "couplings_flexible_torsional_behavior",
+      "path": "src/topics/machine_design/couplings/flexible/torsional_behavior/index.js"
+    },
+    {
+      "id": "couplings_flexible_universal_joint",
+      "path": "src/topics/machine_design/couplings/flexible/kinematic_joints/single_cardan_joint/index.js"
+    },
+    {
+      "id": "couplings_rigid_flange",
+      "path": "src/topics/machine_design/couplings/rigid/flange_coupling/index.js"
+    },
+    {
+      "id": "couplings_rigid_sleeve",
+      "path": "src/topics/machine_design/couplings/rigid/sleeve_coupling/index.js"
+    },
+    {
+      "id": "engineering_economics_cash_flow_equivalence",
+      "path": "src/topics/engineering_economics/project_analysis/cash_flow_equivalence/index.js"
+    },
+    {
+      "id": "helical_gears",
+      "path": "src/topics/machine_design/helical_gears/index.js"
+    },
+    {
+      "id": "hvac_air_properties",
+      "path": "src/topics/hvac/air_properties/index.js"
+    },
+    {
+      "id": "hvac_bypass_air",
+      "path": "src/topics/hvac/air_handling/outside_air_with_return_and_bypass/index.js"
+    },
+    {
+      "id": "hvac_cooling_tower",
+      "path": "src/topics/hvac/cooling_tower/index.js"
+    },
+    {
+      "id": "hvac_dryers",
+      "path": "src/topics/hvac/dryers/index.js"
+    },
+    {
+      "id": "hvac_mixed_air",
+      "path": "src/topics/hvac/air_handling/outside_air_with_return/index.js"
+    },
+    {
+      "id": "hvac_pure_outside_air",
+      "path": "src/topics/hvac/air_handling/pure_outside_air/index.js"
+    },
+    {
+      "id": "keys_shaft_keys",
+      "path": "src/topics/machine_design/keys/shaft_keys/index.js"
+    },
+    {
+      "id": "manufacturing_machining_parameters",
+      "path": "src/topics/manufacturing/machining/machining_parameters/index.js"
+    },
+    {
+      "id": "mathematics_measurement_uncertainty",
+      "path": "src/topics/mathematics/engineering_data_analysis/measurement_uncertainty/index.js"
+    },
+    {
+      "id": "powerplant_design_actual_brayton",
+      "path": "src/topics/powerplant_design/gas_turbine_power_plants/actual_brayton/index.js"
+    },
+    {
+      "id": "powerplant_design_boiler",
+      "path": "src/topics/powerplant_design/steam_power_plants/boiler/index.js"
+    },
+    {
+      "id": "powerplant_design_brayton_ideal",
+      "path": "src/topics/powerplant_design/gas_turbine_power_plants/brayton_ideal/index.js"
+    },
+    {
+      "id": "powerplant_design_chimney",
+      "path": "src/topics/powerplant_design/steam_power_plants/chimney/index.js"
+    },
+    {
+      "id": "powerplant_design_closed_feedwater_heater",
+      "path": "src/topics/powerplant_design/steam_power_plants/feedwater_heaters/closed_feedwater_heater/index.js"
+    },
+    {
+      "id": "powerplant_design_combustion",
+      "path": "src/topics/powerplant_design/fuel_and_combustion/combustion/index.js"
+    },
+    {
+      "id": "powerplant_design_diesel_cycle",
+      "path": "src/topics/powerplant_design/internal_combustion_engines/diesel_cycle/index.js"
+    },
+    {
+      "id": "powerplant_design_diesel_engine",
+      "path": "src/topics/powerplant_design/internal_combustion_engines/diesel_engine/index.js"
+    },
+    {
+      "id": "powerplant_design_diesel_heat_balance",
+      "path": "src/topics/powerplant_design/internal_combustion_engines/diesel_heat_balance/index.js"
+    },
+    {
+      "id": "powerplant_design_energy_balance",
+      "path": "src/topics/powerplant_design/plant_operation/energy_balance/index.js"
+    },
+    {
+      "id": "powerplant_design_flat_plate_solar_collector",
+      "path": "src/topics/powerplant_design/solar_energy_applications/flat_plate_solar_collector/index.js"
+    },
+    {
+      "id": "powerplant_design_open_feedwater_heater",
+      "path": "src/topics/powerplant_design/steam_power_plants/feedwater_heaters/open_feedwater_heater/index.js"
+    },
+    {
+      "id": "powerplant_design_piping_hydraulics",
+      "path": "src/topics/powerplant_design/piping/piping_hydraulics/index.js"
+    },
+    {
+      "id": "powerplant_design_rankine_cycle",
+      "path": "src/topics/powerplant_design/steam_power_plants/rankine_cycle/index.js"
+    },
+    {
+      "id": "powerplant_design_solar_photovoltaic",
+      "path": "src/topics/powerplant_design/renewable_power_plants/solar_photovoltaic/index.js"
+    },
+    {
+      "id": "powerplant_design_variable_loads",
+      "path": "src/topics/powerplant_design/plant_operation/variable_loads/index.js"
+    },
+    {
+      "id": "powerplant_design_wind_powerplant",
+      "path": "src/topics/powerplant_design/renewable_power_plants/wind_powerplant/index.js"
+    },
+    {
+      "id": "pv_asme_shells_and_heads",
+      "path": "src/topics/machine_design/pressure_vessels/asme_shells_and_heads/index.js"
+    },
+    {
+      "id": "pv_thick_walled_cylinders",
+      "path": "src/topics/machine_design/pressure_vessels/thick_walled_cylinders/index.js"
+    },
+    {
+      "id": "pv_thin_walled_cylinders",
+      "path": "src/topics/machine_design/pressure_vessels/thin_walled_cylinders/index.js"
+    },
+    {
+      "id": "pv_thin_walled_spheres",
+      "path": "src/topics/machine_design/pressure_vessels/thin_walled_spheres/index.js"
+    },
+    {
+      "id": "shafting_asme_design",
+      "path": "src/topics/machine_design/shafting/asme_design/index.js"
+    },
+    {
+      "id": "shafting_critical_speed",
+      "path": "src/topics/machine_design/shafting/critical_speed/index.js"
+    },
+    {
+      "id": "shafting_fatigue_design",
+      "path": "src/topics/machine_design/shafting/fatigue_design/index.js"
+    },
+    {
+      "id": "shafting_overhung_design",
+      "path": "src/topics/machine_design/shafting/overhung_design/index.js"
+    },
+    {
+      "id": "shafting_power_and_loads",
+      "path": "src/topics/machine_design/shafting/power_and_loads/index.js"
+    },
+    {
+      "id": "shafting_rigidity_deflection",
+      "path": "src/topics/machine_design/shafting/rigidity_deflection/index.js"
+    },
+    {
+      "id": "shafting_rigidity_torsion",
+      "path": "src/topics/machine_design/shafting/rigidity_torsion/index.js"
+    },
+    {
+      "id": "shafting_static_combined_strength",
+      "path": "src/topics/machine_design/shafting/static_combined_strength/index.js"
+    },
+    {
+      "id": "shafting_torsional_vibration",
+      "path": "src/topics/machine_design/shafting/torsional_vibration/index.js"
+    },
+    {
+      "id": "springs_cantilever_leaf",
+      "path": "src/topics/machine_design/springs/cantilever_leaf/index.js"
+    },
+    {
+      "id": "springs_helical_coil",
+      "path": "src/topics/machine_design/springs/helical_coil/index.js"
+    },
+    {
+      "id": "springs_parallel",
+      "path": "src/topics/machine_design/springs/systems/parallel/index.js"
+    },
+    {
+      "id": "springs_period_frequency",
+      "path": "src/topics/machine_design/springs/period_frequency/index.js"
+    },
+    {
+      "id": "springs_series",
+      "path": "src/topics/machine_design/springs/systems/series/index.js"
+    },
+    {
+      "id": "spur_gears",
+      "path": "src/topics/machine_design/spur_gears/index.js"
+    },
+    {
+      "id": "stress_axial_members",
+      "path": "src/topics/machine_design/stress/axial_members/index.js"
+    },
+    {
+      "id": "stress_beam_bending_shear",
+      "path": "src/topics/machine_design/stress/beam_bending_shear/index.js"
+    },
+    {
+      "id": "stress_combined_loading",
+      "path": "src/topics/machine_design/stress/combined_loading/index.js"
+    },
+    {
+      "id": "stress_concentration",
+      "path": "src/topics/machine_design/stress/stress_concentration/index.js"
+    },
+    {
+      "id": "stress_fatigue",
+      "path": "src/topics/machine_design/stress/fatigue/index.js"
+    },
+    {
+      "id": "stress_material_properties",
+      "path": "src/topics/machine_design/stress/material_properties/index.js"
+    },
+    {
+      "id": "stress_shear_and_bearing",
+      "path": "src/topics/machine_design/stress/shear_and_bearing/index.js"
+    },
+    {
+      "id": "stress_static_failure",
+      "path": "src/topics/machine_design/stress/static_failure/index.js"
+    },
+    {
+      "id": "stress_thermal_stress",
+      "path": "src/topics/machine_design/stress/thermal_stress/index.js"
+    },
+    {
+      "id": "stress_torsion",
+      "path": "src/topics/machine_design/stress/torsion/index.js"
+    },
+    {
+      "id": "stress_transformation_mohr",
+      "path": "src/topics/machine_design/stress/transformation_mohr/index.js"
+    },
+    {
+      "id": "threaded_bolted_joints_preload",
+      "path": "src/topics/machine_design/threaded_members/bolted_joints/preloaded_joint/index.js"
+    },
+    {
+      "id": "threaded_power_screws_square",
+      "path": "src/topics/machine_design/threaded_members/power_screws/square_thread_design/index.js"
+    }
+  ],
+  "files": [
+    {
+      "path": "src/topics/machine_design/couplings/common/system_base.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "machine_design",
+      "role": "shared-domain-support",
+      "bundle": null,
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": false,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/machine_design/couplings/flexible/bushed_pin_coupling/index.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "machine_design",
+      "role": "topic-entrypoint",
+      "bundle": "src/topics/machine_design/couplings/flexible/bushed_pin_coupling",
+      "registryEntryPoint": "couplings_flexible_bushed_pin",
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/machine_design/couplings/flexible/bushed_pin_coupling/relations.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "machine_design",
+      "role": "topic-relations",
+      "bundle": "src/topics/machine_design/couplings/flexible/bushed_pin_coupling",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/machine_design/couplings/flexible/bushed_pin_coupling/system.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "machine_design",
+      "role": "topic-system-implementation",
+      "bundle": "src/topics/machine_design/couplings/flexible/bushed_pin_coupling",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/machine_design/couplings/flexible/kinematic_joints/single_cardan_joint/index.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "machine_design",
+      "role": "topic-entrypoint",
+      "bundle": "src/topics/machine_design/couplings/flexible/kinematic_joints/single_cardan_joint",
+      "registryEntryPoint": "couplings_flexible_universal_joint",
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/machine_design/couplings/flexible/kinematic_joints/single_cardan_joint/relations.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "machine_design",
+      "role": "topic-relations",
+      "bundle": "src/topics/machine_design/couplings/flexible/kinematic_joints/single_cardan_joint",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/machine_design/couplings/flexible/kinematic_joints/single_cardan_joint/schema.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "machine_design",
+      "role": "topic-schema",
+      "bundle": "src/topics/machine_design/couplings/flexible/kinematic_joints/single_cardan_joint",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/machine_design/couplings/flexible/kinematic_joints/single_cardan_joint/system.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "machine_design",
+      "role": "topic-system-implementation",
+      "bundle": "src/topics/machine_design/couplings/flexible/kinematic_joints/single_cardan_joint",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/machine_design/couplings/flexible/torsional_behavior/index.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "machine_design",
+      "role": "topic-entrypoint",
+      "bundle": "src/topics/machine_design/couplings/flexible/torsional_behavior",
+      "registryEntryPoint": "couplings_flexible_torsional_behavior",
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/machine_design/couplings/flexible/torsional_behavior/system.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "machine_design",
+      "role": "topic-system-implementation",
+      "bundle": "src/topics/machine_design/couplings/flexible/torsional_behavior",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/machine_design/couplings/rigid/flange_coupling/index.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "machine_design",
+      "role": "topic-entrypoint",
+      "bundle": "src/topics/machine_design/couplings/rigid/flange_coupling",
+      "registryEntryPoint": "couplings_rigid_flange",
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/machine_design/couplings/rigid/flange_coupling/relations.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "machine_design",
+      "role": "topic-relations",
+      "bundle": "src/topics/machine_design/couplings/rigid/flange_coupling",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/machine_design/couplings/rigid/flange_coupling/system.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "machine_design",
+      "role": "topic-system-implementation",
+      "bundle": "src/topics/machine_design/couplings/rigid/flange_coupling",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/machine_design/couplings/rigid/sleeve_coupling/index.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "machine_design",
+      "role": "topic-entrypoint",
+      "bundle": "src/topics/machine_design/couplings/rigid/sleeve_coupling",
+      "registryEntryPoint": "couplings_rigid_sleeve",
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/machine_design/couplings/rigid/sleeve_coupling/system.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "machine_design",
+      "role": "topic-system-implementation",
+      "bundle": "src/topics/machine_design/couplings/rigid/sleeve_coupling",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/machine_design/pressure_vessels/thick_walled_cylinders/spatial_composition.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "machine_design",
+      "role": "spatial-composition",
+      "bundle": null,
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": false,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/machine_design/shafting/asme_design/index.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "machine_design",
+      "role": "topic-entrypoint",
+      "bundle": "src/topics/machine_design/shafting/asme_design",
+      "registryEntryPoint": "shafting_asme_design",
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/machine_design/shafting/asme_design/relations.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "machine_design",
+      "role": "topic-relations",
+      "bundle": "src/topics/machine_design/shafting/asme_design",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/machine_design/shafting/asme_design/schema.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "machine_design",
+      "role": "topic-schema",
+      "bundle": "src/topics/machine_design/shafting/asme_design",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/machine_design/shafting/asme_design/system.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "machine_design",
+      "role": "topic-system-implementation",
+      "bundle": "src/topics/machine_design/shafting/asme_design",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/machine_design/shafting/critical_speed/index.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "machine_design",
+      "role": "topic-entrypoint",
+      "bundle": "src/topics/machine_design/shafting/critical_speed",
+      "registryEntryPoint": "shafting_critical_speed",
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/machine_design/shafting/critical_speed/relations.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "machine_design",
+      "role": "topic-relations",
+      "bundle": "src/topics/machine_design/shafting/critical_speed",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/machine_design/shafting/critical_speed/schema.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "machine_design",
+      "role": "topic-schema",
+      "bundle": "src/topics/machine_design/shafting/critical_speed",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/machine_design/shafting/critical_speed/system.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "machine_design",
+      "role": "topic-system-implementation",
+      "bundle": "src/topics/machine_design/shafting/critical_speed",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/machine_design/shafting/fatigue_design/index.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "machine_design",
+      "role": "topic-entrypoint",
+      "bundle": "src/topics/machine_design/shafting/fatigue_design",
+      "registryEntryPoint": "shafting_fatigue_design",
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/machine_design/shafting/fatigue_design/relations.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "machine_design",
+      "role": "topic-relations",
+      "bundle": "src/topics/machine_design/shafting/fatigue_design",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/machine_design/shafting/fatigue_design/schema.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "machine_design",
+      "role": "topic-schema",
+      "bundle": "src/topics/machine_design/shafting/fatigue_design",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/machine_design/shafting/fatigue_design/system.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "machine_design",
+      "role": "topic-system-implementation",
+      "bundle": "src/topics/machine_design/shafting/fatigue_design",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/machine_design/shafting/overhung_design/index.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "machine_design",
+      "role": "topic-entrypoint",
+      "bundle": "src/topics/machine_design/shafting/overhung_design",
+      "registryEntryPoint": "shafting_overhung_design",
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/machine_design/shafting/overhung_design/relations.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "machine_design",
+      "role": "topic-relations",
+      "bundle": "src/topics/machine_design/shafting/overhung_design",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/machine_design/shafting/overhung_design/schema.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "machine_design",
+      "role": "topic-schema",
+      "bundle": "src/topics/machine_design/shafting/overhung_design",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/machine_design/shafting/overhung_design/system.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "machine_design",
+      "role": "topic-system-implementation",
+      "bundle": "src/topics/machine_design/shafting/overhung_design",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/machine_design/shafting/rigidity_deflection/index.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "machine_design",
+      "role": "topic-entrypoint",
+      "bundle": "src/topics/machine_design/shafting/rigidity_deflection",
+      "registryEntryPoint": "shafting_rigidity_deflection",
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/machine_design/shafting/rigidity_deflection/relations.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "machine_design",
+      "role": "topic-relations",
+      "bundle": "src/topics/machine_design/shafting/rigidity_deflection",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/machine_design/shafting/rigidity_deflection/schema.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "machine_design",
+      "role": "topic-schema",
+      "bundle": "src/topics/machine_design/shafting/rigidity_deflection",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/machine_design/shafting/rigidity_deflection/system.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "machine_design",
+      "role": "topic-system-implementation",
+      "bundle": "src/topics/machine_design/shafting/rigidity_deflection",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/machine_design/shafting/static_combined_strength/index.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "machine_design",
+      "role": "topic-entrypoint",
+      "bundle": "src/topics/machine_design/shafting/static_combined_strength",
+      "registryEntryPoint": "shafting_static_combined_strength",
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/machine_design/shafting/static_combined_strength/relations.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "machine_design",
+      "role": "topic-relations",
+      "bundle": "src/topics/machine_design/shafting/static_combined_strength",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/machine_design/shafting/static_combined_strength/schema.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "machine_design",
+      "role": "topic-schema",
+      "bundle": "src/topics/machine_design/shafting/static_combined_strength",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/machine_design/shafting/static_combined_strength/system.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "machine_design",
+      "role": "topic-system-implementation",
+      "bundle": "src/topics/machine_design/shafting/static_combined_strength",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/machine_design/shafting/torsional_vibration/index.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "machine_design",
+      "role": "topic-entrypoint",
+      "bundle": "src/topics/machine_design/shafting/torsional_vibration",
+      "registryEntryPoint": "shafting_torsional_vibration",
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/machine_design/shafting/torsional_vibration/relations.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "machine_design",
+      "role": "topic-relations",
+      "bundle": "src/topics/machine_design/shafting/torsional_vibration",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/machine_design/shafting/torsional_vibration/schema.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "machine_design",
+      "role": "topic-schema",
+      "bundle": "src/topics/machine_design/shafting/torsional_vibration",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/machine_design/shafting/torsional_vibration/system.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "machine_design",
+      "role": "topic-system-implementation",
+      "bundle": "src/topics/machine_design/shafting/torsional_vibration",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/machine_design/stress/axial_members/index.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "machine_design",
+      "role": "topic-entrypoint",
+      "bundle": "src/topics/machine_design/stress/axial_members",
+      "registryEntryPoint": "stress_axial_members",
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/machine_design/stress/axial_members/relations.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "machine_design",
+      "role": "topic-relations",
+      "bundle": "src/topics/machine_design/stress/axial_members",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/machine_design/stress/axial_members/schema.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "machine_design",
+      "role": "topic-schema",
+      "bundle": "src/topics/machine_design/stress/axial_members",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/machine_design/stress/axial_members/system.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "machine_design",
+      "role": "topic-system-implementation",
+      "bundle": "src/topics/machine_design/stress/axial_members",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/machine_design/stress/beam_bending_shear/index.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "machine_design",
+      "role": "topic-entrypoint",
+      "bundle": "src/topics/machine_design/stress/beam_bending_shear",
+      "registryEntryPoint": "stress_beam_bending_shear",
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/machine_design/stress/beam_bending_shear/relations.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "machine_design",
+      "role": "topic-relations",
+      "bundle": "src/topics/machine_design/stress/beam_bending_shear",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/machine_design/stress/beam_bending_shear/schema.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "machine_design",
+      "role": "topic-schema",
+      "bundle": "src/topics/machine_design/stress/beam_bending_shear",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/machine_design/stress/beam_bending_shear/system.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "machine_design",
+      "role": "topic-system-implementation",
+      "bundle": "src/topics/machine_design/stress/beam_bending_shear",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/machine_design/stress/combined_loading/index.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "machine_design",
+      "role": "topic-entrypoint",
+      "bundle": "src/topics/machine_design/stress/combined_loading",
+      "registryEntryPoint": "stress_combined_loading",
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/machine_design/stress/combined_loading/relations.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "machine_design",
+      "role": "topic-relations",
+      "bundle": "src/topics/machine_design/stress/combined_loading",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/machine_design/stress/combined_loading/schema.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "machine_design",
+      "role": "topic-schema",
+      "bundle": "src/topics/machine_design/stress/combined_loading",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/machine_design/stress/combined_loading/system.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "machine_design",
+      "role": "topic-system-implementation",
+      "bundle": "src/topics/machine_design/stress/combined_loading",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/machine_design/stress/fatigue/index.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "machine_design",
+      "role": "topic-entrypoint",
+      "bundle": "src/topics/machine_design/stress/fatigue",
+      "registryEntryPoint": "stress_fatigue",
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/machine_design/stress/fatigue/relations.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "machine_design",
+      "role": "topic-relations",
+      "bundle": "src/topics/machine_design/stress/fatigue",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/machine_design/stress/fatigue/schema.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "machine_design",
+      "role": "topic-schema",
+      "bundle": "src/topics/machine_design/stress/fatigue",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/machine_design/stress/fatigue/system.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "machine_design",
+      "role": "topic-system-implementation",
+      "bundle": "src/topics/machine_design/stress/fatigue",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/machine_design/stress/material_properties/index.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "machine_design",
+      "role": "topic-entrypoint",
+      "bundle": "src/topics/machine_design/stress/material_properties",
+      "registryEntryPoint": "stress_material_properties",
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/machine_design/stress/material_properties/relations.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "machine_design",
+      "role": "topic-relations",
+      "bundle": "src/topics/machine_design/stress/material_properties",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/machine_design/stress/material_properties/schema.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "machine_design",
+      "role": "topic-schema",
+      "bundle": "src/topics/machine_design/stress/material_properties",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/machine_design/stress/material_properties/system.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "machine_design",
+      "role": "topic-system-implementation",
+      "bundle": "src/topics/machine_design/stress/material_properties",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/machine_design/stress/shear_and_bearing/index.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "machine_design",
+      "role": "topic-entrypoint",
+      "bundle": "src/topics/machine_design/stress/shear_and_bearing",
+      "registryEntryPoint": "stress_shear_and_bearing",
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/machine_design/stress/shear_and_bearing/relations.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "machine_design",
+      "role": "topic-relations",
+      "bundle": "src/topics/machine_design/stress/shear_and_bearing",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/machine_design/stress/shear_and_bearing/schema.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "machine_design",
+      "role": "topic-schema",
+      "bundle": "src/topics/machine_design/stress/shear_and_bearing",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/machine_design/stress/shear_and_bearing/system.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "machine_design",
+      "role": "topic-system-implementation",
+      "bundle": "src/topics/machine_design/stress/shear_and_bearing",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/machine_design/stress/static_failure/index.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "machine_design",
+      "role": "topic-entrypoint",
+      "bundle": "src/topics/machine_design/stress/static_failure",
+      "registryEntryPoint": "stress_static_failure",
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/machine_design/stress/static_failure/relations.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "machine_design",
+      "role": "topic-relations",
+      "bundle": "src/topics/machine_design/stress/static_failure",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/machine_design/stress/static_failure/schema.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "machine_design",
+      "role": "topic-schema",
+      "bundle": "src/topics/machine_design/stress/static_failure",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/machine_design/stress/static_failure/system.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "machine_design",
+      "role": "topic-system-implementation",
+      "bundle": "src/topics/machine_design/stress/static_failure",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/machine_design/stress/stress_concentration/index.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "machine_design",
+      "role": "topic-entrypoint",
+      "bundle": "src/topics/machine_design/stress/stress_concentration",
+      "registryEntryPoint": "stress_concentration",
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/machine_design/stress/stress_concentration/relations.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "machine_design",
+      "role": "topic-relations",
+      "bundle": "src/topics/machine_design/stress/stress_concentration",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/machine_design/stress/stress_concentration/schema.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "machine_design",
+      "role": "topic-schema",
+      "bundle": "src/topics/machine_design/stress/stress_concentration",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/machine_design/stress/stress_concentration/system.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "machine_design",
+      "role": "topic-system-implementation",
+      "bundle": "src/topics/machine_design/stress/stress_concentration",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/machine_design/stress/thermal_stress/index.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "machine_design",
+      "role": "topic-entrypoint",
+      "bundle": "src/topics/machine_design/stress/thermal_stress",
+      "registryEntryPoint": "stress_thermal_stress",
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/machine_design/stress/thermal_stress/relations.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "machine_design",
+      "role": "topic-relations",
+      "bundle": "src/topics/machine_design/stress/thermal_stress",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/machine_design/stress/thermal_stress/schema.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "machine_design",
+      "role": "topic-schema",
+      "bundle": "src/topics/machine_design/stress/thermal_stress",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/machine_design/stress/thermal_stress/system.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "machine_design",
+      "role": "topic-system-implementation",
+      "bundle": "src/topics/machine_design/stress/thermal_stress",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/machine_design/stress/transformation_mohr/index.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "machine_design",
+      "role": "topic-entrypoint",
+      "bundle": "src/topics/machine_design/stress/transformation_mohr",
+      "registryEntryPoint": "stress_transformation_mohr",
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/machine_design/stress/transformation_mohr/relations.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "machine_design",
+      "role": "topic-relations",
+      "bundle": "src/topics/machine_design/stress/transformation_mohr",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/machine_design/stress/transformation_mohr/schema.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "machine_design",
+      "role": "topic-schema",
+      "bundle": "src/topics/machine_design/stress/transformation_mohr",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/machine_design/stress/transformation_mohr/system.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "machine_design",
+      "role": "topic-system-implementation",
+      "bundle": "src/topics/machine_design/stress/transformation_mohr",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/machine_design/threaded_members/bolted_joints/preloaded_joint/index.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "machine_design",
+      "role": "topic-entrypoint",
+      "bundle": "src/topics/machine_design/threaded_members/bolted_joints/preloaded_joint",
+      "registryEntryPoint": "threaded_bolted_joints_preload",
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/machine_design/threaded_members/bolted_joints/preloaded_joint/relations.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "machine_design",
+      "role": "topic-relations",
+      "bundle": "src/topics/machine_design/threaded_members/bolted_joints/preloaded_joint",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/machine_design/threaded_members/bolted_joints/preloaded_joint/schema.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "machine_design",
+      "role": "topic-schema",
+      "bundle": "src/topics/machine_design/threaded_members/bolted_joints/preloaded_joint",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/machine_design/threaded_members/bolted_joints/preloaded_joint/system.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "machine_design",
+      "role": "topic-system-implementation",
+      "bundle": "src/topics/machine_design/threaded_members/bolted_joints/preloaded_joint",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/machine_design/threaded_members/power_screws/square_thread_design/index.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "machine_design",
+      "role": "topic-entrypoint",
+      "bundle": "src/topics/machine_design/threaded_members/power_screws/square_thread_design",
+      "registryEntryPoint": "threaded_power_screws_square",
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/machine_design/threaded_members/power_screws/square_thread_design/relations.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "machine_design",
+      "role": "topic-relations",
+      "bundle": "src/topics/machine_design/threaded_members/power_screws/square_thread_design",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/machine_design/threaded_members/power_screws/square_thread_design/schema.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "machine_design",
+      "role": "topic-schema",
+      "bundle": "src/topics/machine_design/threaded_members/power_screws/square_thread_design",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/machine_design/threaded_members/power_screws/square_thread_design/system.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "machine_design",
+      "role": "topic-system-implementation",
+      "bundle": "src/topics/machine_design/threaded_members/power_screws/square_thread_design",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/powerplant_design/fuel_and_combustion/combustion/index.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "powerplant_design",
+      "role": "topic-entrypoint",
+      "bundle": "src/topics/powerplant_design/fuel_and_combustion/combustion",
+      "registryEntryPoint": "powerplant_design_combustion",
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/powerplant_design/fuel_and_combustion/combustion/relations.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "powerplant_design",
+      "role": "topic-relations",
+      "bundle": "src/topics/powerplant_design/fuel_and_combustion/combustion",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/powerplant_design/fuel_and_combustion/combustion/schema.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "powerplant_design",
+      "role": "topic-schema",
+      "bundle": "src/topics/powerplant_design/fuel_and_combustion/combustion",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/powerplant_design/fuel_and_combustion/combustion/spatial_composition.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "powerplant_design",
+      "role": "spatial-composition",
+      "bundle": "src/topics/powerplant_design/fuel_and_combustion/combustion",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/powerplant_design/fuel_and_combustion/combustion/system.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "powerplant_design",
+      "role": "topic-system-implementation",
+      "bundle": "src/topics/powerplant_design/fuel_and_combustion/combustion",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/powerplant_design/gas_turbine_power_plants/actual_brayton/index.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "powerplant_design",
+      "role": "topic-entrypoint",
+      "bundle": "src/topics/powerplant_design/gas_turbine_power_plants/actual_brayton",
+      "registryEntryPoint": "powerplant_design_actual_brayton",
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/powerplant_design/gas_turbine_power_plants/actual_brayton/relations.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "powerplant_design",
+      "role": "topic-relations",
+      "bundle": "src/topics/powerplant_design/gas_turbine_power_plants/actual_brayton",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/powerplant_design/gas_turbine_power_plants/actual_brayton/schema.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "powerplant_design",
+      "role": "topic-schema",
+      "bundle": "src/topics/powerplant_design/gas_turbine_power_plants/actual_brayton",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/powerplant_design/gas_turbine_power_plants/actual_brayton/system.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "powerplant_design",
+      "role": "topic-system-implementation",
+      "bundle": "src/topics/powerplant_design/gas_turbine_power_plants/actual_brayton",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/powerplant_design/gas_turbine_power_plants/brayton_ideal/index.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "powerplant_design",
+      "role": "topic-entrypoint",
+      "bundle": "src/topics/powerplant_design/gas_turbine_power_plants/brayton_ideal",
+      "registryEntryPoint": "powerplant_design_brayton_ideal",
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/powerplant_design/gas_turbine_power_plants/brayton_ideal/relations.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "powerplant_design",
+      "role": "topic-relations",
+      "bundle": "src/topics/powerplant_design/gas_turbine_power_plants/brayton_ideal",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/powerplant_design/gas_turbine_power_plants/brayton_ideal/schema.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "powerplant_design",
+      "role": "topic-schema",
+      "bundle": "src/topics/powerplant_design/gas_turbine_power_plants/brayton_ideal",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/powerplant_design/gas_turbine_power_plants/brayton_ideal/spatial_composition.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "powerplant_design",
+      "role": "spatial-composition",
+      "bundle": "src/topics/powerplant_design/gas_turbine_power_plants/brayton_ideal",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/powerplant_design/gas_turbine_power_plants/brayton_ideal/system.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "powerplant_design",
+      "role": "topic-system-implementation",
+      "bundle": "src/topics/powerplant_design/gas_turbine_power_plants/brayton_ideal",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/powerplant_design/plant_operation/energy_balance/index.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "powerplant_design",
+      "role": "topic-entrypoint",
+      "bundle": "src/topics/powerplant_design/plant_operation/energy_balance",
+      "registryEntryPoint": "powerplant_design_energy_balance",
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/powerplant_design/plant_operation/energy_balance/relations.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "powerplant_design",
+      "role": "topic-relations",
+      "bundle": "src/topics/powerplant_design/plant_operation/energy_balance",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/powerplant_design/plant_operation/energy_balance/schema.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "powerplant_design",
+      "role": "topic-schema",
+      "bundle": "src/topics/powerplant_design/plant_operation/energy_balance",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/powerplant_design/plant_operation/energy_balance/spatial_composition.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "powerplant_design",
+      "role": "spatial-composition",
+      "bundle": "src/topics/powerplant_design/plant_operation/energy_balance",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/powerplant_design/plant_operation/energy_balance/system.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "powerplant_design",
+      "role": "topic-system-implementation",
+      "bundle": "src/topics/powerplant_design/plant_operation/energy_balance",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/powerplant_design/plant_operation/variable_loads/demand_hierarchy/model.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "powerplant_design",
+      "role": "other",
+      "bundle": "src/topics/powerplant_design/plant_operation/variable_loads",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/powerplant_design/plant_operation/variable_loads/demand_hierarchy/relations.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "powerplant_design",
+      "role": "topic-relations",
+      "bundle": "src/topics/powerplant_design/plant_operation/variable_loads",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/powerplant_design/plant_operation/variable_loads/demand_hierarchy/schema.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "powerplant_design",
+      "role": "topic-schema",
+      "bundle": "src/topics/powerplant_design/plant_operation/variable_loads",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/powerplant_design/plant_operation/variable_loads/demand_hierarchy/system.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "powerplant_design",
+      "role": "topic-system-implementation",
+      "bundle": "src/topics/powerplant_design/plant_operation/variable_loads",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/powerplant_design/plant_operation/variable_loads/index.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "powerplant_design",
+      "role": "topic-entrypoint",
+      "bundle": "src/topics/powerplant_design/plant_operation/variable_loads",
+      "registryEntryPoint": "powerplant_design_variable_loads",
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/powerplant_design/plant_operation/variable_loads/relations.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "powerplant_design",
+      "role": "topic-relations",
+      "bundle": "src/topics/powerplant_design/plant_operation/variable_loads",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/powerplant_design/plant_operation/variable_loads/schema.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "powerplant_design",
+      "role": "topic-schema",
+      "bundle": "src/topics/powerplant_design/plant_operation/variable_loads",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/powerplant_design/plant_operation/variable_loads/system.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "powerplant_design",
+      "role": "topic-system-implementation",
+      "bundle": "src/topics/powerplant_design/plant_operation/variable_loads",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/powerplant_design/renewable_power_plants/solar_photovoltaic/index.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "powerplant_design",
+      "role": "topic-entrypoint",
+      "bundle": "src/topics/powerplant_design/renewable_power_plants/solar_photovoltaic",
+      "registryEntryPoint": "powerplant_design_solar_photovoltaic",
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/powerplant_design/renewable_power_plants/solar_photovoltaic/relations.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "powerplant_design",
+      "role": "topic-relations",
+      "bundle": "src/topics/powerplant_design/renewable_power_plants/solar_photovoltaic",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/powerplant_design/renewable_power_plants/solar_photovoltaic/schema.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "powerplant_design",
+      "role": "topic-schema",
+      "bundle": "src/topics/powerplant_design/renewable_power_plants/solar_photovoltaic",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/powerplant_design/renewable_power_plants/solar_photovoltaic/system.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "powerplant_design",
+      "role": "topic-system-implementation",
+      "bundle": "src/topics/powerplant_design/renewable_power_plants/solar_photovoltaic",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/powerplant_design/renewable_power_plants/wind_powerplant/curriculum.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "powerplant_design",
+      "role": "other",
+      "bundle": "src/topics/powerplant_design/renewable_power_plants/wind_powerplant",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/powerplant_design/renewable_power_plants/wind_powerplant/index.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "powerplant_design",
+      "role": "topic-entrypoint",
+      "bundle": "src/topics/powerplant_design/renewable_power_plants/wind_powerplant",
+      "registryEntryPoint": "powerplant_design_wind_powerplant",
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/powerplant_design/renewable_power_plants/wind_powerplant/relations.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "powerplant_design",
+      "role": "topic-relations",
+      "bundle": "src/topics/powerplant_design/renewable_power_plants/wind_powerplant",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/powerplant_design/renewable_power_plants/wind_powerplant/schema.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "powerplant_design",
+      "role": "topic-schema",
+      "bundle": "src/topics/powerplant_design/renewable_power_plants/wind_powerplant",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/powerplant_design/renewable_power_plants/wind_powerplant/spatial_composition.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "powerplant_design",
+      "role": "spatial-composition",
+      "bundle": "src/topics/powerplant_design/renewable_power_plants/wind_powerplant",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/powerplant_design/renewable_power_plants/wind_powerplant/system.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "powerplant_design",
+      "role": "topic-system-implementation",
+      "bundle": "src/topics/powerplant_design/renewable_power_plants/wind_powerplant",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/powerplant_design/solar_energy_applications/flat_plate_solar_collector/index.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "powerplant_design",
+      "role": "topic-entrypoint",
+      "bundle": "src/topics/powerplant_design/solar_energy_applications/flat_plate_solar_collector",
+      "registryEntryPoint": "powerplant_design_flat_plate_solar_collector",
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/powerplant_design/solar_energy_applications/flat_plate_solar_collector/relations.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "powerplant_design",
+      "role": "topic-relations",
+      "bundle": "src/topics/powerplant_design/solar_energy_applications/flat_plate_solar_collector",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/powerplant_design/solar_energy_applications/flat_plate_solar_collector/schema.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "powerplant_design",
+      "role": "topic-schema",
+      "bundle": "src/topics/powerplant_design/solar_energy_applications/flat_plate_solar_collector",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/powerplant_design/solar_energy_applications/flat_plate_solar_collector/system.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "powerplant_design",
+      "role": "topic-system-implementation",
+      "bundle": "src/topics/powerplant_design/solar_energy_applications/flat_plate_solar_collector",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/powerplant_design/steam_power_plants/boiler/index.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "powerplant_design",
+      "role": "topic-entrypoint",
+      "bundle": "src/topics/powerplant_design/steam_power_plants/boiler",
+      "registryEntryPoint": "powerplant_design_boiler",
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/powerplant_design/steam_power_plants/boiler/relations.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "powerplant_design",
+      "role": "topic-relations",
+      "bundle": "src/topics/powerplant_design/steam_power_plants/boiler",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/powerplant_design/steam_power_plants/boiler/schema.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "powerplant_design",
+      "role": "topic-schema",
+      "bundle": "src/topics/powerplant_design/steam_power_plants/boiler",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/powerplant_design/steam_power_plants/boiler/system.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "powerplant_design",
+      "role": "topic-system-implementation",
+      "bundle": "src/topics/powerplant_design/steam_power_plants/boiler",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/powerplant_design/steam_power_plants/chimney/index.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "powerplant_design",
+      "role": "topic-entrypoint",
+      "bundle": "src/topics/powerplant_design/steam_power_plants/chimney",
+      "registryEntryPoint": "powerplant_design_chimney",
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/powerplant_design/steam_power_plants/chimney/relations.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "powerplant_design",
+      "role": "topic-relations",
+      "bundle": "src/topics/powerplant_design/steam_power_plants/chimney",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/powerplant_design/steam_power_plants/chimney/schema.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "powerplant_design",
+      "role": "topic-schema",
+      "bundle": "src/topics/powerplant_design/steam_power_plants/chimney",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/powerplant_design/steam_power_plants/chimney/spatial_composition.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "powerplant_design",
+      "role": "spatial-composition",
+      "bundle": "src/topics/powerplant_design/steam_power_plants/chimney",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/powerplant_design/steam_power_plants/chimney/system.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "powerplant_design",
+      "role": "topic-system-implementation",
+      "bundle": "src/topics/powerplant_design/steam_power_plants/chimney",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/powerplant_design/steam_power_plants/feedwater_heaters/closed_feedwater_heater/index.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "powerplant_design",
+      "role": "topic-entrypoint",
+      "bundle": "src/topics/powerplant_design/steam_power_plants/feedwater_heaters/closed_feedwater_heater",
+      "registryEntryPoint": "powerplant_design_closed_feedwater_heater",
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/powerplant_design/steam_power_plants/feedwater_heaters/closed_feedwater_heater/relations.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "powerplant_design",
+      "role": "topic-relations",
+      "bundle": "src/topics/powerplant_design/steam_power_plants/feedwater_heaters/closed_feedwater_heater",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/powerplant_design/steam_power_plants/feedwater_heaters/closed_feedwater_heater/schema.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "powerplant_design",
+      "role": "topic-schema",
+      "bundle": "src/topics/powerplant_design/steam_power_plants/feedwater_heaters/closed_feedwater_heater",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/powerplant_design/steam_power_plants/feedwater_heaters/closed_feedwater_heater/spatial_composition.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "powerplant_design",
+      "role": "spatial-composition",
+      "bundle": "src/topics/powerplant_design/steam_power_plants/feedwater_heaters/closed_feedwater_heater",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/powerplant_design/steam_power_plants/feedwater_heaters/closed_feedwater_heater/system.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "powerplant_design",
+      "role": "topic-system-implementation",
+      "bundle": "src/topics/powerplant_design/steam_power_plants/feedwater_heaters/closed_feedwater_heater",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/powerplant_design/steam_power_plants/feedwater_heaters/open_feedwater_heater/index.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "powerplant_design",
+      "role": "topic-entrypoint",
+      "bundle": "src/topics/powerplant_design/steam_power_plants/feedwater_heaters/open_feedwater_heater",
+      "registryEntryPoint": "powerplant_design_open_feedwater_heater",
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/powerplant_design/steam_power_plants/feedwater_heaters/open_feedwater_heater/relations.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "powerplant_design",
+      "role": "topic-relations",
+      "bundle": "src/topics/powerplant_design/steam_power_plants/feedwater_heaters/open_feedwater_heater",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/powerplant_design/steam_power_plants/feedwater_heaters/open_feedwater_heater/schema.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "powerplant_design",
+      "role": "topic-schema",
+      "bundle": "src/topics/powerplant_design/steam_power_plants/feedwater_heaters/open_feedwater_heater",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/powerplant_design/steam_power_plants/feedwater_heaters/open_feedwater_heater/spatial_composition.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "powerplant_design",
+      "role": "spatial-composition",
+      "bundle": "src/topics/powerplant_design/steam_power_plants/feedwater_heaters/open_feedwater_heater",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/powerplant_design/steam_power_plants/feedwater_heaters/open_feedwater_heater/system.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "powerplant_design",
+      "role": "topic-system-implementation",
+      "bundle": "src/topics/powerplant_design/steam_power_plants/feedwater_heaters/open_feedwater_heater",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/powerplant_design/steam_power_plants/rankine_cycle/index.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "powerplant_design",
+      "role": "topic-entrypoint",
+      "bundle": "src/topics/powerplant_design/steam_power_plants/rankine_cycle",
+      "registryEntryPoint": "powerplant_design_rankine_cycle",
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/powerplant_design/steam_power_plants/rankine_cycle/relations.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "powerplant_design",
+      "role": "topic-relations",
+      "bundle": "src/topics/powerplant_design/steam_power_plants/rankine_cycle",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/powerplant_design/steam_power_plants/rankine_cycle/schema.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "powerplant_design",
+      "role": "topic-schema",
+      "bundle": "src/topics/powerplant_design/steam_power_plants/rankine_cycle",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/topics/powerplant_design/steam_power_plants/rankine_cycle/system.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "powerplant_design",
+      "role": "topic-system-implementation",
+      "bundle": "src/topics/powerplant_design/steam_power_plants/rankine_cycle",
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": true,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    },
+    {
+      "path": "src/ui/spatial_svg_atlas.js",
+      "existsAtAuditSha": true,
+      "sourceClass": "first-party-unpaired-javascript",
+      "domain": "ui",
+      "role": "spatial-verification-ui",
+      "bundle": null,
+      "registryEntryPoint": null,
+      "bundleHasRegistryEntryPoint": false,
+      "importGraphStatus": "not-traced-in-this-inventory"
+    }
+  ]
+}
