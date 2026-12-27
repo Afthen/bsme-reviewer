@@ -697,7 +697,7 @@ test("shared assessment engine generates conceptual, scenario, numerical MCQ, an
     kinds: ["conceptual-mcq", "scenario-mcq", "numerical-mcq", "proportionality"]
   }));
   assert.equal(result.status, "complete");
-  assert.equal(result.questions.length, 4);
+  assert.equal(result.questions.length, 6);
   assert.deepEqual(new Set(result.questions.map(question => question.kind)), new Set([
     "conceptual-mcq", "scenario-mcq", "numerical-mcq", "proportionality"
   ]));
@@ -1785,8 +1785,8 @@ test("3D vector dot and cross relations generate deterministic, oracle-checked s
   const knowledge = createEngineeringKnowledgeTheory(topics);
   const modelIds = knowledge.models.map(model => model.id);
   const request = {
-    count: 4,
-    kinds: ["numerical-mcq"],
+    count: 6,
+    kinds: ["conceptual-mcq", "numerical-mcq"],
     modelIds,
     seed: "statics-vector-products-regression",
     maxCompositionDepth: 0,
@@ -1803,16 +1803,19 @@ test("3D vector dot and cross relations generate deterministic, oracle-checked s
     new Set(result.questions.map(question => question.knowledge.modelId)).size,
     2
   );
-  assert.ok(result.questions.some(question =>
-    question.solution.oracleId === "vector3-dot-product-oracle-v1"
-  ));
+  const methodQuestions = result.questions.filter(question => question.solution.oracleId === "vector3-operation-selection-oracle-v1");
+  const numericalQuestions = result.questions.filter(question => question.kind === "numerical-mcq");
+  assert.equal(methodQuestions.length, 2);
+  assert.equal(numericalQuestions.length, 4);
+  assert.ok(methodQuestions.every(question => question.kind === "conceptual-mcq"));
+  assert.deepEqual(new Set(methodQuestions.map(question => question.response.correctChoiceId), new Set(["dot-product", "cross-product"]));
+  assert.ok(result.questions.some(question => question.solution.oracleId === "vector3-dot-product-oracle-v1"));
   assert.equal(result.questions.filter(question =>
     question.solution.oracleId === "vector3-cross-product-oracle-v1"
   ).length, 3);
 
   for (const question of result.questions) {
     assertAssessmentInvariants(question);
-    assert.equal(question.kind, "numerical-mcq");
     assert.equal(question.response.kind, "single-choice");
     assert.ok(question.premise.facts.every(fact => fact.provenance.length >= 2));
     const correct = question.response.choices.find(choice => choice.id === question.response.correctChoiceId);
@@ -1830,7 +1833,7 @@ test("3D vector dot and cross relations generate deterministic, oracle-checked s
 
   const sets = toGeneratedMcqSets(result, knowledge);
   assert.equal(sets.length, 2);
-  assert.equal(sets.reduce((total, set) => total + set.questions.length, 0), 4);
+  assert.equal(sets.reduce((total, set) => total + set.questions.length, 0), 6);
 });
 
 test("3D vector assessment fails closed when a required component unit is invalid", () => {

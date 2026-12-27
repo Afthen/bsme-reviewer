@@ -42,7 +42,7 @@ async function runMeslVectorAssessmentJourney() {
     storageSeed: {
       "bsme.selectedTopicIds": "[]",
       "bsme.selectedMcqIds": "[]",
-      "bsme.studySessionSettings.v1": JSON.stringify({ questionCount: 4, testTimerSeconds: 0 })
+      "bsme.studySessionSettings.v1": JSON.stringify({ questionCount: 6, testTimerSeconds: 0 })
     },
     seed: 32031
   }, async ({ page }) => {
@@ -57,18 +57,23 @@ async function runMeslVectorAssessmentJourney() {
     await page.locator("#view-mcq").waitFor({ state: "visible", timeout: 30000 });
     await page.waitForFunction(() => {
       const sets = JSON.parse(localStorage.getItem("bsme.generatedMcqSets.v1") || "null");
-      return Array.isArray(sets) && sets.some(set => Array.isArray(set.questions) && set.questions.length === 4);
+      return Array.isArray(sets) && sets.some(set => Array.isArray(set.questions) && set.questions.length === 6);
     }, null, { timeout: 60000 });
     const generated = await page.evaluate(() => {
       const sets = JSON.parse(localStorage.getItem("bsme.generatedMcqSets.v1") || "[]");
       const questions = sets.flatMap(set => set.questions || []);
       return {
         count: questions.length,
+        methodSelectionCount: questions.filter(question => question.assessment?.kind === "conceptual-mcq").length,
+        numericalCount: questions.filter(question => question.assessment?.kind === "numerical-mcq").length,
         oracleIds: questions.map(question => question.assessment?.solution?.oracleId),
         modelIds: [...new Set(questions.map(question => question.assessment?.knowledge?.modelId))]
       };
     });
-    assert.equal(generated.count, 4);
+    assert.equal(generated.count, 6);
+    assert.equal(generated.methodSelectionCount, 2);
+    assert.equal(generated.numericalCount, 4);
+    assert.ok(generated.oracleIds.includes("vector3-operation-selection-oracle-v1"));
     assert.ok(generated.oracleIds.includes("vector3-dot-product-oracle-v1"));
     assert.equal(generated.oracleIds.filter(id => id === "vector3-cross-product-oracle-v1").length, 3);
     assert.equal(generated.modelIds.length, 2);

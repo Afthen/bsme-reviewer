@@ -398,9 +398,11 @@ test("MESL vector assessment enters the existing Study session without legacy to
   });
   await controller.generateKnowledgeMcqReview([], "study");
   assert.equal(launched.mode, "study");
-  assert.equal(launched.count, 4);
+  assert.equal(launched.count, 6);
   assert.equal(launched.sets.length, 2);
-  assert.equal(launched.sets.reduce((sum, set) => sum + set.questions.length, 0), 4);
+  assert.equal(launched.sets.flatMap(set => set.questions).filter(question => question.assessment?.kind === "conceptual-mcq").length, 2);
+  assert.equal(launched.sets.flatMap(set => set.questions).filter(question => question.assessment?.kind === "numerical-mcq").length, 4);
+  assert.equal(launched.sets.reduce((sum, set) => sum + set.questions.length, 0), 6);
   assert.equal(launched.timer, 0);
 });
 
@@ -412,7 +414,9 @@ test("MESL vector assessment enters the existing untimed Test session", async t 
   });
   await controller.generateKnowledgeMcqReview([], "test");
   assert.equal(launched.mode, "test");
-  assert.equal(launched.count, 4);
+  assert.equal(launched.count, 6);
   assert.equal(launched.sets.length, 2);
+  assert.equal(launched.sets.flatMap(set => set.questions).filter(question => question.assessment?.kind === "conceptual-mcq").length, 2);
+  assert.equal(launched.sets.flatMap(set => set.questions).filter(question => question.assessment?.kind === "numerical-mcq").length, 4);
   assert.equal(launched.timer, 0);
 });
