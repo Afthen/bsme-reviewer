@@ -417,7 +417,7 @@ test("session summary reports timeout, completed work, skipped work, and determi
   const originalState = structuredClone(state);
   renderStudySummaryView(root, state, { onBackToActivities: () => { returned = true; } });
   assert.deepEqual(state, originalState, "rendering the summary must not mutate persisted session evidence");
-  assert.equal(root.children[0].textContent, "Test session complete");
+  assert.equal(root.children[0].textContent, "Test session ended — time expired");
   assert.match(root.children[1].textContent, /Time expired · 3 completed · 1 skipped · 1 abandoned · 5 of 5 questions presented/);
   assert.match(root.children[1].textContent, /Unanswered work was not graded as incorrect/);
   const breakdown = root.children.find(child => child.className === "study-summary-breakdown");
