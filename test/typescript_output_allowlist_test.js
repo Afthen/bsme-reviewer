@@ -17,7 +17,8 @@ function collectFiles(directory) {
   });
 }
 
-const futureOutputs = new Set(["app.js", "src/ui/problem_view.js"]);
+// Vector3 is a staged core TypeScript source whose generated output is promoted through the governed sync workflow.
+const futureOutputs = new Set(["app.js", "src/ui/problem_view.js", "src/core/vector3.js"]);
 const runtimeSources = [...collectFiles(sourceRoot), join(repositoryRoot, "app.ts")];
 const runtimeOutputs = runtimeSources
   .filter(path => path.endsWith(".ts") && !path.endsWith(".d.ts"))
@@ -35,7 +36,7 @@ test("every runtime TypeScript module is authorized for trusted output promotion
 
     const allowed = new Set(outputPaths);
     for (const futureOutput of futureOutputs) {
-      assert.ok(allowed.has(futureOutput), profileName + " must pre-authorize " + futureOutput + " for the root-entrypoint/presenter migration");
+      assert.ok(allowed.has(futureOutput), profileName + " must pre-authorize " + futureOutput + " for its staged TypeScript migration");
     }
     const stale = outputPaths.filter(path =>
       !existsSync(join(repositoryRoot, path.slice(0, -3) + ".ts")) &&
