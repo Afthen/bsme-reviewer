@@ -115,3 +115,8 @@ A percentage in the curriculum tree must be visibly labeled as a mastery estimat
 ## Partial evidence display
 
 For aggregate curriculum and MCQ nodes, show a mastery estimate and mastery bar only when every item in that aggregate has retained evidence. When any item is unassessed or decayed, show retained-evidence coverage and the explicit missing/decayed counts instead; do not render a partial-coverage aggregate percentage or mastery bar that treats missing evidence as low performance. This presentation rule does not change the internal selection-priority index.
+
+
+## MCQ exposure versus assessment
+
+The MCQ curriculum summary currently exposes a `seen` count that records prior exposure, not a reliable attempt-level denominator. The tree labels this count as Presented only, and does not derive an aggregate mastery percentage or bar from it. Attempt, correctness, independent performance, retention, and transfer require their own evidence and must not be inferred from presentation.
