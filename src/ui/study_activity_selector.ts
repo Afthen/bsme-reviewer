@@ -1,22 +1,11 @@
 import { createOcticon } from "./octicons.js";
 import type { StudyActivityType } from "../core/study_types.js";
-
-interface StudyActivityOption {
-  readonly id: StudyActivityType;
-  readonly label: string;
-}
+import { STUDY_ACTIVITY_DEFINITIONS } from "./study_activity_definitions.js";
 
 export interface StudyActivitySelectorOptions {
   selectedActivityTypes?: readonly StudyActivityType[];
   onSelectionChange?: (selected: StudyActivityType[]) => void;
 }
-
-const ACTIVITY_OPTIONS: readonly StudyActivityOption[] = Object.freeze([
-  { id: "problem", label: "Problem solving" },
-  { id: "mcq", label: "MCQ review" },
-  { id: "equation-selection", label: "Equation identification" },
-  { id: "unit-conversion", label: "Unit conversion" }
-]);
 
 function make<K extends keyof HTMLElementTagNameMap>(
   tag: K,
@@ -68,17 +57,20 @@ export function renderStudyActivitySelector(
     onSelectionChange([...selected]);
   };
 
-  for (const item of ACTIVITY_OPTIONS) {
+  for (const item of STUDY_ACTIVITY_DEFINITIONS) {
     const button = make("button", "study-mode-choice");
     const indicator = make("span", "study-mode-choice-indicator");
     indicator.setAttribute("aria-hidden", "true");
     indicator.appendChild(createOcticon("check", { className: "study-mode-choice-check-icon" }));
-    const label = make("span", "study-mode-choice-label", item.label);
-    button.append(indicator, label);
+    const label = make("span", "study-mode-choice-label", item.title);
+    const detail = make("span", "study-mode-choice-detail", item.detail);
+    detail.id = `study-activity-${item.id}-detail`;
+    button.append(indicator, label, detail);
     button.type = "button";
     button.dataset.activityType = item.id;
     button.setAttribute("role", "checkbox");
-    button.setAttribute("aria-label", item.label);
+    button.setAttribute("aria-label", item.title);
+    button.setAttribute("aria-describedby", detail.id);
     button.setAttribute("aria-checked", String(selected.has(item.id)));
     button.classList.toggle("is-selected", selected.has(item.id));
     button.addEventListener("click", () => {
@@ -97,7 +89,7 @@ export function renderStudyActivitySelector(
     button.type = "button";
     button.addEventListener("click", () => {
       selected.clear();
-      if (all) for (const item of ACTIVITY_OPTIONS) selected.add(item.id);
+      if (all) for (const item of STUDY_ACTIVITY_DEFINITIONS) selected.add(item.id);
       publish();
     });
     actions.appendChild(button);

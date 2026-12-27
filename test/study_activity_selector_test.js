@@ -40,6 +40,8 @@ test("activity types are independently selectable for a future session", t => {
   const problemChoice = buttons.find(node => node.dataset.activityType === "problem");
   assert.equal(problemChoice.getAttribute("aria-checked"), "true");
   assert.equal(problemChoice.getAttribute("role"), "checkbox");
+  assert.equal(problemChoice.getAttribute("aria-describedby"), "study-activity-problem-detail");
+  assert.equal(problemChoice.children[2].textContent, "Solve a generated engineering problem using the selected curriculum topics.");
   assert.ok(problemChoice.children.some(child => child.children?.some?.(icon => icon.className.includes("study-mode-choice-check-icon"))));
   buttons.find(node => node.dataset.activityType === "mcq").click();
   assert.deepEqual(changes.at(-1), ["problem", "mcq"]);
@@ -66,7 +68,13 @@ test("activity selector uses task names rather than implying each activity is a 
   renderStudyActivitySelector(root);
   const buttons = root.children.find(node => node.className.includes("study-modes-list")).children;
   assert.deepEqual(buttons.map(node => node.children[1].textContent), [
-    "Problem solving", "MCQ review", "Equation identification", "Unit conversion"
+    "Problem solving", "MCQ Review", "Equation Identification", "Unit Conversion"
+  ]);
+  assert.deepEqual(buttons.map(node => node.children[2].textContent), [
+    "Solve a generated engineering problem using the selected curriculum topics.",
+    "Review questions from the selected question banks.",
+    "Choose governing equations and build a valid solution path.",
+    "Practice registered engineering units and conversions."
   ]);
   assert.equal(root.children[0].children[0].id, "study-activities-heading");
 });

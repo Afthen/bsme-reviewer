@@ -71,6 +71,9 @@ test("one session-level question quota controls all selected activities", t => {
   count.change();
   assert.deepEqual(settingsPatch, { questionCount: 22 });
   assert.equal(find(root, "study-launcher-timer-setting"), null);
+  const modeDescription = find(root, "study-launcher-mode-description");
+  assert.match(modeDescription.textContent, /Study mode supports all selected activities/);
+  assert.equal(find(root, "study-launcher-mode-switch").getAttribute("aria-describedby"), modeDescription.id);
   const list = find(root, "study-launcher-list");
   const controls = find(root, "study-launcher-session-controls");
   assert.ok(root.children.indexOf(controls) > root.children.indexOf(list));
@@ -176,6 +179,7 @@ test("Test mode preserves hidden Study-only selections and exposes one whole-ses
   assert.deepEqual(view.selectedActivityTypes, selected);
   const modeChoices = find(root, "study-launcher-mode-switch").children;
   assert.deepEqual(modeChoices.map(button => button.attributes["aria-pressed"]), ["false", "true"]);
+  assert.match(find(root, "study-launcher-mode-description").textContent, /Test mode includes Problem solving and MCQ Review only/);
   modeChoices[0].click();
   assert.equal(nextMode, "study");
   const count = find(root, "study-launcher-question-setting").children[1];
