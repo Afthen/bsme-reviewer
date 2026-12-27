@@ -35,6 +35,18 @@ async function waitForApp(page) {
   );
 }
 
+async function openCurriculumOnMobile(page) {
+  const hamburger = page.locator("#btn-hamburger");
+  if (await hamburger.getAttribute("aria-expanded") !== "true") await hamburger.click();
+  await page.locator('[data-sidebar-nav="curriculum"]').click();
+  if (await hamburger.getAttribute("aria-expanded") === "true") {
+    await page.locator("#btn-close-sidebar").click();
+  }
+  await page.waitForFunction(() =>
+    document.getElementById("btn-hamburger")?.getAttribute("aria-expanded") === "false"
+  );
+}
+
 async function runMeslVectorAssessmentJourney() {
   return withBrowserCase({
     name: "journey-mesl-vector-assessment-study-recovery",
@@ -47,7 +59,7 @@ async function runMeslVectorAssessmentJourney() {
     seed: 32031
   }, async ({ page }) => {
     await waitForApp(page);
-    await page.locator('[data-sidebar-nav="curriculum"]').click();
+    await openCurriculumOnMobile(page);
     const course = page.locator('#view-curriculum [data-curriculum-id="mesl-statics"]');
     await course.locator("summary").click();
     const practice = course.locator(".curriculum-practice-module");
