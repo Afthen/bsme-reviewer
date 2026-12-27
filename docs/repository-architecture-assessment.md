@@ -11,7 +11,7 @@ The repository is not a blank-slate architecture problem. It already contains me
 
 Three facts are already established:
 
-1. The stated TypeScript-native target is not yet achieved. The main-branch migration baseline records 510 application JavaScript sources, 364 TypeScript files, 301 paired runtime TypeScript/JavaScript implementations, and 157 legacy unpaired JavaScript sources (with 50 vendored JavaScript files and two generated manifest outputs separately classified). The 157 unpaired files require file-by-file ownership and call-path classification; they must not be treated as a homogeneous migration batch.
+1. The stated TypeScript-native target is not yet achieved. The main-branch migration baseline records 510 application JavaScript sources, 364 TypeScript files, 301 paired runtime TypeScript/JavaScript implementations, and 157 legacy unpaired JavaScript sources (with 50 vendored JavaScript files and two generated manifest outputs separately classified). A path-level distribution shows 156 of those 157 unpaired sources are under `src/topics` (92 `machine_design`, 64 `powerplant_design`); the remaining file is `src/ui/spatial_svg_atlas.js`. The topic modules are not homogeneous application glue: they form repeated domain bundles with `schema.js`, `relations.js`, `system.js`, `index.js`, and occasional `spatial_composition.js` files. They require a module-contract and domain-validation migration strategy, not a blind conversion batch.
 2. Curriculum source coverage and demonstrated learning coverage are deliberately distinct. The canonical catalog carries CHED and PRC source relationships, but the current coverage contract does not claim that catalog presence, course mapping, question-bank presence, or assessment availability proves knowledge coverage or learner attainment.
 3. Agent-led bounded engineering execution is now operationally demonstrated, but it does not replace independent deterministic verification. The issue-body workspace controller has passed both read-only and write-bearing artifact round trips. The broader CI/CD consolidation remains unmeasured and incomplete.
 
@@ -46,7 +46,21 @@ Main's `scripts/typescript-migration-baseline.json` records:
 | Whole-repository JavaScript sources | 768 | Includes scripts, tests, generated outputs, and other repository JavaScript |
 | Whole-repository TypeScript sources | 422 | Includes application, test, tooling, and type-support sources |
 
-The baseline is explicit and reproducible, but the 157 unpaired application sources remain the material migration inventory. The old topic model contains many JavaScript modules; these cannot be mass-converted safely without first determining which are authoritative runtime implementations, data adapters, or obsolete paths. The strict-TypeScript goal must be measured against hand-authored application source, not the raw repository language percentage.
+The baseline is explicit and reproducible. Its `legacyUnpairedSources` array allows a more useful first classification:
+
+| Unpaired source group | Count |
+|---|---:|
+| `src/topics/machine_design/**` | 92 |
+| `src/topics/powerplant_design/**` | 64 |
+| `src/ui/spatial_svg_atlas.js` | 1 |
+
+The 156 topic modules follow a repeated domain-plugin pattern. A representative machine-design bundle has `schema.js` importing shared `DIMENSIONS` and declaring variable metadata/domains/units; `relations.js` uses `defineRelation` and `compileRelations`; `system.js` implements SI/US numerical ground truth; and `index.js` composes the topic descriptor from those pieces. A representative powerplant bundle similarly uses `projectTopicSystem` and a separate spatial composition module that declares equipment, ports, and process connections. These files are domain logic and content, not merely presentation code.
+
+The basename inventory is 38 `system.js`, 37 `index.js`, 36 `relations.js`, 34 `schema.js`, eight `spatial_composition.js`, and three other files. This suggests a stable module contract that has not yet been expressed as a single typed contract. The next migration step should define and validate the topic bundle interface, add representative type/contract tests, and migrate one domain slice at a time while preserving independent numerical oracles. Each topic formula and SI/US system requires domain review; the raw file count is not a safe conversion plan.
+
+The remaining one unpaired UI file, `src/ui/spatial_svg_atlas.js`, should be audited separately because it has a different ownership and migration path.
+
+
 
 Generated JavaScript is committed because the application uses native browser ES modules. The established migration pattern compiles TypeScript to the existing `.js` import path and verifies output parity. The workspace task profiles use explicit output allowlists; a new TypeScript module must be registered in both the focused and full profiles, and feature-only outputs need a temporary allowlist exemption until merge. This is a sound safety boundary, but it adds a maintenance obligation whenever a new runtime module is introduced.
 
