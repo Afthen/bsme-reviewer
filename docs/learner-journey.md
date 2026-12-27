@@ -105,3 +105,8 @@ The Study launcher's Choose activities action must open the Study sidebar activi
 ## Active workspace focus
 
 When a Study/Test session starts, collapse the next-session and curriculum sidebar so the current engineering task owns the primary workspace. Keep navigation available through the hamburger. Learner-facing activity names must be consistent between the sidebar selector and the main launch summary.
+
+
+## Mastery display semantics
+
+A percentage in the curriculum tree must be visibly labeled as a mastery estimate, not shown as an unexplained percentage. Its accessible title must identify the evidence basis and explicitly avoid claiming validated independent competence, delayed retention, or transfer. Unassessed and decayed states remain explicit and are not rendered as zero mastery.

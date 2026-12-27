@@ -166,17 +166,17 @@ export function renderTopicMasteryTree(container: HTMLElement | null, options: T
     const isMcqBank = node.type === "mcq-set";
     const coverageDetail = [decayed > 0 ? decayed + " decayed" : null, unassessed > 0 ? unassessed + " not assessed" : null].filter(Boolean).join(" · ");
     percentage.textContent = node.type === "formula"
-      ? (hasEvidence ? Math.round(score * 100) + "%" : attempted > 0 ? "Evidence decayed" : "—")
+      ? (hasEvidence ? "Mastery estimate " + Math.round(score * 100) + "%" : attempted > 0 ? "Evidence decayed" : "Not assessed")
       : total > 0
-        ? (hasEvidence ? Math.round(score * 100) + "% · " + observed + "/" + total + (coverageDetail ? " · " + coverageDetail : "")
+        ? (hasEvidence ? "Mastery estimate " + Math.round(score * 100) + "% · " + observed + "/" + total + (coverageDetail ? " · " + coverageDetail : "")
           : decayed > 0 ? "Evidence decayed · " + decayed + "/" + total + (unassessed > 0 ? " · " + unassessed + " not assessed" : "")
             : "Not assessed · 0/" + total)
         : (isMcqBank ? "No questions" : "—");
     percentage.title = node.type === "formula"
-      ? (hasEvidence ? Math.round(score * 100) + "% selection mastery from retained evidence; Bayesian posterior remains a separate statistic"
+      ? (hasEvidence ? "Estimated selection mastery from retained assessment evidence; not a validated measure of independent competence, delayed retention, or transfer. Bayesian posterior remains a separate statistic."
         : attempted > 0 ? "Previously assessed, but discounted evidence has decayed below the retention threshold. Reassess to restore selection evidence."
           : "Never assessed")
-      : (total > 0 ? (hasEvidence ? observed + " of " + total + " items currently retain evidence; " + decayed + " previously assessed but decayed; " + unassessed + " never assessed."
+      : (total > 0 ? (hasEvidence ? "Estimated mastery from retained assessment evidence. " + observed + " of " + total + " items currently retain evidence; " + decayed + " previously assessed but decayed; " + unassessed + " never assessed. This is not validated independent competence, delayed retention, or transfer."
         : decayed > 0 ? decayed + " previously assessed but evidence decayed; " + unassessed + " never assessed."
           : "Not assessed: 0 of " + total + " items have attempt history.")
         : (isMcqBank ? "This question bank contains no questions" : "No mastery items in this branch yet"));
