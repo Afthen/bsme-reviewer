@@ -1,9 +1,10 @@
-const assert = require("node:assert/strict");
-const { readFileSync } = require("node:fs");
-const { join } = require("node:path");
-const test = require("node:test");
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import test from "node:test";
 
-const inventory = JSON.parse(readFileSync(join(__dirname, "../docs/prc-mele-tos-structure.json"), "utf8"));
+const ROOT = process.cwd();
+const inventory = JSON.parse(fs.readFileSync(path.join(ROOT, "docs/prc-mele-tos-structure.json"), "utf8"));
 
 test("PRC MELE TOS inventory preserves the three weighted 100-item sections", () => {
   assert.equal(inventory.sections.length, 3);
@@ -42,6 +43,13 @@ test("crosswalk counts preserve the group-only and supplemental boundaries", () 
   assert.deepEqual(inventory.catalogCrosswalk.supplementalBreakdown, { foundationBanks: 8, externalCivilServiceBanks: 10 });
 });
 
+test("Machine Design and Mathematics printed difficulty totals reconcile with their cognitive totals", () => {
+  for (const id of ["machine-design", "mathematics"]) {
+    const section = inventory.sections.find(candidate => candidate.id === id);
+    assert.equal(section.cognitiveDifficultyReconciliation.status, "consistent");
+    assert.deepEqual(section.cognitiveDifficultyReconciliation.difference, { easy: 0, moderate: 0, difficult: 0 });
+  }
+});
 test("Power Plant preserves the official difficulty-versus-cognitive inconsistency instead of deriving it away", () => {
   const power = inventory.sections.find(section => section.id === "power-plant");
   assert.equal(power.cognitiveDifficultyReconciliation.status, "inconsistent");
