@@ -1,20 +1,28 @@
-## Current operational checkpoint — 2026-12-27
+## Current operational checkpoint — 2026-12-27 (post-merge)
 
-**Audited source snapshot:** PR [#936](https://github.com/Afthen/bsme-reviewer/pull/936) head `22d0491165b7378a3e6aab6be7b3627708e15626`, based on canonical `main` `73adaf1afc9e479af86e3cfd9b2348cde24cd7db`. The candidate tree is the exact source snapshot audited below. This is deliberately labelled the *audited source snapshot*, not the self-referential commit created when this README is integrated.
+**Audited source snapshot:** canonical `main` at merge commit `99aa3b275e0002d0bb39357e42f2c6cc88391b0d`, which integrates [PR #936](https://github.com/Afthen/bsme-reviewer/pull/936) from exact verified head `09ac857c552f8df22cf95da7cdaa677ce776ac88`. The final candidate's README-only accuracy correction did not change the application source tree. This is the audited source snapshot, not the later commit that integrates this checkpoint refresh.
 
-**Release at audit time:** public [`release.json`](https://afthen.github.io/bsme-reviewer/release.json) returned HTTP 200 and identified repository `Afthen/bsme-reviewer` at source SHA `73adaf1afc9e479af86e3cfd9b2348cde24cd7db`. That verifies the deployed base-main identity; PR #936 was not yet deployed at the time of this audit. Recheck the public manifest and user-visible app after integration.
+**Deployment:** the public [`release.json`](https://afthen.github.io/bsme-reviewer/release.json) returned HTTP 200 and identified repository `Afthen/bsme-reviewer` at source SHA `99aa3b275e0002d0bb39357e42f2c6cc88391b0d`. The deployed manifest therefore matches canonical `main` at the audit snapshot. This verifies release identity, not a complete user-visible production smoke test or rollback exercise.
 
-**Exact-candidate verification:** [BSME Reviewer Tests](https://github.com/Afthen/bsme-reviewer/actions/runs/52095817331) passed targeted tests, strict TypeScript, REST audit, all 16 derivation-matrix shards, and full regression. [UI Quality](https://github.com/Afthen/bsme-reviewer/actions/runs/52095817372), [Browser Performance Baseline](https://github.com/Afthen/bsme-reviewer/actions/runs/52095817490), and [Statement Corpus Review](https://github.com/Afthen/bsme-reviewer/actions/runs/52095817423) passed. The browser-performance artifact is [17971120342](https://github.com/Afthen/bsme-reviewer/actions/runs/52095817490/artifacts/17971120342). The exact-head issue/PR bijection passed; the task-graph audit passed on the exact base-main SHA `73adaf1afc9e479af86e3cfd9b2348cde24cd7db`; the branch-lifecycle completion marker is green on the candidate. These are synthetic/software checks, not evidence of actual learner competence or learning efficacy.
+**Post-merge exact-SHA verification:** all six workflows reported completed successfully for merge SHA `99aa3b275e0002d0bb39357e42f2c6cc88391b0d`:
+- [BSME Reviewer Tests #52100820743](https://github.com/Afthen/bsme-reviewer/actions/runs/52100820743) — full regression, strict TypeScript/generated-output verification, REST audit, and derivation matrix.
+- [Agent task graph audit #52100820766](https://github.com/Afthen/bsme-reviewer/actions/runs/52100820766).
+- [Statement Corpus Review #52100820737](https://github.com/Afthen/bsme-reviewer/actions/runs/52100820737).
+- [Branch lifecycle audit #52100820750](https://github.com/Afthen/bsme-reviewer/actions/runs/52100820750).
+- [UI Quality #52100820868](https://github.com/Afthen/bsme-reviewer/actions/runs/52100820868).
+- [Browser Performance Baseline #52100820739](https://github.com/Afthen/bsme-reviewer/actions/runs/52100820739).
 
-**Current implementation outcome:** [#935](https://github.com/Afthen/bsme-reviewer/issues/935) / [PR #936](https://github.com/Afthen/bsme-reviewer/pull/936) adds six direct Statics CLO 1 MCQs from canonical dot/cross knowledge: two method-selection and four numerical forms, with independent operation oracles and SI-unit admission, launched through the existing Study/Test workflow. On the candidate, CLO 1 is `assessment-backed`; CLOs 2–5 remain assessment-unmapped, end-to-end `coverageStatus` remains `unmapped`, and `learnerEvidenceStatus` remains `not-validated`. The browser journeys verify software behavior and local recovery only. No learner attainment is claimed.
+**Implemented assessment outcome:** [#935](https://github.com/Afthen/bsme-reviewer/issues/935) / [PR #936](https://github.com/Afthen/bsme-reviewer/pull/936) adds six canonical-knowledge-backed Statics CLO 1 MCQs: two method-selection and four numerical forms, with independent operation oracles, SI-unit admission, and launch through existing Study/Test flows. CLO 1 is directly assessment-backed. CLOs 2–5 remain assessment-unmapped; end-to-end `coverageStatus` remains `unmapped`; `learnerEvidenceStatus` remains `not-validated`. Synthetic tests and assessment availability do not demonstrate learner competence, delayed retention, transfer, or learning efficacy.
 
-**Governance and operations:** issue #888 is closed; its owner-managed `BSME_AUTOMATION_TOKEN` prerequisite and end-to-end generated-output promotion were completed and evidenced by successful promotion runs #52066987805 and #52067335117. Current `main` is explicitly reported `protected: false`; the repository rulesets endpoint returns an empty list, and the detailed classic-protection endpoint is inaccessible to this integration. The repository has 118 branches, with zero protected in the inspected pages. Do not mass-delete historical branches without ancestry and evidence review.
+**Governance and repository operations:** issue #935 is closed; before this checkpoint task, the live issue and PR searches returned no open implementation work. The current repository tree contains 1,379 tracked blobs. The two inspected branch-list pages contain 117 branches, all reporting `protected: false`; canonical `main` explicitly reports `protected: false`. Branch protection and repository settings are approval-gated; do not attempt to change them without the required owner authorization. No mass branch deletion is authorized.
 
-**Audit summary:** 1,379 tracked blobs; 716 first-party JavaScript sources with 414 unpaired repository-wide (157 under `src/`); 68 curriculum catalog course entries; 42 MESL modules, 107 stated learning outcomes, 94 assessment patterns, and 16 study references. These are inventory counts, never coverage or competence percentages. The detailed whole-repository status matrix and remaining gaps are in §8 below.
+**Inventory and coverage boundary:** the tree contains 736 `.js`, 422 `.ts`, 28 `.cjs`, and 4 `.mjs` files. The migration baseline classifies 716 first-party JavaScript sources, of which 414 remain unpaired repository-wide (157 under `src/`); raw extension totals are not a migration denominator. The catalog contains 68 course entries; the owner-supplied MESL outline contains 42 modules, 107 stated learning outcomes, 94 assessment patterns, and 16 study references. These are inventory counts, not curriculum coverage or competence percentages.
 
-**Next action:** integrate the exact-head assessment outcome through its governed PR, then re-fetch the resulting `main`, Pages manifest, open task graph, and exact-head checks. Preserve this audit source SHA as historical evidence; refresh the source snapshot after any source-changing merge.
+**Highest-priority next work:** re-intake the still-source-confirmed cross-tab mastery lost-update and multi-ledger import atomicity risks. The cross-tab and import findings in #413/#414 and reset scope in #419 were consolidated into #422. The completed #422 decision is explicitly design-only: it rejects bounded event-history compaction under the current schema and defers reset/storage migration; it also says the earlier shared-IndexedDB-authority assumption must be re-evaluated rather than treated as settled. The cross-tab lost-update and partial-import defects remain source-confirmed in the current localStorage-backed code. The next step is a fresh, non-destructive architecture and acceptance design for cross-tab appends and all-ledger import atomicity. Do not implement compaction, reset, or storage migration until a separately authorized, versioned compatibility plan exists. The deterministic RNG fallback and incomplete curriculum, accessibility, security-settings, and performance-budget evidence also remain audit leads. Keep actual learner evidence distinct from assessment availability.
+
+**Audit reference:** Discussion [#905](https://github.com/Afthen/bsme-reviewer/discussions/905) remains the historical comprehensive baseline. The full 16-domain audit matrix and evidence boundaries are in §8. Re-fetch mutable GitHub and deployment state before relying on any checkpoint.
+
 ---
-
 
 # BSME Reviewer
 
@@ -382,9 +390,11 @@ Revalidate and rank these against current source and issue ownership. The 27 Dec
 - Reconcile stale docs and checkpoints. In particular, refresh `docs/local-data-and-privacy.md` SRI/source-baseline statements and keep historical audit snapshots clearly labelled.
 - Measure queue time, runner time, duplicate workflow fan-out, reruns, and marginal iteration cost before attempting CI simplification.
 
-This is a ranked audit queue, not a claim that every item already has a separate issue. Create or update an implementation issue only for a coherent independently verifiable outcome, with exactly one owning PR under E-21.## 8. Whole-repository audit — continuous, not a one-time report
+This is a ranked audit queue, not a claim that every item already has a separate issue. Create or update an implementation issue only for a coherent independently verifiable outcome, with exactly one owning PR under E-21.
 
-### Latest whole-repository audit status — source snapshot `22d0491165b7378a3e6aab6be7b3627708e15626`
+## 8. Whole-repository audit — continuous, not a one-time report
+
+### Latest whole-repository audit status — audited source snapshot `99aa3b275e0002d0bb39357e42f2c6cc88391b0d` (PR #936 merged)
 
 | Audit domain | Status | Evidence and remaining boundary |
 |---|---|---|
