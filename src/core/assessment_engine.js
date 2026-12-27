@@ -1,5 +1,6 @@
 import { createGeneratedProblemAssessment, buildProportionalityAssessmentDraft, createProportionalityAssessment, createProportionalityConceptualAssessment, createProportionalityScenarioAssessment, createStructuredMultiStepAssessment, createMultiStepNumericalMcq } from "./assessment_generation.js";
 import { discoverProportionalityModels } from "./proportionality_discovery.js";
+import { crossProduct3, dotProduct3 } from "./vector3.js";
 const SUPPORTED_KINDS = new Set([
     "conceptual-mcq",
     "scenario-mcq",
@@ -96,6 +97,197 @@ function createTrace(knowledge, relation, request) {
         discoveryVersion: knowledge.version,
         compositionId: null,
         rejectedCandidates: Object.freeze([])
+    });
+}
+function formatAssessmentValue(value) {
+    return Number(value.toPrecision(6)).toString();
+}
+function createVectorProductQuestion(knowledge, relation, model, quantities, request) {
+    const byKey = new Map(relation.quantityIds
+        .map(id => quantities.get(id))
+        .filter((quantity) => quantity !== undefined)
+        .map(quantity => [quantity.localKey, quantity]));
+    const dot = relation.kind === "vector-dot-product";
+    const cross = relation.kind === "vector-cross-product";
+    if (!dot && !cross)
+        return null;
+    const outputKey = dot
+        ? "W"
+        : relation.sourceRelationId.endsWith("-x")
+            ? "Mx"
+            : relation.sourceRelationId.endsWith("-y")
+                ? "My"
+                : relation.sourceRelationId.endsWith("-z")
+                    ? "Mz"
+                    : "";
+    const output = byKey.get(outputKey);
+    if (!output)
+        return null;
+    const inputKeys = dot
+        ? ["Fx", "Fy", "Fz", "dx", "dy", "dz"]
+        : outputKey === "Mx"
+            ? ["ry", "Fz", "rz", "Fy"]
+            : outputKey === "My"
+                ? ["rz", "Fx", "rx", "Fz"]
+                : ["rx", "Fy", "ry", "Fx"];
+    const inputs = inputKeys.map(key => byKey.get(key));
+    if (inputs.some(quantity => !quantity))
+        return null;
+    const sourceInputs = inputs;
+    const expectedUnits = dot
+        ? ["N", "N", "N", "m", "m", "m"]
+        : outputKey === "Mx"
+            ? ["m", "N", "m", "N"]
+            : outputKey === "My"
+                ? ["m", "N", "m", "N"]
+                : ["m", "N", "m", "N"];
+    const outputUnit = dot ? "J" : "N*m";
+    if (sourceInputs.some((quantity, index) => quantity.unitSemantics.status !== "known" || quantity.unit !== expectedUnits[index]) ||
+        output.unitSemantics.status !== "known" || output.unit !== outputUnit) {
+        return null;
+    }
+    const scale = 1 + stableHash(request.seed + "|" + relation.id + "|scale") % 3;
+    const vectorValues = dot
+        ? { Fx: 2 * scale, Fy: -3 * scale, Fz: 4 * scale, dx: 4, dy: 3, dz: 2 }
+        : { rx: 2, ry: 3, rz: 4, Fx: 5 * scale, Fy: 7 * scale, Fz: 11 * scale };
+    const valueOf = (key) => vectorValues[key] ?? Number.NaN;
+    let expectedValue;
+    let distractorValues;
+    let explanation;
+    if (dot) {
+        expectedValue = dotProduct3({ x: valueOf("Fx"), y: valueOf("Fy"), z: valueOf("Fz") }, { x: valueOf("dx"), y: valueOf("dy"), z: valueOf("dz") });
+        const xTerm = valueOf("Fx") * valueOf("dx");
+        const yTerm = valueOf("Fy") * valueOf("dy");
+        const zTerm = valueOf("Fz") * valueOf("dz");
+        distractorValues = [-expectedValue, xTerm + yTerm, xTerm + yTerm - zTerm];
+        explanation = "Work is the scalar dot product F·d = Fx dx + Fy dy + Fz dz. The independent vector oracle evaluates all three signed component products.";
+    }
+    else {
+        const moment = crossProduct3({ x: valueOf("rx"), y: valueOf("ry"), z: valueOf("rz") }, { x: valueOf("Fx"), y: valueOf("Fy"), z: valueOf("Fz") });
+        expectedValue = outputKey === "Mx" ? moment.x : outputKey === "My" ? moment.y : moment.z;
+        const first = valueOf(inputKeys[0] ?? "") * valueOf(inputKeys[1] ?? "");
+        const second = valueOf(inputKeys[2] ?? "") * valueOf(inputKeys[3] ?? "");
+        distractorValues = [-expectedValue, first, first + second];
+        explanation = "The moment component is the corresponding component of r×F, evaluated independently with the right-handed cross-product oracle.";
+    }
+    if (!Number.isFinite(expectedValue) || expectedValue === 0 ||
+        distractorValues.some(value => !Number.isFinite(value)) ||
+        new Set([expectedValue, ...distractorValues]).size !== 4)
+        return null;
+    const anchor = createRelationAnchor(relation, model, quantities);
+    if (!anchor || anchor.provenance.length === 0)
+        return null;
+    const trace = createTrace(knowledge, relation, request);
+    const unit = output.unit ?? outputUnit;
+    const format = (value) => formatAssessmentValue(value) + " " + unit;
+    const choices = [
+        Object.freeze({ id: "correct", text: format(expectedValue), role: "correct" }),
+        Object.freeze({
+            id: "sign-reversal",
+            text: format(distractorValues[0] ?? Number.NaN),
+            role: "distractor",
+            distractor: Object.freeze({
+                id: "candidate-error:sign-reversal",
+                text: "Candidate sign reversal",
+                misconceptionId: "candidate-error:sign-reversal",
+                diagnostic: "Candidate error model: reversing the vector-product orientation or overall sign. This is not a learner diagnosis.",
+                derivation: "Negate the independently calculated vector-product component."
+            })
+        }),
+        Object.freeze({
+            id: "omitted-component",
+            text: format(distractorValues[1] ?? Number.NaN),
+            role: "distractor",
+            distractor: Object.freeze({
+                id: "candidate-error:omitted-component",
+                text: "Candidate omitted component",
+                misconceptionId: "candidate-error:omitted-component",
+                diagnostic: "Candidate error model: omitting one component contribution. This is not a learner diagnosis.",
+                derivation: dot
+                    ? "Omit the z-component product and retain only the x- and y-component products."
+                    : "Retain the first determinant product and omit the second."
+            })
+        }),
+        Object.freeze({
+            id: "wrong-operation",
+            text: format(distractorValues[2] ?? Number.NaN),
+            role: "distractor",
+            distractor: Object.freeze({
+                id: "candidate-error:wrong-operation",
+                text: "Candidate incorrect component operation",
+                misconceptionId: "candidate-error:wrong-operation",
+                diagnostic: "Candidate error model: using addition where the signed component formula requires subtraction. This is not a learner diagnosis.",
+                derivation: dot
+                    ? "Subtract the z-component contribution instead of adding its signed product."
+                    : "Add the two determinant products instead of subtracting the second."
+            })
+        })
+    ];
+    const facts = sourceInputs.map(quantity => {
+        const value = valueOf(quantity.localKey);
+        return Object.freeze({
+            id: "given:" + quantity.id,
+            role: "given",
+            text: quantity.name + " (" + quantity.symbol + ") = " + formatAssessmentValue(value) + " " + (quantity.unit ?? ""),
+            quantityId: quantity.id,
+            value,
+            unit: quantity.unit ?? "",
+            provenance: Object.freeze([quantity.provenance, relation.provenance, model.provenance])
+        });
+    });
+    facts.push(Object.freeze({
+        id: "target:" + output.id,
+        role: "target",
+        text: output.name + " (" + output.symbol + ")",
+        quantityId: output.id,
+        provenance: Object.freeze([output.provenance, relation.provenance, model.provenance])
+    }));
+    const inputIds = sourceInputs.map(quantity => quantity.id);
+    return Object.freeze({
+        id: "assessment:" + relation.id + ":" + request.seed,
+        version: 1,
+        kind: "numerical-mcq",
+        difficulty: request.difficulty?.[0] ?? "intermediate",
+        origin: Object.freeze({ kind: "generated" }),
+        response: Object.freeze({
+            kind: "single-choice",
+            choices: Object.freeze(choices),
+            correctChoiceId: "correct"
+        }),
+        prompt: Object.freeze({
+            stem: dot
+                ? "A constant force has the stated Cartesian components and acts through the stated displacement. Calculate the work done, W."
+                : "A force acts at the stated position relative to the moment reference point. Using the right-hand rule, calculate " + output.symbol + ".",
+            context: Object.freeze([model.title]),
+            instructions: Object.freeze(["Use the stated SI components in the common right-handed Cartesian frame.", "Select the numerical result with the displayed unit."]),
+            targetQuantityIds: Object.freeze([output.id])
+        }),
+        premise: Object.freeze({
+            id: "premise:" + relation.id + ":" + request.seed,
+            version: 1,
+            facts: Object.freeze(facts),
+            assumptions: Object.freeze(relation.assumptions.map(assumption => assumption.statement)),
+            constraints: Object.freeze([...relation.constraints]),
+            sourceModelIds: Object.freeze([model.id]),
+            seed: request.seed
+        }),
+        solution: Object.freeze({
+            steps: Object.freeze([Object.freeze({
+                    id: "step:" + output.id,
+                    relationId: relation.id,
+                    targetQuantityId: output.id,
+                    inputQuantityIds: Object.freeze(inputIds),
+                    explanation,
+                    dependsOn: Object.freeze([])
+                })]),
+            finalQuantityIds: Object.freeze([output.id]),
+            oracleId: dot ? "vector3-dot-product-oracle-v1" : "vector3-cross-product-oracle-v1",
+            independentlyValidated: true
+        }),
+        reasoning: Object.freeze({ kind: "relation-chain", relationIds: Object.freeze([relation.id]) }),
+        knowledge: anchor,
+        generation: trace,
+        explanation
     });
 }
 function isUnsafeRatioDomain(domain) {
@@ -435,6 +627,15 @@ export function createAssessmentEngine(options = {}) {
                             message: "Relation is missing a loaded model, a parsed expression, or solver-capable source metadata.",
                             candidateId: relation.id
                         });
+                        continue;
+                    }
+                    if (relation.kind === "vector-dot-product" || relation.kind === "vector-cross-product") {
+                        if (requestedKinds.includes("numerical-mcq")) {
+                            const question = createVectorProductQuestion(knowledge, relation, modelScope, quantities, request);
+                            addQuestion(question, relation.id + ":vector-product");
+                            if (hasEnoughCandidates())
+                                break relationLoop;
+                        }
                         continue;
                     }
                     const discoveredModels = discoverProportionalityModels(relation);
