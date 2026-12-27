@@ -33,6 +33,7 @@ import { buildEquationSelectionExercise } from "./src/core/equation_path.js";
 import { renderEquationSelectionView } from "./src/ui/equation_selection_view.js";
 import { renderStudyLauncherView, renderStudySessionBar as renderStudySessionBarView, renderStudySummaryView } from "./src/ui/study_launcher_view.js";
 import { renderCurriculumExplorerView } from "./src/ui/curriculum_explorer_view.js";
+import { MESL_STATICS_TOPICS } from "./src/curriculum/mesl/courses/statics.js";
 import { CurriculumExplorerController, isCurriculumCatalog } from "./src/ui/curriculum_explorer_controller.js";
 import { configureStudyCommandDispatcher } from "./src/core/study_commands.js";
 import { renderStudyActivitySelector } from "./src/ui/study_activity_selector.js";
@@ -224,10 +225,12 @@ const curriculumExplorerController = new CurriculumExplorerController({
     },
     render: renderCurriculumExplorerView,
     onOpenTopics: openCurriculumSelector,
+    onPracticeTopics: startMeslVectorAssessment,
     logError: error => console.error("Could not load BSME curriculum catalog:", error)
 });
 let appMode = "study";
 let selectedTopicIds = loadSelectedTopicIds(localStorage, hasTopic);
+let selectedMeslKnowledgeTopicIds = [];
 let selectedStudyActivityTypes = loadStudyActivityTypes();
 let studyLaunchMode = loadStudyLaunchMode();
 let studyMcqSettings = loadStudyMcqSettings();
@@ -406,6 +409,20 @@ async function deleteImportedMcqSet(id) {
 }
 async function openCurriculumExplorer() {
     await curriculumExplorerController.open();
+}
+async function startMeslVectorAssessment(topicIds) {
+    selectedMeslKnowledgeTopicIds = topicIds.filter(id => MESL_STATICS_TOPICS.some(topic => topic.id === id));
+    if (selectedMeslKnowledgeTopicIds.length === 0)
+        return;
+    const view = document.getElementById("view-mcq");
+    if (!view)
+        return;
+    appMode = "mcq";
+    setSidebarNavSelection("study");
+    setActivePanel("view-mcq");
+    view.classList.remove("is-empty");
+    const staticSets = await getSelectedMcqSets();
+    await assessmentSessionController.generateKnowledgeMcqReview(staticSets, studyLaunchMode);
 }
 function updateStudyActivitySelector() {
     const root = document.getElementById("study-activity-selector");
@@ -857,6 +874,7 @@ function renderMcqEmptyPrompt() {
 }
 const assessmentSessionController = createAssessmentSessionController({
     getTopics: getSelectedTopics,
+    getKnowledgeTopics: async () => MESL_STATICS_TOPICS.filter(topic => selectedMeslKnowledgeTopicIds.includes(topic.id)),
     getMastery: masteryFor(null),
     getTopicMastery: topicMasteryDetailsFor,
     topicManifest: topicSelectionManifest,
@@ -865,6 +883,7 @@ const assessmentSessionController = createAssessmentSessionController({
         eventName: MCQ_STUDY_STATE_CHANGED_EVENT,
         renderMcqSets,
         startMcqStudyActivity,
+        startMcqExamActivity,
         getMcqStudySnapshot,
         restoreMcqStudyActivity
     }

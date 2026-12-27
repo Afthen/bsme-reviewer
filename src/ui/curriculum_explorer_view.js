@@ -131,7 +131,7 @@ function list(container, items, empty = "No entries.") {
         ul.append(el("li", "", item));
     container.append(ul);
 }
-function renderMeslCurriculumSection(model) {
+function renderMeslCurriculumSection(model, options) {
     const section = el("section", "curriculum-reference-section");
     section.id = "curriculum-mesl-scope";
     section.append(el("h2", "curriculum-section-title", model.meslScope?.title ?? "MESL curriculum"), el("p", "curriculum-scope-note", model.meslScope?.notes ?? "Owner-supplied study scope; not an official CHED or PRC taxonomy."), el("p", "curriculum-scope-note", "Initial authored outline · 10 foundations · 7 course entries · 4 professional-practice areas. Recommended study references are learning resources, not official CHED or PRC requirements. BSME Integrative capstone coverage is a separate later layer."));
@@ -146,6 +146,12 @@ function renderMeslCurriculumSection(model) {
             if (includeAssessment) {
                 container.append(el("p", "curriculum-detail-heading", "Assessment patterns"));
                 list(container, module.assessmentPatterns);
+            }
+            if (module.knowledgeTopicIds?.length && options.onPracticeTopics) {
+                const practice = el("button", "btn btn-primary curriculum-practice-module", "Practice vector operations");
+                practice.type = "button";
+                practice.addEventListener("click", () => options.onPracticeTopics?.(module.knowledgeTopicIds ?? []));
+                container.append(practice);
             }
             const references = (module.referenceIds ?? []).flatMap(id => {
                 const reference = referenceById.get(id);
@@ -404,7 +410,7 @@ export function renderCurriculumExplorerView(root, catalog, options = {}) {
     }
     page.append(header);
     page.append(renderKnowledgeGraphSection());
-    page.append(renderMeslCurriculumSection(model));
+    page.append(renderMeslCurriculumSection(model, options));
     const metrics = el("section", "curriculum-metrics");
     metrics.setAttribute("aria-label", "Curriculum summary");
     metrics.append(metric("units", "CHED sample curriculum", String(model.totalUnits), model.technicalUnits + " technical · " + model.nontechnicalUnits + " non-technical units"), metric("courses", "CHED course entries", String(model.sampleCourseCount), "Required sample curriculum entries"), metric("problem-topics", "Generated-problem topics", String(model.generatedProblemTopicCount), "Mapped to academic courses"), metric("mcq-banks", "BSME MCQ banks", String(model.mcqBankCount), model.externalSupplementalBankCount + " external CSE banks excluded"), metric("foundations", "Supplemental foundations", String(model.foundationCount), "Includes the owner-supplied MESL study scope"), metric("mele-mapping", "MELE course mappings", String(model.directPrcCourseCount + model.relatedPrcCourseCount), model.directPrcCourseCount + " direct · " + model.relatedPrcCourseCount + " supporting"));

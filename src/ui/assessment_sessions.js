@@ -28,10 +28,11 @@ function readStoredValue(key) {
         return null;
     }
 }
-function createRuntimeSources(dependencies, topics, crossSubjectChance) {
+function createRuntimeSources(dependencies, topics, crossSubjectChance, knowledgeTopics = []) {
     const materialManifest = dependencies.getMaterialManifest?.();
     return {
         topics,
+        ...(knowledgeTopics.length > 0 ? { knowledgeTopics } : {}),
         ...(dependencies.getMastery ? { getMastery: dependencies.getMastery } : {}),
         ...(dependencies.getTopicMastery ? { getTopicMastery: dependencies.getTopicMastery } : {}),
         ...(dependencies.topicManifest ? { topicManifest: dependencies.topicManifest } : {}),
@@ -103,23 +104,36 @@ export function createAssessmentSessionController(dependencies) {
             return false;
         }
     };
-    const generateMcqReview = async (staticSets, button = null) => {
+    const generateMcqReview = async (staticSets, button = null, knowledgeOnly = false, mode = "study") => {
         if (button)
             button.disabled = true;
         try {
             const topics = await dependencies.getTopics();
-            if (topics.length === 0) {
+            const knowledgeTopics = knowledgeOnly
+                ? (dependencies.getKnowledgeTopics ? await dependencies.getKnowledgeTopics() : [])
+                : [];
+            if (topics.length === 0 && knowledgeTopics.length === 0) {
                 showNotice("Select engineering topics in the curriculum hierarchy first.");
                 return;
             }
-            const runtime = createAssessmentRuntime(createRuntimeSources(dependencies, topics, 0.35));
+            const runtime = createAssessmentRuntime(createRuntimeSources(dependencies, topics, 0.35, knowledgeTopics));
             const seed = `mcq-${Date.now().toString(36)}-${Math.floor(Math.random() * 0xffffffff).toString(36)}`;
+            const vectorModelIds = knowledgeOnly
+                ? runtime.knowledge.models
+                    .filter(model => knowledgeTopics.some(topic => topic.id === model.topicId))
+                    .map(model => model.id)
+                : undefined;
+            const vectorCandidateCount = knowledgeOnly
+                ? runtime.knowledge.relations.filter(relation => (relation.kind === "vector-dot-product" || relation.kind === "vector-cross-product") &&
+                    (!vectorModelIds || vectorModelIds.includes(relation.modelId))).length
+                : 12;
             const request = {
-                count: 12,
-                kinds: ["conceptual-mcq", "scenario-mcq", "numerical-mcq", "multi-step-mcq"],
+                count: knowledgeOnly ? vectorCandidateCount : 12,
+                kinds: knowledgeOnly ? ["numerical-mcq"] : ["conceptual-mcq", "scenario-mcq", "numerical-mcq", "multi-step-mcq"],
                 difficulty: ["intermediate"],
                 seed,
-                maxCompositionDepth: 2,
+                ...(vectorModelIds ? { modelIds: vectorModelIds } : {}),
+                maxCompositionDepth: knowledgeOnly ? 0 : 2,
                 maxCandidateEvaluations: Math.max(1, Math.min(500, runtime.knowledge.relations.length))
             };
             const result = runtime.engine.generate(runtime.knowledge, request);
@@ -136,7 +150,9 @@ export function createAssessmentSessionController(dependencies) {
                 dependencies.mcq.renderMcqSets(staticSets);
                 mountMcqLauncher(staticSets);
             };
-            const started = dependencies.mcq.startMcqStudyActivity(generatedSets, count, onComplete);
+            const started = mode === "test" && dependencies.mcq.startMcqExamActivity
+                ? dependencies.mcq.startMcqExamActivity(generatedSets, count, 0, onComplete)
+                : dependencies.mcq.startMcqStudyActivity(generatedSets, count, onComplete);
             if (!started) {
                 clearSession();
                 return;
@@ -207,6 +223,7 @@ export function createAssessmentSessionController(dependencies) {
         mountMcqLauncher,
         restoreMcqSession,
         generateMcqReview,
+        generateKnowledgeMcqReview: (staticSets, mode) => generateMcqReview(staticSets, null, true, mode),
         generateProblem,
         generateStructuredProblem,
         evaluateResponse: evaluateAssessmentResponse
