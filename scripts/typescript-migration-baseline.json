@@ -1,12 +1,12 @@
 {
   "schemaVersion": 2,
   "counts": {
-    "applicationJavaScript": 509,
-    "typescriptFiles": 363,
-    "runtimeTypeScriptImplementations": 300,
+    "applicationJavaScript": 510,
+    "typescriptFiles": 364,
+    "runtimeTypeScriptImplementations": 301,
     "typeOnlySourceModules": 0,
     "declarationFiles": 63,
-    "pairedJavaScript": 300,
+    "pairedJavaScript": 301,
     "legacyUnpairedJavaScript": 157,
     "vendoredJavaScript": 50,
     "generatedManifestOutputs": 2,
@@ -23,9 +23,9 @@
     "typeSupportTypeScriptSources": 2,
     "outsideSrcJavaScriptSources": 258,
     "outsideSrcTypeScriptSources": 58,
-    "wholeRepositoryJavaScriptSources": 767,
-    "wholeRepositoryTypeScriptSources": 421,
-    "firstPartyJavaScriptSources": 715,
+    "wholeRepositoryJavaScriptSources": 768,
+    "wholeRepositoryTypeScriptSources": 422,
+    "firstPartyJavaScriptSources": 716,
     "firstPartyUnpairedJavaScriptSources": 414,
     "outsideSrcJavaScriptByExtension": {
       ".js": 226,
@@ -33,7 +33,7 @@
       ".mjs": 4
     },
     "wholeRepositoryJavaScriptByExtension": {
-      ".js": 735,
+      ".js": 736,
       ".cjs": 28,
       ".mjs": 4
     },
@@ -212,8 +212,8 @@
     "src/topics/powerplant_design/steam_power_plants/rankine_cycle/system.js",
     "src/ui/spatial_svg_atlas.js"
   ],
-  "baselineLabel": "PR #911 exact-head inventory after the legacy MCQ safe renderer (2026-12-27)",
-  "baselineCommit": "da3332088a34dafd38ceae7ef0f75e9895da37d2",
+  "baselineLabel": "PR #931 exact-head inventory after the reusable Vector3 TypeScript module",
+  "baselineCommit": "8016942e644946b0511a5a6ade3bf4040b8fd7ec",
   "legacyUnpairedOutsideSrcSources": [
     ".github/scripts/generated-output-profile-commands.mjs",
     ".github/scripts/run-generated-output-profile.mjs",

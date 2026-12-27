@@ -336,7 +336,7 @@
             "sourceId": "ched-cmo-97-2017",
             "sourceSection": "Annex III — Course Specification: Statics of Rigid Bodies",
             "knowledgeMapping": {
-              "status": "partial",
+              "status": "knowledge-backed",
               "basis": "reviewer-audit",
               "meslCourseId": "mesl-statics",
               "moduleIds": [
@@ -344,11 +344,11 @@
               ],
               "topicIds": [
                 "mesl-statics-force-components",
-                "mesl-statics-force-resultant"
+                "mesl-statics-force-resultant",
+                "mesl-statics-vector-dot-product",
+                "mesl-statics-vector-cross-product"
               ],
-              "gapNotes": [
-                "The current Statics models resolve rectangular components and planar resultants but do not model vector cross products or dot products."
-              ]
+              "gapNotes": []
             },
             "assessmentMapping": {
               "status": "unmapped",
@@ -1960,18 +1960,21 @@
                 "Resultants and equivalent force/couple systems",
                 "Moments, couples, and planar rigid-body equilibrium",
                 "Free-body diagrams and support reactions",
-                "Uniform distributed loads and equivalent resultants"
+                "Uniform distributed loads and equivalent resultants",
+                "Three-dimensional vector dot and cross products (force–displacement work and position–force moment)"
               ],
               "learningOutcomes": [
                 "Resolve planar forces into signed Cartesian components",
                 "Construct complete free-body diagrams with correct support reactions",
                 "Apply force and moment equilibrium with a consistent sign convention",
-                "Reduce uniform distributed loads to equivalent resultants"
+                "Reduce uniform distributed loads to equivalent resultants",
+                "Compute force–displacement dot products and right-handed position–force cross products in a common Cartesian frame"
               ],
               "assessmentPatterns": [
                 "Force-component and resultant MCQ",
                 "Free-body-diagram interpretation MCQ",
-                "Simply supported beam reaction problem with independent equilibrium oracle"
+                "Simply supported beam reaction problem with independent equilibrium oracle",
+                "3D vector dot/cross calculation with independently checked numerical results (proposed; not yet learner-facing)"
               ],
               "referenceIds": [
                 "openstax-university-physics-volume-1"

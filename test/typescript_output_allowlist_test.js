@@ -17,8 +17,7 @@ function collectFiles(directory) {
   });
 }
 
-// Vector3 is a staged core TypeScript source whose generated output is promoted through the governed sync workflow.
-const futureOutputs = new Set(["app.js", "src/ui/problem_view.js", "src/core/vector3.js"]);
+const futureOutputs = new Set(["app.js", "src/ui/problem_view.js"]);
 const runtimeSources = [...collectFiles(sourceRoot), join(repositoryRoot, "app.ts")];
 const runtimeOutputs = runtimeSources
   .filter(path => path.endsWith(".ts") && !path.endsWith(".d.ts"))
