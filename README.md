@@ -1,32 +1,21 @@
-## Current operational checkpoint — 2026-12-27 (post-merge)
+## Current operational checkpoint — 2026-12-27 (focused live re-audit)
 
-**Audited source snapshot:** canonical `main` at merge commit `40ec3398a5fb6b72974cd39ff851136c3f956334`, integrating [PR #940](https://github.com/Afthen/bsme-reviewer/pull/940) from exact verified head `8c21f4ef45697a4dd2399752bc095f64bb7f3db6`. Earlier source checkpoints remain historical: PR #936 at `99aa3b275e0002d0bb39357e42f2c6cc88391b0d`, followed by PR #938 at `8cdd0553b241656878cf23732e79257486ea8574`. This is the audited source snapshot, not the later commit that integrates this checkpoint refresh.
+**Audited source snapshot:** canonical main at `5b11d6f2e36ddd7248f5247c46d614eaa76da0a2`. This is a focused CI/CD and active-queue refresh, not a claim that every audit domain has been revalidated.
 
-**Deployment and smoke:** Pages deployment [#52103506086](https://github.com/Afthen/bsme-reviewer/actions/runs/52103506086) completed successfully. The public [`release.json`](https://afthen.github.io/bsme-reviewer/release.json) returned HTTP 200 and identified source SHA `40ec3398a5fb6b72974cd39ff851136c3f956334`. The public homepage also returned HTTP 200 and rendered the Study landing content. The initial screen requires a learner to select curriculum topics/question banks before selected activities have scope; this is a lightweight smoke, not a complete learner journey, real-user validation, or rollback exercise.
+**Live implementation queue:**
+- [Issue #943](https://github.com/Afthen/bsme-reviewer/issues/943) / [PR #944](https://github.com/Afthen/bsme-reviewer/pull/944): fail-closed mastery random-source contract. Exact PR head `908e79374268a6d93d89343daf0d3916d506464a`; all 23 inspected check runs completed successfully. Its PR body records a separate owner-approval requirement for the Pages deployment triggered by merge; no merge/deployment was attempted.
+- [Issue #946](https://github.com/Afthen/bsme-reviewer/issues/946) / [PR #947](https://github.com/Afthen/bsme-reviewer/pull/947): learner journey. Exact inspected head `9dc969ca7593bd98f695758baa7e17a045530751`. Run [#52124294815](https://github.com/Afthen/bsme-reviewer/actions/runs/52124294815) failed because `test/topic_mastery_tree_test.js` expects `Presented: 10/20` while actual output is `Not assessed · 0/20`; UI Quality [#52124294911](https://github.com/Afthen/bsme-reviewer/actions/runs/52124294911) rejects MCQ-bank rows that omit denominator/assessment-state disclosure; Browser Performance [#52124294820](https://github.com/Afthen/bsme-reviewer/actions/runs/52124294820) failed with `ReferenceError: activeViewport is not defined` in `scripts/verify_learner_journeys_browser.js`. These failures are not waived.
+- [Issue #948](https://github.com/Afthen/bsme-reviewer/issues/948): agent-led engineering orchestration architecture and CI/CD migration boundary; implementation branch `feat/948-agentic-engineering`.
 
-**Post-merge exact-SHA verification:** all required main checks passed for `40ec3398a5fb6b72974cd39ff851136c3f956334`:
-- [BSME Reviewer Tests #52103333083](https://github.com/Afthen/bsme-reviewer/actions/runs/52103333083) — strict TypeScript, all 16 derivation-matrix shards, REST audit, and full regression.
-- [UI Quality #52103333016](https://github.com/Afthen/bsme-reviewer/actions/runs/52103333016).
-- [Agent task graph audit #52103333042](https://github.com/Afthen/bsme-reviewer/actions/runs/52103333042).
-- [Branch lifecycle audit #52103333031](https://github.com/Afthen/bsme-reviewer/actions/runs/52103333031).
-- [Issue-PR Bijection #52103333897](https://github.com/Afthen/bsme-reviewer/actions/runs/52103333897).
-- [Pages deployment #52103506086](https://github.com/Afthen/bsme-reviewer/actions/runs/52103506086).
+**Dependency security:** main commit `5b11d6f2e36ddd7248f5247c46d614eaa76da0a2` records the YAML parser upgrade to `2.8.3` and an exact-head npm audit with zero vulnerabilities. The earlier YAML advisory checkpoint is closed.
 
-A separate Issue-PR Bijection run [#52103614387](https://github.com/Afthen/bsme-reviewer/actions/runs/52103614387) initially failed because issue #941 was opened before its owning PR existed. Once [PR #942](https://github.com/Afthen/bsme-reviewer/pull/942) was opened, the PR-event check [#52103702643](https://github.com/Afthen/bsme-reviewer/actions/runs/52103702643) passed. This was an issue/PR creation-order race, not a source-code failure; retain the failed run as audit history.
+**Focused CI/CD audit:** main contains 19 workflow files. `scripts/ci_verification_plan.mjs` is the central change-aware test/workflow selector; the workspace registry contains eight deterministic task profiles. Level 1 is not adopted: its runner is an isolated task executor, not a reasoning agent; the workflow's issue-body trigger requires a special `[AGENT WORKSPACE]` issue, while `docs/agent-workspace.md` also describes canonical-status-comment dispatch and prohibits creating such temporary issues. The current connected GitHub tools do not expose workflow dispatch, and the required request/artifact/verified-patch round trips have not been demonstrated. See `docs/agentic-engineering.md` for the audit and target model.
 
-**Implemented assessment outcome:** [#935](https://github.com/Afthen/bsme-reviewer/issues/935) / [PR #936](https://github.com/Afthen/bsme-reviewer/pull/936) adds six canonical-knowledge-backed Statics CLO 1 MCQs: two method-selection and four numerical forms, with independent operation oracles, SI-unit admission, and launch through existing Study/Test flows. CLO 1 is directly assessment-backed. CLOs 2–5 remain assessment-unmapped; end-to-end `coverageStatus` remains `unmapped`; `learnerEvidenceStatus` remains `not-validated`. Synthetic tests and assessment availability do not demonstrate learner competence, delayed retention, transfer, or learning efficacy.
+**Governance boundary:** no workflow, agent-contract, permission, secret, branch-protection, repository-setting, or deployment change is included in this increment. Merges that trigger Pages deployment remain subject to the current CORE_RULES approval boundary.
 
-**Persistence design outcome:** [issue #939](https://github.com/Afthen/bsme-reviewer/issues/939) / [PR #940](https://github.com/Afthen/bsme-reviewer/pull/940) adds the design-only [mastery persistence integrity ADR](docs/adr/mastery-persistence-integrity.md). It maps cross-tab lost-update, partial-import, and corrupt-store risks and recommends a provisional IndexedDB transaction boundary. No runtime storage migration, reset, compaction, deletion, or event rewrite was performed or authorized. Old-tab cutover and rollback remain owner decisions.
+**Next actions:** continue the learner-journey failure repair; retain PR #944's successful evidence while respecting its deployment gate; implement agent-led orchestration incrementally without replacing independent verification.
 
-**Dependency security finding and remediation:** exact-main BSME run #52103333083 reported one moderate npm advisory during `npm ci`. The lockfile pinned `yaml@2.8.2`, a devDependency used by workflow-YAML tests, not browser application runtime. GitHub Advisory [GHSA-48c2-rrv3-qjmp](https://github.com/advisories/GHSA-48c2-rrv3-qjmp) / CVE-2026-33532 affects `yaml >=2.0.0 <2.8.3`; `2.8.3` is patched. [Issue #941](https://github.com/Afthen/bsme-reviewer/issues/941) / [PR #942](https://github.com/Afthen/bsme-reviewer/pull/942) upgrades to `2.8.3` using registry-published integrity and adds a deeply nested YAML regression test. Exact-head verification is pending; do not mark the advisory remediated until checks and the npm audit result pass. Account-level dependency/secret-scanning settings remain unknown.
-
-**Governance and repository operations:** the current open task pair is issue #941 / PR #942. The inspected branch-list pages contain 118 branches, all reporting `protected: false`; canonical `main` explicitly reports `protected: false`. Branch protection and repository settings are approval-gated; do not attempt to change them without the required owner authorization. No mass branch deletion is authorized.
-
-**Inventory and coverage boundary:** the audited tree contains 1,379 tracked blobs: 736 `.js`, 422 `.ts`, 28 `.cjs`, and 4 `.mjs` files. The migration baseline classifies 716 first-party JavaScript sources, of which 414 remain unpaired repository-wide (157 under `src/`); raw extension totals are not a migration denominator. The catalog contains 68 course entries; the owner-supplied MESL outline contains 42 modules, 107 stated learning outcomes, 94 assessment patterns, and 16 study references. These are inventory counts, not curriculum coverage or competence percentages.
-
-**Next actions:** complete exact-head verification and merge PR #942; then address the deterministic RNG contract and continue the remaining assessment/learner-journey gaps. Keep actual learner evidence distinct from assessment availability.
-
-**Audit reference:** Discussion [#905](https://github.com/Afthen/bsme-reviewer/discussions/905) remains the historical comprehensive baseline. The full 16-domain audit matrix and evidence boundaries are in §8. Re-fetch mutable GitHub and deployment state before relying on any checkpoint.
+**Audit reference:** Discussion [#905](https://github.com/Afthen/bsme-reviewer/discussions/905) remains the historical comprehensive baseline. Re-fetch mutable GitHub and deployment state before relying on any checkpoint.
 
 # BSME Reviewer
 
@@ -182,7 +171,7 @@ Before acting, refresh and obey these sources in order:
 1. `CORE_RULES.md` — universal rules and authority. Read-only; **never edit**.
 2. Root `AGENTS.md` — repository operating contract, autonomy, execution, protected actions, verification, and durable records.
 3. This `README.md` — product identity, architectural invariants, and this bootstrap.
-4. The relevant subsystem contracts, including architecture, engineering knowledge discovery, learning design, adaptive-learning evidence, mastery, curriculum coverage, units/formulas, assessment, spatial models, local data/privacy, browser testing, and agent workspace.
+4. The relevant subsystem contracts, including architecture, engineering knowledge discovery, learning design, adaptive-learning evidence, mastery, curriculum coverage, units/formulas, assessment, spatial models, local data/privacy, browser testing, and agent workspace, plus `docs/agentic-engineering.md`.
 5. [Discussion #905](https://github.com/Afthen/bsme-reviewer/discussions/905) — comprehensive audit reference, to be revalidated.
 6. Current GitHub issues, PRs, review threads, commits, workflow runs, artifacts, deployment manifests, and source/tests.
 
@@ -420,6 +409,18 @@ This is a ranked audit queue, not a claim that every item already has a separate
 | Release/deployment, clean build, CDN/SRI, exact source identity, rollback, smoke test | **Release identity and lightweight smoke verified / rollback unknown** | Pages deployment #52103506086 completed; public `release.json` returned HTTP 200 and matched main merge SHA `40ec3398a5fb6b72974cd39ff851136c3f956334`; the public homepage returned HTTP 200 and rendered the Study landing content. This is a lightweight smoke, not a complete learner journey; rollback exercise remains unknown. |
 
 
+### Focused agentic CI/CD audit — source snapshot `5b11d6f2e36ddd7248f5247c46d614eaa76da0a2`
+
+**Observed architecture:** 19 workflow files cover application validation, specialized UI/performance/spatial/corpus checks, task-graph and branch-lifecycle governance, issue/PR bijection, ephemeral workspace execution, generated-output promotion, deployment, and cleanup. Eight registered workspace profiles are `repository-checks`, `browser-e2e`, `full-verification`, `ui-quality`, `typescript-focused`, `derivation-focused`, `governance-checks`, and `registry-focused`.
+
+**Existing strengths:** `scripts/ci_verification_plan.mjs` is the central changed-path-to-test/workflow policy; the 16-shard derivation matrix remains a separate required gate; the workspace uses exact-SHA checkout, fixed task profiles, bounded paths/budgets, read-only permissions, machine-readable results, checkpoints, and digest manifests. These are verification primitives, not proof that an autonomous reasoning agent has been adopted.
+
+**Adoption gap:** `.github/workflows/agent-workspace.yml` accepts `workflow_dispatch` and owner-authored issue events, but its issue transport additionally requires a title beginning `[AGENT WORKSPACE]` and an embedded dispatch marker. `docs/agent-workspace.md` gives conflicting guidance: canonical-status-comment dispatch, a prohibition on temporary `[AGENT WORKSPACE]` issues, and later issue-body dispatch. The verification-only and write-bearing round trips have not been demonstrated. Do not claim Level 1 adoption or violate issue/PR governance to force a run.
+
+**Target distinction:** the external reasoning agent inspects live repository state, selects coherent work, derives validation, invokes available GitHub/Actions operations, diagnoses failures, prepares changes, and reconciles exact-head evidence. GitHub Actions remains the deterministic compute and verification substrate for compilers, tests, independent engineering oracles, security checks, browser journeys, artifact integrity, governance, and deployment. The agent does not replace evidence or approve itself.
+
+**Migration boundary:** do not delete workflows based on count or apparent duplication. Measure fan-out, queue/setup/execution time, runner-seconds, duplicate validation, reruns, diagnosis time, and escaped regressions first. Consolidate only while preserving exact-SHA acceptance, least privilege, and release provenance. Workflow and deployment mutations remain separately approval-gated.
+
 After every meaningful completed increment, re-audit the entire repository rather than only the changed files. The audit must reconsider every domain below and mark each **verified / suspected / unknown / not inspected**, with evidence. It does not require manually reading every line on every pass; it requires refreshing the full inventory, revisiting high-risk boundaries, and making uninspected areas explicit.
 
 - Product identity, beneficiary activity, and actual end-use.
@@ -460,6 +461,18 @@ Use parsers for YAML/JSON, compiler/AST tooling for TypeScript, independent doma
 15. **Do not idle while workflows run.** Execute independent useful work, inspect another subsystem, diagnose failures, review source/docs, or prepare a verified change. Poll only after useful work and with bounded/adaptive intervals. Do not dispatch duplicate runs.
 16. Do not end with a plan, status report, audit, commit, or failure summary when a safe next implementation/verification action is available.
 17. Stop only when the owner explicitly says stop, authorized work is complete, or all remaining work is genuinely blocked by a non-resolvable gate/capability and independent work is exhausted. State the exact blocker and next action. Never claim background work is continuing if no execution is active.
+
+### Agent-led engineering and CI/CD orchestration
+
+- Treat the external reasoning agent as the adaptive coordinator of repository engineering; do not treat a fixed Actions workflow graph as the task planner.
+- Inspect live issues, PRs, exact SHAs, changed paths, subsystem contracts, workflow state, and prior failure evidence before choosing an action. Issues remain the sole task-planning authority.
+- Use `scripts/ci_verification_plan.mjs` as the canonical changed-path validation policy. Select focused checks during iteration and all applicable independent acceptance gates before integration. Preserve the 16-shard derivation matrix and specialized checks.
+- Use Actions as deterministic, disposable execution and verification tools—not autonomous reasoning agents. The agent interprets results, diagnoses root causes, chooses repairs, prepares reviewable patches, and verifies the exact resulting head.
+- Never replace engineering oracles, type checking, grading tests, security controls, browser journeys, artifact digests, issue/PR governance, or exact-SHA release checks with agent confidence.
+- Do not place model credentials, repository write credentials, secrets, OIDC, merge authority, or deployment authority in general-purpose runners. The learner-facing product remains AI/ML/LLM-free unless the owner explicitly changes that product constraint.
+- Level 1 is not adopted until verification-only and write-bearing request-to-run-to-artifact-to-independently-verified-patch round trips pass. A workflow file, accepted dispatch, successful command, or uploaded artifact alone is insufficient.
+- Reduce static orchestration only after measured evidence shows redundant fan-out and a replacement preserves acceptance, least privilege, failure visibility, and deployment provenance. Never remove a gate merely to reduce runtime or workflow count.
+- See `docs/agentic-engineering.md` for the durable target architecture, audit, migration gates, and success measures.
 
 ## 10. Current-state checkpoint maintenance — this bootstrap must evolve
 
