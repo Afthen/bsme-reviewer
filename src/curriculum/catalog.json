@@ -18,11 +18,14 @@
       "title": "CHED Memorandum Order No. 97, s. 2017 — PSG for the BS Mechanical Engineering Program",
       "url": "https://legacy.ched.gov.ph/wp-content/uploads/2018/08/CMO-97-s.-2017-BS-Mechanical-Engineering-program.pdf",
       "sections": [
+        "Article IV, Section 6.2 (BSME Program Outcomes)",
+        "Article IV, Section 7 (Sample Performance Indicators)",
+        "Article IV, Section 8 (Program Assessment and Evaluation)",
         "Article V, Section 10 (Curriculum Description)",
         "Article V, Section 11 (Sample Curriculum)",
         "Suggested Elective Courses"
       ],
-      "notes": "Sample curriculum/course groups; HEIs may use institutional variations and electives."
+      "notes": "Official CHED-hosted CMO. Article V, Section 10 states 6 technical-elective units, while Section 11.1 and its summary table list 4 ME-elective units and reconcile to 172 total units; preserve and disclose this source inconsistency. The catalog follows the itemized Section 11.1 sample."
     },
     {
       "id": "prc-resolution-57-2013",
@@ -4698,5 +4701,99 @@
       "sourceId": "prc-resolution-57-2013",
       "notes": "Elective choice varies by HEI; no universal direct PRC TOS mapping is asserted."
     }
-  ]
+  ],
+  "programOutcomes": {
+    "schemaVersion": 1,
+    "sourceId": "ched-cmo-97-2017",
+    "sourceSections": [
+      "Article IV, Section 6.2"
+    ],
+    "coveragePolicy": "Each outcome remains unmapped until an explicit, source-backed course, knowledge, assessment, and learner-evidence relationship has been reviewed. Presence in this register is not evidence of attainment.",
+    "items": [
+      {
+        "id": "ched-bsme-po-a",
+        "code": "a",
+        "statement": "Apply knowledge of mathematics and science to solve complex mechanical engineering problems.",
+        "sourceSection": "Article IV, Section 6.2",
+        "coverageStatus": "unmapped"
+      },
+      {
+        "id": "ched-bsme-po-b",
+        "code": "b",
+        "statement": "Design and conduct experiments, as well as to analyze and interpret data.",
+        "sourceSection": "Article IV, Section 6.2",
+        "coverageStatus": "unmapped"
+      },
+      {
+        "id": "ched-bsme-po-c",
+        "code": "c",
+        "statement": "Design a system, component, or process to meet desired needs within realistic constraints, in accordance with standards.",
+        "sourceSection": "Article IV, Section 6.2",
+        "coverageStatus": "unmapped"
+      },
+      {
+        "id": "ched-bsme-po-d",
+        "code": "d",
+        "statement": "Function in multidisciplinary and multi-cultural teams.",
+        "sourceSection": "Article IV, Section 6.2",
+        "coverageStatus": "unmapped"
+      },
+      {
+        "id": "ched-bsme-po-e",
+        "code": "e",
+        "statement": "Identify, formulate, and solve complex mechanical engineering problems.",
+        "sourceSection": "Article IV, Section 6.2",
+        "coverageStatus": "unmapped"
+      },
+      {
+        "id": "ched-bsme-po-f",
+        "code": "f",
+        "statement": "Understand professional and ethical responsibility.",
+        "sourceSection": "Article IV, Section 6.2",
+        "coverageStatus": "unmapped"
+      },
+      {
+        "id": "ched-bsme-po-g",
+        "code": "g",
+        "statement": "Communicate effectively.",
+        "sourceSection": "Article IV, Section 6.2",
+        "coverageStatus": "unmapped"
+      },
+      {
+        "id": "ched-bsme-po-h",
+        "code": "h",
+        "statement": "Understand the impact of mechanical engineering solutions in a global, economic, environmental, and societal context.",
+        "sourceSection": "Article IV, Section 6.2",
+        "coverageStatus": "unmapped"
+      },
+      {
+        "id": "ched-bsme-po-i",
+        "code": "i",
+        "statement": "Recognize the need for, and engage in life-long learning.",
+        "sourceSection": "Article IV, Section 6.2",
+        "coverageStatus": "unmapped"
+      },
+      {
+        "id": "ched-bsme-po-j",
+        "code": "j",
+        "statement": "Know contemporary issues.",
+        "sourceSection": "Article IV, Section 6.2",
+        "coverageStatus": "unmapped"
+      },
+      {
+        "id": "ched-bsme-po-k",
+        "code": "k",
+        "statement": "Use techniques, skills, and modern engineering tools necessary for mechanical engineering practice.",
+        "sourceSection": "Article IV, Section 6.2",
+        "coverageStatus": "unmapped"
+      },
+      {
+        "id": "ched-bsme-po-l",
+        "code": "l",
+        "statement": "Know and understand engineering and management principles as a member and leader of a team, and to manage projects in a multidisciplinary environment.",
+        "sourceSection": "Article IV, Section 6.2",
+        "coverageStatus": "unmapped"
+      }
+    ]
+  }
 }
