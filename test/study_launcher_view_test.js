@@ -481,6 +481,9 @@ test("early-ended session is not presented as completed when an unanswered activ
   renderStudySummaryView(root, state, { onBackToActivities: () => {} });
   assert.equal(root.children[0].textContent, "Study session ended early");
   assert.equal(root.children[1].textContent, "0 completed · 0 skipped · 0 abandoned · 1 of 3 presented");
+  assert.equal(root.children[1].textContent, "Planned activities: Problem solving, MCQ review · 3 questions.");
+  assert.equal(root.children[2].textContent, "You ended this session before the planned queue was finished.");
+  assert.equal(root.children[3].textContent, "0 completed · 0 skipped · 0 abandoned · 1 of 3 presented");
   assert.doesNotMatch(root.children[0].textContent, /complete/i);
 });
 

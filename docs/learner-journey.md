@@ -85,3 +85,8 @@ A proposed design is accepted only when its behavior is traced to the canonical 
 | Responsive / accessible navigation and controls | `styles/base.css`; `styles/github.css`; `src/ui/sidebar_view.ts`; topic tree keyboard handlers | `test/sidebar_view_test.js`; browser journeys and UI Quality workflow | Keyboard/drawer behaviors are implemented. Need viewport-specific visual evidence and focused journeys for summary, dense curriculum labels, focus restoration, and no-overflow at 320px. |
 
 This trace is an initial implementation map, not a pass/fail certification. Existing unit tests and browser journeys are evidence of covered code paths, not proof that the information architecture is understandable or improves learning. Findings must be updated as each surface is inspected and tested.
+
+
+## Summary experience requirements
+
+The session summary must restore the learner's context from the immutable session plan, not from mutable next-session preferences in the sidebar. It presents planned activity types and planned question count, explains why the session ended, then reports recorded outcomes and how many questions were presented. The summary must not imply that a learner completed work simply because it was planned or presented, and must not infer correctness, independence, retention, or transfer from completion.
