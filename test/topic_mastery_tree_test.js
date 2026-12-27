@@ -732,12 +732,18 @@ test("MCQ banks use the same topic mastery presentation and sort by their own ev
     const categoryNode = findNode(host, "category", "Control");
     const categoryPercentage = categoryNode.querySelectorAll(".topic-mastery-percentage")[0];
     assert.equal(categoryPercentage.textContent, "Presented: 10/20",
-      "a pure-MCQ category displays its MCQ-only weighted aggregate");
+      "a pure-MCQ category displays its MCQ-only weighted exposure aggregate");
+    assert.match(categoryPercentage.getAttribute("aria-label"), /Presented count is exposure only/);
+    assert.equal(categoryNode.querySelectorAll(".topic-mastery-bar").length, 0,
+      "pure-MCQ aggregate exposure is never rendered as a mastery bar");
 
     const subjectNode = findNode(host, "subject", "Control Engineering");
     const subjectPercentage = subjectNode.querySelectorAll(".topic-mastery-percentage")[0];
     assert.equal(subjectPercentage.textContent, "Presented: 10/20",
-      "a pure-MCQ subject displays the same aggregate presentation");
+      "a pure-MCQ subject displays the same aggregate exposure presentation");
+    assert.match(subjectPercentage.getAttribute("aria-label"), /Presented count is exposure only/);
+    assert.equal(subjectNode.querySelectorAll(".topic-mastery-bar").length, 0,
+      "pure-MCQ subject exposure is never rendered as a mastery bar");
   });
 });
 
