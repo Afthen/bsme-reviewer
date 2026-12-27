@@ -329,8 +329,16 @@ test("CHED Statics course outcomes retain partial knowledge mappings and explici
     assert.equal(outcome.knowledgeMapping.status, outcome.id === "ched-bsme-statics-clo-1" ? "knowledge-backed" : "partial");
     assert.equal(outcome.knowledgeMapping.basis, "reviewer-audit");
     assert.equal(outcome.knowledgeMapping.meslCourseId, "mesl-statics");
-    assert.equal(outcome.assessmentMapping.status, "unmapped");
-    assert.deepEqual(outcome.assessmentMapping.assessmentModelIds, []);
+    assert.equal(
+      outcome.assessmentMapping.status,
+      outcome.id === "ched-bsme-statics-clo-1" ? "assessment-backed" : "unmapped"
+    );
+    assert.deepEqual(
+      outcome.assessmentMapping.assessmentModelIds,
+      outcome.id === "ched-bsme-statics-clo-1"
+        ? ["mesl-statics-vector-dot-product", "mesl-statics-vector-cross-product"]
+        : []
+    );
     assert.equal(outcome.learnerEvidenceStatus, "not-validated");
     assert.equal(outcome.coverageStatus, "unmapped");
     if (outcome.id === "ched-bsme-statics-clo-1") assert.deepEqual(outcome.knowledgeMapping.gapNotes, []);
@@ -348,7 +356,11 @@ test("CHED Statics course outcomes retain partial knowledge mappings and explici
   assert.ok(forceEquilibrium);
   assert.ok(forceEquilibrium.topics.includes("Three-dimensional vector dot and cross products (force–displacement work and position–force moment)"));
   assert.ok(forceEquilibrium.learningOutcomes.includes("Compute force–displacement dot products and right-handed position–force cross products in a common Cartesian frame"));
-  assert.ok(forceEquilibrium.assessmentPatterns.includes("3D vector dot/cross calculation with independently checked numerical results (proposed; not yet learner-facing)"));
+  assert.ok(forceEquilibrium.assessmentPatterns.some(pattern => /deterministic 3D vector dot\/cross numerical MCQs.*implemented; learner evidence not validated/i.test(pattern)));
+  assert.deepEqual(forceEquilibrium.knowledgeTopicIds, [
+    "mesl-statics-vector-dot-product",
+    "mesl-statics-vector-cross-product"
+  ]);
   assert.equal(clo1.knowledgeMapping.status, "knowledge-backed");
   assert.ok(clo1.knowledgeMapping.topicIds.includes("mesl-statics-vector-dot-product"));
   assert.ok(clo1.knowledgeMapping.topicIds.includes("mesl-statics-vector-cross-product"));
