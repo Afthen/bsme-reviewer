@@ -306,7 +306,9 @@ export function validateMcqReplicas(replicas: unknown): replicas is McqReplicaMa
       const seenBase = record.seenBase ?? 0;
       return validCounter(seenBase) && record.events.every(event =>
         isRecord(event) && typeof event.id === "string" && event.id.length > 0 &&
-        typeof event.success === "boolean" && validCounter(event.timestamp)
+        typeof event.success === "boolean" && validCounter(event.timestamp) &&
+        (event.externalEventId === undefined ||
+          (typeof event.externalEventId === "string" && event.externalEventId.trim().length > 0))
       );
     });
   });
@@ -495,9 +497,10 @@ function flattenMcqQuestion(replicas: McqReplicaMap, key: string): { attempts: b
     if (!record) continue;
     seenBase += Number(record.seenBase) || 0;
     for (const event of record.events || []) {
-      const prior = eventsById.get(event.id);
+      const eventKey = event.externalEventId ? `external:${event.externalEventId}` : `id:${event.id}`;
+      const prior = eventsById.get(eventKey);
       if (!prior || event.timestamp > prior.timestamp || (!prior.causal && event.causal)) {
-        eventsById.set(event.id, event);
+        eventsById.set(eventKey, event);
       }
     }
   }
@@ -529,9 +532,10 @@ export function flattenMcqReplicas(replicas: McqReplicaMap = {}): McqMasteryStor
       if (!target) continue;
       target.seenBase += Number(record.seenBase) || 0;
       for (const event of record.events || []) {
-        const prior = target.events.get(event.id);
+        const eventKey = event.externalEventId ? `external:${event.externalEventId}` : `id:${event.id}`;
+        const prior = target.events.get(eventKey);
         if (!prior || event.timestamp > prior.timestamp || (!prior.causal && event.causal)) {
-          target.events.set(event.id, event);
+          target.events.set(eventKey, event);
         }
       }
     }
@@ -566,11 +570,23 @@ export function migrateFlatMcqStore(store: McqMasteryStore, sourceId = "legacy-m
   return { [sourceId]: { revision: 1, questions } };
 }
 
-export function appendMcqMasteryAttempt(setId: string, questionId: string, success: boolean): boolean {
+export function appendMcqMasteryAttempt(
+  setId: string,
+  questionId: string,
+  success: boolean,
+  externalEventId?: string
+): boolean {
+  const normalizedExternalEventId = externalEventId?.trim();
+  if (externalEventId !== undefined && !normalizedExternalEventId) return false;
   let replicas = readMcqMasteryReplicas();
   if (Object.keys(replicas).length === 0) {
     replicas = migrateFlatMcqStore(readMcqMasteryStore());
   }
+  if (normalizedExternalEventId && Object.values(replicas).some(shard =>
+    Object.values(shard.questions || {}).some(record =>
+      record.events.some(event => event.externalEventId === normalizedExternalEventId)
+    )
+  )) return false;
   const storage = getStorage();
   const previousSignature = storage.getItem(STORAGE_KEY_MCQ_PROJECTION_SIGNATURE);
   const canUpdateProjectionIncrementally =
@@ -590,7 +606,8 @@ export function appendMcqMasteryAttempt(setId: string, questionId: string, succe
     revision,
     causal,
     success: Boolean(success),
-    timestamp: Date.now() + revision / 1e6
+    timestamp: Date.now() + revision / 1e6,
+    ...(normalizedExternalEventId ? { externalEventId: normalizedExternalEventId } : {})
   }];
   shard.questions[key] = record;
   shard.revision = revision;

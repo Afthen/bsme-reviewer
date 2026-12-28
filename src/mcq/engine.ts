@@ -267,8 +267,13 @@ export function getQuestionMastery(setId: string, qId: string | number): number 
   return questionMasteryFromRecord(getQuestionRecord(setId, qId));
 }
 
-export function recordQuestionAttempt(setId: string, qId: string | number, success: boolean): void {
-  appendMcqMasteryAttempt(setId, String(qId), success);
+export function recordQuestionAttempt(
+  setId: string,
+  qId: string | number,
+  success: boolean,
+  externalEventId?: string
+): boolean {
+  return appendMcqMasteryAttempt(setId, String(qId), success, externalEventId);
 }
 
 /**

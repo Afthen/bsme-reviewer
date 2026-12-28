@@ -952,13 +952,15 @@ function startMcqActivityForLauncher(banks: McqSet[], activity: StudyQueueItem, 
       banks,
       requestedCount,
       0,
-      onComplete
+      onComplete,
+      activity.activityId
     );
   }
   return startMcqStudyActivity(
     banks,
     requestedCount,
-    onComplete
+    onComplete,
+    activity.activityId
   );
 }
 
