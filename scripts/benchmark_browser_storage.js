@@ -95,6 +95,9 @@ const result = await withBrowserCase({
     return { [deviceId]: { revision: eventsPerQuestion, questions: records } };
   }
 
+  masteryEngine.configureMasteryModel(mcq.MCQ_MANIFEST);
+  masteryEngine.configureMasteryPool(topics.TOPIC_MANIFEST);
+  await topics.loadAllTopics();
   const loadedSets = await mcq.loadMcqSets(mcq.MCQ_MANIFEST.map(entry => entry.id));
   const allQuestions = loadedSets.flatMap(set => (set.questions || []).map(question => ({
     setId: set.id,
