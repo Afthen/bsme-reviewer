@@ -8,6 +8,12 @@
       "source": "src/core/study_session.ts",
       "generatedRuntime": "src/core/study_session.js",
       "exportedFunctions": [
+        "createStudySeededRandom",
+        "createStudyPlan",
+        "validateStudyPlan",
+        "materializeStudyQueue",
+        "createStudySessionState",
+        "getCurrentStudyActivity",
         "recordStudyPreparationFailure",
         "markStudyActivityPresented",
         "checkpointStudyActivity",
@@ -20,12 +26,123 @@
         "saveStudySession",
         "loadStudySession",
         "clearStudySession"
+      ],
+      "inScopeFunctions": [
+        "createStudySessionState",
+        "getCurrentStudyActivity",
+        "recordStudyPreparationFailure",
+        "markStudyActivityPresented",
+        "checkpointStudyActivity",
+        "pauseStudySession",
+        "resumeStudySession",
+        "completeStudyActivity",
+        "finishStudySession",
+        "restoreStudySession",
+        "validateStudySessionState",
+        "saveStudySession",
+        "loadStudySession",
+        "clearStudySession"
+      ],
+      "excludedFunctions": [
+        {
+          "name": "createStudySeededRandom",
+          "reason": "Study-plan creation, validation, seeded random selection, and queue materialization are planning concerns outside this bounded lifecycle/persisted-state slice. They require a separate assurance scope rather than being silently omitted."
+        },
+        {
+          "name": "createStudyPlan",
+          "reason": "Study-plan creation, validation, seeded random selection, and queue materialization are planning concerns outside this bounded lifecycle/persisted-state slice. They require a separate assurance scope rather than being silently omitted."
+        },
+        {
+          "name": "validateStudyPlan",
+          "reason": "Study-plan creation, validation, seeded random selection, and queue materialization are planning concerns outside this bounded lifecycle/persisted-state slice. They require a separate assurance scope rather than being silently omitted."
+        },
+        {
+          "name": "materializeStudyQueue",
+          "reason": "Study-plan creation, validation, seeded random selection, and queue materialization are planning concerns outside this bounded lifecycle/persisted-state slice. They require a separate assurance scope rather than being silently omitted."
+        }
       ]
     }
   },
   "contracts": {
     "authoritativeBehavior": "The production TypeScript implementation and its runtime validation define current behavior. Formal artifacts are separate models and are not substitutes for this contract.",
     "invariants": [
+      {
+        "id": "initial-state-shape",
+        "description": "A newly created session starts active at cursor zero with no outcomes, presentation, pause, or end timestamp and uses the supplied materialized queue.",
+        "implementationFunctions": [
+          "createStudySessionState"
+        ],
+        "formal": {
+          "relationship": "not-yet-modeled",
+          "gap": "No Lean theorem or TLA+ invariant is currently linked to the production session initializer; constructor behavior is covered only by deterministic production tests."
+        },
+        "tests": [
+          "test/study_session_test.js"
+        ],
+        "browserProperties": []
+      },
+      {
+        "id": "current-activity-projection",
+        "description": "The current activity is the queue item at the cursor only while the session is active; paused or ended sessions have no current activity projection.",
+        "implementationFunctions": [
+          "getCurrentStudyActivity"
+        ],
+        "formal": {
+          "relationship": "not-yet-modeled",
+          "gap": "The active-session/current-cursor projection is not currently represented by a Lean theorem or a checked TLA+ property."
+        },
+        "tests": [
+          "test/study_session_test.js"
+        ],
+        "browserProperties": []
+      },
+      {
+        "id": "preparation-retry-limit",
+        "description": "Preparation failures increment only for the current, not-yet-presented activity and reject attempts after the configured retry limit without mutating the session.",
+        "implementationFunctions": [
+          "recordStudyPreparationFailure"
+        ],
+        "formal": {
+          "relationship": "not-yet-modeled",
+          "gap": "The bounded preparation-failure counter and its rejection behavior are not currently modeled in Lean or TLA+."
+        },
+        "tests": [
+          "test/study_session_test.js"
+        ],
+        "browserProperties": []
+      },
+      {
+        "id": "checkpoint-current-activity-state",
+        "description": "Checkpointing is allowed only for an active session with a current queue item; quota-session snapshots must identify that current activity.",
+        "implementationFunctions": [
+          "checkpointStudyActivity"
+        ],
+        "formal": {
+          "relationship": "not-yet-modeled",
+          "gap": "Checkpoint snapshot acceptance, including the quota-session activity-identity boundary, is not currently modeled in Lean or TLA+."
+        },
+        "tests": [
+          "test/study_session_test.js"
+        ],
+        "browserProperties": []
+      },
+      {
+        "id": "storage-boundary-failure-semantics",
+        "description": "Saving validates before writing, loading parses and restores persisted state, clearing removes the canonical session key, and storage failures return explicit failure results.",
+        "implementationFunctions": [
+          "saveStudySession",
+          "loadStudySession",
+          "clearStudySession"
+        ],
+        "formal": {
+          "relationship": "not-yet-modeled",
+          "gap": "Local-storage serialization, parsing, clearing, and storage-exception behavior are not currently modeled in Lean or TLA+."
+        },
+        "tests": [
+          "test/study_session_test.js"
+        ],
+        "browserProperties": []
+      },
       {
         "id": "outcome-prefix",
         "description": "Persisted outcomes correspond to the completed prefix of the ordered Study queue.",
@@ -203,22 +320,60 @@
         "activityDomainSize": 2,
         "timeDomain": "0..6"
       },
-      "evidence": {
-        "classification": "finite-model-check",
-        "sourceSha": "4ebcd99e28d2c0a402dc246d007c60710abb2e1b",
-        "workflowRunId": 52210453694,
-        "runUrl": "https://github.com/Afthen/bsme-reviewer/actions/runs/52210453694",
-        "statesGenerated": 112,
-        "distinctStates": 30,
-        "result": "No configured invariant violations in this finite model."
-      },
       "limitations": [
         "The model fixes the queue at two activities.",
         "The model represents outcomes as a set, while production stores an ordered array; OutcomePrefix is therefore an abstract analogue, not an implementation refinement proof.",
         "No checked refinement mapping connects all TypeScript states and transitions to this TLA+ model.",
         "The clock is a finite discrete domain (0..6), not a model of continuous wall-clock time or real scheduling delays.",
         "At clock=6 the finite model uses a stuttering boundary action to avoid treating the artificial exploration horizon as a protocol deadlock; this is not a real-time action."
-      ]
+      ],
+      "historicalPilotEvidence": {
+        "classification": "finite-model-check",
+        "sourceSha": "4ebcd99e28d2c0a402dc246d007c60710abb2e1b",
+        "workflowRunId": 52210453694,
+        "runUrl": "https://github.com/Afthen/bsme-reviewer/actions/runs/52210453694",
+        "statesGenerated": 112,
+        "distinctStates": 30,
+        "result": "No configured invariant violations in this finite model.",
+        "properties": [
+          "TypeOK",
+          "OutcomePrefix",
+          "OutcomeWasPresented",
+          "TerminalReasonCoherent",
+          "CompletedAtQueueEnd",
+          "TimeoutAtDeadline",
+          "TimeoutLeavesCurrentUncompleted",
+          "TimeoutTargetMatchesExposure",
+          "EarlyEndHasNoTimeoutTarget",
+          "OutcomeCountMatchesCursor"
+        ],
+        "scopeNote": "This earlier run predates the discrete-time timestamp extension; its 112/30 state counts do not evidence the timestamp invariants."
+      },
+      "followUpExactHeadEvidence": {
+        "classification": "finite-model-check",
+        "sourceSha": "0fb71f198ed881f8a1ed81085a09f1125fdc2fbe",
+        "workflowRunId": 52231297649,
+        "runUrl": "https://github.com/Afthen/bsme-reviewer/actions/runs/52231297649",
+        "statesGenerated": 775,
+        "distinctStates": 281,
+        "properties": [
+          "TypeOK",
+          "OutcomePrefix",
+          "OutcomeWasPresented",
+          "TerminalReasonCoherent",
+          "CompletedAtQueueEnd",
+          "TimeoutAtDeadline",
+          "TimeoutLeavesCurrentUncompleted",
+          "TimeoutTargetMatchesExposure",
+          "EarlyEndHasNoTimeoutTarget",
+          "OutcomeCountMatchesCursor",
+          "TimestampBounds",
+          "PausedTimestampCoherent",
+          "EndedTimestampCoherent",
+          "OutcomeTimestampShape"
+        ],
+        "result": "The timestamp-extended finite TLA+ model checked with no configured invariant violations at this exact PR head."
+      }
     },
     "lean": {
       "source": "formal/lean/StudySession.lean",
@@ -239,15 +394,6 @@
         "restore_is_idempotent"
       ],
       "referenceModel": "BSMEAssurance.StudySession.State",
-      "evidence": {
-        "classification": "reference-model-theorems-and-finite-differential",
-        "sourceSha": "4ebcd99e28d2c0a402dc246d007c60710abb2e1b",
-        "workflowRunId": 52210453694,
-        "runUrl": "https://github.com/Afthen/bsme-reviewer/actions/runs/52210453694",
-        "theoremCount": 12,
-        "conformanceVectorCount": 12,
-        "result": "All 12 finite reference-model projections matched the production TypeScript cases in the recorded run."
-      },
       "conformanceHarness": "scripts/verify_study_session_formal_conformance.mjs",
       "vectorNames": [
         "initial",
@@ -267,7 +413,24 @@
         "Lean proves the separately defined reference model, not the TypeScript implementation.",
         "The differential harness covers twelve named finite cases, not all reachable or malformed production states.",
         "No compiler-generated proof or general refinement theorem links the TypeScript implementation to Lean."
-      ]
+      ],
+      "historicalPilotEvidence": {
+        "classification": "reference-model-theorems-and-finite-differential",
+        "sourceSha": "4ebcd99e28d2c0a402dc246d007c60710abb2e1b",
+        "workflowRunId": 52210453694,
+        "runUrl": "https://github.com/Afthen/bsme-reviewer/actions/runs/52210453694",
+        "theoremCount": 12,
+        "conformanceVectorCount": 12,
+        "result": "All 12 finite reference-model projections matched the production TypeScript cases in the recorded run.",
+        "scopeNote": "Historical bounded theorem and finite differential evidence tied to the pilot source SHA; it is not evidence of a proof of the production TypeScript implementation."
+      },
+      "followUpExactHeadBuildEvidence": {
+        "classification": "Lean-build-only",
+        "sourceSha": "0fb71f198ed881f8a1ed81085a09f1125fdc2fbe",
+        "workflowRunId": 52231297649,
+        "runUrl": "https://github.com/Afthen/bsme-reviewer/actions/runs/52231297649",
+        "result": "The Lean project build passed on this exact PR head. This does not claim a new universal implementation-correspondence proof or expand the twelve-vector historical evidence."
+      }
     }
   },
   "behavioralVerification": {
@@ -331,7 +494,12 @@
       "A complete refinement mapping between production Study-session state and either formal model.",
       "Exhaustive browser or lifecycle state-space coverage.",
       "Universal correctness of the full application.",
-      "The finite TLA+ timestamp abstraction is not a refinement proof of production TypeScript and does not model continuous wall-clock behavior."
+      "The finite TLA+ timestamp abstraction is not a refinement proof of production TypeScript and does not model continuous wall-clock behavior.",
+      "No Lean theorem or TLA+ invariant is currently linked to the production session initializer; constructor behavior is covered only by deterministic production tests.",
+      "The active-session/current-cursor projection is not currently represented by a Lean theorem or a checked TLA+ property.",
+      "The bounded preparation-failure counter and its rejection behavior are not currently modeled in Lean or TLA+.",
+      "Checkpoint snapshot acceptance, including the quota-session activity-identity boundary, is not currently modeled in Lean or TLA+.",
+      "Local-storage serialization, parsing, clearing, and storage-exception behavior are not currently modeled in Lean or TLA+."
     ]
   },
   "provenance": {
@@ -339,5 +507,231 @@
     "issue": "https://github.com/Afthen/bsme-reviewer/issues/952",
     "sourceSha": "4ebcd99e28d2c0a402dc246d007c60710abb2e1b",
     "note": "Historical pilot evidence is tied to its exact source SHA and is not silently promoted to current-head execution evidence."
-  }
+  },
+  "functionCoverage": [
+    {
+      "function": "createStudySessionState",
+      "disposition": "in-scope",
+      "invariants": [
+        "initial-state-shape"
+      ],
+      "tests": [
+        "test/study_session_test.js"
+      ],
+      "formalCoverage": "none",
+      "knownGaps": [
+        "No Lean theorem or TLA+ invariant is currently linked to the production session initializer; constructor behavior is covered only by deterministic production tests."
+      ]
+    },
+    {
+      "function": "getCurrentStudyActivity",
+      "disposition": "in-scope",
+      "invariants": [
+        "current-activity-projection"
+      ],
+      "tests": [
+        "test/study_session_test.js"
+      ],
+      "formalCoverage": "none",
+      "knownGaps": [
+        "The active-session/current-cursor projection is not currently represented by a Lean theorem or a checked TLA+ property."
+      ]
+    },
+    {
+      "function": "recordStudyPreparationFailure",
+      "disposition": "in-scope",
+      "invariants": [
+        "preparation-retry-limit"
+      ],
+      "tests": [
+        "test/study_session_test.js"
+      ],
+      "formalCoverage": "none",
+      "knownGaps": [
+        "The bounded preparation-failure counter and its rejection behavior are not currently modeled in Lean or TLA+."
+      ]
+    },
+    {
+      "function": "markStudyActivityPresented",
+      "disposition": "in-scope",
+      "invariants": [
+        "presentation-and-current-activity"
+      ],
+      "tests": [
+        "test/study_session_test.js"
+      ],
+      "formalCoverage": "partial",
+      "knownGaps": []
+    },
+    {
+      "function": "checkpointStudyActivity",
+      "disposition": "in-scope",
+      "invariants": [
+        "checkpoint-current-activity-state"
+      ],
+      "tests": [
+        "test/study_session_test.js"
+      ],
+      "formalCoverage": "none",
+      "knownGaps": [
+        "Checkpoint snapshot acceptance, including the quota-session activity-identity boundary, is not currently modeled in Lean or TLA+."
+      ]
+    },
+    {
+      "function": "pauseStudySession",
+      "disposition": "in-scope",
+      "invariants": [
+        "pause-resume-preserves-progress"
+      ],
+      "tests": [
+        "test/study_session_test.js"
+      ],
+      "formalCoverage": "partial",
+      "knownGaps": []
+    },
+    {
+      "function": "resumeStudySession",
+      "disposition": "in-scope",
+      "invariants": [
+        "pause-resume-preserves-progress"
+      ],
+      "tests": [
+        "test/study_session_test.js"
+      ],
+      "formalCoverage": "partial",
+      "knownGaps": []
+    },
+    {
+      "function": "completeStudyActivity",
+      "disposition": "in-scope",
+      "invariants": [
+        "outcome-prefix",
+        "duplicate-completion-idempotence"
+      ],
+      "tests": [
+        "test/study_session_test.js"
+      ],
+      "formalCoverage": "partial",
+      "knownGaps": []
+    },
+    {
+      "function": "finishStudySession",
+      "disposition": "in-scope",
+      "invariants": [
+        "presentation-and-current-activity",
+        "terminal-reason-coherence"
+      ],
+      "tests": [
+        "test/study_session_test.js"
+      ],
+      "formalCoverage": "partial",
+      "knownGaps": []
+    },
+    {
+      "function": "restoreStudySession",
+      "disposition": "in-scope",
+      "invariants": [
+        "restore-preserves-lifecycle-position",
+        "lifecycle-timestamp-integrity"
+      ],
+      "tests": [
+        "test/study_session_test.js"
+      ],
+      "formalCoverage": "partial",
+      "knownGaps": []
+    },
+    {
+      "function": "validateStudySessionState",
+      "disposition": "in-scope",
+      "invariants": [
+        "initial-state-shape",
+        "current-activity-projection",
+        "preparation-retry-limit",
+        "checkpoint-current-activity-state",
+        "storage-boundary-failure-semantics",
+        "outcome-prefix",
+        "duplicate-completion-idempotence",
+        "presentation-and-current-activity",
+        "restore-preserves-lifecycle-position",
+        "terminal-reason-coherence",
+        "pause-resume-preserves-progress",
+        "lifecycle-timestamp-integrity"
+      ],
+      "tests": [
+        "test/study_session_test.js"
+      ],
+      "formalCoverage": "partial",
+      "knownGaps": [
+        "No Lean theorem or TLA+ invariant is currently linked to the production session initializer; constructor behavior is covered only by deterministic production tests.",
+        "The active-session/current-cursor projection is not currently represented by a Lean theorem or a checked TLA+ property.",
+        "The bounded preparation-failure counter and its rejection behavior are not currently modeled in Lean or TLA+.",
+        "Checkpoint snapshot acceptance, including the quota-session activity-identity boundary, is not currently modeled in Lean or TLA+.",
+        "Local-storage serialization, parsing, clearing, and storage-exception behavior are not currently modeled in Lean or TLA+."
+      ]
+    },
+    {
+      "function": "saveStudySession",
+      "disposition": "in-scope",
+      "invariants": [
+        "storage-boundary-failure-semantics"
+      ],
+      "tests": [
+        "test/study_session_test.js"
+      ],
+      "formalCoverage": "none",
+      "knownGaps": [
+        "Local-storage serialization, parsing, clearing, and storage-exception behavior are not currently modeled in Lean or TLA+."
+      ]
+    },
+    {
+      "function": "loadStudySession",
+      "disposition": "in-scope",
+      "invariants": [
+        "storage-boundary-failure-semantics",
+        "restore-preserves-lifecycle-position",
+        "lifecycle-timestamp-integrity"
+      ],
+      "tests": [
+        "test/study_session_test.js"
+      ],
+      "formalCoverage": "none",
+      "knownGaps": [
+        "Local-storage serialization, parsing, clearing, and storage-exception behavior are not currently modeled in Lean or TLA+."
+      ]
+    },
+    {
+      "function": "clearStudySession",
+      "disposition": "in-scope",
+      "invariants": [
+        "storage-boundary-failure-semantics"
+      ],
+      "tests": [
+        "test/study_session_test.js"
+      ],
+      "formalCoverage": "none",
+      "knownGaps": [
+        "Local-storage serialization, parsing, clearing, and storage-exception behavior are not currently modeled in Lean or TLA+."
+      ]
+    },
+    {
+      "function": "createStudySeededRandom",
+      "disposition": "excluded",
+      "reason": "Study-plan creation, validation, seeded random selection, and queue materialization are planning concerns outside this bounded lifecycle/persisted-state slice. They require a separate assurance scope rather than being silently omitted."
+    },
+    {
+      "function": "createStudyPlan",
+      "disposition": "excluded",
+      "reason": "Study-plan creation, validation, seeded random selection, and queue materialization are planning concerns outside this bounded lifecycle/persisted-state slice. They require a separate assurance scope rather than being silently omitted."
+    },
+    {
+      "function": "validateStudyPlan",
+      "disposition": "excluded",
+      "reason": "Study-plan creation, validation, seeded random selection, and queue materialization are planning concerns outside this bounded lifecycle/persisted-state slice. They require a separate assurance scope rather than being silently omitted."
+    },
+    {
+      "function": "materializeStudyQueue",
+      "disposition": "excluded",
+      "reason": "Study-plan creation, validation, seeded random selection, and queue materialization are planning concerns outside this bounded lifecycle/persisted-state slice. They require a separate assurance scope rather than being silently omitted."
+    }
+  ]
 }
