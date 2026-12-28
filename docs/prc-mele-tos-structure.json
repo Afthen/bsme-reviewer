@@ -9,7 +9,9 @@
     "repositorySummary": "docs/curriculum-coverage.md",
     "retrievedAt": "2026-12-28",
     "pageCount": 10,
-    "statusNote": "The current PRC Mechanical Engineering Board page continues to list Resolution No. 57, s. 2013 and its Tables of Specifications. PRC's December 3, 2024 FOI response explicitly called this the ongoing TOS; its January 7, 2025 FOI reply again directed requesters to the official PDF. Reconfirm before any future exam-cycle update."
+    "statusNote": "The current PRC Mechanical Engineering Board page continues to list Resolution No. 57, s. 2013 and its Tables of Specifications. PRC's December 3, 2024 FOI response explicitly called this the ongoing TOS; its January 7, 2025 FOI reply again directed requesters to the official PDF. Reconfirm before any future exam-cycle update.",
+    "officialArticleUrl": "https://www.prc.gov.ph/article/board-mechanical-engineering-adopts-new-syllabi/2933",
+    "renderedPdfUrl": "https://www.prc.gov.ph/uploaded/documents/Board%20of%20Mechanical%20Engineering-SB1.pdf"
   },
   "cognitiveCategories": [
     "knowledge",
@@ -974,6 +976,9 @@
               "sourceRowLabel": "1.5",
               "sourcePage": 6
             }
+          ],
+          "sourcePages": [
+            6
           ]
         },
         {
@@ -1015,7 +1020,11 @@
               "title": "Hydro-electric Power Plant",
               "itemCount": 2,
               "sourceRowLabel": "2.5",
-              "sourcePage": 6
+              "sourcePage": 6,
+              "sourcePages": [
+                6,
+                7
+              ]
             },
             {
               "id": "2.6",
@@ -1052,6 +1061,10 @@
               "sourceRowLabel": "2.10",
               "sourcePage": 7
             }
+          ],
+          "sourcePages": [
+            6,
+            7
           ]
         },
         {
@@ -1102,6 +1115,9 @@
               "sourceRowLabel": "3.6",
               "sourcePage": 7
             }
+          ],
+          "sourcePages": [
+            7
           ]
         },
         {
@@ -1129,7 +1145,11 @@
               "title": "Pumps",
               "itemCount": 2,
               "sourcePage": 7,
-              "sourceRowLabel": "4.3"
+              "sourceRowLabel": "4.3",
+              "sourcePages": [
+                7,
+                8
+              ]
             },
             {
               "id": "4.4",
@@ -1309,14 +1329,104 @@
               "sourceRowLabel": "6.8",
               "sourcePage": 9
             }
+          ],
+          "sourcePages": [
+            9
           ]
         }
       ],
       "cognitiveAllocationAudit": {
         "status": "not-normalized",
         "normalizedItemBearingRows": 0,
-        "sourcePages": [],
-        "note": "The PDF contains row-level cognitive columns, but the available HTML extraction omits blank cells on page-break rows (including rows 4.4, 4.9, 5.5, and later 6.x rows), shifting weight, item-count, and cognitive columns. The current PRC Mechanical Engineering board page still links this Resolution 57 s. 2013 PDF. Keep only the independently transcribed section totals until rendered page layout or PRC clarification verifies the row-to-column alignment and reconciles every printed item count."
+        "sourcePages": [
+          6,
+          7,
+          8,
+          9
+        ],
+        "printedGroupSummaries": {
+          "1.0": {
+            "knowledge": 5,
+            "comprehension": 5,
+            "application": 1,
+            "analysis": 0,
+            "synthesis": 0,
+            "evaluation": 0
+          },
+          "2.0": {
+            "knowledge": 2,
+            "comprehension": 3,
+            "application": 10,
+            "analysis": 7,
+            "synthesis": 1,
+            "evaluation": 1
+          },
+          "3.0": {
+            "knowledge": 4,
+            "comprehension": 6,
+            "application": 2,
+            "analysis": 1,
+            "synthesis": 0,
+            "evaluation": 0
+          },
+          "4.0": {
+            "knowledge": 1,
+            "comprehension": 10,
+            "application": 11,
+            "analysis": 2,
+            "synthesis": 0,
+            "evaluation": 0
+          },
+          "5.0": {
+            "knowledge": 1,
+            "comprehension": 4,
+            "application": 4,
+            "analysis": 1,
+            "synthesis": 0,
+            "evaluation": 0
+          },
+          "6.0": {
+            "knowledge": 0,
+            "comprehension": 6,
+            "application": 8,
+            "analysis": 2,
+            "synthesis": 0,
+            "evaluation": 1
+          }
+        },
+        "aggregateDiscrepancy": {
+          "printedGroupItemTotal": 100,
+          "printedGroupCognitiveTotal": 99,
+          "printedGroupCognitiveTotals": {
+            "knowledge": 13,
+            "comprehension": 34,
+            "application": 36,
+            "analysis": 13,
+            "synthesis": 1,
+            "evaluation": 2
+          },
+          "overallItemTotal": 100,
+          "overallCognitiveTotal": 100,
+          "overallCognitiveTotals": {
+            "knowledge": 13,
+            "comprehension": 34,
+            "application": 35,
+            "analysis": 14,
+            "synthesis": 1,
+            "evaluation": 3
+          },
+          "section6": {
+            "printedItemCount": 18,
+            "printedCognitiveTotal": 17,
+            "printedEvaluationItems": 1,
+            "visibleSubtopicEvaluationItems": 2
+          }
+        },
+        "note": "Rendered official PRC PDF pages 6–9 confirm the page-break layout, but the printed Power Plant summaries remain internally inconsistent. The six group-summary rows account for 100 printed items but their cognitive cells total 99 (K13/C34/Application36/Analysis13/Synthesis1/Evaluation2), while the overall row prints 100 cognitive items (K13/C34/Application35/Analysis14/Synthesis1/Evaluation3). Section 6.0 prints 18 items but its summary cognitive cells total 17; the visible 6.1 and 6.7 subtopic rows each place one item in Evaluation. The source does not identify which aggregate allocation is wrong. Preserve the printed summaries and leave all row-level cognitive allocations unasserted rather than moving an item between Application and Analysis or filling the missing Evaluation cell.",
+        "unresolvedSummaryRows": [
+          "6.0",
+          "overall"
+        ]
       }
     },
     {
@@ -1531,65 +1641,145 @@
               "title": "Fundamental Algebraic Laws",
               "sourcePage": 10,
               "sourceRowLabel": "1.1",
-              "itemCount": 4
+              "itemCount": 4,
+              "cognitiveDistribution": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 1,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
             },
             {
               "id": "1.2",
               "title": "Polynomials",
               "sourcePage": 10,
               "sourceRowLabel": "1.2",
-              "itemCount": 4
+              "itemCount": 4,
+              "cognitiveDistribution": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 1,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
             },
             {
               "id": "1.3",
               "title": "Roots of quadratic equations",
               "sourcePage": 10,
               "sourceRowLabel": "1.3",
-              "itemCount": 5
+              "itemCount": 5,
+              "cognitiveDistribution": {
+                "knowledge": 1,
+                "comprehension": 2,
+                "application": 1,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
             },
             {
               "id": "1.4",
               "title": "Rules for Exponents and Radicals",
               "sourcePage": 10,
               "sourceRowLabel": "1.4",
-              "itemCount": 3
+              "itemCount": 3,
+              "cognitiveDistribution": {
+                "knowledge": 0,
+                "comprehension": 2,
+                "application": 0,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
             },
             {
               "id": "1.5",
               "title": "Logarithms and Logarithm Identities",
               "sourcePage": 10,
               "sourceRowLabel": "1.5",
-              "itemCount": 4
+              "itemCount": 4,
+              "cognitiveDistribution": {
+                "knowledge": 1,
+                "comprehension": 2,
+                "application": 0,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
             },
             {
               "id": "1.6",
               "title": "Simultaneous Linear Equations",
               "sourcePage": 10,
               "sourceRowLabel": "1.6",
-              "itemCount": 2
+              "itemCount": 2,
+              "cognitiveDistribution": {
+                "knowledge": 0,
+                "comprehension": 1,
+                "application": 0,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
             },
             {
               "id": "1.7",
               "title": "Degrees, Radians and Plane Angles",
               "sourcePage": 10,
               "sourceRowLabel": "1.7",
-              "itemCount": 3
+              "itemCount": 3,
+              "cognitiveDistribution": {
+                "knowledge": 0,
+                "comprehension": 1,
+                "application": 2,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
             },
             {
               "id": "1.8",
               "title": "Triangles, Right Triangles and Circular Transcendental Functions",
               "sourcePage": 10,
               "sourceRowLabel": "1.8",
-              "itemCount": 4
+              "itemCount": 4,
+              "cognitiveDistribution": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 2,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
             },
             {
               "id": "1.9",
               "title": "Trigonometric Identities",
               "sourcePage": 10,
               "sourceRowLabel": "1.9",
-              "itemCount": 3
+              "itemCount": 3,
+              "cognitiveDistribution": {
+                "knowledge": 1,
+                "comprehension": 2,
+                "application": 0,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
             }
-          ]
+          ],
+          "cognitiveDistribution": {
+            "knowledge": 6,
+            "comprehension": 13,
+            "application": 7,
+            "analysis": 6,
+            "synthesis": 0,
+            "evaluation": 0
+          }
         },
         {
           "id": "2.0",
@@ -1602,30 +1792,70 @@
               "title": "Mensuration of regular shapes",
               "sourcePage": 10,
               "sourceRowLabel": "1.",
-              "itemCount": 4
+              "itemCount": 4,
+              "cognitiveDistribution": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 0,
+                "analysis": 2,
+                "synthesis": 0,
+                "evaluation": 0
+              }
             },
             {
               "id": "2.2",
               "title": "Straight Lines",
               "sourcePage": 10,
               "sourceRowLabel": "2.",
-              "itemCount": 2
+              "itemCount": 2,
+              "cognitiveDistribution": {
+                "knowledge": 0,
+                "comprehension": 0,
+                "application": 1,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
             },
             {
               "id": "2.3",
               "title": "Planes and Conic Sections",
               "sourcePage": 10,
               "sourceRowLabel": "3.",
-              "itemCount": 2
+              "itemCount": 2,
+              "cognitiveDistribution": {
+                "knowledge": 1,
+                "comprehension": 0,
+                "application": 1,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
             },
             {
               "id": "2.4",
               "title": "Distances and Angles between geometric figures",
               "sourcePage": 10,
               "sourceRowLabel": "4.",
-              "itemCount": 4
+              "itemCount": 4,
+              "cognitiveDistribution": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 2,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
             }
-          ]
+          ],
+          "cognitiveDistribution": {
+            "knowledge": 3,
+            "comprehension": 2,
+            "application": 4,
+            "analysis": 3,
+            "synthesis": 0,
+            "evaluation": 0
+          }
         },
         {
           "id": "3.0",
@@ -1644,65 +1874,145 @@
               "title": "Interest, Annuities, Depreciation",
               "sourcePage": 10,
               "sourceRowLabel": "1.1.",
-              "itemCount": 3
+              "itemCount": 3,
+              "cognitiveDistribution": {
+                "knowledge": 1,
+                "comprehension": 0,
+                "application": 1,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
             },
             {
               "id": "3.1.2",
               "title": "Principles of Engineering Accounting",
               "sourcePage": 10,
               "sourceRowLabel": "1.2.",
-              "itemCount": 1
+              "itemCount": 1,
+              "cognitiveDistribution": {
+                "knowledge": 1,
+                "comprehension": 0,
+                "application": 0,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
             },
             {
               "id": "3.1.3",
               "title": "Alternative Investments",
               "sourcePage": 10,
               "sourceRowLabel": "1.3.",
-              "itemCount": 3
+              "itemCount": 3,
+              "cognitiveDistribution": {
+                "knowledge": 1,
+                "comprehension": 0,
+                "application": 1,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
             },
             {
               "id": "3.1.4",
               "title": "Replacement Analysis",
               "sourcePage": 10,
               "sourceRowLabel": "1.4.",
-              "itemCount": 2
+              "itemCount": 2,
+              "cognitiveDistribution": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 0,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
             },
             {
               "id": "3.1.5",
               "title": "Break Even Analysis",
               "sourcePage": 10,
               "sourceRowLabel": "1.5.",
-              "itemCount": 2
+              "itemCount": 2,
+              "cognitiveDistribution": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 0,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
             },
             {
               "id": "3.2",
               "title": "Mechanical Engineering Law",
               "sourcePage": 10,
               "sourceRowLabel": "2.",
-              "itemCount": 1
+              "itemCount": 1,
+              "cognitiveDistribution": {
+                "knowledge": 1,
+                "comprehension": 0,
+                "application": 0,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
             },
             {
               "id": "3.3",
               "title": "Mechanical Engineering Code",
               "sourcePage": 10,
               "sourceRowLabel": "3.",
-              "itemCount": 1
+              "itemCount": 1,
+              "cognitiveDistribution": {
+                "knowledge": 1,
+                "comprehension": 0,
+                "application": 0,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
             },
             {
               "id": "3.4",
               "title": "Code of Ethics for Mechanical Engineers",
               "sourcePage": 10,
               "sourceRowLabel": "4.",
-              "itemCount": 1
+              "itemCount": 1,
+              "cognitiveDistribution": {
+                "knowledge": 1,
+                "comprehension": 0,
+                "application": 0,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
             },
             {
               "id": "3.5",
               "title": "Obligations and Contracts",
               "sourcePage": 10,
               "sourceRowLabel": "5.",
-              "itemCount": 1
+              "itemCount": 1,
+              "cognitiveDistribution": {
+                "knowledge": 0,
+                "comprehension": 0,
+                "application": 1,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
             }
-          ]
+          ],
+          "cognitiveDistribution": {
+            "knowledge": 8,
+            "comprehension": 2,
+            "application": 3,
+            "analysis": 2,
+            "synthesis": 0,
+            "evaluation": 0
+          }
         },
         {
           "id": "4.0",
@@ -1715,30 +2025,70 @@
               "title": "Theory of atoms and molecules",
               "sourcePage": 10,
               "sourceRowLabel": "1.",
-              "itemCount": 6
+              "itemCount": 6,
+              "cognitiveDistribution": {
+                "knowledge": 2,
+                "comprehension": 1,
+                "application": 2,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
             },
             {
               "id": "4.2",
               "title": "Calculation of chemical changes and energy",
               "sourcePage": 10,
               "sourceRowLabel": "2.",
-              "itemCount": 1
+              "itemCount": 1,
+              "cognitiveDistribution": {
+                "knowledge": 1,
+                "comprehension": 0,
+                "application": 0,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
             },
             {
               "id": "4.3",
               "title": "Chemical bonding",
               "sourcePage": 10,
               "sourceRowLabel": "3.",
-              "itemCount": 2
+              "itemCount": 2,
+              "cognitiveDistribution": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 0,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
             },
             {
               "id": "4.4",
               "title": "Nuclear Chemistry",
               "sourcePage": 10,
               "sourceRowLabel": "4.",
-              "itemCount": 3
+              "itemCount": 3,
+              "cognitiveDistribution": {
+                "knowledge": 0,
+                "comprehension": 0,
+                "application": 2,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
             }
-          ]
+          ],
+          "cognitiveDistribution": {
+            "knowledge": 4,
+            "comprehension": 2,
+            "application": 4,
+            "analysis": 2,
+            "synthesis": 0,
+            "evaluation": 0
+          }
         },
         {
           "id": "5.0",
@@ -1751,37 +2101,85 @@
               "title": "Waves",
               "sourcePage": 10,
               "sourceRowLabel": "1.",
-              "itemCount": 2
+              "itemCount": 2,
+              "cognitiveDistribution": {
+                "knowledge": 2,
+                "comprehension": 0,
+                "application": 0,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
             },
             {
               "id": "5.2",
               "title": "Sound",
               "sourcePage": 10,
               "sourceRowLabel": "2.",
-              "itemCount": 2
+              "itemCount": 2,
+              "cognitiveDistribution": {
+                "knowledge": 2,
+                "comprehension": 0,
+                "application": 0,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
             },
             {
               "id": "5.3",
               "title": "Heat",
               "sourcePage": 10,
               "sourceRowLabel": "3.",
-              "itemCount": 2
+              "itemCount": 2,
+              "cognitiveDistribution": {
+                "knowledge": 0,
+                "comprehension": 0,
+                "application": 2,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
             },
             {
               "id": "5.4",
               "title": "Light",
               "sourcePage": 10,
               "sourceRowLabel": "4.",
-              "itemCount": 2
+              "itemCount": 2,
+              "cognitiveDistribution": {
+                "knowledge": 0,
+                "comprehension": 0,
+                "application": 2,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
             },
             {
               "id": "5.5",
               "title": "Electricity and Magnetism",
               "sourcePage": 10,
               "sourceRowLabel": "5.",
-              "itemCount": 2
+              "itemCount": 2,
+              "cognitiveDistribution": {
+                "knowledge": 0,
+                "comprehension": 0,
+                "application": 2,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
             }
-          ]
+          ],
+          "cognitiveDistribution": {
+            "knowledge": 4,
+            "comprehension": 0,
+            "application": 6,
+            "analysis": 0,
+            "synthesis": 0,
+            "evaluation": 0
+          }
         },
         {
           "id": "6.0",
@@ -1794,30 +2192,70 @@
               "title": "Stress and Strain",
               "sourcePage": 10,
               "sourceRowLabel": "1.",
-              "itemCount": 3
+              "itemCount": 3,
+              "cognitiveDistribution": {
+                "knowledge": 1,
+                "comprehension": 0,
+                "application": 1,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
             },
             {
               "id": "6.2",
               "title": "Torsion and Bending",
               "sourcePage": 10,
               "sourceRowLabel": "2.",
-              "itemCount": 2
+              "itemCount": 2,
+              "cognitiveDistribution": {
+                "knowledge": 0,
+                "comprehension": 0,
+                "application": 1,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
             },
             {
               "id": "6.3",
               "title": "Tensile and Compressive Stresses",
               "sourcePage": 10,
               "sourceRowLabel": "3.",
-              "itemCount": 2
+              "itemCount": 2,
+              "cognitiveDistribution": {
+                "knowledge": 0,
+                "comprehension": 0,
+                "application": 1,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
             },
             {
               "id": "6.4",
               "title": "Combine Stresses",
               "sourcePage": 10,
               "sourceRowLabel": "4.",
-              "itemCount": 2
+              "itemCount": 2,
+              "cognitiveDistribution": {
+                "knowledge": 0,
+                "comprehension": 0,
+                "application": 1,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
             }
-          ]
+          ],
+          "cognitiveDistribution": {
+            "knowledge": 1,
+            "comprehension": 0,
+            "application": 4,
+            "analysis": 4,
+            "synthesis": 0,
+            "evaluation": 0
+          }
         },
         {
           "id": "7.0",
@@ -1830,30 +2268,70 @@
               "title": "Define/describe basic knowledge of concepts/principles",
               "sourcePage": 10,
               "sourceRowLabel": "1.",
-              "itemCount": 1
+              "itemCount": 1,
+              "cognitiveDistribution": {
+                "knowledge": 1,
+                "comprehension": 0,
+                "application": 0,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
             },
             {
               "id": "7.2",
               "title": "Explain basic methods/theories",
               "sourcePage": 10,
               "sourceRowLabel": "2.",
-              "itemCount": 2
+              "itemCount": 2,
+              "cognitiveDistribution": {
+                "knowledge": 0,
+                "comprehension": 2,
+                "application": 0,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
             },
             {
               "id": "7.3",
               "title": "Apply the concepts/compute using applicable formulas",
               "sourcePage": 10,
               "sourceRowLabel": "3.",
-              "itemCount": 2
+              "itemCount": 2,
+              "cognitiveDistribution": {
+                "knowledge": 0,
+                "comprehension": 0,
+                "application": 2,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
             },
             {
               "id": "7.4",
               "title": "Analyze - e.g. the cause or effect (Problem Solving)",
               "sourcePage": 10,
               "sourceRowLabel": "4.",
-              "itemCount": 1
+              "itemCount": 1,
+              "cognitiveDistribution": {
+                "knowledge": 0,
+                "comprehension": 0,
+                "application": 0,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
             }
-          ]
+          ],
+          "cognitiveDistribution": {
+            "knowledge": 1,
+            "comprehension": 2,
+            "application": 2,
+            "analysis": 1,
+            "synthesis": 0,
+            "evaluation": 0
+          }
         },
         {
           "id": "8.0",
@@ -1866,37 +2344,79 @@
               "title": "Define/describe basic knowledge of concepts/principles",
               "sourcePage": 10,
               "sourceRowLabel": "1.",
-              "itemCount": 1
+              "itemCount": 1,
+              "cognitiveDistribution": {
+                "knowledge": 1,
+                "comprehension": 0,
+                "application": 0,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
             },
             {
               "id": "8.2",
               "title": "Explain basic methods/theories",
               "sourcePage": 10,
               "sourceRowLabel": "2.",
-              "itemCount": 1
+              "itemCount": 1,
+              "cognitiveDistribution": {
+                "knowledge": 0,
+                "comprehension": 1,
+                "application": 0,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
             },
             {
               "id": "8.3",
               "title": "Apply the concepts/compute using applicable formulas",
               "sourcePage": 10,
               "sourceRowLabel": "3.",
-              "itemCount": 1
+              "itemCount": 1,
+              "cognitiveDistribution": {
+                "knowledge": 0,
+                "comprehension": 0,
+                "application": 1,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
             },
             {
               "id": "8.4",
               "title": "Analyze - e.g. the cause or effect (Problem Solving)",
               "sourcePage": 10,
               "sourceRowLabel": "4.",
-              "itemCount": 1
+              "itemCount": 1,
+              "cognitiveDistribution": {
+                "knowledge": 0,
+                "comprehension": 0,
+                "application": 0,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
             }
-          ]
+          ],
+          "cognitiveDistribution": {
+            "knowledge": 1,
+            "comprehension": 1,
+            "application": 1,
+            "analysis": 1,
+            "synthesis": 0,
+            "evaluation": 0
+          }
         }
       ],
       "cognitiveAllocationAudit": {
-        "status": "not-normalized",
-        "normalizedItemBearingRows": 0,
-        "sourcePages": [],
-        "note": "The PDF contains row-level cognitive columns, but extracted rows do not consistently reconcile to printed item counts (for example, row 1.4 reports 3 items while its extracted cognitive cells sum to 5, and row 1.6 reports 2 while its cells sum to 4). These may reflect source-table or extraction inconsistencies; the available text is insufficient to distinguish them. Keep only the independently transcribed section totals until rendered page layout or PRC clarification verifies and reconciles the row-level cells."
+        "status": "normalized",
+        "normalizedItemBearingRows": 43,
+        "sourcePages": [
+          10
+        ],
+        "note": "All 43 item-bearing subtopic rows and all eight group summaries were transcribed from the rendered official PRC PDF page 10. Each subtopic's six cognitive cells sum to its printed item count; each group summary reconciles to its subtopics, and all group totals reconcile to the printed 100-item section totals. Difficulty remains a separate distribution."
       }
     }
   ],
@@ -1929,9 +2449,9 @@
     "note": "The catalog's competency decomposition differs from the broader grouping in docs/curriculum-coverage.md. Neither is treated as a validated row-level transcription of every detailed PRC TOS subtopic."
   },
   "extractionCaveats": [
-    "Official detailed TOS group and subtopic titles have been manually transcribed from the published PDF. Machine Design and Power Plant subtopic item allocations are recorded where printed. Mathematics retains group totals and subtopic titles, but per-subtopic item allocations are not asserted. Each group/subtopic records its source page; groups spanning pages list sourcePages.",
-    "Per-subtopic cognitive-column allocations have not been normalized or independently checked. Only section-total cognitive distributions are recorded.",
-    "The Power Plant printed difficulty totals remain distinct from the cognitive-column-derived grouping because the published source is internally inconsistent.",
+    "Official detailed TOS group and subtopic titles and printed item allocations are manually transcribed. Machine Design row-level cognitive allocations are normalized from rendered PDF pages 3–5; Mathematics row-level cognitive allocations are normalized from rendered PDF page 10. Each group/subtopic records its source page; page-spanning groups and rows list sourcePages.",
+    "Power Plant cognitive allocations remain unnormalized. Rendered PDF pages 6–9 reveal that the section 6.0 summary and the overall/group cognitive totals do not reconcile; see sections.power-plant.cognitiveAllocationAudit.aggregateDiscrepancy. Do not infer missing cells or move allocations between categories.",
+    "The official PDF's difficulty distribution and six cognitive categories are separate printed distributions and must not be treated as interchangeable.",
     "No competency-to-topic, competency-to-question, or competency-to-evidence mapping is inferred by this inventory."
   ],
   "audit": {
@@ -1943,7 +2463,23 @@
     "coverageBlobSha": "1891e4107bf07c01a8cfd4349a012d8da7da9133",
     "generatedAt": "2026-12-28",
     "normalizedRowsAddedAt": "2026-12-28",
-    "normalizedRowsSource": "Official PRC Board of Mechanical Engineering TOS PDF, pages 3-10; manually transcribed row titles and printed item allocations where stated."
+    "normalizedRowsSource": "Machine Design pages 3–5 and Mathematics page 10 were transcribed from rendered official PRC PDF pages. The rendered copy is linked from the PRC's 24 September 2013 announcement. Power Plant group/overall summaries were transcribed from rendered pages 6–9 but remain unreconciled; no row-level cognitive allocation is asserted.",
+    "renderedEvidence": {
+      "officialArticleUrl": "https://www.prc.gov.ph/article/board-mechanical-engineering-adopts-new-syllabi/2933",
+      "pdfUrl": "https://www.prc.gov.ph/uploaded/documents/Board%20of%20Mechanical%20Engineering-SB1.pdf",
+      "pageNumbers": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "inspectedAt": "2026-12-28",
+      "note": "Page-rendered evidence was used to distinguish printed blank cells and page-break continuations from extraction artifacts."
+    }
   },
   "difficultyRelationshipNote": "The PDF visually groups knowledge/comprehension under Easy, application under Moderate, and analysis/synthesis/evaluation under Difficult. However, the printed Power Plant difficulty footer (54/36/10) conflicts with its cognitive-column totals (13/34/35/14/1/3), which imply 47/35/18. The printed difficulty totals are preserved verbatim; they must not be overwritten by a derived distribution.",
   "courseMappingAudit": {

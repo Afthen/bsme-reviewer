@@ -284,17 +284,74 @@ test("Machine Design row-level cognitive allocations reconcile to the official s
   assert.deepEqual(totals, section.cognitiveDistribution);
 });
 
-test("Power Plant and Mathematics row-level cognitive allocations remain explicitly unnormalized", () => {
-  for (const id of ["power-plant", "mathematics"]) {
-    const section = inventory.sections.find(candidate => candidate.id === id);
-    assert.equal(section.cognitiveAllocationAudit.status, "not-normalized");
-    assert.equal(section.cognitiveAllocationAudit.normalizedItemBearingRows, 0);
-    assert.match(section.cognitiveAllocationAudit.note, id === "power-plant"
-      ? /page-break rows/i
-      : /not consistently reconcile to printed item counts/i);
-    for (const group of section.officialTosRows) {
-      assert.equal(group.cognitiveDistribution, undefined);
-      for (const row of group.subtopics) assert.equal(row.cognitiveDistribution, undefined);
+test("Mathematics row-level cognitive allocations reconcile to rendered PRC page 10", () => {
+  const section = inventory.sections.find(candidate => candidate.id === "mathematics");
+  const categories = ["knowledge", "comprehension", "application", "analysis", "synthesis", "evaluation"];
+  const distribution = values => Object.fromEntries(categories.map((category, index) => [category, values[index]]));
+  const expectedGroups = {
+    "1.0": [6, 13, 7, 6, 0, 0],
+    "2.0": [3, 2, 4, 3, 0, 0],
+    "3.0": [8, 2, 3, 2, 0, 0],
+    "4.0": [4, 2, 4, 2, 0, 0],
+    "5.0": [4, 0, 6, 0, 0, 0],
+    "6.0": [1, 0, 4, 4, 0, 0],
+    "7.0": [1, 2, 2, 1, 0, 0],
+    "8.0": [1, 1, 1, 1, 0, 0]
+  };
+  const expectedRows = {"1.1":[1,1,1,1,0,0],"1.2":[1,1,1,1,0,0],"1.3":[1,2,1,1,0,0],"1.4":[0,2,0,1,0,0],"1.5":[1,2,0,1,0,0],"1.6":[0,1,0,1,0,0],"1.7":[0,1,2,0,0,0],"1.8":[1,1,2,0,0,0],"1.9":[1,2,0,0,0,0],"2.1":[1,1,0,2,0,0],"2.2":[0,0,1,1,0,0],"2.3":[1,0,1,0,0,0],"2.4":[1,1,2,0,0,0],"3.1.1":[1,0,1,1,0,0],"3.1.2":[1,0,0,0,0,0],"3.1.3":[1,0,1,1,0,0],"3.1.4":[1,1,0,0,0,0],"3.1.5":[1,1,0,0,0,0],"3.2":[1,0,0,0,0,0],"3.3":[1,0,0,0,0,0],"3.4":[1,0,0,0,0,0],"3.5":[0,0,1,0,0,0],"4.1":[2,1,2,1,0,0],"4.2":[1,0,0,0,0,0],"4.3":[1,1,0,0,0,0],"4.4":[0,0,2,1,0,0],"5.1":[2,0,0,0,0,0],"5.2":[2,0,0,0,0,0],"5.3":[0,0,2,0,0,0],"5.4":[0,0,2,0,0,0],"5.5":[0,0,2,0,0,0],"6.1":[1,0,1,1,0,0],"6.2":[0,0,1,1,0,0],"6.3":[0,0,1,1,0,0],"6.4":[0,0,1,1,0,0],"7.1":[1,0,0,0,0,0],"7.2":[0,2,0,0,0,0],"7.3":[0,0,2,0,0,0],"7.4":[0,0,0,1,0,0],"8.1":[1,0,0,0,0,0],"8.2":[0,1,0,0,0,0],"8.3":[0,0,1,0,0,0],"8.4":[0,0,0,1,0,0]};
+  assert.equal(section.cognitiveAllocationAudit.status, "normalized");
+  assert.equal(section.cognitiveAllocationAudit.normalizedItemBearingRows, 43);
+  assert.deepEqual(section.cognitiveAllocationAudit.sourcePages, [10]);
+  const sectionTotals = Object.fromEntries(categories.map(category => [category, 0]));
+  let rowCount = 0;
+  for (const group of section.officialTosRows) {
+    assert.deepEqual(group.cognitiveDistribution, distribution(expectedGroups[group.id]));
+    const groupTotals = Object.fromEntries(categories.map(category => [category, 0]));
+    for (const row of group.subtopics) {
+      if (row.itemCount === undefined) {
+        assert.equal(row.cognitiveDistribution, undefined, "Non-item heading rows must not receive cognitive allocations.");
+        continue;
+      }
+      assert.deepEqual(row.cognitiveDistribution, distribution(expectedRows[row.id]), section.id + "/" + row.id);
+      assert.equal(
+        Object.values(row.cognitiveDistribution).reduce((sum, value) => sum + value, 0),
+        row.itemCount,
+        section.id + "/" + row.id + " cognitive allocation must equal its printed item count"
+      );
+      for (const category of categories) {
+        groupTotals[category] += row.cognitiveDistribution[category];
+        sectionTotals[category] += row.cognitiveDistribution[category];
+      }
+      rowCount += 1;
     }
+    assert.deepEqual(groupTotals, group.cognitiveDistribution, section.id + "/" + group.id + " group summary must reconcile to its rows");
+  }
+  assert.equal(rowCount, 43);
+  assert.deepEqual(sectionTotals, section.cognitiveDistribution);
+});
+
+test("Power Plant aggregate cognitive discrepancies remain explicit after page-rendered review", () => {
+  const section = inventory.sections.find(candidate => candidate.id === "power-plant");
+  const audit = section.cognitiveAllocationAudit;
+  assert.equal(audit.status, "not-normalized");
+  assert.equal(audit.normalizedItemBearingRows, 0);
+  assert.deepEqual(audit.sourcePages, [6, 7, 8, 9]);
+  assert.deepEqual(audit.unresolvedSummaryRows, ["6.0", "overall"]);
+  assert.equal(audit.aggregateDiscrepancy.printedGroupItemTotal, 100);
+  assert.equal(audit.aggregateDiscrepancy.printedGroupCognitiveTotal, 99);
+  assert.deepEqual(audit.aggregateDiscrepancy.printedGroupCognitiveTotals, {
+    knowledge: 13, comprehension: 34, application: 36, analysis: 13, synthesis: 1, evaluation: 2
+  });
+  assert.equal(audit.aggregateDiscrepancy.overallItemTotal, 100);
+  assert.equal(audit.aggregateDiscrepancy.overallCognitiveTotal, 100);
+  assert.deepEqual(audit.aggregateDiscrepancy.overallCognitiveTotals, section.cognitiveDistribution);
+  assert.deepEqual(audit.aggregateDiscrepancy.section6, {
+    printedItemCount: 18, printedCognitiveTotal: 17, printedEvaluationItems: 1, visibleSubtopicEvaluationItems: 2
+  });
+  assert.match(audit.note, /rendered official PRC PDF pages 6–9/i);
+  assert.match(audit.note, /do not move an item between Application and Analysis/i);
+  for (const group of section.officialTosRows) {
+    assert.equal(group.cognitiveDistribution, undefined);
+    for (const row of group.subtopics) assert.equal(row.cognitiveDistribution, undefined);
   }
 });
