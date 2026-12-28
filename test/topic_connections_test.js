@@ -127,9 +127,9 @@ test("generates one solved problem whose selected path crosses both subject rela
     solverCapable: true
   }], { power: 6, torque: 3, speed: 2 }, ["torque", "speed"]);
   const plant = topic("plant", "Powerplant Design", {
-    power: { name: "Power supplied to plant", dimension: "Dimensionless", unit: "ratio", engineeringQuantityKind: "power", goalEligibility: "never", snap: false },
-    efficiency: { name: "Plant efficiency", dimension: "Dimensionless", unit: "ratio", goalEligibility: "never", snap: false },
-    outputPower: { name: "Useful output", dimension: "Dimensionless", unit: "ratio", snap: false }
+    power: { name: "Power supplied to plant", dimension: "Power", unit: "W", engineeringQuantityKind: "power", goalEligibility: "never", snap: false },
+    efficiency: { name: "Plant efficiency", dimension: "Dimensionless", unit: "ratio", engineeringQuantityKind: "efficiency", goalEligibility: "never", snap: false },
+    outputPower: { name: "Useful output", dimension: "Power", unit: "W", engineeringQuantityKind: "power", snap: false }
   }, [{
     id: "plant_relation",
     name: "Plant output relation",
@@ -234,9 +234,9 @@ test("generates a connected three-subject problem with namespaced occurrences an
     solverCapable: true
   }], { power: 6, heat: 30, time: 5 }, ["time"]);
   const plant = topic("plant", "Powerplant Design", {
-    heat: { name: "Heat input", dimension: "Dimensionless", unit: "ratio", engineeringQuantityKind: "thermal-energy", goalEligibility: "never", snap: false },
-    efficiency: { name: "Efficiency", dimension: "Dimensionless", unit: "ratio", goalEligibility: "never", snap: false },
-    energy: { name: "Useful energy", dimension: "Dimensionless", unit: "ratio", snap: false }
+    heat: { name: "Heat input", dimension: "Energy", unit: "J", engineeringQuantityKind: "thermal-energy", goalEligibility: "never", snap: false },
+    efficiency: { name: "Efficiency", dimension: "Dimensionless", unit: "ratio", engineeringQuantityKind: "efficiency", goalEligibility: "never", snap: false },
+    energy: { name: "Useful energy", dimension: "Energy", unit: "J", engineeringQuantityKind: "energy", snap: false }
   }, [{
     id: "energy_law",
     name: "Useful energy",
@@ -295,7 +295,7 @@ test("problem generation can consume proof-carrying CAS eliminations", () => {
   }], { power: 6, torque: 3, speed: 2 }, ["torque", "speed"]);
   const plant = topic("plant", "Powerplant Design", {
     power: { name: "Plant input power", dimension: "Power", unit: "W", engineeringQuantityKind: "power", goalEligibility: "never", snap: false },
-    efficiency: { name: "Efficiency", dimension: "Dimensionless", unit: "ratio", goalEligibility: "never", snap: false },
+    efficiency: { name: "Efficiency", dimension: "Dimensionless", unit: "ratio", engineeringQuantityKind: "efficiency", goalEligibility: "never", snap: false },
     output: { name: "Useful output", dimension: "Power", unit: "W", goalEligibility: "always", snap: false }
   }, [{
     id: "plant_law",
