@@ -3272,7 +3272,7 @@
             "mappingStatus": "reviewed-direct-subtopic-link",
             "rationale": "The topic explicitly models thin-walled cylindrical pressure vessels, including hoop and longitudinal membrane stress, maximum shear, longitudinal pressure force, deformation, and safety factor. Independent SI and US fixed-input fixtures recompute the membrane and deformation relations in test/pressure_vessel_system_test.js. This is limited to the thin-walled cylindrical-vessel portion of TOS row 2.21; it does not establish coverage of thick-walled cylinders, spherical vessels, formed heads, or the full Machine Design competency.",
             "evidencePaths": [
-              "src/topics/machine_design/pressure_vessels/thin_walled_cylinders/index.js",
+              "src/topics/machine_design/pressure_vessels/thin_walled_cylinders/index.ts",
               "src/topics/machine_design/pressure_vessels/thin_walled_cylinders/system.js",
               "test/pressure_vessel_system_test.js"
             ]
