@@ -166,7 +166,7 @@ function renderReadmeCheckpoint(readme, checkpointMarkdown) {
     const endHeading = endHeadings[0];
     return readme.slice(0, start) +
       START_MARKER + "\n" + checkpoint + "\n" + END_MARKER + "\n" +
-      readme.slice(endHeading + 1);
+      readme.slice(endHeading);
   }
   if (starts !== 1 || ends !== 1) {
     fail("README must contain exactly one start and end checkpoint marker.");
