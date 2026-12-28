@@ -1299,6 +1299,7 @@ export function isDimEqual(aMap: DimensionVector = {}, bMap: DimensionVector = {
 
 
 import type { UnitFactor } from "./ast.js";
+import type { UnitQuantityKind } from "../../../types/engineering.js";
 
 export type UnitRole = string;
 export type UnitKind = "linear" | "delta" | "point";
@@ -1353,7 +1354,7 @@ export interface UnitDefinition {
   readonly isDelta?: boolean;
   readonly isDegree?: boolean;
   readonly displaySymbol?: string;
-  readonly quantityKind?: string;
+  readonly quantityKind?: UnitQuantityKind;
   readonly reciprocalBridge?: { readonly partnerDimension: DimensionVector };
 }
 export interface UnitFormDefinition {
@@ -1395,7 +1396,7 @@ export interface UnitAtomBag {
   readonly dimMap: DimensionVector;
   readonly kind: UnitKind;
   readonly offset: number;
-  readonly quantityKind: string;
+  readonly quantityKind: UnitQuantityKind;
   readonly isDegree: boolean;
   readonly isDimensionless: boolean;
   readonly isUnknown: boolean;

@@ -9,7 +9,7 @@ import {
   isReservedMathToken,
   resolveCanonicalKey
 } from "../cas/algebra.js";
-import { convertUnitValue } from "../cas/units/definitions.js";
+import { areQuantityKindsCompatible, convertUnitValue, getUnitAtomBag, isDimEqual } from "../cas/units/definitions.js";
 import type { VariableDatabase, VariableMetadata } from "../cas/algebra.js";
 import { astToExprStr, parseMathAST } from "../cas/ast.js";
 import type { MathAst } from "../cas/ast.js";
@@ -182,23 +182,29 @@ function compatibleVariableMetadata(
   left: VariableMetadata | undefined,
   right: VariableMetadata | undefined
 ): { compatible: boolean; dimension: string; unit: string } {
-  const dimension = normalizedDimension(left);
-  const otherDimension = normalizedDimension(right);
+  const dimensionLabel = normalizedDimension(left);
   const unit = typeof left?.unit === "string" ? left.unit : "";
   const otherUnit = typeof right?.unit === "string" ? right.unit : "";
-  if (!dimension || dimension !== otherDimension || !unit || !otherUnit) {
-    return { compatible: false, dimension, unit };
+  const leftKind = typeof left?.engineeringQuantityKind === "string" ? left.engineeringQuantityKind : "";
+  const rightKind = typeof right?.engineeringQuantityKind === "string" ? right.engineeringQuantityKind : "";
+  if (!unit || !otherUnit || (leftKind && rightKind && leftKind !== rightKind)) {
+    return { compatible: false, dimension: dimensionLabel, unit };
   }
-  const leftKind = typeof left?.quantityKind === "string" ? left.quantityKind : "";
-  const rightKind = typeof right?.quantityKind === "string" ? right.quantityKind : "";
-  if (leftKind && rightKind && leftKind !== rightKind) {
-    return { compatible: false, dimension, unit };
+  const leftBag = getUnitAtomBag(unit, left?.dimension ?? null);
+  const rightBag = getUnitAtomBag(otherUnit, right?.dimension ?? null);
+  if (leftBag.isUnknown || rightBag.isUnknown || leftBag.kind !== rightBag.kind ||
+      !isDimEqual(leftBag.dimMap, rightBag.dimMap) ||
+      !areQuantityKindsCompatible(leftBag.quantityKind, rightBag.quantityKind)) {
+    return { compatible: false, dimension: dimensionLabel, unit };
   }
   try {
     const converted = convertUnitValue(1, otherUnit, unit, left?.dimension ?? null);
+    const dimension = dimensionLabel ||
+      Object.entries(leftBag.dimMap).sort(([a], [b]) => a.localeCompare(b)).map(([key, power]) => `${key}^${power}`).join("|") ||
+      "dimensionless";
     return { compatible: Number.isFinite(converted), dimension, unit };
   } catch {
-    return { compatible: false, dimension, unit };
+    return { compatible: false, dimension: dimensionLabel, unit };
   }
 }
 

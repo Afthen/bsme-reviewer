@@ -8,6 +8,7 @@
  */
 
 import type { MathAst } from "./ast.js";
+import type { EngineeringQuantityKind, UnitQuantityKind } from "../../types/engineering.js";
 import {
   parseMathAST, astToExprStr, astHasVariable,
   countVariableOccurrences, unwrapGroup
@@ -21,7 +22,8 @@ export interface VariableMetadata {
   readonly symbolAliases?: readonly string[];
   readonly unit?: string;
   readonly dimension?: string;
-  readonly quantityKind?: string;
+  readonly engineeringQuantityKind?: EngineeringQuantityKind;
+  readonly unitQuantityKind?: UnitQuantityKind;
   readonly engineeringConceptId?: string;
   readonly semanticRole?: string;
   readonly boundaryId?: string;

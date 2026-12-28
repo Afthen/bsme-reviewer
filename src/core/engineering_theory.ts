@@ -43,8 +43,9 @@ export type UnitSemantics =
       readonly status: "known";
       readonly dimension: Readonly<Record<string, number>>;
       readonly unitKind: UnitKind;
-      readonly quantityKind: string;
-      readonly quantityKindSource: "declared" | "unit-registry";
+      readonly unitQuantityKind: UnitQuantityKind;
+      readonly engineeringQuantityKind: EngineeringQuantityKind | null;
+      readonly engineeringQuantityKindSource: "declared" | "not-declared";
       readonly scale: number;
       readonly offset: number;
       readonly isDimensionless: boolean;
@@ -411,23 +412,41 @@ function normalizeAssumptions(modelId: string, topicId: string, raw: unknown, re
   return Object.freeze(assumptions);
 }
 
-function unitSemanticsFor(meta: VariableMetadata): UnitSemantics {
+const ENGINEERING_QUANTITY_DIMENSIONS: Readonly<Record<EngineeringQuantityKind, Readonly<Record<string, number>>>> = Object.freeze({
+  power: Object.freeze({ M: 1, L: 2, T: -3 }),
+  torque: Object.freeze({ M: 1, L: 2, T: -2 }),
+  energy: Object.freeze({ M: 1, L: 2, T: -2 }),
+  "thermal-energy": Object.freeze({ M: 1, L: 2, T: -2 }),
+  efficiency: Object.freeze({})
+});
+
+function isEngineeringQuantityDimensionCompatible(
+  kind: string,
+  dimension: Readonly<Record<string, number>>
+): boolean {
+  const expected = ENGINEERING_QUANTITY_DIMENSIONS[kind as EngineeringQuantityKind];
+  return Boolean(expected) && isDimEqual(expected, dimension);
+}
+
+export function resolveTopicVariableUnitSemantics(meta: VariableMetadata): UnitSemantics {
   const unit = stringValue(meta.unit);
   if (!unit) return Object.freeze({ status: "unknown", reason: "missing-unit" });
   const dimension = stringValue(meta.dimension);
   try {
     const bag = getUnitAtomBag(unit, dimension);
     if (bag.isUnknown) return Object.freeze({ status: "unknown", reason: "unknown-unit" });
-    if (meta.quantityKind !== undefined &&
-        (typeof meta.quantityKind !== "string" || !meta.quantityKind.trim())) {
-      return Object.freeze({ status: "unknown", reason: "invalid-quantity-kind" });
+    if (meta.unitQuantityKind !== undefined &&
+        (typeof meta.unitQuantityKind !== "string" || !areQuantityKindsCompatible(meta.unitQuantityKind, bag.quantityKind))) {
+      return Object.freeze({ status: "unknown", reason: "incompatible-unit-quantity-kind" });
     }
-    const declaredQuantityKind = typeof meta.quantityKind === "string"
-      ? meta.quantityKind.trim().toLowerCase()
+    const declaredEngineeringQuantityKind = typeof meta.engineeringQuantityKind === "string"
+      ? meta.engineeringQuantityKind.trim().toLowerCase()
       : null;
-    if (declaredQuantityKind && bag.quantityKind !== "linear" &&
-        !areQuantityKindsCompatible(declaredQuantityKind, bag.quantityKind)) {
-      return Object.freeze({ status: "unknown", reason: "incompatible-quantity-kind" });
+    if (meta.engineeringQuantityKind !== undefined && !declaredEngineeringQuantityKind) {
+      return Object.freeze({ status: "unknown", reason: "invalid-engineering-quantity-kind" });
+    }
+    if (declaredEngineeringQuantityKind && !isEngineeringQuantityDimensionCompatible(declaredEngineeringQuantityKind, bag.dimMap)) {
+      return Object.freeze({ status: "unknown", reason: "incompatible-engineering-quantity-dimension" });
     }
     const dimensionVector = Object.freeze(
       Object.fromEntries(Object.entries(bag.dimMap).sort(([left], [right]) => compareText(left, right)))
@@ -436,8 +455,9 @@ function unitSemanticsFor(meta: VariableMetadata): UnitSemantics {
       status: "known",
       dimension: dimensionVector,
       unitKind: bag.kind,
-      quantityKind: declaredQuantityKind ?? bag.quantityKind,
-      quantityKindSource: declaredQuantityKind ? "declared" : "unit-registry",
+      unitQuantityKind: bag.quantityKind,
+      engineeringQuantityKind: declaredEngineeringQuantityKind as EngineeringQuantityKind | null,
+      engineeringQuantityKindSource: declaredEngineeringQuantityKind ? "declared" : "not-declared",
       scale: bag.scale,
       offset: bag.offset,
       isDimensionless: bag.isDimensionless,
@@ -1104,7 +1124,8 @@ function unitSemanticsCompatible(left: UnitSemantics, right: UnitSemantics): boo
   if (left.status !== "known" || right.status !== "known") return false;
   return left.unitKind === right.unitKind &&
     isDimEqual(left.dimension, right.dimension) &&
-    areQuantityKindsCompatible(left.quantityKind, right.quantityKind);
+    areQuantityKindsCompatible(left.unitQuantityKind, right.unitQuantityKind) &&
+    left.engineeringQuantityKind === right.engineeringQuantityKind;
 }
 
 function unitSemanticsAdmissibleForComposition(left: UnitSemantics, right: UnitSemantics): boolean {
@@ -1112,7 +1133,7 @@ function unitSemanticsAdmissibleForComposition(left: UnitSemantics, right: UnitS
     return false;
   }
   const hasSemanticKind = (value: Extract<UnitSemantics, { status: "known" }>): boolean =>
-    value.quantityKindSource === "declared" || value.quantityKind !== "linear";
+    value.engineeringQuantityKind !== null || value.unitQuantityKind !== "linear";
   return hasSemanticKind(left) && hasSemanticKind(right);
 }
 

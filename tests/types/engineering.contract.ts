@@ -1,5 +1,5 @@
 import type {
-  EquationDefinition, PhysicalDomain, StrictUnitContract, VariableMetadata
+  EngineeringQuantityKind, EquationDefinition, PhysicalDomain, StrictUnitContract, UnitReference, VariableMetadata
 } from "../../types/engineering.js";
 
 const diameter: VariableMetadata = {
@@ -43,3 +43,11 @@ const shaftVariable: TopicVariableDefinition = SHAFT_BASE_VARS.d;
 const psychrometricRelations: number = PSYCHROMETRIC_BASE_RELATIONS.length;
 const gearRelations: number = BASE_GEAR_RELATIONS.length;
 void [hvacVariable, gearVariable, stressVariable, shaftVariable, psychrometricRelations, gearRelations];
+
+const watt: UnitReference = { symbol: "W", unitQuantityKind: "linear", dimension: { M: 1, L: 2, T: -3 } };
+const powerKind: EngineeringQuantityKind = "power";
+void [watt, powerKind];
+
+// @ts-expect-error engineering concepts are not unit-registry quantity kinds
+const invalidUnitKind: UnitReference = { symbol: "W", unitQuantityKind: "power", dimension: { M: 1, L: 2, T: -3 } };
+void invalidUnitKind;

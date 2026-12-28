@@ -6,15 +6,17 @@ export type { PhysicalDomain } from "../src/core/physical-domain.js";
  * These formalize the semantic boundaries already enforced by the JS engines.
  */
 export type DimensionVector = Readonly<Record<string, number>>;
-export type QuantityKind =
+export type UnitQuantityKind =
   | "linear" | "absolute-temperature" | "temperature-interval"
   | "angular-displacement" | "cycle-count" | "cyclic-frequency"
   | "angular-frequency" | "radioactive-activity" | "absorbed-dose"
   | "dose-equivalent" | "catalytic-activity" | "tooth-count";
 
+export type EngineeringQuantityKind = "power" | "torque" | "energy" | "thermal-energy" | "efficiency";
+
 export interface UnitReference {
   readonly symbol: string;
-  readonly quantityKind: QuantityKind;
+  readonly unitQuantityKind: UnitQuantityKind;
   readonly dimension: DimensionVector;
 }
 
@@ -34,7 +36,7 @@ export interface VariableMetadata {
   readonly symbol: string;
   readonly unit: string;
   readonly dimension: DimensionVector;
-  readonly quantityKind?: QuantityKind;
+  readonly unitQuantityKind?: UnitQuantityKind;
   readonly domain?: PhysicalDomain;
   readonly isAbstract?: boolean;
   readonly statementCollection?: StatementCollection;
@@ -99,7 +101,10 @@ export interface TopicVariableDefinition {
   readonly symbol?: string;
   readonly dimension?: string;
   readonly unit?: string;
-  readonly quantityKind?: string;
+  /** Engineering quantity concept (e.g. power or torque), distinct from unit-registry semantics. */
+  readonly engineeringQuantityKind?: EngineeringQuantityKind;
+  /** Optional assertion about affine/angular unit behavior; the unit registry remains authoritative. */
+  readonly unitQuantityKind?: UnitQuantityKind;
   readonly engineeringConceptId?: string;
   readonly semanticRole?: string;
   readonly boundaryId?: string;
