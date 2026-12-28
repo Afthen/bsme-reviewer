@@ -1,6 +1,6 @@
 # Local data, portable progress, and privacy
 
-**Storage source baseline:** revalidated against canonical `main` at `59f0acd9c2e839877b9b0cf153e73a5a19893614` (2026-12-28). The mastery-ledger, Study-session, structured-assessment, preference, and legacy custom-bank storage boundaries below were checked against current TypeScript sources. Same-origin KaTeX delivery is a proposed change in PR #973 and is not yet present on main.
+**Storage source baseline:** revalidated against canonical `main` at `59f0acd9c2e839877b9b0cf153e73a5a19893614` (2026-12-28). The mastery-ledger, Study-session, structured-assessment, preference, and legacy custom-bank storage boundaries below were checked against the TypeScript sources at the recorded baseline. Since then, PR #976 has moved pinned KaTeX 0.19.1 CSS, JavaScript, auto-render, and fonts to same-origin assets on main; this does not establish full offline support.
 
 This guide describes the application's current browser-storage and export behavior. It is an inventory and user guide, not a reset implementation or a promise that the application is fully offline.
 
