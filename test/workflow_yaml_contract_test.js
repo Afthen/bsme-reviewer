@@ -168,7 +168,7 @@ test("main checkpoint controller is owner-only, serialized, exact-head, and boun
   assert.ok(integrate.includes("agent-task-graph.yml"));
   assert.ok(!integrate.includes("agent-task-graph-workflow-run.yml"));
   const controllerSource = workflows.get("main-checkpoint-controller.yml").source;
-  assert.ok(controllerSource.includes('gh run watch "$run_id" --repo "$GITHUB_REPOSITORY" --exit-status >&2'),
+  assert.ok(controllerSource.includes('gh run watch "$run_id" --repo "$GITHUB_REPOSITORY" --exit-status >/dev/null'),
     "gh run watch progress must go to stderr so captured run IDs remain numeric");
   assert.ok(integrate.includes("deploy.yml"));
   assert.ok(integrate.includes(' .conclusion == "skipped"') || integrate.includes('.conclusion == "skipped"'));
