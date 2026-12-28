@@ -20,7 +20,7 @@ The application is a learning environment, not an administration console. Curric
 | End / timeout | Understand why work stopped | Canonical StudySession endReason | Distinguish completed, ended early, and timed out without grading unanswered work as incorrect | **Corrected in PR #947:** summary now distinguishes early end, timeout, and planned completion; broader journey audit remains open |
 | Review | Understand what happened | Study summary and MCQ summary | Separate presented, attempted, completed, skipped, abandoned, and scored evidence; show only supported metrics | Audit summary projections and labels |
 | Continue | Know a useful next step | Study session summary and return navigation | Offer a contextually justified next action while preserving learner agency | **Implemented in PR #947:** completion, early end, and timeout each receive process-based next-step guidance; no unsupported mastery recommendations |
-| Revisit | Interpret progress over time | Mastery tree, MCQ bank evidence, Data | Explain evidence source, denominator, assessment status, and limitations | **Corrected in PR #947:** MCQ bank exposure is `Presented` only; no aggregate mastery percentage or bar is derived from exposure. Wider longitudinal evidence remains open |
+| Revisit | Interpret progress over time | Mastery tree, MCQ bank evidence, Data | Explain evidence source, denominator, assessment status, and limitations | MCQ bank evidence is shown as `Encountered` activity history, not a pure presentation-only count; no bank-level aggregate mastery percentage or bar is displayed. Wider longitudinal evidence remains open |
 
 ## Session-summary next step
 
@@ -162,16 +162,20 @@ For aggregate curriculum and MCQ nodes, show a mastery estimate and mastery bar 
 
 ## MCQ exposure versus assessment
 
-The MCQ curriculum summary currently exposes a `seen` count that records prior exposure, not a reliable attempt-level denominator. The tree labels this count as Presented only, and does not derive an aggregate mastery percentage or bar from it. Attempt, correctness, independent performance, retention, and transfer require their own evidence and must not be inferred from presentation.
+The MCQ curriculum summary's `seen` count is a history signal, not an attempt-level denominator and not a pure presentation-only exposure count. The current projection computes it as `seenBase + deduplicated attempt-event count`, so it can include prior presentation history and recorded answer attempts. The mastery tree labels this count **Encountered** and explains it as prior activity history (presentation and/or answer attempt). It does not display a bank-level aggregate mastery percentage or bar. Correctness, independent performance, delayed retention, transfer, and validated assessment outcomes require separate evidence and must not be inferred from Encountered.
 
-### Current attempt-provenance gap (source audit on PR #973)
+### Current attempt provenance (source audit on PR #973)
 
-The current implementation records answer attempts, but the persisted event does not retain enough context to classify what kind of evidence the attempt represents:
+New MCQ events now persist an explicit provenance object:
 
-- Study mode calls `recordQuestionAttempt` when an option is selected; Exam mode calls the same function when the exam sheet is submitted (`src/ui/mcq_view.ts`).
-- Both paths use the same `McqEvent` record. Its fields are event ID, correctness, timestamp, device ID, revision, causal metadata, and optional external event ID (`src/mastery/types.d.ts`). It has no mode, assessment-contract/version, assistance or reveal state, integrity status, or delayed-follow-up context.
-- The event identity is derived from the active MCQ session, set, and question. This helps deduplicate a question attempt across replicas; it does not establish independent performance or assessment integrity.
-- The mastery projection consumes the same attempt history without a Study-versus-Exam evidence distinction (`src/mcq/engine.ts`). A Study answer is recorded immediately on selection; an Exam answer is recorded at submission. Their shared stream therefore cannot support a defensible claim that a result was independent, unassisted, integrity-validated, retained, or transferred.
+| Field | Current value | What it establishes—and what it does not |
+|---|---|---|
+| `mode` | `study` or `exam` | Distinguishes the delivery path. Study events are recorded when an option is selected; Exam events are recorded when the answer sheet is submitted. |
+| `inAppAssistance` | `none` | The current MCQ flow applies no in-app hint or scaffold before the recorded response. It says nothing about external assistance or prior exposure outside that attempt. |
+| `retrievalTiming` | `unclassified` | No immediate-versus-delayed retrieval classification is established. |
+| `assessmentIntegrity` | `unvalidated` | No proctoring, identity, or assessment-integrity validation is claimed. |
+| `scoringBasis` | `authored-key` | Correctness is determined from the authored answer key; it is not an independently reviewed rubric. |
 
-Accordingly, the current MCQ record supports an immediate correctness-based attempt history and a heuristic mastery estimate only. The existence of a timed Exam mode or a generated question bank is assessment availability, not proof of a valid assessment result or demonstrated learner competence. Keep learner evidence and end-to-end outcome coverage `not-validated` / `unmapped` until the evidence contract and its persisted provenance can distinguish the required conditions. This is a problem statement, not a prescribed schema.
+Historical events without this object remain unknown; they are not retroactively classified. Event identity is stable per session/set/question, duplicate events are idempotent, and conflicting provenance for the same event identity is rejected.
 
+The provenance is stored for audit, but the current compatibility mastery projection still flattens events into per-question boolean attempt outcomes. It does not yet separate Study and Exam attempts when calculating its heuristic mastery summary, and it does not produce a validated exam score. There is no assessment-contract version, delayed-retrieval evidence, external-assistance signal, or demonstrated retention/transfer. The learner-facing boundary remains unchanged: a recorded answer is not necessarily independent performance, and assessment availability is not demonstrated competence.

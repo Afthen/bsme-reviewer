@@ -104,26 +104,85 @@ test("Ideal Brayton maps to Power Plant Design TOS subtopic 2.2 with an independ
   assert.deepEqual(validateTopic(topic).errors, []);
   assert.ok(topic.equations.some(equation => equation.id === "eq_brayton_ideal_eta"));
 
+  // Keep this fixture independent of the returned system object. If the system's
+  // declared inputs drift, the oracle must fail instead of adapting to them.
+  const fixture = Object.freeze({
+    P_1: 100,
+    r_p: 8,
+    T_1: 300,
+    T_3: 1400,
+    gamma: 1.4,
+    c_p: 1.005,
+    m_dot: 4
+  });
+  const tau = Math.pow(fixture.r_p, (fixture.gamma - 1) / fixture.gamma);
+  const T_2 = fixture.T_1 * tau;
+  const T_4 = fixture.T_3 / tau;
+  const w_c = fixture.c_p * (T_2 - fixture.T_1);
+  const w_t = fixture.c_p * (fixture.T_3 - T_4);
+  const w_net = w_t - w_c;
+  const q_in = fixture.c_p * (fixture.T_3 - T_2);
+  const q_out = fixture.c_p * (T_4 - fixture.T_1);
+  const eta_th = w_net / q_in;
+  const eta_from_pressure_ratio = 1 - 1 / tau;
+  const expected = {
+    P_1: fixture.P_1,
+    P_2: fixture.P_1 * fixture.r_p,
+    P_3: fixture.P_1 * fixture.r_p,
+    P_4: fixture.P_1,
+    r_p: fixture.r_p,
+    T_1: fixture.T_1,
+    T_2,
+    T_3: fixture.T_3,
+    T_4,
+    gamma: fixture.gamma,
+    c_p: fixture.c_p,
+    m_dot: fixture.m_dot,
+    w_c,
+    w_t,
+    w_net,
+    q_in,
+    q_out,
+    eta_th,
+    P_net: fixture.m_dot * w_net
+  };
+  close(eta_th, eta_from_pressure_ratio, "independent efficiency identities");
+  close(q_in, q_out + w_net, "independent first-law closure");
+
   const si = topic.createSystem({ sys: "SI" });
   const us = topic.createSystem({ sys: "US" });
-  const tau = Math.pow(si.r_p, (si.gamma - 1) / si.gamma);
-  const expectedT2 = si.T_1 * tau;
-  const expectedT4 = si.T_3 / tau;
-  const expectedEfficiency = 1 - 1 / tau;
-  const expectedHeatIn = si.c_p * (si.T_3 - expectedT2);
-  const expectedNetWork = expectedEfficiency * expectedHeatIn;
-  const expectedHeatOut = expectedHeatIn - expectedNetWork;
-  const expectedNetPower = si.m_dot * expectedNetWork;
-  close(si.T_2, expectedT2, "compressor exit temperature");
-  close(si.T_4, expectedT4, "turbine exit temperature");
-  close(si.eta_th, expectedEfficiency, "closed-form ideal Brayton efficiency");
-  close(si.q_in, expectedHeatIn, "specific heat input");
-  close(si.w_net, expectedNetWork, "net specific work");
-  close(si.q_out, expectedHeatOut, "specific heat rejection");
-  close(si.P_net, expectedNetPower, "net cycle power");
-  close(us.eta_th, si.eta_th, "SI/US efficiency invariance");
-  close(us.r_p, si.r_p, "SI/US pressure-ratio invariance");
-  close(us.gamma, si.gamma, "SI/US specific-heat-ratio invariance");
-  close(us.T_1, convertUnitValue(si.T_1, "K", "°R", DIMENSIONS.TEMPERATURE), "US inlet temperature");
-  close(us.T_3, convertUnitValue(si.T_3, "K", "°R", DIMENSIONS.TEMPERATURE), "US turbine inlet temperature");
+  for (const [name, value] of Object.entries(expected)) {
+    close(si[name], value, "SI " + name);
+  }
+
+  const expectedUs = {
+    P_1: convertUnitValue(expected.P_1, "kPa", "psi", DIMENSIONS.PRESSURE),
+    P_2: convertUnitValue(expected.P_2, "kPa", "psi", DIMENSIONS.PRESSURE),
+    P_3: convertUnitValue(expected.P_3, "kPa", "psi", DIMENSIONS.PRESSURE),
+    P_4: convertUnitValue(expected.P_4, "kPa", "psi", DIMENSIONS.PRESSURE),
+    r_p: expected.r_p,
+    T_1: convertUnitValue(expected.T_1, "K", "°R", DIMENSIONS.TEMPERATURE),
+    T_2: convertUnitValue(expected.T_2, "K", "°R", DIMENSIONS.TEMPERATURE),
+    T_3: convertUnitValue(expected.T_3, "K", "°R", DIMENSIONS.TEMPERATURE),
+    T_4: convertUnitValue(expected.T_4, "K", "°R", DIMENSIONS.TEMPERATURE),
+    gamma: expected.gamma,
+    c_p: convertUnitValue(expected.c_p, "kJ/(kg*ΔK)", "Btu/(lb_m*Δ°R)", DIMENSIONS.SPECIFIC_HEAT_CAPACITY),
+    m_dot: convertUnitValue(expected.m_dot, "kg/s", "lb_m/s", DIMENSIONS.MASS_FLOW),
+    w_c: convertUnitValue(expected.w_c, "kJ/kg", "Btu/lb_m", DIMENSIONS.SPECIFIC_ENERGY),
+    w_t: convertUnitValue(expected.w_t, "kJ/kg", "Btu/lb_m", DIMENSIONS.SPECIFIC_ENERGY),
+    w_net: convertUnitValue(expected.w_net, "kJ/kg", "Btu/lb_m", DIMENSIONS.SPECIFIC_ENERGY),
+    q_in: convertUnitValue(expected.q_in, "kJ/kg", "Btu/lb_m", DIMENSIONS.SPECIFIC_ENERGY),
+    q_out: convertUnitValue(expected.q_out, "kJ/kg", "Btu/lb_m", DIMENSIONS.SPECIFIC_ENERGY),
+    eta_th: expected.eta_th,
+    P_net: convertUnitValue(expected.P_net, "kW", "Btu/s", DIMENSIONS.POWER)
+  };
+  for (const [name, value] of Object.entries(expectedUs)) {
+    close(us[name], value, "US " + name);
+  }
+  close(si.w_net, si.w_t - si.w_c, "SI work balance");
+  close(si.q_in, si.q_out + si.w_net, "SI first-law closure");
+  close(si.P_net, si.m_dot * si.w_net, "SI power balance");
+  close(us.w_net, us.w_t - us.w_c, "US work balance");
+  close(us.q_in, us.q_out + us.w_net, "US first-law closure");
+  close(us.P_net, us.m_dot * us.w_net, "US power balance");
 });

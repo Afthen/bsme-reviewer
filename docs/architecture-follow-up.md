@@ -94,11 +94,8 @@ Close issue #954 only when every workstream has reproducible evidence and all re
 The closure and discussion reconciliation is recorded in [Repository closure and discussion follow-through audit](repository-follow-through-audit.md). It distinguishes delivered implementation, design-only no-go decisions, not-planned proposals, superseded branches, and the one confirmed premature closure (#415). The README steering checkpoint remains main-only and is updated through the trusted checkpoint controller, not from this feature branch.
 
 
-## Current verification checkpoint — 2026-12-28
+## Verification and status source
 
-- Main source SHA: `27db79ec3e3dca67dfa4d4c1f1be301939f34e3f`.
-- PR #973 branch now contains main as a merge parent and targets the current main base. Its README was restored byte-for-byte from main because steering/checkpoint edits are main-only.
-- The exact current PR head `0990e48a601118029f70997bed5b43ddbb29506c` passed BSME targeted tests, strict TypeScript, and generated-output freshness in [run #52249836575](https://github.com/Afthen/bsme-reviewer/actions/runs/52249836575). REST/full/matrix jobs were skipped because the PR remains draft; UI Quality, Browser Performance, Spatial Visual, and Statement Corpus Review have not run on this head.
-- Main exact-head BSME, UI Quality, Browser Performance, Spatial Visual, and governance checks passed on `27db79e`. The Pages workflow's build/deploy jobs were skipped; no production deployment is claimed.
-- PR #973 remains draft and issue #954 remains open. The current work includes the learner-evidence identity correction, Machine Design row-level TOS cognitive normalization, and a typed topic-contract/domain-ownership audit. It is not completion of the full architecture/curriculum acceptance.
-- PR #974 / issue #415 remain deferred performance work. No new performance budgets or optimization priority is introduced by this checkpoint.
+This document records durable audit findings and migration proposals, not mutable branch status. The exact current PR head, passing and skipped workflow runs, and remaining acceptance are maintained in the canonical status comment on issue #954 and the owning PR #973. Do not copy a branch SHA into this static architecture document; every candidate commit requires fresh exact-head verification.
+
+The audit currently includes the learner-evidence identity/provenance correction, Machine Design row-level TOS cognitive normalization, and the typed topic-contract/domain-ownership assessment. Power Plant and Mathematics row-level cognitive allocations, function-level call tracing, complete domain ownership, independent-oracle coverage, and full learner-journey/assessment closure remain open. Draft PR checks do not constitute full acceptance.

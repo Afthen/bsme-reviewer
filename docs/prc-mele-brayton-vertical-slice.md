@@ -35,7 +35,7 @@ For the ideal air-standard cycle, let \(\tau=r_p^{(\gamma-1)/\gamma}\). Independ
 - \(q_{in}=c_p(T_3-T_2)\), \(w_{net}=\eta_{th}q_{in}\), and \(q_{out}=q_{in}-w_{net}\).
 - \(\dot W_{net}=\dot m\,w_{net}\).
 
-The regression compares these values against the topic system in SI, then verifies dimensionless invariants and absolute-temperature conversion in US. This is an independent analytical oracle, not an external textbook benchmark.
+The regression declares a fixed input fixture independently of the returned system object (100 kPa, pressure ratio 8, 300 K inlet, 1400 K turbine inlet, gamma 1.4, cp 1.005 kJ/(kg*ΔK), and 4 kg/s). It independently computes all SI outputs, checks both efficiency identities and first-law closure using q_out = cp(T_4 - T_1), then checks every US output against the canonical unit registry. The test is a fixed-fixture analytical regression, not an external textbook benchmark; unit-conversion correctness remains covered by the unit-registry test suite.
 
 ## Remaining boundary
 
