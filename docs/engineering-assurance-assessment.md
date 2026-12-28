@@ -251,3 +251,16 @@ Primary sources:
 | Runtime diagnostics | Existing Playwright diagnostics already provide a base; correlate traces to stable claims and source revisions. | Improve existing harness; no default production telemetry. |
 
 The issue's acceptance criteria remain open. In particular, the Bombadil application proof of concept, TLC model and run, Lean function theorem and implementation-linkage experiment, and measured CI cost/replay evidence have **not** been executed. This addendum improves the evidence base and makes the owner's function-level requirement explicit; it does not close #952 or authorize a new dependency or release gate.
+
+
+### 9.5 Bounded Bombadil application trial (implementation added; result pending)
+
+A deliberately small proof-of-concept has now been added to the owning PR:
+
+- `bombadil/bsme-reviewer.spec.ts` imports the v0.9.0 temporal-property and browser-extractor APIs, includes Bombadil's default browser diagnostics/actions, and asserts that the application title, main landmark, and workspace navigation remain present throughout exploration.
+- `scripts/bombadil/serve.mjs` reuses the repository's existing isolated static-server helper, so the trial exercises the exact checked-out application rather than a remote deployment or a synthetic replacement.
+- `.github/workflows/bombadil-poc.yml` installs `@antithesishq/bombadil@0.9.0` without changing the product dependency manifest or lockfile, runs a bounded single-worker 45-second browser-fuzz campaign against the local app, and uploads traces/diagnostics for seven days. The default same-origin exploration boundary is retained; the browser context is disposable and contains only synthetic state.
+
+This is a compatibility/operability pilot, not yet evidence that Bombadil catches a BSME-specific assessment or learner-evidence defect. The properties currently check persistent application-shell invariants; a later trial should add one contract-backed learner-state invariant only after its DOM/state projection and safe synthetic setup are reviewed. The workflow's exact-head result and trace artifact must be inspected before drawing a conclusion. A passing run establishes that this bounded setup can execute; it does not justify replacing Playwright or making Bombadil a required release gate.
+
+Bombadil's v0.9.0 `LICENCE` file is MIT. This resolves the basic license-identification question for the pinned trial version, but does not replace a repository-level dependency review.
