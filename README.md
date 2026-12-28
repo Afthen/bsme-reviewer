@@ -1,23 +1,22 @@
 <!-- main-checkpoint:start -->
 ## Current operational checkpoint — 2026-12-29
 
-- **Main baseline:** `0ea6cb090a266e9eb4dd4a63f71b1480cd2f43c4`. The prior main-only controller [#52327311927](https://github.com/Afthen/bsme-reviewer/actions/runs/52327311927) succeeded; checkpoint candidate acceptance and post-integration main tests/UI/deploy all passed as recorded above.
-- **Product priorities:** #989 BSME Integrative Subject and #990 MELE board-exam preparation are now the co-priority product tracks. Both are documentation-only draft PRs on exact current main; their product outcomes remain undelivered.
-- **Integrative:** owner-supplied catalog scope currently groups 10 mathematical foundations, seven course entries, and four professional-practice topic IDs. Confirm the boundary between MESL and BSME Integrative and institution-specific capstone inputs; don't invent official curriculum requirements. Develop in parallel with MESL rather than requiring all MESL modules to finish first.
-- **MELE:** three PRC subjects (35% Mathematics/Economics/Basic Sciences, 30% Machine Design/Materials/Shop Practice, 35% Power Plant), 100 TOS items per subject, and separate six-level cognitive and three-level difficulty dimensions. Catalog crosswalk currently has 66 generated-topic entries and 67 MCQ-bank entries; MCQ associations by PRC group are 0 Machine Design, 17 Mathematics/Basic Sciences, 41 Power Plant. This is classification only, not validated question coverage.
-- **Engineering substrate:** #875 and PRs #842/#846/#853 provide the existing unified typed theory/discovery/composition foundation. Extend it; do not resurrect standalone MCQ/problem engines or create parallel source registries.
-- **Current candidate branches:** #989 head `1022f1d02705d994989dea5d6c878992ee7da9c0`; #990 head `d8128553d6b0b83e7b7b143c2dfc039be1743e30`; both based on main `0ea6cb090a266e9eb4dd4a63f71b1480cd2f43c4`. Exact-head tests and issue/PR bijection are running; do not claim acceptance until they complete.
-- **Remaining repository foundations:** 29 typed topic entrypoints have declaration owners, 37 JavaScript-only topic entrypoints remain, full semantic/consumer completeness is not established, and the 12 CHED outcomes remain unmapped at end-to-end knowledge/assessment/learner-evidence level. The older PR #973 remains draft and based on stale main.
-- **Assurance and constraints:** #977/#981 workstreams continue; Bombadil, Playwright, TLA+/TLC, Lean function-level verification, runtime debugging, mutation/property tests, and independent deterministic gates must be integrated where appropriate. No AI/ML/LLM; local-first learner data; no premature performance optimization.
+- **Main baseline:** `a6ccda03be13c324be54fcd1949c2dfe6b60a67f`. Trusted checkpoint controller [#52338248229](https://github.com/Afthen/bsme-reviewer/actions/runs/52338248229), all isolated acceptance workflows, and main Pages deployment [#52339530042](https://github.com/Afthen/bsme-reviewer/actions/runs/52339530042) succeeded.
+- **Product priorities:** issue #991 / draft PR #989 is BSME Integrative; issue #992 / draft PR #990 is MELE board-exam preparation. Both are active product tracks and neither is delivered.
+- **Integrative:** PR #989 corrects the sequencing contract; BSME Integrative is a distinct cross-domain subject to develop alongside MESL. Current catalog input remains a grouped 10-foundation, seven-course, four-professional-practice owner scope. Confirm exact MESL/Integrative boundaries and institution-specific capstone requirements; do not invent them.
+- **MELE source blueprint:** PR #990 head `541b9183cdeb50fbdee518956cf6ad62842d99d3` encodes 100-item totals, source page ranges, six classification-column totals, published difficulty summaries, 4/6/8 raw source sections with item counts and printed weights, and explicit reconciliation status. The Power Plant columns (13,34,35,14,1,3) conflict with published difficulty summary 54/36/10; diagnostic grouping yields 47/35/18. Preserve raw values; do not normalize without PRC clarification.
+- **Question inventory:** 67 MCQ sets / 2,188 questions. Registry items: 1,238 PIPE-CNS, 320 Control Engineering, 13 supplemental Algebra, 617 CSE. Bank-level group associations: 1,328 Power Plant, 459 Math/Basic Sciences, zero Machine Design. Cross-listing and broad Control Engineering classification mean these are not validated competency coverage.
+- **Existing exam mode:** MCQ Study/Exam setup, timer, exam sheet and summary already exist. The typed adapter admits generated and verified authored assessment MCQs; legacy JSON-bank migration, TOS blueprint sampling, competency evidence, and readiness reporting remain open.
+- **Engineering substrate:** reuse #875 and #842/#846/#853. Do not create another question engine, solver, registry, or scoring system. No AI/ML/LLM; local-first learner data; deterministic acceptance independent of agent judgment; performance remains deferred.
+- **Other foundations:** 29 typed topic entrypoints have declaration owners; 37 JavaScript-only entrypoints remain. CHED outcome-to-knowledge-to-assessment-to-learner-evidence traceability is incomplete. PR #973 is stale-base draft. #977/#981 assurance workstreams continue; #415/#974 remains deferred.
 
 ### Immediate critical path
 
-1. Complete the two documentation-baseline PRs on exact head.
-2. Audit the full PRC TOS into a validated machine-readable blueprint, including exact competency allocations and separate cognitive/difficulty distributions; audit actual question content, independent oracles, and the 0-bank Machine Design gap.
-3. Review the unmerged #833/#834 branches as migration evidence and re-intake only content that satisfies #875's typed contracts.
-4. Confirm the owner/institution-specific BSME Integrative syllabus and capstone context; map outcomes to authentic cross-domain tasks and evidence.
-5. Implement the first vertical slices for each track using the same canonical knowledge/assessment substrate, then expand competency and task coverage based on evidence.
-6. Reconcile the old PR #973 and other stale-base workstreams against current main before considering integration.
+1. Finish exact-head acceptance and source-data review for PR #990; then extend the TOS from subject totals/source sections to detailed competency/subtopic allocations with provenance and discrepancy handling.
+2. Audit actual MCQ items for TOS competency relevance, provenance, correctness, distractors, independent oracles, duplicates, and coverage; migrate valid content through the typed assessment adapter. Prioritize the missing Machine Design MCQ coverage.
+3. Extend existing MCQ exam mode into reproducible TOS-weighted subject and full-exam sessions; validate timer/recovery and evidence semantics before readiness reporting.
+4. Confirm the authoritative BSME Integrative subject boundary and institutional capstone inputs; define authentic cross-domain task families and CHED outcome evidence, then build the first end-to-end learner journey.
+5. Reconcile PR #973 and other stale-base workstreams against current main; integrate #977/#981 assurance without weakening independent deterministic gates.
 <!-- main-checkpoint:end -->
 # BSME Reviewer
 
