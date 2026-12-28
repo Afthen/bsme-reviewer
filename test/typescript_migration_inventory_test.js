@@ -76,6 +76,7 @@ const rootJavaScript = rootFiles().filter(isJavaScript);
 const rootTypeScript = rootFiles().filter(isTypeScript);
 const githubScripts = walk(".github/scripts");
 const scripts = walk("scripts");
+const bombadilFiles = walk("bombadil");
 const testFiles = walk("test");
 const testsFiles = walk("tests");
 const typeFiles = walk("types");
@@ -83,6 +84,7 @@ const outsideJavaScript = [
   ...rootJavaScript,
   ...githubScripts.filter(isJavaScript),
   ...scripts.filter(isJavaScript),
+  ...bombadilFiles.filter(isJavaScript),
   ...testFiles.filter(isJavaScript),
   ...testsFiles.filter(isJavaScript)
 ].sort();
@@ -90,6 +92,7 @@ const outsideTypeScript = [
   ...rootTypeScript,
   ...githubScripts.filter(isTypeScript),
   ...scripts.filter(isTypeScript),
+  ...bombadilFiles.filter(isTypeScript),
   ...testFiles.filter(isTypeScript),
   ...testsFiles.filter(isTypeScript),
   ...typeFiles.filter(isTypeScript)
@@ -117,6 +120,8 @@ const actualCounts = {
   githubScriptTypeScriptSources: count(githubScripts, isTypeScript),
   scriptJavaScriptSources: count(scripts, isJavaScript),
   scriptTypeScriptSources: count(scripts, isTypeScript),
+  bombadilJavaScriptSources: count(bombadilFiles, isJavaScript),
+  bombadilTypeScriptSources: count(bombadilFiles, isTypeScript),
   testJavaScriptSources: count(testFiles, isJavaScript),
   testTypeScriptSources: count(testFiles, isTypeScript),
   testsJavaScriptSources: count(testsFiles, isJavaScript),
@@ -161,6 +166,8 @@ test("root, repository tooling, and test-support JavaScript are explicitly inven
     "githubScriptTypeScriptSources",
     "scriptJavaScriptSources",
     "scriptTypeScriptSources",
+    "bombadilJavaScriptSources",
+    "bombadilTypeScriptSources",
     "testJavaScriptSources",
     "testTypeScriptSources",
     "testsJavaScriptSources",

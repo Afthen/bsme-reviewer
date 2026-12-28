@@ -14,34 +14,36 @@
     "rootTypeScriptSources": 1,
     "githubScriptJavaScriptSources": 2,
     "githubScriptTypeScriptSources": 0,
-    "scriptJavaScriptSources": 88,
+    "scriptJavaScriptSources": 90,
     "scriptTypeScriptSources": 0,
     "testJavaScriptSources": 165,
     "testTypeScriptSources": 3,
     "testsJavaScriptSources": 4,
     "testsTypeScriptSources": 52,
     "typeSupportTypeScriptSources": 2,
-    "outsideSrcJavaScriptSources": 260,
-    "outsideSrcTypeScriptSources": 58,
-    "wholeRepositoryJavaScriptSources": 771,
-    "wholeRepositoryTypeScriptSources": 423,
-    "firstPartyJavaScriptSources": 719,
-    "firstPartyUnpairedJavaScriptSources": 416,
+    "outsideSrcJavaScriptSources": 262,
+    "outsideSrcTypeScriptSources": 59,
+    "wholeRepositoryJavaScriptSources": 773,
+    "wholeRepositoryTypeScriptSources": 424,
+    "firstPartyJavaScriptSources": 721,
+    "firstPartyUnpairedJavaScriptSources": 418,
     "outsideSrcJavaScriptByExtension": {
       ".js": 227,
       ".cjs": 29,
-      ".mjs": 4
+      ".mjs": 6
     },
     "wholeRepositoryJavaScriptByExtension": {
       ".js": 738,
       ".cjs": 29,
-      ".mjs": 4
+      ".mjs": 6
     },
     "scriptJavaScriptByExtension": {
       ".js": 57,
       ".cjs": 29,
-      ".mjs": 2
-    }
+      ".mjs": 4
+    },
+    "bombadilJavaScriptSources": 0,
+    "bombadilTypeScriptSources": 1
   },
   "excluded": {
     "vendoredPrefixes": [
@@ -240,6 +242,7 @@
     "scripts/benchmark_browser_startup.js",
     "scripts/benchmark_generation.js",
     "scripts/benchmark_mastery_history.js",
+    "scripts/bombadil/serve.mjs",
     "scripts/branch-lifecycle-report.cjs",
     "scripts/browser_test_harness.js",
     "scripts/check_contrast.js",
@@ -304,6 +307,7 @@
     "scripts/verify_sidebar_accessibility_browser.js",
     "scripts/verify_spatial_visual.js",
     "scripts/verify_study_persistence_browser.js",
+    "scripts/verify_study_session_formal_conformance.mjs",
     "scripts/write_set_conflicts.js",
     "test/accessibility_audit_script_test.js",
     "test/agent_event_audit_test.js",
@@ -477,6 +481,7 @@
   ],
   "outsideTypeScriptSources": [
     "app.ts",
+    "bombadil/bsme-reviewer.spec.ts",
     "test/types/shaft-power-loads-topic.contract.ts",
     "test/types/shaft-rigidity-torsion-topic.contract.ts",
     "test/types/torsion-topic.contract.ts",
