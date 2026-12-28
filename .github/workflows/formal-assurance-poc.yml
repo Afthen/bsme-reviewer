@@ -1,0 +1,76 @@
+name: TLA+ and Lean function-verification proof of concept
+
+on:
+  pull_request:
+    branches: ["**"]
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - "formal/**"
+      - "tla/**"
+      - "scripts/verify_study_session_formal_conformance.mjs"
+      - ".github/workflows/formal-assurance-poc.yml"
+      - "src/core/study_session.ts"
+      - "src/core/study_session.js"
+  workflow_dispatch:
+
+concurrency:
+  group: formal-assurance-poc-${{ github.workflow }}-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  lean-function-contract:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out exact verification head
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+
+      - name: Install pinned Lean 4 toolchain and check proofs
+        uses: leanprover/lean-action@24581d74d674803a25a81b10b059c5c0cdd344c6 # v1.6.2
+        with:
+          lake-package-directory: formal/lean
+          build: true
+          use-mathlib-cache: false
+
+      - name: Compare Lean reference vectors with production TypeScript functions
+        run: node scripts/verify_study_session_formal_conformance.mjs
+
+  tla-model-check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out exact verification head
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+
+      - name: Set up Java 17
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Download and verify pinned TLC tool
+        env:
+          TLA_TOOLS_SHA256: 660e7b331afbf57249801377f8352d12d953c838bf94e1dedd6b4c42bc6766c8
+        run: |
+          set -euo pipefail
+          curl --fail --location --silent --show-error \
+            https://github.com/tlaplus/tlaplus/releases/download/v1.8.0/tla2tools.jar \
+            --output "$RUNNER_TEMP/tla2tools.jar"
+          echo "$TLA_TOOLS_SHA256  $RUNNER_TEMP/tla2tools.jar" | sha256sum --check
+
+      - name: Model-check Study-session lifecycle invariants
+        run: |
+          set -euo pipefail
+          java -cp "$RUNNER_TEMP/tla2tools.jar" tlc2.TLC \
+            -workers 1 \
+            -config tla/StudySessionLifecycle.cfg \
+            tla/StudySessionLifecycle.tla

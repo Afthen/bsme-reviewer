@@ -1,0 +1,95 @@
+name: Bombadil browser property-testing proof of concept
+
+on:
+  pull_request:
+    branches: ["**"]
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - "bombadil/**"
+      - "scripts/bombadil/**"
+      - ".github/workflows/bombadil-poc.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: bombadil-poc-${{ github.workflow }}-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  browser-property-exploration:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out exact verification head
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install repository dependencies
+        run: npm ci
+
+      - name: Install isolated Bombadil v0.9.0 trial dependency
+        run: npm install --no-save --package-lock=false @antithesishq/bombadil@0.9.0
+
+      - name: Record tool and source identity
+        env:
+          EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          actual_sha="$(git rev-parse HEAD)"
+          test "$actual_sha" = "$EXPECTED_SHA"
+          ./node_modules/.bin/bombadil --version
+          {
+            echo "### Bombadil browser proof of concept"
+            echo "- Source SHA: `$actual_sha`"
+            echo "- Bombadil: `$(./node_modules/.bin/bombadil --version)`"
+            echo "- Trial: 45-second bounded UI exploration; one worker; isolated static server."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Run bounded property-based browser exploration
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/bombadil-artifacts"
+          node scripts/bombadil/serve.mjs > "$RUNNER_TEMP/bombadil-server.log" 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+
+          for attempt in $(seq 1 30); do
+            if grep -q '^http://127\.0\.0\.1:[0-9]*/$' "$RUNNER_TEMP/bombadil-server.log"; then
+              break
+            fi
+            sleep 1
+          done
+          app_url="$(head -n 1 "$RUNNER_TEMP/bombadil-server.log")"
+          [[ "$app_url" =~ ^http://127\.0\.0\.1:[0-9]+/$ ]] || {
+            cat "$RUNNER_TEMP/bombadil-server.log"
+            echo "::error::The isolated static application server did not start."
+            exit 1
+          }
+
+          ./node_modules/.bin/bombadil browser fuzz \
+            --headless \
+            --no-sandbox \
+            --parallelism 1 \
+            --time-limit-fuzz 45s \
+            --time-limit-run 15s \
+            --output-path "$RUNNER_TEMP/bombadil-artifacts/bsme-reviewer.bin" \
+            "$app_url" bombadil/bsme-reviewer.spec.ts
+
+      - name: Upload Bombadil traces and diagnostics
+        if: always()
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+        with:
+          name: bombadil-poc-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/bombadil-artifacts/
+          if-no-files-found: warn
+          retention-days: 7
