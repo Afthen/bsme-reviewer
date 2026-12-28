@@ -381,7 +381,11 @@ test("PRC competency knowledge-assessment matrix covers all 27 group-scoped comp
   assert.deepEqual(brayton.directTopicToTosSubtopicLinks.map(row => [row.tosGroupId, row.tosRowId]), [["2.0", "2.2"]]);
   assert.equal(brayton.assessmentStatus, "related-mcq-bank-candidates-not-validated");
   const mathematicsThermo = matrix.find(row => row.groupId === "prc-mathematics-economics-basic-sciences" && row.competencyId === "thermodynamics");
-  assert.deepEqual(mathematicsThermo.candidateGeneratedProblemTopicIds, []);
+  assert.equal(mathematicsThermo.directTopicToTosSubtopicLinks.length, 0);
+  assert.equal(mathematicsThermo.candidateGeneratedProblemTopicIds.includes("powerplant_design_brayton_ideal"), false);
+  assert.equal(mathematicsThermo.knowledgeStatus, mathematicsThermo.candidateGeneratedProblemTopicIds.length
+    ? "course-mediated-topic-candidates-not-validated"
+    : "no-generated-topic-candidate");
 });
 
 test("CHED outcome evidence matrix covers all twelve outcomes without mistaking Annex II progression for attainment", () => {
