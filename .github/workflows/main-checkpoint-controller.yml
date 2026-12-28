@@ -1,0 +1,427 @@
+name: Main checkpoint integration controller
+
+on:
+  issues:
+    types: [edited]
+
+permissions:
+  contents: read
+  issues: read
+  pull-requests: read
+  actions: read
+  checks: read
+
+concurrency:
+  group: main-checkpoint-controller-${{ github.repository }}
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    name: Validate bounded owner checkpoint request
+    if: >-
+      github.repository == 'Afthen/bsme-reviewer' &&
+      github.ref == 'refs/heads/main' &&
+      github.actor == github.repository_owner &&
+      github.event.issue.user.login == github.repository_owner &&
+      github.event.issue.state == 'open' &&
+      github.event.issue.pull_request == null &&
+      startsWith(github.event.issue.title, '[MAIN CHECKPOINT]') &&
+      contains(github.event.issue.body, '<!-- main-checkpoint-integration:v1 -->')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: read
+      pull-requests: read
+    outputs:
+      expected_main_sha: ${{ steps.request.outputs.expected_main_sha }}
+      request_sha256: ${{ steps.request.outputs.request_sha256 }}
+      mode: ${{ steps.request.outputs.mode }}
+      candidate_branch: ${{ steps.request.outputs.candidate_branch }}
+      no_change: ${{ steps.render.outputs.no_change }}
+    steps:
+      - name: Check out trusted main controller
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version-file: .nvmrc
+
+      - name: Resolve exact current main SHA
+        id: main
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin refs/heads/main:refs/remotes/origin/main
+          current_main_sha="$(git rev-parse refs/remotes/origin/main)"
+          echo "current_main_sha=$current_main_sha" >> "$GITHUB_OUTPUT"
+
+      - name: Verify the owning issue has exactly one open PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        run: |
+          set -euo pipefail
+          open_prs="$(gh pr list --repo "$GITHUB_REPOSITORY" --state open --base main --json number,body --limit 100)"
+          owners="$(jq -r --arg issue "$ISSUE_NUMBER" '[.[] | select((.body // "") | test("(?im)^Closes #" + $issue + "$"))] | length' <<< "$open_prs")"
+          [[ "$owners" == "1" ]] || {
+            echo "::error::Checkpoint task must have exactly one open owning PR; found $owners."
+            exit 1
+          }
+
+      - name: Validate owner request and exact target
+        id: request
+        env:
+          ISSUE_BODY: ${{ github.event.issue.body }}
+          ISSUE_AUTHOR: ${{ github.event.issue.user.login }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          ISSUE_STATE: ${{ github.event.issue.state }}
+          ISSUE_IS_PULL_REQUEST: ${{ github.event.issue.pull_request != null }}
+          DISPATCH_ACTOR: ${{ github.actor }}
+          REPOSITORY_OWNER: ${{ github.repository_owner }}
+          CURRENT_MAIN_SHA: ${{ steps.main.outputs.current_main_sha }}
+          REQUEST_OUTPUT_PATH: ${{ runner.temp }}/main-checkpoint-request.json
+        run: |
+          set -euo pipefail
+          node scripts/main_checkpoint_controller.cjs validate
+          request_sha256="$(jq -r '.requestSha256' "$REQUEST_OUTPUT_PATH")"
+          expected_main_sha="$(jq -r '.expectedMainSha' "$REQUEST_OUTPUT_PATH")"
+          mode="$(jq -r '.mode' "$REQUEST_OUTPUT_PATH")"
+          candidate_branch="main-checkpoint/${{ github.event.issue.number }}-${request_sha256:0:12}"
+          echo "request_sha256=$request_sha256" >> "$GITHUB_OUTPUT"
+          echo "expected_main_sha=$expected_main_sha" >> "$GITHUB_OUTPUT"
+          echo "mode=$mode" >> "$GITHUB_OUTPUT"
+          echo "candidate_branch=$candidate_branch" >> "$GITHUB_OUTPUT"
+
+      - name: Render candidate in the read-only validation workspace
+        id: render
+        env:
+          REQUEST_PATH: ${{ runner.temp }}/main-checkpoint-request.json
+          README_PATH: README.md
+        run: |
+          set -euo pipefail
+          node scripts/main_checkpoint_controller.cjs render
+          git diff --check
+          mapfile -t changed < <(git diff --name-only)
+          if [[ "${#changed[@]}" -eq 0 ]]; then
+            echo "no_change=true" >> "$GITHUB_OUTPUT"
+          elif [[ "${#changed[@]}" -eq 1 && "${changed[0]}" == "README.md" ]]; then
+            echo "no_change=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "::error::Checkpoint controller may modify README.md only."
+            printf '%s\n' "${changed[@]}"
+            exit 1
+          fi
+
+  publish_candidate:
+    name: Publish isolated candidate branch
+    needs: validate
+    if: needs.validate.result == 'success' &&
+      needs.validate.outputs.mode == 'integrate' &&
+      needs.validate.outputs.no_change != 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: read
+      pull-requests: read
+    outputs:
+      candidate_sha: ${{ steps.publish.outputs.candidate_sha }}
+    steps:
+      - name: Check out exact expected main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.validate.outputs.expected_main_sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version-file: .nvmrc
+
+      - name: Re-fetch and revalidate the live issue request
+        id: request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          DISPATCH_ACTOR: ${{ github.actor }}
+          REPOSITORY_OWNER: ${{ github.repository_owner }}
+          ISSUE_AUTHOR: ${{ github.event.issue.user.login }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          ISSUE_STATE: ${{ github.event.issue.state }}
+          ISSUE_IS_PULL_REQUEST: ${{ github.event.issue.pull_request != null }}
+          CURRENT_MAIN_SHA: ${{ needs.validate.outputs.expected_main_sha }}
+          REQUEST_OUTPUT_PATH: ${{ runner.temp }}/main-checkpoint-request.json
+          EXPECTED_REQUEST_SHA256: ${{ needs.validate.outputs.request_sha256 }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/issues/$ISSUE_NUMBER" > "$RUNNER_TEMP/live-issue.json"
+          live_author="$(jq -r '.user.login' "$RUNNER_TEMP/live-issue.json")"
+          live_title="$(jq -r '.title' "$RUNNER_TEMP/live-issue.json")"
+          live_state="$(jq -r '.state' "$RUNNER_TEMP/live-issue.json")"
+          live_is_pr="$(jq -r 'has("pull_request")' "$RUNNER_TEMP/live-issue.json")"
+          ISSUE_BODY="$(jq -r '.body // ""' "$RUNNER_TEMP/live-issue.json")" ISSUE_AUTHOR="$live_author" ISSUE_TITLE="$live_title" ISSUE_STATE="$live_state" ISSUE_IS_PULL_REQUEST="$live_is_pr" node scripts/main_checkpoint_controller.cjs validate
+          actual_request_sha="$(jq -r '.requestSha256' "$REQUEST_OUTPUT_PATH")"
+          [[ "$actual_request_sha" == "$EXPECTED_REQUEST_SHA256" ]] || {
+            echo "::error::The owner request changed after initial validation."
+            exit 1
+          }
+
+      - name: Create and publish the exact candidate commit
+        id: publish
+        env:
+          GH_TOKEN: ${{ secrets.BSME_AUTOMATION_TOKEN }}
+          REQUEST_PATH: ${{ runner.temp }}/main-checkpoint-request.json
+          README_PATH: README.md
+          EXPECTED_MAIN_SHA: ${{ needs.validate.outputs.expected_main_sha }}
+          CANDIDATE_BRANCH: ${{ needs.validate.outputs.candidate_branch }}
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin main
+          actual_main="$(git rev-parse origin/main)"
+          [[ "$actual_main" == "$EXPECTED_MAIN_SHA" ]] || {
+            echo "::error::main advanced before candidate creation."
+            exit 1
+          }
+          if git ls-remote --exit-code origin "refs/heads/$CANDIDATE_BRANCH" >/dev/null 2>&1; then
+            echo "::error::Candidate branch already exists; refusing to overwrite it."
+            exit 1
+          fi
+          git switch --create "$CANDIDATE_BRANCH" "$EXPECTED_MAIN_SHA"
+          node scripts/main_checkpoint_controller.cjs render
+          git diff --check
+          changed="$(git diff --name-only)"
+          [[ "$changed" == "README.md" ]] || {
+            echo "::error::Candidate write set must be exactly README.md."
+            exit 1
+          }
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+Afthen@users.noreply.github.com"
+          git add -- README.md
+          git commit -m "docs: update main operational checkpoint"
+          candidate_sha="$(git rev-parse HEAD)"
+          parent_sha="$(git rev-parse HEAD^)"
+          [[ "$parent_sha" == "$EXPECTED_MAIN_SHA" ]] || {
+            echo "::error::Candidate commit is not a direct child of expected main."
+            exit 1
+          }
+          gh auth setup-git
+          git push origin "HEAD:refs/heads/$CANDIDATE_BRANCH"
+          echo "candidate_sha=$candidate_sha" >> "$GITHUB_OUTPUT"
+
+  verify_candidate:
+    name: Verify all exact-head acceptance workflows
+    needs: [validate, publish_candidate]
+    if: needs.publish_candidate.result == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    permissions:
+      contents: read
+      actions: write
+      checks: read
+    steps:
+      - name: Check out exact candidate SHA
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.publish_candidate.outputs.candidate_sha }}
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Dispatch full exact-head validation
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CANDIDATE_BRANCH: ${{ needs.validate.outputs.candidate_branch }}
+          CANDIDATE_SHA: ${{ needs.publish_candidate.outputs.candidate_sha }}
+        run: |
+          set -euo pipefail
+          workflows=(tests.yml ui-quality.yml browser-performance.yml spatial-visual.yml statement-review-corpus.yml)
+          for workflow in "${workflows[@]}"; do
+            gh workflow run "$workflow" --repo "$GITHUB_REPOSITORY" --ref "$CANDIDATE_BRANCH"
+          done
+
+          wait_for_exact_run() {
+            local workflow="$1"
+            local expected_sha="$CANDIDATE_SHA"
+            local run_id=""
+            for attempt in $(seq 1 60); do
+              run_id="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow "$workflow" --branch "$CANDIDATE_BRANCH" --event workflow_dispatch --limit 20 --json databaseId,headSha,createdAt --jq --arg sha "$expected_sha" 'map(select(.headSha == $sha)) | sort_by(.createdAt) | last.databaseId // empty')"
+              [[ -n "$run_id" ]] && break
+              sleep 5
+            done
+            [[ -n "$run_id" ]] || {
+              echo "::error::No exact-head workflow_dispatch run appeared for $workflow."
+              return 1
+            }
+            gh run watch "$run_id" --repo "$GITHUB_REPOSITORY" --exit-status
+            result="$(gh run view "$run_id" --repo "$GITHUB_REPOSITORY" --json headSha,conclusion --jq '.headSha + "|" + .conclusion')"
+            [[ "$result" == "$expected_sha|success" ]] || {
+              echo "::error::Exact-head validation failed for $workflow: $result"
+              return 1
+            }
+          }
+
+          for workflow in "${workflows[@]}"; do
+            wait_for_exact_run "$workflow"
+          done
+
+  integrate:
+    name: Integrate verified checkpoint into main
+    needs: [validate, publish_candidate, verify_candidate]
+    if: needs.verify_candidate.result == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      issues: read
+      pull-requests: read
+      actions: read
+    steps:
+      - name: Check out exact candidate SHA
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.publish_candidate.outputs.candidate_sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Revalidate target, issue request, branch policy, and candidate ancestry
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          EXPECTED_MAIN_SHA: ${{ needs.validate.outputs.expected_main_sha }}
+          EXPECTED_REQUEST_SHA256: ${{ needs.validate.outputs.request_sha256 }}
+          CANDIDATE_SHA: ${{ needs.publish_candidate.outputs.candidate_sha }}
+          CANDIDATE_BRANCH: ${{ needs.validate.outputs.candidate_branch }}
+          DISPATCH_ACTOR: ${{ github.actor }}
+          REPOSITORY_OWNER: ${{ github.repository_owner }}
+          ISSUE_AUTHOR: ${{ github.event.issue.user.login }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          ISSUE_STATE: ${{ github.event.issue.state }}
+          ISSUE_IS_PULL_REQUEST: ${{ github.event.issue.pull_request != null }}
+          REQUEST_OUTPUT_PATH: ${{ runner.temp }}/main-checkpoint-request.json
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/issues/$ISSUE_NUMBER" > "$RUNNER_TEMP/live-issue.json"
+          live_author="$(jq -r '.user.login' "$RUNNER_TEMP/live-issue.json")"
+          live_title="$(jq -r '.title' "$RUNNER_TEMP/live-issue.json")"
+          live_state="$(jq -r '.state' "$RUNNER_TEMP/live-issue.json")"
+          live_is_pr="$(jq -r 'has("pull_request")' "$RUNNER_TEMP/live-issue.json")"
+          ISSUE_BODY="$(jq -r '.body // ""' "$RUNNER_TEMP/live-issue.json")" ISSUE_AUTHOR="$live_author" ISSUE_TITLE="$live_title" ISSUE_STATE="$live_state" ISSUE_IS_PULL_REQUEST="$live_is_pr" CURRENT_MAIN_SHA="$EXPECTED_MAIN_SHA" node scripts/main_checkpoint_controller.cjs validate
+          open_prs="$(gh pr list --repo "$GITHUB_REPOSITORY" --state open --base main --json number,body --limit 100)"
+          owners="$(jq -r --arg issue "$ISSUE_NUMBER" '[.[] | select((.body // "") | test("(?im)^Closes #" + $issue + "$"))] | length' <<< "$open_prs")"
+          [[ "$owners" == "1" ]] || {
+            echo "::error::Owning issue no longer has exactly one open PR."
+            exit 1
+          }
+          actual_request_sha="$(jq -r '.requestSha256' "$REQUEST_OUTPUT_PATH")"
+          [[ "$actual_request_sha" == "$EXPECTED_REQUEST_SHA256" ]] || {
+            echo "::error::Owner request changed during candidate verification."
+            exit 1
+          }
+          git fetch --no-tags origin main
+          actual_main="$(git rev-parse origin/main)"
+          [[ "$actual_main" == "$EXPECTED_MAIN_SHA" ]] || {
+            echo "::error::main advanced; refusing stale checkpoint integration."
+            exit 1
+          }
+          protected="$(gh api "repos/$GITHUB_REPOSITORY/branches/main" --jq '.protected')"
+          [[ "$protected" == "false" ]] || {
+            echo "::error::main is protected; controller will not bypass branch protection."
+            exit 1
+          }
+          remote_candidate="$(git ls-remote origin "refs/heads/$CANDIDATE_BRANCH" | cut -f1)"
+          [[ "$remote_candidate" == "$CANDIDATE_SHA" ]] || {
+            echo "::error::Candidate branch moved after exact-head verification."
+            exit 1
+          }
+          parent_sha="$(git rev-parse "$CANDIDATE_SHA^")"
+          [[ "$parent_sha" == "$EXPECTED_MAIN_SHA" ]] || {
+            echo "::error::candidate is not a direct child of expected main."
+            exit 1
+          }
+          changed="$(git diff --name-only "$EXPECTED_MAIN_SHA" "$CANDIDATE_SHA")"
+          [[ "$changed" == "README.md" ]] || {
+            echo "::error::candidate diff escaped the README-only write set."
+            exit 1
+          }
+          git merge-base --is-ancestor "$EXPECTED_MAIN_SHA" "$CANDIDATE_SHA"
+
+      - name: Fast-forward main without force or protection bypass
+        env:
+          GH_TOKEN: ${{ secrets.BSME_AUTOMATION_TOKEN }}
+          EXPECTED_MAIN_SHA: ${{ needs.validate.outputs.expected_main_sha }}
+          CANDIDATE_SHA: ${{ needs.publish_candidate.outputs.candidate_sha }}
+          CANDIDATE_BRANCH: ${{ needs.validate.outputs.candidate_branch }}
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin main
+          [[ "$(git rev-parse origin/main)" == "$EXPECTED_MAIN_SHA" ]] || {
+            echo "::error::main changed immediately before mutation."
+            exit 1
+          }
+          gh auth setup-git
+          git push origin --delete "$CANDIDATE_BRANCH"
+          candidate_ref="$(git ls-remote origin "refs/heads/$CANDIDATE_BRANCH" | cut -f1)"
+          [[ -z "$candidate_ref" ]] || {
+            echo "::error::Candidate branch deletion could not be verified."
+            exit 1
+          }
+          git fetch --no-tags origin main
+          [[ "$(git rev-parse origin/main)" == "$EXPECTED_MAIN_SHA" ]] || {
+            echo "::error::main advanced while retiring the candidate branch."
+            exit 1
+          }
+          git push origin "$CANDIDATE_SHA:refs/heads/main"
+          actual_main="$(git ls-remote origin refs/heads/main | cut -f1)"
+          [[ "$actual_main" == "$CANDIDATE_SHA" ]] || {
+            echo "::error::post-write main SHA does not match the candidate."
+            exit 1
+          }
+
+      - name: Verify exact-main checks and non-deploying release preflight
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CANDIDATE_SHA: ${{ needs.publish_candidate.outputs.candidate_sha }}
+          EXPECTED_MAIN_SHA: ${{ needs.validate.outputs.expected_main_sha }}
+        run: |
+          set -euo pipefail
+          wait_for_run() {
+            local workflow="$1"
+            local event="$2"
+            local expected_sha="${3:-$CANDIDATE_SHA}"
+            local run_id=""
+            for attempt in $(seq 1 90); do
+              run_id="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow "$workflow" --branch main --event "$event" --limit 30 --json databaseId,headSha,createdAt --jq --arg sha "$expected_sha" 'map(select(.headSha == $sha)) | sort_by(.createdAt) | last.databaseId // empty')"
+              [[ -n "$run_id" ]] && break
+              sleep 5
+            done
+            [[ -n "$run_id" ]] || {
+              echo "::error::No exact-main run appeared for $workflow ($event)."
+              return 1
+            }
+            gh run watch "$run_id" --repo "$GITHUB_REPOSITORY" --exit-status
+            result="$(gh run view "$run_id" --repo "$GITHUB_REPOSITORY" --json headSha,conclusion --jq '.headSha + "|" + .conclusion')"
+            [[ "$result" == "$expected_sha|success" ]] || {
+              echo "::error::Exact-main verification failed for $workflow: $result"
+              return 1
+            }
+            echo "$run_id"
+          }
+          wait_for_run issue-pr-bijection.yml issues "$EXPECTED_MAIN_SHA"
+          wait_for_run tests.yml push
+          wait_for_run ui-quality.yml push
+          wait_for_run branch-lifecycle-audit.yml push
+          wait_for_run agent-task-graph.yml push
+          wait_for_run agent-task-graph-workflow-run.yml workflow_run
+          deploy_run="$(wait_for_run deploy.yml workflow_run)"
+          jobs="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$deploy_run/jobs" --jq '.jobs')"
+          jq -e 'any(.[]; .name == "build" and .conclusion == "skipped") and any(.[]; .name == "deploy" and .conclusion == "skipped")' <<< "$jobs" >/dev/null
+          actual_main="$(git ls-remote origin refs/heads/main | cut -f1)"
+          [[ "$actual_main" == "$CANDIDATE_SHA" ]] || {
+            echo "::error::main changed after post-write verification."
+            exit 1
+          }
