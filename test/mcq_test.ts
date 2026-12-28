@@ -9,7 +9,7 @@ import { deflateRawSync } from "node:zlib";
 import { MCQ_MANIFEST, loadMcqSet } from "@mcq/index.js";
 import {
   buildSessionItems, restoreSessionItems, McqSourceChangedError, classifyOptionsGrid, getQuestionMastery,
-  recordQuestionAttempt, getSetMastery, getSetStats,
+  getAnswerText, normalizeText, recordQuestionAttempt, getSetMastery, getSetStats,
   getSetsReviewSummary, getMcqManifestReviewSummary, selectBatch
 } from "@mcq/engine.js";
 import { readMcqMasteryStore, writeMcqMasteryStore } from "@mastery/storage.js";
@@ -228,6 +228,62 @@ export async function runMcqTests() {
       }
     }
   }
+
+
+  // PIPE-CNS is the largest legacy MELE-facing bank family. Record its actual
+  // structural and metadata coverage instead of inferring quality from bank counts.
+  const pipeBanks = MCQ_MANIFEST.filter(entry => entry.subject === "PIPE-CNS");
+  assert.equal(pipeBanks.length, 46, "PIPE-CNS registry bank count changed; review the MELE inventory");
+  const pipeAudit = {
+    bankCount: 0,
+    questionCount: 0,
+    missingExplanation: 0,
+    missingSourcePage: 0,
+    missingCompetencyMapping: 0,
+    missingDifficulty: 0,
+    missingCognitiveLevel: 0,
+    duplicateStemCount: 0
+  };
+  const pipeStems = new Map();
+  for (const meta of pipeBanks) {
+    const set = await loadMcqSet(meta.id);
+    assert.ok(set && Array.isArray(set.questions), `PIPE-CNS bank failed to load: ${meta.id}`);
+    assert.equal(set.questions.length, meta.count, `PIPE-CNS manifest count mismatch: ${meta.id}`);
+    const questionIds = new Set();
+    for (const question of set.questions) {
+      assert.ok(typeof question.q === "string" && question.q.trim(), `Missing prompt in ${meta.id}`);
+      assert.ok(Array.isArray(question.options) && question.options.length >= 2, `Missing options in ${meta.id}`);
+      assert.ok(question.options.every(option => typeof option === "string" && option.trim()),
+        `Invalid option in ${meta.id}`);
+      assert.ok(question.id !== undefined && question.id !== null, `Missing question ID in ${meta.id}`);
+      const questionId = String(question.id);
+      assert.ok(!questionIds.has(questionId), `Duplicate question ID ${questionId} in ${meta.id}`);
+      questionIds.add(questionId);
+      const rawAnswer = question.answer ?? question.correctAnswer;
+      assert.ok(rawAnswer !== undefined && rawAnswer !== null && String(rawAnswer).trim(),
+        `Missing answer key in ${meta.id} question ${questionId}`);
+      const answer = getAnswerText(question);
+      assert.ok(question.options.some(option => normalizeText(option) === normalizeText(answer)),
+        `Answer key does not resolve to an option in ${meta.id} question ${questionId}`);
+      const normalizedOptions = question.options.map(normalizeText);
+      assert.equal(new Set(normalizedOptions).size, normalizedOptions.length,
+        `Duplicate answer options in ${meta.id} question ${questionId}`);
+
+      if (!(typeof question.explanation === "string" && question.explanation.trim())) pipeAudit.missingExplanation += 1;
+      if (!Array.isArray(question.sourcePage) || question.sourcePage.length === 0) pipeAudit.missingSourcePage += 1;
+      if (!(question.prcCompetencyId || question.tosCompetencyId || question.competencyId)) pipeAudit.missingCompetencyMapping += 1;
+      if (!(question.difficulty || question.difficultyLevel)) pipeAudit.missingDifficulty += 1;
+      if (!(question.cognitiveLevel || question.cognitiveProcess)) pipeAudit.missingCognitiveLevel += 1;
+
+      const stem = normalizeText(question.q);
+      if (pipeStems.has(stem)) pipeAudit.duplicateStemCount += 1;
+      else pipeStems.set(stem, meta.id);
+    }
+    pipeAudit.bankCount += 1;
+    pipeAudit.questionCount += set.questions.length;
+  }
+  assert.equal(pipeAudit.questionCount, 1238, "PIPE-CNS question inventory changed; review the MELE baseline");
+  console.log("PIPE-CNS legacy bank audit:", JSON.stringify(pipeAudit));
 
 
 
