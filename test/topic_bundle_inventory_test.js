@@ -27,6 +27,16 @@ test("all registry-backed topic bundles are classified into the five complete fi
   ]);
 });
 
+test("registry loader identifiers and import bindings are read from the generated AST", () => {
+  const bushedPin = bundleById.get("couplings_flexible_bushed_pin");
+  assert.equal(bushedPin.importSpecifier, "./machine_design/couplings/flexible/bushed_pin_coupling/index.js");
+  assert.equal(bushedPin.exportName, "bushedPinCouplingTopic");
+
+  const wind = bundleById.get("powerplant_design_wind_powerplant");
+  assert.equal(wind.importSpecifier, "./powerplant_design/renewable_power_plants/wind_powerplant/index.js");
+  assert.equal(wind.exportName, "windPowerplantTopic");
+});
+
 test("the inventory distinguishes paired sources, declarations, and non-entrypoint support", () => {
   const bushedPin = bundleById.get("couplings_flexible_bushed_pin");
   assert.ok(bushedPin.moduleStatuses.some(module =>
