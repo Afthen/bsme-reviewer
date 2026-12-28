@@ -89,7 +89,7 @@ test("the inventory distinguishes paired sources, declarations, and non-entrypoi
 
 
 test("all 29 TypeScript entrypoints expose an explicit and classified descriptor contract state", () => {
-  assert.deepEqual(inventory.summary.typedEntryPointContractCounts, { sharedTopicDescriptor: 6, domainSpecific: 14, no-explicit-descriptor-contract: 9 });
+  assert.deepEqual(inventory.summary.typedEntryPointContractCounts, { sharedTopicDescriptor: 6, domainSpecific: 14, noExplicitDescriptorContract: 9 });
   assert.equal(inventory.bundles.filter(bundle => bundle.entrypointContract.status !== "javascript-only").length, 29);
   assert.equal(inventory.bundles.filter(bundle => bundle.entrypointContract.status === "javascript-only").length, 37);
   assert.equal(bundleById.get("bevel_gears").entrypointContract.status, "shared-topic-descriptor");

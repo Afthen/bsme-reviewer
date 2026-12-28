@@ -218,7 +218,7 @@ export function buildTopicBundleInventory(root = process.cwd()) {
   const typedEntryPointContractCounts = {
     sharedTopicDescriptor: bundles.filter(bundle => bundle.entrypointContract.status === "shared-topic-descriptor").length,
     domainSpecific: bundles.filter(bundle => bundle.entrypointContract.status === "domain-specific-contract").length,
-    untyped: bundles.filter(bundle => bundle.entrypointContract.status === "no-explicit-descriptor-contract").length
+    noExplicitDescriptorContract: bundles.filter(bundle => bundle.entrypointContract.status === "no-explicit-descriptor-contract").length
   };
 
   return {
