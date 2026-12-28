@@ -19,6 +19,29 @@ The PRC TOS has three examination subjects, each with 100 questions:
 
 The six cognitive columns in the PRC TOS distinguish knowledge, comprehension/understanding, application, analysis, synthesis and evaluation. These are not interchangeable with difficulty labels; both distributions must be represented independently when generating assessments.
 
+## Current MELE preparation inventory and evidence gaps
+
+The following inventory is derived from the canonical `catalog.contentCrosswalk` at main commit `0ea6cb090a266e9eb4dd4a63f71b1480cd2f43c4`. Counts describe catalog entries and PRC-group associations only; they are **not** counts of individual questions, validated competencies, or learner readiness.
+
+| Content inventory | Count / PRC association | Interpretation |
+|---|---:|---|
+| Generated-problem topic entries | 66 total | Canonical crosswalk entries; one topic may associate with more than one PRC group. |
+| Generated-problem topics mapped to Machine Design, Materials and Shop Practice | 41 | Topic classification only; not item-level assessment coverage. |
+| Generated-problem topics mapped to Mathematics, Engineering Economics and Basic Engineering Sciences | 19 | Topic classification only. |
+| Generated-problem topics mapped to Power Plant Engineering | 23 | Topic classification only. |
+| MCQ-bank entries | 67 total | Includes MELE, supplemental foundation, and external Civil Service Exam banks. |
+| MCQ-bank associations to Power Plant Engineering | 41 | Includes the three Control Engineering banks currently crosswalked to this PRC group; that classification itself requires competency-level review. |
+| MCQ-bank associations to Mathematics, Engineering Economics and Basic Engineering Sciences | 17 | Bank-level associations, not proof that the group's full TOS is assessed. |
+| MCQ-bank associations to Machine Design, Materials and Shop Practice | **0** | The catalog currently has no MCQ-bank association for the 30%-weighted Machine Design group. |
+
+The 67 MCQ-bank entries comprise 46 PIPE-CNS banks, three Control Engineering banks, eight supplemental Algebra/Advanced Algebra banks, and ten Civil Service Exam banks. Supplemental foundations and Civil Service Exam content must not be counted as MELE coverage. A bank's presence or a broad title does not establish that its questions directly assess a PRC competency.
+
+The earlier standalone MCQ-bank proposals for Mathematics/Basic Sciences and Machine Design (#833/#834) were closed unmerged because their implementation boundary was superseded by the unified knowledge/assessment architecture (#875). They are migration sources, not delivered content. Reuse only question assets, provenance, tests, and independent oracles that pass review against the canonical typed contracts.
+
+**Blueprint representation gap:** this document records the three 100-item subject blueprints, subject weights, competency item counts, and subject-level difficulty distributions. The TOS's six cognitive levels are also identified here, but the canonical catalog does not yet expose the complete competency-level item allocations and independent cognitive/difficulty distributions as a validated machine-readable assessment blueprint. Do not generate a representative full examination from bank counts or arbitrary sampling until that contract is complete.
+
+**Readiness evidence gap:** no catalog count or mock-exam total is a validated pass predictor. Before reporting readiness, the product must establish item validity, blueprint fidelity, sufficient evidence per competency/cognitive/difficulty stratum, deterministic scoring, and transparent uncertainty. Official exam duration and current examination logistics must be checked against current PRC sources before they are represented as official product settings.
+
 ### Machine Design, Materials and Shop Practice (30%)
 
 - Kinematics: displacement, velocity and acceleration analysis; mechanism analysis; cam mechanisms and gear trains (12 items).
