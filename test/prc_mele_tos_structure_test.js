@@ -39,9 +39,9 @@ test("crosswalk counts preserve the group-only and supplemental boundaries", () 
   assert.equal(inventory.catalogCrosswalk.multipleChoiceBankRows, 67);
   assert.equal(inventory.catalogCrosswalk.totalContentRows, 133);
   assert.equal(inventory.catalogCrosswalk.prcGroupLinkedRows, 115);
-  assert.equal(inventory.catalogCrosswalk.competencyLinkedRows, 6);
-  assert.equal(inventory.courseMediatedCandidateAudit.directCompetencyLinksInContentCrosswalk, 6);
-  assert.equal(inventory.directTopicRowMappings.length, 6);
+  assert.equal(inventory.catalogCrosswalk.competencyLinkedRows, 7);
+  assert.equal(inventory.courseMediatedCandidateAudit.directCompetencyLinksInContentCrosswalk, 7);
+  assert.equal(inventory.directTopicRowMappings.length, 7);
   const braytonDirect = inventory.directTopicRowMappings.find(row => row.contentId === "powerplant_design_brayton_ideal");
   assert.deepEqual([braytonDirect.groupId, braytonDirect.competencyId, braytonDirect.tosGroupId, braytonDirect.tosRowId], [
     "prc-power-plant-engineering", "power-plant-design", "2.0", "2.2"
@@ -54,7 +54,9 @@ test("crosswalk counts preserve the group-only and supplemental boundaries", () 
     ["springs_helical_coil", "2.0", "2.11"],
     ["spur_gears", "2.0", "2.15"],
     ["helical_gears", "2.0", "2.16"],
-    ["bevel_gears", "2.0", "2.17"]
+    ["bevel_gears", "2.0", "2.17"],
+    ["keys_shaft_keys", "2.0", "2.13"],
+    ["keys_shaft_keys", "2.0", "2.13"]
   ]);
   assert.ok(machineDesignDirect.every(row => row.mappingStatus === "reviewed-direct-subtopic-link" && row.courseMediated === false));
   assert.equal(inventory.catalogCrosswalk.supplementalRows, 18);
@@ -362,14 +364,17 @@ test("PRC competency knowledge-assessment matrix covers all 27 group-scoped comp
   assert.equal(matrix.length, 27);
   const keys = matrix.map(row => row.groupId + "::" + row.competencyId);
   assert.equal(new Set(keys).size, 27);
-  assert.equal(inventory.endToEndEvidenceMatrixSummary.prcReviewedDirectTopicToTosLinks, 6);
+  assert.equal(inventory.endToEndEvidenceMatrixSummary.prcReviewedDirectTopicToTosLinks, 7);
   assert.equal(inventory.endToEndEvidenceMatrixSummary.prcDirectMcqBankLinks, 0);
   assert.equal(inventory.endToEndEvidenceMatrixSummary.prcCompetenciesWithLearnerEvidence, 0);
   for (const row of matrix) {
     assert.equal(row.coverageStatus, "not-validated");
     assert.equal(row.learnerEvidenceStatus, "not-traced");
     assert.equal(row.candidateGeneratedProblemTopicIds.length + row.candidateMcqBankIds.length, row.candidateContentIds.length);
-    assert.ok(row.directTopicToTosSubtopicLinks.length <= 5);
+    assert.ok(row.directTopicToTosSubtopicLinks.length <= row.candidateGeneratedProblemTopicIds.length);
+    for (const link of row.directTopicToTosSubtopicLinks) {
+      assert.ok(row.candidateGeneratedProblemTopicIds.includes(link.contentId));
+    }
     assert.ok(row.directMcqBankIds.length === 0);
     for (const candidate of row.candidateTosSubtopicRefs) {
       assert.equal(candidate.mappingStatus, "candidate-not-validated");

@@ -202,7 +202,7 @@ test("every generated-problem topic and MCQ bank has exactly one primary classif
   assertExactCrosswalk(catalog.contentCrosswalk.multipleChoiceBanks, MCQ_MANIFEST, "MCQ bank");
   const groupById = new Map(catalog.licensure.examinationGroups.map(group => [group.id, group]));
   const directRefs = allEntries.flatMap(entry => (entry.competencyRefs || []).map(ref => ({ entry, ref })));
-  assert.equal(directRefs.length, 6, "direct competency references must be explicitly inventoried");
+  assert.equal(directRefs.length, 7, "direct competency references must be explicitly inventoried");
   for (const { entry, ref } of directRefs) {
     assert.ok(groupById.has(ref.prcGroupId), entry.contentId + " has unknown PRC group");
     assert.ok(groupById.get(ref.prcGroupId).competencies.some(item => item.id === ref.competencyId),

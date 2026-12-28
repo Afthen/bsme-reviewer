@@ -2433,7 +2433,7 @@
     "multipleChoiceBankRows": 67,
     "totalContentRows": 133,
     "prcGroupLinkedRows": 115,
-    "competencyLinkedRows": 6,
+    "competencyLinkedRows": 7,
     "supplementalRows": 18,
     "supplementalBreakdown": {
       "foundationBanks": 8,
@@ -3294,8 +3294,8 @@
     "candidateContentAssociations": 137,
     "uniqueCandidateContentRows": 115,
     "crossGroupCourseMatchedContentAssociations": 10,
-    "directCompetencyLinksInContentCrosswalk": 6,
-    "interpretation": "Course-mediated candidate associations remain unvalidated. One separate, reviewer-audited direct content-to-competency/TOS-subtopic link is recorded; neither relation establishes full competency coverage, assessment validity, or learner evidence.",
+    "directCompetencyLinksInContentCrosswalk": 7,
+    "interpretation": "Course-mediated candidate associations remain unvalidated. Seven separate, reviewer-audited direct content-to-competency/TOS-subtopic links are recorded; none establishes full competency coverage, assessment validity, or learner evidence.",
     "byGroup": [
       {
         "groupId": "prc-mathematics-economics-basic-sciences",
@@ -6563,7 +6563,7 @@
     "prcCompetencyRows": 27,
     "prcCourseMappedCompetencies": 22,
     "prcCompetenciesWithContentCandidates": 16,
-    "prcReviewedDirectTopicToTosLinks": 6,
+    "prcReviewedDirectTopicToTosLinks": 7,
     "prcDirectMcqBankLinks": 0,
     "prcCompetenciesWithOraclePaths": 5,
     "prcCompetenciesWithLearnerEvidence": 0,
