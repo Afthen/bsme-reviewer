@@ -138,6 +138,7 @@ test("main checkpoint controller is owner-only, serialized, exact-head, and boun
   const validate = stepsFor(document, "validate").map(step => step.run || "").join("\n");
   assert.ok(validate.includes("main_checkpoint_controller.cjs validate"));
   assert.ok(validate.includes("main_checkpoint_controller.cjs render"));
+  assert.ok(validate.includes("Verify the owning issue has exactly one open PR") || validate.includes("exactly one open PR"));
   assert.ok(validate.includes('changed[0] == "README.md"'));
 
   const verify = stepsFor(document, "verify_candidate").map(step => step.run || "").join("\n");
@@ -153,6 +154,9 @@ test("main checkpoint controller is owner-only, serialized, exact-head, and boun
   assert.ok(integrate.includes("EXPECTED_MAIN_SHA"));
   assert.ok(integrate.includes('git push origin "$CANDIDATE_SHA:refs/heads/main"'));
   assert.ok(integrate.includes("git ls-remote origin refs/heads/main"));
+  assert.ok(integrate.includes("issue-pr-bijection.yml"));
+  assert.ok(integrate.includes("branch-lifecycle-audit.yml"));
+  assert.ok(integrate.includes("agent-task-graph-workflow-run.yml"));
   assert.ok(integrate.includes("deploy.yml"));
   assert.ok(integrate.includes(' .conclusion == "skipped"') || integrate.includes('.conclusion == "skipped"'));
   assert.ok(!integrate.includes("--force"));
