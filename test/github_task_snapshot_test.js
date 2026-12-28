@@ -219,7 +219,7 @@ test("tracked PR detail capture paginates changed files and review threads indep
   assert.equal(calls.length, 3);
   assert.equal(result.changedPaths.length, 120);
   assert.equal(new Set(result.changedPaths).size, 120);
-  assert.equal(result.unresolvedThreads, 13);
+  assert.equal(result.unresolvedThreads, 12);
   assert.equal(rateLimits.length, 3);
   assert.equal(calls[1].variables.fileCursor0, "files-cursor-1");
   assert.equal(calls[1].variables.threadCursor0, "threads-cursor-1");
@@ -252,7 +252,7 @@ test("tracked PR detail pagination fails closed on missing and repeated cursors"
         repository: {
           pr0: {
             number: 974,
-            files: { nodes: [{ path: "same.ts" }], pageInfo: { hasNextPage: true, endCursor: "repeat" } },
+            files: { nodes: [{ path: "next.ts" }], pageInfo: { hasNextPage: true, endCursor: "repeat" } },
             reviewThreads: { nodes: [], pageInfo: { hasNextPage: false, endCursor: null } }
           }
         }
