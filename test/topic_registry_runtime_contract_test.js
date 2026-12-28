@@ -8,7 +8,8 @@ import { TOPIC_MANIFEST, loadAllTopics, loadTopic } from "../src/topics/index.js
 const ROOT = process.cwd();
 const inventory = JSON.parse(fs.readFileSync(path.join(ROOT, "docs/topic-bundle-inventory.json"), "utf8"));
 const typedTopicIds = new Set(inventory.bundles
-  .filter(entry => entry.entrypointContract)
+  .filter(entry => entry.entrypointContract &&
+    entry.entrypointContract.status !== "javascript-only")
   .map(entry => entry.id));
 
 test("every registered topic satisfies the runtime topic-bundle core contract", async () => {
