@@ -55,6 +55,7 @@ const startupElapsed = performance.now() - startupStart;
 if (!topics.length) throw new Error("No benchmark topics loaded");
 
 const generation = [];
+const generationByTopic = new Map();
 const derivation = [];
 let generatedProblems = 0;
 let derivedSteps = 0;
@@ -62,8 +63,14 @@ let derivedSteps = 0;
 for (let i = 0; i < WARMUP + ITERATIONS; i++) {
   for (let topicIndex = 0; topicIndex < topics.length; topicIndex++) {
     const topic = topics[topicIndex];
-    const generated = timed(() => seeded(0xB5 + i * 97 + topicIndex, () => generateProblem(topic, () => 0)));
-    if (i >= WARMUP) generation.push(generated.elapsed);
+    const seed = 0xB5 + i * 97 + topicIndex;
+    const generated = timed(() => seeded(seed, () => generateProblem(topic, () => 0)));
+    if (i >= WARMUP) {
+      generation.push(generated.elapsed);
+      const samples = generationByTopic.get(topic.id) || [];
+      samples.push({ iteration: i, seed, elapsed_ms: Number(generated.elapsed.toFixed(3)) });
+      generationByTopic.set(topic.id, samples);
+    }
     generatedProblems++;
 
     const steps = (generated.value.solution || []).filter(step => !step.isFaded).slice(0, 5);
@@ -95,6 +102,11 @@ const report = {
   generated_problems_including_warmup: generatedProblems,
   derived_steps_including_warmup: derivedSteps,
   generation: summarize(generation),
+  per_topic_generation: [...generationByTopic.entries()].map(([topicId, samples]) => ({
+    topic_id: topicId,
+    ...summarize(samples.map(sample => sample.elapsed_ms)),
+    slowest_sample: samples.reduce((slowest, sample) => sample.elapsed_ms > slowest.elapsed_ms ? sample : slowest, samples[0])
+  })).sort((a, b) => b.max_ms - a.max_ms),
   derivation: summarize(derivation)
 };
 
