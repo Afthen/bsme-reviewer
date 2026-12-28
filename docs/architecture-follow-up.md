@@ -35,3 +35,8 @@ For each mapped source or competency, record the exact repository path/ID, curre
 ## Closure
 
 Close issue #954 only when every workstream has reproducible evidence and all remaining gaps are explicitly accepted or resolved. The draft PR may accumulate incremental, independently verified work; do not mark it ready merely because this ledger exists.
+
+
+## Repository-history follow-through
+
+The closure and discussion reconciliation is recorded in [Repository closure and discussion follow-through audit](repository-follow-through-audit.md). It distinguishes delivered implementation, design-only no-go decisions, not-planned proposals, superseded branches, and the one confirmed premature closure (#415). The README steering checkpoint remains main-only and is updated through the trusted checkpoint controller, not from this feature branch.
