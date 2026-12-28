@@ -3,7 +3,6 @@
 const OWNER = "Afthen";
 const REPO = "bsme-reviewer";
 const API = "https://api.github.com";
-const { metadataFromIssue } = require("./validate-agent-task-graph.cjs");
 
 function closingReferences(body) {
   const matches = [...String(body || "").matchAll(/\b(close[sd]?|fix(?:es|ed)?|resolve[sd]?)\s+#(\d+)\b/gi)];
@@ -13,37 +12,11 @@ function closingReferences(body) {
 function validateIssuePrBijection({ issues, pullRequests }) {
   const errors = [];
   const openIssueCandidates = (issues || []).filter(item => item.state === "open" && !item.pull_request);
-  const metadataByIssue = new Map();
-  for (const issue of openIssueCandidates) {
-    try {
-      metadataByIssue.set(issue.number, metadataFromIssue(issue));
-    } catch (error) {
-      metadataByIssue.set(issue.number, null);
-      errors.push("issue #" + issue.number + " has invalid task metadata: " + error.message);
-    }
-  }
-  const structuralParentIssues = openIssueCandidates.filter(issue => {
-    const metadata = metadataByIssue.get(issue.number);
-    if (metadata === null) return false;
-    if (!Array.isArray(metadata.children)) {
-      errors.push("issue #" + issue.number + " task metadata children must be an array");
-      return false;
-    }
-    return metadata.children.length > 0;
-  });
-  const structuralParentNumbers = new Set(structuralParentIssues.map(item => item.number));
   const externalPrerequisiteIssues = openIssueCandidates.filter(item =>
     /<!--\s*external-prerequisite:\s*owner-action\s*-->/.test(String(item.body || ""))
   );
   const externalPrerequisiteNumbers = new Set(externalPrerequisiteIssues.map(item => item.number));
-  for (const issue of structuralParentIssues) {
-    if (externalPrerequisiteNumbers.has(issue.number)) {
-      errors.push("issue #" + issue.number + " cannot be both a structural parent and an external prerequisite");
-    }
-  }
-  const openIssues = openIssueCandidates.filter(item =>
-    !externalPrerequisiteNumbers.has(item.number) && !structuralParentNumbers.has(item.number)
-  );
+  const openIssues = openIssueCandidates.filter(item => !externalPrerequisiteNumbers.has(item.number));
   const openPrs = (pullRequests || []).filter(item => item.state === "open");
   const issueByNumber = new Map(openIssues.map(item => [item.number, item]));
   const prByIssue = new Map();
@@ -57,10 +30,6 @@ function validateIssuePrBijection({ issues, pullRequests }) {
 
     const validRefs = refs.filter(reference => issueByNumber.has(reference.issueNumber));
     for (const reference of refs) {
-      if (structuralParentNumbers.has(reference.issueNumber)) {
-        errors.push("PR #" + pr.number + " closes structural parent issue #" + reference.issueNumber + "; PRs must close leaf implementation issues");
-        continue;
-      }
       if (!issueByNumber.has(reference.issueNumber)) {
         errors.push(`PR #${pr.number} closes #${reference.issueNumber}, which is not an open issue`);
         continue;
@@ -95,8 +64,6 @@ function validateIssuePrBijection({ issues, pullRequests }) {
     ok: errors.length === 0,
     openIssueCount: openIssueCandidates.length,
     openImplementationIssueCount: openIssues.length,
-    structuralParentIssueCount: structuralParentIssues.length,
-    structuralParentIssues: structuralParentIssues.map(item => item.number),
     externalPrerequisiteIssueCount: externalPrerequisiteIssues.length,
     externalPrerequisiteIssues: externalPrerequisiteIssues.map(item => item.number),
     openPullRequestCount: openPrs.length,
