@@ -231,7 +231,12 @@ export function buildEngineeringKnowledgeGraph(theory, discovery) {
         type: "model",
         label: model.title,
         modelId: model.id,
-        ...(model.subject ? { subject: model.subject } : {})
+        ...(model.subject ? { subject: model.subject } : {}),
+        assumptions: model.assumptions,
+        modelClassification: model.modelClassification,
+        empiricalValidation: model.empiricalValidation,
+        sourceEvidence: model.sourceEvidence,
+        provenance: model.provenance
     }));
     const topicById = new Map();
     for (const model of theory.models) {

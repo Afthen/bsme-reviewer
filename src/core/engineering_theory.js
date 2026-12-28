@@ -493,7 +493,27 @@ export function createEngineeringKnowledgeTheory(topics) {
         topicIds.add(topicId);
         const varsDb = topic.varsDb;
         const modelId = stableId("model", topicId);
-        const assumptions = normalizeAssumptions(modelId, topicId, topic.assumptions);
+        if (topic.modelAssumptions !== undefined &&
+            (!Array.isArray(topic.modelAssumptions) || topic.modelAssumptions.some(value => typeof value !== "string"))) {
+            throw new Error("Knowledge topic " + topicId + " has invalid model assumptions; expected an array of strings.");
+        }
+        if (topic.sources !== undefined &&
+            (!Array.isArray(topic.sources) || topic.sources.some(value => typeof value !== "string"))) {
+            throw new Error("Knowledge topic " + topicId + " has invalid sources; expected an array of citation strings.");
+        }
+        if (topic.modelClassification !== undefined && typeof topic.modelClassification !== "string") {
+            throw new Error("Knowledge topic " + topicId + " has an invalid model classification.");
+        }
+        if (topic.empiricalValidation !== undefined && typeof topic.empiricalValidation !== "boolean") {
+            throw new Error("Knowledge topic " + topicId + " has an invalid empirical-validation declaration.");
+        }
+        const assumptions = normalizeAssumptions(modelId, topicId, topic.assumptions ?? topic.modelAssumptions);
+        const sourceEvidence = Object.freeze((topic.sources ?? []).flatMap((source, index) => {
+            const citation = source.trim();
+            return citation
+                ? [normalizeProvenance(modelId, topicId, "sources[" + index + "]", { citation, kind: "authored" })]
+                : [];
+        }));
         models.push(Object.freeze({
             id: modelId,
             topicId,
@@ -501,6 +521,9 @@ export function createEngineeringKnowledgeTheory(topics) {
             subject: stringValue(topic.subject),
             category: stringValue(topic.category),
             assumptions,
+            modelClassification: stringValue(topic.modelClassification),
+            empiricalValidation: typeof topic.empiricalValidation === "boolean" ? topic.empiricalValidation : null,
+            sourceEvidence,
             provenance: normalizeProvenance(modelId, topicId, "topic", undefined)
         }));
         for (const [key, meta] of Object.entries(varsDb)) {
@@ -726,6 +749,9 @@ export function composeEngineeringKnowledgeTheory(theory, input) {
         subject: null,
         category: "composed-system",
         assumptions: Object.freeze(assumptions),
+        modelClassification: "composed-system",
+        empiricalValidation: null,
+        sourceEvidence: Object.freeze([]),
         provenance
     });
     const composition = Object.freeze({

@@ -40,7 +40,8 @@ export function loadCurriculumKnowledgeGraph() {
             .then(topics => {
             // Keep the legacy topic registry and typed MESL course facts in one derived theory.
             // The graph is a projection; this array is not a second curriculum registry.
-            const theory = createEngineeringKnowledgeTheory([...topics, ...MESL_KNOWLEDGE_TOPICS]);
+            const knowledgeTopics = [...topics, ...MESL_KNOWLEDGE_TOPICS];
+            const theory = createEngineeringKnowledgeTheory(knowledgeTopics);
             const discovery = discoverEngineeringKnowledgeStructures(theory);
             return buildEngineeringKnowledgeGraph(theory, discovery);
         })
