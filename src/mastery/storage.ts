@@ -108,18 +108,81 @@ export function getMasteryDeviceId(): string {
   return id;
 }
 
-export function readMasteryReplicas(): MasteryReplicaMap {
-  const value = readObject(STORAGE_KEY_MASTERY_REPLICAS);
-  return validateMasteryReplicas(value) ? value : {};
+export type MasteryReplicaSnapshotRead =
+  | { readonly status: "absent"; readonly replicas: MasteryReplicaMap }
+  | { readonly status: "valid"; readonly replicas: MasteryReplicaMap }
+  | { readonly status: "invalid"; readonly reason: string };
+
+export type WorkVectorSnapshotRead =
+  | { readonly status: "absent"; readonly vector: WorkVector }
+  | { readonly status: "valid"; readonly vector: WorkVector }
+  | { readonly status: "invalid"; readonly reason: string };
+
+export type UnitConversionReplicaSnapshotRead =
+  | { readonly status: "absent"; readonly replicas: UnitConversionReplicaMap }
+  | { readonly status: "valid"; readonly replicas: UnitConversionReplicaMap }
+  | { readonly status: "invalid"; readonly reason: string };
+
+const INVALID_MASTERY_REPLICA_MESSAGE =
+  "Saved formula mastery history failed integrity validation. The original local data has been preserved. New formula attempts and normal mastery import/export are paused. Do not clear site data; keep this browser profile intact for recovery.";
+const INVALID_WORK_VECTOR_MESSAGE =
+  "Saved mastery work-vector data failed integrity validation. The original local data has been preserved; the work vector is being reconstructed from authoritative mastery records and import/export is paused.";
+const INVALID_UNIT_CONVERSION_REPLICA_MESSAGE =
+  "Saved unit-conversion event history failed integrity validation. The original local data has been preserved. New unit-conversion attempts and normal mastery import/export are paused. Do not clear site data; keep this browser profile intact for recovery.";
+
+export function readMasteryReplicaSnapshot(): MasteryReplicaSnapshotRead {
+  const raw = getStorage().getItem(STORAGE_KEY_MASTERY_REPLICAS);
+  if (raw === null) return { status: "absent", replicas: {} };
+  try {
+    const value: unknown = JSON.parse(raw);
+    if (!validateMasteryReplicas(value)) return { status: "invalid", reason: INVALID_MASTERY_REPLICA_MESSAGE };
+    return { status: "valid", replicas: value };
+  } catch {
+    return { status: "invalid", reason: INVALID_MASTERY_REPLICA_MESSAGE };
+  }
 }
+
+export function getMasteryReplicaStorageIssue(): string | null {
+  const snapshot = readMasteryReplicaSnapshot();
+  return snapshot.status === "invalid" ? snapshot.reason : null;
+}
+
+export function readMasteryReplicas(): MasteryReplicaMap {
+  const snapshot = readMasteryReplicaSnapshot();
+  if (snapshot.status === "invalid") throw new TypeError(snapshot.reason);
+  return snapshot.replicas;
+}
+
 export function writeMasteryReplicas(value: MasteryReplicaMap): void {
+  if (!validateMasteryReplicas(value)) throw new TypeError("Invalid formula mastery replica snapshot.");
   getStorage().setItem(STORAGE_KEY_MASTERY_REPLICAS, JSON.stringify(value || {}));
 }
-export function readMasteryWorkVector(): WorkVector {
-  const value = readObject(STORAGE_KEY_MASTERY_VECTOR);
-  return validateWorkVector(value) ? value : {};
+
+export function readMasteryWorkVectorSnapshot(): WorkVectorSnapshotRead {
+  const raw = getStorage().getItem(STORAGE_KEY_MASTERY_VECTOR);
+  if (raw === null) return { status: "absent", vector: {} };
+  try {
+    const value: unknown = JSON.parse(raw);
+    if (!validateWorkVector(value)) return { status: "invalid", reason: INVALID_WORK_VECTOR_MESSAGE };
+    return { status: "valid", vector: value };
+  } catch {
+    return { status: "invalid", reason: INVALID_WORK_VECTOR_MESSAGE };
+  }
 }
+
+export function getMasteryWorkVectorStorageIssue(): string | null {
+  const snapshot = readMasteryWorkVectorSnapshot();
+  return snapshot.status === "invalid" ? snapshot.reason : null;
+}
+
+export function readMasteryWorkVector(): WorkVector {
+  const snapshot = readMasteryWorkVectorSnapshot();
+  if (snapshot.status === "invalid") throw new TypeError(snapshot.reason);
+  return snapshot.vector;
+}
+
 export function writeMasteryWorkVector(value: WorkVector): void {
+  if (!validateWorkVector(value)) throw new TypeError("Invalid mastery work vector.");
   getStorage().setItem(STORAGE_KEY_MASTERY_VECTOR, JSON.stringify(value || {}));
 }
 export type McqMasteryReplicaSnapshotRead =
@@ -160,11 +223,33 @@ export function writeMcqMasteryReplicas(value: McqReplicaMap): void {
   storage.setItem(STORAGE_KEY_MCQ_REPLICAS, JSON.stringify(value || {}));
   storage.removeItem(STORAGE_KEY_MCQ_PROJECTION_SIGNATURE);
 }
-export function readUnitConversionReplicas(): UnitConversionReplicaMap {
-  const value = readObject(STORAGE_KEY_UNIT_CONVERSION_REPLICAS);
-  return validateUnitConversionReplicas(value) ? value : {};
+export function readUnitConversionReplicaSnapshot(): UnitConversionReplicaSnapshotRead {
+  const raw = getStorage().getItem(STORAGE_KEY_UNIT_CONVERSION_REPLICAS);
+  if (raw === null) return { status: "absent", replicas: {} };
+  try {
+    const value: unknown = JSON.parse(raw);
+    if (!validateUnitConversionReplicas(value)) {
+      return { status: "invalid", reason: INVALID_UNIT_CONVERSION_REPLICA_MESSAGE };
+    }
+    return { status: "valid", replicas: value };
+  } catch {
+    return { status: "invalid", reason: INVALID_UNIT_CONVERSION_REPLICA_MESSAGE };
+  }
 }
+
+export function getUnitConversionReplicaStorageIssue(): string | null {
+  const snapshot = readUnitConversionReplicaSnapshot();
+  return snapshot.status === "invalid" ? snapshot.reason : null;
+}
+
+export function readUnitConversionReplicas(): UnitConversionReplicaMap {
+  const snapshot = readUnitConversionReplicaSnapshot();
+  if (snapshot.status === "invalid") throw new TypeError(snapshot.reason);
+  return snapshot.replicas;
+}
+
 export function writeUnitConversionReplicas(value: UnitConversionReplicaMap): void {
+  if (!validateUnitConversionReplicas(value)) throw new TypeError("Invalid unit-conversion replica snapshot.");
   getStorage().setItem(STORAGE_KEY_UNIT_CONVERSION_REPLICAS, JSON.stringify(value || {}));
 }
 export function readUnitConversionMasteryStore(): Record<string, UnitConversionMasteryRecord> {
