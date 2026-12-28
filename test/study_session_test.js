@@ -235,7 +235,7 @@ test("storage round-trip restores paused and preserves a last-known-good snapsho
     recipe: "problem-focus"
   });
   const state = createStudySessionState(plan);
-  const values = new Map();
+  const values = new Map([[STUDY_SESSION_STORAGE_KEY, '{"persisted":true}']]);
   const storage = {
     getItem: key => values.get(key) ?? null,
     setItem: (key, value) => values.set(key, String(value)),
