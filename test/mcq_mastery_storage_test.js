@@ -211,6 +211,8 @@ test("synthetic mastery history benchmark reports growth while preserving projec
 test("MCQ mastery attempts deduplicate a replayed external event", () => {
   reset();
   assert.equal(appendMcqMasteryAttempt("bank", "q1", true, "study-1::activity-1::bank::q1"), true);
+  assert.equal(appendMcqMasteryAttempt("bank", "q1", true, "study-1::activity-1::bank::q1"), true,
+    "An exact replay is an idempotent success, not a failed attempt.");
   assert.equal(appendMcqMasteryAttempt("bank", "q1", false, "study-1::activity-1::bank::q1"), false);
   assert.deepEqual(readMcqMasteryStore()["bank::q1"], { attempts: [true], seen: 1 });
 });
