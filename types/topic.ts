@@ -25,7 +25,7 @@ export type TopicDescriptorCore<
     Readonly<Record<string, TopicVariableDefinition>>
 > = Pick<
   TopicDescriptor<TSystem, TOptions, TEquations, TVariables>,
-  | "id" | "title" | "subject" | "varsDb" | "equations" | "createSystem"
+  | "id" | "title" | "subject" | "category" | "varsDb" | "equations" | "createSystem"
   | "modelClassification" | "empiricalValidation" | "modelAssumptions" | "sources"
 >;
 

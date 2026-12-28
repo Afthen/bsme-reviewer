@@ -18,7 +18,7 @@ import {
 
 export interface KnowledgeTopicInput
   extends Pick<TopicDescriptorCore, "id">,
-    Partial<Pick<TopicDescriptorCore, "title" | "subject" | "modelClassification" | "empiricalValidation" | "modelAssumptions" | "sources">> {
+    Partial<Pick<TopicDescriptorCore, "title" | "subject" | "category" | "modelClassification" | "empiricalValidation" | "modelAssumptions" | "sources">> {
   readonly varsDb: VariableDatabase;
   // Equations, constraints, and assumptions remain unknown at this ingestion boundary:
   // legacy registry entries are parsed and normalized before entering the canonical theory.
