@@ -109,6 +109,7 @@ for (const file of findLeafIndexes(TOPICS_ROOT).sort()) {
   const relImport = "./" + path.relative(TOPICS_ROOT, file).replace(/\\/g, "/");
   entries.push({
     id: topic.id,
+    typedEntryPoint: fs.existsSync(path.join(path.dirname(file), "index.ts")),
     title: topic.title,
     subject: topic.subject,
     category: topic.category ?? topic.categoryPath?.[0] ?? null,
@@ -137,6 +138,7 @@ for (const file of findLeafIndexes(TOPICS_ROOT).sort()) {
 }
 
 entries.sort((a, b) => a.id.localeCompare(b.id));
+const typedTopicIds = entries.filter(entry => entry.typedEntryPoint).map(entry => entry.id);
 
 const materialProjection = buildEquationMaterialProjection(entries.map(entry => ({
   id: entry.id,
@@ -195,8 +197,15 @@ const LOADERS = Object.freeze({
 ${loaderLines}
 });
 
+const TYPED_TOPIC_IDS = new Set(${JSON.stringify(typedTopicIds)});
+const TOPIC_MODEL_CLASSIFICATIONS = new Set(${JSON.stringify([...TOPIC_MODEL_CLASSIFICATIONS])});
+
 function isRuntimeRecord(value) {
   return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function isNonEmptyStringArray(value) {
+  return Array.isArray(value) && value.every(item => typeof item === "string" && item.trim().length > 0);
 }
 
 function validateLoadedTopic(id, topic) {
@@ -212,6 +221,26 @@ function validateLoadedTopic(id, topic) {
   }
   if (topic.title !== manifest.title || topic.subject !== manifest.subject) {
     throw new Error("Topic [" + id + "] identity metadata differs from its generated manifest.");
+  }
+  if (TYPED_TOPIC_IDS.has(id) && (typeof topic.noun !== "string" || !topic.noun.trim())) {
+    throw new TypeError("Topic [" + id + "] typed descriptor must expose a non-empty learner-facing noun.");
+  }
+  if (topic.noun !== undefined && (typeof topic.noun !== "string" || !topic.noun.trim())) {
+    throw new TypeError("Topic [" + id + "] noun must be a non-empty string when present.");
+  }
+  if (topic.modelClassification !== undefined && !TOPIC_MODEL_CLASSIFICATIONS.has(topic.modelClassification)) {
+    throw new TypeError("Topic [" + id + "] modelClassification is unsupported.");
+  }
+  if (topic.empiricalValidation !== undefined && typeof topic.empiricalValidation !== "boolean") {
+    throw new TypeError("Topic [" + id + "] empiricalValidation must be boolean when present.");
+  }
+  for (const key of ["modelAssumptions", "sources"]) {
+    if (topic[key] !== undefined && !isNonEmptyStringArray(topic[key])) {
+      throw new TypeError("Topic [" + id + "] " + key + " must be an array of non-empty strings when present.");
+    }
+  }
+  if (topic.applicationReference !== undefined && !isRuntimeRecord(topic.applicationReference)) {
+    throw new TypeError("Topic [" + id + "] applicationReference must be a plain-data record when present.");
   }
   if (!isRuntimeRecord(topic.varsDb)) {
     throw new TypeError("Topic [" + id + "] must expose varsDb as a variable metadata record.");

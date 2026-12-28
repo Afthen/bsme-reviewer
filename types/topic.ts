@@ -63,7 +63,9 @@ export interface TopicSpatialViewCapability<TSystem = unknown, TView = unknown> 
 }
 
 /** Optional domain-owned application/code/standard reference; it is not a generic source citation. */
-export interface TopicApplicationReferenceCapability<TReference> {
+export interface TopicApplicationReferenceCapability<
+  TReference extends Readonly<Record<string, unknown>>
+> {
   readonly applicationReference: TReference;
 }
 
