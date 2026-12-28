@@ -88,7 +88,7 @@ Baseline on `main` before the first runtime slice (commit `be2fab1be1a52ffacb41d
 | `scripts/` | 51 | 0 | 0 |
 | `test/` | 93 | 0 | 0 |
 
-Current main inventory at `59f0acd9c2e839877b9b0cf153e73a5a19893614` (2026-12-28), including the merged assurance tooling, recorded by `scripts/typescript-migration-baseline.json`:
+PR #973 branch inventory at parent snapshot `f3d29a2b747fc6cd010f581e6d36cc6ed238fea8` (2026-12-28), including the four architecture-audit test additions, recorded by `scripts/typescript-migration-baseline.json`:
 
 | Area | JavaScript-like files | TypeScript-like files | Unpaired JavaScript-like sources |
 |---|---:|---:|---:|
@@ -96,7 +96,7 @@ Current main inventory at `59f0acd9c2e839877b9b0cf153e73a5a19893614` (2026-12-28
 | Repository root | 1 | 1 | 0 |
 | `.github/scripts/` | 2 | 0 | 2 |
 | `scripts/` | 90 | 0 | 90 |
-| `test/` | 165 | 3 | 165 |
+| `test/` | 169 | 3 | 169 |
 | `tests/` | 4 | 52 | 4 |
 | `types/` | 0 | 2 | 0 |
 | `bombadil/` | 0 | 1 | 0 |
