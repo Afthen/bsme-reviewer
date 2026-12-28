@@ -9,7 +9,9 @@ const {
 const { extractTopLevelMarkedBlock, extractMarkedContent, extractFencedCode, parseKnownTrailers, isDecimalInteger } = require("./structured-text.cjs");
 const { parseTypedEventEnvelope, selectTypedEventMetadata } = require("./agent-event-metadata.v2.cjs");
 
-const AUTHORED_MARKER = /^<!--\s*authored-by:assistant(?:\s*\|\s*[a-z0-9-]+)?\s*-->(?:\r?\n|$)/;
+const AUTHORED_MARKER = "<!-- authored-by:assistant -->";
+const TYPED_AUTHORED_MARKER_PREFIX = "<!-- authored-by:assistant | ";
+const TYPED_AUTHORED_MARKER_SUFFIX = " -->";
 const EVENT_START = "<!-- agent-event:v1 -->";
 const EVENT_END = "<!-- /agent-event:v1 -->";
 const EVENT_V2_START = "<!-- agent-event:v2 -->";
@@ -24,9 +26,28 @@ function extractTopLevelEventBlock(body) {
   catch { throw new Error("event metadata markers are missing, incomplete, or duplicated."); }
 }
 
+function isAssistantAuthoredMarker(body) {
+  const text = String(body ?? "");
+  const newlineIndex = text.indexOf("\n");
+  let firstLine = newlineIndex === -1 ? text : text.slice(0, newlineIndex);
+  if (firstLine.endsWith("\r")) firstLine = firstLine.slice(0, -1);
+  if (firstLine === AUTHORED_MARKER) return true;
+  if (!firstLine.startsWith(TYPED_AUTHORED_MARKER_PREFIX) || !firstLine.endsWith(TYPED_AUTHORED_MARKER_SUFFIX)) return false;
+  const kind = firstLine.slice(
+    TYPED_AUTHORED_MARKER_PREFIX.length,
+    firstLine.length - TYPED_AUTHORED_MARKER_SUFFIX.length
+  );
+  if (!kind.length) return false;
+  return [...kind].every(character =>
+    (character >= "a" && character <= "z") ||
+    (character >= "0" && character <= "9") ||
+    character === "-"
+  );
+}
+
 function isAssistantAuthored(record) {
   const body = typeof record.body === "string" ? record.body : "";
-  if (AUTHORED_MARKER.test(body)) return true;
+  if (isAssistantAuthoredMarker(body)) return true;
   try {
     return extractTopLevelEventBlock(body) !== null ||
       extractTopLevelMarkedBlock(body, EVENT_V2_START, EVENT_V2_END) !== null;
@@ -786,6 +807,7 @@ module.exports = {
   EFFECTIVE_PR_NUMBER,
   parseCommitTrailers,
   isAssistantAuthored,
+  isAssistantAuthoredMarker,
   validateEventBody,
   validateCommitMetadata,
   isForeignMergeCommit,

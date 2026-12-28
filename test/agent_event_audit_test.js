@@ -4,7 +4,7 @@ import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";
 
 const require = createRequire(import.meta.url);
-const { EFFECTIVE_PR_NUMBER, parseCommitTrailers, isForeignMergeCommit, isAssistantAuthored, validateAgentEventSnapshot } =
+const { EFFECTIVE_PR_NUMBER, parseCommitTrailers, isForeignMergeCommit, isAssistantAuthored, isAssistantAuthoredMarker, validateEventBody, validateAgentEventSnapshot } =
   require("../scripts/agent-event-audit.cjs");
 
 test("event audit activation is bound to the BSME governance adoption PR", () => {
@@ -65,18 +65,62 @@ test("a PR commit inventory does not re-audit a merge commit owned by another PR
 });
 
 
-test("typed top-level assistant authorship markers require event metadata regardless of GitHub actor", () => {
+test("typed top-level assistant authorship markers use a strict first-line grammar", () => {
   const markers = [
     "<!-- authored-by:assistant -->",
     "<!-- authored-by:assistant | task-record -->",
     "<!-- authored-by:assistant | pr-description -->",
     "<!-- authored-by:assistant | canonical-status -->",
     "<!-- authored-by:assistant | correspondence -->",
-    "<!-- authored-by:assistant | canonical-reply -->"
+    "<!-- authored-by:assistant | canonical-reply -->",
+    "<!-- authored-by:assistant | custom-2 -->"
   ];
   for (const marker of markers) {
+    assert.equal(isAssistantAuthoredMarker(marker + "\nrecord"), true, marker);
     assert.equal(isAssistantAuthored({ user: { login: "Afthen" }, body: marker + "\nrecord" }), true, marker);
-    assert.equal(isAssistantAuthored({ body: "context\n" + marker + "\nrecord" }), false, marker);
+    assert.equal(isAssistantAuthoredMarker("context\n" + marker), false, marker);
   }
-  assert.equal(isAssistantAuthored({ user: { login: "Afthen" }, body: "<!-- authored-by:user -->\nrecord" }), false);
+  for (const invalid of [
+    "<!-- authored-by:assistant | -->",
+    "<!-- authored-by:assistant | Uppercase -->",
+    "<!-- authored-by:assistant | task_record -->",
+    "<!-- authored-by:user -->"
+  ]) assert.equal(isAssistantAuthoredMarker(invalid + "\nrecord"), false, invalid);
+  assert.equal(isAssistantAuthoredMarker("<!-- authored-by:assistant | task-record -->\r\nrecord"), true);
+});
+
+test("typed assistant markers without event metadata are rejected by the event audit", () => {
+  const errors = [];
+  const metadata = validateEventBody({
+    body: "<!-- authored-by:assistant | task-record -->\nrecord",
+    createdAt: "2026-12-28T00:00:00Z"
+  }, "issue #977", "2026-12-21T00:00:00Z", new Map(), errors, true, "createdAt", "issue", 977);
+  assert.equal(metadata, null);
+  assert.ok(errors.some(error => error.includes("no agent-event:v1 block or agent-event:v2 block")));
+});
+
+test("valid v1 event metadata satisfies the typed authorship audit", () => {
+  const event = {
+    schemaVersion: 3,
+    taskId: "issue-977",
+    executionId: "exec-977-test",
+    eventId: "evt-977-test",
+    runId: null
+  };
+  const fence = String.fromCharCode(96).repeat(3);
+  const body = [
+    "<!-- authored-by:assistant | task-record -->",
+    "<!-- agent-event:v1 -->",
+    fence + "json",
+    JSON.stringify(event, null, 2),
+    fence,
+    "<!-- /agent-event:v1 -->"
+  ].join("\n");
+  const errors = [];
+  const metadata = validateEventBody({
+    body,
+    createdAt: "2026-12-28T00:00:00Z"
+  }, "issue #977", "2026-12-21T00:00:00Z", new Map(), errors, true, "createdAt", "issue", 977);
+  assert.equal(metadata?.taskId, "issue-977");
+  assert.deepEqual(errors, []);
 });

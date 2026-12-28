@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createRequire } from "node:module";
 import { spawnSync } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -13,6 +14,8 @@ import {
 } from "../src/core/study_session.js";
 
 const repositoryRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const require = createRequire(import.meta.url);
+const { isAssistantAuthoredMarker } = require("./agent-event-audit.cjs");
 const leanDirectory = path.join(repositoryRoot, "formal", "lean");
 const lean = spawnSync("lake", ["exe", "studySessionVectors"], {
   cwd: leanDirectory,
@@ -119,3 +122,35 @@ for (const name of actual.keys()) {
   assert.ok(expected.has(name), `Lean reference model is missing TypeScript case ${name}`);
 }
 process.stdout.write(`Lean reference model matched TypeScript Study-session functions for ${actual.size} finite conformance vectors.\n`);
+
+const markerBodies = [
+  "<!-- authored-by:assistant -->\nrecord",
+  "<!-- authored-by:assistant | task-record -->\nrecord",
+  "<!-- authored-by:assistant | pr-description -->\nrecord",
+  "<!-- authored-by:assistant | canonical-status -->\nrecord",
+  "<!-- authored-by:assistant | correspondence -->\nrecord",
+  "<!-- authored-by:assistant | canonical-reply -->\nrecord",
+  "<!-- authored-by:assistant | custom-2 -->\nrecord",
+  "<!-- authored-by:assistant | -->\nrecord",
+  "<!-- authored-by:assistant | Uppercase -->\nrecord",
+  "<!-- authored-by:assistant | task_record -->\nrecord",
+  "<!-- authored-by:user -->\nrecord",
+  "context\n<!-- authored-by:assistant | task-record -->\nrecord",
+  "<!-- authored-by:assistant | task-record -->\r\nrecord",
+  ""
+];
+const markerLean = spawnSync("lake", ["exe", "agentEventAuditVectors"], {
+  cwd: leanDirectory,
+  encoding: "utf8",
+  timeout: 30_000
+});
+if (markerLean.error) throw markerLean.error;
+assert.equal(markerLean.status, 0, markerLean.stderr || "Lean agent-event marker reference executable failed.");
+const markerLine = markerLean.stdout.split(/\r?\n/).find(line =>
+  line.startsWith("AGENT_EVENT_AUDIT_CONFORMANCE_JSON=")
+);
+assert.ok(markerLine, "Lean did not emit agent-event marker conformance vectors.");
+const markerExpected = JSON.parse(markerLine.slice("AGENT_EVENT_AUDIT_CONFORMANCE_JSON=".length));
+const markerActual = markerBodies.map(isAssistantAuthoredMarker);
+assert.deepEqual(markerActual, markerExpected, "Production JavaScript/Lean agent-event marker mismatch.");
+process.stdout.write("Lean reference model matched the production agent-event marker classifier for " + markerActual.length + " finite conformance vectors.\n");
