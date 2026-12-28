@@ -151,8 +151,9 @@ export function normalizeCrossSubjectTopic(value: unknown): CrossSubjectTopic | 
   const solverRelations = value.solverRelations
     ? flattenEquations(value.solverRelations)
     : undefined;
+  const { solverRelations: _rawSolverRelations, ...topicFields } = value;
   return Object.freeze({
-    ...value,
+    ...topicFields,
     equations: Object.freeze(equations),
     ...(solverRelations ? { solverRelations: Object.freeze(solverRelations) } : {})
   });
