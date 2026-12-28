@@ -115,7 +115,7 @@ test("cross-subject generation fails closed when no relation-backed connection e
 
 test("generates one solved problem whose selected path crosses both subject relation graphs", () => {
   const drive = topic("drive", "Machine Design", {
-    power: { name: "Transmitted power", dimension: "Dimensionless", unit: "ratio", goalEligibility: "never", snap: false },
+    power: { name: "Transmitted power", dimension: "Dimensionless", unit: "ratio", quantityKind: "power", goalEligibility: "never", snap: false },
     torque: { name: "Input torque", dimension: "Dimensionless", unit: "ratio", goalEligibility: "never", snap: false },
     speed: { name: "Rotational speed", dimension: "Dimensionless", unit: "ratio", goalEligibility: "never", snap: false }
   }, [{
@@ -127,7 +127,7 @@ test("generates one solved problem whose selected path crosses both subject rela
     solverCapable: true
   }], { power: 6, torque: 3, speed: 2 }, ["torque", "speed"]);
   const plant = topic("plant", "Powerplant Design", {
-    power: { name: "Power supplied to plant", dimension: "Dimensionless", unit: "ratio", goalEligibility: "never", snap: false },
+    power: { name: "Power supplied to plant", dimension: "Dimensionless", unit: "ratio", quantityKind: "power", goalEligibility: "never", snap: false },
     efficiency: { name: "Plant efficiency", dimension: "Dimensionless", unit: "ratio", goalEligibility: "never", snap: false },
     outputPower: { name: "Useful output", dimension: "Dimensionless", unit: "ratio", snap: false }
   }, [{
@@ -212,7 +212,7 @@ test("topic pipeline exposes N-topic discovery structures without pair registrie
 
 test("generates a connected three-subject problem with namespaced occurrences and explicit boundaries", () => {
   const machine = topic("machine", "Machine Design", {
-    power: { name: "Drive power", dimension: "Dimensionless", unit: "ratio", goalEligibility: "never", snap: false },
+    power: { name: "Drive power", dimension: "Dimensionless", unit: "ratio", quantityKind: "power", goalEligibility: "never", snap: false },
     torque: { name: "Torque", dimension: "Dimensionless", unit: "ratio", goalEligibility: "never", snap: false },
     speed: { name: "Speed", dimension: "Dimensionless", unit: "ratio", goalEligibility: "never", snap: false }
   }, [{
@@ -223,8 +223,8 @@ test("generates a connected three-subject problem with namespaced occurrences an
     solverCapable: true
   }], { power: 6, torque: 3, speed: 2 }, ["torque", "speed"]);
   const thermal = topic("thermal", "HVAC", {
-    power: { name: "Thermal input rate", dimension: "Dimensionless", unit: "ratio", goalEligibility: "never", snap: false },
-    heat: { name: "Heat transfer", dimension: "Dimensionless", unit: "ratio", goalEligibility: "never", snap: false },
+    power: { name: "Thermal input rate", dimension: "Dimensionless", unit: "ratio", quantityKind: "power", goalEligibility: "never", snap: false },
+    heat: { name: "Heat transfer", dimension: "Dimensionless", unit: "ratio", quantityKind: "thermal-energy", goalEligibility: "never", snap: false },
     time: { name: "Duration", dimension: "Dimensionless", unit: "ratio", goalEligibility: "never", snap: false }
   }, [{
     id: "heat_law",
@@ -234,7 +234,7 @@ test("generates a connected three-subject problem with namespaced occurrences an
     solverCapable: true
   }], { power: 6, heat: 30, time: 5 }, ["time"]);
   const plant = topic("plant", "Powerplant Design", {
-    heat: { name: "Heat input", dimension: "Dimensionless", unit: "ratio", goalEligibility: "never", snap: false },
+    heat: { name: "Heat input", dimension: "Dimensionless", unit: "ratio", quantityKind: "thermal-energy", goalEligibility: "never", snap: false },
     efficiency: { name: "Efficiency", dimension: "Dimensionless", unit: "ratio", goalEligibility: "never", snap: false },
     energy: { name: "Useful energy", dimension: "Dimensionless", unit: "ratio", snap: false }
   }, [{
@@ -283,7 +283,7 @@ test("generates a connected three-subject problem with namespaced occurrences an
 
 test("problem generation can consume proof-carrying CAS eliminations", () => {
   const drive = topic("drive", "Machine Design", {
-    power: { name: "Drive power", dimension: "Power", unit: "W", goalEligibility: "never", snap: false },
+    power: { name: "Drive power", dimension: "Power", unit: "W", quantityKind: "power", goalEligibility: "never", snap: false },
     torque: { name: "Torque", dimension: "Torque", unit: "N*m", goalEligibility: "never", snap: false },
     speed: { name: "Angular speed", dimension: "Angular velocity", unit: "rad/s", goalEligibility: "never", snap: false }
   }, [{
@@ -294,7 +294,7 @@ test("problem generation can consume proof-carrying CAS eliminations", () => {
     solverCapable: true
   }], { power: 6, torque: 3, speed: 2 }, ["torque", "speed"]);
   const plant = topic("plant", "Powerplant Design", {
-    power: { name: "Plant input power", dimension: "Power", unit: "W", goalEligibility: "never", snap: false },
+    power: { name: "Plant input power", dimension: "Power", unit: "W", quantityKind: "power", goalEligibility: "never", snap: false },
     efficiency: { name: "Efficiency", dimension: "Dimensionless", unit: "ratio", goalEligibility: "never", snap: false },
     output: { name: "Useful output", dimension: "Power", unit: "W", goalEligibility: "always", snap: false }
   }, [{
@@ -332,10 +332,10 @@ test("problem generation can consume proof-carrying CAS eliminations", () => {
 
 test("cross-subject topic contract accepts recursively grouped canonical equation entries", () => {
   const grouped = topic("grouped", "Machine Design", {
-    power: { name: "Drive power", dimension: "Power", unit: "kW" }
+    power: { name: "Drive power", dimension: "Power", unit: "kW", quantityKind: "power" }
   }, [[relation("grouped_relation", ["power", "torque"])]]);
   const peer = topic("peer", "Powerplant Design", {
-    power: { name: "Plant input power", dimension: "Power", unit: "kW" }
+    power: { name: "Plant input power", dimension: "Power", unit: "kW", quantityKind: "power" }
   }, [relation("peer_relation", ["power", "efficiency"])]);
 
   assert.equal(isCrossSubjectTopic(grouped), true);
@@ -351,10 +351,12 @@ test("cross-subject topic contract accepts recursively grouped canonical equatio
 
 test("cross-subject composition fails closed on constraints it cannot normalize", () => {
   const a = topic("constraint-a", "Machine Design", {
-    power: { name: "Drive power", dimension: "Power", unit: "kW" }
+    power: { name: "Drive power", dimension: "Power", unit: "kW", quantityKind: "power" },
+    torque: { name: "Torque", dimension: "Torque", unit: "N*m", quantityKind: "torque" }
   }, [relation("constraint_a_relation", ["power", "torque"])]);
   const b = topic("constraint-b", "Powerplant Design", {
-    power: { name: "Plant power", dimension: "Power", unit: "kW" }
+    power: { name: "Plant power", dimension: "Power", unit: "kW", quantityKind: "power" },
+    efficiency: { name: "Efficiency", dimension: "Dimensionless", unit: "ratio", quantityKind: "efficiency" }
   }, [relation("constraint_b_relation", ["power", "efficiency"])]);
   a.constraints = [{ kind: "opaque-legacy-constraint" }];
 

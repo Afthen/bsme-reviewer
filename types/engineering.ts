@@ -99,6 +99,10 @@ export interface TopicVariableDefinition {
   readonly symbol?: string;
   readonly dimension?: string;
   readonly unit?: string;
+  readonly quantityKind?: string;
+  readonly engineeringConceptId?: string;
+  readonly semanticRole?: string;
+  readonly boundaryId?: string;
   readonly domain?: Readonly<{ min?: number; max?: number; minInclusive?: boolean; maxInclusive?: boolean; integer?: boolean }>;
   readonly aliases?: readonly string[];
   readonly nameAliases?: readonly string[];

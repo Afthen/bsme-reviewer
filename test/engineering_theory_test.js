@@ -25,7 +25,7 @@ function makeTopic(id, subject, varsDb, formula, nodes) {
 }
 
 const powerVars = () => ({
-  power: { name: "Power", symbol: "P", unit: "W", dimension: "Power", aliases: ["rate of work"] }
+  power: { name: "Power", symbol: "P", unit: "W", dimension: "Power", quantityKind: "power", aliases: ["rate of work"] }
 });
 
 test("knowledge theory namespaces occurrences and discovers N-topic structural patterns", () => {
@@ -303,10 +303,10 @@ test("an empty solver subset does not discard authored equations", () => {
 test("explicit theory composition preserves occurrences and converts units", () => {
   const topics = [
     makeTopic("shaft", "Machine Design", {
-      power: { name: "Shaft power", symbol: "P_s", unit: "W", dimension: "Power" }
+      power: { name: "Shaft power", symbol: "P_s", unit: "W", dimension: "Power", quantityKind: "power" }
     }, "power = power", ["power"]),
     makeTopic("generator", "Powerplant", {
-      power: { name: "Generator input power", symbol: "P_g", unit: "kW", dimension: "Power" }
+      power: { name: "Generator input power", symbol: "P_g", unit: "kW", dimension: "Power", quantityKind: "power" }
     }, "power = power", ["power"])
   ];
   const theory = createEngineeringKnowledgeTheory(topics);
@@ -347,10 +347,10 @@ test("explicit theory composition preserves occurrences and converts units", () 
 test("declared boundary composition requires matching source boundary IDs", () => {
   const topics = [
     makeTopic("boundary-a", "Machine Design", {
-      power: { name: "Power", symbol: "P_a", unit: "W", dimension: "Power", boundaryId: "shaft-port" }
+      power: { name: "Power", symbol: "P_a", unit: "W", dimension: "Power", quantityKind: "power", boundaryId: "shaft-port" }
     }, "power = power", ["power"]),
     makeTopic("boundary-b", "Powerplant", {
-      power: { name: "Power", symbol: "P_b", unit: "kW", dimension: "Power", boundaryId: "shaft-port" }
+      power: { name: "Power", symbol: "P_b", unit: "kW", dimension: "Power", quantityKind: "power", boundaryId: "shaft-port" }
     }, "power = power", ["power"])
   ];
   const theory = createEngineeringKnowledgeTheory(topics);
@@ -558,4 +558,66 @@ test("missing model metadata remains unknown rather than being inferred", () => 
   assert.equal(model.modelClassification, null);
   assert.equal(model.empiricalValidation, null);
   assert.deepEqual(model.sourceEvidence, []);
+});
+
+
+test("composition requires explicit physical quantity semantics beyond dimensional and unit compatibility", () => {
+  const topics = [
+    makeTopic("torque-source", "Machine Design", {
+      moment: { name: "Torque", symbol: "T", unit: "N*m", dimension: "Torque" }
+    }, "moment = moment", ["moment"]),
+    makeTopic("energy-sink", "Powerplant", {
+      moment: { name: "Energy", symbol: "E", unit: "N*m", dimension: "Torque" }
+    }, "moment = moment", ["moment"])
+  ];
+  const theory = createEngineeringKnowledgeTheory(topics);
+  assert.equal(theory.quantities[0]?.unitSemantics.quantityKindSource, "unit-registry");
+  assert.equal(theory.quantities[0]?.unitSemantics.quantityKind, "linear");
+  assert.throws(() => composeEngineeringKnowledgeTheory(theory, {
+    id: "unknown-torque-energy-boundary",
+    title: "Unspecified torque-energy boundary",
+    assertions: [{
+      id: "unspecified-boundary",
+      leftQuantityId: theory.quantities[0].id,
+      rightQuantityId: theory.quantities[1].id,
+      evidence: {
+        kind: "problem-assumption",
+        assumptionId: "unqualified-equality",
+        statement: "Treat the two moments as equal.",
+        sourceEntityId: "test-premise",
+        sourceField: "assumptions"
+      }
+    }]
+  }), /compatible dimensions, quantity kinds, and unit kinds/);
+});
+
+test("explicit quantity kinds are preserved and incompatible false friends cannot be composed", () => {
+  const topics = [
+    makeTopic("torque-source", "Machine Design", {
+      moment: { name: "Torque", symbol: "T", unit: "N*m", dimension: "Torque", quantityKind: "torque" }
+    }, "moment = moment", ["moment"]),
+    makeTopic("energy-sink", "Powerplant", {
+      moment: { name: "Energy", symbol: "E", unit: "N*m", dimension: "Torque", quantityKind: "energy" }
+    }, "moment = moment", ["moment"])
+  ];
+  const theory = createEngineeringKnowledgeTheory(topics);
+  assert.equal(theory.quantities[0]?.unitSemantics.quantityKind, "torque");
+  assert.equal(theory.quantities[0]?.unitSemantics.quantityKindSource, "declared");
+  assert.equal(theory.quantities[1]?.unitSemantics.quantityKind, "energy");
+  assert.throws(() => composeEngineeringKnowledgeTheory(theory, {
+    id: "torque-energy-false-friend",
+    title: "Invalid torque-energy equality",
+    assertions: [{
+      id: "false-boundary",
+      leftQuantityId: theory.quantities[0].id,
+      rightQuantityId: theory.quantities[1].id,
+      evidence: {
+        kind: "problem-assumption",
+        assumptionId: "false-equality",
+        statement: "Torque and energy are equal.",
+        sourceEntityId: "test-premise",
+        sourceField: "assumptions"
+      }
+    }]
+  }), /compatible dimensions, quantity kinds, and unit kinds/);
 });

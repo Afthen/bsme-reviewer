@@ -21,6 +21,10 @@ export interface VariableMetadata {
   readonly symbolAliases?: readonly string[];
   readonly unit?: string;
   readonly dimension?: string;
+  readonly quantityKind?: string;
+  readonly engineeringConceptId?: string;
+  readonly semanticRole?: string;
+  readonly boundaryId?: string;
   readonly [key: string]: unknown;
 }
 export type VariableDatabase = Readonly<Record<string, VariableMetadata | undefined>>;

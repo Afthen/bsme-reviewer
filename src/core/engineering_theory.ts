@@ -44,6 +44,7 @@ export type UnitSemantics =
       readonly dimension: Readonly<Record<string, number>>;
       readonly unitKind: UnitKind;
       readonly quantityKind: string;
+      readonly quantityKindSource: "declared" | "unit-registry";
       readonly scale: number;
       readonly offset: number;
       readonly isDimensionless: boolean;
@@ -51,7 +52,7 @@ export type UnitSemantics =
     }
   | {
       readonly status: "unknown";
-      readonly reason: "missing-unit" | "unknown-unit" | "invalid-unit";
+      readonly reason: "missing-unit" | "unknown-unit" | "invalid-unit" | "invalid-quantity-kind" | "incompatible-quantity-kind";
     };
 
 export interface KnowledgeModelScope {
@@ -417,6 +418,17 @@ function unitSemanticsFor(meta: VariableMetadata): UnitSemantics {
   try {
     const bag = getUnitAtomBag(unit, dimension);
     if (bag.isUnknown) return Object.freeze({ status: "unknown", reason: "unknown-unit" });
+    if (meta.quantityKind !== undefined &&
+        (typeof meta.quantityKind !== "string" || !meta.quantityKind.trim())) {
+      return Object.freeze({ status: "unknown", reason: "invalid-quantity-kind" });
+    }
+    const declaredQuantityKind = typeof meta.quantityKind === "string"
+      ? meta.quantityKind.trim().toLowerCase()
+      : null;
+    if (declaredQuantityKind && bag.quantityKind !== "linear" &&
+        !areQuantityKindsCompatible(declaredQuantityKind, bag.quantityKind)) {
+      return Object.freeze({ status: "unknown", reason: "incompatible-quantity-kind" });
+    }
     const dimensionVector = Object.freeze(
       Object.fromEntries(Object.entries(bag.dimMap).sort(([left], [right]) => compareText(left, right)))
     );
@@ -424,7 +436,8 @@ function unitSemanticsFor(meta: VariableMetadata): UnitSemantics {
       status: "known",
       dimension: dimensionVector,
       unitKind: bag.kind,
-      quantityKind: bag.quantityKind,
+      quantityKind: declaredQuantityKind ?? bag.quantityKind,
+      quantityKindSource: declaredQuantityKind ? "declared" : "unit-registry",
       scale: bag.scale,
       offset: bag.offset,
       isDimensionless: bag.isDimensionless,
@@ -1089,8 +1102,12 @@ function dimensionSignature(value: UnitSemantics): string | null {
 
 function unitSemanticsCompatible(left: UnitSemantics, right: UnitSemantics): boolean {
   if (left.status !== "known" || right.status !== "known") return false;
+  const hasSemanticKind = (value: Extract<UnitSemantics, { status: "known" }>): boolean =>
+    value.quantityKindSource === "declared" || value.quantityKind !== "linear";
   return left.unitKind === right.unitKind &&
     isDimEqual(left.dimension, right.dimension) &&
+    hasSemanticKind(left) &&
+    hasSemanticKind(right) &&
     areQuantityKindsCompatible(left.quantityKind, right.quantityKind);
 }
 
