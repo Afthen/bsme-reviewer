@@ -82,21 +82,29 @@ These are representative path-and-consumer traces, not a complete per-export cal
 - **Application and study presentation:** `CurrentTopic` in `app.ts` and `ProblemTopicViewModel` in `src/ui/study_problem_activity.ts` both derive identity/application-reference fields from `TopicPresentationProjection`; the Study problem-view port now passes the structured reference record through to the renderer rather than typing it as a string.
 - **Boundary:** declaration ownership and registry parity are now explicit, but they do not prove that every domain extension, assumptions/curriculum/diagram/spatial sidecar, runtime consumer, and persisted knowledge representation has a complete semantic contract. Those remain open.
 
-### Discussion #854 — discovery-first engineering knowledge architecture
+### Discussion #854 — discovery-first architecture and delivered foundations
 
-[Discussion #854](https://github.com/Afthen/bsme-reviewer/discussions/854) is the governing target for the engineering-knowledge architecture. The current topic-bundle work is a necessary ownership/ingestion boundary; it is **not** implementation of the full discovery-first semantic substrate.
+[Discussion #854](https://github.com/Afthen/bsme-reviewer/discussions/854) and the canonical [Engineering Knowledge Discovery contract](engineering-knowledge-discovery.md) govern this architecture. The topic-bundle ownership work in this PR is a necessary boundary/adapter audit; it is not a replacement for the typed engineering-theory substrate and it is not completion of the wider architecture.
 
-- Preserve the existing equation DAGs, CAS, dimensional analysis, canonical equation identities, derivation structures, and typed spatial composition as domain authorities. Extend or replace a foundation only when evidence shows it is inadequate; do not create competing registries or solvers.
-- The durable semantic substrate must preserve quantities and occurrence identity, types/dimensions/units/quantity kinds, constraints/relationships, assumptions/applicability regimes, and provenance. Derived representations must preserve the set of physically admissible states.
-- Topic/equation DAGs remain local projections for dependency and derivation order. Cross-domain knowledge relationships may be cyclic; do not force the whole knowledge system into one global DAG.
-- Discovery must not depend on a hand-authored all-pairs subject/topic matrix. Canonicalization, composition, elimination, invariant detection, and decomposition should derive reusable relationships from source-backed semantics.
-- Every connection must distinguish declared/source-backed, deterministically derived, candidate/hypothesis, and rejected/contradicted states. Preserve mappings, assumptions, regimes, provenance, limitations, and reasons for rejection.
-- Dimensional agreement, matching symbols, names, or AST shape is not proof of physical equivalence. Mathematical analogy must remain distinct from an engineering law; missing semantics produce unknown/candidate, not an inferred fact.
-- E-graphs remain a candidate technique to evaluate, not an adopted dependency. No LLM or similarity score is a correctness oracle or required dependency for engineering relationship discovery.
+**Already delivered — preserve and extend, do not duplicate:**
 
-**Current implementation gap:** `TopicDescriptor`, `TypedTopicRegistry`, `KnowledgeTopicInput`, `CrossSubjectTopic`, `TopicRecord`, and `TopicPresentationProjection` are currently distinct authored/consumer contracts and projections. Their ownership is becoming explicit, but they do not yet form one canonical semantic substrate. The fixed-schema cross-subject composer does not yet provide general multi-resolution discovery, symbolic elimination, or evidence-bearing novel-relationship inference. Those are open architectural gaps, not capabilities to infer from registry parity or passing tests.
+- PR [#846](https://github.com/Afthen/bsme-reviewer/pull/846) supplies the typed engineering-theory kernel: occurrence-preserving quantities, relation expressions, assumptions, constraints, unit semantics, provenance, and N-topic structural discovery.
+- PR [#853](https://github.com/Afthen/bsme-reviewer/pull/853) supplies immutable, proof-carrying multi-theory composition through explicit provenance-bearing boundary assertions; it preserves quantity occurrences rather than merging them.
+- PR [#842](https://github.com/Afthen/bsme-reviewer/pull/842) integrates that foundation with bounded symbolic elimination and problem generation over selected multi-subject derivation paths.
+- The derived runtime graph projection already exposes quantity, relation, model, topic, and subject views. Candidate correspondences remain separate evidence; explicit concept identity is required for concept grouping, and source-backed requirement mappings gate curriculum-requirement views.
+- The existing immutable statement IR and renderer are the premise-generation path. Do not introduce a competing graph registry, solver, statement AST, or renderer.
 
-The current #973 audit must therefore preserve this distinction: contract ownership and exact entrypoint coverage are prerequisites for the #854 direction, not its completion.
+**Remaining architecture gaps:**
+
+- Complete migration of legacy topic modules, MCQ banks, and taxonomy/crosswalk inputs into the shared typed knowledge-to-question pipeline; MCQ bank JSON/runtime remains a separate legacy path.
+- Complete source-backed canonical concept, occurrence, boundary, assumption, and curriculum-requirement inputs across every domain. The concept and curriculum-requirement projections remain gated; names, symbols, dimensions, and course adjacency are not substitutes for canonical identities.
+- General equivalence-class and conservation/invariant discovery, stronger proof-level distinction between mathematical equivalence and physical/engineering compatibility, and broader independent physical-oracle coverage remain open.
+- The cross-subject consumer adapter in this branch still has a fixed solver schema and rejects topics exposing generic `instantiate`/`countRange` capabilities rather than flattening them. This is a consumer limitation; it does not mean N-topic discovery or proof-carrying composition is absent.
+- Full multi-resolution curriculum projections, normalized official PRC TOS coverage, validated assessment/learner-evidence links, and real browser learner-journey acceptance remain incomplete.
+
+**Invariants:** accepted transformations must preserve the admissible solution set or record explicit assumptions, guards, approximations, and restrictions. Quantity correspondences remain candidates until evidence supports a stronger relation. Cross-model composition requires explicit, provenance-bearing physical boundaries. A multi-resolution DAG is a derived projection, not a competing source of truth; cycles and ambiguity must be surfaced rather than silently removed. No hand-authored all-pairs subject/topic matrix, LLM correctness dependency, or similarity-based equivalence is permitted. E-graphs remain a candidate technique, not an adopted dependency.
+
+**Boundary of this PR:** the 29-entry declaration-owner map and consumer projections make current ownership visible. They do not establish semantic completeness of all domain extensions or finish the #854/#843/#442 architecture.
 
 ### Quantity semantics and cross-subject composition — exact head `fde4992`
 
