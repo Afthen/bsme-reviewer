@@ -204,6 +204,123 @@ export function buildTopicBundleInventory(root = process.cwd()) {
     const specifier = importPath.text;
     const exportName = exportCallback.body.name.text;
     return {
+      id,
+      specifier,
+      exportName,
+      entrypoint: path.posix.normalize(path.posix.join("src/topics", specifier))
+    };
+  });
+  if (loaders.length === 0) throw new Error("The generated topic registry contains no loader entries.");
+
+  const bundles = loaders.map(loader => {
+    const directory = path.posix.dirname(loader.entrypoint);
+    const files = directFiles(root, directory);
+    if (!files.includes("index.js")) throw new Error("Registry entrypoint is missing: " + directory);
+    const modules = moduleStatuses(files);
+    const moduleNames = modules.map(module => module.name);
+    const entrypoint = modules.find(module => module.name === "index");
+    const contract = entrypointContract(root, directory, loader.exportName, entrypoint.status);
+    return {
+      id: loader.id,
+      path: directory,
+      domain: directory.split("/")[2] || "unknown",
+      exportName: loader.exportName,
+      importSpecifier: loader.specifier,
+      files,
+      moduleNames,
+      shapeId: moduleNames.join("+"),
+      moduleStatuses: modules,
+      entrypointStatus: entrypoint.status,
+      entrypointContract: contract,
+      unpairedJavaScriptModules: modules.filter(module => module.status === "unpaired-javascript-source").map(module => module.name),
+      pairedTypeScriptModules: modules.filter(module => module.status === "typescript-source-with-javascript-output").map(module => module.name),
+      declarationBackedModules: modules.filter(module => module.status === "javascript-with-declaration").map(module => module.name),
+      capabilities: {
+        hasAssumptions: moduleNames.includes("assumptions"),
+        hasCurriculum: moduleNames.includes("curriculum"),
+        hasDiagram: moduleNames.includes("diagram"),
+        hasRelations: moduleNames.includes("relations"),
+        hasSchema: moduleNames.includes("schema"),
+        hasSpatialComposition: moduleNames.includes("spatial_composition"),
+        hasSystem: moduleNames.includes("system")
+      }
+    };
+  }).sort((a, b) => a.id.localeCompare(b.id));
+
+  const typedRegistry = typedRegistryInventory(root);
+  const typedBundles = bundles.filter(bundle => bundle.entrypointStatus === "typescript-source-with-javascript-output");
+  if (typedRegistry.entryCount !== typedBundles.length) throw new Error("TypedTopicRegistry count does not match typed entrypoints.");
+  const typedBundlesById = new Map(typedBundles.map(bundle => [bundle.id, bundle]));
+  for (const entry of typedRegistry.entries) {
+    const bundle = typedBundlesById.get(entry.id);
+    if (!bundle || bundle.importSpecifier !== entry.importSpecifier || bundle.exportName !== entry.exportName) {
+      throw new Error("TypedTopicRegistry binding mismatch for " + entry.id + ".");
+    }
+  }
+  const registryIds = new Set(typedRegistry.entries.map(entry => entry.id));
+  const missingRegistryIds = typedBundles.filter(bundle => !registryIds.has(bundle.id));
+  if (missingRegistryIds.length) throw new Error("TypedTopicRegistry missing IDs: " + missingRegistryIds.map(bundle => bundle.id).join(", "));
+
+  const bundleDirectories = new Set(bundles.map(bundle => bundle.path));
+  const allDirectories = walkDirectories(root, "src/topics");
+  const supportModules = allDirectories
+    .filter(directory => !bundleDirectories.has(directory))
+    .map(directory => {
+      const files = directFiles(root, directory);
+      if (files.length === 0) return null;
+      const modules = moduleStatuses(files);
+      const names = modules.map(module => module.name);
+      const basename = path.posix.basename(directory);
+      const supportKind = names.includes("model") ? "nested-model"
+        : basename === "common" ? "shared-common"
+        : modules.length > 0 && modules.every(module => module.status === "declaration-only") ? "type-declarations"
+        : "support";
+      return {
+        path: directory,
+        domain: directory.split("/")[2] || "unknown",
+        supportKind,
+        files,
+        moduleStatuses: modules
+      };
+    })
+    .filter(Boolean)
+    .sort((a, b) => a.path.localeCompare(b.path));
+
+  const shapeMap = new Map();
+  const domainCounts = {};
+  let bundleDirectFiles = 0;
+  let bundleModules = 0;
+  let pairedTypeScriptModules = 0;
+  let unpairedJavaScriptModules = 0;
+  let declarationBackedModules = 0;
+  for (const bundle of bundles) {
+    shapeMap.set(bundle.shapeId, (shapeMap.get(bundle.shapeId) || 0) + 1);
+    domainCounts[bundle.domain] = (domainCounts[bundle.domain] || 0) + 1;
+    bundleDirectFiles += bundle.files.length;
+    bundleModules += bundle.moduleStatuses.length;
+    pairedTypeScriptModules += bundle.pairedTypeScriptModules.length;
+    unpairedJavaScriptModules += bundle.unpairedJavaScriptModules.length;
+    declarationBackedModules += bundle.declarationBackedModules.length;
+  }
+  const shapeCounts = [...shapeMap]
+    .sort((a, b) => a[0].localeCompare(b[0]))
+    .map(([shapeId, count]) => ({ shapeId, count }));
+  const unpairedJavaScriptEntryPoints = bundles.filter(bundle =>
+    bundle.entrypointStatus === "unpaired-javascript-source"
+  ).length;
+  const typedEntryPointContractCounts = {
+    sharedTopicDescriptor: bundles.filter(bundle => bundle.entrypointContract.status === "shared-topic-descriptor").length,
+    domainSpecific: bundles.filter(bundle => bundle.entrypointContract.status === "domain-specific-contract").length,
+    noExplicitDescriptorContract: bundles.filter(bundle => bundle.entrypointContract.status === "no-explicit-descriptor-contract").length
+  };
+  const entrypointContractOwnerCounts = {
+    sharedContract: bundles.filter(bundle => bundle.entrypointContract.owner?.kind === "shared-contract").length,
+    topicLocal: bundles.filter(bundle => bundle.entrypointContract.owner?.kind === "topic-local").length,
+    topicFamily: bundles.filter(bundle => bundle.entrypointContract.owner?.kind === "topic-family").length,
+    unresolved: bundles.filter(bundle => bundle.entrypointStatus === "typescript-source-with-javascript-output" && !bundle.entrypointContract.owner).length
+  };
+
+  return {
     schemaVersion: 2,
     sourceScope: "Registry-backed topic bundles from src/topics/index.js, with TypedTopicRegistry ID/import/export parity and declaration-owner metadata.",
     summary: {
@@ -231,40 +348,6 @@ export function buildTopicBundleInventory(root = process.cwd()) {
       "This is a registry/file-shape inventory, not a function call graph or proof of runtime reachability.",
       "Contract-owner resolution records the declaration file, direct interface bases, and declared members; it does not prove semantic completeness or runtime behavior.",
       "TypedTopicRegistry parity verifies exact ID/import/export bindings against the generated runtime loader, not the runtime correctness of engineering semantics."
-    ]
-  };
-  const entrypointContractOwnerCounts = {
-    sharedContract: bundles.filter(bundle => bundle.entrypointContract.owner?.kind === "shared-contract").length,
-    topicLocal: bundles.filter(bundle => bundle.entrypointContract.owner?.kind === "topic-local").length,
-    topicFamily: bundles.filter(bundle => bundle.entrypointContract.owner?.kind === "topic-family").length,
-    unresolved: bundles.filter(bundle => bundle.entrypointStatus === "typescript-source-with-javascript-output" && !bundle.entrypointContract.owner).length
-  };
-
-  return {
-    schemaVersion: 1,
-    sourceScope: "All registry-backed topic bundles discovered from src/topics/index.js. Direct-child files are included with paired TypeScript/JavaScript outputs and declaration files; non-entrypoint support directories are listed separately.",
-    summary: {
-      totalBundles: bundles.length,
-      distinctBundleShapes: shapeCounts.length,
-      unpairedJavaScriptEntryPoints,
-      pairedTypeScriptEntryPoints: bundles.length - unpairedJavaScriptEntryPoints,
-      typedEntryPointContractCounts,
-      supportDirectories: supportModules.length,
-      bundleDirectFiles,
-      bundleModules,
-      pairedTypeScriptModules,
-      unpairedJavaScriptModules,
-      declarationBackedModules,
-      byDomain: Object.fromEntries(Object.entries(domainCounts).sort((a, b) => a[0].localeCompare(b[0])))
-    },
-    shapeCounts,
-    bundles,
-    supportModules,
-    limitations: [
-      "File-pair classification does not by itself prove canonical-source ownership; generated-output governance and type declarations must be checked.",
-      "Bundle entries include direct-child files only; nested non-entrypoint support directories are listed separately.",
-      "This is a registry/file-shape inventory, not a function call graph or proof of runtime reachability.",
-      "Entrypoint contract classification observes explicit descriptor-level satisfies clauses on the registry-exported TypeScript descriptor, including both Object.freeze-argument and outer forms; it does not prove the semantic completeness of that contract."
     ]
   };
 }
