@@ -29,28 +29,66 @@ export type TopicDescriptorCore<
   | "modelClassification" | "empiricalValidation" | "modelAssumptions" | "sources"
 >;
 
-export interface TopicDescriptor<
-  TSystem = unknown,
-  TOptions = TopicSystemOptions,
-  TEquations extends readonly TopicEquationEntry[] = readonly TopicEquationEntry[],
-  TVariables extends Readonly<Record<string, TopicVariableDefinition | undefined>> =
-    Readonly<Record<string, TopicVariableDefinition>>
-> {
+export interface TopicIdentityCapability {
   readonly id: string;
   readonly title: string;
   readonly subject: string;
   readonly category?: string | null;
   readonly categoryPath?: readonly string[];
   readonly noun: string;
+}
+
+export interface TopicKnowledgeCapability<
+  TVariables extends Readonly<Record<string, TopicVariableDefinition | undefined>> =
+    Readonly<Record<string, TopicVariableDefinition>>,
+  TEquations extends readonly TopicEquationEntry[] = readonly TopicEquationEntry[]
+> {
   readonly varsDb: TVariables;
   readonly equations: TEquations;
+}
+
+export interface TopicSystemFactoryCapability<TSystem = unknown, TOptions = TopicSystemOptions> {
   readonly createSystem: (options?: TOptions) => TSystem;
-  readonly createSpatialView?: (system: TSystem) => unknown;
+}
+
+export interface TopicModelProvenanceCapability {
   readonly modelClassification?: TopicModelClassification;
   readonly empiricalValidation?: boolean;
   readonly modelAssumptions?: readonly string[];
   readonly sources?: readonly string[];
-};
+}
+
+export interface TopicSpatialViewCapability<TSystem = unknown, TView = unknown> {
+  readonly createSpatialView?: (system: TSystem) => TView;
+}
+
+/** Optional domain-owned application/code/standard reference; it is not a generic source citation. */
+export interface TopicApplicationReferenceCapability<TReference> {
+  readonly applicationReference: TReference;
+}
+
+/** Variable-count topic capability; range and factory are one owned contract. */
+export interface TopicInstantiationCapability<
+  TInstance,
+  TRange extends readonly [number, number] = readonly [number, number]
+> {
+  readonly countRange: TRange;
+  readonly instantiate: (count: number) => TInstance;
+}
+
+export interface TopicDescriptor<
+  TSystem = unknown,
+  TOptions = TopicSystemOptions,
+  TEquations extends readonly TopicEquationEntry[] = readonly TopicEquationEntry[],
+  TVariables extends Readonly<Record<string, TopicVariableDefinition | undefined>> =
+    Readonly<Record<string, TopicVariableDefinition>>
+> extends
+  TopicIdentityCapability,
+  TopicKnowledgeCapability<TVariables, TEquations>,
+  TopicSystemFactoryCapability<TSystem, TOptions>,
+  TopicModelProvenanceCapability,
+  TopicSpatialViewCapability<TSystem> {}
+
 
 /** Structural contract used to verify every authored topic descriptor without erasing its concrete factory types. */
 export type TopicDescriptorContract = Omit<

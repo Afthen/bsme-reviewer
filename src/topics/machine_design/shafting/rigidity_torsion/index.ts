@@ -1,4 +1,4 @@
-import type { TopicDescriptor } from "../../../../../types/topic.js";
+import type { TopicApplicationReferenceCapability, TopicDescriptor } from "../../../../../types/topic.js";
 import { SHAFT_RIGIDITY_TORSION_VARS_DB } from "./schema.js";
 import { SHAFT_RIGIDITY_TORSION_RELATIONS } from "./relations.js";
 import {
@@ -10,9 +10,7 @@ interface ShaftRigidityTorsionTopicDescriptor extends TopicDescriptor<
   ReturnType<typeof createShaftRigidityTorsionSystem>,
   Parameters<typeof createShaftRigidityTorsionSystem>[0],
   typeof SHAFT_RIGIDITY_TORSION_RELATIONS
-> {
-  readonly applicationReference: typeof SHAFT_APPLICATION_ALLOWABLE_STRESS_REFERENCE;
-}
+>, TopicApplicationReferenceCapability<typeof SHAFT_APPLICATION_ALLOWABLE_STRESS_REFERENCE> {}
 
 export const shaftRigidityTorsionTopic = Object.freeze({
   id: "shafting_rigidity_torsion",

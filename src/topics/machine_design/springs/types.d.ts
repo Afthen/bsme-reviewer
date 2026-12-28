@@ -1,7 +1,7 @@
 import type { RelationSpec } from "../../../core/relation_builder.js";
 import type { TopicSystem } from "../../../core/topic_system_projection.js";
 import type { VariableDatabase } from "../../../cas/algebra.js";
-import type { TopicDescriptor } from "../../../../types/topic.js";
+import type { TopicDescriptor, TopicInstantiationCapability } from "../../../../types/topic.js";
 
 export interface SpringNumericSystem {
   readonly sys: TopicSystem;
@@ -51,8 +51,6 @@ export interface SpringNetworkTopicDefinition extends TopicDescriptor<
   SpringNetworkSystemOptions,
   readonly RelationSpec[],
   VariableDatabase
-> {
+>, TopicInstantiationCapability<SpringNetworkTopicInstance, readonly [2, 4]> {
   readonly categoryPath: readonly string[];
-  readonly countRange: readonly [2, 4];
-  readonly instantiate: (count: number) => SpringNetworkTopicInstance;
 }
