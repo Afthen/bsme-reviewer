@@ -77,6 +77,7 @@ At main `27db79ec3e3dca67dfa4d4c1f1be301939f34e3f`:
 - Open implementation issue [#415](https://github.com/Afthen/bsme-reviewer/issues/415) has sole owning deferred draft PR [#974](https://github.com/Afthen/bsme-reviewer/pull/974).
 - Open architecture audit issue [#954](https://github.com/Afthen/bsme-reviewer/issues/954) has sole owning draft PR [#973](https://github.com/Afthen/bsme-reviewer/pull/973).
 - Open integrated assurance issue [#977](https://github.com/Afthen/bsme-reviewer/issues/977) has sole owning draft PR [#979](https://github.com/Afthen/bsme-reviewer/pull/979).
+- Assessment evidence remains a first-order gap: Study and Exam MCQ attempts share one persisted event schema without mode, assistance/reveal, or integrity provenance. Question availability and immediate correctness do not establish independent competence, retention, or transfer.
 - The assurance investigation #952/#953 is merged and closed.
 - The repository's issue/PR bijection check passes for the current open work.
 

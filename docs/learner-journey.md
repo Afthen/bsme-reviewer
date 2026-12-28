@@ -163,3 +163,15 @@ For aggregate curriculum and MCQ nodes, show a mastery estimate and mastery bar 
 ## MCQ exposure versus assessment
 
 The MCQ curriculum summary currently exposes a `seen` count that records prior exposure, not a reliable attempt-level denominator. The tree labels this count as Presented only, and does not derive an aggregate mastery percentage or bar from it. Attempt, correctness, independent performance, retention, and transfer require their own evidence and must not be inferred from presentation.
+
+### Current attempt-provenance gap (source audit on PR #973)
+
+The current implementation records answer attempts, but the persisted event does not retain enough context to classify what kind of evidence the attempt represents:
+
+- Study mode calls `recordQuestionAttempt` when an option is selected; Exam mode calls the same function when the exam sheet is submitted (`src/ui/mcq_view.ts`).
+- Both paths use the same `McqEvent` record. Its fields are event ID, correctness, timestamp, device ID, revision, causal metadata, and optional external event ID (`src/mastery/types.d.ts`). It has no mode, assessment-contract/version, assistance or reveal state, integrity status, or delayed-follow-up context.
+- The event identity is derived from the active MCQ session, set, and question. This helps deduplicate a question attempt across replicas; it does not establish independent performance or assessment integrity.
+- The mastery projection consumes the same attempt history without a Study-versus-Exam evidence distinction (`src/mcq/engine.ts`). A Study answer is recorded immediately on selection; an Exam answer is recorded at submission. Their shared stream therefore cannot support a defensible claim that a result was independent, unassisted, integrity-validated, retained, or transferred.
+
+Accordingly, the current MCQ record supports an immediate correctness-based attempt history and a heuristic mastery estimate only. The existence of a timed Exam mode or a generated question bank is assessment availability, not proof of a valid assessment result or demonstrated learner competence. Keep learner evidence and end-to-end outcome coverage `not-validated` / `unmapped` until the evidence contract and its persisted provenance can distinguish the required conditions. This is a problem statement, not a prescribed schema.
+
