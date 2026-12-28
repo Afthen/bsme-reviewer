@@ -44,7 +44,7 @@ The section-level statement above is separate: Mathematics' *section totals* rec
 
 The separate `curriculumToLicensure` catalog contains **68 rows**. **42** include catalog competency IDs, **26** do not, and the rows reference **21 unique catalog competency IDs**. Five catalog entries have no course mapping: `analytic-geometry`, `tolerances-allowances`, `variable-load-problems`, `internal-combustion-engines`, and `piping-insulation`. Four rows contain multiple PRC group IDs and/or multiple competency IDs, so their pairwise associations remain ambiguous.
 
-These are catalog competency IDs, not official TOS subtopic IDs. Course-to-licensure mapping does not establish that a generated topic or MCQ bank covers that competency. The 133-row `contentCrosswalk` now has seven reviewed direct topic-to-competency-to-TOS-subtopic links: six narrowly scoped Machine Design links (Springs 2.11; Shaft Keys 2.13; Spur Gears 2.15; Helical Gears 2.16; Bevel Gears 2.17) and one Power Plant Design link (Gas Turbine Power Plant 2.2). The remaining 109 PRC-group-linked rows are group-only; 18 rows are supplemental. These topic-to-subtopic links do not establish full competency coverage, direct MCQ assessment validity, or learner evidence.
+These are catalog competency IDs, not official TOS subtopic IDs. Course-to-licensure mapping does not establish that a generated topic or MCQ bank covers that competency. The 133-row `contentCrosswalk` now has seven reviewed direct topic-to-competency-to-TOS-subtopic links: six narrowly scoped Machine Design links (Springs 2.11; Shaft Keys 2.13; Spur Gears 2.15; Helical Gears 2.16; Bevel Gears 2.17) and one Power Plant Design link (Gas Turbine Power Plant 2.2). The remaining 108 PRC-group-linked rows are group-only; 18 rows are supplemental. These topic-to-subtopic links do not establish full competency coverage, direct MCQ assessment validity, or learner evidence.
 
 ## Competency identity and ambiguous course mappings
 
@@ -111,7 +111,7 @@ The machine-readable inventory now contains a group-scoped matrix for all **27 P
 | Canonical rows | 27 | 12 |
 | Course mapping recorded | 22 | 12 |
 | Course-mediated content candidates | 16 | 9 |
-| Reviewed direct topic-to-TOS links | 1 | 0 |
+| Reviewed direct topic-to-TOS links | 7 | 0 |
 | Direct MCQ/assessment links | 0 | 0 |
 | Competency/outcome-specific oracle paths inventoried | 4 | 0 |
 | Persisted learner-evidence links | 0 | 0 |
@@ -120,7 +120,7 @@ The machine-readable inventory now contains a group-scoped matrix for all **27 P
 
 - PRC identity is always the composite key `{ groupId, competencyId }`; the duplicate `thermodynamics` ID is not merged across examination groups.
 - Course-mediated content IDs remain candidates. They do not prove that the content teaches, assesses, or validly measures the named competency.
-- The one reviewed direct link is Ideal Brayton Cycle → Power Plant Engineering / Power Plant Design / TOS 2.2 Gas Turbine Power Plant. It is a topic-to-subtopic link, not a direct MCQ-bank or learner-evidence link.
+- Seven reviewed direct links are recorded: six narrowly scoped Machine Design topic-to-subtopic links (two spring models to 2.11, shaft keys to the key portion of 2.13, and three gear models to 2.15–2.17), plus Ideal Brayton Cycle → Power Plant Engineering / Power Plant Design / TOS 2.2 Gas Turbine Power Plant. Each is a topic-to-subtopic link, not proof of full competency coverage, a direct MCQ-bank link, or learner evidence.
 - Stress Analysis and Strength of Materials share ten candidate topic IDs through the ambiguous Mechanics of Deformable Bodies course. They are not counted as two validated coverage sets.
 - CHED Annex II I/E/D marks are preserved as curriculum progression. The matrix separately lists course-associated topic and MCQ candidates, while all twelve outcome coverage statuses remain `unmapped`.
 - Software oracle tests validate implementations; they are not learner assessments and do not establish learner competence. Learner-evidence status remains `not-traced` for all 27 PRC competencies and all 12 CHED outcomes.
