@@ -568,7 +568,7 @@ export function renderStructuredAssessmentView(
     }
     return { kind: "structured", fields };
   };
-  const saveDraft = () => { persistDraft(question.id, draftActivityId, collectSubmission()); };
+  const saveDraft = () => { persistStructuredAssessmentDraft(question.id, draftActivityId, collectSubmission()); };
   form.addEventListener("input", saveDraft);
   form.addEventListener("change", saveDraft);
   const submit = element("button", "btn structured-assessment-submit", "Check steps");
