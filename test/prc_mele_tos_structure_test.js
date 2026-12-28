@@ -289,6 +289,9 @@ test("Power Plant and Mathematics row-level cognitive allocations remain explici
     const section = inventory.sections.find(candidate => candidate.id === id);
     assert.equal(section.cognitiveAllocationAudit.status, "not-normalized");
     assert.equal(section.cognitiveAllocationAudit.normalizedItemBearingRows, 0);
+    assert.match(section.cognitiveAllocationAudit.note, id === "power-plant"
+      ? /page-break rows/i
+      : /exceed their printed item counts/i);
     for (const group of section.officialTosRows) {
       assert.equal(group.cognitiveDistribution, undefined);
       for (const row of group.subtopics) assert.equal(row.cognitiveDistribution, undefined);
