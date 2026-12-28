@@ -229,3 +229,27 @@ test("MCQ replica validation rejects empty external event identities", () => {
     ] } } }
   }), false);
 });
+
+
+test("MCQ replica validation rejects conflicting outcomes for one external event identity", () => {
+  const eventA = { ...makeEvent("device-a:1", "device-a", 1, {}, true, 10), externalEventId: "attempt-conflict" };
+  const eventB = { ...makeEvent("device-b:1", "device-b", 1, {}, false, 11), externalEventId: "attempt-conflict" };
+  const replicas = {
+    "device-a": { revision: 1, questions: { "bank::q1": { seenBase: 0, events: [eventA] } } },
+    "device-b": { revision: 1, questions: { "bank::q1": { seenBase: 0, events: [eventB] } } }
+  };
+  assert.equal(validateMcqReplicas(replicas), false);
+  assert.deepEqual(flattenMcqReplicas(replicas), {});
+  assert.throws(() => writeMcqMasteryReplicas(replicas), /Invalid MCQ mastery replica snapshot/);
+});
+
+test("MCQ replica validation rejects external event identity reuse across questions", () => {
+  const eventA = { ...makeEvent("device-a:1", "device-a", 1, {}, true, 10), externalEventId: "attempt-reused" };
+  const eventB = { ...makeEvent("device-b:1", "device-b", 1, {}, true, 11), externalEventId: "attempt-reused" };
+  const replicas = {
+    "device-a": { revision: 1, questions: { "bank::q1": { seenBase: 0, events: [eventA] } } },
+    "device-b": { revision: 1, questions: { "bank::q2": { seenBase: 0, events: [eventB] } } }
+  };
+  assert.equal(validateMcqReplicas(replicas), false);
+  assert.deepEqual(flattenMcqReplicas(replicas), {});
+});

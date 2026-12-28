@@ -125,6 +125,7 @@ export function readMcqMasteryReplicas(): McqReplicaMap {
   return validateMcqReplicas(value) ? value : {};
 }
 export function writeMcqMasteryReplicas(value: McqReplicaMap): void {
+  if (!validateMcqReplicas(value)) throw new TypeError("Invalid MCQ mastery replica snapshot.");
   const storage = getStorage();
   storage.setItem(STORAGE_KEY_MCQ_REPLICAS, JSON.stringify(value || {}));
   storage.removeItem(STORAGE_KEY_MCQ_PROJECTION_SIGNATURE);
@@ -298,18 +299,25 @@ export function validateMasteryReplicas(replicas: unknown): replicas is MasteryR
   });
 }
 export function validateMcqReplicas(replicas: unknown): replicas is McqReplicaMap {
+  const externalEvents = new Map<string, { questionKey: string; success: boolean }>();
   return validReplicaMap<McqShard>(replicas, (shard): shard is McqShard => {
     if (!isRecord(shard) || typeof shard.revision !== "number" ||
         !Number.isSafeInteger(shard.revision) || shard.revision < 0 || !isRecord(shard.questions)) return false;
-    return Object.values(shard.questions).every(record => {
+    return Object.entries(shard.questions).every(([questionKey, record]) => {
       if (!isRecord(record) || !Array.isArray(record.events)) return false;
       const seenBase = record.seenBase ?? 0;
-      return validCounter(seenBase) && record.events.every(event =>
-        isRecord(event) && typeof event.id === "string" && event.id.length > 0 &&
-        typeof event.success === "boolean" && validCounter(event.timestamp) &&
-        (event.externalEventId === undefined ||
-          (typeof event.externalEventId === "string" && event.externalEventId.trim().length > 0))
-      );
+      return validCounter(seenBase) && record.events.every(event => {
+        if (!isRecord(event) || typeof event.id !== "string" || event.id.length === 0 ||
+            typeof event.success !== "boolean" || !validCounter(event.timestamp)) return false;
+        if (event.externalEventId === undefined) return true;
+        const externalEventId = event.externalEventId;
+        if (typeof externalEventId !== "string" || !externalEventId ||
+            externalEventId !== externalEventId.trim() || externalEventId.length > 512) return false;
+        const prior = externalEvents.get(externalEventId);
+        if (prior && (prior.questionKey !== questionKey || prior.success !== event.success)) return false;
+        externalEvents.set(externalEventId, { questionKey, success: event.success });
+        return true;
+      });
     });
   });
 }
@@ -524,6 +532,7 @@ export function writeMcqMasterySnapshot(replicas: McqReplicaMap = {}): McqMaster
 }
 
 export function flattenMcqReplicas(replicas: McqReplicaMap = {}): McqMasteryStore {
+  if (!validateMcqReplicas(replicas)) return {};
   const byQuestion = new Map<string, { seenBase: number; events: Map<string, CausalEvent & { success: boolean }> }>();
   for (const shard of Object.values(replicas)) {
     for (const [key, record] of Object.entries(shard.questions || {})) {
