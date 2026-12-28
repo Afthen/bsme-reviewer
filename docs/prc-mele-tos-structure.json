@@ -2449,7 +2449,7 @@
     "note": "The catalog's competency decomposition differs from the broader grouping in docs/curriculum-coverage.md. Neither is treated as a validated row-level transcription of every detailed PRC TOS subtopic."
   },
   "extractionCaveats": [
-    "Official detailed TOS group and subtopic titles and printed item allocations are manually transcribed. Machine Design row-level cognitive allocations are normalized from rendered PDF pages 3–5; Mathematics row-level cognitive allocations are normalized from rendered PDF page 10. Each group/subtopic records its source page; page-spanning groups and rows list sourcePages.",
+    "Machine Design row-level cognitive allocations remain normalized from the prior verified source transcription. Mathematics row-level cognitive allocations are normalized from rendered official PRC PDF page 10. Each Mathematics group/subtopic records its source page; Power Plant page-spanning groups and rows list sourcePages.",
     "Power Plant cognitive allocations remain unnormalized. Rendered PDF pages 6–9 reveal that the section 6.0 summary and the overall/group cognitive totals do not reconcile; see sections.power-plant.cognitiveAllocationAudit.aggregateDiscrepancy. Do not infer missing cells or move allocations between categories.",
     "The official PDF's difficulty distribution and six cognitive categories are separate printed distributions and must not be treated as interchangeable.",
     "No competency-to-topic, competency-to-question, or competency-to-evidence mapping is inferred by this inventory."
@@ -2463,14 +2463,11 @@
     "coverageBlobSha": "1891e4107bf07c01a8cfd4349a012d8da7da9133",
     "generatedAt": "2026-12-28",
     "normalizedRowsAddedAt": "2026-12-28",
-    "normalizedRowsSource": "Machine Design pages 3–5 and Mathematics page 10 were transcribed from rendered official PRC PDF pages. The rendered copy is linked from the PRC's 24 September 2013 announcement. Power Plant group/overall summaries were transcribed from rendered pages 6–9 but remain unreconciled; no row-level cognitive allocation is asserted.",
+    "normalizedRowsSource": "Machine Design rows remain normalized from the prior verified source transcription. Mathematics' 43 item-bearing rows were transcribed from rendered official PRC PDF page 10. Power Plant group/overall summaries were visually transcribed from rendered pages 6–9 but remain unreconciled; no row-level cognitive allocation is asserted.",
     "renderedEvidence": {
       "officialArticleUrl": "https://www.prc.gov.ph/article/board-mechanical-engineering-adopts-new-syllabi/2933",
       "pdfUrl": "https://www.prc.gov.ph/uploaded/documents/Board%20of%20Mechanical%20Engineering-SB1.pdf",
       "pageNumbers": [
-        3,
-        4,
-        5,
         6,
         7,
         8,
