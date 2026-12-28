@@ -39,9 +39,9 @@
 
 ## What this does not establish
 
-This is a **path inventory**, not the completed source-ownership audit required by #954. It does not yet establish direct/transitive import edges, whether each module is actually loaded in production, the full domain owner for every module, whether numerical systems are independent oracles, or whether any file is safe to delete or migrate. The `importGraphStatus` field deliberately remains `not-traced-in-this-inventory`; do not treat an unclassified call path as unreachable.
+This is a **path inventory**, not the completed source-ownership audit required by #954. The separate AST graph below now establishes literal static imports, re-exports, literal dynamic imports, and app-root reachability for the recorded source set. It still does not establish function-level call sites, complete runtime behavior, the full domain owner for every module, whether numerical systems are independent oracles, or whether any file is safe to delete or migrate. The `importGraphStatus` field deliberately remains `not-traced-in-this-inventory` because graph output is not embedded in this path-inventory JSON; do not treat an unclassified call path as unreachable.
 
-The next evidence increment must inspect source bodies and trace every registry entrypoint through its local imports and active consumers. Only then can the repository define and test a typed topic-bundle contract without risking formula, unit, spatial, or assessment behavior.
+The next evidence increment must inspect source bodies and trace function-level calls and active consumers for every bundle shape. That evidence is required before consolidating the overlapping topic descriptor, semantic-ingestion, and cross-subject consumer contracts without risking formula, unit, spatial, or assessment behavior.
 
 
 ## Reproducible AST import graph
