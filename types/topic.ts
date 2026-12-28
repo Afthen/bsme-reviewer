@@ -29,6 +29,13 @@ export type TopicDescriptorCore<
   | "modelClassification" | "empiricalValidation" | "modelAssumptions" | "sources"
 >;
 
+/** UI-owned identity and structured application-reference projection. */
+export type TopicPresentationProjection<
+  TReference extends Readonly<Record<string, unknown>> = Readonly<Record<string, unknown>>
+> = Pick<TopicIdentityCapability, "id"> &
+  Partial<Pick<TopicIdentityCapability, "title" | "subject" | "category" | "categoryPath">> &
+  Partial<TopicApplicationReferenceCapability<TReference>>;
+
 export interface TopicIdentityCapability {
   readonly id: string;
   readonly title: string;

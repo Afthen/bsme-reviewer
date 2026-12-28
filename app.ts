@@ -74,6 +74,7 @@ import type { TopicEquationManifestEntry } from "./src/topics/index.js";
 import { flattenEquations, normalizeCrossSubjectTopic, type CrossSubjectTopic } from "./src/core/topic_connections.js";
 import type { KnowledgeTopicInput } from "./src/core/engineering_theory.js";
 import type { GeneratedProblem, PersistedProblem, ProblemStep, ProblemTopic, ProblemSystem } from "./src/core/problem_types.js";
+import type { TopicPresentationProjection } from "./types/topic.js";
 import type { AssessmentQuestion } from "./src/core/assessment_types.js";
 import type { StudySessionState, StudyQueueItem, StudyActivityOutcomeStatus, StudyTransitionResult } from "./src/core/study_session.js";
 import type { StudyActivityType, StudyLaunchMode } from "./src/core/study_types.js";
@@ -100,16 +101,11 @@ type CurrentProblem = Parameters<typeof renderProblemView>[0] & {
   readonly assessmentQuestion?: AssessmentQuestion;
   readonly system: Parameters<typeof renderProblemView>[0]["system"] & { readonly shaft_application?: string };
 };
-type CurrentTopic = Omit<ProblemTopic, "id" | "equations"> & {
-  readonly id: string;
-  readonly equations?: readonly EquationEntityLike[];
-  readonly solverRelations?: readonly EquationEntityLike[];
-  readonly title?: string;
-  readonly subject?: string;
-  readonly category?: string | null;
-  readonly categoryPath?: readonly string[];
-  readonly applicationReference?: string | null;
-};
+type CurrentTopic = Omit<ProblemTopic, "id" | "equations"> &
+  TopicPresentationProjection & {
+    readonly equations?: readonly EquationEntityLike[];
+    readonly solverRelations?: readonly EquationEntityLike[];
+  };
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
@@ -149,19 +145,29 @@ function toUnitClickProblem(problem: CurrentProblem): UnitClickProblem {
 }
 function normalizeCurrentTopic(value: unknown): CurrentTopic | null {
   if (!isRecord(value) || typeof value.id !== "string") return null;
-  const { id: _baseId, equations: _baseEquations, ...baseFields } = value as unknown as ProblemTopic;
+  const {
+    id: _baseId,
+    equations: _baseEquations,
+    solverRelations: _baseSolverRelations,
+    title: _baseTitle,
+    subject: _baseSubject,
+    category: _baseCategory,
+    categoryPath: _baseCategoryPath,
+    applicationReference: _baseApplicationReference,
+    ...baseFields
+  } = value;
   return {
     ...baseFields,
     id: value.id,
     ...(typeof value.title === "string" ? { title: value.title } : {}),
     ...(typeof value.subject === "string" ? { subject: value.subject } : {}),
-    ...(typeof value.category === "string" ? { category: value.category } : {}),
+    ...(typeof value.category === "string" || value.category === null ? { category: value.category } : {}),
     ...(Array.isArray(value.categoryPath) && value.categoryPath.every(item => typeof item === "string")
       ? { categoryPath: value.categoryPath as string[] } : {}),
-    ...(typeof value.applicationReference === "string" ? { applicationReference: value.applicationReference } : {}),
+    ...(isRecord(value.applicationReference) ? { applicationReference: value.applicationReference } : {}),
     ...(Array.isArray(value.equations) && value.equations.every(isEquationRelation) ? { equations: value.equations } : {}),
     ...(Array.isArray(value.solverRelations) && value.solverRelations.every(isEquationRelation) ? { solverRelations: value.solverRelations } : {})
-  };
+  } as CurrentTopic;
 }
 function isCurrentProblemStep(value: unknown): value is CurrentProblem["solution"][number] {
   return isRecord(value) && typeof value.targetVar === "string" && typeof value.expectedVal === "number";

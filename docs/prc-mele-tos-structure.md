@@ -111,7 +111,7 @@ The machine-readable inventory now contains a group-scoped matrix for all **27 P
 | Canonical rows | 27 | 12 |
 | Course mapping recorded | 22 | 12 |
 | Course-mediated content candidates | 16 | 9 |
-| Reviewed direct topic-to-TOS links | 7 | 0 |
+| Reviewed direct topic-to-TOS links | 9 | 0 |
 | Direct MCQ/assessment links | 0 | 0 |
 | Competency/outcome-specific oracle paths inventoried | 4 | 0 |
 | Persisted learner-evidence links | 0 | 0 |

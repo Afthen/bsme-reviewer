@@ -62,6 +62,11 @@ test("crosswalk counts preserve the group-only and supplemental boundaries", () 
   assert.ok(machineDesignDirect.every(row => row.mappingStatus === "reviewed-direct-subtopic-link" && row.courseMediated === false));
   assert.equal(inventory.catalogCrosswalk.supplementalRows, 18);
   assert.deepEqual(inventory.catalogCrosswalk.supplementalBreakdown, { foundationBanks: 8, externalCivilServiceBanks: 10 });
+  const markdown = fs.readFileSync(path.join(ROOT, "docs/prc-mele-tos-structure.md"), "utf8");
+  const directLinkCount = inventory.endToEndEvidenceMatrixSummary.prcReviewedDirectTopicToTosLinks;
+  const groupOnlyCount = inventory.catalogCrosswalk.prcGroupLinkedRows - inventory.catalogCrosswalk.competencyLinkedRows;
+  assert.ok(markdown.includes(`| Reviewed direct topic-to-TOS links | ${directLinkCount} | 0 |`));
+  assert.ok(markdown.includes(`remaining ${groupOnlyCount} PRC-group-linked rows are group-only`));
 });
 
 test("Machine Design and Mathematics printed difficulty totals reconcile with their cognitive totals", () => {
