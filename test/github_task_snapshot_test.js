@@ -212,7 +212,7 @@ test("tracked PR detail capture paginates changed files and review threads indep
     graphql,
     "Afthen",
     "bsme-reviewer",
-    [{ number: 973 }],
+    [{ number: 973, changed_files: 120 }],
     rateLimits
   );
   const result = details.get(973);
@@ -281,4 +281,63 @@ test("tracked PR detail pagination enforces a finite page ceiling", async () => 
     /exceeded 2 pages/
   );
   assert.equal(calls, 2);
+});
+
+
+test("tracked PR detail capture keeps pagination state independent across multiple PRs", async () => {
+  const calls = [];
+  const graphql = async (query, variables) => {
+    calls.push({ query, variables });
+    if (calls.length === 1) {
+      return {
+        repository: {
+          pr0: {
+            number: 973,
+            files: { nodes: [{ path: "a.ts" }], pageInfo: { hasNextPage: true, endCursor: "a-next" } },
+            reviewThreads: { nodes: [], pageInfo: { hasNextPage: false, endCursor: null } }
+          },
+          pr1: {
+            number: 974,
+            files: { nodes: [{ path: "b.ts" }], pageInfo: { hasNextPage: false, endCursor: null } },
+            reviewThreads: { nodes: [{ id: "thread-b", isResolved: true }], pageInfo: { hasNextPage: false, endCursor: null } }
+          }
+        }
+      };
+    }
+    return {
+      repository: {
+        pr0: {
+          number: 973,
+          files: { nodes: [{ path: "c.ts" }], pageInfo: { hasNextPage: false, endCursor: null } }
+        }
+      }
+    };
+  };
+  const details = await captureTrackedPullRequestDetails(
+    graphql,
+    "Afthen",
+    "bsme-reviewer",
+    [{ number: 973, changed_files: 2 }, { number: 974, changed_files: 1 }]
+  );
+  assert.equal(calls.length, 2);
+  assert.deepEqual(details.get(973).changedPaths, ["a.ts", "c.ts"]);
+  assert.deepEqual(details.get(974).changedPaths, ["b.ts"]);
+  assert.equal(calls[1].variables.fileCursor0, "a-next");
+  assert.equal(calls[1].variables.includeThreads0, false);
+  assert.match(calls[1].query, /pr0: pullRequest\(number:973\)/);
+});
+
+test("tracked PR detail capture rejects a complete-looking but truncated file count", async () => {
+  await assert.rejects(
+    () => captureTrackedPullRequestDetails(async () => ({
+      repository: {
+        pr0: {
+          number: 976,
+          files: { nodes: [{ path: "one.ts" }], pageInfo: { hasNextPage: false, endCursor: null } },
+          reviewThreads: { nodes: [], pageInfo: { hasNextPage: false, endCursor: null } }
+        }
+      }
+    }), "Afthen", "bsme-reviewer", [{ number: 976, changed_files: 2 }]),
+    /captured 1 paths but the repository reports 2/
+  );
 });

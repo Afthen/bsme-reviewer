@@ -95,6 +95,9 @@ function eventTrackedPullRequestNumbers(issues, pullRequests) {
 const MAX_TRACKED_PR_DETAIL_PAGES = 20;
 
 function buildDetailsQuery(numbers) {
+  if (!Array.isArray(numbers) || numbers.length === 0 || numbers.some(number => !Number.isInteger(number) || number < 1)) {
+    throw new TypeError("A non-empty list of valid pull-request numbers is required for detail pagination.");
+  }
   const declarations = ["$owner:String!", "$repo:String!"];
   const fields = numbers.map((number, index) => {
     declarations.push(
@@ -136,10 +139,15 @@ async function captureTrackedPullRequestDetails(
     throw new RangeError("Tracked pull-request detail page ceiling must be a positive integer.");
   }
 
+  const seenPullRequestNumbers = new Set();
   const entries = pullRequests.map(pr => {
     if (!pr || !Number.isInteger(pr.number) || pr.number < 1) {
       throw new Error("Tracked pull-request details require a valid PR number.");
     }
+    if (seenPullRequestNumbers.has(pr.number)) {
+      throw new Error("Tracked pull-request details contain duplicate PR #" + pr.number + ".");
+    }
+    seenPullRequestNumbers.add(pr.number);
     return {
       pr,
       fileCursor: null,
@@ -187,7 +195,7 @@ async function captureTrackedPullRequestDetails(
 
       if (!entry.filesDone) {
         const files = detail.files;
-        if (!files || !Array.isArray(files.nodes) || !files.pageInfo) {
+        if (!files || !Array.isArray(files.nodes) || !files.pageInfo || typeof files.pageInfo.hasNextPage !== "boolean") {
           throw new Error("Changed-file list incomplete for PR #" + entry.pr.number + ".");
         }
         for (const file of files.nodes) {
@@ -218,7 +226,7 @@ async function captureTrackedPullRequestDetails(
 
       if (!entry.threadsDone) {
         const threads = detail.reviewThreads;
-        if (!threads || !Array.isArray(threads.nodes) || !threads.pageInfo) {
+        if (!threads || !Array.isArray(threads.nodes) || !threads.pageInfo || typeof threads.pageInfo.hasNextPage !== "boolean") {
           throw new Error("Review-thread list incomplete for PR #" + entry.pr.number + ".");
         }
         for (const thread of threads.nodes) {
@@ -250,6 +258,11 @@ async function captureTrackedPullRequestDetails(
       if (!entry.filesDone || !entry.threadsDone) {
         nextPending.push(entry);
       } else {
+        if (Number.isInteger(entry.pr.changed_files) && entry.pr.changed_files >= 0 &&
+            entry.changedPaths.length !== entry.pr.changed_files) {
+          throw new Error("Changed-file pagination captured " + entry.changedPaths.length +
+            " paths but the repository reports " + entry.pr.changed_files + " for PR #" + entry.pr.number + ".");
+        }
         detailsByNumber.set(entry.pr.number, {
           changedPaths: entry.changedPaths,
           unresolvedThreads: entry.unresolvedThreads
