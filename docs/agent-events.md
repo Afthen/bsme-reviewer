@@ -36,7 +36,7 @@ Historical exceptions must never be copied from another repository. Any future B
 - `scripts/validate-agent-task-graph.cjs`: run task-graph validation and surface event-audit diagnostics as warnings rather than blocking unrelated product integration.
 - `.github/workflows/agent-task-graph-core.yml`: execute the audit with bounded API budgets and resumable checkpoints.
 
-The audit does not authenticate human authorship from GitHub account identity or marker absence. Markers are routing annotations, not signatures.
+The audit treats a top-level `authored-by:assistant` marker—including typed repository markers such as `<!-- authored-by:assistant | task-record -->`, `<!-- authored-by:assistant | pr-description -->`, `<!-- authored-by:assistant | canonical-status -->`, and `<!-- authored-by:assistant | correspondence -->`—as an explicit inclusion signal requiring event metadata, regardless of the GitHub account used to publish the record. This is not authentication or proof of who acted: the marker is a declared routing annotation, and its absence does not establish human authorship. Source-native timestamps and task/execution/event correlation remain the evidence.
 
 
 ## Separation of task-graph retention and event-audit scope

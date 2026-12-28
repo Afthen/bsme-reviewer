@@ -4,7 +4,7 @@ import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";
 
 const require = createRequire(import.meta.url);
-const { EFFECTIVE_PR_NUMBER, parseCommitTrailers, isForeignMergeCommit, validateAgentEventSnapshot } =
+const { EFFECTIVE_PR_NUMBER, parseCommitTrailers, isForeignMergeCommit, isAssistantAuthored, validateAgentEventSnapshot } =
   require("../scripts/agent-event-audit.cjs");
 
 test("event audit activation is bound to the BSME governance adoption PR", () => {
@@ -62,4 +62,21 @@ test("a PR commit inventory does not re-audit a merge commit owned by another PR
   assert.equal(isForeignMergeCommit({ sha: "parent-merge-sha" }, 751, owners), false);
   assert.equal(isForeignMergeCommit({ sha: "independent-commit" }, 768, owners), false);
   assert.equal(isForeignMergeCommit(null, 768, owners), false);
+});
+
+
+test("typed top-level assistant authorship markers require event metadata regardless of GitHub actor", () => {
+  const markers = [
+    "<!-- authored-by:assistant -->",
+    "<!-- authored-by:assistant | task-record -->",
+    "<!-- authored-by:assistant | pr-description -->",
+    "<!-- authored-by:assistant | canonical-status -->",
+    "<!-- authored-by:assistant | correspondence -->",
+    "<!-- authored-by:assistant | canonical-reply -->"
+  ];
+  for (const marker of markers) {
+    assert.equal(isAssistantAuthored({ user: { login: "Afthen" }, body: marker + "\nrecord" }), true, marker);
+    assert.equal(isAssistantAuthored({ body: "context\n" + marker + "\nrecord" }), false, marker);
+  }
+  assert.equal(isAssistantAuthored({ user: { login: "Afthen" }, body: "<!-- authored-by:user -->\nrecord" }), false);
 });

@@ -9,7 +9,7 @@ const {
 const { extractTopLevelMarkedBlock, extractMarkedContent, extractFencedCode, parseKnownTrailers, isDecimalInteger } = require("./structured-text.cjs");
 const { parseTypedEventEnvelope, selectTypedEventMetadata } = require("./agent-event-metadata.v2.cjs");
 
-const AUTHORED_MARKER = "<!-- authored-by:assistant -->";
+const AUTHORED_MARKER = /^<!--\s*authored-by:assistant(?:\s*\|\s*[a-z0-9-]+)?\s*-->(?:\r?\n|$)/;
 const EVENT_START = "<!-- agent-event:v1 -->";
 const EVENT_END = "<!-- /agent-event:v1 -->";
 const EVENT_V2_START = "<!-- agent-event:v2 -->";
@@ -26,7 +26,7 @@ function extractTopLevelEventBlock(body) {
 
 function isAssistantAuthored(record) {
   const body = typeof record.body === "string" ? record.body : "";
-  if (body.includes(AUTHORED_MARKER)) return true;
+  if (AUTHORED_MARKER.test(body)) return true;
   try {
     return extractTopLevelEventBlock(body) !== null ||
       extractTopLevelMarkedBlock(body, EVENT_V2_START, EVENT_V2_END) !== null;
@@ -785,6 +785,7 @@ if (require.main === module) main();
 module.exports = {
   EFFECTIVE_PR_NUMBER,
   parseCommitTrailers,
+  isAssistantAuthored,
   validateEventBody,
   validateCommitMetadata,
   isForeignMergeCommit,
