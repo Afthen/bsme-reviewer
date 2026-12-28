@@ -1,14 +1,21 @@
 import { writeFile } from "node:fs/promises";
+import os from "node:os";
 import { withBrowserCase } from "./browser_test_harness.js";
 
-const repetitions = Math.max(5, Number(process.env.BROWSER_STORAGE_REPETITIONS || 10));
+const requestedRepetitions = Number(process.env.BROWSER_STORAGE_REPETITIONS || 10);
+if (!Number.isSafeInteger(requestedRepetitions) || requestedRepetitions < 5) {
+  throw new Error("BROWSER_STORAGE_REPETITIONS must be an integer of at least five.");
+}
+const repetitions = requestedRepetitions;
 const warmups = 2;
 
 const result = await withBrowserCase({
   name: "browser-storage-performance",
   artifactsDirectory: "browser-storage-artifacts",
   viewport: { width: 1365, height: 900 }
-}, async ({ page }) => page.evaluate(async ({ repetitions, warmups }) => {
+}, async ({ page }) => {
+  const browserVersion = page.context().browser()?.version() ?? null;
+  const browserResult = await page.evaluate(async ({ repetitions, warmups }) => {
   const [study, masteryStorage, masteryEngine, mcq, topics, customStore] = await Promise.all([
     import("/src/core/study_session.js"),
     import("/src/mastery/storage.js"),
@@ -52,7 +59,6 @@ const result = await withBrowserCase({
       if (index >= warmups) samples.push(elapsed);
     }
     if (samples.length !== repetitions) throw new Error(`Expected ${repetitions} synchronous samples, received ${samples.length}.`);
-    if (samples.length !== repetitions) throw new Error(`Expected ${repetitions} asynchronous samples, received ${samples.length}.`);
     return { ...summarize(samples), rawSamplesMs: samples.map(value => Number(value.toFixed(3))) };
   }
 
@@ -64,6 +70,7 @@ const result = await withBrowserCase({
       const elapsed = performance.now() - started;
       if (index >= warmups) samples.push(elapsed);
     }
+    if (samples.length !== repetitions) throw new Error(`Expected ${repetitions} asynchronous samples, received ${samples.length}.`);
     return { ...summarize(samples), rawSamplesMs: samples.map(value => Number(value.toFixed(3))) };
   }
 
@@ -292,20 +299,35 @@ const result = await withBrowserCase({
       "These are measurements, not accepted budgets or regression thresholds. Compare repeated workflow runs before setting a noise policy."
     ]
   };
-}, { repetitions, warmups }));
+}, { repetitions, warmups });
+  return { ...browserResult, browserVersion };
+});
 
 const report = {
   benchmark: "bsme-browser-storage-v1",
   generatedAt: new Date().toISOString(),
   sourceSha: process.env.GITHUB_SHA || null,
   browserCase: "real application, fresh Playwright Chromium context, loopback static server",
+  environment: {
+    runnerName: process.env.RUNNER_NAME || null,
+    runnerOS: process.env.RUNNER_OS || null,
+    runnerArch: process.env.RUNNER_ARCH || null,
+    platform: process.platform,
+    osRelease: os.release(),
+    cpuModel: os.cpus()[0]?.model || null,
+    logicalCores: os.cpus().length,
+    totalMemoryBytes: os.totalmem(),
+    nodeVersion: process.version,
+    githubRunId: process.env.GITHUB_RUN_ID || null,
+    githubRunAttempt: process.env.GITHUB_RUN_ATTEMPT || null,
+    browserVersion: result.browserVersion || null,
+    userAgent: result.browser || null,
+    hardwareConcurrency: result.hardwareConcurrency || null
+  },
   result
 };
 await writeFile("browser-storage-performance.json", JSON.stringify(report, null, 2));
 process.stdout.write(JSON.stringify(report, null, 2) + "\n");
 
-// Repeat-run marker 2: no benchmark behavior changed; collect independent runner samples.
 
-// Repeat-run marker 3: no benchmark behavior changed; collect a third independent runner sample.
 
-// Repeat-run marker 4: no benchmark behavior changed; collect fourth independent runner sample.
