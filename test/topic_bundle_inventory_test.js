@@ -34,7 +34,7 @@ test("registry loader identifiers and import bindings are read from the generate
 
   const wind = bundleById.get("powerplant_design_wind_powerplant");
   assert.equal(wind.importSpecifier, "./powerplant_design/renewable_power_plants/wind_powerplant/index.js");
-  assert.equal(wind.exportName, "windPowerplantTopic");
+  assert.equal(wind.exportName, "windPowerTopic");
 });
 
 test("the inventory distinguishes paired sources, declarations, and non-entrypoint support", () => {
