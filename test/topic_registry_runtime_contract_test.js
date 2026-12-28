@@ -28,6 +28,13 @@ test("every registered topic satisfies the runtime topic-bundle core contract", 
   }
 });
 
+test("domain-owned instantiation and count-range capabilities retain their authored shapes", async () => {
+  const topic = await loadTopic("springs_parallel");
+  assert.ok(topic);
+  assert.deepEqual(topic.countRange, [2, 4]);
+  assert.equal(typeof topic.instantiate, "function");
+});
+
 test("topic registry returns null for unknown identifiers", async () => {
   assert.equal(await loadTopic("not-a-registered-topic"), null);
 });
