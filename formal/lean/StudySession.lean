@@ -147,7 +147,9 @@ theorem restore_preserves_outcomes (s : State) :
 
 theorem restore_is_idempotent (s : State) :
     restore (restore s) = restore s := by
-  cases s.status <;> rfl
+  cases s with
+  | mk status cursor queueLength presented outcomes deadlineReached timedOutCurrent endReason =>
+    cases status <;> rfl
 
 def initial : State := {
   status := .active
