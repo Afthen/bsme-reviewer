@@ -19,5 +19,5 @@ export function renderLearnerEvidenceIntegrityWarning(
   if (!element) return;
   const message = formatLearnerEvidenceIntegrityWarning(issues);
   element.hidden = message === null;
-  element.textContent = message;
+  element.textContent = message ?? "";
 }
