@@ -36,7 +36,7 @@ The section-level statement above is separate: Mathematics' *section totals* rec
 ## Current catalog crosswalk
 
 - 66 generated-problem topic rows and 67 MCQ-bank rows (133 total).
-- 115 rows link to a broad PRC examination group; 6 carry reviewed direct competency-to-TOS-subtopic references (a subset of those 115).
+- 115 rows link to a broad PRC examination group; 7 carry reviewed direct competency-to-TOS-subtopic references (a subset of those 115).
 - 18 rows are supplemental: 8 foundation banks and 10 external Civil Service Examination banks.
 - 68 course-to-licensure rows and 12 CHED program outcomes do not substitute for a competency-level assessment trace.
 
@@ -44,7 +44,7 @@ The section-level statement above is separate: Mathematics' *section totals* rec
 
 The separate `curriculumToLicensure` catalog contains **68 rows**. **42** include catalog competency IDs, **26** do not, and the rows reference **21 unique catalog competency IDs**. Five catalog entries have no course mapping: `analytic-geometry`, `tolerances-allowances`, `variable-load-problems`, `internal-combustion-engines`, and `piping-insulation`. Four rows contain multiple PRC group IDs and/or multiple competency IDs, so their pairwise associations remain ambiguous.
 
-These are catalog competency IDs, not official TOS subtopic IDs. Course-to-licensure mapping does not establish that a generated topic or MCQ bank covers that competency. The 133-row `contentCrosswalk` now has six reviewed direct topic-to-competency-to-TOS-subtopic links: five narrowly scoped Machine Design links (Springs 2.11; Spur Gears 2.15; Helical Gears 2.16; Bevel Gears 2.17) and one Power Plant Design link (Gas Turbine Power Plant 2.2). The remaining 109 PRC-group-linked rows are group-only; 18 rows are supplemental. These topic-to-subtopic links do not establish full competency coverage, direct MCQ assessment validity, or learner evidence.
+These are catalog competency IDs, not official TOS subtopic IDs. Course-to-licensure mapping does not establish that a generated topic or MCQ bank covers that competency. The 133-row `contentCrosswalk` now has seven reviewed direct topic-to-competency-to-TOS-subtopic links: six narrowly scoped Machine Design links (Springs 2.11; Shaft Keys 2.13; Spur Gears 2.15; Helical Gears 2.16; Bevel Gears 2.17) and one Power Plant Design link (Gas Turbine Power Plant 2.2). The remaining 109 PRC-group-linked rows are group-only; 18 rows are supplemental. These topic-to-subtopic links do not establish full competency coverage, direct MCQ assessment validity, or learner evidence.
 
 ## Competency identity and ambiguous course mappings
 
@@ -69,7 +69,7 @@ A reproducible join through `curriculumToLicensure` course IDs and `contentCross
 
 Ten additional course-matched rows cross PRC-group boundaries and are excluded from same-group candidates: eight are explicitly supplemental foundation algebra banks, and two are repository topics, `powerplant_design_brayton_ideal` and `powerplant_design_piping_hydraulics`. The latter remain cross-group candidates requiring review; the Brayton topic is directly classified only to the Power Plant group, while its Mathematics course association is not treated as Mathematics content. The algebra banks remain supplemental rather than MELE coverage.
 
-Course-mediated candidate rows remain `not-validated`: course/title association does not prove that a topic's equations, assumptions, independent oracle, question, or evidence actually exercises the competency. Six reviewed direct topic-to-TOS-subtopic links are recorded: five Machine Design topic links and the Ideal Brayton / Power Plant Design row 2.2 link. Each is a bounded topic-to-subtopic association, not proof of full competency coverage, direct MCQ assessment validity, or learner evidence.
+Course-mediated candidate rows remain `not-validated`: course/title association does not prove that a topic's equations, assumptions, independent oracle, question, or evidence actually exercises the competency. Seven reviewed direct topic-to-TOS-subtopic links are recorded: six Machine Design topic links and the Ideal Brayton / Power Plant Design row 2.2 link. Each is a bounded topic-to-subtopic association, not proof of full competency coverage, direct MCQ assessment validity, or learner evidence.
 
 Machine-readable candidate details are in `courseMediatedCandidateCrosswalk` in the JSON inventory.
 

@@ -2998,7 +2998,22 @@
         "prcGroupIds": [
           "prc-machine-design-materials-shop-practice"
         ],
-        "classification": "repository-topic"
+        "classification": "repository-topic",
+        "competencyRefs": [
+          {
+            "prcGroupId": "prc-machine-design-materials-shop-practice",
+            "competencyId": "machine-design",
+            "tosGroupId": "2.0",
+            "tosRowId": "2.13",
+            "mappingStatus": "reviewed-direct-subtopic-link",
+            "rationale": "The topic explicitly models a parallel/sunk shaft key transmitting torque between a shaft and hub, including tangential load, key shear, hub/key bearing stress, torque capacity, required engagement length, and factors of safety. A fixed Shigley Case Study Part 8 fixture independently checks the compiled relations. This maps only the shaft-key portion of TOS row 2.13; couplings and the full Machine Design competency are not covered.",
+            "evidencePaths": [
+              "src/topics/machine_design/keys/shaft_keys/index.ts",
+              "src/topics/machine_design/keys/shaft_keys/system.js",
+              "test/mechanical_topics_test.js"
+            ]
+          }
+        ]
       },
       {
         "contentId": "manufacturing_machining_parameters",

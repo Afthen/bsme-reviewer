@@ -138,7 +138,7 @@
       "cognitiveSource": "Official PRC TOS PDF section-total row (page 5), with all 30 item-bearing subtopic rows and the 3.0/4.0 item-bearing group rows separately transcribed from pages 3–5. Every normalized row sums to its printed item count, and the 32/31/19/18/0/0 row aggregates reproduce the official section totals.",
       "catalogCompetencyCount": 6,
       "catalogCompetencyMappingStatus": "partially-mapped-to-reviewed-official-subtopic",
-      "mappingNote": "Five narrowly scoped topic-to-subtopic links are reviewed under the Machine Design competency (Springs 2.11; Spur Gears 2.15; Helical Gears 2.16; Bevel Gears 2.17). These links do not establish coverage of the full competency, all TOS rows, a direct MCQ assessment, or learner competence.",
+      "mappingNote": "Six narrowly scoped topic-to-subtopic links are reviewed under the Machine Design competency (Springs 2.11; Shaft Keys 2.13; Spur Gears 2.15; Helical Gears 2.16; Bevel Gears 2.17). These links do not establish coverage of the full competency, all TOS rows, a direct MCQ assessment, or learner competence.",
       "pdfTotalRowPageNumber": 5,
       "cognitiveDifficultyReconciliation": {
         "status": "consistent",
@@ -3875,7 +3875,8 @@
         "springs_helical_coil",
         "spur_gears",
         "helical_gears",
-        "bevel_gears"
+        "bevel_gears",
+        "keys_shaft_keys"
       ],
       "directMcqBankIds": [],
       "relatedMcqBankIds": [],
@@ -3885,7 +3886,7 @@
       ],
       "learnerEvidenceStatus": "not-traced",
       "mappingStatus": "reviewed-direct-subtopic-link",
-      "gapNote": "Five generated-problem topics have reviewed direct links to five specific Machine Design TOS subtopic associations (two topics share Springs 2.11). Fixed-input physical oracles validate selected engineering relations, but no MCQ bank is directly mapped, the generated-problem-to-competency assessment validity and scoring trace is not yet established, and no persisted learner-evidence path is traced. This is not full Machine Design competency coverage."
+      "gapNote": "Six generated-problem topics have reviewed direct links to six specific Machine Design TOS subtopic associations (two topics share Springs 2.11). Fixed-input physical oracles validate selected engineering relations, but no MCQ bank is directly mapped, the generated-problem-to-competency assessment validity and scoring trace is not yet established, and no persisted learner-evidence path is traced. This is not full Machine Design competency coverage."
     }
   ],
   "directTopicRowMappings": [
@@ -3978,6 +3979,22 @@
       "evidencePaths": [
         "src/topics/machine_design/bevel_gears/index.ts",
         "test/gear_independent_oracle_test.js"
+      ]
+    },
+    {
+      "groupId": "prc-machine-design-materials-shop-practice",
+      "competencyId": "machine-design",
+      "contentId": "keys_shaft_keys",
+      "tosGroupId": "2.0",
+      "tosRowId": "2.13",
+      "tosTitle": "Keys and Couplings",
+      "mappingStatus": "reviewed-direct-subtopic-link",
+      "courseMediated": false,
+      "rationale": "The topic explicitly models a parallel/sunk shaft key transmitting torque between a shaft and hub, including tangential load, key shear, hub/key bearing stress, torque capacity, required engagement length, and factors of safety. A fixed Shigley Case Study Part 8 fixture independently checks the compiled relations. This maps only the shaft-key portion of TOS row 2.13; couplings and the full Machine Design competency are not covered.",
+      "evidencePaths": [
+        "src/topics/machine_design/keys/shaft_keys/index.ts",
+        "src/topics/machine_design/keys/shaft_keys/system.js",
+        "test/mechanical_topics_test.js"
       ]
     }
   ],
@@ -4478,6 +4495,13 @@
           "tosRowId": "2.17",
           "tosTitle": "Bevel Gears",
           "mappingStatus": "reviewed-direct-subtopic-link"
+        },
+        {
+          "contentId": "keys_shaft_keys",
+          "tosGroupId": "2.0",
+          "tosRowId": "2.13",
+          "tosTitle": "Keys and Couplings",
+          "mappingStatus": "reviewed-direct-subtopic-link"
         }
       ],
       "candidateTosSubtopicRefs": [],
@@ -4491,7 +4515,7 @@
       "softwareVerificationStatus": "independent-physical-oracle-path-inventoried",
       "learnerEvidenceStatus": "not-traced",
       "coverageStatus": "not-validated",
-      "rationale": "Five topics have reviewed, narrowly scoped direct links to official Machine Design subtopics: two spring models to 2.11 and three gear models to 2.15–2.17. The links are backed by fixed-input physical-oracle tests. The other course-associated topics remain candidates. This does not establish full Machine Design competency coverage, direct MCQ/assessment validity, or learner evidence."
+      "rationale": "Six topics have reviewed, narrowly scoped direct links to official Machine Design subtopics: two spring models to 2.11, shaft keys to the key portion of 2.13, and three gear models to 2.15–2.17. The links are backed by fixed-input physical-oracle tests. The other course-associated topics remain candidates. This does not establish full Machine Design competency coverage, direct MCQ/assessment validity, or learner evidence."
     },
     {
       "groupId": "prc-machine-design-materials-shop-practice",
