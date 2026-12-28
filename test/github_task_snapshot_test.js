@@ -252,7 +252,7 @@ test("tracked PR detail pagination fails closed on missing and repeated cursors"
         repository: {
           pr0: {
             number: 974,
-            files: { nodes: [{ path: "next.ts" }], pageInfo: { hasNextPage: true, endCursor: "repeat" } },
+            files: { nodes: [{ path: "page-" + calls + ".ts" }], pageInfo: { hasNextPage: true, endCursor: "repeat" } },
             reviewThreads: { nodes: [], pageInfo: { hasNextPage: false, endCursor: null } }
           }
         }
