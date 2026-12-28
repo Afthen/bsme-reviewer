@@ -3,6 +3,7 @@ EXTENDS Naturals, Sequences, FiniteSets, TLC
 
 Queue == << "activity-1", "activity-2" >>
 QueueLength == Len(Queue)
+Activities == {"activity-1", "activity-2"}
 Current == IF cursor <= QueueLength THEN Queue[cursor] ELSE "none"
 
 VARIABLES status, cursor, presented, everPresented, outcomes,
@@ -111,10 +112,10 @@ TypeOK ==
   /\ status \in {"active", "paused", "ended"}
   /\ cursor \in 1..(QueueLength + 1)
   /\ presented \in BOOLEAN
-  /\ everPresented \subseteq Range(Queue)
-  /\ outcomes \subseteq Range(Queue)
+  /\ everPresented \subseteq Activities
+  /\ outcomes \subseteq Activities
   /\ deadlineReached \in BOOLEAN
-  /\ timedOutActivity \in Range(Queue) \cup {"none"}
+  /\ timedOutActivity \in Activities \cup {"none"}
   /\ endReason \in {"none", "completed", "finished-early", "test-timeout"}
 
 OutcomePrefix ==
