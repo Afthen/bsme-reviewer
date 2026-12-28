@@ -126,12 +126,12 @@ function countOccurrences(source, token) {
 
 function findMarkdownHeadingOffsets(source, headingPattern, startAt) {
   const offsets = [];
-  const lines = source.split("\\n");
+  const lines = source.split("\n");
   let offset = 0;
   let fence = null;
   for (const line of lines) {
     const opening = line.match(/^ {0,3}(\x60{3,}|~{3,})(.*)$/);
-    const closing = line.match(/^ {0,3}(\x60{3,}|~{3,})\\s*$/);
+    const closing = line.match(/^ {0,3}(\x60{3,}|~{3,})\s*$/);
     if (fence) {
       if (closing && closing[1][0] === fence.character && closing[1].length >= fence.length) {
         fence = null;

@@ -125,11 +125,11 @@ test("ignores product-title examples inside fenced Markdown while preserving the
     "# BSME Reviewer",
     "~~~",
     ""
-  ].join("\\n");
+  ].join("\n");
   const updated = renderReadmeCheckpoint(readme, checkpoint);
-  assert.ok(updated.includes("# BSME Reviewer\\nProduct body."));
-  assert.ok(updated.includes("```markdown\\n# BSME Reviewer\\n```"));
-  assert.ok(updated.includes("~~~text\\n# BSME Reviewer\\n~~~"));
+  assert.ok(updated.includes("# BSME Reviewer\nProduct body."));
+  assert.ok(updated.includes("```markdown\n# BSME Reviewer\n```"));
+  assert.ok(updated.includes("~~~text\n# BSME Reviewer\n~~~"));
 });
 test("subsequent integration replaces only the marked checkpoint body", () => {
   const before = "Intro\n" + START_MARKER + "\n## Current operational checkpoint — old\nOld\n" + END_MARKER + "\n# BSME Reviewer\nStable body.\n";
