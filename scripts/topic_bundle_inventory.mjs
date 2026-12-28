@@ -47,6 +47,21 @@ function walkDirectories(root, directory, result = []) {
   return result;
 }
 
+
+function entrypointContract(root, directory, exportName, entrypointStatus) {
+  if (entrypointStatus !== "typescript-source-with-javascript-output") return { status: "javascript-only", typeName: null };
+  const sourcePath = path.join(root, directory, "index.ts");
+  const source = fs.readFileSync(sourcePath, "utf8");
+  const sourceFile = ts.createSourceFile(sourcePath, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
+  const declaration = sourceFile.statements.filter(ts.isVariableStatement)
+    .flatMap(statement => [...statement.declarationList.declarations])
+    .find(item => ts.isIdentifier(item.name) && item.name.text === exportName);
+  if (!declaration?.initializer || !ts.isSatisfiesExpression(declaration.initializer)) return { status: "untyped", typeName: null };
+  const typeNode = declaration.initializer.type;
+  const typeName = ts.isTypeReferenceNode(typeNode) ? typeNode.typeName.getText(sourceFile) : typeNode.getText(sourceFile);
+  return { status: typeName === "TopicDescriptor" ? "shared-topic-descriptor" : "domain-specific-contract", typeName };
+}
+
 export function buildTopicBundleInventory(root = process.cwd()) {
   const registryPath = path.join(root, "src", "topics", "index.js");
   const registrySource = fs.readFileSync(registryPath, "utf8");
@@ -102,6 +117,7 @@ export function buildTopicBundleInventory(root = process.cwd()) {
     const modules = moduleStatuses(files);
     const moduleNames = modules.map(module => module.name);
     const entrypoint = modules.find(module => module.name === "index");
+    const contract = entrypointContract(root, directory, loader.exportName, entrypoint.status);
     return {
       id: loader.id,
       path: directory,
@@ -113,6 +129,7 @@ export function buildTopicBundleInventory(root = process.cwd()) {
       shapeId: moduleNames.join("+"),
       moduleStatuses: modules,
       entrypointStatus: entrypoint.status,
+      entrypointContract: contract,
       unpairedJavaScriptModules: modules.filter(module => module.status === "unpaired-javascript-source").map(module => module.name),
       pairedTypeScriptModules: modules.filter(module => module.status === "typescript-source-with-javascript-output").map(module => module.name),
       declarationBackedModules: modules.filter(module => module.status === "javascript-with-declaration").map(module => module.name),
@@ -175,6 +192,11 @@ export function buildTopicBundleInventory(root = process.cwd()) {
   const unpairedJavaScriptEntryPoints = bundles.filter(bundle =>
     bundle.entrypointStatus === "unpaired-javascript-source"
   ).length;
+  const typedEntryPointContractCounts = {
+    sharedTopicDescriptor: bundles.filter(bundle => bundle.entrypointContract.status === "shared-topic-descriptor").length,
+    domainSpecific: bundles.filter(bundle => bundle.entrypointContract.status === "domain-specific-contract").length,
+    untyped: bundles.filter(bundle => bundle.entrypointContract.status === "untyped").length
+  };
 
   return {
     schemaVersion: 1,
@@ -184,6 +206,7 @@ export function buildTopicBundleInventory(root = process.cwd()) {
       distinctBundleShapes: shapeCounts.length,
       unpairedJavaScriptEntryPoints,
       pairedTypeScriptEntryPoints: bundles.length - unpairedJavaScriptEntryPoints,
+      typedEntryPointContractCounts,
       supportDirectories: supportModules.length,
       bundleDirectFiles,
       bundleModules,
@@ -198,7 +221,8 @@ export function buildTopicBundleInventory(root = process.cwd()) {
     limitations: [
       "File-pair classification does not by itself prove canonical-source ownership; generated-output governance and type declarations must be checked.",
       "Bundle entries include direct-child files only; nested non-entrypoint support directories are listed separately.",
-      "This is a registry/file-shape inventory, not a function call graph or proof of runtime reachability."
+      "This is a registry/file-shape inventory, not a function call graph or proof of runtime reachability.",
+      "Entrypoint contract classification observes only an explicit top-level satisfies clause on the registry-exported TypeScript descriptor; it does not prove the semantic completeness of that contract."
     ]
   };
 }

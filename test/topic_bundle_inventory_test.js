@@ -86,3 +86,14 @@ test("the inventory distinguishes paired sources, declarations, and non-entrypoi
   assert.ok(demandHierarchy);
   assert.ok(demandHierarchy.moduleStatuses.some(module => module.name === "model"));
 });
+
+
+test("all 29 TypeScript entrypoints expose an explicit and classified descriptor contract state", () => {
+  assert.deepEqual(inventory.summary.typedEntryPointContractCounts, { sharedTopicDescriptor: 6, domainSpecific: 14, untyped: 9 });
+  assert.equal(inventory.bundles.filter(bundle => bundle.entrypointContract.status !== "javascript-only").length, 29);
+  assert.equal(inventory.bundles.filter(bundle => bundle.entrypointContract.status === "javascript-only").length, 37);
+  assert.equal(bundleById.get("bevel_gears").entrypointContract.status, "shared-topic-descriptor");
+  assert.equal(bundleById.get("hvac_cooling_tower").entrypointContract.typeName, "CoolingTowerTopicDefinition");
+  assert.equal(bundleById.get("helical_gears").entrypointContract.status, "untyped");
+  assert.equal(bundleById.get("couplings_flexible_bushed_pin").entrypointContract.status, "javascript-only");
+});

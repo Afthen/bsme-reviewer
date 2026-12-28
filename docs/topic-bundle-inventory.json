@@ -19,6 +19,11 @@
       "manufacturing": 1,
       "mathematics": 1,
       "powerplant_design": 17
+    },
+    "typedEntryPointContractCounts": {
+      "sharedTopicDescriptor": 6,
+      "domainSpecific": 14,
+      "untyped": 9
     }
   },
   "shapeCounts": [
@@ -125,6 +130,10 @@
         "hasSchema": true,
         "hasSpatialComposition": false,
         "hasSystem": true
+      },
+      "entrypointContract": {
+        "status": "shared-topic-descriptor",
+        "typeName": "TopicDescriptor"
       }
     },
     {
@@ -195,6 +204,10 @@
         "hasSchema": true,
         "hasSpatialComposition": false,
         "hasSystem": true
+      },
+      "entrypointContract": {
+        "status": "javascript-only",
+        "typeName": null
       }
     },
     {
@@ -266,6 +279,10 @@
         "hasSchema": true,
         "hasSpatialComposition": false,
         "hasSystem": true
+      },
+      "entrypointContract": {
+        "status": "javascript-only",
+        "typeName": null
       }
     },
     {
@@ -334,6 +351,10 @@
         "hasSchema": true,
         "hasSpatialComposition": false,
         "hasSystem": true
+      },
+      "entrypointContract": {
+        "status": "javascript-only",
+        "typeName": null
       }
     },
     {
@@ -404,6 +425,10 @@
         "hasSchema": true,
         "hasSpatialComposition": false,
         "hasSystem": true
+      },
+      "entrypointContract": {
+        "status": "javascript-only",
+        "typeName": null
       }
     },
     {
@@ -475,6 +500,10 @@
         "hasSchema": true,
         "hasSpatialComposition": false,
         "hasSystem": true
+      },
+      "entrypointContract": {
+        "status": "javascript-only",
+        "typeName": null
       }
     },
     {
@@ -547,6 +576,10 @@
         "hasSchema": true,
         "hasSpatialComposition": false,
         "hasSystem": true
+      },
+      "entrypointContract": {
+        "status": "shared-topic-descriptor",
+        "typeName": "TopicDescriptor"
       }
     },
     {
@@ -619,6 +652,10 @@
         "hasSchema": true,
         "hasSpatialComposition": false,
         "hasSystem": true
+      },
+      "entrypointContract": {
+        "status": "untyped",
+        "typeName": null
       }
     },
     {
@@ -691,6 +728,10 @@
         "hasSchema": true,
         "hasSpatialComposition": false,
         "hasSystem": true
+      },
+      "entrypointContract": {
+        "status": "domain-specific-contract",
+        "typeName": "AirPropertiesTopicDefinition"
       }
     },
     {
@@ -763,6 +804,10 @@
         "hasSchema": true,
         "hasSpatialComposition": false,
         "hasSystem": true
+      },
+      "entrypointContract": {
+        "status": "untyped",
+        "typeName": null
       }
     },
     {
@@ -846,6 +891,10 @@
         "hasSchema": true,
         "hasSpatialComposition": false,
         "hasSystem": true
+      },
+      "entrypointContract": {
+        "status": "domain-specific-contract",
+        "typeName": "CoolingTowerTopicDefinition"
       }
     },
     {
@@ -918,6 +967,10 @@
         "hasSchema": true,
         "hasSpatialComposition": false,
         "hasSystem": true
+      },
+      "entrypointContract": {
+        "status": "domain-specific-contract",
+        "typeName": "DryerTopicDefinition"
       }
     },
     {
@@ -990,6 +1043,10 @@
         "hasSchema": true,
         "hasSpatialComposition": false,
         "hasSystem": true
+      },
+      "entrypointContract": {
+        "status": "untyped",
+        "typeName": null
       }
     },
     {
@@ -1062,6 +1119,10 @@
         "hasSchema": true,
         "hasSpatialComposition": false,
         "hasSystem": true
+      },
+      "entrypointContract": {
+        "status": "untyped",
+        "typeName": null
       }
     },
     {
@@ -1134,6 +1195,10 @@
         "hasSchema": true,
         "hasSpatialComposition": false,
         "hasSystem": true
+      },
+      "entrypointContract": {
+        "status": "untyped",
+        "typeName": null
       }
     },
     {
@@ -1206,6 +1271,10 @@
         "hasSchema": true,
         "hasSpatialComposition": false,
         "hasSystem": true
+      },
+      "entrypointContract": {
+        "status": "shared-topic-descriptor",
+        "typeName": "TopicDescriptor"
       }
     },
     {
@@ -1278,6 +1347,10 @@
         "hasSchema": true,
         "hasSpatialComposition": false,
         "hasSystem": true
+      },
+      "entrypointContract": {
+        "status": "shared-topic-descriptor",
+        "typeName": "TopicDescriptor"
       }
     },
     {
@@ -1346,6 +1419,10 @@
         "hasSchema": true,
         "hasSpatialComposition": false,
         "hasSystem": true
+      },
+      "entrypointContract": {
+        "status": "javascript-only",
+        "typeName": null
       }
     },
     {
@@ -1426,6 +1503,10 @@
         "hasSchema": true,
         "hasSpatialComposition": true,
         "hasSystem": true
+      },
+      "entrypointContract": {
+        "status": "javascript-only",
+        "typeName": null
       }
     },
     {
@@ -1504,6 +1585,10 @@
         "hasSchema": true,
         "hasSpatialComposition": true,
         "hasSystem": true
+      },
+      "entrypointContract": {
+        "status": "javascript-only",
+        "typeName": null
       }
     },
     {
@@ -1582,6 +1667,10 @@
         "hasSchema": true,
         "hasSpatialComposition": true,
         "hasSystem": true
+      },
+      "entrypointContract": {
+        "status": "javascript-only",
+        "typeName": null
       }
     },
     {
@@ -1660,6 +1749,10 @@
         "hasSchema": true,
         "hasSpatialComposition": true,
         "hasSystem": true
+      },
+      "entrypointContract": {
+        "status": "javascript-only",
+        "typeName": null
       }
     },
     {
@@ -1738,6 +1831,10 @@
         "hasSchema": true,
         "hasSpatialComposition": true,
         "hasSystem": true
+      },
+      "entrypointContract": {
+        "status": "javascript-only",
+        "typeName": null
       }
     },
     {
@@ -1821,6 +1918,10 @@
         "hasSchema": true,
         "hasSpatialComposition": false,
         "hasSystem": true
+      },
+      "entrypointContract": {
+        "status": "domain-specific-contract",
+        "typeName": "DieselCycleTopicDefinition"
       }
     },
     {
@@ -1893,6 +1994,10 @@
         "hasSchema": true,
         "hasSpatialComposition": false,
         "hasSystem": true
+      },
+      "entrypointContract": {
+        "status": "domain-specific-contract",
+        "typeName": "DieselEngineTopicDefinition"
       }
     },
     {
@@ -1965,6 +2070,10 @@
         "hasSchema": true,
         "hasSpatialComposition": false,
         "hasSystem": true
+      },
+      "entrypointContract": {
+        "status": "domain-specific-contract",
+        "typeName": "DieselHeatBalanceTopicDefinition"
       }
     },
     {
@@ -2043,6 +2152,10 @@
         "hasSchema": true,
         "hasSpatialComposition": true,
         "hasSystem": true
+      },
+      "entrypointContract": {
+        "status": "javascript-only",
+        "typeName": null
       }
     },
     {
@@ -2111,6 +2224,10 @@
         "hasSchema": true,
         "hasSpatialComposition": false,
         "hasSystem": true
+      },
+      "entrypointContract": {
+        "status": "javascript-only",
+        "typeName": null
       }
     },
     {
@@ -2189,6 +2306,10 @@
         "hasSchema": true,
         "hasSpatialComposition": true,
         "hasSystem": true
+      },
+      "entrypointContract": {
+        "status": "javascript-only",
+        "typeName": null
       }
     },
     {
@@ -2261,6 +2382,10 @@
         "hasSchema": true,
         "hasSpatialComposition": false,
         "hasSystem": true
+      },
+      "entrypointContract": {
+        "status": "shared-topic-descriptor",
+        "typeName": "TopicDescriptor"
       }
     },
     {
@@ -2329,6 +2454,10 @@
         "hasSchema": true,
         "hasSpatialComposition": false,
         "hasSystem": true
+      },
+      "entrypointContract": {
+        "status": "javascript-only",
+        "typeName": null
       }
     },
     {
@@ -2397,6 +2526,10 @@
         "hasSchema": true,
         "hasSpatialComposition": false,
         "hasSystem": true
+      },
+      "entrypointContract": {
+        "status": "javascript-only",
+        "typeName": null
       }
     },
     {
@@ -2465,6 +2598,10 @@
         "hasSchema": true,
         "hasSpatialComposition": false,
         "hasSystem": true
+      },
+      "entrypointContract": {
+        "status": "javascript-only",
+        "typeName": null
       }
     },
     {
@@ -2553,6 +2690,10 @@
         "hasSchema": true,
         "hasSpatialComposition": true,
         "hasSystem": true
+      },
+      "entrypointContract": {
+        "status": "javascript-only",
+        "typeName": null
       }
     },
     {
@@ -2625,6 +2766,10 @@
         "hasSchema": true,
         "hasSpatialComposition": false,
         "hasSystem": true
+      },
+      "entrypointContract": {
+        "status": "untyped",
+        "typeName": null
       }
     },
     {
@@ -2709,6 +2854,10 @@
         "hasSchema": true,
         "hasSpatialComposition": true,
         "hasSystem": true
+      },
+      "entrypointContract": {
+        "status": "untyped",
+        "typeName": null
       }
     },
     {
@@ -2781,6 +2930,10 @@
         "hasSchema": true,
         "hasSpatialComposition": false,
         "hasSystem": true
+      },
+      "entrypointContract": {
+        "status": "untyped",
+        "typeName": null
       }
     },
     {
@@ -2853,6 +3006,10 @@
         "hasSchema": true,
         "hasSpatialComposition": false,
         "hasSystem": true
+      },
+      "entrypointContract": {
+        "status": "untyped",
+        "typeName": null
       }
     },
     {
@@ -2921,6 +3078,10 @@
         "hasSchema": true,
         "hasSpatialComposition": false,
         "hasSystem": true
+      },
+      "entrypointContract": {
+        "status": "javascript-only",
+        "typeName": null
       }
     },
     {
@@ -2989,6 +3150,10 @@
         "hasSchema": true,
         "hasSpatialComposition": false,
         "hasSystem": true
+      },
+      "entrypointContract": {
+        "status": "javascript-only",
+        "typeName": null
       }
     },
     {
@@ -3057,6 +3222,10 @@
         "hasSchema": true,
         "hasSpatialComposition": false,
         "hasSystem": true
+      },
+      "entrypointContract": {
+        "status": "javascript-only",
+        "typeName": null
       }
     },
     {
@@ -3125,6 +3294,10 @@
         "hasSchema": true,
         "hasSpatialComposition": false,
         "hasSystem": true
+      },
+      "entrypointContract": {
+        "status": "javascript-only",
+        "typeName": null
       }
     },
     {
@@ -3197,6 +3370,10 @@
         "hasSchema": true,
         "hasSpatialComposition": false,
         "hasSystem": true
+      },
+      "entrypointContract": {
+        "status": "domain-specific-contract",
+        "typeName": "ShaftPowerLoadsTopicDescriptor"
       }
     },
     {
@@ -3277,6 +3454,10 @@
         "hasSchema": true,
         "hasSpatialComposition": false,
         "hasSystem": true
+      },
+      "entrypointContract": {
+        "status": "javascript-only",
+        "typeName": null
       }
     },
     {
@@ -3349,6 +3530,10 @@
         "hasSchema": true,
         "hasSpatialComposition": false,
         "hasSystem": true
+      },
+      "entrypointContract": {
+        "status": "domain-specific-contract",
+        "typeName": "ShaftRigidityTorsionTopicDescriptor"
       }
     },
     {
@@ -3417,6 +3602,10 @@
         "hasSchema": true,
         "hasSpatialComposition": false,
         "hasSystem": true
+      },
+      "entrypointContract": {
+        "status": "javascript-only",
+        "typeName": null
       }
     },
     {
@@ -3485,6 +3674,10 @@
         "hasSchema": true,
         "hasSpatialComposition": false,
         "hasSystem": true
+      },
+      "entrypointContract": {
+        "status": "javascript-only",
+        "typeName": null
       }
     },
     {
@@ -3557,6 +3750,10 @@
         "hasSchema": true,
         "hasSpatialComposition": false,
         "hasSystem": true
+      },
+      "entrypointContract": {
+        "status": "domain-specific-contract",
+        "typeName": "SpringTopicDefinition"
       }
     },
     {
@@ -3629,6 +3826,10 @@
         "hasSchema": true,
         "hasSpatialComposition": false,
         "hasSystem": true
+      },
+      "entrypointContract": {
+        "status": "domain-specific-contract",
+        "typeName": "SpringTopicDefinition"
       }
     },
     {
@@ -3701,6 +3902,10 @@
         "hasSchema": true,
         "hasSpatialComposition": false,
         "hasSystem": true
+      },
+      "entrypointContract": {
+        "status": "domain-specific-contract",
+        "typeName": "SpringNetworkTopicDefinition"
       }
     },
     {
@@ -3773,6 +3978,10 @@
         "hasSchema": true,
         "hasSpatialComposition": false,
         "hasSystem": true
+      },
+      "entrypointContract": {
+        "status": "domain-specific-contract",
+        "typeName": "SpringTopicDefinition"
       }
     },
     {
@@ -3845,6 +4054,10 @@
         "hasSchema": true,
         "hasSpatialComposition": false,
         "hasSystem": true
+      },
+      "entrypointContract": {
+        "status": "domain-specific-contract",
+        "typeName": "SpringNetworkTopicDefinition"
       }
     },
     {
@@ -3928,6 +4141,10 @@
         "hasSchema": true,
         "hasSpatialComposition": true,
         "hasSystem": true
+      },
+      "entrypointContract": {
+        "status": "shared-topic-descriptor",
+        "typeName": "TopicDescriptor"
       }
     },
     {
@@ -3996,6 +4213,10 @@
         "hasSchema": true,
         "hasSpatialComposition": false,
         "hasSystem": true
+      },
+      "entrypointContract": {
+        "status": "javascript-only",
+        "typeName": null
       }
     },
     {
@@ -4064,6 +4285,10 @@
         "hasSchema": true,
         "hasSpatialComposition": false,
         "hasSystem": true
+      },
+      "entrypointContract": {
+        "status": "javascript-only",
+        "typeName": null
       }
     },
     {
@@ -4132,6 +4357,10 @@
         "hasSchema": true,
         "hasSpatialComposition": false,
         "hasSystem": true
+      },
+      "entrypointContract": {
+        "status": "javascript-only",
+        "typeName": null
       }
     },
     {
@@ -4200,6 +4429,10 @@
         "hasSchema": true,
         "hasSpatialComposition": false,
         "hasSystem": true
+      },
+      "entrypointContract": {
+        "status": "javascript-only",
+        "typeName": null
       }
     },
     {
@@ -4268,6 +4501,10 @@
         "hasSchema": true,
         "hasSpatialComposition": false,
         "hasSystem": true
+      },
+      "entrypointContract": {
+        "status": "javascript-only",
+        "typeName": null
       }
     },
     {
@@ -4336,6 +4573,10 @@
         "hasSchema": true,
         "hasSpatialComposition": false,
         "hasSystem": true
+      },
+      "entrypointContract": {
+        "status": "javascript-only",
+        "typeName": null
       }
     },
     {
@@ -4404,6 +4645,10 @@
         "hasSchema": true,
         "hasSpatialComposition": false,
         "hasSystem": true
+      },
+      "entrypointContract": {
+        "status": "javascript-only",
+        "typeName": null
       }
     },
     {
@@ -4472,6 +4717,10 @@
         "hasSchema": true,
         "hasSpatialComposition": false,
         "hasSystem": true
+      },
+      "entrypointContract": {
+        "status": "javascript-only",
+        "typeName": null
       }
     },
     {
@@ -4540,6 +4789,10 @@
         "hasSchema": true,
         "hasSpatialComposition": false,
         "hasSystem": true
+      },
+      "entrypointContract": {
+        "status": "javascript-only",
+        "typeName": null
       }
     },
     {
@@ -4612,6 +4865,10 @@
         "hasSchema": true,
         "hasSpatialComposition": false,
         "hasSystem": true
+      },
+      "entrypointContract": {
+        "status": "domain-specific-contract",
+        "typeName": "TorsionTopicDescriptor"
       }
     },
     {
@@ -4680,6 +4937,10 @@
         "hasSchema": true,
         "hasSpatialComposition": false,
         "hasSystem": true
+      },
+      "entrypointContract": {
+        "status": "javascript-only",
+        "typeName": null
       }
     },
     {
@@ -4748,6 +5009,10 @@
         "hasSchema": true,
         "hasSpatialComposition": false,
         "hasSystem": true
+      },
+      "entrypointContract": {
+        "status": "javascript-only",
+        "typeName": null
       }
     },
     {
@@ -4816,6 +5081,10 @@
         "hasSchema": true,
         "hasSpatialComposition": false,
         "hasSystem": true
+      },
+      "entrypointContract": {
+        "status": "javascript-only",
+        "typeName": null
       }
     }
   ],
