@@ -49,13 +49,13 @@ function fullyTypeOnlyImport(node) {
   return false;
 }
 
-function resolveSourceTarget(root, specifier, importer, compilerOptions, sourcePaths) {
+function resolveSourceTarget(root, specifier, importer, compilerOptions, sourcePaths, typeOnly = false) {
   const resolution = ts.resolveModuleName(specifier, importer, compilerOptions, ts.sys).resolvedModule;
   let absolute = resolution ? path.resolve(resolution.resolvedFileName) : null;
 
   // Runtime imports explicitly written with a .js suffix must follow the
   // browser target, not a neighboring .d.ts declaration selected by TS.
-  if (specifier.endsWith(".js")) {
+  if (specifier.endsWith(".js") && !typeOnly) {
     const runtimeJs = path.resolve(path.dirname(importer), specifier);
     const typedSibling = runtimeJs.replace(/\.js$/, ".ts");
     if (fs.existsSync(typedSibling)) absolute = typedSibling;
@@ -85,7 +85,7 @@ function collectEdges(root, sourceFile, relativePath, absolutePath, compilerOpti
   }
 
   function add(specifier, importKind, typeOnly = false) {
-    const target = resolveSourceTarget(root, specifier, absolutePath, compilerOptions, sourcePaths);
+    const target = resolveSourceTarget(root, specifier, absolutePath, compilerOptions, sourcePaths, typeOnly);
     if (!target) {
       if (specifier.startsWith(".") || specifier.startsWith("/") || specifier.startsWith("@/")) {
         unresolved.push({ from: relativePath, specifier, importKind, reason: "relative-or-alias-module-not-resolved" });
