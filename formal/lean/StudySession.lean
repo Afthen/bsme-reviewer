@@ -33,7 +33,7 @@ def markPresented (s : State) : State :=
     s
 
 def complete (s : State) (activityIndex : Nat) : State :=
-  if s.outcomes.contains activityIndex = true then
+  if activityIndex ∈ s.outcomes then
     s
   else if s.status = .active ∧
       s.cursor < s.queueLength ∧
@@ -79,7 +79,8 @@ def restore (s : State) : State :=
 -- explicit executable vectors.
 theorem mark_presented_preserves_cursor (s : State) :
     (markPresented s).cursor = s.cursor := by
-  simp [markPresented]
+  unfold markPresented
+  split <;> rfl
 
 theorem mark_presented_is_idempotent (s : State) :
     markPresented (markPresented s) = markPresented s := by
@@ -88,7 +89,7 @@ theorem mark_presented_is_idempotent (s : State) :
   · simp [markPresented, h]
 
 theorem duplicate_completion_is_noop (s : State) (activityIndex : Nat)
-    (h : s.outcomes.contains activityIndex = true) :
+    (h : activityIndex ∈ s.outcomes) :
     complete s activityIndex = s := by
   simp [complete, h]
 
@@ -97,7 +98,7 @@ theorem completion_advances_exactly_once (s : State) (activityIndex : Nat)
     (hCurrent : s.cursor < s.queueLength)
     (hCurrentActivity : activityIndex = s.cursor)
     (hPresented : s.presented = true)
-    (hNotCompleted : s.outcomes.contains activityIndex = false) :
+    (hNotCompleted : activityIndex ∉ s.outcomes) :
     (complete s activityIndex).cursor = s.cursor + 1 := by
   simp [complete, hNotCompleted, hStatus, hCurrent, hCurrentActivity, hPresented]
 
@@ -117,27 +118,32 @@ theorem timeout_before_deadline_is_noop (s : State)
 
 theorem timeout_preserves_cursor (s : State) :
     (finishTimeout s).cursor = s.cursor := by
-  simp [finishTimeout]
+  unfold finishTimeout
+  split <;> rfl
 
 theorem timeout_preserves_outcomes (s : State) :
     (finishTimeout s).outcomes = s.outcomes := by
-  simp [finishTimeout]
+  unfold finishTimeout
+  split <;> rfl
 
 theorem early_finish_preserves_outcomes (s : State) :
     (finishEarly s).outcomes = s.outcomes := by
-  simp [finishEarly]
+  unfold finishEarly
+  split <;> rfl
 
 theorem restore_preserves_cursor (s : State) :
     (restore s).cursor = s.cursor := by
-  simp [restore]
+  unfold restore
+  split <;> rfl
 
 theorem restore_preserves_outcomes (s : State) :
     (restore s).outcomes = s.outcomes := by
-  simp [restore]
+  unfold restore
+  split <;> rfl
 
 theorem restore_is_idempotent (s : State) :
     restore (restore s) = restore s := by
-  cases s.status <;> simp [restore]
+  cases s.status <;> rfl
 
 def initial : State := {
   status := .active
