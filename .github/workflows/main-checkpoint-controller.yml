@@ -403,7 +403,7 @@ jobs:
               echo "::error::No exact-main run appeared for $workflow ($event)."
               return 1
             }
-            gh run watch "$run_id" --repo "$GITHUB_REPOSITORY" --exit-status
+            gh run watch "$run_id" --repo "$GITHUB_REPOSITORY" --exit-status >&2
             result="$(gh run view "$run_id" --repo "$GITHUB_REPOSITORY" --json headSha,conclusion --jq '.headSha + "|" + .conclusion')"
             [[ "$result" == "$expected_sha|success" ]] || {
               echo "::error::Exact-main verification failed for $workflow: $result"
