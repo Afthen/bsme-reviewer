@@ -109,11 +109,11 @@ Baseline on `main` before the first runtime slice (commit `be2fab1be1a52ffacb41d
 | `scripts/` | 51 | 0 | 0 |
 | `test/` | 93 | 0 | 0 |
 
-PR #973 exact-head inventory at `7f121fc2600f5d9a84426b6e81ffae5a0fe82e20` (2026-12-28), including the topic-bundle inventory, knowledge-semantics, PRC/CHED evidence-matrix, independent US pressure-vessel oracles, and the registered learner-evidence integrity warning TypeScript module, recorded by `scripts/typescript-migration-baseline.json`:
+PR #973 exact-head inventory at `28d74bc875a4232d269f1dbdfb55210b45ed7b8c` (2026-12-28), including the topic-bundle inventory, knowledge-semantics, PRC/CHED evidence-matrix, independent US pressure-vessel oracles, and the registered learner-evidence integrity warning TypeScript module, recorded by `scripts/typescript-migration-baseline.json`:
 
 | Area | JavaScript-like files | TypeScript-like files | Unpaired JavaScript-like sources |
 |---|---:|---:|---:|
-| `src/` | 512 | 366 | 157 |
+| `src/` | 511 | 365 | 157 |
 | Repository root | 1 | 1 | 0 |
 | `.github/scripts/` | 2 | 0 | 2 |
 | `scripts/` | 92 | 0 | 92 |
@@ -121,9 +121,9 @@ PR #973 exact-head inventory at `7f121fc2600f5d9a84426b6e81ffae5a0fe82e20` (2026
 | `tests/` | 4 | 53 | 4 |
 | `types/` | 0 | 2 | 0 |
 | `bombadil/` | 0 | 1 | 0 |
-| **Total** | **782** | **426** | **426** |
+| **Total** | **781** | **425** | **426** |
 
-JavaScript-like counts include `.js`, `.cjs`, and `.mjs`; TypeScript-like counts include `.ts`, `.cts`, and `.mts`. The 56 TypeScript files under `test/` and `tests/` are test/type-support sources, not runtime application implementations. The two files under `types/` are shared type support, and root `app.ts` is the strict TypeScript source for the public `app.js` browser entrypoint. The manifest records exact unpaired source paths outside `src/` as well as the remaining `src/` remainder. Across the 782 JavaScript-like files, 745 are `.js`, 29 are `.cjs`, and 8 are `.mjs`. The 92 JavaScript-like files under `scripts/` comprise 57 `.js`, 29 `.cjs`, and 6 `.mjs`; `.github/scripts/` adds 2 `.mjs` files. The existing Bombadil loopback and Lean/TypeScript conformance runners remain repository tooling; the new `scripts/source_import_graph.mjs` and `scripts/topic_bundle_inventory.mjs` are explicitly counted as unpaired JavaScript audit tooling, not migrated application TypeScript. `test/topic_bundle_inventory_test.js` is included in the JavaScript test-support count. The Bombadil specification remains test-support TypeScript. The preserved PR #759 Algebra corpus is a test-only migration fixture, not a learner-facing runtime bank; 21 independent answer oracles protect its source integrity while the remaining questions are re-authored into the unified knowledge and assessment model.
+JavaScript-like counts include `.js`, `.cjs`, and `.mjs`; TypeScript-like counts include `.ts`, `.cts`, and `.mts`. The 56 TypeScript files under `test/` and `tests/` are test/type-support sources, not runtime application implementations. The two files under `types/` are shared type support, and root `app.ts` is the strict TypeScript source for the public `app.js` browser entrypoint. The manifest records exact unpaired source paths outside `src/` as well as the remaining `src/` remainder. Across the 781 JavaScript-like files, 744 are `.js`, 29 are `.cjs`, and 8 are `.mjs`. The 92 JavaScript-like files under `scripts/` comprise 57 `.js`, 29 `.cjs`, and 6 `.mjs`; `.github/scripts/` adds 2 `.mjs` files. The existing Bombadil loopback and Lean/TypeScript conformance runners remain repository tooling; the new `scripts/source_import_graph.mjs` and `scripts/topic_bundle_inventory.mjs` are explicitly counted as unpaired JavaScript audit tooling, not migrated application TypeScript. `test/topic_bundle_inventory_test.js` is included in the JavaScript test-support count. The Bombadil specification remains test-support TypeScript. The preserved PR #759 Algebra corpus is a test-only migration fixture, not a learner-facing runtime bank; 21 independent answer oracles protect its source integrity while the remaining questions are re-authored into the unified knowledge and assessment model.
 
 Declaration-only `.d.ts` files do not count as migrated runtime code. Track the inventory as slices land; the JavaScript remainder must shrink rather than grow without an explicit migration reason.
 
@@ -217,4 +217,4 @@ Do not start a source-only half migration. Keep the existing `app.js` URL and `d
 
 ### Learner-evidence integrity warning TypeScript increment — PR #973
 
-The learner-evidence integrity warning is authored in `src/ui/learner_evidence_integrity_warning.ts`, registered in the emitting `tsconfig.study.json` project, and promoted only through the trusted generated-output workflow. Its browser JavaScript sibling is compiler output. The accompanying `test/learner_evidence_integrity_warning_test.js` is JavaScript test support and is explicitly included in the unpaired outside-`src/` inventory. This increment raises the `src/` counts to 512 JavaScript files / 366 TypeScript files (303 runtime implementations, 63 declarations), with 303 paired compiler outputs and the same 157 unpaired first-party application sources; repository totals are 782 JavaScript-like / 426 TypeScript-like files.
+The learner-evidence integrity warning is owned by the existing `src/ui/mastery_transfer_view.ts` module, which already belongs to the trusted Study TypeScript build profile; its browser JavaScript is compiler output. The accompanying `test/learner_evidence_integrity_warning_test.js` is JavaScript test support and is explicitly included in the unpaired outside-`src/` inventory. This adds one JavaScript test-support file without increasing the application runtime TypeScript inventory: `src/` remains 511 JavaScript files / 365 TypeScript files (302 runtime implementations, 63 declarations), with 302 paired compiler outputs and 157 unpaired first-party application sources; repository totals are 781 JavaScript-like / 425 TypeScript-like files.

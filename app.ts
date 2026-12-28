@@ -39,8 +39,7 @@ import {
 } from "./src/ui/mcq_view.js";
 import { initSidebarView, openSidebar, closeSidebar, initWorkspaceNavigation, setActivePanel, setSidebarNavSelection, activateWorkspacePanel } from "./src/ui/sidebar_view.js";
 import { MASTERY_CHANGED_EVENT } from "./src/ui/mastery_events.js";
-import { initMasteryTransfer } from "./src/ui/mastery_transfer_view.js";
-import { renderLearnerEvidenceIntegrityWarning } from "./src/ui/learner_evidence_integrity_warning.js";
+import { initMasteryTransfer, renderLearnerEvidenceIntegrityWarning } from "./src/ui/mastery_transfer_view.js";
 import { renderMcqEmptyPrompt as renderMcqEmptyPromptView } from "./src/ui/mcq_empty_prompt_view.js";
 import { clearProblemSelectionPrompt, renderProblemSelectionPrompt, renderProblemTopicBadge } from "./src/ui/problem_selection_prompt_view.js";
 import { applyStudyWorkspaceMode, renderStudyActivityErrorView, renderStudyHomeView } from "./src/ui/study_workspace_view.js";

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {
   formatLearnerEvidenceIntegrityWarning,
   renderLearnerEvidenceIntegrityWarning
-} from "../src/ui/learner_evidence_integrity_warning.js";
+} from "../src/ui/mastery_transfer_view.js";
 
 test("integrity warning is absent when all persisted evidence snapshots are valid", () => {
   assert.equal(formatLearnerEvidenceIntegrityWarning([]), null);
