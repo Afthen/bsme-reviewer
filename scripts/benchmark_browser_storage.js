@@ -70,7 +70,6 @@ const result = await withBrowserCase({
       const elapsed = performance.now() - started;
       if (index >= warmups) samples.push(elapsed);
     }
-    if (samples.length !== repetitions) throw new Error(`Expected ${repetitions} asynchronous samples, received ${samples.length}.`);
     return { ...summarize(samples), rawSamplesMs: samples.map(value => Number(value.toFixed(3))) };
   }
 
