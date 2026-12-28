@@ -190,7 +190,20 @@ export function buildEngineeringKnowledgeGraph(theory, discovery) {
         id: "quantity:" + quantity.id,
         type: "quantity",
         label: quantity.name,
-        modelId: quantity.modelId
+        modelId: quantity.modelId,
+        quantity: Object.freeze({
+            localKey: quantity.localKey,
+            symbol: quantity.symbol,
+            aliases: quantity.aliases,
+            dimensionLabel: quantity.dimensionLabel,
+            unit: quantity.unit,
+            unitSemantics: quantity.unitSemantics,
+            ...(quantity.engineeringConceptId ? { engineeringConceptId: quantity.engineeringConceptId } : {}),
+            ...(quantity.semanticRole ? { semanticRole: quantity.semanticRole } : {}),
+            ...(quantity.boundaryId ? { boundaryId: quantity.boundaryId } : {}),
+            ...(quantity.domain ? { domain: quantity.domain } : {})
+        }),
+        provenance: quantity.provenance
     }));
     const conceptLabels = new Map();
     for (const quantity of theory.quantities) {
