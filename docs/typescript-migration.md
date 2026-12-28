@@ -2,19 +2,40 @@
 
 ## Current source inventory — 2026-12-28
 
-**Application-source baseline:** main `59f0acd9c2e839877b9b0cf153e73a5a19893614`. This PR adds four JavaScript test files; the branch-local machine-readable inventory is refreshed at parent snapshot `f3d29a2b747fc6cd010f581e6d36cc6ed238fea8`. The application-source counts remain:
+**Main source-tree audit:** `27db79ec3e3dca67dfa4d4c1f1be301939f34e3f`. The three commits from the previous source audit `59f0acd9c2e839877b9b0cf153e73a5a19893614` to this main head changed README, documentation, Pages assets, and verification files; they did not change `src/` or the TypeScript source inventory. The application-source counts therefore remain stable, while the repository-wide inventory includes tooling and test support.
 
-- 511 application JavaScript sources;
-- 365 TypeScript files;
-- 302 runtime TypeScript implementations with paired generated JavaScript;
-- 157 legacy unpaired first-party application JavaScript sources;
-- 63 declaration files, 50 vendored JavaScript files, and two generated manifest outputs separately classified.
+| Inventory area | JavaScript-like | TypeScript |
+|---|---:|---:|
+| `src/` application tree | 511 | 365 files (302 runtime implementations, 63 declarations) |
+| `scripts/` | 90 | 0 |
+| `.github/scripts/` | 2 | 0 |
+| `test/` | 165 | 3 |
+| `tests/` | 4 | 52 |
+| Root application entrypoint | 1 (`app.js`) | 1 (`app.ts`) |
+| Whole repository | 773 | 424 |
 
-These are source-inventory counts, **not a JavaScript-versus-TypeScript percentage**. They include distinct categories with different ownership semantics; generated browser outputs, declarations, vendored code, tests, and tooling must not be conflated with canonical authored application sources. The TypeScript-native target is not yet achieved.
+The `src/` JavaScript count includes 302 compiler-generated siblings, 157 unpaired first-party application sources, 50 vendored files, and two generated registry outputs. Across the repository, 721 JavaScript-like sources are first-party and 418 first-party JavaScript sources remain unpaired. The 90 JavaScript files under `scripts/`, two under `.github/scripts/`, and the predominantly JavaScript test support are part of the migration problem—not invisible infrastructure.
+
+These are source-inventory counts, **not a JavaScript-versus-TypeScript percentage**. Raw repository language percentages conflate authored source, generated output, declarations, vendored code, tests, and tooling. The TypeScript-native target is not yet achieved: 157 unpaired first-party runtime sources remain under `src/`, and repository tooling/test support remains predominantly JavaScript.
 
 The 157 unpaired application paths are classified in [the repository source inventory](repository-source-inventory.md), but classification is not call-graph evidence. Direct/transitive imports, production runtime reachability, domain ownership, independent-oracle status, and safe migration/deletion boundaries remain open under [issue #954](https://github.com/Afthen/bsme-reviewer/issues/954). Migrate cohesive domain slices only after those paths and contracts are traced; do not mass-convert by extension or filename.
 
-The detailed staged-migration notes below preserve historical implementation constraints and acceptance records. Their old exact-head and "latest staging" statements are historical evidence, not the current repository checkpoint. Current source ownership and architecture follow-through are tracked in #954/#955.
+The detailed staged-migration notes below preserve historical implementation constraints and acceptance records. Their old exact-head and "latest staging" statements are historical evidence, not the current repository checkpoint. Current source ownership and architecture follow-through are tracked in #954/#973.
+
+## Current composition-root audit — 2026-12-28
+
+At main `27db79ec3e3dca67dfa4d4c1f1be301939f34e3f`, root `app.ts` is **1,320 lines**. Its current responsibilities remain broader than a thin composition root:
+
+- Lines 112–275: runtime value validation/normalization, domain adapters, mastery projection, and equation-manifest loading.
+- Lines 276–503: activity/curriculum selection, topic materialization, MCQ bank selection, and curriculum-explorer launch.
+- Lines 504–737: study settings, session state persistence/checkpointing, presentation tracking, timers, restore, start/skip/complete/end transitions, and summary rendering.
+- Lines 738–918: current activity dispatch and rendering, including problem, equation, and MCQ paths.
+- Lines 919–1,164: MCQ set loading/selection, launcher wiring, mastery projection, and application mode switching.
+- Lines 1,165–1,320: curriculum selection change, header actions, problem restoration, and problem generation.
+
+The existing typed owners—`study_session_launcher.ts`, `study_session_completion.ts`, `study_activity_coordinator.ts`, `study_problem_activity.ts`, `curriculum_explorer_controller.ts`, and the MCQ view modules—are the starting points for further decomposition. The source-import graph is literal import evidence, not a function call graph or proof of runtime ownership. The remaining work is to move orchestration/state ownership into explicit modular domains and leave `app.ts` responsible for composition and startup.
+
+The target is not "TypeScript everywhere" at any cost. Preserve the agreed direction: modular domain boundaries, explicitly owned shared contracts, quantity-centric physical-unit typing, and native browser UI architecture. Tooling and test support also need typed contracts, but migration must be sequenced by behavior and ownership rather than raw file count.
 
 ## Goal
 
@@ -138,17 +159,17 @@ At PR #931 exact code head `8016942e644946b0511a5a6ade3bf4040b8fd7ec` (historica
 
 The quadrature module's type contract now constrains the supported method set, rule descriptors, coefficient output, and integration/formula APIs. Its existing exactness and admissibility tests remain the behavioral oracle. The TypeScript build emits to the existing native ES-module path; no browser runtime compiler is introduced.
 
-## Root application composition and problem presenter migration (staged; core exact-head verification passed)
+## Historical root application composition and problem presenter migration (PR #879 workstream)
 
 The root `app.ts` and `src/ui/problem_view.ts` sources, strict project membership, migration inventory, and compiler-generated JavaScript siblings are staged on `migration/875-root-app-typescript`. The generated `app.js` and `src/ui/problem_view.js` outputs were promoted with the pinned compiler in commit `e55568995e030e55ddf0aba9ef0017679484e157`. Exact-head runs `51906666473` (source `30002fce`) and `51909129081` (source `e0580858`) both passed `build:types`, registry generation, and strict TypeScript verification; both reported an empty generated-output patch. Their full audits stopped on task-registry contract regressions, not application-source diagnostics, so neither run reached browser E2E or the app benchmark. Run `51910173726` exercised the new repository-wide output freshness gate and found one stale compiler output, `src/ui/study_problem_activity.js`; the strict-type command failed before the full audit. A bounded one-file promotion in commit `338b0f8c6c05d0a8af44796fae28d28dcafa265e` now matches the generated JavaScript to `study_problem_activity.ts`. Full verification then passed on `7d32b825` (1,965 tests, browser E2E, app benchmark) and again on exact latest code commit `426a08c7` (1,966 tests, browser E2E, app benchmark); the latter run checked out the exact requested SHA and returned no generated-output patch drift.
 
-### Remaining composition-root decomposition
+### Historical composition-root decomposition note
 
-The TypeScript conversion is not yet the required thin-composition-root decomposition. At this checkpoint, `app.ts` remains 1,293 lines and still owns curriculum selection, study-session orchestration, MCQ loading/selection, problem restoration/generation, and application event wiring. Treating the JavaScript entrypoint as generated output is necessary, but does not by itself satisfy the architectural requirement to move those responsibilities into typed owners.
+At the historical PR #879 checkpoint, `app.ts` was recorded at 1,293 lines and still owned curriculum selection, study-session orchestration, MCQ loading/selection, problem restoration/generation, and application event wiring. PR #879 subsequently merged; its exact-head acceptance records below are historical and do not establish the current composition-root state.
 
-Continue from the existing owners—`study_session_launcher.ts`, `study_session_completion.ts`, `study_activity_coordinator.ts`, `study_problem_activity.ts`, `curriculum_explorer_controller.ts`, and the MCQ view modules—rather than duplicating their responsibilities. Keep `app.ts` focused on composition, dependency wiring, and startup. Do not mark PR #879 merge-ready until this decomposition is complete and behavior/persistence contracts remain covered.
+The current main audit is recorded above: `app.ts` is now 1,320 lines and still owns those cross-domain responsibilities. Continue from the existing typed owners rather than duplicating them. The remaining decomposition is tracked under #954/#973; do not treat the merged PR #879 as an open implementation or claim that the composition-root problem is solved.
 
-The migration inventory still records 157 unpaired first-party JavaScript sources under `src/` (300 paired runtime outputs against 509 application JavaScript files, with 157 legacy unpaired sources). This is not a completed repository-wide strict-TypeScript migration.
+At the historical PR #879 checkpoint, the migration inventory recorded 157 unpaired first-party JavaScript sources under `src/` (300 paired compiler outputs against 509 application JavaScript files). The current main inventory remains 157 unpaired sources, with 302 paired outputs against 511 application JavaScript files. This is not a completed repository-wide strict-TypeScript migration.
 
 ### Stable runtime contract
 

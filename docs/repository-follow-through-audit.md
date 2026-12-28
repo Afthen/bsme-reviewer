@@ -110,7 +110,7 @@ The trusted main-checkpoint controller integrated the README update at main SHA 
 Several subsystem documents carry historical snapshot metadata or stale operational tails:
 - docs/repository-architecture-assessment.md is explicitly a preliminary report pinned to an older main SHA; the current follow-up report on this branch refreshes evidence to the audited main snapshot.
 - docs/local-data-and-privacy.md identifies a Dec 27 source baseline and should be revalidated against current main before being treated as a current storage inventory.
-- docs/typescript-migration.md contains historical staged-status text at its tail; that text should be labeled as historical or replaced with a current migration checkpoint in a separate evidence-backed documentation change.
+- docs/typescript-migration.md now records the 27db main source inventory, separates runtime/generated/vendor/test/tooling counts, and labels PR #931/#879 acceptance records as historical. The current 1,320-line composition-root responsibility map remains an open #954/#973 architecture gap.
 
 These are documentation-freshness defects, not proof that the underlying runtime behavior changed. Update a document only after rechecking its claims against current source and tests.
 
