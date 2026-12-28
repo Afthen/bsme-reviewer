@@ -83,6 +83,7 @@ test("Study-session assurance inventory is complete, traceable, and bounded in i
   assert.equal(tla.modelBounds.queueLength, 2);
   assert.equal(tla.modelBounds.timeDomain, "0..6");
   assert.match(tlaSource, /Time\s*==\s*0\.\.6/);
+  assert.match(tlaSource, /TimeHorizonStutter\s*==/);
   assert.match(tlaSource, /Queue\s*==\s*<<\s*"activity-1"\s*,\s*"activity-2"\s*>>/);
   assert.match(tlaSource, /Activities\s*==\s*\{\s*"activity-1"\s*,\s*"activity-2"\s*\}/);
   assert.match(tla.evidence.sourceSha, /^[0-9a-f]{40}$/);

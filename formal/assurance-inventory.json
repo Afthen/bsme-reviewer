@@ -216,7 +216,8 @@
         "The model fixes the queue at two activities.",
         "The model represents outcomes as a set, while production stores an ordered array; OutcomePrefix is therefore an abstract analogue, not an implementation refinement proof.",
         "No checked refinement mapping connects all TypeScript states and transitions to this TLA+ model.",
-        "The clock is a finite discrete domain (0..6), not a model of continuous wall-clock time or real scheduling delays."
+        "The clock is a finite discrete domain (0..6), not a model of continuous wall-clock time or real scheduling delays.",
+        "At clock=6 the finite model uses a stuttering boundary action to avoid treating the artificial exploration horizon as a protocol deadlock; this is not a real-time action."
       ]
     },
     "lean": {

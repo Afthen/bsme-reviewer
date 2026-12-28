@@ -147,6 +147,10 @@ Restore ==
                     deadlineReached, timedOutActivity, endReason,
                     createdAt, endedAt, outcomeTimes >>
 
+TimeHorizonStutter ==
+  /\ clock = 6
+  /\ UNCHANGED vars
+
 Next ==
   MarkPresented
   \/ MarkPresentedAgain
@@ -158,6 +162,7 @@ Next ==
   \/ FinishEarly
   \/ Timeout
   \/ Restore
+  \/ TimeHorizonStutter
 
 Spec == Init /\ [][Next]_vars
 
