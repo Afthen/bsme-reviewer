@@ -21,7 +21,52 @@ export class CrossSubjectGenerationError extends Error {
         this.reasons = Object.freeze([...reasons]);
     }
 }
-function flattenEquations(equations) {
+function isRecord(value) {
+    return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+function isTopicEquationEntry(value) {
+    if (Array.isArray(value))
+        return value.every(isTopicEquationEntry);
+    return isRecord(value) && typeof value.id === "string" && value.id.trim().length > 0;
+}
+export function isCrossSubjectTopic(value) {
+    if (!isRecord(value) ||
+        typeof value.id !== "string" || !value.id.trim() ||
+        typeof value.createSystem !== "function" ||
+        !isRecord(value.varsDb) ||
+        !Array.isArray(value.equations) ||
+        !value.equations.every(isTopicEquationEntry))
+        return false;
+    if (value.title !== undefined && typeof value.title !== "string")
+        return false;
+    if (value.subject !== undefined && typeof value.subject !== "string")
+        return false;
+    if (value.solverRelations !== undefined &&
+        (!Array.isArray(value.solverRelations) || !value.solverRelations.every(isTopicEquationEntry)))
+        return false;
+    if (value.constraints !== undefined && !Array.isArray(value.constraints))
+        return false;
+    if (value.constantsDb !== undefined && !isRecord(value.constantsDb))
+        return false;
+    return true;
+}
+export function normalizeCrossSubjectTopic(value) {
+    if (!isCrossSubjectTopic(value))
+        return null;
+    const equations = flattenEquations(value.equations);
+    if (equations.length === 0)
+        return null;
+    const solverRelations = value.solverRelations
+        ? flattenEquations(value.solverRelations)
+        : undefined;
+    const { solverRelations: _rawSolverRelations, ...topicFields } = value;
+    return Object.freeze({
+        ...topicFields,
+        equations: Object.freeze(equations),
+        ...(solverRelations ? { solverRelations: Object.freeze(solverRelations) } : {})
+    });
+}
+export function flattenEquations(equations) {
     const result = [];
     const visit = (items) => {
         for (const item of items) {
@@ -239,7 +284,28 @@ function namespaceRecordKeys(value, keyMap) {
     }
     return Object.freeze(result);
 }
+function isPhysicalConstraint(value) {
+    if (!isRecord(value))
+        return false;
+    if (Array.isArray(value.terms)) {
+        return value.terms.length > 0 &&
+            value.terms.every(term => isRecord(term) && typeof term.variable === "string" && Number.isFinite(term.coefficient)) &&
+            typeof value.relation === "string" && Number.isFinite(value.rhs);
+    }
+    if (typeof value.variable === "string") {
+        return isRecord(value.domain) ||
+            ["min", "max", "minInclusive", "maxInclusive", "minExclusive", "maxExclusive"]
+                .some(key => typeof value[key] === "number");
+    }
+    return typeof value.left === "string" &&
+        ["=", "<", "<=", ">", ">="].includes(String(value.operator)) &&
+        (typeof value.right === "number" || typeof value.rightVariable === "string") &&
+        (value.rightFactor === undefined || typeof value.rightFactor === "number");
+}
 function namespaceConstraint(constraint, keyMap) {
+    if (!isPhysicalConstraint(constraint)) {
+        throw new TypeError("unsupported or malformed physical constraint at the cross-subject boundary");
+    }
     if ("terms" in constraint) {
         return Object.freeze({
             ...constraint,
@@ -438,7 +504,7 @@ function hasSetValue(value, key) {
 function composeSystemStates(topics, options, connection, keyMaps, derivedEquations) {
     const states = topics.map(topic => {
         const state = topic.createSystem(options);
-        if (!state || typeof state !== "object" || Array.isArray(state)) {
+        if (!isRecord(state)) {
             throw new TypeError("A cross-subject topic returned an invalid system state: " + topic.id);
         }
         return { ...state };

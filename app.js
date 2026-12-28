@@ -43,14 +43,9 @@ import { renderUnitConversionView } from "./src/ui/unit_conversion_view.js";
 import { initializeThemeController } from "./src/ui/theme_controller.js";
 import { hydrateOcticons } from "./src/ui/octicons.js";
 import { initTopicMasteryTree, updateTopicMasteryTree } from "./src/ui/topic_mastery_tree.js";
+import { flattenEquations, normalizeCrossSubjectTopic } from "./src/core/topic_connections.js";
 function isRecord(value) {
     return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-function isCrossSubjectTopic(value) {
-    if (!isRecord(value) || typeof value.id !== "string" || typeof value.createSystem !== "function" ||
-        !isRecord(value.varsDb) || !Array.isArray(value.equations))
-        return false;
-    return value.equations.every(equation => isRecord(equation) && typeof equation.id === "string");
 }
 function isStudyTransitionResult(value) {
     return isRecord(value) && typeof value.success === "boolean" &&
@@ -307,7 +302,7 @@ export { TOPIC_MANIFEST, loadTopic };
 function toMaterialTopics(topics) {
     return topics.map(topic => ({
         id: topic.id,
-        equations: topic.equations.map(equation => ({
+        equations: flattenEquations(topic.equations).map(equation => ({
             id: equation.id,
             ...(equation.masteryId ? { masteryId: equation.masteryId } : {}),
             ...(typeof equation["eqId"] === "string" ? { eqId: equation["eqId"] } : {}),
@@ -326,7 +321,9 @@ function toMaterialTopics(topics) {
 }
 async function getSelectedTopics() {
     const loadedTopics = await loadTopics(selectedTopicIds);
-    const topics = loadedTopics.filter(isCrossSubjectTopic);
+    const topics = loadedTopics
+        .map(normalizeCrossSubjectTopic)
+        .filter((topic) => topic !== null);
     if (topics.length !== loadedTopics.length) {
         throw new TypeError("A selected topic is missing the typed system factory or equation relations required by the solver.");
     }
