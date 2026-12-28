@@ -67,13 +67,14 @@ export interface TopicApplicationReferenceCapability<TReference> {
   readonly applicationReference: TReference;
 }
 
-/** Variable-count topic capability; range and factory are one owned contract. */
-export interface TopicInstantiationCapability<
-  TInstance,
-  TRange extends readonly [number, number] = readonly [number, number]
-> {
+/** A domain-owned topic instantiation operation; argument semantics stay with the topic. */
+export interface TopicInstantiationCapability<TArgs extends unknown[], TInstance> {
+  readonly instantiate: (...args: TArgs) => TInstance;
+}
+
+/** The range or sampler contract associated with a topic's instantiation capability. */
+export interface TopicCountRangeCapability<TRange> {
   readonly countRange: TRange;
-  readonly instantiate: (count: number) => TInstance;
 }
 
 export interface TopicDescriptor<
