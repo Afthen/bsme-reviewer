@@ -6,6 +6,27 @@
 
 This file is the working acceptance ledger for the deeper audit. It is deliberately separate from the preliminary assessment: no broad rewrite, framework migration, directory move, or mass conversion is authorized by this plan.
 
+## Architecture direction to evaluate
+
+The owner has established these direction choices for the target architecture:
+
+- **Domain boundaries: modular.** Each domain should own its concepts, invariants, state transitions, and persistence responsibilities; cross-domain dependencies must be explicit.
+- **Shared contracts: owned.** Every shared contract needs a clear accountable owner, compatibility boundary, and evolution policy. Avoid a generic shared layer that becomes an unowned dumping ground.
+- **Physical-unit typing: quantity-centric.** Engineering APIs should make physical quantities and their unit/dimension/quantity-kind semantics explicit, rather than relying on unrelated raw numbers and loosely associated unit strings.
+- **UI architecture: native.** Preserve the native browser ES-module, HTML, and CSS architecture; do not introduce a UI framework/runtime without evidence that it solves a concrete product problem.
+
+These are architecture direction constraints for the audit and proposal, not authorization for a broad rewrite. The audit must show where current boundaries satisfy or violate them, evaluate trade-offs, and propose a reversible migration sequence before implementation.
+
+## TypeScript migration baseline interpretation
+
+The current source inventory must be read as source-of-truth versus generated-output evidence, not as a raw language-percentage contest:
+
+- Under `src/`, the baseline records 302 runtime TypeScript implementations and 157 first-party unpaired JavaScript sources. The 511 JavaScript-file count also includes compiler-generated paired outputs, vendored JavaScript, and generated registry outputs.
+- Repository tooling remains predominantly JavaScript: 90 JavaScript-like files and no TypeScript sources under `scripts/`; `.github/scripts/` has two JavaScript-like files and no TypeScript sources.
+- Test support remains mixed but mostly JavaScript: `test/` has 165 JavaScript-like files and three TypeScript files; `tests/` has four JavaScript-like files and 52 TypeScript files.
+
+The migration target includes runtime code, test support, and repository tooling. These counts do not justify a mass conversion; they establish that source ownership, typed contracts, and migration sequencing must include tooling and tests rather than treating the application runtime as the whole migration.
+
 ## Progress ledger
 
 | Workstream | Current evidence | Completion requirement | Status |
