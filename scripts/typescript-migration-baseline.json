@@ -214,8 +214,8 @@
     "src/topics/powerplant_design/steam_power_plants/rankine_cycle/system.js",
     "src/ui/spatial_svg_atlas.js"
   ],
-  "baselineLabel": "PR #947 exact-head inventory after shared Study activity definitions module",
-  "baselineCommit": "2f78f24cc3c420c1e21121d5babedb02b5f4d811",
+  "baselineLabel": "main exact-head inventory after assurance POC merge",
+  "baselineCommit": "59f0acd9c2e839877b9b0cf153e73a5a19893614",
   "legacyUnpairedOutsideSrcSources": [
     ".github/scripts/generated-output-profile-commands.mjs",
     ".github/scripts/run-generated-output-profile.mjs",
