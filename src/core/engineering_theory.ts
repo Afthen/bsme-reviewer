@@ -8,6 +8,7 @@
 import { parseMathAST, type BinaryOperator, type MathAst } from "../cas/ast.js";
 import { isReservedMathToken, type VariableDatabase, type VariableMetadata } from "../cas/algebra.js";
 import type { TopicDescriptor } from "../../types/topic.js";
+import type { EngineeringQuantityKind, UnitQuantityKind } from "../../types/engineering.js";
 import {
   areQuantityKindsCompatible,
   getUnitAtomBag,
@@ -53,7 +54,7 @@ export type UnitSemantics =
     }
   | {
       readonly status: "unknown";
-      readonly reason: "missing-unit" | "unknown-unit" | "invalid-unit" | "invalid-quantity-kind" | "incompatible-quantity-kind";
+      readonly reason: "missing-unit" | "unknown-unit" | "invalid-unit" | "incompatible-unit-quantity-kind" | "invalid-engineering-quantity-kind" | "incompatible-engineering-quantity-dimension";
     };
 
 export interface KnowledgeModelScope {
@@ -761,7 +762,7 @@ function normalizeQuantity(topicId: string, modelId: string, key: string, meta: 
     aliases: aliasValues(meta),
     dimensionLabel,
     unit,
-    unitSemantics: unitSemanticsFor(meta),
+    unitSemantics: resolveTopicVariableUnitSemantics(meta),
     ...(conceptId ? { engineeringConceptId: conceptId } : {}),
     ...(semanticRole ? { semanticRole } : {}),
     ...(boundaryId ? { boundaryId } : {}),

@@ -1211,7 +1211,7 @@ export function getUnitAtomBag(uName: string, dimension: string | null = null): 
 
   let kind: UnitKind = "linear";
   let offset = 0;
-  let quantityKind = "linear";
+  let quantityKind: UnitQuantityKind = "linear";
   let isDegree = false;
   const first = ast[0];
   if (ast.length === 1 && first && first.power === 1 && BASE_UNITS[first.base]?.dimMap?.Th) {

@@ -571,7 +571,7 @@ test("composition requires explicit physical quantity semantics beyond dimension
     }, "moment = moment", ["moment"])
   ];
   const theory = createEngineeringKnowledgeTheory(topics);
-  assert.equal(theory.quantities[0]?.unitSemantics.engineeringQuantityKindSource, "unit-registry");
+  assert.equal(theory.quantities[0]?.unitSemantics.engineeringQuantityKindSource, "not-declared");
   assert.equal(theory.quantities[0]?.unitSemantics.unitQuantityKind, "linear");
   assert.throws(() => composeEngineeringKnowledgeTheory(theory, {
     id: "unknown-torque-energy-boundary",
