@@ -10,7 +10,7 @@
         "issue": 954,
         "pullRequest": 973,
         "branch": "fix/954-mcq-event-identity",
-        "headSha": "57d7fbf5d2a94136bd2a4b7f925ff7f83a55b63b",
+        "headSha": "d7f92695f68b7f4652c1dd9c549018d7851a94c8",
         "baseSha": "27db79ec3e3dca67dfa4d4c1f1be301939f34e3f",
         "draft": true,
         "baseIsMain": true,
@@ -20,7 +20,7 @@
         "issue": 977,
         "pullRequest": 979,
         "branch": "fix/study-session-inventory",
-        "headSha": "0fb71f198ed881f8a1ed81085a09f1125fdc2fbe",
+        "headSha": "38f118ba7a09c5f4b8e28952b284a3c63eeb26e2",
         "baseSha": "27db79ec3e3dca67dfa4d4c1f1be301939f34e3f",
         "draft": true,
         "baseIsMain": true,
@@ -36,7 +36,9 @@
         "baseIsMain": false,
         "status": "performance work; deferred and stacked off main"
       }
-    ]
+    ],
+    "reviewedAt": "2026-12-28",
+    "note": "Exact branch heads refreshed after the current #954 and #977 commits; refresh again whenever those owning PRs advance."
   },
   "scope": {
     "sourceDiscussion": 980,
