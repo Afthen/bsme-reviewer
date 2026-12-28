@@ -92,22 +92,174 @@ function eventTrackedPullRequestNumbers(issues, pullRequests) {
   return numbers;
 }
 
+const MAX_TRACKED_PR_DETAIL_PAGES = 20;
+
 function buildDetailsQuery(numbers) {
-  const fields = numbers.map((number, index) => [
-    "    pr" + index + ": pullRequest(number:" + number + ") {",
-    "      number",
-    "      files(first:100) { nodes { path } pageInfo { hasNextPage endCursor } }",
-    "      reviewThreads(first:10) { nodes { isResolved } pageInfo { hasNextPage endCursor } }",
-    "    }"
-  ].join("\n")).join("\n");
+  const declarations = ["$owner:String!", "$repo:String!"];
+  const fields = numbers.map((number, index) => {
+    declarations.push(
+      "$fileCursor" + index + ":String",
+      "$threadCursor" + index + ":String",
+      "$includeFiles" + index + ":Boolean!",
+      "$includeThreads" + index + ":Boolean!"
+    );
+    return [
+      "    pr" + index + ": pullRequest(number:" + number + ") {",
+      "      number",
+      "      files(first:100, after:$fileCursor" + index + ") @include(if:$includeFiles" + index + ") { nodes { path } pageInfo { hasNextPage endCursor } }",
+      "      reviewThreads(first:10, after:$threadCursor" + index + ") @include(if:$includeThreads" + index + ") { nodes { id isResolved } pageInfo { hasNextPage endCursor } }",
+      "    }"
+    ].join("\n");
+  }).join("\n");
   return [
-    "query($owner:String!,$repo:String!) {",
+    "query(" + declarations.join(",") + ") {",
     "  repository(owner:$owner,name:$repo) {",
     fields,
     "  }",
     "  rateLimit { remaining resetAt cost }",
     "}"
   ].join("\n");
+}
+
+async function captureTrackedPullRequestDetails(
+  graphql,
+  owner,
+  repo,
+  pullRequests,
+  rateLimits = [],
+  maxPagesPerPullRequest = MAX_TRACKED_PR_DETAIL_PAGES
+) {
+  if (typeof graphql !== "function") throw new TypeError("A GraphQL client is required for tracked pull-request details.");
+  if (!owner || !repo) throw new TypeError("Repository owner and name are required for tracked pull-request details.");
+  if (!Array.isArray(pullRequests)) throw new TypeError("Tracked pull requests must be an array.");
+  if (!Number.isInteger(maxPagesPerPullRequest) || maxPagesPerPullRequest < 1) {
+    throw new RangeError("Tracked pull-request detail page ceiling must be a positive integer.");
+  }
+
+  const entries = pullRequests.map(pr => {
+    if (!pr || !Number.isInteger(pr.number) || pr.number < 1) {
+      throw new Error("Tracked pull-request details require a valid PR number.");
+    }
+    return {
+      pr,
+      fileCursor: null,
+      threadCursor: null,
+      filesDone: false,
+      threadsDone: false,
+      pages: 0,
+      seenFileCursors: new Set(),
+      seenThreadCursors: new Set(),
+      seenPaths: new Set(),
+      seenThreadIds: new Set(),
+      changedPaths: [],
+      unresolvedThreads: 0
+    };
+  });
+  const detailsByNumber = new Map();
+  let pending = entries;
+
+  while (pending.length) {
+    for (const entry of pending) {
+      if (entry.pages >= maxPagesPerPullRequest) {
+        throw new Error("Tracked PR detail pagination exceeded " + maxPagesPerPullRequest + " pages for PR #" + entry.pr.number + ".");
+      }
+      entry.pages += 1;
+    }
+
+    const variables = { owner, repo };
+    pending.forEach((entry, index) => {
+      variables["fileCursor" + index] = entry.fileCursor;
+      variables["threadCursor" + index] = entry.threadCursor;
+      variables["includeFiles" + index] = !entry.filesDone;
+      variables["includeThreads" + index] = !entry.threadsDone;
+    });
+    const data = await graphql(buildDetailsQuery(pending.map(entry => entry.pr.number)), variables);
+    const repository = data && data.repository;
+    if (!repository) throw new Error("GraphQL tracked pull-request detail page was incomplete.");
+    if (data.rateLimit && Array.isArray(rateLimits)) rateLimits.push(data.rateLimit);
+
+    const nextPending = [];
+    pending.forEach((entry, index) => {
+      const detail = repository["pr" + index];
+      if (!detail || detail.number !== entry.pr.number) {
+        throw new Error("GraphQL details missing for tracked open PR #" + entry.pr.number + ".");
+      }
+
+      if (!entry.filesDone) {
+        const files = detail.files;
+        if (!files || !Array.isArray(files.nodes) || !files.pageInfo) {
+          throw new Error("Changed-file list incomplete for PR #" + entry.pr.number + ".");
+        }
+        for (const file of files.nodes) {
+          if (!file || typeof file.path !== "string" || !file.path.trim()) {
+            throw new Error("Changed-file page contains an invalid path for PR #" + entry.pr.number + ".");
+          }
+          if (entry.seenPaths.has(file.path)) {
+            throw new Error("Changed-file pagination repeated path \"" + file.path + "\" for PR #" + entry.pr.number + ".");
+          }
+          entry.seenPaths.add(file.path);
+          entry.changedPaths.push(file.path);
+        }
+        if (files.pageInfo.hasNextPage) {
+          const cursor = files.pageInfo.endCursor;
+          if (typeof cursor !== "string" || !cursor.trim()) {
+            throw new Error("Changed-file pagination omitted its end cursor for PR #" + entry.pr.number + ".");
+          }
+          if (entry.seenFileCursors.has(cursor)) {
+            throw new Error("Changed-file pagination repeated cursor for PR #" + entry.pr.number + ".");
+          }
+          entry.seenFileCursors.add(cursor);
+          entry.fileCursor = cursor;
+        } else {
+          entry.filesDone = true;
+          entry.fileCursor = null;
+        }
+      }
+
+      if (!entry.threadsDone) {
+        const threads = detail.reviewThreads;
+        if (!threads || !Array.isArray(threads.nodes) || !threads.pageInfo) {
+          throw new Error("Review-thread list incomplete for PR #" + entry.pr.number + ".");
+        }
+        for (const thread of threads.nodes) {
+          if (!thread || typeof thread.id !== "string" || !thread.id.trim() || typeof thread.isResolved !== "boolean") {
+            throw new Error("Review-thread page contains invalid thread metadata for PR #" + entry.pr.number + ".");
+          }
+          if (entry.seenThreadIds.has(thread.id)) {
+            throw new Error("Review-thread pagination repeated thread " + thread.id + " for PR #" + entry.pr.number + ".");
+          }
+          entry.seenThreadIds.add(thread.id);
+          if (thread.isResolved !== true) entry.unresolvedThreads += 1;
+        }
+        if (threads.pageInfo.hasNextPage) {
+          const cursor = threads.pageInfo.endCursor;
+          if (typeof cursor !== "string" || !cursor.trim()) {
+            throw new Error("Review-thread pagination omitted its end cursor for PR #" + entry.pr.number + ".");
+          }
+          if (entry.seenThreadCursors.has(cursor)) {
+            throw new Error("Review-thread pagination repeated cursor for PR #" + entry.pr.number + ".");
+          }
+          entry.seenThreadCursors.add(cursor);
+          entry.threadCursor = cursor;
+        } else {
+          entry.threadsDone = true;
+          entry.threadCursor = null;
+        }
+      }
+
+      if (!entry.filesDone || !entry.threadsDone) {
+        nextPending.push(entry);
+      } else {
+        detailsByNumber.set(entry.pr.number, {
+          changedPaths: entry.changedPaths,
+          unresolvedThreads: entry.unresolvedThreads
+        });
+      }
+    });
+    pending = nextPending;
+  }
+
+  return detailsByNumber;
 }
 
 function buildEventCommitsQuery(numbers) {
@@ -833,23 +985,8 @@ async function captureRepositorySnapshot({ graphql, rest, owner, repo, evidenceC
   const detailsByNumber = new Map();
 
   if (openTracked.length) {
-    const detailData = await graphql(buildDetailsQuery(openTracked.map(pr => pr.number)), { owner, repo });
-    const detailRepository = detailData && detailData.repository;
-    if (!detailRepository) throw new Error("GraphQL tracked pull-request details were incomplete.");
-    if (detailData.rateLimit) rateLimits.push(detailData.rateLimit);
-
-    openTracked.forEach((pr, index) => {
-      const detail = detailRepository["pr" + index];
-      if (!detail || detail.number !== pr.number) throw new Error("GraphQL details missing for tracked open PR #" + pr.number + ".");
-      if (!detail.files || !Array.isArray(detail.files.nodes) || !detail.files.pageInfo) throw new Error("Changed-file list incomplete for PR #" + pr.number + ".");
-      if (detail.files.pageInfo.hasNextPage) throw new Error("Changed-file list exceeds the bounded GraphQL page for PR #" + pr.number + "; refusing an incomplete snapshot.");
-      if (!detail.reviewThreads || !Array.isArray(detail.reviewThreads.nodes) || !detail.reviewThreads.pageInfo) throw new Error("Review-thread list incomplete for PR #" + pr.number + ".");
-      if (detail.reviewThreads.pageInfo.hasNextPage) throw new Error("Review-thread list exceeds the bounded GraphQL page for PR #" + pr.number + "; refusing an incomplete snapshot.");
-      detailsByNumber.set(pr.number, {
-        changedPaths: detail.files.nodes.map(file => file.path),
-        unresolvedThreads: detail.reviewThreads.nodes.filter(thread => thread.isResolved !== true).length
-      });
-    });
+    const capturedDetails = await captureTrackedPullRequestDetails(graphql, owner, repo, openTracked, rateLimits);
+    for (const [number, details] of capturedDetails) detailsByNumber.set(number, details);
   }
 
   const commitsByNumber = new Map();
@@ -1076,6 +1213,7 @@ function buildBranchLifecycleSnapshot(snapshot, { branches, comparisons }) {
 module.exports = {
   REPOSITORY_QUERY,
   buildDetailsQuery,
+  captureTrackedPullRequestDetails,
   buildEventCommitsQuery,
   parseTaskMetadata,
   trackedPullRequestNumbers,
