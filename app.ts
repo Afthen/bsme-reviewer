@@ -70,7 +70,7 @@ import {
   initTopicMasteryTree, updateTopicMasteryTree
 } from "./src/ui/topic_mastery_tree.js";
 import type { TopicEquationManifestEntry } from "./src/topics/index.js";
-import { flattenEquations, isCrossSubjectTopic, type CrossSubjectTopic } from "./src/core/topic_connections.js";
+import { flattenEquations, normalizeCrossSubjectTopic, type CrossSubjectTopic } from "./src/core/topic_connections.js";
 import type { KnowledgeTopicInput } from "./src/core/engineering_theory.js";
 import type { GeneratedProblem, PersistedProblem, ProblemStep, ProblemTopic, ProblemSystem } from "./src/core/problem_types.js";
 import type { AssessmentQuestion } from "./src/core/assessment_types.js";
@@ -389,7 +389,9 @@ function toMaterialTopics(topics: readonly CrossSubjectTopic[]): MaterialTopic[]
 }
 async function getSelectedTopics(): Promise<CrossSubjectTopic[]> {
   const loadedTopics: KnowledgeTopicInput[] = await loadTopics(selectedTopicIds);
-  const topics = loadedTopics.filter(isCrossSubjectTopic);
+  const topics = loadedTopics
+    .map(normalizeCrossSubjectTopic)
+    .filter((topic): topic is CrossSubjectTopic => topic !== null);
   if (topics.length !== loadedTopics.length) {
     throw new TypeError("A selected topic is missing the typed system factory or equation relations required by the solver.");
   }

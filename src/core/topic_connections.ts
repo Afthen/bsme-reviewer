@@ -43,7 +43,21 @@ import type {
 type SystemMode = "SI" | "US";
 type SystemState = Record<string, unknown>;
 
-export interface CrossSubjectTopic extends Pick<TopicDescriptor, "id" | "equations"> {
+export interface CrossSubjectTopic extends Pick<TopicDescriptor, "id"> {
+  readonly title?: string;
+  readonly subject?: string;
+  readonly varsDb: VariableDatabase;
+  readonly constantsDb?: VariableDatabase;
+  readonly equations: readonly EquationEntityLike[];
+  readonly solverRelations?: readonly EquationEntityLike[];
+  readonly constraints?: readonly unknown[];
+  readonly createSystem: (options: { readonly sys: SystemMode }) => unknown;
+  readonly instantiate?: (system: SystemState, rng: () => number) => SystemState;
+  readonly countRange?: (system: SystemState, rng: () => number) => Record<string, number>;
+  readonly createSpatialModel?: (system: SystemState) => unknown;
+}
+
+interface CrossSubjectTopicInput extends Pick<TopicDescriptor, "id" | "equations"> {
   readonly title?: string;
   readonly subject?: string;
   readonly varsDb: VariableDatabase;
@@ -114,7 +128,7 @@ function isTopicEquationEntry(value: unknown): boolean {
   return isRecord(value) && typeof value.id === "string" && value.id.trim().length > 0;
 }
 
-export function isCrossSubjectTopic(value: unknown): value is CrossSubjectTopic {
+export function isCrossSubjectTopic(value: unknown): value is CrossSubjectTopicInput {
   if (!isRecord(value) ||
       typeof value.id !== "string" || !value.id.trim() ||
       typeof value.createSystem !== "function" ||
@@ -128,6 +142,20 @@ export function isCrossSubjectTopic(value: unknown): value is CrossSubjectTopic 
   if (value.constraints !== undefined && !Array.isArray(value.constraints)) return false;
   if (value.constantsDb !== undefined && !isRecord(value.constantsDb)) return false;
   return true;
+}
+
+export function normalizeCrossSubjectTopic(value: unknown): CrossSubjectTopic | null {
+  if (!isCrossSubjectTopic(value)) return null;
+  const equations = flattenEquations(value.equations);
+  if (equations.length === 0) return null;
+  const solverRelations = value.solverRelations
+    ? flattenEquations(value.solverRelations)
+    : undefined;
+  return Object.freeze({
+    ...value,
+    equations: Object.freeze(equations),
+    ...(solverRelations ? { solverRelations: Object.freeze(solverRelations) } : {})
+  });
 }
 
 export function flattenEquations(equations: readonly unknown[]): EquationEntityLike[] {
