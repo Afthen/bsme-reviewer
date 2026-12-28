@@ -3,21 +3,14 @@
  */
 import { DRYER_VARS_DB } from "./schema.js";
 import { DRYER_RELATIONS } from "./relations.js";
-import { createDryerSystem, type DryerSystemOptions } from "./system.js";
-import type { ProjectedTopicSystem } from "../../../core/topic_system_projection.js";
-import type { RelationSpec } from "../../../core/relation_builder.js";
-import type { TopicVariableDefinition } from "../../../../types/engineering.js";
+import { createDryerSystem } from "./system.js";
+import type { TopicDescriptor } from "../../../../types/topic.js";
 
-interface DryerTopicDefinition {
-  readonly id: string;
-  readonly title: string;
-  readonly subject: string;
-  readonly category: string | null;
-  readonly noun: string;
-  readonly varsDb: Readonly<Record<string, TopicVariableDefinition>>;
-  readonly equations: readonly RelationSpec[];
-  readonly createSystem: (options?: DryerSystemOptions) => ProjectedTopicSystem;
-}
+interface DryerTopicDefinition extends TopicDescriptor<
+  ReturnType<typeof createDryerSystem>,
+  Parameters<typeof createDryerSystem>[0],
+  typeof DRYER_RELATIONS
+> {}
 
 export const dryersTopic = Object.freeze({
   id: "hvac_dryers",

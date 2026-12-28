@@ -1,5 +1,4 @@
-import type { RelationSpec } from "../../../../core/relation_builder.js";
-import type { TopicVariableDefinition } from "../../../../../types/engineering.js";
+import type { TopicDescriptor } from "../../../../../types/topic.js";
 /**
  * src/topics/powerplant_design/diesel_cycle/index.js
  * Ideal air-standard Diesel cycle with full state point chain and cognitive fading.
@@ -10,19 +9,14 @@ import { DIESEL_CYCLE_RELATIONS } from "./relations.js";
 import { createDieselCycleSystem } from "./system.js";
 import { createDieselCycleTvSpatialView } from "./diagram.js";
 
-interface DieselCycleTopicDefinition {
-  readonly id: string;
-  readonly title: string;
-  readonly subject: string;
-  readonly category: string;
-  readonly categoryPath: readonly string[];
-  readonly noun: string;
+interface DieselCycleTopicDefinition extends TopicDescriptor<
+  ReturnType<typeof createDieselCycleSystem>,
+  Parameters<typeof createDieselCycleSystem>[0],
+  typeof DIESEL_CYCLE_RELATIONS
+> {
   readonly modelClassification: "idealized-teaching-model";
   readonly empiricalValidation: false;
   readonly modelAssumptions: readonly string[];
-  readonly varsDb: Readonly<Record<string, TopicVariableDefinition>>;
-  readonly equations: readonly RelationSpec[];
-  readonly createSystem: typeof createDieselCycleSystem;
   readonly createSpatialView: typeof createDieselCycleTvSpatialView;
 }
 export const dieselCycleTopic = Object.freeze({

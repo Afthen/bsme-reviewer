@@ -1,22 +1,18 @@
-import type { RelationSpec } from "../../../../core/relation_builder.js";
-import type { TopicVariableDefinition } from "../../../../../types/engineering.js";
+import type { TopicDescriptor } from "../../../../../types/topic.js";
 import { DIESEL_HEAT_BALANCE_VARS_DB } from "./schema.js";
 import { DIESEL_HEAT_BALANCE_RELATIONS } from "./relations.js";
 import { createDieselHeatBalanceSystem } from "./system.js";
 
-interface DieselHeatBalanceTopicDefinition {
-  readonly id: string;
-  readonly title: string;
-  readonly subject: string;
+interface DieselHeatBalanceTopicDefinition extends TopicDescriptor<
+  ReturnType<typeof createDieselHeatBalanceSystem>,
+  Parameters<typeof createDieselHeatBalanceSystem>[0],
+  typeof DIESEL_HEAT_BALANCE_RELATIONS
+> {
   readonly category: string;
   readonly categoryPath: readonly string[];
-  readonly noun: string;
   readonly modelClassification: "synthetic-teaching-model";
   readonly empiricalValidation: false;
   readonly modelAssumptions: readonly string[];
-  readonly varsDb: Readonly<Record<string, TopicVariableDefinition>>;
-  readonly equations: readonly RelationSpec[];
-  readonly createSystem: typeof createDieselHeatBalanceSystem;
 }
 export const dieselHeatBalanceTopic = Object.freeze({
   id: "powerplant_design_diesel_heat_balance",

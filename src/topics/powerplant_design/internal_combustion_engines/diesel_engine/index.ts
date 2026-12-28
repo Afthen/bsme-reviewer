@@ -1,22 +1,18 @@
-import type { CompiledRelation, RelationSpec } from "../../../../core/relation_builder.js";
-import type { TopicVariableDefinition } from "../../../../../types/engineering.js";
+import type { TopicDescriptor } from "../../../../../types/topic.js";
 import { DIESEL_ENGINE_VARS_DB } from "./schema.js";
 import { DIESEL_ENGINE_RELATIONS } from "./relations.js";
 import { createDieselEngineSystem } from "./system.js";
 
-interface DieselEngineTopicDefinition {
-  readonly id: string;
-  readonly title: string;
-  readonly subject: string;
+interface DieselEngineTopicDefinition extends TopicDescriptor<
+  ReturnType<typeof createDieselEngineSystem>,
+  Parameters<typeof createDieselEngineSystem>[0],
+  typeof DIESEL_ENGINE_RELATIONS
+> {
   readonly category: string;
   readonly categoryPath: readonly string[];
-  readonly noun: string;
   readonly modelClassification: "synthetic-teaching-model";
   readonly empiricalValidation: false;
   readonly modelAssumptions: readonly string[];
-  readonly varsDb: Readonly<Record<string, TopicVariableDefinition>>;
-  readonly equations: readonly (RelationSpec | CompiledRelation)[];
-  readonly createSystem: typeof createDieselEngineSystem;
 }
 export const dieselEngineTopic = Object.freeze({
   id: "powerplant_design_diesel_engine",

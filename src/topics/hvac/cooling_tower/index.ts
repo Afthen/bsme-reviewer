@@ -1,18 +1,13 @@
 import { TOWER_VARS_DB } from "./schema.js";
 import { COOLING_TOWER_RELATIONS } from "./relations.js";
-import { createCoolingTowerSystem, type CoolingTowerSystem, type CoolingTowerSystemOptions } from "./system.js";
-import type { RelationSpec } from "../../../core/relation_builder.js";
-import type { TopicVariableDefinition } from "../../../../types/engineering.js";
+import { createCoolingTowerSystem } from "./system.js";
+import type { TopicDescriptor } from "../../../../types/topic.js";
 
-interface CoolingTowerTopicDefinition {
-  readonly id: string;
-  readonly title: string;
-  readonly subject: string;
-  readonly noun: string;
-  readonly varsDb: Readonly<Record<string, TopicVariableDefinition>>;
-  readonly equations: readonly RelationSpec[];
-  readonly createSystem: (options?: CoolingTowerSystemOptions) => CoolingTowerSystem;
-}
+interface CoolingTowerTopicDefinition extends TopicDescriptor<
+  ReturnType<typeof createCoolingTowerSystem>,
+  Parameters<typeof createCoolingTowerSystem>[0],
+  typeof COOLING_TOWER_RELATIONS
+> {}
 
 export const coolingTowerTopic = Object.freeze({
   id: "hvac_cooling_tower",

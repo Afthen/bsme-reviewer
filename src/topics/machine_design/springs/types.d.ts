@@ -1,7 +1,7 @@
 import type { RelationSpec } from "../../../core/relation_builder.js";
 import type { TopicSystem } from "../../../core/topic_system_projection.js";
-import type { TopicVariableDefinition } from "../../../../types/engineering.js";
 import type { VariableDatabase } from "../../../cas/algebra.js";
+import type { TopicDescriptor } from "../../../../types/topic.js";
 
 export interface SpringNumericSystem {
   readonly sys: TopicSystem;
@@ -30,30 +30,29 @@ export interface SpringSystemGroundTruth extends SpringNumericSystem {
   readonly k_T: number;
 }
 
-export interface SpringTopicDefinition {
-  readonly id: string;
-  readonly title: string;
-  readonly subject: string;
-  readonly category: string;
-  readonly noun: string;
-  readonly varsDb: Readonly<Record<string, TopicVariableDefinition>>;
-  readonly equations: readonly RelationSpec[];
-  readonly createSystem: (options?: SpringSystemOptions) => SpringNumericSystem;
-}
+export interface SpringTopicDefinition extends TopicDescriptor<
+  SpringNumericSystem,
+  SpringSystemOptions,
+  readonly RelationSpec[]
+> {}
 
-export interface SpringNetworkTopicInstance {
-  readonly varsDb: VariableDatabase;
-  readonly equations: readonly RelationSpec[];
-  readonly createSystem: (options?: SpringNetworkSystemOptions) => SpringSystemGroundTruth;
-}
+export interface SpringNetworkTopicInstance extends Pick<
+  TopicDescriptor<
+    SpringSystemGroundTruth,
+    SpringNetworkSystemOptions,
+    readonly RelationSpec[],
+    VariableDatabase
+  >,
+  "varsDb" | "equations" | "createSystem"
+> {}
 
-export interface SpringNetworkTopicDefinition extends SpringNetworkTopicInstance {
-  readonly id: string;
-  readonly title: string;
-  readonly subject: string;
-  readonly category: string;
+export interface SpringNetworkTopicDefinition extends TopicDescriptor<
+  SpringSystemGroundTruth,
+  SpringNetworkSystemOptions,
+  readonly RelationSpec[],
+  VariableDatabase
+> {
   readonly categoryPath: readonly string[];
-  readonly noun: string;
   readonly countRange: readonly [2, 4];
   readonly instantiate: (count: number) => SpringNetworkTopicInstance;
 }

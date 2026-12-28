@@ -1,20 +1,13 @@
 import { AIR_PROPERTIES_VARS_DB } from "./schema.js";
 import { AIR_PROPERTIES_RELATIONS } from "./relations.js";
 import { createAirPropertiesSystem } from "./system.js";
-import type { TopicVariableDefinition } from "../../../../types/engineering.js";
-import type { RelationSpec } from "../../../core/relation_builder.js";
-import type { ProjectedTopicSystem, TopicSystem } from "../../../core/topic_system_projection.js";
+import type { TopicDescriptor } from "../../../../types/topic.js";
 
-interface AirPropertiesTopicDefinition {
-  readonly id: string;
-  readonly title: string;
-  readonly subject: string;
-  readonly category: string | null;
-  readonly noun: string;
-  readonly varsDb: Readonly<Record<string, TopicVariableDefinition>>;
-  readonly equations: readonly RelationSpec[];
-  readonly createSystem: (options?: { sys?: TopicSystem; rng?: () => number }) => ProjectedTopicSystem;
-}
+interface AirPropertiesTopicDefinition extends TopicDescriptor<
+  ReturnType<typeof createAirPropertiesSystem>,
+  Parameters<typeof createAirPropertiesSystem>[0],
+  typeof AIR_PROPERTIES_RELATIONS
+> {}
 
 export const airPropertiesTopic = Object.freeze({
   id: "hvac_air_properties",

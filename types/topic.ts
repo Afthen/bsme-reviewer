@@ -19,7 +19,9 @@ export interface TopicSystemOptions {
 export interface TopicDescriptor<
   TSystem = unknown,
   TOptions = TopicSystemOptions,
-  TEquations extends readonly TopicEquationEntry[] = readonly TopicEquationEntry[]
+  TEquations extends readonly TopicEquationEntry[] = readonly TopicEquationEntry[],
+  TVariables extends Readonly<Record<string, TopicVariableDefinition | undefined>> =
+    Readonly<Record<string, TopicVariableDefinition>>
 > {
   readonly id: string;
   readonly title: string;
@@ -27,7 +29,7 @@ export interface TopicDescriptor<
   readonly category?: string | null;
   readonly categoryPath?: readonly string[];
   readonly noun: string;
-  readonly varsDb: Readonly<Record<string, TopicVariableDefinition>>;
+  readonly varsDb: TVariables;
   readonly equations: TEquations;
   readonly createSystem: (options?: TOptions) => TSystem;
   readonly createSpatialView?: (system: TSystem) => unknown;
@@ -36,3 +38,11 @@ export interface TopicDescriptor<
   readonly modelAssumptions?: readonly string[];
   readonly sources?: readonly string[];
 };
+
+/** Structural contract used to verify every authored topic descriptor without erasing its concrete factory types. */
+export type TopicDescriptorContract = TopicDescriptor<
+  unknown,
+  never,
+  readonly TopicEquationEntry[],
+  Readonly<Record<string, TopicVariableDefinition | undefined>>
+>;
