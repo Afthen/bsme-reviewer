@@ -9,12 +9,15 @@ export interface McqStudyContext {
   readonly timedOutItems: ReadonlySet<number>;
   readonly isPaused?: boolean;
   readonly letters: readonly string[];
-  getQuestionMastery(setId: string, itemId: string | number): number;
   renderQuestionMedia(item: McqSessionItem): Node | null;
   onSelectOption(letter: string): void;
   onPrevious(): void;
   onNext(): void;
   onTypeset?: (stage: HTMLElement) => void;
+}
+
+export function mcqStudyHistoryLabel(activityCount: number): string {
+  return Number.isFinite(activityCount) && activityCount > 0 ? "Previously encountered" : "Fresh";
 }
 
 /**
@@ -27,7 +30,7 @@ export interface McqStudyContext {
 export function renderMcqStudyView(stage: HTMLElement, context: McqStudyContext): void {
   const {
     sessionItems, currentIndex, answers, timedOutItems, letters,
-    getQuestionMastery, renderQuestionMedia, onSelectOption, onPrevious,
+    renderQuestionMedia, onSelectOption, onPrevious,
     onNext, onTypeset
   } = context;
   stage.innerHTML = "";
@@ -43,9 +46,7 @@ export function renderMcqStudyView(stage: HTMLElement, context: McqStudyContext)
   badges.className = "mcq-badges";
   const status = document.createElement("span");
   status.className = "topic-badge mcq-status-pill";
-  status.textContent = item.seen === 0
-    ? "Fresh"
-    : `Seen ${item.seen}× · ${Math.round(getQuestionMastery(item.setId, item.item.id) * 100)}%`;
+  status.textContent = mcqStudyHistoryLabel(item.seen);
   badges.appendChild(status);
 
   let correctCount = 0;

@@ -697,7 +697,7 @@ test("taxonomy projection IDs encode path segments without delimiter ambiguity",
 });
 
 
-test("MCQ banks use the same topic mastery presentation and sort by their own evidence", () => {
+test("MCQ banks expose encountered-history counts, not mastery estimates, and sort by internal review priority", () => {
   const mcqManifests = [
     { id: "mcq-high", title: "High mastery bank", subject: "Control Engineering", categoryPath: ["Control"] },
     { id: "mcq-low", title: "Low mastery bank", subject: "Control Engineering", categoryPath: ["Control"] }
@@ -724,24 +724,24 @@ test("MCQ banks use the same topic mastery presentation and sort by their own ev
     const lowPercentage = low.querySelectorAll(".topic-mastery-percentage")[0];
     assert.ok(low.classList.contains("topic-mastery-topic"),
       "MCQ bank leaves receive the same topic styling as generated-topic leaves");
-    assert.equal(lowPercentage.textContent, "Presented: 2/10");
-    assert.match(lowPercentage.getAttribute("aria-label"), /Presented count is exposure only/);
-    assert.match(lowPercentage.title, /Presented count is exposure only/);
-    assert.match(lowPercentage.title, /does not establish an attempt, correctness, independent performance, retention, or transfer/);
+    assert.equal(lowPercentage.textContent, "Encountered: 2/10");
+    assert.match(lowPercentage.getAttribute("aria-label"), /Encountered count records questions with prior activity history/);
+    assert.match(lowPercentage.title, /Encountered count records questions with prior activity history/);
+    assert.match(lowPercentage.title, /does not establish correctness, independent performance, retention, or transfer/);
 
     const categoryNode = findNode(host, "category", "Control");
     const categoryPercentage = categoryNode.querySelectorAll(".topic-mastery-percentage")[0];
-    assert.equal(categoryPercentage.textContent, "Presented: 10/20",
-      "a pure-MCQ category displays its MCQ-only weighted exposure aggregate");
-    assert.match(categoryPercentage.getAttribute("aria-label"), /Presented count is exposure only/);
+    assert.equal(categoryPercentage.textContent, "Encountered: 10/20",
+      "a pure-MCQ category displays its encountered-history count");
+    assert.match(categoryPercentage.getAttribute("aria-label"), /Encountered count records questions with prior activity history/);
     assert.equal(categoryNode.querySelectorAll(".topic-mastery-bar").length, 0,
-      "pure-MCQ aggregate exposure is never rendered as a mastery bar");
+      "pure-MCQ aggregate encounter history is never rendered as a mastery bar");
 
     const subjectNode = findNode(host, "subject", "Control Engineering");
     const subjectPercentage = subjectNode.querySelectorAll(".topic-mastery-percentage")[0];
-    assert.equal(subjectPercentage.textContent, "Presented: 10/20",
-      "a pure-MCQ subject displays the same aggregate exposure presentation");
-    assert.match(subjectPercentage.getAttribute("aria-label"), /Presented count is exposure only/);
+    assert.equal(subjectPercentage.textContent, "Encountered: 10/20",
+      "a pure-MCQ subject displays the same encountered-history count");
+    assert.match(subjectPercentage.getAttribute("aria-label"), /Encountered count records questions with prior activity history/);
     assert.equal(subjectNode.querySelectorAll(".topic-mastery-bar").length, 0,
       "pure-MCQ subject exposure is never rendered as a mastery bar");
   });
@@ -855,7 +855,7 @@ test("tree exposes progressive evidence interpretation without changing selectio
     assert.equal(help.children[0].textContent, "How to read this tree");
     const explanation = help.children[1].textContent;
     assert.match(explanation, /Mastery estimate: based on retained assessment evidence/);
-    assert.match(explanation, /Presented: on MCQ banks, this counts question exposure only/);
+    assert.match(explanation, /Encountered: on MCQ banks, this counts question exposure only/);
     assert.match(explanation, /Not assessed: no qualifying evidence is available/);
     assert.deepEqual(selections, [], "opening explanatory help must not mutate learner selection");
   });

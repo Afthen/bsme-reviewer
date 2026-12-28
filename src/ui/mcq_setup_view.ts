@@ -15,9 +15,8 @@ export interface McqBatchCountContext {
 }
 
 export interface McqSetupContext extends McqBatchCountContext {
-  readonly totalSeen: number;
-  readonly averageMasteryPercent: number;
-  readonly unseen: number;
+  readonly totalEncountered: number;
+  readonly notEncountered: number;
   getSelectedQuestionCount(): number;
   getTimerSeconds(mode: McqTimerMode): number;
   setTimerSeconds(mode: McqTimerMode, value: number): void;
@@ -151,7 +150,7 @@ function createTimerInputBlock(
 }
 
 export function renderMcqSetupView(stage: HTMLElement, context: McqSetupContext): void {
-  const { mode, sets, totalAvailable, averageMasteryPercent, unseen, getSelectedQuestionCount, getBatchSteps, getSetMax, studyBatchSize, getSetCount, setStudyBatchSize, setSetCount, getTimerSeconds, setTimerSeconds, onModeChange, onStart } = context;
+  const { mode, sets, totalAvailable, totalEncountered, notEncountered, getSelectedQuestionCount, getBatchSteps, getSetMax, studyBatchSize, getSetCount, setStudyBatchSize, setSetCount, getTimerSeconds, setTimerSeconds, onModeChange, onStart } = context;
   stage.innerHTML = "";
   const card = document.createElement("div");
   card.className = "mcq-setup-card";
@@ -177,7 +176,7 @@ export function renderMcqSetupView(stage: HTMLElement, context: McqSetupContext)
   title.textContent = "Quiz Setup";
   const subtitle = document.createElement("p");
   subtitle.className = "mcq-setup-subtitle";
-  subtitle.textContent = `${sets.length} set${sets.length === 1 ? "" : "s"} selected · ${totalAvailable} questions (${unseen} unseen · ${averageMasteryPercent}% mastery)`;
+  subtitle.textContent = `${sets.length} set${sets.length === 1 ? "" : "s"} selected · ${totalAvailable} questions (${totalEncountered} with recorded history · ${notEncountered} not yet encountered)`;
   header.append(title, subtitle);
   card.appendChild(header);
   const modeSection = document.createElement("div");
@@ -201,7 +200,7 @@ export function renderMcqSetupView(stage: HTMLElement, context: McqSetupContext)
     next?.click();
   });
   const modes: readonly { id: McqTimerMode; title: string; desc: string }[] = [
-    { id: "study", title: "Study Mode", desc: "One question at a time with instant feedback, mastery status, and keyboard shortcuts." },
+    { id: "study", title: "Study Mode", desc: "One question at a time with instant feedback, question history, and keyboard shortcuts." },
     { id: "exam", title: "Exam Mode", desc: "Scrollable full sheet with clean letter choices. Grade all answers at the end." }
   ];
   modes.forEach(option => {

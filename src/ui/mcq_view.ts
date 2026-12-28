@@ -755,26 +755,21 @@ function renderActiveToolbar(): HTMLDivElement {
 
 function renderSetupView(stage: HTMLElement): void {
   const totalAvail = getTotalAvailableQuestions();
-  let totalSeen = 0;
-  let weightedMastery = 0;
+  let totalEncountered = 0;
   const summaries = getSetsReviewSummary(activeSets);
   for (let index = 0; index < activeSets.length; index++) {
     const set = activeSets[index];
     const summary = summaries[index];
     if (!set || !summary) continue;
-    totalSeen += summary.seen;
-    weightedMastery += summary.mastery * getSetMax(set);
+    totalEncountered += summary.seen;
   }
 
   renderMcqSetupView(stage, {
     mode: mcqMode,
     sets: activeSets,
     totalAvailable: totalAvail,
-    totalSeen,
-    averageMasteryPercent: totalAvail > 0
-      ? Math.round((weightedMastery / totalAvail) * 100)
-      : 0,
-    unseen: Math.max(0, totalAvail - totalSeen),
+    totalEncountered,
+    notEncountered: Math.max(0, totalAvail - totalEncountered),
     getSelectedQuestionCount,
     getBatchSteps,
     getSetMax,
@@ -802,7 +797,6 @@ function renderStudyView(stage: HTMLElement): void {
     timedOutItems,
     isPaused,
     letters: LETTERS,
-    getQuestionMastery,
     renderQuestionMedia,
     onSelectOption: letter => dispatchMcqCommand("answer", { letter }),
     onPrevious() {

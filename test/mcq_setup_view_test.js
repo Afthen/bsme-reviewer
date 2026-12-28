@@ -4,6 +4,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { renderMcqSetupView } from "../src/ui/mcq_setup_view.js";
+import { mcqStudyHistoryLabel } from "../src/ui/mcq_study_view.js";
 
 class Element {
   constructor(tag) {
@@ -60,9 +61,8 @@ test("standalone MCQ Study is untimed while standalone Exam retains its timer", 
       mode: "study",
       sets: [{ id: "set-a", title: "Set A" }],
       totalAvailable: 20,
-      totalSeen: 5,
-      averageMasteryPercent: 42,
-      unseen: 15,
+      totalEncountered: 5,
+      notEncountered: 15,
       getSelectedQuestionCount: () => studyBatch,
       getBatchSteps: max => [1, 5, 10, max],
       getSetMax: () => 20,
@@ -79,6 +79,11 @@ test("standalone MCQ Study is untimed while standalone Exam retains its timer", 
     renderMcqSetupView(studyStage, context);
     const studyElements = flatten(studyStage);
     assert.ok(studyElements.some(element => element.textContent.includes("Quiz Setup")));
+    const subtitle = studyElements.find(element => element.className === "mcq-setup-subtitle");
+    assert.ok(subtitle);
+    assert.match(subtitle.textContent, /5 with recorded history/);
+    assert.match(subtitle.textContent, /15 not yet encountered/);
+    assert.doesNotMatch(subtitle.textContent, /mastery|%/i);
     assert.equal(studyElements.some(element => element.className?.includes("mcq-timer-input")), false);
     const start = studyElements.find(element => element.className?.includes("btn-generate-next"));
     assert.ok(start);
@@ -98,4 +103,12 @@ test("standalone MCQ Study is untimed while standalone Exam retains its timer", 
     assert.ok(timerModes.length > 0);
     assert.ok(timerModes.every(mode => mode === "exam"));
   });
+});
+
+
+test("MCQ question-history labels do not present selection heuristics as mastery", () => {
+  assert.equal(mcqStudyHistoryLabel(0), "Fresh");
+  assert.equal(mcqStudyHistoryLabel(1), "Previously encountered");
+  assert.equal(mcqStudyHistoryLabel(12), "Previously encountered");
+  assert.doesNotMatch(mcqStudyHistoryLabel(12), /mastery|%/i);
 });

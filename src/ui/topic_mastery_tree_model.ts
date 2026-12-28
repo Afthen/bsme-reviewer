@@ -45,7 +45,7 @@ export interface MasteryPresentation {
   readonly score: number;
   readonly total: number;
   readonly observed: number;
-  readonly presented: number;
+  readonly encountered: number;
   readonly attempted: number;
   readonly decayed: number;
   readonly unassessed: number;
@@ -288,7 +288,7 @@ function mcqMasteryEntry(mcqMasteryById: McqMasteryIndex, id: string): McqMaster
 
 function aggregateMcqMastery(ids: readonly string[], mcqMasteryById: McqMasteryIndex): MasteryPresentation {
   let total = 0;
-  let presented = 0;
+  let encountered = 0;
   let weightedScore = 0;
   for (const id of ids || []) {
     const entry = mcqMasteryEntry(mcqMasteryById, id);
@@ -297,14 +297,14 @@ function aggregateMcqMastery(ids: readonly string[], mcqMasteryById: McqMasteryI
     const bankObserved = Math.max(0, Math.min(bankTotal, Math.trunc(Number(entry.seen) || 0)));
     const bankScore = Math.max(0, Math.min(1, Number(entry.mastery) || 0));
     total += bankTotal;
-    presented += bankObserved;
+    encountered += bankObserved;
     weightedScore += bankScore * bankTotal;
   }
   return {
     score: total > 0 ? weightedScore / total : 0,
     total,
     observed: 0,
-    presented,
+    encountered,
     attempted: 0,
     decayed: 0,
     unassessed: 0,
@@ -319,9 +319,9 @@ export function masteryPresentationForNode(
 ): MasteryPresentation {
   const topicIds = Array.isArray(node.topicIds) ? node.topicIds : [];
   const mcqIds = Array.isArray(node.mcqIds) ? node.mcqIds : [];
-  // Pure-MCQ subtrees get an MCQ-only aggregate. Mixed parents continue to
-  // display generated-problem mastery only; unlike evidence domains are never
-  // averaged together.
+  // Pure-MCQ subtrees use an MCQ-only internal review-priority score for ordering.
+  // The learner-facing row exposes recorded-activity coverage only; it never
+  // presents that internal score as an MCQ mastery estimate.
   if (topicIds.length === 0 && mcqIds.length > 0) {
     return aggregateMcqMastery(mcqIds, mcqMasteryById);
   }
@@ -329,7 +329,7 @@ export function masteryPresentationForNode(
     score: recursiveDisplayScore(summary),
     total: Math.max(0, Number(summary?.total) || 0),
     observed: Math.max(0, Number(summary?.observed) || 0),
-    presented: 0,
+    encountered: 0,
     attempted: Math.max(0, Number(summary?.attempted) || 0),
     decayed: Math.max(0, Number(summary?.decayed) || 0),
     unassessed: Math.max(0, Number(summary?.unassessed) || 0),
