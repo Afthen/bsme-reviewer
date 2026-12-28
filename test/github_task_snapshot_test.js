@@ -5,7 +5,7 @@ import { createRequire } from "node:module";
 const require = createRequire(import.meta.url);
 const {
   buildTaskGraphSnapshot, buildBranchLifecycleSnapshot, parseTaskMetadata, buildCommentReviewPageQuery,
-  trackedPullRequestNumbers, eventTrackedPullRequestNumbers, captureWorkflowRuns
+  trackedPullRequestNumbers, eventTrackedPullRequestNumbers, captureWorkflowRuns, captureTrackedPullRequestDetails, buildDetailsQuery
 } = require("../scripts/github-task-snapshot.cjs");
 
 const task = {
@@ -146,4 +146,198 @@ test("GraphQL workflow-run inventory always supplies repository variables", asyn
   assert.equal(runs[0].id, runId);
   assert.equal(runs[0].headSha, headSha);
   assert.equal(runs[0].conclusion, "success");
+});
+
+
+test("tracked PR detail capture paginates changed files and review threads independently", async () => {
+  const calls = [];
+  const rateLimits = [];
+  const graphql = async (query, variables) => {
+    calls.push({ query, variables });
+    const page = calls.length;
+    if (page === 1) {
+      return {
+        repository: {
+          pr0: {
+            number: 973,
+            files: {
+              nodes: Array.from({ length: 100 }, (_, index) => ({ path: "file-" + index + ".ts" })),
+              pageInfo: { hasNextPage: true, endCursor: "files-cursor-1" }
+            },
+            reviewThreads: {
+              nodes: Array.from({ length: 10 }, (_, index) => ({ id: "thread-" + index, isResolved: index % 3 === 0 })),
+              pageInfo: { hasNextPage: true, endCursor: "threads-cursor-1" }
+            }
+          }
+        },
+        rateLimit: { remaining: 900, resetAt: "2026-12-28T13:00:00Z", cost: 2 }
+      };
+    }
+    if (page === 2) {
+      return {
+        repository: {
+          pr0: {
+            number: 973,
+            files: {
+              nodes: Array.from({ length: 20 }, (_, index) => ({ path: "file-" + (100 + index) + ".ts" })),
+              pageInfo: { hasNextPage: false, endCursor: null }
+            },
+            reviewThreads: {
+              nodes: Array.from({ length: 10 }, (_, index) => ({ id: "thread-" + (10 + index), isResolved: index % 2 === 0 })),
+              pageInfo: { hasNextPage: true, endCursor: "threads-cursor-2" }
+            }
+          }
+        },
+        rateLimit: { remaining: 898, resetAt: "2026-12-28T13:00:00Z", cost: 2 }
+      };
+    }
+    return {
+      repository: {
+        pr0: {
+          number: 973,
+          reviewThreads: {
+            nodes: [
+              { id: "thread-20", isResolved: false },
+              { id: "thread-21", isResolved: true }
+            ],
+            pageInfo: { hasNextPage: false, endCursor: null }
+          }
+        }
+      },
+      rateLimit: { remaining: 896, resetAt: "2026-12-28T13:00:00Z", cost: 1 }
+    };
+  };
+
+  const details = await captureTrackedPullRequestDetails(
+    graphql,
+    "Afthen",
+    "bsme-reviewer",
+    [{ number: 973, changed_files: 120 }],
+    rateLimits
+  );
+  const result = details.get(973);
+  assert.equal(calls.length, 3);
+  assert.equal(result.changedPaths.length, 120);
+  assert.equal(new Set(result.changedPaths).size, 120);
+  assert.equal(result.unresolvedThreads, 12);
+  assert.equal(rateLimits.length, 3);
+  assert.equal(calls[1].variables.fileCursor0, "files-cursor-1");
+  assert.equal(calls[1].variables.threadCursor0, "threads-cursor-1");
+  assert.equal(calls[2].variables.includeFiles0, false);
+  assert.equal(calls[2].variables.includeThreads0, true);
+  assert.match(calls[0].query, /files\(first:100, after:\$fileCursor0\) @include\(if:\$includeFiles0\)/);
+  assert.match(calls[0].query, /reviewThreads\(first:10, after:\$threadCursor0\) @include\(if:\$includeThreads0\)/);
+});
+
+test("tracked PR detail pagination fails closed on missing and repeated cursors", async () => {
+  const pr = [{ number: 974 }];
+  await assert.rejects(
+    () => captureTrackedPullRequestDetails(async () => ({
+      repository: {
+        pr0: {
+          number: 974,
+          files: { nodes: [], pageInfo: { hasNextPage: true, endCursor: null } },
+          reviewThreads: { nodes: [], pageInfo: { hasNextPage: false, endCursor: null } }
+        }
+      }
+    }), "Afthen", "bsme-reviewer", pr),
+    /Changed-file pagination omitted its end cursor/
+  );
+
+  let calls = 0;
+  await assert.rejects(
+    () => captureTrackedPullRequestDetails(async () => {
+      calls += 1;
+      return {
+        repository: {
+          pr0: {
+            number: 974,
+            files: { nodes: [{ path: "page-" + calls + ".ts" }], pageInfo: { hasNextPage: true, endCursor: "repeat" } },
+            reviewThreads: { nodes: [], pageInfo: { hasNextPage: false, endCursor: null } }
+          }
+        }
+      };
+    }, "Afthen", "bsme-reviewer", pr),
+    /Changed-file pagination repeated cursor/
+  );
+  assert.equal(calls, 2);
+});
+
+test("tracked PR detail pagination enforces a finite page ceiling", async () => {
+  let calls = 0;
+  await assert.rejects(
+    () => captureTrackedPullRequestDetails(async () => {
+      calls += 1;
+      return {
+        repository: {
+          pr0: {
+            number: 975,
+            files: { nodes: [{ path: "page-" + calls + ".ts" }], pageInfo: { hasNextPage: true, endCursor: "cursor-" + calls } },
+            reviewThreads: { nodes: [], pageInfo: { hasNextPage: false, endCursor: null } }
+          }
+        }
+      };
+    }, "Afthen", "bsme-reviewer", [{ number: 975 }], [], 2),
+    /exceeded 2 pages/
+  );
+  assert.equal(calls, 2);
+});
+
+
+test("tracked PR detail capture keeps pagination state independent across multiple PRs", async () => {
+  const calls = [];
+  const graphql = async (query, variables) => {
+    calls.push({ query, variables });
+    if (calls.length === 1) {
+      return {
+        repository: {
+          pr0: {
+            number: 973,
+            files: { nodes: [{ path: "a.ts" }], pageInfo: { hasNextPage: true, endCursor: "a-next" } },
+            reviewThreads: { nodes: [], pageInfo: { hasNextPage: false, endCursor: null } }
+          },
+          pr1: {
+            number: 974,
+            files: { nodes: [{ path: "b.ts" }], pageInfo: { hasNextPage: false, endCursor: null } },
+            reviewThreads: { nodes: [{ id: "thread-b", isResolved: true }], pageInfo: { hasNextPage: false, endCursor: null } }
+          }
+        }
+      };
+    }
+    return {
+      repository: {
+        pr0: {
+          number: 973,
+          files: { nodes: [{ path: "c.ts" }], pageInfo: { hasNextPage: false, endCursor: null } }
+        }
+      }
+    };
+  };
+  const details = await captureTrackedPullRequestDetails(
+    graphql,
+    "Afthen",
+    "bsme-reviewer",
+    [{ number: 973, changed_files: 2 }, { number: 974, changed_files: 1 }]
+  );
+  assert.equal(calls.length, 2);
+  assert.deepEqual(details.get(973).changedPaths, ["a.ts", "c.ts"]);
+  assert.deepEqual(details.get(974).changedPaths, ["b.ts"]);
+  assert.equal(calls[1].variables.fileCursor0, "a-next");
+  assert.equal(calls[1].variables.includeThreads0, false);
+  assert.match(calls[1].query, /pr0: pullRequest\(number:973\)/);
+});
+
+test("tracked PR detail capture rejects a complete-looking but truncated file count", async () => {
+  await assert.rejects(
+    () => captureTrackedPullRequestDetails(async () => ({
+      repository: {
+        pr0: {
+          number: 976,
+          files: { nodes: [{ path: "one.ts" }], pageInfo: { hasNextPage: false, endCursor: null } },
+          reviewThreads: { nodes: [], pageInfo: { hasNextPage: false, endCursor: null } }
+        }
+      }
+    }), "Afthen", "bsme-reviewer", [{ number: 976, changed_files: 2 }]),
+    /captured 1 paths but the repository reports 2/
+  );
 });
