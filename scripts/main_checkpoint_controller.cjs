@@ -124,6 +124,28 @@ function countOccurrences(source, token) {
   return source.split(token).length - 1;
 }
 
+function findMarkdownHeadingOffsets(source, headingPattern, startAt) {
+  const offsets = [];
+  const lines = source.split("\n");
+  let offset = 0;
+  let fence = null;
+  for (const line of lines) {
+    const opening = line.match(/^ {0,3}(\x60{3,}|~{3,})(.*)$/);
+    const closing = line.match(/^ {0,3}(\x60{3,}|~{3,})\s*$/);
+    if (fence) {
+      if (closing && closing[1][0] === fence.character && closing[1].length >= fence.length) {
+        fence = null;
+      }
+    } else if (opening) {
+      fence = { character: opening[1][0], length: opening[1].length };
+    } else if (offset >= startAt && headingPattern.test(line)) {
+      offsets.push(offset);
+    }
+    offset += line.length + 1;
+  }
+  return offsets;
+}
+
 function renderReadmeCheckpoint(readme, checkpointMarkdown) {
   if (typeof readme !== "string") fail("README source must be text.");
   const checkpoint = validateCheckpointMarkdown(checkpointMarkdown);
@@ -137,13 +159,14 @@ function renderReadmeCheckpoint(readme, checkpointMarkdown) {
       fail("README must contain exactly one operational checkpoint heading.");
     }
     const start = readme.indexOf("## Current operational checkpoint");
-    const endHeading = readme.indexOf("\n# BSME Reviewer", start);
-    if (endHeading < 0 || readme.indexOf("\n# BSME Reviewer", endHeading + 1) >= 0) {
+    const endHeadings = findMarkdownHeadingOffsets(readme, /^# BSME Reviewer\s*$/, start);
+    if (endHeadings.length !== 1) {
       fail("README checkpoint end boundary is missing or ambiguous.");
     }
+    const endHeading = endHeadings[0];
     return readme.slice(0, start) +
       START_MARKER + "\n" + checkpoint + "\n" + END_MARKER + "\n" +
-      readme.slice(endHeading + 1);
+      readme.slice(endHeading);
   }
   if (starts !== 1 || ends !== 1) {
     fail("README must contain exactly one start and end checkpoint marker.");
@@ -210,5 +233,6 @@ module.exports = {
   extractRequestJson,
   validateCheckpointMarkdown,
   validateIssueRequest,
-  renderReadmeCheckpoint
+  renderReadmeCheckpoint,
+  findMarkdownHeadingOffsets
 };
