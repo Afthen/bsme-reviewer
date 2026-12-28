@@ -1,7 +1,7 @@
 # Repository closure and discussion follow-through audit
 
 **Audit date:** 2026-12-28  
-**Application/source snapshot:** `59f0acd9c2e839877b9b0cf153e73a5a19893614`. Main subsequently received the README checkpoint commit `9f6c9ed` through the trusted controller; that checkpoint-only change does not alter the audited application source. Its candidate validation/fast-forward succeeded, but post-write UI Quality failed on external KaTeX CDN requests.  
+**Application/source snapshot:** `27db79ec3e3dca67dfa4d4c1f1be301939f34e3f` (`main`, 2026-12-28). Main includes the trusted README checkpoint and the merged local-KaTeX correction from PR #976. The KaTeX change passed exact PR-head acceptance before merge; exact-main post-merge acceptance is still running and must be recorded before the checkpoint is treated as fully verified.  
 **Purpose:** distinguish delivered outcomes from design decisions, deferred work, duplicate/superseded pull requests, and genuinely premature closures.
 
 This is a targeted audit of the closed issues, unmerged closed PRs, and discussion threads that are linked from the repository's current steering documents or materially affect product correctness. It is not a claim that every historical issue comment or every discussion page has been exhaustively enumerated. The GitHub Discussions index failed to load during this audit; the pinned discussion and the referenced repository-wide audit discussion were reviewed individually.
@@ -72,7 +72,7 @@ The Discussions index page returned a GitHub UI loading error during this audit.
 
 ## 5. Current ownership and steering implications
 
-At main `59f0acd9c2e839877b9b0cf153e73a5a19893614`:
+At main `27db79ec3e3dca67dfa4d4c1f1be301939f34e3f`:
 
 - Open implementation issue [#415](https://github.com/Afthen/bsme-reviewer/issues/415) has sole owning draft PR [#972](https://github.com/Afthen/bsme-reviewer/pull/972).
 - Open architecture audit issue [#954](https://github.com/Afthen/bsme-reviewer/issues/954) has sole owning draft PR [#973](https://github.com/Afthen/bsme-reviewer/pull/973).
@@ -104,7 +104,7 @@ Therefore, do not reopen the old bank implementation PRs as if the legacy archit
 
 ## 7. Documentation freshness findings
 
-The trusted main-checkpoint controller integrated the README update at main SHA `9f6c9ed` on 2026-12-28. Candidate validation and fast-forward succeeded, but post-write exact-main verification failed because UI Quality could not load external jsDelivr KaTeX assets in clean-checkout Chromium. The controller cycle is therefore not fully accepted. PR #976 removes the runtime CDN dependency by serving the pinned npm assets same-origin and copying them into production and development-preview Pages artifacts. The next README checkpoint update must record the eventual exact-main result and must still be performed through the trusted main-only controller.
+The trusted main-checkpoint controller integrated the README update at main SHA `9f6c9ed` on 2026-12-28. Its first post-write verification failed because UI Quality could not load external jsDelivr KaTeX assets in clean-checkout Chromium. PR #976 (issue #975) subsequently merged at `27db79ec3e3dca67dfa4d4c1f1be301939f34e3f`; it serves pinned KaTeX assets from same-origin Pages paths and removes that runtime CDN dependency. Exact-main BSME, UI Quality, Browser Performance, Spatial Visual, and agent-governance workflows are now running on the merge commit. The controller cycle remains unaccepted until every required exact-main check completes successfully. The next README checkpoint update must record that result and must still be performed through the trusted main-only controller.
 
 Several subsystem documents carry historical snapshot metadata or stale operational tails:
 - docs/repository-architecture-assessment.md is explicitly a preliminary report pinned to an older main SHA; the current follow-up report on this branch refreshes evidence to the audited main snapshot.
