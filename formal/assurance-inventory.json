@@ -521,6 +521,9 @@
       "formalCoverage": "none",
       "knownGaps": [
         "No Lean theorem or TLA+ invariant is currently linked to the production session initializer; constructor behavior is covered only by deterministic production tests."
+      ],
+      "testCases": [
+        "session initialization and current activity projection preserve lifecycle semantics"
       ]
     },
     {
@@ -535,6 +538,9 @@
       "formalCoverage": "none",
       "knownGaps": [
         "The active-session/current-cursor projection is not currently represented by a Lean theorem or a checked TLA+ property."
+      ],
+      "testCases": [
+        "session initialization and current activity projection preserve lifecycle semantics"
       ]
     },
     {
@@ -549,6 +555,9 @@
       "formalCoverage": "none",
       "knownGaps": [
         "The bounded preparation-failure counter and its rejection behavior are not currently modeled in Lean or TLA+."
+      ],
+      "testCases": [
+        "pre-exposure preparation failures are bounded, persisted, and never consume a question slot"
       ]
     },
     {
@@ -561,7 +570,10 @@
         "test/study_session_test.js"
       ],
       "formalCoverage": "partial",
-      "knownGaps": []
+      "knownGaps": [],
+      "testCases": [
+        "a generated question slot cannot be skipped or completed before it is presented"
+      ]
     },
     {
       "function": "checkpointStudyActivity",
@@ -575,6 +587,10 @@
       "formalCoverage": "none",
       "knownGaps": [
         "Checkpoint snapshot acceptance, including the quota-session activity-identity boundary, is not currently modeled in Lean or TLA+."
+      ],
+      "testCases": [
+        "all Study activity types preserve their in-progress checkpoint across refresh",
+        "quota checkpoints reject stale activity snapshots without overwriting the current task"
       ]
     },
     {
@@ -587,7 +603,10 @@
         "test/study_session_test.js"
       ],
       "formalCoverage": "partial",
-      "knownGaps": []
+      "knownGaps": [],
+      "testCases": [
+        "pause, checkpoint, restore, and resume preserve the exact current activity"
+      ]
     },
     {
       "function": "resumeStudySession",
@@ -599,7 +618,10 @@
         "test/study_session_test.js"
       ],
       "formalCoverage": "partial",
-      "knownGaps": []
+      "knownGaps": [],
+      "testCases": [
+        "pause, checkpoint, restore, and resume preserve the exact current activity"
+      ]
     },
     {
       "function": "completeStudyActivity",
@@ -612,7 +634,11 @@
         "test/study_session_test.js"
       ],
       "formalCoverage": "partial",
-      "knownGaps": []
+      "knownGaps": [],
+      "testCases": [
+        "activity completion is idempotent and cursor advancement is ordered",
+        "final activity completion callbacks remain idempotent after the session ends"
+      ]
     },
     {
       "function": "finishStudySession",
@@ -625,7 +651,11 @@
         "test/study_session_test.js"
       ],
       "formalCoverage": "partial",
-      "knownGaps": []
+      "knownGaps": [],
+      "testCases": [
+        "early finish preserves partial outcomes and leaves remaining queue untouched",
+        "whole-Test deadline survives restore and timeout leaves the exposed unanswered slot ungraded"
+      ]
     },
     {
       "function": "restoreStudySession",
@@ -638,7 +668,11 @@
         "test/study_session_test.js"
       ],
       "formalCoverage": "partial",
-      "knownGaps": []
+      "knownGaps": [],
+      "testCases": [
+        "storage round-trip restores paused and preserves a last-known-good snapshot on write failure",
+        "legacy session plans restore with an inferred immutable launch mode"
+      ]
     },
     {
       "function": "validateStudySessionState",
@@ -667,6 +701,10 @@
         "The bounded preparation-failure counter and its rejection behavior are not currently modeled in Lean or TLA+.",
         "Checkpoint snapshot acceptance, including the quota-session activity-identity boundary, is not currently modeled in Lean or TLA+.",
         "Local-storage serialization, parsing, clearing, and storage-exception behavior are not currently modeled in Lean or TLA+."
+      ],
+      "testCases": [
+        "snapshot validation rejects queue edits that violate the frozen recipe",
+        "persisted Study-session lifecycle and outcome timestamps are finite and state-consistent"
       ]
     },
     {
@@ -681,6 +719,9 @@
       "formalCoverage": "none",
       "knownGaps": [
         "Local-storage serialization, parsing, clearing, and storage-exception behavior are not currently modeled in Lean or TLA+."
+      ],
+      "testCases": [
+        "storage round-trip restores paused and preserves a last-known-good snapshot on write failure"
       ]
     },
     {
@@ -694,9 +735,13 @@
       "tests": [
         "test/study_session_test.js"
       ],
-      "formalCoverage": "none",
+      "formalCoverage": "partial",
       "knownGaps": [
         "Local-storage serialization, parsing, clearing, and storage-exception behavior are not currently modeled in Lean or TLA+."
+      ],
+      "testCases": [
+        "storage round-trip restores paused and preserves a last-known-good snapshot on write failure",
+        "legacy session plans restore with an inferred immutable launch mode"
       ]
     },
     {
@@ -711,6 +756,9 @@
       "formalCoverage": "none",
       "knownGaps": [
         "Local-storage serialization, parsing, clearing, and storage-exception behavior are not currently modeled in Lean or TLA+."
+      ],
+      "testCases": [
+        "clearing persisted Study sessions removes the canonical key and reports storage failures"
       ]
     },
     {

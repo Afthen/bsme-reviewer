@@ -959,3 +959,43 @@ test("persisted Study-session lifecycle and outcome timestamps are finite and st
   assert.equal(restored.state.endedAt, null);
   assert.equal(Number.isFinite(restored.state.pausedAt), true);
 });
+
+test("session initialization and current activity projection preserve lifecycle semantics", () => {
+  const plan = createStudyPlan({
+    sessionId: "study-session-initial-state",
+    topicIds: ["topic-a"],
+    recipe: [{ type: "problem", topicId: "topic-a" }]
+  });
+  const queue = materializeStudyQueue(plan);
+  const state = createStudySessionState(plan, queue, 1000);
+
+  assert.equal(validateStudySessionState(state), true);
+  assert.equal(state.status, "active");
+  assert.equal(state.cursor, 0);
+  assert.deepEqual(state.outcomes, []);
+  assert.equal(state.presentedActivityId, null);
+  assert.equal(state.pausedAt, null);
+  assert.equal(state.endedAt, null);
+  assert.deepEqual(getCurrentStudyActivity(state), queue[0]);
+  assert.equal(getCurrentStudyActivity({ ...state, status: "paused" }), null);
+  assert.equal(getCurrentStudyActivity({ ...state, status: "ended" }), null);
+});
+
+test("clearing persisted Study sessions removes the canonical key and reports storage failures", () => {
+  const values = new Map([[STUDY_SESSION_STORAGE_KEY, "{\\"persisted\\":true}"]]);
+  const storage = {
+    getItem: key => values.get(key) ?? null,
+    setItem: (key, value) => values.set(key, value),
+    removeItem: key => values.delete(key)
+  };
+  assert.deepEqual(clearStudySession(storage), { success: true });
+  assert.equal(values.has(STUDY_SESSION_STORAGE_KEY), false);
+
+  const failingStorage = {
+    ...storage,
+    removeItem() { throw new Error("storage unavailable"); }
+  };
+  const result = clearStudySession(failingStorage);
+  assert.equal(result.success, false);
+  assert.equal(result.reason, "storage_clear_failed");
+});
