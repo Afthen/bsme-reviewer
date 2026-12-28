@@ -305,3 +305,5 @@ await writeFile("browser-storage-performance.json", JSON.stringify(report, null,
 process.stdout.write(JSON.stringify(report, null, 2) + "\n");
 
 // Repeat-run marker 2: no benchmark behavior changed; collect independent runner samples.
+
+// Repeat-run marker 3: no benchmark behavior changed; collect a third independent runner sample.
