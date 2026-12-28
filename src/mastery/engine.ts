@@ -611,8 +611,7 @@ export function saveMastery(): void {
     masteryStorageIssue = replicaIssue;
     return;
   }
-  const vectorIssue = getMasteryWorkVectorStorageIssue();
-  if (vectorIssue) masteryWorkVectorStorageIssue = vectorIssue;
+  masteryWorkVectorStorageIssue = getMasteryWorkVectorStorageIssue();
   masteryWork = totalWork();
   refreshAggregateState();
   writeMasteryStore(masteryState);
