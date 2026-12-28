@@ -18,6 +18,7 @@ import {
   restoreSessionItems,
   shuffleArray
 } from "../mcq/engine.js";
+import type { McqAttemptProvenance } from "../mastery/types.js";
 import type {
   McqPackedQuestion,
   McqQuestionProjection,
@@ -210,6 +211,19 @@ function mcqAttemptExternalEventId(item: McqSessionItem): string | undefined {
   return activeMcqSessionId
     ? `${activeMcqSessionId}::${item.setId}::${String(item.item.id)}`
     : undefined;
+}
+
+function currentMcqAttemptProvenance(): McqAttemptProvenance {
+  if (mcqMode !== "study" && mcqMode !== "exam") {
+    throw new Error("MCQ attempt mode is unavailable.");
+  }
+  return {
+    mode: mcqMode,
+    inAppAssistance: "none",
+    retrievalTiming: "unclassified",
+    assessmentIntegrity: "unvalidated",
+    scoringBasis: "authored-key"
+  };
 }
 let resumeTimerOnUnpause = false;
 
@@ -918,7 +932,9 @@ function submitExamSheet(): McqCommandResult {
   sessionItems.forEach((item, idx) => {
     if (answers[idx] === undefined) return; // unanswered = ignored for mastery
     const isCorrect = answers[idx] === item.answer;
-    recordQuestionAttempt(item.setId, item.item.id, isCorrect, mcqAttemptExternalEventId(item));
+    recordQuestionAttempt(
+      item.setId, item.item.id, isCorrect, mcqAttemptExternalEventId(item), currentMcqAttemptProvenance()
+    );
   });
   document.dispatchEvent(new CustomEvent(MASTERY_CHANGED_EVENT));
 
