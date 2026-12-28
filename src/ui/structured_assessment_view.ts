@@ -77,23 +77,76 @@ export function renderStructuredAssessmentSpatialContext(
   }
 }
 
-function readAttempts(): unknown[] {
-  try {
-    const raw = globalThis.localStorage?.getItem(EVIDENCE_STORAGE_KEY);
-    if (!raw) return [];
-    const parsed: unknown = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return [];
-    return parsed.filter((value): value is Record<string, unknown> =>
-      isRecord(value) &&
-      value.version === 1 &&
-      typeof value.questionId === "string" &&
-      typeof value.submittedAt === "number" &&
-      Number.isFinite(value.submittedAt) &&
-      isRecord(value.submission)
-    );
-  } catch {
-    return [];
+type StoredArraySnapshot =
+  | { readonly status: "absent" }
+  | { readonly status: "valid"; readonly values: readonly unknown[] }
+  | { readonly status: "invalid"; readonly message: string }
+  | { readonly status: "unavailable"; readonly message: string };
+
+let assessmentEvidenceStorageIssue: string | null = null;
+let assessmentDraftStorageIssue: string | null = null;
+
+function readStoredArraySnapshot(
+  key: string,
+  isValidRecord: (value: unknown) => boolean,
+  label: string
+): StoredArraySnapshot {
+  const storage = globalThis.localStorage;
+  if (!storage) {
+    return { status: "unavailable", message: `${label}: persistent browser storage is unavailable; writes are disabled.` };
   }
+  let raw: string | null;
+  try {
+    raw = storage.getItem(key);
+  } catch {
+    return { status: "unavailable", message: `${label}: browser storage could not be read; existing data was left untouched.` };
+  }
+  if (raw === null) return { status: "absent" };
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    return { status: "invalid", message: `${label}: saved JSON is malformed; the original value is preserved and writes are paused.` };
+  }
+  if (!Array.isArray(parsed) || !parsed.every(isValidRecord)) {
+    return { status: "invalid", message: `${label}: saved data contains an unsupported or malformed record; the original value is preserved and writes are paused.` };
+  }
+  return { status: "valid", values: parsed };
+}
+
+function isAssessmentAttemptRecord(value: unknown): value is Record<string, unknown> {
+  return isRecord(value) &&
+    value.version === 1 &&
+    typeof value.questionId === "string" &&
+    typeof value.submittedAt === "number" &&
+    Number.isFinite(value.submittedAt) &&
+    value.submittedAt >= 0 &&
+    isRecord(value.submission);
+}
+
+function readAttemptsSnapshot(): StoredArraySnapshot {
+  const snapshot = readStoredArraySnapshot(
+    EVIDENCE_STORAGE_KEY,
+    isAssessmentAttemptRecord,
+    "Saved assessment evidence"
+  );
+  assessmentEvidenceStorageIssue =
+    snapshot.status === "invalid" || snapshot.status === "unavailable" ? snapshot.message : null;
+  return snapshot;
+}
+
+function readAttempts(): unknown[] {
+  const snapshot = readAttemptsSnapshot();
+  return snapshot.status === "valid" ? [...snapshot.values] : [];
+}
+
+export function getStructuredAssessmentStorageIssues(): readonly string[] {
+  readAttemptsSnapshot();
+  readDraftsSnapshot();
+  return Object.freeze([
+    ...(assessmentEvidenceStorageIssue ? [assessmentEvidenceStorageIssue] : []),
+    ...(assessmentDraftStorageIssue ? [assessmentDraftStorageIssue] : [])
+  ]);
 }
 
 function normalizeStructuredSubmission(
@@ -155,41 +208,56 @@ export function restorePersistedAssessmentAttempt(
 }
 
 export function persistAssessmentAttempt(attempt: PersistedAssessmentAttempt): boolean {
+  const snapshot = readAttemptsSnapshot();
+  if (snapshot.status === "invalid" || snapshot.status === "unavailable") return false;
+  const storage = globalThis.localStorage;
+  if (!storage) {
+    assessmentEvidenceStorageIssue = "Saved assessment evidence: persistent browser storage is unavailable; writes are disabled.";
+    return false;
+  }
   try {
-    const attempts = readAttempts();
+    const attempts = snapshot.status === "valid" ? [...snapshot.values] : [];
     attempts.push(attempt);
-    globalThis.localStorage?.setItem(
-      EVIDENCE_STORAGE_KEY,
-      JSON.stringify(attempts)
-    );
+    storage.setItem(EVIDENCE_STORAGE_KEY, JSON.stringify(attempts));
+    assessmentEvidenceStorageIssue = null;
     return true;
   } catch {
+    assessmentEvidenceStorageIssue = "Saved assessment evidence: browser storage could not save the attempt.";
     return false;
   }
 }
 
 export function restoreLatestPersistedAssessmentAttempt(question: AssessmentQuestion): PersistedAssessmentAttempt | null {
-  const attempts = readAttempts();
-  for (let index = attempts.length - 1; index >= 0; index--) {
-    const attempt = restorePersistedAssessmentAttempt(question, attempts[index]);
+  const snapshot = readAttemptsSnapshot();
+  if (snapshot.status !== "valid") return null;
+  for (let index = snapshot.values.length - 1; index >= 0; index--) {
+    const attempt = restorePersistedAssessmentAttempt(question, snapshot.values[index]);
     if (attempt) return attempt;
   }
   return null;
 }
 
+function isAssessmentDraftRecord(value: unknown): value is Record<string, unknown> {
+  return isRecord(value) && value.version === 1 &&
+    typeof value.questionId === "string" && typeof value.activityId === "string" &&
+    typeof value.updatedAt === "number" && Number.isFinite(value.updatedAt) &&
+    value.updatedAt >= 0 && isRecord(value.submission);
+}
+
+function readDraftsSnapshot(): StoredArraySnapshot {
+  const snapshot = readStoredArraySnapshot(
+    DRAFT_STORAGE_KEY,
+    isAssessmentDraftRecord,
+    "Saved assessment drafts"
+  );
+  assessmentDraftStorageIssue =
+    snapshot.status === "invalid" || snapshot.status === "unavailable" ? snapshot.message : null;
+  return snapshot;
+}
+
 function readDrafts(): unknown[] {
-  try {
-    const raw = globalThis.localStorage?.getItem(DRAFT_STORAGE_KEY);
-    if (!raw) return [];
-    const parsed: unknown = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return [];
-    return parsed.filter((value): value is Record<string, unknown> =>
-      isRecord(value) && value.version === 1 &&
-      typeof value.questionId === "string" && typeof value.activityId === "string" &&
-      typeof value.updatedAt === "number" && Number.isFinite(value.updatedAt) &&
-      isRecord(value.submission)
-    ).slice(-MAX_STORED_DRAFTS);
-  } catch { return []; }
+  const snapshot = readDraftsSnapshot();
+  return snapshot.status === "valid" ? [...snapshot.values].slice(-MAX_STORED_DRAFTS) : [];
 }
 function latestDraft(question: AssessmentQuestion, activityId: string): PersistedAssessmentDraft | null {
   const drafts = readDrafts();
@@ -203,23 +271,36 @@ function latestDraft(question: AssessmentQuestion, activityId: string): Persiste
   }
   return null;
 }
-function persistDraft(
+export function persistStructuredAssessmentDraft(
   questionId: string,
   activityId: string,
   submission: Extract<AssessmentResponseSubmission, { readonly kind: "structured" }>
 ): boolean {
+  const snapshot = readDraftsSnapshot();
+  if (snapshot.status === "invalid" || snapshot.status === "unavailable") return false;
+  const storage = globalThis.localStorage;
+  if (!storage) {
+    assessmentDraftStorageIssue = "Saved assessment drafts: persistent browser storage is unavailable; writes are disabled.";
+    return false;
+  }
   try {
-    const drafts = readDrafts().filter(value =>
+    const drafts = (snapshot.status === "valid" ? [...snapshot.values] : []).filter(value =>
       !isRecord(value) || value.questionId !== questionId || value.activityId !== activityId
     );
     drafts.push({ version: 1, questionId, activityId, updatedAt: Date.now(), submission } satisfies PersistedAssessmentDraft);
-    globalThis.localStorage?.setItem(DRAFT_STORAGE_KEY, JSON.stringify(drafts.slice(-MAX_STORED_DRAFTS)));
+    storage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(drafts.slice(-MAX_STORED_DRAFTS)));
+    assessmentDraftStorageIssue = null;
     return true;
-  } catch { return false; }
+  } catch {
+    assessmentDraftStorageIssue = "Saved assessment drafts: browser storage could not save the draft.";
+    return false;
+  }
 }
 function clearDraft(questionId: string, activityId: string): void {
+  const snapshot = readDraftsSnapshot();
+  if (snapshot.status !== "valid") return;
   try {
-    const drafts = readDrafts().filter(value =>
+    const drafts = snapshot.values.filter(value =>
       !isRecord(value) || value.questionId !== questionId || value.activityId !== activityId
     );
     globalThis.localStorage?.setItem(DRAFT_STORAGE_KEY, JSON.stringify(drafts));
@@ -370,6 +451,14 @@ export function renderStructuredAssessmentView(
   const flow = section.querySelector<HTMLElement>("#p-solution-flow");
   if (!flow) throw new Error("The problem view is missing its response field container.");
   flow.replaceChildren();
+
+  const storageIssues = getStructuredAssessmentStorageIssues();
+  if (storageIssues.length > 0) {
+    const warning = element("p", "assessment-storage-warning", storageIssues.join(" "));
+    warning.setAttribute("role", "alert");
+    warning.setAttribute("aria-live", "polite");
+    flow.append(warning);
+  }
 
   const instructions = element("ul", "structured-assessment-instructions");
   for (const instruction of question.prompt.instructions) {
