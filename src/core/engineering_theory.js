@@ -124,12 +124,24 @@ function unitSemanticsFor(meta) {
         const bag = getUnitAtomBag(unit, dimension);
         if (bag.isUnknown)
             return Object.freeze({ status: "unknown", reason: "unknown-unit" });
+        if (meta.quantityKind !== undefined &&
+            (typeof meta.quantityKind !== "string" || !meta.quantityKind.trim())) {
+            return Object.freeze({ status: "unknown", reason: "invalid-quantity-kind" });
+        }
+        const declaredQuantityKind = typeof meta.quantityKind === "string"
+            ? meta.quantityKind.trim().toLowerCase()
+            : null;
+        if (declaredQuantityKind && bag.quantityKind !== "linear" &&
+            !areQuantityKindsCompatible(declaredQuantityKind, bag.quantityKind)) {
+            return Object.freeze({ status: "unknown", reason: "incompatible-quantity-kind" });
+        }
         const dimensionVector = Object.freeze(Object.fromEntries(Object.entries(bag.dimMap).sort(([left], [right]) => compareText(left, right))));
         return Object.freeze({
             status: "known",
             dimension: dimensionVector,
             unitKind: bag.kind,
-            quantityKind: bag.quantityKind,
+            quantityKind: declaredQuantityKind ?? bag.quantityKind,
+            quantityKindSource: declaredQuantityKind ? "declared" : "unit-registry",
             scale: bag.scale,
             offset: bag.offset,
             isDimensionless: bag.isDimensionless,
@@ -783,8 +795,11 @@ function dimensionSignature(value) {
 function unitSemanticsCompatible(left, right) {
     if (left.status !== "known" || right.status !== "known")
         return false;
+    const hasSemanticKind = (value) => value.quantityKindSource === "declared" || value.quantityKind !== "linear";
     return left.unitKind === right.unitKind &&
         isDimEqual(left.dimension, right.dimension) &&
+        hasSemanticKind(left) &&
+        hasSemanticKind(right) &&
         areQuantityKindsCompatible(left.quantityKind, right.quantityKind);
 }
 function correspondenceEvidence(left, right) {
