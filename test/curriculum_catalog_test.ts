@@ -198,11 +198,13 @@ test("PRC TOS subject totals preserve six-column values and difficulty-summary d
     "prc-mathematics-economics-basic-sciences": {
       columns: { knowledge: 28, comprehension: 22, application: 31, analysis: 19, synthesis: 0, evaluation: 0 },
       difficulty: { easy: 50, moderate: 31, difficult: 19 },
+      sections: [["mathematics", 32], ["analytic-geometry", 12], ["engineering-economics-me-law-code-ethics", 15], ["chemistry", 12], ["physics", 10], ["strength-of-materials", 9], ["thermodynamics", 6], ["fluid-mechanics", 4]],
       status: "reconciled"
     },
     "prc-machine-design-materials-shop-practice": {
       columns: { knowledge: 32, comprehension: 31, application: 19, analysis: 18, synthesis: 0, evaluation: 0 },
       difficulty: { easy: 63, moderate: 19, difficult: 18 },
+      sections: [["kinematics", 12], ["machine-design", 81], ["shop-machinery", 3], ["shop-practice", 4]],
       status: "reconciled"
     },
     "prc-power-plant-engineering": {
@@ -210,6 +212,7 @@ test("PRC TOS subject totals preserve six-column values and difficulty-summary d
       difficulty: { easy: 54, moderate: 36, difficult: 10 },
       derived: { easy: 47, moderate: 35, difficult: 18 },
       difference: { easy: -7, moderate: -1, difficult: 8 },
+      sections: [["power-plant-elements", 11], ["power-plant-design", 24], ["industrial-plant-engineering", 13], ["industrial-plant-design", 24], ["refrigeration-engineering-application", 10], ["air-conditioning", 18]],
       status: "source-discrepancy"
     }
   };
@@ -223,6 +226,13 @@ test("PRC TOS subject totals preserve six-column values and difficulty-summary d
     assert.equal(source.classificationColumnTotals && Object.values(source.classificationColumnTotals)
       .reduce((sum, count) => sum + count, 0), 100);
     assert.equal(Object.values(source.difficultySummary).reduce((sum, count) => sum + count, 0), 100);
+    assert.deepEqual(
+      source.sourceSections.map(section => [section.id, section.itemCount]),
+      expectedGroup.sections,
+      `raw TOS section item allocations must be preserved for ${group.id}`
+    );
+    assert.equal(new Set(source.sourceSections.map(section => section.id)).size, source.sourceSections.length);
+    assert.equal(source.sourceSections.reduce((sum, section) => sum + section.itemCount, 0), source.itemCount);
     assert.deepEqual(source.classificationColumnTotals, expectedGroup.columns);
     assert.deepEqual(source.difficultySummary, expectedGroup.difficulty);
     assert.equal(source.difficultyReconciliation.status, expectedGroup.status);

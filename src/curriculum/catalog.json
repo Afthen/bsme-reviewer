@@ -4968,7 +4968,49 @@
               "moderate": 0,
               "difficult": 0
             }
-          }
+          },
+          "sourceSections": [
+            {
+              "id": "mathematics",
+              "title": "Mathematics",
+              "itemCount": 32
+            },
+            {
+              "id": "analytic-geometry",
+              "title": "Analytic Geometry",
+              "itemCount": 12
+            },
+            {
+              "id": "engineering-economics-me-law-code-ethics",
+              "title": "Engineering Economics, ME Law and Code of Ethics",
+              "itemCount": 15
+            },
+            {
+              "id": "chemistry",
+              "title": "Chemistry",
+              "itemCount": 12
+            },
+            {
+              "id": "physics",
+              "title": "Physics",
+              "itemCount": 10
+            },
+            {
+              "id": "strength-of-materials",
+              "title": "Strength of Materials",
+              "itemCount": 9
+            },
+            {
+              "id": "thermodynamics",
+              "title": "Thermodynamics",
+              "itemCount": 6
+            },
+            {
+              "id": "fluid-mechanics",
+              "title": "Fluid Mechanics",
+              "itemCount": 4
+            }
+          ]
         }
       },
       {
@@ -5033,7 +5075,29 @@
               "moderate": 0,
               "difficult": 0
             }
-          }
+          },
+          "sourceSections": [
+            {
+              "id": "kinematics",
+              "title": "Kinematics",
+              "itemCount": 12
+            },
+            {
+              "id": "machine-design",
+              "title": "Machine Design",
+              "itemCount": 81
+            },
+            {
+              "id": "shop-machinery",
+              "title": "Shop Machinery",
+              "itemCount": 3
+            },
+            {
+              "id": "shop-practice",
+              "title": "Shop Practice",
+              "itemCount": 4
+            }
+          ]
         }
       },
       {
@@ -5127,7 +5191,39 @@
               "difficult": 8
             },
             "note": "The six printed classification-column totals do not reconcile with the published Easy/Moderate/Difficult summary under the grouping that reconciles the other two subject tables. Preserve both source representations; do not normalize without PRC clarification."
-          }
+          },
+          "sourceSections": [
+            {
+              "id": "power-plant-elements",
+              "title": "Power Plant Elements",
+              "itemCount": 11
+            },
+            {
+              "id": "power-plant-design",
+              "title": "Power Plant Design",
+              "itemCount": 24
+            },
+            {
+              "id": "industrial-plant-engineering",
+              "title": "Industrial Plant Engineering",
+              "itemCount": 13
+            },
+            {
+              "id": "industrial-plant-design",
+              "title": "Industrial Plant Design",
+              "itemCount": 24
+            },
+            {
+              "id": "refrigeration-engineering-application",
+              "title": "Refrigeration Engineering and Its Application",
+              "itemCount": 10
+            },
+            {
+              "id": "air-conditioning",
+              "title": "Air Conditioning",
+              "itemCount": 18
+            }
+          ]
         }
       }
     ],
