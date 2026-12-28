@@ -122,9 +122,12 @@ const ENGINEERING_QUANTITY_DIMENSIONS = Object.freeze({
     "thermal-energy": Object.freeze({ M: 1, L: 2, T: -2 }),
     efficiency: Object.freeze({})
 });
+function isEngineeringQuantityKind(value) {
+    return Object.prototype.hasOwnProperty.call(ENGINEERING_QUANTITY_DIMENSIONS, value);
+}
 function isEngineeringQuantityDimensionCompatible(kind, dimension) {
     const expected = ENGINEERING_QUANTITY_DIMENSIONS[kind];
-    return Boolean(expected) && isDimEqual(expected, dimension);
+    return isDimEqual(expected, dimension);
 }
 export function resolveTopicVariableUnitSemantics(meta) {
     const unit = stringValue(meta.unit);
@@ -142,10 +145,13 @@ export function resolveTopicVariableUnitSemantics(meta) {
         const declaredEngineeringQuantityKind = typeof meta.engineeringQuantityKind === "string"
             ? meta.engineeringQuantityKind.trim().toLowerCase()
             : null;
-        if (meta.engineeringQuantityKind !== undefined && !declaredEngineeringQuantityKind) {
+        if (meta.engineeringQuantityKind !== undefined &&
+            (!declaredEngineeringQuantityKind || !isEngineeringQuantityKind(declaredEngineeringQuantityKind))) {
             return Object.freeze({ status: "unknown", reason: "invalid-engineering-quantity-kind" });
         }
-        if (declaredEngineeringQuantityKind && !isEngineeringQuantityDimensionCompatible(declaredEngineeringQuantityKind, bag.dimMap)) {
+        if (declaredEngineeringQuantityKind &&
+            isEngineeringQuantityKind(declaredEngineeringQuantityKind) &&
+            !isEngineeringQuantityDimensionCompatible(declaredEngineeringQuantityKind, bag.dimMap)) {
             return Object.freeze({ status: "unknown", reason: "incompatible-engineering-quantity-dimension" });
         }
         const dimensionVector = Object.freeze(Object.fromEntries(Object.entries(bag.dimMap).sort(([left], [right]) => compareText(left, right))));
