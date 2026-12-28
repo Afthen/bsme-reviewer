@@ -175,7 +175,189 @@
         ],
         "status": "missing-catalog-weights",
         "note": "No within-group weights are defined for these catalog competencies."
-      }
+      },
+      "officialTosRows": [
+        {
+          "id": "1.0",
+          "title": "Kinematics",
+          "itemCount": 12,
+          "sourcePage": 3,
+          "subtopics": [
+            {
+              "id": "1.1",
+              "title": "Displacement velocity and acceleration analysis",
+              "itemCount": 4
+            },
+            {
+              "id": "1.2",
+              "title": "Analysis of mechanism",
+              "itemCount": 4
+            },
+            {
+              "id": "1.3",
+              "title": "Cam mechanism and gear train",
+              "itemCount": 4
+            }
+          ]
+        },
+        {
+          "id": "2.0",
+          "title": "Machine Design",
+          "itemCount": 81,
+          "sourcePage": 3,
+          "subtopics": [
+            {
+              "id": "2.1",
+              "title": "Stress Analysis-Simple Stresses",
+              "itemCount": 3
+            },
+            {
+              "id": "2.2",
+              "title": "Materials and their Properties",
+              "itemCount": 3
+            },
+            {
+              "id": "2.3",
+              "title": "Tolerances and Allowances",
+              "itemCount": 3
+            },
+            {
+              "id": "2.4",
+              "title": "Variable Loads & Stress Concentration",
+              "itemCount": 3
+            },
+            {
+              "id": "2.5",
+              "title": "Columns and Central Loads",
+              "itemCount": 3
+            },
+            {
+              "id": "2.6",
+              "title": "Combined Stresses",
+              "itemCount": 3
+            },
+            {
+              "id": "2.7",
+              "title": "Ball and Roller Bearings",
+              "itemCount": 3
+            },
+            {
+              "id": "2.8",
+              "title": "Journal and Plane-Surface Bearings",
+              "itemCount": 3
+            },
+            {
+              "id": "2.9",
+              "title": "Flexible transmission, flat belts, v-belts, and chains",
+              "itemCount": 3
+            },
+            {
+              "id": "2.10",
+              "title": "Screw Fastening and Rivets",
+              "itemCount": 3
+            },
+            {
+              "id": "2.11",
+              "title": "Springs",
+              "itemCount": 3
+            },
+            {
+              "id": "2.12",
+              "title": "Shafts",
+              "itemCount": 3
+            },
+            {
+              "id": "2.13",
+              "title": "Keys and Couplings",
+              "itemCount": 3
+            },
+            {
+              "id": "2.14",
+              "title": "Journal and Plane-Surface Bearings",
+              "itemCount": 3
+            },
+            {
+              "id": "2.15",
+              "title": "Spur Gears",
+              "itemCount": 3
+            },
+            {
+              "id": "2.16",
+              "title": "Helical Gears",
+              "itemCount": 3
+            },
+            {
+              "id": "2.17",
+              "title": "Bevel Gears",
+              "itemCount": 3
+            },
+            {
+              "id": "2.18",
+              "title": "Worm Gearing",
+              "itemCount": 3
+            },
+            {
+              "id": "2.19",
+              "title": "Brakes & Clutches",
+              "itemCount": 3
+            },
+            {
+              "id": "2.20",
+              "title": "Welding",
+              "itemCount": 3
+            },
+            {
+              "id": "2.21",
+              "title": "Thin Cylinders & Cylindrical Cylinders",
+              "itemCount": 3
+            },
+            {
+              "id": "2.22",
+              "title": "Steel Tubes",
+              "itemCount": 3
+            },
+            {
+              "id": "2.23",
+              "title": "Flat Plates",
+              "itemCount": 3
+            },
+            {
+              "id": "2.24",
+              "title": "Flywheels",
+              "itemCount": 3
+            },
+            {
+              "id": "2.25",
+              "title": "Punch Press",
+              "itemCount": 3
+            },
+            {
+              "id": "2.26",
+              "title": "Pipe and Fittings",
+              "itemCount": 3
+            },
+            {
+              "id": "2.27",
+              "title": "Engineering Drawing Practices",
+              "itemCount": 3
+            }
+          ]
+        },
+        {
+          "id": "3.0",
+          "title": "Shop Machinery",
+          "itemCount": 3,
+          "sourcePage": 5,
+          "subtopics": []
+        },
+        {
+          "id": "4.0",
+          "title": "Shop Practice",
+          "itemCount": 4,
+          "sourcePage": 5,
+          "subtopics": []
+        }
+      ]
     },
     {
       "id": "power-plant",
@@ -418,7 +600,287 @@
         ],
         "status": "missing-catalog-weights",
         "note": "No within-group weights are defined for these catalog competencies."
-      }
+      },
+      "officialTosRows": [
+        {
+          "id": "1.0",
+          "title": "Power Plant Elements",
+          "itemCount": 11,
+          "sourcePage": 6,
+          "subtopics": [
+            {
+              "id": "1.1",
+              "title": "Fuels and Combustion",
+              "itemCount": 3
+            },
+            {
+              "id": "1.2",
+              "title": "Variable Load Problems",
+              "itemCount": 2
+            },
+            {
+              "id": "1.3",
+              "title": "Thermodynamics",
+              "itemCount": 2
+            },
+            {
+              "id": "1.4",
+              "title": "Internal Combustion Engines",
+              "itemCount": 2
+            },
+            {
+              "id": "1.5",
+              "title": "Heat Transfer",
+              "itemCount": 2
+            }
+          ]
+        },
+        {
+          "id": "2.0",
+          "title": "Power Plant Design",
+          "itemCount": 24,
+          "sourcePage": 6,
+          "subtopics": [
+            {
+              "id": "2.1",
+              "title": "Diesel Engine Power Plant",
+              "itemCount": 3
+            },
+            {
+              "id": "2.2",
+              "title": "Gas Turbine Power Plant",
+              "itemCount": 3
+            },
+            {
+              "id": "2.3",
+              "title": "Combined Cycle Power Plant",
+              "itemCount": 2
+            },
+            {
+              "id": "2.4",
+              "title": "Steam Power Plant",
+              "itemCount": 3
+            },
+            {
+              "id": "2.5",
+              "title": "Hydro-electric Power Plant",
+              "itemCount": 2
+            },
+            {
+              "id": "2.6",
+              "title": "Geothermal Power Plant",
+              "itemCount": 3
+            },
+            {
+              "id": "2.7",
+              "title": "Nuclear Power Plant",
+              "itemCount": 2
+            },
+            {
+              "id": "2.8",
+              "title": "Non-conventional Sources of Energy",
+              "itemCount": 2
+            },
+            {
+              "id": "2.9",
+              "title": "Piping System and Insulation",
+              "itemCount": 2
+            },
+            {
+              "id": "2.10",
+              "title": "Instrumentation and Control",
+              "itemCount": 2
+            }
+          ]
+        },
+        {
+          "id": "3.0",
+          "title": "Industrial Plant Engineering",
+          "itemCount": 13,
+          "sourcePage": 7,
+          "subtopics": [
+            {
+              "id": "3.1",
+              "title": "Project Feasibility Study",
+              "itemCount": 3
+            },
+            {
+              "id": "3.2",
+              "title": "Industrial Safety and Accident Prevention",
+              "itemCount": 2
+            },
+            {
+              "id": "3.3",
+              "title": "Heat Transfer Modes and Laws",
+              "itemCount": 2
+            },
+            {
+              "id": "3.4",
+              "title": "Fluid Machineries Principles and Operation",
+              "itemCount": 2
+            },
+            {
+              "id": "3.5",
+              "title": "Industrial Lubrication",
+              "itemCount": 2
+            },
+            {
+              "id": "3.6",
+              "title": "Environmental Engineering & Pollution Control",
+              "itemCount": 2
+            }
+          ]
+        },
+        {
+          "id": "4.0",
+          "title": "Industrial Plant Design",
+          "itemCount": 24,
+          "sourcePage": 7,
+          "subtopics": [
+            {
+              "id": "4.1",
+              "title": "Dryers",
+              "itemCount": 2
+            },
+            {
+              "id": "4.2",
+              "title": "Fans and Blowers",
+              "itemCount": 2
+            },
+            {
+              "id": "4.3",
+              "title": "Pumps",
+              "itemCount": 2
+            },
+            {
+              "id": "4.4",
+              "title": "Cooling Towers & Other Water Cooling Equipment",
+              "itemCount": 2
+            },
+            {
+              "id": "4.5",
+              "title": "Gas Compressors",
+              "itemCount": 2
+            },
+            {
+              "id": "4.6",
+              "title": "Chimney-Smokestack and Draft System",
+              "itemCount": 2
+            },
+            {
+              "id": "4.7",
+              "title": "Heat Transfer Equipment",
+              "itemCount": 2
+            },
+            {
+              "id": "4.8",
+              "title": "Conveyors & Other Material Handling Equipment",
+              "itemCount": 2
+            },
+            {
+              "id": "4.9",
+              "title": "Industrial Instrumentation and Control",
+              "itemCount": 2
+            },
+            {
+              "id": "4.10",
+              "title": "Machinery Foundation",
+              "itemCount": 2
+            },
+            {
+              "id": "4.11",
+              "title": "A.C. and D.C. Machinery Performance and Characteristics",
+              "itemCount": 2
+            },
+            {
+              "id": "4.12",
+              "title": "Industrial Processes: Mfg Procedures & Flowheets",
+              "itemCount": 2
+            }
+          ]
+        },
+        {
+          "id": "5.0",
+          "title": "Refrigeration Engineering & Its Application",
+          "itemCount": 10,
+          "sourcePage": 8,
+          "subtopics": [
+            {
+              "id": "5.1",
+              "title": "Principles of Different Refrigerations Systems",
+              "itemCount": 2
+            },
+            {
+              "id": "5.2",
+              "title": "Determination of Cooling Loads",
+              "itemCount": 2
+            },
+            {
+              "id": "5.3",
+              "title": "Basic Design of Ice Plants, Cold Storage & Skating Rinks",
+              "itemCount": 2
+            },
+            {
+              "id": "5.4",
+              "title": "Design selection & specification of ref. plants & Equipment",
+              "itemCount": 2
+            },
+            {
+              "id": "5.5",
+              "title": "Instrumentation and Controls",
+              "itemCount": 2
+            }
+          ]
+        },
+        {
+          "id": "6.0",
+          "title": "Air Conditioning",
+          "itemCount": 18,
+          "sourcePage": 8,
+          "subtopics": [
+            {
+              "id": "6.1",
+              "title": "Psychrometric properties of air",
+              "itemCount": 3
+            },
+            {
+              "id": "6.2",
+              "title": "Various Airconditioning Processes",
+              "itemCount": 2
+            },
+            {
+              "id": "6.3",
+              "title": "Factors Affecting Human Comfort",
+              "itemCount": 2
+            },
+            {
+              "id": "6.4",
+              "title": "Air Distribution and Simple Duct Design",
+              "itemCount": 2
+            },
+            {
+              "id": "6.5",
+              "title": "Drying Heating and Ventilation",
+              "itemCount": 2
+            },
+            {
+              "id": "6.6",
+              "title": "Cooling Load Calculations",
+              "itemCount": 2
+            },
+            {
+              "id": "6.7",
+              "title": "Selection & Specification of airconditioning plants & components",
+              "itemCount": 3
+            },
+            {
+              "id": "6.8",
+              "title": "Instrumentation and Controls",
+              "itemCount": 2
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "mathematics",
@@ -619,7 +1081,249 @@
         ],
         "status": "mismatch",
         "note": "Catalog within-group weights differ from the human-readable TOS summary item counts; do not present them as official TOS item allocation."
-      }
+      },
+      "officialTosRows": [
+        {
+          "id": "1.0",
+          "title": "Mathematics",
+          "itemCount": 32,
+          "sourcePage": 10,
+          "subtopics": [
+            {
+              "id": "1.1",
+              "title": "Fundamental Algebraic Laws"
+            },
+            {
+              "id": "1.2",
+              "title": "Polynomials"
+            },
+            {
+              "id": "1.3",
+              "title": "Roots of quadratic equations"
+            },
+            {
+              "id": "1.4",
+              "title": "Rules for Exponents and Radicals"
+            },
+            {
+              "id": "1.5",
+              "title": "Logarithms and Logarithm Identities"
+            },
+            {
+              "id": "1.6",
+              "title": "Simultaneous Linear Equations"
+            },
+            {
+              "id": "1.7",
+              "title": "Degrees, Radians and Plane Angles"
+            },
+            {
+              "id": "1.8",
+              "title": "Triangles, Right Triangles and Circular Transcendental Functions"
+            },
+            {
+              "id": "1.9",
+              "title": "Trigonometric Identities"
+            }
+          ]
+        },
+        {
+          "id": "2.0",
+          "title": "Analytic Geometry",
+          "itemCount": 12,
+          "sourcePage": 10,
+          "subtopics": [
+            {
+              "id": "2.1",
+              "title": "Mensuration of regular shapes"
+            },
+            {
+              "id": "2.2",
+              "title": "Straight Lines"
+            },
+            {
+              "id": "2.3",
+              "title": "Planes and Conic Sections"
+            },
+            {
+              "id": "2.4",
+              "title": "Distances and Angles between geometric figures"
+            }
+          ]
+        },
+        {
+          "id": "3.0",
+          "title": "Engineering Economics, ME Law and Code of Ethics",
+          "itemCount": 15,
+          "sourcePage": 10,
+          "subtopics": [
+            {
+              "id": "3.1",
+              "title": "Basic Principles of Engineering Economics"
+            },
+            {
+              "id": "3.1.1",
+              "title": "Interest, Annuities, Depreciation"
+            },
+            {
+              "id": "3.1.2",
+              "title": "Principles of Engineering Accounting"
+            },
+            {
+              "id": "3.1.3",
+              "title": "Alternative Investments"
+            },
+            {
+              "id": "3.1.4",
+              "title": "Replacement Analysis"
+            },
+            {
+              "id": "3.1.5",
+              "title": "Break Even Analysis"
+            },
+            {
+              "id": "3.2",
+              "title": "Mechanical Engineering Law"
+            },
+            {
+              "id": "3.3",
+              "title": "Mechanical Engineering Code"
+            },
+            {
+              "id": "3.4",
+              "title": "Code of Ethics for Mechanical Engineers"
+            },
+            {
+              "id": "3.5",
+              "title": "Obligations and Contracts"
+            }
+          ]
+        },
+        {
+          "id": "4.0",
+          "title": "Chemistry",
+          "itemCount": 12,
+          "sourcePage": 10,
+          "subtopics": [
+            {
+              "id": "4.1",
+              "title": "Theory of atoms and molecules"
+            },
+            {
+              "id": "4.2",
+              "title": "Calculation of chemical changes and energy"
+            },
+            {
+              "id": "4.3",
+              "title": "Chemical bonding"
+            },
+            {
+              "id": "4.4",
+              "title": "Nuclear Chemistry"
+            }
+          ]
+        },
+        {
+          "id": "5.0",
+          "title": "Physics",
+          "itemCount": 10,
+          "sourcePage": 10,
+          "subtopics": [
+            {
+              "id": "5.1",
+              "title": "Waves"
+            },
+            {
+              "id": "5.2",
+              "title": "Sound"
+            },
+            {
+              "id": "5.3",
+              "title": "Heat"
+            },
+            {
+              "id": "5.4",
+              "title": "Light"
+            },
+            {
+              "id": "5.5",
+              "title": "Electricity and Magnetism"
+            }
+          ]
+        },
+        {
+          "id": "6.0",
+          "title": "Strength of Materials",
+          "itemCount": 9,
+          "sourcePage": 10,
+          "subtopics": [
+            {
+              "id": "6.1",
+              "title": "Stress and Strain"
+            },
+            {
+              "id": "6.2",
+              "title": "Torsion and Bending"
+            },
+            {
+              "id": "6.3",
+              "title": "Tensile and Compressive Stresses"
+            },
+            {
+              "id": "6.4",
+              "title": "Combine Stresses"
+            }
+          ]
+        },
+        {
+          "id": "7.0",
+          "title": "Thermodynamics",
+          "itemCount": 6,
+          "sourcePage": 10,
+          "subtopics": [
+            {
+              "id": "7.1",
+              "title": "Define/describe basic knowledge of concepts/principles"
+            },
+            {
+              "id": "7.2",
+              "title": "Explain basic methods/theories"
+            },
+            {
+              "id": "7.3",
+              "title": "Apply the concepts/compute using applicable formulas"
+            },
+            {
+              "id": "7.4",
+              "title": "Analyze - e.g. the cause or effect (Problem Solving)"
+            }
+          ]
+        },
+        {
+          "id": "8.0",
+          "title": "Fluid Mechanics",
+          "itemCount": 4,
+          "sourcePage": 10,
+          "subtopics": [
+            {
+              "id": "8.1",
+              "title": "Define/describe basic knowledge of concepts/principles"
+            },
+            {
+              "id": "8.2",
+              "title": "Explain basic methods/theories"
+            },
+            {
+              "id": "8.3",
+              "title": "Apply the concepts/compute using applicable formulas"
+            },
+            {
+              "id": "8.4",
+              "title": "Analyze - e.g. the cause or effect (Problem Solving)"
+            }
+          ]
+        }
+      ]
     }
   ],
   "catalogCrosswalk": {
@@ -651,8 +1355,9 @@
     "note": "The catalog's competency decomposition differs from the broader grouping in docs/curriculum-coverage.md. Neither is treated as a validated row-level transcription of every detailed PRC TOS subtopic."
   },
   "extractionCaveats": [
-    "The official PDF contains detailed subtopic/item rows and six cognitive columns. A machine PDF extraction produced inconsistent per-subtopic numeric alignment; those values are deliberately not used here.",
-    "Only section-total cognitive distributions are recorded. Detailed subtopic-level cognitive and difficulty allocations remain to be normalized and independently checked against the PDF.",
+    "Official detailed TOS group and subtopic titles have now been manually transcribed from the published PDF pages recorded on each row. Machine Design and Power Plant subtopic item allocations are transcribed where printed; Mathematics retains group totals and subtopic titles, but per-subtopic item allocations are not asserted in this normalization.",
+    "Per-subtopic cognitive-column allocations have not been normalized or independently checked. Only section-total cognitive distributions are recorded.",
+    "The Power Plant printed difficulty totals remain distinct from the cognitive-column-derived grouping because the published source is internally inconsistent.",
     "No competency-to-topic, competency-to-question, or competency-to-evidence mapping is inferred by this inventory."
   ],
   "audit": {
@@ -662,7 +1367,9 @@
     "catalogBlobSha": "228bb292eb34c5246db3ef97a3f91ddd44f84d3f",
     "coveragePath": "docs/curriculum-coverage.md",
     "coverageBlobSha": "1891e4107bf07c01a8cfd4349a012d8da7da9133",
-    "generatedAt": "2026-12-28"
+    "generatedAt": "2026-12-28",
+    "normalizedRowsAddedAt": "2026-12-28",
+    "normalizedRowsSource": "Official PRC Board of Mechanical Engineering TOS PDF, pages 3-10; manually transcribed row titles and printed item allocations where stated."
   },
   "difficultyRelationshipNote": "The PDF visually groups knowledge/comprehension under Easy, application under Moderate, and analysis/synthesis/evaluation under Difficult. However, the printed Power Plant difficulty footer (54/36/10) conflicts with its cognitive-column totals (13/34/35/14/1/3), which imply 47/35/18. The printed difficulty totals are preserved verbatim; they must not be overwritten by a derived distribution.",
   "courseMappingAudit": {

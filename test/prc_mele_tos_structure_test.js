@@ -184,3 +184,30 @@ test("ambiguous course mappings and shared content are not double-counted as ind
     assert.equal(candidate.validationStatus, "not-validated");
   }
 });
+
+
+test("official TOS detailed group and subtopic rows preserve section item totals", () => {
+  const expected = {
+    "machine-design": [12, 81, 3, 4],
+    "power-plant": [11, 24, 13, 24, 10, 18],
+    "mathematics": [32, 12, 15, 12, 10, 9, 6, 4]
+  };
+  for (const section of inventory.sections) {
+    const rows = section.officialTosRows;
+    assert.deepEqual(rows.map(row => row.itemCount), expected[section.id]);
+    assert.equal(rows.reduce((sum, row) => sum + row.itemCount, 0), 100);
+    assert.ok(rows.every(row => Number.isSafeInteger(row.sourcePage) && row.sourcePage >= 3 && row.sourcePage <= 10));
+    for (const row of rows) {
+      if (row.subtopics.length) {
+        const ids = row.subtopics.map(child => child.id);
+        assert.equal(new Set(ids).size, ids.length, section.id + "/" + row.id);
+        if (row.subtopics.every(child => Number.isSafeInteger(child.itemCount))) {
+          assert.equal(row.subtopics.reduce((sum, child) => sum + child.itemCount, 0), row.itemCount, section.id + "/" + row.id);
+        }
+      }
+    }
+  }
+  assert.equal(inventory.sections.find(section => section.id === "mathematics").officialTosRows.every(row =>
+    row.subtopics.every(child => child.itemCount === undefined)
+  ), true);
+});
