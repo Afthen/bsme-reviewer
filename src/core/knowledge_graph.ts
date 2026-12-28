@@ -11,17 +11,34 @@ import type {
   KnowledgeExpression,
   KnowledgeModelScope,
   KnowledgeProvenance,
+  KnowledgeQuantityOccurrence,
   KnowledgeRelation
 } from "./engineering_theory.js";
 
 export type KnowledgeGraphResolution = "quantity" | "relation" | "concept" | "model" | "topic" | "subject";
 export type KnowledgeGraphNodeType = "quantity" | "relation" | "derivation" | "concept" | "model" | "topic" | "subject";
 
+export type KnowledgeGraphQuantityMetadata = Pick<
+  KnowledgeQuantityOccurrence,
+  | "localKey"
+  | "symbol"
+  | "aliases"
+  | "dimensionLabel"
+  | "unit"
+  | "unitSemantics"
+  | "engineeringConceptId"
+  | "semanticRole"
+  | "boundaryId"
+  | "domain"
+>;
+
 export interface KnowledgeGraphNode {
   readonly id: string;
   readonly type: KnowledgeGraphNodeType;
   readonly label: string;
   readonly modelId?: string;
+  /** Physical meaning and unit semantics projected from the canonical quantity occurrence. */
+  readonly quantity?: KnowledgeGraphQuantityMetadata;
   readonly subject?: string;
   readonly relationId?: string;
   readonly assumptions?: readonly KnowledgeAssumption[];
@@ -272,7 +289,20 @@ export function buildEngineeringKnowledgeGraph(
     id: "quantity:" + quantity.id,
     type: "quantity",
     label: quantity.name,
-    modelId: quantity.modelId
+    modelId: quantity.modelId,
+    quantity: Object.freeze({
+      localKey: quantity.localKey,
+      symbol: quantity.symbol,
+      aliases: quantity.aliases,
+      dimensionLabel: quantity.dimensionLabel,
+      unit: quantity.unit,
+      unitSemantics: quantity.unitSemantics,
+      ...(quantity.engineeringConceptId ? { engineeringConceptId: quantity.engineeringConceptId } : {}),
+      ...(quantity.semanticRole ? { semanticRole: quantity.semanticRole } : {}),
+      ...(quantity.boundaryId ? { boundaryId: quantity.boundaryId } : {}),
+      ...(quantity.domain ? { domain: quantity.domain } : {})
+    }),
+    provenance: quantity.provenance
   }));
   const conceptLabels = new Map<string, string>();
   for (const quantity of theory.quantities) {

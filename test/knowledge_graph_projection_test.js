@@ -57,6 +57,18 @@ test("knowledge graph exposes deterministic quantity, relation, model, topic, an
 
   const forceId = theory.quantities.find(item => item.modelId === theory.models[0].id && item.localKey === "F").id;
   const massIds = theory.quantities.filter(item => item.localKey === "m").map(item => "quantity:" + item.id);
+  const forceNode = graph.views.quantity.nodes.find(node => node.id === "quantity:" + forceId);
+  assert.ok(forceNode);
+  assert.equal(forceNode.quantity?.localKey, "F");
+  assert.equal(forceNode.quantity?.symbol, "F");
+  assert.equal(forceNode.quantity?.unit, "N");
+  assert.equal(forceNode.quantity?.semanticRole, "force");
+  assert.equal(forceNode.quantity?.unitSemantics.status, "known");
+  assert.equal(forceNode.quantity?.unitSemantics.unitQuantityKind, "linear");
+  assert.equal(forceNode.quantity?.unitSemantics.engineeringQuantityKindSource, "not-declared");
+  assert.equal(forceNode.provenance?.citation, "Synthetic graph fixture");
+  const massNode = graph.views.quantity.nodes.find(node => node.id === massIds[0]);
+  assert.equal(massNode?.quantity?.engineeringConceptId, "mechanics.mass");
   const forceEdges = graph.views.quantity.edges.filter(edge => edge.target === "quantity:" + forceId);
   assert.deepEqual(forceEdges.map(edge => edge.source).sort(), [massIds[0], "quantity:" + theory.quantities.find(item => item.localKey === "a").id].sort());
   assert.ok(graph.views.relation.edges.some(edge => edge.type === "requires"));
@@ -65,6 +77,39 @@ test("knowledge graph exposes deterministic quantity, relation, model, topic, an
   assert.equal(graph.views.quantity.edges.some(edge => edge.type === "corresponds-to"), false);
   assert.equal(graph.views.quantity.cyclicNodeIds.length, 0);
   assert.equal(graph.views.quantity.topologicalOrder.length, graph.views.quantity.nodes.length);
+});
+
+test("quantity graph nodes preserve engineering quantity kind, boundary identity, physical domain, and provenance", () => {
+  const theory = createEngineeringKnowledgeTheory([
+    topic("shaft-boundary-model", "Machine Design", {
+      T: {
+        name: "Shaft output torque",
+        symbol: "T",
+        unit: "N*m",
+        dimension: "Torque",
+        engineeringQuantityKind: "torque",
+        engineeringConceptId: "mechanics.torque",
+        semanticRole: "shaft-output",
+        boundaryId: "drive-coupling",
+        domain: { min: 0, minInclusive: true },
+        provenance: { citation: "Machine design reference fixture" }
+      }
+    }, [])
+  ]);
+  const graph = buildEngineeringKnowledgeGraph(theory);
+  const quantity = graph.views.quantity.nodes.find(node => node.type === "quantity");
+  assert.ok(quantity);
+  assert.equal(quantity.quantity?.localKey, "T");
+  assert.equal(quantity.quantity?.unit, "N*m");
+  assert.equal(quantity.quantity?.unitSemantics.status, "known");
+  assert.equal(quantity.quantity?.unitSemantics.engineeringQuantityKind, "torque");
+  assert.equal(quantity.quantity?.unitSemantics.engineeringQuantityKindSource, "declared");
+  assert.equal(quantity.quantity?.engineeringConceptId, "mechanics.torque");
+  assert.equal(quantity.quantity?.semanticRole, "shaft-output");
+  assert.equal(quantity.quantity?.boundaryId, "drive-coupling");
+  assert.deepEqual(quantity.quantity?.domain, { min: 0, minInclusive: true });
+  assert.equal(quantity.provenance?.citation, "Machine design reference fixture");
+  assert.equal(quantity.provenance?.sourceField, "varsDb.T");
 });
 
 test("wide independent quantity layers retain deterministic lexical order", () => {
