@@ -619,14 +619,24 @@ export function appendMcqMasteryAttempt(setId, questionId, success, externalEven
     if (Object.keys(replicas).length === 0) {
         replicas = migrateFlatMcqStore(readMcqMasteryStore());
     }
-    if (normalizedExternalEventId && Object.values(replicas).some(shard => Object.values(shard.questions || {}).some(record => record.events.some(event => event.externalEventId === normalizedExternalEventId))))
-        return false;
+    const key = `${setId}::${questionId}`;
+    if (normalizedExternalEventId) {
+        for (const shard of Object.values(replicas)) {
+            for (const [existingQuestionKey, record] of Object.entries(shard.questions || {})) {
+                const existing = record.events.find(event => event.externalEventId === normalizedExternalEventId);
+                if (!existing)
+                    continue;
+                return existingQuestionKey === key &&
+                    existing.success === Boolean(success) &&
+                    mcqProvenanceCompatible(existing.provenance, provenance);
+            }
+        }
+    }
     const storage = getStorage();
     const previousSignature = storage.getItem(STORAGE_KEY_MCQ_PROJECTION_SIGNATURE);
     const canUpdateProjectionIncrementally = previousSignature === mcqReplicaRevisionSignature(replicas);
     const deviceId = getMasteryDeviceId();
     const shard = replicas[deviceId] || { revision: 0, questions: {} };
-    const key = `${setId}::${questionId}`;
     const record = shard.questions[key] || { seenBase: 0, events: [] };
     const causal = Object.fromEntries(Object.entries(replicas).map(([id, existing]) => [id, existing.revision]));
     const revision = shard.revision + 1;
