@@ -9,6 +9,9 @@ import type {
   StudySessionState,
   StudyTransitionResult
 } from "../core/study_session.js";
+import type { TopicPresentationProjection } from "../../types/topic.js";
+
+type TopicApplicationReferenceData = NonNullable<TopicPresentationProjection["applicationReference"]>;
 
 export interface StudyProblemArtifact<Topic, Problem> {
   readonly topic: Topic;
@@ -191,11 +194,9 @@ export function updateStudyProblemContinueButton(
     : "Complete the visible solution steps, or use Skip";
 }
 
-export interface ProblemTopicViewModel {
-  readonly id: string;
+export interface ProblemTopicViewModel extends Pick<TopicPresentationProjection, "id" | "applicationReference"> {
   readonly solverRelations?: readonly EquationEntityLike[];
   readonly equations?: readonly EquationEntityLike[];
-  readonly applicationReference?: string | null;
 }
 
 export interface ProblemViewModel {
@@ -220,7 +221,7 @@ export interface CurrentProblemViewServices<
     relations: readonly EquationEntityLike[],
     topicId: string,
     equations: readonly EquationEntityLike[],
-    reference: string | null
+    reference: TopicApplicationReferenceData | null
   ) => void;
   readonly renderTopicBadge: (topic: Topic) => void;
 }
