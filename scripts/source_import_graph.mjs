@@ -149,7 +149,7 @@ export function buildSourceImportGraph(root = ROOT) {
     const unpairedJavaScript = all.filter(file =>
       file.endsWith(".js") &&
       !GENERATED_REGISTRIES.has(file) &&
-      !fs.existsSync(path.join(ROOT, file.replace(/\.js$/, ".ts")))
+      !fs.existsSync(path.join(root, file.replace(/\.js$/, ".ts")))
     );
     const generatedRegistries = [...GENERATED_REGISTRIES].filter(file => fs.existsSync(path.join(root, file)));
     const applicationEntry = fs.existsSync(path.join(root, "app.ts")) ? ["app.ts"] : [];
