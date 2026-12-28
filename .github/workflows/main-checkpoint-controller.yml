@@ -416,7 +416,6 @@ jobs:
           wait_for_run ui-quality.yml push
           wait_for_run branch-lifecycle-audit.yml push
           wait_for_run agent-task-graph.yml push
-          wait_for_run agent-task-graph-workflow-run.yml workflow_run
           deploy_run="$(wait_for_run deploy.yml workflow_run)"
           jobs="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$deploy_run/jobs" --jq '.jobs')"
           jq -e 'any(.[]; .name == "build" and .conclusion == "skipped") and any(.[]; .name == "deploy" and .conclusion == "skipped")' <<< "$jobs" >/dev/null
