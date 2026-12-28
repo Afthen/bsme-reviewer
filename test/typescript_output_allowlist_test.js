@@ -17,7 +17,6 @@ function collectFiles(directory) {
   });
 }
 
-const futureOutputs = new Set(["app.js", "src/ui/problem_view.js", "src/ui/study_activity_definitions.js"]);
 const runtimeSources = [...collectFiles(sourceRoot), join(repositoryRoot, "app.ts")];
 const runtimeOutputs = runtimeSources
   .filter(path => path.endsWith(".ts") && !path.endsWith(".d.ts"))
@@ -34,13 +33,9 @@ test("every runtime TypeScript module is authorized for trusted output promotion
     assert.equal(new Set(outputPaths).size, outputPaths.length, `${profileName} contains duplicate output paths`);
 
     const allowed = new Set(outputPaths);
-    for (const futureOutput of futureOutputs) {
-      assert.ok(allowed.has(futureOutput), profileName + " must pre-authorize " + futureOutput + " for its staged TypeScript migration");
-    }
     const stale = outputPaths.filter(path =>
       !existsSync(join(repositoryRoot, path.slice(0, -3) + ".ts")) &&
-      !["src/topics/index.js", "src/mcq/index.js"].includes(path) &&
-      !futureOutputs.has(path)
+      !["src/topics/index.js", "src/mcq/index.js"].includes(path)
     );
     assert.deepEqual(stale, [], `${profileName} must not retain outputs for retired or type-only sources`);
     const missing = runtimeOutputs.filter(path => !allowed.has(path));

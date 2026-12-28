@@ -64,9 +64,11 @@ The transport gate has now been exercised through the existing owning issue #946
 
 The artifact SHA-256 manifests, controller/source SHAs, request/result/checkpoint identities, execution ancestry, and generated Git blob identities were independently checked. The bounded patches were applied to PR #947 through ordinary GitHub commits with expected-head leases. The runner did not receive write credentials and did not push, commit, merge, or deploy. The agent—not the runner—made the decisions and applied the reviewed patches.
 
+Subsequent owner-authorized workspace round trips [#52133956270](https://github.com/Afthen/bsme-reviewer/actions/runs/52133956270) and [#52135153796](https://github.com/Afthen/bsme-reviewer/actions/runs/52135153796) completed read-only and write-bearing profiles. These prove bounded transport, not correctness of the later architecture-audit patch. PR #947 is merged; the superseding architecture branch is PR #973, and a read-only `repository-checks` run against its final exact head remains required after changes stop.
+
 This proves the Level 1 transport for bounded read-only and write-bearing repository tasks. It does not mean the broader agentic CI/CD migration is complete, nor that a successful task substitutes for final PR acceptance. Repeat read-only verification against the final learner-journey PR head after code changes stop. Do not create temporary dispatch issues that violate issue/PR bijection.
 
-The output allowlist is intentionally explicit. Both `typescript-focused` and `full-verification` include the feature-only shared activity definitions runtime output; `test/typescript_output_allowlist_test.js` temporarily recognizes that future output until the source lands on main. Remove that exemption after merge. Every new generated TypeScript module must be added to the appropriate bounded output profiles and covered by a registry/allowlist test.
+The old future-output exemptions for `app.js`, `src/ui/problem_view.js`, and `src/ui/study_activity_definitions.js` were temporary for PR #947. Their TypeScript sources and paired JavaScript outputs now exist on main; `test/typescript_output_allowlist_test.js` no longer exempts them and checks every same-path output against a canonical TypeScript source. Only `src/topics/index.js` and `src/mcq/index.js` remain explicit registry-output exceptions because no same-path TypeScript source exists. Every new generated TypeScript module must be added to the appropriate bounded output profiles and covered by a registry/allowlist test.
 ## Security and authority
 
 - The reasoning agent operates through explicitly connected repository capabilities and current owner authority.
@@ -113,8 +115,9 @@ Do not claim efficiency improvement until baseline and post-change measurements 
 
 ## Current blockers and next actions
 
-- Re-run read-only workspace verification against the final #955 code head after its changes stabilize; earlier read-only/write-bearing round trips prove transport adoption, not correctness of every later patch.
+- Run read-only `repository-checks` workspace verification against the final #973 code head after its changes stabilize; earlier read-only/write-bearing round trips prove transport adoption, not correctness of every later patch.
 - Complete the source-ownership, curriculum, physical-oracle, learner-evidence, and UI/domain-alignment work tracked by #954; infrastructure must not displace learner outcomes.
+- Continue the integrated assurance/controller work in #977/#979. The current Study-session inventory and timestamp model are only the first vertical slice, not an integrated agentic controller or CI/CD migration.
 - Baseline workflow fan-out, queue/setup/execution time, duplicate runner-seconds, reruns, and diagnosis cost before Stage 2 consolidation. No measured evidence currently justifies retiring existing workflows.
 - Audit candidate duplication (including generated-output sync and branch/agent orchestration wrappers) by responsibility and consumers before retiring anything; preserve the 16-shard matrix and specialized acceptance.
 - Workflow, root-agent-contract, permission, repository-setting, and deployment changes remain separately approval-gated. This document does not grant those approvals.
