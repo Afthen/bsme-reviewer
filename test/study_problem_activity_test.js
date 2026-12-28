@@ -191,7 +191,8 @@ test("current problem view preserves queue identity and renders structured asses
 
 test("current problem view falls back to the canonical problem renderer and topic metadata", async () => {
   const { renderCurrentProblemView } = await import("../src/ui/study_problem_activity.js");
-  const topic = { id: "topic-a", solverRelations: ["topic-relation"], equations: ["topic-equation"], applicationReference: null };
+  const applicationReference = Object.freeze({ id: "ref-a", applications: [{ id: "main" }] });
+  const topic = { id: "topic-a", solverRelations: ["topic-relation"], equations: ["topic-equation"], applicationReference };
   const problem = { assessmentQuestion: null, solverRelations: null, equations: null };
   const calls = [];
   renderCurrentProblemView({
@@ -204,7 +205,8 @@ test("current problem view falls back to the canonical problem renderer and topi
     renderProblem: (...args) => calls.push(["problem", ...args]),
     renderTopicBadge: value => calls.push(["badge", value])
   });
-  assert.deepEqual(calls[0], ["problem", problem, ["topic-relation"], "topic-a", ["topic-equation"], null]);
+  assert.deepEqual(calls[0], ["problem", problem, ["topic-relation"], "topic-a", ["topic-equation"], applicationReference]);
+  assert.equal(calls[0][5], applicationReference, "the structured reference must pass through unchanged");
   assert.deepEqual(calls[1], ["badge", topic]);
 });
 
