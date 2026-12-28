@@ -1,6 +1,7 @@
 import type { EquationEntityLike } from "../../src/core/equation.js";
 import type { CompiledRelation, RelationSpec } from "../../src/core/relation_builder.js";
 import type { TopicDescriptor, TopicEquationEntry } from "../../types/topic.js";
+import type { KnowledgeTopicInput } from "../../src/core/engineering_theory.js";
 
 declare const relation: RelationSpec;
 declare const compiled: CompiledRelation;
@@ -20,3 +21,7 @@ void invalidEntry;
 
 // @ts-expect-error Topic descriptors must not accept arbitrary untyped relation records.
 type InvalidTopicDescriptor = TopicDescriptor<unknown, unknown, readonly [{ notAnEquation: true }]>;
+
+declare const authoredTopicDescriptor: TopicDescriptor<unknown, never>;
+const ingestibleKnowledgeTopic: KnowledgeTopicInput = authoredTopicDescriptor;
+void ingestibleKnowledgeTopic;

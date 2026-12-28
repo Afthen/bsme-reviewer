@@ -6,6 +6,7 @@
  */
 import type {
   EngineeringKnowledgeTheory,
+  KnowledgeAssumption,
   KnowledgeDiscoveryResult,
   KnowledgeExpression,
   KnowledgeModelScope,
@@ -23,6 +24,11 @@ export interface KnowledgeGraphNode {
   readonly modelId?: string;
   readonly subject?: string;
   readonly relationId?: string;
+  readonly assumptions?: readonly KnowledgeAssumption[];
+  readonly modelClassification?: string | null;
+  readonly empiricalValidation?: boolean | null;
+  readonly sourceEvidence?: readonly KnowledgeProvenance[];
+  readonly provenance?: KnowledgeProvenance;
 }
 
 export interface KnowledgeGraphEdge {
@@ -306,7 +312,12 @@ export function buildEngineeringKnowledgeGraph(
     type: "model",
     label: model.title,
     modelId: model.id,
-    ...(model.subject ? { subject: model.subject } : {})
+    ...(model.subject ? { subject: model.subject } : {}),
+    assumptions: model.assumptions,
+    modelClassification: model.modelClassification,
+    empiricalValidation: model.empiricalValidation,
+    sourceEvidence: model.sourceEvidence,
+    provenance: model.provenance
   }));
   const topicById = new Map<string, KnowledgeModelScope>();
   for (const model of theory.models) {

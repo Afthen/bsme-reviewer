@@ -532,3 +532,30 @@ test("CAS projection eliminates an explicitly shared quantity across two source 
   assert.ok(isolation.nonZeroGuards.includes(speedSymbol + " != 0"));
   assert.equal(projection.diagnostics.derivedEliminations > 0, true);
 });
+
+
+test("loaded topic assumptions and citations survive canonical knowledge ingestion", async () => {
+  const { loadTopic } = await import("../src/topics/index.js");
+  const topic = await loadTopic("engineering_economics_cash_flow_equivalence");
+  assert.ok(topic);
+
+  const theory = createEngineeringKnowledgeTheory([topic]);
+  const model = theory.models.find(item => item.topicId === topic.id);
+  assert.ok(model);
+  assert.equal(model.modelClassification, "synthetic-teaching-model");
+  assert.equal(model.empiricalValidation, false);
+  assert.equal(model.assumptions.length, 5);
+  assert.ok(model.assumptions.some(item => item.statement.includes("end-of-year compounding")));
+  assert.ok(model.sourceEvidence.some(item => item.citation?.includes("Blank, L. T.")));
+  assert.ok(model.sourceEvidence.every(item => item.evidenceKind === "authored"));
+  // A citation is evidence about the model, not proof that the model is empirically validated.
+  assert.equal(model.provenance.evidenceKind, "unknown");
+});
+
+test("missing model metadata remains unknown rather than being inferred", () => {
+  const topic = makeTopic("metadata-unknown", "Test", powerVars(), "power = power", ["power"]);
+  const model = createEngineeringKnowledgeTheory([topic]).models[0];
+  assert.equal(model.modelClassification, null);
+  assert.equal(model.empiricalValidation, null);
+  assert.deepEqual(model.sourceEvidence, []);
+});

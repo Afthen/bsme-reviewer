@@ -125,3 +125,27 @@ test("non-solver relations do not become derivation edges", () => {
   assert.equal(graph.diagnostics.derivationCount, 0);
   assert.equal(graph.views.quantity.edges.length, 0);
 });
+
+
+test("model graph nodes preserve assumptions, classification, validation status, and source evidence", () => {
+  const modelTopic = {
+    ...topic("source-backed-model", "Powerplant Design", {
+      power: quantity("Power", "P", DIMENSIONS.POWER, "W", "power")
+    }, [{ id: "power-identity", name: "Power identity", baseFormula: "power = power", solverCapable: true }]),
+    modelClassification: "synthetic-teaching-model",
+    empiricalValidation: false,
+    modelAssumptions: ["The scenario uses a steady operating point."],
+    sources: ["Author, A. (2026). Engineering Model Reference."]
+  };
+  const theory = createEngineeringKnowledgeTheory([modelTopic]);
+  const graph = buildEngineeringKnowledgeGraph(theory);
+  const modelNode = graph.views.model.nodes.find(node => node.type === "model");
+
+  assert.ok(modelNode);
+  assert.equal(modelNode.modelClassification, "synthetic-teaching-model");
+  assert.equal(modelNode.empiricalValidation, false);
+  assert.equal(modelNode.assumptions?.[0]?.statement, "The scenario uses a steady operating point.");
+  assert.equal(modelNode.sourceEvidence?.[0]?.citation, "Author, A. (2026). Engineering Model Reference.");
+  assert.equal(modelNode.sourceEvidence?.[0]?.evidenceKind, "authored");
+  assert.equal(modelNode.provenance?.evidenceKind, "unknown");
+});

@@ -7,6 +7,7 @@
  */
 import { parseMathAST, type BinaryOperator, type MathAst } from "../cas/ast.js";
 import { isReservedMathToken, type VariableDatabase, type VariableMetadata } from "../cas/algebra.js";
+import type { TopicDescriptor } from "../../types/topic.js";
 import {
   areQuantityKindsCompatible,
   getUnitAtomBag,
@@ -14,12 +15,12 @@ import {
   type UnitKind
 } from "../cas/units/definitions.js";
 
-export interface KnowledgeTopicInput {
-  readonly id: string;
-  readonly title?: string;
-  readonly subject?: string;
-  readonly category?: string;
+export interface KnowledgeTopicInput
+  extends Pick<TopicDescriptor, "id">,
+    Partial<Pick<TopicDescriptor, "title" | "subject" | "category" | "modelClassification" | "empiricalValidation" | "modelAssumptions" | "sources">> {
   readonly varsDb: VariableDatabase;
+  // Equations, constraints, and assumptions remain unknown at this ingestion boundary:
+  // legacy registry entries are parsed and normalized before entering the canonical theory.
   readonly equations?: readonly unknown[];
   readonly solverRelations?: readonly unknown[];
   readonly constraints?: readonly unknown[];
@@ -60,6 +61,9 @@ export interface KnowledgeModelScope {
   readonly subject: string | null;
   readonly category: string | null;
   readonly assumptions: readonly KnowledgeAssumption[];
+  readonly modelClassification: string | null;
+  readonly empiricalValidation: boolean | null;
+  readonly sourceEvidence: readonly KnowledgeProvenance[];
   readonly provenance: KnowledgeProvenance;
 }
 
@@ -780,7 +784,28 @@ export function createEngineeringKnowledgeTheory(topics: readonly KnowledgeTopic
     topicIds.add(topicId);
     const varsDb = topic.varsDb;
     const modelId = stableId("model", topicId);
-    const assumptions = normalizeAssumptions(modelId, topicId, topic.assumptions);
+    if (topic.modelAssumptions !== undefined &&
+        (!Array.isArray(topic.modelAssumptions) || topic.modelAssumptions.some(value => typeof value !== "string"))) {
+      throw new Error("Knowledge topic " + topicId + " has invalid model assumptions; expected an array of strings.");
+    }
+    if (topic.sources !== undefined &&
+        (!Array.isArray(topic.sources) || topic.sources.some(value => typeof value !== "string"))) {
+      throw new Error("Knowledge topic " + topicId + " has invalid sources; expected an array of citation strings.");
+    }
+    if (topic.modelClassification !== undefined && typeof topic.modelClassification !== "string") {
+      throw new Error("Knowledge topic " + topicId + " has an invalid model classification.");
+    }
+    if (topic.empiricalValidation !== undefined && typeof topic.empiricalValidation !== "boolean") {
+      throw new Error("Knowledge topic " + topicId + " has an invalid empirical-validation declaration.");
+    }
+
+    const assumptions = normalizeAssumptions(modelId, topicId, topic.assumptions ?? topic.modelAssumptions);
+    const sourceEvidence = Object.freeze((topic.sources ?? []).flatMap((source, index) => {
+      const citation = source.trim();
+      return citation
+        ? [normalizeProvenance(modelId, topicId, "sources[" + index + "]", { citation, kind: "authored" })]
+        : [];
+    }));
     models.push(Object.freeze({
       id: modelId,
       topicId,
@@ -788,6 +813,9 @@ export function createEngineeringKnowledgeTheory(topics: readonly KnowledgeTopic
       subject: stringValue(topic.subject),
       category: stringValue(topic.category),
       assumptions,
+      modelClassification: stringValue(topic.modelClassification),
+      empiricalValidation: typeof topic.empiricalValidation === "boolean" ? topic.empiricalValidation : null,
+      sourceEvidence,
       provenance: normalizeProvenance(modelId, topicId, "topic", undefined)
     }));
 
@@ -1025,6 +1053,9 @@ export function composeEngineeringKnowledgeTheory(
     subject: null,
     category: "composed-system",
     assumptions: Object.freeze(assumptions),
+    modelClassification: "composed-system",
+    empiricalValidation: null,
+    sourceEvidence: Object.freeze([]),
     provenance
   });
   const composition: KnowledgeComposition = Object.freeze({

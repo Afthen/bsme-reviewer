@@ -3,6 +3,7 @@
  * No topic manifest is copied or synchronized into a second relationship registry.
  */
 import { createEngineeringKnowledgeTheory, discoverEngineeringKnowledgeStructures } from "../core/engineering_theory.js";
+import type { KnowledgeTopicInput } from "../core/engineering_theory.js";
 import { buildEngineeringKnowledgeGraph } from "../core/knowledge_graph.js";
 import type { EngineeringKnowledgeGraph } from "../core/knowledge_graph.js";
 import { loadAllTopics } from "../topics/index.js";
@@ -20,7 +21,7 @@ import { MESL_DYNAMICS_TOPICS } from "./mesl/courses/dynamics.js";
 import { MESL_STRENGTH_TOPICS } from "./mesl/courses/strength_of_materials.js";
 import { MESL_ENGINEERING_ECONOMICS_TOPICS } from "./mesl/courses/engineering_economics.js";
 
-const MESL_KNOWLEDGE_TOPICS = Object.freeze([
+const MESL_KNOWLEDGE_TOPICS: readonly KnowledgeTopicInput[] = Object.freeze([
   ...MESL_ALGEBRA_TOPICS,
   ...MESL_DIFFERENTIAL_CALCULUS_TOPICS,
   ...MESL_INTEGRAL_CALCULUS_TOPICS,
@@ -44,7 +45,8 @@ export function loadCurriculumKnowledgeGraph(): Promise<EngineeringKnowledgeGrap
       .then(topics => {
         // Keep the legacy topic registry and typed MESL course facts in one derived theory.
         // The graph is a projection; this array is not a second curriculum registry.
-        const theory = createEngineeringKnowledgeTheory([...topics, ...MESL_KNOWLEDGE_TOPICS]);
+        const knowledgeTopics: readonly KnowledgeTopicInput[] = [...topics, ...MESL_KNOWLEDGE_TOPICS];
+        const theory = createEngineeringKnowledgeTheory(knowledgeTopics);
         const discovery = discoverEngineeringKnowledgeStructures(theory);
         return buildEngineeringKnowledgeGraph(theory, discovery);
       })
