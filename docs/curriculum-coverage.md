@@ -48,8 +48,8 @@ The official PRC TOS PDF contains an internal discrepancy that must remain expli
 
 | Subject | Six-column totals as printed (K, C, application, analysis, synthesis, evaluation) | Difficulty summary as printed (Easy, Moderate, Difficult) | Reconciliation |
 |---|---:|---:|---|
-| Machine Design, Materials and Shop Practice | 32, 31, 19, 18, 0, 0 | 63, 19, 18 | Reconciles as (K+C), application, (analysis+synthesis+evaluation). |
-| Mathematics, Engineering Economics and Basic Engineering Sciences | 28, 22, 31, 19, 0, 0 | 50, 31, 19 | Reconciles using the same grouping. |
+| Machine Design, Materials and Shop Practice | 32, 31, 19, 18, 0, 0 | 63, 19, 18 | Matches the diagnostic grouping (K+C), application, (analysis+synthesis+evaluation). |
+| Mathematics, Engineering Economics and Basic Engineering Sciences | 28, 22, 31, 19, 0, 0 | 50, 31, 19 | Matches using the same diagnostic grouping. |
 | Power Plant Engineering | 13, 34, 35, 14, 1, 3 | 54, 36, 10 | Does not reconcile: the same grouping yields 47, 35, 18. |
 
 The resolution narrative describes Easy as K (knowledge), Moderate as U/C (understanding/comprehension), and Difficult as A/S/E (analysis/synthesis/evaluation); the tables separately label the six columns as knowledge, comprehension, application, analysis, synthesis, and evaluation. The Power Plant subject totals therefore cannot be normalized confidently from the current source. Preserve the printed six-column allocations and the printed difficulty summary as separate raw source fields, without asserting that they are independent dimensions or deriving one from the other. Record the discrepancy and do not use either as a normalized quota until PRC clarification or a verified authoritative correction is obtained. This is not a license to silently choose the values that appear more plausible.

@@ -4957,7 +4957,7 @@
             "difficult": 19
           },
           "difficultyReconciliation": {
-            "status": "reconciled",
+            "status": "matches-diagnostic-grouping",
             "derivedFromColumns": {
               "easy": 50,
               "moderate": 31,
@@ -5075,7 +5075,7 @@
             "difficult": 18
           },
           "difficultyReconciliation": {
-            "status": "reconciled",
+            "status": "matches-diagnostic-grouping",
             "derivedFromColumns": {
               "easy": 63,
               "moderate": 19,

@@ -200,14 +200,14 @@ test("PRC TOS subject totals preserve six-column values and difficulty-summary d
       difficulty: { easy: 50, moderate: 31, difficult: 19 },
       sections: [["mathematics", 32, 24], ["analytic-geometry", 12, 8], ["engineering-economics-me-law-code-ethics", 15, 14], ["chemistry", 12, 8], ["physics", 10, 10], ["strength-of-materials", 9, 14], ["thermodynamics", 6, 12], ["fluid-mechanics", 4, 10]],
       weightTotal: 100,
-      status: "reconciled"
+      status: "matches-diagnostic-grouping"
     },
     "prc-machine-design-materials-shop-practice": {
       columns: { knowledge: 32, comprehension: 31, application: 19, analysis: 18, synthesis: 0, evaluation: 0 },
       difficulty: { easy: 63, moderate: 19, difficult: 18 },
       sections: [["kinematics", 12, 2.88], ["machine-design", 81, 25], ["shop-machinery", 3, 0.96], ["shop-practice", 4, 1.16]],
       weightTotal: 30,
-      status: "reconciled"
+      status: "matches-diagnostic-grouping"
     },
     "prc-power-plant-engineering": {
       columns: { knowledge: 13, comprehension: 34, application: 35, analysis: 14, synthesis: 1, evaluation: 3 },
