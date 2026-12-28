@@ -35,7 +35,7 @@ The reasoning agent is outside the learner-facing application. This does not add
 
 ## Existing infrastructure audit
 
-Current audit snapshot: `59f0acd9c2e839877b9b0cf153e73a5a19893614` on `main` (2026-12-28). The workflow inventory remains 19 files, with eight registered deterministic workspace profiles. The Level 1 workspace has completed both read-only and write-bearing request/artifact/patch round trips in [#52133956270](https://github.com/Afthen/bsme-reviewer/actions/runs/52133956270) and [#52135153796](https://github.com/Afthen/bsme-reviewer/actions/runs/52135153796); the runner remains read-only and the reasoning agent remains the patch applier.
+Historical infrastructure audit snapshot: `59f0acd9c2e839877b9b0cf153e73a5a19893614` on `main` (2026-12-28). The current main is `27db79ec3e3dca67dfa4d4c1f1be301939f34e3f`; no workflow inventory refresh or cost measurement is claimed by this document update. The workflow inventory remains 19 files, with eight registered deterministic workspace profiles. The Level 1 workspace has completed both read-only and write-bearing request/artifact/patch round trips in [#52133956270](https://github.com/Afthen/bsme-reviewer/actions/runs/52133956270) and [#52135153796](https://github.com/Afthen/bsme-reviewer/actions/runs/52135153796); the runner remains read-only and the reasoning agent remains the patch applier.
 
 The repository contains 19 workflow files:
 
