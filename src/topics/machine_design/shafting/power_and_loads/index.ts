@@ -1,17 +1,12 @@
+import type { TopicDescriptor } from "../../../../../types/topic.js";
 import { SHAFT_POWER_LOADS_VARS_DB } from "./schema.js";
 import { SHAFT_POWER_LOADS_RELATIONS } from "./relations.js";
 import { createShaftPowerLoadsSystem } from "./system.js";
 
-interface ShaftPowerLoadsTopicDescriptor {
-  readonly id: "shafting_power_and_loads";
-  readonly title: string;
-  readonly subject: string;
-  readonly category: string;
-  readonly noun: string;
-  readonly varsDb: typeof SHAFT_POWER_LOADS_VARS_DB;
-  readonly equations: typeof SHAFT_POWER_LOADS_RELATIONS;
-  readonly createSystem: typeof createShaftPowerLoadsSystem;
-}
+interface ShaftPowerLoadsTopicDescriptor extends TopicDescriptor<
+  ReturnType<typeof createShaftPowerLoadsSystem>,
+  Parameters<typeof createShaftPowerLoadsSystem>[0]
+> {}
 
 export const shaftPowerLoadsTopic = Object.freeze({
   id: "shafting_power_and_loads",

@@ -1,3 +1,4 @@
+import type { TopicDescriptor } from "../../../../../types/topic.js";
 import { SHAFT_RIGIDITY_TORSION_VARS_DB } from "./schema.js";
 import { SHAFT_RIGIDITY_TORSION_RELATIONS } from "./relations.js";
 import {
@@ -5,16 +6,11 @@ import {
   SHAFT_APPLICATION_ALLOWABLE_STRESS_REFERENCE
 } from "./system.js";
 
-interface ShaftRigidityTorsionTopicDescriptor {
-  readonly id: "shafting_rigidity_torsion";
-  readonly title: string;
-  readonly subject: string;
-  readonly category: string;
-  readonly noun: string;
-  readonly varsDb: typeof SHAFT_RIGIDITY_TORSION_VARS_DB;
-  readonly equations: typeof SHAFT_RIGIDITY_TORSION_RELATIONS;
+interface ShaftRigidityTorsionTopicDescriptor extends TopicDescriptor<
+  ReturnType<typeof createShaftRigidityTorsionSystem>,
+  Parameters<typeof createShaftRigidityTorsionSystem>[0]
+> {
   readonly applicationReference: typeof SHAFT_APPLICATION_ALLOWABLE_STRESS_REFERENCE;
-  readonly createSystem: typeof createShaftRigidityTorsionSystem;
 }
 
 export const shaftRigidityTorsionTopic = Object.freeze({

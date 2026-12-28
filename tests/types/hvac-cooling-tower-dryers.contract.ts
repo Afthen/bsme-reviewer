@@ -2,22 +2,19 @@ import { coolingTowerTopic } from "../../src/topics/hvac/cooling_tower/index.js"
 import { dryersTopic } from "../../src/topics/hvac/dryers/index.js";
 import type { CoolingTowerSystem } from "../../src/topics/hvac/cooling_tower/system.js";
 import type { ProjectedTopicSystem } from "../../src/core/topic_system_projection.js";
+import type { TopicDescriptor } from "../../types/topic.js";
 import type { TopicVariableDefinition } from "../../types/engineering.js";
 import type { RelationSpec } from "../../src/core/relation_builder.js";
 
-interface CoolingTowerTopicContract {
-  readonly id: string;
-  readonly varsDb: Readonly<Record<string, TopicVariableDefinition>>;
-  readonly equations: readonly RelationSpec[];
-  readonly createSystem: (options?: { readonly sys?: "SI" | "US" | "MIXED" | null; readonly rng?: () => number }) => CoolingTowerSystem;
-}
+interface CoolingTowerTopicContract extends TopicDescriptor<
+  CoolingTowerSystem,
+  Parameters<typeof coolingTowerTopic.createSystem>[0]
+> {}
 
-interface DryerTopicContract {
-  readonly id: string;
-  readonly varsDb: Readonly<Record<string, TopicVariableDefinition>>;
-  readonly equations: readonly RelationSpec[];
-  readonly createSystem: (options?: { readonly sys?: "SI" | "US"; readonly rng?: () => number }) => ProjectedTopicSystem;
-}
+interface DryerTopicContract extends TopicDescriptor<
+  ProjectedTopicSystem,
+  Parameters<typeof dryersTopic.createSystem>[0]
+> {}
 
 const coolingTower: CoolingTowerTopicContract = coolingTowerTopic;
 const dryers: DryerTopicContract = dryersTopic;

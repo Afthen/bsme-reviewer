@@ -1,19 +1,15 @@
 import type { CompiledRelation, RelationSpec } from "../../src/core/relation_builder.js";
 import type { ProjectedTopicSystem } from "../../src/core/topic_system_projection.js";
+import type { TopicDescriptor } from "../../types/topic.js";
 import type { TopicVariableDefinition } from "../../types/engineering.js";
 import { dieselCycleTopic } from "../../src/topics/powerplant_design/internal_combustion_engines/diesel_cycle/index.js";
 import { dieselEngineTopic } from "../../src/topics/powerplant_design/internal_combustion_engines/diesel_engine/index.js";
 import { dieselHeatBalanceTopic } from "../../src/topics/powerplant_design/internal_combustion_engines/diesel_heat_balance/index.js";
 
-interface DieselTopicContract {
-  readonly id: string;
-  readonly title: string;
-  readonly categoryPath: readonly string[];
-  readonly varsDb: Readonly<Record<string, TopicVariableDefinition>>;
-  readonly equations: readonly (RelationSpec | CompiledRelation)[];
-  readonly createSystem: (options?: { readonly sys?: "SI" | "US"; readonly rng?: () => number }) => ProjectedTopicSystem;
-  readonly createSpatialView?: (system: Partial<ProjectedTopicSystem> & Readonly<Record<string, unknown>>) => unknown;
-}
+interface DieselTopicContract extends TopicDescriptor<
+  ProjectedTopicSystem,
+  Parameters<typeof dieselCycleTopic.createSystem>[0]
+> {}
 
 const dieselTopics = [
   dieselCycleTopic,
