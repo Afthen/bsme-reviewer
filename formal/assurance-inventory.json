@@ -1,0 +1,288 @@
+{
+  "schemaVersion": 1,
+  "status": "bounded-pilot",
+  "scope": {
+    "id": "study-session-lifecycle",
+    "description": "One production stateful workflow: planning is out of scope; this inventory covers the lifecycle and persisted state of a materialized Study session.",
+    "productionImplementation": {
+      "source": "src/core/study_session.ts",
+      "generatedRuntime": "src/core/study_session.js",
+      "exportedFunctions": [
+        "markStudyActivityPresented",
+        "completeStudyActivity",
+        "finishStudySession",
+        "restoreStudySession",
+        "validateStudySessionState",
+        "saveStudySession",
+        "loadStudySession"
+      ]
+    }
+  },
+  "contracts": {
+    "authoritativeBehavior": "The production TypeScript implementation and its runtime validation define current behavior. Formal artifacts are separate models and are not substitutes for this contract.",
+    "invariants": [
+      {
+        "id": "outcome-prefix",
+        "description": "Persisted outcomes correspond to the completed prefix of the ordered Study queue.",
+        "implementationFunctions": [
+          "completeStudyActivity",
+          "validateStudySessionState"
+        ],
+        "formal": {
+          "artifact": "tla/StudySessionLifecycle.tla",
+          "properties": [
+            "OutcomePrefix",
+            "OutcomeCountMatchesCursor"
+          ],
+          "relationship": "abstract-analogue"
+        },
+        "tests": [
+          "test/study_session_test.js"
+        ],
+        "browserProperties": [
+          "persistedStudySessionPreservesOutcomePrefix"
+        ]
+      },
+      {
+        "id": "duplicate-completion-idempotence",
+        "description": "Replaying completion for an activity already present in outcomes does not append a second outcome.",
+        "implementationFunctions": [
+          "completeStudyActivity"
+        ],
+        "formal": {
+          "artifact": "formal/lean/StudySession.lean",
+          "theorems": [
+            "duplicate_completion_is_noop"
+          ],
+          "relationship": "reference-model-theorem"
+        },
+        "tests": [
+          "test/study_session_test.js"
+        ],
+        "browserProperties": []
+      },
+      {
+        "id": "presentation-and-current-activity",
+        "description": "Presentation is associated with the current queue activity; timeout attribution follows whether that activity was presented.",
+        "implementationFunctions": [
+          "markStudyActivityPresented",
+          "finishStudySession",
+          "validateStudySessionState"
+        ],
+        "formal": {
+          "artifact": "tla/StudySessionLifecycle.tla",
+          "properties": [
+            "OutcomeWasPresented",
+            "TimeoutTargetMatchesExposure"
+          ],
+          "relationship": "abstract-analogue"
+        },
+        "tests": [
+          "test/study_session_test.js"
+        ],
+        "browserProperties": [
+          "persistedStudySessionPreservesOutcomePrefix"
+        ]
+      },
+      {
+        "id": "restore-preserves-lifecycle-position",
+        "description": "Restoration preserves the current queue position and recorded outcomes while returning a non-terminal session to a paused state.",
+        "implementationFunctions": [
+          "restoreStudySession",
+          "validateStudySessionState"
+        ],
+        "formal": {
+          "artifact": "formal/lean/StudySession.lean",
+          "theorems": [
+            "restore_preserves_cursor",
+            "restore_preserves_outcomes",
+            "restore_is_idempotent"
+          ],
+          "relationship": "reference-model-theorem"
+        },
+        "tests": [
+          "test/study_session_test.js"
+        ],
+        "browserProperties": []
+      },
+      {
+        "id": "terminal-reason-coherence",
+        "description": "Terminal status and end reason agree; completed sessions end at queue exhaustion and timeout attribution remains coherent.",
+        "implementationFunctions": [
+          "finishStudySession",
+          "validateStudySessionState"
+        ],
+        "formal": {
+          "artifact": "tla/StudySessionLifecycle.tla",
+          "properties": [
+            "TerminalReasonCoherent",
+            "CompletedAtQueueEnd",
+            "TimeoutAtDeadline",
+            "TimeoutLeavesCurrentUncompleted",
+            "EarlyEndHasNoTimeoutTarget"
+          ],
+          "relationship": "abstract-analogue"
+        },
+        "tests": [
+          "test/study_session_test.js"
+        ],
+        "browserProperties": []
+      }
+    ]
+  },
+  "formalArtifacts": {
+    "tla": {
+      "specification": "tla/StudySessionLifecycle.tla",
+      "configuration": "tla/StudySessionLifecycle.cfg",
+      "tool": "TLA+ TLC 1.8.0",
+      "properties": [
+        "TypeOK",
+        "OutcomePrefix",
+        "OutcomeWasPresented",
+        "TerminalReasonCoherent",
+        "CompletedAtQueueEnd",
+        "TimeoutAtDeadline",
+        "TimeoutLeavesCurrentUncompleted",
+        "TimeoutTargetMatchesExposure",
+        "EarlyEndHasNoTimeoutTarget",
+        "OutcomeCountMatchesCursor"
+      ],
+      "modelBounds": {
+        "queueLength": 2,
+        "activityDomainSize": 2
+      },
+      "evidence": {
+        "classification": "finite-model-check",
+        "sourceSha": "4ebcd99e28d2c0a402dc246d007c60710abb2e1b",
+        "workflowRunId": 52210453694,
+        "runUrl": "https://github.com/Afthen/bsme-reviewer/actions/runs/52210453694",
+        "statesGenerated": 112,
+        "distinctStates": 30,
+        "result": "No configured invariant violations in this finite model."
+      },
+      "limitations": [
+        "The model fixes the queue at two activities.",
+        "The model represents outcomes as a set, while production stores an ordered array; OutcomePrefix is therefore an abstract analogue, not an implementation refinement proof.",
+        "No checked refinement mapping connects all TypeScript states and transitions to this TLA+ model."
+      ]
+    },
+    "lean": {
+      "source": "formal/lean/StudySession.lean",
+      "project": "formal/lean/lakefile.lean",
+      "tool": "Lean 4.37.1",
+      "theorems": [
+        "mark_presented_preserves_cursor",
+        "mark_presented_is_idempotent",
+        "duplicate_completion_is_noop",
+        "completion_advances_exactly_once",
+        "completion_appends_one_outcome",
+        "timeout_before_deadline_is_noop",
+        "timeout_preserves_cursor",
+        "timeout_preserves_outcomes",
+        "early_finish_preserves_outcomes",
+        "restore_preserves_cursor",
+        "restore_preserves_outcomes",
+        "restore_is_idempotent"
+      ],
+      "referenceModel": "BSMEAssurance.StudySession.State",
+      "evidence": {
+        "classification": "reference-model-theorems-and-finite-differential",
+        "sourceSha": "4ebcd99e28d2c0a402dc246d007c60710abb2e1b",
+        "workflowRunId": 52210453694,
+        "runUrl": "https://github.com/Afthen/bsme-reviewer/actions/runs/52210453694",
+        "theoremCount": 12,
+        "conformanceVectorCount": 12,
+        "result": "All 12 finite reference-model projections matched the production TypeScript cases in the recorded run."
+      },
+      "conformanceHarness": "scripts/verify_study_session_formal_conformance.mjs",
+      "vectorNames": [
+        "initial",
+        "presented",
+        "presented-again",
+        "completed-one",
+        "duplicate-completion",
+        "completed-all",
+        "timeout-before-deadline",
+        "timeout-presented",
+        "restore-active",
+        "restore-presented",
+        "finish-early-partial",
+        "restore-ended"
+      ],
+      "limitations": [
+        "Lean proves the separately defined reference model, not the TypeScript implementation.",
+        "The differential harness covers twelve named finite cases, not all reachable or malformed production states.",
+        "No compiler-generated proof or general refinement theorem links the TypeScript implementation to Lean."
+      ]
+    }
+  },
+  "behavioralVerification": {
+    "bombadil": {
+      "specification": "bombadil/bsme-reviewer.spec.ts",
+      "workflow": ".github/workflows/bombadil-poc.yml",
+      "tool": "Bombadil 0.9.0",
+      "properties": [
+        "retainsApplicationTitle",
+        "retainsMainLandmark",
+        "retainsWorkspaceNavigation",
+        "persistedStudySessionPreservesOutcomePrefix"
+      ],
+      "evidence": {
+        "classification": "bounded-exploratory-browser-observation",
+        "sourceSha": "4ebcd99e28d2c0a402dc246d007c60710abb2e1b",
+        "workflowRunId": 52210453706,
+        "runUrl": "https://github.com/Afthen/bsme-reviewer/actions/runs/52210453706",
+        "explorationRuns": 3,
+        "propertyViolations": 0,
+        "result": "No violations observed in the three recorded bounded exploration runs."
+      },
+      "limitations": [
+        "A bounded run with zero observed violations is not exhaustive state-space coverage.",
+        "The persisted-state property is an independently coded projection and can itself contain defects; it is not a proof of the production validator."
+      ]
+    },
+    "playwright": {
+      "harness": "scripts/browser_test_harness.js",
+      "journey": "scripts/verify_study_persistence_browser.js",
+      "workflow": ".github/workflows/tests.yml",
+      "documentation": "docs/browser-testing.md",
+      "responsibility": "Deterministic, reproducible browser journeys and failure diagnostics; complementary to Bombadil exploration.",
+      "evidence": {
+        "classification": "implemented-deterministic-browser-check",
+        "sourceSha": null,
+        "workflowRunId": null,
+        "result": "The repository contains a dedicated Study persistence browser journey and shared runtime-diagnostic harness; this inventory does not claim a new execution on this PR."
+      },
+      "limitations": [
+        "Scripted journeys cover selected scenarios, not all user action sequences.",
+        "Browser-test diagnostics are not a production telemetry service."
+      ]
+    }
+  },
+  "implementationCorrespondence": {
+    "status": "finite-differential-only",
+    "harness": "scripts/verify_study_session_formal_conformance.mjs",
+    "productionModule": "src/core/study_session.ts",
+    "generatedModule": "src/core/study_session.js",
+    "vectorCount": 12,
+    "claim": "The recorded run establishes agreement on twelve explicit projections only. It does not prove universal equivalence or refinement for production TypeScript."
+  },
+  "claimBoundaries": {
+    "proven": "The Lean theorems establish properties of the Lean reference definitions under their stated hypotheses.",
+    "modelChecked": "TLC checked the configured finite TLA+ state space and found no configured invariant violations.",
+    "differentiallyTested": "The executable reference model and production TypeScript matched on twelve explicit conformance cases in the recorded run.",
+    "observed": "Bombadil observed no property violations in three bounded runs; Playwright supplies deterministic scripted journeys and diagnostics.",
+    "notEstablished": [
+      "A formal proof of the production TypeScript implementation.",
+      "A complete refinement mapping between production Study-session state and either formal model.",
+      "Exhaustive browser or lifecycle state-space coverage.",
+      "Universal correctness of the full application."
+    ]
+  },
+  "provenance": {
+    "investigation": "https://github.com/Afthen/bsme-reviewer/pull/953",
+    "issue": "https://github.com/Afthen/bsme-reviewer/issues/952",
+    "sourceSha": "4ebcd99e28d2c0a402dc246d007c60710abb2e1b",
+    "note": "Historical pilot evidence is tied to its exact source SHA and is not silently promoted to current-head execution evidence."
+  }
+}
