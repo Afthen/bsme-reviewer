@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
+import { buildSourceImportGraph } from "../scripts/source_import_graph.mjs";
 
 const ROOT = process.cwd();
 const readJson = relativePath => JSON.parse(
@@ -91,4 +92,23 @@ test("inventory bundle and role classifications remain internally consistent", (
     }
   }
   assert.deepEqual(roleCounts, inventory.counts.byRole);
+});
+
+const sourceGraph = buildSourceImportGraph(ROOT);
+
+test("AST source graph classifies every unpaired JavaScript source and records runtime reachability", () => {
+  assert.equal(sourceGraph.schemaVersion, 1);
+  assert.deepEqual(sorted(sourceGraph.unpairedJavaScript.paths), sorted(currentUnpairedSourceJavaScript));
+  assert.equal(sourceGraph.parseErrors.length, 0);
+  assert.ok(sourceGraph.roots.includes("app.ts"));
+  assert.ok(sourceGraph.runtimeReachable.includes("app.ts"));
+  assert.ok(sourceGraph.runtimeReachable.includes("src/topics/index.js"));
+  assert.ok(sourceGraph.edges.some(edge =>
+    edge.from === "src/topics/index.js" && edge.importKind === "dynamic-import" && edge.runtime
+  ));
+  assert.equal(sourceGraph.counts.unpairedJavaScriptSources, inventory.counts.total - 1);
+  for (const edge of sourceGraph.unresolved) {
+    assert.ok(edge.from && edge.importKind && edge.reason);
+  }
+  console.log("[source-import-graph-summary] " + JSON.stringify(sourceGraph.counts));
 });
