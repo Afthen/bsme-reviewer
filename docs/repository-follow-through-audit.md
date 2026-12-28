@@ -110,3 +110,12 @@ Several subsystem documents carry historical snapshot metadata or stale operatio
 - docs/typescript-migration.md contains historical staged-status text at its tail; that text should be labeled as historical or replaced with a current migration checkpoint in a separate evidence-backed documentation change.
 
 These are documentation-freshness defects, not proof that the underlying runtime behavior changed. Update a document only after rechecking its claims against current source and tests.
+
+
+## 8. Agent-led CI/CD follow-through — #948/#949
+
+[Issue #948](https://github.com/Afthen/bsme-reviewer/issues/948) and merged [PR #949](https://github.com/Afthen/bsme-reviewer/pull/949) delivered an orchestration contract and repaired the issue-body workspace request parser. They established the intended division: the external agent coordinates, plans, diagnoses, selects retries, reviews patches, and applies them through governed PRs; deterministic Actions/workspaces continue to execute independent tests, physical oracles, security checks, artifact verification, branch governance, and deployment.
+
+The Level 1 workspace was subsequently adopted for bounded work: read-only and write-bearing request/artifact/patch round trips are recorded in [#52133956270](https://github.com/Afthen/bsme-reviewer/actions/runs/52133956270) and [#52135153796](https://github.com/Afthen/bsme-reviewer/actions/runs/52135153796). This is meaningful agentic orchestration, but it is not a replacement of most GitHub Actions workflows. The existing 19-workflow inventory, 8 registered task profiles, change-aware planner, specialized 16-shard matrix, and deterministic release gate remain active.
+
+The merged #948/#949 outcome was scoped as an architecture contract and workspace transport repair, so its closure is not itself premature. The larger user-requested migration remains incomplete: no measured workflow-fanout baseline, duplicate runner-second analysis, cost/reliability comparison, or staged retirement of redundant orchestration has been demonstrated. The current agentic-engineering document still contains an older source snapshot and a stale blocker referring to the pre-merge learner-journey PR. Refresh those claims and track any actual workflow consolidation as a separate, measured implementation outcome. Never remove deterministic verification merely to reduce workflow count.
