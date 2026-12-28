@@ -17,7 +17,7 @@ The PRC TOS has three examination subjects, each with 100 questions:
 | Power Plant Engineering | 35% | 100 | 54 easy, 36 moderate, 10 difficult |
 | Mathematics, Engineering Economics and Basic Engineering Sciences | 35% | 100 | 50 easy, 31 moderate, 19 difficult |
 
-The six cognitive columns in the PRC TOS distinguish knowledge, comprehension/understanding, application, analysis, synthesis and evaluation. These are not interchangeable with difficulty labels; both distributions must be represented independently when generating assessments.
+The PRC TOS tables show six classification columns (knowledge, comprehension, application, analysis, synthesis, evaluation) under a 'Level of Difficulty' heading, alongside a separate subject-level Easy/Moderate/Difficult summary. The Resolution narrative also describes difficulty using cognitive labels. Preserve both the raw six-column allocations and the published difficulty summary as source facts; do not assume they are independent or derive one from the other without reconciling the official table.
 
 ## Current MELE preparation inventory and evidence gaps
 
@@ -41,6 +41,18 @@ The earlier standalone MCQ-bank proposals for Mathematics/Basic Sciences and Mac
 **Blueprint representation gap:** this document records the three 100-item subject blueprints, subject weights, competency item counts, and subject-level difficulty distributions. The TOS's six cognitive levels are also identified here, but the canonical catalog does not yet expose the complete competency-level item allocations and independent cognitive/difficulty distributions as a validated machine-readable assessment blueprint. Do not generate a representative full examination from bank counts or arbitrary sampling until that contract is complete.
 
 **Readiness evidence gap:** no catalog count or mock-exam total is a validated pass predictor. Before reporting readiness, the product must establish item validity, blueprint fidelity, sufficient evidence per competency/cognitive/difficulty stratum, deterministic scoring, and transparent uncertainty. Official exam duration and current examination logistics must be checked against current PRC sources before they are represented as official product settings.
+
+### PRC source reconciliation: cognitive columns versus difficulty summary
+
+The official PRC TOS PDF contains an internal discrepancy that must remain explicit:
+
+| Subject | Six-column totals as printed (K, C, application, analysis, synthesis, evaluation) | Difficulty summary as printed (Easy, Moderate, Difficult) | Reconciliation |
+|---|---:|---:|---|
+| Machine Design, Materials and Shop Practice | 32, 31, 19, 18, 0, 0 | 63, 19, 18 | Reconciles as (K+C), application, (analysis+synthesis+evaluation). |
+| Mathematics, Engineering Economics and Basic Engineering Sciences | 28, 22, 31, 19, 0, 0 | 50, 31, 19 | Reconciles using the same grouping. |
+| Power Plant Engineering | 13, 34, 35, 14, 1, 3 | 54, 36, 10 | Does not reconcile: the same grouping yields 47, 35, 18. |
+
+The resolution narrative describes Easy as K (knowledge), Moderate as U/C (understanding/comprehension), and Difficult as A/S/E (analysis/synthesis/evaluation); the tables separately label the six columns as knowledge, comprehension, application, analysis, synthesis, and evaluation. The Power Plant subject totals therefore cannot be normalized confidently from the current source. Preserve the printed six-column allocations and the printed difficulty summary independently, record the discrepancy, and do not use either as a derived quota until PRC clarification or a verified authoritative correction is obtained. This is not a license to silently choose the values that appear more plausible.
 
 ### Machine Design, Materials and Shop Practice (30%)
 
