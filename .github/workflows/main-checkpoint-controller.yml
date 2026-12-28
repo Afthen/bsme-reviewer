@@ -246,6 +246,7 @@ jobs:
 
           wait_for_exact_run() {
             local workflow="$1"
+            local expected_sha="$CANDIDATE_SHA"
             local run_id=""
             for attempt in $(seq 1 60); do
               run_id="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow "$workflow" --branch "$CANDIDATE_BRANCH" --event workflow_dispatch --limit 20 --json databaseId,headSha,createdAt --jq --arg sha "$expected_sha" 'map(select(.headSha == $sha)) | sort_by(.createdAt) | last.databaseId // empty')"
