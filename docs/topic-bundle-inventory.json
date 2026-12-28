@@ -23,7 +23,7 @@
     "typedEntryPointContractCounts": {
       "sharedTopicDescriptor": 6,
       "domainSpecific": 14,
-      "untyped": 9
+      "noExplicitDescriptorContract": 9
     }
   },
   "shapeCounts": [
@@ -654,7 +654,7 @@
         "hasSystem": true
       },
       "entrypointContract": {
-        "status": "untyped",
+        "status": "no-explicit-descriptor-contract",
         "typeName": null
       }
     },
@@ -806,7 +806,7 @@
         "hasSystem": true
       },
       "entrypointContract": {
-        "status": "untyped",
+        "status": "no-explicit-descriptor-contract",
         "typeName": null
       }
     },
@@ -1045,7 +1045,7 @@
         "hasSystem": true
       },
       "entrypointContract": {
-        "status": "untyped",
+        "status": "no-explicit-descriptor-contract",
         "typeName": null
       }
     },
@@ -1121,7 +1121,7 @@
         "hasSystem": true
       },
       "entrypointContract": {
-        "status": "untyped",
+        "status": "no-explicit-descriptor-contract",
         "typeName": null
       }
     },
@@ -1197,7 +1197,7 @@
         "hasSystem": true
       },
       "entrypointContract": {
-        "status": "untyped",
+        "status": "no-explicit-descriptor-contract",
         "typeName": null
       }
     },
@@ -2768,7 +2768,7 @@
         "hasSystem": true
       },
       "entrypointContract": {
-        "status": "untyped",
+        "status": "no-explicit-descriptor-contract",
         "typeName": null
       }
     },
@@ -2856,7 +2856,7 @@
         "hasSystem": true
       },
       "entrypointContract": {
-        "status": "untyped",
+        "status": "no-explicit-descriptor-contract",
         "typeName": null
       }
     },
@@ -2932,7 +2932,7 @@
         "hasSystem": true
       },
       "entrypointContract": {
-        "status": "untyped",
+        "status": "no-explicit-descriptor-contract",
         "typeName": null
       }
     },
@@ -3008,7 +3008,7 @@
         "hasSystem": true
       },
       "entrypointContract": {
-        "status": "untyped",
+        "status": "no-explicit-descriptor-contract",
         "typeName": null
       }
     },

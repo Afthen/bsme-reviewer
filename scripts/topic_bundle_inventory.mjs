@@ -56,8 +56,31 @@ function entrypointContract(root, directory, exportName, entrypointStatus) {
   const declaration = sourceFile.statements.filter(ts.isVariableStatement)
     .flatMap(statement => [...statement.declarationList.declarations])
     .find(item => ts.isIdentifier(item.name) && item.name.text === exportName);
-  if (!declaration?.initializer || !ts.isSatisfiesExpression(declaration.initializer)) return { status: "untyped", typeName: null };
-  const typeNode = declaration.initializer.type;
+  if (!declaration?.initializer) return { status: "no-explicit-descriptor-contract", typeName: null };
+
+  let initializer = declaration.initializer;
+  while (ts.isParenthesizedExpression(initializer)) initializer = initializer.expression;
+
+  // Topic descriptors use either:
+  //   Object.freeze({...}) satisfies TopicDescriptor
+  // or:
+  //   Object.freeze({...} satisfies DomainSpecificTopicDefinition)
+  // Inspect only the descriptor-level expression; nested callback/view contracts
+  // must not be mistaken for the topic's own contract.
+  let descriptorContract = ts.isSatisfiesExpression(initializer) ? initializer : null;
+  if (!descriptorContract && ts.isCallExpression(initializer) &&
+      ts.isPropertyAccessExpression(initializer.expression) &&
+      initializer.expression.expression.getText(sourceFile) === "Object" &&
+      initializer.expression.name.text === "freeze") {
+    let argument = initializer.arguments[0];
+    if (argument) {
+      while (ts.isParenthesizedExpression(argument)) argument = argument.expression;
+      if (ts.isSatisfiesExpression(argument)) descriptorContract = argument;
+    }
+  }
+
+  if (!descriptorContract) return { status: "no-explicit-descriptor-contract", typeName: null };
+  const typeNode = descriptorContract.type;
   const typeName = ts.isTypeReferenceNode(typeNode) ? typeNode.typeName.getText(sourceFile) : typeNode.getText(sourceFile);
   return { status: typeName === "TopicDescriptor" ? "shared-topic-descriptor" : "domain-specific-contract", typeName };
 }
@@ -195,7 +218,7 @@ export function buildTopicBundleInventory(root = process.cwd()) {
   const typedEntryPointContractCounts = {
     sharedTopicDescriptor: bundles.filter(bundle => bundle.entrypointContract.status === "shared-topic-descriptor").length,
     domainSpecific: bundles.filter(bundle => bundle.entrypointContract.status === "domain-specific-contract").length,
-    untyped: bundles.filter(bundle => bundle.entrypointContract.status === "untyped").length
+    untyped: bundles.filter(bundle => bundle.entrypointContract.status === "no-explicit-descriptor-contract").length
   };
 
   return {
