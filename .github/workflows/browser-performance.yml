@@ -15,6 +15,7 @@ on:
       - "src/**"
       - "styles/**"
       - "scripts/benchmark_browser_startup.js"
+      - "scripts/benchmark_browser_storage.js"
       - "scripts/browser_test_harness.js"
       - "scripts/verify_browser_harness.js"
       - "scripts/verify_learner_journeys_browser.js"
@@ -36,6 +37,7 @@ on:
       - "src/**"
       - "styles/**"
       - "scripts/benchmark_browser_startup.js"
+      - "scripts/benchmark_browser_storage.js"
       - "scripts/browser_test_harness.js"
       - "scripts/verify_browser_harness.js"
       - "scripts/verify_learner_journeys_browser.js"
@@ -61,6 +63,7 @@ jobs:
       # Pull requests need a fast directional signal; full statistical sampling remains on main/manual runs.
       BROWSER_BENCH_REPETITIONS: ${{ (github.event_name == 'pull_request') && '3' || '10' }}
       BROWSER_INTERACTION_REPETITIONS: ${{ (github.event_name == 'pull_request' || github.ref_name == 'feat/875-unified-question-architecture') && '10' || '20' }}
+      BROWSER_STORAGE_REPETITIONS: ${{ (github.event_name == 'pull_request') && '5' || '10' }}
     timeout-minutes: 40
     steps:
       - name: Checkout exact verification head
@@ -123,6 +126,8 @@ jobs:
         run: |
           set -o pipefail
           node scripts/benchmark_browser_startup.js | tee browser-performance.log
+      - name: Measure real browser mastery, Study-session and IndexedDB storage
+        run: node scripts/benchmark_browser_storage.js | tee browser-storage-performance.log
       - name: Upload browser performance report
         if: always()
         uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
@@ -131,6 +136,8 @@ jobs:
           path: |
             browser-performance.json
             browser-performance.log
+            browser-storage-performance.json
+            browser-storage-performance.log
             browser-artifacts/**
             github-interface-artifacts/**
           if-no-files-found: warn
