@@ -632,6 +632,21 @@ test("rejects declared engineering quantity kinds that contradict registered uni
   assert.equal(theory.quantities[0]?.unitSemantics.reason, "incompatible-engineering-quantity-dimension");
 });
 
+test("rejects unknown engineering quantity kinds separately from dimension mismatches", () => {
+  const topic = makeTopic("unknown-engineering-kind", "Machine Design", {
+    flow: {
+      name: "Flow",
+      symbol: "Q",
+      unit: "m^3/s",
+      dimension: "Volume flow",
+      engineeringQuantityKind: "volumetric-flow"
+    }
+  }, "flow = flow", ["flow"]);
+  const theory = createEngineeringKnowledgeTheory([topic]);
+  assert.equal(theory.quantities[0]?.unitSemantics.status, "unknown");
+  assert.equal(theory.quantities[0]?.unitSemantics.reason, "invalid-engineering-quantity-kind");
+});
+
 test("keeps unit-registry quantity kind separate from engineering quantity kind", () => {
   const topic = makeTopic("valid-power", "Machine Design", {
     power: { name: "Power", symbol: "P", unit: "W", dimension: "Power", engineeringQuantityKind: "power" }
