@@ -188,3 +188,66 @@ No new dependency or release gate is introduced by this assessment. No proof of 
 - [Mathlib 4](https://github.com/leanprover-community/mathlib4)
 
 External project descriptions establish the projects' stated purposes, not their suitability for this repository. Suitability remains subject to the reproducible proof-of-concept criteria above.
+
+
+## 9. Supplemental verification and owner clarification — 2026-12-28
+
+This section supplements the initial source snapshot above. The PR branch is synchronized with `main` at `98e900e6323213fe3327e79556979c56856741ff`; the repository-specific claims in Sections 1–8 remain explicitly tied to their recorded audit snapshot unless stated otherwise.
+
+### 9.1 Bombadil: current release and compatibility implications
+
+The official [Bombadil releases page](https://github.com/antithesishq/bombadil/releases) identifies **v0.9.0**, released 17 December 2026, as the latest release observed during this supplemental check. The [official manual](https://github.com/antithesishq/bombadil/blob/7e3056c32f31b85a186230ad52d779778df79b29/docs/manual/src/03-specification-language.md) documents browser specifications as TypeScript or JavaScript ES modules exporting temporal properties and action generators. Browser defaults include checks for uncaught exceptions, unhandled promise rejections, error logs, HTTP 4xx/5xx responses, and general navigation/semantic-element interaction generators. A specification can add domain-specific extractors and invariants over captured browser states.
+
+The current release notes also record material compatibility changes: browser `ScrollUp`/`ScrollDown` actions were replaced by `Scroll`; `lastAction` changed shape; `--allow-url` now restricts navigation and instrumentation; and the browser driver was updated to Chromium 158. The project documents WebDriver BiDi support for Firefox, Ladybird, and Chromium. These are versioned compatibility facts, not a guarantee that the current BSME Reviewer harness or its CI runner works with Bombadil.
+
+**Implication for this repository:** Bombadil is a genuine UI property-based exploration candidate, not a synonym for Playwright and not merely a wrapper around the current Playwright tests. It can generate action sequences and check invariants across observed states; Playwright remains the better fit for deterministic named journeys, tightly controlled fixtures, and precise setup/teardown. A meaningful comparison must test both against the same static app origin and the same invariant. The proof of concept must pin v0.9.0, use an explicit origin allow-list, prohibit writes to real learner data, capture seed/action trace and screenshots, verify replay, and record whether a failure can be reduced to a deterministic regression. It must also measure setup/runtime and false-positive/flake rates against the existing Playwright baseline. **No such compatibility or application proof of concept has yet been run.**
+
+Primary sources:
+- [Bombadil v0.9.0 release notes](https://github.com/antithesishq/bombadil/releases/tag/v0.9.0)
+- [Bombadil browser specification language](https://github.com/antithesishq/bombadil/blob/7e3056c32f31b85a186230ad52d779778df79b29/docs/manual/src/03-specification-language.md)
+- [Bombadil getting started](https://github.com/antithesishq/bombadil/blob/7e3056c32f31b85a186230ad52d779778df79b29/docs/manual/src/02-getting-started.md)
+
+### 9.2 TLA+ and TLC: function-level and composed behavior
+
+The official [TLA+ tools documentation](https://lamport.azurewebsites.net/tla/tools.html) describes TLC as an explicit-state model checker that can check safety and liveness properties of executable TLA+ specifications. This is appropriate for functions whose externally observable behavior depends on state, call ordering, concurrency, retries, cancellation, or recovery.
+
+The owner clarified that formal-methods evaluation must cover ordinary software functions and workflows, not only engineering equations. The model-selection criteria are therefore expanded:
+
+- Model a stateful function or operation as an action with explicit preconditions, inputs, outputs, state effects, and error outcomes.
+- Model sequences and interleavings of calls, including duplicate requests, retries, interruption, timeout, persistence, and restoration.
+- State safety properties (forbidden outcomes never occur) and liveness properties (required progress eventually occurs) from authoritative product contracts.
+- Identify the TypeScript implementation boundary, transition mapping, and executable conformance tests for every modeled action.
+- State finite bounds, abstraction choices, fairness assumptions, and omitted implementation details.
+
+TLA+ is not the preferred formalism for every pure, stateless function. For a pure function, a precise algebraic contract plus property-based/differential tests may be cheaper and more direct; Lean may be considered for a theorem whose mathematical proof adds material assurance. TLA+ is most valuable where function composition and state transitions create an interleaving/state-space risk that ordinary example tests do not adequately explore.
+
+A first pilot should model a narrow Study/Test lifecycle slice only after the canonical transition and persistence contracts are reconciled. The model should include actual externally meaningful operations (plan, present, answer, assist/reveal, persist, restore, timeout, terminate, complete) rather than abstracting the app into a generic counter. Each checked property must have an implementation-level regression. That establishes model-to-test traceability, **not** implementation refinement or proof that the TypeScript code conforms to the TLA+ model.
+
+### 9.3 Lean: proving software functions and the implementation boundary
+
+The [official Lean language reference](https://lean-lang.org/doc/reference/latest/) describes Lean as both an interactive theorem prover for mathematics and software verification and a functional programming language. Its minimal kernel checks proof terms; its programming features allow definitions and algorithms to be represented directly in Lean. Lean can therefore be used to specify and prove properties of software functions—not just physical equations—including preconditions/postconditions, invariants, totality/termination, algebraic laws, and correctness of algorithms or transformations.
+
+However, the theorem applies to the definitions encoded in Lean. A separately written Lean model does not prove that a production TypeScript function implements it. The implementation-linkage options have materially different assurance levels:
+
+1. **Specification plus differential/property testing:** define the contract and a reference function in Lean, compare the TypeScript implementation over generated and adversarial inputs. This is useful conformance evidence, but remains testing, not a proof of all TypeScript executions.
+2. **Verified implementation as the production source:** implement a small critical kernel in Lean and use Lean's supported compilation/runtime boundary as the production implementation. This avoids a second hand-maintained TypeScript algorithm only if the application can call the compiled artifact through a small, reviewed interface. Interoperability, browser support, bundle size, build reproducibility, and trusted runtime/compiler assumptions must be measured first.
+3. **Generated or translated TypeScript with a sound refinement argument:** only claim implementation correctness if the translation/code-generation path and its trusted computing base justify that conclusion. A handwritten port, matching JSON schema, or shared test fixtures alone are not such a proof.
+
+The Lean pilot must select a small, pure, high-value software function with stable semantics and an independent oracle. Candidate examples include a deterministic grading/normalization function, a bounded state-transition reducer, or a pure unit/quantity operation. Selection must follow the source audit; no candidate is approved here. The pilot must prove a function-level theorem, compile/run the formal artifact, compare it against the actual TypeScript implementation, document all assumptions and the trusted computing base, and report clearly whether the result is a proof of the Lean model, test evidence for TypeScript conformance, or a mechanically established implementation refinement.
+
+Primary sources:
+- [Lean language reference](https://lean-lang.org/doc/reference/latest/)
+- [Theorem Proving in Lean 4 — introduction](https://lean-lang.org/theorem_proving_in_lean4/Introduction/)
+- [Lean 4 system description and compiler](https://lean-lang.org/papers/lean4.pdf)
+
+### 9.4 Updated decision boundary
+
+| Capability | Supplemental conclusion | Current decision |
+|---|---|---|
+| Playwright | Deterministic named browser journeys and detailed setup/teardown remain valuable. | Retain. |
+| Bombadil v0.9.0 | Real TypeScript-based browser UI property exploration with action generators, temporal properties, trace/replay tooling, and current Chromium/BiDi driver options. App/CI compatibility is untested. | Run a bounded, isolated proof of concept; do not replace Playwright. |
+| TLA+/TLC | Suitable for selected stateful software operations and composed workflows, with explicit abstraction and refinement limits. | Pilot one contract-backed Study/Test lifecycle slice after contract reconciliation. |
+| Lean 4 | Can prove properties of actual functions represented in Lean; production TypeScript correspondence is a separate engineering problem. | Pilot only after selecting a small critical pure function and a feasible implementation-linkage strategy. |
+| Runtime diagnostics | Existing Playwright diagnostics already provide a base; correlate traces to stable claims and source revisions. | Improve existing harness; no default production telemetry. |
+
+The issue's acceptance criteria remain open. In particular, the Bombadil application proof of concept, TLC model and run, Lean function theorem and implementation-linkage experiment, and measured CI cost/replay evidence have **not** been executed. This addendum improves the evidence base and makes the owner's function-level requirement explicit; it does not close #952 or authorize a new dependency or release gate.
