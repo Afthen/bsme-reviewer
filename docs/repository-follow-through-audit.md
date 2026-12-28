@@ -104,7 +104,7 @@ Therefore, do not reopen the old bank implementation PRs as if the legacy archit
 
 ## 7. Documentation freshness findings
 
-The trusted main-checkpoint controller integrated the README update at main SHA `9f6c9ed` on 2026-12-28. Candidate validation and fast-forward succeeded, but post-write exact-main verification failed because UI Quality could not load external jsDelivr KaTeX assets in clean-checkout Chromium. The controller cycle is therefore not fully accepted. PR #973 removes the runtime CDN dependency by serving the pinned npm assets same-origin and copying them into production and development-preview Pages artifacts. The next README checkpoint update must record the eventual exact-main result and must still be performed through the trusted main-only controller.
+The trusted main-checkpoint controller integrated the README update at main SHA `9f6c9ed` on 2026-12-28. Candidate validation and fast-forward succeeded, but post-write exact-main verification failed because UI Quality could not load external jsDelivr KaTeX assets in clean-checkout Chromium. The controller cycle is therefore not fully accepted. PR #976 removes the runtime CDN dependency by serving the pinned npm assets same-origin and copying them into production and development-preview Pages artifacts. The next README checkpoint update must record the eventual exact-main result and must still be performed through the trusted main-only controller.
 
 Several subsystem documents carry historical snapshot metadata or stale operational tails:
 - docs/repository-architecture-assessment.md is explicitly a preliminary report pinned to an older main SHA; the current follow-up report on this branch refreshes evidence to the audited main snapshot.
