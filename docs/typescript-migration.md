@@ -1,5 +1,21 @@
 # Strict TypeScript migration
 
+## Current source inventory — 2026-12-28
+
+**Audited main snapshot:** `59f0acd9c2e839877b9b0cf153e73a5a19893614`. The committed machine-readable baseline records:
+
+- 511 application JavaScript sources;
+- 365 TypeScript files;
+- 302 runtime TypeScript implementations with paired generated JavaScript;
+- 157 legacy unpaired first-party application JavaScript sources;
+- 63 declaration files, 50 vendored JavaScript files, and two generated manifest outputs separately classified.
+
+These are source-inventory counts, **not a JavaScript-versus-TypeScript percentage**. They include distinct categories with different ownership semantics; generated browser outputs, declarations, vendored code, tests, and tooling must not be conflated with canonical authored application sources. The TypeScript-native target is not yet achieved.
+
+The 157 unpaired application paths are classified in [the repository source inventory](repository-source-inventory.md), but classification is not call-graph evidence. Direct/transitive imports, production runtime reachability, domain ownership, independent-oracle status, and safe migration/deletion boundaries remain open under [issue #954](https://github.com/Afthen/bsme-reviewer/issues/954). Migrate cohesive domain slices only after those paths and contracts are traced; do not mass-convert by extension or filename.
+
+The detailed staged-migration notes below preserve historical implementation constraints and acceptance records. Their old exact-head and "latest staging" statements are historical evidence, not the current repository checkpoint. Current source ownership and architecture follow-through are tracked in #954/#955.
+
 ## Goal
 
 Move application runtime, test support, and repository tooling to strict TypeScript while preserving the existing native-browser ES-module architecture, static GitHub Pages delivery, engineering semantics, and learner-facing behavior.
