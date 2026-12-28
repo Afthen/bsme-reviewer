@@ -64,6 +64,30 @@ The source levels are preserved exactly:
 
 These levels describe the curriculum map, not an assessment result or learner-evidence status. A `D` link does not make an outcome assessment-backed or validated. `programOutcomes.items[].courseMappingStatus` records the Annex II curriculum relationship; `coverageStatus` remains `unmapped` pending independent knowledge, assessment, and learner-evidence traceability.
 
+#### Outcome progression profile in the current Annex II map
+
+The following counts are Annex II **mapping-row links** by outcome and source level, computed from `catalog.programOutcomes.courseMappings`. They are not counts of unique courses, assessment items, or demonstrated learner competence.
+
+| Outcome | Mapping-row links | I | E | D | Unresolved source marks |
+|---|---:|---:|---:|---:|---:|
+| a — Mathematics/science application | 39 | 12 | 22 | 5 | 0 |
+| b — Experiment design and data interpretation | 10 | 5 | 4 | 1 | 0 |
+| c — Constrained system/component/process design | 12 | 1 | 5 | 6 | 0 |
+| d — Multidisciplinary/multicultural teamwork | 19 | 15 | 3 | 1 | 0 |
+| e — Complex ME problem solving | 21 | 3 | 13 | 5 | 0 |
+| f — Professional and ethical responsibility | 8 | 4 | 3 | 1 | 0 |
+| g — Effective communication | 13 | 6 | 5 | 2 | 0 |
+| h — Global/economic/environmental/societal impact | 12 | 7 | 3 | 2 | 0 |
+| i — Lifelong learning | 8 | 8 | 0 | 0 | 0 |
+| j — Contemporary issues | 14 | 10 | 4 | 0 | 0 |
+| k — Engineering techniques, skills, and tools | 13 | 9 | 3 | 1 | 0 |
+| l — Engineering/management, leadership, and project management | 5 | 2 | 1 | 0 | 2 |
+
+Outcomes **i, j, and l have no Demonstrating (D) course-map link** in the current Annex II record; outcome l also retains two unresolved source `L` marks. This is a curriculum-map gap, not proof that graduates lack these abilities. It identifies areas where an Integrative subject/task portfolio may need explicit, institution-approved evidence design rather than assuming that course completion demonstrates attainment.
+
+Annex II maps `ME Project Study 1` as Enabling and `ME Project Study 2` as Demonstrating for outcomes a, b, c, d, f, g, and k. These are source-backed project-study contexts that may inform Integrative design, but they are not assumed to be identical to the institution's BSME Integrative Subject or its capstone requirements.
+
+
 Source reconciliation is explicit:
 
 - Annex II places Technopreneurship under Allied Courses, while Article V, Section 11.1 places Technopreneurship 101 under Basic Engineering Sciences. The catalog follows Section 11.1 and retains the Annex II source group on the mapping row.

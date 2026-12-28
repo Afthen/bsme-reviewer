@@ -300,6 +300,39 @@ test("CHED Annex II maps every sample course to stable program outcomes without 
 });
 
 
+test("CHED Annex II outcome progression retains the source-level distribution and Integrative evidence gaps", () => {
+  const register = catalog.programOutcomes;
+  const expected = {
+    a: [39, 12, 22, 5, 0], b: [10, 5, 4, 1, 0], c: [12, 1, 5, 6, 0],
+    d: [19, 15, 3, 1, 0], e: [21, 3, 13, 5, 0], f: [8, 4, 3, 1, 0],
+    g: [13, 6, 5, 2, 0], h: [12, 7, 3, 2, 0], i: [8, 8, 0, 0, 0],
+    j: [14, 10, 4, 0, 0], k: [13, 9, 3, 1, 0], l: [5, 2, 1, 0, 2]
+  };
+  const actual = Object.fromEntries(register.items.map(item => [item.code, [0, 0, 0, 0, 0]]));
+  for (const mapping of register.courseMappings) {
+    for (const link of mapping.outcomeLinks) {
+      const counts = actual[link.outcomeId.slice(-1)];
+      counts[0] += 1;
+      if (link.sourceCode === "I") counts[1] += 1;
+      else if (link.sourceCode === "E") counts[2] += 1;
+      else if (link.sourceCode === "D") counts[3] += 1;
+      else if (link.sourceCode === "L" && link.relationshipStatus === "unresolved-source-anomaly") counts[4] += 1;
+      else assert.fail(`Unexpected Annex II source code for ${link.outcomeId}: ${link.sourceCode}`);
+    }
+  }
+  assert.deepEqual(actual, expected);
+  for (const code of ["i", "j", "l"]) assert.equal(actual[code][3], 0);
+  for (const item of register.items) assert.equal(item.coverageStatus, "unmapped");
+
+  const project1 = register.courseMappings.find(mapping => mapping.id === "ched-annex-ii-me-project-study-1");
+  const project2 = register.courseMappings.find(mapping => mapping.id === "ched-annex-ii-me-project-study-2");
+  const projectOutcomeCodes = ["a", "b", "c", "d", "f", "g", "k"];
+  assert.deepEqual(project1.outcomeLinks.map(link => link.outcomeId.slice(-1)), projectOutcomeCodes);
+  assert.ok(project1.outcomeLinks.every(link => link.sourceCode === "E"));
+  assert.deepEqual(project2.outcomeLinks.map(link => link.outcomeId.slice(-1)), projectOutcomeCodes);
+  assert.ok(project2.outcomeLinks.every(link => link.sourceCode === "D"));
+});
+
 test("CHED Statics course outcomes retain partial knowledge mappings and explicit evidence gaps", () => {
   const course = catalog.curriculum.courses.find(item => item.id === "statics-rigid-bodies");
   assert.ok(course);
