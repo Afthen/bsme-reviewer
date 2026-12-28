@@ -132,6 +132,31 @@ function requireCommitSha(value, label) {
   return value.toLowerCase();
 }
 
+const KATEX_VERSION = "0.19.1";
+
+async function copyKatexAssets(sourceRoot, destinationRoot) {
+  const packageRoot = path.join(sourceRoot, "node_modules", "katex");
+  const packageJson = JSON.parse(await fs.readFile(path.join(packageRoot, "package.json"), "utf8"));
+  if (packageJson.version !== KATEX_VERSION) {
+    throw new Error("Pages assembly requires pinned KaTeX " + KATEX_VERSION + "; received " + packageJson.version + ".");
+  }
+
+  const sourceDist = path.join(packageRoot, "dist");
+  const requiredFiles = ["katex.min.css", "katex.min.js", path.join("contrib", "auto-render.min.js")];
+  await Promise.all(requiredFiles.map(file => fs.access(path.join(sourceDist, file))));
+  await fs.access(path.join(sourceDist, "fonts"));
+
+  const destinationDist = path.join(destinationRoot, "node_modules", "katex", "dist");
+  await fs.mkdir(path.join(destinationDist, "contrib"), { recursive: true });
+  await fs.mkdir(path.join(destinationDist, "fonts"), { recursive: true });
+  await Promise.all([
+    fs.copyFile(path.join(sourceDist, "katex.min.css"), path.join(destinationDist, "katex.min.css")),
+    fs.copyFile(path.join(sourceDist, "katex.min.js"), path.join(destinationDist, "katex.min.js")),
+    fs.copyFile(path.join(sourceDist, "contrib", "auto-render.min.js"), path.join(destinationDist, "contrib", "auto-render.min.js")),
+    fs.cp(path.join(sourceDist, "fonts"), path.join(destinationDist, "fonts"), { recursive: true, force: true })
+  ]);
+}
+
 async function copySourceTree(source, destination) {
   await fs.cp(source, destination, {
     recursive: true,
@@ -188,6 +213,7 @@ export async function assemblePagesPreview({
     await fs.rm(outputRoot, { recursive: true, force: true });
     await fs.mkdir(outputRoot, { recursive: true });
     await copySourceTree(mainRoot, outputRoot);
+    await copyKatexAssets(mainRoot, outputRoot);
     await fs.writeFile(path.join(outputRoot, ".nojekyll"), "", "utf8");
     return {
       productionSha,
@@ -221,10 +247,13 @@ export async function assemblePagesPreview({
   await fs.rm(outputRoot, { recursive: true, force: true });
   await fs.mkdir(outputRoot, { recursive: true });
   await copySourceTree(mainRoot, outputRoot);
+  await copyKatexAssets(mainRoot, outputRoot);
 
   const previewRoot = path.join(outputRoot, "previews", "dev");
   await fs.mkdir(previewRoot, { recursive: true });
   await copySourceTree(devRoot, previewRoot);
+  // Keep production and preview on the same pinned runtime dependency.
+  await copyKatexAssets(mainRoot, previewRoot);
 
   const previewIndex = path.join(previewRoot, "index.html");
   let html = await fs.readFile(previewIndex, "utf8");

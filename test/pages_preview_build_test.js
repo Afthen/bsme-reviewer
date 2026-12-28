@@ -10,6 +10,18 @@ import {
   PREVIEW_STORAGE_ISOLATION_SCRIPT
 } from "../scripts/assemble_pages_preview.js";
 
+async function addKatexFixture(root) {
+  const packageRoot = path.join(root, "node_modules", "katex");
+  const dist = path.join(packageRoot, "dist");
+  await fs.mkdir(path.join(dist, "contrib"), { recursive: true });
+  await fs.mkdir(path.join(dist, "fonts"), { recursive: true });
+  await fs.writeFile(path.join(packageRoot, "package.json"), JSON.stringify({ version: "0.19.1" }));
+  await fs.writeFile(path.join(dist, "katex.min.css"), "/* pinned css */");
+  await fs.writeFile(path.join(dist, "katex.min.js"), "window.katex = {};");
+  await fs.writeFile(path.join(dist, "contrib", "auto-render.min.js"), "window.renderMathInElement = () => {};");
+  await fs.writeFile(path.join(dist, "fonts", "KaTeX_Main-Regular.woff2"), "font fixture");
+}
+
 async function fixture(t) {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), "bsme-pages-preview-"));
   t.after(() => fs.rm(root, { recursive: true, force: true }));
@@ -17,6 +29,7 @@ async function fixture(t) {
   const dev = path.join(root, "dev");
   const output = path.join(root, "site");
   for (const dir of [main, dev]) await fs.mkdir(dir, { recursive: true });
+  await addKatexFixture(main);
   const document = title => "<!doctype html>" +
     '<html><head><title>' + title + '</title><link rel="stylesheet" href="styles/base.css"></head>' +
     '<body class="app"><script type="module" src="app.js"></script></body></html>';
@@ -29,7 +42,7 @@ async function fixture(t) {
   await fs.writeFile(path.join(main, "styles", "base.css"), "body { color: black; }");
   await fs.writeFile(path.join(dev, "styles", "base.css"), "body { color: blue; }");
   await fs.mkdir(path.join(dev, ".git"));
-  await fs.mkdir(path.join(dev, "node_modules"));
+  await fs.mkdir(path.join(dev, "node_modules"), { recursive: true });
   await fs.mkdir(path.join(dev, "tmp"));
   await fs.writeFile(path.join(dev, ".git", "config"), "git metadata");
   await fs.writeFile(path.join(dev, "node_modules", "unused.js"), "dependency");
@@ -53,7 +66,9 @@ test("Pages assembly keeps main at root and places dev under an isolated preview
   assert.equal(await fs.readFile(path.join(output, "index.html"), "utf8"), await fs.readFile(path.join(main, "index.html"), "utf8"));
   assert.equal(await fs.readFile(path.join(output, ".nojekyll"), "utf8"), "");
   await assert.rejects(fs.access(path.join(output, "previews/dev/.git")));
-  await assert.rejects(fs.access(path.join(output, "previews/dev/node_modules")));
+  assert.equal(await fs.readFile(path.join(output, "node_modules/katex/dist/katex.min.js"), "utf8"), "window.katex = {};" );
+  assert.equal(await fs.readFile(path.join(output, "previews/dev/node_modules/katex/dist/katex.min.js"), "utf8"), "window.katex = {};" );
+  await assert.rejects(fs.access(path.join(output, "previews/dev/node_modules/unused.js")));
   await assert.rejects(fs.access(path.join(output, "previews/dev/tmp")));
 
   const previewHtml = await fs.readFile(path.join(output, "previews/dev/index.html"), "utf8");
@@ -96,6 +111,7 @@ test("Pages assembly publishes production from main alone when dev is absent", a
     await fs.readFile(path.join(main, "index.html"), "utf8")
   );
   assert.equal(await fs.readFile(path.join(output, "app.js"), "utf8"), "window.build = 'production';");
+  assert.equal(await fs.readFile(path.join(output, "node_modules/katex/dist/katex.min.js"), "utf8"), "window.katex = {};" );
   assert.equal(await fs.readFile(path.join(output, ".nojekyll"), "utf8"), "");
   await assert.rejects(fs.access(path.join(output, "previews", "dev")));
   await assert.rejects(
