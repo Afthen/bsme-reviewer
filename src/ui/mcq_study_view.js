@@ -1,5 +1,8 @@
 import { createOcticon } from "./octicons.js";
 import { renderMcqSafeContent } from "./mcq_safe_content.js";
+export function mcqStudyHistoryLabel(activityCount) {
+    return Number.isFinite(activityCount) && activityCount > 0 ? "Previously encountered" : "Fresh";
+}
 /**
  * Study-mode question renderer.
  *
@@ -8,7 +11,7 @@ import { renderMcqSafeContent } from "./mcq_safe_content.js";
  * own answer persistence, timer lifecycle, or session transitions.
  */
 export function renderMcqStudyView(stage, context) {
-    const { sessionItems, currentIndex, answers, timedOutItems, letters, getQuestionMastery, renderQuestionMedia, onSelectOption, onPrevious, onNext, onTypeset } = context;
+    const { sessionItems, currentIndex, answers, timedOutItems, letters, renderQuestionMedia, onSelectOption, onPrevious, onNext, onTypeset } = context;
     stage.innerHTML = "";
     const item = sessionItems[currentIndex];
     if (!item)
@@ -22,9 +25,7 @@ export function renderMcqStudyView(stage, context) {
     badges.className = "mcq-badges";
     const status = document.createElement("span");
     status.className = "topic-badge mcq-status-pill";
-    status.textContent = item.seen === 0
-        ? "Fresh"
-        : `Seen ${item.seen}× · ${Math.round(getQuestionMastery(item.setId, item.item.id) * 100)}%`;
+    status.textContent = mcqStudyHistoryLabel(item.seen);
     badges.appendChild(status);
     let correctCount = 0;
     let answeredCount = 0;

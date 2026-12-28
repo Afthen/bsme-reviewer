@@ -114,7 +114,7 @@ function createTimerInputBlock(mode, getTimerSeconds, setTimerSeconds, labelOver
     return wrap;
 }
 export function renderMcqSetupView(stage, context) {
-    const { mode, sets, totalAvailable, averageMasteryPercent, unseen, getSelectedQuestionCount, getBatchSteps, getSetMax, studyBatchSize, getSetCount, setStudyBatchSize, setSetCount, getTimerSeconds, setTimerSeconds, onModeChange, onStart } = context;
+    const { mode, sets, totalAvailable, totalEncountered, notEncountered, getSelectedQuestionCount, getBatchSteps, getSetMax, studyBatchSize, getSetCount, setStudyBatchSize, setSetCount, getTimerSeconds, setTimerSeconds, onModeChange, onStart } = context;
     stage.innerHTML = "";
     const card = document.createElement("div");
     card.className = "mcq-setup-card";
@@ -140,7 +140,7 @@ export function renderMcqSetupView(stage, context) {
     title.textContent = "Quiz Setup";
     const subtitle = document.createElement("p");
     subtitle.className = "mcq-setup-subtitle";
-    subtitle.textContent = `${sets.length} set${sets.length === 1 ? "" : "s"} selected · ${totalAvailable} questions (${unseen} unseen · ${averageMasteryPercent}% mastery)`;
+    subtitle.textContent = `${sets.length} set${sets.length === 1 ? "" : "s"} selected · ${totalAvailable} questions (${totalEncountered} with recorded history · ${notEncountered} not yet encountered)`;
     header.append(title, subtitle);
     card.appendChild(header);
     const modeSection = document.createElement("div");
@@ -166,7 +166,7 @@ export function renderMcqSetupView(stage, context) {
         next?.click();
     });
     const modes = [
-        { id: "study", title: "Study Mode", desc: "One question at a time with instant feedback, mastery status, and keyboard shortcuts." },
+        { id: "study", title: "Study Mode", desc: "One question at a time with instant feedback, question history, and keyboard shortcuts." },
         { id: "exam", title: "Exam Mode", desc: "Scrollable full sheet with clean letter choices. Grade all answers at the end." }
     ];
     modes.forEach(option => {
