@@ -3,17 +3,26 @@ import assert from "node:assert/strict";
 import { pipingHydraulicsTopic } from "../src/topics/powerplant_design/piping/piping_hydraulics/index.js";
 import { checkStep, collectSteps, restate, withSeededRandom } from "./matrix_helpers.js";
 import { loadTopics } from "../src/topics/index.js";
-test("power-plant piping problems preserve independent hydraulic ground truth",()=>{
+test("power-plant piping problems preserve an independent fixed-input hydraulic oracle",()=>{
+ // Independent fixture from the midpoint RNG draw, not values read back from
+ // the system under test. The governing forms are Darcy-Weisbach and the
+ // Swamee-Jain turbulent Darcy-friction approximation.
+ const D=0.2,L=325,Q=0.05,K_total=6,eta_p=0.75;
+ const rho=998.2,mu=0.001002,roughness=0.000045,g=9.80665;
  const s=pipingHydraulicsTopic.createSystem({sys:"SI",rng:()=>0.5});
- const A=Math.PI*s.D**2/4,V=s.Q/A,Re=s.rho*V*s.D/s.mu;
- const f=0.25/Math.log10(s.roughness/(3.7*s.D)+5.74/Re**0.9)**2;
- const major=f*(s.L/s.D)*V**2/(2*s.g),minor=s.K_total*V**2/(2*s.g);
- const H=major+minor,P=s.rho*s.g*s.Q*H/s.eta_p;
+ assert.equal(s.D,D);assert.equal(s.L,L);assert.equal(s.Q,Q);
+ assert.equal(s.K_total,K_total);assert.equal(s.eta_p,eta_p);
+ assert.equal(s.rho,rho);assert.equal(s.mu,mu);
+ assert.equal(s.roughness,roughness);assert.equal(s.g,g);
+ const A=Math.PI*D**2/4,V=Q/A,Re=rho*V*D/mu;
+ const f_D=0.25/Math.log10(roughness/(3.7*D)+5.74/Re**0.9)**2;
+ const major=f_D*(L/D)*V**2/(2*g),minor=K_total*V**2/(2*g);
+ const H=major+minor,P=rho*g*Q*H/eta_p;
  assert.ok(Math.abs(s.A-A)<1e-12);assert.ok(Math.abs(s.V-V)<1e-12);
- assert.ok(Math.abs(s.Re-Re)<1e-8);assert.ok(Math.abs(s.f_D-f)<1e-12);
+ assert.ok(Math.abs(s.Re-Re)<1e-8);assert.ok(Math.abs(s.f_D-f_D)<1e-12);
  assert.ok(Math.abs(s.h_f-major)<1e-10);assert.ok(Math.abs(s.h_m-minor)<1e-10);
  assert.ok(Math.abs(s.H_total-H)<1e-10);assert.ok(Math.abs(s.P_pump-P)<1e-8);
- assert.ok(s.Re>4000);assert.equal(s._u.P_pump,"W");
+ assert.ok(Re>4000);assert.equal(s._u.P_pump,"W");
 });
 test("power-plant piping problems project the same physical case into customary units",()=>{
  const si=pipingHydraulicsTopic.createSystem({sys:"SI",rng:()=>0.5});
