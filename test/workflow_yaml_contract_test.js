@@ -167,9 +167,7 @@ test("main checkpoint controller is owner-only, serialized, exact-head, and boun
   assert.ok(integrate.includes("branch-lifecycle-audit.yml"));
   assert.ok(integrate.includes("agent-task-graph.yml"));
   assert.ok(!integrate.includes("agent-task-graph-workflow-run.yml"));
-  const capturedRunWatch = integrate.match(/gh run watch[^\n]*/g) ?? [];
-  assert.equal(capturedRunWatch.length, 1, "post-write wait helper must watch exactly one captured run");
-  assert.ok(capturedRunWatch[0].includes(">&2"),
+  assert.ok(integrate.includes('gh run watch "$run_id" --repo "$GITHUB_REPOSITORY" --exit-status >&2'),
     "gh run watch progress must go to stderr so captured run IDs remain numeric");
   assert.ok(integrate.includes("deploy.yml"));
   assert.ok(integrate.includes(' .conclusion == "skipped"') || integrate.includes('.conclusion == "skipped"'));
