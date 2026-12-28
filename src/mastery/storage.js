@@ -277,6 +277,44 @@ export function validateMasteryReplicas(replicas) {
         });
     });
 }
+export function validateMcqAttemptProvenance(value) {
+    if (!isRecord(value))
+        return false;
+    const allowedKeys = new Set([
+        "mode", "inAppAssistance", "retrievalTiming", "assessmentIntegrity", "scoringBasis"
+    ]);
+    if (Object.keys(value).some(key => !allowedKeys.has(key)))
+        return false;
+    return (value.mode === "study" || value.mode === "exam") &&
+        (value.inAppAssistance === "none" || value.inAppAssistance === "hint" ||
+            value.inAppAssistance === "scaffold" || value.inAppAssistance === "answer-reveal" ||
+            value.inAppAssistance === "unknown") &&
+        (value.retrievalTiming === "unclassified" || value.retrievalTiming === "immediate" ||
+            value.retrievalTiming === "delayed") &&
+        value.assessmentIntegrity === "unvalidated" &&
+        value.scoringBasis === "authored-key";
+}
+function mcqProvenanceCompatible(prior, incoming) {
+    if (!prior || !incoming)
+        return true;
+    return prior.mode === incoming.mode &&
+        prior.inAppAssistance === incoming.inAppAssistance &&
+        prior.retrievalTiming === incoming.retrievalTiming &&
+        prior.assessmentIntegrity === incoming.assessmentIntegrity &&
+        prior.scoringBasis === incoming.scoringBasis;
+}
+export function getMcqEventProvenance(event) {
+    if (!event.provenance) {
+        return {
+            mode: "unknown",
+            inAppAssistance: "unknown",
+            retrievalTiming: "unknown",
+            assessmentIntegrity: "unknown",
+            scoringBasis: "unknown"
+        };
+    }
+    return { ...event.provenance };
+}
 export function validateMcqReplicas(replicas) {
     const externalEvents = new Map();
     return validReplicaMap(replicas, (shard) => {
@@ -291,6 +329,9 @@ export function validateMcqReplicas(replicas) {
                 if (!isRecord(event) || typeof event.id !== "string" || event.id.length === 0 ||
                     typeof event.success !== "boolean" || !validCounter(event.timestamp))
                     return false;
+                const provenance = event.provenance;
+                if (provenance !== undefined && !validateMcqAttemptProvenance(provenance))
+                    return false;
                 if (event.externalEventId === undefined)
                     return true;
                 const externalEventId = event.externalEventId;
@@ -298,9 +339,15 @@ export function validateMcqReplicas(replicas) {
                     externalEventId !== externalEventId.trim() || externalEventId.length > 512)
                     return false;
                 const prior = externalEvents.get(externalEventId);
-                if (prior && (prior.questionKey !== questionKey || prior.success !== event.success))
+                if (prior && (prior.questionKey !== questionKey || prior.success !== event.success ||
+                    !mcqProvenanceCompatible(prior.provenance, provenance)))
                     return false;
-                externalEvents.set(externalEventId, { questionKey, success: event.success });
+                const knownProvenance = prior?.provenance ?? provenance;
+                externalEvents.set(externalEventId, {
+                    questionKey,
+                    success: event.success,
+                    ...(knownProvenance ? { provenance: knownProvenance } : {})
+                });
                 return true;
             });
         });
@@ -559,9 +606,11 @@ export function migrateFlatMcqStore(store, sourceId = "legacy-mcq") {
     }
     return { [sourceId]: { revision: 1, questions } };
 }
-export function appendMcqMasteryAttempt(setId, questionId, success, externalEventId) {
+export function appendMcqMasteryAttempt(setId, questionId, success, externalEventId, provenance) {
     const normalizedExternalEventId = externalEventId?.trim();
     if (externalEventId !== undefined && !normalizedExternalEventId)
+        return false;
+    if (provenance !== undefined && !validateMcqAttemptProvenance(provenance))
         return false;
     const snapshot = readMcqMasteryReplicaSnapshot();
     if (snapshot.status === "invalid")
@@ -588,7 +637,8 @@ export function appendMcqMasteryAttempt(setId, questionId, success, externalEven
             causal,
             success: Boolean(success),
             timestamp: Date.now() + revision / 1e6,
-            ...(normalizedExternalEventId ? { externalEventId: normalizedExternalEventId } : {})
+            ...(normalizedExternalEventId ? { externalEventId: normalizedExternalEventId } : {}),
+            ...(provenance ? { provenance } : {})
         }];
     shard.questions[key] = record;
     shard.revision = revision;

@@ -3,7 +3,7 @@
  * MCQ session builder, adaptive choice layout classifier, and phi-based mastery tracking.
  */
 import { phi, fib, MASTERY_PRIOR_MEAN, MASTERY_PRIOR_STRENGTH } from "../mastery/constants.js";
-import { readMcqMasteryStore, appendMcqMasteryAttempt, getMcqMasteryReplicaStorageIssue } from "../mastery/storage.js";
+import { readMcqMasteryStore, appendMcqMasteryAttempt, getMcqMasteryReplicaStorageIssue, validateMcqAttemptProvenance } from "../mastery/storage.js";
 const LETTERS = ["A", "B", "C", "D", "E", "F"];
 const MCQ_WINDOW = fib(5); // 5-attempt window
 export function normalizeText(str) {
@@ -247,8 +247,10 @@ export function getQuestionMastery(setId, qId) {
 export function getQuestionAttemptStorageIssue() {
     return getMcqMasteryReplicaStorageIssue();
 }
-export function recordQuestionAttempt(setId, qId, success, externalEventId) {
-    return appendMcqMasteryAttempt(setId, String(qId), success, externalEventId);
+export function recordQuestionAttempt(setId, qId, success, externalEventId, provenance) {
+    if (!validateMcqAttemptProvenance(provenance))
+        return false;
+    return appendMcqMasteryAttempt(setId, String(qId), success, externalEventId, provenance);
 }
 /**
  * Summarize multiple banks from one mastery-store snapshot. Bulk callers must

@@ -134,6 +134,18 @@ function mcqAttemptExternalEventId(item) {
         ? `${activeMcqSessionId}::${item.setId}::${String(item.item.id)}`
         : undefined;
 }
+function currentMcqAttemptProvenance() {
+    if (mcqMode !== "study" && mcqMode !== "exam") {
+        throw new Error("MCQ attempt mode is unavailable.");
+    }
+    return {
+        mode: mcqMode,
+        inAppAssistance: "none",
+        retrievalTiming: "unclassified",
+        assessmentIntegrity: "unvalidated",
+        scoringBasis: "authored-key"
+    };
+}
 let resumeTimerOnUnpause = false;
 export function handleMcqAnswerCommand(payload = undefined) {
     const data = isRecord(payload) ? payload : {};
@@ -700,7 +712,7 @@ function selectStudyOption(letter) {
     if (!item)
         return { success: false, reason: "invalid_question" };
     const isCorrect = letter === item.answer;
-    recordQuestionAttempt(item.setId, item.item.id, isCorrect, mcqAttemptExternalEventId(item));
+    recordQuestionAttempt(item.setId, item.item.id, isCorrect, mcqAttemptExternalEventId(item), currentMcqAttemptProvenance());
     document.dispatchEvent(new CustomEvent(MASTERY_CHANGED_EVENT));
     const stage = document.getElementById("mcq-stage");
     if (stage)
@@ -779,7 +791,7 @@ function submitExamSheet() {
         if (answers[idx] === undefined)
             return; // unanswered = ignored for mastery
         const isCorrect = answers[idx] === item.answer;
-        recordQuestionAttempt(item.setId, item.item.id, isCorrect, mcqAttemptExternalEventId(item));
+        recordQuestionAttempt(item.setId, item.item.id, isCorrect, mcqAttemptExternalEventId(item), currentMcqAttemptProvenance());
     });
     document.dispatchEvent(new CustomEvent(MASTERY_CHANGED_EVENT));
     finishSession();
