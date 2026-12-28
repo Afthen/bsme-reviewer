@@ -141,6 +141,7 @@ test("main checkpoint controller is owner-only, serialized, exact-head, and boun
   assert.ok(validate.includes("exactly one open owning PR"));
   assert.ok(validate.includes("README.md"));
   assert.ok(validate.includes("git diff --name-only"));
+  assert.ok(validate.includes("main-checkpoint/"));
 
   const verify = stepsFor(document, "verify_candidate").map(step => step.run || "").join("\n");
   for (const workflowName of ["tests.yml", "ui-quality.yml", "browser-performance.yml", "spatial-visual.yml", "statement-review-corpus.yml"]) {
@@ -153,6 +154,7 @@ test("main checkpoint controller is owner-only, serialized, exact-head, and boun
   const integrate = stepsFor(document, "integrate").map(step => step.run || "").join("\n");
   assert.ok(integrate.includes("branches/main"));
   assert.ok(integrate.includes("EXPECTED_MAIN_SHA"));
+  assert.ok(integrate.includes('git push origin --delete "$CANDIDATE_BRANCH"'));
   assert.ok(integrate.includes('git push origin "$CANDIDATE_SHA:refs/heads/main"'));
   assert.ok(integrate.includes("git ls-remote origin refs/heads/main"));
   assert.ok(integrate.includes("issue-pr-bijection.yml"));

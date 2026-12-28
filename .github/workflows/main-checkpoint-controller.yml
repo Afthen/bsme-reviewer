@@ -91,7 +91,7 @@ jobs:
           request_sha256="$(jq -r '.requestSha256' "$REQUEST_OUTPUT_PATH")"
           expected_main_sha="$(jq -r '.expectedMainSha' "$REQUEST_OUTPUT_PATH")"
           mode="$(jq -r '.mode' "$REQUEST_OUTPUT_PATH")"
-          candidate_branch="agent/main-checkpoint/${{ github.event.issue.number }}-${request_sha256:0:12}"
+          candidate_branch="main-checkpoint/${{ github.event.issue.number }}-${request_sha256:0:12}"
           echo "request_sha256=$request_sha256" >> "$GITHUB_OUTPUT"
           echo "expected_main_sha=$expected_main_sha" >> "$GITHUB_OUTPUT"
           echo "mode=$mode" >> "$GITHUB_OUTPUT"
@@ -355,6 +355,7 @@ jobs:
           GH_TOKEN: ${{ secrets.BSME_AUTOMATION_TOKEN }}
           EXPECTED_MAIN_SHA: ${{ needs.validate.outputs.expected_main_sha }}
           CANDIDATE_SHA: ${{ needs.publish_candidate.outputs.candidate_sha }}
+          CANDIDATE_BRANCH: ${{ needs.validate.outputs.candidate_branch }}
         run: |
           set -euo pipefail
           git fetch --no-tags origin main
@@ -363,6 +364,17 @@ jobs:
             exit 1
           }
           gh auth setup-git
+          git push origin --delete "$CANDIDATE_BRANCH"
+          candidate_ref="$(git ls-remote origin "refs/heads/$CANDIDATE_BRANCH" | cut -f1)"
+          [[ -z "$candidate_ref" ]] || {
+            echo "::error::Candidate branch deletion could not be verified."
+            exit 1
+          }
+          git fetch --no-tags origin main
+          [[ "$(git rev-parse origin/main)" == "$EXPECTED_MAIN_SHA" ]] || {
+            echo "::error::main advanced while retiring the candidate branch."
+            exit 1
+          }
           git push origin "$CANDIDATE_SHA:refs/heads/main"
           actual_main="$(git ls-remote origin refs/heads/main | cut -f1)"
           [[ "$actual_main" == "$CANDIDATE_SHA" ]] || {
