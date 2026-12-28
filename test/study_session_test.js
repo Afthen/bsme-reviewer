@@ -982,7 +982,7 @@ test("session initialization and current activity projection preserve lifecycle 
 });
 
 test("clearing persisted Study sessions removes the canonical key and reports storage failures", () => {
-  const values = new Map([[STUDY_SESSION_STORAGE_KEY, "{\\"persisted\\":true}"]]);
+  const values = new Map([[STUDY_SESSION_STORAGE_KEY, '{"persisted":true}']]);
   const storage = {
     getItem: key => values.get(key) ?? null,
     setItem: (key, value) => values.set(key, value),
