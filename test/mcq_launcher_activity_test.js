@@ -59,6 +59,7 @@ class FakeElement {
   }
   get innerHTML() { return this._innerHTML; }
   append(...nodes) { nodes.forEach(node => this.appendChild(node)); }
+  prepend(node) { this.children.unshift(node); return node; }
   appendChild(node) { this.children.push(node); return node; }
   replaceChildren(...nodes) { this.children = [...nodes]; }
   setAttribute(name, value) { this.attributes[name] = String(value); }
@@ -109,7 +110,8 @@ function installEnvironment(t) {
     CustomEvent: globalThis.CustomEvent,
     setInterval: globalThis.setInterval,
     clearInterval: globalThis.clearInterval,
-    queueMicrotask: globalThis.queueMicrotask
+    queueMicrotask: globalThis.queueMicrotask,
+    localStorage: globalThis.localStorage
   };
   const root = new FakeElement("div");
   root.id = "view-mcq";
@@ -117,6 +119,13 @@ function installEnvironment(t) {
   let tick = null;
   const microtasks = [];
   const events = [];
+  const storageValues = new Map();
+  globalThis.localStorage = {
+    getItem: key => storageValues.get(key) ?? null,
+    setItem: (key, value) => { storageValues.set(key, String(value)); },
+    removeItem: key => { storageValues.delete(key); },
+    clear: () => storageValues.clear()
+  };
   globalThis.document = {
     createElement: tag => new FakeElement(tag),
     getElementById(id) {
@@ -151,7 +160,7 @@ function installEnvironment(t) {
       else globalThis[key] = value;
     }
   });
-  return { root, tick: () => tick?.(), events };
+  return { root, tick: () => tick?.(), events, storage: storageValues };
 }
 
 test("launcher Study starts one pooled flashcard batch with the exact count and no countdown", t => {
@@ -288,10 +297,7 @@ test("submitted Test snapshot retains its graded result for the session orchestr
 });
 
 test("invalid persisted MCQ history blocks new Study and Test answers without mutating local data", t => {
-  installEnvironment(t);
-  const previousStorage = globalThis.localStorage;
-  const hadStorage = Object.hasOwn(globalThis, "localStorage");
-  const values = new Map();
+  const { root, storage: values } = installEnvironment(t);
   const invalidSnapshot = {
     "device-a": {
       revision: 1,
@@ -313,17 +319,7 @@ test("invalid persisted MCQ history blocks new Study and Test answers without mu
     }
   };
   const rawSnapshot = JSON.stringify(invalidSnapshot);
-  globalThis.localStorage = {
-    getItem: key => values.get(key) ?? null,
-    setItem: (key, value) => { values.set(key, String(value)); },
-    removeItem: key => { values.delete(key); },
-    clear: () => values.clear()
-  };
   values.set(STORAGE_KEY_MCQ_REPLICAS, rawSnapshot);
-  t.after(() => {
-    if (hadStorage) globalThis.localStorage = previousStorage;
-    else delete globalThis.localStorage;
-  });
 
   const bank = makeBank("bank-a", 1);
   assert.equal(startMcqStudyActivity([bank], 1, () => {}), true);
@@ -331,7 +327,7 @@ test("invalid persisted MCQ history blocks new Study and Test answers without mu
   assert.deepEqual(studyAnswer, { success: false, reason: "mastery_storage_unavailable" });
   assert.deepEqual(getMcqStudySnapshot().answers, {});
   assert.equal(values.get(STORAGE_KEY_MCQ_REPLICAS), rawSnapshot);
-  assert.ok(root.children.some(element => element.className === "mcq-storage-warning"));
+  assert.ok(allElements(root).some(element => element.className === "mcq-storage-warning"));
 
   cancelMcqStudyActivity();
   assert.equal(startMcqExamActivity([bank], 1, 0, () => {}), true);
