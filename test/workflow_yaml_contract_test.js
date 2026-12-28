@@ -130,15 +130,15 @@ test("main checkpoint controller is owner-only, serialized, exact-head, and boun
   assert.equal(document.jobs.verify_candidate.permissions.actions, "write");
   assert.equal(document.jobs.integrate.permissions.contents, "read");
 
-  assert.equal(hasKey(document.jobs.validate, "BSME_AUTOMATION_TOKEN"), false);
-  assert.equal(hasKey(document.jobs.verify_candidate, "BSME_AUTOMATION_TOKEN"), false);
-  assert.equal(hasKey(document.jobs.publish_candidate, "BSME_AUTOMATION_TOKEN"), true);
-  assert.equal(hasKey(document.jobs.integrate, "BSME_AUTOMATION_TOKEN"), true);
+  assert.ok(!JSON.stringify(document.jobs.validate).includes("secrets.BSME_AUTOMATION_TOKEN"));
+  assert.ok(!JSON.stringify(document.jobs.verify_candidate).includes("secrets.BSME_AUTOMATION_TOKEN"));
+  assert.ok(JSON.stringify(document.jobs.publish_candidate).includes("secrets.BSME_AUTOMATION_TOKEN"));
+  assert.ok(JSON.stringify(document.jobs.integrate).includes("secrets.BSME_AUTOMATION_TOKEN"));
 
   const validate = stepsFor(document, "validate").map(step => step.run || "").join("\n");
   assert.ok(validate.includes("main_checkpoint_controller.cjs validate"));
   assert.ok(validate.includes("main_checkpoint_controller.cjs render"));
-  assert.ok(validate.includes("Verify the owning issue has exactly one open PR") || validate.includes("exactly one open PR"));
+  assert.ok(validate.includes("exactly one open owning PR"));
   assert.ok(validate.includes('changed[0] == "README.md"'));
 
   const verify = stepsFor(document, "verify_candidate").map(step => step.run || "").join("\n");
