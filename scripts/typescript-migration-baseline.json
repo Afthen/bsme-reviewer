@@ -14,33 +14,33 @@
     "rootTypeScriptSources": 1,
     "githubScriptJavaScriptSources": 2,
     "githubScriptTypeScriptSources": 0,
-    "scriptJavaScriptSources": 90,
+    "scriptJavaScriptSources": 91,
     "scriptTypeScriptSources": 0,
     "testJavaScriptSources": 169,
     "testTypeScriptSources": 3,
     "testsJavaScriptSources": 4,
     "testsTypeScriptSources": 52,
     "typeSupportTypeScriptSources": 2,
-    "outsideSrcJavaScriptSources": 266,
+    "outsideSrcJavaScriptSources": 267,
     "outsideSrcTypeScriptSources": 59,
-    "wholeRepositoryJavaScriptSources": 777,
+    "wholeRepositoryJavaScriptSources": 778,
     "wholeRepositoryTypeScriptSources": 424,
-    "firstPartyJavaScriptSources": 725,
-    "firstPartyUnpairedJavaScriptSources": 422,
+    "firstPartyJavaScriptSources": 726,
+    "firstPartyUnpairedJavaScriptSources": 423,
     "outsideSrcJavaScriptByExtension": {
       ".js": 231,
       ".cjs": 29,
-      ".mjs": 6
+      ".mjs": 7
     },
     "wholeRepositoryJavaScriptByExtension": {
       ".js": 742,
       ".cjs": 29,
-      ".mjs": 6
+      ".mjs": 7
     },
     "scriptJavaScriptByExtension": {
       ".js": 57,
       ".cjs": 29,
-      ".mjs": 4
+      ".mjs": 5
     },
     "bombadilJavaScriptSources": 0,
     "bombadilTypeScriptSources": 1
@@ -284,6 +284,7 @@
     "scripts/repo_skeleton.js",
     "scripts/run_quiet_command.cjs",
     "scripts/run_tests.js",
+    "scripts/source_import_graph.mjs",
     "scripts/structured-text.cjs",
     "scripts/test_file_selection.js",
     "scripts/test_inventory.js",
