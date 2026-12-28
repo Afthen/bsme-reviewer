@@ -1,0 +1,5194 @@
+{
+  "schemaVersion": 1,
+  "sourceScope": "All registry-backed topic bundles discovered from src/topics/index.js. Direct-child files are included with paired TypeScript/JavaScript outputs and declaration files; non-entrypoint support directories are listed separately.",
+  "summary": {
+    "totalBundles": 66,
+    "distinctBundleShapes": 5,
+    "unpairedJavaScriptEntryPoints": 37,
+    "pairedTypeScriptEntryPoints": 29,
+    "supportDirectories": 9,
+    "bundleDirectFiles": 408,
+    "bundleModules": 279,
+    "pairedTypeScriptModules": 128,
+    "unpairedJavaScriptModules": 150,
+    "declarationBackedModules": 1,
+    "byDomain": {
+      "engineering_economics": 1,
+      "hvac": 6,
+      "machine_design": 40,
+      "manufacturing": 1,
+      "mathematics": 1,
+      "powerplant_design": 17
+    }
+  },
+  "shapeCounts": [
+    {
+      "shapeId": "assumptions+index+relations+schema+system",
+      "count": 1
+    },
+    {
+      "shapeId": "curriculum+index+relations+schema+spatial_composition+system",
+      "count": 1
+    },
+    {
+      "shapeId": "diagram+index+relations+schema+system",
+      "count": 3
+    },
+    {
+      "shapeId": "index+relations+schema+spatial_composition+system",
+      "count": 9
+    },
+    {
+      "shapeId": "index+relations+schema+system",
+      "count": 52
+    }
+  ],
+  "bundles": [
+    {
+      "id": "bevel_gears",
+      "path": "src/topics/machine_design/bevel_gears",
+      "domain": "machine_design",
+      "exportName": "bevelGearsTopic",
+      "importSpecifier": "./machine_design/bevel_gears/index.js",
+      "files": [
+        "diagram.js",
+        "diagram.ts",
+        "index.js",
+        "index.ts",
+        "relations.js",
+        "relations.ts",
+        "schema.js",
+        "schema.ts",
+        "system.js",
+        "system.ts"
+      ],
+      "moduleNames": [
+        "diagram",
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "shapeId": "diagram+index+relations+schema+system",
+      "moduleStatuses": [
+        {
+          "name": "diagram",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "index",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "relations",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "schema",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "system",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        }
+      ],
+      "entrypointStatus": "typescript-source-with-javascript-output",
+      "unpairedJavaScriptModules": [],
+      "pairedTypeScriptModules": [
+        "diagram",
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "declarationBackedModules": [],
+      "capabilities": {
+        "hasAssumptions": false,
+        "hasCurriculum": false,
+        "hasDiagram": true,
+        "hasRelations": true,
+        "hasSchema": true,
+        "hasSpatialComposition": false,
+        "hasSystem": true
+      }
+    },
+    {
+      "id": "couplings_flexible_bushed_pin",
+      "path": "src/topics/machine_design/couplings/flexible/bushed_pin_coupling",
+      "domain": "machine_design",
+      "exportName": "bushedPinCouplingTopic",
+      "importSpecifier": "./machine_design/couplings/flexible/bushed_pin_coupling/index.js",
+      "files": [
+        "index.js",
+        "relations.js",
+        "schema.js",
+        "schema.ts",
+        "system.js"
+      ],
+      "moduleNames": [
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "shapeId": "index+relations+schema+system",
+      "moduleStatuses": [
+        {
+          "name": "index",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "relations",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "schema",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "system",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        }
+      ],
+      "entrypointStatus": "unpaired-javascript-source",
+      "unpairedJavaScriptModules": [
+        "index",
+        "relations",
+        "system"
+      ],
+      "pairedTypeScriptModules": [
+        "schema"
+      ],
+      "declarationBackedModules": [],
+      "capabilities": {
+        "hasAssumptions": false,
+        "hasCurriculum": false,
+        "hasDiagram": false,
+        "hasRelations": true,
+        "hasSchema": true,
+        "hasSpatialComposition": false,
+        "hasSystem": true
+      }
+    },
+    {
+      "id": "couplings_flexible_torsional_behavior",
+      "path": "src/topics/machine_design/couplings/flexible/torsional_behavior",
+      "domain": "machine_design",
+      "exportName": "flexibleCouplingTorsionTopic",
+      "importSpecifier": "./machine_design/couplings/flexible/torsional_behavior/index.js",
+      "files": [
+        "index.js",
+        "relations.js",
+        "relations.ts",
+        "schema.js",
+        "schema.ts",
+        "system.js"
+      ],
+      "moduleNames": [
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "shapeId": "index+relations+schema+system",
+      "moduleStatuses": [
+        {
+          "name": "index",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "relations",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "schema",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "system",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        }
+      ],
+      "entrypointStatus": "unpaired-javascript-source",
+      "unpairedJavaScriptModules": [
+        "index",
+        "system"
+      ],
+      "pairedTypeScriptModules": [
+        "relations",
+        "schema"
+      ],
+      "declarationBackedModules": [],
+      "capabilities": {
+        "hasAssumptions": false,
+        "hasCurriculum": false,
+        "hasDiagram": false,
+        "hasRelations": true,
+        "hasSchema": true,
+        "hasSpatialComposition": false,
+        "hasSystem": true
+      }
+    },
+    {
+      "id": "couplings_flexible_universal_joint",
+      "path": "src/topics/machine_design/couplings/flexible/kinematic_joints/single_cardan_joint",
+      "domain": "machine_design",
+      "exportName": "universalJointTopic",
+      "importSpecifier": "./machine_design/couplings/flexible/kinematic_joints/single_cardan_joint/index.js",
+      "files": [
+        "index.js",
+        "relations.js",
+        "schema.js",
+        "system.js"
+      ],
+      "moduleNames": [
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "shapeId": "index+relations+schema+system",
+      "moduleStatuses": [
+        {
+          "name": "index",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "relations",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "schema",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "system",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        }
+      ],
+      "entrypointStatus": "unpaired-javascript-source",
+      "unpairedJavaScriptModules": [
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "pairedTypeScriptModules": [],
+      "declarationBackedModules": [],
+      "capabilities": {
+        "hasAssumptions": false,
+        "hasCurriculum": false,
+        "hasDiagram": false,
+        "hasRelations": true,
+        "hasSchema": true,
+        "hasSpatialComposition": false,
+        "hasSystem": true
+      }
+    },
+    {
+      "id": "couplings_rigid_flange",
+      "path": "src/topics/machine_design/couplings/rigid/flange_coupling",
+      "domain": "machine_design",
+      "exportName": "flangeCouplingTopic",
+      "importSpecifier": "./machine_design/couplings/rigid/flange_coupling/index.js",
+      "files": [
+        "index.js",
+        "relations.js",
+        "schema.js",
+        "schema.ts",
+        "system.js"
+      ],
+      "moduleNames": [
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "shapeId": "index+relations+schema+system",
+      "moduleStatuses": [
+        {
+          "name": "index",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "relations",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "schema",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "system",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        }
+      ],
+      "entrypointStatus": "unpaired-javascript-source",
+      "unpairedJavaScriptModules": [
+        "index",
+        "relations",
+        "system"
+      ],
+      "pairedTypeScriptModules": [
+        "schema"
+      ],
+      "declarationBackedModules": [],
+      "capabilities": {
+        "hasAssumptions": false,
+        "hasCurriculum": false,
+        "hasDiagram": false,
+        "hasRelations": true,
+        "hasSchema": true,
+        "hasSpatialComposition": false,
+        "hasSystem": true
+      }
+    },
+    {
+      "id": "couplings_rigid_sleeve",
+      "path": "src/topics/machine_design/couplings/rigid/sleeve_coupling",
+      "domain": "machine_design",
+      "exportName": "sleeveCouplingTopic",
+      "importSpecifier": "./machine_design/couplings/rigid/sleeve_coupling/index.js",
+      "files": [
+        "index.js",
+        "relations.js",
+        "relations.ts",
+        "schema.js",
+        "schema.ts",
+        "system.js"
+      ],
+      "moduleNames": [
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "shapeId": "index+relations+schema+system",
+      "moduleStatuses": [
+        {
+          "name": "index",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "relations",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "schema",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "system",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        }
+      ],
+      "entrypointStatus": "unpaired-javascript-source",
+      "unpairedJavaScriptModules": [
+        "index",
+        "system"
+      ],
+      "pairedTypeScriptModules": [
+        "relations",
+        "schema"
+      ],
+      "declarationBackedModules": [],
+      "capabilities": {
+        "hasAssumptions": false,
+        "hasCurriculum": false,
+        "hasDiagram": false,
+        "hasRelations": true,
+        "hasSchema": true,
+        "hasSpatialComposition": false,
+        "hasSystem": true
+      }
+    },
+    {
+      "id": "engineering_economics_cash_flow_equivalence",
+      "path": "src/topics/engineering_economics/project_analysis/cash_flow_equivalence",
+      "domain": "engineering_economics",
+      "exportName": "cashFlowEquivalenceTopic",
+      "importSpecifier": "./engineering_economics/project_analysis/cash_flow_equivalence/index.js",
+      "files": [
+        "index.js",
+        "index.ts",
+        "relations.js",
+        "relations.ts",
+        "schema.js",
+        "schema.ts",
+        "system.js",
+        "system.ts"
+      ],
+      "moduleNames": [
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "shapeId": "index+relations+schema+system",
+      "moduleStatuses": [
+        {
+          "name": "index",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "relations",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "schema",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "system",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        }
+      ],
+      "entrypointStatus": "typescript-source-with-javascript-output",
+      "unpairedJavaScriptModules": [],
+      "pairedTypeScriptModules": [
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "declarationBackedModules": [],
+      "capabilities": {
+        "hasAssumptions": false,
+        "hasCurriculum": false,
+        "hasDiagram": false,
+        "hasRelations": true,
+        "hasSchema": true,
+        "hasSpatialComposition": false,
+        "hasSystem": true
+      }
+    },
+    {
+      "id": "helical_gears",
+      "path": "src/topics/machine_design/helical_gears",
+      "domain": "machine_design",
+      "exportName": "helicalGearsTopic",
+      "importSpecifier": "./machine_design/helical_gears/index.js",
+      "files": [
+        "index.js",
+        "index.ts",
+        "relations.js",
+        "relations.ts",
+        "schema.js",
+        "schema.ts",
+        "system.js",
+        "system.ts"
+      ],
+      "moduleNames": [
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "shapeId": "index+relations+schema+system",
+      "moduleStatuses": [
+        {
+          "name": "index",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "relations",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "schema",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "system",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        }
+      ],
+      "entrypointStatus": "typescript-source-with-javascript-output",
+      "unpairedJavaScriptModules": [],
+      "pairedTypeScriptModules": [
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "declarationBackedModules": [],
+      "capabilities": {
+        "hasAssumptions": false,
+        "hasCurriculum": false,
+        "hasDiagram": false,
+        "hasRelations": true,
+        "hasSchema": true,
+        "hasSpatialComposition": false,
+        "hasSystem": true
+      }
+    },
+    {
+      "id": "hvac_air_properties",
+      "path": "src/topics/hvac/air_properties",
+      "domain": "hvac",
+      "exportName": "airPropertiesTopic",
+      "importSpecifier": "./hvac/air_properties/index.js",
+      "files": [
+        "index.js",
+        "index.ts",
+        "relations.js",
+        "relations.ts",
+        "schema.js",
+        "schema.ts",
+        "system.js",
+        "system.ts"
+      ],
+      "moduleNames": [
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "shapeId": "index+relations+schema+system",
+      "moduleStatuses": [
+        {
+          "name": "index",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "relations",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "schema",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "system",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        }
+      ],
+      "entrypointStatus": "typescript-source-with-javascript-output",
+      "unpairedJavaScriptModules": [],
+      "pairedTypeScriptModules": [
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "declarationBackedModules": [],
+      "capabilities": {
+        "hasAssumptions": false,
+        "hasCurriculum": false,
+        "hasDiagram": false,
+        "hasRelations": true,
+        "hasSchema": true,
+        "hasSpatialComposition": false,
+        "hasSystem": true
+      }
+    },
+    {
+      "id": "hvac_bypass_air",
+      "path": "src/topics/hvac/air_handling/outside_air_with_return_and_bypass",
+      "domain": "hvac",
+      "exportName": "bypassAirTopic",
+      "importSpecifier": "./hvac/air_handling/outside_air_with_return_and_bypass/index.js",
+      "files": [
+        "index.js",
+        "index.ts",
+        "relations.js",
+        "relations.ts",
+        "schema.js",
+        "schema.ts",
+        "system.js",
+        "system.ts"
+      ],
+      "moduleNames": [
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "shapeId": "index+relations+schema+system",
+      "moduleStatuses": [
+        {
+          "name": "index",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "relations",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "schema",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "system",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        }
+      ],
+      "entrypointStatus": "typescript-source-with-javascript-output",
+      "unpairedJavaScriptModules": [],
+      "pairedTypeScriptModules": [
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "declarationBackedModules": [],
+      "capabilities": {
+        "hasAssumptions": false,
+        "hasCurriculum": false,
+        "hasDiagram": false,
+        "hasRelations": true,
+        "hasSchema": true,
+        "hasSpatialComposition": false,
+        "hasSystem": true
+      }
+    },
+    {
+      "id": "hvac_cooling_tower",
+      "path": "src/topics/hvac/cooling_tower",
+      "domain": "hvac",
+      "exportName": "coolingTowerTopic",
+      "importSpecifier": "./hvac/cooling_tower/index.js",
+      "files": [
+        "assumptions.js",
+        "assumptions.ts",
+        "index.js",
+        "index.ts",
+        "relations.js",
+        "relations.ts",
+        "schema.js",
+        "schema.ts",
+        "system.js",
+        "system.ts"
+      ],
+      "moduleNames": [
+        "assumptions",
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "shapeId": "assumptions+index+relations+schema+system",
+      "moduleStatuses": [
+        {
+          "name": "assumptions",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "index",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "relations",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "schema",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "system",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        }
+      ],
+      "entrypointStatus": "typescript-source-with-javascript-output",
+      "unpairedJavaScriptModules": [],
+      "pairedTypeScriptModules": [
+        "assumptions",
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "declarationBackedModules": [],
+      "capabilities": {
+        "hasAssumptions": true,
+        "hasCurriculum": false,
+        "hasDiagram": false,
+        "hasRelations": true,
+        "hasSchema": true,
+        "hasSpatialComposition": false,
+        "hasSystem": true
+      }
+    },
+    {
+      "id": "hvac_dryers",
+      "path": "src/topics/hvac/dryers",
+      "domain": "hvac",
+      "exportName": "dryersTopic",
+      "importSpecifier": "./hvac/dryers/index.js",
+      "files": [
+        "index.js",
+        "index.ts",
+        "relations.js",
+        "relations.ts",
+        "schema.js",
+        "schema.ts",
+        "system.js",
+        "system.ts"
+      ],
+      "moduleNames": [
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "shapeId": "index+relations+schema+system",
+      "moduleStatuses": [
+        {
+          "name": "index",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "relations",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "schema",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "system",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        }
+      ],
+      "entrypointStatus": "typescript-source-with-javascript-output",
+      "unpairedJavaScriptModules": [],
+      "pairedTypeScriptModules": [
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "declarationBackedModules": [],
+      "capabilities": {
+        "hasAssumptions": false,
+        "hasCurriculum": false,
+        "hasDiagram": false,
+        "hasRelations": true,
+        "hasSchema": true,
+        "hasSpatialComposition": false,
+        "hasSystem": true
+      }
+    },
+    {
+      "id": "hvac_mixed_air",
+      "path": "src/topics/hvac/air_handling/outside_air_with_return",
+      "domain": "hvac",
+      "exportName": "mixedAirTopic",
+      "importSpecifier": "./hvac/air_handling/outside_air_with_return/index.js",
+      "files": [
+        "index.js",
+        "index.ts",
+        "relations.js",
+        "relations.ts",
+        "schema.js",
+        "schema.ts",
+        "system.js",
+        "system.ts"
+      ],
+      "moduleNames": [
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "shapeId": "index+relations+schema+system",
+      "moduleStatuses": [
+        {
+          "name": "index",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "relations",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "schema",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "system",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        }
+      ],
+      "entrypointStatus": "typescript-source-with-javascript-output",
+      "unpairedJavaScriptModules": [],
+      "pairedTypeScriptModules": [
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "declarationBackedModules": [],
+      "capabilities": {
+        "hasAssumptions": false,
+        "hasCurriculum": false,
+        "hasDiagram": false,
+        "hasRelations": true,
+        "hasSchema": true,
+        "hasSpatialComposition": false,
+        "hasSystem": true
+      }
+    },
+    {
+      "id": "hvac_pure_outside_air",
+      "path": "src/topics/hvac/air_handling/pure_outside_air",
+      "domain": "hvac",
+      "exportName": "pureOutsideAirTopic",
+      "importSpecifier": "./hvac/air_handling/pure_outside_air/index.js",
+      "files": [
+        "index.js",
+        "index.ts",
+        "relations.js",
+        "relations.ts",
+        "schema.js",
+        "schema.ts",
+        "system.js",
+        "system.ts"
+      ],
+      "moduleNames": [
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "shapeId": "index+relations+schema+system",
+      "moduleStatuses": [
+        {
+          "name": "index",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "relations",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "schema",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "system",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        }
+      ],
+      "entrypointStatus": "typescript-source-with-javascript-output",
+      "unpairedJavaScriptModules": [],
+      "pairedTypeScriptModules": [
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "declarationBackedModules": [],
+      "capabilities": {
+        "hasAssumptions": false,
+        "hasCurriculum": false,
+        "hasDiagram": false,
+        "hasRelations": true,
+        "hasSchema": true,
+        "hasSpatialComposition": false,
+        "hasSystem": true
+      }
+    },
+    {
+      "id": "keys_shaft_keys",
+      "path": "src/topics/machine_design/keys/shaft_keys",
+      "domain": "machine_design",
+      "exportName": "shaftKeysTopic",
+      "importSpecifier": "./machine_design/keys/shaft_keys/index.js",
+      "files": [
+        "index.js",
+        "index.ts",
+        "relations.js",
+        "relations.ts",
+        "schema.js",
+        "schema.ts",
+        "system.js",
+        "system.ts"
+      ],
+      "moduleNames": [
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "shapeId": "index+relations+schema+system",
+      "moduleStatuses": [
+        {
+          "name": "index",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "relations",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "schema",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "system",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        }
+      ],
+      "entrypointStatus": "typescript-source-with-javascript-output",
+      "unpairedJavaScriptModules": [],
+      "pairedTypeScriptModules": [
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "declarationBackedModules": [],
+      "capabilities": {
+        "hasAssumptions": false,
+        "hasCurriculum": false,
+        "hasDiagram": false,
+        "hasRelations": true,
+        "hasSchema": true,
+        "hasSpatialComposition": false,
+        "hasSystem": true
+      }
+    },
+    {
+      "id": "manufacturing_machining_parameters",
+      "path": "src/topics/manufacturing/machining/machining_parameters",
+      "domain": "manufacturing",
+      "exportName": "machiningParametersTopic",
+      "importSpecifier": "./manufacturing/machining/machining_parameters/index.js",
+      "files": [
+        "index.js",
+        "index.ts",
+        "relations.js",
+        "relations.ts",
+        "schema.js",
+        "schema.ts",
+        "system.js",
+        "system.ts"
+      ],
+      "moduleNames": [
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "shapeId": "index+relations+schema+system",
+      "moduleStatuses": [
+        {
+          "name": "index",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "relations",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "schema",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "system",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        }
+      ],
+      "entrypointStatus": "typescript-source-with-javascript-output",
+      "unpairedJavaScriptModules": [],
+      "pairedTypeScriptModules": [
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "declarationBackedModules": [],
+      "capabilities": {
+        "hasAssumptions": false,
+        "hasCurriculum": false,
+        "hasDiagram": false,
+        "hasRelations": true,
+        "hasSchema": true,
+        "hasSpatialComposition": false,
+        "hasSystem": true
+      }
+    },
+    {
+      "id": "mathematics_measurement_uncertainty",
+      "path": "src/topics/mathematics/engineering_data_analysis/measurement_uncertainty",
+      "domain": "mathematics",
+      "exportName": "measurementUncertaintyTopic",
+      "importSpecifier": "./mathematics/engineering_data_analysis/measurement_uncertainty/index.js",
+      "files": [
+        "index.js",
+        "index.ts",
+        "relations.js",
+        "relations.ts",
+        "schema.js",
+        "schema.ts",
+        "system.js",
+        "system.ts"
+      ],
+      "moduleNames": [
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "shapeId": "index+relations+schema+system",
+      "moduleStatuses": [
+        {
+          "name": "index",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "relations",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "schema",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "system",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        }
+      ],
+      "entrypointStatus": "typescript-source-with-javascript-output",
+      "unpairedJavaScriptModules": [],
+      "pairedTypeScriptModules": [
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "declarationBackedModules": [],
+      "capabilities": {
+        "hasAssumptions": false,
+        "hasCurriculum": false,
+        "hasDiagram": false,
+        "hasRelations": true,
+        "hasSchema": true,
+        "hasSpatialComposition": false,
+        "hasSystem": true
+      }
+    },
+    {
+      "id": "powerplant_design_actual_brayton",
+      "path": "src/topics/powerplant_design/gas_turbine_power_plants/actual_brayton",
+      "domain": "powerplant_design",
+      "exportName": "actualBraytonTopic",
+      "importSpecifier": "./powerplant_design/gas_turbine_power_plants/actual_brayton/index.js",
+      "files": [
+        "index.js",
+        "relations.js",
+        "schema.js",
+        "system.js"
+      ],
+      "moduleNames": [
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "shapeId": "index+relations+schema+system",
+      "moduleStatuses": [
+        {
+          "name": "index",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "relations",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "schema",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "system",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        }
+      ],
+      "entrypointStatus": "unpaired-javascript-source",
+      "unpairedJavaScriptModules": [
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "pairedTypeScriptModules": [],
+      "declarationBackedModules": [],
+      "capabilities": {
+        "hasAssumptions": false,
+        "hasCurriculum": false,
+        "hasDiagram": false,
+        "hasRelations": true,
+        "hasSchema": true,
+        "hasSpatialComposition": false,
+        "hasSystem": true
+      }
+    },
+    {
+      "id": "powerplant_design_boiler",
+      "path": "src/topics/powerplant_design/steam_power_plants/boiler",
+      "domain": "powerplant_design",
+      "exportName": "boilerTopic",
+      "importSpecifier": "./powerplant_design/steam_power_plants/boiler/index.js",
+      "files": [
+        "index.js",
+        "relations.js",
+        "schema.js",
+        "spatial_composition.js",
+        "spatial_composition.ts",
+        "system.js"
+      ],
+      "moduleNames": [
+        "index",
+        "relations",
+        "schema",
+        "spatial_composition",
+        "system"
+      ],
+      "shapeId": "index+relations+schema+spatial_composition+system",
+      "moduleStatuses": [
+        {
+          "name": "index",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "relations",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "schema",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "spatial_composition",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "system",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        }
+      ],
+      "entrypointStatus": "unpaired-javascript-source",
+      "unpairedJavaScriptModules": [
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "pairedTypeScriptModules": [
+        "spatial_composition"
+      ],
+      "declarationBackedModules": [],
+      "capabilities": {
+        "hasAssumptions": false,
+        "hasCurriculum": false,
+        "hasDiagram": false,
+        "hasRelations": true,
+        "hasSchema": true,
+        "hasSpatialComposition": true,
+        "hasSystem": true
+      }
+    },
+    {
+      "id": "powerplant_design_brayton_ideal",
+      "path": "src/topics/powerplant_design/gas_turbine_power_plants/brayton_ideal",
+      "domain": "powerplant_design",
+      "exportName": "idealBraytonTopic",
+      "importSpecifier": "./powerplant_design/gas_turbine_power_plants/brayton_ideal/index.js",
+      "files": [
+        "index.js",
+        "relations.js",
+        "schema.js",
+        "spatial_composition.js",
+        "system.js"
+      ],
+      "moduleNames": [
+        "index",
+        "relations",
+        "schema",
+        "spatial_composition",
+        "system"
+      ],
+      "shapeId": "index+relations+schema+spatial_composition+system",
+      "moduleStatuses": [
+        {
+          "name": "index",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "relations",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "schema",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "spatial_composition",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "system",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        }
+      ],
+      "entrypointStatus": "unpaired-javascript-source",
+      "unpairedJavaScriptModules": [
+        "index",
+        "relations",
+        "schema",
+        "spatial_composition",
+        "system"
+      ],
+      "pairedTypeScriptModules": [],
+      "declarationBackedModules": [],
+      "capabilities": {
+        "hasAssumptions": false,
+        "hasCurriculum": false,
+        "hasDiagram": false,
+        "hasRelations": true,
+        "hasSchema": true,
+        "hasSpatialComposition": true,
+        "hasSystem": true
+      }
+    },
+    {
+      "id": "powerplant_design_chimney",
+      "path": "src/topics/powerplant_design/steam_power_plants/chimney",
+      "domain": "powerplant_design",
+      "exportName": "chimneyTopic",
+      "importSpecifier": "./powerplant_design/steam_power_plants/chimney/index.js",
+      "files": [
+        "index.js",
+        "relations.js",
+        "schema.js",
+        "spatial_composition.js",
+        "system.js"
+      ],
+      "moduleNames": [
+        "index",
+        "relations",
+        "schema",
+        "spatial_composition",
+        "system"
+      ],
+      "shapeId": "index+relations+schema+spatial_composition+system",
+      "moduleStatuses": [
+        {
+          "name": "index",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "relations",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "schema",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "spatial_composition",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "system",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        }
+      ],
+      "entrypointStatus": "unpaired-javascript-source",
+      "unpairedJavaScriptModules": [
+        "index",
+        "relations",
+        "schema",
+        "spatial_composition",
+        "system"
+      ],
+      "pairedTypeScriptModules": [],
+      "declarationBackedModules": [],
+      "capabilities": {
+        "hasAssumptions": false,
+        "hasCurriculum": false,
+        "hasDiagram": false,
+        "hasRelations": true,
+        "hasSchema": true,
+        "hasSpatialComposition": true,
+        "hasSystem": true
+      }
+    },
+    {
+      "id": "powerplant_design_closed_feedwater_heater",
+      "path": "src/topics/powerplant_design/steam_power_plants/feedwater_heaters/closed_feedwater_heater",
+      "domain": "powerplant_design",
+      "exportName": "closedFeedwaterTopic",
+      "importSpecifier": "./powerplant_design/steam_power_plants/feedwater_heaters/closed_feedwater_heater/index.js",
+      "files": [
+        "index.js",
+        "relations.js",
+        "schema.js",
+        "spatial_composition.js",
+        "system.js"
+      ],
+      "moduleNames": [
+        "index",
+        "relations",
+        "schema",
+        "spatial_composition",
+        "system"
+      ],
+      "shapeId": "index+relations+schema+spatial_composition+system",
+      "moduleStatuses": [
+        {
+          "name": "index",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "relations",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "schema",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "spatial_composition",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "system",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        }
+      ],
+      "entrypointStatus": "unpaired-javascript-source",
+      "unpairedJavaScriptModules": [
+        "index",
+        "relations",
+        "schema",
+        "spatial_composition",
+        "system"
+      ],
+      "pairedTypeScriptModules": [],
+      "declarationBackedModules": [],
+      "capabilities": {
+        "hasAssumptions": false,
+        "hasCurriculum": false,
+        "hasDiagram": false,
+        "hasRelations": true,
+        "hasSchema": true,
+        "hasSpatialComposition": true,
+        "hasSystem": true
+      }
+    },
+    {
+      "id": "powerplant_design_combustion",
+      "path": "src/topics/powerplant_design/fuel_and_combustion/combustion",
+      "domain": "powerplant_design",
+      "exportName": "combustionTopic",
+      "importSpecifier": "./powerplant_design/fuel_and_combustion/combustion/index.js",
+      "files": [
+        "index.js",
+        "relations.js",
+        "schema.js",
+        "spatial_composition.js",
+        "system.js"
+      ],
+      "moduleNames": [
+        "index",
+        "relations",
+        "schema",
+        "spatial_composition",
+        "system"
+      ],
+      "shapeId": "index+relations+schema+spatial_composition+system",
+      "moduleStatuses": [
+        {
+          "name": "index",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "relations",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "schema",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "spatial_composition",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "system",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        }
+      ],
+      "entrypointStatus": "unpaired-javascript-source",
+      "unpairedJavaScriptModules": [
+        "index",
+        "relations",
+        "schema",
+        "spatial_composition",
+        "system"
+      ],
+      "pairedTypeScriptModules": [],
+      "declarationBackedModules": [],
+      "capabilities": {
+        "hasAssumptions": false,
+        "hasCurriculum": false,
+        "hasDiagram": false,
+        "hasRelations": true,
+        "hasSchema": true,
+        "hasSpatialComposition": true,
+        "hasSystem": true
+      }
+    },
+    {
+      "id": "powerplant_design_diesel_cycle",
+      "path": "src/topics/powerplant_design/internal_combustion_engines/diesel_cycle",
+      "domain": "powerplant_design",
+      "exportName": "dieselCycleTopic",
+      "importSpecifier": "./powerplant_design/internal_combustion_engines/diesel_cycle/index.js",
+      "files": [
+        "diagram.js",
+        "diagram.ts",
+        "index.js",
+        "index.ts",
+        "relations.js",
+        "relations.ts",
+        "schema.js",
+        "schema.ts",
+        "system.js",
+        "system.ts"
+      ],
+      "moduleNames": [
+        "diagram",
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "shapeId": "diagram+index+relations+schema+system",
+      "moduleStatuses": [
+        {
+          "name": "diagram",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "index",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "relations",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "schema",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "system",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        }
+      ],
+      "entrypointStatus": "typescript-source-with-javascript-output",
+      "unpairedJavaScriptModules": [],
+      "pairedTypeScriptModules": [
+        "diagram",
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "declarationBackedModules": [],
+      "capabilities": {
+        "hasAssumptions": false,
+        "hasCurriculum": false,
+        "hasDiagram": true,
+        "hasRelations": true,
+        "hasSchema": true,
+        "hasSpatialComposition": false,
+        "hasSystem": true
+      }
+    },
+    {
+      "id": "powerplant_design_diesel_engine",
+      "path": "src/topics/powerplant_design/internal_combustion_engines/diesel_engine",
+      "domain": "powerplant_design",
+      "exportName": "dieselEngineTopic",
+      "importSpecifier": "./powerplant_design/internal_combustion_engines/diesel_engine/index.js",
+      "files": [
+        "index.js",
+        "index.ts",
+        "relations.js",
+        "relations.ts",
+        "schema.js",
+        "schema.ts",
+        "system.js",
+        "system.ts"
+      ],
+      "moduleNames": [
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "shapeId": "index+relations+schema+system",
+      "moduleStatuses": [
+        {
+          "name": "index",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "relations",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "schema",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "system",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        }
+      ],
+      "entrypointStatus": "typescript-source-with-javascript-output",
+      "unpairedJavaScriptModules": [],
+      "pairedTypeScriptModules": [
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "declarationBackedModules": [],
+      "capabilities": {
+        "hasAssumptions": false,
+        "hasCurriculum": false,
+        "hasDiagram": false,
+        "hasRelations": true,
+        "hasSchema": true,
+        "hasSpatialComposition": false,
+        "hasSystem": true
+      }
+    },
+    {
+      "id": "powerplant_design_diesel_heat_balance",
+      "path": "src/topics/powerplant_design/internal_combustion_engines/diesel_heat_balance",
+      "domain": "powerplant_design",
+      "exportName": "dieselHeatBalanceTopic",
+      "importSpecifier": "./powerplant_design/internal_combustion_engines/diesel_heat_balance/index.js",
+      "files": [
+        "index.js",
+        "index.ts",
+        "relations.js",
+        "relations.ts",
+        "schema.js",
+        "schema.ts",
+        "system.js",
+        "system.ts"
+      ],
+      "moduleNames": [
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "shapeId": "index+relations+schema+system",
+      "moduleStatuses": [
+        {
+          "name": "index",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "relations",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "schema",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "system",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        }
+      ],
+      "entrypointStatus": "typescript-source-with-javascript-output",
+      "unpairedJavaScriptModules": [],
+      "pairedTypeScriptModules": [
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "declarationBackedModules": [],
+      "capabilities": {
+        "hasAssumptions": false,
+        "hasCurriculum": false,
+        "hasDiagram": false,
+        "hasRelations": true,
+        "hasSchema": true,
+        "hasSpatialComposition": false,
+        "hasSystem": true
+      }
+    },
+    {
+      "id": "powerplant_design_energy_balance",
+      "path": "src/topics/powerplant_design/plant_operation/energy_balance",
+      "domain": "powerplant_design",
+      "exportName": "powerplantEnergyBalanceTopic",
+      "importSpecifier": "./powerplant_design/plant_operation/energy_balance/index.js",
+      "files": [
+        "index.js",
+        "relations.js",
+        "schema.js",
+        "spatial_composition.js",
+        "system.js"
+      ],
+      "moduleNames": [
+        "index",
+        "relations",
+        "schema",
+        "spatial_composition",
+        "system"
+      ],
+      "shapeId": "index+relations+schema+spatial_composition+system",
+      "moduleStatuses": [
+        {
+          "name": "index",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "relations",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "schema",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "spatial_composition",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "system",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        }
+      ],
+      "entrypointStatus": "unpaired-javascript-source",
+      "unpairedJavaScriptModules": [
+        "index",
+        "relations",
+        "schema",
+        "spatial_composition",
+        "system"
+      ],
+      "pairedTypeScriptModules": [],
+      "declarationBackedModules": [],
+      "capabilities": {
+        "hasAssumptions": false,
+        "hasCurriculum": false,
+        "hasDiagram": false,
+        "hasRelations": true,
+        "hasSchema": true,
+        "hasSpatialComposition": true,
+        "hasSystem": true
+      }
+    },
+    {
+      "id": "powerplant_design_flat_plate_solar_collector",
+      "path": "src/topics/powerplant_design/solar_energy_applications/flat_plate_solar_collector",
+      "domain": "powerplant_design",
+      "exportName": "flatPlateSolarCollectorTopic",
+      "importSpecifier": "./powerplant_design/solar_energy_applications/flat_plate_solar_collector/index.js",
+      "files": [
+        "index.js",
+        "relations.js",
+        "schema.js",
+        "system.js"
+      ],
+      "moduleNames": [
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "shapeId": "index+relations+schema+system",
+      "moduleStatuses": [
+        {
+          "name": "index",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "relations",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "schema",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "system",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        }
+      ],
+      "entrypointStatus": "unpaired-javascript-source",
+      "unpairedJavaScriptModules": [
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "pairedTypeScriptModules": [],
+      "declarationBackedModules": [],
+      "capabilities": {
+        "hasAssumptions": false,
+        "hasCurriculum": false,
+        "hasDiagram": false,
+        "hasRelations": true,
+        "hasSchema": true,
+        "hasSpatialComposition": false,
+        "hasSystem": true
+      }
+    },
+    {
+      "id": "powerplant_design_open_feedwater_heater",
+      "path": "src/topics/powerplant_design/steam_power_plants/feedwater_heaters/open_feedwater_heater",
+      "domain": "powerplant_design",
+      "exportName": "openFeedwaterTopic",
+      "importSpecifier": "./powerplant_design/steam_power_plants/feedwater_heaters/open_feedwater_heater/index.js",
+      "files": [
+        "index.js",
+        "relations.js",
+        "schema.js",
+        "spatial_composition.js",
+        "system.js"
+      ],
+      "moduleNames": [
+        "index",
+        "relations",
+        "schema",
+        "spatial_composition",
+        "system"
+      ],
+      "shapeId": "index+relations+schema+spatial_composition+system",
+      "moduleStatuses": [
+        {
+          "name": "index",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "relations",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "schema",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "spatial_composition",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "system",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        }
+      ],
+      "entrypointStatus": "unpaired-javascript-source",
+      "unpairedJavaScriptModules": [
+        "index",
+        "relations",
+        "schema",
+        "spatial_composition",
+        "system"
+      ],
+      "pairedTypeScriptModules": [],
+      "declarationBackedModules": [],
+      "capabilities": {
+        "hasAssumptions": false,
+        "hasCurriculum": false,
+        "hasDiagram": false,
+        "hasRelations": true,
+        "hasSchema": true,
+        "hasSpatialComposition": true,
+        "hasSystem": true
+      }
+    },
+    {
+      "id": "powerplant_design_piping_hydraulics",
+      "path": "src/topics/powerplant_design/piping/piping_hydraulics",
+      "domain": "powerplant_design",
+      "exportName": "pipingHydraulicsTopic",
+      "importSpecifier": "./powerplant_design/piping/piping_hydraulics/index.js",
+      "files": [
+        "index.js",
+        "index.ts",
+        "relations.js",
+        "relations.ts",
+        "schema.js",
+        "schema.ts",
+        "system.js",
+        "system.ts"
+      ],
+      "moduleNames": [
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "shapeId": "index+relations+schema+system",
+      "moduleStatuses": [
+        {
+          "name": "index",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "relations",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "schema",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "system",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        }
+      ],
+      "entrypointStatus": "typescript-source-with-javascript-output",
+      "unpairedJavaScriptModules": [],
+      "pairedTypeScriptModules": [
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "declarationBackedModules": [],
+      "capabilities": {
+        "hasAssumptions": false,
+        "hasCurriculum": false,
+        "hasDiagram": false,
+        "hasRelations": true,
+        "hasSchema": true,
+        "hasSpatialComposition": false,
+        "hasSystem": true
+      }
+    },
+    {
+      "id": "powerplant_design_rankine_cycle",
+      "path": "src/topics/powerplant_design/steam_power_plants/rankine_cycle",
+      "domain": "powerplant_design",
+      "exportName": "rankineCycleTopic",
+      "importSpecifier": "./powerplant_design/steam_power_plants/rankine_cycle/index.js",
+      "files": [
+        "index.js",
+        "relations.js",
+        "schema.js",
+        "system.js"
+      ],
+      "moduleNames": [
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "shapeId": "index+relations+schema+system",
+      "moduleStatuses": [
+        {
+          "name": "index",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "relations",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "schema",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "system",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        }
+      ],
+      "entrypointStatus": "unpaired-javascript-source",
+      "unpairedJavaScriptModules": [
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "pairedTypeScriptModules": [],
+      "declarationBackedModules": [],
+      "capabilities": {
+        "hasAssumptions": false,
+        "hasCurriculum": false,
+        "hasDiagram": false,
+        "hasRelations": true,
+        "hasSchema": true,
+        "hasSpatialComposition": false,
+        "hasSystem": true
+      }
+    },
+    {
+      "id": "powerplant_design_solar_photovoltaic",
+      "path": "src/topics/powerplant_design/renewable_power_plants/solar_photovoltaic",
+      "domain": "powerplant_design",
+      "exportName": "solarPvTopic",
+      "importSpecifier": "./powerplant_design/renewable_power_plants/solar_photovoltaic/index.js",
+      "files": [
+        "index.js",
+        "relations.js",
+        "schema.js",
+        "system.js"
+      ],
+      "moduleNames": [
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "shapeId": "index+relations+schema+system",
+      "moduleStatuses": [
+        {
+          "name": "index",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "relations",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "schema",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "system",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        }
+      ],
+      "entrypointStatus": "unpaired-javascript-source",
+      "unpairedJavaScriptModules": [
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "pairedTypeScriptModules": [],
+      "declarationBackedModules": [],
+      "capabilities": {
+        "hasAssumptions": false,
+        "hasCurriculum": false,
+        "hasDiagram": false,
+        "hasRelations": true,
+        "hasSchema": true,
+        "hasSpatialComposition": false,
+        "hasSystem": true
+      }
+    },
+    {
+      "id": "powerplant_design_variable_loads",
+      "path": "src/topics/powerplant_design/plant_operation/variable_loads",
+      "domain": "powerplant_design",
+      "exportName": "variableLoadsTopic",
+      "importSpecifier": "./powerplant_design/plant_operation/variable_loads/index.js",
+      "files": [
+        "index.js",
+        "relations.js",
+        "schema.js",
+        "system.js"
+      ],
+      "moduleNames": [
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "shapeId": "index+relations+schema+system",
+      "moduleStatuses": [
+        {
+          "name": "index",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "relations",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "schema",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "system",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        }
+      ],
+      "entrypointStatus": "unpaired-javascript-source",
+      "unpairedJavaScriptModules": [
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "pairedTypeScriptModules": [],
+      "declarationBackedModules": [],
+      "capabilities": {
+        "hasAssumptions": false,
+        "hasCurriculum": false,
+        "hasDiagram": false,
+        "hasRelations": true,
+        "hasSchema": true,
+        "hasSpatialComposition": false,
+        "hasSystem": true
+      }
+    },
+    {
+      "id": "powerplant_design_wind_powerplant",
+      "path": "src/topics/powerplant_design/renewable_power_plants/wind_powerplant",
+      "domain": "powerplant_design",
+      "exportName": "windPowerTopic",
+      "importSpecifier": "./powerplant_design/renewable_power_plants/wind_powerplant/index.js",
+      "files": [
+        "curriculum.js",
+        "index.js",
+        "relations.js",
+        "schema.js",
+        "spatial_composition.js",
+        "system.js"
+      ],
+      "moduleNames": [
+        "curriculum",
+        "index",
+        "relations",
+        "schema",
+        "spatial_composition",
+        "system"
+      ],
+      "shapeId": "curriculum+index+relations+schema+spatial_composition+system",
+      "moduleStatuses": [
+        {
+          "name": "curriculum",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "index",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "relations",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "schema",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "spatial_composition",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "system",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        }
+      ],
+      "entrypointStatus": "unpaired-javascript-source",
+      "unpairedJavaScriptModules": [
+        "curriculum",
+        "index",
+        "relations",
+        "schema",
+        "spatial_composition",
+        "system"
+      ],
+      "pairedTypeScriptModules": [],
+      "declarationBackedModules": [],
+      "capabilities": {
+        "hasAssumptions": false,
+        "hasCurriculum": true,
+        "hasDiagram": false,
+        "hasRelations": true,
+        "hasSchema": true,
+        "hasSpatialComposition": true,
+        "hasSystem": true
+      }
+    },
+    {
+      "id": "pv_asme_shells_and_heads",
+      "path": "src/topics/machine_design/pressure_vessels/asme_shells_and_heads",
+      "domain": "machine_design",
+      "exportName": "asmeShellsAndHeadsTopic",
+      "importSpecifier": "./machine_design/pressure_vessels/asme_shells_and_heads/index.js",
+      "files": [
+        "index.js",
+        "index.ts",
+        "relations.js",
+        "relations.ts",
+        "schema.js",
+        "schema.ts",
+        "system.js",
+        "system.ts"
+      ],
+      "moduleNames": [
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "shapeId": "index+relations+schema+system",
+      "moduleStatuses": [
+        {
+          "name": "index",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "relations",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "schema",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "system",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        }
+      ],
+      "entrypointStatus": "typescript-source-with-javascript-output",
+      "unpairedJavaScriptModules": [],
+      "pairedTypeScriptModules": [
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "declarationBackedModules": [],
+      "capabilities": {
+        "hasAssumptions": false,
+        "hasCurriculum": false,
+        "hasDiagram": false,
+        "hasRelations": true,
+        "hasSchema": true,
+        "hasSpatialComposition": false,
+        "hasSystem": true
+      }
+    },
+    {
+      "id": "pv_thick_walled_cylinders",
+      "path": "src/topics/machine_design/pressure_vessels/thick_walled_cylinders",
+      "domain": "machine_design",
+      "exportName": "thickWalledCylindersTopic",
+      "importSpecifier": "./machine_design/pressure_vessels/thick_walled_cylinders/index.js",
+      "files": [
+        "index.js",
+        "index.ts",
+        "relations.js",
+        "relations.ts",
+        "schema.js",
+        "schema.ts",
+        "spatial_composition.d.ts",
+        "spatial_composition.js",
+        "system.js",
+        "system.ts"
+      ],
+      "moduleNames": [
+        "index",
+        "relations",
+        "schema",
+        "spatial_composition",
+        "system"
+      ],
+      "shapeId": "index+relations+schema+spatial_composition+system",
+      "moduleStatuses": [
+        {
+          "name": "index",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "relations",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "schema",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "spatial_composition",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": true,
+          "status": "javascript-with-declaration"
+        },
+        {
+          "name": "system",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        }
+      ],
+      "entrypointStatus": "typescript-source-with-javascript-output",
+      "unpairedJavaScriptModules": [],
+      "pairedTypeScriptModules": [
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "declarationBackedModules": [
+        "spatial_composition"
+      ],
+      "capabilities": {
+        "hasAssumptions": false,
+        "hasCurriculum": false,
+        "hasDiagram": false,
+        "hasRelations": true,
+        "hasSchema": true,
+        "hasSpatialComposition": true,
+        "hasSystem": true
+      }
+    },
+    {
+      "id": "pv_thin_walled_cylinders",
+      "path": "src/topics/machine_design/pressure_vessels/thin_walled_cylinders",
+      "domain": "machine_design",
+      "exportName": "thinWalledCylindersTopic",
+      "importSpecifier": "./machine_design/pressure_vessels/thin_walled_cylinders/index.js",
+      "files": [
+        "index.js",
+        "index.ts",
+        "relations.js",
+        "relations.ts",
+        "schema.js",
+        "schema.ts",
+        "system.js",
+        "system.ts"
+      ],
+      "moduleNames": [
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "shapeId": "index+relations+schema+system",
+      "moduleStatuses": [
+        {
+          "name": "index",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "relations",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "schema",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "system",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        }
+      ],
+      "entrypointStatus": "typescript-source-with-javascript-output",
+      "unpairedJavaScriptModules": [],
+      "pairedTypeScriptModules": [
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "declarationBackedModules": [],
+      "capabilities": {
+        "hasAssumptions": false,
+        "hasCurriculum": false,
+        "hasDiagram": false,
+        "hasRelations": true,
+        "hasSchema": true,
+        "hasSpatialComposition": false,
+        "hasSystem": true
+      }
+    },
+    {
+      "id": "pv_thin_walled_spheres",
+      "path": "src/topics/machine_design/pressure_vessels/thin_walled_spheres",
+      "domain": "machine_design",
+      "exportName": "thinWalledSpheresTopic",
+      "importSpecifier": "./machine_design/pressure_vessels/thin_walled_spheres/index.js",
+      "files": [
+        "index.js",
+        "index.ts",
+        "relations.js",
+        "relations.ts",
+        "schema.js",
+        "schema.ts",
+        "system.js",
+        "system.ts"
+      ],
+      "moduleNames": [
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "shapeId": "index+relations+schema+system",
+      "moduleStatuses": [
+        {
+          "name": "index",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "relations",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "schema",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "system",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        }
+      ],
+      "entrypointStatus": "typescript-source-with-javascript-output",
+      "unpairedJavaScriptModules": [],
+      "pairedTypeScriptModules": [
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "declarationBackedModules": [],
+      "capabilities": {
+        "hasAssumptions": false,
+        "hasCurriculum": false,
+        "hasDiagram": false,
+        "hasRelations": true,
+        "hasSchema": true,
+        "hasSpatialComposition": false,
+        "hasSystem": true
+      }
+    },
+    {
+      "id": "shafting_asme_design",
+      "path": "src/topics/machine_design/shafting/asme_design",
+      "domain": "machine_design",
+      "exportName": "shaftAsmeDesignTopic",
+      "importSpecifier": "./machine_design/shafting/asme_design/index.js",
+      "files": [
+        "index.js",
+        "relations.js",
+        "schema.js",
+        "system.js"
+      ],
+      "moduleNames": [
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "shapeId": "index+relations+schema+system",
+      "moduleStatuses": [
+        {
+          "name": "index",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "relations",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "schema",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "system",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        }
+      ],
+      "entrypointStatus": "unpaired-javascript-source",
+      "unpairedJavaScriptModules": [
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "pairedTypeScriptModules": [],
+      "declarationBackedModules": [],
+      "capabilities": {
+        "hasAssumptions": false,
+        "hasCurriculum": false,
+        "hasDiagram": false,
+        "hasRelations": true,
+        "hasSchema": true,
+        "hasSpatialComposition": false,
+        "hasSystem": true
+      }
+    },
+    {
+      "id": "shafting_critical_speed",
+      "path": "src/topics/machine_design/shafting/critical_speed",
+      "domain": "machine_design",
+      "exportName": "shaftCriticalSpeedTopic",
+      "importSpecifier": "./machine_design/shafting/critical_speed/index.js",
+      "files": [
+        "index.js",
+        "relations.js",
+        "schema.js",
+        "system.js"
+      ],
+      "moduleNames": [
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "shapeId": "index+relations+schema+system",
+      "moduleStatuses": [
+        {
+          "name": "index",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "relations",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "schema",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "system",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        }
+      ],
+      "entrypointStatus": "unpaired-javascript-source",
+      "unpairedJavaScriptModules": [
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "pairedTypeScriptModules": [],
+      "declarationBackedModules": [],
+      "capabilities": {
+        "hasAssumptions": false,
+        "hasCurriculum": false,
+        "hasDiagram": false,
+        "hasRelations": true,
+        "hasSchema": true,
+        "hasSpatialComposition": false,
+        "hasSystem": true
+      }
+    },
+    {
+      "id": "shafting_fatigue_design",
+      "path": "src/topics/machine_design/shafting/fatigue_design",
+      "domain": "machine_design",
+      "exportName": "shaftFatigueDesignTopic",
+      "importSpecifier": "./machine_design/shafting/fatigue_design/index.js",
+      "files": [
+        "index.js",
+        "relations.js",
+        "schema.js",
+        "system.js"
+      ],
+      "moduleNames": [
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "shapeId": "index+relations+schema+system",
+      "moduleStatuses": [
+        {
+          "name": "index",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "relations",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "schema",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "system",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        }
+      ],
+      "entrypointStatus": "unpaired-javascript-source",
+      "unpairedJavaScriptModules": [
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "pairedTypeScriptModules": [],
+      "declarationBackedModules": [],
+      "capabilities": {
+        "hasAssumptions": false,
+        "hasCurriculum": false,
+        "hasDiagram": false,
+        "hasRelations": true,
+        "hasSchema": true,
+        "hasSpatialComposition": false,
+        "hasSystem": true
+      }
+    },
+    {
+      "id": "shafting_overhung_design",
+      "path": "src/topics/machine_design/shafting/overhung_design",
+      "domain": "machine_design",
+      "exportName": "shaftOverhungDesignTopic",
+      "importSpecifier": "./machine_design/shafting/overhung_design/index.js",
+      "files": [
+        "index.js",
+        "relations.js",
+        "schema.js",
+        "system.js"
+      ],
+      "moduleNames": [
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "shapeId": "index+relations+schema+system",
+      "moduleStatuses": [
+        {
+          "name": "index",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "relations",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "schema",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "system",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        }
+      ],
+      "entrypointStatus": "unpaired-javascript-source",
+      "unpairedJavaScriptModules": [
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "pairedTypeScriptModules": [],
+      "declarationBackedModules": [],
+      "capabilities": {
+        "hasAssumptions": false,
+        "hasCurriculum": false,
+        "hasDiagram": false,
+        "hasRelations": true,
+        "hasSchema": true,
+        "hasSpatialComposition": false,
+        "hasSystem": true
+      }
+    },
+    {
+      "id": "shafting_power_and_loads",
+      "path": "src/topics/machine_design/shafting/power_and_loads",
+      "domain": "machine_design",
+      "exportName": "shaftPowerLoadsTopic",
+      "importSpecifier": "./machine_design/shafting/power_and_loads/index.js",
+      "files": [
+        "index.js",
+        "index.ts",
+        "relations.js",
+        "relations.ts",
+        "schema.js",
+        "schema.ts",
+        "system.js",
+        "system.ts"
+      ],
+      "moduleNames": [
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "shapeId": "index+relations+schema+system",
+      "moduleStatuses": [
+        {
+          "name": "index",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "relations",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "schema",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "system",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        }
+      ],
+      "entrypointStatus": "typescript-source-with-javascript-output",
+      "unpairedJavaScriptModules": [],
+      "pairedTypeScriptModules": [
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "declarationBackedModules": [],
+      "capabilities": {
+        "hasAssumptions": false,
+        "hasCurriculum": false,
+        "hasDiagram": false,
+        "hasRelations": true,
+        "hasSchema": true,
+        "hasSpatialComposition": false,
+        "hasSystem": true
+      }
+    },
+    {
+      "id": "shafting_rigidity_deflection",
+      "path": "src/topics/machine_design/shafting/rigidity_deflection",
+      "domain": "machine_design",
+      "exportName": "shaftRigidityDeflectionTopic",
+      "importSpecifier": "./machine_design/shafting/rigidity_deflection/index.js",
+      "files": [
+        "diagram.js",
+        "diagram.ts",
+        "index.js",
+        "relations.js",
+        "schema.js",
+        "system.js"
+      ],
+      "moduleNames": [
+        "diagram",
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "shapeId": "diagram+index+relations+schema+system",
+      "moduleStatuses": [
+        {
+          "name": "diagram",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "index",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "relations",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "schema",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "system",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        }
+      ],
+      "entrypointStatus": "unpaired-javascript-source",
+      "unpairedJavaScriptModules": [
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "pairedTypeScriptModules": [
+        "diagram"
+      ],
+      "declarationBackedModules": [],
+      "capabilities": {
+        "hasAssumptions": false,
+        "hasCurriculum": false,
+        "hasDiagram": true,
+        "hasRelations": true,
+        "hasSchema": true,
+        "hasSpatialComposition": false,
+        "hasSystem": true
+      }
+    },
+    {
+      "id": "shafting_rigidity_torsion",
+      "path": "src/topics/machine_design/shafting/rigidity_torsion",
+      "domain": "machine_design",
+      "exportName": "shaftRigidityTorsionTopic",
+      "importSpecifier": "./machine_design/shafting/rigidity_torsion/index.js",
+      "files": [
+        "index.js",
+        "index.ts",
+        "relations.js",
+        "relations.ts",
+        "schema.js",
+        "schema.ts",
+        "system.js",
+        "system.ts"
+      ],
+      "moduleNames": [
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "shapeId": "index+relations+schema+system",
+      "moduleStatuses": [
+        {
+          "name": "index",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "relations",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "schema",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "system",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        }
+      ],
+      "entrypointStatus": "typescript-source-with-javascript-output",
+      "unpairedJavaScriptModules": [],
+      "pairedTypeScriptModules": [
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "declarationBackedModules": [],
+      "capabilities": {
+        "hasAssumptions": false,
+        "hasCurriculum": false,
+        "hasDiagram": false,
+        "hasRelations": true,
+        "hasSchema": true,
+        "hasSpatialComposition": false,
+        "hasSystem": true
+      }
+    },
+    {
+      "id": "shafting_static_combined_strength",
+      "path": "src/topics/machine_design/shafting/static_combined_strength",
+      "domain": "machine_design",
+      "exportName": "shaftStaticStrengthTopic",
+      "importSpecifier": "./machine_design/shafting/static_combined_strength/index.js",
+      "files": [
+        "index.js",
+        "relations.js",
+        "schema.js",
+        "system.js"
+      ],
+      "moduleNames": [
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "shapeId": "index+relations+schema+system",
+      "moduleStatuses": [
+        {
+          "name": "index",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "relations",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "schema",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "system",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        }
+      ],
+      "entrypointStatus": "unpaired-javascript-source",
+      "unpairedJavaScriptModules": [
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "pairedTypeScriptModules": [],
+      "declarationBackedModules": [],
+      "capabilities": {
+        "hasAssumptions": false,
+        "hasCurriculum": false,
+        "hasDiagram": false,
+        "hasRelations": true,
+        "hasSchema": true,
+        "hasSpatialComposition": false,
+        "hasSystem": true
+      }
+    },
+    {
+      "id": "shafting_torsional_vibration",
+      "path": "src/topics/machine_design/shafting/torsional_vibration",
+      "domain": "machine_design",
+      "exportName": "shaftTorsionalVibTopic",
+      "importSpecifier": "./machine_design/shafting/torsional_vibration/index.js",
+      "files": [
+        "index.js",
+        "relations.js",
+        "schema.js",
+        "system.js"
+      ],
+      "moduleNames": [
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "shapeId": "index+relations+schema+system",
+      "moduleStatuses": [
+        {
+          "name": "index",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "relations",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "schema",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "system",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        }
+      ],
+      "entrypointStatus": "unpaired-javascript-source",
+      "unpairedJavaScriptModules": [
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "pairedTypeScriptModules": [],
+      "declarationBackedModules": [],
+      "capabilities": {
+        "hasAssumptions": false,
+        "hasCurriculum": false,
+        "hasDiagram": false,
+        "hasRelations": true,
+        "hasSchema": true,
+        "hasSpatialComposition": false,
+        "hasSystem": true
+      }
+    },
+    {
+      "id": "springs_cantilever_leaf",
+      "path": "src/topics/machine_design/springs/cantilever_leaf",
+      "domain": "machine_design",
+      "exportName": "cantileverLeafTopic",
+      "importSpecifier": "./machine_design/springs/cantilever_leaf/index.js",
+      "files": [
+        "index.js",
+        "index.ts",
+        "relations.js",
+        "relations.ts",
+        "schema.js",
+        "schema.ts",
+        "system.js",
+        "system.ts"
+      ],
+      "moduleNames": [
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "shapeId": "index+relations+schema+system",
+      "moduleStatuses": [
+        {
+          "name": "index",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "relations",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "schema",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "system",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        }
+      ],
+      "entrypointStatus": "typescript-source-with-javascript-output",
+      "unpairedJavaScriptModules": [],
+      "pairedTypeScriptModules": [
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "declarationBackedModules": [],
+      "capabilities": {
+        "hasAssumptions": false,
+        "hasCurriculum": false,
+        "hasDiagram": false,
+        "hasRelations": true,
+        "hasSchema": true,
+        "hasSpatialComposition": false,
+        "hasSystem": true
+      }
+    },
+    {
+      "id": "springs_helical_coil",
+      "path": "src/topics/machine_design/springs/helical_coil",
+      "domain": "machine_design",
+      "exportName": "helicalCoilTopic",
+      "importSpecifier": "./machine_design/springs/helical_coil/index.js",
+      "files": [
+        "index.js",
+        "index.ts",
+        "relations.js",
+        "relations.ts",
+        "schema.js",
+        "schema.ts",
+        "system.js",
+        "system.ts"
+      ],
+      "moduleNames": [
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "shapeId": "index+relations+schema+system",
+      "moduleStatuses": [
+        {
+          "name": "index",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "relations",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "schema",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "system",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        }
+      ],
+      "entrypointStatus": "typescript-source-with-javascript-output",
+      "unpairedJavaScriptModules": [],
+      "pairedTypeScriptModules": [
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "declarationBackedModules": [],
+      "capabilities": {
+        "hasAssumptions": false,
+        "hasCurriculum": false,
+        "hasDiagram": false,
+        "hasRelations": true,
+        "hasSchema": true,
+        "hasSpatialComposition": false,
+        "hasSystem": true
+      }
+    },
+    {
+      "id": "springs_parallel",
+      "path": "src/topics/machine_design/springs/systems/parallel",
+      "domain": "machine_design",
+      "exportName": "springParallelTopic",
+      "importSpecifier": "./machine_design/springs/systems/parallel/index.js",
+      "files": [
+        "index.js",
+        "index.ts",
+        "relations.js",
+        "relations.ts",
+        "schema.js",
+        "schema.ts",
+        "system.js",
+        "system.ts"
+      ],
+      "moduleNames": [
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "shapeId": "index+relations+schema+system",
+      "moduleStatuses": [
+        {
+          "name": "index",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "relations",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "schema",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "system",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        }
+      ],
+      "entrypointStatus": "typescript-source-with-javascript-output",
+      "unpairedJavaScriptModules": [],
+      "pairedTypeScriptModules": [
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "declarationBackedModules": [],
+      "capabilities": {
+        "hasAssumptions": false,
+        "hasCurriculum": false,
+        "hasDiagram": false,
+        "hasRelations": true,
+        "hasSchema": true,
+        "hasSpatialComposition": false,
+        "hasSystem": true
+      }
+    },
+    {
+      "id": "springs_period_frequency",
+      "path": "src/topics/machine_design/springs/period_frequency",
+      "domain": "machine_design",
+      "exportName": "periodFrequencyTopic",
+      "importSpecifier": "./machine_design/springs/period_frequency/index.js",
+      "files": [
+        "index.js",
+        "index.ts",
+        "relations.js",
+        "relations.ts",
+        "schema.js",
+        "schema.ts",
+        "system.js",
+        "system.ts"
+      ],
+      "moduleNames": [
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "shapeId": "index+relations+schema+system",
+      "moduleStatuses": [
+        {
+          "name": "index",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "relations",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "schema",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "system",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        }
+      ],
+      "entrypointStatus": "typescript-source-with-javascript-output",
+      "unpairedJavaScriptModules": [],
+      "pairedTypeScriptModules": [
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "declarationBackedModules": [],
+      "capabilities": {
+        "hasAssumptions": false,
+        "hasCurriculum": false,
+        "hasDiagram": false,
+        "hasRelations": true,
+        "hasSchema": true,
+        "hasSpatialComposition": false,
+        "hasSystem": true
+      }
+    },
+    {
+      "id": "springs_series",
+      "path": "src/topics/machine_design/springs/systems/series",
+      "domain": "machine_design",
+      "exportName": "springSeriesTopic",
+      "importSpecifier": "./machine_design/springs/systems/series/index.js",
+      "files": [
+        "index.js",
+        "index.ts",
+        "relations.js",
+        "relations.ts",
+        "schema.js",
+        "schema.ts",
+        "system.js",
+        "system.ts"
+      ],
+      "moduleNames": [
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "shapeId": "index+relations+schema+system",
+      "moduleStatuses": [
+        {
+          "name": "index",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "relations",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "schema",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "system",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        }
+      ],
+      "entrypointStatus": "typescript-source-with-javascript-output",
+      "unpairedJavaScriptModules": [],
+      "pairedTypeScriptModules": [
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "declarationBackedModules": [],
+      "capabilities": {
+        "hasAssumptions": false,
+        "hasCurriculum": false,
+        "hasDiagram": false,
+        "hasRelations": true,
+        "hasSchema": true,
+        "hasSpatialComposition": false,
+        "hasSystem": true
+      }
+    },
+    {
+      "id": "spur_gears",
+      "path": "src/topics/machine_design/spur_gears",
+      "domain": "machine_design",
+      "exportName": "spurGearsTopic",
+      "importSpecifier": "./machine_design/spur_gears/index.js",
+      "files": [
+        "index.js",
+        "index.ts",
+        "relations.js",
+        "relations.ts",
+        "schema.js",
+        "schema.ts",
+        "spatial_composition.js",
+        "spatial_composition.ts",
+        "system.js",
+        "system.ts"
+      ],
+      "moduleNames": [
+        "index",
+        "relations",
+        "schema",
+        "spatial_composition",
+        "system"
+      ],
+      "shapeId": "index+relations+schema+spatial_composition+system",
+      "moduleStatuses": [
+        {
+          "name": "index",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "relations",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "schema",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "spatial_composition",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "system",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        }
+      ],
+      "entrypointStatus": "typescript-source-with-javascript-output",
+      "unpairedJavaScriptModules": [],
+      "pairedTypeScriptModules": [
+        "index",
+        "relations",
+        "schema",
+        "spatial_composition",
+        "system"
+      ],
+      "declarationBackedModules": [],
+      "capabilities": {
+        "hasAssumptions": false,
+        "hasCurriculum": false,
+        "hasDiagram": false,
+        "hasRelations": true,
+        "hasSchema": true,
+        "hasSpatialComposition": true,
+        "hasSystem": true
+      }
+    },
+    {
+      "id": "stress_axial_members",
+      "path": "src/topics/machine_design/stress/axial_members",
+      "domain": "machine_design",
+      "exportName": "axialMembersTopic",
+      "importSpecifier": "./machine_design/stress/axial_members/index.js",
+      "files": [
+        "index.js",
+        "relations.js",
+        "schema.js",
+        "system.js"
+      ],
+      "moduleNames": [
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "shapeId": "index+relations+schema+system",
+      "moduleStatuses": [
+        {
+          "name": "index",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "relations",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "schema",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "system",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        }
+      ],
+      "entrypointStatus": "unpaired-javascript-source",
+      "unpairedJavaScriptModules": [
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "pairedTypeScriptModules": [],
+      "declarationBackedModules": [],
+      "capabilities": {
+        "hasAssumptions": false,
+        "hasCurriculum": false,
+        "hasDiagram": false,
+        "hasRelations": true,
+        "hasSchema": true,
+        "hasSpatialComposition": false,
+        "hasSystem": true
+      }
+    },
+    {
+      "id": "stress_beam_bending_shear",
+      "path": "src/topics/machine_design/stress/beam_bending_shear",
+      "domain": "machine_design",
+      "exportName": "beamBendingShearTopic",
+      "importSpecifier": "./machine_design/stress/beam_bending_shear/index.js",
+      "files": [
+        "index.js",
+        "relations.js",
+        "schema.js",
+        "system.js"
+      ],
+      "moduleNames": [
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "shapeId": "index+relations+schema+system",
+      "moduleStatuses": [
+        {
+          "name": "index",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "relations",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "schema",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "system",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        }
+      ],
+      "entrypointStatus": "unpaired-javascript-source",
+      "unpairedJavaScriptModules": [
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "pairedTypeScriptModules": [],
+      "declarationBackedModules": [],
+      "capabilities": {
+        "hasAssumptions": false,
+        "hasCurriculum": false,
+        "hasDiagram": false,
+        "hasRelations": true,
+        "hasSchema": true,
+        "hasSpatialComposition": false,
+        "hasSystem": true
+      }
+    },
+    {
+      "id": "stress_combined_loading",
+      "path": "src/topics/machine_design/stress/combined_loading",
+      "domain": "machine_design",
+      "exportName": "combinedLoadingTopic",
+      "importSpecifier": "./machine_design/stress/combined_loading/index.js",
+      "files": [
+        "index.js",
+        "relations.js",
+        "schema.js",
+        "system.js"
+      ],
+      "moduleNames": [
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "shapeId": "index+relations+schema+system",
+      "moduleStatuses": [
+        {
+          "name": "index",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "relations",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "schema",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "system",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        }
+      ],
+      "entrypointStatus": "unpaired-javascript-source",
+      "unpairedJavaScriptModules": [
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "pairedTypeScriptModules": [],
+      "declarationBackedModules": [],
+      "capabilities": {
+        "hasAssumptions": false,
+        "hasCurriculum": false,
+        "hasDiagram": false,
+        "hasRelations": true,
+        "hasSchema": true,
+        "hasSpatialComposition": false,
+        "hasSystem": true
+      }
+    },
+    {
+      "id": "stress_concentration",
+      "path": "src/topics/machine_design/stress/stress_concentration",
+      "domain": "machine_design",
+      "exportName": "stressConcentrationTopic",
+      "importSpecifier": "./machine_design/stress/stress_concentration/index.js",
+      "files": [
+        "index.js",
+        "relations.js",
+        "schema.js",
+        "system.js"
+      ],
+      "moduleNames": [
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "shapeId": "index+relations+schema+system",
+      "moduleStatuses": [
+        {
+          "name": "index",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "relations",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "schema",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "system",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        }
+      ],
+      "entrypointStatus": "unpaired-javascript-source",
+      "unpairedJavaScriptModules": [
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "pairedTypeScriptModules": [],
+      "declarationBackedModules": [],
+      "capabilities": {
+        "hasAssumptions": false,
+        "hasCurriculum": false,
+        "hasDiagram": false,
+        "hasRelations": true,
+        "hasSchema": true,
+        "hasSpatialComposition": false,
+        "hasSystem": true
+      }
+    },
+    {
+      "id": "stress_fatigue",
+      "path": "src/topics/machine_design/stress/fatigue",
+      "domain": "machine_design",
+      "exportName": "fatigueTopic",
+      "importSpecifier": "./machine_design/stress/fatigue/index.js",
+      "files": [
+        "index.js",
+        "relations.js",
+        "schema.js",
+        "system.js"
+      ],
+      "moduleNames": [
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "shapeId": "index+relations+schema+system",
+      "moduleStatuses": [
+        {
+          "name": "index",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "relations",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "schema",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "system",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        }
+      ],
+      "entrypointStatus": "unpaired-javascript-source",
+      "unpairedJavaScriptModules": [
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "pairedTypeScriptModules": [],
+      "declarationBackedModules": [],
+      "capabilities": {
+        "hasAssumptions": false,
+        "hasCurriculum": false,
+        "hasDiagram": false,
+        "hasRelations": true,
+        "hasSchema": true,
+        "hasSpatialComposition": false,
+        "hasSystem": true
+      }
+    },
+    {
+      "id": "stress_material_properties",
+      "path": "src/topics/machine_design/stress/material_properties",
+      "domain": "machine_design",
+      "exportName": "materialPropertiesTopic",
+      "importSpecifier": "./machine_design/stress/material_properties/index.js",
+      "files": [
+        "index.js",
+        "relations.js",
+        "schema.js",
+        "system.js"
+      ],
+      "moduleNames": [
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "shapeId": "index+relations+schema+system",
+      "moduleStatuses": [
+        {
+          "name": "index",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "relations",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "schema",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "system",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        }
+      ],
+      "entrypointStatus": "unpaired-javascript-source",
+      "unpairedJavaScriptModules": [
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "pairedTypeScriptModules": [],
+      "declarationBackedModules": [],
+      "capabilities": {
+        "hasAssumptions": false,
+        "hasCurriculum": false,
+        "hasDiagram": false,
+        "hasRelations": true,
+        "hasSchema": true,
+        "hasSpatialComposition": false,
+        "hasSystem": true
+      }
+    },
+    {
+      "id": "stress_shear_and_bearing",
+      "path": "src/topics/machine_design/stress/shear_and_bearing",
+      "domain": "machine_design",
+      "exportName": "shearAndBearingTopic",
+      "importSpecifier": "./machine_design/stress/shear_and_bearing/index.js",
+      "files": [
+        "index.js",
+        "relations.js",
+        "schema.js",
+        "system.js"
+      ],
+      "moduleNames": [
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "shapeId": "index+relations+schema+system",
+      "moduleStatuses": [
+        {
+          "name": "index",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "relations",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "schema",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "system",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        }
+      ],
+      "entrypointStatus": "unpaired-javascript-source",
+      "unpairedJavaScriptModules": [
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "pairedTypeScriptModules": [],
+      "declarationBackedModules": [],
+      "capabilities": {
+        "hasAssumptions": false,
+        "hasCurriculum": false,
+        "hasDiagram": false,
+        "hasRelations": true,
+        "hasSchema": true,
+        "hasSpatialComposition": false,
+        "hasSystem": true
+      }
+    },
+    {
+      "id": "stress_static_failure",
+      "path": "src/topics/machine_design/stress/static_failure",
+      "domain": "machine_design",
+      "exportName": "staticFailureTopic",
+      "importSpecifier": "./machine_design/stress/static_failure/index.js",
+      "files": [
+        "index.js",
+        "relations.js",
+        "schema.js",
+        "system.js"
+      ],
+      "moduleNames": [
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "shapeId": "index+relations+schema+system",
+      "moduleStatuses": [
+        {
+          "name": "index",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "relations",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "schema",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "system",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        }
+      ],
+      "entrypointStatus": "unpaired-javascript-source",
+      "unpairedJavaScriptModules": [
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "pairedTypeScriptModules": [],
+      "declarationBackedModules": [],
+      "capabilities": {
+        "hasAssumptions": false,
+        "hasCurriculum": false,
+        "hasDiagram": false,
+        "hasRelations": true,
+        "hasSchema": true,
+        "hasSpatialComposition": false,
+        "hasSystem": true
+      }
+    },
+    {
+      "id": "stress_thermal_stress",
+      "path": "src/topics/machine_design/stress/thermal_stress",
+      "domain": "machine_design",
+      "exportName": "thermalStressTopic",
+      "importSpecifier": "./machine_design/stress/thermal_stress/index.js",
+      "files": [
+        "index.js",
+        "relations.js",
+        "schema.js",
+        "system.js"
+      ],
+      "moduleNames": [
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "shapeId": "index+relations+schema+system",
+      "moduleStatuses": [
+        {
+          "name": "index",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "relations",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "schema",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "system",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        }
+      ],
+      "entrypointStatus": "unpaired-javascript-source",
+      "unpairedJavaScriptModules": [
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "pairedTypeScriptModules": [],
+      "declarationBackedModules": [],
+      "capabilities": {
+        "hasAssumptions": false,
+        "hasCurriculum": false,
+        "hasDiagram": false,
+        "hasRelations": true,
+        "hasSchema": true,
+        "hasSpatialComposition": false,
+        "hasSystem": true
+      }
+    },
+    {
+      "id": "stress_torsion",
+      "path": "src/topics/machine_design/stress/torsion",
+      "domain": "machine_design",
+      "exportName": "torsionTopic",
+      "importSpecifier": "./machine_design/stress/torsion/index.js",
+      "files": [
+        "index.js",
+        "index.ts",
+        "relations.js",
+        "relations.ts",
+        "schema.js",
+        "schema.ts",
+        "system.js",
+        "system.ts"
+      ],
+      "moduleNames": [
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "shapeId": "index+relations+schema+system",
+      "moduleStatuses": [
+        {
+          "name": "index",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "relations",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "schema",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "system",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        }
+      ],
+      "entrypointStatus": "typescript-source-with-javascript-output",
+      "unpairedJavaScriptModules": [],
+      "pairedTypeScriptModules": [
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "declarationBackedModules": [],
+      "capabilities": {
+        "hasAssumptions": false,
+        "hasCurriculum": false,
+        "hasDiagram": false,
+        "hasRelations": true,
+        "hasSchema": true,
+        "hasSpatialComposition": false,
+        "hasSystem": true
+      }
+    },
+    {
+      "id": "stress_transformation_mohr",
+      "path": "src/topics/machine_design/stress/transformation_mohr",
+      "domain": "machine_design",
+      "exportName": "transformationMohrTopic",
+      "importSpecifier": "./machine_design/stress/transformation_mohr/index.js",
+      "files": [
+        "index.js",
+        "relations.js",
+        "schema.js",
+        "system.js"
+      ],
+      "moduleNames": [
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "shapeId": "index+relations+schema+system",
+      "moduleStatuses": [
+        {
+          "name": "index",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "relations",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "schema",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "system",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        }
+      ],
+      "entrypointStatus": "unpaired-javascript-source",
+      "unpairedJavaScriptModules": [
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "pairedTypeScriptModules": [],
+      "declarationBackedModules": [],
+      "capabilities": {
+        "hasAssumptions": false,
+        "hasCurriculum": false,
+        "hasDiagram": false,
+        "hasRelations": true,
+        "hasSchema": true,
+        "hasSpatialComposition": false,
+        "hasSystem": true
+      }
+    },
+    {
+      "id": "threaded_bolted_joints_preload",
+      "path": "src/topics/machine_design/threaded_members/bolted_joints/preloaded_joint",
+      "domain": "machine_design",
+      "exportName": "preloadedJointTopic",
+      "importSpecifier": "./machine_design/threaded_members/bolted_joints/preloaded_joint/index.js",
+      "files": [
+        "index.js",
+        "relations.js",
+        "schema.js",
+        "system.js"
+      ],
+      "moduleNames": [
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "shapeId": "index+relations+schema+system",
+      "moduleStatuses": [
+        {
+          "name": "index",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "relations",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "schema",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "system",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        }
+      ],
+      "entrypointStatus": "unpaired-javascript-source",
+      "unpairedJavaScriptModules": [
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "pairedTypeScriptModules": [],
+      "declarationBackedModules": [],
+      "capabilities": {
+        "hasAssumptions": false,
+        "hasCurriculum": false,
+        "hasDiagram": false,
+        "hasRelations": true,
+        "hasSchema": true,
+        "hasSpatialComposition": false,
+        "hasSystem": true
+      }
+    },
+    {
+      "id": "threaded_power_screws_square",
+      "path": "src/topics/machine_design/threaded_members/power_screws/square_thread_design",
+      "domain": "machine_design",
+      "exportName": "squarePowerScrewTopic",
+      "importSpecifier": "./machine_design/threaded_members/power_screws/square_thread_design/index.js",
+      "files": [
+        "index.js",
+        "relations.js",
+        "schema.js",
+        "system.js"
+      ],
+      "moduleNames": [
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "shapeId": "index+relations+schema+system",
+      "moduleStatuses": [
+        {
+          "name": "index",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "relations",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "schema",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "system",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        }
+      ],
+      "entrypointStatus": "unpaired-javascript-source",
+      "unpairedJavaScriptModules": [
+        "index",
+        "relations",
+        "schema",
+        "system"
+      ],
+      "pairedTypeScriptModules": [],
+      "declarationBackedModules": [],
+      "capabilities": {
+        "hasAssumptions": false,
+        "hasCurriculum": false,
+        "hasDiagram": false,
+        "hasRelations": true,
+        "hasSchema": true,
+        "hasSpatialComposition": false,
+        "hasSystem": true
+      }
+    }
+  ],
+  "supportModules": [
+    {
+      "path": "src/topics/common",
+      "domain": "common",
+      "supportKind": "shared-common",
+      "files": [
+        "geometry_relations.js",
+        "geometry_relations.ts"
+      ],
+      "moduleStatuses": [
+        {
+          "name": "geometry_relations",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        }
+      ]
+    },
+    {
+      "path": "src/topics/hvac/common",
+      "domain": "hvac",
+      "supportKind": "shared-common",
+      "files": [
+        "hvac_base_schema.js",
+        "hvac_base_schema.ts",
+        "psychrometric_base_relations.js",
+        "psychrometric_base_relations.ts",
+        "saturation_pressure.js",
+        "saturation_pressure.ts"
+      ],
+      "moduleStatuses": [
+        {
+          "name": "hvac_base_schema",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "psychrometric_base_relations",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "saturation_pressure",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        }
+      ]
+    },
+    {
+      "path": "src/topics/machine_design/common",
+      "domain": "machine_design",
+      "supportKind": "shared-common",
+      "files": [
+        "gear_base_relations.js",
+        "gear_base_relations.ts",
+        "gear_base_schema.js",
+        "gear_base_schema.ts",
+        "gear_design_assumptions.js",
+        "gear_design_assumptions.ts",
+        "gear_form_factors.js",
+        "gear_form_factors.ts",
+        "pressure_vessel_base_schema.js",
+        "pressure_vessel_base_schema.ts",
+        "shaft_base_relations.js",
+        "shaft_base_relations.ts",
+        "shaft_base_schema.js",
+        "shaft_base_schema.ts",
+        "stress_base_relations.js",
+        "stress_base_relations.ts",
+        "stress_base_schema.js",
+        "stress_base_schema.ts"
+      ],
+      "moduleStatuses": [
+        {
+          "name": "gear_base_relations",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "gear_base_schema",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "gear_design_assumptions",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "gear_form_factors",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "pressure_vessel_base_schema",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "shaft_base_relations",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "shaft_base_schema",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "stress_base_relations",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "stress_base_schema",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        }
+      ]
+    },
+    {
+      "path": "src/topics/machine_design/couplings/common",
+      "domain": "machine_design",
+      "supportKind": "shared-common",
+      "files": [
+        "relations.js",
+        "relations.ts",
+        "schema.js",
+        "schema.ts",
+        "system_base.js"
+      ],
+      "moduleStatuses": [
+        {
+          "name": "relations",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "schema",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "system_base",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        }
+      ]
+    },
+    {
+      "path": "src/topics/machine_design/springs",
+      "domain": "machine_design",
+      "supportKind": "type-declarations",
+      "files": [
+        "types.d.ts"
+      ],
+      "moduleStatuses": [
+        {
+          "name": "types",
+          "hasJavaScript": false,
+          "hasTypeScript": false,
+          "hasDeclaration": true,
+          "status": "declaration-only"
+        }
+      ]
+    },
+    {
+      "path": "src/topics/machine_design/springs/common",
+      "domain": "machine_design",
+      "supportKind": "shared-common",
+      "files": [
+        "relations.js",
+        "relations.ts",
+        "schema.js",
+        "schema.ts"
+      ],
+      "moduleStatuses": [
+        {
+          "name": "relations",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "schema",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        }
+      ]
+    },
+    {
+      "path": "src/topics/machine_design/springs/systems/common",
+      "domain": "machine_design",
+      "supportKind": "shared-common",
+      "files": [
+        "relations.js",
+        "relations.ts",
+        "schema.js",
+        "schema.ts",
+        "system_helper.js",
+        "system_helper.ts"
+      ],
+      "moduleStatuses": [
+        {
+          "name": "relations",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "schema",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "system_helper",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        }
+      ]
+    },
+    {
+      "path": "src/topics/powerplant_design/common",
+      "domain": "powerplant_design",
+      "supportKind": "shared-common",
+      "files": [
+        "energy_rate_balance.js",
+        "energy_rate_balance.ts",
+        "flow_energy_schema.js",
+        "flow_energy_schema.ts",
+        "physical_relations.d.ts",
+        "physical_relations.js",
+        "physical_relations.ts",
+        "plant_economics_relations.js",
+        "plant_economics_relations.ts",
+        "plant_economics_schema.js",
+        "plant_economics_schema.ts",
+        "powerplant_base_schema.d.ts",
+        "powerplant_base_schema.js",
+        "powerplant_base_schema.ts"
+      ],
+      "moduleStatuses": [
+        {
+          "name": "energy_rate_balance",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "flow_energy_schema",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "physical_relations",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": true,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "plant_economics_relations",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "plant_economics_schema",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": false,
+          "status": "typescript-source-with-javascript-output"
+        },
+        {
+          "name": "powerplant_base_schema",
+          "hasJavaScript": true,
+          "hasTypeScript": true,
+          "hasDeclaration": true,
+          "status": "typescript-source-with-javascript-output"
+        }
+      ]
+    },
+    {
+      "path": "src/topics/powerplant_design/plant_operation/variable_loads/demand_hierarchy",
+      "domain": "powerplant_design",
+      "supportKind": "nested-model",
+      "files": [
+        "model.js",
+        "relations.js",
+        "schema.js",
+        "system.js"
+      ],
+      "moduleStatuses": [
+        {
+          "name": "model",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "relations",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "schema",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        },
+        {
+          "name": "system",
+          "hasJavaScript": true,
+          "hasTypeScript": false,
+          "hasDeclaration": false,
+          "status": "unpaired-javascript-source"
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "File-pair classification does not by itself prove canonical-source ownership; generated-output governance and type declarations must be checked.",
+    "Bundle entries include direct-child files only; nested non-entrypoint support directories are listed separately.",
+    "This is a registry/file-shape inventory, not a function call graph or proof of runtime reachability."
+  ]
+}

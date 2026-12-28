@@ -1,0 +1,179 @@
+import fs from "node:fs";
+import path from "node:path";
+import { writeOrCheckGeneratedOutput } from "./generated_output.js";
+
+const ROOT = process.cwd();
+const CHECK_ONLY = process.argv.includes("--check");
+const OUTPUT_FILE = path.join(ROOT, "docs", "topic-bundle-inventory.json");
+
+function directFiles(root, relativeDirectory) {
+  return fs.readdirSync(path.join(root, relativeDirectory), { withFileTypes: true })
+    .filter(entry => entry.isFile())
+    .map(entry => entry.name)
+    .sort();
+}
+
+function moduleStatuses(files) {
+  const grouped = new Map();
+  for (const file of files) {
+    const extension = file.endsWith(".d.ts") ? ".d.ts"
+      : file.endsWith(".js") ? ".js"
+      : file.endsWith(".ts") ? ".ts"
+      : null;
+    if (!extension) continue;
+    const name = file.slice(0, -extension.length);
+    if (!grouped.has(name)) grouped.set(name, new Set());
+    grouped.get(name).add(extension);
+  }
+  return [...grouped].sort((a, b) => a[0].localeCompare(b[0])).map(([name, extensions]) => {
+    const hasJavaScript = extensions.has(".js");
+    const hasTypeScript = extensions.has(".ts");
+    const hasDeclaration = extensions.has(".d.ts");
+    let status = "declaration-only";
+    if (hasTypeScript && hasJavaScript) status = "typescript-source-with-javascript-output";
+    else if (hasJavaScript && hasDeclaration) status = "javascript-with-declaration";
+    else if (hasJavaScript) status = "unpaired-javascript-source";
+    else if (hasTypeScript) status = "typescript-only";
+    return { name, hasJavaScript, hasTypeScript, hasDeclaration, status };
+  });
+}
+
+function walkDirectories(root, directory, result = []) {
+  for (const entry of fs.readdirSync(path.join(root, directory), { withFileTypes: true })) {
+    if (!entry.isDirectory() || entry.name === "node_modules") continue;
+    const relative = path.posix.join(directory, entry.name);
+    result.push(relative);
+    walkDirectories(root, relative, result);
+  }
+  return result;
+}
+
+export function buildTopicBundleInventory(root = ROOT) {
+  const registryPath = path.join(root, "src", "topics", "index.js");
+  const registrySource = fs.readFileSync(registryPath, "utf8");
+  const loaderPattern = /"([^"]+)": \(\) => import\("([^"]+)"\)\.then\(m => m\.([A-Za-z_$][\w$]*)\)/g;
+  const loaders = [...registrySource.matchAll(loaderPattern)].map(([, id, specifier, exportName]) => ({
+    id,
+    specifier,
+    exportName,
+    entrypoint: path.posix.normalize(path.posix.join("src/topics", specifier))
+  }));
+  if (loaders.length === 0) throw new Error("The generated topic registry contains no loader entries.");
+
+  const bundles = loaders.map(loader => {
+    const directory = path.posix.dirname(loader.entrypoint);
+    const files = directFiles(root, directory);
+    if (!files.includes("index.js")) throw new Error("Registry entrypoint is missing: " + directory);
+    const modules = moduleStatuses(files);
+    const moduleNames = modules.map(module => module.name);
+    const entrypoint = modules.find(module => module.name === "index");
+    return {
+      id: loader.id,
+      path: directory,
+      domain: directory.split("/")[2] || "unknown",
+      exportName: loader.exportName,
+      importSpecifier: loader.specifier,
+      files,
+      moduleNames,
+      shapeId: moduleNames.join("+"),
+      moduleStatuses: modules,
+      entrypointStatus: entrypoint.status,
+      unpairedJavaScriptModules: modules.filter(module => module.status === "unpaired-javascript-source").map(module => module.name),
+      pairedTypeScriptModules: modules.filter(module => module.status === "typescript-source-with-javascript-output").map(module => module.name),
+      declarationBackedModules: modules.filter(module => module.status === "javascript-with-declaration").map(module => module.name),
+      capabilities: {
+        hasAssumptions: moduleNames.includes("assumptions"),
+        hasCurriculum: moduleNames.includes("curriculum"),
+        hasDiagram: moduleNames.includes("diagram"),
+        hasRelations: moduleNames.includes("relations"),
+        hasSchema: moduleNames.includes("schema"),
+        hasSpatialComposition: moduleNames.includes("spatial_composition"),
+        hasSystem: moduleNames.includes("system")
+      }
+    };
+  }).sort((a, b) => a.id.localeCompare(b.id));
+
+  const bundleDirectories = new Set(bundles.map(bundle => bundle.path));
+  const allDirectories = walkDirectories(root, "src/topics");
+  const supportModules = allDirectories
+    .filter(directory => !bundleDirectories.has(directory))
+    .map(directory => {
+      const files = directFiles(root, directory);
+      if (files.length === 0) return null;
+      const modules = moduleStatuses(files);
+      const names = modules.map(module => module.name);
+      const basename = path.posix.basename(directory);
+      const supportKind = names.includes("model") ? "nested-model"
+        : basename === "common" ? "shared-common"
+        : modules.length > 0 && modules.every(module => module.status === "declaration-only") ? "type-declarations"
+        : "support";
+      return {
+        path: directory,
+        domain: directory.split("/")[2] || "unknown",
+        supportKind,
+        files,
+        moduleStatuses: modules
+      };
+    })
+    .filter(Boolean)
+    .sort((a, b) => a.path.localeCompare(b.path));
+
+  const shapeMap = new Map();
+  const domainCounts = {};
+  let bundleDirectFiles = 0;
+  let bundleModules = 0;
+  let pairedTypeScriptModules = 0;
+  let unpairedJavaScriptModules = 0;
+  let declarationBackedModules = 0;
+  for (const bundle of bundles) {
+    shapeMap.set(bundle.shapeId, (shapeMap.get(bundle.shapeId) || 0) + 1);
+    domainCounts[bundle.domain] = (domainCounts[bundle.domain] || 0) + 1;
+    bundleDirectFiles += bundle.files.length;
+    bundleModules += bundle.moduleStatuses.length;
+    pairedTypeScriptModules += bundle.pairedTypeScriptModules.length;
+    unpairedJavaScriptModules += bundle.unpairedJavaScriptModules.length;
+    declarationBackedModules += bundle.declarationBackedModules.length;
+  }
+  const shapeCounts = [...shapeMap]
+    .sort((a, b) => a[0].localeCompare(b[0]))
+    .map(([shapeId, count]) => ({ shapeId, count }));
+  const unpairedJavaScriptEntryPoints = bundles.filter(bundle =>
+    bundle.entrypointStatus === "unpaired-javascript-source"
+  ).length;
+
+  return {
+    schemaVersion: 1,
+    sourceScope: "All registry-backed topic bundles discovered from src/topics/index.js. Direct-child files are included with paired TypeScript/JavaScript outputs and declaration files; non-entrypoint support directories are listed separately.",
+    summary: {
+      totalBundles: bundles.length,
+      distinctBundleShapes: shapeCounts.length,
+      unpairedJavaScriptEntryPoints,
+      pairedTypeScriptEntryPoints: bundles.length - unpairedJavaScriptEntryPoints,
+      supportDirectories: supportModules.length,
+      bundleDirectFiles,
+      bundleModules,
+      pairedTypeScriptModules,
+      unpairedJavaScriptModules,
+      declarationBackedModules,
+      byDomain: Object.fromEntries(Object.entries(domainCounts).sort((a, b) => a[0].localeCompare(b[0])))
+    },
+    shapeCounts,
+    bundles,
+    supportModules,
+    limitations: [
+      "File-pair classification does not by itself prove canonical-source ownership; generated-output governance and type declarations must be checked.",
+      "Bundle entries include direct-child files only; nested non-entrypoint support directories are listed separately.",
+      "This is a registry/file-shape inventory, not a function call graph or proof of runtime reachability."
+    ]
+  };
+}
+
+const output = JSON.stringify(buildTopicBundleInventory(), null, 2) + "\n";
+fs.mkdirSync(path.dirname(OUTPUT_FILE), { recursive: true });
+const stalePath = writeOrCheckGeneratedOutput(OUTPUT_FILE, output, { checkOnly: CHECK_ONLY });
+if (stalePath) {
+  console.error("Stale topic-bundle inventory: " + stalePath);
+  process.exitCode = 1;
+} else if (!CHECK_ONLY) {
+  console.log("Generated docs/topic-bundle-inventory.json.");
+}

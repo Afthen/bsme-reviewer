@@ -1,0 +1,56 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import test from "node:test";
+import { buildTopicBundleInventory } from "../scripts/topic_bundle_inventory.mjs";
+
+const ROOT = process.cwd();
+const inventory = JSON.parse(fs.readFileSync(path.join(ROOT, "docs/topic-bundle-inventory.json"), "utf8"));
+const bundleById = new Map(inventory.bundles.map(bundle => [bundle.id, bundle]));
+
+test("full topic-bundle inventory matches the generated registry and current directory contents", () => {
+  assert.deepEqual(inventory, buildTopicBundleInventory(ROOT));
+});
+
+test("all registry-backed topic bundles are classified into the five complete file shapes", () => {
+  assert.equal(inventory.summary.totalBundles, 66);
+  assert.equal(inventory.summary.distinctBundleShapes, 5);
+  assert.equal(inventory.summary.unpairedJavaScriptEntryPoints, 37);
+  assert.equal(inventory.summary.pairedTypeScriptEntryPoints, 29);
+  assert.equal(inventory.summary.supportDirectories, 9);
+  assert.deepEqual(inventory.shapeCounts, [
+    { shapeId: "assumptions+index+relations+schema+system", count: 1 },
+    { shapeId: "curriculum+index+relations+schema+spatial_composition+system", count: 1 },
+    { shapeId: "diagram+index+relations+schema+system", count: 3 },
+    { shapeId: "index+relations+schema+spatial_composition+system", count: 9 },
+    { shapeId: "index+relations+schema+system", count: 52 }
+  ]);
+});
+
+test("the inventory distinguishes paired sources, declarations, and non-entrypoint support", () => {
+  const bushedPin = bundleById.get("couplings_flexible_bushed_pin");
+  assert.ok(bushedPin.moduleStatuses.some(module =>
+    module.name === "schema" && module.status === "typescript-source-with-javascript-output"
+  ));
+
+  const thickCylinder = bundleById.get("pv_thick_walled_cylinders");
+  assert.ok(thickCylinder.moduleStatuses.some(module =>
+    module.name === "spatial_composition" && module.status === "javascript-with-declaration"
+  ));
+
+  const wind = bundleById.get("powerplant_design_wind_powerplant");
+  assert.equal(wind.capabilities.hasCurriculum, true);
+  assert.equal(wind.capabilities.hasSpatialComposition, true);
+
+  const coolingTower = bundleById.get("hvac_cooling_tower");
+  assert.equal(coolingTower.capabilities.hasAssumptions, true);
+
+  const bevelGears = bundleById.get("bevel_gears");
+  assert.equal(bevelGears.capabilities.hasDiagram, true);
+
+  const demandHierarchy = inventory.supportModules.find(module =>
+    module.path === "src/topics/powerplant_design/plant_operation/variable_loads/demand_hierarchy"
+  );
+  assert.ok(demandHierarchy);
+  assert.ok(demandHierarchy.moduleStatuses.some(module => module.name === "model"));
+});
