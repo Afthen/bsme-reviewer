@@ -85,3 +85,28 @@ The README steering checkpoint must distinguish:
 5. confirmed premature closures that have been reopened.
 
 Do not reopen every unmerged PR. Reopen only when the owning issue's accepted outcome was marked completed but is still absent. Keep superseded branches closed and preserve their evidence. Do not represent design decisions as production fixes, or available assessment as demonstrated learner competence.
+
+
+## 6. Superseded MELE bank requests — do not confuse architecture replacement with coverage
+
+The closed not-planned issues [#830](https://github.com/Afthen/bsme-reviewer/issues/830), [#831](https://github.com/Afthen/bsme-reviewer/issues/831), [#832](https://github.com/Afthen/bsme-reviewer/issues/832), and [#873](https://github.com/Afthen/bsme-reviewer/issues/873) were explicitly superseded by #875. Their standalone bank-by-bank implementation approach was rejected in favor of one unified typed knowledge/question architecture. The original authored content, validation/oracle work, provenance, and coverage analysis were designated as migration inputs rather than discarded work.
+
+That supersession is architecturally coherent, but it does **not** mean the underlying MELE assessment outcomes were delivered. The current #954 evidence still shows:
+- 27 catalog competency entries, with only 16 having course-mediated candidate content;
+- 115 broad-group content links but zero competency-specific links in the 133-row content crosswalk;
+- five competencies without course mappings, six course-mapped competencies without same-group candidate content, and 22 shared candidate rows that must not be double-counted;
+- no normalized official detailed TOS subtopic/item map;
+- no validated chain from each official competency through canonical knowledge, physical oracle, valid assessment, and learner evidence.
+
+Therefore, do not reopen the old bank implementation PRs as if the legacy architecture should be restored. Keep the unmet curriculum and assessment outcomes open in #954, and require the unified architecture to absorb the valid original content and independently verified oracles. A not-planned closure is not evidence of competency coverage.
+
+## 7. Documentation freshness findings
+
+The live README checkpoint on main still described #952/#953 as an active draft investigation even though PR #953 merged and issue #952 closed on 2026-12-28. It also referenced old #955/#953 heads and a main SHA preceding the #953 merge. The README update must be performed through the trusted main-only checkpoint controller, not by editing README on this feature branch.
+
+Several subsystem documents carry historical snapshot metadata or stale operational tails:
+- docs/repository-architecture-assessment.md is explicitly a preliminary report pinned to an older main SHA; the current follow-up report on this branch refreshes evidence to the audited main snapshot.
+- docs/local-data-and-privacy.md identifies a Dec 27 source baseline and should be revalidated against current main before being treated as a current storage inventory.
+- docs/typescript-migration.md contains historical staged-status text at its tail; that text should be labeled as historical or replaced with a current migration checkpoint in a separate evidence-backed documentation change.
+
+These are documentation-freshness defects, not proof that the underlying runtime behavior changed. Update a document only after rechecking its claims against current source and tests.
