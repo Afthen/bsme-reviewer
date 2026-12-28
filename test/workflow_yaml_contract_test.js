@@ -166,7 +166,7 @@ test("main checkpoint controller is owner-only, serialized, exact-head, and boun
   assert.ok(integrate.includes('"$result" == "$expected_sha|success"'));
   assert.ok(integrate.includes("branch-lifecycle-audit.yml"));
   assert.ok(integrate.includes("agent-task-graph.yml"));
-  assert.ok(integrate.includes("agent-task-graph-workflow-run.yml"));
+  assert.ok(!integrate.includes("agent-task-graph-workflow-run.yml"));
   assert.ok(integrate.includes("deploy.yml"));
   assert.ok(integrate.includes(' .conclusion == "skipped"') || integrate.includes('.conclusion == "skipped"'));
   assert.ok(!integrate.includes("--force"));
