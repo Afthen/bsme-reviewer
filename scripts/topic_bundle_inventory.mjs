@@ -1,10 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 import { writeOrCheckGeneratedOutput } from "./generated_output.js";
 
-const ROOT = process.cwd();
-const CHECK_ONLY = process.argv.includes("--check");
-const OUTPUT_FILE = path.join(ROOT, "docs", "topic-bundle-inventory.json");
 
 function directFiles(root, relativeDirectory) {
   return fs.readdirSync(path.join(root, relativeDirectory), { withFileTypes: true })
@@ -48,7 +46,7 @@ function walkDirectories(root, directory, result = []) {
   return result;
 }
 
-export function buildTopicBundleInventory(root = ROOT) {
+export function buildTopicBundleInventory(root = process.cwd()) {
   const registryPath = path.join(root, "src", "topics", "index.js");
   const registrySource = fs.readFileSync(registryPath, "utf8");
   const loaderPattern = /"([^"]+)": \(\) => import\("([^"]+)"\)\.then\(m => m\.([A-Za-z_$][\w$]*)\)/g;
@@ -168,12 +166,24 @@ export function buildTopicBundleInventory(root = ROOT) {
   };
 }
 
-const output = JSON.stringify(buildTopicBundleInventory(), null, 2) + "\n";
-fs.mkdirSync(path.dirname(OUTPUT_FILE), { recursive: true });
-const stalePath = writeOrCheckGeneratedOutput(OUTPUT_FILE, output, { checkOnly: CHECK_ONLY });
-if (stalePath) {
-  console.error("Stale topic-bundle inventory: " + stalePath);
-  process.exitCode = 1;
-} else if (!CHECK_ONLY) {
-  console.log("Generated docs/topic-bundle-inventory.json.");
+export function writeTopicBundleInventory(root = process.cwd(), checkOnly = false) {
+  const outputFile = path.join(root, "docs", "topic-bundle-inventory.json");
+  const output = JSON.stringify(buildTopicBundleInventory(root), null, 2) + "\\n";
+  fs.mkdirSync(path.dirname(outputFile), { recursive: true });
+  return writeOrCheckGeneratedOutput(outputFile, output, { checkOnly });
+}
+
+function run() {
+  const checkOnly = process.argv.includes("--check");
+  const stalePath = writeTopicBundleInventory(process.cwd(), checkOnly);
+  if (stalePath) {
+    console.error("Stale topic-bundle inventory: " + stalePath);
+    process.exitCode = 1;
+  } else if (!checkOnly) {
+    console.log("Generated docs/topic-bundle-inventory.json.");
+  }
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
+  run();
 }
