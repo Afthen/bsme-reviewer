@@ -17,14 +17,14 @@ import { launchStudySession } from "./src/core/study_session_launcher.js";
 import { completeStudyActivityLifecycle, finishStudySessionEarly, expireStudyTestSession } from "./src/core/study_session_completion.js";
 import { SELECTED_TOPICS_KEY, SELECTED_MCQS_KEY, loadSelectedTopicIds, loadSelectedMcqIds, normalizeCurriculumSelection } from "./src/core/selection_storage.js";
 import { getStudyProblemSessionStorageKey, getStudyProblemSessionStorageKeys, listStudyProblemSessionStorageKeys } from "./src/core/study_problem_session_storage.js";
-import { loadMastery, configureMasteryModel, configureMasteryPool, buildEquationMaterialProjection, getDecayedMastery, getMasteryDetails, exportMasteryJSON, importMasteryJSON, parseMasteryPayload, recordEquationSelectionAttempt, recordUnitConversionAttempt } from "./src/mastery/index.js";
+import { loadMastery, configureMasteryModel, configureMasteryPool, buildEquationMaterialProjection, getDecayedMastery, getMasteryDetails, exportMasteryJSON, importMasteryJSON, parseMasteryPayload, recordEquationSelectionAttempt, recordUnitConversionAttempt, getLearnerEvidenceStorageIssues } from "./src/mastery/index.js";
 import { renderProblemView, PROBLEM_SESSION_CHANGED_EVENT } from "./src/ui/problem_view.js";
 import { renderStructuredAssessmentView } from "./src/ui/structured_assessment_view.js";
 import { saveProblemSession, restoreProblemSession, clearProblemSession, STUDY_PROBLEM_SESSION_STORAGE_KEY } from "./src/core/problem_session.js";
 import { renderMcqSets, startMcqStudyActivity, startMcqExamActivity, cancelMcqStudyActivity, getMcqStudySnapshot, restoreMcqStudyActivity, MCQ_STUDY_STATE_CHANGED_EVENT, handleMcqAnswerCommand, handleMcqSubmitCommand } from "./src/ui/mcq_view.js";
 import { initSidebarView, openSidebar, closeSidebar, initWorkspaceNavigation, setActivePanel, setSidebarNavSelection, activateWorkspacePanel } from "./src/ui/sidebar_view.js";
 import { MASTERY_CHANGED_EVENT } from "./src/ui/mastery_events.js";
-import { initMasteryTransfer } from "./src/ui/mastery_transfer_view.js";
+import { initMasteryTransfer, renderLearnerEvidenceIntegrityWarning } from "./src/ui/mastery_transfer_view.js";
 import { renderMcqEmptyPrompt as renderMcqEmptyPromptView } from "./src/ui/mcq_empty_prompt_view.js";
 import { clearProblemSelectionPrompt, renderProblemSelectionPrompt, renderProblemTopicBadge } from "./src/ui/problem_selection_prompt_view.js";
 import { applyStudyWorkspaceMode, renderStudyActivityErrorView, renderStudyHomeView } from "./src/ui/study_workspace_view.js";
@@ -944,6 +944,9 @@ function applyAppMode() {
         refreshCurriculumSelector
     });
 }
+function refreshLearnerEvidenceIntegrityWarning() {
+    renderLearnerEvidenceIntegrityWarning(document.getElementById("learner-evidence-integrity-warning"), getLearnerEvidenceStorageIssues());
+}
 document.addEventListener("DOMContentLoaded", async () => {
     hydrateOcticons(document);
     markAppPerformance("app-init-start");
@@ -956,6 +959,8 @@ document.addEventListener("DOMContentLoaded", async () => {
         studyState = savedStudy.state;
     customMcqManifests = await listCustomManifests();
     loadMcqMasteryProjection();
+    refreshLearnerEvidenceIntegrityWarning();
+    window.addEventListener("storage", refreshLearnerEvidenceIntegrityWarning);
     markAppPerformance("custom-mcq-manifests-ready");
     initSidebarView();
     initWorkspaceNavigation({
@@ -1016,6 +1021,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
     document.addEventListener(MASTERY_CHANGED_EVENT, () => {
         refreshMcqMasteryProjection();
+        refreshLearnerEvidenceIntegrityWarning();
     });
     const btnBack = document.getElementById("btn-back-to-problem");
     if (btnBack) {

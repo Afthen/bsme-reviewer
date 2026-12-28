@@ -1,3 +1,20 @@
+export function formatLearnerEvidenceIntegrityWarning(issues) {
+    const uniqueIssues = [...new Set(issues.map(issue => issue.trim()).filter(Boolean))];
+    if (uniqueIssues.length === 0)
+        return null;
+    return [
+        "Learner evidence is temporarily read-only because saved records failed integrity checks.",
+        "The original local data has been preserved. Do not clear site data or remove this browser profile; keep it intact for recovery.",
+        ...uniqueIssues
+    ].join("\n\n");
+}
+export function renderLearnerEvidenceIntegrityWarning(element, issues) {
+    if (!element)
+        return;
+    const message = formatLearnerEvidenceIntegrityWarning(issues);
+    element.hidden = message === null;
+    element.textContent = message ?? "";
+}
 function announce(status, message, tone = "info") {
     status.textContent = message;
     status.dataset.state = tone;
