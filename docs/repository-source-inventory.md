@@ -44,6 +44,40 @@ This is a **path inventory**, not the completed source-ownership audit required 
 The next evidence increment must inspect source bodies and trace every registry entrypoint through its local imports and active consumers. Only then can the repository define and test a typed topic-bundle contract without risking formula, unit, spatial, or assessment behavior.
 
 
+## Reproducible AST import graph
+
+The path inventory is now complemented by `scripts/source_import_graph.mjs`, which emits a machine-readable JSON graph:
+
+```sh
+node scripts/source_import_graph.mjs > tmp/repository-source-graph.json
+```
+
+The graph parses `app.ts`, all first-party `src/**/*.ts` implementation sources, the two shared `types/**/*.ts` sources, all 157 unpaired first-party JavaScript sources, and the generated topic/MCQ registries. It uses the TypeScript AST and the repository's `tsconfig.json` resolver; explicit browser `.js` imports resolve to paired `.ts` sources where present or to the actual JavaScript runtime file otherwise. Type-only imports are distinguished from runtime edges. Declaration-only targets are recorded as declaration edges, not runtime modules.
+
+**Exact graph run:** PR #973 head `e5e293a3c50d0a336b4c7ca73c18583f8da2e898`, with `main` base `27db79ec3e3dca67dfa4d4c1f1be301939f34e3f`. The targeted BSME tests and strict TypeScript job passed in [run #52227201650](https://github.com/Afthen/bsme-reviewer/actions/runs/52227201650).
+
+| Graph measure | Result |
+|---|---:|
+| Nodes | 464 |
+| TypeScript implementation sources | 302 |
+| Shared type sources | 2 |
+| Unpaired JavaScript sources | 157 |
+| Generated registries | 2 |
+| Import/re-export edges | 1,445 |
+| Static imports | 1,323 |
+| Re-exports | 18 |
+| Literal dynamic imports | 100 |
+| Type queries | 4 |
+| Unresolved relative/alias imports | 0 |
+| Parse errors | 0 |
+| Runtime-reachable nodes from `app.ts` | 456 |
+| Runtime-reachable unpaired JavaScript sources | 156 |
+| Unpaired JavaScript not reachable from the app root | 1 |
+
+The single unpaired JavaScript path not reachable from the `app.ts` literal-import graph is `src/ui/spatial_svg_atlas.js`. It is used by `test/spatial_svg_atlas_test.js` and `test/spatial_renderer_visual.html`; its role is spatial visual-verification support, not an application module to delete. The 156 reachable legacy JavaScript sources are active production dependencies through the application and generated topic registry, so they are not dead-code candidates.
+
+This is a **literal import graph**, not a proof of all runtime behavior. It does not infer computed dynamic imports, reflection, external URL loading, browser host injection, or safe deletion. Unreachable-by-literal-graph is not synonymous with dead code. The graph excludes declaration files as nodes, while recording resolved declaration-only targets separately. The report is reproducible against any checkout; the counts above are tied to the exact PR source SHA stated here, not to a claim that the full architecture audit is complete.
+
 ## Representative import traces (sampled, not exhaustive)
 
 The generated `src/topics/index.js` contains 66 dynamic topic-loader imports. Comparing those paths with the 157 unpaired-source inventory finds 37 loader entrypoints that are themselves unpaired JavaScript; the remaining 29 loader entrypoints are not in the unpaired list because they have paired TypeScript source. This confirms registry linkage for those 37 entrypoints, but not full runtime reachability for every imported dependency.

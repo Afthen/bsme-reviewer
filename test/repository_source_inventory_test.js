@@ -104,6 +104,7 @@ test("AST source graph classifies every unpaired JavaScript source and records r
   assert.ok(sourceGraph.runtimeReachable.includes("app.ts"));
   assert.ok(sourceGraph.edges.some(edge => edge.from === "app.ts" && edge.to === "src/topics/index.js" && edge.runtime));
   assert.ok(sourceGraph.runtimeReachable.includes("src/topics/index.js"));
+  assert.deepEqual(sourceGraph.unpairedJavaScript.notReachableByLiteralGraph, ["src/ui/spatial_svg_atlas.js"]);
   assert.ok(sourceGraph.edges.some(edge =>
     edge.from === "src/topics/index.js" && edge.importKind === "dynamic-import" && edge.runtime
   ));
@@ -117,6 +118,7 @@ test("AST source graph classifies every unpaired JavaScript source and records r
     assert.ok(edge.from && edge.importKind && edge.reason);
   }
   console.log("[source-import-graph-summary] " + JSON.stringify(sourceGraph.counts));
+  console.log("[source-import-graph-not-reachable] " + JSON.stringify(sourceGraph.unpairedJavaScript.notReachableByLiteralGraph));
   if (sourceGraph.unresolved.length) {
     console.log("[source-import-graph-unresolved] " + JSON.stringify(sourceGraph.unresolved));
   }
