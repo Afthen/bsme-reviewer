@@ -1,13 +1,13 @@
 --------------------------- MODULE StudySessionLifecycle ---------------------------
 EXTENDS Naturals, Sequences, FiniteSets, TLC
 
+VARIABLES status, cursor, presented, everPresented, outcomes,
+          deadlineReached, timedOutActivity, endReason
+
 Queue == << "activity-1", "activity-2" >>
 QueueLength == Len(Queue)
 Activities == {"activity-1", "activity-2"}
 Current == IF cursor <= QueueLength THEN Queue[cursor] ELSE "none"
-
-VARIABLES status, cursor, presented, everPresented, outcomes,
-          deadlineReached, timedOutActivity, endReason
 
 vars == << status, cursor, presented, everPresented, outcomes,
            deadlineReached, timedOutActivity, endReason >>
