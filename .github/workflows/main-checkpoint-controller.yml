@@ -395,7 +395,7 @@ jobs:
             local expected_sha="${3:-$CANDIDATE_SHA}"
             local run_id=""
             for attempt in $(seq 1 90); do
-              run_id="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow "$workflow" --branch main --event "$event" --limit 30 --json databaseId,headSha,createdAt --jq --arg sha "$CANDIDATE_SHA" 'map(select(.headSha == $sha)) | sort_by(.createdAt) | last.databaseId // empty')"
+              run_id="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow "$workflow" --branch main --event "$event" --limit 30 --json databaseId,headSha,createdAt --jq --arg sha "$expected_sha" 'map(select(.headSha == $sha)) | sort_by(.createdAt) | last.databaseId // empty')"
               [[ -n "$run_id" ]] && break
               sleep 5
             done
@@ -405,7 +405,7 @@ jobs:
             }
             gh run watch "$run_id" --repo "$GITHUB_REPOSITORY" --exit-status
             result="$(gh run view "$run_id" --repo "$GITHUB_REPOSITORY" --json headSha,conclusion --jq '.headSha + "|" + .conclusion')"
-            [[ "$result" == "$CANDIDATE_SHA|success" ]] || {
+            [[ "$result" == "$expected_sha|success" ]] || {
               echo "::error::Exact-main verification failed for $workflow: $result"
               return 1
             }

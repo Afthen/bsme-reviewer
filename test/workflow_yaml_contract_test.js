@@ -159,6 +159,8 @@ test("main checkpoint controller is owner-only, serialized, exact-head, and boun
   assert.ok(integrate.includes("git ls-remote origin refs/heads/main"));
   assert.ok(integrate.includes("issue-pr-bijection.yml"));
   assert.ok(integrate.includes('wait_for_run issue-pr-bijection.yml issues "$EXPECTED_MAIN_SHA"'));
+  assert.ok(integrate.includes('--arg sha "$expected_sha"'));
+  assert.ok(integrate.includes('"$result" == "$expected_sha|success"'));
   assert.ok(integrate.includes("branch-lifecycle-audit.yml"));
   assert.ok(integrate.includes("agent-task-graph-workflow-run.yml"));
   assert.ok(integrate.includes("deploy.yml"));
