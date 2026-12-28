@@ -62,18 +62,65 @@ export function getMasteryDeviceId() {
     }
     return id;
 }
+const INVALID_MASTERY_REPLICA_MESSAGE = "Saved formula mastery history failed integrity validation. The original local data has been preserved. New formula attempts and normal mastery import/export are paused. Do not clear site data; keep this browser profile intact for recovery.";
+const INVALID_WORK_VECTOR_MESSAGE = "Saved mastery work-vector data failed integrity validation. The original local data has been preserved; the work vector is being reconstructed from authoritative mastery records and import/export is paused.";
+const INVALID_UNIT_CONVERSION_REPLICA_MESSAGE = "Saved unit-conversion event history failed integrity validation. The original local data has been preserved. New unit-conversion attempts and normal mastery import/export are paused. Do not clear site data; keep this browser profile intact for recovery.";
+export function readMasteryReplicaSnapshot() {
+    const raw = getStorage().getItem(STORAGE_KEY_MASTERY_REPLICAS);
+    if (raw === null)
+        return { status: "absent", replicas: {} };
+    try {
+        const value = JSON.parse(raw);
+        if (!validateMasteryReplicas(value))
+            return { status: "invalid", reason: INVALID_MASTERY_REPLICA_MESSAGE };
+        return { status: "valid", replicas: value };
+    }
+    catch {
+        return { status: "invalid", reason: INVALID_MASTERY_REPLICA_MESSAGE };
+    }
+}
+export function getMasteryReplicaStorageIssue() {
+    const snapshot = readMasteryReplicaSnapshot();
+    return snapshot.status === "invalid" ? snapshot.reason : null;
+}
 export function readMasteryReplicas() {
-    const value = readObject(STORAGE_KEY_MASTERY_REPLICAS);
-    return validateMasteryReplicas(value) ? value : {};
+    const snapshot = readMasteryReplicaSnapshot();
+    if (snapshot.status === "invalid")
+        throw new TypeError(snapshot.reason);
+    return snapshot.replicas;
 }
 export function writeMasteryReplicas(value) {
+    if (!validateMasteryReplicas(value))
+        throw new TypeError("Invalid formula mastery replica snapshot.");
     getStorage().setItem(STORAGE_KEY_MASTERY_REPLICAS, JSON.stringify(value || {}));
 }
+export function readMasteryWorkVectorSnapshot() {
+    const raw = getStorage().getItem(STORAGE_KEY_MASTERY_VECTOR);
+    if (raw === null)
+        return { status: "absent", vector: {} };
+    try {
+        const value = JSON.parse(raw);
+        if (!validateWorkVector(value))
+            return { status: "invalid", reason: INVALID_WORK_VECTOR_MESSAGE };
+        return { status: "valid", vector: value };
+    }
+    catch {
+        return { status: "invalid", reason: INVALID_WORK_VECTOR_MESSAGE };
+    }
+}
+export function getMasteryWorkVectorStorageIssue() {
+    const snapshot = readMasteryWorkVectorSnapshot();
+    return snapshot.status === "invalid" ? snapshot.reason : null;
+}
 export function readMasteryWorkVector() {
-    const value = readObject(STORAGE_KEY_MASTERY_VECTOR);
-    return validateWorkVector(value) ? value : {};
+    const snapshot = readMasteryWorkVectorSnapshot();
+    if (snapshot.status === "invalid")
+        throw new TypeError(snapshot.reason);
+    return snapshot.vector;
 }
 export function writeMasteryWorkVector(value) {
+    if (!validateWorkVector(value))
+        throw new TypeError("Invalid mastery work vector.");
     getStorage().setItem(STORAGE_KEY_MASTERY_VECTOR, JSON.stringify(value || {}));
 }
 const INVALID_MCQ_REPLICA_SNAPSHOT_MESSAGE = "Saved MCQ event history failed integrity validation. The original local data has been preserved. New MCQ attempts and normal mastery import/export are paused. Do not clear site data; keep this browser profile intact for recovery.";
@@ -109,11 +156,34 @@ export function writeMcqMasteryReplicas(value) {
     storage.setItem(STORAGE_KEY_MCQ_REPLICAS, JSON.stringify(value || {}));
     storage.removeItem(STORAGE_KEY_MCQ_PROJECTION_SIGNATURE);
 }
+export function readUnitConversionReplicaSnapshot() {
+    const raw = getStorage().getItem(STORAGE_KEY_UNIT_CONVERSION_REPLICAS);
+    if (raw === null)
+        return { status: "absent", replicas: {} };
+    try {
+        const value = JSON.parse(raw);
+        if (!validateUnitConversionReplicas(value)) {
+            return { status: "invalid", reason: INVALID_UNIT_CONVERSION_REPLICA_MESSAGE };
+        }
+        return { status: "valid", replicas: value };
+    }
+    catch {
+        return { status: "invalid", reason: INVALID_UNIT_CONVERSION_REPLICA_MESSAGE };
+    }
+}
+export function getUnitConversionReplicaStorageIssue() {
+    const snapshot = readUnitConversionReplicaSnapshot();
+    return snapshot.status === "invalid" ? snapshot.reason : null;
+}
 export function readUnitConversionReplicas() {
-    const value = readObject(STORAGE_KEY_UNIT_CONVERSION_REPLICAS);
-    return validateUnitConversionReplicas(value) ? value : {};
+    const snapshot = readUnitConversionReplicaSnapshot();
+    if (snapshot.status === "invalid")
+        throw new TypeError(snapshot.reason);
+    return snapshot.replicas;
 }
 export function writeUnitConversionReplicas(value) {
+    if (!validateUnitConversionReplicas(value))
+        throw new TypeError("Invalid unit-conversion replica snapshot.");
     getStorage().setItem(STORAGE_KEY_UNIT_CONVERSION_REPLICAS, JSON.stringify(value || {}));
 }
 export function readUnitConversionMasteryStore() {

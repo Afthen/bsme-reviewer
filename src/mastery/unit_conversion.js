@@ -4,16 +4,24 @@
  * Unit conversion is tracked by physical dimension and quantity kind. It does
  * not share formula mastery evidence or MCQ question records.
  */
-import { appendUnitConversionMasteryAttempt, flattenUnitConversionReplicas, readUnitConversionReplicas, validateUnitConversionReplicas, writeUnitConversionMasteryStore } from "./storage.js";
+import { appendUnitConversionMasteryAttempt, flattenUnitConversionReplicas, readUnitConversionReplicaSnapshot, getUnitConversionReplicaStorageIssue, writeUnitConversionMasteryStore } from "./storage.js";
+let unitConversionStorageIssue = null;
 export function loadUnitConversionMastery() {
-    const replicas = readUnitConversionReplicas();
-    if (!validateUnitConversionReplicas(replicas))
+    const snapshot = readUnitConversionReplicaSnapshot();
+    unitConversionStorageIssue = snapshot.status === "invalid" ? snapshot.reason : null;
+    if (snapshot.status === "invalid")
         return {};
-    const mastery = flattenUnitConversionReplicas(replicas);
+    const mastery = flattenUnitConversionReplicas(snapshot.replicas);
     writeUnitConversionMasteryStore(mastery);
     return mastery;
 }
+export function getUnitConversionMasteryStorageIssue() {
+    unitConversionStorageIssue = getUnitConversionReplicaStorageIssue();
+    return unitConversionStorageIssue;
+}
 export function recordUnitConversionAttempt(skillId, success, { eventId } = {}) {
+    if (getUnitConversionMasteryStorageIssue())
+        return false;
     return appendUnitConversionMasteryAttempt(skillId, Boolean(success), eventId);
 }
 export function getUnitConversionMastery(skillId) {
@@ -30,6 +38,6 @@ export function getUnitConversionMasteryStore() {
     return loadUnitConversionMastery();
 }
 export function getUnitConversionMasteryReplicas() {
-    const replicas = readUnitConversionReplicas();
-    return validateUnitConversionReplicas(replicas) ? replicas : {};
+    const snapshot = readUnitConversionReplicaSnapshot();
+    return snapshot.status === "invalid" ? {} : snapshot.replicas;
 }

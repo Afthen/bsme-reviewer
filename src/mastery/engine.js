@@ -8,13 +8,15 @@
 import { configureMasteryMaterialModel, configureMasteryMaterialPool, getFormulaComplexity, getMasteryMaterialScale, resolveMasteryKey, isMasteryEligible } from "./material.js";
 import { betaVariance } from "./statistics.js";
 import { phi } from "./constants.js";
-import { readMasteryStore, writeMasteryStore, readLegacyMasteryStore, hasLegacyMasteryMigrationRun, markLegacyMasteryMigrationRun, readMasteryWorkClock, writeMasteryWorkClock, serializeMasteryPayload, parseMasteryPayload, readMcqMasteryStore, readMasteryReplicas, writeMasteryReplicas, readMasteryWorkVector, writeMasteryWorkVector, getMasteryDeviceId, readMcqMasteryReplicaSnapshot, writeMcqMasterySnapshot, migrateFlatMcqStore, mergeReplicaSnapshots, mergeWorkVectors, readUnitConversionReplicas, writeUnitConversionReplicas, writeUnitConversionMasteryStore, flattenUnitConversionReplicas, mergeUnitConversionReplicas, readUnitConversionFlags, writeUnitConversionFlags, mergeUnitConversionFlags } from "./storage.js";
+import { readMasteryStore, writeMasteryStore, readLegacyMasteryStore, hasLegacyMasteryMigrationRun, markLegacyMasteryMigrationRun, readMasteryWorkClock, writeMasteryWorkClock, serializeMasteryPayload, parseMasteryPayload, readMcqMasteryStore, writeMasteryReplicas, writeMasteryWorkVector, getMasteryDeviceId, readMcqMasteryReplicaSnapshot, writeMcqMasterySnapshot, getMcqMasteryReplicaStorageIssue, readMasteryReplicaSnapshot, getMasteryReplicaStorageIssue, readMasteryWorkVectorSnapshot, getMasteryWorkVectorStorageIssue, getUnitConversionReplicaStorageIssue, migrateFlatMcqStore, mergeReplicaSnapshots, mergeWorkVectors, readUnitConversionReplicas, writeUnitConversionReplicas, writeUnitConversionMasteryStore, flattenUnitConversionReplicas, mergeUnitConversionReplicas, readUnitConversionFlags, writeUnitConversionFlags, mergeUnitConversionFlags } from "./storage.js";
 let masteryState = {};
 let masteryWork = 0;
 let masteryReplicas = {};
 let masteryWorkVector = {};
 let masteryDeviceId = "";
 let mcqReplicas = {};
+let masteryStorageIssue = null;
+let masteryWorkVectorStorageIssue = null;
 function totalWork(vector = masteryWorkVector) {
     return Object.values(vector).reduce((sum, value) => sum + (Number(value) || 0), 0);
 }
@@ -273,7 +275,7 @@ function refreshAggregateState() {
  * is discounted through any v4 work already recorded. The old store is kept.
  */
 function migrateLegacyMasteryEvidence() {
-    if (hasLegacyMasteryMigrationRun())
+    if (getMasteryReplicaStorageIssue() || hasLegacyMasteryMigrationRun())
         return 0;
     const shard = localShard();
     let migratedRecords = 0;
@@ -440,6 +442,10 @@ function recordRelatedEvidence(key, target, success, weight = 1, onlyExisting = 
     return true;
 }
 function applyAncestorEvidence(entries = [], success, onlyExisting = false) {
+    if (getMasteryReplicaStorageIssue()) {
+        masteryStorageIssue = getMasteryReplicaStorageIssue();
+        return false;
+    }
     const unique = new Map();
     for (const entry of Array.isArray(entries) ? entries : []) {
         const target = typeof entry === "string"
@@ -471,6 +477,11 @@ function applyAncestorEvidence(entries = [], success, onlyExisting = false) {
  * active-pool-normalized material cost of the exercised formula.
  */
 export function recordAttempt(target, success, _topic = null, evidenceOptions = {}) {
+    const storageIssue = getMasteryReplicaStorageIssue();
+    if (storageIssue) {
+        masteryStorageIssue = storageIssue;
+        return false;
+    }
     const key = masteryKey(target);
     if (!key || !isMasteryEligible(target))
         return false;
@@ -485,6 +496,11 @@ export function recordAttempt(target, success, _topic = null, evidenceOptions = 
  * material-work exposure. A stable event ID is required for crash-safe replay.
  */
 export function recordEquationSelectionAttempt(target, success, { eventId, diagnostic } = {}) {
+    const storageIssue = getMasteryReplicaStorageIssue();
+    if (storageIssue) {
+        masteryStorageIssue = storageIssue;
+        return false;
+    }
     const key = masteryKey(target);
     if (!key || !isMasteryEligible(target) ||
         typeof eventId !== "string" || !eventId.trim())
@@ -505,9 +521,26 @@ export function reinforceAncestors(ancestorIds = [], _topic = null) {
 }
 export function getMasteryWorkClock() { return totalWork(); }
 export function loadMastery() {
+    const replicaSnapshot = readMasteryReplicaSnapshot();
+    if (replicaSnapshot.status === "invalid") {
+        masteryStorageIssue = replicaSnapshot.reason;
+        masteryReplicas = {};
+        masteryWorkVector = {};
+        masteryWork = 0;
+        masteryDeviceId = "";
+        masteryState = {};
+        const mcqReplicaSnapshot = readMcqMasteryReplicaSnapshot();
+        mcqReplicas = mcqReplicaSnapshot.status === "invalid" ? {} : mcqReplicaSnapshot.replicas;
+        refreshAggregateState();
+        return masteryState;
+    }
+    masteryStorageIssue = null;
+    masteryReplicas = replicaSnapshot.replicas;
     masteryDeviceId = getMasteryDeviceId();
-    masteryReplicas = readMasteryReplicas();
-    masteryWorkVector = readMasteryWorkVector();
+    const workVectorSnapshot = readMasteryWorkVectorSnapshot();
+    masteryWorkVectorStorageIssue =
+        workVectorSnapshot.status === "invalid" ? workVectorSnapshot.reason : null;
+    masteryWorkVector = workVectorSnapshot.status === "invalid" ? {} : workVectorSnapshot.vector;
     reconcileWorkVectorFromReplicas();
     masteryWork = totalWork();
     const mcqReplicaSnapshot = readMcqMasteryReplicaSnapshot();
@@ -545,14 +578,36 @@ export function loadMastery() {
     return masteryState;
 }
 export function saveMastery() {
+    const replicaIssue = getMasteryReplicaStorageIssue();
+    if (replicaIssue) {
+        masteryStorageIssue = replicaIssue;
+        return;
+    }
+    masteryWorkVectorStorageIssue = getMasteryWorkVectorStorageIssue();
     masteryWork = totalWork();
     refreshAggregateState();
     writeMasteryStore(masteryState);
     writeMasteryWorkClock(masteryWork);
     writeMasteryReplicas(masteryReplicas);
-    writeMasteryWorkVector(masteryWorkVector);
+    if (!masteryWorkVectorStorageIssue)
+        writeMasteryWorkVector(masteryWorkVector);
+}
+export function getMasteryStorageIssue() {
+    masteryStorageIssue = getMasteryReplicaStorageIssue();
+    masteryWorkVectorStorageIssue = getMasteryWorkVectorStorageIssue();
+    return masteryStorageIssue ?? masteryWorkVectorStorageIssue;
+}
+export function getLearnerEvidenceStorageIssues() {
+    return Object.freeze([
+        getMasteryStorageIssue(),
+        getUnitConversionReplicaStorageIssue(),
+        getMcqMasteryReplicaStorageIssue()
+    ].filter((issue) => Boolean(issue)));
 }
 export function exportMasteryJSON() {
+    const storageIssue = getMasteryStorageIssue() ?? getUnitConversionReplicaStorageIssue();
+    if (storageIssue)
+        throw new Error(storageIssue);
     const snapshot = readMcqMasteryReplicaSnapshot();
     if (snapshot.status === "invalid")
         throw new Error(snapshot.reason);
@@ -615,6 +670,9 @@ function mergeLegacyV4Payload(result) {
     }
 }
 export function importMasteryJSON(jsonStr) {
+    const storageIssue = getMasteryStorageIssue() ?? getUnitConversionReplicaStorageIssue();
+    if (storageIssue)
+        return { success: false, reason: storageIssue };
     const snapshot = readMcqMasteryReplicaSnapshot();
     if (snapshot.status === "invalid")
         return { success: false, reason: snapshot.reason };
