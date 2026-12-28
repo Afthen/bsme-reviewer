@@ -6,7 +6,7 @@
 2. **Content crosswalk:** ten generated topic IDs are associated with both broad PRC groups. The crosswalk has no competency-specific IDs, so these are course-mediated candidates, not validated competency coverage.
 3. **Runtime registry:** `src/topics/index.js` exposes `loadTopic`; each content ID resolves to a topic module under `src/topics/machine_design/stress/`.
 4. **Topic implementation:** each module composes a schema, typed relation definitions, and an SI/US numerical system. Shared stress schema/relation helpers live under `src/topics/machine_design/common/`.
-5. **Verification:** `test/mechanical_topics_test.js` loads these topics, validates their relation/schema contracts, and includes SI/US and independently calculated reference cases. Examples include Beer & Johnston, *Mechanics of Materials*, Problem 2.53 for axial/thermal compatibility and Shigley, *Mechanical Engineering Design*, Example 6-2 for fatigue.
+5. **Verification:** `test/mechanical_topics_test.js` loads these topics, validates their relation/schema contracts, and includes SI/US fixed-fixture and source-backed reference cases. Examples include Beer & Johnston, *Mechanics of Materials*, Problem 2.53 for axial/thermal compatibility and Shigley, *Mechanical Engineering Design*, Example 6-2 for fatigue. Static-failure and Mohr-transformation checks now derive expected values from independent fixed inputs rather than from the returned system state; these are analytical fixtures, not external textbook benchmarks.
 
 ## Candidate topic set
 
@@ -53,7 +53,7 @@ These are semantic hypotheses. In particular, the TOS does not name thermal stre
 
 - All ten IDs are present in the generated topic registry and have `index.js`, `schema.js`, `relations.js`, and `system.js` source modules.
 - The existing mechanical-topic regression suite explicitly loads all ten IDs.
-- The test suite checks SI and US states, declared variable units, relation validation, and independent reference values for representative stress/thermal/fatigue calculations.
+- The test suite checks SI and US states, declared variable units, relation validation, and independent fixed-fixture or source-backed reference values across the ten-topic slice. The fixed analytical fixtures for static failure and Mohr transformation are deliberately distinguished from external textbook examples.
 - The `axial_members` system uses SI/US-specific numerical calculations; its schema declares dimensional metadata and the relation module compiles the equations into the topic relation graph.
 
 ## What remains unresolved

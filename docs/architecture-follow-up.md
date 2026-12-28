@@ -35,6 +35,16 @@ The current tree has useful pieces of a typed topic contract, but no single end-
 
 The source inventory identifies 66 registered topic loaders and 157 first-party unpaired JavaScript paths, including 37 unpaired entrypoints. The AST import graph adds 464 source nodes and 1,445 literal import/re-export edges, with zero unresolved literal imports and zero parse errors at its recorded candidate head. It is a reproducible **import graph**, not a function call graph: it does not prove which exported functions are invoked, which topic behaviors are exercised by each consumer, or whether a module is an independent numerical oracle. The graph output is emitted by the script/test run and is not embedded in the path-inventory JSON. The two representative bundle traces remain samples, not exhaustive per-bundle ownership evidence.
 
+### Independent-oracle audit for representative physical slices
+
+The first vertical-slice tests were not uniformly independent: the original Brayton, static-failure, and Mohr-transformation checks derived expected values from fields returned by the same `createSystem()` under test. Those tests could therefore adapt to an incorrect change in the system's declared inputs. They now use separately declared SI/US fixtures and recompute expected outputs independently:
+
+- Ideal Brayton: fixed air-standard input fixture; independently calculate compressor/turbine states, compressor/turbine/net work, heat input/rejection, both efficiency identities, first-law closure, net power, and unit-registry projections.
+- Static failure: fixed fourth-quadrant principal-stress/material fixtures; independently calculate Tresca, von Mises, Saint-Venant, Beltrami-Haigh, Rankine, Coulomb-Mohr, Modified Mohr, allowable stress, and required area.
+- Mohr transformation: fixed 2D/3D stress fixtures; independently calculate circle geometry, principal stresses/angles, transformed stresses, 3D shear/mean/von-Mises stress, and principal strain.
+
+These are independent analytical regression fixtures, not external textbook benchmarks. Existing source-backed cases (including Beer & Johnston, Shigley, Hibbeler, and NCEES reference material) remain separately identified in the stress test suite. The audit still does not establish independent-oracle completeness for every topic/domain, nor does a passing formula fixture establish full learner assessment or competency coverage.
+
 The present layout is domain-oriented in parts (`machine_design`, `powerplant_design`, and other topic families), and the native HTML/CSS/ES-module UI remains intact. That is not yet proof of modular domain ownership: shared support, quantity definitions, system factories, spatial compositions, registry loading, and consumer ports still cross these boundaries without a complete ownership/call-site map.
 
 ### Proposed, reversible sequence (not an accepted architecture decision)

@@ -495,28 +495,52 @@ test("Lewis form factors use pressure angle and helical formative teeth", async 
 });
 
 
-test("Static failure theories independently reproduce the selected fourth-quadrant criteria", async () => {
+test("Static failure theories match independent fixed fourth-quadrant SI and US fixtures", async () => {
   const topic = await loadTopic("stress_static_failure");
+  const fixtures = {
+    SI: { sigma_1: 80, sigma_2: -120, S_y: 320, nu: 0.30, S_ut: 200, S_uc: 600, F: 120, n_des: 2 },
+    US: { sigma_1: 12, sigma_2: -18, S_y: 48, nu: 0.30, S_ut: 30, S_uc: 90, F: 24, n_des: 2 }
+  };
+
   for (const sys of ["SI", "US"]) {
-    const s = topic.createSystem({ sys });
-    const tauMax = (s.sigma_1 - s.sigma_2) / 2;
-    const sigmaVm = Math.sqrt(s.sigma_1 ** 2 - s.sigma_1 * s.sigma_2 + s.sigma_2 ** 2);
-    const sigmaSV = s.nu * s.sigma_1 - s.sigma_2;
-    const sigmaBH = Math.sqrt(
-      s.sigma_1 ** 2 - 2 * s.nu * s.sigma_1 * s.sigma_2 + s.sigma_2 ** 2
-    );
-    close(s.tau_max, tauMax, sys + " Tresca maximum shear");
-    close(s.n_MSS, s.S_y / (2 * tauMax), sys + " Tresca safety factor");
-    close(s.sigma_vm, sigmaVm, sys + " plane-stress von Mises equivalent");
-    close(s.n_DE, s.S_y / sigmaVm, sys + " von Mises safety factor");
-    close(s.sigma_SV, sigmaSV, sys + " governing absolute principal-strain equivalent");
-    close(s.sigma_BH, sigmaBH, sys + " Beltrami-Haigh equivalent stress");
-    close(s.n_BH, s.S_y / sigmaBH, sys + " Beltrami-Haigh safety factor");
-    close(s.n_MPS, s.S_ut / s.sigma_1, sys + " Rankine tensile safety factor");
-    close(s.n_CM, 1 / (s.sigma_1 / s.S_ut - s.sigma_2 / s.S_uc), sys + " Coulomb-Mohr safety factor");
-    close(s.n_MM, 1 / (s.sigma_1 / s.S_ut - (s.sigma_1 + s.sigma_2) / s.S_uc), sys + " modified-Mohr second branch");
-    close(s.A_req, (sys === "SI" ? convertUnitValue(s.F, "kN", "N") : s.F) / s.sigma_allow,
-      sys + " required area");
+    const f = fixtures[sys];
+    const tau_max = (f.sigma_1 - f.sigma_2) / 2;
+    const S_sy_MSS = 0.5 * f.S_y;
+    const sigma_vm = Math.sqrt(f.sigma_1 ** 2 - f.sigma_1 * f.sigma_2 + f.sigma_2 ** 2);
+    const S_sy_DE = f.S_y / Math.sqrt(3);
+    const sigma_SV = f.nu * f.sigma_1 - f.sigma_2;
+    const sigma_BH = Math.sqrt(f.sigma_1 ** 2 - 2 * f.nu * f.sigma_1 * f.sigma_2 + f.sigma_2 ** 2);
+    const sigma_allow = f.S_y / f.n_des;
+    const expected = {
+      sigma_1: f.sigma_1,
+      sigma_2: f.sigma_2,
+      S_y: f.S_y,
+      nu: f.nu,
+      S_ut: f.S_ut,
+      S_uc: f.S_uc,
+      tau_max,
+      S_sy_MSS,
+      n_MSS: S_sy_MSS / tau_max,
+      sigma_vm,
+      S_sy_DE,
+      n_DE: f.S_y / sigma_vm,
+      sigma_SV,
+      n_SV: f.S_y / sigma_SV,
+      sigma_BH,
+      n_BH: f.S_y / sigma_BH,
+      n_MPS: f.S_ut / f.sigma_1,
+      n_CM: 1 / (f.sigma_1 / f.S_ut - f.sigma_2 / f.S_uc),
+      n_MM: 1 / (f.sigma_1 / f.S_ut - (f.sigma_1 + f.sigma_2) / f.S_uc),
+      n_des: f.n_des,
+      sigma_allow,
+      tau_allow: S_sy_DE / f.n_des,
+      F: f.F,
+      A_req: (sys === "SI" ? convertUnitValue(f.F, "kN", "N") : f.F) / sigma_allow
+    };
+    const actual = topic.createSystem({ sys });
+    for (const [name, value] of Object.entries(expected)) {
+      close(actual[name], value, sys + " fixed-fixture " + name);
+    }
   }
 });
 
@@ -599,35 +623,68 @@ test("Shigley Example 6-2 independently validates polished-specimen Basquin stre
     "completely reversed 55-kpsi stress life matches the published 77,500-cycle estimate");
 });
 
-test("Mohr-circle transformation independently reproduces 2D and 3D stress invariants", async () => {
+test("Mohr-circle transformation matches independent fixed 2D and 3D SI and US fixtures", async () => {
   const topic = await loadTopic("stress_transformation_mohr");
+  const fixtures = {
+    SI: { sigma_x: 140.4, sigma_y: 60.4, tau_xy: 30, sigma_3: -170.4, E: 76, nu: 0.33, theta: 20 },
+    US: { sigma_x: 20.4, sigma_y: 8.4, tau_xy: 8, sigma_3: -24.4, E: 10000, nu: 0.33, theta: 20 }
+  };
+
   for (const sys of ["SI", "US"]) {
-    const s = topic.createSystem({ sys });
-    const average = (s.sigma_x + s.sigma_y) / 2;
-    const halfDifference = (s.sigma_x - s.sigma_y) / 2;
-    const radius = Math.hypot(halfDifference, s.tau_xy);
-    const theta2 = convertUnitValue(2 * s.theta, "°", "rad");
-    const sigma1 = average + radius;
-    const sigma2 = average - radius;
-    const vm3d = Math.sqrt(
-      ((sigma1 - sigma2) ** 2 + (sigma2 - s.sigma_3) ** 2 + (s.sigma_3 - sigma1) ** 2) / 2
+    const f = fixtures[sys];
+    const sigma_avg = (f.sigma_x + f.sigma_y) / 2;
+    const sigma_diff = (f.sigma_x - f.sigma_y) / 2;
+    const R_c = Math.sqrt(sigma_diff ** 2 + f.tau_xy ** 2);
+    const sigma_1 = sigma_avg + R_c;
+    const sigma_2 = sigma_avg - R_c;
+    const theta_2p = Math.atan(f.tau_xy / sigma_diff) * 180 / Math.PI;
+    const theta_p = theta_2p / 2;
+    const theta_2s = Math.atan(-sigma_diff / f.tau_xy) * 180 / Math.PI;
+    const theta_s = theta_2s / 2;
+    const theta_2 = 2 * f.theta;
+    const rad2 = theta_2 * Math.PI / 180;
+    const sigma_xp = sigma_avg + sigma_diff * Math.cos(rad2) + f.tau_xy * Math.sin(rad2);
+    const sigma_yp = sigma_avg - sigma_diff * Math.cos(rad2) - f.tau_xy * Math.sin(rad2);
+    const tau_xyp = -sigma_diff * Math.sin(rad2) + f.tau_xy * Math.cos(rad2);
+    const tau_13 = (sigma_1 - f.sigma_3) / 2;
+    const tau_23 = (sigma_2 - f.sigma_3) / 2;
+    const sigma_m3d = (sigma_1 + sigma_2 + f.sigma_3) / 3;
+    const sigma_vm3d = Math.sqrt(
+      ((sigma_1 - sigma_2) ** 2 + (sigma_2 - f.sigma_3) ** 2 + (f.sigma_3 - sigma_1) ** 2) / 2
     );
-    close(s.sigma_avg, average, sys + " Mohr center");
-    close(s.sigma_diff, halfDifference, sys + " Mohr half-difference");
-    close(s.R_c, radius, sys + " Mohr radius");
-    close(s.sigma_1, sigma1, sys + " major principal stress");
-    close(s.sigma_2, sigma2, sys + " minor principal stress");
-    close(s.tau_max_in, radius, sys + " maximum in-plane shear");
-    close(s.sigma_xp, average + halfDifference * Math.cos(theta2) + s.tau_xy * Math.sin(theta2),
-      sys + " transformed normal stress");
-    close(s.sigma_yp, average - halfDifference * Math.cos(theta2) - s.tau_xy * Math.sin(theta2),
-      sys + " transformed orthogonal normal stress");
-    close(s.tau_xyp, -halfDifference * Math.sin(theta2) + s.tau_xy * Math.cos(theta2),
-      sys + " transformed shear stress");
-    close(s.sigma_m3d, (sigma1 + sigma2 + s.sigma_3) / 3, sys + " 3D hydrostatic mean");
-    close(s.sigma_vm3d, vm3d, sys + " 3D von Mises stress");
-    const E = sys === "SI" ? convertUnitValue(s.E, "GPa", "MPa") : s.E;
-    close(s.eps_1, (sigma1 - s.nu * (sigma2 + s.sigma_3)) / E, sys + " 3D principal strain");
+    const E_stress = sys === "SI" ? convertUnitValue(f.E, "GPa", "MPa") : f.E;
+    const expected = {
+      sigma_x: f.sigma_x,
+      sigma_y: f.sigma_y,
+      tau_xy: f.tau_xy,
+      sigma_avg,
+      sigma_diff,
+      R_c,
+      tau_max_in: R_c,
+      sigma_1,
+      sigma_2,
+      theta_p,
+      theta_2p,
+      theta_s,
+      theta_2s,
+      theta: f.theta,
+      theta_2,
+      sigma_xp,
+      sigma_yp,
+      tau_xyp,
+      sigma_3: f.sigma_3,
+      tau_13,
+      tau_23,
+      sigma_m3d,
+      sigma_vm3d,
+      E: f.E,
+      nu: f.nu,
+      eps_1: (sigma_1 - f.nu * (sigma_2 + f.sigma_3)) / E_stress
+    };
+    const actual = topic.createSystem({ sys });
+    for (const [name, value] of Object.entries(expected)) {
+      close(actual[name], value, sys + " fixed-fixture " + name);
+    }
   }
 });
 
