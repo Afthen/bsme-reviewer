@@ -209,8 +209,10 @@ def vectors : List (String × State) := [
   ("restore-ended", restoredEnded)
 ]
 
-def main : IO Unit := do
+def runVectors : IO Unit := do
   for (name, state) in vectors do
     IO.println (render name state)
 
 end BSMEAssurance.StudySession
+
+def main : IO Unit := BSMEAssurance.StudySession.runVectors
