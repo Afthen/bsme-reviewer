@@ -108,8 +108,16 @@ test("AST source graph classifies every unpaired JavaScript source and records r
     edge.from === "src/topics/index.js" && edge.importKind === "dynamic-import" && edge.runtime
   ));
   assert.equal(sourceGraph.counts.unpairedJavaScriptSources, inventory.counts.total);
+  const unresolvedLiteralImports = sourceGraph.unresolved.filter(edge =>
+    edge.reason === "relative-or-alias-module-not-resolved" &&
+    ["static-import", "re-export", "dynamic-import", "require"].includes(edge.importKind)
+  );
+  assert.deepEqual(unresolvedLiteralImports, []);
   for (const edge of sourceGraph.unresolved) {
     assert.ok(edge.from && edge.importKind && edge.reason);
   }
   console.log("[source-import-graph-summary] " + JSON.stringify(sourceGraph.counts));
+  if (sourceGraph.unresolved.length) {
+    console.log("[source-import-graph-unresolved] " + JSON.stringify(sourceGraph.unresolved));
+  }
 });
