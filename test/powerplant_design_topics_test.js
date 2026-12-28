@@ -1458,3 +1458,17 @@ test("all three Diesel leaves preserve physical results under mixed-unit project
     ["eq_dhb_cw", "Q_cw", heatSi.Q_cw]
   ]);
 });
+
+
+test("wind, solar, and variable-load topics cap sampled interval counts", async () => {
+  const [wind, solar, variableLoads] = await Promise.all([
+    import("../src/topics/powerplant_design/renewable_power_plants/wind_powerplant/index.js"),
+    import("../src/topics/powerplant_design/renewable_power_plants/solar_photovoltaic/index.js"),
+    import("../src/topics/powerplant_design/plant_operation/variable_loads/index.js")
+  ]);
+  const topics = [wind.windPowerTopic, solar.solarPvTopic, variableLoads.variableLoadsTopic];
+  for (const topic of topics) {
+    assert.equal(topic.countRange(() => 0), 12, topic.id + " minimum block");
+    assert.equal(topic.countRange(() => 0.999999999), 24, topic.id + " capped maximum");
+  }
+});

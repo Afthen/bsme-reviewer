@@ -2,21 +2,15 @@
  * Canonical Wind Powerplant leaf: lecture equations, turbine operating limits, and sampled energy yield.
  */
 import {
-  commonQuadratureIntervalMultiple,
   DEFAULT_QUADRATURE_METHOD,
-  QUADRATURE_RULES
+  QUADRATURE_RULES,
+  sampleBoundedQuadratureIntervalCount
 } from "../../../../core/numerical_quadrature.js";
 import { createWindPowerVarsDb } from "./schema.js";
 import { createWindPowerRelations } from "./relations.js";
 import { createWindPowerSystem } from "./system.js";
 import { createWindPowerRecursiveSpatialView } from "./spatial_composition.js";
 import { WIND_POWERPLANT_CURRICULUM } from "./curriculum.js";
-
-function sampleIntervalCount(rng = Math.random) {
-  const u = rng();
-  const blocks = 1 + Math.floor(Math.log1p(-u) / Math.log(0.5));
-  return commonQuadratureIntervalMultiple() * blocks;
-}
 
 function sampleMethod(rng = Math.random) {
   const methods = Object.keys(QUADRATURE_RULES);
@@ -41,7 +35,7 @@ export const windPowerTopic = Object.freeze({
   equations: createWindPowerRelations(),
   createSystem: createFactory(12, DEFAULT_QUADRATURE_METHOD),
   createSpatialView: createWindPowerRecursiveSpatialView,
-  countRange: sampleIntervalCount,
+  countRange: sampleBoundedQuadratureIntervalCount,
   instantiate: (count, method = sampleMethod()) => ({
     intervalCount: count,
     quadratureMethod: method,

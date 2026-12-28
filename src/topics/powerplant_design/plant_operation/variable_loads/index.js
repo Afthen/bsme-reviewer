@@ -4,18 +4,13 @@
 import {
   commonQuadratureIntervalMultiple,
   DEFAULT_QUADRATURE_METHOD,
-  QUADRATURE_RULES
+  QUADRATURE_RULES,
+  sampleBoundedQuadratureIntervalCount
 } from "../../../../core/numerical_quadrature.js";
 import { DEFAULT_DEMAND_HIERARCHY } from "./demand_hierarchy/model.js";
 import { VARIABLE_LOADS_VARS_DB, createVariableLoadsVarsDb } from "./schema.js";
 import { VARIABLE_LOADS_RELATIONS, createVariableLoadsRelations } from "./relations.js";
 import { createVariableLoadsSystem } from "./system.js";
-
-function sampleUnboundedIntervalCount(rng = Math.random) {
-  const u = rng();
-  const positiveBlockCount = 1 + Math.floor(Math.log1p(-u) / Math.log(0.5));
-  return commonQuadratureIntervalMultiple() * positiveBlockCount;
-}
 
 function sampleQuadratureMethod(rng = Math.random) {
   const methods = Object.keys(QUADRATURE_RULES);
@@ -50,7 +45,7 @@ export const variableLoadsTopic = Object.freeze({
     method: DEFAULT_QUADRATURE_METHOD,
     hierarchy: DEFAULT_DEMAND_HIERARCHY
   }),
-  countRange: sampleUnboundedIntervalCount,
+  countRange: sampleBoundedQuadratureIntervalCount,
   instantiate: (
     count,
     method = sampleQuadratureMethod(),

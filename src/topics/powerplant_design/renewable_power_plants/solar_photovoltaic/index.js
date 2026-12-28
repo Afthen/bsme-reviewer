@@ -5,16 +5,10 @@ import { createSolarPvVarsDb } from "./schema.js";
 import { createSolarPvRelations } from "./relations.js";
 import { createSolarPvSystem } from "./system.js";
 import {
-  commonQuadratureIntervalMultiple,
   DEFAULT_QUADRATURE_METHOD,
-  QUADRATURE_RULES
+  QUADRATURE_RULES,
+  sampleBoundedQuadratureIntervalCount
 } from "../../../../core/numerical_quadrature.js";
-
-function sampleIntervalCount(rng = Math.random) {
-  const u = rng();
-  const blocks = 1 + Math.floor(Math.log1p(-u) / Math.log(0.5));
-  return commonQuadratureIntervalMultiple() * blocks;
-}
 
 function sampleMethod(rng = Math.random) {
   const methods = Object.keys(QUADRATURE_RULES);
@@ -37,7 +31,7 @@ export const solarPvTopic = Object.freeze({
   varsDb: createSolarPvVarsDb(),
   equations: createSolarPvRelations(),
   createSystem: createFactory(12, DEFAULT_QUADRATURE_METHOD),
-  countRange: sampleIntervalCount,
+  countRange: sampleBoundedQuadratureIntervalCount,
   instantiate: (count, method = sampleMethod()) => ({
     intervalCount: count,
     quadratureMethod: method,
