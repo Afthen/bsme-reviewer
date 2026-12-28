@@ -55,7 +55,6 @@ test("crosswalk counts preserve the group-only and supplemental boundaries", () 
     ["spur_gears", "2.0", "2.15"],
     ["helical_gears", "2.0", "2.16"],
     ["bevel_gears", "2.0", "2.17"],
-    ["keys_shaft_keys", "2.0", "2.13"],
     ["keys_shaft_keys", "2.0", "2.13"]
   ]);
   assert.ok(machineDesignDirect.every(row => row.mappingStatus === "reviewed-direct-subtopic-link" && row.courseMediated === false));
@@ -150,7 +149,7 @@ test("course-mediated content candidates are reproducible but never promoted to 
     assert.deepEqual(candidate.candidateContentIds, expected);
     for (const id of candidate.candidateContentIds) assert.ok(content.some(item => item.contentId === id));
   }
-  assert.equal(inventory.catalogCrosswalk.competencyLinkedRows, 6);
+  assert.equal(inventory.catalogCrosswalk.competencyLinkedRows, 7);
 });
 
 test("course-mediated candidate joins expose group-level gaps and cross-group ambiguities", () => {
@@ -387,7 +386,8 @@ test("PRC competency knowledge-assessment matrix covers all 27 group-scoped comp
     ["springs_helical_coil", "2.0", "2.11"],
     ["spur_gears", "2.0", "2.15"],
     ["helical_gears", "2.0", "2.16"],
-    ["bevel_gears", "2.0", "2.17"]
+    ["bevel_gears", "2.0", "2.17"],
+    ["keys_shaft_keys", "2.0", "2.13"]
   ]);
   assert.deepEqual(machineDesign.oracleTestPaths, ["test/gear_independent_oracle_test.js", "test/mechanical_topics_test.js"]);
   assert.equal(machineDesign.softwareVerificationStatus, "independent-physical-oracle-path-inventoried");
