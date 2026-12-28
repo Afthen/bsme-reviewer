@@ -19,8 +19,4 @@ const invalidEntry: TopicEquationEntry = { notAnEquation: true };
 void invalidEntry;
 
 // @ts-expect-error Topic descriptors must not accept arbitrary untyped relation records.
-type InvalidTopicDescriptor = TopicDescriptor<
-  unknown,
-  unknown,
-  readonly [{ notAnEquation: true }]
->;
+type InvalidTopicDescriptor = TopicDescriptor<unknown, unknown, readonly [{ notAnEquation: true }]>;
