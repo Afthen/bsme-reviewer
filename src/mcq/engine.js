@@ -244,8 +244,8 @@ function questionMasteryFromRecord(record) {
 export function getQuestionMastery(setId, qId) {
     return questionMasteryFromRecord(getQuestionRecord(setId, qId));
 }
-export function recordQuestionAttempt(setId, qId, success) {
-    appendMcqMasteryAttempt(setId, String(qId), success);
+export function recordQuestionAttempt(setId, qId, success, externalEventId) {
+    return appendMcqMasteryAttempt(setId, String(qId), success, externalEventId);
 }
 /**
  * Summarize multiple banks from one mastery-store snapshot. Bulk callers must
