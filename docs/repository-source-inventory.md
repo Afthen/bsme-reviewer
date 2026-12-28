@@ -1,7 +1,7 @@
 # First-party unpaired JavaScript path inventory
 
 **Audit main SHA:** `27db79ec3e3dca67dfa4d4c1f1be301939f34e3f`  
-**Baseline source:** `scripts/typescript-migration-baseline.json` (baseline commit `8016942e644946b0511a5a6ade3bf4040b8fd7ec`)  
+**Path inventory source:** `docs/repository-source-inventory.json` (baseline commit `8016942e644946b0511a5a6ade3bf4040b8fd7ec`). The whole-repository language inventory is tracked separately in `scripts/typescript-migration-baseline.json`.  
 **Purpose:** Establish a current-tree path inventory for issue [#954](https://github.com/Afthen/bsme-reviewer/issues/954).
 
 ## Counts
@@ -33,7 +33,7 @@
 ## What this establishes
 
 - The listed legacy paths are checked against the exact current main tree, not assumed to still exist from the older baseline.
-- The generated topic registry provides a concrete set of direct dynamic-import entrypoints.
+- The generated topic registry provides a concrete set of direct dynamic-import entrypoints. At the PR #973 checkpoint, all 29 TypeScript entrypoints have explicit descriptor-level contracts; the 37 unpaired JavaScript topic entrypoints remain a separate strict-migration backlog.
 - Topic bundle membership is inferred only where a sibling `index.js` exists in the same directory.
 - The JSON records each path, current-tree presence, bounded role classification, inferred bundle, and direct registry-entrypoint status. The demand-hierarchy model and wind-power curriculum reference were inspected by source body because their roles are not captured by conventional filenames.
 
@@ -56,7 +56,7 @@ node scripts/source_import_graph.mjs > tmp/repository-source-graph.json
 
 The graph parses `app.ts`, all first-party `src/**/*.ts` implementation sources, the two shared `types/**/*.ts` sources, all 157 unpaired first-party JavaScript sources, and the generated topic/MCQ registries. It uses the TypeScript AST and the repository's `tsconfig.json` resolver; explicit browser `.js` imports resolve to paired `.ts` sources where present or to the actual JavaScript runtime file otherwise. Type-only imports are distinguished from runtime edges. Declaration-only targets are recorded as declaration edges, not runtime modules.
 
-**Exact graph run:** PR #973 head `e5e293a3c50d0a336b4c7ca73c18583f8da2e898`, with `main` base `27db79ec3e3dca67dfa4d4c1f1be301939f34e3f`. The targeted BSME tests and strict TypeScript job passed in [run #52227201650](https://github.com/Afthen/bsme-reviewer/actions/runs/52227201650).
+**Historical exact graph run (superseded):** PR #973 head `e5e293a3c50d0a336b4c7ca73c18583f8da2e898`, with `main` base `27db79ec3e3dca67dfa4d4c1f1be301939f34e3f`. Subsequent PR source changes mean these graph counts are not current acceptance evidence; rerun the AST graph at the candidate head before using reachability to justify migration or deletion. The targeted BSME tests and strict TypeScript job passed in [run #52227201650](https://github.com/Afthen/bsme-reviewer/actions/runs/52227201650).
 
 | Graph measure | Result |
 |---|---:|

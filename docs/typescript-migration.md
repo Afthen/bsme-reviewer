@@ -109,7 +109,7 @@ Baseline on `main` before the first runtime slice (commit `be2fab1be1a52ffacb41d
 | `scripts/` | 51 | 0 | 0 |
 | `test/` | 93 | 0 | 0 |
 
-PR #973 branch inventory at parent snapshot `28c4b856d445db4071d957f4bedafdaee5eb2c93` (2026-12-28), including the topic-bundle inventory generator/test and current architecture-audit regressions, recorded by `scripts/typescript-migration-baseline.json`:
+PR #973 exact-head inventory at `b2cb182ce23550c589141893f0c5dae7084a3fb0` (2026-12-28), including the topic-bundle contract, knowledge-semantics, PRC/CHED evidence-matrix, and independent US pressure-vessel oracle increments, recorded by `scripts/typescript-migration-baseline.json`:
 
 | Area | JavaScript-like files | TypeScript-like files | Unpaired JavaScript-like sources |
 |---|---:|---:|---:|
@@ -118,12 +118,12 @@ PR #973 branch inventory at parent snapshot `28c4b856d445db4071d957f4bedafdaee5e
 | `.github/scripts/` | 2 | 0 | 2 |
 | `scripts/` | 92 | 0 | 92 |
 | `test/` | 170 | 3 | 170 |
-| `tests/` | 4 | 52 | 4 |
+| `tests/` | 4 | 53 | 4 |
 | `types/` | 0 | 2 | 0 |
 | `bombadil/` | 0 | 1 | 0 |
-| **Total** | **780** | **424** | **425** |
+| **Total** | **780** | **425** | **425** |
 
-JavaScript-like counts include `.js`, `.cjs`, and `.mjs`; TypeScript-like counts include `.ts`, `.cts`, and `.mts`. The 55 TypeScript files under `test/` and `tests/` are test/type-support sources, not runtime application implementations. The two files under `types/` are shared type support, and root `app.ts` is the strict TypeScript source for the public `app.js` browser entrypoint. The manifest records exact unpaired source paths outside `src/` as well as the remaining `src/` remainder. Across the 780 JavaScript-like files, 743 are `.js`, 29 are `.cjs`, and 8 are `.mjs`. The 92 JavaScript-like files under `scripts/` comprise 57 `.js`, 29 `.cjs`, and 6 `.mjs`; `.github/scripts/` adds 2 `.mjs` files. The existing Bombadil loopback and Lean/TypeScript conformance runners remain repository tooling; the new `scripts/source_import_graph.mjs` and `scripts/topic_bundle_inventory.mjs` are explicitly counted as unpaired JavaScript audit tooling, not migrated application TypeScript. `test/topic_bundle_inventory_test.js` is included in the JavaScript test-support count. The Bombadil specification remains test-support TypeScript. The preserved PR #759 Algebra corpus is a test-only migration fixture, not a learner-facing runtime bank; 21 independent answer oracles protect its source integrity while the remaining questions are re-authored into the unified knowledge and assessment model.
+JavaScript-like counts include `.js`, `.cjs`, and `.mjs`; TypeScript-like counts include `.ts`, `.cts`, and `.mts`. The 56 TypeScript files under `test/` and `tests/` are test/type-support sources, not runtime application implementations. The two files under `types/` are shared type support, and root `app.ts` is the strict TypeScript source for the public `app.js` browser entrypoint. The manifest records exact unpaired source paths outside `src/` as well as the remaining `src/` remainder. Across the 780 JavaScript-like files, 743 are `.js`, 29 are `.cjs`, and 8 are `.mjs`. The 92 JavaScript-like files under `scripts/` comprise 57 `.js`, 29 `.cjs`, and 6 `.mjs`; `.github/scripts/` adds 2 `.mjs` files. The existing Bombadil loopback and Lean/TypeScript conformance runners remain repository tooling; the new `scripts/source_import_graph.mjs` and `scripts/topic_bundle_inventory.mjs` are explicitly counted as unpaired JavaScript audit tooling, not migrated application TypeScript. `test/topic_bundle_inventory_test.js` is included in the JavaScript test-support count. The Bombadil specification remains test-support TypeScript. The preserved PR #759 Algebra corpus is a test-only migration fixture, not a learner-facing runtime bank; 21 independent answer oracles protect its source integrity while the remaining questions are re-authored into the unified knowledge and assessment model.
 
 Declaration-only `.d.ts` files do not count as migrated runtime code. Track the inventory as slices land; the JavaScript remainder must shrink rather than grow without an explicit migration reason.
 
