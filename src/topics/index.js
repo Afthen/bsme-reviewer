@@ -259,9 +259,7 @@ function validateLoadedTopic(id, topic) {
   if (topic.instantiate !== undefined && typeof topic.instantiate !== "function") {
     throw new TypeError("Topic [" + id + "] instantiate must be a function when present.");
   }
-  if (topic.countRange !== undefined && typeof topic.countRange !== "function") {
-    throw new TypeError("Topic [" + id + "] countRange must be a function when present.");
-  }
+  // countRange is a domain-owned generic range value, not necessarily a sampler function.
   return topic;
 }
 
