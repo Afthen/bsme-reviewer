@@ -356,3 +356,56 @@ test("Power Plant aggregate cognitive discrepancies remain explicit after page-r
     for (const row of group.subtopics) assert.equal(row.cognitiveDistribution, undefined);
   }
 });
+
+
+test("PRC competency knowledge-assessment matrix covers all 27 group-scoped competencies without upgrading candidates", () => {
+  const matrix = inventory.competencyKnowledgeAssessmentMatrix;
+  assert.equal(matrix.length, 27);
+  const keys = matrix.map(row => row.groupId + "::" + row.competencyId);
+  assert.equal(new Set(keys).size, 27);
+  assert.equal(inventory.endToEndEvidenceMatrixSummary.prcReviewedDirectTopicToTosLinks, 1);
+  assert.equal(inventory.endToEndEvidenceMatrixSummary.prcDirectMcqBankLinks, 0);
+  assert.equal(inventory.endToEndEvidenceMatrixSummary.prcCompetenciesWithLearnerEvidence, 0);
+  for (const row of matrix) {
+    assert.equal(row.coverageStatus, "not-validated");
+    assert.equal(row.learnerEvidenceStatus, "not-traced");
+    assert.equal(row.candidateGeneratedProblemTopicIds.length + row.candidateMcqBankIds.length, row.candidateContentIds.length);
+    assert.ok(row.directTopicToTosSubtopicLinks.length <= 1);
+    assert.ok(row.directMcqBankIds.length === 0);
+    for (const candidate of row.candidateTosSubtopicRefs) {
+      assert.equal(candidate.mappingStatus, "candidate-not-validated");
+    }
+  }
+  const brayton = matrix.find(row => row.groupId === "prc-power-plant-engineering" && row.competencyId === "power-plant-design");
+  assert.equal(brayton.knowledgeStatus, "reviewed-direct-topic-to-tos-subtopic-link");
+  assert.deepEqual(brayton.directTopicToTosSubtopicLinks.map(row => [row.tosGroupId, row.tosRowId]), [["2.0", "2.2"]]);
+  assert.equal(brayton.assessmentStatus, "related-mcq-bank-candidates-not-validated");
+  const mathematicsThermo = matrix.find(row => row.groupId === "prc-mathematics-economics-basic-sciences" && row.competencyId === "thermodynamics");
+  assert.deepEqual(mathematicsThermo.candidateGeneratedProblemTopicIds, []);
+});
+
+test("CHED outcome evidence matrix covers all twelve outcomes without mistaking Annex II progression for attainment", () => {
+  const matrix = inventory.chedOutcomeEvidenceMatrix;
+  assert.equal(matrix.length, 12);
+  assert.deepEqual(matrix.map(row => row.outcomeId), [
+    "ched-bsme-po-a", "ched-bsme-po-b", "ched-bsme-po-c", "ched-bsme-po-d",
+    "ched-bsme-po-e", "ched-bsme-po-f", "ched-bsme-po-g", "ched-bsme-po-h",
+    "ched-bsme-po-i", "ched-bsme-po-j", "ched-bsme-po-k", "ched-bsme-po-l"
+  ]);
+  assert.equal(inventory.endToEndEvidenceMatrixSummary.chedDirectKnowledgeContentLinks, 0);
+  assert.equal(inventory.endToEndEvidenceMatrixSummary.chedDirectAssessmentLinks, 0);
+  assert.equal(inventory.endToEndEvidenceMatrixSummary.chedOutcomesWithLearnerEvidence, 0);
+  for (const row of matrix) {
+    assert.equal(row.coverageStatus, "unmapped");
+    assert.equal(row.learnerEvidenceStatus, "not-traced");
+    assert.deepEqual(row.directKnowledgeContentLinks, []);
+    assert.deepEqual(row.directAssessmentLinks, []);
+    assert.ok(row.courseMappingRows.length > 0);
+  }
+  const ethics = matrix.find(row => row.outcomeId === "ched-bsme-po-f");
+  assert.deepEqual(ethics.candidateContentIds, []);
+  const design = matrix.find(row => row.outcomeId === "ched-bsme-po-c");
+  assert.ok(design.candidateGeneratedProblemTopicIds.length > 0);
+  assert.equal(design.coverageStatus, "unmapped");
+  assert.ok(matrix.some(row => row.annexIISourceProgressionCounts.unresolvedSourceAnomaly > 0));
+});

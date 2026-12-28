@@ -100,3 +100,29 @@ This is a transcription of the published TOS structure, not a competency-to-cont
 This is a structure inventory, not a coverage claim. No catalog competency is mapped to an official detailed TOS subtopic, canonical knowledge node, equation, independent numerical oracle, assessment form, or learner-evidence record until that relationship is validated. Earlier parser output for Mathematics item counts was not trusted; the current values are direct row-by-row transcriptions from the official PDF and are guarded by per-group sum tests. Machine Design cognitive allocations are independently guarded by per-row item-count sums and section-total reconciliation. Power Plant and Mathematics cognitive allocations remain section-only because row-level extraction has not passed cell-alignment and item-count reconciliation; no row-level completeness claim is made for either section.
 
 Machine-readable source: [`prc-mele-tos-structure.json`](prc-mele-tos-structure.json).
+
+
+## End-to-end PRC and CHED competency-to-knowledge-to-assessment matrix
+
+The machine-readable inventory now contains a group-scoped matrix for all **27 PRC competencies** and an outcome-scoped matrix for all **12 CHED program outcomes**. These are explicit evidence maps, not coverage claims.
+
+| Evidence stage | PRC MELE competencies | CHED BSME outcomes |
+|---|---:|---:|
+| Canonical rows | 27 | 12 |
+| Course mapping recorded | 22 | 12 |
+| Course-mediated content candidates | 16 | 9 |
+| Reviewed direct topic-to-TOS links | 1 | 0 |
+| Direct MCQ/assessment links | 0 | 0 |
+| Competency/outcome-specific oracle paths inventoried | 4 | 0 |
+| Persisted learner-evidence links | 0 | 0 |
+
+**Interpretation rules**
+
+- PRC identity is always the composite key `{ groupId, competencyId }`; the duplicate `thermodynamics` ID is not merged across examination groups.
+- Course-mediated content IDs remain candidates. They do not prove that the content teaches, assesses, or validly measures the named competency.
+- The one reviewed direct link is Ideal Brayton Cycle → Power Plant Engineering / Power Plant Design / TOS 2.2 Gas Turbine Power Plant. It is a topic-to-subtopic link, not a direct MCQ-bank or learner-evidence link.
+- Stress Analysis and Strength of Materials share ten candidate topic IDs through the ambiguous Mechanics of Deformable Bodies course. They are not counted as two validated coverage sets.
+- CHED Annex II I/E/D marks are preserved as curriculum progression. The matrix separately lists course-associated topic and MCQ candidates, while all twelve outcome coverage statuses remain `unmapped`.
+- Software oracle tests validate implementations; they are not learner assessments and do not establish learner competence. Learner-evidence status remains `not-traced` for all 27 PRC competencies and all 12 CHED outcomes.
+
+See `competencyKnowledgeAssessmentMatrix`, `chedOutcomeEvidenceMatrix`, and `endToEndEvidenceMatrixSummary` in `docs/prc-mele-tos-structure.json` for the full group-scoped IDs, candidate content IDs, TOS row candidates, direct-link evidence, oracle paths, and explicit gaps.
