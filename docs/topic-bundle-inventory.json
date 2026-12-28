@@ -21,9 +21,9 @@
       "powerplant_design": 17
     },
     "typedEntryPointContractCounts": {
-      "sharedTopicDescriptor": 6,
-      "domainSpecific": 14,
-      "noExplicitDescriptorContract": 9
+      "sharedTopicDescriptor": 12,
+      "domainSpecific": 17,
+      "noExplicitDescriptorContract": 0
     }
   },
   "shapeCounts": [
@@ -654,8 +654,8 @@
         "hasSystem": true
       },
       "entrypointContract": {
-        "status": "no-explicit-descriptor-contract",
-        "typeName": null
+        "status": "shared-topic-descriptor",
+        "typeName": "TopicDescriptor"
       }
     },
     {
@@ -806,8 +806,8 @@
         "hasSystem": true
       },
       "entrypointContract": {
-        "status": "no-explicit-descriptor-contract",
-        "typeName": null
+        "status": "shared-topic-descriptor",
+        "typeName": "TopicDescriptor"
       }
     },
     {
@@ -1045,8 +1045,8 @@
         "hasSystem": true
       },
       "entrypointContract": {
-        "status": "no-explicit-descriptor-contract",
-        "typeName": null
+        "status": "shared-topic-descriptor",
+        "typeName": "TopicDescriptor"
       }
     },
     {
@@ -1121,8 +1121,8 @@
         "hasSystem": true
       },
       "entrypointContract": {
-        "status": "no-explicit-descriptor-contract",
-        "typeName": null
+        "status": "shared-topic-descriptor",
+        "typeName": "TopicDescriptor"
       }
     },
     {
@@ -1197,8 +1197,8 @@
         "hasSystem": true
       },
       "entrypointContract": {
-        "status": "no-explicit-descriptor-contract",
-        "typeName": null
+        "status": "shared-topic-descriptor",
+        "typeName": "TopicDescriptor"
       }
     },
     {
@@ -2768,8 +2768,8 @@
         "hasSystem": true
       },
       "entrypointContract": {
-        "status": "no-explicit-descriptor-contract",
-        "typeName": null
+        "status": "shared-topic-descriptor",
+        "typeName": "TopicDescriptor"
       }
     },
     {
@@ -2856,8 +2856,8 @@
         "hasSystem": true
       },
       "entrypointContract": {
-        "status": "no-explicit-descriptor-contract",
-        "typeName": null
+        "status": "domain-specific-contract",
+        "typeName": "ThickWalledCylindersTopicDescriptor"
       }
     },
     {
@@ -2932,8 +2932,8 @@
         "hasSystem": true
       },
       "entrypointContract": {
-        "status": "no-explicit-descriptor-contract",
-        "typeName": null
+        "status": "domain-specific-contract",
+        "typeName": "ThinWalledCylindersTopicDescriptor"
       }
     },
     {
@@ -3008,8 +3008,8 @@
         "hasSystem": true
       },
       "entrypointContract": {
-        "status": "no-explicit-descriptor-contract",
-        "typeName": null
+        "status": "domain-specific-contract",
+        "typeName": "ThinWalledSpheresTopicDescriptor"
       }
     },
     {

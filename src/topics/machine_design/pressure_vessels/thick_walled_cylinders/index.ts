@@ -8,6 +8,17 @@ import { THICK_WALLED_CYLINDERS_RELATIONS } from "./relations.js";
 import { createThickWalledCylindersSystem } from "./system.js";
 import { createThickWalledCylinderRecursiveSpatialView } from "./spatial_composition.js";
 
+import type { TopicDescriptor } from "../../../../../types/topic.js";
+import type { RelationConstraint } from "../../../../core/relation_builder.js";
+
+interface ThickWalledCylindersTopicDescriptor extends TopicDescriptor<
+  ReturnType<typeof createThickWalledCylindersSystem>,
+  Parameters<typeof createThickWalledCylindersSystem>[0],
+  typeof THICK_WALLED_CYLINDERS_RELATIONS
+> {
+  readonly constraints: readonly RelationConstraint[];
+}
+
 export const thickWalledCylindersTopic = Object.freeze({
   id: "pv_thick_walled_cylinders",
   title: "Thick-Walled Cylinders & Lamé Theory",
@@ -24,4 +35,4 @@ export const thickWalledCylindersTopic = Object.freeze({
     description: "A concentric inner bore and outer wall derived from the canonical Lamé system, with true radial proportions.",
     caption: "Radial cross-section is to scale: r_o = r_i + t. Vessel length and end closures are not represented."
   })
-});
+}) satisfies ThickWalledCylindersTopicDescriptor;
