@@ -38,6 +38,7 @@
     "src/ui/mastery_colors.ts",
     "src/ui/mastery_events.ts",
     "src/ui/mastery_transfer_view.ts",
+    "src/ui/learner_evidence_integrity_warning.ts",
     "src/ui/math_typesetting.ts",
     "src/ui/mcq_empty_prompt_view.ts",
     "src/ui/mcq_exam_view.ts",
