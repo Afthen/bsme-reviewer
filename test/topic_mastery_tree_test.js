@@ -743,7 +743,7 @@ test("MCQ banks expose encountered-history counts, not mastery estimates, and so
       "a pure-MCQ subject displays the same encountered-history count");
     assert.match(subjectPercentage.getAttribute("aria-label"), /Encountered count records questions with prior activity history/);
     assert.equal(subjectNode.querySelectorAll(".topic-mastery-bar").length, 0,
-      "pure-MCQ subject exposure is never rendered as a mastery bar");
+      "pure-MCQ subject encounter history is never rendered as a mastery bar");
   });
 });
 
@@ -855,7 +855,7 @@ test("tree exposes progressive evidence interpretation without changing selectio
     assert.equal(help.children[0].textContent, "How to read this tree");
     const explanation = help.children[1].textContent;
     assert.match(explanation, /Mastery estimate: based on retained assessment evidence/);
-    assert.match(explanation, /Encountered: on MCQ banks, this counts question exposure only/);
+    assert.match(explanation, /Encountered: on MCQ banks, this counts questions with recorded activity history/);
     assert.match(explanation, /Not assessed: no qualifying evidence is available/);
     assert.deepEqual(selections, [], "opening explanatory help must not mutate learner selection");
   });

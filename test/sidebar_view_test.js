@@ -146,7 +146,7 @@ test("workspace destination activation synchronizes navigation, panel, and mobil
   }
 });
 
-test("MCQ mastery appears on its typed leaf inside the shared curriculum tree", () => {
+test("MCQ activity history appears on its typed leaf without a mastery estimate inside the shared curriculum tree", () => {
   withMockDocument(() => {
     const host = new MockElement();
     renderTopicMasteryTree(host, {
@@ -158,7 +158,7 @@ test("MCQ mastery appears on its typed leaf inside the shared curriculum tree", 
     const leaf = host.querySelectorAll(".topic-mastery-mcq-set")[0];
     assert.ok(leaf);
     const percentage = leaf.children[0].children.find(child => child.classList.contains("topic-mastery-percentage"));
-    assert.equal(percentage.textContent, "Presented: 2/10");
+    assert.equal(percentage.textContent, "Encountered: 2/10");
     assert.match(percentage.title, /Presented count is exposure only/);
     const bar = leaf.children.find(child => child.classList.contains("topic-mastery-bar"));
     assert.equal(bar, undefined, "partial MCQ evidence must not be shown as a mastery bar");
@@ -176,7 +176,7 @@ test("unassessed MCQ banks show their denominator and an explicit not-assessed p
     const leaf = host.querySelectorAll(".topic-mastery-mcq-set")[0];
     assert.ok(leaf);
     const percentage = leaf.children[0].children.find(child => child.classList.contains("topic-mastery-percentage"));
-    assert.equal(percentage.textContent, "Not assessed · Presented: 0/12");
+    assert.equal(percentage.textContent, "Not assessed · Encountered: 0/12");
     assert.match(percentage.title, /Presented count is exposure only/);
     const bar = leaf.children.find(child => child.classList.contains("topic-mastery-bar"));
     assert.equal(bar, undefined, "exposure must not be rendered as mastery evidence");

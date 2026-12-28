@@ -23,6 +23,8 @@ MCQ Review is a first-class assessment and response mode within the unified engi
 
 ## Assessment-mode boundaries (transitional implementation)
 
+- **MCQ Exam Mode is adaptive practice, not a standardized assessment.** It uses `selectBatch`, which prioritizes fresh questions and then lower internal review-priority scores from the same MCQ ledger used in Study. The event record does not distinguish mode, assistance/reveal, assessment contract, or integrity provenance. Its session score is a practice result, not independent competence evidence.
+
 The current MCQ engine and bank registry below describe legacy implementation details to be migrated. Do not extend the separation into a permanent architecture or add a second knowledge/relationship model. New capabilities should be designed against the unified contracts in README and issue #875.
 
 

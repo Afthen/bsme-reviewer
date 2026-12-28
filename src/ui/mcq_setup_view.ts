@@ -201,7 +201,7 @@ export function renderMcqSetupView(stage: HTMLElement, context: McqSetupContext)
   });
   const modes: readonly { id: McqTimerMode; title: string; desc: string }[] = [
     { id: "study", title: "Study Mode", desc: "One question at a time with instant feedback, question history, and keyboard shortcuts." },
-    { id: "exam", title: "Exam Mode", desc: "Scrollable full sheet with clean letter choices. Grade all answers at the end." }
+    { id: "exam", title: "Exam Mode", desc: "Scrollable full sheet with clean letter choices; grade at the end. Adaptive practice only: questions use recorded review history, not a standardized or validated competence assessment." }
   ];
   modes.forEach(option => {
     const button = document.createElement("button");
@@ -213,7 +213,10 @@ export function renderMcqSetupView(stage: HTMLElement, context: McqSetupContext)
     const modeTitle = document.createElement("span");
     modeTitle.className = "mcq-mode-card-title";
     modeTitle.textContent = option.title;
-    button.appendChild(modeTitle);
+    const modeDescription = document.createElement("span");
+    modeDescription.className = "mcq-mode-card-desc";
+    modeDescription.textContent = option.desc;
+    button.append(modeTitle, modeDescription);
     button.addEventListener("click", () => {
       if (mode !== option.id) onModeChange?.(option.id);
     });

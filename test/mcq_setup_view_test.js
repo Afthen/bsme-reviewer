@@ -100,6 +100,13 @@ test("standalone MCQ Study is untimed while standalone Exam retains its timer", 
     const timerInput = examElements.find(element => element.className?.includes("mcq-timer-input"));
     assert.ok(timerInput);
     assert.equal(timerInput.value, "2:00");
+    const examCard = examElements.find(element => element.className?.includes("mcq-mode-card") && element.textContent.includes("Exam Mode"));
+    const studyCard = examElements.find(element => element.className?.includes("mcq-mode-card") && element.textContent.includes("Study Mode"));
+    assert.ok(examCard);
+    assert.ok(studyCard);
+    assert.match(examCard.textContent, /adaptive practice only/i);
+    assert.match(examCard.textContent, /not a standardized or validated competence assessment/i);
+    assert.match(studyCard.textContent, /instant feedback/i);
     assert.ok(timerModes.length > 0);
     assert.ok(timerModes.every(mode => mode === "exam"));
   });
