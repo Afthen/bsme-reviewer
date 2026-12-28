@@ -245,7 +245,7 @@ export function buildTopicBundleInventory(root = process.cwd()) {
       "File-pair classification does not by itself prove canonical-source ownership; generated-output governance and type declarations must be checked.",
       "Bundle entries include direct-child files only; nested non-entrypoint support directories are listed separately.",
       "This is a registry/file-shape inventory, not a function call graph or proof of runtime reachability.",
-      "Entrypoint contract classification observes only an explicit top-level satisfies clause on the registry-exported TypeScript descriptor; it does not prove the semantic completeness of that contract."
+      "Entrypoint contract classification observes explicit descriptor-level satisfies clauses on the registry-exported TypeScript descriptor, including both Object.freeze-argument and outer forms; it does not prove the semantic completeness of that contract."
     ]
   };
 }
