@@ -57,6 +57,22 @@ Check typed-model/schema hygiene, relation admission, discovery evidence, solver
 Use the repository diagnostics described in [Development Workflow](development.md).
 
 
+## Topic descriptor and capability ownership
+
+The shared `TopicDescriptor` is composed from named capabilities owned by the topic contract:
+
+- `TopicIdentityCapability`: stable topic identity, title/subject/category taxonomy, and learner-facing noun.
+- `TopicKnowledgeCapability`: the topic-owned variable schema and canonical equation inventory.
+- `TopicSystemFactoryCapability`: the independent physical ground-truth factory and its domain-specific options.
+- `TopicModelProvenanceCapability`: model classification, empirical-validation status, assumptions, and sources.
+- `TopicSpatialViewCapability`: the canonical optional `createSpatialView` adapter.
+
+Domain extensions must declare their own capability rather than widening the shared descriptor with arbitrary fields. Current typed examples use `TopicApplicationReferenceCapability<TReference>` for the shaft application reference and `TopicInstantiationCapability<TArgs, TInstance>` with a separate `TopicCountRangeCapability<TRange>` for spring-network instancing. Keep instantiation arguments and count-range semantics generic: other topic families use a sampler function and additional method/hierarchy arguments, while spring networks use a fixed tuple range. Do not pretend these are one universal count contract.
+
+`TopicDescriptorCore` is a type-only projection for consumer ports such as knowledge ingestion and cross-subject composition. It is derived from `TopicDescriptor`; it is not a second authoring contract. Consumer-specific normalized fields remain explicit at their adapter boundaries.
+
+The Wind Powerplant `curriculum` payload remains outside the shared descriptor until its data shape, provenance, and learner-facing consumer have an explicit owner. Authored curriculum data without a consumer is not demonstrated learner-facing curriculum. Keep `createSpatialModel` as a legacy adapter only; new topic authoring uses `createSpatialView`.
+
 ## Optional topic reference panels
 
 A topic may expose a plain-data `applicationReference` object when a generated problem benefits from a learner-accessible reference table. The app passes this topic metadata to the problem view; UI rendering belongs in a reusable view module, not in the topic data or the generator. Keep the reference data canonical, preserve source markers, and keep reference selection distinct from changing the generated problem's system options. Reference panels must not introduce alternate governing equations or duplicate equation logic.
