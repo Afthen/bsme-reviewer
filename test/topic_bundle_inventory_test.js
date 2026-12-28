@@ -97,3 +97,56 @@ test("all 29 TypeScript entrypoints expose an explicit and classified descriptor
   assert.equal(bundleById.get("helical_gears").entrypointContract.status, "shared-topic-descriptor");
   assert.equal(bundleById.get("couplings_flexible_bushed_pin").entrypointContract.status, "javascript-only");
 });
+
+
+test("TypedTopicRegistry maps every TypeScript entrypoint to its exact runtime module and export", () => {
+  assert.equal(inventory.schemaVersion, 2);
+  assert.equal(inventory.typedRegistry.declarationPath, "src/topics/index.d.ts");
+  assert.equal(inventory.typedRegistry.declarationName, "TypedTopicRegistry");
+  assert.equal(inventory.typedRegistry.entryCount, 29);
+  const typedBundles = inventory.bundles
+    .filter(bundle => bundle.entrypointStatus === "typescript-source-with-javascript-output")
+    .sort((a, b) => a.id.localeCompare(b.id));
+  assert.deepEqual(inventory.typedRegistry.entries.map(entry => entry.id), typedBundles.map(bundle => bundle.id));
+  for (const entry of inventory.typedRegistry.entries) {
+    const bundle = bundleById.get(entry.id);
+    assert.ok(bundle, "typed registry ID must exist in runtime inventory: " + entry.id);
+    assert.equal(entry.importSpecifier, bundle.importSpecifier, entry.id + " import path");
+    assert.equal(entry.exportName, bundle.exportName, entry.id + " export binding");
+  }
+});
+
+test("all 29 typed entrypoints resolve to one explicit declaration owner", () => {
+  assert.deepEqual(inventory.summary.entrypointContractOwnerCounts, {
+    sharedContract: 12, topicLocal: 12, topicFamily: 5, unresolved: 0
+  });
+  const typedBundles = inventory.bundles.filter(bundle =>
+    bundle.entrypointStatus === "typescript-source-with-javascript-output"
+  );
+  assert.equal(typedBundles.length, 29);
+  for (const bundle of typedBundles) {
+    const owner = bundle.entrypointContract.owner;
+    assert.ok(owner, bundle.id + " must have a resolved declaration owner");
+    assert.ok(fs.existsSync(path.join(ROOT, owner.path)), bundle.id + " owner path must exist");
+    assert.ok(owner.symbol);
+    assert.ok(["interface", "type-alias"].includes(owner.declarationKind));
+    assert.ok(Array.isArray(owner.extends));
+    assert.ok(Array.isArray(owner.members));
+  }
+  const shared = bundleById.get("bevel_gears").entrypointContract.owner;
+  assert.equal(shared.path, "types/topic.ts");
+  assert.equal(shared.kind, "shared-contract");
+  assert.deepEqual(shared.extends, [
+    "TopicIdentityCapability", "TopicKnowledgeCapability", "TopicSystemFactoryCapability",
+    "TopicModelProvenanceCapability", "TopicSpatialViewCapability"
+  ]);
+  const shaft = bundleById.get("shafting_rigidity_torsion").entrypointContract.owner;
+  assert.deepEqual(shaft.extends, ["TopicDescriptor", "TopicApplicationReferenceCapability"]);
+  const springNetwork = bundleById.get("springs_parallel").entrypointContract.owner;
+  assert.equal(springNetwork.path, "src/topics/machine_design/springs/types.d.ts");
+  assert.equal(springNetwork.kind, "topic-family");
+  assert.ok(springNetwork.extends.includes("TopicInstantiationCapability"));
+  assert.ok(springNetwork.extends.includes("TopicCountRangeCapability"));
+  assert.ok(bundleById.get("pv_thick_walled_cylinders").entrypointContract.owner.members.includes("constraints"));
+  assert.ok(bundleById.get("powerplant_design_diesel_cycle").entrypointContract.owner.members.includes("createSpatialView"));
+});
