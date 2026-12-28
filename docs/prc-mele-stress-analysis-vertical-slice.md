@@ -23,6 +23,32 @@
 | `stress_torsion` | `src/topics/machine_design/stress/torsion/` |
 | `stress_transformation_mohr` | `src/topics/machine_design/stress/transformation_mohr/` |
 
+## Official TOS row candidates (not validated)
+
+The normalized source rows now allow a more precise *candidate* crosswalk. These links remain course-mediated; they do not upgrade either competency to knowledge-backed or assessment-backed.
+
+| Topic | Machine Design row candidates | Mathematics Strength of Materials row candidates |
+|---|---|---|
+| `stress_axial_members` | 2.1 Simple Stresses; 2.5 Columns and Central Loads | 6.1 Stress and Strain; 6.3 Tensile and Compressive Stresses |
+| `stress_beam_bending_shear` | 2.1 Simple Stresses; 2.6 Combined Stresses | 6.2 Torsion and Bending; 6.4 Combine Stresses |
+| `stress_combined_loading` | 2.6 Combined Stresses | 6.4 Combine Stresses |
+| `stress_concentration` | 2.4 Variable Loads & Stress Concentration | No explicit Mathematics subtopic |
+| `stress_fatigue` | 2.4 Variable Loads & Stress Concentration | No explicit Mathematics subtopic |
+| `stress_shear_and_bearing` | 2.1 Simple Stresses | 6.1 Stress and Strain; 6.3 Tensile and Compressive Stresses |
+| `stress_static_failure` | 2.6 Combined Stresses | 6.4 Combine Stresses |
+| `stress_thermal_stress` | 2.1 Simple Stresses; 2.2 Materials and their Properties | 6.1 Stress and Strain; 6.3 Tensile and Compressive Stresses |
+| `stress_torsion` | 2.1 Simple Stresses; 2.12 Shafts | 6.2 Torsion and Bending |
+| `stress_transformation_mohr` | 2.6 Combined Stresses | 6.4 Combine Stresses |
+
+These are semantic hypotheses. In particular, the TOS does not name thermal stress, fatigue, stress concentration in the Mathematics subject, or Mohr's circle. The direct-shear/bearing topic is **not** mapped to rows 2.7/2.8, which concern bearing equipment. The same ten topic IDs appear under two group-scoped competencies because the course map cross-lists them; they are not double-counted as two validated content sets.
+
+## Assessment and evidence boundary
+
+- Ten generated-problem topic systems are active and are loaded by `test/mechanical_topics_test.js`; selected independent textbook/reference cases exist, including Beer & Johnston Problem 2.53 and Shigley Example 6-2.
+- The catalog has **no MCQ bank** crosswalked to the Machine Design PRC group or to the `mechanics-deformable-bodies` course.
+- The current trace tests validate topic loading, schemas, relations, SI/US states, and selected oracles. They do not demonstrate complete method-selection assessment or trace generated-problem outcomes into longitudinal learner evidence.
+- Therefore the generated-problem path is a functioning assessment candidate, but the PRC competency remains `course-mediated-candidate-ambiguous`, and learner evidence remains `not-traced`.
+
 ## What is actually established
 
 - All ten IDs are present in the generated topic registry and have `index.js`, `schema.js`, `relations.js`, and `system.js` source modules.

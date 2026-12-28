@@ -9,6 +9,21 @@
 5. **Spatial representation:** the topic exposes a shared conceptual gas-turbine process schematic with air inlet, compressor, combustor, fuel inlet, turbine, exhaust, common shaft, and net-power output. Its caption explicitly excludes interpretation as a T–s diagram or P&ID.
 6. **Existing verification:** `test/powerplant_design_topics_test.js` checks ideal/actual Brayton state inequalities and first-law closure. Those are useful invariants, but they do not independently verify an exact numerical result. The new regression below adds a closed-form analytical oracle.
 
+## Official TOS row candidates (not validated)
+
+| PRC group-scoped competency | Candidate official TOS rows | Status |
+|---|---|---|
+| Power Plant Engineering — Thermodynamics | 1.3 Thermodynamics; 2.2 Gas Turbine Power Plant | Course-mediated candidate only |
+| Mathematics — Thermodynamics | 7.0 Thermodynamics | Group-level candidate only; child rows are cognitive task descriptors, not cycle-specific subtopics |
+
+The same `thermodynamics` competency ID is reused across two PRC groups. All joins must retain `{prcGroupId, competencyId}`. The candidate link comes through `thermodynamics-2` and broad group IDs; it is not a direct competency-specific content crosswalk.
+
+## Assessment and evidence boundary
+
+- The Ideal Brayton generated-problem topic is active and has a closed-form analytical oracle in `test/prc_mele_brayton_vertical_slice_test.js`.
+- The catalog has related thermodynamics/gas-turbine MCQ banks, but none is directly linked to `thermodynamics-2`, the Ideal Brayton topic, or a competency-specific TOS row. They remain related bank candidates, not direct coverage.
+- The vertical-slice tests validate the topic and oracle; they do not trace learner attempts into longitudinal competency evidence. Learner evidence remains `not-traced`.
+
 ## Independent analytical oracle
 
 For the ideal air-standard cycle, let \(\tau=r_p^{(\gamma-1)/\gamma}\). Independently calculate:

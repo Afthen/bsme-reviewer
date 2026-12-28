@@ -2552,5 +2552,440 @@
       "competencyId"
     ],
     "status": "requires-group-scoped-identity"
-  }
+  },
+  "representativeTopicRowCandidates": [
+    {
+      "groupId": "prc-machine-design-materials-shop-practice",
+      "competencyId": "stress-analysis",
+      "contentId": "stress_axial_members",
+      "candidateTosRows": [
+        {
+          "tosGroupId": "2.0",
+          "tosRowId": "2.1"
+        },
+        {
+          "tosGroupId": "2.0",
+          "tosRowId": "2.5"
+        }
+      ],
+      "mappingStatus": "candidate-not-validated",
+      "courseMediated": true,
+      "rationale": "Axial stress and central-load/column behavior are named in the Machine Design rows; axial stress/strain and tensile/compressive behavior are named in Strength of Materials."
+    },
+    {
+      "groupId": "prc-mathematics-economics-basic-sciences",
+      "competencyId": "strength-of-materials",
+      "contentId": "stress_axial_members",
+      "candidateTosRows": [
+        {
+          "tosGroupId": "6.0",
+          "tosRowId": "6.1"
+        },
+        {
+          "tosGroupId": "6.0",
+          "tosRowId": "6.3"
+        }
+      ],
+      "mappingStatus": "candidate-not-validated",
+      "courseMediated": true,
+      "rationale": "Axial stress and central-load/column behavior are named in the Machine Design rows; axial stress/strain and tensile/compressive behavior are named in Strength of Materials."
+    },
+    {
+      "groupId": "prc-machine-design-materials-shop-practice",
+      "competencyId": "stress-analysis",
+      "contentId": "stress_beam_bending_shear",
+      "candidateTosRows": [
+        {
+          "tosGroupId": "2.0",
+          "tosRowId": "2.1"
+        },
+        {
+          "tosGroupId": "2.0",
+          "tosRowId": "2.6"
+        }
+      ],
+      "mappingStatus": "candidate-not-validated",
+      "courseMediated": true,
+      "rationale": "Bending/shear and combined stress are candidates; the TOS does not name every beam case separately."
+    },
+    {
+      "groupId": "prc-mathematics-economics-basic-sciences",
+      "competencyId": "strength-of-materials",
+      "contentId": "stress_beam_bending_shear",
+      "candidateTosRows": [
+        {
+          "tosGroupId": "6.0",
+          "tosRowId": "6.2"
+        },
+        {
+          "tosGroupId": "6.0",
+          "tosRowId": "6.4"
+        }
+      ],
+      "mappingStatus": "candidate-not-validated",
+      "courseMediated": true,
+      "rationale": "Bending/shear and combined stress are candidates; the TOS does not name every beam case separately."
+    },
+    {
+      "groupId": "prc-machine-design-materials-shop-practice",
+      "competencyId": "stress-analysis",
+      "contentId": "stress_combined_loading",
+      "candidateTosRows": [
+        {
+          "tosGroupId": "2.0",
+          "tosRowId": "2.6"
+        }
+      ],
+      "mappingStatus": "candidate-not-validated",
+      "courseMediated": true,
+      "rationale": "Combined stresses are explicit in both examination subjects."
+    },
+    {
+      "groupId": "prc-mathematics-economics-basic-sciences",
+      "competencyId": "strength-of-materials",
+      "contentId": "stress_combined_loading",
+      "candidateTosRows": [
+        {
+          "tosGroupId": "6.0",
+          "tosRowId": "6.4"
+        }
+      ],
+      "mappingStatus": "candidate-not-validated",
+      "courseMediated": true,
+      "rationale": "Combined stresses are explicit in both examination subjects."
+    },
+    {
+      "groupId": "prc-machine-design-materials-shop-practice",
+      "competencyId": "stress-analysis",
+      "contentId": "stress_concentration",
+      "candidateTosRows": [
+        {
+          "tosGroupId": "2.0",
+          "tosRowId": "2.4"
+        }
+      ],
+      "mappingStatus": "candidate-not-validated",
+      "courseMediated": true,
+      "rationale": "Variable loads and stress concentration are explicit in Machine Design; no separate Mathematics Strength of Materials subtopic names stress concentration."
+    },
+    {
+      "groupId": "prc-mathematics-economics-basic-sciences",
+      "competencyId": "strength-of-materials",
+      "contentId": "stress_concentration",
+      "candidateTosRows": [],
+      "mappingStatus": "candidate-not-validated",
+      "courseMediated": true,
+      "rationale": "Variable loads and stress concentration are explicit in Machine Design; no separate Mathematics Strength of Materials subtopic names stress concentration."
+    },
+    {
+      "groupId": "prc-machine-design-materials-shop-practice",
+      "competencyId": "stress-analysis",
+      "contentId": "stress_fatigue",
+      "candidateTosRows": [
+        {
+          "tosGroupId": "2.0",
+          "tosRowId": "2.4"
+        }
+      ],
+      "mappingStatus": "candidate-not-validated",
+      "courseMediated": true,
+      "rationale": "Fatigue/fluctuating loading is a candidate under variable loads and stress concentration; no separate Mathematics subtopic names fatigue."
+    },
+    {
+      "groupId": "prc-mathematics-economics-basic-sciences",
+      "competencyId": "strength-of-materials",
+      "contentId": "stress_fatigue",
+      "candidateTosRows": [],
+      "mappingStatus": "candidate-not-validated",
+      "courseMediated": true,
+      "rationale": "Fatigue/fluctuating loading is a candidate under variable loads and stress concentration; no separate Mathematics subtopic names fatigue."
+    },
+    {
+      "groupId": "prc-machine-design-materials-shop-practice",
+      "competencyId": "stress-analysis",
+      "contentId": "stress_shear_and_bearing",
+      "candidateTosRows": [
+        {
+          "tosGroupId": "2.0",
+          "tosRowId": "2.1"
+        }
+      ],
+      "mappingStatus": "candidate-not-validated",
+      "courseMediated": true,
+      "rationale": "This topic models direct shear/bearing stress in connections, not rolling or journal bearing selection; do not map it to the TOS bearing-equipment rows 2.7/2.8."
+    },
+    {
+      "groupId": "prc-mathematics-economics-basic-sciences",
+      "competencyId": "strength-of-materials",
+      "contentId": "stress_shear_and_bearing",
+      "candidateTosRows": [
+        {
+          "tosGroupId": "6.0",
+          "tosRowId": "6.1"
+        },
+        {
+          "tosGroupId": "6.0",
+          "tosRowId": "6.3"
+        }
+      ],
+      "mappingStatus": "candidate-not-validated",
+      "courseMediated": true,
+      "rationale": "This topic models direct shear/bearing stress in connections, not rolling or journal bearing selection; do not map it to the TOS bearing-equipment rows 2.7/2.8."
+    },
+    {
+      "groupId": "prc-machine-design-materials-shop-practice",
+      "competencyId": "stress-analysis",
+      "contentId": "stress_static_failure",
+      "candidateTosRows": [
+        {
+          "tosGroupId": "2.0",
+          "tosRowId": "2.6"
+        }
+      ],
+      "mappingStatus": "candidate-not-validated",
+      "courseMediated": true,
+      "rationale": "Failure criteria are related to combined stress states, but the TOS does not name a separate failure-theory subtopic."
+    },
+    {
+      "groupId": "prc-mathematics-economics-basic-sciences",
+      "competencyId": "strength-of-materials",
+      "contentId": "stress_static_failure",
+      "candidateTosRows": [
+        {
+          "tosGroupId": "6.0",
+          "tosRowId": "6.4"
+        }
+      ],
+      "mappingStatus": "candidate-not-validated",
+      "courseMediated": true,
+      "rationale": "Failure criteria are related to combined stress states, but the TOS does not name a separate failure-theory subtopic."
+    },
+    {
+      "groupId": "prc-machine-design-materials-shop-practice",
+      "competencyId": "stress-analysis",
+      "contentId": "stress_thermal_stress",
+      "candidateTosRows": [
+        {
+          "tosGroupId": "2.0",
+          "tosRowId": "2.1"
+        },
+        {
+          "tosGroupId": "2.0",
+          "tosRowId": "2.2"
+        }
+      ],
+      "mappingStatus": "candidate-not-validated",
+      "courseMediated": true,
+      "rationale": "Thermal restraint is a special stress/material-property case; the TOS has no explicit thermal-stress row, so this remains a weak candidate."
+    },
+    {
+      "groupId": "prc-mathematics-economics-basic-sciences",
+      "competencyId": "strength-of-materials",
+      "contentId": "stress_thermal_stress",
+      "candidateTosRows": [
+        {
+          "tosGroupId": "6.0",
+          "tosRowId": "6.1"
+        },
+        {
+          "tosGroupId": "6.0",
+          "tosRowId": "6.3"
+        }
+      ],
+      "mappingStatus": "candidate-not-validated",
+      "courseMediated": true,
+      "rationale": "Thermal restraint is a special stress/material-property case; the TOS has no explicit thermal-stress row, so this remains a weak candidate."
+    },
+    {
+      "groupId": "prc-machine-design-materials-shop-practice",
+      "competencyId": "stress-analysis",
+      "contentId": "stress_torsion",
+      "candidateTosRows": [
+        {
+          "tosGroupId": "2.0",
+          "tosRowId": "2.1"
+        },
+        {
+          "tosGroupId": "2.0",
+          "tosRowId": "2.12"
+        }
+      ],
+      "mappingStatus": "candidate-not-validated",
+      "courseMediated": true,
+      "rationale": "Torsion is a simple-stress case and the Machine Design TOS separately names shafts; Mathematics explicitly names torsion and bending."
+    },
+    {
+      "groupId": "prc-mathematics-economics-basic-sciences",
+      "competencyId": "strength-of-materials",
+      "contentId": "stress_torsion",
+      "candidateTosRows": [
+        {
+          "tosGroupId": "6.0",
+          "tosRowId": "6.2"
+        }
+      ],
+      "mappingStatus": "candidate-not-validated",
+      "courseMediated": true,
+      "rationale": "Torsion is a simple-stress case and the Machine Design TOS separately names shafts; Mathematics explicitly names torsion and bending."
+    },
+    {
+      "groupId": "prc-machine-design-materials-shop-practice",
+      "competencyId": "stress-analysis",
+      "contentId": "stress_transformation_mohr",
+      "candidateTosRows": [
+        {
+          "tosGroupId": "2.0",
+          "tosRowId": "2.6"
+        }
+      ],
+      "mappingStatus": "candidate-not-validated",
+      "courseMediated": true,
+      "rationale": "Stress transformation is a candidate under combined stresses; the TOS does not name Mohr's circle explicitly."
+    },
+    {
+      "groupId": "prc-mathematics-economics-basic-sciences",
+      "competencyId": "strength-of-materials",
+      "contentId": "stress_transformation_mohr",
+      "candidateTosRows": [
+        {
+          "tosGroupId": "6.0",
+          "tosRowId": "6.4"
+        }
+      ],
+      "mappingStatus": "candidate-not-validated",
+      "courseMediated": true,
+      "rationale": "Stress transformation is a candidate under combined stresses; the TOS does not name Mohr's circle explicitly."
+    },
+    {
+      "groupId": "prc-power-plant-engineering",
+      "competencyId": "thermodynamics",
+      "contentId": "powerplant_design_brayton_ideal",
+      "candidateTosRows": [
+        {
+          "tosGroupId": "1.0",
+          "tosRowId": "1.3"
+        },
+        {
+          "tosGroupId": "2.0",
+          "tosRowId": "2.2"
+        }
+      ],
+      "mappingStatus": "candidate-not-validated",
+      "courseMediated": true,
+      "rationale": "Ideal Brayton is a candidate for Power Plant Elements / Thermodynamics and Power Plant Design / Gas Turbine Power Plant; the crosswalk currently reaches both only through the thermodynamics-2 course and group links."
+    },
+    {
+      "groupId": "prc-mathematics-economics-basic-sciences",
+      "competencyId": "thermodynamics",
+      "contentId": "powerplant_design_brayton_ideal",
+      "candidateTosRows": [
+        {
+          "tosGroupId": "7.0",
+          "tosRowId": null
+        }
+      ],
+      "mappingStatus": "candidate-not-validated",
+      "courseMediated": true,
+      "rationale": "The Mathematics TOS has a Thermodynamics group, but its printed subrows are cognitive task descriptors rather than cycle-specific content. This is only a group-level candidate, not a validated detailed-row match."
+    }
+  ],
+  "representativeAssessmentCoverage": [
+    {
+      "groupId": "prc-machine-design-materials-shop-practice",
+      "competencyId": "stress-analysis",
+      "generatedProblemTopicIds": [
+        "stress_axial_members",
+        "stress_beam_bending_shear",
+        "stress_combined_loading",
+        "stress_concentration",
+        "stress_fatigue",
+        "stress_shear_and_bearing",
+        "stress_static_failure",
+        "stress_thermal_stress",
+        "stress_torsion",
+        "stress_transformation_mohr"
+      ],
+      "directMcqBankIds": [],
+      "relatedMcqBankIds": [],
+      "oracleTestPaths": [
+        "test/mechanical_topics_test.js",
+        "test/prc_mele_stress_analysis_trace_test.js"
+      ],
+      "learnerEvidenceStatus": "not-traced",
+      "mappingStatus": "candidate-not-validated",
+      "gapNote": "Ten generated-problem topics are active; no MCQ bank is crosswalked to the Machine Design PRC group or mechanics-deformable-bodies course. The test suite validates topic systems and selected independent references, but this does not establish a complete competency assessment or persisted learner-evidence trace."
+    },
+    {
+      "groupId": "prc-mathematics-economics-basic-sciences",
+      "competencyId": "strength-of-materials",
+      "generatedProblemTopicIds": [
+        "stress_axial_members",
+        "stress_beam_bending_shear",
+        "stress_combined_loading",
+        "stress_concentration",
+        "stress_fatigue",
+        "stress_shear_and_bearing",
+        "stress_static_failure",
+        "stress_thermal_stress",
+        "stress_torsion",
+        "stress_transformation_mohr"
+      ],
+      "directMcqBankIds": [],
+      "relatedMcqBankIds": [],
+      "oracleTestPaths": [
+        "test/mechanical_topics_test.js",
+        "test/prc_mele_stress_analysis_trace_test.js"
+      ],
+      "learnerEvidenceStatus": "not-traced",
+      "mappingStatus": "candidate-not-validated",
+      "gapNote": "The same ten topics are course-mediated candidates for this group; no direct competency links exist. Shared candidate topics are not counted as two validated coverage units."
+    },
+    {
+      "groupId": "prc-power-plant-engineering",
+      "competencyId": "thermodynamics",
+      "generatedProblemTopicIds": [
+        "powerplant_design_brayton_ideal"
+      ],
+      "directMcqBankIds": [],
+      "relatedMcqBankIds": [
+        "mcq_pipe_cns_01_steam_thermo",
+        "mcq_pipe_cns_02_engines_geothermal",
+        "mcq_pipe_cns_03_thermodynamics",
+        "mcq_pipe_cns_04_thermo_laws_properties",
+        "mcq_pipe_cns_04_thermo_processes_cycles",
+        "mcq_pipe_cns_05_gt_compressors_nuclear",
+        "mcq_pipe_cns_05_thermodynamics",
+        "mcq_pipe_cns_06_gas_turbines_engines"
+      ],
+      "oracleTestPaths": [
+        "test/powerplant_design_topics_test.js",
+        "test/prc_mele_brayton_vertical_slice_test.js"
+      ],
+      "learnerEvidenceStatus": "not-traced",
+      "mappingStatus": "candidate-not-validated",
+      "gapNote": "The Brayton topic has an independent closed-form analytical oracle. Related thermodynamics/gas-turbine MCQ banks exist, but none is directly linked to the thermodynamics-2 course/topic or a competency-specific TOS row."
+    },
+    {
+      "groupId": "prc-mathematics-economics-basic-sciences",
+      "competencyId": "thermodynamics",
+      "generatedProblemTopicIds": [
+        "powerplant_design_brayton_ideal"
+      ],
+      "directMcqBankIds": [],
+      "relatedMcqBankIds": [
+        "mcq_pipe_cns_01_steam_thermo",
+        "mcq_pipe_cns_03_thermodynamics",
+        "mcq_pipe_cns_04_thermo_laws_properties",
+        "mcq_pipe_cns_04_thermo_processes_cycles",
+        "mcq_pipe_cns_05_thermodynamics"
+      ],
+      "oracleTestPaths": [
+        "test/powerplant_design_topics_test.js",
+        "test/prc_mele_brayton_vertical_slice_test.js"
+      ],
+      "learnerEvidenceStatus": "not-traced",
+      "mappingStatus": "candidate-not-validated",
+      "gapNote": "The topic is shared across both group candidates; the mathematics TOS group is not a cycle-specific row. These MCQ banks are course/group-related, not direct topic or competency coverage."
+    }
+  ]
 }

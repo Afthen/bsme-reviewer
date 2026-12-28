@@ -48,6 +48,29 @@ test("Stress Analysis and Strength of Materials candidates resolve to active val
       }
     }
   }
+
+  const rowCandidates = tos.representativeTopicRowCandidates.filter(row =>
+    row.competencyId === "stress-analysis" || row.competencyId === "strength-of-materials"
+  );
+  assert.equal(rowCandidates.length, topicIds.length * 2);
+  for (const row of rowCandidates) {
+    assert.equal(row.mappingStatus, "candidate-not-validated");
+    assert.equal(row.courseMediated, true);
+    const section = row.groupId === "prc-machine-design-materials-shop-practice" ? "machine-design" : "mathematics";
+    const sourceGroups = tos.sections.find(item => item.id === section).officialTosRows;
+    for (const candidate of row.candidateTosRows) {
+      const group = sourceGroups.find(item => item.id === candidate.tosGroupId);
+      assert.ok(group, `missing TOS group ${candidate.tosGroupId}`);
+      assert.ok(candidate.tosRowId === null || group.subtopics.some(item => item.id === candidate.tosRowId),
+        `missing TOS row ${candidate.tosGroupId}/${candidate.tosRowId}`);
+    }
+  }
+  const stressAssessment = tos.representativeAssessmentCoverage.find(row =>
+    row.groupId === "prc-machine-design-materials-shop-practice" && row.competencyId === "stress-analysis"
+  );
+  assert.deepEqual(stressAssessment.directMcqBankIds, []);
+  assert.equal(stressAssessment.learnerEvidenceStatus, "not-traced");
+
   assert.equal(stress.validationStatus, "not-validated");
   assert.equal(strength.validationStatus, "not-validated");
   assert.equal(stress.status, "course-mediated-candidate-ambiguous");

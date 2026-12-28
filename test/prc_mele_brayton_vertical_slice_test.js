@@ -21,6 +21,24 @@ test("Ideal Brayton Thermodynamics candidate resolves to a valid topic with an i
     assert.equal(candidate.validationStatus, "not-validated");
     assert.equal(candidate.status, "course-mediated-candidate-ambiguous");
   }
+
+  const rowCandidates = tos.representativeTopicRowCandidates.filter(row =>
+    row.contentId === "powerplant_design_brayton_ideal"
+  );
+  assert.equal(rowCandidates.length, 2);
+  for (const row of rowCandidates) {
+    assert.equal(row.mappingStatus, "candidate-not-validated");
+    assert.equal(row.courseMediated, true);
+  }
+  const assessment = tos.representativeAssessmentCoverage.find(row =>
+    row.groupId === "prc-power-plant-engineering" && row.competencyId === "thermodynamics"
+  );
+  assert.deepEqual(assessment.directMcqBankIds, []);
+  assert.equal(assessment.learnerEvidenceStatus, "not-traced");
+  for (const bankId of assessment.relatedMcqBankIds) {
+    assert.ok(catalog.contentCrosswalk.multipleChoiceBanks.some(row => row.contentId === bankId), bankId);
+  }
+
   const crosswalk = catalog.contentCrosswalk.generatedProblemTopics.find(row => row.contentId === "powerplant_design_brayton_ideal");
   assert.equal(crosswalk.primaryCourseId, "thermodynamics-2");
   assert.deepEqual(crosswalk.prcGroupIds, groupIds);
