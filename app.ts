@@ -70,7 +70,7 @@ import {
   initTopicMasteryTree, updateTopicMasteryTree
 } from "./src/ui/topic_mastery_tree.js";
 import type { TopicEquationManifestEntry } from "./src/topics/index.js";
-import { isCrossSubjectTopic, type CrossSubjectTopic } from "./src/core/topic_connections.js";
+import { flattenEquations, isCrossSubjectTopic, type CrossSubjectTopic } from "./src/core/topic_connections.js";
 import type { KnowledgeTopicInput } from "./src/core/engineering_theory.js";
 import type { GeneratedProblem, PersistedProblem, ProblemStep, ProblemTopic, ProblemSystem } from "./src/core/problem_types.js";
 import type { AssessmentQuestion } from "./src/core/assessment_types.js";
@@ -370,7 +370,7 @@ export { TOPIC_MANIFEST, loadTopic };
 function toMaterialTopics(topics: readonly CrossSubjectTopic[]): MaterialTopic[] {
   return topics.map(topic => ({
     id: topic.id,
-    equations: topic.equations.map(equation => ({
+    equations: flattenEquations(topic.equations).map(equation => ({
       id: equation.id,
       ...(equation.masteryId ? { masteryId: equation.masteryId } : {}),
       ...(typeof equation["eqId"] === "string" ? { eqId: equation["eqId"] } : {}),

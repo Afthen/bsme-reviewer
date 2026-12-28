@@ -130,7 +130,7 @@ export function isCrossSubjectTopic(value: unknown): value is CrossSubjectTopic 
   return true;
 }
 
-function flattenEquations(equations: readonly unknown[]): EquationEntityLike[] {
+export function flattenEquations(equations: readonly unknown[]): EquationEntityLike[] {
   const result: EquationEntityLike[] = [];
   const visit = (items: readonly unknown[]): void => {
     for (const item of items) {
