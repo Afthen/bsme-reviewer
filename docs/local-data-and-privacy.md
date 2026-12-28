@@ -1,6 +1,6 @@
 # Local data, portable progress, and privacy
 
-**Source baseline:** canonical `main` at audited merge snapshot `99aa3b275e0002d0bb39357e42f2c6cc88391b0d` (2026-12-27).
+**Source baseline:** revalidated against canonical `main` at `59f0acd9c2e839877b9b0cf153e73a5a19893614` (2026-12-28). The separate mastery-ledger, Study-session, structured-assessment, preference, and legacy custom-bank storage boundaries below were checked against the current TypeScript sources.
 
 This guide describes the application's current browser-storage and export behavior. It is an inventory and user guide, not a reset implementation or a promise that the application is fully offline.
 
