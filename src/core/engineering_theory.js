@@ -115,7 +115,18 @@ function normalizeAssumptions(modelId, topicId, raw, relationId = null) {
     });
     return Object.freeze(assumptions);
 }
-function unitSemanticsFor(meta) {
+const ENGINEERING_QUANTITY_DIMENSIONS = Object.freeze({
+    power: Object.freeze({ M: 1, L: 2, T: -3 }),
+    torque: Object.freeze({ M: 1, L: 2, T: -2 }),
+    energy: Object.freeze({ M: 1, L: 2, T: -2 }),
+    "thermal-energy": Object.freeze({ M: 1, L: 2, T: -2 }),
+    efficiency: Object.freeze({})
+});
+function isEngineeringQuantityDimensionCompatible(kind, dimension) {
+    const expected = ENGINEERING_QUANTITY_DIMENSIONS[kind];
+    return Boolean(expected) && isDimEqual(expected, dimension);
+}
+export function resolveTopicVariableUnitSemantics(meta) {
     const unit = stringValue(meta.unit);
     if (!unit)
         return Object.freeze({ status: "unknown", reason: "missing-unit" });
@@ -124,24 +135,27 @@ function unitSemanticsFor(meta) {
         const bag = getUnitAtomBag(unit, dimension);
         if (bag.isUnknown)
             return Object.freeze({ status: "unknown", reason: "unknown-unit" });
-        if (meta.quantityKind !== undefined &&
-            (typeof meta.quantityKind !== "string" || !meta.quantityKind.trim())) {
-            return Object.freeze({ status: "unknown", reason: "invalid-quantity-kind" });
+        if (meta.unitQuantityKind !== undefined &&
+            (typeof meta.unitQuantityKind !== "string" || !areQuantityKindsCompatible(meta.unitQuantityKind, bag.quantityKind))) {
+            return Object.freeze({ status: "unknown", reason: "incompatible-unit-quantity-kind" });
         }
-        const declaredQuantityKind = typeof meta.quantityKind === "string"
-            ? meta.quantityKind.trim().toLowerCase()
+        const declaredEngineeringQuantityKind = typeof meta.engineeringQuantityKind === "string"
+            ? meta.engineeringQuantityKind.trim().toLowerCase()
             : null;
-        if (declaredQuantityKind && bag.quantityKind !== "linear" &&
-            !areQuantityKindsCompatible(declaredQuantityKind, bag.quantityKind)) {
-            return Object.freeze({ status: "unknown", reason: "incompatible-quantity-kind" });
+        if (meta.engineeringQuantityKind !== undefined && !declaredEngineeringQuantityKind) {
+            return Object.freeze({ status: "unknown", reason: "invalid-engineering-quantity-kind" });
+        }
+        if (declaredEngineeringQuantityKind && !isEngineeringQuantityDimensionCompatible(declaredEngineeringQuantityKind, bag.dimMap)) {
+            return Object.freeze({ status: "unknown", reason: "incompatible-engineering-quantity-dimension" });
         }
         const dimensionVector = Object.freeze(Object.fromEntries(Object.entries(bag.dimMap).sort(([left], [right]) => compareText(left, right))));
         return Object.freeze({
             status: "known",
             dimension: dimensionVector,
             unitKind: bag.kind,
-            quantityKind: declaredQuantityKind ?? bag.quantityKind,
-            quantityKindSource: declaredQuantityKind ? "declared" : "unit-registry",
+            unitQuantityKind: bag.quantityKind,
+            engineeringQuantityKind: declaredEngineeringQuantityKind,
+            engineeringQuantityKindSource: declaredEngineeringQuantityKind ? "declared" : "not-declared",
             scale: bag.scale,
             offset: bag.offset,
             isDimensionless: bag.isDimensionless,
@@ -457,7 +471,7 @@ function normalizeQuantity(topicId, modelId, key, meta) {
         aliases: aliasValues(meta),
         dimensionLabel,
         unit,
-        unitSemantics: unitSemanticsFor(meta),
+        unitSemantics: resolveTopicVariableUnitSemantics(meta),
         ...(conceptId ? { engineeringConceptId: conceptId } : {}),
         ...(semanticRole ? { semanticRole } : {}),
         ...(boundaryId ? { boundaryId } : {}),
@@ -797,13 +811,14 @@ function unitSemanticsCompatible(left, right) {
         return false;
     return left.unitKind === right.unitKind &&
         isDimEqual(left.dimension, right.dimension) &&
-        areQuantityKindsCompatible(left.quantityKind, right.quantityKind);
+        areQuantityKindsCompatible(left.unitQuantityKind, right.unitQuantityKind) &&
+        left.engineeringQuantityKind === right.engineeringQuantityKind;
 }
 function unitSemanticsAdmissibleForComposition(left, right) {
     if (!unitSemanticsCompatible(left, right) || left.status !== "known" || right.status !== "known") {
         return false;
     }
-    const hasSemanticKind = (value) => value.quantityKindSource === "declared" || value.quantityKind !== "linear";
+    const hasSemanticKind = (value) => value.engineeringQuantityKind !== null || value.unitQuantityKind !== "linear";
     return hasSemanticKind(left) && hasSemanticKind(right);
 }
 function correspondenceEvidence(left, right) {
