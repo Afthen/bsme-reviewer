@@ -159,7 +159,7 @@ test("MCQ activity history appears on its typed leaf without a mastery estimate 
     assert.ok(leaf);
     const percentage = leaf.children[0].children.find(child => child.classList.contains("topic-mastery-percentage"));
     assert.equal(percentage.textContent, "Encountered: 2/10");
-    assert.match(percentage.title, /Presented count is exposure only/);
+    assert.match(percentage.title, /Encountered count records questions with prior activity history/);
     const bar = leaf.children.find(child => child.classList.contains("topic-mastery-bar"));
     assert.equal(bar, undefined, "partial MCQ evidence must not be shown as a mastery bar");
   });
@@ -177,7 +177,7 @@ test("unassessed MCQ banks show their denominator and an explicit not-assessed p
     assert.ok(leaf);
     const percentage = leaf.children[0].children.find(child => child.classList.contains("topic-mastery-percentage"));
     assert.equal(percentage.textContent, "Not assessed · Encountered: 0/12");
-    assert.match(percentage.title, /Presented count is exposure only/);
+    assert.match(percentage.title, /Encountered count records questions with prior activity history/);
     const bar = leaf.children.find(child => child.classList.contains("topic-mastery-bar"));
     assert.equal(bar, undefined, "exposure must not be rendered as mastery evidence");
   });
