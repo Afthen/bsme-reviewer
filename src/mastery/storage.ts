@@ -23,6 +23,8 @@ import type {
   MeasurementSource,
   MasteryEvidenceRecord,
   McqEvent,
+  McqAttemptProvenance,
+  McqEventProvenanceView,
   McqQuestionRecord,
   UnitConversionShard,
   UnitConversionSkillRecord,
@@ -326,8 +328,55 @@ export function validateMasteryReplicas(replicas: unknown): replicas is MasteryR
     });
   });
 }
+export function validateMcqAttemptProvenance(value: unknown): value is McqAttemptProvenance {
+  if (!isRecord(value)) return false;
+  const allowedKeys = new Set([
+    "mode", "inAppAssistance", "retrievalTiming", "assessmentIntegrity", "scoringBasis"
+  ]);
+  if (Object.keys(value).some(key => !allowedKeys.has(key))) return false;
+  return (value.mode === "study" || value.mode === "exam") &&
+    (value.inAppAssistance === "none" || value.inAppAssistance === "hint" ||
+      value.inAppAssistance === "scaffold" || value.inAppAssistance === "answer-reveal" ||
+      value.inAppAssistance === "unknown") &&
+    (value.retrievalTiming === "unclassified" || value.retrievalTiming === "immediate" ||
+      value.retrievalTiming === "delayed") &&
+    value.assessmentIntegrity === "unvalidated" &&
+    value.scoringBasis === "authored-key";
+}
+
+function mcqProvenanceCompatible(
+  prior: McqAttemptProvenance | undefined,
+  incoming: McqAttemptProvenance | undefined
+): boolean {
+  if (!prior || !incoming) return true;
+  return prior.mode === incoming.mode &&
+    prior.inAppAssistance === incoming.inAppAssistance &&
+    prior.retrievalTiming === incoming.retrievalTiming &&
+    prior.assessmentIntegrity === incoming.assessmentIntegrity &&
+    prior.scoringBasis === incoming.scoringBasis;
+}
+
+export function getMcqEventProvenance(
+  event: Pick<McqEvent, "provenance">
+): McqEventProvenanceView {
+  if (!event.provenance) {
+    return {
+      mode: "unknown",
+      inAppAssistance: "unknown",
+      retrievalTiming: "unknown",
+      assessmentIntegrity: "unknown",
+      scoringBasis: "unknown"
+    };
+  }
+  return { ...event.provenance };
+}
+
 export function validateMcqReplicas(replicas: unknown): replicas is McqReplicaMap {
-  const externalEvents = new Map<string, { questionKey: string; success: boolean }>();
+  const externalEvents = new Map<string, {
+    questionKey: string;
+    success: boolean;
+    provenance?: McqAttemptProvenance;
+  }>();
   return validReplicaMap<McqShard>(replicas, (shard): shard is McqShard => {
     if (!isRecord(shard) || typeof shard.revision !== "number" ||
         !Number.isSafeInteger(shard.revision) || shard.revision < 0 || !isRecord(shard.questions)) return false;
@@ -337,13 +386,21 @@ export function validateMcqReplicas(replicas: unknown): replicas is McqReplicaMa
       return validCounter(seenBase) && record.events.every(event => {
         if (!isRecord(event) || typeof event.id !== "string" || event.id.length === 0 ||
             typeof event.success !== "boolean" || !validCounter(event.timestamp)) return false;
+        const provenance = event.provenance;
+        if (provenance !== undefined && !validateMcqAttemptProvenance(provenance)) return false;
         if (event.externalEventId === undefined) return true;
         const externalEventId = event.externalEventId;
         if (typeof externalEventId !== "string" || !externalEventId ||
             externalEventId !== externalEventId.trim() || externalEventId.length > 512) return false;
         const prior = externalEvents.get(externalEventId);
-        if (prior && (prior.questionKey !== questionKey || prior.success !== event.success)) return false;
-        externalEvents.set(externalEventId, { questionKey, success: event.success });
+        if (prior && (prior.questionKey !== questionKey || prior.success !== event.success ||
+            !mcqProvenanceCompatible(prior.provenance, provenance))) return false;
+        const knownProvenance = prior?.provenance ?? provenance;
+        externalEvents.set(externalEventId, {
+          questionKey,
+          success: event.success,
+          ...(knownProvenance ? { provenance: knownProvenance } : {})
+        });
         return true;
       });
     });
@@ -611,10 +668,12 @@ export function appendMcqMasteryAttempt(
   setId: string,
   questionId: string,
   success: boolean,
-  externalEventId?: string
+  externalEventId?: string,
+  provenance?: McqAttemptProvenance
 ): boolean {
   const normalizedExternalEventId = externalEventId?.trim();
   if (externalEventId !== undefined && !normalizedExternalEventId) return false;
+  if (provenance !== undefined && !validateMcqAttemptProvenance(provenance)) return false;
   const snapshot = readMcqMasteryReplicaSnapshot();
   if (snapshot.status === "invalid") return false;
   let replicas = snapshot.replicas;
@@ -646,7 +705,8 @@ export function appendMcqMasteryAttempt(
     causal,
     success: Boolean(success),
     timestamp: Date.now() + revision / 1e6,
-    ...(normalizedExternalEventId ? { externalEventId: normalizedExternalEventId } : {})
+    ...(normalizedExternalEventId ? { externalEventId: normalizedExternalEventId } : {}),
+    ...(provenance ? { provenance } : {})
   }];
   shard.questions[key] = record;
   shard.revision = revision;

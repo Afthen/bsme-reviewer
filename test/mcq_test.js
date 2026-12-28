@@ -555,7 +555,13 @@ export async function runMcqTests() {
 
   try {
     assert.equal(getQuestionMastery(setId, 1), 0);
-    recordQuestionAttempt(setId, 1, true);
+    recordQuestionAttempt(setId, 1, true, undefined, {
+      mode: "study",
+      inAppAssistance: "none",
+      retrievalTiming: "unclassified",
+      assessmentIntegrity: "unvalidated",
+      scoringBasis: "authored-key"
+    });
     const oneCorrect = getQuestionMastery(setId, 1);
     assert.ok(oneCorrect > 0.5 && oneCorrect < 0.7, `One correct answer should remain uncertain (got ${oneCorrect})`);
 
@@ -606,7 +612,13 @@ export async function runMcqTests() {
     assert.equal(new Set(firstPlanSelection.map(entry => `${entry.setId}::${entry.item.id}`)).size, 4,
       "identical question IDs in different banks remain distinct identities");
 
-    recordQuestionAttempt(setId, 1, false);
+    recordQuestionAttempt(setId, 1, false, undefined, {
+      mode: "study",
+      inAppAssistance: "none",
+      retrievalTiming: "unclassified",
+      assessmentIntegrity: "unvalidated",
+      scoringBasis: "authored-key"
+    });
     assert.ok(getQuestionMastery(setId, 1) < oneCorrect, "A wrong response should lower the estimate");
   } finally {
     const current = readMcqMasteryStore();

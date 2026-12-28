@@ -9,8 +9,10 @@ import {
 import {
   readMcqMasteryStore,
   appendMcqMasteryAttempt,
-  getMcqMasteryReplicaStorageIssue
+  getMcqMasteryReplicaStorageIssue,
+  validateMcqAttemptProvenance
 } from "../mastery/storage.js";
+import type { McqAttemptProvenance } from "../mastery/types.js";
 import type {
   McqManifestEntry,
   McqManifestReviewSummary,
@@ -279,9 +281,11 @@ export function recordQuestionAttempt(
   setId: string,
   qId: string | number,
   success: boolean,
-  externalEventId?: string
+  externalEventId: string | undefined,
+  provenance: McqAttemptProvenance
 ): boolean {
-  return appendMcqMasteryAttempt(setId, String(qId), success, externalEventId);
+  if (!validateMcqAttemptProvenance(provenance)) return false;
+  return appendMcqMasteryAttempt(setId, String(qId), success, externalEventId, provenance);
 }
 
 /**

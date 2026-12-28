@@ -835,7 +835,9 @@ function selectStudyOption(letter: string): McqCommandResult {
   const item = sessionItems[currentIndex];
   if (!item) return { success: false, reason: "invalid_question" };
   const isCorrect = letter === item.answer;
-  recordQuestionAttempt(item.setId, item.item.id, isCorrect, mcqAttemptExternalEventId(item));
+  recordQuestionAttempt(
+      item.setId, item.item.id, isCorrect, mcqAttemptExternalEventId(item), currentMcqAttemptProvenance()
+    );
   document.dispatchEvent(new CustomEvent(MASTERY_CHANGED_EVENT));
 
   const stage = document.getElementById("mcq-stage");

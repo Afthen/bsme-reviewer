@@ -104,13 +104,22 @@ Unit-conversion practice has its own ledger keyed by physical dimension and quan
 
 Learners can also flag a specific non-canonical conversion factor from a displayed derivation. A flag is scoped to its equation, target, target unit, system mode, and full unit frame. Flagging does not create a wrong answer, attempt, or mastery event. Explicit unflags are retained as mergeable tombstones. Flags are carried by the portable mastery payload independently of formula and unit-conversion mastery.
 
-The portable mastery payload is version 7. Version-4 through version-7 payloads remain importable: version 5 has no unit-conversion ledger, version 6 adds that ledger, and versions before 7 import with an empty factor-flag set. The payload is a progress-transfer format, not a full application backup; see [Local Data and Privacy](local-data-and-privacy.md) for its complete include/exclude inventory and compatibility boundary.
+The portable mastery payload remains version 7. Version-4 through version-7 payloads remain importable: version 5 has no unit-conversion ledger, version 6 adds that ledger, and versions before 7 import with an empty factor-flag set. MCQ event provenance is an optional additive field within the existing replica records; it does not change event identities, the localStorage key, the export version, or rewrite historical events. The payload is a progress-transfer format, not a full application backup; see [Local Data and Privacy](local-data-and-privacy.md) for its complete include/exclude inventory and compatibility boundary.
 
 Keep MCQ question-bank mastery separate from formula mastery and unit-conversion mastery. The Study session summary must not average these unlike domains. See [Multiple-Choice Review](multiple-choice.md).
 
 ### MCQ evidence persistence
 
 The MCQ replica event log is authoritative; the flat question-mastery store is a derived projection. Appending an answer may update only that question's projection when its stored replica-revision checkpoint still matches the authoritative replica set. Any replica import/write or flat-projection write invalidates that checkpoint, so the next MCQ append rebuilds the complete projection before establishing a new checkpoint.
+
+New MCQ answer events carry optional attempt provenance:
+- `mode` distinguishes `study` from `exam`.
+- `inAppAssistance` records assistance delivered by this application before answer commitment. The current UI emits `none`; no hint/scaffold producer exists, and post-answer feedback is not retroactively classified as assistance.
+- `retrievalTiming` is `unclassified` until a predeclared immediate/delayed retrieval protocol exists.
+- `assessmentIntegrity` is always `unvalidated` in the current product; an Exam-mode attempt is not thereby a validated assessment.
+- `scoringBasis` is `authored-key`: the stored outcome means the response matched the current question-bank key, not that an independent ground-truth oracle or learner competence was established.
+
+Historical events without provenance remain unknown. They are not backfilled or promoted to independent attempts. The flattened MCQ projection intentionally omits provenance and remains a review-history projection, not an evidence source for competence, delayed recall, or assessment validity.
 
 Formula mastery saves persist formula evidence and work vectors only. They must not rewrite MCQ replicas or their flat projection: MCQ state changes through MCQ answer appends and explicit mastery imports, each of which owns its corresponding MCQ persistence operation.
 

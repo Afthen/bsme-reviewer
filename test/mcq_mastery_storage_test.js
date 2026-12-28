@@ -13,6 +13,8 @@ import {
   validateMcqReplicas,
   readMcqMasteryReplicas,
   getMcqMasteryReplicaStorageIssue,
+  getMcqEventProvenance,
+  validateMcqAttemptProvenance,
   readMcqMasteryStore,
   writeMcqMasteryReplicas,
   writeMcqMasteryStore
@@ -315,4 +317,75 @@ test("invalid persisted MCQ replica snapshots are preserved and block lossy oper
   if (!importResult.success) assert.match(importResult.reason, /integrity validation/);
   assert.equal(storageValues.get(STORAGE_KEY_MCQ_REPLICAS), rawSnapshot);
   assert.equal(storageValues.get(STORAGE_KEY_MCQ_MASTERY), rawProjection);
+});
+
+
+test("MCQ attempt provenance is explicit and legacy events remain unknown", () => {
+  reset();
+  loadMastery();
+  const provenance = {
+    mode: "study",
+    inAppAssistance: "none",
+    retrievalTiming: "unclassified",
+    assessmentIntegrity: "unvalidated",
+    scoringBasis: "authored-key"
+  };
+  assert.equal(validateMcqAttemptProvenance(provenance), true);
+  assert.equal(appendMcqMasteryAttempt("bank", "q-provenance", true, "attempt-provenance-1", provenance), true);
+
+  const replicas = readMcqMasteryReplicas();
+  const event = Object.values(replicas)
+    .flatMap(shard => Object.values(shard.questions))
+    .flatMap(record => record.events)
+    .find(candidate => candidate.externalEventId === "attempt-provenance-1");
+  assert.ok(event);
+  assert.deepEqual(event.provenance, provenance);
+  assert.deepEqual(getMcqEventProvenance(event), provenance);
+
+  const legacyEvent = { id: "legacy:1", success: true, timestamp: 1 };
+  assert.equal(validateMcqReplicas({
+    legacy: { revision: 1, questions: { "bank::legacy": { events: [legacyEvent] } } }
+  }), true);
+  assert.deepEqual(getMcqEventProvenance(legacyEvent), {
+    mode: "unknown",
+    inAppAssistance: "unknown",
+    retrievalTiming: "unknown",
+    assessmentIntegrity: "unknown",
+    scoringBasis: "unknown"
+  });
+
+  const exported = JSON.parse(exportMasteryJSON());
+  assert.equal(exported.version, 7, "additive provenance must not change the supported export version");
+  const exportedEvent = Object.values(exported.mcqReplicas)
+    .flatMap(shard => Object.values(shard.questions))
+    .flatMap(record => record.events)
+    .find(candidate => candidate.externalEventId === "attempt-provenance-1");
+  assert.deepEqual(exportedEvent.provenance, provenance);
+});
+
+test("MCQ external event identity rejects conflicting provenance but permits legacy enrichment", () => {
+  const study = {
+    mode: "study",
+    inAppAssistance: "none",
+    retrievalTiming: "unclassified",
+    assessmentIntegrity: "unvalidated",
+    scoringBasis: "authored-key"
+  };
+  const exam = { ...study, mode: "exam" };
+  const event = (id, provenance) => ({
+    id, success: true, timestamp: 10, externalEventId: "shared-external-event",
+    ...(provenance ? { provenance } : {})
+  });
+  const conflicting = {
+    deviceA: { revision: 1, questions: { "bank::q1": { events: [event("a:1", study)] } } },
+    deviceB: { revision: 1, questions: { "bank::q1": { events: [event("b:1", exam)] } } }
+  };
+  assert.equal(validateMcqReplicas(conflicting), false);
+
+  const legacyAndKnown = {
+    deviceA: { revision: 1, questions: { "bank::q1": { events: [event("a:1", undefined)] } } },
+    deviceB: { revision: 1, questions: { "bank::q1": { events: [event("b:1", study)] } } }
+  };
+  assert.equal(validateMcqReplicas(legacyAndKnown), true);
+  assert.equal(validateMcqAttemptProvenance({ ...study, assessmentIntegrity: "validated" }), false);
 });

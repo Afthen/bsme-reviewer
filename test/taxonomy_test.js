@@ -533,7 +533,15 @@ test("versioned export/import preserves sufficient statistics and rejects tick-h
 function recordQuestionAttemptAtFixedTime(setId, questionId, success) {
   const originalNow = Date.now;
   Date.now = () => 1_700_000_000_000;
-  try { recordQuestionAttempt(setId, questionId, success); }
+  try {
+    recordQuestionAttempt(setId, questionId, success, undefined, {
+      mode: "study",
+      inAppAssistance: "none",
+      retrievalTiming: "unclassified",
+      assessmentIntegrity: "unvalidated",
+      scoringBasis: "authored-key"
+    });
+  }
   finally { Date.now = originalNow; }
 }
 

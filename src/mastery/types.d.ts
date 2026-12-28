@@ -69,6 +69,22 @@ export interface MasteryShard {
 
 export type MasteryReplicaMap = Record<string, MasteryShard>;
 
+export interface McqAttemptProvenance {
+  readonly mode: "study" | "exam";
+  readonly inAppAssistance: "none" | "hint" | "scaffold" | "answer-reveal" | "unknown";
+  readonly retrievalTiming: "unclassified" | "immediate" | "delayed";
+  readonly assessmentIntegrity: "unvalidated";
+  readonly scoringBasis: "authored-key";
+}
+
+export interface McqEventProvenanceView {
+  readonly mode: "study" | "exam" | "unknown";
+  readonly inAppAssistance: "none" | "hint" | "scaffold" | "answer-reveal" | "unknown";
+  readonly retrievalTiming: "unclassified" | "immediate" | "delayed" | "unknown";
+  readonly assessmentIntegrity: "unvalidated" | "unknown";
+  readonly scoringBasis: "authored-key" | "unknown";
+}
+
 export interface McqEvent {
   id: string;
   success: boolean;
@@ -77,6 +93,8 @@ export interface McqEvent {
   revision?: number;
   causal?: WorkVector;
   externalEventId?: string;
+  /** Absent on historical events; absence means unknown, never independent. */
+  provenance?: McqAttemptProvenance;
 }
 
 export interface McqQuestionRecord {

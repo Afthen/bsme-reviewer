@@ -27,7 +27,7 @@ The evidence domains remain separate. A derived flat projection is not the same 
 | `me_mastery_work_v4` | Formula mastery; compatibility work clock | Written with the aggregate projection and used when bootstrapping legacy flat records. |
 | `me_mastery_global` | Legacy pre-v4 formula evidence | Read as a migration source; retained as an archive rather than deleted during migration. |
 | `me_mastery_legacy_v4_migrated` | Legacy migration marker | Records whether the pre-v4 migration has run. |
-| `me_mcq_replicas_v5` | MCQ mastery; authoritative replica/event records | Separate from formula evidence and question-bank content. |
+| `me_mcq_replicas_v5` | MCQ mastery; authoritative replica/event records | Separate from formula evidence and question-bank content; new events may carry optional mode, in-app assistance, retrieval-timing, assessment-integrity, and scoring-basis provenance. Historical events are not rewritten. |
 | `me_mcq_mastery` | MCQ mastery; derived flat projection | Rebuilt from the MCQ replica records. |
 | `me_mcq_projection_signature_v1` | MCQ mastery; projection checkpoint | Records the replica revision signature used to validate the flat projection. |
 | `me_unit_conversion_replicas_v1` | Unit-conversion mastery; authoritative replica records | A separate evidence ledger with mergeable device records. |
@@ -86,7 +86,7 @@ The **Export data** control creates a JSON mastery payload. The current exporter
 
 - Export timestamp and device identity.
 - Formula mastery aggregate plus mergeable formula replicas and the formula work vector.
-- MCQ mastery replicas plus a flattened MCQ projection.
+- MCQ mastery replicas plus a flattened MCQ projection. New answer events may include optional attempt provenance; older events without it remain unknown, not independent.
 - Unit-conversion mastery replicas plus a flattened projection.
 - Context-scoped unit-conversion factor flags.
 - The cumulative formula mastery-work value.
@@ -113,7 +113,7 @@ Import merges supported progress into the current local evidence; it is not a fu
 - Version 4 is the legacy flat format. Its formula records are migrated conservatively into a legacy source identity; optional flat MCQ mastery is migrated separately.
 - Version 5 introduced the mergeable formula and MCQ replica/work-vector format.
 - Version 6 added unit-conversion replicas.
-- Version 7 added context-scoped unit-conversion factor flags.
+- Version 7 added context-scoped unit-conversion factor flags. Optional MCQ attempt provenance is an additive field inside the existing version-7 event records; it does not bump the payload version or rewrite historical events.
 - The current parser accepts versions 4, 5, 6, and 7. Older supported payloads are imported with the newer domains they do not contain left empty; they are not silently treated as full application backups.
 
 Keep an untouched copy of an exported JSON file if it is being used as a migration or recovery source. Import is a merge, so importing the same or overlapping device exports is governed by replica identity and merge semantics, not by a promise to replace all local data.
