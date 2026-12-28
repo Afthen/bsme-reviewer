@@ -35,7 +35,7 @@ The reasoning agent is outside the learner-facing application. This does not add
 
 ## Existing infrastructure audit
 
-Audited source snapshot: `709600431b91879ab723efe0876b3df1b96d4b52` on `main` (workflow inventory unchanged at 19 files; workspace controller and output profiles updated since the original audit).
+Current audit snapshot: `59f0acd9c2e839877b9b0cf153e73a5a19893614` on `main` (2026-12-28). The workflow inventory remains 19 files, with eight registered deterministic workspace profiles. The Level 1 workspace has completed both read-only and write-bearing request/artifact/patch round trips in [#52133956270](https://github.com/Afthen/bsme-reviewer/actions/runs/52133956270) and [#52135153796](https://github.com/Afthen/bsme-reviewer/actions/runs/52135153796); the runner remains read-only and the reasoning agent remains the patch applier.
 
 The repository contains 19 workflow files:
 
@@ -113,8 +113,8 @@ Do not claim efficiency improvement until baseline and post-change measurements 
 
 ## Current blockers and next actions
 
-- Re-run a successful read-only workspace verification against the final learner-journey PR head after its code changes stop; keep the existing owning issue as the dispatch surface.
-- Complete learner-journey and evidence-semantics acceptance; infrastructure must not displace learner outcomes.
-- Baseline workflow fan-out, queue/setup/execution time, duplicate runner-seconds, reruns, and diagnosis cost before Stage 2 consolidation.
+- Re-run read-only workspace verification against the final #955 code head after its changes stabilize; earlier read-only/write-bearing round trips prove transport adoption, not correctness of every later patch.
+- Complete the source-ownership, curriculum, physical-oracle, learner-evidence, and UI/domain-alignment work tracked by #954; infrastructure must not displace learner outcomes.
+- Baseline workflow fan-out, queue/setup/execution time, duplicate runner-seconds, reruns, and diagnosis cost before Stage 2 consolidation. No measured evidence currently justifies retiring existing workflows.
 - Audit candidate duplication (including generated-output sync and branch/agent orchestration wrappers) by responsibility and consumers before retiring anything; preserve the 16-shard matrix and specialized acceptance.
 - Workflow, root-agent-contract, permission, repository-setting, and deployment changes remain separately approval-gated. This document does not grant those approvals.
