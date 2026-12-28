@@ -16,7 +16,8 @@ const expected = [
   ["helical_gears", "2.0", "2.16"],
   ["bevel_gears", "2.0", "2.17"],
   ["keys_shaft_keys", "2.0", "2.13"],
-  ["pv_thin_walled_cylinders", "2.0", "2.21"]
+  ["pv_thin_walled_cylinders", "2.0", "2.21"],
+  ["shafting_rigidity_torsion", "2.0", "2.12"]
 ];
 
 test("Machine Design topics map directly to their exact official PRC TOS subtopics", async () => {

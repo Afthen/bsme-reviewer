@@ -3357,7 +3357,22 @@
         "prcGroupIds": [
           "prc-machine-design-materials-shop-practice"
         ],
-        "classification": "repository-topic"
+        "classification": "repository-topic",
+        "competencyRefs": [
+          {
+            "prcGroupId": "prc-machine-design-materials-shop-practice",
+            "competencyId": "machine-design",
+            "tosGroupId": "2.0",
+            "tosRowId": "2.12",
+            "mappingStatus": "reviewed-direct-subtopic-link",
+            "rationale": "The topic explicitly models torsional twist and rigidity of a three-segment stepped power-transmitting shaft, including segment polar moments, cumulative twist, equivalent solid-shaft rigidity, twist-limited sizing, and torsional-strength sizing. A new independent SI/US fixed-input oracle recomputes these mechanics without using the production unit converter. The mapping is limited to the torsional-rigidity/shaft-sizing portion of TOS row 2.12; it does not establish coverage of critical speed, fatigue, lateral deflection, shaft details, or the full Machine Design competency. The topic's allowable-stress application reference is marked [2] without complete bibliographic metadata and is not independently validated by this mapping.",
+            "evidencePaths": [
+              "src/topics/machine_design/shafting/rigidity_torsion/index.ts",
+              "src/topics/machine_design/shafting/rigidity_torsion/system.js",
+              "test/mechanical_topics_test.js"
+            ]
+          }
+        ]
       },
       {
         "contentId": "shafting_static_combined_strength",

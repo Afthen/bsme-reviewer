@@ -36,7 +36,7 @@ The section-level statement above is separate: Mathematics' *section totals* rec
 ## Current catalog crosswalk
 
 - 66 generated-problem topic rows and 67 MCQ-bank rows (133 total).
-- 115 rows link to a broad PRC examination group; 8 carry reviewed direct competency-to-TOS-subtopic references (a subset of those 115).
+- 115 rows link to a broad PRC examination group; 9 carry reviewed direct competency-to-TOS-subtopic references (a subset of those 115).
 - 18 rows are supplemental: 8 foundation banks and 10 external Civil Service Examination banks.
 - 68 course-to-licensure rows and 12 CHED program outcomes do not substitute for a competency-level assessment trace.
 
@@ -44,7 +44,7 @@ The section-level statement above is separate: Mathematics' *section totals* rec
 
 The separate `curriculumToLicensure` catalog contains **68 rows**. **42** include catalog competency IDs, **26** do not, and the rows reference **21 unique catalog competency IDs**. Five catalog entries have no course mapping: `analytic-geometry`, `tolerances-allowances`, `variable-load-problems`, `internal-combustion-engines`, and `piping-insulation`. Four rows contain multiple PRC group IDs and/or multiple competency IDs, so their pairwise associations remain ambiguous.
 
-These are catalog competency IDs, not official TOS subtopic IDs. Course-to-licensure mapping does not establish that a generated topic or MCQ bank covers that competency. The 133-row `contentCrosswalk` now has eight reviewed direct topic-to-competency-to-TOS-subtopic links: seven narrowly scoped Machine Design links (Springs 2.11; Shaft Keys 2.13; Spur Gears 2.15; Helical Gears 2.16; Bevel Gears 2.17; thin-walled cylindrical vessels 2.21) and one Power Plant Design link (Gas Turbine Power Plant 2.2). The remaining 107 PRC-group-linked rows are group-only; 18 rows are supplemental. These topic-to-subtopic links do not establish full competency coverage, direct MCQ assessment validity, or learner evidence.
+These are catalog competency IDs, not official TOS subtopic IDs. Course-to-licensure mapping does not establish that a generated topic or MCQ bank covers that competency. The 133-row `contentCrosswalk` now has nine reviewed direct topic-to-competency-to-TOS-subtopic links: eight narrowly scoped Machine Design links (Springs 2.11; Shaft Keys 2.13; Shafts 2.12; Spur Gears 2.15; Helical Gears 2.16; Bevel Gears 2.17; thin-walled cylindrical vessels 2.21) and one Power Plant Design link (Gas Turbine Power Plant 2.2). The remaining 106 PRC-group-linked rows are group-only; 18 rows are supplemental. These topic-to-subtopic links do not establish full competency coverage, direct MCQ assessment validity, or learner evidence.
 
 ## Competency identity and ambiguous course mappings
 
@@ -69,7 +69,7 @@ A reproducible join through `curriculumToLicensure` course IDs and `contentCross
 
 Ten additional course-matched rows cross PRC-group boundaries and are excluded from same-group candidates: eight are explicitly supplemental foundation algebra banks, and two are repository topics, `powerplant_design_brayton_ideal` and `powerplant_design_piping_hydraulics`. The latter remain cross-group candidates requiring review; the Brayton topic is directly classified only to the Power Plant group, while its Mathematics course association is not treated as Mathematics content. The algebra banks remain supplemental rather than MELE coverage.
 
-Course-mediated candidate rows remain `not-validated`: course/title association does not prove that a topic's equations, assumptions, independent oracle, question, or evidence actually exercises the competency. Eight reviewed direct topic-to-TOS-subtopic links are recorded: seven Machine Design topic links and the Ideal Brayton / Power Plant Design row 2.2 link. Each is a bounded topic-to-subtopic association, not proof of full competency coverage, direct MCQ assessment validity, or learner evidence.
+Course-mediated candidate rows remain `not-validated`: course/title association does not prove that a topic's equations, assumptions, independent oracle, question, or evidence actually exercises the competency. Nine reviewed direct topic-to-TOS-subtopic links are recorded: eight Machine Design topic links and the Ideal Brayton / Power Plant Design row 2.2 link. Each is a bounded topic-to-subtopic association, not proof of full competency coverage, direct MCQ assessment validity, or learner evidence.
 
 Machine-readable candidate details are in `courseMediatedCandidateCrosswalk` in the JSON inventory.
 
@@ -120,7 +120,7 @@ The machine-readable inventory now contains a group-scoped matrix for all **27 P
 
 - PRC identity is always the composite key `{ groupId, competencyId }`; the duplicate `thermodynamics` ID is not merged across examination groups.
 - Course-mediated content IDs remain candidates. They do not prove that the content teaches, assesses, or validly measures the named competency.
-- Eight reviewed direct links are recorded: seven narrowly scoped Machine Design topic-to-subtopic links (two spring models to 2.11, shaft keys to the key portion of 2.13, three gear models to 2.15–2.17, and thin-walled cylindrical vessels to 2.21), plus Ideal Brayton Cycle → Power Plant Engineering / Power Plant Design / TOS 2.2 Gas Turbine Power Plant. Each is a topic-to-subtopic link, not proof of full competency coverage, a direct MCQ-bank link, or learner evidence.
+- Eight reviewed direct links are recorded: seven narrowly scoped Machine Design topic-to-subtopic links (two spring models to 2.11, shaft keys to the key portion of 2.13, stepped-shaft torsional rigidity to 2.12, three gear models to 2.15–2.17, and thin-walled cylindrical vessels to 2.21), plus Ideal Brayton Cycle → Power Plant Engineering / Power Plant Design / TOS 2.2 Gas Turbine Power Plant. Each is a topic-to-subtopic link, not proof of full competency coverage, a direct MCQ-bank link, or learner evidence.
 - Stress Analysis and Strength of Materials share ten candidate topic IDs through the ambiguous Mechanics of Deformable Bodies course. They are not counted as two validated coverage sets.
 - CHED Annex II I/E/D marks are preserved as curriculum progression. The matrix separately lists course-associated topic and MCQ candidates, while all twelve outcome coverage statuses remain `unmapped`.
 - Software oracle tests validate implementations; they are not learner assessments and do not establish learner competence. Learner-evidence status remains `not-traced` for all 27 PRC competencies and all 12 CHED outcomes.
