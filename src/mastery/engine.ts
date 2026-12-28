@@ -35,7 +35,10 @@ import {
   parseMasteryPayload,
   readMcqMasteryStore, readMasteryReplicas, writeMasteryReplicas,
   readMasteryWorkVector, writeMasteryWorkVector, getMasteryDeviceId,
-  readMcqMasteryReplicaSnapshot, writeMcqMasterySnapshot,
+  readMcqMasteryReplicaSnapshot, writeMcqMasterySnapshot, getMcqMasteryReplicaStorageIssue,
+  readMasteryReplicaSnapshot, getMasteryReplicaStorageIssue,
+  readMasteryWorkVectorSnapshot, getMasteryWorkVectorStorageIssue,
+  getUnitConversionReplicaStorageIssue,
   migrateFlatMcqStore, mergeReplicaSnapshots, mergeWorkVectors,
   readUnitConversionReplicas, writeUnitConversionReplicas,
   writeUnitConversionMasteryStore, flattenUnitConversionReplicas,
@@ -49,6 +52,8 @@ let masteryReplicas: MasteryReplicaMap = {};
 let masteryWorkVector: WorkVector = {};
 let masteryDeviceId = "";
 let mcqReplicas: McqReplicaMap = {};
+let masteryStorageIssue: string | null = null;
+let masteryWorkVectorStorageIssue: string | null = null;
 
 function totalWork(vector: WorkVector = masteryWorkVector): number {
   return Object.values(vector).reduce((sum, value) => sum + (Number(value) || 0), 0);
@@ -469,6 +474,10 @@ function recordRelatedEvidence(key: string, target: MasteryTarget, success: bool
 }
 
 function applyAncestorEvidence(entries: readonly AncestorEvidenceInput[] = [], success: boolean, onlyExisting = false): boolean {
+  if (getMasteryReplicaStorageIssue()) {
+    masteryStorageIssue = getMasteryReplicaStorageIssue();
+    return false;
+  }
   const unique = new Map();
   for (const entry of Array.isArray(entries) ? entries : []) {
     const target = typeof entry === "string"
@@ -501,6 +510,8 @@ function applyAncestorEvidence(entries: readonly AncestorEvidenceInput[] = [], s
  * active-pool-normalized material cost of the exercised formula.
  */
 export function recordAttempt(target: MasteryTarget, success: boolean, _topic: MasteryTopic | null = null, evidenceOptions: EvidenceOptions = {}): boolean {
+  const storageIssue = getMasteryReplicaStorageIssue();
+  if (storageIssue) { masteryStorageIssue = storageIssue; return false; }
   const key = masteryKey(target);
   if (!key || !isMasteryEligible(target)) return false;
   const changed = decayAndRecord(key, target, Boolean(success), false, evidenceOptions);
@@ -514,6 +525,8 @@ export function recordAttempt(target: MasteryTarget, success: boolean, _topic: M
  * material-work exposure. A stable event ID is required for crash-safe replay.
  */
 export function recordEquationSelectionAttempt(target: MasteryTarget, success: boolean, { eventId, diagnostic }: EquationSelectionOptions = {}): boolean {
+  const storageIssue = getMasteryReplicaStorageIssue();
+  if (storageIssue) { masteryStorageIssue = storageIssue; return false; }
   const key = masteryKey(target);
   if (!key || !isMasteryEligible(target) ||
       typeof eventId !== "string" || !eventId.trim()) return false;
@@ -536,9 +549,27 @@ export function reinforceAncestors(ancestorIds: readonly AncestorEvidenceInput[]
 export function getMasteryWorkClock(): number { return totalWork(); }
 
 export function loadMastery(): MasteryState {
+  const replicaSnapshot = readMasteryReplicaSnapshot();
+  if (replicaSnapshot.status === "invalid") {
+    masteryStorageIssue = replicaSnapshot.reason;
+    masteryReplicas = {};
+    masteryWorkVector = {};
+    masteryWork = 0;
+    masteryDeviceId = "";
+    masteryState = {};
+    const mcqReplicaSnapshot = readMcqMasteryReplicaSnapshot();
+    mcqReplicas = mcqReplicaSnapshot.status === "invalid" ? {} : mcqReplicaSnapshot.replicas;
+    refreshAggregateState();
+    return masteryState;
+  }
+  masteryStorageIssue = null;
+  masteryReplicas = replicaSnapshot.replicas;
   masteryDeviceId = getMasteryDeviceId();
-  masteryReplicas = readMasteryReplicas();
-  masteryWorkVector = readMasteryWorkVector();
+
+  const workVectorSnapshot = readMasteryWorkVectorSnapshot();
+  masteryWorkVectorStorageIssue =
+    workVectorSnapshot.status === "invalid" ? workVectorSnapshot.reason : null;
+  masteryWorkVector = workVectorSnapshot.status === "invalid" ? {} : workVectorSnapshot.vector;
   reconcileWorkVectorFromReplicas();
   masteryWork = totalWork();
   const mcqReplicaSnapshot = readMcqMasteryReplicaSnapshot();
@@ -575,15 +606,40 @@ export function loadMastery(): MasteryState {
 }
 
 export function saveMastery(): void {
+  const replicaIssue = getMasteryReplicaStorageIssue();
+  if (replicaIssue) {
+    masteryStorageIssue = replicaIssue;
+    return;
+  }
+  const vectorIssue = getMasteryWorkVectorStorageIssue();
+  if (vectorIssue) masteryWorkVectorStorageIssue = vectorIssue;
   masteryWork = totalWork();
   refreshAggregateState();
   writeMasteryStore(masteryState);
   writeMasteryWorkClock(masteryWork);
   writeMasteryReplicas(masteryReplicas);
-  writeMasteryWorkVector(masteryWorkVector);
+  if (!masteryWorkVectorStorageIssue) writeMasteryWorkVector(masteryWorkVector);
+}
+
+export function getMasteryStorageIssue(): string | null {
+  return masteryStorageIssue ??
+    getMasteryReplicaStorageIssue() ??
+    masteryWorkVectorStorageIssue ??
+    getMasteryWorkVectorStorageIssue() ??
+    null;
+}
+
+export function getLearnerEvidenceStorageIssues(): readonly string[] {
+  return Object.freeze([
+    getMasteryStorageIssue(),
+    getUnitConversionReplicaStorageIssue(),
+    getMcqMasteryReplicaStorageIssue()
+  ].filter((issue): issue is string => Boolean(issue)));
 }
 
 export function exportMasteryJSON(): string {
+  const storageIssue = getMasteryStorageIssue() ?? getUnitConversionReplicaStorageIssue();
+  if (storageIssue) throw new Error(storageIssue);
   const snapshot = readMcqMasteryReplicaSnapshot();
   if (snapshot.status === "invalid") throw new Error(snapshot.reason);
   mcqReplicas = snapshot.replicas;
@@ -646,6 +702,8 @@ function mergeLegacyV4Payload(result: LegacyV4Import): void {
 }
 
 export function importMasteryJSON(jsonStr: string): { success: true } | { success: false; reason: string } {
+  const storageIssue = getMasteryStorageIssue() ?? getUnitConversionReplicaStorageIssue();
+  if (storageIssue) return { success: false, reason: storageIssue };
   const snapshot = readMcqMasteryReplicaSnapshot();
   if (snapshot.status === "invalid") return { success: false, reason: snapshot.reason };
   mcqReplicas = snapshot.replicas;
