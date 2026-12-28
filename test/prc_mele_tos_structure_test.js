@@ -202,7 +202,7 @@ test("official TOS detailed group and subtopic rows preserve section item totals
       if (row.subtopics.length) {
         const ids = row.subtopics.map(child => child.id);
         assert.equal(new Set(ids).size, ids.length, section.id + "/" + row.id);
-        assert.ok(row.subtopics.every(child => Number.isSafeInteger(child.sourcePage) && child.sourcePage >= 3 && child.sourcePage <= 10));
+        assert.ok(row.subtopics.every(child => Number.isSafeInteger(child.sourcePage) && child.sourcePage >= 3 && child.sourcePage <= 10 && typeof child.sourceRowLabel === "string" && child.sourceRowLabel.length > 0));
         if (row.subtopics.every(child => Number.isSafeInteger(child.itemCount))) {
           assert.equal(row.subtopics.reduce((sum, child) => sum + child.itemCount, 0), row.itemCount, section.id + "/" + row.id);
         }

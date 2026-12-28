@@ -86,7 +86,7 @@ The catalog defines 12 program outcomes. All 12 currently have `coverageStatus: 
 
 The machine-readable inventory now includes `officialTosRows` for all three sections: four Machine Design groups with 30 subtopic rows, six Power Plant groups with 46 subtopic rows, and eight Mathematics groups with 44 subtopic-title rows. Group item totals reconcile to 100 in each section. Printed subtopic item allocations are included for Machine Design and Power Plant and sum to their parent group totals. Mathematics subtopic titles are transcribed, but only group-level item totals are asserted because the per-row numeric extraction has not yet been independently normalized.
 
-Every group and subtopic carries its source PDF page. Parent groups spanning multiple pages carry `sourcePages`. Repeated source labels (including the repeated Journal and Plane-Surface Bearings row) are preserved rather than deduplicated.
+Every group and subtopic carries its source PDF page. Parent groups spanning multiple pages carry `sourcePages`. `sourceRowLabel` preserves the printed row numbering; normalized `id` values are stable repository keys and are not substituted for the printed label. Repeated source labels (including the repeated Journal and Plane-Surface Bearings row) are preserved rather than deduplicated.
 
 This is a transcription of the published TOS structure, not a competency-to-content mapping. It does not validate any topic, question bank, oracle, or learner evidence against those rows. Cognitive-column allocations remain recorded only at section-total level.
 
