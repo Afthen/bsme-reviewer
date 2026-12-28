@@ -16,6 +16,18 @@ export interface TopicSystemOptions {
   readonly rng?: () => number;
 }
 
+/** Shared runtime-facing core projection for consumer ports derived from an authored topic descriptor. */
+export type TopicDescriptorCore<
+  TSystem = unknown,
+  TOptions = TopicSystemOptions,
+  TEquations extends readonly TopicEquationEntry[] = readonly TopicEquationEntry[],
+  TVariables extends Readonly<Record<string, TopicVariableDefinition | undefined>> =
+    Readonly<Record<string, TopicVariableDefinition>>
+> = Pick<
+  TopicDescriptor<TSystem, TOptions, TEquations, TVariables>,
+  "id" | "title" | "subject" | "varsDb" | "equations" | "createSystem"
+>;
+
 export interface TopicDescriptor<
   TSystem = unknown,
   TOptions = TopicSystemOptions,

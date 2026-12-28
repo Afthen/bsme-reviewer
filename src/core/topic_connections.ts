@@ -15,7 +15,7 @@ import { astToExprStr, parseMathAST } from "../cas/ast.js";
 import type { MathAst } from "../cas/ast.js";
 import type { EquationEntityLike } from "./equation.js";
 import type { PhysicalConstraint } from "./physical_constraints.js";
-import type { TopicDescriptor, TopicEquationEntry } from "../../types/topic.js";
+import type { TopicDescriptorCore, TopicEquationEntry } from "../../types/topic.js";
 import type { GeneratedProblem } from "./problem_types.js";
 import type { MasteryLookup } from "./graph_solver.js";
 import { generateProblem } from "./problem_gen.js";
@@ -43,30 +43,35 @@ import type {
 type SystemMode = "SI" | "US";
 type SystemState = Record<string, unknown>;
 
-export interface CrossSubjectTopic extends Pick<TopicDescriptor, "id"> {
-  readonly title?: string;
-  readonly subject?: string;
-  readonly varsDb: VariableDatabase;
+type CrossSubjectTopicCore = Omit<
+  TopicDescriptorCore<unknown, { readonly sys: SystemMode }, readonly TopicEquationEntry[], VariableDatabase>,
+  "title" | "subject" | "createSystem"
+> & Partial<Pick<
+  TopicDescriptorCore<unknown, { readonly sys: SystemMode }, readonly TopicEquationEntry[], VariableDatabase>,
+  "title" | "subject"
+>> & {
+  /** The composition adapter supplies a concrete system mode after runtime validation. */
+  readonly createSystem: (options: { readonly sys: SystemMode }) => unknown;
+};
+
+export interface CrossSubjectTopic extends CrossSubjectTopicCore {
   readonly constantsDb?: VariableDatabase;
   readonly equations: readonly EquationEntityLike[];
   readonly solverRelations?: readonly EquationEntityLike[];
   readonly constraints?: readonly unknown[];
-  readonly createSystem: (options: { readonly sys: SystemMode }) => unknown;
   readonly instantiate?: (system: SystemState, rng: () => number) => SystemState;
   readonly countRange?: (system: SystemState, rng: () => number) => Record<string, number>;
+  /** Legacy adapter retained only so composition can reject it explicitly. */
   readonly createSpatialModel?: (system: SystemState) => unknown;
 }
 
-interface CrossSubjectTopicInput extends Pick<TopicDescriptor, "id" | "equations"> {
-  readonly title?: string;
-  readonly subject?: string;
-  readonly varsDb: VariableDatabase;
+interface CrossSubjectTopicInput extends CrossSubjectTopicCore {
   readonly constantsDb?: VariableDatabase;
   readonly solverRelations?: readonly TopicEquationEntry[];
   readonly constraints?: readonly unknown[];
-  readonly createSystem: (options: { readonly sys: SystemMode }) => unknown;
   readonly instantiate?: (system: SystemState, rng: () => number) => SystemState;
   readonly countRange?: (system: SystemState, rng: () => number) => Record<string, number>;
+  /** Legacy adapter retained only so composition can reject it explicitly. */
   readonly createSpatialModel?: (system: SystemState) => unknown;
 }
 
