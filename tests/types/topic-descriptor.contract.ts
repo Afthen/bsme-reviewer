@@ -2,7 +2,7 @@ import type { EquationEntityLike } from "../../src/core/equation.js";
 import type { CompiledRelation, RelationSpec } from "../../src/core/relation_builder.js";
 import type { TopicDescriptor, TopicEquationEntry } from "../../types/topic.js";
 import type { KnowledgeTopicInput } from "../../src/core/engineering_theory.js";
-import type { CrossSubjectTopic } from "../../src/core/topic_connections.js";
+import { normalizeCrossSubjectTopic, type CrossSubjectTopic } from "../../src/core/topic_connections.js";
 import { bevelGearsTopic } from "../../src/topics/machine_design/bevel_gears/index.js";
 
 declare const relation: RelationSpec;
@@ -28,5 +28,8 @@ declare const authoredTopicDescriptor: TopicDescriptor<unknown, never>;
 const ingestibleKnowledgeTopic: KnowledgeTopicInput = authoredTopicDescriptor;
 void ingestibleKnowledgeTopic;
 
-const crossSubjectBevelTopic: CrossSubjectTopic = bevelGearsTopic;
-void crossSubjectBevelTopic;
+const normalizedCrossSubjectBevelTopic = normalizeCrossSubjectTopic(bevelGearsTopic);
+if (normalizedCrossSubjectBevelTopic) {
+  const crossSubjectBevelTopic: CrossSubjectTopic = normalizedCrossSubjectBevelTopic;
+  void crossSubjectBevelTopic;
+}

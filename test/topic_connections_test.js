@@ -5,6 +5,7 @@ import { loadAllTopics } from "../src/topics/index.js";
 import {
   CrossSubjectGenerationError,
   isCrossSubjectTopic,
+  normalizeCrossSubjectTopic,
   buildTopicKnowledgeDiscoveryIndex,
   discoverCrossSubjectConnections,
   generateCrossSubjectProblem
@@ -338,11 +339,14 @@ test("cross-subject topic contract accepts recursively grouped canonical equatio
   }, [relation("peer_relation", ["power", "efficiency"])]);
 
   assert.equal(isCrossSubjectTopic(grouped), true);
-  assert.equal(discoverCrossSubjectConnections([grouped, peer]).length, 1);
-  assert.equal(isCrossSubjectTopic({
+  const normalized = normalizeCrossSubjectTopic(grouped);
+  assert.ok(normalized);
+  assert.equal(normalized.equations.length, 1);
+  assert.equal(discoverCrossSubjectConnections([normalized, peer]).length, 1);
+  assert.equal(normalizeCrossSubjectTopic({
     ...grouped,
     equations: [[{ name: "missing canonical identity" }]]
-  }), false);
+  }), null);
 });
 
 test("cross-subject composition fails closed on constraints it cannot normalize", () => {
