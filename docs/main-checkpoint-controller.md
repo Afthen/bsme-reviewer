@@ -21,7 +21,7 @@ The request schema is intentionally small:
 ```json
 {
   "schemaVersion": 1,
-  "requestId": "unique 16- to 64-character hex identifier",
+  "requestId": "0123456789abcdef",
   "expectedMainSha": "exact 40-character main SHA",
   "mode": "validate_only",
   "checkpointMarkdown": "## Current operational checkpoint — ...\n\n..."
