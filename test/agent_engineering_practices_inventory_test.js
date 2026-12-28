@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
 
-const root = path.resolve(__dirname, "..");
+const root = process.cwd();
 const inventory = JSON.parse(fs.readFileSync(path.join(root, "docs", "agent-engineering-practices-inventory.json"), "utf8"));
 const expectedIds = [
   "application-verification-skill-and-feature-map",
