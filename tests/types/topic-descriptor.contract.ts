@@ -4,6 +4,9 @@ import type { TopicDescriptor, TopicEquationEntry } from "../../types/topic.js";
 import type { KnowledgeTopicInput } from "../../src/core/engineering_theory.js";
 import { normalizeCrossSubjectTopic, type CrossSubjectTopic } from "../../src/core/topic_connections.js";
 import { bevelGearsTopic } from "../../src/topics/machine_design/bevel_gears/index.js";
+import { loadTopic } from "../../src/topics/index.js";
+import type { LoadedTopic } from "../../src/topics/index.js";
+import type { SolverAdmissionResult } from "../../src/core/equation.js";
 
 declare const relation: RelationSpec;
 declare const compiled: CompiledRelation;
@@ -33,3 +36,12 @@ if (normalizedCrossSubjectBevelTopic) {
   const crossSubjectBevelTopic: CrossSubjectTopic = normalizedCrossSubjectBevelTopic;
   void crossSubjectBevelTopic;
 }
+
+
+declare const loadedRegistryTopic: LoadedTopic;
+const loadedSystem = loadedRegistryTopic.createSystem({ sys: "SI" });
+const loadedAdmissions: Readonly<Record<string, SolverAdmissionResult>> = loadedRegistryTopic.equationAdmissions;
+void [loadedSystem, loadedAdmissions, loadTopic("bevel_gears")];
+
+// @ts-expect-error The registry system factory only accepts supported system options.
+loadedRegistryTopic.createSystem({ sys: "metric" });
