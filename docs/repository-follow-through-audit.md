@@ -1,7 +1,7 @@
 # Repository closure and discussion follow-through audit
 
 **Audit date:** 2026-12-28  
-**Application/source snapshot:** `59f0acd9c2e839877b9b0cf153e73a5a19893614`. Main subsequently received the controller-verified README checkpoint commit `4d1e9d44200a78a3b62ff9a91d70f3793be6f31b`; that checkpoint-only change does not alter the audited application source.  
+**Application/source snapshot:** `59f0acd9c2e839877b9b0cf153e73a5a19893614`. Main subsequently received the README checkpoint commit `9f6c9ed` through the trusted controller; that checkpoint-only change does not alter the audited application source. Its candidate validation/fast-forward succeeded, but post-write UI Quality failed on external KaTeX CDN requests.  
 **Purpose:** distinguish delivered outcomes from design decisions, deferred work, duplicate/superseded pull requests, and genuinely premature closures.
 
 This is a targeted audit of the closed issues, unmerged closed PRs, and discussion threads that are linked from the repository's current steering documents or materially affect product correctness. It is not a claim that every historical issue comment or every discussion page has been exhaustively enumerated. The GitHub Discussions index failed to load during this audit; the pinned discussion and the referenced repository-wide audit discussion were reviewed individually.
