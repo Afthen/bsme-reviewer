@@ -47,25 +47,25 @@ def isAssistantAuthoredBody (body : String) : Bool :=
   isAssistantAuthoredMarkerLine (stripTrailingCarriageReturn firstLine)
 
 theorem generic_marker_is_detected :
-    isAssistantAuthoredBody "<!-- authored-by:assistant -->\nrecord" = true := by decide
+    isAssistantAuthoredBody "<!-- authored-by:assistant -->\nrecord" = true := by native_decide
 
 theorem task_record_marker_is_detected :
-    isAssistantAuthoredBody "<!-- authored-by:assistant | task-record -->\nrecord" = true := by decide
+    isAssistantAuthoredBody "<!-- authored-by:assistant | task-record -->\nrecord" = true := by native_decide
 
 theorem canonical_status_marker_is_detected :
-    isAssistantAuthoredBody "<!-- authored-by:assistant | canonical-status -->\nrecord" = true := by decide
+    isAssistantAuthoredBody "<!-- authored-by:assistant | canonical-status -->\nrecord" = true := by native_decide
 
 theorem valid_custom_kind_is_detected :
-    isAssistantAuthoredBody "<!-- authored-by:assistant | custom-2 -->\nrecord" = true := by decide
+    isAssistantAuthoredBody "<!-- authored-by:assistant | custom-2 -->\nrecord" = true := by native_decide
 
 theorem malformed_kind_is_rejected :
-    isAssistantAuthoredBody "<!-- authored-by:assistant | task_record -->\nrecord" = false := by decide
+    isAssistantAuthoredBody "<!-- authored-by:assistant | task_record -->\nrecord" = false := by native_decide
 
 theorem non_leading_marker_is_rejected :
-    isAssistantAuthoredBody "context\n<!-- authored-by:assistant | task-record -->\nrecord" = false := by decide
+    isAssistantAuthoredBody "context\n<!-- authored-by:assistant | task-record -->\nrecord" = false := by native_decide
 
 theorem crlf_marker_is_detected :
-    isAssistantAuthoredBody "<!-- authored-by:assistant | task-record -->\r\nrecord" = true := by decide
+    isAssistantAuthoredBody "<!-- authored-by:assistant | task-record -->\r\nrecord" = true := by native_decide
 
 def conformanceBodies : List String := [
   "<!-- authored-by:assistant -->\nrecord",
