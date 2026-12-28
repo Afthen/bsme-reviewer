@@ -7,7 +7,7 @@ import {
 } from "../src/ui/structured_assessment_view.js";
 
 const EVIDENCE_KEY = "bsme.assessmentEvidence.v1";
-const DRAFT_KEY = "bsme.assessmentDrafts.v1";
+const DRAFT_KEY = "bsme.assessmentDraft.v1";
 
 function installStorage(initial = {}) {
   const values = new Map(Object.entries(initial));
