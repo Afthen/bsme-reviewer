@@ -40,9 +40,15 @@ export interface TopicDescriptor<
 };
 
 /** Structural contract used to verify every authored topic descriptor without erasing its concrete factory types. */
-export type TopicDescriptorContract = TopicDescriptor<
-  unknown,
-  never,
-  readonly TopicEquationEntry[],
-  Readonly<Record<string, TopicVariableDefinition | undefined>>
->;
+export type TopicDescriptorContract = Omit<
+  TopicDescriptor<
+    unknown,
+    never,
+    readonly TopicEquationEntry[],
+    Readonly<Record<string, TopicVariableDefinition | undefined>>
+  >,
+  "createSpatialView"
+> & {
+  /** A structural view only; each topic retains its precise spatial-system parameter. */
+  readonly createSpatialView?: (...args: never[]) => unknown;
+};
