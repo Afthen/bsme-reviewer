@@ -43,6 +43,8 @@ This is the **unpaired-JavaScript path inventory**, not the complete topic-bundl
 
 The full bundle inventory distinguishes five direct-file shapes across the 66 registered topics: 52 standard index/relations/schema/system bundles; nine with spatial composition; three with diagrams; one with assumptions; and one with curriculum plus spatial composition. It also records nine non-entrypoint support directories. This is a structural inventory, not a call graph. The next evidence increment must trace function-level calls and active consumers for each of the five shapes before consolidating overlapping topic descriptor, semantic-ingestion, and cross-subject consumer contracts.
 
+Regenerate or verify the committed bundle inventory with `node scripts/topic_bundle_inventory.mjs` or `node scripts/topic_bundle_inventory.mjs --check`. The generator parses the generated registry with the TypeScript AST; `test/topic_bundle_inventory_test.js` checks the artifact against the current registry and directory contents.
+
 
 ## Reproducible AST import graph
 

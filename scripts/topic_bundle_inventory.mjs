@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import ts from "typescript";
 import { pathToFileURL } from "node:url";
 import { writeOrCheckGeneratedOutput } from "./generated_output.js";
 
@@ -49,13 +50,49 @@ function walkDirectories(root, directory, result = []) {
 export function buildTopicBundleInventory(root = process.cwd()) {
   const registryPath = path.join(root, "src", "topics", "index.js");
   const registrySource = fs.readFileSync(registryPath, "utf8");
-  const loaderPattern = /"([^"]+)": \(\) => import\("([^"]+)"\)\.then\(m => m\.([A-Za-z_$][\w$]*)\)/g;
-  const loaders = [...registrySource.matchAll(loaderPattern)].map(([, id, specifier, exportName]) => ({
-    id,
-    specifier,
-    exportName,
-    entrypoint: path.posix.normalize(path.posix.join("src/topics", specifier))
-  }));
+  const registryFile = ts.createSourceFile(registryPath, registrySource, ts.ScriptTarget.Latest, true, ts.ScriptKind.JS);
+  const loadersDeclaration = registryFile.statements
+    .filter(ts.isVariableStatement)
+    .flatMap(statement => [...statement.declarationList.declarations])
+    .find(declaration => ts.isIdentifier(declaration.name) && declaration.name.text === "LOADERS");
+  if (!loadersDeclaration || !loadersDeclaration.initializer || !ts.isCallExpression(loadersDeclaration.initializer)) {
+    throw new Error("The generated topic registry does not expose the expected LOADERS object.");
+  }
+  const freezeCall = loadersDeclaration.initializer;
+  const loaderObject = freezeCall.arguments[0];
+  if (!ts.isObjectLiteralExpression(loaderObject)) {
+    throw new Error("The generated topic LOADERS value is not an object literal.");
+  }
+  const loaders = loaderObject.properties.map(property => {
+    if (!ts.isPropertyAssignment(property) || !property.name || !ts.isStringLiteral(property.name)) {
+      throw new Error("The generated topic LOADERS object contains an unsupported property.");
+    }
+    const id = property.name.text;
+    const loaderFunction = property.initializer;
+    if (!ts.isArrowFunction(loaderFunction) || !ts.isCallExpression(loaderFunction.body)) {
+      throw new Error("Topic loader " + id + " does not use the generated dynamic-import shape.");
+    }
+    const thenCall = loaderFunction.body;
+    if (!ts.isPropertyAccessExpression(thenCall.expression) || thenCall.expression.name.text !== "then") {
+      throw new Error("Topic loader " + id + " is missing its import continuation.");
+    }
+    const importCall = thenCall.expression.expression;
+    const importPath = ts.isCallExpression(importCall) && importCall.expression.kind === ts.SyntaxKind.ImportKeyword
+      ? importCall.arguments[0]
+      : null;
+    const exportCallback = thenCall.arguments[0];
+    if (!importPath || !ts.isStringLiteral(importPath) || !ts.isArrowFunction(exportCallback) || !ts.isPropertyAccessExpression(exportCallback.body)) {
+      throw new Error("Topic loader " + id + " has an unsupported import/export binding.");
+    }
+    const specifier = importPath.text;
+    const exportName = exportCallback.body.name.text;
+    return {
+      id,
+      specifier,
+      exportName,
+      entrypoint: path.posix.normalize(path.posix.join("src/topics", specifier))
+    };
+  });
   if (loaders.length === 0) throw new Error("The generated topic registry contains no loader entries.");
 
   const bundles = loaders.map(loader => {
