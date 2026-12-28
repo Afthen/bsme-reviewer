@@ -83,12 +83,15 @@ function validateIssueRequest({
   if (!request || typeof request !== "object" || Array.isArray(request)) {
     fail("dispatch request must be a JSON object.");
   }
-  const allowed = ["schemaVersion", "expectedMainSha", "mode", "checkpointMarkdown"];
+  const allowed = ["schemaVersion", "requestId", "expectedMainSha", "mode", "checkpointMarkdown"];
   if (Object.keys(request).some(key => !allowed.includes(key))) {
     fail("dispatch request contains unknown fields.");
   }
   if (request.schemaVersion !== 1) {
     fail("schemaVersion must equal 1.");
+  }
+  if (typeof request.requestId !== "string" || !/^[a-f0-9]{16,64}$/i.test(request.requestId)) {
+    fail("requestId must be a unique 16- to 64-character hexadecimal identifier.");
   }
   if (typeof request.expectedMainSha !== "string" || !SHA_PATTERN.test(request.expectedMainSha)) {
     fail("expectedMainSha must be an exact 40- or 64-character Git SHA.");
@@ -103,6 +106,7 @@ function validateIssueRequest({
   const checkpointMarkdown = validateCheckpointMarkdown(request.checkpointMarkdown);
   const canonical = JSON.stringify({
     schemaVersion: 1,
+    requestId: request.requestId.toLowerCase(),
     expectedMainSha: request.expectedMainSha.toLowerCase(),
     mode: request.mode,
     checkpointMarkdown
@@ -123,6 +127,9 @@ function countOccurrences(source, token) {
 function renderReadmeCheckpoint(readme, checkpointMarkdown) {
   if (typeof readme !== "string") fail("README source must be text.");
   const checkpoint = validateCheckpointMarkdown(checkpointMarkdown);
+  if (countOccurrences(readme, "## Current operational checkpoint") !== 1) {
+    fail("README must contain exactly one operational checkpoint heading.");
+  }
   const starts = countOccurrences(readme, START_MARKER);
   const ends = countOccurrences(readme, END_MARKER);
   if (starts === 0 && ends === 0) {

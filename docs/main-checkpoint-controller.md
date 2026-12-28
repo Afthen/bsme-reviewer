@@ -21,13 +21,14 @@ The request schema is intentionally small:
 ```json
 {
   "schemaVersion": 1,
+  "requestId": "unique 16- to 64-character hex identifier",
   "expectedMainSha": "exact 40-character main SHA",
   "mode": "validate_only",
   "checkpointMarkdown": "## Current operational checkpoint — ...\n\n..."
 }
 ```
 
-`mode` is either `validate_only` or `integrate`. The checkpoint is limited to 16 KiB, must begin with the operational-checkpoint heading, and cannot contain reserved markers or a new top-level heading. Unknown request fields are rejected. The expected SHA must equal the live `main` ref at validation time.
+`mode` is either `validate_only` or `integrate`. The checkpoint is limited to 16 KiB, must begin with the operational-checkpoint heading, and cannot contain reserved markers or a new top-level heading. Unknown request fields are rejected. A unique request ID distinguishes a deliberate retry from a replay of a failed request. The expected SHA must equal the live `main` ref at validation time.
 
 ## Execution protocol
 

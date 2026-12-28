@@ -18,6 +18,7 @@ A current, evidence-backed checkpoint.
 **Next action:** verify exact refs.`;
 const request = {
   schemaVersion: 1,
+  requestId: "0123456789abcdef",
   expectedMainSha: MAIN,
   mode: "integrate",
   checkpointMarkdown: checkpoint
@@ -69,7 +70,10 @@ test("rejects stale or malformed expected main SHA", () => {
   })), /exact 40- or 64-character/);
 });
 
-test("rejects unknown request fields and unsupported modes", () => {
+test("rejects invalid request identity, unknown fields, and unsupported modes", () => {
+  assert.throws(() => validateIssueRequest(context({
+    body: bodyFor({ ...request, requestId: "duplicate" })
+  })), /requestId must be/);
   assert.throws(() => validateIssueRequest(context({
     body: bodyFor({ ...request, path: "AGENTS.md" })
   })), /unknown fields/);
