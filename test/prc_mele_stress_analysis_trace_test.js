@@ -70,6 +70,12 @@ test("Stress Analysis and Strength of Materials candidates resolve to active val
   );
   assert.deepEqual(stressAssessment.directMcqBankIds, []);
   assert.equal(stressAssessment.learnerEvidenceStatus, "not-traced");
+  const machineDesignBanks = catalog.contentCrosswalk.multipleChoiceBanks.filter(bank =>
+    bank.prcGroupIds.includes("prc-machine-design-materials-shop-practice") ||
+    bank.primaryCourseId === "mechanics-deformable-bodies" ||
+    (bank.secondaryCourseIds || []).includes("mechanics-deformable-bodies")
+  );
+  assert.deepEqual(machineDesignBanks, [], "no MCQ bank is directly crosswalked to Machine Design or Mechanics of Deformable Bodies");
 
   assert.equal(stress.validationStatus, "not-validated");
   assert.equal(strength.validationStatus, "not-validated");

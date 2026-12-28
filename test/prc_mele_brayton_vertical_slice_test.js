@@ -35,9 +35,16 @@ test("Ideal Brayton Thermodynamics candidate resolves to a valid topic with an i
   );
   assert.deepEqual(assessment.directMcqBankIds, []);
   assert.equal(assessment.learnerEvidenceStatus, "not-traced");
+  const mcqBanks = catalog.contentCrosswalk.multipleChoiceBanks;
   for (const bankId of assessment.relatedMcqBankIds) {
-    assert.ok(catalog.contentCrosswalk.multipleChoiceBanks.some(row => row.contentId === bankId), bankId);
+    const bank = mcqBanks.find(row => row.contentId === bankId);
+    assert.ok(bank, bankId);
+    assert.ok(bank.prcGroupIds.includes("prc-power-plant-engineering"), bankId + " must be only a group-related candidate");
   }
+  assert.deepEqual(mcqBanks.filter(bank =>
+    bank.primaryCourseId === "thermodynamics-2" ||
+    (bank.secondaryCourseIds || []).includes("thermodynamics-2")
+  ), [], "no MCQ bank is directly crosswalked to the thermodynamics-2 course");
 
   const crosswalk = catalog.contentCrosswalk.generatedProblemTopics.find(row => row.contentId === "powerplant_design_brayton_ideal");
   assert.equal(crosswalk.primaryCourseId, "thermodynamics-2");
