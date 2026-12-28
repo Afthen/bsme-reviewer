@@ -95,7 +95,7 @@ test("checkpoint content is bounded and cannot inject reserved boundaries", () =
 test("first integration inserts exactly one bounded checkpoint region", () => {
   const readme = "Intro\n\n## Current operational checkpoint — old\nOld checkpoint.\n\n# BSME Reviewer\nProduct body.\n";
   const updated = renderReadmeCheckpoint(readme, checkpoint);
-  assert.ok(updated.startsWith(START_MARKER + "\n" + checkpoint + "\n" + END_MARKER));
+  assert.ok(updated.startsWith("Intro\n\n" + START_MARKER + "\n" + checkpoint + "\n" + END_MARKER));
   assert.ok(updated.endsWith("# BSME Reviewer\nProduct body.\n"));
   assert.equal(updated.split(START_MARKER).length - 1, 1);
   assert.equal(updated.split(END_MARKER).length - 1, 1);

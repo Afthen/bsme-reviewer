@@ -7,6 +7,7 @@ on:
 permissions:
   contents: read
   issues: read
+  pull-requests: read
   actions: read
   checks: read
 
@@ -31,6 +32,7 @@ jobs:
     permissions:
       contents: read
       issues: read
+      pull-requests: read
     outputs:
       expected_main_sha: ${{ steps.request.outputs.expected_main_sha }}
       request_sha256: ${{ steps.request.outputs.request_sha256 }}
@@ -57,6 +59,19 @@ jobs:
           git fetch --no-tags origin refs/heads/main:refs/remotes/origin/main
           current_main_sha="$(git rev-parse refs/remotes/origin/main)"
           echo "current_main_sha=$current_main_sha" >> "$GITHUB_OUTPUT"
+
+      - name: Verify the owning issue has exactly one open PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        run: |
+          set -euo pipefail
+          open_prs="$(gh pr list --repo "$GITHUB_REPOSITORY" --state open --base main --json number,body --limit 100)"
+          owners="$(jq -r --arg issue "$ISSUE_NUMBER" '[.[] | select((.body // "") | test("(?im)^Closes #" + $issue + "$"))] | length' <<< "$open_prs")"
+          [[ "$owners" == "1" ]] || {
+            echo "::error::Checkpoint task must have exactly one open owning PR; found $owners."
+            exit 1
+          }
 
       - name: Validate owner request and exact target
         id: request
@@ -113,6 +128,7 @@ jobs:
     permissions:
       contents: read
       issues: read
+      pull-requests: read
     outputs:
       candidate_sha: ${{ steps.publish.outputs.candidate_sha }}
     steps:
@@ -145,7 +161,11 @@ jobs:
         run: |
           set -euo pipefail
           gh api "repos/$GITHUB_REPOSITORY/issues/$ISSUE_NUMBER" > "$RUNNER_TEMP/live-issue.json"
-          ISSUE_BODY="$(jq -r '.body // ""' "$RUNNER_TEMP/live-issue.json")" node scripts/main_checkpoint_controller.cjs validate
+          live_author="$(jq -r '.user.login' "$RUNNER_TEMP/live-issue.json")"
+          live_title="$(jq -r '.title' "$RUNNER_TEMP/live-issue.json")"
+          live_state="$(jq -r '.state' "$RUNNER_TEMP/live-issue.json")"
+          live_is_pr="$(jq -r 'has("pull_request")' "$RUNNER_TEMP/live-issue.json")"
+          ISSUE_BODY="$(jq -r '.body // ""' "$RUNNER_TEMP/live-issue.json")" ISSUE_AUTHOR="$live_author" ISSUE_TITLE="$live_title" ISSUE_STATE="$live_state" ISSUE_IS_PULL_REQUEST="$live_is_pr" node scripts/main_checkpoint_controller.cjs validate
           actual_request_sha="$(jq -r '.requestSha256' "$REQUEST_OUTPUT_PATH")"
           [[ "$actual_request_sha" == "$EXPECTED_REQUEST_SHA256" ]] || {
             echo "::error::The owner request changed after initial validation."
@@ -257,6 +277,7 @@ jobs:
     permissions:
       contents: read
       issues: read
+      pull-requests: read
       actions: read
     steps:
       - name: Check out exact candidate SHA
@@ -283,7 +304,17 @@ jobs:
         run: |
           set -euo pipefail
           gh api "repos/$GITHUB_REPOSITORY/issues/$ISSUE_NUMBER" > "$RUNNER_TEMP/live-issue.json"
-          ISSUE_BODY="$(jq -r '.body // ""' "$RUNNER_TEMP/live-issue.json")" CURRENT_MAIN_SHA="$EXPECTED_MAIN_SHA" node scripts/main_checkpoint_controller.cjs validate
+          live_author="$(jq -r '.user.login' "$RUNNER_TEMP/live-issue.json")"
+          live_title="$(jq -r '.title' "$RUNNER_TEMP/live-issue.json")"
+          live_state="$(jq -r '.state' "$RUNNER_TEMP/live-issue.json")"
+          live_is_pr="$(jq -r 'has("pull_request")' "$RUNNER_TEMP/live-issue.json")"
+          ISSUE_BODY="$(jq -r '.body // ""' "$RUNNER_TEMP/live-issue.json")" ISSUE_AUTHOR="$live_author" ISSUE_TITLE="$live_title" ISSUE_STATE="$live_state" ISSUE_IS_PULL_REQUEST="$live_is_pr" CURRENT_MAIN_SHA="$EXPECTED_MAIN_SHA" node scripts/main_checkpoint_controller.cjs validate
+          open_prs="$(gh pr list --repo "$GITHUB_REPOSITORY" --state open --base main --json number,body --limit 100)"
+          owners="$(jq -r --arg issue "$ISSUE_NUMBER" '[.[] | select((.body // "") | test("(?im)^Closes #" + $issue + "$"))] | length' <<< "$open_prs")"
+          [[ "$owners" == "1" ]] || {
+            echo "::error::Owning issue no longer has exactly one open PR."
+            exit 1
+          }
           actual_request_sha="$(jq -r '.requestSha256' "$REQUEST_OUTPUT_PATH")"
           [[ "$actual_request_sha" == "$EXPECTED_REQUEST_SHA256" ]] || {
             echo "::error::Owner request changed during candidate verification."
