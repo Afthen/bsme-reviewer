@@ -7,7 +7,7 @@
  */
 import { parseMathAST, type BinaryOperator, type MathAst } from "../cas/ast.js";
 import { isReservedMathToken, type VariableDatabase, type VariableMetadata } from "../cas/algebra.js";
-import type { TopicDescriptor } from "../../types/topic.js";
+import type { TopicDescriptorCore } from "../../types/topic.js";
 import type { EngineeringQuantityKind, UnitQuantityKind } from "../../types/engineering.js";
 import {
   areQuantityKindsCompatible,
@@ -17,8 +17,8 @@ import {
 } from "../cas/units/definitions.js";
 
 export interface KnowledgeTopicInput
-  extends Pick<TopicDescriptor, "id">,
-    Partial<Pick<TopicDescriptor, "title" | "subject" | "category" | "modelClassification" | "empiricalValidation" | "modelAssumptions" | "sources">> {
+  extends Pick<TopicDescriptorCore, "id">,
+    Partial<Pick<TopicDescriptorCore, "title" | "subject" | "modelClassification" | "empiricalValidation" | "modelAssumptions" | "sources">> {
   readonly varsDb: VariableDatabase;
   // Equations, constraints, and assumptions remain unknown at this ingestion boundary:
   // legacy registry entries are parsed and normalized before entering the canonical theory.
