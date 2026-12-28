@@ -107,6 +107,30 @@ test("first integration inserts exactly one bounded checkpoint region", () => {
   assert.equal(updated.split(END_MARKER).length - 1, 1);
 });
 
+test("ignores product-title examples inside fenced Markdown while preserving them", () => {
+  const readme = [
+    "Intro",
+    "",
+    "## Current operational checkpoint — old",
+    "Old checkpoint.",
+    "",
+    "# BSME Reviewer",
+    "Product body.",
+    "",
+    "```markdown",
+    "# BSME Reviewer",
+    "```",
+    "",
+    "~~~text",
+    "# BSME Reviewer",
+    "~~~",
+    ""
+  ].join("\\n");
+  const updated = renderReadmeCheckpoint(readme, checkpoint);
+  assert.ok(updated.includes("# BSME Reviewer\\nProduct body."));
+  assert.ok(updated.includes("```markdown\\n# BSME Reviewer\\n```"));
+  assert.ok(updated.includes("~~~text\\n# BSME Reviewer\\n~~~"));
+});
 test("subsequent integration replaces only the marked checkpoint body", () => {
   const before = "Intro\n" + START_MARKER + "\n## Current operational checkpoint — old\nOld\n" + END_MARKER + "\n# BSME Reviewer\nStable body.\n";
   const after = renderReadmeCheckpoint(before, checkpoint);
