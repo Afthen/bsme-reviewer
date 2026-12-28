@@ -192,7 +192,7 @@ External project descriptions establish the projects' stated purposes, not their
 
 ## 9. Supplemental verification and owner clarification — 2026-12-28
 
-This section supplements the initial source snapshot above. The PR branch is synchronized with `main` at `98e900e6323213fe3327e79556979c56856741ff`; the repository-specific claims in Sections 1–8 remain explicitly tied to their recorded audit snapshot unless stated otherwise.
+This supplemental research snapshot was originally checked against `main` at `98e900e6323213fe3327e79556979c56856741ff`. Current main is `27db79ec3e3dca67dfa4d4c1f1be301939f34e3f`; the POC results below remain pinned to their exact source heads and run IDs, not represented as a live audit of every later commit. Repository-specific claims in Sections 1–8 remain tied to their recorded audit snapshot unless stated otherwise.
 
 ### 9.1 Bombadil: current release and compatibility implications
 
@@ -255,7 +255,7 @@ Issue #952's investigation and bounded proof-of-concept acceptance were complete
 
 ### 9.5 Completed bounded Bombadil application trial
 
-A deliberately small proof-of-concept has now been added to the owning PR:
+The bounded proof of concept was delivered in PR #953:
 
 - `bombadil/bsme-reviewer.spec.ts` imports the v0.9.0 temporal-property and browser-extractor APIs, includes Bombadil's default browser diagnostics/actions, and asserts that the application title, main landmark, and workspace navigation remain present throughout exploration.
 - `scripts/bombadil/serve.mjs` reuses the repository's existing isolated static-server helper, so the trial exercises the exact checked-out application rather than a remote deployment or a synthetic replacement.
