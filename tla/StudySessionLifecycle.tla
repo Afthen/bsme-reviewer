@@ -1,5 +1,5 @@
 --------------------------- MODULE StudySessionLifecycle ---------------------------
-EXTENDS Naturals, Sequences, FiniteSets, TLC
+EXTENDS Naturals, Integers, Sequences, FiniteSets, TLC
 
 VARIABLES status, cursor, presented, everPresented, outcomes,
           deadlineReached, timedOutActivity, endReason,
