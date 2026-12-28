@@ -16,12 +16,15 @@ def isValidMarkerKind (kind : String) : Bool :=
     isAsciiLower character || isAsciiDigit character || character == '-')
 
 def isTypedAssistantMarkerLine (line : String) : Bool :=
-  let prefix := "<!-- authored-by:assistant | "
+  let markerPrefix := "<!-- authored-by:assistant | "
   let suffix := " -->"
   let characters := line.toList
-  let prefixLength := prefix.toList.length
-  let suffixLength := suffix.toList.length
-  if line.startsWith prefix && line.endsWith suffix &&
+  let prefixCharacters := markerPrefix.toList
+  let suffixCharacters := suffix.toList
+  let prefixLength := prefixCharacters.length
+  let suffixLength := suffixCharacters.length
+  if characters.take prefixLength == prefixCharacters &&
+      characters.drop (characters.length - suffixLength) == suffixCharacters &&
       decide (prefixLength + suffixLength ≤ characters.length) then
     let kindCharacters := (characters.drop prefixLength).take
       (characters.length - prefixLength - suffixLength)
