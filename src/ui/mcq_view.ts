@@ -843,15 +843,20 @@ function selectStudyOption(letter: string): McqCommandResult {
   if (isPaused || phase !== "active" || answers[currentIndex] !== undefined || timedOutItems.has(currentIndex)) {
     return { success: false, reason: "question_not_answerable" };
   }
-  stopTimer();
-  answers[currentIndex] = letter;
+  if (getQuestionAttemptStorageIssue()) {
+    return { success: false, reason: "mastery_storage_unavailable" };
+  }
 
   const item = sessionItems[currentIndex];
   if (!item) return { success: false, reason: "invalid_question" };
   const isCorrect = letter === item.answer;
-  recordQuestionAttempt(
-      item.setId, item.item.id, isCorrect, mcqAttemptExternalEventId(item), currentMcqAttemptProvenance()
-    );
+  const recorded = recordQuestionAttempt(
+    item.setId, item.item.id, isCorrect, mcqAttemptExternalEventId(item), currentMcqAttemptProvenance()
+  );
+  if (!recorded) return { success: false, reason: "attempt_not_recorded" };
+
+  stopTimer();
+  answers[currentIndex] = letter;
   document.dispatchEvent(new CustomEvent(MASTERY_CHANGED_EVENT));
 
   const stage = document.getElementById("mcq-stage");
@@ -862,6 +867,9 @@ function selectStudyOption(letter: string): McqCommandResult {
 function selectExamOption(index: number, letter: string): McqCommandResult {
   if (isPaused || phase !== "active" || mcqMode !== "exam") {
     return { success: false, reason: "exam_not_active" };
+  }
+  if (getQuestionAttemptStorageIssue()) {
+    return { success: false, reason: "mastery_storage_unavailable" };
   }
   const item = sessionItems[index];
   if (!Number.isSafeInteger(index) || !item || typeof letter !== "string" || LETTERS.indexOf(letter) < 0 ||
@@ -926,6 +934,9 @@ function renderExamView(stage: HTMLElement): void {
 function submitExamSheet(): McqCommandResult {
   if (examSubmitted || phase !== "active" || mcqMode !== "exam") {
     return { success: false, reason: "exam_not_submittable" };
+  }
+  if (getQuestionAttemptStorageIssue()) {
+    return { success: false, reason: "mastery_storage_unavailable" };
   }
   examSubmitted = true;
 

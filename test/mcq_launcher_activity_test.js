@@ -11,7 +11,7 @@ import {
   MCQ_STUDY_STATE_CHANGED_EVENT
 } from "../src/ui/mcq_view.js";
 import { getQuestionRecord } from "../src/mcq/engine.js";
-import { writeMcqMasteryReplicas, writeMcqMasteryStore } from "../src/mastery/storage.js";
+import { STORAGE_KEY_MCQ_REPLICAS, writeMcqMasteryReplicas, writeMcqMasteryStore } from "../src/mastery/storage.js";
 
 class FakeClassList {
   constructor() { this.values = new Set(); }
@@ -285,6 +285,63 @@ test("submitted Test snapshot retains its graded result for the session orchestr
   assert.equal(restored.examSubmitted, true);
   assert.deepEqual(restored.result, snapshot.result);
   assert.deepEqual(restored.answers, snapshot.answers);
+});
+
+test("invalid persisted MCQ history blocks new Study and Test answers without mutating local data", t => {
+  installEnvironment(t);
+  const previousStorage = globalThis.localStorage;
+  const hadStorage = Object.hasOwn(globalThis, "localStorage");
+  const values = new Map();
+  const invalidSnapshot = {
+    "device-a": {
+      revision: 1,
+      questions: {
+        "bank-a::1": {
+          seenBase: 0,
+          events: [{ id: "event-a", success: true, timestamp: 1, externalEventId: "shared-event" }]
+        }
+      }
+    },
+    "device-b": {
+      revision: 1,
+      questions: {
+        "bank-a::2": {
+          seenBase: 0,
+          events: [{ id: "event-b", success: true, timestamp: 2, externalEventId: "shared-event" }]
+        }
+      }
+    }
+  };
+  const rawSnapshot = JSON.stringify(invalidSnapshot);
+  globalThis.localStorage = {
+    getItem: key => values.get(key) ?? null,
+    setItem: (key, value) => { values.set(key, String(value)); },
+    removeItem: key => { values.delete(key); },
+    clear: () => values.clear()
+  };
+  values.set(STORAGE_KEY_MCQ_REPLICAS, rawSnapshot);
+  t.after(() => {
+    if (hadStorage) globalThis.localStorage = previousStorage;
+    else delete globalThis.localStorage;
+  });
+
+  const bank = makeBank("bank-a", 1);
+  assert.equal(startMcqStudyActivity([bank], 1, () => {}), true);
+  const studyAnswer = dispatchMcqCommand("answer", { letter: "A" });
+  assert.deepEqual(studyAnswer, { success: false, reason: "mastery_storage_unavailable" });
+  assert.deepEqual(getMcqStudySnapshot().answers, {});
+  assert.equal(values.get(STORAGE_KEY_MCQ_REPLICAS), rawSnapshot);
+  assert.ok(root.children.some(element => element.className === "mcq-storage-warning"));
+
+  cancelMcqStudyActivity();
+  assert.equal(startMcqExamActivity([bank], 1, 0, () => {}), true);
+  const examAnswer = dispatchMcqCommand("answer", { index: 0, letter: "A" });
+  assert.deepEqual(examAnswer, { success: false, reason: "mastery_storage_unavailable" });
+  assert.deepEqual(getMcqStudySnapshot().answers, {});
+  const examSubmit = dispatchMcqCommand("submit");
+  assert.deepEqual(examSubmit, { success: false, reason: "mastery_storage_unavailable" });
+  assert.equal(getMcqStudySnapshot().examSubmitted, false);
+  assert.equal(values.get(STORAGE_KEY_MCQ_REPLICAS), rawSnapshot);
 });
 
 test("launcher does not start an MCQ activity when selected banks contain no questions", t => {
