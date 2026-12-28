@@ -14,36 +14,36 @@
     "rootTypeScriptSources": 1,
     "githubScriptJavaScriptSources": 2,
     "githubScriptTypeScriptSources": 0,
-    "scriptJavaScriptSources": 91,
+    "scriptJavaScriptSources": 92,
     "scriptTypeScriptSources": 0,
-    "testJavaScriptSources": 169,
+    "bombadilJavaScriptSources": 0,
+    "bombadilTypeScriptSources": 1,
+    "testJavaScriptSources": 170,
     "testTypeScriptSources": 3,
     "testsJavaScriptSources": 4,
     "testsTypeScriptSources": 52,
     "typeSupportTypeScriptSources": 2,
-    "outsideSrcJavaScriptSources": 267,
+    "outsideSrcJavaScriptSources": 269,
     "outsideSrcTypeScriptSources": 59,
-    "wholeRepositoryJavaScriptSources": 778,
+    "wholeRepositoryJavaScriptSources": 780,
     "wholeRepositoryTypeScriptSources": 424,
-    "firstPartyJavaScriptSources": 726,
-    "firstPartyUnpairedJavaScriptSources": 423,
+    "firstPartyJavaScriptSources": 728,
+    "firstPartyUnpairedJavaScriptSources": 425,
     "outsideSrcJavaScriptByExtension": {
-      ".js": 231,
+      ".js": 232,
       ".cjs": 29,
-      ".mjs": 7
+      ".mjs": 8
     },
     "wholeRepositoryJavaScriptByExtension": {
-      ".js": 742,
+      ".js": 743,
       ".cjs": 29,
-      ".mjs": 7
+      ".mjs": 8
     },
     "scriptJavaScriptByExtension": {
       ".js": 57,
       ".cjs": 29,
-      ".mjs": 5
-    },
-    "bombadilJavaScriptSources": 0,
-    "bombadilTypeScriptSources": 1
+      ".mjs": 6
+    }
   },
   "excluded": {
     "vendoredPrefixes": [
@@ -214,8 +214,8 @@
     "src/topics/powerplant_design/steam_power_plants/rankine_cycle/system.js",
     "src/ui/spatial_svg_atlas.js"
   ],
-  "baselineLabel": "PR #973 exact-head inventory including the four architecture-audit test additions",
-  "baselineCommit": "f3d29a2b747fc6cd010f581e6d36cc6ed238fea8",
+  "baselineLabel": "PR #973 exact-head inventory including the complete topic-bundle inventory generator and test, plus the current audit regressions",
+  "baselineCommit": "28c4b856d445db4071d957f4bedafdaee5eb2c93",
   "legacyUnpairedOutsideSrcSources": [
     ".github/scripts/generated-output-profile-commands.mjs",
     ".github/scripts/run-generated-output-profile.mjs",
@@ -289,6 +289,7 @@
     "scripts/test_file_selection.js",
     "scripts/test_inventory.js",
     "scripts/test_matrix_sharding.js",
+    "scripts/topic_bundle_inventory.mjs",
     "scripts/topic_taxonomy.js",
     "scripts/trace_case.js",
     "scripts/validate-agent-task-graph.cjs",
@@ -455,6 +456,7 @@
     "test/theme_contrast_test.js",
     "test/theme_controller_test.js",
     "test/thin_wall_applicability_test.js",
+    "test/topic_bundle_inventory_test.js",
     "test/topic_connections_test.js",
     "test/topic_mastery_tree_test.js",
     "test/topic_mix_test.js",
