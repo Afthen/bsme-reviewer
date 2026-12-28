@@ -242,7 +242,8 @@ export async function runMcqTests() {
     missingCompetencyMapping: 0,
     missingDifficulty: 0,
     missingCognitiveLevel: 0,
-    duplicateStemCount: 0
+    duplicateStemCount: 0,
+    duplicateStems: []
   };
   const pipeStems = new Map();
   for (const meta of pipeBanks) {
@@ -276,8 +277,15 @@ export async function runMcqTests() {
       if (!(question.cognitiveLevel || question.cognitiveProcess)) pipeAudit.missingCognitiveLevel += 1;
 
       const stem = normalizeText(question.q);
-      if (pipeStems.has(stem)) pipeAudit.duplicateStemCount += 1;
-      else pipeStems.set(stem, meta.id);
+      if (pipeStems.has(stem)) {
+        pipeAudit.duplicateStemCount += 1;
+        pipeAudit.duplicateStems.push({
+          first: pipeStems.get(stem),
+          duplicate: { bankId: meta.id, questionId }
+        });
+      } else {
+        pipeStems.set(stem, { bankId: meta.id, questionId });
+      }
     }
     pipeAudit.bankCount += 1;
     pipeAudit.questionCount += set.questions.length;
