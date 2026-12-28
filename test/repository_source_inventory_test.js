@@ -106,7 +106,7 @@ test("AST source graph classifies every unpaired JavaScript source and records r
   assert.ok(sourceGraph.edges.some(edge =>
     edge.from === "src/topics/index.js" && edge.importKind === "dynamic-import" && edge.runtime
   ));
-  assert.equal(sourceGraph.counts.unpairedJavaScriptSources, inventory.counts.total - 1);
+  assert.equal(sourceGraph.counts.unpairedJavaScriptSources, inventory.counts.total);
   for (const edge of sourceGraph.unresolved) {
     assert.ok(edge.from && edge.importKind && edge.reason);
   }

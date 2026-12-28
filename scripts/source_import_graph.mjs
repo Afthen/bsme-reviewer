@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import ts from "typescript";
+import { fileURLToPath } from "node:url";
 
 const ROOT = process.cwd();
 const GENERATED_REGISTRIES = new Set([
@@ -8,14 +9,14 @@ const GENERATED_REGISTRIES = new Set([
   "src/mcq/index.js"
 ]);
 
-function walk(directory, result = []) {
-  const absolute = path.join(ROOT, directory);
+function walk(root, directory, result = []) {
+  const absolute = path.join(root, directory);
   if (!fs.existsSync(absolute)) return result;
   for (const entry of fs.readdirSync(absolute, { withFileTypes: true })) {
     const relative = path.posix.join(directory, entry.name);
     if (entry.isDirectory()) {
       if (relative === "src/vendor") continue;
-      walk(relative, result);
+      walk(root, relative, result);
     } else if (entry.isFile()) {
       result.push(relative);
     }
@@ -23,12 +24,12 @@ function walk(directory, result = []) {
   return result;
 }
 
-function toRepoPath(absolutePath) {
-  return path.relative(ROOT, absolutePath).split(path.sep).join("/");
+function toRepoPath(root, absolutePath) {
+  return path.relative(root, absolutePath).split(path.sep).join("/");
 }
 
-function insideRoot(absolutePath) {
-  const relative = path.relative(ROOT, absolutePath);
+function insideRoot(root, absolutePath) {
+  const relative = path.relative(root, absolutePath);
   return relative !== "" && !relative.startsWith("..") && !path.isAbsolute(relative);
 }
 
@@ -48,7 +49,7 @@ function fullyTypeOnlyImport(node) {
   return false;
 }
 
-function resolveSourceTarget(specifier, importer, compilerOptions, sourcePaths) {
+function resolveSourceTarget(root, specifier, importer, compilerOptions, sourcePaths) {
   const resolution = ts.resolveModuleName(specifier, importer, compilerOptions, ts.sys).resolvedModule;
   if (!resolution) return null;
   let absolute = path.resolve(resolution.resolvedFileName);
@@ -56,15 +57,15 @@ function resolveSourceTarget(specifier, importer, compilerOptions, sourcePaths) 
     const typedSibling = absolute.replace(/\.js$/, ".ts");
     if (fs.existsSync(typedSibling)) absolute = typedSibling;
   }
-  if (!insideRoot(absolute)) return { kind: "external-package", path: null };
-  const relative = toRepoPath(absolute);
+  if (!insideRoot(root, absolute)) return { kind: "external-package", path: null };
+  const relative = toRepoPath(root, absolute);
   if (sourcePaths.has(relative)) return { kind: "source", path: relative };
   if (/\.d\.[cm]?ts$/i.test(relative)) return { kind: "type-declaration", path: relative };
   if (/\.(json|css|scss|svg|png|jpe?g|webp|woff2?|ttf|wasm)$/i.test(relative)) return { kind: "asset", path: relative };
   return { kind: "repository-file", path: relative };
 }
 
-function collectEdges(sourceFile, relativePath, absolutePath, compilerOptions, sourcePaths, edges, unresolved, parseErrors) {
+function collectEdges(root, sourceFile, relativePath, absolutePath, compilerOptions, sourcePaths, edges, unresolved, parseErrors) {
   for (const diagnostic of sourceFile.parseDiagnostics ?? []) {
     parseErrors.push({
       path: relativePath,
@@ -74,7 +75,7 @@ function collectEdges(sourceFile, relativePath, absolutePath, compilerOptions, s
   }
 
   function add(specifier, importKind, typeOnly = false) {
-    const target = resolveSourceTarget(specifier, absolutePath, compilerOptions, sourcePaths);
+    const target = resolveSourceTarget(root, specifier, absolutePath, compilerOptions, sourcePaths);
     if (!target) {
       if (specifier.startsWith(".") || specifier.startsWith("/") || specifier.startsWith("@/")) {
         unresolved.push({ from: relativePath, specifier, importKind, reason: "relative-or-alias-module-not-resolved" });
@@ -136,24 +137,22 @@ function reachableFrom(root, edges) {
 }
 
 export function buildSourceImportGraph(root = ROOT) {
-  const originalRoot = process.cwd();
-  process.chdir(root);
-  try {
-    const config = ts.readConfigFile("tsconfig.json", ts.sys.readFile);
+  root = path.resolve(root);
+    const config = ts.readConfigFile(path.join(root, "tsconfig.json"), ts.sys.readFile);
     if (config.error) throw new Error(ts.flattenDiagnosticMessageText(config.error.messageText, "\n"));
     const parsed = ts.parseJsonConfigFileContent(config.config, ts.sys, root);
     const compilerOptions = parsed.options;
 
-    const all = walk("src").filter(file => !file.startsWith("src/vendor/"));
-    const types = walk("types").filter(file => file.endsWith(".ts") && !file.endsWith(".d.ts"));
+    const all = walk(root, "src").filter(file => !file.startsWith("src/vendor/"));
+    const types = walk(root, "types").filter(file => file.endsWith(".ts") && !file.endsWith(".d.ts"));
     const typedSources = all.filter(file => file.endsWith(".ts") && !file.endsWith(".d.ts"));
     const unpairedJavaScript = all.filter(file =>
       file.endsWith(".js") &&
       !GENERATED_REGISTRIES.has(file) &&
       !fs.existsSync(path.join(ROOT, file.replace(/\.js$/, ".ts")))
     );
-    const generatedRegistries = [...GENERATED_REGISTRIES].filter(file => fs.existsSync(path.join(ROOT, file)));
-    const applicationEntry = fs.existsSync(path.join(ROOT, "app.ts")) ? ["app.ts"] : [];
+    const generatedRegistries = [...GENERATED_REGISTRIES].filter(file => fs.existsSync(path.join(root, file)));
+    const applicationEntry = fs.existsSync(path.join(root, "app.ts")) ? ["app.ts"] : [];
     const sourcePaths = new Set([...types, ...typedSources, ...unpairedJavaScript, ...generatedRegistries, ...applicationEntry]);
     const nodes = [...sourcePaths].sort().map(file => ({
       path: file,
@@ -167,7 +166,7 @@ export function buildSourceImportGraph(root = ROOT) {
     const unresolved = [];
     const parseErrors = [];
     for (const relativePath of [...sourcePaths].sort()) {
-      const absolutePath = path.join(ROOT, relativePath);
+      const absolutePath = path.join(root, relativePath);
       const scriptKind = relativePath.endsWith(".ts") ? ts.ScriptKind.TS : ts.ScriptKind.JS;
       const sourceFile = ts.createSourceFile(
         relativePath,
@@ -176,7 +175,7 @@ export function buildSourceImportGraph(root = ROOT) {
         true,
         scriptKind
       );
-      collectEdges(sourceFile, relativePath, absolutePath, compilerOptions, sourcePaths, edges, unresolved, parseErrors);
+      collectEdges(root, sourceFile, relativePath, absolutePath, compilerOptions, sourcePaths, edges, unresolved, parseErrors);
     }
 
     const roots = applicationEntry;
@@ -222,12 +221,9 @@ export function buildSourceImportGraph(root = ROOT) {
       }
     };
     return result;
-  } finally {
-    process.chdir(originalRoot);
-  }
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname)) {
+if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url))) {
   const graph = buildSourceImportGraph();
   process.stdout.write(JSON.stringify(graph, null, process.argv.includes("--compact") ? 0 : 2) + "\n");
 }
