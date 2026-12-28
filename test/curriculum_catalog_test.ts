@@ -198,13 +198,15 @@ test("PRC TOS subject totals preserve six-column values and difficulty-summary d
     "prc-mathematics-economics-basic-sciences": {
       columns: { knowledge: 28, comprehension: 22, application: 31, analysis: 19, synthesis: 0, evaluation: 0 },
       difficulty: { easy: 50, moderate: 31, difficult: 19 },
-      sections: [["mathematics", 32], ["analytic-geometry", 12], ["engineering-economics-me-law-code-ethics", 15], ["chemistry", 12], ["physics", 10], ["strength-of-materials", 9], ["thermodynamics", 6], ["fluid-mechanics", 4]],
+      sections: [["mathematics", 32, 24], ["analytic-geometry", 12, 8], ["engineering-economics-me-law-code-ethics", 15, 14], ["chemistry", 12, 8], ["physics", 10, 10], ["strength-of-materials", 9, 14], ["thermodynamics", 6, 12], ["fluid-mechanics", 4, 10]],
+      weightTotal: 100,
       status: "reconciled"
     },
     "prc-machine-design-materials-shop-practice": {
       columns: { knowledge: 32, comprehension: 31, application: 19, analysis: 18, synthesis: 0, evaluation: 0 },
       difficulty: { easy: 63, moderate: 19, difficult: 18 },
-      sections: [["kinematics", 12], ["machine-design", 81], ["shop-machinery", 3], ["shop-practice", 4]],
+      sections: [["kinematics", 12, 2.88], ["machine-design", 81, 25], ["shop-machinery", 3, 0.96], ["shop-practice", 4, 1.16]],
+      weightTotal: 30,
       status: "reconciled"
     },
     "prc-power-plant-engineering": {
@@ -212,7 +214,8 @@ test("PRC TOS subject totals preserve six-column values and difficulty-summary d
       difficulty: { easy: 54, moderate: 36, difficult: 10 },
       derived: { easy: 47, moderate: 35, difficult: 18 },
       difference: { easy: -7, moderate: -1, difficult: 8 },
-      sections: [["power-plant-elements", 11], ["power-plant-design", 24], ["industrial-plant-engineering", 13], ["industrial-plant-design", 24], ["refrigeration-engineering-application", 10], ["air-conditioning", 18]],
+      sections: [["power-plant-elements", 11, 3.8], ["power-plant-design", 24, 7.6], ["industrial-plant-engineering", 13, 4.56], ["industrial-plant-design", 24, 9.12], ["refrigeration-engineering-application", 10, 3.8], ["air-conditioning", 18, 6.12]],
+      weightTotal: 35,
       status: "source-discrepancy"
     }
   };
@@ -227,10 +230,12 @@ test("PRC TOS subject totals preserve six-column values and difficulty-summary d
       .reduce((sum, count) => sum + count, 0), 100);
     assert.equal(Object.values(source.difficultySummary).reduce((sum, count) => sum + count, 0), 100);
     assert.deepEqual(
-      source.sourceSections.map(section => [section.id, section.itemCount]),
+      source.sourceSections.map(section => [section.id, section.itemCount, section.sourceWeightPercent]),
       expectedGroup.sections,
-      `raw TOS section item allocations must be preserved for ${group.id}`
+      `raw TOS section item and weight allocations must be preserved for ${group.id}`
     );
+    assert.equal(source.sourceWeightColumnTotal, expectedGroup.weightTotal);
+    assert.equal(source.sourceWeightNote.length > 0, true);
     assert.equal(new Set(source.sourceSections.map(section => section.id)).size, source.sourceSections.length);
     assert.equal(source.sourceSections.reduce((sum, section) => sum + section.itemCount, 0), source.itemCount);
     assert.deepEqual(source.classificationColumnTotals, expectedGroup.columns);

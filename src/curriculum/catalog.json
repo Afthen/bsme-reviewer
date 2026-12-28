@@ -4973,44 +4973,54 @@
             {
               "id": "mathematics",
               "title": "Mathematics",
-              "itemCount": 32
+              "itemCount": 32,
+              "sourceWeightPercent": 24
             },
             {
               "id": "analytic-geometry",
               "title": "Analytic Geometry",
-              "itemCount": 12
+              "itemCount": 12,
+              "sourceWeightPercent": 8
             },
             {
               "id": "engineering-economics-me-law-code-ethics",
               "title": "Engineering Economics, ME Law and Code of Ethics",
-              "itemCount": 15
+              "itemCount": 15,
+              "sourceWeightPercent": 14
             },
             {
               "id": "chemistry",
               "title": "Chemistry",
-              "itemCount": 12
+              "itemCount": 12,
+              "sourceWeightPercent": 8
             },
             {
               "id": "physics",
               "title": "Physics",
-              "itemCount": 10
+              "itemCount": 10,
+              "sourceWeightPercent": 10
             },
             {
               "id": "strength-of-materials",
               "title": "Strength of Materials",
-              "itemCount": 9
+              "itemCount": 9,
+              "sourceWeightPercent": 14
             },
             {
               "id": "thermodynamics",
               "title": "Thermodynamics",
-              "itemCount": 6
+              "itemCount": 6,
+              "sourceWeightPercent": 12
             },
             {
               "id": "fluid-mechanics",
               "title": "Fluid Mechanics",
-              "itemCount": 4
+              "itemCount": 4,
+              "sourceWeightPercent": 10
             }
-          ]
+          ],
+          "sourceWeightColumnTotal": 100,
+          "sourceWeightNote": "Raw values from the PRC TOS 'Weight' column. Preserve as printed; do not infer identical normalization semantics across subject tables."
         }
       },
       {
@@ -5080,24 +5090,30 @@
             {
               "id": "kinematics",
               "title": "Kinematics",
-              "itemCount": 12
+              "itemCount": 12,
+              "sourceWeightPercent": 2.88
             },
             {
               "id": "machine-design",
               "title": "Machine Design",
-              "itemCount": 81
+              "itemCount": 81,
+              "sourceWeightPercent": 25
             },
             {
               "id": "shop-machinery",
               "title": "Shop Machinery",
-              "itemCount": 3
+              "itemCount": 3,
+              "sourceWeightPercent": 0.96
             },
             {
               "id": "shop-practice",
               "title": "Shop Practice",
-              "itemCount": 4
+              "itemCount": 4,
+              "sourceWeightPercent": 1.16
             }
-          ]
+          ],
+          "sourceWeightColumnTotal": 30,
+          "sourceWeightNote": "Raw values from the PRC TOS 'Weight' column. Preserve as printed; do not infer identical normalization semantics across subject tables."
         }
       },
       {
@@ -5196,34 +5212,42 @@
             {
               "id": "power-plant-elements",
               "title": "Power Plant Elements",
-              "itemCount": 11
+              "itemCount": 11,
+              "sourceWeightPercent": 3.8
             },
             {
               "id": "power-plant-design",
               "title": "Power Plant Design",
-              "itemCount": 24
+              "itemCount": 24,
+              "sourceWeightPercent": 7.6
             },
             {
               "id": "industrial-plant-engineering",
               "title": "Industrial Plant Engineering",
-              "itemCount": 13
+              "itemCount": 13,
+              "sourceWeightPercent": 4.56
             },
             {
               "id": "industrial-plant-design",
               "title": "Industrial Plant Design",
-              "itemCount": 24
+              "itemCount": 24,
+              "sourceWeightPercent": 9.12
             },
             {
               "id": "refrigeration-engineering-application",
               "title": "Refrigeration Engineering and Its Application",
-              "itemCount": 10
+              "itemCount": 10,
+              "sourceWeightPercent": 3.8
             },
             {
               "id": "air-conditioning",
               "title": "Air Conditioning",
-              "itemCount": 18
+              "itemCount": 18,
+              "sourceWeightPercent": 6.12
             }
-          ]
+          ],
+          "sourceWeightColumnTotal": 35,
+          "sourceWeightNote": "Raw values from the PRC TOS 'Weight' column. Preserve as printed; do not infer identical normalization semantics across subject tables."
         }
       }
     ],
