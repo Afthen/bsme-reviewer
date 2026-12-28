@@ -37,6 +37,28 @@ test("registry loader identifiers and import bindings are read from the generate
   assert.equal(wind.exportName, "windPowerTopic");
 });
 
+
+test("diagram, assumption, and curriculum bundle shapes retain distinct source ownership", () => {
+  const diagrams = inventory.bundles.filter(bundle => bundle.capabilities.hasDiagram);
+  assert.deepEqual(diagrams.map(bundle => [bundle.id, bundle.entrypointStatus]).sort((a, b) => a[0].localeCompare(b[0])), [
+    ["bevel_gears", "typescript-source-with-javascript-output"],
+    ["powerplant_design_diesel_cycle", "typescript-source-with-javascript-output"],
+    ["shafting_rigidity_deflection", "unpaired-javascript-source"]
+  ]);
+
+  const coolingTower = bundleById.get("hvac_cooling_tower");
+  assert.equal(coolingTower.entrypointStatus, "typescript-source-with-javascript-output");
+  assert.ok(coolingTower.moduleStatuses.some(module =>
+    module.name === "assumptions" && module.status === "typescript-source-with-javascript-output"
+  ));
+
+  const wind = bundleById.get("powerplant_design_wind_powerplant");
+  assert.equal(wind.entrypointStatus, "unpaired-javascript-source");
+  assert.ok(wind.moduleStatuses.some(module =>
+    module.name === "curriculum" && module.status === "unpaired-javascript-source"
+  ));
+});
+
 test("the inventory distinguishes paired sources, declarations, and non-entrypoint support", () => {
   const bushedPin = bundleById.get("couplings_flexible_bushed_pin");
   assert.ok(bushedPin.moduleStatuses.some(module =>
