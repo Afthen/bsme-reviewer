@@ -12,6 +12,7 @@ import {
   importMasteryJSON,
   loadMastery,
   recordAttempt,
+  hasPersistedMasteryEvent,
   saveMastery
 } from "../src/mastery/engine.js";
 import {
@@ -109,6 +110,28 @@ test("malformed unit-conversion event history is not overwritten by projection r
     assert.ok(getUnitConversionMasteryStorageIssue());
     assert.equal(recordUnitConversionAttempt("length", false), false);
     assert.equal(fixture.values.get(STORAGE_KEY_UNIT_CONVERSION_REPLICAS), raw);
+  } finally {
+    fixture.restore();
+  }
+});
+
+
+test("problem measurement events are acknowledged only when present in the persisted authoritative replica ledger", () => {
+  const fixture = installStorage();
+  try {
+    loadMastery();
+    const target = { id: "evidence-persistence-fixture", baseFormula: "P = F / A" };
+    const eventId = "problem-measurement:fixture:1";
+    assert.equal(recordAttempt(target, true, null, { eventId }), true);
+    assert.equal(hasPersistedMasteryEvent(target, eventId), true);
+    assert.equal(recordAttempt(target, true, null, { eventId }), false);
+    assert.equal(hasPersistedMasteryEvent(target, eventId), true);
+
+    const raw = "{malformed-authoritative-replica";
+    fixture.values.set(STORAGE_KEY_MASTERY_REPLICAS, raw);
+    assert.equal(hasPersistedMasteryEvent(target, eventId), false);
+    assert.equal(recordAttempt(target, true, null, { eventId: "problem-measurement:fixture:2" }), false);
+    assert.equal(fixture.values.get(STORAGE_KEY_MASTERY_REPLICAS), raw);
   } finally {
     fixture.restore();
   }

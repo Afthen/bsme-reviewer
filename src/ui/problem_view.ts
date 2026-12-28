@@ -26,7 +26,7 @@ import { createProblemMeasurementEventId } from "../core/problem_session.js";
 import { parseAnswerInput } from "../core/numeric_answer_input.js";
 export { parseAnswerInput };
 import {
-  recordAttempt, penalizeAncestors, reinforceAncestors, phi,
+  recordAttempt, hasPersistedMasteryEvent, penalizeAncestors, reinforceAncestors, phi,
   getUnitConversionFactorFlags, setUnitConversionFactorFlag
 } from "../mastery/index.js";
 import { attachTooltips } from "./carousel_view.js";
@@ -156,6 +156,9 @@ function replayPendingMeasurementEvents(activeProblem: ProblemViewModel) {
             diagnostic: event.diagnostic
           }
         });
+        if (!hasPersistedMasteryEvent(target, event.eventId)) {
+          throw new Error("Mastery measurement event was not durably persisted; retaining its pending problem-session record.");
+        }
       }
       activeProblem._pendingMeasurementEvents =
         pending.filter(item => item.eventId !== event.eventId);
