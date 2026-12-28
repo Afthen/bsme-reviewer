@@ -68,10 +68,10 @@ def finishEarly (s : State) : State :=
     s
 
 def restore (s : State) : State :=
-  if s.status = .ended then
-    s
-  else
-    { s with status := .paused }
+  match s.status with
+  | .ended => s
+  | .active => { s with status := .paused }
+  | .paused => s
 
 -- Function-level properties of this reference contract model.
 -- These theorems do not, by themselves, prove the separately authored
@@ -107,7 +107,7 @@ theorem completion_appends_one_outcome (s : State) (activityIndex : Nat)
     (hCurrent : s.cursor < s.queueLength)
     (hCurrentActivity : activityIndex = s.cursor)
     (hPresented : s.presented = true)
-    (hNotCompleted : s.outcomes.contains activityIndex = false) :
+    (hNotCompleted : activityIndex ∉ s.outcomes) :
     (complete s activityIndex).outcomes = s.outcomes ++ [activityIndex] := by
   simp [complete, hNotCompleted, hStatus, hCurrent, hCurrentActivity, hPresented]
 
