@@ -55,6 +55,7 @@ interface McqStudySnapshotResult {
 
 export interface McqStudySnapshot {
   readonly version: 1;
+  readonly sessionId?: string;
   readonly phase: "active" | "summary";
   readonly mcqMode: McqTimerMode;
   readonly currentIndex: number;
@@ -103,6 +104,7 @@ export function validateMcqStudySnapshot(
   if (value.version !== 1 ||
       (value.phase !== "active" && value.phase !== "summary") ||
       (value.mcqMode !== "study" && value.mcqMode !== "exam") ||
+      (value.sessionId !== undefined && normalizeMcqSessionId(value.sessionId) === null) ||
       typeof value.currentIndex !== "number" || !Number.isSafeInteger(value.currentIndex) ||
       value.currentIndex < 0 ||
       typeof value.studyBatchSize !== "number" || !Number.isSafeInteger(value.studyBatchSize) ||
@@ -189,6 +191,25 @@ let examSubmitted = false;
 let unansweredPromptOpen = false;
 let keyHandlerBound = false;
 let studyCompletionHandler: ((result: McqStudyCompletionResult) => void) | null = null;
+
+let activeMcqSessionId = "";
+
+function createMcqSessionId(): string {
+  const random = typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+    ? crypto.randomUUID()
+    : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}`;
+  return `mcq-session-${random}`;
+}
+
+function normalizeMcqSessionId(value: unknown): string | null {
+  return typeof value === "string" && value.trim() ? value.trim() : null;
+}
+
+function mcqAttemptExternalEventId(item: McqSessionItem): string | undefined {
+  return activeMcqSessionId
+    ? `${activeMcqSessionId}::${item.setId}::${String(item.item.id)}`
+    : undefined;
+}
 let resumeTimerOnUnpause = false;
 
 export function handleMcqAnswerCommand(payload: unknown = undefined): McqCommandResult {
@@ -405,12 +426,14 @@ export function cancelMcqStudyActivity(): void {
   mcqTimer.setLocked(false);
   isPaused = false;
   unansweredPromptOpen = false;
+  activeMcqSessionId = "";
 }
 
 export function getMcqStudySnapshot(): McqStudySnapshot | null {
   if (!studyCompletionHandler || (phase !== "active" && phase !== "summary")) return null;
   return {
     version: 1,
+    ...(activeMcqSessionId ? { sessionId: activeMcqSessionId } : {}),
     phase,
     mcqMode,
     currentIndex,
@@ -441,7 +464,8 @@ export function getMcqStudySnapshot(): McqStudySnapshot | null {
 export function restoreMcqStudyActivity(
   sets: readonly McqSet[],
   snapshot: unknown,
-  onComplete: ((result: McqStudyCompletionResult) => void) | null = null
+  onComplete: ((result: McqStudyCompletionResult) => void) | null = null,
+  sessionId?: string
 ): boolean {
   if (!validateMcqStudySnapshot(snapshot)) {
     throw new TypeError("Unsupported saved MCQ Study activity.");
@@ -471,6 +495,8 @@ export function restoreMcqStudyActivity(
   }
 
   activeSets = [...sets];
+  activeMcqSessionId = normalizeMcqSessionId(snapshot.sessionId) ??
+    normalizeMcqSessionId(sessionId) ?? createMcqSessionId();
   mcqMode = snapshot.mcqMode;
   sessionItems = restoredSessionItems;
   studyBatchSize = Math.max(1, Math.min(snapshot.studyBatchSize, sessionItems.length));
@@ -519,7 +545,8 @@ export function restoreMcqStudyActivity(
 export function startMcqStudyActivity(
   sets: readonly McqSet[],
   count: number,
-  onComplete: ((result: McqStudyCompletionResult) => void) | null = null
+  onComplete: ((result: McqStudyCompletionResult) => void) | null = null,
+  sessionId?: string
 ): boolean {
   const nextSets = [...sets];
   const total = nextSets.reduce((sum, set) => sum + getSetMax(set), 0);
@@ -534,7 +561,7 @@ export function startMcqStudyActivity(
   studyCompletionHandler = typeof onComplete === "function" ? onComplete : null;
   resumeTimerOnUnpause = false;
   syncBatchCounts();
-  startNewMcqBatch();
+  startNewMcqBatch(null, sessionId);
   return true;
 }
 
@@ -543,7 +570,8 @@ export function startMcqExamActivity(
   sets: readonly McqSet[],
   count: number,
   totalTimerSeconds: number,
-  onComplete: ((result: McqStudyCompletionResult) => void) | null = null
+  onComplete: ((result: McqStudyCompletionResult) => void) | null = null,
+  sessionId?: string
 ): boolean {
   const nextSets = Array.isArray(sets) ? sets : [];
   const total = nextSets.reduce((sum, set) => sum + getSetMax(set), 0);
@@ -557,11 +585,15 @@ export function startMcqExamActivity(
   studyCompletionHandler = typeof onComplete === "function" ? onComplete : null;
   resumeTimerOnUnpause = false;
   syncBatchCounts();
-  startNewMcqBatch();
+  startNewMcqBatch(null, sessionId);
   return true;
 }
 
-export function startNewMcqBatch(customItems: readonly McqSessionItem[] | null = null): void {
+export function startNewMcqBatch(
+  customItems: readonly McqSessionItem[] | null = null,
+  sessionId?: string
+): void {
+  activeMcqSessionId = normalizeMcqSessionId(sessionId) ?? createMcqSessionId();
   const view = document.getElementById("view-mcq");
   if (!view) return;
 
@@ -806,7 +838,7 @@ function selectStudyOption(letter: string): McqCommandResult {
   const item = sessionItems[currentIndex];
   if (!item) return { success: false, reason: "invalid_question" };
   const isCorrect = letter === item.answer;
-  recordQuestionAttempt(item.setId, item.item.id, isCorrect);
+  recordQuestionAttempt(item.setId, item.item.id, isCorrect, mcqAttemptExternalEventId(item));
   document.dispatchEvent(new CustomEvent(MASTERY_CHANGED_EVENT));
 
   const stage = document.getElementById("mcq-stage");
@@ -886,7 +918,7 @@ function submitExamSheet(): McqCommandResult {
   sessionItems.forEach((item, idx) => {
     if (answers[idx] === undefined) return; // unanswered = ignored for mastery
     const isCorrect = answers[idx] === item.answer;
-    recordQuestionAttempt(item.setId, item.item.id, isCorrect);
+    recordQuestionAttempt(item.setId, item.item.id, isCorrect, mcqAttemptExternalEventId(item));
   });
   document.dispatchEvent(new CustomEvent(MASTERY_CHANGED_EVENT));
 

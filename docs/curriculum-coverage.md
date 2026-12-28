@@ -71,7 +71,9 @@ Source reconciliation is explicit:
 - Annex II lists Mechanical Engineering Electives 1 and 2, while Section 11.1 lists one 4-unit ME Electives slot. The two rows map to separate components of that single slot.
 - The two ME Elective rows contain a printed `L` mark for outcome l, although the Annex II legend defines only I/E/D. The raw mark is preserved as an unresolved source anomaly; it is not normalized to I.
 
-The machine-readable crosswalk is in `catalog.programOutcomes.courseMappings`; source discrepancies are in `catalog.programOutcomes.sourceDiscrepancies`. All course IDs and outcome IDs are stable domain identities; the raw CHED labels and group names preserve source traceability.
+The machine-readable crosswalk is in `catalog.programOutcomes.courseMappings`; source discrepancies are in `catalog.programOutcomes.sourceDiscrepancies`.
+
+The separate `curriculumToLicensure` mapping contains 68 rows; 42 carry catalog competency IDs, 26 do not, and 21 unique IDs are represented. Five catalog competency entries have no course mapping, and four rows contain ambiguous multi-group/multi-competency associations. These catalog IDs are not yet reconciled to official TOS subtopic/item identifiers. The 133-row content crosswalk remains group-only, so course mapping does not establish content coverage. All course IDs and outcome IDs are stable domain identities; the raw CHED labels and group names preserve source traceability.
 
 
 The Annex II map is a curriculum-design crosswalk, **not** proof of knowledge coverage, valid assessment, or learner attainment. Section 7 supplies sample performance indicators and Section 8 describes program assessment/evaluation; those require separate source-to-product mapping. Do not infer that a course title, an I/E/D curriculum link, or the existence of a quiz demonstrates attainment of a program outcome.
@@ -102,7 +104,7 @@ A course/topic title match alone never upgrades a competency to knowledge-backed
 
 The repository already has dynamically discovered typed engineering-theory structures and cross-subject relation-backed composition. The assessment engine now projects conceptual, numerical, proportionality, word/scenario and multi-step questions from shared knowledge, with an objectively graded structured multi-step learner view. However, the repository-wide strict-TypeScript migration and the complete source-backed competency-to-discovered-knowledge audit are **not complete**. No overall MELE, MESL or BSME Integrative coverage percentage is claimed here.
 
-The remaining work is owned by [architecture issue #875](https://github.com/Afthen/bsme-reviewer/issues/875) and its sole implementation PR [#879](https://github.com/Afthen/bsme-reviewer/pull/879).
+The original unified-question architecture was delivered through [issue #875](https://github.com/Afthen/bsme-reviewer/issues/875) and [PR #879](https://github.com/Afthen/bsme-reviewer/pull/879); both are historical and closed. The preliminary source-backed architecture assessment was delivered through [issue #950](https://github.com/Afthen/bsme-reviewer/issues/950) / [PR #951](https://github.com/Afthen/bsme-reviewer/pull/951), now closed and merged. The detailed evidence follow-up remains open at [issue #954](https://github.com/Afthen/bsme-reviewer/issues/954) / [draft PR #955](https://github.com/Afthen/bsme-reviewer/pull/955). The preliminary assessment and path inventory are not evidence that the competency map is complete. Keep explicit `unmapped` and `not-validated` states until each TOS competency has source-backed knowledge, independent assessment/oracle evidence, and a valid learner-evidence path.
 
 
 

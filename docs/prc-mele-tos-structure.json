@@ -1,0 +1,1596 @@
+{
+  "schemaVersion": 1,
+  "title": "PRC MELE Table of Specifications — structure and coverage inventory",
+  "source": {
+    "authority": "Professional Regulation Commission, Board of Mechanical Engineering",
+    "resolution": "Board Resolution No. 57, s. 2013",
+    "pdfUrl": "https://www.prc.gov.ph/uploaded/documents/Board%20of%20Mechanical%20Engineering-SB1.pdf",
+    "foiUrl": "https://www.foi.gov.ph/agencies/prc/table-of-specifications-for-mele/",
+    "repositorySummary": "docs/curriculum-coverage.md",
+    "retrievedAt": "2026-12-28",
+    "pageCount": 10,
+    "statusNote": "The repository's curriculum source note records a December 2024 PRC FOI confirmation that this TOS remains the applicable source. Reconfirm before any future exam-cycle update."
+  },
+  "cognitiveCategories": [
+    "knowledge",
+    "comprehension",
+    "application",
+    "analysis",
+    "synthesis",
+    "evaluation"
+  ],
+  "sections": [
+    {
+      "id": "machine-design",
+      "officialTosTableTitle": "Machine Design, Materials and Shop Practice",
+      "coverageDocumentTitle": "Machine Design, Materials and Shop Practice",
+      "catalogExamGroup": {
+        "id": "prc-machine-design-materials-shop-practice",
+        "title": "Machine Design, Materials and Shop Practice",
+        "weightPercent": 30,
+        "competencies": [
+          {
+            "id": "kinematics",
+            "title": "Kinematics",
+            "weightPercentWithinGroup": null,
+            "courseMappingCount": 2,
+            "courseMappingIds": [
+              "dynamics-rigid-bodies",
+              "vibration-engineering"
+            ],
+            "ambiguousCourseMappingIds": []
+          },
+          {
+            "id": "machine-design",
+            "title": "Machine Design",
+            "weightPercentWithinGroup": null,
+            "courseMappingCount": 6,
+            "courseMappingIds": [
+              "computer-aided-drafting",
+              "computer-applications-me",
+              "engineering-drawing",
+              "machine-design-1",
+              "machine-design-2",
+              "machine-elements"
+            ],
+            "ambiguousCourseMappingIds": []
+          },
+          {
+            "id": "stress-analysis",
+            "title": "Stress Analysis",
+            "weightPercentWithinGroup": null,
+            "courseMappingCount": 1,
+            "courseMappingIds": [
+              "mechanics-deformable-bodies"
+            ],
+            "ambiguousCourseMappingIds": [
+              "mechanics-deformable-bodies"
+            ]
+          },
+          {
+            "id": "materials-properties",
+            "title": "Materials and Their Properties",
+            "weightPercentWithinGroup": null,
+            "courseMappingCount": 1,
+            "courseMappingIds": [
+              "materials-science-engineering-me"
+            ],
+            "ambiguousCourseMappingIds": []
+          },
+          {
+            "id": "tolerances-allowances",
+            "title": "Tolerances and Allowances",
+            "weightPercentWithinGroup": null,
+            "courseMappingCount": 0,
+            "courseMappingIds": [],
+            "ambiguousCourseMappingIds": []
+          },
+          {
+            "id": "shop-practice",
+            "title": "Shop Practice",
+            "weightPercentWithinGroup": null,
+            "courseMappingCount": 3,
+            "courseMappingIds": [
+              "machine-shop-theory",
+              "manufacturing-industrial-processes",
+              "workshop-theory-practice"
+            ],
+            "ambiguousCourseMappingIds": []
+          }
+        ]
+      },
+      "weightPercent": 30,
+      "itemCount": 100,
+      "humanReadableSummaryGroupCount": 4,
+      "humanReadableSummaryGroups": [
+        {
+          "title": "Kinematics",
+          "itemCount": 12
+        },
+        {
+          "title": "Machine Design",
+          "itemCount": 81
+        },
+        {
+          "title": "Shop machinery",
+          "itemCount": 3
+        },
+        {
+          "title": "Shop practice",
+          "itemCount": 4
+        }
+      ],
+      "cognitiveDistribution": {
+        "knowledge": 32,
+        "comprehension": 31,
+        "application": 19,
+        "analysis": 18,
+        "synthesis": 0,
+        "evaluation": 0
+      },
+      "difficultyDistribution": {
+        "easy": 63,
+        "moderate": 19,
+        "difficult": 18
+      },
+      "cognitiveSource": "Official PRC TOS PDF section-total row; values transcribed from the published table. Per-subtopic cognitive allocation has not been normalized or independently reconciled.",
+      "catalogCompetencyCount": 6,
+      "catalogCompetencyMappingStatus": "unmapped-to-verified-official-subtopic",
+      "mappingNote": "Catalog competency entries are not assumed to be one-to-one with the broader groupings in docs/curriculum-coverage.md or detailed official TOS rows.",
+      "pdfTotalRowPageNumber": 5,
+      "cognitiveDifficultyReconciliation": {
+        "status": "consistent",
+        "cognitiveImplied": {
+          "easy": 63,
+          "moderate": 19,
+          "difficult": 18
+        },
+        "reportedDifficulty": {
+          "easy": 63,
+          "moderate": 19,
+          "difficult": 18
+        },
+        "difference": {
+          "easy": 0,
+          "moderate": 0,
+          "difficult": 0
+        },
+        "note": "Printed difficulty totals reconcile with the cognitive-column group sums."
+      },
+      "weightReconciliation": {
+        "catalogWeightsPresent": false,
+        "catalogWeights": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "officialSummaryGroupItemCounts": [
+          12,
+          81,
+          3,
+          4
+        ],
+        "status": "missing-catalog-weights",
+        "note": "No within-group weights are defined for these catalog competencies."
+      }
+    },
+    {
+      "id": "power-plant",
+      "officialTosTableTitle": "Power Plant Engineering",
+      "coverageDocumentTitle": "Power Plant Engineering",
+      "catalogExamGroup": {
+        "id": "prc-power-plant-engineering",
+        "title": "Power Plant Engineering",
+        "weightPercent": 35,
+        "competencies": [
+          {
+            "id": "power-plant-elements",
+            "title": "Power Plant Elements",
+            "weightPercentWithinGroup": null,
+            "courseMappingCount": 2,
+            "courseMappingIds": [
+              "dc-ac-machinery",
+              "fluid-machineries"
+            ],
+            "ambiguousCourseMappingIds": []
+          },
+          {
+            "id": "fuels-combustion",
+            "title": "Fuels and Combustion",
+            "weightPercentWithinGroup": null,
+            "courseMappingCount": 1,
+            "courseMappingIds": [
+              "combustion-engineering"
+            ],
+            "ambiguousCourseMappingIds": []
+          },
+          {
+            "id": "variable-load-problems",
+            "title": "Variable Load Problems",
+            "weightPercentWithinGroup": null,
+            "courseMappingCount": 0,
+            "courseMappingIds": [],
+            "ambiguousCourseMappingIds": []
+          },
+          {
+            "id": "thermodynamics",
+            "title": "Thermodynamics",
+            "weightPercentWithinGroup": null,
+            "courseMappingCount": 2,
+            "courseMappingIds": [
+              "thermodynamics-1",
+              "thermodynamics-2"
+            ],
+            "ambiguousCourseMappingIds": [
+              "thermodynamics-1",
+              "thermodynamics-2"
+            ]
+          },
+          {
+            "id": "internal-combustion-engines",
+            "title": "Internal Combustion Engines",
+            "weightPercentWithinGroup": null,
+            "courseMappingCount": 0,
+            "courseMappingIds": [],
+            "ambiguousCourseMappingIds": []
+          },
+          {
+            "id": "heat-transfer",
+            "title": "Heat Transfer",
+            "weightPercentWithinGroup": null,
+            "courseMappingCount": 1,
+            "courseMappingIds": [
+              "heat-transfer"
+            ],
+            "ambiguousCourseMappingIds": [
+              "heat-transfer"
+            ]
+          },
+          {
+            "id": "power-plant-design",
+            "title": "Power Plant Design",
+            "weightPercentWithinGroup": null,
+            "courseMappingCount": 1,
+            "courseMappingIds": [
+              "power-plant-design-renewable-energy"
+            ],
+            "ambiguousCourseMappingIds": []
+          },
+          {
+            "id": "industrial-plant-engineering",
+            "title": "Industrial Plant Engineering",
+            "weightPercentWithinGroup": null,
+            "courseMappingCount": 3,
+            "courseMappingIds": [
+              "basic-occupational-safety-health",
+              "engineering-management",
+              "industrial-plant-engineering"
+            ],
+            "ambiguousCourseMappingIds": []
+          },
+          {
+            "id": "project-feasibility",
+            "title": "Project Feasibility Study",
+            "weightPercentWithinGroup": null,
+            "courseMappingCount": 3,
+            "courseMappingIds": [
+              "me-project-study-1",
+              "me-project-study-2",
+              "methods-research-me"
+            ],
+            "ambiguousCourseMappingIds": []
+          },
+          {
+            "id": "piping-insulation",
+            "title": "Piping System and Insulation",
+            "weightPercentWithinGroup": null,
+            "courseMappingCount": 0,
+            "courseMappingIds": [],
+            "ambiguousCourseMappingIds": []
+          },
+          {
+            "id": "instrumentation-control",
+            "title": "Instrumentation and Control",
+            "weightPercentWithinGroup": null,
+            "courseMappingCount": 3,
+            "courseMappingIds": [
+              "basic-electrical-engineering",
+              "basic-electronics",
+              "control-engineering"
+            ],
+            "ambiguousCourseMappingIds": []
+          },
+          {
+            "id": "refrigeration-engineering-application",
+            "title": "Refrigeration Engineering and Its Application",
+            "weightPercentWithinGroup": null,
+            "courseMappingCount": 1,
+            "courseMappingIds": [
+              "refrigeration-systems"
+            ],
+            "ambiguousCourseMappingIds": []
+          },
+          {
+            "id": "air-conditioning",
+            "title": "Air Conditioning",
+            "weightPercentWithinGroup": null,
+            "courseMappingCount": 1,
+            "courseMappingIds": [
+              "airconditioning-ventilation-systems"
+            ],
+            "ambiguousCourseMappingIds": []
+          }
+        ]
+      },
+      "weightPercent": 35,
+      "itemCount": 100,
+      "humanReadableSummaryGroupCount": 6,
+      "humanReadableSummaryGroups": [
+        {
+          "title": "Power plant elements",
+          "itemCount": 11
+        },
+        {
+          "title": "Power plant design",
+          "itemCount": 24
+        },
+        {
+          "title": "Industrial plant engineering",
+          "itemCount": 13
+        },
+        {
+          "title": "Industrial plant design",
+          "itemCount": 24
+        },
+        {
+          "title": "Refrigeration engineering and applications",
+          "itemCount": 10
+        },
+        {
+          "title": "Air conditioning",
+          "itemCount": 18
+        }
+      ],
+      "cognitiveDistribution": {
+        "knowledge": 13,
+        "comprehension": 34,
+        "application": 35,
+        "analysis": 14,
+        "synthesis": 1,
+        "evaluation": 3
+      },
+      "difficultyDistribution": {
+        "easy": 54,
+        "moderate": 36,
+        "difficult": 10
+      },
+      "cognitiveSource": "Official PRC TOS PDF section-total row; values transcribed from the published table. Per-subtopic cognitive allocation has not been normalized or independently reconciled.",
+      "catalogCompetencyCount": 13,
+      "catalogCompetencyMappingStatus": "unmapped-to-verified-official-subtopic",
+      "mappingNote": "Catalog competency entries are not assumed to be one-to-one with the broader groupings in docs/curriculum-coverage.md or detailed official TOS rows.",
+      "pdfTotalRowPageNumber": 9,
+      "cognitiveDifficultyReconciliation": {
+        "status": "inconsistent",
+        "cognitiveImplied": {
+          "easy": 47,
+          "moderate": 35,
+          "difficult": 18
+        },
+        "reportedDifficulty": {
+          "easy": 54,
+          "moderate": 36,
+          "difficult": 10
+        },
+        "difference": {
+          "easy": 7,
+          "moderate": 1,
+          "difficult": -8
+        },
+        "note": "The official PDF's printed difficulty footer does not reconcile with the cognitive-column group sums; preserve both and seek authoritative clarification."
+      },
+      "weightReconciliation": {
+        "catalogWeightsPresent": false,
+        "catalogWeights": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "officialSummaryGroupItemCounts": [
+          11,
+          24,
+          13,
+          24,
+          10,
+          18
+        ],
+        "status": "missing-catalog-weights",
+        "note": "No within-group weights are defined for these catalog competencies."
+      }
+    },
+    {
+      "id": "mathematics",
+      "officialTosTableTitle": "Mathematics, Engineering Economics and Basic Economics",
+      "coverageDocumentTitle": "Mathematics, Engineering Economics and Basic Engineering Sciences",
+      "catalogExamGroup": {
+        "id": "prc-mathematics-economics-basic-sciences",
+        "title": "Mathematics, Engineering Economics and Basic Engineering Sciences",
+        "weightPercent": 35,
+        "competencies": [
+          {
+            "id": "mathematics",
+            "title": "Mathematics",
+            "weightPercentWithinGroup": 24,
+            "courseMappingCount": 5,
+            "courseMappingIds": [
+              "advanced-mathematics-me",
+              "calculus-1",
+              "calculus-2",
+              "differential-equations",
+              "engineering-data-analysis"
+            ],
+            "ambiguousCourseMappingIds": []
+          },
+          {
+            "id": "analytic-geometry",
+            "title": "Analytic Geometry",
+            "weightPercentWithinGroup": 8,
+            "courseMappingCount": 0,
+            "courseMappingIds": [],
+            "ambiguousCourseMappingIds": []
+          },
+          {
+            "id": "engineering-economics-me-law-code-ethics",
+            "title": "Engineering Economics, ME Law and Code of Ethics",
+            "weightPercentWithinGroup": 14,
+            "courseMappingCount": 2,
+            "courseMappingIds": [
+              "engineering-economics",
+              "me-laws-ethics-codes-standards"
+            ],
+            "ambiguousCourseMappingIds": []
+          },
+          {
+            "id": "chemistry",
+            "title": "Chemistry",
+            "weightPercentWithinGroup": 8,
+            "courseMappingCount": 1,
+            "courseMappingIds": [
+              "chemistry-for-engineers"
+            ],
+            "ambiguousCourseMappingIds": []
+          },
+          {
+            "id": "physics",
+            "title": "Physics",
+            "weightPercentWithinGroup": 10,
+            "courseMappingCount": 1,
+            "courseMappingIds": [
+              "physics-for-engineers"
+            ],
+            "ambiguousCourseMappingIds": []
+          },
+          {
+            "id": "strength-of-materials",
+            "title": "Strength of Materials",
+            "weightPercentWithinGroup": 14,
+            "courseMappingCount": 2,
+            "courseMappingIds": [
+              "mechanics-deformable-bodies",
+              "statics-rigid-bodies"
+            ],
+            "ambiguousCourseMappingIds": [
+              "mechanics-deformable-bodies"
+            ]
+          },
+          {
+            "id": "thermodynamics",
+            "title": "Thermodynamics",
+            "weightPercentWithinGroup": 12,
+            "courseMappingCount": 2,
+            "courseMappingIds": [
+              "thermodynamics-1",
+              "thermodynamics-2"
+            ],
+            "ambiguousCourseMappingIds": [
+              "thermodynamics-1",
+              "thermodynamics-2"
+            ]
+          },
+          {
+            "id": "fluid-mechanics",
+            "title": "Fluid Mechanics",
+            "weightPercentWithinGroup": 10,
+            "courseMappingCount": 1,
+            "courseMappingIds": [
+              "fluid-mechanics"
+            ],
+            "ambiguousCourseMappingIds": []
+          }
+        ]
+      },
+      "weightPercent": 35,
+      "itemCount": 100,
+      "humanReadableSummaryGroupCount": 8,
+      "humanReadableSummaryGroups": [
+        {
+          "title": "Mathematics",
+          "itemCount": 32
+        },
+        {
+          "title": "Analytic geometry",
+          "itemCount": 12
+        },
+        {
+          "title": "Engineering economics, ME law and code of ethics",
+          "itemCount": 15
+        },
+        {
+          "title": "Chemistry",
+          "itemCount": 12
+        },
+        {
+          "title": "Physics",
+          "itemCount": 10
+        },
+        {
+          "title": "Strength of materials",
+          "itemCount": 9
+        },
+        {
+          "title": "Thermodynamics",
+          "itemCount": 6
+        },
+        {
+          "title": "Fluid mechanics",
+          "itemCount": 4
+        }
+      ],
+      "cognitiveDistribution": {
+        "knowledge": 28,
+        "comprehension": 22,
+        "application": 31,
+        "analysis": 19,
+        "synthesis": 0,
+        "evaluation": 0
+      },
+      "difficultyDistribution": {
+        "easy": 50,
+        "moderate": 31,
+        "difficult": 19
+      },
+      "cognitiveSource": "Official PRC TOS PDF section-total row; values transcribed from the published table. Per-subtopic cognitive allocation has not been normalized or independently reconciled.",
+      "catalogCompetencyCount": 8,
+      "catalogCompetencyMappingStatus": "unmapped-to-verified-official-subtopic",
+      "mappingNote": "Catalog competency entries are not assumed to be one-to-one with the broader groupings in docs/curriculum-coverage.md or detailed official TOS rows.",
+      "pdfTotalRowPageNumber": 10,
+      "cognitiveDifficultyReconciliation": {
+        "status": "consistent",
+        "cognitiveImplied": {
+          "easy": 50,
+          "moderate": 31,
+          "difficult": 19
+        },
+        "reportedDifficulty": {
+          "easy": 50,
+          "moderate": 31,
+          "difficult": 19
+        },
+        "difference": {
+          "easy": 0,
+          "moderate": 0,
+          "difficult": 0
+        },
+        "note": "Printed difficulty totals reconcile with the cognitive-column group sums."
+      },
+      "weightReconciliation": {
+        "catalogWeightsPresent": true,
+        "catalogWeights": [
+          24,
+          8,
+          14,
+          8,
+          10,
+          14,
+          12,
+          10
+        ],
+        "officialSummaryGroupItemCounts": [
+          32,
+          12,
+          15,
+          12,
+          10,
+          9,
+          6,
+          4
+        ],
+        "status": "mismatch",
+        "note": "Catalog within-group weights differ from the human-readable TOS summary item counts; do not present them as official TOS item allocation."
+      }
+    }
+  ],
+  "catalogCrosswalk": {
+    "generatedProblemTopicRows": 66,
+    "multipleChoiceBankRows": 67,
+    "totalContentRows": 133,
+    "prcGroupLinkedRows": 115,
+    "competencyLinkedRows": 0,
+    "supplementalRows": 18,
+    "supplementalBreakdown": {
+      "foundationBanks": 8,
+      "externalCivilServiceBanks": 10
+    },
+    "courseToLicensureRows": 68,
+    "programOutcomeCount": 12
+  },
+  "structuralDiscrepancy": {
+    "catalogCompetencyCounts": {
+      "machineDesign": 6,
+      "powerPlant": 13,
+      "mathematics": 8
+    },
+    "humanReadableSummaryGroupCounts": {
+      "machineDesign": 4,
+      "powerPlant": 6,
+      "mathematics": 8
+    },
+    "alignmentStatus": "unresolved",
+    "note": "The catalog's competency decomposition differs from the broader grouping in docs/curriculum-coverage.md. Neither is treated as a validated row-level transcription of every detailed PRC TOS subtopic."
+  },
+  "extractionCaveats": [
+    "The official PDF contains detailed subtopic/item rows and six cognitive columns. A machine PDF extraction produced inconsistent per-subtopic numeric alignment; those values are deliberately not used here.",
+    "Only section-total cognitive distributions are recorded. Detailed subtopic-level cognitive and difficulty allocations remain to be normalized and independently checked against the PDF.",
+    "No competency-to-topic, competency-to-question, or competency-to-evidence mapping is inferred by this inventory."
+  ],
+  "audit": {
+    "repository": "Afthen/bsme-reviewer",
+    "mainSha": "38de13ebe2814533424c677534794e31299eaf8f",
+    "catalogPath": "src/curriculum/catalog.json",
+    "catalogBlobSha": "228bb292eb34c5246db3ef97a3f91ddd44f84d3f",
+    "coveragePath": "docs/curriculum-coverage.md",
+    "coverageBlobSha": "1891e4107bf07c01a8cfd4349a012d8da7da9133",
+    "generatedAt": "2026-12-28"
+  },
+  "difficultyRelationshipNote": "The PDF visually groups knowledge/comprehension under Easy, application under Moderate, and analysis/synthesis/evaluation under Difficult. However, the printed Power Plant difficulty footer (54/36/10) conflicts with its cognitive-column totals (13/34/35/14/1/3), which imply 47/35/18. The printed difficulty totals are preserved verbatim; they must not be overwritten by a derived distribution.",
+  "courseMappingAudit": {
+    "rows": 68,
+    "rowsWithCompetencyIds": 42,
+    "rowsWithoutCompetencyIds": 26,
+    "uniqueCatalogCompetencyIdsReferenced": 21,
+    "unmappedCatalogCompetencies": [
+      {
+        "groupId": "prc-machine-design-materials-shop-practice",
+        "competencyId": "tolerances-allowances",
+        "title": "Tolerances and Allowances"
+      },
+      {
+        "groupId": "prc-power-plant-engineering",
+        "competencyId": "variable-load-problems",
+        "title": "Variable Load Problems"
+      },
+      {
+        "groupId": "prc-power-plant-engineering",
+        "competencyId": "internal-combustion-engines",
+        "title": "Internal Combustion Engines"
+      },
+      {
+        "groupId": "prc-power-plant-engineering",
+        "competencyId": "piping-insulation",
+        "title": "Piping System and Insulation"
+      },
+      {
+        "groupId": "prc-mathematics-economics-basic-sciences",
+        "competencyId": "analytic-geometry",
+        "title": "Analytic Geometry"
+      }
+    ],
+    "ambiguousRows": [
+      {
+        "courseId": "mechanics-deformable-bodies",
+        "prcGroupIds": [
+          "prc-mathematics-economics-basic-sciences",
+          "prc-machine-design-materials-shop-practice"
+        ],
+        "competencyIds": [
+          "strength-of-materials",
+          "stress-analysis"
+        ],
+        "notes": "PRC Strength of Materials and stress-analysis competencies."
+      },
+      {
+        "courseId": "thermodynamics-1",
+        "prcGroupIds": [
+          "prc-mathematics-economics-basic-sciences",
+          "prc-power-plant-engineering"
+        ],
+        "competencyIds": [
+          "thermodynamics"
+        ],
+        "notes": "PRC Thermodynamics competency in both applicable examination groups."
+      },
+      {
+        "courseId": "thermodynamics-2",
+        "prcGroupIds": [
+          "prc-mathematics-economics-basic-sciences",
+          "prc-power-plant-engineering"
+        ],
+        "competencyIds": [
+          "thermodynamics"
+        ],
+        "notes": "PRC Thermodynamics competency in both applicable examination groups."
+      },
+      {
+        "courseId": "heat-transfer",
+        "prcGroupIds": [
+          "prc-mathematics-economics-basic-sciences",
+          "prc-power-plant-engineering"
+        ],
+        "competencyIds": [
+          "heat-transfer"
+        ],
+        "notes": "PRC Heat Transfer competency."
+      }
+    ]
+  },
+  "difficultyHeaderGrouping": {
+    "easy": [
+      "knowledge",
+      "comprehension"
+    ],
+    "moderate": [
+      "application"
+    ],
+    "difficult": [
+      "analysis",
+      "synthesis",
+      "evaluation"
+    ]
+  },
+  "programOutcomeAudit": {
+    "count": 12,
+    "courseMappingStatusCounts": {
+      "mapped": 12,
+      "unmapped": 0
+    },
+    "coverageStatusCounts": {
+      "mapped": 0,
+      "unmapped": 12
+    },
+    "unmappedCoverageOutcomeIds": [
+      "ched-bsme-po-a",
+      "ched-bsme-po-b",
+      "ched-bsme-po-c",
+      "ched-bsme-po-d",
+      "ched-bsme-po-e",
+      "ched-bsme-po-f",
+      "ched-bsme-po-g",
+      "ched-bsme-po-h",
+      "ched-bsme-po-i",
+      "ched-bsme-po-j",
+      "ched-bsme-po-k",
+      "ched-bsme-po-l"
+    ]
+  },
+  "courseMediatedCandidateCrosswalk": [
+    {
+      "groupId": "prc-mathematics-economics-basic-sciences",
+      "competencyId": "mathematics",
+      "competencyTitle": "Mathematics",
+      "courseMappingRowCount": 5,
+      "courseIds": [
+        "advanced-mathematics-me",
+        "calculus-1",
+        "calculus-2",
+        "differential-equations",
+        "engineering-data-analysis"
+      ],
+      "candidateContentIds": [
+        "mathematics_measurement_uncertainty"
+      ],
+      "candidateContentCount": 1,
+      "candidateTopicCount": 1,
+      "candidateMcqBankCount": 0,
+      "courseMatchedContentOutsideGroupIds": [
+        "authored_algebra_exponents_radicals_and_logarithms",
+        "authored_algebra_functions_domains_composition_inverses",
+        "authored_algebra_linear_equations_inequalities_and_absolute_value",
+        "authored_algebra_polynomial_operations",
+        "authored_algebra_quadratic_equations_and_functions",
+        "authored_algebra_ratios_proportions_and_percentages",
+        "authored_algebra_real_numbers_and_operations",
+        "authored_algebra_scientific_notation"
+      ],
+      "ambiguousCourseIds": [],
+      "status": "course-mediated-candidate",
+      "validationStatus": "not-validated",
+      "rationale": "Candidate relation only: a curriculum-to-licensure course mapping and a contentCrosswalk course association intersect. This does not prove that the content teaches or assesses the competency."
+    },
+    {
+      "groupId": "prc-mathematics-economics-basic-sciences",
+      "competencyId": "analytic-geometry",
+      "competencyTitle": "Analytic Geometry",
+      "courseMappingRowCount": 0,
+      "courseIds": [],
+      "candidateContentIds": [],
+      "candidateContentCount": 0,
+      "candidateTopicCount": 0,
+      "candidateMcqBankCount": 0,
+      "courseMatchedContentOutsideGroupIds": [],
+      "ambiguousCourseIds": [],
+      "status": "no-course-mapping",
+      "validationStatus": "not-validated",
+      "rationale": "Candidate relation only: a curriculum-to-licensure course mapping and a contentCrosswalk course association intersect. This does not prove that the content teaches or assesses the competency."
+    },
+    {
+      "groupId": "prc-mathematics-economics-basic-sciences",
+      "competencyId": "engineering-economics-me-law-code-ethics",
+      "competencyTitle": "Engineering Economics, ME Law and Code of Ethics",
+      "courseMappingRowCount": 2,
+      "courseIds": [
+        "engineering-economics",
+        "me-laws-ethics-codes-standards"
+      ],
+      "candidateContentIds": [
+        "engineering_economics_cash_flow_equivalence"
+      ],
+      "candidateContentCount": 1,
+      "candidateTopicCount": 1,
+      "candidateMcqBankCount": 0,
+      "courseMatchedContentOutsideGroupIds": [],
+      "ambiguousCourseIds": [],
+      "status": "course-mediated-candidate",
+      "validationStatus": "not-validated",
+      "rationale": "Candidate relation only: a curriculum-to-licensure course mapping and a contentCrosswalk course association intersect. This does not prove that the content teaches or assesses the competency."
+    },
+    {
+      "groupId": "prc-mathematics-economics-basic-sciences",
+      "competencyId": "chemistry",
+      "competencyTitle": "Chemistry",
+      "courseMappingRowCount": 1,
+      "courseIds": [
+        "chemistry-for-engineers"
+      ],
+      "candidateContentIds": [],
+      "candidateContentCount": 0,
+      "candidateTopicCount": 0,
+      "candidateMcqBankCount": 0,
+      "courseMatchedContentOutsideGroupIds": [],
+      "ambiguousCourseIds": [],
+      "status": "course-mapped-no-content-candidate",
+      "validationStatus": "not-validated",
+      "rationale": "Candidate relation only: a curriculum-to-licensure course mapping and a contentCrosswalk course association intersect. This does not prove that the content teaches or assesses the competency."
+    },
+    {
+      "groupId": "prc-mathematics-economics-basic-sciences",
+      "competencyId": "physics",
+      "competencyTitle": "Physics",
+      "courseMappingRowCount": 1,
+      "courseIds": [
+        "physics-for-engineers"
+      ],
+      "candidateContentIds": [],
+      "candidateContentCount": 0,
+      "candidateTopicCount": 0,
+      "candidateMcqBankCount": 0,
+      "courseMatchedContentOutsideGroupIds": [],
+      "ambiguousCourseIds": [],
+      "status": "course-mapped-no-content-candidate",
+      "validationStatus": "not-validated",
+      "rationale": "Candidate relation only: a curriculum-to-licensure course mapping and a contentCrosswalk course association intersect. This does not prove that the content teaches or assesses the competency."
+    },
+    {
+      "groupId": "prc-mathematics-economics-basic-sciences",
+      "competencyId": "strength-of-materials",
+      "competencyTitle": "Strength of Materials",
+      "courseMappingRowCount": 2,
+      "courseIds": [
+        "mechanics-deformable-bodies",
+        "statics-rigid-bodies"
+      ],
+      "candidateContentIds": [
+        "stress_axial_members",
+        "stress_beam_bending_shear",
+        "stress_combined_loading",
+        "stress_concentration",
+        "stress_fatigue",
+        "stress_shear_and_bearing",
+        "stress_static_failure",
+        "stress_thermal_stress",
+        "stress_torsion",
+        "stress_transformation_mohr"
+      ],
+      "candidateContentCount": 10,
+      "candidateTopicCount": 10,
+      "candidateMcqBankCount": 0,
+      "courseMatchedContentOutsideGroupIds": [],
+      "ambiguousCourseIds": [
+        "mechanics-deformable-bodies"
+      ],
+      "status": "course-mediated-candidate-ambiguous",
+      "validationStatus": "not-validated",
+      "rationale": "Candidate relation only: a curriculum-to-licensure course mapping and a contentCrosswalk course association intersect. This does not prove that the content teaches or assesses the competency."
+    },
+    {
+      "groupId": "prc-mathematics-economics-basic-sciences",
+      "competencyId": "thermodynamics",
+      "competencyTitle": "Thermodynamics",
+      "courseMappingRowCount": 2,
+      "courseIds": [
+        "thermodynamics-1",
+        "thermodynamics-2"
+      ],
+      "candidateContentIds": [
+        "mcq_pipe_cns_03_thermodynamics",
+        "mcq_pipe_cns_04_thermo_laws_properties",
+        "mcq_pipe_cns_04_thermo_processes_cycles",
+        "mcq_pipe_cns_05_thermodynamics",
+        "mcq_pipe_cns_06_gas_dynamics",
+        "powerplant_design_actual_brayton",
+        "powerplant_design_brayton_ideal",
+        "powerplant_design_chimney",
+        "powerplant_design_closed_feedwater_heater",
+        "powerplant_design_diesel_cycle",
+        "powerplant_design_open_feedwater_heater",
+        "powerplant_design_rankine_cycle"
+      ],
+      "candidateContentCount": 12,
+      "candidateTopicCount": 7,
+      "candidateMcqBankCount": 5,
+      "courseMatchedContentOutsideGroupIds": [],
+      "ambiguousCourseIds": [
+        "thermodynamics-1",
+        "thermodynamics-2"
+      ],
+      "status": "course-mediated-candidate-ambiguous",
+      "validationStatus": "not-validated",
+      "rationale": "Candidate relation only: a curriculum-to-licensure course mapping and a contentCrosswalk course association intersect. This does not prove that the content teaches or assesses the competency."
+    },
+    {
+      "groupId": "prc-mathematics-economics-basic-sciences",
+      "competencyId": "fluid-mechanics",
+      "competencyTitle": "Fluid Mechanics",
+      "courseMappingRowCount": 1,
+      "courseIds": [
+        "fluid-mechanics"
+      ],
+      "candidateContentIds": [
+        "mcq_pipe_cns_01_hydropower",
+        "mcq_pipe_cns_01_pumps_cooling_towers",
+        "mcq_pipe_cns_02_fluids_hydropower",
+        "mcq_pipe_cns_03_fluids_hydropower",
+        "mcq_pipe_cns_04_fluids_pumps_fans",
+        "mcq_pipe_cns_04_hydropower",
+        "mcq_pipe_cns_05_fluids_pumps",
+        "mcq_pipe_cns_06_thermo_review"
+      ],
+      "candidateContentCount": 8,
+      "candidateTopicCount": 0,
+      "candidateMcqBankCount": 8,
+      "courseMatchedContentOutsideGroupIds": [
+        "powerplant_design_piping_hydraulics"
+      ],
+      "ambiguousCourseIds": [],
+      "status": "course-mediated-candidate",
+      "validationStatus": "not-validated",
+      "rationale": "Candidate relation only: a curriculum-to-licensure course mapping and a contentCrosswalk course association intersect. This does not prove that the content teaches or assesses the competency."
+    },
+    {
+      "groupId": "prc-machine-design-materials-shop-practice",
+      "competencyId": "kinematics",
+      "competencyTitle": "Kinematics",
+      "courseMappingRowCount": 2,
+      "courseIds": [
+        "dynamics-rigid-bodies",
+        "vibration-engineering"
+      ],
+      "candidateContentIds": [],
+      "candidateContentCount": 0,
+      "candidateTopicCount": 0,
+      "candidateMcqBankCount": 0,
+      "courseMatchedContentOutsideGroupIds": [],
+      "ambiguousCourseIds": [],
+      "status": "course-mapped-no-content-candidate",
+      "validationStatus": "not-validated",
+      "rationale": "Candidate relation only: a curriculum-to-licensure course mapping and a contentCrosswalk course association intersect. This does not prove that the content teaches or assesses the competency."
+    },
+    {
+      "groupId": "prc-machine-design-materials-shop-practice",
+      "competencyId": "machine-design",
+      "competencyTitle": "Machine Design",
+      "courseMappingRowCount": 6,
+      "courseIds": [
+        "computer-aided-drafting",
+        "computer-applications-me",
+        "engineering-drawing",
+        "machine-design-1",
+        "machine-design-2",
+        "machine-elements"
+      ],
+      "candidateContentIds": [
+        "bevel_gears",
+        "couplings_flexible_bushed_pin",
+        "couplings_flexible_torsional_behavior",
+        "couplings_flexible_universal_joint",
+        "couplings_rigid_flange",
+        "couplings_rigid_sleeve",
+        "helical_gears",
+        "keys_shaft_keys",
+        "pv_asme_shells_and_heads",
+        "pv_thick_walled_cylinders",
+        "pv_thin_walled_cylinders",
+        "pv_thin_walled_spheres",
+        "shafting_asme_design",
+        "shafting_critical_speed",
+        "shafting_fatigue_design",
+        "shafting_overhung_design",
+        "shafting_power_and_loads",
+        "shafting_rigidity_deflection",
+        "shafting_rigidity_torsion",
+        "shafting_static_combined_strength",
+        "shafting_torsional_vibration",
+        "springs_cantilever_leaf",
+        "springs_helical_coil",
+        "springs_parallel",
+        "springs_period_frequency",
+        "springs_series",
+        "spur_gears",
+        "threaded_bolted_joints_preload",
+        "threaded_power_screws_square"
+      ],
+      "candidateContentCount": 29,
+      "candidateTopicCount": 29,
+      "candidateMcqBankCount": 0,
+      "courseMatchedContentOutsideGroupIds": [],
+      "ambiguousCourseIds": [],
+      "status": "course-mediated-candidate",
+      "validationStatus": "not-validated",
+      "rationale": "Candidate relation only: a curriculum-to-licensure course mapping and a contentCrosswalk course association intersect. This does not prove that the content teaches or assesses the competency."
+    },
+    {
+      "groupId": "prc-machine-design-materials-shop-practice",
+      "competencyId": "stress-analysis",
+      "competencyTitle": "Stress Analysis",
+      "courseMappingRowCount": 1,
+      "courseIds": [
+        "mechanics-deformable-bodies"
+      ],
+      "candidateContentIds": [
+        "stress_axial_members",
+        "stress_beam_bending_shear",
+        "stress_combined_loading",
+        "stress_concentration",
+        "stress_fatigue",
+        "stress_shear_and_bearing",
+        "stress_static_failure",
+        "stress_thermal_stress",
+        "stress_torsion",
+        "stress_transformation_mohr"
+      ],
+      "candidateContentCount": 10,
+      "candidateTopicCount": 10,
+      "candidateMcqBankCount": 0,
+      "courseMatchedContentOutsideGroupIds": [],
+      "ambiguousCourseIds": [
+        "mechanics-deformable-bodies"
+      ],
+      "status": "course-mediated-candidate-ambiguous",
+      "validationStatus": "not-validated",
+      "rationale": "Candidate relation only: a curriculum-to-licensure course mapping and a contentCrosswalk course association intersect. This does not prove that the content teaches or assesses the competency."
+    },
+    {
+      "groupId": "prc-machine-design-materials-shop-practice",
+      "competencyId": "materials-properties",
+      "competencyTitle": "Materials and Their Properties",
+      "courseMappingRowCount": 1,
+      "courseIds": [
+        "materials-science-engineering-me"
+      ],
+      "candidateContentIds": [
+        "stress_material_properties"
+      ],
+      "candidateContentCount": 1,
+      "candidateTopicCount": 1,
+      "candidateMcqBankCount": 0,
+      "courseMatchedContentOutsideGroupIds": [],
+      "ambiguousCourseIds": [],
+      "status": "course-mediated-candidate",
+      "validationStatus": "not-validated",
+      "rationale": "Candidate relation only: a curriculum-to-licensure course mapping and a contentCrosswalk course association intersect. This does not prove that the content teaches or assesses the competency."
+    },
+    {
+      "groupId": "prc-machine-design-materials-shop-practice",
+      "competencyId": "tolerances-allowances",
+      "competencyTitle": "Tolerances and Allowances",
+      "courseMappingRowCount": 0,
+      "courseIds": [],
+      "candidateContentIds": [],
+      "candidateContentCount": 0,
+      "candidateTopicCount": 0,
+      "candidateMcqBankCount": 0,
+      "courseMatchedContentOutsideGroupIds": [],
+      "ambiguousCourseIds": [],
+      "status": "no-course-mapping",
+      "validationStatus": "not-validated",
+      "rationale": "Candidate relation only: a curriculum-to-licensure course mapping and a contentCrosswalk course association intersect. This does not prove that the content teaches or assesses the competency."
+    },
+    {
+      "groupId": "prc-machine-design-materials-shop-practice",
+      "competencyId": "shop-practice",
+      "competencyTitle": "Shop Practice",
+      "courseMappingRowCount": 3,
+      "courseIds": [
+        "machine-shop-theory",
+        "manufacturing-industrial-processes",
+        "workshop-theory-practice"
+      ],
+      "candidateContentIds": [
+        "manufacturing_machining_parameters"
+      ],
+      "candidateContentCount": 1,
+      "candidateTopicCount": 1,
+      "candidateMcqBankCount": 0,
+      "courseMatchedContentOutsideGroupIds": [],
+      "ambiguousCourseIds": [],
+      "status": "course-mediated-candidate",
+      "validationStatus": "not-validated",
+      "rationale": "Candidate relation only: a curriculum-to-licensure course mapping and a contentCrosswalk course association intersect. This does not prove that the content teaches or assesses the competency."
+    },
+    {
+      "groupId": "prc-power-plant-engineering",
+      "competencyId": "power-plant-elements",
+      "competencyTitle": "Power Plant Elements",
+      "courseMappingRowCount": 2,
+      "courseIds": [
+        "dc-ac-machinery",
+        "fluid-machineries"
+      ],
+      "candidateContentIds": [],
+      "candidateContentCount": 0,
+      "candidateTopicCount": 0,
+      "candidateMcqBankCount": 0,
+      "courseMatchedContentOutsideGroupIds": [],
+      "ambiguousCourseIds": [],
+      "status": "course-mapped-no-content-candidate",
+      "validationStatus": "not-validated",
+      "rationale": "Candidate relation only: a curriculum-to-licensure course mapping and a contentCrosswalk course association intersect. This does not prove that the content teaches or assesses the competency."
+    },
+    {
+      "groupId": "prc-power-plant-engineering",
+      "competencyId": "fuels-combustion",
+      "competencyTitle": "Fuels and Combustion",
+      "courseMappingRowCount": 1,
+      "courseIds": [
+        "combustion-engineering"
+      ],
+      "candidateContentIds": [
+        "mcq_pipe_cns_02_fuels_water",
+        "mcq_pipe_cns_03_fuels_lubricants_water",
+        "mcq_pipe_cns_04_fuels_lubricants",
+        "mcq_pipe_cns_05_fuels_water",
+        "mcq_pipe_cns_06_fuels_combustion",
+        "powerplant_design_combustion"
+      ],
+      "candidateContentCount": 6,
+      "candidateTopicCount": 1,
+      "candidateMcqBankCount": 5,
+      "courseMatchedContentOutsideGroupIds": [],
+      "ambiguousCourseIds": [],
+      "status": "course-mediated-candidate",
+      "validationStatus": "not-validated",
+      "rationale": "Candidate relation only: a curriculum-to-licensure course mapping and a contentCrosswalk course association intersect. This does not prove that the content teaches or assesses the competency."
+    },
+    {
+      "groupId": "prc-power-plant-engineering",
+      "competencyId": "variable-load-problems",
+      "competencyTitle": "Variable Load Problems",
+      "courseMappingRowCount": 0,
+      "courseIds": [],
+      "candidateContentIds": [],
+      "candidateContentCount": 0,
+      "candidateTopicCount": 0,
+      "candidateMcqBankCount": 0,
+      "courseMatchedContentOutsideGroupIds": [],
+      "ambiguousCourseIds": [],
+      "status": "no-course-mapping",
+      "validationStatus": "not-validated",
+      "rationale": "Candidate relation only: a curriculum-to-licensure course mapping and a contentCrosswalk course association intersect. This does not prove that the content teaches or assesses the competency."
+    },
+    {
+      "groupId": "prc-power-plant-engineering",
+      "competencyId": "thermodynamics",
+      "competencyTitle": "Thermodynamics",
+      "courseMappingRowCount": 2,
+      "courseIds": [
+        "thermodynamics-1",
+        "thermodynamics-2"
+      ],
+      "candidateContentIds": [
+        "mcq_pipe_cns_03_thermodynamics",
+        "mcq_pipe_cns_04_thermo_laws_properties",
+        "mcq_pipe_cns_04_thermo_processes_cycles",
+        "mcq_pipe_cns_05_thermodynamics",
+        "mcq_pipe_cns_06_gas_dynamics",
+        "powerplant_design_actual_brayton",
+        "powerplant_design_brayton_ideal",
+        "powerplant_design_chimney",
+        "powerplant_design_closed_feedwater_heater",
+        "powerplant_design_diesel_cycle",
+        "powerplant_design_open_feedwater_heater",
+        "powerplant_design_rankine_cycle"
+      ],
+      "candidateContentCount": 12,
+      "candidateTopicCount": 7,
+      "candidateMcqBankCount": 5,
+      "courseMatchedContentOutsideGroupIds": [],
+      "ambiguousCourseIds": [
+        "thermodynamics-1",
+        "thermodynamics-2"
+      ],
+      "status": "course-mediated-candidate-ambiguous",
+      "validationStatus": "not-validated",
+      "rationale": "Candidate relation only: a curriculum-to-licensure course mapping and a contentCrosswalk course association intersect. This does not prove that the content teaches or assesses the competency."
+    },
+    {
+      "groupId": "prc-power-plant-engineering",
+      "competencyId": "internal-combustion-engines",
+      "competencyTitle": "Internal Combustion Engines",
+      "courseMappingRowCount": 0,
+      "courseIds": [],
+      "candidateContentIds": [],
+      "candidateContentCount": 0,
+      "candidateTopicCount": 0,
+      "candidateMcqBankCount": 0,
+      "courseMatchedContentOutsideGroupIds": [],
+      "ambiguousCourseIds": [],
+      "status": "no-course-mapping",
+      "validationStatus": "not-validated",
+      "rationale": "Candidate relation only: a curriculum-to-licensure course mapping and a contentCrosswalk course association intersect. This does not prove that the content teaches or assesses the competency."
+    },
+    {
+      "groupId": "prc-power-plant-engineering",
+      "competencyId": "heat-transfer",
+      "competencyTitle": "Heat Transfer",
+      "courseMappingRowCount": 1,
+      "courseIds": [
+        "heat-transfer"
+      ],
+      "candidateContentIds": [
+        "mcq_pipe_cns_01_steam_thermo",
+        "mcq_pipe_cns_02_thermodynamics",
+        "mcq_pipe_cns_03_heat_transfer",
+        "mcq_pipe_cns_05_heat_transfer"
+      ],
+      "candidateContentCount": 4,
+      "candidateTopicCount": 0,
+      "candidateMcqBankCount": 4,
+      "courseMatchedContentOutsideGroupIds": [],
+      "ambiguousCourseIds": [
+        "heat-transfer"
+      ],
+      "status": "course-mediated-candidate-ambiguous",
+      "validationStatus": "not-validated",
+      "rationale": "Candidate relation only: a curriculum-to-licensure course mapping and a contentCrosswalk course association intersect. This does not prove that the content teaches or assesses the competency."
+    },
+    {
+      "groupId": "prc-power-plant-engineering",
+      "competencyId": "power-plant-design",
+      "competencyTitle": "Power Plant Design",
+      "courseMappingRowCount": 1,
+      "courseIds": [
+        "power-plant-design-renewable-energy"
+      ],
+      "candidateContentIds": [
+        "mcq_pipe_cns_01_power_systems",
+        "mcq_pipe_cns_02_engines_geothermal",
+        "mcq_pipe_cns_02_steam_power",
+        "mcq_pipe_cns_03_boilers_psme_code",
+        "mcq_pipe_cns_03_engines_misc",
+        "mcq_pipe_cns_04_ic_engines",
+        "mcq_pipe_cns_04_power_plants_boilers",
+        "mcq_pipe_cns_05_boilers_power_plants",
+        "mcq_pipe_cns_05_gt_compressors_nuclear",
+        "mcq_pipe_cns_06_boilers_power",
+        "mcq_pipe_cns_06_gas_turbines_engines",
+        "powerplant_design_boiler",
+        "powerplant_design_diesel_engine",
+        "powerplant_design_diesel_heat_balance",
+        "powerplant_design_energy_balance",
+        "powerplant_design_flat_plate_solar_collector",
+        "powerplant_design_piping_hydraulics",
+        "powerplant_design_solar_photovoltaic",
+        "powerplant_design_variable_loads",
+        "powerplant_design_wind_powerplant"
+      ],
+      "candidateContentCount": 20,
+      "candidateTopicCount": 9,
+      "candidateMcqBankCount": 11,
+      "courseMatchedContentOutsideGroupIds": [],
+      "ambiguousCourseIds": [],
+      "status": "course-mediated-candidate",
+      "validationStatus": "not-validated",
+      "rationale": "Candidate relation only: a curriculum-to-licensure course mapping and a contentCrosswalk course association intersect. This does not prove that the content teaches or assesses the competency."
+    },
+    {
+      "groupId": "prc-power-plant-engineering",
+      "competencyId": "industrial-plant-engineering",
+      "competencyTitle": "Industrial Plant Engineering",
+      "courseMappingRowCount": 3,
+      "courseIds": [
+        "basic-occupational-safety-health",
+        "engineering-management",
+        "industrial-plant-engineering"
+      ],
+      "candidateContentIds": [],
+      "candidateContentCount": 0,
+      "candidateTopicCount": 0,
+      "candidateMcqBankCount": 0,
+      "courseMatchedContentOutsideGroupIds": [],
+      "ambiguousCourseIds": [],
+      "status": "course-mapped-no-content-candidate",
+      "validationStatus": "not-validated",
+      "rationale": "Candidate relation only: a curriculum-to-licensure course mapping and a contentCrosswalk course association intersect. This does not prove that the content teaches or assesses the competency."
+    },
+    {
+      "groupId": "prc-power-plant-engineering",
+      "competencyId": "project-feasibility",
+      "competencyTitle": "Project Feasibility Study",
+      "courseMappingRowCount": 3,
+      "courseIds": [
+        "me-project-study-1",
+        "me-project-study-2",
+        "methods-research-me"
+      ],
+      "candidateContentIds": [],
+      "candidateContentCount": 0,
+      "candidateTopicCount": 0,
+      "candidateMcqBankCount": 0,
+      "courseMatchedContentOutsideGroupIds": [],
+      "ambiguousCourseIds": [],
+      "status": "course-mapped-no-content-candidate",
+      "validationStatus": "not-validated",
+      "rationale": "Candidate relation only: a curriculum-to-licensure course mapping and a contentCrosswalk course association intersect. This does not prove that the content teaches or assesses the competency."
+    },
+    {
+      "groupId": "prc-power-plant-engineering",
+      "competencyId": "piping-insulation",
+      "competencyTitle": "Piping System and Insulation",
+      "courseMappingRowCount": 0,
+      "courseIds": [],
+      "candidateContentIds": [],
+      "candidateContentCount": 0,
+      "candidateTopicCount": 0,
+      "candidateMcqBankCount": 0,
+      "courseMatchedContentOutsideGroupIds": [],
+      "ambiguousCourseIds": [],
+      "status": "no-course-mapping",
+      "validationStatus": "not-validated",
+      "rationale": "Candidate relation only: a curriculum-to-licensure course mapping and a contentCrosswalk course association intersect. This does not prove that the content teaches or assesses the competency."
+    },
+    {
+      "groupId": "prc-power-plant-engineering",
+      "competencyId": "instrumentation-control",
+      "competencyTitle": "Instrumentation and Control",
+      "courseMappingRowCount": 3,
+      "courseIds": [
+        "basic-electrical-engineering",
+        "basic-electronics",
+        "control-engineering"
+      ],
+      "candidateContentIds": [
+        "mcq_control_engineering_block_diagrams_01",
+        "mcq_control_engineering_foundations_01",
+        "mcq_control_engineering_plc_01",
+        "mcq_pipe_cns_03_traps_controls"
+      ],
+      "candidateContentCount": 4,
+      "candidateTopicCount": 0,
+      "candidateMcqBankCount": 4,
+      "courseMatchedContentOutsideGroupIds": [],
+      "ambiguousCourseIds": [],
+      "status": "course-mediated-candidate",
+      "validationStatus": "not-validated",
+      "rationale": "Candidate relation only: a curriculum-to-licensure course mapping and a contentCrosswalk course association intersect. This does not prove that the content teaches or assesses the competency."
+    },
+    {
+      "groupId": "prc-power-plant-engineering",
+      "competencyId": "refrigeration-engineering-application",
+      "competencyTitle": "Refrigeration Engineering and Its Application",
+      "courseMappingRowCount": 1,
+      "courseIds": [
+        "refrigeration-systems"
+      ],
+      "candidateContentIds": [
+        "mcq_pipe_cns_01_refrigeration",
+        "mcq_pipe_cns_02_ashrae15",
+        "mcq_pipe_cns_02_refrigeration",
+        "mcq_pipe_cns_03_refrigeration",
+        "mcq_pipe_cns_04_refrigeration",
+        "mcq_pipe_cns_05_refrigeration",
+        "mcq_pipe_cns_06_refrigeration_trends"
+      ],
+      "candidateContentCount": 7,
+      "candidateTopicCount": 0,
+      "candidateMcqBankCount": 7,
+      "courseMatchedContentOutsideGroupIds": [],
+      "ambiguousCourseIds": [],
+      "status": "course-mediated-candidate",
+      "validationStatus": "not-validated",
+      "rationale": "Candidate relation only: a curriculum-to-licensure course mapping and a contentCrosswalk course association intersect. This does not prove that the content teaches or assesses the competency."
+    },
+    {
+      "groupId": "prc-power-plant-engineering",
+      "competencyId": "air-conditioning",
+      "competencyTitle": "Air Conditioning",
+      "courseMappingRowCount": 1,
+      "courseIds": [
+        "airconditioning-ventilation-systems"
+      ],
+      "candidateContentIds": [
+        "hvac_air_properties",
+        "hvac_bypass_air",
+        "hvac_cooling_tower",
+        "hvac_dryers",
+        "hvac_mixed_air",
+        "hvac_pure_outside_air",
+        "mcq_pipe_cns_01_psychrometrics",
+        "mcq_pipe_cns_02_psychrometrics",
+        "mcq_pipe_cns_03_psychrometrics_hvac",
+        "mcq_pipe_cns_04_psychrometrics",
+        "mcq_pipe_cns_05_psychrometrics_hvac"
+      ],
+      "candidateContentCount": 11,
+      "candidateTopicCount": 6,
+      "candidateMcqBankCount": 5,
+      "courseMatchedContentOutsideGroupIds": [],
+      "ambiguousCourseIds": [],
+      "status": "course-mediated-candidate",
+      "validationStatus": "not-validated",
+      "rationale": "Candidate relation only: a curriculum-to-licensure course mapping and a contentCrosswalk course association intersect. This does not prove that the content teaches or assesses the competency."
+    }
+  ],
+  "courseMediatedCandidateAudit": {
+    "competencyCount": 27,
+    "competenciesWithCourseMapping": 22,
+    "competenciesWithCourseMediatedContentCandidates": 16,
+    "courseMappedCompetenciesWithoutContentCandidates": 6,
+    "competenciesWithoutCourseMapping": 5,
+    "candidateContentAssociations": 137,
+    "uniqueCandidateContentRows": 115,
+    "crossGroupCourseMatchedContentAssociations": 9,
+    "directCompetencyLinksInContentCrosswalk": 0,
+    "interpretation": "Candidate links are mediated by curriculum course IDs only. They are not direct competency links, verified knowledge coverage, assessment-backed coverage, or validated learner evidence.",
+    "byGroup": [
+      {
+        "groupId": "prc-mathematics-economics-basic-sciences",
+        "competenciesWithCandidates": 5,
+        "courseMappedCompetenciesWithoutCandidates": 2,
+        "competenciesWithoutCourseMapping": 1,
+        "candidateContentAssociations": 32,
+        "uniqueCandidateContentRows": 32,
+        "crossGroupCourseMatchedContentAssociations": 9
+      },
+      {
+        "groupId": "prc-machine-design-materials-shop-practice",
+        "competenciesWithCandidates": 4,
+        "courseMappedCompetenciesWithoutCandidates": 1,
+        "competenciesWithoutCourseMapping": 1,
+        "candidateContentAssociations": 41,
+        "uniqueCandidateContentRows": 41,
+        "crossGroupCourseMatchedContentAssociations": 0
+      },
+      {
+        "groupId": "prc-power-plant-engineering",
+        "competenciesWithCandidates": 7,
+        "courseMappedCompetenciesWithoutCandidates": 3,
+        "competenciesWithoutCourseMapping": 3,
+        "candidateContentAssociations": 64,
+        "uniqueCandidateContentRows": 64,
+        "crossGroupCourseMatchedContentAssociations": 0
+      }
+    ],
+    "crossGroupCourseMatchBreakdown": {
+      "supplementalFoundationRows": 8,
+      "repositoryTopicRows": 1,
+      "otherRows": 0,
+      "contentIds": [
+        "authored_algebra_exponents_radicals_and_logarithms",
+        "authored_algebra_functions_domains_composition_inverses",
+        "authored_algebra_linear_equations_inequalities_and_absolute_value",
+        "authored_algebra_polynomial_operations",
+        "authored_algebra_quadratic_equations_and_functions",
+        "authored_algebra_ratios_proportions_and_percentages",
+        "authored_algebra_real_numbers_and_operations",
+        "authored_algebra_scientific_notation",
+        "powerplant_design_piping_hydraulics"
+      ]
+    },
+    "ambiguousCandidateCompetencies": 5,
+    "sharedCandidateContentRows": 22,
+    "sharedCandidateContentAssociations": 44,
+    "duplicateCandidateAssociations": 22,
+    "sharedCandidateContentBreakdown": [
+      {
+        "relationship": "Strength of Materials ↔ Stress Analysis",
+        "rowCount": 10,
+        "contentIds": [
+          "stress_axial_members",
+          "stress_beam_bending_shear",
+          "stress_combined_loading",
+          "stress_concentration",
+          "stress_fatigue",
+          "stress_shear_and_bearing",
+          "stress_static_failure",
+          "stress_thermal_stress",
+          "stress_torsion",
+          "stress_transformation_mohr"
+        ],
+        "courseId": "mechanics-deformable-bodies"
+      },
+      {
+        "relationship": "Mathematics Thermodynamics ↔ Power Plant Thermodynamics",
+        "rowCount": 12,
+        "contentIds": [
+          "mcq_pipe_cns_03_thermodynamics",
+          "mcq_pipe_cns_04_thermo_laws_properties",
+          "mcq_pipe_cns_04_thermo_processes_cycles",
+          "mcq_pipe_cns_05_thermodynamics",
+          "mcq_pipe_cns_06_gas_dynamics",
+          "powerplant_design_actual_brayton",
+          "powerplant_design_brayton_ideal",
+          "powerplant_design_chimney",
+          "powerplant_design_closed_feedwater_heater",
+          "powerplant_design_diesel_cycle",
+          "powerplant_design_open_feedwater_heater",
+          "powerplant_design_rankine_cycle"
+        ],
+        "courseIds": [
+          "thermodynamics-1",
+          "thermodynamics-2"
+        ]
+      }
+    ]
+  },
+  "competencyIdentityAudit": {
+    "catalogCompetencyEntries": 27,
+    "uniqueCompetencyIds": 26,
+    "duplicateIds": [
+      {
+        "id": "thermodynamics",
+        "groupIds": [
+          "prc-mathematics-economics-basic-sciences",
+          "prc-power-plant-engineering"
+        ],
+        "titles": [
+          "Thermodynamics",
+          "Thermodynamics"
+        ],
+        "note": "The same competency ID is reused in two exam groups; a competency identity must include its PRC group."
+      }
+    ],
+    "ambiguousCourseMappingRows": 4,
+    "ambiguousCourseIds": [
+      "mechanics-deformable-bodies",
+      "thermodynamics-1",
+      "thermodynamics-2",
+      "heat-transfer"
+    ],
+    "requiredIdentityKey": [
+      "prcGroupId",
+      "competencyId"
+    ],
+    "status": "requires-group-scoped-identity"
+  }
+}

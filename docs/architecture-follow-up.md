@@ -1,0 +1,37 @@
+# Architecture and domain-evidence follow-up
+
+**Owner:** issue #954 / draft PR #955
+**Baseline:** `38de13ebe2814533424c677534794e31299eaf8f`
+**Preliminary assessment:** [docs/repository-architecture-assessment.md](repository-architecture-assessment.md), delivered by #950 / PR #951.
+
+This file is the working acceptance ledger for the deeper audit. It is deliberately separate from the preliminary assessment: no broad rewrite, framework migration, directory move, or mass conversion is authorized by this plan.
+
+## Progress ledger
+
+| Workstream | Current evidence | Completion requirement | Status |
+|---|---|---|---|
+| Legacy topic source ownership | Added `docs/repository-source-inventory.json`: all 157 baseline paths are present in the exact audited tree; 37 unpaired `index.js` files are direct entrypoints among 66 generated topic loaders; 154 paths sit in 37 registered bundle directories. | File-by-file direct/transitive imports, ownership, source kind, consumer reachability, independent numerical/spatial behavior, and typed bundle contract | Path inventory complete; source-body/call-graph tracing still open |
+| PRC MELE TOS mapping | Structure inventory: 3 weighted sections; catalog competencies 6/13/8 vs summary groups 4/6/8; Math weights differ from summary item counts, Machine/Power lack weights; 68 course mappings (42 with competency IDs, 21 unique, five unmapped, four ambiguous); 12 CHED outcomes course-mapped but all coverage-unmapped; 133 direct crosswalk rows (115 group-linked, zero competency-linked, 18 supplemental). Course-mediated join yields 137 candidate associations across 115 unique content rows for 16 competencies; six mapped competencies have no content candidate, five lack course mapping, and nine cross-group course matches (eight supplemental algebra banks, one Power Plant piping/hydraulics topic associated with Fluid Mechanics) are flagged. The catalog has 27 competency entries but only 26 unique IDs (`thermodynamics` is reused across Mathematics and Power Plant); four course mappings are ambiguous and require `{prcGroupId, competencyId}` identity. Five candidate-bearing competencies use ambiguous courses; 22 candidate rows are shared between Strength of Materials/Stress Analysis (10) and Mathematics/Power Plant Thermodynamics (12), so those associations must not be double-counted. Power Plant difficulty 54/36/10 conflicts with cognitive 13/34/35/14/1/3. | Validate course-mediated candidates against detailed official TOS subtopics, knowledge/equations, assessments, independent oracles, and learner evidence; resolve source and weighting discrepancies | Structure inventory, course-mediated candidate join, and two representative vertical traces added/tested; detailed TOS-row mapping and semantic validation remain open |
+| Physical quantity and oracle audit | Stress Analysis slice exercises ten registered SI/US topic systems with existing textbook-backed regression cases; Ideal Brayton now has an independent closed-form analytical oracle and SI/US checks. Typed unit/dimensional core and separate topic systems exist; AST replay alone is not independent. | Cross-domain SI/US, affine temperature, compound-unit, conversion, and independent numerical-oracle tests across all domains | Partial; two representative vertical slices verified, broader audit open |
+| Learner evidence lineage | Structured attempts, MCQ, equation, unit-conversion, and mastery records have separate persistence boundaries | Explicit validity/decay/aggregation policy; preserve exposure vs attempt vs correctness vs competence | Partial; integration policy unresolved |
+| Agentic CI/CD cost | Registered workspace profiles and exact-head artifact manifests work; current sample shows coalesced post-CI triggers | Job-level queue/setup/execution/runner-seconds and measured duplicate-work analysis; adaptive profile selection proposal | Partial; job-level cost not measured |
+| Repository protection | Main currently reports unprotected; ruleset inventory empty; classic protection details unavailable to the integration | Automated required checks and force-push protection without human-review requirements, or documented capability blocker | Unresolved |
+| Steering-message integration | README checkpoint still describes main `95f9cc1` and PR #947's predecessor head; README requires steering updates on main, never on feature branches. Main is unprotected, rulesets are empty, classic protection details return 403, and no trusted main-integration controller appears among the 19 workflows. | An authorized main-only update mechanism or explicit owner policy revision; then refresh the README checkpoint from an exact audited source SHA without writing on a feature branch. | Blocked by missing authorized integration capability |
+| Release authorization | `deploy.yml` auto-starts from successful `workflow_run` events for the five exact-head validation workflows and deploys through the `github-pages` environment. Run [#52187896737](https://github.com/Afthen/bsme-reviewer/actions/runs/52187896737) deployed `ff32a2fe9d0480da3f5e9d604d44b561fbe8aaa1`; its public `release.json` was verified against that exact SHA (artifact #18007785774, SHA-256 `63519ce5dd9742825546e93d324800fe4cc3b20abb452f848477763eb21f185a`). The workflow YAML has no explicit owner-approval step, environment reviewer settings are not readable through the integration, and no direct owner approval was recorded before this deployment. | Prevent future external releases without explicit owner authorization; verify environment protection and add an auditable release-authorization gate through an approved protected-workflow change, without weakening exact-SHA, full-suite, artifact, or public-manifest checks. | Public release verified; authorization policy gap observed; protected workflow change requires owner approval |
+
+## Required evidence format
+
+For each mapped source or competency, record the exact repository path/ID, current consumer, source-of-truth boundary, test/oracle, evidence status, and unresolved assumptions. Use `candidate`, `mapped`, `validated`, or `unmapped` explicitly. A filename match or group-level PRC link is not proof of runtime reachability or competency coverage.
+
+## Guardrails
+
+- Preserve independently implemented engineering numerical systems and authored domain assumptions.
+- Do not treat AST replay of the same relation definition as an independent oracle.
+- Do not merge structured assessment evidence into mastery aggregates without a pedagogical validity contract.
+- Do not remove deterministic acceptance gates in favor of model judgement.
+- Do not mass-convert the 156 legacy topic files; migrate one verified domain slice at a time after the typed topic-bundle contract exists.
+- Do not introduce human-review approval gates as part of automated branch protection; deterministic required checks are compatible with autonomous execution.
+
+## Closure
+
+Close issue #954 only when every workstream has reproducible evidence and all remaining gaps are explicitly accepted or resolved. The draft PR may accumulate incremental, independently verified work; do not mark it ready merely because this ledger exists.

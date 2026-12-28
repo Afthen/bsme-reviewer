@@ -1,0 +1,186 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import test from "node:test";
+
+const ROOT = process.cwd();
+const inventory = JSON.parse(fs.readFileSync(path.join(ROOT, "docs/prc-mele-tos-structure.json"), "utf8"));
+
+test("PRC MELE TOS inventory preserves the three weighted 100-item sections", () => {
+  assert.equal(inventory.sections.length, 3);
+  assert.deepEqual(inventory.sections.map(section => section.weightPercent), [30, 35, 35]);
+  assert.deepEqual(inventory.sections.map(section => section.itemCount), [100, 100, 100]);
+  assert.equal(inventory.sections.reduce((sum, section) => sum + section.weightPercent, 0), 100);
+});
+
+test("catalog competencies are kept distinct from the curriculum summary groupings", () => {
+  assert.deepEqual(inventory.sections.map(section => section.catalogCompetencyCount), [6, 13, 8]);
+  assert.deepEqual(inventory.sections.map(section => section.humanReadableSummaryGroupCount), [4, 6, 8]);
+  for (const section of inventory.sections) {
+    assert.equal(section.humanReadableSummaryGroups.reduce((sum, group) => sum + group.itemCount, 0), 100);
+    assert.equal(section.catalogCompetencyMappingStatus, "unmapped-to-verified-official-subtopic");
+  }
+  assert.equal(inventory.structuralDiscrepancy.alignmentStatus, "unresolved");
+});
+
+test("section cognitive and difficulty distributions reconcile to 100 items", () => {
+  for (const section of inventory.sections) {
+    assert.equal(Object.values(section.cognitiveDistribution).reduce((sum, value) => sum + value, 0), 100);
+    assert.equal(Object.values(section.difficultyDistribution).reduce((sum, value) => sum + value, 0), 100);
+    assert.equal(Object.values(section.cognitiveDifficultyReconciliation.reportedDifficulty).reduce((sum, value) => sum + value, 0), 100);
+    assert.equal(Object.values(section.cognitiveDifficultyReconciliation.cognitiveImplied).reduce((sum, value) => sum + value, 0), 100);
+    assert.deepEqual(section.cognitiveDifficultyReconciliation.reportedDifficulty, section.difficultyDistribution);
+  }
+});
+
+test("crosswalk counts preserve the group-only and supplemental boundaries", () => {
+  assert.equal(inventory.catalogCrosswalk.generatedProblemTopicRows, 66);
+  assert.equal(inventory.catalogCrosswalk.multipleChoiceBankRows, 67);
+  assert.equal(inventory.catalogCrosswalk.totalContentRows, 133);
+  assert.equal(inventory.catalogCrosswalk.prcGroupLinkedRows, 115);
+  assert.equal(inventory.catalogCrosswalk.competencyLinkedRows, 0);
+  assert.equal(inventory.catalogCrosswalk.supplementalRows, 18);
+  assert.deepEqual(inventory.catalogCrosswalk.supplementalBreakdown, { foundationBanks: 8, externalCivilServiceBanks: 10 });
+});
+
+test("Machine Design and Mathematics printed difficulty totals reconcile with their cognitive totals", () => {
+  for (const id of ["machine-design", "mathematics"]) {
+    const section = inventory.sections.find(candidate => candidate.id === id);
+    assert.equal(section.cognitiveDifficultyReconciliation.status, "consistent");
+    assert.deepEqual(section.cognitiveDifficultyReconciliation.difference, { easy: 0, moderate: 0, difficult: 0 });
+  }
+});
+test("Power Plant preserves the official difficulty-versus-cognitive inconsistency instead of deriving it away", () => {
+  const power = inventory.sections.find(section => section.id === "power-plant");
+  assert.equal(power.cognitiveDifficultyReconciliation.status, "inconsistent");
+  assert.deepEqual(power.cognitiveDifficultyReconciliation.cognitiveImplied, { easy: 47, moderate: 35, difficult: 18 });
+  assert.deepEqual(power.cognitiveDifficultyReconciliation.reportedDifficulty, { easy: 54, moderate: 36, difficult: 10 });
+  assert.deepEqual(power.cognitiveDifficultyReconciliation.difference, { easy: 7, moderate: 1, difficult: -8 });
+  assert.match(inventory.difficultyRelationshipNote, /must not be overwritten by a derived distribution/);
+});
+
+test("course-to-licensure competency IDs remain separate from verified TOS/content coverage", () => {
+  const catalog = JSON.parse(fs.readFileSync(path.join(ROOT, "src/curriculum/catalog.json"), "utf8"));
+  const rows = catalog.curriculumToLicensure;
+  const withIds = rows.filter(row => row.competencyIds?.length);
+  const withoutIds = rows.filter(row => !row.competencyIds?.length);
+  const uniqueIds = new Set(rows.flatMap(row => row.competencyIds || []));
+  const ambiguous = rows.filter(row =>
+    (row.prcGroupIds?.length || 0) > 1 || (row.competencyIds?.length || 0) > 1
+  );
+  assert.equal(inventory.courseMappingAudit.rows, 68);
+  assert.equal(inventory.courseMappingAudit.rowsWithCompetencyIds, withIds.length);
+  assert.equal(inventory.courseMappingAudit.rowsWithoutCompetencyIds, withoutIds.length);
+  assert.equal(inventory.courseMappingAudit.uniqueCatalogCompetencyIdsReferenced, uniqueIds.size);
+  assert.equal(inventory.courseMappingAudit.ambiguousRows.length, ambiguous.length);
+  assert.equal(inventory.courseMappingAudit.unmappedCatalogCompetencies.length, 5);
+  for (const section of inventory.sections) {
+    const groupId = section.catalogExamGroup.id;
+    for (const competency of section.catalogExamGroup.competencies) {
+      const matches = rows.filter(row =>
+        row.prcGroupIds?.includes(groupId) && row.competencyIds?.includes(competency.id)
+      );
+      assert.equal(competency.courseMappingCount, matches.length);
+      assert.deepEqual(competency.courseMappingIds, [...new Set(matches.map(row => row.courseId))].sort());
+    }
+  }
+});
+
+test("catalog within-group weights are not silently substituted for official TOS item counts", () => {
+  const machine = inventory.sections.find(section => section.id === "machine-design");
+  const power = inventory.sections.find(section => section.id === "power-plant");
+  const math = inventory.sections.find(section => section.id === "mathematics");
+  assert.equal(machine.weightReconciliation.status, "missing-catalog-weights");
+  assert.equal(power.weightReconciliation.status, "missing-catalog-weights");
+  assert.equal(math.weightReconciliation.status, "mismatch");
+  assert.deepEqual(math.weightReconciliation.catalogWeights, [24, 8, 14, 8, 10, 14, 12, 10]);
+  assert.deepEqual(math.weightReconciliation.officialSummaryGroupItemCounts, [32, 12, 15, 12, 10, 9, 6, 4]);
+  assert.equal(math.weightReconciliation.catalogWeights.reduce((sum, value) => sum + value, 0), 100);
+  assert.equal(math.weightReconciliation.officialSummaryGroupItemCounts.reduce((sum, value) => sum + value, 0), 100);
+});
+
+test("CHED program outcome course progression is not misrepresented as attainment evidence", () => {
+  assert.equal(inventory.programOutcomeAudit.count, 12);
+  assert.deepEqual(inventory.programOutcomeAudit.courseMappingStatusCounts, { mapped: 12, unmapped: 0 });
+  assert.deepEqual(inventory.programOutcomeAudit.coverageStatusCounts, { mapped: 0, unmapped: 12 });
+  assert.equal(inventory.programOutcomeAudit.unmappedCoverageOutcomeIds.length, 12);
+});
+
+test("course-mediated content candidates are reproducible but never promoted to validated coverage", () => {
+  const catalog = JSON.parse(fs.readFileSync(path.join(ROOT, "src/curriculum/catalog.json"), "utf8"));
+  const content = [...catalog.contentCrosswalk.generatedProblemTopics, ...catalog.contentCrosswalk.multipleChoiceBanks];
+  const candidates = inventory.courseMediatedCandidateCrosswalk;
+  assert.equal(candidates.length, 27);
+  assert.equal(inventory.courseMediatedCandidateAudit.competenciesWithCourseMediatedContentCandidates, 16);
+  assert.equal(inventory.courseMediatedCandidateAudit.courseMappedCompetenciesWithoutContentCandidates, 6);
+  assert.equal(inventory.courseMediatedCandidateAudit.competenciesWithoutCourseMapping, 5);
+  assert.equal(inventory.courseMediatedCandidateAudit.candidateContentAssociations, 137);
+  for (const candidate of candidates) {
+    assert.equal(candidate.validationStatus, "not-validated");
+    const mappedRows = catalog.curriculumToLicensure.filter(row => row.competencyIds?.includes(candidate.competencyId));
+    const courseIds = new Set(mappedRows.flatMap(row => [...(row.courseIds || []), ...(row.courseId ? [row.courseId] : [])]));
+    const expected = content.filter(item =>
+      [...courseIds].some(id => id === item.primaryCourseId || item.secondaryCourseIds?.includes(id)) &&
+      item.prcGroupIds?.includes(candidate.groupId)
+    ).map(item => item.contentId).sort();
+    assert.deepEqual(candidate.candidateContentIds, expected);
+    for (const id of candidate.candidateContentIds) assert.ok(content.some(item => item.contentId === id));
+  }
+  assert.equal(inventory.catalogCrosswalk.competencyLinkedRows, 0);
+});
+
+test("course-mediated candidate joins expose group-level gaps and cross-group ambiguities", () => {
+  assert.deepEqual(inventory.courseMediatedCandidateAudit.byGroup.map(group => ({
+    competenciesWithCandidates: group.competenciesWithCandidates,
+    courseMappedCompetenciesWithoutCandidates: group.courseMappedCompetenciesWithoutCandidates,
+    competenciesWithoutCourseMapping: group.competenciesWithoutCourseMapping,
+    candidateContentAssociations: group.candidateContentAssociations,
+    uniqueCandidateContentRows: group.uniqueCandidateContentRows,
+    crossGroupCourseMatchedContentAssociations: group.crossGroupCourseMatchedContentAssociations
+  })), [
+    { competenciesWithCandidates: 5, courseMappedCompetenciesWithoutCandidates: 2, competenciesWithoutCourseMapping: 1, candidateContentAssociations: 32, uniqueCandidateContentRows: 32, crossGroupCourseMatchedContentAssociations: 9 },
+    { competenciesWithCandidates: 4, courseMappedCompetenciesWithoutCandidates: 1, competenciesWithoutCourseMapping: 1, candidateContentAssociations: 41, uniqueCandidateContentRows: 41, crossGroupCourseMatchedContentAssociations: 0 },
+    { competenciesWithCandidates: 7, courseMappedCompetenciesWithoutCandidates: 3, competenciesWithoutCourseMapping: 3, candidateContentAssociations: 64, uniqueCandidateContentRows: 64, crossGroupCourseMatchedContentAssociations: 0 }
+  ]);
+  assert.equal(inventory.courseMediatedCandidateAudit.crossGroupCourseMatchedContentAssociations, 9);
+  assert.deepEqual(inventory.courseMediatedCandidateAudit.crossGroupCourseMatchBreakdown, {
+    supplementalFoundationRows: 8, repositoryTopicRows: 1, otherRows: 0,
+    contentIds: [
+      "authored_algebra_exponents_radicals_and_logarithms",
+      "authored_algebra_functions_domains_composition_inverses",
+      "authored_algebra_linear_equations_inequalities_and_absolute_value",
+      "authored_algebra_polynomial_operations",
+      "authored_algebra_quadratic_equations_and_functions",
+      "authored_algebra_ratios_proportions_and_percentages",
+      "authored_algebra_real_numbers_and_operations",
+      "authored_algebra_scientific_notation",
+      "powerplant_design_piping_hydraulics"
+    ]
+  });
+});
+
+test("competency identities are group-scoped where catalog IDs collide", () => {
+  assert.equal(inventory.competencyIdentityAudit.catalogCompetencyEntries, 27);
+  assert.equal(inventory.competencyIdentityAudit.uniqueCompetencyIds, 26);
+  assert.deepEqual(inventory.competencyIdentityAudit.duplicateIds, [{
+    id: "thermodynamics",
+    groupIds: ["prc-mathematics-economics-basic-sciences", "prc-power-plant-engineering"],
+    titles: ["Thermodynamics", "Thermodynamics"],
+    note: "The same competency ID is reused in two exam groups; a competency identity must include its PRC group."
+  }]);
+  assert.equal(inventory.competencyIdentityAudit.ambiguousCourseMappingRows, 4);
+  assert.deepEqual(inventory.competencyIdentityAudit.ambiguousCourseIds, ["mechanics-deformable-bodies", "thermodynamics-1", "thermodynamics-2", "heat-transfer"]);
+  assert.deepEqual(inventory.competencyIdentityAudit.requiredIdentityKey, ["prcGroupId", "competencyId"]);
+});
+
+test("ambiguous course mappings and shared content are not double-counted as independent evidence", () => {
+  assert.equal(inventory.courseMediatedCandidateAudit.ambiguousCandidateCompetencies, 5);
+  assert.equal(inventory.courseMediatedCandidateAudit.sharedCandidateContentRows, 22);
+  assert.equal(inventory.courseMediatedCandidateAudit.sharedCandidateContentAssociations, 44);
+  assert.equal(inventory.courseMediatedCandidateAudit.duplicateCandidateAssociations, 22);
+  assert.deepEqual(inventory.courseMediatedCandidateAudit.sharedCandidateContentBreakdown.map(row => row.rowCount), [10, 12]);
+  for (const candidate of inventory.courseMediatedCandidateCrosswalk.filter(row => row.candidateContentCount > 0 && row.ambiguousCourseIds.length > 0)) {
+    assert.equal(candidate.status, "course-mediated-candidate-ambiguous");
+    assert.equal(candidate.validationStatus, "not-validated");
+  }
+});

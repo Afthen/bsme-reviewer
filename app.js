@@ -847,9 +847,9 @@ function startMcqActivityForLauncher(banks, activity, onComplete, savedMode = nu
         : savedMode === "study" ? "study"
             : studyLaunchMode;
     if (launchMode === "test") {
-        return startMcqExamActivity(banks, requestedCount, 0, onComplete);
+        return startMcqExamActivity(banks, requestedCount, 0, onComplete, activity.activityId);
     }
-    return startMcqStudyActivity(banks, requestedCount, onComplete);
+    return startMcqStudyActivity(banks, requestedCount, onComplete, activity.activityId);
 }
 function clearSelectionPrompt() {
     clearProblemSelectionPrompt(document.getElementById("view-problem"));

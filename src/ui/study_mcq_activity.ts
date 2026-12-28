@@ -21,7 +21,8 @@ export interface StudyMcqActivityServices {
   readonly restoreActivity: (
     banks: McqSet[],
     snapshot: unknown,
-    onComplete: (result: McqStudyCompletionResult) => void
+    onComplete: (result: McqStudyCompletionResult) => void,
+    activityId: string
   ) => void;
   readonly startActivity: (
     banks: McqSet[],
@@ -69,7 +70,7 @@ export async function renderMcqStudyActivity(
   if (savedSnapshot) {
     services.markPresented(activity.activityId);
     try {
-      services.restoreActivity(activityBanks, savedSnapshot, onComplete);
+      services.restoreActivity(activityBanks, savedSnapshot, onComplete, activity.activityId);
     } catch (error) {
       services.renderError(error, () => {
         services.clearCheckpoint();

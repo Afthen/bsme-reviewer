@@ -22,7 +22,7 @@ export async function renderMcqStudyActivity(activity, services) {
     if (savedSnapshot) {
         services.markPresented(activity.activityId);
         try {
-            services.restoreActivity(activityBanks, savedSnapshot, onComplete);
+            services.restoreActivity(activityBanks, savedSnapshot, onComplete, activity.activityId);
         }
         catch (error) {
             services.renderError(error, () => {

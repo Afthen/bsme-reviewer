@@ -45,6 +45,7 @@ export function validateMcqStudySnapshot(value, restoredSessionItems = null) {
     if (value.version !== 1 ||
         (value.phase !== "active" && value.phase !== "summary") ||
         (value.mcqMode !== "study" && value.mcqMode !== "exam") ||
+        (value.sessionId !== undefined && normalizeMcqSessionId(value.sessionId) === null) ||
         typeof value.currentIndex !== "number" || !Number.isSafeInteger(value.currentIndex) ||
         value.currentIndex < 0 ||
         typeof value.studyBatchSize !== "number" || !Number.isSafeInteger(value.studyBatchSize) ||
@@ -118,6 +119,21 @@ let examSubmitted = false;
 let unansweredPromptOpen = false;
 let keyHandlerBound = false;
 let studyCompletionHandler = null;
+let activeMcqSessionId = "";
+function createMcqSessionId() {
+    const random = typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+        ? crypto.randomUUID()
+        : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}`;
+    return `mcq-session-${random}`;
+}
+function normalizeMcqSessionId(value) {
+    return typeof value === "string" && value.trim() ? value.trim() : null;
+}
+function mcqAttemptExternalEventId(item) {
+    return activeMcqSessionId
+        ? `${activeMcqSessionId}::${item.setId}::${String(item.item.id)}`
+        : undefined;
+}
 let resumeTimerOnUnpause = false;
 export function handleMcqAnswerCommand(payload = undefined) {
     const data = isRecord(payload) ? payload : {};
@@ -318,12 +334,14 @@ export function cancelMcqStudyActivity() {
     mcqTimer.setLocked(false);
     isPaused = false;
     unansweredPromptOpen = false;
+    activeMcqSessionId = "";
 }
 export function getMcqStudySnapshot() {
     if (!studyCompletionHandler || (phase !== "active" && phase !== "summary"))
         return null;
     return {
         version: 1,
+        ...(activeMcqSessionId ? { sessionId: activeMcqSessionId } : {}),
         phase,
         mcqMode,
         currentIndex,
@@ -350,7 +368,7 @@ export function getMcqStudySnapshot() {
         }))
     };
 }
-export function restoreMcqStudyActivity(sets, snapshot, onComplete = null) {
+export function restoreMcqStudyActivity(sets, snapshot, onComplete = null, sessionId) {
     if (!validateMcqStudySnapshot(snapshot)) {
         throw new TypeError("Unsupported saved MCQ Study activity.");
     }
@@ -376,6 +394,8 @@ export function restoreMcqStudyActivity(sets, snapshot, onComplete = null) {
         throw new TypeError("Saved MCQ answers do not match the restored question choice lists.");
     }
     activeSets = [...sets];
+    activeMcqSessionId = normalizeMcqSessionId(snapshot.sessionId) ??
+        normalizeMcqSessionId(sessionId) ?? createMcqSessionId();
     mcqMode = snapshot.mcqMode;
     sessionItems = restoredSessionItems;
     studyBatchSize = Math.max(1, Math.min(snapshot.studyBatchSize, sessionItems.length));
@@ -420,7 +440,7 @@ export function restoreMcqStudyActivity(sets, snapshot, onComplete = null) {
     document.dispatchEvent(new CustomEvent(MCQ_STUDY_STATE_CHANGED_EVENT));
     return true;
 }
-export function startMcqStudyActivity(sets, count, onComplete = null) {
+export function startMcqStudyActivity(sets, count, onComplete = null, sessionId) {
     const nextSets = [...sets];
     const total = nextSets.reduce((sum, set) => sum + getSetMax(set), 0);
     if (total < 1)
@@ -434,11 +454,11 @@ export function startMcqStudyActivity(sets, count, onComplete = null) {
     studyCompletionHandler = typeof onComplete === "function" ? onComplete : null;
     resumeTimerOnUnpause = false;
     syncBatchCounts();
-    startNewMcqBatch();
+    startNewMcqBatch(null, sessionId);
     return true;
 }
 /** Launch the existing scrollable Exam renderer from the Study activity launcher. */
-export function startMcqExamActivity(sets, count, totalTimerSeconds, onComplete = null) {
+export function startMcqExamActivity(sets, count, totalTimerSeconds, onComplete = null, sessionId) {
     const nextSets = Array.isArray(sets) ? sets : [];
     const total = nextSets.reduce((sum, set) => sum + getSetMax(set), 0);
     if (total < 1)
@@ -451,10 +471,11 @@ export function startMcqExamActivity(sets, count, totalTimerSeconds, onComplete 
     studyCompletionHandler = typeof onComplete === "function" ? onComplete : null;
     resumeTimerOnUnpause = false;
     syncBatchCounts();
-    startNewMcqBatch();
+    startNewMcqBatch(null, sessionId);
     return true;
 }
-export function startNewMcqBatch(customItems = null) {
+export function startNewMcqBatch(customItems = null, sessionId) {
+    activeMcqSessionId = normalizeMcqSessionId(sessionId) ?? createMcqSessionId();
     const view = document.getElementById("view-mcq");
     if (!view)
         return;
@@ -683,7 +704,7 @@ function selectStudyOption(letter) {
     if (!item)
         return { success: false, reason: "invalid_question" };
     const isCorrect = letter === item.answer;
-    recordQuestionAttempt(item.setId, item.item.id, isCorrect);
+    recordQuestionAttempt(item.setId, item.item.id, isCorrect, mcqAttemptExternalEventId(item));
     document.dispatchEvent(new CustomEvent(MASTERY_CHANGED_EVENT));
     const stage = document.getElementById("mcq-stage");
     if (stage)
@@ -761,7 +782,7 @@ function submitExamSheet() {
         if (answers[idx] === undefined)
             return; // unanswered = ignored for mastery
         const isCorrect = answers[idx] === item.answer;
-        recordQuestionAttempt(item.setId, item.item.id, isCorrect);
+        recordQuestionAttempt(item.setId, item.item.id, isCorrect, mcqAttemptExternalEventId(item));
     });
     document.dispatchEvent(new CustomEvent(MASTERY_CHANGED_EVENT));
     finishSession();
