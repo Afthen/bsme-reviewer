@@ -10,7 +10,7 @@ This guide describes the application's current browser-storage and export behavi
 - Previously imported MCQ banks are retained in a separate IndexedDB database. New bank uploads are not offered in the student interface.
 - **Export data** creates a portable mastery-progress file. It is not a full application backup.
 - The application does not currently provide one in-app action that deletes every BSME-owned local record and legacy bank.
-- KaTeX static assets are fetched from jsDelivr. Those requests disclose ordinary request metadata to the CDN; the asset URLs do not contain learner progress or answers.
+- KaTeX 0.19.1 is a pinned npm dependency served from same-origin assets. The Pages assembler copies only the required CSS, JavaScript, auto-render, and font files into production and development-preview artifacts; runtime math rendering does not depend on a third-party CDN.
 
 ## Where data is stored
 

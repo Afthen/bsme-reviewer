@@ -1,36 +1,42 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 
 const read = path => readFile(new URL(path, import.meta.url), "utf8");
+const readBytes = path => readFile(new URL(path, import.meta.url));
 const assets = [
-  { url: "https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css", integrity: "sha384-WwGtaC6ywCHxA5cstpj/3+xIZvTez8dq2IcBQaXRkenHZ7FVVq1ZROtURwfbtTlG", tag: "link" },
-  { url: "https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.js", integrity: "sha384-a1WQdjRj162i159OYq041X6I4K8NenkrI09LlPmiHg0YOb7CR+wJOraXwK9abpnE", tag: "script" },
-  { url: "https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/contrib/auto-render.min.js", integrity: "sha384-bjyGPfbij8/NDKJhSGZNP/khQVgtHUE5exjm4Ydllo42FwIgYsdLO2lXGmRBf5Mz", tag: "script" }
+  { path: "katex.min.css", url: "./node_modules/katex/dist/katex.min.css", tag: "link" },
+  { path: "katex.min.js", url: "./node_modules/katex/dist/katex.min.js", tag: "script" },
+  { path: "contrib/auto-render.min.js", url: "./node_modules/katex/dist/contrib/auto-render.min.js", tag: "script" }
 ];
 
-test("pinned KaTeX CDN assets carry their exact official SRI and anonymous CORS attributes", async () => {
+test("pinned local KaTeX assets carry SRI computed from the installed package bytes", async () => {
   const html = await read("../index.html");
-  const tags = [...html.matchAll(/<(?:link|script)\b[^>]*>/g)].map(match => match[0]);
-  const externalAssets = tags.filter(tag => /https:\/\/cdn\.jsdelivr\.net\//.test(tag));
-  assert.equal(externalAssets.length, 3, "only the three intentional KaTeX assets may be external");
+  const packageJson = JSON.parse(await read("../node_modules/katex/package.json"));
+  assert.equal(packageJson.version, "0.19.1", "KaTeX package version must remain pinned");
+  const tags = [...html.matchAll(/<(?:link|script)\\b[^>]*>/g)].map(match => match[0]);
+  assert.doesNotMatch(html, /cdn\\.jsdelivr\\.net/, "runtime math assets must not use a third-party CDN");
   for (const asset of assets) {
-    const tag = externalAssets.find(candidate => candidate.includes(asset.url));
-    assert.ok(tag, "missing pinned asset " + asset.url);
-    assert.ok(tag.includes('integrity="' + asset.integrity + '"'), "wrong or missing SRI for " + asset.url);
-    assert.ok(tag.includes('crossorigin="anonymous"'), "missing anonymous CORS for " + asset.url);
-    if (asset.tag === "script") assert.match(tag, /\bdefer\b/);
+    const tag = tags.find(candidate => candidate.includes(asset.url));
+    assert.ok(tag, "missing same-origin asset " + asset.url);
+    const bytes = await readBytes("../node_modules/katex/dist/" + asset.path);
+    const integrity = "sha384-" + createHash("sha384").update(bytes).digest("base64");
+    assert.ok(tag.includes('integrity="' + integrity + '"'), "SRI must match installed bytes for " + asset.url);
+    assert.ok(tag.includes('crossorigin="anonymous"'), "SRI crossorigin attribute is required");
+    if (asset.tag === "script") assert.match(tag, /\\bdefer\\b/);
   }
-  assert.ok(externalAssets[0].includes(assets[0].url), "KaTeX CSS remains first");
-  assert.ok(externalAssets[1].includes(assets[1].url), "KaTeX core remains before auto-render");
-  assert.ok(externalAssets[2].includes(assets[2].url), "auto-render remains after KaTeX core");
+  assert.ok(tags.findIndex(tag => tag.includes(assets[1].url)) < tags.findIndex(tag => tag.includes(assets[2].url)),
+    "KaTeX core must load before auto-render");
 });
 
-test("architecture privacy contract distinguishes local learner data from CDN request metadata", async () => {
+test("architecture privacy contract records local math assets and no third-party CDN dependency", async () => {
   const readme = await read("../README.md");
   const architecture = await read("../docs/architecture.md");
-  const combined = readme + "\n" + architecture;
+  const privacy = await read("../docs/local-data-and-privacy.md");
+  const combined = readme + "\\n" + architecture + "\\n" + privacy;
   assert.match(combined, /mastery.*(?:not uploaded|not sent|stays on this device)|(?:not uploaded|not sent).*mastery/is);
-  assert.match(combined, /CDN.*(?:IP|request metadata)|(?:IP|request metadata).*CDN/is);
+  assert.match(combined, /KaTeX.*(?:same-origin|local|locally)/is);
+  assert.match(combined, /no third-party CDN|without a CDN|no CDN dependency/i);
   assert.match(combined, /offline.*(?:fallback|raw TeX)|(?:fallback|raw TeX).*offline/is);
 });
