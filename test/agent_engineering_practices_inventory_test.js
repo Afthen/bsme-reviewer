@@ -1,0 +1,59 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+
+const root = path.resolve(__dirname, "..");
+const inventory = JSON.parse(fs.readFileSync(path.join(root, "docs", "agent-engineering-practices-inventory.json"), "utf8"));
+const expectedIds = [
+  "application-verification-skill-and-feature-map",
+  "mistake-to-constraint-correction",
+  "function-level-formal-verification",
+  "evidence-backed-acceptance",
+  "independent-verifier-roles",
+  "small-verifiable-work-units",
+  "task-specific-playbooks-and-skills",
+  "agent-evaluation-and-instruction-pruning",
+  "disciplined-autonomous-execution"
+];
+
+test("inventory covers all nine requested practice areas exactly once", () => {
+  assert.equal(inventory.schemaVersion, 1);
+  assert.match(inventory.baseline.mainSha, /^[0-9a-f]{40}$/);
+  assert.deepEqual(inventory.practices.map(item => item.id), expectedIds);
+  assert.equal(new Set(inventory.practices.map(item => item.id)).size, expectedIds.length);
+});
+
+test("each status has existing evidence, explicit gaps, and an adaptation direction", () => {
+  const validStatuses = new Set(["implemented", "partial", "missing", "intentionally-deferred"]);
+  for (const practice of inventory.practices) {
+    assert.ok(validStatuses.has(practice.status), practice.id);
+    assert.ok(practice.evidence.length > 0, practice.id + " evidence");
+    assert.ok(practice.gaps.length > 0, practice.id + " gaps");
+    assert.ok(practice.adoption.length > 0, practice.id + " adoption");
+    for (const [repoPath] of practice.evidence) {
+      const absolute = path.resolve(root, repoPath);
+      assert.ok(absolute.startsWith(root + path.sep), repoPath + " must stay inside the repository");
+      assert.ok(fs.existsSync(absolute), repoPath + " must exist on the audited baseline");
+    }
+  }
+});
+
+test("controller, product audit, and deferred performance work retain their owners", () => {
+  assert.equal(inventory.scope.parentControllerIssue, 977);
+  assert.equal(inventory.scope.productAuditIssue, 954);
+  const performance = inventory.baseline.activeWorkstreams.find(item => item.issue === 415);
+  assert.equal(performance.draft, true);
+  assert.equal(performance.baseIsMain, false);
+  const autonomous = inventory.practices.find(item => item.id === "disciplined-autonomous-execution");
+  assert.equal(autonomous.subpractices.find(item => item.id === "autonomous-merge").status, "intentionally-deferred");
+  assert.equal(autonomous.subpractices.find(item => item.id === "overnight-execution-loop").status, "missing");
+});
+
+test("the inventory records missing project-local skills and evaluation harnesses explicitly", () => {
+  for (const relativePath of [".cursor/skills", ".github/skills", "docs/app-feature-map.json", "scripts/agent-evaluation", "tests/agent-evaluation"]) {
+    assert.equal(fs.existsSync(path.join(root, relativePath)), false, relativePath + " appeared; update the inventory when added");
+  }
+  assert.ok(inventory.upstreamSources.length >= 5);
+  assert.ok(inventory.guardrails.some(rule => rule.includes("Do not copy Cursor-specific")));
+});

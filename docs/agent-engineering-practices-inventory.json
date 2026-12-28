@@ -1,0 +1,464 @@
+{
+  "schemaVersion": 1,
+  "title": "Verification-first agent engineering practices inventory",
+  "reviewedAt": "2026-12-28",
+  "baseline": {
+    "repository": "Afthen/bsme-reviewer",
+    "mainSha": "27db79ec3e3dca67dfa4d4c1f1be301939f34e3f",
+    "activeWorkstreams": [
+      {
+        "issue": 954,
+        "pullRequest": 973,
+        "branch": "fix/954-mcq-event-identity",
+        "headSha": "57d7fbf5d2a94136bd2a4b7f925ff7f83a55b63b",
+        "baseSha": "27db79ec3e3dca67dfa4d4c1f1be301939f34e3f",
+        "draft": true,
+        "baseIsMain": true,
+        "status": "foundational product/repository audit; draft"
+      },
+      {
+        "issue": 977,
+        "pullRequest": 979,
+        "branch": "fix/study-session-inventory",
+        "headSha": "0fb71f198ed881f8a1ed81085a09f1125fdc2fbe",
+        "baseSha": "27db79ec3e3dca67dfa4d4c1f1be301939f34e3f",
+        "draft": true,
+        "baseIsMain": true,
+        "status": "bounded formal-assurance pilot; draft"
+      },
+      {
+        "issue": 415,
+        "pullRequest": 974,
+        "branch": "fix/415-bounded-quadrature",
+        "headSha": "4540de2cd63267a5cea6d9e964a7f7569fd4eb20",
+        "baseSha": "9f6c9edb30e3b53079ba92a426be7926249792fa",
+        "draft": true,
+        "baseIsMain": false,
+        "status": "performance work; deferred and stacked off main"
+      }
+    ]
+  },
+  "scope": {
+    "sourceDiscussion": 980,
+    "owningIssue": 981,
+    "parentControllerIssue": 977,
+    "productAuditIssue": 954,
+    "readOnlyInventory": true,
+    "note": "Repository capability inventory only; not a feature map or proof that any learner journey is fully verified. #954 remains the source for product/domain findings."
+  },
+  "upstreamSources": [
+    {
+      "id": "verification-skill",
+      "url": "https://github.com/cursor/plugins/blob/main/pstack/skills/create-verification-skill/SKILL.md"
+    },
+    {
+      "id": "correct",
+      "url": "https://github.com/cursor/plugins/blob/main/pstack/skills/correct/SKILL.md"
+    },
+    {
+      "id": "formal-verification-skill",
+      "url": "https://github.com/cursor/plugins/blob/main/pstack/skills/create-formal-verification-skill/SKILL.md"
+    },
+    {
+      "id": "autopilot-full",
+      "url": "https://github.com/cursor/plugins/blob/main/pstack/skills/poteto-mode/playbooks/autopilot-full.md"
+    },
+    {
+      "id": "overnight",
+      "url": "https://github.com/cursor/plugins/blob/main/pstack/docs/guide/07-overnight.md"
+    },
+    {
+      "id": "poteto-mode",
+      "url": "https://github.com/cursor/plugins/blob/main/pstack/skills/poteto-mode/SKILL.md"
+    }
+  ],
+  "practices": [
+    {
+      "id": "application-verification-skill-and-feature-map",
+      "priority": 1,
+      "status": "partial",
+      "name": "Application verification skill and feature map",
+      "evidence": [
+        [
+          "package.json",
+          "browser:e2e already orchestrates real-app browser checks."
+        ],
+        [
+          "scripts/browser_test_harness.js",
+          "Reusable app launch/readiness/browser/diagnostics harness."
+        ],
+        [
+          "scripts/verify_learner_journeys_browser.js",
+          "Named learner-journey checks."
+        ],
+        [
+          "scripts/verify_study_persistence_browser.js",
+          "Study persistence and reload checks."
+        ],
+        [
+          "scripts/verify_equation_selection_browser.js",
+          "Equation-selection checks."
+        ],
+        [
+          "scripts/verify_pressure_unit_browser.js",
+          "Physical-unit checks."
+        ],
+        [
+          "docs/browser-testing.md",
+          "Browser verification conventions."
+        ],
+        [
+          ".github/workflows/ui-quality.yml",
+          "Distinct UI-quality workflow."
+        ],
+        [
+          ".github/workflows/bombadil-poc.yml",
+          "Bounded Bombadil exploration POC."
+        ]
+      ],
+      "gaps": [
+        "No project-local task-routable skill standardizes launch, doctor/readiness, drive, evidence, and cleanup.",
+        "No authoritative feature map links each user-visible capability to journeys, side effects, evidence, and known gaps.",
+        "Existing browser checks do not prove every feature's persistence, error states, cleanup, or learner-journey semantics."
+      ],
+      "adoption": [
+        "Build on the existing browser harness and journeys; do not create another harness.",
+        "Start the feature map from #954 findings and one high-value learner journey.",
+        "Capture exact app SHA, readiness, actions, persisted effects, diagnostics, and cleanup."
+      ]
+    },
+    {
+      "id": "mistake-to-constraint-correction",
+      "priority": 2,
+      "status": "partial",
+      "name": "Recurring-mistake correction workflow",
+      "evidence": [
+        [
+          "AGENTS.md",
+          "Repository engineering and governance instructions."
+        ],
+        [
+          "CORE_RULES.md",
+          "Dedicated core engineering rules."
+        ],
+        [
+          "AGENTS.index.json",
+          "Instruction navigation index."
+        ],
+        [
+          "scripts/ci_verification_plan.mjs",
+          "Deterministic changed-area validation selection."
+        ],
+        [
+          "scripts/agent-workspace/tasks.json",
+          "Bounded named task profiles."
+        ]
+      ],
+      "gaps": [
+        "No recurring-mistake ledger links repeated failures to architectural, type, lint, or test constraints.",
+        "No negative test proves each new constraint rejects a concrete historical failure.",
+        "Instruction pruning is not measured against an agent-error evaluation set."
+      ],
+      "adoption": [
+        "Use architecture/types/validators/tests before adding more prose.",
+        "Require a reproducer or negative/mutation test for each new constraint.",
+        "Record recurring failures only when repository history or a reproducible test supports them."
+      ]
+    },
+    {
+      "id": "function-level-formal-verification",
+      "priority": 3,
+      "status": "partial",
+      "name": "Function-level formal verification",
+      "evidence": [
+        [
+          "src/core/study_session.ts",
+          "Production Study-session lifecycle functions are a concrete target."
+        ],
+        [
+          ".github/workflows/formal-assurance-poc.yml",
+          "Bounded TLA+/Lean assurance workflow."
+        ],
+        [
+          ".github/workflows/bombadil-poc.yml",
+          "Exploratory behavior POC."
+        ]
+      ],
+      "externalEvidence": [
+        {
+          "pullRequest": 953,
+          "claim": "Merged bounded Bombadil, TLA+/TLC, and Lean POCs."
+        },
+        {
+          "issue": 952,
+          "claim": "Owner clarified formal verification must apply to software functions, not only formulas."
+        },
+        {
+          "pullRequest": 979,
+          "claim": "Draft Study-session lifecycle pilot; its status records incomplete function inventory and implementation correspondence."
+        },
+        {
+          "issue": 977,
+          "claim": "Single owner for the integrated assurance controller."
+        }
+      ],
+      "gaps": [
+        "No reusable formal-verification skill or target-selection playbook.",
+        "The current function inventory and invariant mapping are incomplete; Lean reference theorems do not prove full production TypeScript.",
+        "Production correspondence, invalid-state assumptions, mutation/vacuity checks, and per-artifact exact-SHA provenance need completion."
+      ],
+      "adoption": [
+        "Keep #977 as the sole owner of the integrated controller; #981 adds practice/skill layer only.",
+        "Extend TLA+/Lean only where state and function contracts justify it.",
+        "Require explicit correspondence, assumptions, negative tests, and exact source-SHA provenance."
+      ]
+    },
+    {
+      "id": "evidence-backed-acceptance",
+      "priority": 4,
+      "status": "partial",
+      "name": "Evidence-backed feature acceptance",
+      "evidence": [
+        [
+          "scripts/browser_test_harness.js",
+          "Captures browser diagnostics, screenshots, and traces."
+        ],
+        [
+          "scripts/verify_learner_journeys_browser.js",
+          "Executable learner-journey acceptance."
+        ],
+        [
+          ".github/workflows/tests.yml",
+          "Deterministic changed-area and broader tests."
+        ],
+        [
+          ".github/workflows/sync-generated-outputs.yml",
+          "Trusted exact-head generated-output promotion."
+        ],
+        [
+          "schemas/agent-workspace/artifact-manifest.v1.schema.json",
+          "Machine-readable workspace artifact contract."
+        ]
+      ],
+      "gaps": [
+        "No common feature-level bundle ties visible behavior, persisted state, diagnostics, exact app SHA, and cleanup together.",
+        "CI success or assessment availability is not proof of learner competence.",
+        "Browser and formal evidence are not assembled into one risk-based acceptance record."
+      ],
+      "adoption": [
+        "Define minimal evidence per feature-map entry using existing artifacts.",
+        "Verify persisted side effects, not only visible controls or page load.",
+        "Keep availability, assessment outcome, and demonstrated competence separate."
+      ]
+    },
+    {
+      "id": "independent-verifier-roles",
+      "priority": 5,
+      "status": "missing",
+      "name": "Independent verifier roles",
+      "evidence": [
+        [
+          ".github/workflows/tests.yml",
+          "Deterministic CI independent of the implementation process."
+        ],
+        [
+          ".github/workflows/agent-task-graph.yml",
+          "Separate task-graph audit."
+        ],
+        [
+          ".github/workflows/branch-lifecycle-audit.yml",
+          "Separate branch governance audit."
+        ],
+        [
+          ".github/workflows/issue-pr-bijection.yml",
+          "Separate issue/PR ownership check."
+        ]
+      ],
+      "gaps": [
+        "No independent reasoning-agent verifier role or challenge protocol.",
+        "No verifier swarm for high-risk changes.",
+        "Deterministic workflows are independent checks, not independent reasoning agents."
+      ],
+      "adoption": [
+        "Introduce verifier roles only through #977 with separate inputs and no self-certification.",
+        "Use one independent verifier for routine work and multiple focused verifiers only when risk warrants it.",
+        "Keep merge authority and required deterministic checks outside implementer control."
+      ]
+    },
+    {
+      "id": "small-verifiable-work-units",
+      "priority": 6,
+      "status": "partial",
+      "name": "Small independently verifiable work units",
+      "evidence": [
+        [
+          "scripts/issue-pr-bijection.cjs",
+          "One owning PR per open issue."
+        ],
+        [
+          ".github/workflows/branch-lifecycle-audit.yml",
+          "Branch lifecycle governance."
+        ],
+        [
+          "scripts/ci_verification_plan.mjs",
+          "Changed-path validation selection."
+        ],
+        [
+          "scripts/agent-workspace/tasks.json",
+          "Bounded task profiles."
+        ],
+        [
+          ".github/workflows/agent-ready-queue-handoff.yml",
+          "Governed ready-task handoff."
+        ]
+      ],
+      "gaps": [
+        "No enforced small acceptance slice or maximum scope per subtask.",
+        "Issue/PR bijection does not prevent broad PRs; #954 demonstrates this.",
+        "No durable per-subtask decision log records alternatives, evidence, and stop conditions."
+      ],
+      "adoption": [
+        "Keep one issue/PR owner per coherent outcome, but split broad work into independently reviewable slices.",
+        "Require each slice to state invariants, evidence, affected journeys, and exact-head verification.",
+        "Record consequential decisions in the owning issue's canonical status."
+      ]
+    },
+    {
+      "id": "task-specific-playbooks-and-skills",
+      "priority": 7,
+      "status": "partial",
+      "name": "Task-specific playbooks and project skills",
+      "evidence": [
+        [
+          "AGENTS.md",
+          "Central repository instruction corpus."
+        ],
+        [
+          "CORE_RULES.md",
+          "Dedicated core rules."
+        ],
+        [
+          "AGENTS.index.json",
+          "Instruction index."
+        ],
+        [
+          "docs/agent-workspace.md",
+          "Level 1 GitHub Actions workspace and Level 0 GitHub-native fallback."
+        ],
+        [
+          "scripts/agent-workspace/tasks.json",
+          "Named verification profiles."
+        ],
+        [
+          "schemas/agent-workspace/request.v1.schema.json",
+          "Versioned workspace request schema."
+        ]
+      ],
+      "gaps": [
+        "No project-local feature-specific skill or modular playbook directory was found.",
+        "Task profiles are command/evidence profiles, not domain playbooks for verifying a learner journey.",
+        "Central instructions still carry substantial procedural knowledge."
+      ],
+      "adoption": [
+        "Keep AGENTS.md as entry point and route to focused app-verification, correction, and formal-verification playbooks.",
+        "Reuse task profiles and artifact contracts; do not add a second task registry.",
+        "Do not copy Cursor commands or assume Cursor/Claude runtime APIs."
+      ]
+    },
+    {
+      "id": "agent-evaluation-and-instruction-pruning",
+      "priority": 8,
+      "status": "missing",
+      "name": "Agent evaluations and instruction pruning",
+      "evidence": [
+        [
+          "scripts/agent-event-audit.cjs",
+          "Agent-related workflow events can be audited."
+        ],
+        [
+          "scripts/agent-event-metadata.cjs",
+          "Task events carry structured metadata."
+        ],
+        [
+          "scripts/agent-evidence-cache.cjs",
+          "Evidence lookup can be cached."
+        ],
+        [
+          "scripts/agent-workflow-run-lookup.cjs",
+          "Workflow runs can be looked up by task context."
+        ]
+      ],
+      "gaps": [
+        "No blinded or repeatable agent-evaluation suite was found.",
+        "No instruction A/B evaluation measures whether changes reduce errors or tool misuse.",
+        "Event observability is not evaluation of agent correctness or reasoning quality."
+      ],
+      "adoption": [
+        "Build a small benchmark from real repository failure modes.",
+        "Evaluate task completion, regressions, evidence quality, scope discipline, and governance compliance.",
+        "Prune or expand instructions only when evaluations show a measurable effect."
+      ]
+    },
+    {
+      "id": "disciplined-autonomous-execution",
+      "priority": 9,
+      "status": "partial",
+      "name": "Disciplined autonomous execution and governed merging",
+      "evidence": [
+        [
+          ".github/workflows/agent-workspace.yml",
+          "Authorized bounded task execution."
+        ],
+        [
+          ".github/workflows/agent-task-graph.yml",
+          "Task-graph audit."
+        ],
+        [
+          ".github/workflows/agent-ready-queue-handoff.yml",
+          "Governed ready-queue handoff."
+        ],
+        [
+          ".github/workflows/main-checkpoint-controller.yml",
+          "Governed main checkpoint changes."
+        ],
+        [
+          ".github/workflows/sync-generated-outputs.yml",
+          "Trusted exact-head generated-output promotion."
+        ],
+        [
+          ".github/workflows/branch-lifecycle-audit.yml",
+          "Branch lifecycle monitoring."
+        ]
+      ],
+      "gaps": [
+        "No durable autonomous loop with isolated workers, per-iteration decisions, and explicit stop conditions.",
+        "No persistent decision log records attempted actions, evidence, and stop rationale.",
+        "The task graph, profiles, and evidence contracts are not one integrated risk-based controller; #977 owns that integration."
+      ],
+      "subpractices": [
+        {
+          "id": "overnight-execution-loop",
+          "status": "missing"
+        },
+        {
+          "id": "autonomous-merge",
+          "status": "intentionally-deferred"
+        }
+      ],
+      "adoption": [
+        "Extend the existing authorized workspace through #977; do not create a parallel controller.",
+        "Add durable decisions and stop conditions before increasing autonomy.",
+        "Keep merge authority separate from implementation and verification; no unattended merge in this increment."
+      ]
+    }
+  ],
+  "guardrails": [
+    "#977 remains the sole owner of the integrated agentic assurance controller; #981 supplies the reusable practice/skill layer.",
+    "Use #954 findings; do not repeat the broad product/domain audit.",
+    "Reuse the existing browser harness, Bombadil, Playwright, TLA+/Lean pilot, task profiles, and artifact contracts; do not create parallel frameworks.",
+    "Do not copy Cursor-specific commands, runtime assumptions, or Claude-specific agent APIs.",
+    "A green CI run, assessment availability, or bounded formal pilot is not proof of learner competence or universal production correctness.",
+    "Performance optimization remains deferred behind foundational correctness and assurance; #415 remains deferred.",
+    "Do not introduce unrestricted autonomous or overnight merging."
+  ]
+}

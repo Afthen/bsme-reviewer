@@ -1,0 +1,67 @@
+# Verification-first agent engineering practices inventory
+
+**Draft baseline.** Reviewed 2026-12-28 against `main` at `27db79ec3e3dca67dfa4d4c1f1be301939f34e3f`. This is the first deliverable for [issue #981](https://github.com/Afthen/bsme-reviewer/issues/981), arising from [discussion #980](https://github.com/Afthen/bsme-reviewer/discussions/980). It inventories existing, partial, missing, and deliberately deferred practices. It is **not** an application feature map or a claim that a learner journey is fully verified.
+
+## Executive finding
+
+The repository already has substantial verification infrastructure: a real-app browser harness, named learner-journey checks, Study persistence tests, UI-quality checks, bounded Bombadil and formal-assurance pilots, exact-head CI, deterministic task profiles, and governance workflows.
+
+The gap is not “there are no tests.” The gap is that these mechanisms are not yet assembled into a coherent application-specific verification practice with a feature map, durable evidence per journey, independent verifier roles, and measured agent quality. The integrated controller belongs to [#977](https://github.com/Afthen/bsme-reviewer/issues/977); this issue adds reusable practices and skills without building a second controller.
+
+## Current workstreams
+
+| Workstream | Current state | Relevance |
+|---|---|---|
+| [#954 / PR #973](https://github.com/Afthen/bsme-reviewer/pull/973) | Draft, head `57d7fbf` | Source of product, curriculum, learner-evidence, and architecture findings. Do not repeat this audit. |
+| [#977 / PR #979](https://github.com/Afthen/bsme-reviewer/pull/979) | Draft, head `0fb71f1` | Sole owner of the integrated agentic engineering-assurance controller and bounded Study-session formal pilot. |
+| [#415 / PR #974](https://github.com/Afthen/bsme-reviewer/pull/974) | Draft, based on a non-main branch; deferred | Performance work remains behind correctness, architecture, and assurance foundations. |
+
+## Practice inventory
+
+| # | Practice | Status | What exists | What is missing |
+|---:|---|---|---|---|
+| 1 | Application verification skill and feature map | **Partial** | `browser:e2e`, reusable browser harness, learner-journey, persistence, equation-selection and physical-unit checks, UI-quality workflow, Bombadil POC. | No project-local skill standardizes launch/doctor/drive/evidence/cleanup; no authoritative feature map links features to journeys, side effects, evidence, and gaps. |
+| 2 | Recurring-mistake correction workflow | **Partial** | `AGENTS.md`, `CORE_RULES.md`, `AGENTS.index.json`, changed-area validation, named task profiles. | No recurring-mistake ledger converts repeated failures into architectural/type/lint/test constraints with negative tests against historical failures. |
+| 3 | Function-level formal verification | **Partial** | Merged bounded Bombadil/TLA+/Lean POCs; current Study-session lifecycle work in #979. | No reusable formal skill; incomplete function inventory/invariant mapping; limited production correspondence; mutation/vacuity and invalid-state contracts remain. |
+| 4 | Evidence-backed feature acceptance | **Partial** | Browser diagnostics, screenshots, traces, network/console checks, exact-SHA workflow evidence, machine-readable workspace artifacts. | No common feature-level evidence bundle proves visible behavior, persisted effects, exact app SHA, diagnostics, and cleanup together. |
+| 5 | Independent verifier roles | **Missing** | Deterministic tests, task-graph checks, branch audits, and issue/PR bijection run independently of implementation. | No separate reasoning-agent verifier role or independent challenge protocol. CI checks are not independent agents. |
+| 6 | Small independently verifiable work units | **Partial** | One issue/one owning PR, branch lifecycle, exact-head CI, changed-area test selection, bounded task profiles. | No enforced small acceptance slice or durable per-subtask decision trail; issue/PR bijection alone does not prevent broad PRs. |
+| 7 | Task-specific playbooks and project skills | **Partial** | Central instructions, core rules, index, workspace documentation, request schemas, execution profiles. | No project-local feature-specific skill/playbook directory; command profiles do not teach domain-specific journey verification. |
+| 8 | Agent evaluations and instruction pruning | **Missing** | Agent event metadata/audits, evidence cache, workflow-run lookup. | No repeatable or blinded evaluation suite for agent correctness, evidence quality, scope discipline, or instruction changes. Event observability is not evaluation. |
+| 9 | Disciplined autonomous execution and governed merging | **Partial** | Authorized workspace runs, task-graph audit, ready-queue handoff, main checkpoint controller, trusted output sync, branch lifecycle checks. | No durable autonomous decision loop or per-iteration decision log. Overnight execution is absent; autonomous merging is intentionally deferred. |
+
+## Existing capability map
+
+### Application verification
+
+The `browser:e2e` command already orchestrates real-app browser checks through `scripts/browser_test_harness.js`. Existing journeys cover learner workflows, Study persistence/reload, equation selection, and physical-unit behavior. The harness starts the app, waits for readiness, drives browser actions, and captures diagnostics. The future verification skill should orchestrate these existing tools, not replace them.
+
+### Agent execution and governance
+
+- `docs/agent-workspace.md` documents a Level 1 GitHub Actions workspace and Level 0 GitHub-native fallback.
+- `scripts/agent-workspace/tasks.json` defines named profiles and bounded output scopes.
+- `scripts/ci_verification_plan.mjs` selects validation from changed paths.
+- `agent-workspace`, `agent-task-graph`, `agent-ready-queue-handoff`, `branch-lifecycle-audit`, `issue-pr-bijection`, `main-checkpoint-controller`, and `sync-generated-outputs` provide distinct execution and governance mechanisms.
+- These are useful building blocks, but they do not yet form a risk-based agentic controller or independent verifier swarm.
+
+### Formal and exploratory assurance
+
+PR #953 merged bounded Bombadil, TLA+/TLC, and Lean proof-of-concept work. PR #979 extends the Study-session lifecycle model and function-level inventory. Keep the distinction explicit between a model, Lean reference theorem, finite conformance vectors, and a proof about production TypeScript. The pilot does not establish universal correctness or full function coverage.
+
+## Transfer from pstack: mechanisms, not tooling
+
+The upstream pstack material contributes useful mechanisms: reusable app verification, correction of recurring mistakes at the highest effective layer, formal verification tied to production implementation, independent verification roles, small evidence-backed work units, focused playbooks, agent evaluations, and bounded autonomous runs.
+
+Do **not** copy Cursor commands, Cursor runtime assumptions, or Claude-specific agent APIs. Adapt the mechanisms to BSME Reviewer's GitHub Actions workspace, TypeScript build, browser harness, Bombadil/Playwright checks, TLA+/Lean pilots, and repository governance.
+
+## Adoption order and boundaries
+
+1. Finish foundational product/domain and learner-evidence work in #954; use its findings rather than repeating the audit.
+2. Complete the integrated controller and assurance architecture in #977.
+3. Build one project-local application-verification skill around the existing browser harness and map one high-value learner journey end to end.
+4. Add correction and formal-verification playbooks only where the inventory and real failure history justify them.
+5. Add independent verifier roles only with separate inputs, exact-head evidence, bounded repair authority, and no self-certification.
+6. Build an agent-evaluation set from real repository failure modes before expanding or pruning instructions.
+7. Consider longer autonomous runs only after isolation, durable decisions, stop conditions, and evidence contracts exist.
+
+**Autonomous merging is not part of this increment.** No unrestricted overnight merge should be introduced. Merge authority remains governed and separate from implementation. Performance work remains deferred behind foundational correctness and assurance. Assessment availability must not be represented as demonstrated learner competence.
