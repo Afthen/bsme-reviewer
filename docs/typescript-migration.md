@@ -72,7 +72,7 @@ Baseline on `main` before the first runtime slice (commit `be2fab1be1a52ffacb41d
 | `scripts/` | 51 | 0 | 0 |
 | `test/` | 93 | 0 | 0 |
 
-Current branch inventory at PR #953 exact head `f18cb14f460ecd9f598a35f5dcf9dfe6e7e6b370` (2026-12-28), including the assurance tooling added by this PR, recorded by `scripts/typescript-migration-baseline.json`:
+Current main inventory at `59f0acd9c2e839877b9b0cf153e73a5a19893614` (2026-12-28), including the merged assurance tooling, recorded by `scripts/typescript-migration-baseline.json`:
 
 | Area | JavaScript-like files | TypeScript-like files | Unpaired JavaScript-like sources |
 |---|---:|---:|---:|

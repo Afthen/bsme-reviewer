@@ -3,7 +3,7 @@
   "title": "First-party unpaired JavaScript path inventory",
   "audit": {
     "repository": "Afthen/bsme-reviewer",
-    "mainSha": "38de13ebe2814533424c677534794e31299eaf8f",
+    "mainSha": "59f0acd9c2e839877b9b0cf153e73a5a19893614",
     "baselineCommit": "8016942e644946b0511a5a6ade3bf4040b8fd7ec",
     "baselineLabel": "PR #931 exact-head inventory after the reusable Vector3 TypeScript module",
     "generatedAt": "2026-12-28"
