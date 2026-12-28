@@ -29,7 +29,7 @@ async function fixture(t) {
   const dev = path.join(root, "dev");
   const output = path.join(root, "site");
   for (const dir of [main, dev]) await fs.mkdir(dir, { recursive: true });
-  await Promise.all([addKatexFixture(main), addKatexFixture(dev)]);
+  await addKatexFixture(main);
   const document = title => "<!doctype html>" +
     '<html><head><title>' + title + '</title><link rel="stylesheet" href="styles/base.css"></head>' +
     '<body class="app"><script type="module" src="app.js"></script></body></html>';

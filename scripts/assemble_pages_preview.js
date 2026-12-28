@@ -252,7 +252,8 @@ export async function assemblePagesPreview({
   const previewRoot = path.join(outputRoot, "previews", "dev");
   await fs.mkdir(previewRoot, { recursive: true });
   await copySourceTree(devRoot, previewRoot);
-  await copyKatexAssets(devRoot, previewRoot);
+  // Keep production and preview on the same pinned runtime dependency.
+  await copyKatexAssets(mainRoot, previewRoot);
 
   const previewIndex = path.join(previewRoot, "index.html");
   let html = await fs.readFile(previewIndex, "utf8");
