@@ -930,7 +930,7 @@ export function composeEngineeringKnowledgeTheory(
     if (left.unitSemantics.status !== "known" || right.unitSemantics.status !== "known") {
       throw new Error("Boundary equality requires known unit semantics on both quantity occurrences.");
     }
-    if (!unitSemanticsCompatible(left.unitSemantics, right.unitSemantics)) {
+    if (!unitSemanticsAdmissibleForComposition(left.unitSemantics, right.unitSemantics)) {
       throw new Error("Boundary equality requires compatible dimensions, quantity kinds, and unit kinds.");
     }
 
@@ -1102,13 +1102,18 @@ function dimensionSignature(value: UnitSemantics): string | null {
 
 function unitSemanticsCompatible(left: UnitSemantics, right: UnitSemantics): boolean {
   if (left.status !== "known" || right.status !== "known") return false;
-  const hasSemanticKind = (value: Extract<UnitSemantics, { status: "known" }>): boolean =>
-    value.quantityKindSource === "declared" || value.quantityKind !== "linear";
   return left.unitKind === right.unitKind &&
     isDimEqual(left.dimension, right.dimension) &&
-    hasSemanticKind(left) &&
-    hasSemanticKind(right) &&
     areQuantityKindsCompatible(left.quantityKind, right.quantityKind);
+}
+
+function unitSemanticsAdmissibleForComposition(left: UnitSemantics, right: UnitSemantics): boolean {
+  if (!unitSemanticsCompatible(left, right) || left.status !== "known" || right.status !== "known") {
+    return false;
+  }
+  const hasSemanticKind = (value: Extract<UnitSemantics, { status: "known" }>): boolean =>
+    value.quantityKindSource === "declared" || value.quantityKind !== "linear";
+  return hasSemanticKind(left) && hasSemanticKind(right);
 }
 
 function correspondenceEvidence(

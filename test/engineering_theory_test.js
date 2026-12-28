@@ -405,7 +405,7 @@ test("composition rejects unknown or dimensionally incompatible boundary units",
 
 test("composition requires connected source models and explicit evidence", () => {
   const topics = ["a", "b", "c", "d"].map(id => makeTopic(id, id, {
-    power: { name: "Power", symbol: "P", unit: "W", dimension: "Power" }
+    power: { name: "Power", symbol: "P", unit: "W", dimension: "Power", quantityKind: "power" }
   }, "power = power", ["power"]));
   const theory = createEngineeringKnowledgeTheory(topics);
   const q = theory.quantities;
@@ -471,12 +471,12 @@ test("solver projection fails closed for descriptive and unsupported relations",
 test("CAS projection eliminates an explicitly shared quantity across two source models", async () => {
   const { projectEngineeringTheoryForSolver } = await import("../src/core/engineering_theory_solver.js");
   const drive = makeTopic("drive", "Machine Design", {
-    power: { name: "Drive power", symbol: "P", unit: "W", dimension: "Power" },
+    power: { name: "Drive power", symbol: "P", unit: "W", dimension: "Power", quantityKind: "power" },
     torque: { name: "Torque", symbol: "T", unit: "N*m", dimension: "Torque" },
     speed: { name: "Angular speed", symbol: "omega", unit: "rad/s", dimension: "Angular velocity" }
   }, "power = torque * speed", ["power", "torque", "speed"]);
   const plant = makeTopic("plant", "Powerplant Design", {
-    power: { name: "Plant input power", symbol: "P_i", unit: "W", dimension: "Power" },
+    power: { name: "Plant input power", symbol: "P_i", unit: "W", dimension: "Power", quantityKind: "power" },
     efficiency: { name: "Efficiency", symbol: "eta", unit: "ratio", dimension: "Dimensionless" },
     output: { name: "Useful output", symbol: "P_o", unit: "W", dimension: "Power" }
   }, "output = power * efficiency", ["output", "power", "efficiency"]);
