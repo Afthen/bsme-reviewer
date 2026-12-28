@@ -44,6 +44,10 @@ export function isCrossSubjectTopic(value) {
     if (value.solverRelations !== undefined &&
         (!Array.isArray(value.solverRelations) || !value.solverRelations.every(isTopicEquationEntry)))
         return false;
+    if (value.instantiate !== undefined && typeof value.instantiate !== "function")
+        return false;
+    if (value.createSpatialModel !== undefined && typeof value.createSpatialModel !== "function")
+        return false;
     if (value.constraints !== undefined && !Array.isArray(value.constraints))
         return false;
     if (value.constantsDb !== undefined && !isRecord(value.constantsDb))
@@ -767,10 +771,10 @@ function buildDerivedSolverEquations(composedTheory, keyMaps) {
     return Object.freeze(derived);
 }
 function buildCrossSubjectAdapter(topics, connection, composedTheory) {
-    if (topics.some(topic => topic.instantiate || topic.countRange)) {
+    if (topics.some(topic => topic.instantiate !== undefined || topic.countRange !== undefined)) {
         throw new TypeError("Cross-subject generation requires fixed-schema topic models; instanced topic families are rejected.");
     }
-    if (topics.some(topic => topic.createSpatialModel)) {
+    if (topics.some(topic => topic.createSpatialModel !== undefined)) {
         throw new TypeError("Cross-subject generation rejects legacy spatial-model adapters.");
     }
     const namespace = buildNamespacePlan(topics);
