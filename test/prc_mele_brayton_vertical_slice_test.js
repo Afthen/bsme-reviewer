@@ -13,28 +13,52 @@ const close = (actual, expected, label, tolerance = 1e-9) => {
   assert.ok(Math.abs(actual - expected) <= tolerance * Math.max(1, Math.abs(expected)), `${label}: expected ${expected}, got ${actual}`);
 };
 
-test("Ideal Brayton Thermodynamics candidate resolves to a valid topic with an independent closed-form oracle", async () => {
-  const groupIds = ["prc-mathematics-economics-basic-sciences", "prc-power-plant-engineering"];
-  for (const groupId of groupIds) {
-    const candidate = tos.courseMediatedCandidateCrosswalk.find(row => row.groupId === groupId && row.competencyId === "thermodynamics");
-    assert.ok(candidate.candidateContentIds.includes("powerplant_design_brayton_ideal"));
-    assert.equal(candidate.validationStatus, "not-validated");
-    assert.equal(candidate.status, "course-mediated-candidate-ambiguous");
-  }
+test("Ideal Brayton maps to Power Plant Design TOS subtopic 2.2 with an independent closed-form oracle", async () => {
+  const powerPlantThermodynamics = tos.courseMediatedCandidateCrosswalk.find(row =>
+    row.groupId === "prc-power-plant-engineering" && row.competencyId === "thermodynamics"
+  );
+  assert.ok(powerPlantThermodynamics.candidateContentIds.includes("powerplant_design_brayton_ideal"));
+  assert.equal(powerPlantThermodynamics.validationStatus, "not-validated");
+  assert.equal(powerPlantThermodynamics.status, "course-mediated-candidate-ambiguous");
+  const mathematicsThermodynamics = tos.courseMediatedCandidateCrosswalk.find(row =>
+    row.groupId === "prc-mathematics-economics-basic-sciences" && row.competencyId === "thermodynamics"
+  );
+  assert.ok(!mathematicsThermodynamics.candidateContentIds.includes("powerplant_design_brayton_ideal"));
 
   const rowCandidates = tos.representativeTopicRowCandidates.filter(row =>
     row.contentId === "powerplant_design_brayton_ideal"
   );
-  assert.equal(rowCandidates.length, 2);
-  for (const row of rowCandidates) {
-    assert.equal(row.mappingStatus, "candidate-not-validated");
-    assert.equal(row.courseMediated, true);
-  }
+  assert.equal(rowCandidates.length, 1);
+  assert.equal(rowCandidates[0].groupId, "prc-power-plant-engineering");
+  assert.equal(rowCandidates[0].competencyId, "thermodynamics");
+  assert.deepEqual(rowCandidates[0].candidateTosRows, [{ tosGroupId: "1.0", tosRowId: "1.3" }]);
+  assert.equal(rowCandidates[0].mappingStatus, "candidate-not-validated");
+  assert.equal(rowCandidates[0].courseMediated, true);
+
+  const directMapping = tos.directTopicRowMappings.find(row =>
+    row.contentId === "powerplant_design_brayton_ideal"
+  );
+  assert.ok(directMapping);
+  assert.equal(directMapping.groupId, "prc-power-plant-engineering");
+  assert.equal(directMapping.competencyId, "power-plant-design");
+  assert.equal(directMapping.tosGroupId, "2.0");
+  assert.equal(directMapping.tosRowId, "2.2");
+  assert.equal(directMapping.tosTitle, "Gas Turbine Power Plant");
+  assert.equal(directMapping.mappingStatus, "reviewed-direct-subtopic-link");
+  assert.equal(directMapping.courseMediated, false);
+
   const assessment = tos.representativeAssessmentCoverage.find(row =>
     row.groupId === "prc-power-plant-engineering" && row.competencyId === "thermodynamics"
   );
   assert.deepEqual(assessment.directMcqBankIds, []);
   assert.equal(assessment.learnerEvidenceStatus, "not-traced");
+  const designAssessment = tos.representativeAssessmentCoverage.find(row =>
+    row.groupId === "prc-power-plant-engineering" && row.competencyId === "power-plant-design"
+  );
+  assert.deepEqual(designAssessment.generatedProblemTopicIds, ["powerplant_design_brayton_ideal"]);
+  assert.deepEqual(designAssessment.directMcqBankIds, []);
+  assert.equal(designAssessment.mappingStatus, "reviewed-direct-subtopic-link");
+  assert.equal(designAssessment.learnerEvidenceStatus, "not-traced");
   const mcqBanks = catalog.contentCrosswalk.multipleChoiceBanks;
   for (const bankId of assessment.relatedMcqBankIds) {
     const bank = mcqBanks.find(row => row.contentId === bankId);
@@ -47,8 +71,19 @@ test("Ideal Brayton Thermodynamics candidate resolves to a valid topic with an i
   ), [], "no MCQ bank is directly crosswalked to the thermodynamics-2 course");
 
   const crosswalk = catalog.contentCrosswalk.generatedProblemTopics.find(row => row.contentId === "powerplant_design_brayton_ideal");
-  assert.equal(crosswalk.primaryCourseId, "thermodynamics-2");
-  assert.deepEqual(crosswalk.prcGroupIds, groupIds);
+  assert.equal(crosswalk.primaryCourseId, "power-plant-design-renewable-energy");
+  assert.deepEqual(crosswalk.secondaryCourseIds, ["thermodynamics-2"]);
+  assert.deepEqual(crosswalk.prcGroupIds, ["prc-power-plant-engineering"]);
+  assert.deepEqual(crosswalk.competencyRefs.map(ref => ({
+    prcGroupId: ref.prcGroupId, competencyId: ref.competencyId,
+    tosGroupId: ref.tosGroupId, tosRowId: ref.tosRowId, mappingStatus: ref.mappingStatus
+  })), [{
+    prcGroupId: "prc-power-plant-engineering",
+    competencyId: "power-plant-design",
+    tosGroupId: "2.0",
+    tosRowId: "2.2",
+    mappingStatus: "reviewed-direct-subtopic-link"
+  }]);
   const groupIds = ["prc-mathematics-economics-basic-sciences", "prc-power-plant-engineering"];
   const courseRows = catalog.curriculumToLicensure.filter(row => ["thermodynamics-1", "thermodynamics-2"].includes(row.courseId));
   assert.equal(courseRows.length, 2);
@@ -56,6 +91,11 @@ test("Ideal Brayton Thermodynamics candidate resolves to a valid topic with an i
     assert.deepEqual(row.prcGroupIds, groupIds);
     assert.deepEqual(row.competencyIds, ["thermodynamics"]);
   }
+
+  const designCourseRow = catalog.curriculumToLicensure.find(row => row.courseId === "power-plant-design-renewable-energy");
+  assert.ok(designCourseRow);
+  assert.deepEqual(designCourseRow.prcGroupIds, ["prc-power-plant-engineering"]);
+  assert.ok(designCourseRow.competencyIds.includes("power-plant-design"));
 
   const topic = await loadTopic("powerplant_design_brayton_ideal");
   assert.ok(topic);
