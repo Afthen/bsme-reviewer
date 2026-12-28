@@ -215,6 +215,25 @@ test("generated-output promotion validates the exact head and limits commits to 
   assert.ok(handoff.run.includes("PROMOTED_HEAD_SHA"));
 });
 
+test("Pages publishing requires an explicit repository-owner release authorization", () => {
+  const document = workflow("deploy.yml");
+  assert.deepEqual(Object.keys(document.on.workflow_dispatch.inputs).sort(), [
+    "commit_sha",
+    "release_authorization"
+  ]);
+  assert.equal(document.on.workflow_dispatch.inputs.commit_sha.required, true);
+  assert.equal(document.on.workflow_dispatch.inputs.release_authorization.required, true);
+  assert.ok(document.on.workflow_dispatch.inputs.release_authorization.description.includes("AUTHORIZE-PAGES-RELEASE"));
+  assert.ok(document.jobs.validation_gate.if.includes("github.actor == github.repository_owner"));
+  assert.ok(document.jobs.validation_gate.if.includes("inputs.release_authorization == 'AUTHORIZE-PAGES-RELEASE'"));
+  assert.ok(document.jobs.build.if.includes("github.event_name == 'workflow_dispatch'"));
+  assert.ok(document.jobs.build.if.includes("github.actor == github.repository_owner"));
+  assert.ok(document.jobs.build.if.includes("inputs.release_authorization == 'AUTHORIZE-PAGES-RELEASE'"));
+  assert.ok(!document.jobs.build.if.includes("github.event_name == 'workflow_run'"),
+    "successful validation workflow completions must not publish automatically");
+  assert.equal(document.jobs.deploy.if, "needs.build.outputs.current == 'true'");
+});
+
 test("Pages release validation pins every GitHub CLI query to the explicit repository", () => {
   const document = workflow("deploy.yml");
   const validate = stepsFor(document, "validation_gate").find(step => step.id === "validate");
