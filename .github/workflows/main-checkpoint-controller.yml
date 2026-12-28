@@ -257,7 +257,7 @@ jobs:
               echo "::error::No exact-head workflow_dispatch run appeared for $workflow."
               return 1
             }
-            gh run watch "$run_id" --repo "$GITHUB_REPOSITORY" --exit-status
+            gh run watch "$run_id" --repo "$GITHUB_REPOSITORY" --exit-status >&2
             result="$(gh run view "$run_id" --repo "$GITHUB_REPOSITORY" --json headSha,conclusion --jq '.headSha + "|" + .conclusion')"
             [[ "$result" == "$expected_sha|success" ]] || {
               echo "::error::Exact-head validation failed for $workflow: $result"
