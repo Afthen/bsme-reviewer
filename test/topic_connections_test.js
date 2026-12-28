@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { generateSelectedProblem } from "../src/core/problem_selection.js";
 import { loadAllTopics } from "../src/topics/index.js";
+import { springParallelTopic } from "../src/topics/machine_design/springs/systems/parallel/index.js";
 import {
   CrossSubjectGenerationError,
   isCrossSubjectTopic,
@@ -169,6 +170,15 @@ test("generates one solved problem whose selected path crosses both subject rela
   assert.match(problem.statement, /Machine Design: Drive power relation/);
   assert.match(problem.statement, /Powerplant Design: Plant output relation/);
   assert.match(problem.statement, /to determine Useful output/);
+
+  // The adapter rejects the presence of an instancing capability, even when
+  // the domain-owned range value is falsey; it must never invoke or reinterpret it.
+  const rangedDrive = { ...drive, countRange: 0 };
+  assert.throws(
+    () => generateCrossSubjectProblem([rangedDrive, plant]),
+    error => error instanceof CrossSubjectGenerationError &&
+      error.reasons.some(reason => reason.includes("instanced topic families are rejected"))
+  );
 });
 
 
@@ -347,6 +357,14 @@ test("cross-subject topic contract accepts recursively grouped canonical equatio
     ...grouped,
     equations: [[{ name: "missing canonical identity" }]]
   }), null);
+});
+
+test("cross-subject topic projection preserves opaque domain-owned instantiation capabilities", () => {
+  const normalized = normalizeCrossSubjectTopic(springParallelTopic);
+  assert.ok(normalized);
+  assert.deepEqual(normalized.countRange, [2, 4]);
+  assert.equal(typeof normalized.instantiate, "function");
+  assert.equal(isCrossSubjectTopic({ ...springParallelTopic, instantiate: 3 }), false);
 });
 
 test("cross-subject composition fails closed on constraints it cannot normalize", () => {

@@ -59,8 +59,10 @@ export interface CrossSubjectTopic extends CrossSubjectTopicCore {
   readonly equations: readonly EquationEntityLike[];
   readonly solverRelations?: readonly EquationEntityLike[];
   readonly constraints?: readonly unknown[];
-  readonly instantiate?: (system: SystemState, rng: () => number) => SystemState;
-  readonly countRange?: (system: SystemState, rng: () => number) => Record<string, number>;
+  /** Opaque domain-owned instantiation capability; cross-subject composition never invokes it. */
+  readonly instantiate?: (...args: never[]) => unknown;
+  /** Opaque domain-owned range metadata; its shape is defined by the owning topic family. */
+  readonly countRange?: unknown;
   /** Legacy adapter retained only so composition can reject it explicitly. */
   readonly createSpatialModel?: (system: SystemState) => unknown;
 }
@@ -69,8 +71,10 @@ interface CrossSubjectTopicInput extends CrossSubjectTopicCore {
   readonly constantsDb?: VariableDatabase;
   readonly solverRelations?: readonly TopicEquationEntry[];
   readonly constraints?: readonly unknown[];
-  readonly instantiate?: (system: SystemState, rng: () => number) => SystemState;
-  readonly countRange?: (system: SystemState, rng: () => number) => Record<string, number>;
+  /** Opaque domain-owned instantiation capability; cross-subject composition never invokes it. */
+  readonly instantiate?: (...args: never[]) => unknown;
+  /** Opaque domain-owned range metadata; its shape is defined by the owning topic family. */
+  readonly countRange?: unknown;
   /** Legacy adapter retained only so composition can reject it explicitly. */
   readonly createSpatialModel?: (system: SystemState) => unknown;
 }
@@ -144,6 +148,8 @@ export function isCrossSubjectTopic(value: unknown): value is CrossSubjectTopicI
   if (value.subject !== undefined && typeof value.subject !== "string") return false;
   if (value.solverRelations !== undefined &&
       (!Array.isArray(value.solverRelations) || !value.solverRelations.every(isTopicEquationEntry))) return false;
+  if (value.instantiate !== undefined && typeof value.instantiate !== "function") return false;
+  if (value.createSpatialModel !== undefined && typeof value.createSpatialModel !== "function") return false;
   if (value.constraints !== undefined && !Array.isArray(value.constraints)) return false;
   if (value.constantsDb !== undefined && !isRecord(value.constantsDb)) return false;
   return true;
@@ -920,10 +926,10 @@ function buildCrossSubjectAdapter(
   connection: CrossSubjectConnection,
   composedTheory: ReturnType<typeof buildComposedTheory>
 ): Parameters<typeof generateProblem>[0] {
-  if (topics.some(topic => topic.instantiate || topic.countRange)) {
+  if (topics.some(topic => topic.instantiate !== undefined || topic.countRange !== undefined)) {
     throw new TypeError("Cross-subject generation requires fixed-schema topic models; instanced topic families are rejected.");
   }
-  if (topics.some(topic => topic.createSpatialModel)) {
+  if (topics.some(topic => topic.createSpatialModel !== undefined)) {
     throw new TypeError("Cross-subject generation rejects legacy spatial-model adapters.");
   }
   const namespace = buildNamespacePlan(topics);
