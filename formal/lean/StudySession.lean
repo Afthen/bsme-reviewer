@@ -56,7 +56,7 @@ def finishTimeout (s : State) : State :=
     { s with
       status := .ended
       endReason := .testTimeout
-      timedOutCurrent := s.presented && (s.cursor < s.queueLength)
+      timedOutCurrent := s.presented && decide (s.cursor < s.queueLength)
     }
   else
     s
@@ -92,7 +92,7 @@ theorem duplicate_completion_is_noop (s : State) (activityIndex : Nat)
     complete s activityIndex = s := by
   simp [complete, h]
 
-theorem completion_advances_exactly_once (s : State)
+theorem completion_advances_exactly_once (s : State) (activityIndex : Nat)
     (hStatus : s.status = .active)
     (hCurrent : s.cursor < s.queueLength)
     (hCurrentActivity : activityIndex = s.cursor)
@@ -101,7 +101,7 @@ theorem completion_advances_exactly_once (s : State)
     (complete s activityIndex).cursor = s.cursor + 1 := by
   simp [complete, hNotCompleted, hStatus, hCurrent, hCurrentActivity, hPresented]
 
-theorem completion_appends_one_outcome (s : State)
+theorem completion_appends_one_outcome (s : State) (activityIndex : Nat)
     (hStatus : s.status = .active)
     (hCurrent : s.cursor < s.queueLength)
     (hCurrentActivity : activityIndex = s.cursor)
