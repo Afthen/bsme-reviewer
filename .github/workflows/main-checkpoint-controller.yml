@@ -248,7 +248,7 @@ jobs:
             local workflow="$1"
             local run_id=""
             for attempt in $(seq 1 60); do
-              run_id="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow "$workflow" --branch "$CANDIDATE_BRANCH" --event workflow_dispatch --limit 20 --json databaseId,headSha,createdAt --jq --arg sha "$CANDIDATE_SHA" 'map(select(.headSha == $sha)) | sort_by(.createdAt) | last.databaseId // empty')"
+              run_id="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow "$workflow" --branch "$CANDIDATE_BRANCH" --event workflow_dispatch --limit 20 --json databaseId,headSha,createdAt --jq --arg sha "$expected_sha" 'map(select(.headSha == $sha)) | sort_by(.createdAt) | last.databaseId // empty')"
               [[ -n "$run_id" ]] && break
               sleep 5
             done
@@ -258,7 +258,7 @@ jobs:
             }
             gh run watch "$run_id" --repo "$GITHUB_REPOSITORY" --exit-status
             result="$(gh run view "$run_id" --repo "$GITHUB_REPOSITORY" --json headSha,conclusion --jq '.headSha + "|" + .conclusion')"
-            [[ "$result" == "$CANDIDATE_SHA|success" ]] || {
+            [[ "$result" == "$expected_sha|success" ]] || {
               echo "::error::Exact-head validation failed for $workflow: $result"
               return 1
             }
@@ -373,11 +373,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           CANDIDATE_SHA: ${{ needs.publish_candidate.outputs.candidate_sha }}
+          EXPECTED_MAIN_SHA: ${{ needs.validate.outputs.expected_main_sha }}
         run: |
           set -euo pipefail
           wait_for_run() {
             local workflow="$1"
             local event="$2"
+            local expected_sha="${3:-$CANDIDATE_SHA}"
             local run_id=""
             for attempt in $(seq 1 90); do
               run_id="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow "$workflow" --branch main --event "$event" --limit 30 --json databaseId,headSha,createdAt --jq --arg sha "$CANDIDATE_SHA" 'map(select(.headSha == $sha)) | sort_by(.createdAt) | last.databaseId // empty')"
@@ -396,7 +398,7 @@ jobs:
             }
             echo "$run_id"
           }
-          wait_for_run issue-pr-bijection.yml issues
+          wait_for_run issue-pr-bijection.yml issues "$EXPECTED_MAIN_SHA"
           wait_for_run tests.yml push
           wait_for_run ui-quality.yml push
           wait_for_run branch-lifecycle-audit.yml push
