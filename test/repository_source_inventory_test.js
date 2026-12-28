@@ -102,6 +102,7 @@ test("AST source graph classifies every unpaired JavaScript source and records r
   assert.equal(sourceGraph.parseErrors.length, 0);
   assert.ok(sourceGraph.roots.includes("app.ts"));
   assert.ok(sourceGraph.runtimeReachable.includes("app.ts"));
+  assert.ok(sourceGraph.edges.some(edge => edge.from === "app.ts" && edge.to === "src/topics/index.js" && edge.runtime));
   assert.ok(sourceGraph.runtimeReachable.includes("src/topics/index.js"));
   assert.ok(sourceGraph.edges.some(edge =>
     edge.from === "src/topics/index.js" && edge.importKind === "dynamic-import" && edge.runtime

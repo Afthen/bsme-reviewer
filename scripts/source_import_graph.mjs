@@ -51,8 +51,17 @@ function fullyTypeOnlyImport(node) {
 
 function resolveSourceTarget(root, specifier, importer, compilerOptions, sourcePaths) {
   const resolution = ts.resolveModuleName(specifier, importer, compilerOptions, ts.sys).resolvedModule;
-  if (!resolution) return null;
-  let absolute = path.resolve(resolution.resolvedFileName);
+  let absolute = resolution ? path.resolve(resolution.resolvedFileName) : null;
+
+  // Runtime imports explicitly written with a .js suffix must follow the
+  // browser target, not a neighboring .d.ts declaration selected by TS.
+  if (specifier.endsWith(".js")) {
+    const runtimeJs = path.resolve(path.dirname(importer), specifier);
+    const typedSibling = runtimeJs.replace(/\.js$/, ".ts");
+    if (fs.existsSync(typedSibling)) absolute = typedSibling;
+    else if (fs.existsSync(runtimeJs)) absolute = runtimeJs;
+  }
+  if (!absolute) return null;
   if (absolute.endsWith(".js")) {
     const typedSibling = absolute.replace(/\.js$/, ".ts");
     if (fs.existsSync(typedSibling)) absolute = typedSibling;
