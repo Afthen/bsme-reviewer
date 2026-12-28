@@ -2837,7 +2837,12 @@
             "competencyId": "machine-design",
             "tosGroupId": "2.0",
             "tosRowId": "2.17",
-            "mappingStatus": "reviewed-direct-subtopic-link"
+            "mappingStatus": "reviewed-direct-subtopic-link",
+            "rationale": "The topic explicitly models straight bevel gears for intersecting right-angle shafts. A fixed-input independent oracle checks pitch-cone geometry, speed ratio, mean pitch diameters, torque, and tangential/radial/axial load components. This is a topic-to-subtopic link, not full coverage of gear design or the Machine Design competency.",
+            "evidencePaths": [
+              "src/topics/machine_design/bevel_gears/index.ts",
+              "test/gear_independent_oracle_test.js"
+            ]
           }
         ]
       },
@@ -2916,7 +2921,12 @@
             "competencyId": "machine-design",
             "tosGroupId": "2.0",
             "tosRowId": "2.16",
-            "mappingStatus": "reviewed-direct-subtopic-link"
+            "mappingStatus": "reviewed-direct-subtopic-link",
+            "rationale": "The topic explicitly models helical-gear geometry, helix-angle transformations, kinematics, and axial/radial tooth loading. A fixed-input independent oracle checks normal/transverse geometry, pitch diameters, center distance, velocity, torque, and force resolution. This is a topic-to-subtopic link, not full coverage of gear design or the Machine Design competency.",
+            "evidencePaths": [
+              "src/topics/machine_design/helical_gears/index.ts",
+              "test/gear_independent_oracle_test.js"
+            ]
           }
         ]
       },
@@ -3354,7 +3364,12 @@
             "competencyId": "machine-design",
             "tosGroupId": "2.0",
             "tosRowId": "2.11",
-            "mappingStatus": "reviewed-direct-subtopic-link"
+            "mappingStatus": "reviewed-direct-subtopic-link",
+            "rationale": "The topic models a graduated-length cantilever leaf spring and has a fixed-input analytical oracle for stress, deflection, geometry, and spring rate. This is a narrow topic-to-TOS-subtopic link, not coverage of every spring design method or the full Machine Design competency.",
+            "evidencePaths": [
+              "src/topics/machine_design/springs/cantilever_leaf/index.ts",
+              "test/mechanical_topics_test.js"
+            ]
           }
         ]
       },
@@ -3373,7 +3388,12 @@
             "competencyId": "machine-design",
             "tosGroupId": "2.0",
             "tosRowId": "2.11",
-            "mappingStatus": "reviewed-direct-subtopic-link"
+            "mappingStatus": "reviewed-direct-subtopic-link",
+            "rationale": "The topic models static close-coiled round-wire helical springs and has a fixed-input analytical oracle for Wahl/Bergsträsser factors, stress, deflection, rate, energy, and end lengths. This does not establish coverage of fatigue, buckling, clash, or every spring design method.",
+            "evidencePaths": [
+              "src/topics/machine_design/springs/helical_coil/index.ts",
+              "test/mechanical_topics_test.js"
+            ]
           }
         ]
       },
@@ -3422,7 +3442,12 @@
             "competencyId": "machine-design",
             "tosGroupId": "2.0",
             "tosRowId": "2.15",
-            "mappingStatus": "reviewed-direct-subtopic-link"
+            "mappingStatus": "reviewed-direct-subtopic-link",
+            "rationale": "The topic explicitly models external spur-gear geometry, tooth loading, and strength/wear relations. A fixed-input independent oracle checks pitch geometry, kinematics, torque, and tooth-force resolution. This is a topic-to-subtopic link, not full coverage of gear design or the Machine Design competency.",
+            "evidencePaths": [
+              "src/topics/machine_design/spur_gears/index.ts",
+              "test/gear_independent_oracle_test.js"
+            ]
           }
         ]
       },

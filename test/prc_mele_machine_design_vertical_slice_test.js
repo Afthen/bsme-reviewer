@@ -28,11 +28,17 @@ test("Machine Design topics map directly to their exact official PRC TOS subtopi
     assert.equal(mapping.courseMediated, false);
     const catalogRow = catalog.contentCrosswalk.generatedProblemTopics.find(row => row.contentId === contentId);
     assert.ok(catalogRow);
-    assert.deepEqual(catalogRow.competencyRefs, [{
-      prcGroupId: "prc-machine-design-materials-shop-practice",
-      competencyId: "machine-design",
-      tosGroupId, tosRowId, mappingStatus: "reviewed-direct-subtopic-link"
-    }]);
+    const catalogRef = catalogRow.competencyRefs.find(ref =>
+      ref.prcGroupId === "prc-machine-design-materials-shop-practice" &&
+      ref.competencyId === "machine-design"
+    );
+    assert.ok(catalogRef);
+    assert.deepEqual(
+      [catalogRef.tosGroupId, catalogRef.tosRowId, catalogRef.mappingStatus],
+      [tosGroupId, tosRowId, "reviewed-direct-subtopic-link"]
+    );
+    assert.ok(catalogRef.rationale.length > 40);
+    assert.ok(catalogRef.evidencePaths.length >= 2);
     const section = tos.sections.find(row => row.id === "machine-design");
     const group = section.officialTosRows.find(row => row.id === tosGroupId);
     assert.ok(group);

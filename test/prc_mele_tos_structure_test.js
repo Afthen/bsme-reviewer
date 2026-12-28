@@ -148,7 +148,7 @@ test("course-mediated content candidates are reproducible but never promoted to 
     assert.deepEqual(candidate.candidateContentIds, expected);
     for (const id of candidate.candidateContentIds) assert.ok(content.some(item => item.contentId === id));
   }
-  assert.equal(inventory.catalogCrosswalk.competencyLinkedRows, 1);
+  assert.equal(inventory.catalogCrosswalk.competencyLinkedRows, 6);
 });
 
 test("course-mediated candidate joins expose group-level gaps and cross-group ambiguities", () => {

@@ -45,10 +45,10 @@ test("spur gear fixed-input oracle independently checks pitch geometry, speed, t
 });
 
 test("helical gear fixed-input oracle independently checks normal/transverse geometry and 3D loads", () => {
-  // Independent SI design inputs: 19/48 teeth, 2.5 mm normal module,
+  // Independent SI design inputs: 17/43 teeth, 2.5 mm normal module,
   // 15-degree helix, 20-degree normal pressure angle, 1200 rpm, and 15 kW.
   const f = Object.freeze({
-    T1: 19, T2: 48, normalModuleMm: 2.5, helixDeg: 15,
+    T1: 17, T2: 43, normalModuleMm: 2.5, helixDeg: 15,
     normalPressureAngleDeg: 20, rpm: 1200, powerW: 15000
   });
   const s = createGroundTruthHelicalSystem({ sys: "SI", rng: sequence([0, 0.3, 0.3, 0.5, 0.3]) });
