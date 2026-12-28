@@ -4936,7 +4936,40 @@
             "weightPercentWithinGroup": 10
           }
         ],
-        "sourceTableTitle": "Mathematics, Engineering Economics and Basic Economics"
+        "sourceTableTitle": "Mathematics, Engineering Economics and Basic Economics",
+        "tosSourceTotals": {
+          "itemCount": 100,
+          "sourcePageRange": [
+            9,
+            9
+          ],
+          "classificationColumnTotals": {
+            "knowledge": 28,
+            "comprehension": 22,
+            "application": 31,
+            "analysis": 19,
+            "synthesis": 0,
+            "evaluation": 0
+          },
+          "difficultySummary": {
+            "easy": 50,
+            "moderate": 31,
+            "difficult": 19
+          },
+          "difficultyReconciliation": {
+            "status": "reconciled",
+            "derivedFromColumns": {
+              "easy": 50,
+              "moderate": 31,
+              "difficult": 19
+            },
+            "differenceDerivedMinusPublished": {
+              "easy": 0,
+              "moderate": 0,
+              "difficult": 0
+            }
+          }
+        }
       },
       {
         "id": "prc-machine-design-materials-shop-practice",
@@ -4968,7 +5001,40 @@
             "id": "shop-practice",
             "title": "Shop Practice"
           }
-        ]
+        ],
+        "tosSourceTotals": {
+          "itemCount": 100,
+          "sourcePageRange": [
+            3,
+            4
+          ],
+          "classificationColumnTotals": {
+            "knowledge": 32,
+            "comprehension": 31,
+            "application": 19,
+            "analysis": 18,
+            "synthesis": 0,
+            "evaluation": 0
+          },
+          "difficultySummary": {
+            "easy": 63,
+            "moderate": 19,
+            "difficult": 18
+          },
+          "difficultyReconciliation": {
+            "status": "reconciled",
+            "derivedFromColumns": {
+              "easy": 63,
+              "moderate": 19,
+              "difficult": 18
+            },
+            "differenceDerivedMinusPublished": {
+              "easy": 0,
+              "moderate": 0,
+              "difficult": 0
+            }
+          }
+        }
       },
       {
         "id": "prc-power-plant-engineering",
@@ -5028,7 +5094,41 @@
             "id": "air-conditioning",
             "title": "Air Conditioning"
           }
-        ]
+        ],
+        "tosSourceTotals": {
+          "itemCount": 100,
+          "sourcePageRange": [
+            5,
+            8
+          ],
+          "classificationColumnTotals": {
+            "knowledge": 13,
+            "comprehension": 34,
+            "application": 35,
+            "analysis": 14,
+            "synthesis": 1,
+            "evaluation": 3
+          },
+          "difficultySummary": {
+            "easy": 54,
+            "moderate": 36,
+            "difficult": 10
+          },
+          "difficultyReconciliation": {
+            "status": "source-discrepancy",
+            "derivedFromColumns": {
+              "easy": 47,
+              "moderate": 35,
+              "difficult": 18
+            },
+            "differenceDerivedMinusPublished": {
+              "easy": -7,
+              "moderate": -1,
+              "difficult": 8
+            },
+            "note": "The six printed classification-column totals do not reconcile with the published Easy/Moderate/Difficult summary under the grouping that reconciles the other two subject tables. Preserve both source representations; do not normalize without PRC clarification."
+          }
+        }
       }
     ],
     "professionalPracticeTopics": [
