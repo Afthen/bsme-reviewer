@@ -196,11 +196,13 @@ test("official TOS detailed group and subtopic rows preserve section item totals
     const rows = section.officialTosRows;
     assert.deepEqual(rows.map(row => row.itemCount), expected[section.id]);
     assert.equal(rows.reduce((sum, row) => sum + row.itemCount, 0), 100);
+    for (const row of rows) if (row.sourcePages) assert.ok(row.sourcePages.every(page => Number.isSafeInteger(page) && page >= 3 && page <= 10));
     assert.ok(rows.every(row => Number.isSafeInteger(row.sourcePage) && row.sourcePage >= 3 && row.sourcePage <= 10));
     for (const row of rows) {
       if (row.subtopics.length) {
         const ids = row.subtopics.map(child => child.id);
         assert.equal(new Set(ids).size, ids.length, section.id + "/" + row.id);
+        assert.ok(row.subtopics.every(child => Number.isSafeInteger(child.sourcePage) && child.sourcePage >= 3 && child.sourcePage <= 10));
         if (row.subtopics.every(child => Number.isSafeInteger(child.itemCount))) {
           assert.equal(row.subtopics.reduce((sum, child) => sum + child.itemCount, 0), row.itemCount, section.id + "/" + row.id);
         }

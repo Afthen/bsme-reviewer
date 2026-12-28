@@ -82,6 +82,14 @@ These overlaps are not independent coverage evidence and must not be double-coun
 
 The catalog defines 12 program outcomes. All 12 currently have `coverageStatus: "unmapped"` even though all 12 have course-mapping status `mapped`. Annex II I/E/D marks describe intended curricular progression, not verified knowledge coverage, valid assessment, learner attainment, or outcome achievement.
 
+## Normalized official group and subtopic rows
+
+The machine-readable inventory now includes `officialTosRows` for all three sections: four Machine Design groups with 30 subtopic rows, six Power Plant groups with 46 subtopic rows, and eight Mathematics groups with 44 subtopic-title rows. Group item totals reconcile to 100 in each section. Printed subtopic item allocations are included for Machine Design and Power Plant and sum to their parent group totals. Mathematics subtopic titles are transcribed, but only group-level item totals are asserted because the per-row numeric extraction has not yet been independently normalized.
+
+Every group and subtopic carries its source PDF page. Parent groups spanning multiple pages carry `sourcePages`. Repeated source labels (including the repeated Journal and Plane-Surface Bearings row) are preserved rather than deduplicated.
+
+This is a transcription of the published TOS structure, not a competency-to-content mapping. It does not validate any topic, question bank, oracle, or learner evidence against those rows. Cognitive-column allocations remain recorded only at section-total level.
+
 ## Guardrail
 
 This is a structure inventory, not a coverage claim. No catalog competency is mapped to an official detailed TOS subtopic, canonical knowledge node, equation, independent numerical oracle, assessment form, or learner-evidence record until that relationship is validated. The PDF parser's per-subtopic numeric output was inconsistent and has intentionally been excluded rather than silently trusted.
