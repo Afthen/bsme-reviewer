@@ -6,12 +6,12 @@
  * - Exam Mode: scrollable borderless-option sheet, click-to-unselect, unanswered guard, total timer, pause
  * - Summary View: score, time, Retry Missed, New Batch with pill picker, graded review
  */
-import { selectBatch, buildSessionItems, recordQuestionAttempt, getQuestionMastery, getQuestionRecord, getSetsReviewSummary, restoreSessionItems, shuffleArray } from "../mcq/engine.js";
+import { selectBatch, buildSessionItems, recordQuestionAttempt, getQuestionAttemptStorageIssue, getQuestionMastery, getQuestionRecord, getSetsReviewSummary, restoreSessionItems, shuffleArray } from "../mcq/engine.js";
 import { MASTERY_CHANGED_EVENT } from "./mastery_events.js";
 import { createOcticon } from "./octicons.js";
 import { createMcqTimer, formatClock } from "./mcq_timer.js";
 import { configureStudyCommandDispatcher, dispatchStudyCommand } from "../core/study_commands.js";
-import { renderMcqSetupView } from "./mcq_setup_view.js";
+import { renderMcqSetupView, renderMcqStorageWarning } from "./mcq_setup_view.js";
 import { renderMcqStudyView } from "./mcq_study_view.js";
 import { renderMcqExamView, renderMcqExamListDom } from "./mcq_exam_view.js";
 import { renderMcqSummaryView } from "./mcq_summary_view.js";
@@ -651,6 +651,7 @@ function renderSetupView(stage) {
         },
         onStart: () => startNewMcqBatch()
     });
+    renderMcqStorageWarning(stage, getQuestionAttemptStorageIssue());
 }
 const renderQuestionMedia = renderMcqQuestionMedia;
 function renderStudyView(stage) {
@@ -686,6 +687,7 @@ function renderStudyView(stage) {
         },
         onTypeset: typeset
     });
+    renderMcqStorageWarning(stage, getQuestionAttemptStorageIssue());
     document.dispatchEvent(new CustomEvent(MCQ_STUDY_STATE_CHANGED_EVENT));
 }
 function selectStudyOption(letter) {
@@ -766,6 +768,7 @@ function renderExamView(stage) {
         },
         onSubmit: () => dispatchMcqCommand("submit", { reason: "manual" })
     });
+    renderMcqStorageWarning(stage, getQuestionAttemptStorageIssue());
 }
 function submitExamSheet() {
     if (examSubmitted || phase !== "active" || mcqMode !== "exam") {
@@ -842,6 +845,7 @@ function renderSummaryView(stage) {
         examListContext: createExamViewContext(),
         onTypeset: typeset
     });
+    renderMcqStorageWarning(stage, getQuestionAttemptStorageIssue());
 }
 function handleKeyDown(e) {
     const view = document.getElementById("view-mcq");

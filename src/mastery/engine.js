@@ -8,7 +8,7 @@
 import { configureMasteryMaterialModel, configureMasteryMaterialPool, getFormulaComplexity, getMasteryMaterialScale, resolveMasteryKey, isMasteryEligible } from "./material.js";
 import { betaVariance } from "./statistics.js";
 import { phi } from "./constants.js";
-import { readMasteryStore, writeMasteryStore, readLegacyMasteryStore, hasLegacyMasteryMigrationRun, markLegacyMasteryMigrationRun, readMasteryWorkClock, writeMasteryWorkClock, serializeMasteryPayload, parseMasteryPayload, readMcqMasteryStore, readMasteryReplicas, writeMasteryReplicas, readMasteryWorkVector, writeMasteryWorkVector, getMasteryDeviceId, readMcqMasteryReplicas, writeMcqMasterySnapshot, migrateFlatMcqStore, mergeReplicaSnapshots, mergeWorkVectors, readUnitConversionReplicas, writeUnitConversionReplicas, writeUnitConversionMasteryStore, flattenUnitConversionReplicas, mergeUnitConversionReplicas, readUnitConversionFlags, writeUnitConversionFlags, mergeUnitConversionFlags } from "./storage.js";
+import { readMasteryStore, writeMasteryStore, readLegacyMasteryStore, hasLegacyMasteryMigrationRun, markLegacyMasteryMigrationRun, readMasteryWorkClock, writeMasteryWorkClock, serializeMasteryPayload, parseMasteryPayload, readMcqMasteryStore, readMasteryReplicas, writeMasteryReplicas, readMasteryWorkVector, writeMasteryWorkVector, getMasteryDeviceId, readMcqMasteryReplicaSnapshot, writeMcqMasterySnapshot, migrateFlatMcqStore, mergeReplicaSnapshots, mergeWorkVectors, readUnitConversionReplicas, writeUnitConversionReplicas, writeUnitConversionMasteryStore, flattenUnitConversionReplicas, mergeUnitConversionReplicas, readUnitConversionFlags, writeUnitConversionFlags, mergeUnitConversionFlags } from "./storage.js";
 let masteryState = {};
 let masteryWork = 0;
 let masteryReplicas = {};
@@ -510,7 +510,9 @@ export function loadMastery() {
     masteryWorkVector = readMasteryWorkVector();
     reconcileWorkVectorFromReplicas();
     masteryWork = totalWork();
-    mcqReplicas = readMcqMasteryReplicas();
+    const mcqReplicaSnapshot = readMcqMasteryReplicaSnapshot();
+    const mcqReplicaSnapshotValid = mcqReplicaSnapshot.status !== "invalid";
+    mcqReplicas = mcqReplicaSnapshotValid ? mcqReplicaSnapshot.replicas : {};
     if (Object.keys(masteryReplicas).length === 0) {
         const legacy = readMasteryStore(), oldWork = readMasteryWorkClock();
         const records = {};
@@ -529,14 +531,15 @@ export function loadMastery() {
             masteryWorkVector["legacy-v4-local"] = oldWork;
         }
     }
-    if (Object.keys(mcqReplicas).length === 0) {
+    if (mcqReplicaSnapshotValid && Object.keys(mcqReplicas).length === 0) {
         const legacyMcq = readMcqMasteryStore();
         if (Object.keys(legacyMcq).length)
             mcqReplicas = migrateFlatMcqStore(legacyMcq);
     }
     masteryWork = totalWork();
     refreshAggregateState();
-    writeMcqMasterySnapshot(mcqReplicas);
+    if (mcqReplicaSnapshotValid)
+        writeMcqMasterySnapshot(mcqReplicas);
     saveMastery();
     migrateLegacyMasteryEvidence();
     return masteryState;
@@ -550,7 +553,10 @@ export function saveMastery() {
     writeMasteryWorkVector(masteryWorkVector);
 }
 export function exportMasteryJSON() {
-    mcqReplicas = readMcqMasteryReplicas();
+    const snapshot = readMcqMasteryReplicaSnapshot();
+    if (snapshot.status === "invalid")
+        throw new Error(snapshot.reason);
+    mcqReplicas = snapshot.replicas;
     return serializeMasteryPayload(masteryState, masteryWork, {
         deviceId: masteryDeviceId || getMasteryDeviceId(),
         masteryReplicas, masteryWorkVector, mcqReplicas
@@ -609,6 +615,10 @@ function mergeLegacyV4Payload(result) {
     }
 }
 export function importMasteryJSON(jsonStr) {
+    const snapshot = readMcqMasteryReplicaSnapshot();
+    if (snapshot.status === "invalid")
+        return { success: false, reason: snapshot.reason };
+    mcqReplicas = snapshot.replicas;
     const result = parseMasteryPayload(jsonStr);
     if (!result.success)
         return result;

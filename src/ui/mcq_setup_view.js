@@ -1,5 +1,15 @@
 import { createOcticon } from "./octicons.js";
 import { secondsToDigitBuffer, formatDigitBuffer, digitBufferToSeconds, formatTimeTrimmed } from "./mcq_timer.js";
+export function renderMcqStorageWarning(stage, issue) {
+    if (!issue)
+        return;
+    const warning = document.createElement("div");
+    warning.className = "mcq-storage-warning";
+    warning.setAttribute("role", "alert");
+    warning.setAttribute("aria-live", "assertive");
+    warning.textContent = issue;
+    stage.prepend(warning);
+}
 function buildPillGroup(max, currentValue, onSelect, getBatchSteps) {
     const group = document.createElement("div");
     group.className = "mcq-pill-group";
