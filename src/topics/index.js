@@ -219,6 +219,52 @@ const LOADERS = Object.freeze({
   "threaded_power_screws_square": () => import("./machine_design/threaded_members/power_screws/square_thread_design/index.js").then(m => m.squarePowerScrewTopic)
 });
 
+function isRuntimeRecord(value) {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function validateLoadedTopic(id, topic) {
+  if (!isRuntimeRecord(topic)) {
+    throw new TypeError("Topic [" + id + "] loader must return an object.");
+  }
+  const manifest = TOPIC_MANIFEST.find(entry => entry.id === id);
+  if (!manifest) {
+    throw new Error("Topic [" + id + "] has no generated manifest entry.");
+  }
+  if (topic.id !== id) {
+    throw new Error("Topic [" + id + "] loader returned mismatched identity [" + String(topic.id) + "].");
+  }
+  if (topic.title !== manifest.title || topic.subject !== manifest.subject) {
+    throw new Error("Topic [" + id + "] identity metadata differs from its generated manifest.");
+  }
+  if (!isRuntimeRecord(topic.varsDb)) {
+    throw new TypeError("Topic [" + id + "] must expose varsDb as a variable metadata record.");
+  }
+  if (!Array.isArray(topic.equations)) {
+    throw new TypeError("Topic [" + id + "] must expose its canonical equations array.");
+  }
+  if (typeof topic.createSystem !== "function") {
+    throw new TypeError("Topic [" + id + "] must expose a system factory.");
+  }
+  if (topic.category !== undefined && topic.category !== null && typeof topic.category !== "string") {
+    throw new TypeError("Topic [" + id + "] category must be a string or null when present.");
+  }
+  if (topic.categoryPath !== undefined &&
+      (!Array.isArray(topic.categoryPath) || topic.categoryPath.some(item => typeof item !== "string" || !item.trim()))) {
+    throw new TypeError("Topic [" + id + "] categoryPath must contain non-empty strings when present.");
+  }
+  if (topic.createSpatialView !== undefined && typeof topic.createSpatialView !== "function") {
+    throw new TypeError("Topic [" + id + "] createSpatialView must be a function when present.");
+  }
+  if (topic.instantiate !== undefined && typeof topic.instantiate !== "function") {
+    throw new TypeError("Topic [" + id + "] instantiate must be a function when present.");
+  }
+  if (topic.countRange !== undefined && typeof topic.countRange !== "function") {
+    throw new TypeError("Topic [" + id + "] countRange must be a function when present.");
+  }
+  return topic;
+}
+
 const CACHE = new Map();
 
 export function hasTopic(id) {
@@ -230,12 +276,9 @@ export async function loadTopic(id) {
   const loader = LOADERS[id];
   if (!loader) return null;
   const pending = (async () => {
-    const loadedTopic = await loader();
+    const loadedTopic = validateLoadedTopic(id, await loader());
     const equations = loadedTopic.equations;
-    if (!Array.isArray(equations)) {
-      throw new Error("Topic [" + id + "] must expose its canonical equations array.");
-    }
-    const varsDb = loadedTopic.varsDb || {};
+    const varsDb = loadedTopic.varsDb;
     const equationAdmissions = {};
     const collectAdmissions = items => {
       for (const equation of Array.isArray(items) ? items : []) {
