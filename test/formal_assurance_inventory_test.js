@@ -69,7 +69,7 @@ test("Study-session assurance inventory is complete, traceable, and bounded in i
     } else {
       assert.equal(invariant.formal.relationship, "not-yet-modeled");
       assert.ok(invariant.formal.gap);
-      assert.ok(inventory.claimBoundaries.notEstablished.some(item => item.includes("timestamp")));
+      assert.ok(inventory.claimBoundaries.notEstablished.some(item => item.includes("continuous wall-clock")));
     }
   }
 
@@ -81,6 +81,8 @@ test("Study-session assurance inventory is complete, traceable, and bounded in i
     assert.match(tlaConfig, new RegExp(`^\\s+${property}\\s*$`, "m"), `TLA+ property is not checked by TLC: ${property}`);
   }
   assert.equal(tla.modelBounds.queueLength, 2);
+  assert.equal(tla.modelBounds.timeDomain, "0..6");
+  assert.match(tlaSource, /Time\s*==\s*0\.\.6/);
   assert.match(tlaSource, /Queue\s*==\s*<<\s*"activity-1"\s*,\s*"activity-2"\s*>>/);
   assert.match(tlaSource, /Activities\s*==\s*\{\s*"activity-1"\s*,\s*"activity-2"\s*\}/);
   assert.match(tla.evidence.sourceSha, /^[0-9a-f]{40}$/);
