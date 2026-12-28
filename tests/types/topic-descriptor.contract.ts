@@ -45,3 +45,12 @@ void [loadedSystem, loadedAdmissions, loadTopic("bevel_gears")];
 
 // @ts-expect-error The registry system factory only accepts supported system options.
 loadedRegistryTopic.createSystem({ sys: "metric" });
+
+const typedSpringPromise = loadTopic("springs_parallel");
+void typedSpringPromise.then(topic => {
+  if (!topic) return;
+  const authoredRange: readonly [number, number] = topic.countRange;
+  const instantiated = topic.instantiate(3);
+  void [authoredRange, instantiated];
+});
+
