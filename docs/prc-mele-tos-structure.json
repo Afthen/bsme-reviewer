@@ -1316,7 +1316,7 @@
         "status": "not-normalized",
         "normalizedItemBearingRows": 0,
         "sourcePages": [],
-        "note": "The PDF contains row-level cognitive columns, but the available text extraction does not yet provide a verified row-to-column transcription that reconciles every printed item count and section total. Keep only the independently transcribed section totals until original page layout and discrepant rows are checked."
+        "note": "The PDF contains row-level cognitive columns, but the available HTML extraction omits blank cells on page-break rows (including rows 4.4, 4.9, 5.5, and later 6.x rows), shifting weight, item-count, and cognitive columns. The current PRC Mechanical Engineering board page still links this Resolution 57 s. 2013 PDF. Keep only the independently transcribed section totals until rendered page layout or PRC clarification verifies the row-to-column alignment and reconciles every printed item count."
       }
     },
     {
@@ -1896,7 +1896,7 @@
         "status": "not-normalized",
         "normalizedItemBearingRows": 0,
         "sourcePages": [],
-        "note": "The PDF contains row-level cognitive columns, but the available text extraction does not yet provide a verified row-to-column transcription that reconciles every printed item count and section total. Keep only the independently transcribed section totals until original page layout and discrepant rows are checked."
+        "note": "The PDF contains row-level cognitive columns, but extracted rows do not consistently reconcile to printed item counts (for example, row 1.4 reports 3 items while its extracted cognitive cells sum to 5, and row 1.6 reports 2 while its cells sum to 4). These may reflect source-table or extraction inconsistencies; the available text is insufficient to distinguish them. Keep only the independently transcribed section totals until rendered page layout or PRC clarification verifies and reconciles the row-level cells."
       }
     }
   ],

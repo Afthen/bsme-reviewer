@@ -22,7 +22,11 @@ The catalog declares 27 competency entries across the three exam groups (Machine
 
 **Important source inconsistency:** the Power Plant PDF footer reports Easy 54, Moderate 36, Difficult 10, while its cognitive-column totals are Knowledge 13, Comprehension 34, Application 35, Analysis 14, Synthesis 1, Evaluation 3. The header grouping would imply 47/35/18, not the printed 54/36/10. Machine Design and Mathematics reconcile; Power Plant does not. Preserve both printed distributions independently and seek authoritative clarification before using difficulty quotas.
 
-Machine Design now also records all 30 item-bearing subtopic allocations plus the item-bearing 3.0 Shop Machinery and 4.0 Shop Practice group rows. Each row sums to its printed item count, and the row aggregates reproduce the official section totals (32/31/19/18/0/0). Power Plant and Mathematics remain at section-total level: their row-level cells are not promoted until the PDF page layout and row-to-column alignment can be verified and reconciled.
+Machine Design now also records all 30 item-bearing subtopic allocations plus the item-bearing 3.0 Shop Machinery and 4.0 Shop Practice group rows. Each row sums to its printed item count, and the row aggregates reproduce the official section totals (32/31/19/18/0/0).
+
+Power Plant and Mathematics remain at section-total level. A fresh source check on 2026-12-28 confirmed that the current PRC Mechanical Engineering board page still links Resolution 57 s. 2013. The available raw-HTML extraction does not preserve blank cells consistently across Power Plant page-break rows (including 4.4, 4.9, 5.5, and later 6.x rows), shifting the weight, item-count, and cognitive columns. In Mathematics, several extracted row distributions exceed their printed item counts (for example, 1.4: 3 items versus 5 cognitive cells; 1.6: 2 versus 4). These are unresolved source-table/extraction inconsistencies, not permission to infer or normalize values. Keep both sections unnormalized until rendered page layout or PRC clarification verifies the exact cells and reconciles the row totals.
+
+The section-level statement above is separate: Mathematics' *section totals* reconcile with its difficulty totals, but that does not establish that every Mathematics *subtopic row* reconciles.
 
 ## Weighting reconciliation
 
@@ -93,6 +97,6 @@ This is a transcription of the published TOS structure, not a competency-to-cont
 
 ## Guardrail
 
-This is a structure inventory, not a coverage claim. No catalog competency is mapped to an official detailed TOS subtopic, canonical knowledge node, equation, independent numerical oracle, assessment form, or learner-evidence record until that relationship is validated. Earlier parser output for Mathematics item counts was not trusted; the current values are direct row-by-row transcriptions from the official PDF and are guarded by per-group sum tests. Machine Design cognitive allocations are independently guarded by per-row item-count sums and section-total reconciliation; no such completeness claim is made for Power Plant or Mathematics.
+This is a structure inventory, not a coverage claim. No catalog competency is mapped to an official detailed TOS subtopic, canonical knowledge node, equation, independent numerical oracle, assessment form, or learner-evidence record until that relationship is validated. Earlier parser output for Mathematics item counts was not trusted; the current values are direct row-by-row transcriptions from the official PDF and are guarded by per-group sum tests. Machine Design cognitive allocations are independently guarded by per-row item-count sums and section-total reconciliation. Power Plant and Mathematics cognitive allocations remain section-only because row-level extraction has not passed cell-alignment and item-count reconciliation; no row-level completeness claim is made for either section.
 
 Machine-readable source: [`prc-mele-tos-structure.json`](prc-mele-tos-structure.json).
