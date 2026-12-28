@@ -168,7 +168,7 @@ export function buildTopicBundleInventory(root = process.cwd()) {
 
 export function writeTopicBundleInventory(root = process.cwd(), checkOnly = false) {
   const outputFile = path.join(root, "docs", "topic-bundle-inventory.json");
-  const output = JSON.stringify(buildTopicBundleInventory(root), null, 2) + "\\n";
+  const output = JSON.stringify(buildTopicBundleInventory(root), null, 2) + "\n";
   fs.mkdirSync(path.dirname(outputFile), { recursive: true });
   return writeOrCheckGeneratedOutput(outputFile, output, { checkOnly });
 }
