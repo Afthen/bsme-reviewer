@@ -151,7 +151,7 @@ test("course-mediated content candidates are reproducible but never promoted to 
     assert.deepEqual(candidate.candidateContentIds, expected);
     for (const id of candidate.candidateContentIds) assert.ok(content.some(item => item.contentId === id));
   }
-  assert.equal(inventory.catalogCrosswalk.competencyLinkedRows, 8);
+  assert.equal(inventory.catalogCrosswalk.competencyLinkedRows, 9);
 });
 
 test("course-mediated candidate joins expose group-level gaps and cross-group ambiguities", () => {
@@ -390,7 +390,8 @@ test("PRC competency knowledge-assessment matrix covers all 27 group-scoped comp
     ["helical_gears", "2.0", "2.16"],
     ["bevel_gears", "2.0", "2.17"],
     ["keys_shaft_keys", "2.0", "2.13"],
-    ["pv_thin_walled_cylinders", "2.0", "2.21"]
+    ["pv_thin_walled_cylinders", "2.0", "2.21"],
+    ["shafting_rigidity_torsion", "2.0", "2.12"]
   ]);
   assert.deepEqual(machineDesign.oracleTestPaths, ["test/gear_independent_oracle_test.js", "test/mechanical_topics_test.js", "test/pressure_vessel_system_test.js"]);
   assert.equal(machineDesign.softwareVerificationStatus, "independent-physical-oracle-path-inventoried");
