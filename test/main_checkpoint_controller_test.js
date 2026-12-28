@@ -24,7 +24,8 @@ const request = {
   checkpointMarkdown: checkpoint
 };
 const bodyFor = (value = request) =>
-  `Task scope and acceptance above.\n\n${DISPATCH_MARKER}\n```json\n${JSON.stringify(value, null, 2)}\n```\n`;
+  "Task scope and acceptance above.\n\n" + DISPATCH_MARKER + "\n```json\n" +
+  JSON.stringify(value, null, 2) + "\n```\n";
 const context = (overrides = {}) => ({
   body: bodyFor(),
   actor: "Afthen",
