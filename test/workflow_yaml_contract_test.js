@@ -150,6 +150,8 @@ test("main checkpoint controller is owner-only, serialized, exact-head, and boun
   assert.ok(verify.includes("CANDIDATE_SHA"));
   assert.ok(verify.includes("workflow_dispatch"));
   assert.ok(verify.includes("gh run watch"));
+  assert.ok(verify.includes('--commit "$expected_sha"'));
+  assert.ok(!verify.includes("--arg sha"));
 
   const integrate = stepsFor(document, "integrate").map(step => step.run || "").join("\n");
   assert.ok(integrate.includes("branches/main"));
@@ -159,7 +161,8 @@ test("main checkpoint controller is owner-only, serialized, exact-head, and boun
   assert.ok(integrate.includes("git ls-remote origin refs/heads/main"));
   assert.ok(integrate.includes("issue-pr-bijection.yml"));
   assert.ok(integrate.includes('wait_for_run issue-pr-bijection.yml issues "$EXPECTED_MAIN_SHA"'));
-  assert.ok(integrate.includes('--arg sha "$expected_sha"'));
+  assert.ok(integrate.includes('--commit "$expected_sha"'));
+  assert.ok(!integrate.includes("--arg sha"));
   assert.ok(integrate.includes('"$result" == "$expected_sha|success"'));
   assert.ok(integrate.includes("branch-lifecycle-audit.yml"));
   assert.ok(integrate.includes("agent-task-graph.yml"));
