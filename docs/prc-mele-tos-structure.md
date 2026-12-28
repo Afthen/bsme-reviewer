@@ -1,6 +1,6 @@
 # PRC MELE TOS structure and coverage inventory
 
-Source: [PRC Board of Mechanical Engineering Table of Specifications, Board Resolution No. 57, s. 2013](https://www.prc.gov.ph/uploaded/documents/Board%20of%20Mechanical%20Engineering-SB1.pdf). The repository source note records a December 2024 PRC FOI confirmation; reconfirm applicability before a future exam cycle.
+Source: [PRC Board of Mechanical Engineering Table of Specifications, Board Resolution No. 57, s. 2013](https://www.prc.gov.ph/sites/default/files/TOS%20mechanical%20eng%20Reso%2057%20s%202013.pdf), listed on the [current PRC Mechanical Engineering Board page](https://www.prc.gov.ph/Pages/PRBv4/MechanicalEngineering.htm). PRC's December 3, 2024 FOI response explicitly confirmed it remained the ongoing TOS; a January 7, 2025 response again directed requesters to the official PDF. Reconfirm applicability before a future exam cycle.
 
 ## Structure reconciliation
 
@@ -10,7 +10,7 @@ Source: [PRC Board of Mechanical Engineering Table of Specifications, Board Reso
 | Power Plant Engineering | 35% | 6 | 13 | 100 |
 | Mathematics, Engineering Economics and Basic Economics | 35% | 8 | 8 | 100 |
 
-The catalog declares 27 competency entries across the three exam groups (Machine Design 6, Power Plant 13, Mathematics 8). The human-readable curriculum summary organizes the same sections into 4, 6, and 8 broader groupings. These are different abstraction levels; the inventory does **not** claim they are one-to-one official TOS headings. Detailed official subtopic/item rows still need row-level normalization.
+The catalog declares 27 competency entries across the three exam groups (Machine Design 6, Power Plant 13, Mathematics 8). The human-readable curriculum summary organizes the same sections into 4, 6, and 8 broader groupings. These are different abstraction levels; the inventory does **not** claim they are one-to-one official TOS headings. The machine-readable inventory now transcribes the official group/subtopic rows and printed item counts; that structural transcription does not itself map catalog competencies to content.
 
 ## Section-level cognitive and difficulty totals
 
@@ -84,7 +84,7 @@ The catalog defines 12 program outcomes. All 12 currently have `coverageStatus: 
 
 ## Normalized official group and subtopic rows
 
-The machine-readable inventory now includes `officialTosRows` for all three sections: four Machine Design groups with 30 subtopic rows, six Power Plant groups with 46 subtopic rows, and eight Mathematics groups with 44 subtopic-title rows. Group item totals reconcile to 100 in each section. Printed subtopic item allocations are included for Machine Design and Power Plant and sum to their parent group totals. Mathematics subtopic titles are transcribed, but only group-level item totals are asserted because the per-row numeric extraction has not yet been independently normalized.
+The machine-readable inventory includes `officialTosRows` for all three sections: four Machine Design groups with 30 subtopic rows, six Power Plant groups with 46 subtopic rows, and eight Mathematics groups with 44 subtopic rows. All printed subtopic item counts are transcribed, and child-row totals reconcile to each parent group; all three examination sections reconcile to 100 items. Mathematics values were manually checked against the official PDF's page 10 table. The intermediate `3.1` Basic Principles of Engineering Economics row is a heading without its own item count; its five numbered children carry the printed allocations.
 
 Every group and subtopic carries its source PDF page. Parent groups spanning multiple pages carry `sourcePages`. `sourceRowLabel` preserves the printed row numbering; normalized `id` values are stable repository keys and are not substituted for the printed label. Repeated source labels (including the repeated Journal and Plane-Surface Bearings row) are preserved rather than deduplicated.
 
@@ -92,6 +92,6 @@ This is a transcription of the published TOS structure, not a competency-to-cont
 
 ## Guardrail
 
-This is a structure inventory, not a coverage claim. No catalog competency is mapped to an official detailed TOS subtopic, canonical knowledge node, equation, independent numerical oracle, assessment form, or learner-evidence record until that relationship is validated. The PDF parser's per-subtopic numeric output was inconsistent and has intentionally been excluded rather than silently trusted.
+This is a structure inventory, not a coverage claim. No catalog competency is mapped to an official detailed TOS subtopic, canonical knowledge node, equation, independent numerical oracle, assessment form, or learner-evidence record until that relationship is validated. Earlier parser output for Mathematics item counts was not trusted; the current values are direct row-by-row transcriptions from the official PDF and are guarded by per-group sum tests.
 
 Machine-readable source: [`prc-mele-tos-structure.json`](prc-mele-tos-structure.json).

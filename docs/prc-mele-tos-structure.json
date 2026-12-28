@@ -4,12 +4,12 @@
   "source": {
     "authority": "Professional Regulation Commission, Board of Mechanical Engineering",
     "resolution": "Board Resolution No. 57, s. 2013",
-    "pdfUrl": "https://www.prc.gov.ph/uploaded/documents/Board%20of%20Mechanical%20Engineering-SB1.pdf",
+    "pdfUrl": "https://www.prc.gov.ph/sites/default/files/TOS%20mechanical%20eng%20Reso%2057%20s%202013.pdf",
     "foiUrl": "https://www.foi.gov.ph/agencies/prc/table-of-specifications-for-mele/",
     "repositorySummary": "docs/curriculum-coverage.md",
     "retrievedAt": "2026-12-28",
     "pageCount": 10,
-    "statusNote": "The repository's curriculum source note records a December 2024 PRC FOI confirmation that this TOS remains the applicable source. Reconfirm before any future exam-cycle update."
+    "statusNote": "The current PRC Mechanical Engineering Board page continues to list Resolution No. 57, s. 2013 and its Tables of Specifications. PRC's December 3, 2024 FOI response explicitly called this the ongoing TOS; its January 7, 2025 FOI reply again directed requesters to the official PDF. Reconfirm before any future exam-cycle update."
   },
   "cognitiveCategories": [
     "knowledge",
@@ -1258,55 +1258,64 @@
               "id": "1.1",
               "title": "Fundamental Algebraic Laws",
               "sourcePage": 10,
-              "sourceRowLabel": "1.1"
+              "sourceRowLabel": "1.1",
+              "itemCount": 4
             },
             {
               "id": "1.2",
               "title": "Polynomials",
               "sourcePage": 10,
-              "sourceRowLabel": "1.2"
+              "sourceRowLabel": "1.2",
+              "itemCount": 4
             },
             {
               "id": "1.3",
               "title": "Roots of quadratic equations",
               "sourcePage": 10,
-              "sourceRowLabel": "1.3"
+              "sourceRowLabel": "1.3",
+              "itemCount": 5
             },
             {
               "id": "1.4",
               "title": "Rules for Exponents and Radicals",
               "sourcePage": 10,
-              "sourceRowLabel": "1.4"
+              "sourceRowLabel": "1.4",
+              "itemCount": 3
             },
             {
               "id": "1.5",
               "title": "Logarithms and Logarithm Identities",
               "sourcePage": 10,
-              "sourceRowLabel": "1.5"
+              "sourceRowLabel": "1.5",
+              "itemCount": 4
             },
             {
               "id": "1.6",
               "title": "Simultaneous Linear Equations",
               "sourcePage": 10,
-              "sourceRowLabel": "1.6"
+              "sourceRowLabel": "1.6",
+              "itemCount": 2
             },
             {
               "id": "1.7",
               "title": "Degrees, Radians and Plane Angles",
               "sourcePage": 10,
-              "sourceRowLabel": "1.7"
+              "sourceRowLabel": "1.7",
+              "itemCount": 3
             },
             {
               "id": "1.8",
               "title": "Triangles, Right Triangles and Circular Transcendental Functions",
               "sourcePage": 10,
-              "sourceRowLabel": "1.8"
+              "sourceRowLabel": "1.8",
+              "itemCount": 4
             },
             {
               "id": "1.9",
               "title": "Trigonometric Identities",
               "sourcePage": 10,
-              "sourceRowLabel": "1.9"
+              "sourceRowLabel": "1.9",
+              "itemCount": 3
             }
           ]
         },
@@ -1320,25 +1329,29 @@
               "id": "2.1",
               "title": "Mensuration of regular shapes",
               "sourcePage": 10,
-              "sourceRowLabel": "1."
+              "sourceRowLabel": "1.",
+              "itemCount": 4
             },
             {
               "id": "2.2",
               "title": "Straight Lines",
               "sourcePage": 10,
-              "sourceRowLabel": "2."
+              "sourceRowLabel": "2.",
+              "itemCount": 2
             },
             {
               "id": "2.3",
               "title": "Planes and Conic Sections",
               "sourcePage": 10,
-              "sourceRowLabel": "3."
+              "sourceRowLabel": "3.",
+              "itemCount": 2
             },
             {
               "id": "2.4",
               "title": "Distances and Angles between geometric figures",
               "sourcePage": 10,
-              "sourceRowLabel": "4."
+              "sourceRowLabel": "4.",
+              "itemCount": 4
             }
           ]
         },
@@ -1358,55 +1371,64 @@
               "id": "3.1.1",
               "title": "Interest, Annuities, Depreciation",
               "sourcePage": 10,
-              "sourceRowLabel": "1.1."
+              "sourceRowLabel": "1.1.",
+              "itemCount": 3
             },
             {
               "id": "3.1.2",
               "title": "Principles of Engineering Accounting",
               "sourcePage": 10,
-              "sourceRowLabel": "1.2."
+              "sourceRowLabel": "1.2.",
+              "itemCount": 1
             },
             {
               "id": "3.1.3",
               "title": "Alternative Investments",
               "sourcePage": 10,
-              "sourceRowLabel": "1.3."
+              "sourceRowLabel": "1.3.",
+              "itemCount": 3
             },
             {
               "id": "3.1.4",
               "title": "Replacement Analysis",
               "sourcePage": 10,
-              "sourceRowLabel": "1.4."
+              "sourceRowLabel": "1.4.",
+              "itemCount": 2
             },
             {
               "id": "3.1.5",
               "title": "Break Even Analysis",
               "sourcePage": 10,
-              "sourceRowLabel": "1.5."
+              "sourceRowLabel": "1.5.",
+              "itemCount": 2
             },
             {
               "id": "3.2",
               "title": "Mechanical Engineering Law",
               "sourcePage": 10,
-              "sourceRowLabel": "2."
+              "sourceRowLabel": "2.",
+              "itemCount": 1
             },
             {
               "id": "3.3",
               "title": "Mechanical Engineering Code",
               "sourcePage": 10,
-              "sourceRowLabel": "3."
+              "sourceRowLabel": "3.",
+              "itemCount": 1
             },
             {
               "id": "3.4",
               "title": "Code of Ethics for Mechanical Engineers",
               "sourcePage": 10,
-              "sourceRowLabel": "4."
+              "sourceRowLabel": "4.",
+              "itemCount": 1
             },
             {
               "id": "3.5",
               "title": "Obligations and Contracts",
               "sourcePage": 10,
-              "sourceRowLabel": "5."
+              "sourceRowLabel": "5.",
+              "itemCount": 1
             }
           ]
         },
@@ -1420,25 +1442,29 @@
               "id": "4.1",
               "title": "Theory of atoms and molecules",
               "sourcePage": 10,
-              "sourceRowLabel": "1."
+              "sourceRowLabel": "1.",
+              "itemCount": 6
             },
             {
               "id": "4.2",
               "title": "Calculation of chemical changes and energy",
               "sourcePage": 10,
-              "sourceRowLabel": "2."
+              "sourceRowLabel": "2.",
+              "itemCount": 1
             },
             {
               "id": "4.3",
               "title": "Chemical bonding",
               "sourcePage": 10,
-              "sourceRowLabel": "3."
+              "sourceRowLabel": "3.",
+              "itemCount": 2
             },
             {
               "id": "4.4",
               "title": "Nuclear Chemistry",
               "sourcePage": 10,
-              "sourceRowLabel": "4."
+              "sourceRowLabel": "4.",
+              "itemCount": 3
             }
           ]
         },
@@ -1452,31 +1478,36 @@
               "id": "5.1",
               "title": "Waves",
               "sourcePage": 10,
-              "sourceRowLabel": "1."
+              "sourceRowLabel": "1.",
+              "itemCount": 2
             },
             {
               "id": "5.2",
               "title": "Sound",
               "sourcePage": 10,
-              "sourceRowLabel": "2."
+              "sourceRowLabel": "2.",
+              "itemCount": 2
             },
             {
               "id": "5.3",
               "title": "Heat",
               "sourcePage": 10,
-              "sourceRowLabel": "3."
+              "sourceRowLabel": "3.",
+              "itemCount": 2
             },
             {
               "id": "5.4",
               "title": "Light",
               "sourcePage": 10,
-              "sourceRowLabel": "4."
+              "sourceRowLabel": "4.",
+              "itemCount": 2
             },
             {
               "id": "5.5",
               "title": "Electricity and Magnetism",
               "sourcePage": 10,
-              "sourceRowLabel": "5."
+              "sourceRowLabel": "5.",
+              "itemCount": 2
             }
           ]
         },
@@ -1490,25 +1521,29 @@
               "id": "6.1",
               "title": "Stress and Strain",
               "sourcePage": 10,
-              "sourceRowLabel": "1."
+              "sourceRowLabel": "1.",
+              "itemCount": 3
             },
             {
               "id": "6.2",
               "title": "Torsion and Bending",
               "sourcePage": 10,
-              "sourceRowLabel": "2."
+              "sourceRowLabel": "2.",
+              "itemCount": 2
             },
             {
               "id": "6.3",
               "title": "Tensile and Compressive Stresses",
               "sourcePage": 10,
-              "sourceRowLabel": "3."
+              "sourceRowLabel": "3.",
+              "itemCount": 2
             },
             {
               "id": "6.4",
               "title": "Combine Stresses",
               "sourcePage": 10,
-              "sourceRowLabel": "4."
+              "sourceRowLabel": "4.",
+              "itemCount": 2
             }
           ]
         },
@@ -1522,25 +1557,29 @@
               "id": "7.1",
               "title": "Define/describe basic knowledge of concepts/principles",
               "sourcePage": 10,
-              "sourceRowLabel": "1."
+              "sourceRowLabel": "1.",
+              "itemCount": 1
             },
             {
               "id": "7.2",
               "title": "Explain basic methods/theories",
               "sourcePage": 10,
-              "sourceRowLabel": "2."
+              "sourceRowLabel": "2.",
+              "itemCount": 2
             },
             {
               "id": "7.3",
               "title": "Apply the concepts/compute using applicable formulas",
               "sourcePage": 10,
-              "sourceRowLabel": "3."
+              "sourceRowLabel": "3.",
+              "itemCount": 2
             },
             {
               "id": "7.4",
               "title": "Analyze - e.g. the cause or effect (Problem Solving)",
               "sourcePage": 10,
-              "sourceRowLabel": "4."
+              "sourceRowLabel": "4.",
+              "itemCount": 1
             }
           ]
         },
@@ -1554,25 +1593,29 @@
               "id": "8.1",
               "title": "Define/describe basic knowledge of concepts/principles",
               "sourcePage": 10,
-              "sourceRowLabel": "1."
+              "sourceRowLabel": "1.",
+              "itemCount": 1
             },
             {
               "id": "8.2",
               "title": "Explain basic methods/theories",
               "sourcePage": 10,
-              "sourceRowLabel": "2."
+              "sourceRowLabel": "2.",
+              "itemCount": 1
             },
             {
               "id": "8.3",
               "title": "Apply the concepts/compute using applicable formulas",
               "sourcePage": 10,
-              "sourceRowLabel": "3."
+              "sourceRowLabel": "3.",
+              "itemCount": 1
             },
             {
               "id": "8.4",
               "title": "Analyze - e.g. the cause or effect (Problem Solving)",
               "sourcePage": 10,
-              "sourceRowLabel": "4."
+              "sourceRowLabel": "4.",
+              "itemCount": 1
             }
           ]
         }

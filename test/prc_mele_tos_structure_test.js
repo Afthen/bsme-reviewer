@@ -203,13 +203,33 @@ test("official TOS detailed group and subtopic rows preserve section item totals
         const ids = row.subtopics.map(child => child.id);
         assert.equal(new Set(ids).size, ids.length, section.id + "/" + row.id);
         assert.ok(row.subtopics.every(child => Number.isSafeInteger(child.sourcePage) && child.sourcePage >= 3 && child.sourcePage <= 10 && typeof child.sourceRowLabel === "string" && child.sourceRowLabel.length > 0));
-        if (row.subtopics.every(child => Number.isSafeInteger(child.itemCount))) {
-          assert.equal(row.subtopics.reduce((sum, child) => sum + child.itemCount, 0), row.itemCount, section.id + "/" + row.id);
-        }
+        assert.equal(
+          row.subtopics.reduce((sum, child) => sum + (child.itemCount ?? 0), 0),
+          row.itemCount,
+          section.id + "/" + row.id
+        );
       }
     }
   }
-  assert.equal(inventory.sections.find(section => section.id === "mathematics").officialTosRows.every(row =>
-    row.subtopics.every(child => child.itemCount === undefined)
-  ), true);
+  const mathematics = inventory.sections.find(section => section.id === "mathematics");
+  const expectedMathSubtopicItems = {
+    "1.0": [4, 4, 5, 3, 4, 2, 3, 4, 3],
+    "2.0": [4, 2, 2, 4],
+    "3.0": [undefined, 3, 1, 3, 2, 2, 1, 1, 1, 1],
+    "4.0": [6, 1, 2, 3],
+    "5.0": [2, 2, 2, 2, 2],
+    "6.0": [3, 2, 2, 2],
+    "7.0": [1, 2, 2, 1],
+    "8.0": [1, 1, 1, 1]
+  };
+  for (const row of mathematics.officialTosRows) {
+    assert.deepEqual(
+      row.subtopics.map(child => child.itemCount),
+      expectedMathSubtopicItems[row.id],
+      "Mathematics item counts must match the printed PRC TOS rows for " + row.id
+    );
+  }
+  const economicsHeading = mathematics.officialTosRows.find(row => row.id === "3.0")
+    .subtopics.find(child => child.id === "3.1");
+  assert.equal(economicsHeading.itemCount, undefined, "3.1 is a heading, not an item-bearing row.");
 });
