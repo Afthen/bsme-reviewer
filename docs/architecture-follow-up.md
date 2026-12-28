@@ -82,6 +82,22 @@ These are representative path-and-consumer traces, not a complete per-export cal
 - **Application and study presentation:** `CurrentTopic` in `app.ts` and `ProblemTopicViewModel` in `src/ui/study_problem_activity.ts` both derive identity/application-reference fields from `TopicPresentationProjection`; the Study problem-view port now passes the structured reference record through to the renderer rather than typing it as a string.
 - **Boundary:** declaration ownership and registry parity are now explicit, but they do not prove that every domain extension, assumptions/curriculum/diagram/spatial sidecar, runtime consumer, and persisted knowledge representation has a complete semantic contract. Those remain open.
 
+### Discussion #854 — discovery-first engineering knowledge architecture
+
+[Discussion #854](https://github.com/Afthen/bsme-reviewer/discussions/854) is the governing target for the engineering-knowledge architecture. The current topic-bundle work is a necessary ownership/ingestion boundary; it is **not** implementation of the full discovery-first semantic substrate.
+
+- Preserve the existing equation DAGs, CAS, dimensional analysis, canonical equation identities, derivation structures, and typed spatial composition as domain authorities. Extend or replace a foundation only when evidence shows it is inadequate; do not create competing registries or solvers.
+- The durable semantic substrate must preserve quantities and occurrence identity, types/dimensions/units/quantity kinds, constraints/relationships, assumptions/applicability regimes, and provenance. Derived representations must preserve the set of physically admissible states.
+- Topic/equation DAGs remain local projections for dependency and derivation order. Cross-domain knowledge relationships may be cyclic; do not force the whole knowledge system into one global DAG.
+- Discovery must not depend on a hand-authored all-pairs subject/topic matrix. Canonicalization, composition, elimination, invariant detection, and decomposition should derive reusable relationships from source-backed semantics.
+- Every connection must distinguish declared/source-backed, deterministically derived, candidate/hypothesis, and rejected/contradicted states. Preserve mappings, assumptions, regimes, provenance, limitations, and reasons for rejection.
+- Dimensional agreement, matching symbols, names, or AST shape is not proof of physical equivalence. Mathematical analogy must remain distinct from an engineering law; missing semantics produce unknown/candidate, not an inferred fact.
+- E-graphs remain a candidate technique to evaluate, not an adopted dependency. No LLM or similarity score is a correctness oracle or required dependency for engineering relationship discovery.
+
+**Current implementation gap:** `TopicDescriptor`, `TypedTopicRegistry`, `KnowledgeTopicInput`, `CrossSubjectTopic`, `TopicRecord`, and `TopicPresentationProjection` are currently distinct authored/consumer contracts and projections. Their ownership is becoming explicit, but they do not yet form one canonical semantic substrate. The fixed-schema cross-subject composer does not yet provide general multi-resolution discovery, symbolic elimination, or evidence-bearing novel-relationship inference. Those are open architectural gaps, not capabilities to infer from registry parity or passing tests.
+
+The current #973 audit must therefore preserve this distinction: contract ownership and exact entrypoint coverage are prerequisites for the #854 direction, not its completion.
+
 ### Quantity semantics and cross-subject composition — exact head `fde4992`
 
 The earlier single `quantityKind` field conflated two different questions: what behavior a unit has in the unit system, and what engineering quantity a variable represents. The current implementation separates them:
