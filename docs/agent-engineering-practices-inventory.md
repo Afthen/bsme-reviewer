@@ -12,7 +12,7 @@ The gap is not “there are no tests.” The gap is that these mechanisms are no
 
 | Workstream | Current state | Relevance |
 |---|---|---|
-| [#954 / PR #973](https://github.com/Afthen/bsme-reviewer/pull/973) | Draft, head `d7f9269` | Source of product, curriculum, learner-evidence, and architecture findings. Do not repeat this audit. |
+| [#954 / PR #973](https://github.com/Afthen/bsme-reviewer/pull/973) | Draft, head `4a088e2` | Source of product, curriculum, learner-evidence, and architecture findings. Do not repeat this audit. |
 | [#977 / PR #979](https://github.com/Afthen/bsme-reviewer/pull/979) | Draft, head `38f118b` | Sole owner of the integrated agentic engineering-assurance controller and bounded Study-session formal pilot. |
 | [#415 / PR #974](https://github.com/Afthen/bsme-reviewer/pull/974) | Draft, based on a non-main branch; deferred | Performance work remains behind correctness, architecture, and assurance foundations. |
 

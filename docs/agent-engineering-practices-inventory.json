@@ -10,7 +10,7 @@
         "issue": 954,
         "pullRequest": 973,
         "branch": "fix/954-mcq-event-identity",
-        "headSha": "d7f92695f68b7f4652c1dd9c549018d7851a94c8",
+        "headSha": "4a088e261a818607247b6957353aca898f820320",
         "baseSha": "27db79ec3e3dca67dfa4d4c1f1be301939f34e3f",
         "draft": true,
         "baseIsMain": true,
@@ -38,7 +38,7 @@
       }
     ],
     "reviewedAt": "2026-12-28",
-    "note": "Exact branch heads refreshed after the current #954 and #977 commits; refresh again whenever those owning PRs advance."
+    "note": "Exact branch heads refreshed after the latest #954 and #977 commits; refresh again whenever an owning PR advances."
   },
   "scope": {
     "sourceDiscussion": 980,
