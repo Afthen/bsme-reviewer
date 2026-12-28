@@ -12,6 +12,7 @@ import { evaluatePhysicalAST, convertUnitValue } from "../src/cas/units/index.js
 import { parseMathAST, evalAST } from "../src/cas/ast.js";
 import { withSeededRandom } from "./matrix_helpers.js";
 import { lookupLewisFormFactor, minimumFullDepthPinionTeeth } from "../src/topics/machine_design/common/gear_form_factors.js";
+import { createShaftRigidityTorsionSystem } from "../src/topics/machine_design/shafting/rigidity_torsion/system.js";
 
 
 const TOPIC_PATHS = {
@@ -131,6 +132,78 @@ test("Cantilever leaf topic declares graduated-length geometry and matches indep
   }
 });
 
+
+test("three-segment stepped-shaft twist, equivalent rigidity, and strength sizing match independent SI/US oracles", () => {
+  // Independent mechanics fixtures. Conversion constants are standard definitions:
+  // 1 mechanical hp = 745.69987158227022 W;
+  // 1 N*m = 8.85074579132718 lbf*in; 1 psi = 0.00689475729316836 MPa.
+  const fixtures = {
+    SI: {
+      powerW: 45000,
+      lengths: [300, 500, 400],
+      diameters: [42, 52, 45],
+      shearModulus: 80000, // MPa = N/mm^2
+      allowableShear: 4000 * 0.00689475729316836 // MPa
+    },
+    US: {
+      powerW: 60 * 745.69987158227022,
+      lengths: [12, 20, 16],
+      diameters: [1.65, 2.05, 1.75],
+      shearModulus: 11500 * 1000, // psi
+      allowableShear: 4000 // psi; supplied application reference, not independently source-validated
+    }
+  };
+  const rpm = 750;
+  const omega = rpm * 2 * Math.PI / 60;
+  const thetaAllow = 0.025;
+  const newtonMetreToPoundForceInch = 8.85074579132718;
+
+  for (const sys of ["SI", "US"]) {
+    const fixture = fixtures[sys];
+    const torque = fixture.powerW / omega *
+      (sys === "SI" ? 1 : newtonMetreToPoundForceInch);
+    const torqueForSectionEquations = sys === "SI" ? torque * 1000 : torque;
+    const polarMoments = fixture.diameters.map(diameter => Math.PI * diameter ** 4 / 32);
+    const segmentTwists = fixture.lengths.map((length, index) =>
+      torqueForSectionEquations * length /
+      (fixture.shearModulus * polarMoments[index])
+    );
+    const totalLength = fixture.lengths.reduce((sum, value) => sum + value, 0);
+    const totalTwist = segmentTwists.reduce((sum, value) => sum + value, 0);
+    const equivalentPolarMoment =
+      torqueForSectionEquations * totalLength / (fixture.shearModulus * totalTwist);
+    const equivalentDiameter = (32 * equivalentPolarMoment / Math.PI) ** 0.25;
+    const rigidityPolarMoment =
+      torqueForSectionEquations * totalLength / (fixture.shearModulus * thetaAllow);
+    const rigidityDiameter = (32 * rigidityPolarMoment / Math.PI) ** 0.25;
+    const polarSectionModulus = torqueForSectionEquations / fixture.allowableShear;
+    const strengthDiameter = Math.cbrt(16 * polarSectionModulus / Math.PI);
+    const twistSafetyFactor = thetaAllow / totalTwist;
+
+    const actual = createShaftRigidityTorsionSystem({ sys });
+    close(actual.T, torque, sys + " independently calculated transmitted torque");
+    close(actual.J_1, polarMoments[0], sys + " segment 1 polar moment");
+    close(actual.J_2, polarMoments[1], sys + " segment 2 polar moment");
+    close(actual.J_3, polarMoments[2], sys + " segment 3 polar moment");
+    close(actual.theta_1, segmentTwists[0], sys + " segment 1 twist");
+    close(actual.theta_2, segmentTwists[1], sys + " segment 2 twist");
+    close(actual.theta_3, segmentTwists[2], sys + " segment 3 twist");
+    close(actual.theta_tot, totalTwist, sys + " total stepped-shaft twist");
+    close(actual.k_t, torque / totalTwist, sys + " torsional stiffness");
+    close(actual.J_eq, equivalentPolarMoment, sys + " equivalent polar moment");
+    close(actual.d_eq, equivalentDiameter, sys + " equivalent solid-shaft diameter");
+    close(actual.J_rig, rigidityPolarMoment, sys + " rigidity-governed polar moment");
+    close(actual.d_rig_T, rigidityDiameter, sys + " rigidity-governed diameter");
+    close(actual.tau_allow, fixture.allowableShear, sys + " selected allowable shear stress");
+    close(actual.Z_p_str, polarSectionModulus, sys + " strength-governed polar section modulus");
+    close(actual.d_str_T, strengthDiameter, sys + " strength-governed diameter");
+    close(actual.n_theta, twistSafetyFactor, sys + " twist safety factor");
+    assert.equal(actual.theta_allow, thetaAllow);
+    assert.equal(actual._u.theta_tot, "rad");
+    assert.equal(actual._u.J_1, sys === "SI" ? "mm^4" : "in^4");
+    assert.equal(actual._u.T, sys === "SI" ? "N-m" : "lb_f-in");
+  }
+});
 
 test("Shaft-key shear, bearing, and torque capacities match independent arithmetic", async () => {
   const topic = await loadTopic("keys_shaft_keys");
