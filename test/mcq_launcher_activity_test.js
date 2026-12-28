@@ -7,8 +7,11 @@ import {
   dispatchMcqCommand,
   getMcqStudySnapshot,
   restoreMcqStudyActivity,
-  cancelMcqStudyActivity
+  cancelMcqStudyActivity,
+  MCQ_STUDY_STATE_CHANGED_EVENT
 } from "../src/ui/mcq_view.js";
+import { getQuestionRecord } from "../src/mcq/engine.js";
+import { writeMcqMasteryReplicas, writeMcqMasteryStore } from "../src/mastery/storage.js";
 
 class FakeClassList {
   constructor() { this.values = new Set(); }
@@ -113,6 +116,7 @@ function installEnvironment(t) {
   root.classList.add("active");
   let tick = null;
   const microtasks = [];
+  const events = [];
   globalThis.document = {
     createElement: tag => new FakeElement(tag),
     getElementById(id) {
@@ -125,7 +129,7 @@ function installEnvironment(t) {
       return null;
     },
     addEventListener() {},
-    dispatchEvent() {},
+    dispatchEvent(event) { events.push(event?.type); },
     querySelector() { return null; },
     querySelectorAll() { return []; }
   };
@@ -147,7 +151,7 @@ function installEnvironment(t) {
       else globalThis[key] = value;
     }
   });
-  return { root, tick: () => tick?.() };
+  return { root, tick: () => tick?.(), events };
 }
 
 test("launcher Study starts one pooled flashcard batch with the exact count and no countdown", t => {
@@ -467,4 +471,24 @@ test("standalone MCQ Exam summary retains its own completion and review controls
   elements.find(element => element.textContent === "Back to Setup").click();
   elements.find(element => element.textContent === "New Batch").click();
   assert.deepEqual(calls, { retry: 1, back: 1, fresh: 1 });
+});
+
+test("Study MCQ attempts checkpoint and replay idempotently after an interrupted save", t => {
+  const { events } = installEnvironment(t);
+  writeMcqMasteryReplicas({});
+  writeMcqMasteryStore({});
+  const banks = [makeBank("bank-a", 1)];
+  const activityId = "study-session-1:q1:a1";
+  assert.equal(startMcqStudyActivity(banks, 1, () => {}, activityId), true);
+  const beforeAnswer = getMcqStudySnapshot();
+  assert.equal(beforeAnswer.sessionId, activityId);
+  const projection = beforeAnswer.sessionItems[0];
+  assert.ok(dispatchMcqCommand("answer", { letter: "A" }).success);
+  assert.ok(events.includes(MCQ_STUDY_STATE_CHANGED_EVENT));
+  assert.equal(getQuestionRecord(projection.setId, projection.questionId).attempts.length, 1);
+
+  cancelMcqStudyActivity();
+  assert.equal(restoreMcqStudyActivity(banks, beforeAnswer, () => {}, activityId), true);
+  assert.ok(dispatchMcqCommand("answer", { letter: "A" }).success);
+  assert.equal(getQuestionRecord(projection.setId, projection.questionId).attempts.length, 1);
 });

@@ -10,6 +10,7 @@ import {
   STORAGE_KEY_MCQ_MASTERY,
   STORAGE_KEY_MCQ_PROJECTION_SIGNATURE,
   flattenMcqReplicas,
+  validateMcqReplicas,
   readMcqMasteryReplicas,
   readMcqMasteryStore,
   writeMcqMasteryReplicas,
@@ -203,3 +204,28 @@ test("synthetic mastery history benchmark reports growth while preserving projec
   }
 });
 
+
+test("MCQ mastery attempts deduplicate a replayed external event", () => {
+  reset();
+  assert.equal(appendMcqMasteryAttempt("bank", "q1", true, "study-1::activity-1::bank::q1"), true);
+  assert.equal(appendMcqMasteryAttempt("bank", "q1", false, "study-1::activity-1::bank::q1"), false);
+  assert.deepEqual(readMcqMasteryStore()["bank::q1"], { attempts: [true], seen: 1 });
+});
+
+test("flattening deduplicates the same external MCQ event across device replicas", () => {
+  const eventA = { ...makeEvent("device-a:1", "device-a", 1, {}, true, 10), externalEventId: "attempt-1" };
+  const eventB = { ...makeEvent("device-b:1", "device-b", 1, {}, true, 11), externalEventId: "attempt-1" };
+  const flattened = flattenMcqReplicas({
+    "device-a": { revision: 1, questions: { "bank::q1": { seenBase: 0, events: [eventA] } } },
+    "device-b": { revision: 1, questions: { "bank::q1": { seenBase: 0, events: [eventB] } } }
+  });
+  assert.deepEqual(flattened["bank::q1"], { attempts: [true], seen: 1 });
+});
+
+test("MCQ replica validation rejects empty external event identities", () => {
+  assert.equal(validateMcqReplicas({
+    device: { revision: 1, questions: { "bank::q1": { seenBase: 0, events: [
+      { ...makeEvent("device:1", "device", 1, {}, true, 10), externalEventId: " " }
+    ] } } }
+  }), false);
+});

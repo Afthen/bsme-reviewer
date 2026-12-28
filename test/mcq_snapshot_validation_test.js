@@ -115,3 +115,10 @@ test("persisted summary totals must agree with restored answers and choice ident
     result: { ...snapshot.result, answered: 0, unanswered: 1 }
   }, restored), false);
 });
+
+test("persisted MCQ snapshots preserve an optional stable session identity", () => {
+  const valid = createMcqStudySnapshot({ sessionId: "study-session:activity-1" });
+  assert.equal(validateMcqStudySnapshot(valid), true);
+  assert.equal(validateMcqStudySnapshot({ ...valid, sessionId: "" }), false);
+  assert.equal(validateMcqStudySnapshot({ ...valid, sessionId: 42 }), false);
+});

@@ -21,7 +21,7 @@ function createServices(overrides = {}) {
     setActivePanel: panel => calls.push(["panel", panel]),
     complete: (id, status, details) => calls.push(["complete", id, status, details]),
     markPresented: id => calls.push(["presented", id]),
-    restoreActivity: (banks, snapshot, onComplete) => calls.push(["restore", banks, snapshot, onComplete]),
+    restoreActivity: (banks, snapshot, onComplete, activityId) => calls.push(["restore", banks, snapshot, onComplete, activityId]),
     startActivity: (banks, item, onComplete, mode) => {
       calls.push(["start", banks, item, onComplete, mode]);
       return true;
@@ -46,14 +46,18 @@ test("MCQ Study activity restores saved evidence and offers a controlled retry a
   const snapshot = { mcqMode: "exam", answers: ["A"] };
   const { activity, calls, services } = createServices({
     getSnapshot: () => snapshot,
-    restoreActivity: () => { throw new Error("snapshot is incompatible"); }
+    restoreActivity: (banks, saved, onComplete, activityId) => {
+      calls.push(["restore", banks, saved, onComplete, activityId]);
+      throw new Error("snapshot is incompatible");
+    }
   });
   await renderMcqStudyActivity(activity, services);
-  assert.deepEqual(calls.map(call => call[0]), ["panel", "presented", "error"]);
-  const retry = calls[2][2];
+  assert.deepEqual(calls.map(call => call[0]), ["panel", "presented", "restore", "error"]);
+  assert.equal(calls[2][4], activity.activityId);
+  const retry = calls[3][2];
   retry();
-  assert.deepEqual(calls.slice(3).map(call => call[0]), ["clear-checkpoint", "start", "presented"]);
-  assert.equal(calls[4][4], "exam");
+  assert.deepEqual(calls.slice(4).map(call => call[0]), ["clear-checkpoint", "start", "presented"]);
+  assert.equal(calls[5][4], "exam");
 });
 
 test("MCQ Study activity ignores stale queue work and fails closed when the selected question is missing", async () => {
