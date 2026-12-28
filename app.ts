@@ -106,7 +106,7 @@ type CurrentTopic = Omit<ProblemTopic, "id" | "equations"> & {
   readonly solverRelations?: readonly EquationEntityLike[];
   readonly title?: string;
   readonly subject?: string;
-  readonly category?: string;
+  readonly category?: string | null;
   readonly categoryPath?: readonly string[];
   readonly applicationReference?: string | null;
 };
