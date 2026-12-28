@@ -40,31 +40,47 @@ const persistedStudySession = extract(state => {
   }
 });
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return Boolean(value) && typeof value === "object" && !Array.isArray(value);
+}
+
 function hasCoherentPersistedStudySession(raw: string): boolean {
   if (!raw) return true;
   try {
-    const snapshot = JSON.parse(raw);
-    if (!snapshot || typeof snapshot !== "object" || Array.isArray(snapshot)) return false;
-    const { queue, cursor, outcomes, status, endReason, presentedActivityId } = snapshot;
-    const timedOutActivityId = snapshot.timedOutActivityId ?? null;
-    if (!Array.isArray(queue) || !Number.isSafeInteger(cursor) ||
-        cursor < 0 || cursor > queue.length || !Array.isArray(outcomes) ||
-        outcomes.length !== cursor ||
+    const parsed: unknown = JSON.parse(raw);
+    if (!isRecord(parsed)) return false;
+    const queue = parsed.queue;
+    const cursor = parsed.cursor;
+    const outcomes = parsed.outcomes;
+    const status = parsed.status;
+    const endReason = parsed.endReason;
+    const presentedActivityId = parsed.presentedActivityId;
+    const timedOutActivityId = parsed.timedOutActivityId ?? null;
+    if (!Array.isArray(queue) || typeof cursor !== "number" ||
+        !Number.isSafeInteger(cursor) || cursor < 0 || cursor > queue.length ||
+        !Array.isArray(outcomes) || outcomes.length !== cursor ||
+        typeof status !== "string" ||
         !["active", "paused", "ended"].includes(status)) return false;
     if (status === "active" && cursor >= queue.length) return false;
     if (status === "ended" &&
-        !["completed", "finished-early", "test-timeout"].includes(endReason)) return false;
+        (typeof endReason !== "string" ||
+          !["completed", "finished-early", "test-timeout"].includes(endReason))) return false;
     if (status !== "ended" && endReason !== null) return false;
-    if (presentedActivityId != null &&
-        presentedActivityId !== queue[cursor]?.activityId) return false;
+    const current = queue[cursor];
+    const currentActivityId = isRecord(current) ? current.activityId : undefined;
+    if (presentedActivityId != null && presentedActivityId !== currentActivityId) return false;
     if (endReason === "test-timeout" &&
         timedOutActivityId !== (presentedActivityId || null)) return false;
     if (endReason !== "test-timeout" && timedOutActivityId !== null) return false;
-    return outcomes.every((outcome: any, index: number) =>
-      outcome && outcome.activityId === queue[index]?.activityId &&
-      outcome.type === queue[index]?.type &&
-      ["completed", "skipped", "abandoned"].includes(outcome.status)
-    );
+    return outcomes.every((outcome: unknown, index: number) => {
+      if (!isRecord(outcome)) return false;
+      const queued = queue[index];
+      if (!isRecord(queued)) return false;
+      return outcome.activityId === queued.activityId &&
+        outcome.type === queued.type &&
+        typeof outcome.status === "string" &&
+        ["completed", "skipped", "abandoned"].includes(outcome.status);
+    });
   } catch {
     return false;
   }
