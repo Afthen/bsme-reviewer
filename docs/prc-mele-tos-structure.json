@@ -133,7 +133,7 @@
         "moderate": 19,
         "difficult": 18
       },
-      "cognitiveSource": "Official PRC TOS PDF section-total row; values transcribed from the published table. Per-subtopic cognitive allocation has not been normalized or independently reconciled.",
+      "cognitiveSource": "Official PRC TOS PDF section-total row (page 5), with all 30 item-bearing subtopic rows and the 3.0/4.0 item-bearing group rows separately transcribed from pages 3–5. Every normalized row sums to its printed item count, and the 32/31/19/18/0/0 row aggregates reproduce the official section totals.",
       "catalogCompetencyCount": 6,
       "catalogCompetencyMappingStatus": "unmapped-to-verified-official-subtopic",
       "mappingNote": "Catalog competency entries are not assumed to be one-to-one with the broader groupings in docs/curriculum-coverage.md or detailed official TOS rows.",
@@ -188,21 +188,45 @@
               "title": "Displacement velocity and acceleration analysis",
               "itemCount": 4,
               "sourceRowLabel": "1.1",
-              "sourcePage": 3
+              "sourcePage": 3,
+              "cognitiveDistribution": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 1,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
             },
             {
               "id": "1.2",
               "title": "Analysis of mechanism",
               "itemCount": 4,
               "sourceRowLabel": "1.2",
-              "sourcePage": 3
+              "sourcePage": 3,
+              "cognitiveDistribution": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 1,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
             },
             {
               "id": "1.3",
               "title": "Cam mechanism and gear train",
               "itemCount": 4,
               "sourceRowLabel": "1.3",
-              "sourcePage": 3
+              "sourcePage": 3,
+              "cognitiveDistribution": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 1,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
             }
           ]
         },
@@ -217,189 +241,405 @@
               "title": "Stress Analysis-Simple Stresses",
               "itemCount": 3,
               "sourcePage": 3,
-              "sourceRowLabel": "2.1"
+              "sourceRowLabel": "2.1",
+              "cognitiveDistribution": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 1,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
             },
             {
               "id": "2.2",
               "title": "Materials and their Properties",
               "itemCount": 3,
               "sourcePage": 3,
-              "sourceRowLabel": "2.2"
+              "sourceRowLabel": "2.2",
+              "cognitiveDistribution": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 1,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
             },
             {
               "id": "2.3",
               "title": "Tolerances and Allowances",
               "itemCount": 3,
               "sourcePage": 3,
-              "sourceRowLabel": "2.3"
+              "sourceRowLabel": "2.3",
+              "cognitiveDistribution": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 0,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
             },
             {
               "id": "2.4",
               "title": "Variable Loads & Stress Concentration",
               "itemCount": 3,
               "sourcePage": 3,
-              "sourceRowLabel": "2.4"
+              "sourceRowLabel": "2.4",
+              "cognitiveDistribution": {
+                "knowledge": 1,
+                "comprehension": 0,
+                "application": 1,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
             },
             {
               "id": "2.5",
               "title": "Columns and Central Loads",
               "itemCount": 3,
               "sourcePage": 3,
-              "sourceRowLabel": "2.5"
+              "sourceRowLabel": "2.5",
+              "cognitiveDistribution": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 0,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
             },
             {
               "id": "2.6",
               "title": "Combined Stresses",
               "itemCount": 3,
               "sourcePage": 3,
-              "sourceRowLabel": "2.6"
+              "sourceRowLabel": "2.6",
+              "cognitiveDistribution": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 1,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
             },
             {
               "id": "2.7",
               "title": "Ball and Roller Bearings",
               "itemCount": 3,
               "sourcePage": 3,
-              "sourceRowLabel": "2.7"
+              "sourceRowLabel": "2.7",
+              "cognitiveDistribution": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 1,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
             },
             {
               "id": "2.8",
               "title": "Journal and Plane-Surface Bearings",
               "itemCount": 3,
               "sourcePage": 4,
-              "sourceRowLabel": "2.8"
+              "sourceRowLabel": "2.8",
+              "cognitiveDistribution": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 0,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
             },
             {
               "id": "2.9",
               "title": "Flexible transmission, flat belts, v-belts, and chains",
               "itemCount": 3,
               "sourcePage": 4,
-              "sourceRowLabel": "2.9"
+              "sourceRowLabel": "2.9",
+              "cognitiveDistribution": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 0,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
             },
             {
               "id": "2.10",
               "title": "Screw Fastening and Rivets",
               "itemCount": 3,
               "sourcePage": 4,
-              "sourceRowLabel": "2.10"
+              "sourceRowLabel": "2.10",
+              "cognitiveDistribution": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 1,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
             },
             {
               "id": "2.11",
               "title": "Springs",
               "itemCount": 3,
               "sourcePage": 4,
-              "sourceRowLabel": "2.11"
+              "sourceRowLabel": "2.11",
+              "cognitiveDistribution": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 1,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
             },
             {
               "id": "2.12",
               "title": "Shafts",
               "itemCount": 3,
               "sourcePage": 4,
-              "sourceRowLabel": "2.12"
+              "sourceRowLabel": "2.12",
+              "cognitiveDistribution": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 0,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
             },
             {
               "id": "2.13",
               "title": "Keys and Couplings",
               "itemCount": 3,
               "sourcePage": 4,
-              "sourceRowLabel": "2.13"
+              "sourceRowLabel": "2.13",
+              "cognitiveDistribution": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 0,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
             },
             {
               "id": "2.14",
               "title": "Journal and Plane-Surface Bearings",
               "itemCount": 3,
               "sourcePage": 4,
-              "sourceRowLabel": "2.14"
+              "sourceRowLabel": "2.14",
+              "cognitiveDistribution": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 0,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
             },
             {
               "id": "2.15",
               "title": "Spur Gears",
               "itemCount": 3,
               "sourcePage": 4,
-              "sourceRowLabel": "2.15"
+              "sourceRowLabel": "2.15",
+              "cognitiveDistribution": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 0,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
             },
             {
               "id": "2.16",
               "title": "Helical Gears",
               "itemCount": 3,
               "sourcePage": 4,
-              "sourceRowLabel": "2.16"
+              "sourceRowLabel": "2.16",
+              "cognitiveDistribution": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 0,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
             },
             {
               "id": "2.17",
               "title": "Bevel Gears",
               "itemCount": 3,
               "sourcePage": 4,
-              "sourceRowLabel": "2.17"
+              "sourceRowLabel": "2.17",
+              "cognitiveDistribution": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 0,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
             },
             {
               "id": "2.18",
               "title": "Worm Gearing",
               "itemCount": 3,
               "sourcePage": 4,
-              "sourceRowLabel": "2.18"
+              "sourceRowLabel": "2.18",
+              "cognitiveDistribution": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 0,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
             },
             {
               "id": "2.19",
               "title": "Brakes & Clutches",
               "itemCount": 3,
               "sourcePage": 4,
-              "sourceRowLabel": "2.19"
+              "sourceRowLabel": "2.19",
+              "cognitiveDistribution": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 0,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
             },
             {
               "id": "2.20",
               "title": "Welding",
               "itemCount": 3,
               "sourcePage": 4,
-              "sourceRowLabel": "2.20"
+              "sourceRowLabel": "2.20",
+              "cognitiveDistribution": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 0,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
             },
             {
               "id": "2.21",
               "title": "Thin Cylinders & Cylindrical Cylinders",
               "itemCount": 3,
               "sourcePage": 4,
-              "sourceRowLabel": "2.21"
+              "sourceRowLabel": "2.21",
+              "cognitiveDistribution": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 1,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
             },
             {
               "id": "2.22",
               "title": "Steel Tubes",
               "itemCount": 3,
               "sourcePage": 5,
-              "sourceRowLabel": "2.22"
+              "sourceRowLabel": "2.22",
+              "cognitiveDistribution": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 1,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
             },
             {
               "id": "2.23",
               "title": "Flat Plates",
               "itemCount": 3,
               "sourcePage": 5,
-              "sourceRowLabel": "2.23"
+              "sourceRowLabel": "2.23",
+              "cognitiveDistribution": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 1,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
             },
             {
               "id": "2.24",
               "title": "Flywheels",
               "itemCount": 3,
               "sourcePage": 5,
-              "sourceRowLabel": "2.24"
+              "sourceRowLabel": "2.24",
+              "cognitiveDistribution": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 1,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
             },
             {
               "id": "2.25",
               "title": "Punch Press",
               "itemCount": 3,
               "sourcePage": 5,
-              "sourceRowLabel": "2.25"
+              "sourceRowLabel": "2.25",
+              "cognitiveDistribution": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 1,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
             },
             {
               "id": "2.26",
               "title": "Pipe and Fittings",
               "itemCount": 3,
               "sourcePage": 5,
-              "sourceRowLabel": "2.26"
+              "sourceRowLabel": "2.26",
+              "cognitiveDistribution": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 1,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
             },
             {
               "id": "2.27",
               "title": "Engineering Drawing Practices",
               "itemCount": 3,
               "sourcePage": 5,
-              "sourceRowLabel": "2.27"
+              "sourceRowLabel": "2.27",
+              "cognitiveDistribution": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 1,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
             }
           ],
           "sourcePages": [
@@ -413,16 +653,42 @@
           "title": "Shop Machinery",
           "itemCount": 3,
           "sourcePage": 5,
-          "subtopics": []
+          "subtopics": [],
+          "cognitiveDistribution": {
+            "knowledge": 1,
+            "comprehension": 1,
+            "application": 1,
+            "analysis": 0,
+            "synthesis": 0,
+            "evaluation": 0
+          }
         },
         {
           "id": "4.0",
           "title": "Shop Practice",
           "itemCount": 4,
           "sourcePage": 5,
-          "subtopics": []
+          "subtopics": [],
+          "cognitiveDistribution": {
+            "knowledge": 1,
+            "comprehension": 1,
+            "application": 1,
+            "analysis": 1,
+            "synthesis": 0,
+            "evaluation": 0
+          }
         }
-      ]
+      ],
+      "cognitiveAllocationAudit": {
+        "status": "normalized",
+        "normalizedItemBearingRows": 32,
+        "sourcePages": [
+          3,
+          4,
+          5
+        ],
+        "note": "Includes 30 numbered subtopic rows and item-bearing group rows 3.0 Shop Machinery and 4.0 Shop Practice. Parent rows 1.0 and 2.0 are aggregate headings and are not double-counted."
+      }
     },
     {
       "id": "power-plant",
@@ -1045,7 +1311,13 @@
             }
           ]
         }
-      ]
+      ],
+      "cognitiveAllocationAudit": {
+        "status": "not-normalized",
+        "normalizedItemBearingRows": 0,
+        "sourcePages": [],
+        "note": "The PDF contains row-level cognitive columns, but the available text extraction does not yet provide a verified row-to-column transcription that reconciles every printed item count and section total. Keep only the independently transcribed section totals until original page layout and discrepant rows are checked."
+      }
     },
     {
       "id": "mathematics",
@@ -1619,7 +1891,13 @@
             }
           ]
         }
-      ]
+      ],
+      "cognitiveAllocationAudit": {
+        "status": "not-normalized",
+        "normalizedItemBearingRows": 0,
+        "sourcePages": [],
+        "note": "The PDF contains row-level cognitive columns, but the available text extraction does not yet provide a verified row-to-column transcription that reconciles every printed item count and section total. Keep only the independently transcribed section totals until original page layout and discrepant rows are checked."
+      }
     }
   ],
   "catalogCrosswalk": {

@@ -257,3 +257,41 @@ test("official TOS detailed group and subtopic rows preserve section item totals
     .subtopics.find(child => child.id === "3.1");
   assert.equal(economicsHeading.itemCount, undefined, "3.1 is a heading, not an item-bearing row.");
 });
+
+
+test("Machine Design row-level cognitive allocations reconcile to the official section totals", () => {
+  const section = inventory.sections.find(candidate => candidate.id === "machine-design");
+  const categories = ["knowledge", "comprehension", "application", "analysis", "synthesis", "evaluation"];
+  assert.equal(section.cognitiveAllocationAudit.status, "normalized");
+  assert.equal(section.cognitiveAllocationAudit.normalizedItemBearingRows, 32);
+  const totals = Object.fromEntries(categories.map(category => [category, 0]));
+  let rowCount = 0;
+  for (const group of section.officialTosRows) {
+    const rows = group.subtopics.length ? group.subtopics : [group];
+    for (const row of rows) {
+      assert.ok(row.cognitiveDistribution, section.id + "/" + row.id + " must retain its printed cognitive allocation");
+      assert.deepEqual(Object.keys(row.cognitiveDistribution), categories);
+      assert.equal(
+        Object.values(row.cognitiveDistribution).reduce((sum, value) => sum + value, 0),
+        row.itemCount,
+        section.id + "/" + row.id + " cognitive allocation must equal its printed item count"
+      );
+      for (const category of categories) totals[category] += row.cognitiveDistribution[category];
+      rowCount += 1;
+    }
+  }
+  assert.equal(rowCount, 32);
+  assert.deepEqual(totals, section.cognitiveDistribution);
+});
+
+test("Power Plant and Mathematics row-level cognitive allocations remain explicitly unnormalized", () => {
+  for (const id of ["power-plant", "mathematics"]) {
+    const section = inventory.sections.find(candidate => candidate.id === id);
+    assert.equal(section.cognitiveAllocationAudit.status, "not-normalized");
+    assert.equal(section.cognitiveAllocationAudit.normalizedItemBearingRows, 0);
+    for (const group of section.officialTosRows) {
+      assert.equal(group.cognitiveDistribution, undefined);
+      for (const row of group.subtopics) assert.equal(row.cognitiveDistribution, undefined);
+    }
+  }
+});

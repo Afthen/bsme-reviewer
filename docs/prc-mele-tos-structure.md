@@ -22,7 +22,7 @@ The catalog declares 27 competency entries across the three exam groups (Machine
 
 **Important source inconsistency:** the Power Plant PDF footer reports Easy 54, Moderate 36, Difficult 10, while its cognitive-column totals are Knowledge 13, Comprehension 34, Application 35, Analysis 14, Synthesis 1, Evaluation 3. The header grouping would imply 47/35/18, not the printed 54/36/10. Machine Design and Mathematics reconcile; Power Plant does not. Preserve both printed distributions independently and seek authoritative clarification before using difficulty quotas.
 
-Only section-total values are recorded here. Per-subtopic cognitive allocations are not yet normalized.
+Machine Design now also records all 30 item-bearing subtopic allocations plus the item-bearing 3.0 Shop Machinery and 4.0 Shop Practice group rows. Each row sums to its printed item count, and the row aggregates reproduce the official section totals (32/31/19/18/0/0). Power Plant and Mathematics remain at section-total level: their row-level cells are not promoted until the PDF page layout and row-to-column alignment can be verified and reconciled.
 
 ## Weighting reconciliation
 
@@ -89,10 +89,10 @@ The machine-readable inventory includes `officialTosRows` for all three sections
 
 Every group and subtopic carries its source PDF page. Parent groups spanning multiple pages carry `sourcePages`. `sourceRowLabel` preserves the printed row numbering; normalized `id` values are stable repository keys and are not substituted for the printed label. Repeated source labels (including the repeated Journal and Plane-Surface Bearings row) are preserved rather than deduplicated.
 
-This is a transcription of the published TOS structure, not a competency-to-content mapping. It does not validate any topic, question bank, oracle, or learner evidence against those rows. Cognitive-column allocations remain recorded only at section-total level.
+This is a transcription of the published TOS structure, not a competency-to-content mapping. It does not validate any topic, question bank, oracle, or learner evidence against those rows. Cognitive-column allocations are normalized at row level only for Machine Design, where every item-bearing row and the section aggregate reconcile. Power Plant and Mathematics remain explicitly unnormalized at row level.
 
 ## Guardrail
 
-This is a structure inventory, not a coverage claim. No catalog competency is mapped to an official detailed TOS subtopic, canonical knowledge node, equation, independent numerical oracle, assessment form, or learner-evidence record until that relationship is validated. Earlier parser output for Mathematics item counts was not trusted; the current values are direct row-by-row transcriptions from the official PDF and are guarded by per-group sum tests.
+This is a structure inventory, not a coverage claim. No catalog competency is mapped to an official detailed TOS subtopic, canonical knowledge node, equation, independent numerical oracle, assessment form, or learner-evidence record until that relationship is validated. Earlier parser output for Mathematics item counts was not trusted; the current values are direct row-by-row transcriptions from the official PDF and are guarded by per-group sum tests. Machine Design cognitive allocations are independently guarded by per-row item-count sums and section-total reconciliation; no such completeness claim is made for Power Plant or Mathematics.
 
 Machine-readable source: [`prc-mele-tos-structure.json`](prc-mele-tos-structure.json).
