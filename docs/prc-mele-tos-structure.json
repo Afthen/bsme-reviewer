@@ -137,8 +137,8 @@
       },
       "cognitiveSource": "Official PRC TOS PDF section-total row (page 5), with all 30 item-bearing subtopic rows and the 3.0/4.0 item-bearing group rows separately transcribed from pages 3–5. Every normalized row sums to its printed item count, and the 32/31/19/18/0/0 row aggregates reproduce the official section totals.",
       "catalogCompetencyCount": 6,
-      "catalogCompetencyMappingStatus": "unmapped-to-verified-official-subtopic",
-      "mappingNote": "Catalog competency entries are not assumed to be one-to-one with the broader groupings in docs/curriculum-coverage.md or detailed official TOS rows.",
+      "catalogCompetencyMappingStatus": "partially-mapped-to-reviewed-official-subtopic",
+      "mappingNote": "Five narrowly scoped topic-to-subtopic links are reviewed under the Machine Design competency (Springs 2.11; Spur Gears 2.15; Helical Gears 2.16; Bevel Gears 2.17). These links do not establish coverage of the full competency, all TOS rows, a direct MCQ assessment, or learner competence.",
       "pdfTotalRowPageNumber": 5,
       "cognitiveDifficultyReconciliation": {
         "status": "consistent",
@@ -2433,7 +2433,7 @@
     "multipleChoiceBankRows": 67,
     "totalContentRows": 133,
     "prcGroupLinkedRows": 115,
-    "competencyLinkedRows": 1,
+    "competencyLinkedRows": 6,
     "supplementalRows": 18,
     "supplementalBreakdown": {
       "foundationBanks": 8,
@@ -3294,7 +3294,7 @@
     "candidateContentAssociations": 137,
     "uniqueCandidateContentRows": 115,
     "crossGroupCourseMatchedContentAssociations": 10,
-    "directCompetencyLinksInContentCrosswalk": 1,
+    "directCompetencyLinksInContentCrosswalk": 6,
     "interpretation": "Course-mediated candidate associations remain unvalidated. One separate, reviewer-audited direct content-to-competency/TOS-subtopic link is recorded; neither relation establishes full competency coverage, assessment validity, or learner evidence.",
     "byGroup": [
       {
@@ -3866,6 +3866,26 @@
       "learnerEvidenceStatus": "not-traced",
       "mappingStatus": "reviewed-direct-subtopic-link",
       "gapNote": "One generated topic is directly linked to TOS subtopic 2.2 Gas Turbine Power Plant. The ten-subtopic Power Plant Design competency is not fully covered; related MCQ banks remain course-mediated candidates, no direct MCQ bank is linked, and learner evidence is not traced."
+    },
+    {
+      "groupId": "prc-machine-design-materials-shop-practice",
+      "competencyId": "machine-design",
+      "generatedProblemTopicIds": [
+        "springs_cantilever_leaf",
+        "springs_helical_coil",
+        "spur_gears",
+        "helical_gears",
+        "bevel_gears"
+      ],
+      "directMcqBankIds": [],
+      "relatedMcqBankIds": [],
+      "oracleTestPaths": [
+        "test/gear_independent_oracle_test.js",
+        "test/mechanical_topics_test.js"
+      ],
+      "learnerEvidenceStatus": "not-traced",
+      "mappingStatus": "reviewed-direct-subtopic-link",
+      "gapNote": "Five generated-problem topics have reviewed direct links to five specific Machine Design TOS subtopic associations (two topics share Springs 2.11). Fixed-input physical oracles validate selected engineering relations, but no MCQ bank is directly mapped, the generated-problem-to-competency assessment validity and scoring trace is not yet established, and no persisted learner-evidence path is traced. This is not full Machine Design competency coverage."
     }
   ],
   "directTopicRowMappings": [
@@ -3883,6 +3903,81 @@
         "src/topics/powerplant_design/gas_turbine_power_plants/brayton_ideal/index.js",
         "test/prc_mele_brayton_vertical_slice_test.js",
         "test/powerplant_design_topics_test.js"
+      ]
+    },
+    {
+      "groupId": "prc-machine-design-materials-shop-practice",
+      "competencyId": "machine-design",
+      "contentId": "springs_cantilever_leaf",
+      "tosGroupId": "2.0",
+      "tosRowId": "2.11",
+      "tosTitle": "Springs",
+      "mappingStatus": "reviewed-direct-subtopic-link",
+      "courseMediated": false,
+      "rationale": "The topic models a graduated-length cantilever leaf spring and has a fixed-input analytical oracle for stress, deflection, geometry, and spring rate. This is a narrow topic-to-TOS-subtopic link, not coverage of every spring design method or the full Machine Design competency.",
+      "evidencePaths": [
+        "src/topics/machine_design/springs/cantilever_leaf/index.ts",
+        "test/mechanical_topics_test.js"
+      ]
+    },
+    {
+      "groupId": "prc-machine-design-materials-shop-practice",
+      "competencyId": "machine-design",
+      "contentId": "springs_helical_coil",
+      "tosGroupId": "2.0",
+      "tosRowId": "2.11",
+      "tosTitle": "Springs",
+      "mappingStatus": "reviewed-direct-subtopic-link",
+      "courseMediated": false,
+      "rationale": "The topic models static close-coiled round-wire helical springs and has a fixed-input analytical oracle for Wahl/Bergsträsser factors, stress, deflection, rate, energy, and end lengths. This does not establish coverage of fatigue, buckling, clash, or every spring design method.",
+      "evidencePaths": [
+        "src/topics/machine_design/springs/helical_coil/index.ts",
+        "test/mechanical_topics_test.js"
+      ]
+    },
+    {
+      "groupId": "prc-machine-design-materials-shop-practice",
+      "competencyId": "machine-design",
+      "contentId": "spur_gears",
+      "tosGroupId": "2.0",
+      "tosRowId": "2.15",
+      "tosTitle": "Spur Gears",
+      "mappingStatus": "reviewed-direct-subtopic-link",
+      "courseMediated": false,
+      "rationale": "The topic explicitly models external spur-gear geometry, tooth loading, and strength/wear relations. A fixed-input independent oracle checks pitch geometry, kinematics, torque, and tooth-force resolution. This is a topic-to-subtopic link, not full coverage of gear design or the Machine Design competency.",
+      "evidencePaths": [
+        "src/topics/machine_design/spur_gears/index.ts",
+        "test/gear_independent_oracle_test.js"
+      ]
+    },
+    {
+      "groupId": "prc-machine-design-materials-shop-practice",
+      "competencyId": "machine-design",
+      "contentId": "helical_gears",
+      "tosGroupId": "2.0",
+      "tosRowId": "2.16",
+      "tosTitle": "Helical Gears",
+      "mappingStatus": "reviewed-direct-subtopic-link",
+      "courseMediated": false,
+      "rationale": "The topic explicitly models helical-gear geometry, helix-angle transformations, kinematics, and axial/radial tooth loading. A fixed-input independent oracle checks normal/transverse geometry, pitch diameters, center distance, velocity, torque, and force resolution. This is a topic-to-subtopic link, not full coverage of gear design or the Machine Design competency.",
+      "evidencePaths": [
+        "src/topics/machine_design/helical_gears/index.ts",
+        "test/gear_independent_oracle_test.js"
+      ]
+    },
+    {
+      "groupId": "prc-machine-design-materials-shop-practice",
+      "competencyId": "machine-design",
+      "contentId": "bevel_gears",
+      "tosGroupId": "2.0",
+      "tosRowId": "2.17",
+      "tosTitle": "Bevel Gears",
+      "mappingStatus": "reviewed-direct-subtopic-link",
+      "courseMediated": false,
+      "rationale": "The topic explicitly models straight bevel gears for intersecting right-angle shafts. A fixed-input independent oracle checks pitch-cone geometry, speed ratio, mean pitch diameters, torque, and tangential/radial/axial load components. This is a topic-to-subtopic link, not full coverage of gear design or the Machine Design competency.",
+      "evidencePaths": [
+        "src/topics/machine_design/bevel_gears/index.ts",
+        "test/gear_independent_oracle_test.js"
       ]
     }
   ],
@@ -4348,16 +4443,55 @@
         "threaded_power_screws_square"
       ],
       "candidateMcqBankIds": [],
-      "directTopicToTosSubtopicLinks": [],
+      "directTopicToTosSubtopicLinks": [
+        {
+          "contentId": "springs_cantilever_leaf",
+          "tosGroupId": "2.0",
+          "tosRowId": "2.11",
+          "tosTitle": "Springs",
+          "mappingStatus": "reviewed-direct-subtopic-link"
+        },
+        {
+          "contentId": "springs_helical_coil",
+          "tosGroupId": "2.0",
+          "tosRowId": "2.11",
+          "tosTitle": "Springs",
+          "mappingStatus": "reviewed-direct-subtopic-link"
+        },
+        {
+          "contentId": "spur_gears",
+          "tosGroupId": "2.0",
+          "tosRowId": "2.15",
+          "tosTitle": "Spur Gears",
+          "mappingStatus": "reviewed-direct-subtopic-link"
+        },
+        {
+          "contentId": "helical_gears",
+          "tosGroupId": "2.0",
+          "tosRowId": "2.16",
+          "tosTitle": "Helical Gears",
+          "mappingStatus": "reviewed-direct-subtopic-link"
+        },
+        {
+          "contentId": "bevel_gears",
+          "tosGroupId": "2.0",
+          "tosRowId": "2.17",
+          "tosTitle": "Bevel Gears",
+          "mappingStatus": "reviewed-direct-subtopic-link"
+        }
+      ],
       "candidateTosSubtopicRefs": [],
       "directMcqBankIds": [],
-      "oracleTestPaths": [],
-      "knowledgeStatus": "course-mediated-topic-candidates-not-validated",
+      "oracleTestPaths": [
+        "test/gear_independent_oracle_test.js",
+        "test/mechanical_topics_test.js"
+      ],
+      "knowledgeStatus": "reviewed-direct-topic-to-tos-subtopic-link",
       "assessmentStatus": "generated-problem-topic-candidate-no-direct-mcq-link",
-      "softwareVerificationStatus": "no-competency-specific-oracle-path-inventoried",
+      "softwareVerificationStatus": "independent-physical-oracle-path-inventoried",
       "learnerEvidenceStatus": "not-traced",
       "coverageStatus": "not-validated",
-      "rationale": "Candidate relation only: a curriculum-to-licensure course mapping and a contentCrosswalk course association intersect. This does not prove that the content teaches or assesses the competency."
+      "rationale": "Five topics have reviewed, narrowly scoped direct links to official Machine Design subtopics: two spring models to 2.11 and three gear models to 2.15–2.17. The links are backed by fixed-input physical-oracle tests. The other course-associated topics remain candidates. This does not establish full Machine Design competency coverage, direct MCQ/assessment validity, or learner evidence."
     },
     {
       "groupId": "prc-machine-design-materials-shop-practice",
@@ -6405,9 +6539,9 @@
     "prcCompetencyRows": 27,
     "prcCourseMappedCompetencies": 22,
     "prcCompetenciesWithContentCandidates": 16,
-    "prcReviewedDirectTopicToTosLinks": 1,
+    "prcReviewedDirectTopicToTosLinks": 6,
     "prcDirectMcqBankLinks": 0,
-    "prcCompetenciesWithOraclePaths": 4,
+    "prcCompetenciesWithOraclePaths": 5,
     "prcCompetenciesWithLearnerEvidence": 0,
     "chedOutcomeRows": 12,
     "chedCourseMappedOutcomes": 12,

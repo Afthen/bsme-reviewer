@@ -19,7 +19,7 @@ test("catalog competencies are kept distinct from the curriculum summary groupin
   for (const section of inventory.sections) {
     assert.equal(section.humanReadableSummaryGroups.reduce((sum, group) => sum + group.itemCount, 0), 100);
     assert.equal(section.catalogCompetencyMappingStatus,
-      section.id === "power-plant" ? "partially-mapped-to-reviewed-official-subtopic" : "unmapped-to-verified-official-subtopic");
+      section.id === "power-plant" || section.id === "machine-design" ? "partially-mapped-to-reviewed-official-subtopic" : "unmapped-to-verified-official-subtopic");
   }
   assert.equal(inventory.structuralDiscrepancy.alignmentStatus, "unresolved");
 });
@@ -39,25 +39,24 @@ test("crosswalk counts preserve the group-only and supplemental boundaries", () 
   assert.equal(inventory.catalogCrosswalk.multipleChoiceBankRows, 67);
   assert.equal(inventory.catalogCrosswalk.totalContentRows, 133);
   assert.equal(inventory.catalogCrosswalk.prcGroupLinkedRows, 115);
-  assert.equal(inventory.catalogCrosswalk.competencyLinkedRows, 1);
-  assert.equal(inventory.courseMediatedCandidateAudit.directCompetencyLinksInContentCrosswalk, 1);
-  assert.equal(inventory.directTopicRowMappings.length, 1);
-  assert.deepEqual(inventory.directTopicRowMappings[0], {
-    groupId: "prc-power-plant-engineering",
-    competencyId: "power-plant-design",
-    contentId: "powerplant_design_brayton_ideal",
-    tosGroupId: "2.0",
-    tosRowId: "2.2",
-    tosTitle: "Gas Turbine Power Plant",
-    mappingStatus: "reviewed-direct-subtopic-link",
-    courseMediated: false,
-    rationale: "The Ideal Brayton Cycle topic explicitly models the ideal air-standard gas-turbine cycle. The PRC Power Plant Design TOS subtopic 2.2 is Gas Turbine Power Plant. This is a topic-to-subtopic mapping only; it does not establish coverage of all ten Power Plant Design subtopics.",
-    evidencePaths: [
-      "src/topics/powerplant_design/gas_turbine_power_plants/brayton_ideal/index.js",
-      "test/prc_mele_brayton_vertical_slice_test.js",
-      "test/powerplant_design_topics_test.js"
-    ]
-  });
+  assert.equal(inventory.catalogCrosswalk.competencyLinkedRows, 6);
+  assert.equal(inventory.courseMediatedCandidateAudit.directCompetencyLinksInContentCrosswalk, 6);
+  assert.equal(inventory.directTopicRowMappings.length, 6);
+  const braytonDirect = inventory.directTopicRowMappings.find(row => row.contentId === "powerplant_design_brayton_ideal");
+  assert.deepEqual([braytonDirect.groupId, braytonDirect.competencyId, braytonDirect.tosGroupId, braytonDirect.tosRowId], [
+    "prc-power-plant-engineering", "power-plant-design", "2.0", "2.2"
+  ]);
+  const machineDesignDirect = inventory.directTopicRowMappings.filter(row =>
+    row.groupId === "prc-machine-design-materials-shop-practice" && row.competencyId === "machine-design"
+  );
+  assert.deepEqual(machineDesignDirect.map(row => [row.contentId, row.tosGroupId, row.tosRowId]), [
+    ["springs_cantilever_leaf", "2.0", "2.11"],
+    ["springs_helical_coil", "2.0", "2.11"],
+    ["spur_gears", "2.0", "2.15"],
+    ["helical_gears", "2.0", "2.16"],
+    ["bevel_gears", "2.0", "2.17"]
+  ]);
+  assert.ok(machineDesignDirect.every(row => row.mappingStatus === "reviewed-direct-subtopic-link" && row.courseMediated === false));
   assert.equal(inventory.catalogCrosswalk.supplementalRows, 18);
   assert.deepEqual(inventory.catalogCrosswalk.supplementalBreakdown, { foundationBanks: 8, externalCivilServiceBanks: 10 });
 });
@@ -363,19 +362,30 @@ test("PRC competency knowledge-assessment matrix covers all 27 group-scoped comp
   assert.equal(matrix.length, 27);
   const keys = matrix.map(row => row.groupId + "::" + row.competencyId);
   assert.equal(new Set(keys).size, 27);
-  assert.equal(inventory.endToEndEvidenceMatrixSummary.prcReviewedDirectTopicToTosLinks, 1);
+  assert.equal(inventory.endToEndEvidenceMatrixSummary.prcReviewedDirectTopicToTosLinks, 6);
   assert.equal(inventory.endToEndEvidenceMatrixSummary.prcDirectMcqBankLinks, 0);
   assert.equal(inventory.endToEndEvidenceMatrixSummary.prcCompetenciesWithLearnerEvidence, 0);
   for (const row of matrix) {
     assert.equal(row.coverageStatus, "not-validated");
     assert.equal(row.learnerEvidenceStatus, "not-traced");
     assert.equal(row.candidateGeneratedProblemTopicIds.length + row.candidateMcqBankIds.length, row.candidateContentIds.length);
-    assert.ok(row.directTopicToTosSubtopicLinks.length <= 1);
+    assert.ok(row.directTopicToTosSubtopicLinks.length <= 5);
     assert.ok(row.directMcqBankIds.length === 0);
     for (const candidate of row.candidateTosSubtopicRefs) {
       assert.equal(candidate.mappingStatus, "candidate-not-validated");
     }
   }
+  const machineDesign = matrix.find(row => row.groupId === "prc-machine-design-materials-shop-practice" && row.competencyId === "machine-design");
+  assert.equal(machineDesign.knowledgeStatus, "reviewed-direct-topic-to-tos-subtopic-link");
+  assert.deepEqual(machineDesign.directTopicToTosSubtopicLinks.map(row => [row.contentId, row.tosGroupId, row.tosRowId]), [
+    ["springs_cantilever_leaf", "2.0", "2.11"],
+    ["springs_helical_coil", "2.0", "2.11"],
+    ["spur_gears", "2.0", "2.15"],
+    ["helical_gears", "2.0", "2.16"],
+    ["bevel_gears", "2.0", "2.17"]
+  ]);
+  assert.deepEqual(machineDesign.oracleTestPaths, ["test/gear_independent_oracle_test.js", "test/mechanical_topics_test.js"]);
+  assert.equal(machineDesign.softwareVerificationStatus, "independent-physical-oracle-path-inventoried");
   const brayton = matrix.find(row => row.groupId === "prc-power-plant-engineering" && row.competencyId === "power-plant-design");
   assert.equal(brayton.knowledgeStatus, "reviewed-direct-topic-to-tos-subtopic-link");
   assert.deepEqual(brayton.directTopicToTosSubtopicLinks.map(row => [row.tosGroupId, row.tosRowId]), [["2.0", "2.2"]]);
