@@ -159,7 +159,7 @@ function renderReadmeCheckpoint(readme, checkpointMarkdown) {
       fail("README must contain exactly one operational checkpoint heading.");
     }
     const start = readme.indexOf("## Current operational checkpoint");
-    const endHeadings = findMarkdownHeadingOffsets(readme, /^# BSME Reviewer\\s*$/, start);
+    const endHeadings = findMarkdownHeadingOffsets(readme, /^# BSME Reviewer\s*$/, start);
     if (endHeadings.length !== 1) {
       fail("README checkpoint end boundary is missing or ambiguous.");
     }
