@@ -60,6 +60,7 @@ function resolveSourceTarget(root, specifier, importer, compilerOptions, sourceP
     const typedSibling = runtimeJs.replace(/\.js$/, ".ts");
     if (fs.existsSync(typedSibling)) absolute = typedSibling;
     else if (fs.existsSync(runtimeJs)) absolute = runtimeJs;
+    else absolute = null;
   }
   if (!absolute) return null;
   if (absolute.endsWith(".js")) {
