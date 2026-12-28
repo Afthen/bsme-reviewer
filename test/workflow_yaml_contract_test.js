@@ -177,6 +177,7 @@ test("agent workspace dispatch uses owner-authored issue requests and remains re
   assert.ok(job.if.includes("startsWith(github.event.issue.title, '[AGENT WORKSPACE]')"));
   assert.ok(job.if.includes("contains(github.event.issue.body, '<!-- agent-workspace:dispatch:v1 -->')"));
   assert.equal(hasKey(document, "GITHUB_TOKEN"), false);
+  assert.ok(!JSON.stringify(document).includes("secrets.BSME_AUTOMATION_TOKEN"));
 
   const steps = stepsFor(document, "execute");
   const dispatchKey = steps.find(step => step.id === "dispatch_key");
