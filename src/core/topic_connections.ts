@@ -607,7 +607,7 @@ function composeSystemStates(
 ): SystemState {
   const states = topics.map(topic => {
     const state = topic.createSystem(options);
-    if (!state || typeof state !== "object" || Array.isArray(state)) {
+    if (!isRecord(state)) {
       throw new TypeError("A cross-subject topic returned an invalid system state: " + topic.id);
     }
     return { ...state };
