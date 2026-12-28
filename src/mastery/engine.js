@@ -490,6 +490,17 @@ export function recordAttempt(target, success, _topic = null, evidenceOptions = 
         saveMastery();
     return changed;
 }
+/** Confirm that a measurement event is present in the authoritative persisted replica ledger. */
+export function hasPersistedMasteryEvent(target, eventId) {
+    const key = masteryKey(target);
+    const id = typeof eventId === "string" ? eventId.trim() : "";
+    if (!key || !id)
+        return false;
+    const snapshot = readMasteryReplicaSnapshot();
+    if (snapshot.status !== "valid")
+        return false;
+    return Object.values(snapshot.replicas).some(shard => shard.records[key]?.processedEventIds?.includes(id) === true);
+}
 /**
  * Equation recognition is a lighter evidence source than numerical solving.
  * Its policy is intentionally fixed here: phi(-2) evidence and phi(-2)
