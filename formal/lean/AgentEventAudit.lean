@@ -22,7 +22,7 @@ def isTypedAssistantMarkerLine (line : String) : Bool :=
   let prefixLength := prefix.toList.length
   let suffixLength := suffix.toList.length
   if line.startsWith prefix && line.endsWith suffix &&
-      characters.length ≥ prefixLength + suffixLength then
+      decide (prefixLength + suffixLength ≤ characters.length) then
     let kindCharacters := (characters.drop prefixLength).take
       (characters.length - prefixLength - suffixLength)
     isValidMarkerKind (String.ofList kindCharacters)
