@@ -2,6 +2,8 @@ import type { EquationEntityLike } from "../../src/core/equation.js";
 import type { CompiledRelation, RelationSpec } from "../../src/core/relation_builder.js";
 import type { TopicDescriptor, TopicEquationEntry } from "../../types/topic.js";
 import type { KnowledgeTopicInput } from "../../src/core/engineering_theory.js";
+import type { CrossSubjectTopic } from "../../src/core/topic_connections.js";
+import { bevelGearsTopic } from "../../src/topics/machine_design/bevel_gears/index.js";
 
 declare const relation: RelationSpec;
 declare const compiled: CompiledRelation;
@@ -25,3 +27,6 @@ type InvalidTopicDescriptor = TopicDescriptor<unknown, unknown, readonly [{ notA
 declare const authoredTopicDescriptor: TopicDescriptor<unknown, never>;
 const ingestibleKnowledgeTopic: KnowledgeTopicInput = authoredTopicDescriptor;
 void ingestibleKnowledgeTopic;
+
+const crossSubjectBevelTopic: CrossSubjectTopic = bevelGearsTopic;
+void crossSubjectBevelTopic;

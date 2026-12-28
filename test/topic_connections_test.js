@@ -4,6 +4,7 @@ import { generateSelectedProblem } from "../src/core/problem_selection.js";
 import { loadAllTopics } from "../src/topics/index.js";
 import {
   CrossSubjectGenerationError,
+  isCrossSubjectTopic,
   buildTopicKnowledgeDiscoveryIndex,
   discoverCrossSubjectConnections,
   generateCrossSubjectProblem
@@ -325,4 +326,37 @@ test("problem generation can consume proof-carrying CAS eliminations", () => {
   assert.match(result.statement, /Machine Design: Drive power/);
   assert.match(result.statement, /Powerplant Design: Useful output/);
   assert.match(result.statement, /to determine Useful output/);
+});
+
+
+test("cross-subject topic contract accepts recursively grouped canonical equation entries", () => {
+  const grouped = topic("grouped", "Machine Design", {
+    power: { name: "Drive power", dimension: "Power", unit: "kW" }
+  }, [[relation("grouped_relation", ["power", "torque"])]]);
+  const peer = topic("peer", "Powerplant Design", {
+    power: { name: "Plant input power", dimension: "Power", unit: "kW" }
+  }, [relation("peer_relation", ["power", "efficiency"])]);
+
+  assert.equal(isCrossSubjectTopic(grouped), true);
+  assert.equal(discoverCrossSubjectConnections([grouped, peer]).length, 1);
+  assert.equal(isCrossSubjectTopic({
+    ...grouped,
+    equations: [[{ name: "missing canonical identity" }]]
+  }), false);
+});
+
+test("cross-subject composition fails closed on constraints it cannot normalize", () => {
+  const a = topic("constraint-a", "Machine Design", {
+    power: { name: "Drive power", dimension: "Power", unit: "kW" }
+  }, [relation("constraint_a_relation", ["power", "torque"])]);
+  const b = topic("constraint-b", "Powerplant Design", {
+    power: { name: "Plant power", dimension: "Power", unit: "kW" }
+  }, [relation("constraint_b_relation", ["power", "efficiency"])]);
+  a.constraints = [{ kind: "opaque-legacy-constraint" }];
+
+  assert.throws(
+    () => generateCrossSubjectProblem([a, b]),
+    error => error instanceof CrossSubjectGenerationError &&
+      error.reasons.some(reason => reason.includes("unsupported or malformed physical constraint"))
+  );
 });

@@ -15,6 +15,7 @@ import { astToExprStr, parseMathAST } from "../cas/ast.js";
 import type { MathAst } from "../cas/ast.js";
 import type { EquationEntityLike } from "./equation.js";
 import type { PhysicalConstraint } from "./physical_constraints.js";
+import type { TopicDescriptor, TopicEquationEntry } from "../../types/topic.js";
 import type { GeneratedProblem } from "./problem_types.js";
 import type { MasteryLookup } from "./graph_solver.js";
 import { generateProblem } from "./problem_gen.js";
@@ -42,19 +43,17 @@ import type {
 type SystemMode = "SI" | "US";
 type SystemState = Record<string, unknown>;
 
-export interface CrossSubjectTopic {
-  readonly id: string;
+export interface CrossSubjectTopic extends Pick<TopicDescriptor, "id" | "equations"> {
   readonly title?: string;
   readonly subject?: string;
   readonly varsDb: VariableDatabase;
   readonly constantsDb?: VariableDatabase;
-  readonly equations: readonly EquationEntityLike[];
-  readonly solverRelations?: readonly EquationEntityLike[];
-  readonly constraints?: readonly PhysicalConstraint[];
-  readonly createSystem: (options: { readonly sys: SystemMode }) => SystemState;
-  readonly instantiate?: unknown;
-  readonly countRange?: unknown;
-  readonly createSpatialModel?: unknown;
+  readonly solverRelations?: readonly TopicEquationEntry[];
+  readonly constraints?: readonly unknown[];
+  readonly createSystem: (options: { readonly sys: SystemMode }) => unknown;
+  readonly instantiate?: (system: SystemState, rng: () => number) => SystemState;
+  readonly countRange?: (system: SystemState, rng: () => number) => Record<string, number>;
+  readonly createSpatialModel?: (system: SystemState) => unknown;
 }
 
 export interface SharedVariableEvidence {
@@ -104,6 +103,31 @@ export class CrossSubjectGenerationError extends Error {
     this.name = "CrossSubjectGenerationError";
     this.reasons = Object.freeze([...reasons]);
   }
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function isTopicEquationEntry(value: unknown): boolean {
+  if (Array.isArray(value)) return value.every(isTopicEquationEntry);
+  return isRecord(value) && typeof value.id === "string" && value.id.trim().length > 0;
+}
+
+export function isCrossSubjectTopic(value: unknown): value is CrossSubjectTopic {
+  if (!isRecord(value) ||
+      typeof value.id !== "string" || !value.id.trim() ||
+      typeof value.createSystem !== "function" ||
+      !isRecord(value.varsDb) ||
+      !Array.isArray(value.equations) ||
+      !value.equations.every(isTopicEquationEntry)) return false;
+  if (value.title !== undefined && typeof value.title !== "string") return false;
+  if (value.subject !== undefined && typeof value.subject !== "string") return false;
+  if (value.solverRelations !== undefined &&
+      (!Array.isArray(value.solverRelations) || !value.solverRelations.every(isTopicEquationEntry))) return false;
+  if (value.constraints !== undefined && !Array.isArray(value.constraints)) return false;
+  if (value.constantsDb !== undefined && !isRecord(value.constantsDb)) return false;
+  return true;
 }
 
 function flattenEquations(equations: readonly unknown[]): EquationEntityLike[] {
@@ -346,10 +370,31 @@ function namespaceRecordKeys<T>(
   return Object.freeze(result);
 }
 
+function isPhysicalConstraint(value: unknown): value is PhysicalConstraint {
+  if (!isRecord(value)) return false;
+  if (Array.isArray(value.terms)) {
+    return value.terms.length > 0 &&
+      value.terms.every(term => isRecord(term) && typeof term.variable === "string" && Number.isFinite(term.coefficient)) &&
+      typeof value.relation === "string" && Number.isFinite(value.rhs);
+  }
+  if (typeof value.variable === "string") {
+    return isRecord(value.domain) ||
+      ["min", "max", "minInclusive", "maxInclusive", "minExclusive", "maxExclusive"]
+        .some(key => typeof value[key] === "number");
+  }
+  return typeof value.left === "string" &&
+    ["=", "<", "<=", ">", ">="].includes(String(value.operator)) &&
+    (typeof value.right === "number" || typeof value.rightVariable === "string") &&
+    (value.rightFactor === undefined || typeof value.rightFactor === "number");
+}
+
 function namespaceConstraint(
-  constraint: PhysicalConstraint,
+  constraint: unknown,
   keyMap: ReadonlyMap<string, string>
 ): PhysicalConstraint {
+  if (!isPhysicalConstraint(constraint)) {
+    throw new TypeError("unsupported or malformed physical constraint at the cross-subject boundary");
+  }
   if ("terms" in constraint) {
     return Object.freeze({
       ...constraint,
