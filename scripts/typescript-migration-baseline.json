@@ -14,31 +14,31 @@
     "rootTypeScriptSources": 1,
     "githubScriptJavaScriptSources": 2,
     "githubScriptTypeScriptSources": 0,
-    "scriptJavaScriptSources": 90,
+    "scriptJavaScriptSources": 91,
     "scriptTypeScriptSources": 0,
     "testJavaScriptSources": 165,
     "testTypeScriptSources": 3,
     "testsJavaScriptSources": 4,
     "testsTypeScriptSources": 52,
     "typeSupportTypeScriptSources": 2,
-    "outsideSrcJavaScriptSources": 262,
+    "outsideSrcJavaScriptSources": 263,
     "outsideSrcTypeScriptSources": 59,
-    "wholeRepositoryJavaScriptSources": 773,
+    "wholeRepositoryJavaScriptSources": 774,
     "wholeRepositoryTypeScriptSources": 424,
-    "firstPartyJavaScriptSources": 721,
-    "firstPartyUnpairedJavaScriptSources": 418,
+    "firstPartyJavaScriptSources": 722,
+    "firstPartyUnpairedJavaScriptSources": 419,
     "outsideSrcJavaScriptByExtension": {
-      ".js": 227,
+      ".js": 228,
       ".cjs": 29,
       ".mjs": 6
     },
     "wholeRepositoryJavaScriptByExtension": {
-      ".js": 738,
+      ".js": 739,
       ".cjs": 29,
       ".mjs": 6
     },
     "scriptJavaScriptByExtension": {
-      ".js": 57,
+      ".js": 58,
       ".cjs": 29,
       ".mjs": 4
     },
@@ -214,8 +214,8 @@
     "src/topics/powerplant_design/steam_power_plants/rankine_cycle/system.js",
     "src/ui/spatial_svg_atlas.js"
   ],
-  "baselineLabel": "PR #947 exact-head inventory after shared Study activity definitions module",
-  "baselineCommit": "2f78f24cc3c420c1e21121d5babedb02b5f4d811",
+  "baselineLabel": "PR #972 browser-storage measurement harness inventory",
+  "baselineCommit": "1c084fdc3908af2f033886ea3334a4c78527c77d",
   "legacyUnpairedOutsideSrcSources": [
     ".github/scripts/generated-output-profile-commands.mjs",
     ".github/scripts/run-generated-output-profile.mjs",
@@ -240,6 +240,7 @@
     "scripts/audit-workflow-coalescing.cjs",
     "scripts/benchmark_app_hotspots.js",
     "scripts/benchmark_browser_startup.js",
+    "scripts/benchmark_browser_storage.js",
     "scripts/benchmark_generation.js",
     "scripts/benchmark_mastery_history.js",
     "scripts/bombadil/serve.mjs",

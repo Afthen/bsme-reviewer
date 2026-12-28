@@ -72,21 +72,21 @@ Baseline on `main` before the first runtime slice (commit `be2fab1be1a52ffacb41d
 | `scripts/` | 51 | 0 | 0 |
 | `test/` | 93 | 0 | 0 |
 
-Current branch inventory at PR #953 exact head `f18cb14f460ecd9f598a35f5dcf9dfe6e7e6b370` (2026-12-28), including the assurance tooling added by this PR, recorded by `scripts/typescript-migration-baseline.json`:
+Current branch inventory at PR #972 code head `1c084fdc3908af2f033886ea3334a4c78527c77d` (2026-12-28), including the browser-storage benchmark tooling, recorded by `scripts/typescript-migration-baseline.json`:
 
 | Area | JavaScript-like files | TypeScript-like files | Unpaired JavaScript-like sources |
 |---|---:|---:|---:|
 | `src/` | 511 | 365 | 157 |
 | Repository root | 1 | 1 | 0 |
 | `.github/scripts/` | 2 | 0 | 2 |
-| `scripts/` | 90 | 0 | 90 |
+| `scripts/` | 91 | 0 | 91 |
 | `test/` | 165 | 3 | 165 |
 | `tests/` | 4 | 52 | 4 |
 | `types/` | 0 | 2 | 0 |
 | `bombadil/` | 0 | 1 | 0 |
-| **Total** | **773** | **424** | **418** |
+| **Total** | **774** | **424** | **419** |
 
-JavaScript-like counts include `.js`, `.cjs`, and `.mjs`; TypeScript-like counts include `.ts`, `.cts`, and `.mts`. The 55 TypeScript files under `test/` and `tests/` are test/type-support sources, not runtime application implementations. The two files under `types/` are shared type support, and root `app.ts` is the strict TypeScript source for the public `app.js` browser entrypoint. The manifest records exact unpaired source paths outside `src/` as well as the remaining `src/` remainder. Across the 773 JavaScript-like files, 738 are `.js`, 29 are `.cjs`, and 6 are `.mjs`. The CommonJS and ESM files are Node tooling; JavaScript under `test/` and `tests/` is Node test support. The 90 JavaScript-like files under `scripts/` comprise 57 `.js`, 29 `.cjs`, and 4 `.mjs`; `.github/scripts/` adds 2 `.mjs` files. The two new `.mjs` scripts are the Bombadil loopback server and the Lean/TypeScript conformance runner; the Bombadil specification is explicitly counted as test-support TypeScript. The preserved PR #759 Algebra corpus is a test-only migration fixture, not a learner-facing runtime bank; 21 independent answer oracles protect its source integrity while the remaining questions are re-authored into the unified knowledge and assessment model.
+JavaScript-like counts include `.js`, `.cjs`, and `.mjs`; TypeScript-like counts include `.ts`, `.cts`, and `.mts`. The 55 TypeScript files under `test/` and `tests/` are test/type-support sources, not runtime application implementations. The two files under `types/` are shared type support, and root `app.ts` is the strict TypeScript source for the public `app.js` browser entrypoint. The manifest records exact unpaired source paths outside `src/` as well as the remaining `src/` remainder. Across the 774 JavaScript-like files, 739 are `.js`, 29 are `.cjs`, and 6 are `.mjs`. The CommonJS and ESM files are Node tooling; JavaScript under `test/` and `tests/` is Node test support. The 91 JavaScript-like files under `scripts/` comprise 58 `.js`, 29 `.cjs`, and 4 `.mjs`; `.github/scripts/` adds 2 `.mjs` files. The two new `.mjs` scripts are the Bombadil loopback server and the Lean/TypeScript conformance runner; the Bombadil specification is explicitly counted as test-support TypeScript. The preserved PR #759 Algebra corpus is a test-only migration fixture, not a learner-facing runtime bank; 21 independent answer oracles protect its source integrity while the remaining questions are re-authored into the unified knowledge and assessment model.
 
 Declaration-only `.d.ts` files do not count as migrated runtime code. Track the inventory as slices land; the JavaScript remainder must shrink rather than grow without an explicit migration reason.
 
