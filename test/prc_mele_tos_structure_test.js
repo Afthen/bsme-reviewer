@@ -39,9 +39,9 @@ test("crosswalk counts preserve the group-only and supplemental boundaries", () 
   assert.equal(inventory.catalogCrosswalk.multipleChoiceBankRows, 67);
   assert.equal(inventory.catalogCrosswalk.totalContentRows, 133);
   assert.equal(inventory.catalogCrosswalk.prcGroupLinkedRows, 115);
-  assert.equal(inventory.catalogCrosswalk.competencyLinkedRows, 7);
-  assert.equal(inventory.courseMediatedCandidateAudit.directCompetencyLinksInContentCrosswalk, 7);
-  assert.equal(inventory.directTopicRowMappings.length, 7);
+  assert.equal(inventory.catalogCrosswalk.competencyLinkedRows, 8);
+  assert.equal(inventory.courseMediatedCandidateAudit.directCompetencyLinksInContentCrosswalk, 8);
+  assert.equal(inventory.directTopicRowMappings.length, 8);
   const braytonDirect = inventory.directTopicRowMappings.find(row => row.contentId === "powerplant_design_brayton_ideal");
   assert.deepEqual([braytonDirect.groupId, braytonDirect.competencyId, braytonDirect.tosGroupId, braytonDirect.tosRowId], [
     "prc-power-plant-engineering", "power-plant-design", "2.0", "2.2"
@@ -55,7 +55,8 @@ test("crosswalk counts preserve the group-only and supplemental boundaries", () 
     ["spur_gears", "2.0", "2.15"],
     ["helical_gears", "2.0", "2.16"],
     ["bevel_gears", "2.0", "2.17"],
-    ["keys_shaft_keys", "2.0", "2.13"]
+    ["keys_shaft_keys", "2.0", "2.13"],
+    ["pv_thin_walled_cylinders", "2.0", "2.21"]
   ]);
   assert.ok(machineDesignDirect.every(row => row.mappingStatus === "reviewed-direct-subtopic-link" && row.courseMediated === false));
   assert.equal(inventory.catalogCrosswalk.supplementalRows, 18);
@@ -363,7 +364,7 @@ test("PRC competency knowledge-assessment matrix covers all 27 group-scoped comp
   assert.equal(matrix.length, 27);
   const keys = matrix.map(row => row.groupId + "::" + row.competencyId);
   assert.equal(new Set(keys).size, 27);
-  assert.equal(inventory.endToEndEvidenceMatrixSummary.prcReviewedDirectTopicToTosLinks, 7);
+  assert.equal(inventory.endToEndEvidenceMatrixSummary.prcReviewedDirectTopicToTosLinks, 8);
   assert.equal(inventory.endToEndEvidenceMatrixSummary.prcDirectMcqBankLinks, 0);
   assert.equal(inventory.endToEndEvidenceMatrixSummary.prcCompetenciesWithLearnerEvidence, 0);
   for (const row of matrix) {
@@ -387,9 +388,10 @@ test("PRC competency knowledge-assessment matrix covers all 27 group-scoped comp
     ["spur_gears", "2.0", "2.15"],
     ["helical_gears", "2.0", "2.16"],
     ["bevel_gears", "2.0", "2.17"],
-    ["keys_shaft_keys", "2.0", "2.13"]
+    ["keys_shaft_keys", "2.0", "2.13"],
+    ["pv_thin_walled_cylinders", "2.0", "2.21"]
   ]);
-  assert.deepEqual(machineDesign.oracleTestPaths, ["test/gear_independent_oracle_test.js", "test/mechanical_topics_test.js"]);
+  assert.deepEqual(machineDesign.oracleTestPaths, ["test/gear_independent_oracle_test.js", "test/mechanical_topics_test.js", "test/pressure_vessel_system_test.js"]);
   assert.equal(machineDesign.softwareVerificationStatus, "independent-physical-oracle-path-inventoried");
   const brayton = matrix.find(row => row.groupId === "prc-power-plant-engineering" && row.competencyId === "power-plant-design");
   assert.equal(brayton.knowledgeStatus, "reviewed-direct-topic-to-tos-subtopic-link");

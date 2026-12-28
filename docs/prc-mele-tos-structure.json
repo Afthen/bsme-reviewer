@@ -138,7 +138,7 @@
       "cognitiveSource": "Official PRC TOS PDF section-total row (page 5), with all 30 item-bearing subtopic rows and the 3.0/4.0 item-bearing group rows separately transcribed from pages 3–5. Every normalized row sums to its printed item count, and the 32/31/19/18/0/0 row aggregates reproduce the official section totals.",
       "catalogCompetencyCount": 6,
       "catalogCompetencyMappingStatus": "partially-mapped-to-reviewed-official-subtopic",
-      "mappingNote": "Six narrowly scoped topic-to-subtopic links are reviewed under the Machine Design competency (Springs 2.11; Shaft Keys 2.13; Spur Gears 2.15; Helical Gears 2.16; Bevel Gears 2.17). These links do not establish coverage of the full competency, all TOS rows, a direct MCQ assessment, or learner competence.",
+      "mappingNote": "Seven narrowly scoped topic-to-subtopic links are reviewed under the Machine Design competency (Springs 2.11; Shaft Keys 2.13; Spur Gears 2.15; Helical Gears 2.16; Bevel Gears 2.17; thin-walled cylindrical vessels 2.21). These links do not establish coverage of the full competency, all TOS rows, a direct MCQ assessment, or learner competence.",
       "pdfTotalRowPageNumber": 5,
       "cognitiveDifficultyReconciliation": {
         "status": "consistent",
@@ -2433,7 +2433,7 @@
     "multipleChoiceBankRows": 67,
     "totalContentRows": 133,
     "prcGroupLinkedRows": 115,
-    "competencyLinkedRows": 7,
+    "competencyLinkedRows": 8,
     "supplementalRows": 18,
     "supplementalBreakdown": {
       "foundationBanks": 8,
@@ -3294,8 +3294,8 @@
     "candidateContentAssociations": 137,
     "uniqueCandidateContentRows": 115,
     "crossGroupCourseMatchedContentAssociations": 10,
-    "directCompetencyLinksInContentCrosswalk": 7,
-    "interpretation": "Course-mediated candidate associations remain unvalidated. Seven separate, reviewer-audited direct content-to-competency/TOS-subtopic links are recorded; none establishes full competency coverage, assessment validity, or learner evidence.",
+    "directCompetencyLinksInContentCrosswalk": 8,
+    "interpretation": "Course-mediated candidate associations remain unvalidated. Eight separate, reviewer-audited direct content-to-competency/TOS-subtopic links are recorded; none establishes full competency coverage, assessment validity, or learner evidence.",
     "byGroup": [
       {
         "groupId": "prc-mathematics-economics-basic-sciences",
@@ -3876,17 +3876,19 @@
         "spur_gears",
         "helical_gears",
         "bevel_gears",
-        "keys_shaft_keys"
+        "keys_shaft_keys",
+        "pv_thin_walled_cylinders"
       ],
       "directMcqBankIds": [],
       "relatedMcqBankIds": [],
       "oracleTestPaths": [
         "test/gear_independent_oracle_test.js",
-        "test/mechanical_topics_test.js"
+        "test/mechanical_topics_test.js",
+        "test/pressure_vessel_system_test.js"
       ],
       "learnerEvidenceStatus": "not-traced",
       "mappingStatus": "reviewed-direct-subtopic-link",
-      "gapNote": "Six generated-problem topics have reviewed direct links to six specific Machine Design TOS subtopic associations (two topics share Springs 2.11). Fixed-input physical oracles validate selected engineering relations, but no MCQ bank is directly mapped, the generated-problem-to-competency assessment validity and scoring trace is not yet established, and no persisted learner-evidence path is traced. This is not full Machine Design competency coverage."
+      "gapNote": "Seven generated-problem topics have reviewed direct links to seven specific Machine Design TOS subtopic associations (two topics share Springs 2.11). Fixed-input physical oracles validate selected engineering relations, but no MCQ bank is directly mapped, the generated-problem-to-competency assessment validity and scoring trace is not yet established, and no persisted learner-evidence path is traced. This is not full Machine Design competency coverage."
     }
   ],
   "directTopicRowMappings": [
@@ -3995,6 +3997,22 @@
         "src/topics/machine_design/keys/shaft_keys/index.ts",
         "src/topics/machine_design/keys/shaft_keys/system.js",
         "test/mechanical_topics_test.js"
+      ]
+    },
+    {
+      "groupId": "prc-machine-design-materials-shop-practice",
+      "competencyId": "machine-design",
+      "contentId": "pv_thin_walled_cylinders",
+      "tosGroupId": "2.0",
+      "tosRowId": "2.21",
+      "tosTitle": "Thin Cylinders & Cylindrical Cylinders",
+      "mappingStatus": "reviewed-direct-subtopic-link",
+      "courseMediated": false,
+      "rationale": "The topic explicitly models thin-walled cylindrical pressure vessels, including hoop and longitudinal membrane stress, maximum shear, longitudinal pressure force, deformation, and safety factor. Independent SI and US fixed-input fixtures recompute the membrane and deformation relations in test/pressure_vessel_system_test.js. This is limited to the thin-walled cylindrical-vessel portion of TOS row 2.21; it does not establish coverage of thick-walled cylinders, spherical vessels, formed heads, or the full Machine Design competency.",
+      "evidencePaths": [
+        "src/topics/machine_design/pressure_vessels/thin_walled_cylinders/index.js",
+        "src/topics/machine_design/pressure_vessels/thin_walled_cylinders/system.js",
+        "test/pressure_vessel_system_test.js"
       ]
     }
   ],
@@ -4502,20 +4520,28 @@
           "tosRowId": "2.13",
           "tosTitle": "Keys and Couplings",
           "mappingStatus": "reviewed-direct-subtopic-link"
+        },
+        {
+          "contentId": "pv_thin_walled_cylinders",
+          "tosGroupId": "2.0",
+          "tosRowId": "2.21",
+          "tosTitle": "Thin Cylinders & Cylindrical Cylinders",
+          "mappingStatus": "reviewed-direct-subtopic-link"
         }
       ],
       "candidateTosSubtopicRefs": [],
       "directMcqBankIds": [],
       "oracleTestPaths": [
         "test/gear_independent_oracle_test.js",
-        "test/mechanical_topics_test.js"
+        "test/mechanical_topics_test.js",
+        "test/pressure_vessel_system_test.js"
       ],
       "knowledgeStatus": "reviewed-direct-topic-to-tos-subtopic-link",
       "assessmentStatus": "generated-problem-topic-candidate-no-direct-mcq-link",
       "softwareVerificationStatus": "independent-physical-oracle-path-inventoried",
       "learnerEvidenceStatus": "not-traced",
       "coverageStatus": "not-validated",
-      "rationale": "Six topics have reviewed, narrowly scoped direct links to official Machine Design subtopics: two spring models to 2.11, shaft keys to the key portion of 2.13, and three gear models to 2.15–2.17. The links are backed by fixed-input physical-oracle tests. The other course-associated topics remain candidates. This does not establish full Machine Design competency coverage, direct MCQ/assessment validity, or learner evidence."
+      "rationale": "Seven topics have reviewed, narrowly scoped direct links to official Machine Design subtopics: two spring models to 2.11, shaft keys to the key portion of 2.13, three gear models to 2.15–2.17, and thin-walled cylindrical vessels to 2.21. The links are backed by fixed-input physical-oracle tests. The other course-associated topics remain candidates. This does not establish full Machine Design competency coverage, direct MCQ/assessment validity, or learner evidence."
     },
     {
       "groupId": "prc-machine-design-materials-shop-practice",
@@ -6563,7 +6589,7 @@
     "prcCompetencyRows": 27,
     "prcCourseMappedCompetencies": 22,
     "prcCompetenciesWithContentCandidates": 16,
-    "prcReviewedDirectTopicToTosLinks": 7,
+    "prcReviewedDirectTopicToTosLinks": 8,
     "prcDirectMcqBankLinks": 0,
     "prcCompetenciesWithOraclePaths": 5,
     "prcCompetenciesWithLearnerEvidence": 0,
