@@ -81,8 +81,8 @@ test("Study-session assurance inventory is complete, traceable, and bounded in i
     assert.match(tlaConfig, new RegExp(`^\\s+${property}\\s*$`, "m"), `TLA+ property is not checked by TLC: ${property}`);
   }
   assert.equal(tla.modelBounds.queueLength, 2);
-  assert.match(tlaSource, /Queue\\s*==\\s*<<\\s*\"activity-1\"\\s*,\\s*\"activity-2\"\\s*>>/);
-  assert.match(tlaSource, /Activities\\s*==\\s*\\{\\s*\"activity-1\"\\s*,\\s*\"activity-2\"\\s*\\}/);
+  assert.match(tlaSource, /Queue\s*==\s*<<\s*"activity-1"\s*,\s*"activity-2"\s*>>/);
+  assert.match(tlaSource, /Activities\s*==\s*\{\s*"activity-1"\s*,\s*"activity-2"\s*\}/);
   assert.match(tla.evidence.sourceSha, /^[0-9a-f]{40}$/);
   assert.match(tla.evidence.runUrl, new RegExp(`/actions/runs/${tla.evidence.workflowRunId}$`));
   assert.equal(tla.evidence.classification, "finite-model-check");
