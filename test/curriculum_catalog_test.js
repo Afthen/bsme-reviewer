@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { TOPIC_MANIFEST } from "../src/topics/index.js";
 import { MCQ_MANIFEST } from "../src/mcq/index.js";
 import { MESL_STATICS_TOPICS } from "../src/curriculum/mesl/courses/statics.js";
@@ -8,6 +8,10 @@ import { MESL_DYNAMICS_TOPICS } from "../src/curriculum/mesl/courses/dynamics.js
 
 const catalog = JSON.parse(readFileSync(
   new URL("../src/curriculum/catalog.json", import.meta.url),
+  "utf8"
+));
+const tosInventory = JSON.parse(readFileSync(
+  new URL("../docs/prc-mele-tos-structure.json", import.meta.url),
   "utf8"
 ));
 
@@ -196,6 +200,22 @@ test("every generated-problem topic and MCQ bank has exactly one primary classif
   }
   assertExactCrosswalk(catalog.contentCrosswalk.generatedProblemTopics, TOPIC_MANIFEST, "topic");
   assertExactCrosswalk(catalog.contentCrosswalk.multipleChoiceBanks, MCQ_MANIFEST, "MCQ bank");
+  const groupById = new Map(catalog.licensure.examinationGroups.map(group => [group.id, group]));
+  const directRefs = allEntries.flatMap(entry => (entry.competencyRefs || []).map(ref => ({ entry, ref })));
+  assert.equal(directRefs.length, 1, "direct competency references must be explicitly inventoried");
+  for (const { entry, ref } of directRefs) {
+    assert.ok(groupById.has(ref.prcGroupId), entry.contentId + " has unknown PRC group");
+    assert.ok(groupById.get(ref.prcGroupId).competencies.some(item => item.id === ref.competencyId),
+      entry.contentId + " has unknown group-scoped competency");
+    assert.equal(ref.mappingStatus, "reviewed-direct-subtopic-link");
+    assert.ok(ref.rationale.length > 40);
+    assert.ok(Array.isArray(ref.evidencePaths) && ref.evidencePaths.length >= 2);
+    for (const evidencePath of ref.evidencePaths) assert.ok(existsSync(evidencePath), evidencePath);
+    const section = tosInventory.sections.find(item => item.catalogExamGroup.id === ref.prcGroupId);
+    const parent = section?.officialTosRows.find(item => item.id === ref.tosGroupId);
+    const subtopic = parent?.subtopics.find(item => item.id === ref.tosRowId);
+    assert.equal(subtopic?.title, "Gas Turbine Power Plant");
+  }
 });
 
 test("Civil Service Exam banks remain supplemental, not falsely labeled as BSME or MELE coverage", () => {

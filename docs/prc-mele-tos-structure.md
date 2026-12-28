@@ -40,13 +40,13 @@ Only section-total values are recorded here. Per-subtopic cognitive allocations 
 
 The separate `curriculumToLicensure` catalog contains **68 rows**. **42** include catalog competency IDs, **26** do not, and the rows reference **21 unique catalog competency IDs**. Five catalog entries have no course mapping: `analytic-geometry`, `tolerances-allowances`, `variable-load-problems`, `internal-combustion-engines`, and `piping-insulation`. Four rows contain multiple PRC group IDs and/or multiple competency IDs, so their pairwise associations remain ambiguous.
 
-These are catalog competency IDs, not verified official TOS subtopic IDs. Course-to-licensure mapping does not establish that a generated topic or MCQ bank covers that competency. The separate 133-row `contentCrosswalk` remains group-only (115 linked, 18 supplemental, zero competency-specific links).
+These are catalog competency IDs, not official TOS subtopic IDs. Course-to-licensure mapping does not establish that a generated topic or MCQ bank covers that competency. The 133-row `contentCrosswalk` now has one reviewed direct topic-to-competency-to-TOS-subtopic link (Power Plant Design → 2.2 Gas Turbine Power Plant), 114 group-only rows, and 18 supplemental rows. This one link does not establish full competency coverage.
 
 ## Competency identity and ambiguous course mappings
 
 The catalog has 27 competency entries but only 26 unique competency IDs. `thermodynamics` is reused in both the Mathematics and Power Plant exam groups. Four course mappings are ambiguous: `mechanics-deformable-bodies`, `thermodynamics-1`, `thermodynamics-2`, and `heat-transfer`.
 
-Use the composite identity `{ prcGroupId, competencyId }`; a bare competency ID is insufficient for joins. The candidate crosswalk uses this composite key, but the catalog schema and downstream course mappings still need a controlled migration.
+Use the composite identity `{ prcGroupId, competencyId }`; a bare competency ID is insufficient for joins. The new direct content reference uses this composite key. `curriculumToLicensure` still stores bare competency IDs, so its downstream mapping schema still needs a controlled migration.
 
 ## Course-mediated content candidates (not validated coverage)
 
@@ -54,18 +54,18 @@ A reproducible join through `curriculumToLicensure` course IDs and `contentCross
 
 | Exam group | Competencies with candidates | Course-mapped but no candidate content | No course mapping | Candidate associations | Unique content rows | Cross-group course matches |
 |---|---:|---:|---:|---:|---:|---:|
-| Mathematics, Engineering Economics and Basic Engineering Sciences | 5 | 2 | 1 | 32 | 32 | 9 |
+| Mathematics, Engineering Economics and Basic Engineering Sciences | 5 | 2 | 1 | 31 | 31 | 10 |
 | Machine Design, Materials and Shop Practice | 4 | 1 | 1 | 41 | 41 | 0 |
-| Power Plant Engineering | 7 | 3 | 3 | 64 | 64 | 0 |
-| **Total** | **16** | **6** | **5** | **137** | **115** | **9** |
+| Power Plant Engineering | 7 | 3 | 3 | 65 | 64 | 0 |
+| **Total** | **16** | **6** | **5** | **137** | **115** | **10** |
 
 **Course-mapped but no same-group content candidate:** Kinematics; Chemistry; Physics; Power Plant Elements; Industrial Plant Engineering; Project Feasibility Study.
 
 **No course mapping:** Analytic Geometry; Tolerances and Allowances; Variable Load Problems; Internal Combustion Engines; Piping System and Insulation.
 
-Nine additional course-matched rows cross PRC-group boundaries and are excluded from same-group candidates: eight are explicitly supplemental foundation algebra banks, and one is `powerplant_design_piping_hydraulics`, a Power Plant topic associated through a Fluid Mechanics course. The latter requires review; the former remain supplemental rather than MELE coverage.
+Ten additional course-matched rows cross PRC-group boundaries and are excluded from same-group candidates: eight are explicitly supplemental foundation algebra banks, and two are repository topics, `powerplant_design_brayton_ideal` and `powerplant_design_piping_hydraulics`. The latter remain cross-group candidates requiring review; the Brayton topic is directly classified only to the Power Plant group, while its Mathematics course association is not treated as Mathematics content. The algebra banks remain supplemental rather than MELE coverage.
 
-Candidate rows remain `not-validated`: course/title association does not prove that a topic's equations, assumptions, independent oracle, question, or evidence actually exercises the competency. Direct competency links in `contentCrosswalk` remain zero.
+Course-mediated candidate rows remain `not-validated`: course/title association does not prove that a topic's equations, assumptions, independent oracle, question, or evidence actually exercises the competency. One reviewed direct topic-to-TOS-subtopic link is recorded for the Ideal Brayton topic and Power Plant Design row 2.2; it does not establish coverage of the full competency, direct MCQ assessment, or learner evidence.
 
 Machine-readable candidate details are in `courseMediatedCandidateCrosswalk` in the JSON inventory.
 
@@ -74,7 +74,8 @@ Machine-readable candidate details are in `courseMediatedCandidateCrosswalk` in 
 Five candidate-bearing competencies use ambiguous course mappings. Of 137 candidate associations, 22 content rows are each associated with two group-scoped competencies (22 duplicate associations):
 
 - **10 stress rows** are shared between Mathematics `Strength of Materials` and Machine Design `Stress Analysis` through `mechanics-deformable-bodies`.
-- **12 thermodynamics rows** are shared between Mathematics and Power Plant `Thermodynamics` through `thermodynamics-1` and `thermodynamics-2`.
+- **11 thermodynamics rows** are shared between Mathematics and Power Plant `Thermodynamics` through `thermodynamics-1` and `thermodynamics-2`.
+- **One Brayton row** is a course-mediated candidate shared between Power Plant `Power Plant Design` and Power Plant `Thermodynamics` through the primary Power Plant Design course and secondary `thermodynamics-2` course. Its only reviewed direct TOS link is Power Plant Design / 2.2 Gas Turbine Power Plant.
 
 These overlaps are not independent coverage evidence and must not be double-counted. Competency-to-subtopic mapping must resolve the shared course rows before any candidate becomes knowledge-backed or assessment-backed.
 

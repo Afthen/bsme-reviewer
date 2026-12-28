@@ -18,7 +18,8 @@ test("catalog competencies are kept distinct from the curriculum summary groupin
   assert.deepEqual(inventory.sections.map(section => section.humanReadableSummaryGroupCount), [4, 6, 8]);
   for (const section of inventory.sections) {
     assert.equal(section.humanReadableSummaryGroups.reduce((sum, group) => sum + group.itemCount, 0), 100);
-    assert.equal(section.catalogCompetencyMappingStatus, "unmapped-to-verified-official-subtopic");
+    assert.equal(section.catalogCompetencyMappingStatus,
+      section.id === "power-plant" ? "partially-mapped-to-reviewed-official-subtopic" : "unmapped-to-verified-official-subtopic");
   }
   assert.equal(inventory.structuralDiscrepancy.alignmentStatus, "unresolved");
 });
@@ -38,7 +39,25 @@ test("crosswalk counts preserve the group-only and supplemental boundaries", () 
   assert.equal(inventory.catalogCrosswalk.multipleChoiceBankRows, 67);
   assert.equal(inventory.catalogCrosswalk.totalContentRows, 133);
   assert.equal(inventory.catalogCrosswalk.prcGroupLinkedRows, 115);
-  assert.equal(inventory.catalogCrosswalk.competencyLinkedRows, 0);
+  assert.equal(inventory.catalogCrosswalk.competencyLinkedRows, 1);
+  assert.equal(inventory.courseMediatedCandidateAudit.directCompetencyLinksInContentCrosswalk, 1);
+  assert.equal(inventory.directTopicRowMappings.length, 1);
+  assert.deepEqual(inventory.directTopicRowMappings[0], {
+    groupId: "prc-power-plant-engineering",
+    competencyId: "power-plant-design",
+    contentId: "powerplant_design_brayton_ideal",
+    tosGroupId: "2.0",
+    tosRowId: "2.2",
+    tosTitle: "Gas Turbine Power Plant",
+    mappingStatus: "reviewed-direct-subtopic-link",
+    courseMediated: false,
+    rationale: "The Ideal Brayton Cycle topic explicitly models the ideal air-standard gas-turbine cycle. The PRC Power Plant Design TOS subtopic 2.2 is Gas Turbine Power Plant. This is a topic-to-subtopic mapping only; it does not establish coverage of all ten Power Plant Design subtopics.",
+    evidencePaths: [
+      "src/topics/powerplant_design/gas_turbine_power_plants/brayton_ideal/index.js",
+      "test/prc_mele_brayton_vertical_slice_test.js",
+      "test/powerplant_design_topics_test.js"
+    ]
+  });
   assert.equal(inventory.catalogCrosswalk.supplementalRows, 18);
   assert.deepEqual(inventory.catalogCrosswalk.supplementalBreakdown, { foundationBanks: 8, externalCivilServiceBanks: 10 });
 });
@@ -117,7 +136,11 @@ test("course-mediated content candidates are reproducible but never promoted to 
   assert.equal(inventory.courseMediatedCandidateAudit.candidateContentAssociations, 137);
   for (const candidate of candidates) {
     assert.equal(candidate.validationStatus, "not-validated");
-    const mappedRows = catalog.curriculumToLicensure.filter(row => row.competencyIds?.includes(candidate.competencyId));
+    const mappedRows = catalog.curriculumToLicensure.filter(row =>
+      row.prcGroupIds?.includes(candidate.groupId) && row.competencyIds?.includes(candidate.competencyId)
+    );
+    assert.equal(candidate.courseMappingRowCount, mappedRows.length);
+    assert.deepEqual(candidate.courseIds, [...new Set(mappedRows.flatMap(row => [...(row.courseIds || []), ...(row.courseId ? [row.courseId] : [])]))].sort());
     const courseIds = new Set(mappedRows.flatMap(row => [...(row.courseIds || []), ...(row.courseId ? [row.courseId] : [])]));
     const expected = content.filter(item =>
       [...courseIds].some(id => id === item.primaryCourseId || item.secondaryCourseIds?.includes(id)) &&
@@ -138,13 +161,13 @@ test("course-mediated candidate joins expose group-level gaps and cross-group am
     uniqueCandidateContentRows: group.uniqueCandidateContentRows,
     crossGroupCourseMatchedContentAssociations: group.crossGroupCourseMatchedContentAssociations
   })), [
-    { competenciesWithCandidates: 5, courseMappedCompetenciesWithoutCandidates: 2, competenciesWithoutCourseMapping: 1, candidateContentAssociations: 32, uniqueCandidateContentRows: 32, crossGroupCourseMatchedContentAssociations: 9 },
+    { competenciesWithCandidates: 5, courseMappedCompetenciesWithoutCandidates: 2, competenciesWithoutCourseMapping: 1, candidateContentAssociations: 31, uniqueCandidateContentRows: 31, crossGroupCourseMatchedContentAssociations: 10 },
     { competenciesWithCandidates: 4, courseMappedCompetenciesWithoutCandidates: 1, competenciesWithoutCourseMapping: 1, candidateContentAssociations: 41, uniqueCandidateContentRows: 41, crossGroupCourseMatchedContentAssociations: 0 },
-    { competenciesWithCandidates: 7, courseMappedCompetenciesWithoutCandidates: 3, competenciesWithoutCourseMapping: 3, candidateContentAssociations: 64, uniqueCandidateContentRows: 64, crossGroupCourseMatchedContentAssociations: 0 }
+    { competenciesWithCandidates: 7, courseMappedCompetenciesWithoutCandidates: 3, competenciesWithoutCourseMapping: 3, candidateContentAssociations: 65, uniqueCandidateContentRows: 64, crossGroupCourseMatchedContentAssociations: 0 }
   ]);
-  assert.equal(inventory.courseMediatedCandidateAudit.crossGroupCourseMatchedContentAssociations, 9);
+  assert.equal(inventory.courseMediatedCandidateAudit.crossGroupCourseMatchedContentAssociations, 10);
   assert.deepEqual(inventory.courseMediatedCandidateAudit.crossGroupCourseMatchBreakdown, {
-    supplementalFoundationRows: 8, repositoryTopicRows: 1, otherRows: 0,
+    supplementalFoundationRows: 8, repositoryTopicRows: 2, otherRows: 0,
     contentIds: [
       "authored_algebra_exponents_radicals_and_logarithms",
       "authored_algebra_functions_domains_composition_inverses",
@@ -154,6 +177,7 @@ test("course-mediated candidate joins expose group-level gaps and cross-group am
       "authored_algebra_ratios_proportions_and_percentages",
       "authored_algebra_real_numbers_and_operations",
       "authored_algebra_scientific_notation",
+      "powerplant_design_brayton_ideal",
       "powerplant_design_piping_hydraulics"
     ]
   });
@@ -178,7 +202,7 @@ test("ambiguous course mappings and shared content are not double-counted as ind
   assert.equal(inventory.courseMediatedCandidateAudit.sharedCandidateContentRows, 22);
   assert.equal(inventory.courseMediatedCandidateAudit.sharedCandidateContentAssociations, 44);
   assert.equal(inventory.courseMediatedCandidateAudit.duplicateCandidateAssociations, 22);
-  assert.deepEqual(inventory.courseMediatedCandidateAudit.sharedCandidateContentBreakdown.map(row => row.rowCount), [10, 12]);
+  assert.deepEqual(inventory.courseMediatedCandidateAudit.sharedCandidateContentBreakdown.map(row => row.rowCount), [10, 11, 1]);
   for (const candidate of inventory.courseMediatedCandidateCrosswalk.filter(row => row.candidateContentCount > 0 && row.ambiguousCourseIds.length > 0)) {
     assert.equal(candidate.status, "course-mediated-candidate-ambiguous");
     assert.equal(candidate.validationStatus, "not-validated");

@@ -3020,13 +3020,29 @@
       {
         "contentId": "powerplant_design_brayton_ideal",
         "title": "Ideal Brayton Cycle",
-        "primaryCourseId": "thermodynamics-2",
-        "secondaryCourseIds": [],
+        "primaryCourseId": "power-plant-design-renewable-energy",
+        "secondaryCourseIds": [
+          "thermodynamics-2"
+        ],
         "prcGroupIds": [
-          "prc-mathematics-economics-basic-sciences",
           "prc-power-plant-engineering"
         ],
-        "classification": "repository-topic"
+        "classification": "repository-topic",
+        "competencyRefs": [
+          {
+            "prcGroupId": "prc-power-plant-engineering",
+            "competencyId": "power-plant-design",
+            "tosGroupId": "2.0",
+            "tosRowId": "2.2",
+            "mappingStatus": "reviewed-direct-subtopic-link",
+            "rationale": "The topic implements an ideal air-standard Brayton gas-turbine cycle, directly exercising the PRC Power Plant Design subtopic 2.2, Gas Turbine Power Plant. This is a subtopic-level relation only, not coverage of the full Power Plant Design competency.",
+            "evidencePaths": [
+              "src/topics/powerplant_design/gas_turbine_power_plants/brayton_ideal/index.js",
+              "test/prc_mele_brayton_vertical_slice_test.js",
+              "test/powerplant_design_topics_test.js"
+            ]
+          }
+        ]
       },
       {
         "contentId": "powerplant_design_chimney",

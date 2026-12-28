@@ -616,7 +616,7 @@
       },
       "cognitiveSource": "Official PRC TOS PDF section-total row; values transcribed from the published table. Per-subtopic cognitive allocation has not been normalized or independently reconciled.",
       "catalogCompetencyCount": 13,
-      "catalogCompetencyMappingStatus": "unmapped-to-verified-official-subtopic",
+      "catalogCompetencyMappingStatus": "partially-mapped-to-reviewed-official-subtopic",
       "mappingNote": "Catalog competency entries are not assumed to be one-to-one with the broader groupings in docs/curriculum-coverage.md or detailed official TOS rows.",
       "pdfTotalRowPageNumber": 9,
       "cognitiveDifficultyReconciliation": {
@@ -1627,7 +1627,7 @@
     "multipleChoiceBankRows": 67,
     "totalContentRows": 133,
     "prcGroupLinkedRows": 115,
-    "competencyLinkedRows": 0,
+    "competencyLinkedRows": 1,
     "supplementalRows": 18,
     "supplementalBreakdown": {
       "foundationBanks": 8,
@@ -1658,7 +1658,7 @@
   ],
   "audit": {
     "repository": "Afthen/bsme-reviewer",
-    "mainSha": "38de13ebe2814533424c677534794e31299eaf8f",
+    "mainSha": "27db79ec3e3dca67dfa4d4c1f1be301939f34e3f",
     "catalogPath": "src/curriculum/catalog.json",
     "catalogBlobSha": "228bb292eb34c5246db3ef97a3f91ddd44f84d3f",
     "coveragePath": "docs/curriculum-coverage.md",
@@ -1942,17 +1942,18 @@
         "mcq_pipe_cns_05_thermodynamics",
         "mcq_pipe_cns_06_gas_dynamics",
         "powerplant_design_actual_brayton",
-        "powerplant_design_brayton_ideal",
         "powerplant_design_chimney",
         "powerplant_design_closed_feedwater_heater",
         "powerplant_design_diesel_cycle",
         "powerplant_design_open_feedwater_heater",
         "powerplant_design_rankine_cycle"
       ],
-      "candidateContentCount": 12,
-      "candidateTopicCount": 7,
+      "candidateContentCount": 11,
+      "candidateTopicCount": 6,
       "candidateMcqBankCount": 5,
-      "courseMatchedContentOutsideGroupIds": [],
+      "courseMatchedContentOutsideGroupIds": [
+        "powerplant_design_brayton_ideal"
+      ],
       "ambiguousCourseIds": [
         "thermodynamics-1",
         "thermodynamics-2"
@@ -2308,6 +2309,7 @@
         "mcq_pipe_cns_06_boilers_power",
         "mcq_pipe_cns_06_gas_turbines_engines",
         "powerplant_design_boiler",
+        "powerplant_design_brayton_ideal",
         "powerplant_design_diesel_engine",
         "powerplant_design_diesel_heat_balance",
         "powerplant_design_energy_balance",
@@ -2317,8 +2319,8 @@
         "powerplant_design_variable_loads",
         "powerplant_design_wind_powerplant"
       ],
-      "candidateContentCount": 20,
-      "candidateTopicCount": 9,
+      "candidateContentCount": 21,
+      "candidateTopicCount": 10,
       "candidateMcqBankCount": 11,
       "courseMatchedContentOutsideGroupIds": [],
       "ambiguousCourseIds": [],
@@ -2472,18 +2474,18 @@
     "competenciesWithoutCourseMapping": 5,
     "candidateContentAssociations": 137,
     "uniqueCandidateContentRows": 115,
-    "crossGroupCourseMatchedContentAssociations": 9,
-    "directCompetencyLinksInContentCrosswalk": 0,
-    "interpretation": "Candidate links are mediated by curriculum course IDs only. They are not direct competency links, verified knowledge coverage, assessment-backed coverage, or validated learner evidence.",
+    "crossGroupCourseMatchedContentAssociations": 10,
+    "directCompetencyLinksInContentCrosswalk": 1,
+    "interpretation": "Course-mediated candidate associations remain unvalidated. One separate, reviewer-audited direct content-to-competency/TOS-subtopic link is recorded; neither relation establishes full competency coverage, assessment validity, or learner evidence.",
     "byGroup": [
       {
         "groupId": "prc-mathematics-economics-basic-sciences",
         "competenciesWithCandidates": 5,
         "courseMappedCompetenciesWithoutCandidates": 2,
         "competenciesWithoutCourseMapping": 1,
-        "candidateContentAssociations": 32,
-        "uniqueCandidateContentRows": 32,
-        "crossGroupCourseMatchedContentAssociations": 9
+        "candidateContentAssociations": 31,
+        "uniqueCandidateContentRows": 31,
+        "crossGroupCourseMatchedContentAssociations": 10
       },
       {
         "groupId": "prc-machine-design-materials-shop-practice",
@@ -2499,14 +2501,14 @@
         "competenciesWithCandidates": 7,
         "courseMappedCompetenciesWithoutCandidates": 3,
         "competenciesWithoutCourseMapping": 3,
-        "candidateContentAssociations": 64,
+        "candidateContentAssociations": 65,
         "uniqueCandidateContentRows": 64,
         "crossGroupCourseMatchedContentAssociations": 0
       }
     ],
     "crossGroupCourseMatchBreakdown": {
       "supplementalFoundationRows": 8,
-      "repositoryTopicRows": 1,
+      "repositoryTopicRows": 2,
       "otherRows": 0,
       "contentIds": [
         "authored_algebra_exponents_radicals_and_logarithms",
@@ -2517,6 +2519,7 @@
         "authored_algebra_ratios_proportions_and_percentages",
         "authored_algebra_real_numbers_and_operations",
         "authored_algebra_scientific_notation",
+        "powerplant_design_brayton_ideal",
         "powerplant_design_piping_hydraulics"
       ]
     },
@@ -2544,7 +2547,7 @@
       },
       {
         "relationship": "Mathematics Thermodynamics ↔ Power Plant Thermodynamics",
-        "rowCount": 12,
+        "rowCount": 11,
         "contentIds": [
           "mcq_pipe_cns_03_thermodynamics",
           "mcq_pipe_cns_04_thermo_laws_properties",
@@ -2552,7 +2555,6 @@
           "mcq_pipe_cns_05_thermodynamics",
           "mcq_pipe_cns_06_gas_dynamics",
           "powerplant_design_actual_brayton",
-          "powerplant_design_brayton_ideal",
           "powerplant_design_chimney",
           "powerplant_design_closed_feedwater_heater",
           "powerplant_design_diesel_cycle",
@@ -2561,6 +2563,17 @@
         ],
         "courseIds": [
           "thermodynamics-1",
+          "thermodynamics-2"
+        ]
+      },
+      {
+        "relationship": "Power Plant Design ↔ Power Plant Thermodynamics",
+        "rowCount": 1,
+        "contentIds": [
+          "powerplant_design_brayton_ideal"
+        ],
+        "courseIds": [
+          "power-plant-design-renewable-energy",
           "thermodynamics-2"
         ]
       }
@@ -2907,29 +2920,11 @@
         {
           "tosGroupId": "1.0",
           "tosRowId": "1.3"
-        },
-        {
-          "tosGroupId": "2.0",
-          "tosRowId": "2.2"
         }
       ],
       "mappingStatus": "candidate-not-validated",
       "courseMediated": true,
-      "rationale": "Ideal Brayton is a candidate for Power Plant Elements / Thermodynamics and Power Plant Design / Gas Turbine Power Plant; the crosswalk currently reaches both only through the thermodynamics-2 course and group links."
-    },
-    {
-      "groupId": "prc-mathematics-economics-basic-sciences",
-      "competencyId": "thermodynamics",
-      "contentId": "powerplant_design_brayton_ideal",
-      "candidateTosRows": [
-        {
-          "tosGroupId": "7.0",
-          "tosRowId": null
-        }
-      ],
-      "mappingStatus": "candidate-not-validated",
-      "courseMediated": true,
-      "rationale": "The Mathematics TOS has a Thermodynamics group, but its printed subrows are cognitive task descriptors rather than cycle-specific content. This is only a group-level candidate, not a validated detailed-row match."
+      "rationale": "The secondary thermodynamics-2 course keeps a course-mediated candidate for Power Plant Elements / Thermodynamics 1.3. The direct topic-to-subtopic mapping is separately recorded under Power Plant Design / Gas Turbine Power Plant 2.2."
     }
   ],
   "representativeAssessmentCoverage": [
@@ -3006,14 +3001,12 @@
       ],
       "learnerEvidenceStatus": "not-traced",
       "mappingStatus": "candidate-not-validated",
-      "gapNote": "The Brayton topic has an independent closed-form analytical oracle. Related thermodynamics/gas-turbine MCQ banks exist, but none is directly linked to the thermodynamics-2 course/topic or a competency-specific TOS row."
+      "gapNote": "The Brayton topic remains a course-mediated candidate for Power Plant Elements / Thermodynamics 1.3 through its secondary thermodynamics-2 course. Its reviewed direct TOS subtopic link is instead Power Plant Design / Gas Turbine Power Plant 2.2. Related MCQ banks are not directly linked, and learner evidence is not traced."
     },
     {
       "groupId": "prc-mathematics-economics-basic-sciences",
       "competencyId": "thermodynamics",
-      "generatedProblemTopicIds": [
-        "powerplant_design_brayton_ideal"
-      ],
+      "generatedProblemTopicIds": [],
       "directMcqBankIds": [],
       "relatedMcqBankIds": [
         "mcq_pipe_cns_01_steam_thermo",
@@ -3022,13 +3015,56 @@
         "mcq_pipe_cns_04_thermo_processes_cycles",
         "mcq_pipe_cns_05_thermodynamics"
       ],
+      "oracleTestPaths": [],
+      "learnerEvidenceStatus": "not-traced",
+      "mappingStatus": "candidate-not-validated",
+      "gapNote": "No generated-problem topic is directly linked to Mathematics Thermodynamics. The listed MCQ banks remain course/group-related candidates only; the Brayton topic is now classified to the Power Plant PRC group and is not counted as Mathematics content."
+    },
+    {
+      "groupId": "prc-power-plant-engineering",
+      "competencyId": "power-plant-design",
+      "generatedProblemTopicIds": [
+        "powerplant_design_brayton_ideal"
+      ],
+      "directMcqBankIds": [],
+      "relatedMcqBankIds": [
+        "mcq_pipe_cns_01_power_systems",
+        "mcq_pipe_cns_02_engines_geothermal",
+        "mcq_pipe_cns_02_steam_power",
+        "mcq_pipe_cns_03_boilers_psme_code",
+        "mcq_pipe_cns_03_engines_misc",
+        "mcq_pipe_cns_04_ic_engines",
+        "mcq_pipe_cns_04_power_plants_boilers",
+        "mcq_pipe_cns_05_boilers_power_plants",
+        "mcq_pipe_cns_05_gt_compressors_nuclear",
+        "mcq_pipe_cns_06_boilers_power",
+        "mcq_pipe_cns_06_gas_turbines_engines"
+      ],
       "oracleTestPaths": [
         "test/powerplant_design_topics_test.js",
         "test/prc_mele_brayton_vertical_slice_test.js"
       ],
       "learnerEvidenceStatus": "not-traced",
-      "mappingStatus": "candidate-not-validated",
-      "gapNote": "The topic is shared across both group candidates; the mathematics TOS group is not a cycle-specific row. These MCQ banks are course/group-related, not direct topic or competency coverage."
+      "mappingStatus": "reviewed-direct-subtopic-link",
+      "gapNote": "One generated topic is directly linked to TOS subtopic 2.2 Gas Turbine Power Plant. The ten-subtopic Power Plant Design competency is not fully covered; related MCQ banks remain course-mediated candidates, no direct MCQ bank is linked, and learner evidence is not traced."
+    }
+  ],
+  "directTopicRowMappings": [
+    {
+      "groupId": "prc-power-plant-engineering",
+      "competencyId": "power-plant-design",
+      "contentId": "powerplant_design_brayton_ideal",
+      "tosGroupId": "2.0",
+      "tosRowId": "2.2",
+      "tosTitle": "Gas Turbine Power Plant",
+      "mappingStatus": "reviewed-direct-subtopic-link",
+      "courseMediated": false,
+      "rationale": "The Ideal Brayton Cycle topic explicitly models the ideal air-standard gas-turbine cycle. The PRC Power Plant Design TOS subtopic 2.2 is Gas Turbine Power Plant. This is a topic-to-subtopic mapping only; it does not establish coverage of all ten Power Plant Design subtopics.",
+      "evidencePaths": [
+        "src/topics/powerplant_design/gas_turbine_power_plants/brayton_ideal/index.js",
+        "test/prc_mele_brayton_vertical_slice_test.js",
+        "test/powerplant_design_topics_test.js"
+      ]
     }
   ]
 }

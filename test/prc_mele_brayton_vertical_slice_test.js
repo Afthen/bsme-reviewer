@@ -49,6 +49,7 @@ test("Ideal Brayton Thermodynamics candidate resolves to a valid topic with an i
   const crosswalk = catalog.contentCrosswalk.generatedProblemTopics.find(row => row.contentId === "powerplant_design_brayton_ideal");
   assert.equal(crosswalk.primaryCourseId, "thermodynamics-2");
   assert.deepEqual(crosswalk.prcGroupIds, groupIds);
+  const groupIds = ["prc-mathematics-economics-basic-sciences", "prc-power-plant-engineering"];
   const courseRows = catalog.curriculumToLicensure.filter(row => ["thermodynamics-1", "thermodynamics-2"].includes(row.courseId));
   assert.equal(courseRows.length, 2);
   for (const row of courseRows) {

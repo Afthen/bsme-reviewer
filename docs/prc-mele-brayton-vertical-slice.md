@@ -1,28 +1,30 @@
-# Representative vertical slice: PRC Thermodynamics / Ideal Brayton Cycle
+# Representative vertical slice: PRC Power Plant Design / Ideal Brayton Cycle
 
 ## Trace
 
-1. **PRC/curriculum candidate:** the catalog contains a `thermodynamics` competency in both Mathematics and Power Plant Engineering. The course mappings `thermodynamics-1` and `thermodynamics-2` explicitly list both PRC groups and the same competency ID.
-2. **Content crosswalk:** `powerplant_design_brayton_ideal` is a generated topic with primary course `thermodynamics-2` and both PRC group IDs. It is therefore a course-mediated candidate for both group-scoped Thermodynamics entries, not a direct competency mapping.
+1. **Official TOS relation:** the content is linked by composite identity to PRC Power Plant Engineering — Power Plant Design — TOS group 2.0, subtopic 2.2, *Gas Turbine Power Plant*. This is a reviewed topic-to-subtopic relation, not a claim that the full competency is covered.
+2. **Catalog classification:** `powerplant_design_brayton_ideal` has primary course `power-plant-design-renewable-energy`, secondary course `thermodynamics-2`, and only the Power Plant PRC group. The secondary course leaves a separate course-mediated candidate for Power Plant Elements / Thermodynamics 1.3. It no longer appears as Mathematics Thermodynamics content merely because the course mapping crosses groups.
 3. **Runtime registry:** `src/topics/index.js` registers the ID and `loadTopic` resolves the active topic.
 4. **Topic implementation:** `index.js` composes `schema.js`, `relations.js`, `system.js`, and `spatial_composition.js`. The schema declares pressure, temperature, mass-flow, specific-work, heat, efficiency, and power dimensions. The relation graph defines pressure, isentropic temperature, work, heat, efficiency, and power equations with SI/US variants.
 5. **Spatial representation:** the topic exposes a shared conceptual gas-turbine process schematic with air inlet, compressor, combustor, fuel inlet, turbine, exhaust, common shaft, and net-power output. Its caption explicitly excludes interpretation as a T–s diagram or P&ID.
-6. **Existing verification:** `test/powerplant_design_topics_test.js` checks ideal/actual Brayton state inequalities and first-law closure. Those are useful invariants, but they do not independently verify an exact numerical result. The new regression below adds a closed-form analytical oracle.
+6. **Verification:** `test/powerplant_design_topics_test.js` checks ideal/actual Brayton state inequalities and first-law closure. `test/prc_mele_brayton_vertical_slice_test.js` adds an independent closed-form analytical oracle and checks the catalog-to-TOS reference.
 
-## Official TOS row candidates (not validated)
+## Official TOS mapping and remaining candidate
 
-| PRC group-scoped competency | Candidate official TOS rows | Status |
+| PRC group-scoped competency | Official TOS row | Relation status |
 |---|---|---|
-| Power Plant Engineering — Thermodynamics | 1.3 Thermodynamics; 2.2 Gas Turbine Power Plant | Course-mediated candidate only |
-| Mathematics — Thermodynamics | 7.0 Thermodynamics | Group-level candidate only; child rows are cognitive task descriptors, not cycle-specific subtopics |
+| Power Plant Engineering — Power Plant Design | 2.0 Power Plant Design / 2.2 Gas Turbine Power Plant | Reviewed direct topic-to-subtopic link |
+| Power Plant Engineering — Thermodynamics | 1.0 Power Plant Elements / 1.3 Thermodynamics | Course-mediated candidate only, via secondary course |
+| Mathematics — Thermodynamics | 7.0 Thermodynamics | Not linked to this topic; the course-level cross-group match is reported separately |
 
-The same `thermodynamics` competency ID is reused across two PRC groups. All joins must retain `{prcGroupId, competencyId}`. The candidate link comes through `thermodynamics-2` and broad group IDs; it is not a direct competency-specific content crosswalk.
+The direct reference uses `{ prcGroupId, competencyId }`; the bare competency ID `thermodynamics` is not sufficient to identify a PRC competency. The candidate relation to Power Plant Thermodynamics remains unvalidated and is not merged with the reviewed Power Plant Design subtopic link.
 
 ## Assessment and evidence boundary
 
 - The Ideal Brayton generated-problem topic is active and has a closed-form analytical oracle in `test/prc_mele_brayton_vertical_slice_test.js`.
-- The catalog has related thermodynamics/gas-turbine MCQ banks, but none is directly linked to `thermodynamics-2`, the Ideal Brayton topic, or a competency-specific TOS row. They remain related bank candidates, not direct coverage.
-- The vertical-slice tests validate the topic and oracle; they do not trace learner attempts into longitudinal competency evidence. Learner evidence remains `not-traced`.
+- Related gas-turbine/thermodynamics MCQ banks exist, but none is directly linked to this topic or the Power Plant Design TOS subtopic. They remain course-mediated candidates, not direct assessment coverage.
+- The topic-to-subtopic relation does not establish complete coverage of the ten Power Plant Design subtopics.
+- Learner evidence remains `not-traced`. The topic and oracle tests do not trace learner attempts into longitudinal competency evidence.
 
 ## Independent analytical oracle
 
@@ -33,12 +35,14 @@ For the ideal air-standard cycle, let \(\tau=r_p^{(\gamma-1)/\gamma}\). Independ
 - \(q_{in}=c_p(T_3-T_2)\), \(w_{net}=\eta_{th}q_{in}\), and \(q_{out}=q_{in}-w_{net}\).
 - \(\dot W_{net}=\dot m\,w_{net}\).
 
-The new regression compares these values against the topic system in SI, then verifies dimensionless invariants and absolute-temperature conversion in US. This is an independent analytical oracle, not an external textbook benchmark.
+The regression compares these values against the topic system in SI, then verifies dimensionless invariants and absolute-temperature conversion in US. This is an independent analytical oracle, not an external textbook benchmark.
 
 ## Remaining boundary
 
-- The same topic is a candidate for two group-scoped Thermodynamics entries because the catalog explicitly cross-lists both courses/groups. This is not proof of detailed TOS subtopic coverage twice.
-- The competency ID `thermodynamics` is reused across groups; joins must use `{prcGroupId, competencyId}`.
+- Only TOS subtopic 2.2 is directly linked; the broader Power Plant Design competency remains partially mapped.
+- Power Plant Thermodynamics row 1.3 remains a course-mediated candidate, not a reviewed direct link.
+- The Mathematics Thermodynamics course association remains a flagged cross-group candidate and does not classify this Power Plant topic as Mathematics content.
+- No direct MCQ bank or learner-evidence trace is established.
 - The official Power Plant TOS difficulty/cognitive inconsistency remains unresolved.
 
-**Conclusion:** the Brayton topic has a valid runtime, typed schema/relation boundary, deterministic SI/US system, conceptual spatial composition, first-law invariants, and an independent analytical oracle. Its PRC relationship remains course-mediated candidate evidence pending detailed TOS reconciliation.
+**Conclusion:** the Brayton topic has a valid runtime, typed schema/relation boundary, deterministic SI/US system, conceptual spatial composition, first-law invariants, and an independent analytical oracle. One direct topic-to-TOS-subtopic relation is now recorded; full competency coverage, assessment-backed coverage, and learner evidence remain unestablished.
