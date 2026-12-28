@@ -1420,9 +1420,17 @@
             "printedCognitiveTotal": 17,
             "printedEvaluationItems": 1,
             "visibleSubtopicEvaluationItems": 2
+          },
+          "overallVsGroupSummaryDelta": {
+            "knowledge": 0,
+            "comprehension": 0,
+            "application": -1,
+            "analysis": 1,
+            "synthesis": 0,
+            "evaluation": 1
           }
         },
-        "note": "Rendered official PRC PDF pages 6–9 confirm the page-break layout, but the printed Power Plant summaries remain internally inconsistent. The six group-summary rows account for 100 printed items but their cognitive cells total 99 (K13/C34/Application36/Analysis13/Synthesis1/Evaluation2), while the overall row prints 100 cognitive items (K13/C34/Application35/Analysis14/Synthesis1/Evaluation3). Section 6.0 prints 18 items but its summary cognitive cells total 17; the visible 6.1 and 6.7 subtopic rows each place one item in Evaluation. The source does not identify which aggregate allocation is wrong. Preserve the printed summaries and leave all row-level cognitive allocations unasserted rather than moving an item between Application and Analysis or filling the missing Evaluation cell.",
+        "note": "Rendered official PRC PDF pages 6–9 confirm the page-break layout, but the printed Power Plant summaries remain internally inconsistent. The six group-summary rows account for 100 printed items but their cognitive cells total 99 (K13/C34/Application36/Analysis13/Synthesis1/Evaluation2), while the overall row prints 100 cognitive items (K13/C34/Application35/Analysis14/Synthesis1/Evaluation3). Section 6.0 prints 18 items but its summary cognitive cells total 17; the visible 6.1 and 6.7 subtopic rows each place one item in Evaluation. The overall row differs from group summaries by one fewer Application, one more Analysis, and one more Evaluation; the Evaluation difference is consistent with the section 6.0 summary discrepancy. The source does not identify which aggregate allocation is wrong. Preserve the printed summaries and leave all row-level cognitive allocations unasserted rather than moving an item between Application and Analysis or filling the missing Evaluation cell.",
         "unresolvedSummaryRows": [
           "6.0",
           "overall"

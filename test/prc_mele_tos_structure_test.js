@@ -349,7 +349,8 @@ test("Power Plant aggregate cognitive discrepancies remain explicit after page-r
     printedItemCount: 18, printedCognitiveTotal: 17, printedEvaluationItems: 1, visibleSubtopicEvaluationItems: 2
   });
   assert.match(audit.note, /rendered official PRC PDF pages 6–9/i);
-  assert.match(audit.note, /do not move an item between Application and Analysis/i);
+  assert.deepEqual(audit.aggregateDiscrepancy.overallVsGroupSummaryDelta, { knowledge: 0, comprehension: 0, application: -1, analysis: 1, synthesis: 0, evaluation: 1 });
+  assert.match(audit.note, /rather than moving an item between Application and Analysis/i);
   for (const group of section.officialTosRows) {
     assert.equal(group.cognitiveDistribution, undefined);
     for (const row of group.subtopics) assert.equal(row.cognitiveDistribution, undefined);
