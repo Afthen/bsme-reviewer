@@ -120,9 +120,37 @@ export function readMasteryWorkVector(): WorkVector {
 export function writeMasteryWorkVector(value: WorkVector): void {
   getStorage().setItem(STORAGE_KEY_MASTERY_VECTOR, JSON.stringify(value || {}));
 }
+export type McqMasteryReplicaSnapshotRead =
+  | { readonly status: "absent"; readonly replicas: McqReplicaMap }
+  | { readonly status: "valid"; readonly replicas: McqReplicaMap }
+  | { readonly status: "invalid"; readonly reason: string };
+
+const INVALID_MCQ_REPLICA_SNAPSHOT_MESSAGE =
+  "Saved MCQ event history failed integrity validation. The original local data has been preserved. New MCQ attempts and normal mastery import/export are paused. Do not clear site data; keep this browser profile intact for recovery.";
+
+export function readMcqMasteryReplicaSnapshot(): McqMasteryReplicaSnapshotRead {
+  const raw = getStorage().getItem(STORAGE_KEY_MCQ_REPLICAS);
+  if (raw === null) return { status: "absent", replicas: {} };
+  try {
+    const value: unknown = JSON.parse(raw);
+    if (!validateMcqReplicas(value)) {
+      return { status: "invalid", reason: INVALID_MCQ_REPLICA_SNAPSHOT_MESSAGE };
+    }
+    return { status: "valid", replicas: value };
+  } catch {
+    return { status: "invalid", reason: INVALID_MCQ_REPLICA_SNAPSHOT_MESSAGE };
+  }
+}
+
+export function getMcqMasteryReplicaStorageIssue(): string | null {
+  const snapshot = readMcqMasteryReplicaSnapshot();
+  return snapshot.status === "invalid" ? snapshot.reason : null;
+}
+
 export function readMcqMasteryReplicas(): McqReplicaMap {
-  const value = readObject(STORAGE_KEY_MCQ_REPLICAS);
-  return validateMcqReplicas(value) ? value : {};
+  const snapshot = readMcqMasteryReplicaSnapshot();
+  if (snapshot.status === "invalid") throw new TypeError(snapshot.reason);
+  return snapshot.replicas;
 }
 export function writeMcqMasteryReplicas(value: McqReplicaMap): void {
   if (!validateMcqReplicas(value)) throw new TypeError("Invalid MCQ mastery replica snapshot.");
@@ -532,7 +560,7 @@ export function writeMcqMasterySnapshot(replicas: McqReplicaMap = {}): McqMaster
 }
 
 export function flattenMcqReplicas(replicas: McqReplicaMap = {}): McqMasteryStore {
-  if (!validateMcqReplicas(replicas)) return {};
+  if (!validateMcqReplicas(replicas)) throw new TypeError("Invalid MCQ mastery replica snapshot.");
   const byQuestion = new Map<string, { seenBase: number; events: Map<string, CausalEvent & { success: boolean }> }>();
   for (const shard of Object.values(replicas)) {
     for (const [key, record] of Object.entries(shard.questions || {})) {
@@ -587,7 +615,9 @@ export function appendMcqMasteryAttempt(
 ): boolean {
   const normalizedExternalEventId = externalEventId?.trim();
   if (externalEventId !== undefined && !normalizedExternalEventId) return false;
-  let replicas = readMcqMasteryReplicas();
+  const snapshot = readMcqMasteryReplicaSnapshot();
+  if (snapshot.status === "invalid") return false;
+  let replicas = snapshot.replicas;
   if (Object.keys(replicas).length === 0) {
     replicas = migrateFlatMcqStore(readMcqMasteryStore());
   }
@@ -683,6 +713,10 @@ export function serializeMasteryPayload(masteryState: MasteryState, masteryWork 
   const safeUnitConversionFlags = validateUnitConversionFlags(unitConversionFlags)
     ? unitConversionFlags
     : { version: 1, flags: {} };
+  const mcqReplicas = extras.mcqReplicas ?? readMcqMasteryReplicas();
+  if (!validateMcqReplicas(mcqReplicas)) {
+    throw new TypeError("Invalid MCQ mastery replica snapshot.");
+  }
   return JSON.stringify({
     version: 7,
     exportedAt: new Date().toISOString(),
@@ -691,8 +725,8 @@ export function serializeMasteryPayload(masteryState: MasteryState, masteryWork 
     masteryState,
     masteryReplicas: extras.masteryReplicas || readMasteryReplicas(),
     masteryWorkVector: extras.masteryWorkVector || readMasteryWorkVector(),
-    mcqReplicas: extras.mcqReplicas || readMcqMasteryReplicas(),
-    mcqMastery: flattenMcqReplicas(extras.mcqReplicas || readMcqMasteryReplicas()),
+    mcqReplicas,
+    mcqMastery: flattenMcqReplicas(mcqReplicas),
     unitConversionReplicas: safeUnitConversionReplicas,
     unitConversionMastery: flattenUnitConversionReplicas(safeUnitConversionReplicas),
     unitConversionFlags: safeUnitConversionFlags

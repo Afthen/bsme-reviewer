@@ -35,6 +35,18 @@
   gap: 1.25rem;
 }
 
+.mcq-storage-warning {
+  margin: 0 0 1rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--warning);
+  border-left-width: 4px;
+  border-radius: 6px;
+  background: var(--warning-surface);
+  color: var(--text);
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+
 .mcq-toolbar {
   display: flex;
   justify-content: space-between;

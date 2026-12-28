@@ -3,7 +3,7 @@
  */
 import test from "node:test";
 import assert from "node:assert/strict";
-import { renderMcqSetupView } from "../src/ui/mcq_setup_view.js";
+import { renderMcqSetupView, renderMcqStorageWarning } from "../src/ui/mcq_setup_view.js";
 import { mcqStudyHistoryLabel } from "../src/ui/mcq_study_view.js";
 
 class Element {
@@ -26,6 +26,7 @@ class Element {
   get textContent() { return (this._textContent || "") + this.children.map(child => child.textContent).join(""); }
   set innerHTML(value) { this._innerHTML = value; }
   append(...nodes) { nodes.forEach(node => this.appendChild(node)); }
+  prepend(node) { this.children.unshift(node); return node; }
   appendChild(node) { this.children.push(node); return node; }
   addEventListener(type, callback) {
     (this.listeners[type] ||= []).push(callback);
@@ -118,4 +119,20 @@ test("MCQ question-history labels do not present selection heuristics as mastery
   assert.equal(mcqStudyHistoryLabel(1), "Previously encountered");
   assert.equal(mcqStudyHistoryLabel(12), "Previously encountered");
   assert.doesNotMatch(mcqStudyHistoryLabel(12), /mastery|%/i);
+});
+
+
+test("MCQ storage integrity failures are announced accessibly", () => {
+  withDocument(() => {
+    const stage = new Element("div");
+    const issue = "Saved MCQ event history failed integrity validation. The original local data has been preserved.";
+    renderMcqStorageWarning(stage, issue);
+    assert.equal(stage.children.length, 1);
+    assert.equal(stage.children[0].className, "mcq-storage-warning");
+    assert.equal(stage.children[0].getAttribute("role"), "alert");
+    assert.equal(stage.children[0].getAttribute("aria-live"), "assertive");
+    assert.equal(stage.children[0].textContent, issue);
+    renderMcqStorageWarning(stage, null);
+    assert.equal(stage.children.length, 1);
+  });
 });

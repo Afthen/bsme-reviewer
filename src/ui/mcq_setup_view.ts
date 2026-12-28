@@ -24,6 +24,16 @@ export interface McqSetupContext extends McqBatchCountContext {
   onStart?: () => void;
 }
 
+export function renderMcqStorageWarning(stage: HTMLElement, issue: string | null): void {
+  if (!issue) return;
+  const warning = document.createElement("div");
+  warning.className = "mcq-storage-warning";
+  warning.setAttribute("role", "alert");
+  warning.setAttribute("aria-live", "assertive");
+  warning.textContent = issue;
+  stage.prepend(warning);
+}
+
 function buildPillGroup(
   max: number,
   currentValue: number,

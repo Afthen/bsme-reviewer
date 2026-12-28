@@ -12,6 +12,7 @@ import {
   flattenMcqReplicas,
   validateMcqReplicas,
   readMcqMasteryReplicas,
+  getMcqMasteryReplicaStorageIssue,
   readMcqMasteryStore,
   writeMcqMasteryReplicas,
   writeMcqMasteryStore
@@ -239,7 +240,7 @@ test("MCQ replica validation rejects conflicting outcomes for one external event
     "device-b": { revision: 1, questions: { "bank::q1": { seenBase: 0, events: [eventB] } } }
   };
   assert.equal(validateMcqReplicas(replicas), false);
-  assert.deepEqual(flattenMcqReplicas(replicas), {});
+  assert.throws(() => flattenMcqReplicas(replicas), /Invalid MCQ mastery replica snapshot/);
   assert.throws(() => writeMcqMasteryReplicas(replicas), /Invalid MCQ mastery replica snapshot/);
 });
 
@@ -251,5 +252,67 @@ test("MCQ replica validation rejects external event identity reuse across questi
     "device-b": { revision: 1, questions: { "bank::q2": { seenBase: 0, events: [eventB] } } }
   };
   assert.equal(validateMcqReplicas(replicas), false);
-  assert.deepEqual(flattenMcqReplicas(replicas), {});
+  assert.throws(() => flattenMcqReplicas(replicas), /Invalid MCQ mastery replica snapshot/);
+});
+
+
+test("invalid persisted MCQ replica snapshots are preserved and block lossy operations", () => {
+  reset();
+  loadMastery();
+  const validBackup = exportMasteryJSON();
+
+  const eventA = {
+    ...makeEvent("device-a:1", "device-a", 1, {}, true, 10),
+    externalEventId: "reused-event"
+  };
+  const eventB = {
+    ...makeEvent("device-b:1", "device-b", 1, {}, false, 11),
+    externalEventId: "reused-event"
+  };
+  const invalidSnapshot = {
+    "device-a": {
+      revision: 1,
+      questions: { "bank::q1": { seenBase: 0, events: [eventA] } }
+    },
+    "device-b": {
+      revision: 1,
+      questions: { "bank::q2": { seenBase: 0, events: [eventB] } }
+    }
+  };
+  const rawSnapshot = JSON.stringify(invalidSnapshot);
+  const flatProjection = {
+    "legacy-bank::q3": { attempts: [true, false], seen: 7 }
+  };
+  const rawProjection = JSON.stringify(flatProjection);
+  storageValues.set(STORAGE_KEY_MCQ_REPLICAS, rawSnapshot);
+  storageValues.set(STORAGE_KEY_MCQ_MASTERY, rawProjection);
+  storageWrites.length = 0;
+  storageRemovals.length = 0;
+
+  loadMastery();
+  assert.equal(storageValues.get(STORAGE_KEY_MCQ_REPLICAS), rawSnapshot);
+  assert.equal(storageValues.get(STORAGE_KEY_MCQ_MASTERY), rawProjection);
+  assert.deepEqual(storageWrites.filter(key =>
+    key === STORAGE_KEY_MCQ_REPLICAS || key === STORAGE_KEY_MCQ_MASTERY
+  ), []);
+  assert.deepEqual(storageRemovals.filter(key => key.startsWith("me_mcq_")), []);
+  assert.ok(getMcqMasteryReplicaStorageIssue());
+  assert.throws(() => readMcqMasteryReplicas(), /integrity validation/);
+
+  storageWrites.length = 0;
+  storageRemovals.length = 0;
+  assert.equal(appendMcqMasteryAttempt("bank", "q4", true), false);
+  assert.equal(storageValues.get(STORAGE_KEY_MCQ_REPLICAS), rawSnapshot);
+  assert.equal(storageValues.get(STORAGE_KEY_MCQ_MASTERY), rawProjection);
+  assert.deepEqual(storageWrites.filter(key =>
+    key === STORAGE_KEY_MCQ_REPLICAS || key === STORAGE_KEY_MCQ_MASTERY
+  ), []);
+  assert.deepEqual(storageRemovals.filter(key => key.startsWith("me_mcq_")), []);
+
+  assert.throws(() => exportMasteryJSON(), /integrity validation/);
+  const importResult = importMasteryJSON(validBackup);
+  assert.equal(importResult.success, false);
+  if (!importResult.success) assert.match(importResult.reason, /integrity validation/);
+  assert.equal(storageValues.get(STORAGE_KEY_MCQ_REPLICAS), rawSnapshot);
+  assert.equal(storageValues.get(STORAGE_KEY_MCQ_MASTERY), rawProjection);
 });

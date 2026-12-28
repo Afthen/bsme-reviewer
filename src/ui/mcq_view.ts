@@ -11,6 +11,7 @@ import {
   selectBatch,
   buildSessionItems,
   recordQuestionAttempt,
+  getQuestionAttemptStorageIssue,
   getQuestionMastery,
   getQuestionRecord,
   getSetsReviewSummary,
@@ -30,7 +31,7 @@ import {
   configureStudyCommandDispatcher,
   dispatchStudyCommand
 } from "../core/study_commands.js";
-import { renderMcqSetupView, type McqSetupContext } from "./mcq_setup_view.js";
+import { renderMcqSetupView, renderMcqStorageWarning, type McqSetupContext } from "./mcq_setup_view.js";
 import { renderMcqStudyView, type McqStudyContext } from "./mcq_study_view.js";
 import { renderMcqExamView, renderMcqExamListDom, type McqExamContext } from "./mcq_exam_view.js";
 import { renderMcqSummaryView, type McqSummaryContext } from "./mcq_summary_view.js";
@@ -785,6 +786,7 @@ function renderSetupView(stage: HTMLElement): void {
     },
     onStart: () => startNewMcqBatch()
   } satisfies McqSetupContext);
+  renderMcqStorageWarning(stage, getQuestionAttemptStorageIssue());
 }
 
 const renderQuestionMedia = renderMcqQuestionMedia;
@@ -819,6 +821,7 @@ function renderStudyView(stage: HTMLElement): void {
     },
     onTypeset: typeset
   } satisfies McqStudyContext);
+  renderMcqStorageWarning(stage, getQuestionAttemptStorageIssue());
   document.dispatchEvent(new CustomEvent(MCQ_STUDY_STATE_CHANGED_EVENT));
 }
 
@@ -900,6 +903,7 @@ function renderExamView(stage: HTMLElement): void {
     },
     onSubmit: () => dispatchMcqCommand("submit", { reason: "manual" })
   });
+  renderMcqStorageWarning(stage, getQuestionAttemptStorageIssue());
 }
 
 
@@ -978,6 +982,7 @@ function renderSummaryView(stage: HTMLElement): void {
     examListContext: createExamViewContext(),
     onTypeset: typeset
   } satisfies McqSummaryContext);
+  renderMcqStorageWarning(stage, getQuestionAttemptStorageIssue());
 }
 
 function handleKeyDown(e: KeyboardEvent): void {
