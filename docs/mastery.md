@@ -117,7 +117,7 @@ Formula mastery saves persist formula evidence and work vectors only. They must 
 
 ## Mastery hierarchy display
 
-The shared curriculum uses one student-facing mastery row for generated-topic and MCQ-bank leaves. Each leaf reads only its authoritative evidence source. A subtree containing only MCQ banks may show a question-count-weighted MCQ aggregate; a mixed subtree never averages MCQ question evidence with formula evidence. This is a view projection only and does not merge or mutate the independent ledgers.
+The shared curriculum uses a student-facing mastery row for generated-topic leaves. MCQ-bank leaves and pure-MCQ parent branches show only the number of questions with recorded activity history; they never display an aggregate MCQ mastery percentage or progress bar. Mixed parents do not average MCQ question evidence with formula evidence. This is a view projection only and does not merge or mutate the independent ledgers.
 
 
 The mastery sidebar uses a recursive, material-weighted descendant percentage for each subject, category, and topic. Each canonical formula identity contributes its material weight to the denominator; its endpoint-normalized selection mastery contributes to the numerator, while never-assessed and fully decayed identities contribute zero. Coverage separately distinguishes retained evidence, historical-but-decayed attempts, and never-assessed material. The Bayesian posterior remains a separate statistic. This is a display/selection projection only: it does not modify stored evidence or claim calibrated learning.
@@ -142,4 +142,4 @@ The internal endpoint-normalized selection-priority index may continue to assign
 
 ## MCQ presentation boundary
 
-The curriculum tree's MCQ `seen` projection is an exposure count, not an attempt-level assessment denominator. It is labeled Presented and is not used to render an aggregate mastery estimate or mastery bar. Any future MCQ aggregate estimate requires an explicit, tested attempt-level denominator and must preserve independent/assisted and outcome distinctions.
+The curriculum tree's MCQ `seen` projection counts questions with any recorded activity history (presentation and/or answer attempt). It is not a pure exposure count or an attempt-level assessment denominator. The UI labels it Encountered and does not render it as mastery or progress. Any future MCQ aggregate estimate requires an explicit, tested attempt-level denominator and must preserve independent/assisted and outcome distinctions.
