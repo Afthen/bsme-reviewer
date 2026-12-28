@@ -84,16 +84,16 @@ function toUnitClickProblem(problem) {
 function normalizeCurrentTopic(value) {
     if (!isRecord(value) || typeof value.id !== "string")
         return null;
-    const { id: _baseId, equations: _baseEquations, ...baseFields } = value;
+    const { id: _baseId, equations: _baseEquations, solverRelations: _baseSolverRelations, title: _baseTitle, subject: _baseSubject, category: _baseCategory, categoryPath: _baseCategoryPath, applicationReference: _baseApplicationReference, ...baseFields } = value;
     return {
         ...baseFields,
         id: value.id,
         ...(typeof value.title === "string" ? { title: value.title } : {}),
         ...(typeof value.subject === "string" ? { subject: value.subject } : {}),
-        ...(typeof value.category === "string" ? { category: value.category } : {}),
+        ...(typeof value.category === "string" || value.category === null ? { category: value.category } : {}),
         ...(Array.isArray(value.categoryPath) && value.categoryPath.every(item => typeof item === "string")
             ? { categoryPath: value.categoryPath } : {}),
-        ...(typeof value.applicationReference === "string" ? { applicationReference: value.applicationReference } : {}),
+        ...(isRecord(value.applicationReference) ? { applicationReference: value.applicationReference } : {}),
         ...(Array.isArray(value.equations) && value.equations.every(isEquationRelation) ? { equations: value.equations } : {}),
         ...(Array.isArray(value.solverRelations) && value.solverRelations.every(isEquationRelation) ? { solverRelations: value.solverRelations } : {})
     };
