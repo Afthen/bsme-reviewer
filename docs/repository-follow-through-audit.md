@@ -1,0 +1,87 @@
+# Repository closure and discussion follow-through audit
+
+**Audit date:** 2026-12-28  
+**Main snapshot:** `59f0acd9c2e839877b9b0cf153e73a5a19893614`  
+**Purpose:** distinguish delivered outcomes from design decisions, deferred work, duplicate/superseded pull requests, and genuinely premature closures.
+
+This is a targeted audit of the closed issues, unmerged closed PRs, and discussion threads that are linked from the repository's current steering documents or materially affect product correctness. It is not a claim that every historical issue comment or every discussion page has been exhaustively enumerated. The GitHub Discussions index failed to load during this audit; the pinned discussion and the referenced repository-wide audit discussion were reviewed individually.
+
+## 1. Confirmed premature closure
+
+| Record | Closure problem | Reconciliation |
+|---|---|---|
+| [#415 — Browser performance assurance](https://github.com/Afthen/bsme-reviewer/issues/415) | Closed as completed after [PR #708](https://github.com/Afthen/bsme-reviewer/pull/708), although that PR explicitly did not deliver browser-storage measurements, accepted budgets, or a PR regression gate. The issue's own acceptance remained incomplete. | Reopened. [PR #972](https://github.com/Afthen/bsme-reviewer/pull/972) is the sole owning implementation. It adds real Chromium measurements for production mastery/session storage paths and the legacy MCQ IndexedDB read path. The first green run was rejected because it collected zero timing samples; the corrected harness asserts the configured sample count. Three-run noise analysis and a regression policy remain outstanding. |
+
+No other reviewed issue was confirmed to have been closed as *completed* while its stated implementation outcome was absent. Several records below have incomplete checklists, but their closure scope is explicitly design-only, preliminary, not-planned, or superseded; those must not be misclassified as delivered product capabilities.
+
+## 2. Closed issues whose scope was deliberately limited
+
+### Persistence and recovery: #413, #414, #422, #939
+
+- [#422](https://github.com/Afthen/bsme-reviewer/issues/422) closed the measurement and design/no-go outcome, not a production compaction implementation. [PR #755](https://github.com/Afthen/bsme-reviewer/pull/755) delivered synthetic history-growth measurements; [PR #820](https://github.com/Afthen/bsme-reviewer/pull/820) recorded the replay-safe compaction decision. The implementation checklist remains intentionally unchecked because the current event-identity schema does not support a safe compaction/cutover claim.
+- [#939](https://github.com/Afthen/bsme-reviewer/issues/939) closed a design-only persistence-integrity outcome. Its ADR recommends one local-first IndexedDB transaction boundary with domain-separated stores and identity/revision allocation inside the transaction, but explicitly requires an owner-approved old-tab cutover and rollback policy before implementation.
+- [#413](https://github.com/Afthen/bsme-reviewer/issues/413) and [#414](https://github.com/Afthen/bsme-reviewer/issues/414) were closed as duplicates/consolidated records, not as implemented fixes.
+- The current production mastery ledgers remain localStorage-backed. Cross-tab lost updates, first-open device-ID races, and sequential multi-ledger import writes remain unimplemented risks. The app must not be described as cross-tab safe or import-atomic.
+
+The closure status is therefore accurate only when read as a design decision. The underlying product capability remains a high-priority gap and must be tracked separately from the closed design issues.
+
+### Preliminary architecture assessment: #950
+
+- [#950](https://github.com/Afthen/bsme-reviewer/issues/950) and [PR #951](https://github.com/Afthen/bsme-reviewer/pull/951) delivered a preliminary architecture assessment.
+- The deeper source inventory, curriculum/TOS coverage, independent physical-oracle, learner-evidence lineage, and workflow-cost work was transferred to [#954](https://github.com/Afthen/bsme-reviewer/issues/954) and its owning draft [PR #955](https://github.com/Afthen/bsme-reviewer/pull/955).
+- #950 remains closed as the preliminary report deliverable; it is not evidence that the full architecture audit is complete.
+
+### Not planned rather than completed
+
+- [#895](https://github.com/Afthen/bsme-reviewer/issues/895) was closed as not planned. Its documentation-only PR #896 was not merged, and `docs/local-mimo-agent.md` is not present on main. This is not a delivered standalone local MiMo agent and should not be presented as one.
+- [#754](https://github.com/Afthen/bsme-reviewer/issues/754) and [#783](https://github.com/Afthen/bsme-reviewer/issues/783) were closed as not planned/consolidated outcomes. Their associated generated-output parser and workflow safeguards were subsequently preserved in current main, including the NUL-delimited Git-status parser and its regression tests, and the trusted workflow-path guard. The closure does not imply that every original proposal was implemented.
+
+## 3. Closed outcomes verified as delivered or superseded
+
+| Closed record / unmerged PR | Follow-through evidence | Assessment |
+|---|---|---|
+| [#442](https://github.com/Afthen/bsme-reviewer/issues/442), [#843](https://github.com/Afthen/bsme-reviewer/issues/843), unmerged [PR #878](https://github.com/Afthen/bsme-reviewer/pull/878) and related branches | [PR #846](https://github.com/Afthen/bsme-reviewer/pull/846), [PR #842](https://github.com/Afthen/bsme-reviewer/pull/842), and [PR #853](https://github.com/Afthen/bsme-reviewer/pull/853) merged the typed N-topic discovery kernel, proof-carrying composition, and cross-subject generation foundation. The merge commit for #842 is an ancestor of the later release manifest recorded at `38de13e`. | Core issue outcome delivered; the broader discovery-first architecture still has gaps tracked by #954. The pinned discussion is stale. |
+| [#946](https://github.com/Afthen/bsme-reviewer/issues/946), unmerged [PR #945](https://github.com/Afthen/bsme-reviewer/pull/945) | [PR #947](https://github.com/Afthen/bsme-reviewer/pull/947) merged the learner-journey and Study-session lifecycle work. | Superseded branch; no premature closure established. |
+| [#875](https://github.com/Afthen/bsme-reviewer/issues/875), unmerged [PR #877](https://github.com/Afthen/bsme-reviewer/pull/877) and [PR #878](https://github.com/Afthen/bsme-reviewer/pull/878) | [PR #879](https://github.com/Afthen/bsme-reviewer/pull/879) merged the unified engineering-knowledge and question-generation architecture. | Delivered; old branches are superseded. |
+| [#910](https://github.com/Afthen/bsme-reviewer/issues/910) | [PR #911](https://github.com/Afthen/bsme-reviewer/pull/911) merged runtime validation of legacy MCQ records, constrained rendering, hostile fixtures, and browser regressions. | Security mitigation delivered; do not infer that every historical content path or external dependency risk is eliminated. |
+| [#943](https://github.com/Afthen/bsme-reviewer/issues/943), [PR #944](https://github.com/Afthen/bsme-reviewer/pull/944) | Current `src/mastery/statistics.ts` validates every injected random draw and throws `RangeError` for non-finite or out-of-range values; tests assert fail-closed behavior. | Delivered. The README's old statement that invalid injected RNG values fall back to `Math.random()` is stale and must be corrected. |
+| [#888](https://github.com/Afthen/bsme-reviewer/issues/888) | The generated-output promotion token was verified end-to-end and the issue was closed. | Delivered prerequisite; do not continue listing it as open. |
+| Unmerged [PR #827](https://github.com/Afthen/bsme-reviewer/pull/827), [PR #785](https://github.com/Afthen/bsme-reviewer/pull/785), [PR #765](https://github.com/Afthen/bsme-reviewer/pull/765) | Current main contains the NUL-delimited path parser and regressions, the trusted workflow-path and heredoc safeguards, and explicit output-path validation. Related follow-up issues/PRs were completed or superseded. | Unmerged branches do not mean their fixes were lost; current code and tests carry the relevant behavior. |
+| Unmerged duplicate PRs [#956](https://github.com/Afthen/bsme-reviewer/pull/956), [#961](https://github.com/Afthen/bsme-reviewer/pull/961), and [#971](https://github.com/Afthen/bsme-reviewer/pull/971) | Their work was consolidated into the canonical #954/#955, #962/#963, and #968/#970 streams respectively. | Duplicate/superseded; no separate implementation should be revived. |
+
+## 4. Discussion follow-through
+
+### Pinned [Discussion #854 — Discovery-first engineering knowledge architecture](https://github.com/Afthen/bsme-reviewer/discussions/854)
+
+- The discussion currently has **zero replies** and still describes #442 as reopened, PR #842 as draft, and PR #846 as active/pending.
+- Those statuses are historical. #846, #842, #853, #850, and #879 merged; #442 and #843 closed after their scoped implementation outcomes.
+- Its architectural direction remains useful, but its status section is not a live implementation ledger.
+- The broader gaps—generalized knowledge coverage, curriculum alignment, physical validation breadth, and learner-evidence lineage—remain tracked in #954/#955.
+
+### [Discussion #905 — Repository-wide audit](https://github.com/Afthen/bsme-reviewer/discussions/905)
+
+- The discussion currently has **zero replies** and is a dated audit snapshot at main SHA `d94a5e2`, not the current main state.
+- It still lists #888 as open even though the generated-output token prerequisite was subsequently verified and closed.
+- Its stored-MCQ-content security finding was followed through by #910/#911. Its deployment-validator findings were followed through by #902/#904 and later exact-head controller work.
+- Its broader architecture, curriculum, learner-evidence, persistence, and product-completeness findings are not all closed; they are carried into the current #954/#955 audit and the separately owned #415/#972 performance work.
+- Do not treat the discussion's deployment or repository snapshot as current.
+
+The Discussions index page returned a GitHub UI loading error during this audit. The pinned #854 and referenced #905 threads were reviewed individually; exhaustive enumeration of all repository discussions is therefore not established.
+
+## 5. Current ownership and steering implications
+
+At main `59f0acd9c2e839877b9b0cf153e73a5a19893614`:
+
+- Open implementation issue [#415](https://github.com/Afthen/bsme-reviewer/issues/415) has sole owning draft PR [#972](https://github.com/Afthen/bsme-reviewer/pull/972).
+- Open architecture audit issue [#954](https://github.com/Afthen/bsme-reviewer/issues/954) has sole owning draft PR [#955](https://github.com/Afthen/bsme-reviewer/pull/955).
+- The assurance investigation #952/#953 is merged and closed.
+- The repository's issue/PR bijection check passes for the current open work.
+
+The README steering checkpoint must distinguish:
+1. delivered product capabilities,
+2. merged design-only decisions,
+3. intentionally not-planned proposals,
+4. genuinely incomplete product work,
+5. confirmed premature closures that have been reopened.
+
+Do not reopen every unmerged PR. Reopen only when the owning issue's accepted outcome was marked completed but is still absent. Keep superseded branches closed and preserve their evidence. Do not represent design decisions as production fixes, or available assessment as demonstrated learner competence.
