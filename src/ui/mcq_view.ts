@@ -433,7 +433,7 @@ export function getMcqStudySnapshot(): McqStudySnapshot | null {
   if (!studyCompletionHandler || (phase !== "active" && phase !== "summary")) return null;
   return {
     version: 1,
-    sessionId: activeMcqSessionId || undefined,
+    ...(activeMcqSessionId ? { sessionId: activeMcqSessionId } : {}),
     phase,
     mcqMode,
     currentIndex,
