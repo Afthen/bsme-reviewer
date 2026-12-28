@@ -33,8 +33,8 @@ import {
   writeMasteryWorkClock,
   serializeMasteryPayload,
   parseMasteryPayload,
-  readMcqMasteryStore, readMasteryReplicas, writeMasteryReplicas,
-  readMasteryWorkVector, writeMasteryWorkVector, getMasteryDeviceId,
+  readMcqMasteryStore, writeMasteryReplicas,
+  writeMasteryWorkVector, getMasteryDeviceId,
   readMcqMasteryReplicaSnapshot, writeMcqMasterySnapshot, getMcqMasteryReplicaStorageIssue,
   readMasteryReplicaSnapshot, getMasteryReplicaStorageIssue,
   readMasteryWorkVectorSnapshot, getMasteryWorkVectorStorageIssue,
@@ -303,7 +303,7 @@ function refreshAggregateState(): void {
  * is discounted through any v4 work already recorded. The old store is kept.
  */
 function migrateLegacyMasteryEvidence(): number {
-  if (hasLegacyMasteryMigrationRun()) return 0;
+  if (getMasteryReplicaStorageIssue() || hasLegacyMasteryMigrationRun()) return 0;
   const shard = localShard();
   let migratedRecords = 0;
   for (const [legacyKey, record] of Object.entries(readLegacyMasteryStore())) {
@@ -622,11 +622,9 @@ export function saveMastery(): void {
 }
 
 export function getMasteryStorageIssue(): string | null {
-  return masteryStorageIssue ??
-    getMasteryReplicaStorageIssue() ??
-    masteryWorkVectorStorageIssue ??
-    getMasteryWorkVectorStorageIssue() ??
-    null;
+  masteryStorageIssue = getMasteryReplicaStorageIssue();
+  masteryWorkVectorStorageIssue = getMasteryWorkVectorStorageIssue();
+  return masteryStorageIssue ?? masteryWorkVectorStorageIssue;
 }
 
 export function getLearnerEvidenceStorageIssues(): readonly string[] {

@@ -9,20 +9,29 @@ import {
   appendUnitConversionMasteryAttempt,
   flattenUnitConversionReplicas,
   readUnitConversionMasteryStore,
-  readUnitConversionReplicas,
-  validateUnitConversionReplicas,
+  readUnitConversionReplicaSnapshot,
+  getUnitConversionReplicaStorageIssue,
   writeUnitConversionMasteryStore
 } from "./storage.js";
 
+let unitConversionStorageIssue: string | null = null;
+
 export function loadUnitConversionMastery(): Record<string, UnitConversionMasteryRecord> {
-  const replicas = readUnitConversionReplicas();
-  if (!validateUnitConversionReplicas(replicas)) return {};
-  const mastery = flattenUnitConversionReplicas(replicas);
+  const snapshot = readUnitConversionReplicaSnapshot();
+  unitConversionStorageIssue = snapshot.status === "invalid" ? snapshot.reason : null;
+  if (snapshot.status === "invalid") return {};
+  const mastery = flattenUnitConversionReplicas(snapshot.replicas);
   writeUnitConversionMasteryStore(mastery);
   return mastery;
 }
 
+export function getUnitConversionMasteryStorageIssue(): string | null {
+  unitConversionStorageIssue = getUnitConversionReplicaStorageIssue();
+  return unitConversionStorageIssue;
+}
+
 export function recordUnitConversionAttempt(skillId: string, success: boolean, { eventId }: { readonly eventId?: string } = {}): UnitConversionAttemptResult {
+  if (getUnitConversionMasteryStorageIssue()) return false;
   return appendUnitConversionMasteryAttempt(skillId, Boolean(success), eventId);
 }
 
@@ -42,6 +51,6 @@ export function getUnitConversionMasteryStore(): Record<string, UnitConversionMa
 }
 
 export function getUnitConversionMasteryReplicas(): UnitConversionReplicaMap {
-  const replicas = readUnitConversionReplicas();
-  return validateUnitConversionReplicas(replicas) ? replicas : {};
+  const snapshot = readUnitConversionReplicaSnapshot();
+  return snapshot.status === "invalid" ? {} : snapshot.replicas;
 }
