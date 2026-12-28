@@ -120,9 +120,9 @@ function taskMetadata(issue, parent, children = []) {
       nextAction: "exercise the issue graph"
     }
   };
-  return "<!-- agent-task:v1 -->\n\`\`\`json\n" +
+  return "<!-- agent-task:v1 -->\n" + String.fromCharCode(96, 96, 96) + "json\n" +
     JSON.stringify(metadata, null, 2) +
-    "\n\`\`\`\n<!-- /agent-task:v1 -->";
+    "\n" + String.fromCharCode(96, 96, 96) + "\n<!-- /agent-task:v1 -->"
 }
 
 test("allows structural parent issues without PRs while requiring one PR per implementation leaf", () => {
