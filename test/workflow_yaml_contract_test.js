@@ -139,7 +139,8 @@ test("main checkpoint controller is owner-only, serialized, exact-head, and boun
   assert.ok(validate.includes("main_checkpoint_controller.cjs validate"));
   assert.ok(validate.includes("main_checkpoint_controller.cjs render"));
   assert.ok(validate.includes("exactly one open owning PR"));
-  assert.ok(validate.includes('changed[0] == "README.md"'));
+  assert.ok(validate.includes("README.md"));
+  assert.ok(validate.includes("git diff --name-only"));
 
   const verify = stepsFor(document, "verify_candidate").map(step => step.run || "").join("\n");
   for (const workflowName of ["tests.yml", "ui-quality.yml", "browser-performance.yml", "spatial-visual.yml", "statement-review-corpus.yml"]) {

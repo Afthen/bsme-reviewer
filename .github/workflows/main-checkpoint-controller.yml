@@ -294,6 +294,7 @@ jobs:
           EXPECTED_MAIN_SHA: ${{ needs.validate.outputs.expected_main_sha }}
           EXPECTED_REQUEST_SHA256: ${{ needs.validate.outputs.request_sha256 }}
           CANDIDATE_SHA: ${{ needs.publish_candidate.outputs.candidate_sha }}
+          CANDIDATE_BRANCH: ${{ needs.validate.outputs.candidate_branch }}
           DISPATCH_ACTOR: ${{ github.actor }}
           REPOSITORY_OWNER: ${{ github.repository_owner }}
           ISSUE_AUTHOR: ${{ github.event.issue.user.login }}
@@ -329,6 +330,11 @@ jobs:
           protected="$(gh api "repos/$GITHUB_REPOSITORY/branches/main" --jq '.protected')"
           [[ "$protected" == "false" ]] || {
             echo "::error::main is protected; controller will not bypass branch protection."
+            exit 1
+          }
+          remote_candidate="$(git ls-remote origin "refs/heads/$CANDIDATE_BRANCH" | cut -f1)"
+          [[ "$remote_candidate" == "$CANDIDATE_SHA" ]] || {
+            echo "::error::Candidate branch moved after exact-head verification."
             exit 1
           }
           parent_sha="$(git rev-parse "$CANDIDATE_SHA^")"
