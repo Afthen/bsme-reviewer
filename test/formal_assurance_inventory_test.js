@@ -59,9 +59,17 @@ test("Study-session assurance inventory is complete, traceable, and bounded in i
         .includes(propertyName), `${invariant.id} maps to missing Bombadil property ${propertyName}`);
     }
     if (invariant.formal.relationship === "abstract-analogue") {
-      assert.ok(inventory.formalArtifacts.tla.properties.includes(invariant.formal.properties[0]));
+      for (const property of invariant.formal.properties) {
+        assert.ok(inventory.formalArtifacts.tla.properties.includes(property));
+      }
+    } else if (invariant.formal.relationship === "reference-model-theorem") {
+      for (const theorem of invariant.formal.theorems) {
+        assert.ok(inventory.formalArtifacts.lean.theorems.includes(theorem));
+      }
     } else {
-      assert.ok(inventory.formalArtifacts.lean.theorems.includes(invariant.formal.theorems[0]));
+      assert.equal(invariant.formal.relationship, "not-yet-modeled");
+      assert.ok(invariant.formal.gap);
+      assert.ok(inventory.claimBoundaries.notEstablished.some(item => item.includes("timestamp")));
     }
   }
 
@@ -73,6 +81,8 @@ test("Study-session assurance inventory is complete, traceable, and bounded in i
     assert.match(tlaConfig, new RegExp(`^\\s+${property}\\s*$`, "m"), `TLA+ property is not checked by TLC: ${property}`);
   }
   assert.equal(tla.modelBounds.queueLength, 2);
+  assert.match(tlaSource, /Queue\\s*==\\s*<<\\s*\"activity-1\"\\s*,\\s*\"activity-2\"\\s*>>/);
+  assert.match(tlaSource, /Activities\\s*==\\s*\\{\\s*\"activity-1\"\\s*,\\s*\"activity-2\"\\s*\\}/);
   assert.match(tla.evidence.sourceSha, /^[0-9a-f]{40}$/);
   assert.match(tla.evidence.runUrl, new RegExp(`/actions/runs/${tla.evidence.workflowRunId}$`));
   assert.equal(tla.evidence.classification, "finite-model-check");

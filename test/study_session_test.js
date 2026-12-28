@@ -910,3 +910,52 @@ test("quota checkpoints reject stale activity snapshots without overwriting the 
   assert.equal(current.success, true);
   assert.deepEqual(current.state.currentActivityState.partialWork, { step: 1 });
 });
+
+
+test("persisted Study-session lifecycle and outcome timestamps are finite and state-consistent", () => {
+  const plan = createStudyPlan({
+    sessionId: "study-session-timestamp-integrity",
+    topicIds: ["topic-a"],
+    recipe: [{ type: "problem", topicId: "topic-a" }]
+  });
+  const queue = materializeStudyQueue(plan);
+  const active = createStudySessionState(plan, queue, 1000);
+  assert.equal(validateStudySessionState(active), true);
+
+  for (const invalid of [NaN, Infinity, -Infinity, "not-a-timestamp"]) {
+    assert.equal(validateStudySessionState({ ...active, pausedAt: invalid }), false);
+    assert.equal(validateStudySessionState({ ...active, endedAt: invalid }), false);
+  }
+  assert.equal(validateStudySessionState({ ...active, pausedAt: 1500 }), false);
+  assert.equal(validateStudySessionState({ ...active, endedAt: 1500 }), false);
+
+  const paused = pauseStudySession(active, 1500).state;
+  assert.equal(validateStudySessionState(paused), true);
+  assert.equal(validateStudySessionState({ ...paused, pausedAt: NaN }), false);
+
+  const presented = markStudyActivityPresented(active, queue[0].activityId, 2000);
+  assert.equal(presented.success, true);
+  const completed = completeStudyActivity(presented.state, {
+    activityId: queue[0].activityId,
+    type: queue[0].type,
+    status: "completed"
+  }, 3000).state;
+  assert.equal(validateStudySessionState(completed), true);
+  assert.equal(validateStudySessionState({ ...completed, endedAt: null }), false);
+  for (const invalid of [NaN, Infinity, -Infinity, null, "not-a-timestamp"]) {
+    const outcomes = [{ ...completed.outcomes[0], completedAt: invalid }];
+    assert.equal(validateStudySessionState({ ...completed, outcomes }), false);
+  }
+
+  const endedEarly = finishStudySession(active, 4000, "finished-early").state;
+  assert.equal(validateStudySessionState(endedEarly), true);
+  assert.equal(validateStudySessionState({ ...endedEarly, endedAt: NaN }), false);
+
+  const legacy = { ...active };
+  delete legacy.pausedAt;
+  delete legacy.endedAt;
+  const restored = restoreStudySession(legacy);
+  assert.equal(restored.success, true);
+  assert.equal(restored.state.endedAt, null);
+  assert.equal(Number.isFinite(restored.state.pausedAt), true);
+});

@@ -854,6 +854,7 @@ export function restoreStudySession(state: unknown): StudyRestoreResult {
     plan: deepFreeze(migratedPlan),
     queue: deepFreeze(state.queue.map(item => ({ ...item }))),
     status: state.status === "ended" ? "ended" : "paused",
+    endedAt: state.endedAt ?? null,
     pausedAt: state.status === "ended" ? state.pausedAt : (state.pausedAt ?? Date.now())
   };
   return { success: true, state: restored };
@@ -973,6 +974,11 @@ export function validateStudySessionState(state: unknown): state is StudySession
       (candidate.endReason === null || !["completed", "finished-early", "test-timeout"].includes(candidate.endReason))) return false;
   if (candidate.status !== "ended" && candidate.endReason !== null) return false;
   if (!Number.isFinite(candidate.createdAt) || !Number.isFinite(candidate.updatedAt)) return false;
+  if (candidate.pausedAt !== undefined && candidate.pausedAt !== null && !Number.isFinite(candidate.pausedAt)) return false;
+  if (candidate.endedAt !== undefined && candidate.endedAt !== null && !Number.isFinite(candidate.endedAt)) return false;
+  if (candidate.status === "active" && candidate.pausedAt != null) return false;
+  if (candidate.status === "ended" && !Number.isFinite(candidate.endedAt)) return false;
+  if (candidate.status !== "ended" && candidate.endedAt != null) return false;
   if (candidate.testDeadlineAt !== undefined && candidate.testDeadlineAt !== null && !Number.isFinite(candidate.testDeadlineAt)) return false;
   const launchMode = candidate.plan.launchMode ?? (candidate.plan.testTimeLimitSeconds > 0 ? "test" : "study");
   const expectedTestDeadline = launchMode === "test" && candidate.plan.testTimeLimitSeconds > 0
@@ -995,7 +1001,8 @@ export function validateStudySessionState(state: unknown): state is StudySession
   if (candidate.endReason !== "test-timeout" && candidate.timedOutActivityId != null) return false;
 
   return candidate.outcomes.every((outcome, index) =>
-    outcome && outcome.activityId === candidate.queue[index]?.activityId &&
+    outcome && Number.isFinite(outcome.completedAt) &&
+    outcome.activityId === candidate.queue[index]?.activityId &&
     outcome.type === candidate.queue[index]?.type &&
     ["completed", "skipped", "abandoned"].includes(outcome.status)
   );

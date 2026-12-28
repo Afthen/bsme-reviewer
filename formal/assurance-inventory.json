@@ -8,13 +8,18 @@
       "source": "src/core/study_session.ts",
       "generatedRuntime": "src/core/study_session.js",
       "exportedFunctions": [
+        "recordStudyPreparationFailure",
         "markStudyActivityPresented",
+        "checkpointStudyActivity",
+        "pauseStudySession",
+        "resumeStudySession",
         "completeStudyActivity",
         "finishStudySession",
         "restoreStudySession",
         "validateStudySessionState",
         "saveStudySession",
-        "loadStudySession"
+        "loadStudySession",
+        "clearStudySession"
       ]
     }
   },
@@ -122,6 +127,42 @@
             "EarlyEndHasNoTimeoutTarget"
           ],
           "relationship": "abstract-analogue"
+        },
+        "tests": [
+          "test/study_session_test.js"
+        ],
+        "browserProperties": []
+      },
+      {
+        "id": "pause-resume-preserves-progress",
+        "description": "Pausing and resuming change lifecycle status without changing the current queue position or completed outcome prefix.",
+        "implementationFunctions": [
+          "pauseStudySession",
+          "resumeStudySession"
+        ],
+        "formal": {
+          "artifact": "tla/StudySessionLifecycle.tla",
+          "properties": [
+            "OutcomePrefix",
+            "OutcomeCountMatchesCursor"
+          ],
+          "relationship": "abstract-analogue"
+        },
+        "tests": [
+          "test/study_session_test.js"
+        ],
+        "browserProperties": []
+      },
+      {
+        "id": "lifecycle-timestamp-integrity",
+        "description": "Present lifecycle timestamps and every recorded outcome timestamp are finite; ended sessions carry a finite end time; non-terminal sessions do not carry an end time. Legacy absent nullable timestamps are normalized on restore.",
+        "implementationFunctions": [
+          "restoreStudySession",
+          "validateStudySessionState"
+        ],
+        "formal": {
+          "relationship": "not-yet-modeled",
+          "gap": "Timestamp validity and temporal ordering are not represented in the current Lean or TLA+ abstractions."
         },
         "tests": [
           "test/study_session_test.js"
@@ -276,7 +317,8 @@
       "A formal proof of the production TypeScript implementation.",
       "A complete refinement mapping between production Study-session state and either formal model.",
       "Exhaustive browser or lifecycle state-space coverage.",
-      "Universal correctness of the full application."
+      "Universal correctness of the full application.",
+      "Lifecycle timestamp validity and temporal ordering are not yet represented in the Lean or TLA+ abstractions."
     ]
   },
   "provenance": {
