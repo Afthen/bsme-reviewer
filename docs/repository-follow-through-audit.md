@@ -12,7 +12,7 @@ This is a targeted audit of the closed issues, unmerged closed PRs, and discussi
 |---|---|---|
 | [#415 — Browser performance assurance](https://github.com/Afthen/bsme-reviewer/issues/415) | Closed as completed after [PR #708](https://github.com/Afthen/bsme-reviewer/pull/708), although that PR explicitly did not deliver browser-storage measurements, accepted budgets, or a PR regression gate. The issue's own acceptance remained incomplete. | **Still unresolved; reopened.** [PR #972](https://github.com/Afthen/bsme-reviewer/pull/972) is the sole owning implementation. It adds real Chromium measurements for production mastery/session storage paths and the legacy MCQ IndexedDB read path. The first green run was rejected because it collected zero timing samples; the corrected harness asserts the configured sample count. Repeated-run policy, per-topic generation attribution, and a regression gate remain outstanding. |
 | [#442 — Cross-subject problem generation](https://github.com/Afthen/bsme-reviewer/issues/442) | The issue was closed on 2026-12-22 while its body still stated that post-merge Pages deployment and live learner-journey confirmation remained the final delivery gate. The later closure reconciliation explicitly acknowledges that closure was early relative to that deployment criterion. | **Historically premature, subsequently corrected.** The final N-topic discovery/composition implementation in PR #842 is present in main, and the public release manifest at `38de13e` is a descendant of its merge. The missing deployment evidence is now present, so do not reopen #442 solely for its old closure timing. Its broader discovery-first vision remains incomplete and is tracked by #954. |
-| [#950 — Architecture assessment](https://github.com/Afthen/bsme-reviewer/issues/950) | The issue was closed as completed on 2026-12-27 even though its body still says it remains open until all exit criteria are evidenced and its exit checklist remains unchecked. The closure comment redefined the delivered scope as a preliminary assessment and transferred deeper work to #954, but the original issue body was not amended to make that scope change explicit. | **Scope mismatch / partial completion.** PR #951 delivered a preliminary report, not the full architecture audit. The follow-up [#954](https://github.com/Afthen/bsme-reviewer/issues/954) / [PR #955](https://github.com/Afthen/bsme-reviewer/pull/955) is the canonical continuation. Do not use #950's closed state as evidence that the source, curriculum, physical-oracle, learner-evidence, UI, or repository-structure audit is complete. |
+| [#950 — Architecture assessment](https://github.com/Afthen/bsme-reviewer/issues/950) | The issue was closed as completed on 2026-12-27 even though its body still says it remains open until all exit criteria are evidenced and its exit checklist remains unchecked. The closure comment redefined the delivered scope as a preliminary assessment and transferred deeper work to #954, but the original issue body was not amended to make that scope change explicit. | **Scope mismatch / partial completion.** PR #951 delivered a preliminary report, not the full architecture audit. The follow-up [#954](https://github.com/Afthen/bsme-reviewer/issues/954) / [PR #973](https://github.com/Afthen/bsme-reviewer/pull/973) is the canonical continuation. Do not use #950's closed state as evidence that the source, curriculum, physical-oracle, learner-evidence, UI, or repository-structure audit is complete. |
 
 The reviewed closure history therefore contains two clear premature closures (#415 and the earlier #442 delivery closure) plus one scope-inaccurate completion (#950). Only #415 remains an active correction; #442's missing release evidence was later supplied, and #950's unfinished audit is explicitly carried by #954.
 
@@ -30,7 +30,7 @@ The closure status is therefore accurate only when read as a design decision. Th
 ### Preliminary architecture assessment: #950
 
 - [#950](https://github.com/Afthen/bsme-reviewer/issues/950) and [PR #951](https://github.com/Afthen/bsme-reviewer/pull/951) delivered a preliminary architecture assessment, but the issue's original exit checklist remains unchecked and its body still says it should remain open until all criteria are evidenced.
-- The closure comment transferred the deeper source inventory, curriculum/TOS coverage, independent physical-oracle, learner-evidence lineage, and workflow-cost work to [#954](https://github.com/Afthen/bsme-reviewer/issues/954) and its owning draft [PR #955](https://github.com/Afthen/bsme-reviewer/pull/955).
+- The closure comment transferred the deeper source inventory, curriculum/TOS coverage, independent physical-oracle, learner-evidence lineage, and workflow-cost work to [#954](https://github.com/Afthen/bsme-reviewer/issues/954) and its owning draft [PR #973](https://github.com/Afthen/bsme-reviewer/pull/973).
 - #950 is retained as a partial/scope-redefined deliverable, not as a completed full audit. The canonical remaining work is #954; do not duplicate it by reopening a second architecture stream.
 
 ### Not planned rather than completed
@@ -49,7 +49,7 @@ The closure status is therefore accurate only when read as a design decision. Th
 | [#943](https://github.com/Afthen/bsme-reviewer/issues/943), [PR #944](https://github.com/Afthen/bsme-reviewer/pull/944) | Current `src/mastery/statistics.ts` validates every injected random draw and throws `RangeError` for non-finite or out-of-range values; tests assert fail-closed behavior. | Delivered. The README's old statement that invalid injected RNG values fall back to `Math.random()` is stale and must be corrected. |
 | [#888](https://github.com/Afthen/bsme-reviewer/issues/888) | The generated-output promotion token was verified end-to-end and the issue was closed. | Delivered prerequisite; do not continue listing it as open. |
 | Unmerged [PR #827](https://github.com/Afthen/bsme-reviewer/pull/827), [PR #785](https://github.com/Afthen/bsme-reviewer/pull/785), [PR #765](https://github.com/Afthen/bsme-reviewer/pull/765) | Current main contains the NUL-delimited path parser and regressions, the trusted workflow-path and heredoc safeguards, and explicit output-path validation. Related follow-up issues/PRs were completed or superseded. | Unmerged branches do not mean their fixes were lost; current code and tests carry the relevant behavior. |
-| Unmerged duplicate PRs [#956](https://github.com/Afthen/bsme-reviewer/pull/956), [#961](https://github.com/Afthen/bsme-reviewer/pull/961), and [#971](https://github.com/Afthen/bsme-reviewer/pull/971) | Their work was consolidated into the canonical #954/#955, #962/#963, and #968/#970 streams respectively. | Duplicate/superseded; no separate implementation should be revived. |
+| Unmerged duplicate PRs [#956](https://github.com/Afthen/bsme-reviewer/pull/956), [#961](https://github.com/Afthen/bsme-reviewer/pull/961), and [#971](https://github.com/Afthen/bsme-reviewer/pull/971) | Their work was consolidated into the canonical #954/#973, #962/#963, and #968/#970 streams respectively. | Duplicate/superseded; no separate implementation should be revived. |
 
 ## 4. Discussion follow-through
 
@@ -58,14 +58,14 @@ The closure status is therefore accurate only when read as a design decision. Th
 - The discussion currently has **zero replies** and still describes #442 as reopened, PR #842 as draft, and PR #846 as active/pending.
 - Those statuses are historical. #846, #842, #853, #850, and #879 merged; #442 and #843 closed after their scoped implementation outcomes.
 - Its architectural direction remains useful, but its status section is not a live implementation ledger.
-- The broader gaps—generalized knowledge coverage, curriculum alignment, physical validation breadth, and learner-evidence lineage—remain tracked in #954/#955.
+- The broader gaps—generalized knowledge coverage, curriculum alignment, physical validation breadth, and learner-evidence lineage—remain tracked in #954/#973.
 
 ### [Discussion #905 — Repository-wide audit](https://github.com/Afthen/bsme-reviewer/discussions/905)
 
 - The discussion currently has **zero replies** and is a dated audit snapshot at main SHA `d94a5e2`, not the current main state.
 - It still lists #888 as open even though the generated-output token prerequisite was subsequently verified and closed.
 - Its stored-MCQ-content security finding was followed through by #910/#911. Its deployment-validator findings were followed through by #902/#904 and later exact-head controller work.
-- Its broader architecture, curriculum, learner-evidence, persistence, and product-completeness findings are not all closed; they are carried into the current #954/#955 audit and the separately owned #415/#972 performance work.
+- Its broader architecture, curriculum, learner-evidence, persistence, and product-completeness findings are not all closed; they are carried into the current #954/#973 audit and the separately owned #415/#972 performance work.
 - Do not treat the discussion's deployment or repository snapshot as current.
 
 The Discussions index page returned a GitHub UI loading error during this audit. The pinned #854 and referenced #905 threads were reviewed individually; exhaustive enumeration of all repository discussions is therefore not established.
@@ -75,7 +75,7 @@ The Discussions index page returned a GitHub UI loading error during this audit.
 At main `59f0acd9c2e839877b9b0cf153e73a5a19893614`:
 
 - Open implementation issue [#415](https://github.com/Afthen/bsme-reviewer/issues/415) has sole owning draft PR [#972](https://github.com/Afthen/bsme-reviewer/pull/972).
-- Open architecture audit issue [#954](https://github.com/Afthen/bsme-reviewer/issues/954) has sole owning draft PR [#955](https://github.com/Afthen/bsme-reviewer/pull/955).
+- Open architecture audit issue [#954](https://github.com/Afthen/bsme-reviewer/issues/954) has sole owning draft PR [#973](https://github.com/Afthen/bsme-reviewer/pull/973).
 - The assurance investigation #952/#953 is merged and closed.
 - The repository's issue/PR bijection check passes for the current open work.
 
@@ -104,7 +104,7 @@ Therefore, do not reopen the old bank implementation PRs as if the legacy archit
 
 ## 7. Documentation freshness findings
 
-The live README checkpoint on main still described #952/#953 as an active draft investigation even though PR #953 merged and issue #952 closed on 2026-12-28. It also referenced old #955/#953 heads and a main SHA preceding the #953 merge. The README update must be performed through the trusted main-only checkpoint controller, not by editing README on this feature branch.
+The trusted main-checkpoint controller integrated the README update at main SHA `9f6c9ed` on 2026-12-28. Candidate validation and fast-forward succeeded, but post-write exact-main verification failed because UI Quality could not load external jsDelivr KaTeX assets in clean-checkout Chromium. The controller cycle is therefore not fully accepted. PR #973 removes the runtime CDN dependency by serving the pinned npm assets same-origin and copying them into production and development-preview Pages artifacts. The next README checkpoint update must record the eventual exact-main result and must still be performed through the trusted main-only controller.
 
 Several subsystem documents carry historical snapshot metadata or stale operational tails:
 - docs/repository-architecture-assessment.md is explicitly a preliminary report pinned to an older main SHA; the current follow-up report on this branch refreshes evidence to the audited main snapshot.

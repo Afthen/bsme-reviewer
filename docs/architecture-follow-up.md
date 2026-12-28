@@ -1,6 +1,6 @@
 # Architecture and domain-evidence follow-up
 
-**Owner:** issue #954 / draft PR #955
+**Owner:** issue #954 / draft PR #973
 **Baseline:** `38de13ebe2814533424c677534794e31299eaf8f`
 **Preliminary assessment:** [docs/repository-architecture-assessment.md](repository-architecture-assessment.md), delivered by #950 / PR #951.
 

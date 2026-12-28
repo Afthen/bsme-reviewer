@@ -72,7 +72,7 @@ try {
     const nodes = [...root.querySelectorAll(".equation-selection-math-fallback")];
     return {
       fallbackCount: nodes.length,
-      rawTexVisible: nodes.some(node => node.textContent.includes("$") && /[a-z]/i.test(node.textContent)),
+      rawTexVisible: nodes.some(node => node.textContent.includes("x = a + b")),
       renderedMathCount: root.querySelectorAll(".katex").length,
       accessibleFallbackCount: nodes.filter(node => node.getAttribute("aria-label")?.includes("Math renderer unavailable")).length
     };
