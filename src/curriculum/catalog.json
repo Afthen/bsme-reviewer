@@ -4967,7 +4967,8 @@
               "easy": 0,
               "moderate": 0,
               "difficult": 0
-            }
+            },
+            "rule": "Diagnostic grouping only: easy = knowledge + comprehension; moderate = application; difficult = analysis + synthesis + evaluation. This grouping reconciles the printed summaries for Machine Design and Mathematics; it is not asserted as a universal PRC normalization because Power Plant does not reconcile."
           },
           "sourceSections": [
             {
@@ -5084,7 +5085,8 @@
               "easy": 0,
               "moderate": 0,
               "difficult": 0
-            }
+            },
+            "rule": "Diagnostic grouping only: easy = knowledge + comprehension; moderate = application; difficult = analysis + synthesis + evaluation. This grouping reconciles the printed summaries for Machine Design and Mathematics; it is not asserted as a universal PRC normalization because Power Plant does not reconcile."
           },
           "sourceSections": [
             {
@@ -5206,7 +5208,8 @@
               "moderate": -1,
               "difficult": 8
             },
-            "note": "The six printed classification-column totals do not reconcile with the published Easy/Moderate/Difficult summary under the grouping that reconciles the other two subject tables. Preserve both source representations; do not normalize without PRC clarification."
+            "note": "The six printed classification-column totals do not reconcile with the published Easy/Moderate/Difficult summary under the grouping that reconciles the other two subject tables. Preserve both source representations; do not normalize without PRC clarification.",
+            "rule": "Diagnostic grouping only: easy = knowledge + comprehension; moderate = application; difficult = analysis + synthesis + evaluation. This grouping reconciles the printed summaries for Machine Design and Mathematics; it is not asserted as a universal PRC normalization because Power Plant does not reconcile."
           },
           "sourceSections": [
             {

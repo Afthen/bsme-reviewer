@@ -241,6 +241,7 @@ test("PRC TOS subject totals preserve six-column values and difficulty-summary d
     assert.deepEqual(source.classificationColumnTotals, expectedGroup.columns);
     assert.deepEqual(source.difficultySummary, expectedGroup.difficulty);
     assert.equal(source.difficultyReconciliation.status, expectedGroup.status);
+    assert.equal(source.difficultyReconciliation.rule.length > 0, true);
     const derived = {
       easy: source.classificationColumnTotals.knowledge + source.classificationColumnTotals.comprehension,
       moderate: source.classificationColumnTotals.application,
