@@ -100,7 +100,9 @@ theorem completion_advances_exactly_once (s : State) (activityIndex : Nat)
     (hPresented : s.presented = true)
     (hNotCompleted : activityIndex ∉ s.outcomes) :
     (complete s activityIndex).cursor = s.cursor + 1 := by
-  simp [complete, hNotCompleted, hStatus, hCurrent, hCurrentActivity, hPresented]
+  have hNotCompletedCurrent : s.cursor ∉ s.outcomes := by
+    simpa [hCurrentActivity] using hNotCompleted
+  simp [complete, hNotCompletedCurrent, hStatus, hCurrent, hCurrentActivity, hPresented]
 
 theorem completion_appends_one_outcome (s : State) (activityIndex : Nat)
     (hStatus : s.status = .active)
@@ -109,7 +111,9 @@ theorem completion_appends_one_outcome (s : State) (activityIndex : Nat)
     (hPresented : s.presented = true)
     (hNotCompleted : activityIndex ∉ s.outcomes) :
     (complete s activityIndex).outcomes = s.outcomes ++ [activityIndex] := by
-  simp [complete, hNotCompleted, hStatus, hCurrent, hCurrentActivity, hPresented]
+  have hNotCompletedCurrent : s.cursor ∉ s.outcomes := by
+    simpa [hCurrentActivity] using hNotCompleted
+  simp [complete, hNotCompletedCurrent, hStatus, hCurrent, hCurrentActivity, hPresented]
 
 theorem timeout_before_deadline_is_noop (s : State)
     (h : s.deadlineReached = false) :
