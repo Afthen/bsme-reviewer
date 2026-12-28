@@ -23,7 +23,7 @@ export interface TopicDescriptor<
   readonly id: string;
   readonly title: string;
   readonly subject: string;
-  readonly category?: string;
+  readonly category?: string | null;
   readonly categoryPath?: readonly string[];
   readonly noun: string;
   readonly varsDb: Readonly<Record<string, TopicVariableDefinition>>;
