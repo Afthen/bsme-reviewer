@@ -201,4 +201,4 @@ def main : IO Unit := do
   for (name, state) in vectors do
     IO.println (render name state)
 
-end BSMEReviewer.StudySession
+end BSMEAssurance.StudySession
