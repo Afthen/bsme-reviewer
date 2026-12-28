@@ -8,7 +8,8 @@ import {
 
 interface ShaftRigidityTorsionTopicDescriptor extends TopicDescriptor<
   ReturnType<typeof createShaftRigidityTorsionSystem>,
-  Parameters<typeof createShaftRigidityTorsionSystem>[0]
+  Parameters<typeof createShaftRigidityTorsionSystem>[0],
+  typeof SHAFT_RIGIDITY_TORSION_RELATIONS
 > {
   readonly applicationReference: typeof SHAFT_APPLICATION_ALLOWABLE_STRESS_REFERENCE;
 }

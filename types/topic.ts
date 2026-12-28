@@ -15,7 +15,11 @@ export interface TopicSystemOptions {
   readonly rng?: () => number;
 }
 
-export interface TopicDescriptor<TSystem = unknown, TOptions = TopicSystemOptions> {
+export interface TopicDescriptor<
+  TSystem = unknown,
+  TOptions = TopicSystemOptions,
+  TEquations extends readonly unknown[] = readonly TopicEquationEntry[]
+> {
   readonly id: string;
   readonly title: string;
   readonly subject: string;
@@ -23,7 +27,7 @@ export interface TopicDescriptor<TSystem = unknown, TOptions = TopicSystemOption
   readonly categoryPath?: readonly string[];
   readonly noun: string;
   readonly varsDb: Readonly<Record<string, TopicVariableDefinition>>;
-  readonly equations: readonly TopicEquationEntry[];
+  readonly equations: TEquations;
   readonly createSystem: (options?: TOptions) => TSystem;
   readonly createSpatialView?: (system: TSystem) => unknown;
   readonly modelClassification?: TopicModelClassification;

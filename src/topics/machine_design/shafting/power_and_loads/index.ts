@@ -5,7 +5,8 @@ import { createShaftPowerLoadsSystem } from "./system.js";
 
 interface ShaftPowerLoadsTopicDescriptor extends TopicDescriptor<
   ReturnType<typeof createShaftPowerLoadsSystem>,
-  Parameters<typeof createShaftPowerLoadsSystem>[0]
+  Parameters<typeof createShaftPowerLoadsSystem>[0],
+  typeof SHAFT_POWER_LOADS_RELATIONS
 > {}
 
 export const shaftPowerLoadsTopic = Object.freeze({

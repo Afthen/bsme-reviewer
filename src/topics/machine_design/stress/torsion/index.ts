@@ -5,7 +5,8 @@ import { createTorsionSystem } from "./system.js";
 
 interface TorsionTopicDescriptor extends TopicDescriptor<
   ReturnType<typeof createTorsionSystem>,
-  Parameters<typeof createTorsionSystem>[0]
+  Parameters<typeof createTorsionSystem>[0],
+  typeof TORSION_EQUATIONS
 > {}
 
 export const torsionTopic = Object.freeze({

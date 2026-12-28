@@ -8,12 +8,14 @@ import type { RelationSpec } from "../../src/core/relation_builder.js";
 
 interface CoolingTowerTopicContract extends TopicDescriptor<
   CoolingTowerSystem,
-  Parameters<typeof coolingTowerTopic.createSystem>[0]
+  Parameters<typeof coolingTowerTopic.createSystem>[0],
+  typeof coolingTowerTopic.equations
 > {}
 
 interface DryerTopicContract extends TopicDescriptor<
   ProjectedTopicSystem,
-  Parameters<typeof dryersTopic.createSystem>[0]
+  Parameters<typeof dryersTopic.createSystem>[0],
+  typeof dryersTopic.equations
 > {}
 
 const coolingTower: CoolingTowerTopicContract = coolingTowerTopic;

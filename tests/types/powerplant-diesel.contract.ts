@@ -8,7 +8,8 @@ import { dieselHeatBalanceTopic } from "../../src/topics/powerplant_design/inter
 
 interface DieselTopicContract extends TopicDescriptor<
   ProjectedTopicSystem,
-  Parameters<typeof dieselCycleTopic.createSystem>[0]
+  Parameters<typeof dieselCycleTopic.createSystem>[0],
+  typeof dieselCycleTopic.equations
 > {}
 
 const dieselTopics = [
