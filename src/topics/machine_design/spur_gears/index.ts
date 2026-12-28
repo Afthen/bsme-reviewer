@@ -19,4 +19,4 @@ export const spurGearsTopic = Object.freeze({
     description: "Two physically scaled pitch circles derived from the canonical spur-gear system and independently checked against tooth-count geometry.",
     caption: "Pitch-circle geometry only; involute tooth profiles are not represented."
   })
-}) satisfies TopicDescriptor<SpurGearSystem>;
+}) satisfies TopicDescriptor<SpurGearSystem, Parameters<typeof createGroundTruthSystem>[0], typeof GEAR_RELATION_GRAPH>;

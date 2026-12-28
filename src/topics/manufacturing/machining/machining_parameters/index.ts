@@ -14,4 +14,4 @@ export const machiningParametersTopic=Object.freeze({
   "The material removal rate uses the ideal rectangular chip-section approximation MRR = feed rate times depth times width."
  ]),
  varsDb:MACHINING_PARAMETERS_VARS_DB,equations:MACHINING_PARAMETERS_RELATIONS,createSystem:createMachiningParametersSystem
-} satisfies TopicDescriptor<ReturnType<typeof createMachiningParametersSystem>>);
+} satisfies TopicDescriptor<ReturnType<typeof createMachiningParametersSystem>, Parameters<typeof createMachiningParametersSystem>[0], typeof MACHINING_PARAMETERS_RELATIONS>);

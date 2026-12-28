@@ -13,4 +13,4 @@ export const bevelGearsTopic = Object.freeze({
   equations: BEVEL_GEAR_RELATIONS,
   createSystem: createBevelGearSystem,
   createSpatialView: createBevelGearSpatialView
-}) satisfies TopicDescriptor<ReturnType<typeof createBevelGearSystem>>;
+}) satisfies TopicDescriptor<ReturnType<typeof createBevelGearSystem>, Parameters<typeof createBevelGearSystem>[0], typeof BEVEL_GEAR_RELATIONS>;

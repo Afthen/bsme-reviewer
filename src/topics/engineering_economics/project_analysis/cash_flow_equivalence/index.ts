@@ -10,4 +10,4 @@ export const cashFlowEquivalenceTopic=Object.freeze({
  sources:Object.freeze(["Blank, L. T., & Tarquin, A. J. (2018). Engineering Economy (8th ed.). McGraw-Hill Education."]),
  modelAssumptions:Object.freeze(["Interest is effective per year with end-of-year compounding.","The annual equivalent is an end-of-year uniform capital-recovery series.","Depreciation is straight-line from initial cost to salvage over the stated service life.","Benefits are already expressed as present worth; taxes, inflation, financing and risk adjustments are excluded.","All monetary amounts use PHP; no foreign-exchange conversion is implied."]),
  varsDb:CASH_FLOW_VARS_DB,equations:CASH_FLOW_RELATIONS,createSystem:createCashFlowSystem
-} satisfies TopicDescriptor<ReturnType<typeof createCashFlowSystem>>);
+} satisfies TopicDescriptor<ReturnType<typeof createCashFlowSystem>, Parameters<typeof createCashFlowSystem>[0], typeof CASH_FLOW_RELATIONS>);

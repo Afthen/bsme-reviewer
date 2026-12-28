@@ -10,4 +10,4 @@ export const measurementUncertaintyTopic=Object.freeze({
  sources:Object.freeze(["JCGM 100:2008. Evaluation of measurement data — Guide to the expression of uncertainty in measurement.","Taylor, B. N., & Kuyatt, C. E. (1994). NIST Technical Note 1297."]),
  modelAssumptions:Object.freeze(["The three synthetic readings are equally spaced around their mean; this makes the sample-standard-deviation oracle explicit.","Expanded uncertainty uses the stated coverage factor k = 2; no unreported probability distribution is inferred.","Bias is signed relative to the reference dimension; percentage bias and coefficient of variation are ratios."]),
  varsDb:MEASUREMENT_UNCERTAINTY_VARS_DB,equations:MEASUREMENT_UNCERTAINTY_RELATIONS,createSystem:createMeasurementUncertaintySystem
-} satisfies TopicDescriptor<ReturnType<typeof createMeasurementUncertaintySystem>>);
+} satisfies TopicDescriptor<ReturnType<typeof createMeasurementUncertaintySystem>, Parameters<typeof createMeasurementUncertaintySystem>[0], typeof MEASUREMENT_UNCERTAINTY_RELATIONS>);

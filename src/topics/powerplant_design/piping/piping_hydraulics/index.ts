@@ -15,4 +15,4 @@ export const pipingHydraulicsTopic=Object.freeze({
   "Minor losses are represented by one combined K value; pump input power is hydraulic duty divided by pump efficiency."
  ]),
  varsDb:PIPING_HYDRAULICS_VARS_DB,equations:PIPING_HYDRAULICS_RELATIONS,createSystem:createPipingHydraulicsSystem
-} satisfies TopicDescriptor<ReturnType<typeof createPipingHydraulicsSystem>>);
+} satisfies TopicDescriptor<ReturnType<typeof createPipingHydraulicsSystem>, Parameters<typeof createPipingHydraulicsSystem>[0], typeof PIPING_HYDRAULICS_RELATIONS>);

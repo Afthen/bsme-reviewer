@@ -1,5 +1,6 @@
 import type { CompiledRelation, RelationSpec } from "../src/core/relation_builder.js";
 import type { TopicVariableDefinition } from "./engineering.js";
+import type { EquationEntityLike } from "../src/core/equation.js";
 
 export type TopicModelClassification =
   | "idealized-teaching-model"
@@ -8,7 +9,7 @@ export type TopicModelClassification =
   | "empirical-correlation-model"
   | "validated-empirical-model";
 
-export type TopicEquationEntry = RelationSpec | CompiledRelation | readonly TopicEquationEntry[];
+export type TopicEquationEntry = RelationSpec | CompiledRelation | EquationEntityLike | readonly TopicEquationEntry[];
 
 export interface TopicSystemOptions {
   readonly sys?: "SI" | "US";
@@ -18,7 +19,7 @@ export interface TopicSystemOptions {
 export interface TopicDescriptor<
   TSystem = unknown,
   TOptions = TopicSystemOptions,
-  TEquations extends readonly unknown[] = readonly TopicEquationEntry[]
+  TEquations extends readonly TopicEquationEntry[] = readonly TopicEquationEntry[]
 > {
   readonly id: string;
   readonly title: string;
