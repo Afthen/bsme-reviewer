@@ -15,6 +15,7 @@ import {
   type MaterialScale,
   type MaterialTopic
 } from "../../src/mastery/material.js";
+import type { TopicSelectionRandomSource } from "../../src/core/topic_mix.js";
 
 const fibonacciValue: number = fib(8);
 const goldenRatio: number = phi(1);
@@ -30,7 +31,8 @@ const topics: readonly MaterialTopic[] = [{ id: "typed", equations: [{ id: "eq_t
 const projection = buildEquationMaterialProjection(topics);
 const complexity: number = formulaComplexity("x = a + b");
 const scale: MaterialScale = getMasteryMaterialScale(complexity);
-void [fibonacciValue, goldenRatio, snappedWindow, variance, posterior, mastery, selectedIndex, order, projection, scale];
+const topicSelectionRandomSource: TopicSelectionRandomSource = () => 0.5;
+void [fibonacciValue, goldenRatio, snappedWindow, variance, mastery, posterior, selectedIndex, order, projection, scale, topicSelectionRandomSource];
 
 import type { MasteryDetails, MasterySummary, MasteryState, UnitConversionFlags } from "../../src/mastery/types.js";
 import { getMasteryDetails, recordAttempt, exportMasteryJSON, importMasteryJSON } from "../../src/mastery/engine.js";

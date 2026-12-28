@@ -80,6 +80,15 @@ export function runTopicMixTests() {
     () => 0.5
   );
   assert.equal(picked, weak);
+  assert.throws(
+    () => pickWeakestTopic(
+      [weak, strong],
+      () => equation => equation.id === "weak_eq" ? 0.2 : 0.8,
+      sameBranch,
+      () => Number.NaN
+    ),
+    RangeError
+  );
 
   // Taxonomy traversal remains valid at arbitrary folder depth.
   const deep = { id: "deep", equations: [{ id: "deep_eq" }] };

@@ -14,7 +14,8 @@ import {
 } from "../mastery/aggregation.js";
 import {
   normalizeSelectionMasses,
-  sampleCategoricalIndex
+  sampleCategoricalIndex,
+  type RandomSource
 } from "../mastery/statistics.js";
 
 export interface TopicSelectionTopic extends MasteryTopic { readonly id:string }
@@ -38,7 +39,7 @@ export interface TopicSelectionNode {
 export interface TopicSelectionDistribution {
   topic:TopicSelectionTopic; topicId:string; probability:number;
 }
-export type TopicSelectionRandomSource = () => number;
+export type TopicSelectionRandomSource = RandomSource;
 
 /** Material allocated to one topic leaf for a relation. */
 export function relationShare(equation:MaterialEquation,topic:MaterialTopic|string|null = null):number {
