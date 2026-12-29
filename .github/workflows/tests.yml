@@ -151,7 +151,9 @@ jobs:
                 selected["test/typescript_output_allowlist_test.js"]=1 ;;
               scripts/governance/merged_branch_cleanup.js|test/merged_branch_cleanup_test.js)
                 selected["test/merged_branch_cleanup_test.js"]=1 ;;
-              test/*.js)
+              test/*_test.js)
+                selected["$file"]=1 ;;
+              test/*.test.js)
                 selected["$file"]=1 ;;
               docs/*|README.md|package.json|package-lock.json|.nvmrc|.github/workflows/*)
                 ;;
