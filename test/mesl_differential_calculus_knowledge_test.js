@@ -30,5 +30,6 @@ test("MESL differential calculus enters canonical knowledge with scoped rules an
  assert.equal(stationary?.expression.status,"parsed");
  assert.equal(stationary?.solverCapable,false);
  assert.ok(theory.constraints.some(x=>x.modelId===shapeModel.id&&x.kind==="variable-domain"&&JSON.stringify(x.domain.oneOf)==="[-1,0,1]"));
- assert.ok(shapeModel.assumptions.some(x=>x.statement.includes("zero second derivative is inconclusive")));
+ assert.ok(shapeModel.assumptions.some(x=>x.statement.includes("zero second derivative or failed test hypotheses are inconclusive")));
+ assert.ok(shapeModel.assumptions.some(x=>x.statement.includes("an inflection point requires a change in concavity")));
 });

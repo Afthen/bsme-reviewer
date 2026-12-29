@@ -70,9 +70,9 @@ export const MESL_DIFFERENTIAL_CALCULUS_TOPICS: readonly KnowledgeTopicInput[] =
    {variable:"secondDerivativeSign",integer:true,oneOf:[-1,0,1],provenance:SHAPE}
   ],
   assumptions:[
-   "On an interval, first-derivative sign +1 indicates increasing behavior and -1 indicates decreasing behavior; sign 0 throughout an interval indicates a constant function. An isolated zero of the first derivative identifies only a stationary or critical candidate.",
-   "On an interval, second-derivative sign +1 indicates concavity up and -1 indicates concavity down. A zero or sign change requires further analysis and does not by itself establish an inflection point.",
-   "At a stationary point, a positive second derivative is sufficient for a local minimum and a negative second derivative is sufficient for a local maximum under the second-derivative test; a zero second derivative is inconclusive."
+   "On an interval where the function is differentiable, a positive first derivative implies increasing behavior and a negative first derivative implies decreasing behavior; a zero first derivative throughout an interval implies a constant function. An isolated zero identifies only a stationary candidate.",
+   "Where the function is twice differentiable on an interval, a positive second derivative implies concavity up and a negative second derivative implies concavity down. A zero of the second derivative alone is inconclusive; an inflection point requires a change in concavity.",
+   "At a stationary point c where the first derivative is zero, if the second derivative is continuous near c, a positive second derivative at c implies a local minimum and a negative second derivative implies a local maximum; a zero second derivative or failed test hypotheses are inconclusive."
   ]
  }),
  model({ id:"mesl-calculus-position-rate", title:"MESL — Velocity as the Derivative of Position", varsDb:{ dx:physical("Differential change in position","dx",DIMENSIONS.LENGTH,"m","position-differential"), dt:physical("Differential change in time","dt",DIMENSIONS.TIME,"s","time-differential"), v:physical("Instantaneous velocity","v",DIMENSIONS.VELOCITY,"m/s","time-derivative-of-position") }, equations:[{ id:"velocity-position-derivative", name:"Velocity as position derivative", baseFormula:"v = dx / dt", kind:"physical-rate-of-change", assumptions:["dx/dt denotes the instantaneous derivative of position with respect to time; dt is nonzero."], provenance:OPENSTAX }] }),
