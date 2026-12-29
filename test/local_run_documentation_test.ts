@@ -9,7 +9,7 @@ test("README clean-checkout local run generates the derived topic registry befor
 
   const commands = [
     "npm ci",
-    "npm run gen:registry",
+    "npm run build",
     "python3 -m http.server 8000"
   ];
   const positions = commands.map(command => section.indexOf(command));

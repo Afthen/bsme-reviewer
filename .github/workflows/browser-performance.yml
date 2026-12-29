@@ -81,7 +81,9 @@ jobs:
           cache: npm
       - name: Install project dependencies
         run: npm ci
-      - name: Verify committed topic and equation registries
+      - name: Build generated JavaScript from TypeScript
+        run: npm run build
+      - name: Verify topic and equation registries
         run: npm run gen:registry -- --check
       - name: Restore pinned Playwright Chromium cache
         id: playwright-cache

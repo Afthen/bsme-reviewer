@@ -36,6 +36,8 @@ jobs:
 
       - name: Install repository dependencies
         run: npm ci
+      - name: Build generated JavaScript from TypeScript
+        run: npm run build
 
       - name: Install isolated Bombadil v0.9.0 trial dependency
         run: npm install --no-save --package-lock=false @antithesishq/bombadil@0.9.0

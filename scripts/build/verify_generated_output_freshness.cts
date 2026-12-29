@@ -1,32 +1,47 @@
-"use strict";
+import * as fs from "node:fs";
+import * as path from "node:path";
+import * as crypto from "node:crypto";
 
-import { spawnSync } from "node:child_process";
+const ROOT = process.cwd();
+const MANIFEST_PATH = path.join(ROOT, "build-manifest.json");
 
-const result = spawnSync("git", [
-  "diff",
-  "--name-only",
-  "HEAD",
-  "--",
-  "app.js",
-  ":(glob)src/**/*.js"
-], {
-  cwd: process.cwd(),
-  encoding: "utf8",
-  windowsHide: true
-});
-
-if (result.error || result.status !== 0) {
-  process.stderr.write("Unable to inspect generated browser output freshness.\n");
-  if (result.stderr) process.stderr.write(result.stderr);
-  if (result.error) process.stderr.write(result.error.message + "\n");
-  process.exitCode = 1;
-} else {
-  const changed = result.stdout.split(/\r?\n/).map((value: string) => value.trim()).filter(Boolean);
-  if (changed.length) {
-    process.stderr.write("Generated browser JavaScript is stale relative to its TypeScript source:\n");
-    for (const file of changed) process.stderr.write("- " + file + "\n");
-    process.exitCode = 1;
-  } else {
-    process.stdout.write("Verified root app.js and all tracked src/**/*.js outputs are current.\n");
-  }
+interface ManifestEntry {
+  source: string;
+  output: string;
+  sourceHash: string;
+  outputHash: string;
 }
+
+interface Manifest {
+  schemaVersion: number;
+  entries: ManifestEntry[];
+}
+
+function hashFile(file: string): string {
+  return crypto.createHash("sha256").update(fs.readFileSync(path.join(ROOT, file))).digest("hex");
+}
+
+function fail(message: string): never {
+  process.stderr.write(message + "\n");
+  process.exit(1);
+}
+
+if (!fs.existsSync(MANIFEST_PATH)) {
+  fail("Missing build-manifest.json. Run npm run build first.");
+}
+
+const manifest = JSON.parse(fs.readFileSync(MANIFEST_PATH, "utf8")) as Manifest;
+if (manifest.schemaVersion !== 1 || !Array.isArray(manifest.entries)) {
+  fail("Invalid build manifest.");
+}
+
+for (const entry of manifest.entries) {
+  const sourcePath = path.join(ROOT, entry.source);
+  const outputPath = path.join(ROOT, entry.output);
+  if (!fs.existsSync(sourcePath)) fail(`Missing source ${entry.source}`);
+  if (!fs.existsSync(outputPath)) fail(`Missing build output ${entry.output}`);
+  if (hashFile(entry.source) !== entry.sourceHash) fail(`Source hash changed ${entry.source}`);
+  if (hashFile(entry.output) !== entry.outputHash) fail(`Build output hash changed ${entry.output}`);
+}
+
+process.stdout.write(`Verified ${manifest.entries.length} generated build outputs against build-manifest.json.\n`);

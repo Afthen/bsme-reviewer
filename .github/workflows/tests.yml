@@ -366,9 +366,6 @@ jobs:
       - name: Install locked dependencies
         run: npm ci
       - name: Build deterministic browser runtimes from canonical TypeScript
-        run: npm run build:types
-      - name: Reject stale committed browser outputs
-        run: |
-          git diff --exit-code -- src
+        run: npm run build
       - name: Enforce strict TypeScript contracts
         run: npm run verify:types
