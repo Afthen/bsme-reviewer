@@ -45,7 +45,7 @@ test("formal skill selects tools by claim and keeps model results separate from 
   assert.ok(correspondence.includes("production TypeScript"));
   assert.ok(correspondence.includes("bounds and assumptions"));
   assert.ok(correspondence.includes("refinement proof"));
-  assert.ok(correspondence.includes("independent oracle"));
+  assert.ok(methods.includes("independent oracle"));
   assert.ok(correspondence.includes("exact source SHA"));
   const claim = section("Choose the claim before the tool");
   assert.ok(claim.toLowerCase().includes("preconditions"));

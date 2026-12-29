@@ -71,7 +71,7 @@ test("each correction case records negative-regression provenance and honest pro
     } else if (item.id === "documentation-meta-tests-encode-incidental-assumptions") {
       assert.equal(regression.status, "red-reproduced; structural-test-fix-pending-exact-head-verification");
       assert.equal(regression.historicalBadRevisionReplay, "not-applicable-agent-test-failure");
-      assert.equal(regression.failedRuns.length, 3);
+      assert.equal(regression.failedRuns.length, 4);
       assert.ok(regression.failedRuns.every(run => run.conclusion === "failure" && run.id > 0 && /^[a-f0-9]{40}$/.test(run.sourceSha)));
       assert.ok(regression.testFiles.some(entry => entry.path === "test/agent_correction_ledger_test.js" && entry.ownerPR === 982));
       assert.equal(regression.verificationRun, null);

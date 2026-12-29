@@ -183,6 +183,13 @@
           "sourceSha": "8058a4eeedf21c111e5cf75d4567f6e08a7fc013",
           "url": "https://github.com/Afthen/bsme-reviewer/actions/runs/52454631160",
           "description": "Correction-ledger meta-test incorrectly required tests owned by PR #973 to exist in the #982 checkout and case-matched an ownership rule."
+        },
+        {
+          "kind": "workflow-failure",
+          "runId": 52454913048,
+          "sourceSha": "84f794e3ce0e695afde5f8b40d140fa9d0d50bb7",
+          "url": "https://github.com/Afthen/bsme-reviewer/actions/runs/52454913048",
+          "description": "The correction-ledger test omitted ownerPR metadata for local #982 test files; the formal-skill test looked for an independent-oracle requirement in the correspondence section instead of the tool-selection section."
         }
       ],
       "ownership": {
@@ -194,7 +201,7 @@
       "negativeRegression": {
         "status": "red-reproduced; structural-test-fix-pending-exact-head-verification",
         "pullRequest": 982,
-        "headSha": "8058a4eeedf21c111e5cf75d4567f6e08a7fc013",
+        "headSha": "84f794e3ce0e695afde5f8b40d140fa9d0d50bb7",
         "failedRuns": [
           {
             "id": 52452520549,
@@ -213,17 +220,25 @@
             "sourceSha": "8058a4eeedf21c111e5cf75d4567f6e08a7fc013",
             "conclusion": "failure",
             "url": "https://github.com/Afthen/bsme-reviewer/actions/runs/52454631160"
+          },
+          {
+            "id": 52454913048,
+            "sourceSha": "84f794e3ce0e695afde5f8b40d140fa9d0d50bb7",
+            "conclusion": "failure",
+            "url": "https://github.com/Afthen/bsme-reviewer/actions/runs/52454913048"
           }
         ],
         "verificationRun": null,
         "testFiles": [
           {
             "path": "test/agent_engineering_practices_inventory_test.js",
-            "case": "inventory evidence and unresolved gaps are asserted through structured JSON; markdown checks are limited to stable document structure."
+            "case": "inventory evidence and unresolved gaps are asserted through structured JSON; markdown checks are limited to stable document structure.",
+            "ownerPR": 982
           },
           {
             "path": "test/formal_verification_skill_test.js",
-            "case": "formal tool-selection and model/implementation boundaries are asserted semantically by section, while exact identifiers, toolchain pins, and measured vector/state counts remain exact."
+            "case": "formal tool-selection and model/implementation boundaries are asserted semantically by section, while exact identifiers, toolchain pins, and measured vector/state counts remain exact.",
+            "ownerPR": 982
           },
           {
             "path": "test/agent_correction_ledger_test.js",
