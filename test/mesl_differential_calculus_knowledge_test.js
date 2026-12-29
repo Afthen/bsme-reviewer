@@ -80,5 +80,5 @@ test("MESL derivative semantics preserve physical quotient units", () => {
  const relation=theory.relations.find(item=>item.modelId===model.id&&item.sourceRelationId==="volumetric-flow-derivative");
  assert.equal(relation?.expression.status,"parsed");
  assert.equal(relation?.solverCapable,false);
- assert.ok(model.assumptions.some(item=>item.statement.includes("not a finite-change approximation")));
+ assert.ok(relation?.assumptions.some(item=>item.statement.includes("not a finite-change approximation")));
 });

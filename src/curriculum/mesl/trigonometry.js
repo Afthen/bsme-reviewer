@@ -237,13 +237,13 @@ export const MESL_TRIGONOMETRY_TOPICS = Object.freeze([
             verticalProjection: length("Vertical projection", "h")
         },
         equations: [{
-            id: "inclined-member-vertical-projection",
+                id: "inclined-member-vertical-projection",
             name: "Vertical projection from member length and inclination",
             baseFormula: "verticalProjection = memberLength * sin(inclination)",
             kind: "engineering-dimension-recovery",
             solverCapable: true,
-            provenance: OPENSTAX_PRECALCULUS
-        }],
+                provenance: OPENSTAX_PRECALCULUS
+            }],
         constraints: [
             { variable: "memberLength", positive: true, provenance: OPENSTAX_PRECALCULUS },
             { variable: "inclination", min: 0, minInclusive: false, max: Math.PI / 2, maxInclusive: false, provenance: OPENSTAX_PRECALCULUS }
@@ -262,13 +262,13 @@ export const MESL_TRIGONOMETRY_TOPICS = Object.freeze([
             horizontalProjection: length("Horizontal projection", "r")
         },
         equations: [{
-            id: "inclined-member-horizontal-projection",
+                id: "inclined-member-horizontal-projection",
             name: "Horizontal projection from member length and inclination",
             baseFormula: "horizontalProjection = memberLength * cos(inclination)",
             kind: "engineering-dimension-recovery",
             solverCapable: true,
-            provenance: OPENSTAX_PRECALCULUS
-        }],
+                provenance: OPENSTAX_PRECALCULUS
+            }],
         constraints: [
             { variable: "memberLength", positive: true, provenance: OPENSTAX_PRECALCULUS },
             { variable: "inclination", min: 0, minInclusive: false, max: Math.PI / 2, maxInclusive: false, provenance: OPENSTAX_PRECALCULUS }
@@ -278,5 +278,4 @@ export const MESL_TRIGONOMETRY_TOPICS = Object.freeze([
             "The horizontal projection is a positive length. The model does not represent signed direction, offsets, compound mechanisms, or three-dimensional orientation."
         ]
     })
-
 ]);

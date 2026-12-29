@@ -240,6 +240,8 @@ test("MESL algebra preserves equality and inequality under explicitly stated ope
   ]);
   assert.ok(relations.every(item => item.expression.status === "parsed"));
   assert.ok(relations.every(item => item.solverCapable === false));
+  assert.ok(model.assumptions.some(item => item.statement.includes("positive factor preserves")));
+  assert.ok(model.assumptions.some(item => item.statement.includes("negative factor reverses")));
   for (const value of [-7, -2, 0, 3, 11]) {
     for (const offset of [-5, 0, 4]) assert.equal(value + offset, value + offset);
     for (const factor of [-4, -0.5, 0.5, 3]) {
