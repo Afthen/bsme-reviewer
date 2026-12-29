@@ -43,7 +43,6 @@ export const MESL_DIFFERENTIAL_CALCULUS_TOPICS = Object.freeze([
         constraints: [{ variable: "h", nonzero: true, provenance: LIMITS }],
         assumptions: ["The derivative f'(x), when it exists, is the limit of this quotient as h approaches zero. The limit is the defining concept; the finite-h quotient is not itself asserted to equal the derivative."]
     }),
-
     model({
         id: "mesl-calculus-derivative-sign-analysis",
         title: "MESL — First- and Second-Derivative Sign Analysis",
