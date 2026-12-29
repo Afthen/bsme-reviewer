@@ -564,7 +564,7 @@
       ],
       "gaps": [
         "Two bounded browser iterations completed with exact requested/checked-out SHAs, independently verified manifests, and checkpoint-linked continuation; this demonstrates continuation, not interruption or failed-execution recovery.",
-        "No controlled interruption/cancellation followed by recovery has been demonstrated; no Level 0 fallback was exercised.",
+        "No end-to-end multi-iteration interruption or failed-execution recovery has been demonstrated; the two successful iterations prove checkpoint-linked continuation only.",
         "The workspace remains non-writing; the integrated risk-based controller remains under #977. Overnight execution is absent and autonomous merging is intentionally deferred."
       ],
       "subpractices": [
