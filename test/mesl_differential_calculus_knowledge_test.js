@@ -22,6 +22,6 @@ test("MESL differential calculus enters canonical knowledge with scoped rules an
  assert.equal(quotient?.expression.status,"parsed");
  assert.equal(quotient?.solverCapable,false);
  assert.ok(theory.constraints.some(x=>x.modelId===limitModel.id&&x.kind==="variable-domain"&&x.domain.nonzero===true));
- const q=theory.quantities.find(x=>x.modelId===limitModel.id&&x.localKey==="differenceQuotient");
- assert.equal(q?.unit,"dimless");
+ const quotientOccurrence=theory.quantities.find(x=>x.modelId===limitModel.id&&x.localKey==="differenceQuotient");
+ assert.equal(quotientOccurrence?.unit,"dimless");
 });

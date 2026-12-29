@@ -2237,11 +2237,8 @@
                 {
                   "outcomeId": "limits-derivatives:outcome:4",
                   "sourceOutcomeIndex": 3,
-                  "status": "candidate",
-                  "candidateKnowledgeTopicIds": [
-                    "mesl-calculus-position-rate",
-                    "mesl-calculus-velocity-rate"
-                  ],
+                  "status": "unmapped",
+                  "candidateKnowledgeTopicIds": [],
                   "candidateLegacyTopicIds": []
                 }
               ]
