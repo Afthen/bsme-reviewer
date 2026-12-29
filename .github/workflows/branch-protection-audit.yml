@@ -38,11 +38,11 @@ jobs:
         run: |
           set -euo pipefail
           title="main is unprotected: required checks are not enforced"
-          body="The weekly branch protection audit found that \`main\` is not protected or its protection state could not be read (HTTP ${{ steps.protection.outputs.status }}).
+          body="The weekly branch protection audit found that main is not protected or its protection state could not be read (HTTP ${{ steps.protection.outputs.status }}).
 
-Required checks are listed in \`docs/required-checks.md\`. Until protection is enabled, merges can bypass the repository gate.
+          Required checks are listed in docs/required-checks.md. Until protection is enabled, merges can bypass the repository gate.
 
-Audit run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+          Audit run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
           existing="$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "$title in:title" --json number --jq '.[0].number // empty')"
           if [[ -n "$existing" ]]; then
             gh issue edit "$existing" --repo "$GITHUB_REPOSITORY" --body "$body"
