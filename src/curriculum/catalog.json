@@ -5114,6 +5114,520 @@
               "sourceWeightPercent": 0.96
             }
           ],
+          "sourceTopicRows": [
+            {
+              "id": "md-1-1",
+              "sourceCode": "1.1",
+              "sourceTitle": "Displacement velocity and acceleration analysis",
+              "parentSectionId": "kinematics",
+              "weightPercent": 0.96,
+              "itemCount": 4,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 1,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "md-1-2",
+              "sourceCode": "1.2",
+              "sourceTitle": "Analysis of mechanism",
+              "parentSectionId": "kinematics",
+              "weightPercent": 0.96,
+              "itemCount": 4,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 1,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "md-1-3",
+              "sourceCode": "1.3",
+              "sourceTitle": "Cam mechanism and gear train",
+              "parentSectionId": "kinematics",
+              "weightPercent": 0.96,
+              "itemCount": 4,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 1,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "md-2-1",
+              "sourceCode": "2.1",
+              "sourceTitle": "Stress Analysis-Simple Stresses",
+              "parentSectionId": "machine-design",
+              "weightPercent": 0.96,
+              "itemCount": 3,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 1,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "md-2-2",
+              "sourceCode": "2.2",
+              "sourceTitle": "Materials and their Properties",
+              "parentSectionId": "machine-design",
+              "weightPercent": 0.96,
+              "itemCount": 3,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 1,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "md-2-3",
+              "sourceCode": "2.3",
+              "sourceTitle": "Tolerances and Allowances",
+              "parentSectionId": "machine-design",
+              "weightPercent": 0.96,
+              "itemCount": 3,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 0,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "md-2-4",
+              "sourceCode": "2.4",
+              "sourceTitle": "Variable Loads & Stress Concentration",
+              "parentSectionId": "machine-design",
+              "weightPercent": 0.96,
+              "itemCount": 3,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 0,
+                "application": 1,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "md-2-5",
+              "sourceCode": "2.5",
+              "sourceTitle": "Colums and Central Loads",
+              "parentSectionId": "machine-design",
+              "weightPercent": 0.96,
+              "itemCount": 3,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 0,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "md-2-6",
+              "sourceCode": "2.6",
+              "sourceTitle": "Combined Stresses",
+              "parentSectionId": "machine-design",
+              "weightPercent": 0.96,
+              "itemCount": 3,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 1,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "md-2-7",
+              "sourceCode": "2.7",
+              "sourceTitle": "Ball and Roller Bearings",
+              "parentSectionId": "machine-design",
+              "weightPercent": 0.96,
+              "itemCount": 3,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 1,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "md-2-8",
+              "sourceCode": "2.8",
+              "sourceTitle": "Journal and Plane-Surface Bearings",
+              "parentSectionId": "machine-design",
+              "weightPercent": 0.96,
+              "itemCount": 3,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 0,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "md-2-9",
+              "sourceCode": "2.9",
+              "sourceTitle": "Flexible transmission, flat belts, v-belts, and chains",
+              "parentSectionId": "machine-design",
+              "weightPercent": 0.96,
+              "itemCount": 3,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 0,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "md-2-10",
+              "sourceCode": "2.10",
+              "sourceTitle": "Screw Fastening and Rivets",
+              "parentSectionId": "machine-design",
+              "weightPercent": 0.96,
+              "itemCount": 3,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 1,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "md-2-11",
+              "sourceCode": "2.11",
+              "sourceTitle": "Springs",
+              "parentSectionId": "machine-design",
+              "weightPercent": 0.96,
+              "itemCount": 3,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 1,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "md-2-12",
+              "sourceCode": "2.12",
+              "sourceTitle": "Shafts",
+              "parentSectionId": "machine-design",
+              "weightPercent": 0.96,
+              "itemCount": 3,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 0,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "md-2-13",
+              "sourceCode": "2.13",
+              "sourceTitle": "Keys and Couplings",
+              "parentSectionId": "machine-design",
+              "weightPercent": 0.96,
+              "itemCount": 3,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 0,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "md-2-14",
+              "sourceCode": "2.14",
+              "sourceTitle": "Journal and Plane-Surface Bearings",
+              "parentSectionId": "machine-design",
+              "weightPercent": 0.96,
+              "itemCount": 3,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 0,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "md-2-15",
+              "sourceCode": "2.15",
+              "sourceTitle": "Spur Gears",
+              "parentSectionId": "machine-design",
+              "weightPercent": 0.96,
+              "itemCount": 3,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 0,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "md-2-16",
+              "sourceCode": "2.16",
+              "sourceTitle": "Helical Gears",
+              "parentSectionId": "machine-design",
+              "weightPercent": 0.96,
+              "itemCount": 3,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 0,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "md-2-17",
+              "sourceCode": "2.17",
+              "sourceTitle": "Bevel Gears",
+              "parentSectionId": "machine-design",
+              "weightPercent": 0.96,
+              "itemCount": 3,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 0,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "md-2-18",
+              "sourceCode": "2.18",
+              "sourceTitle": "Worm Gearing",
+              "parentSectionId": "machine-design",
+              "weightPercent": 0.96,
+              "itemCount": 3,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 0,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "md-2-19",
+              "sourceCode": "2.19",
+              "sourceTitle": "Brakes & Clutches",
+              "parentSectionId": "machine-design",
+              "weightPercent": 0.96,
+              "itemCount": 3,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 0,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "md-2-20",
+              "sourceCode": "2.20",
+              "sourceTitle": "Welding",
+              "parentSectionId": "machine-design",
+              "weightPercent": 0.96,
+              "itemCount": 3,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 0,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "md-2-21",
+              "sourceCode": "2.21",
+              "sourceTitle": "Thin Cylinders & Cylindrical Cylinders",
+              "parentSectionId": "machine-design",
+              "weightPercent": 0.96,
+              "itemCount": 3,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 1,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "md-2-22",
+              "sourceCode": "2.22",
+              "sourceTitle": "Steel Tubes",
+              "parentSectionId": "machine-design",
+              "weightPercent": 0.96,
+              "itemCount": 3,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 1,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "md-2-23",
+              "sourceCode": "2.23",
+              "sourceTitle": "Flat Plates",
+              "parentSectionId": "machine-design",
+              "weightPercent": 0.96,
+              "itemCount": 3,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 1,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "md-2-24",
+              "sourceCode": "2.24",
+              "sourceTitle": "Flywheels",
+              "parentSectionId": "machine-design",
+              "weightPercent": 0.96,
+              "itemCount": 3,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 1,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "md-2-25",
+              "sourceCode": "2.25",
+              "sourceTitle": "Punch Press",
+              "parentSectionId": "machine-design",
+              "weightPercent": 0.96,
+              "itemCount": 3,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 1,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "md-2-26",
+              "sourceCode": "2.26",
+              "sourceTitle": "Pipe and Fittings",
+              "parentSectionId": "machine-design",
+              "weightPercent": 0.96,
+              "itemCount": 3,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 1,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "md-2-27",
+              "sourceCode": "2.27",
+              "sourceTitle": "Engineering Drawing Practices",
+              "parentSectionId": "machine-design",
+              "weightPercent": 0.96,
+              "itemCount": 3,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 1,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "md-3-0",
+              "sourceCode": "3.0",
+              "sourceTitle": "Shop Machinery",
+              "parentSectionId": "shop-machinery",
+              "weightPercent": 0.96,
+              "itemCount": 3,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 1,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "md-4-0",
+              "sourceCode": "4.0",
+              "sourceTitle": "Shop Practice",
+              "parentSectionId": "shop-practice",
+              "weightPercent": 0.96,
+              "itemCount": 4,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 1,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            }
+          ],
           "sourceWeightColumnTotal": 30,
           "sourceWeightReconciliation": {
             "status": "source-discrepancy",

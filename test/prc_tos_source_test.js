@@ -76,3 +76,26 @@ test("PRC Machine Design duplicate source titles remain explicit and are not ded
     note: "The official Annex A-3 prints this title at both 2.8 and 2.14. Preserve both source rows as distinct entries; do not silently deduplicate."
   }]);
 });
+
+
+test("PRC Machine Design topic rows preserve all 100 items, cognitive allocations, and raw weights", () => {
+  const machine = groups.get("prc-machine-design-materials-shop-practice");
+  const totals = machine.tosSourceTotals;
+  const rows = totals.sourceTopicRows;
+  const round2 = value => Math.round(value * 100) / 100;
+  assert.equal(rows.length, 32);
+  assert.equal(new Set(rows.map(row => row.sourceCode)).size, rows.length);
+  assert.ok(rows.every(row => totals.sourceSections.some(section => section.id === row.parentSectionId)));
+  assert.equal(rows.reduce((sum, row) => sum + row.itemCount, 0), 100);
+  assert.equal(round2(rows.reduce((sum, row) => sum + row.weightPercent, 0)), 30.72);
+  const cognitive = Object.fromEntries(Object.keys(totals.classificationColumnTotals).map(key => [
+    key, rows.reduce((sum, row) => sum + row.classificationCounts[key], 0)
+  ]));
+  assert.deepEqual(cognitive, totals.classificationColumnTotals);
+  assert.equal(rows.filter(row => row.sourceTitle === "Journal and Plane-Surface Bearings").length, 2);
+  assert.equal(round2(rows.reduce((sum, row) => sum + row.weightPercent, 0)), totals.sourceWeightReconciliation.topicRowsTotalPercent);
+  assert.equal(
+    round2(totals.sourceSections.reduce((sum, section) => sum + section.sourceWeightPercent, 0)),
+    totals.sourceWeightReconciliation.sectionRowsTotalPercent
+  );
+});
