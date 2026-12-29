@@ -2491,7 +2491,17 @@
                   "candidateKnowledgeTopicIds": [
                     "mesl-calculus-derivative-difference-quotient"
                   ],
-                  "candidateLegacyTopicIds": []
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "partial",
+                    "rationale": "The model correctly distinguishes a finite difference quotient from the derivative and states the limiting definition, but the limit itself is prose in the assumptions rather than an explicit relation that can be evaluated or independently checked.",
+                    "missingCapabilities": [
+                      "Explicit limit operator/relation for h approaching zero",
+                      "examples where the limit exists, diverges, or fails to exist"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
                 },
                 {
                   "outcomeId": "limits-derivatives:outcome:2",
@@ -2508,7 +2518,14 @@
                     "mesl-calculus-exponential-derivative",
                     "mesl-calculus-logarithmic-derivative"
                   ],
-                  "candidateLegacyTopicIds": []
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "sufficient",
+                    "rationale": "The typed set covers the constant, power, constant-multiple, sum, difference, sine, cosine, natural-exponential, and natural-logarithm rules. It states the relevant positive-domain and radian assumptions. This is sufficient for the authored elementary-rule outcome, not a claim of coverage of every differentiable elementary or special function.",
+                    "missingCapabilities": [],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
                 },
                 {
                   "outcomeId": "limits-derivatives:outcome:3",
@@ -2519,7 +2536,14 @@
                     "mesl-calculus-quotient-rule",
                     "mesl-calculus-chain-rule"
                   ],
-                  "candidateLegacyTopicIds": []
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "sufficient",
+                    "rationale": "The product, quotient, and chain rules are represented as separate typed relations with differentiability and nonzero-denominator assumptions. Their correspondence is direct for the stated outcome.",
+                    "missingCapabilities": [],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
                 },
                 {
                   "outcomeId": "limits-derivatives:outcome:4",
@@ -2528,7 +2552,17 @@
                   "candidateKnowledgeTopicIds": [
                     "mesl-calculus-physical-derivative-units"
                   ],
-                  "candidateLegacyTopicIds": []
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "partial",
+                    "rationale": "The model encodes dV/dt with volume and time dimensions and explicitly distinguishes a derivative from a finite-change quotient. It is one volumetric-flow example, not a general rule or set of examples for interpreting physical derivative units across different quantity kinds.",
+                    "missingCapabilities": [
+                      "General derivative quantity-kind/dimension propagation",
+                      "additional physical derivative examples and checks for unit consistency"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
                 }
               ]
             },
@@ -2572,7 +2606,17 @@
                     "mesl-calculus-position-rate",
                     "mesl-calculus-velocity-rate"
                   ],
-                  "candidateLegacyTopicIds": []
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "partial",
+                    "rationale": "The mapped relations identify velocity as the time derivative of position and acceleration as the time derivative of velocity. They do not model related-rates problems in which two or more changing quantities are coupled by a geometric or physical constraint and differentiated implicitly.",
+                    "missingCapabilities": [
+                      "Implicit constraint relations between changing quantities",
+                      "chain-rule-based related-rate derivations and admissible operating domains"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
                 },
                 {
                   "outcomeId": "derivative-applications:outcome:2",
@@ -2581,7 +2625,18 @@
                   "candidateKnowledgeTopicIds": [
                     "mesl-calculus-derivative-sign-analysis"
                   ],
-                  "candidateLegacyTopicIds": []
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "partial",
+                    "rationale": "The model records derivative-sign classes and states the correct monotonicity, concavity, stationary-point, second-derivative-test, and inconclusive-test conditions. However, only the stationary condition is an explicit equation; sign-to-behavior and concavity-change criteria are not represented as independently checkable relations.",
+                    "missingCapabilities": [
+                      "Explicit sign-to-monotonicity and sign-to-concavity relations",
+                      "a concavity-change condition for inflection points",
+                      "tests for critical points where the derivative does not exist"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
                 },
                 {
                   "outcomeId": "derivative-applications:outcome:3",
@@ -2591,7 +2646,18 @@
                     "mesl-calculus-bounded-optimization",
                     "mesl-calculus-fixed-perimeter-rectangle-optimization"
                   ],
-                  "candidateLegacyTopicIds": []
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "partial",
+                    "rationale": "The bounded one-variable model provides a closed-interval feasible parameterization and endpoint/interior-candidate comparison; the fixed-perimeter rectangle is a worked physical-dimensioned example. The model explicitly excludes general engineering constraints and multiple design variables.",
+                    "missingCapabilities": [
+                      "Additional engineering objective/constraint examples",
+                      "multiple design variables and non-interval feasible sets",
+                      "domain-specific feasibility and constraint verification"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
                 },
                 {
                   "outcomeId": "derivative-applications:outcome:4",
@@ -2601,7 +2667,18 @@
                     "mesl-calculus-bounded-optimization",
                     "mesl-calculus-fixed-perimeter-rectangle-optimization"
                   ],
-                  "candidateLegacyTopicIds": []
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "partial",
+                    "rationale": "The generic model correctly warns that a stationary point alone is not an optimum and requires endpoint and feasible critical-candidate comparison. The physical example verifies one rectangle problem, but does not establish a general interpretation workflow for arbitrary physical constraints and objective units.",
+                    "missingCapabilities": [
+                      "General physical objective/constraint semantics",
+                      "feasibility checks for non-interval constraints",
+                      "independent verification across additional physical optimization examples"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
                 }
               ]
             }
@@ -2658,7 +2735,17 @@
                     "mesl-integral-fundamental-theorem-part-two",
                     "mesl-integral-interval-additivity"
                   ],
-                  "candidateLegacyTopicIds": []
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "partial",
+                    "rationale": "The Fundamental Theorem, interval additivity, and oriented-bound reversal support evaluation and net accumulation, but the models do not explicitly encode signed-area interpretation or distinguish net accumulation from total (unsigned) accumulation.",
+                    "missingCapabilities": [
+                      "Explicit signed/net versus total accumulation distinction",
+                      "signed-area examples with integrand sign changes and interval partitioning"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
                 },
                 {
                   "outcomeId": "integral-theory:outcome:2",
@@ -2672,7 +2759,14 @@
                     "mesl-integral-fundamental-theorem-part-one",
                     "mesl-integral-fundamental-theorem-part-two"
                   ],
-                  "candidateLegacyTopicIds": []
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "sufficient",
+                    "rationale": "Power and constant antiderivatives, linearity rules, and both parts of the Fundamental Theorem directly support the authored outcome of evaluating definite integrals through antiderivatives and endpoint values. The omitted arbitrary integration constant is explicitly documented for the representative constant antiderivative.",
+                    "missingCapabilities": [],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
                 },
                 {
                   "outcomeId": "integral-theory:outcome:3",
@@ -2684,7 +2778,14 @@
                     "mesl-integral-zero-width",
                     "mesl-integral-average-value"
                   ],
-                  "candidateLegacyTopicIds": []
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "sufficient",
+                    "rationale": "The models cover reversal of bounds, additivity over adjacent intervals, zero-width intervals, and average function value with a positive interval-width assumption. This directly matches the stated properties and average-value outcome.",
+                    "missingCapabilities": [],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
                 }
               ]
             },
@@ -2728,7 +2829,18 @@
                   "candidateKnowledgeTopicIds": [
                     "mesl-integral-integration-by-parts"
                   ],
-                  "candidateLegacyTopicIds": []
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "partial",
+                    "rationale": "Integration by parts is represented with the corresponding product terms and consistent-bound assumption. A single technique does not support selecting among methods from integrand structure or explaining when substitution, partial fractions, trigonometric methods, or other techniques are preferable.",
+                    "missingCapabilities": [
+                      "Technique-selection criteria across multiple integration methods",
+                      "substitution/u-substitution",
+                      "partial fractions and relevant trigonometric techniques where in scope"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
                 },
                 {
                   "outcomeId": "integration-applications:outcome:2",
@@ -2741,7 +2853,18 @@
                     "mesl-integral-work-variable-force",
                     "mesl-integral-arc-length"
                   ],
-                  "candidateLegacyTopicIds": []
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "partial",
+                    "rationale": "The models cover area between curves, cross-sectional slicing, disk volumes, variable-force work, and arc length with quantity dimensions and key geometric/mechanical assumptions. They do not yet model a systematic construction of integrands, bounds, orientation, or method selection from a problem statement.",
+                    "missingCapabilities": [
+                      "Integrand and bound construction from geometry/physical descriptions",
+                      "orientation/sign handling",
+                      "method selection and additional mechanical accumulation cases"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
                 },
                 {
                   "outcomeId": "integration-applications:outcome:3",
@@ -2750,7 +2873,18 @@
                   "candidateKnowledgeTopicIds": [
                     "mesl-integral-trapezoidal-rule"
                   ],
-                  "candidateLegacyTopicIds": []
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "partial",
+                    "rationale": "The trapezoidal relation is dimensionally typed and states that linear force variation makes the rule exact. It does not model the general approximation case or provide an error bound/step-size criterion, so the authored approximation-limits outcome is only partially covered.",
+                    "missingCapabilities": [
+                      "General non-linear numerical-integration approximation",
+                      "error bounds or convergence/step-size criteria",
+                      "comparison against an independent exact or higher-accuracy reference"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
                 }
               ]
             }
@@ -2801,7 +2935,17 @@
                     "mesl-ode-separable-form",
                     "mesl-ode-first-order-linear-form"
                   ],
-                  "candidateLegacyTopicIds": []
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "partial",
+                    "rationale": "The models represent separable and first-order linear standard forms with their coefficient-dependence assumptions. They do not cover other first-order structures or provide a classification procedure that distinguishes the supported classes from nonmatching equations.",
+                    "missingCapabilities": [
+                      "Classification decision criteria and representative non-separable/nonlinear first-order forms",
+                      "explicit limits on the supported classification set"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
                 },
                 {
                   "outcomeId": "first-order-odes:outcome:2",
@@ -2812,7 +2956,18 @@
                     "mesl-ode-first-order-linear-form",
                     "mesl-ode-integrating-factor"
                   ],
-                  "candidateLegacyTopicIds": []
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "partial",
+                    "rationale": "The set includes separable and linear standard forms plus an integrating-factor relation and a special constant-coefficient homogeneous solution. It does not encode the separation/integration steps or the complete integrating-factor solution relation for a general forcing function.",
+                    "missingCapabilities": [
+                      "Separation and integration solution steps including constants/domains",
+                      "complete integrating-factor solution relation for general q(x)",
+                      "initial-condition application and verification"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
                 },
                 {
                   "outcomeId": "first-order-odes:outcome:3",
@@ -2822,7 +2977,14 @@
                     "mesl-ode-exponential-growth-decay",
                     "mesl-ode-newton-cooling"
                   ],
-                  "candidateLegacyTopicIds": []
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "sufficient",
+                    "rationale": "The exponential growth/decay relation explicitly identifies the sign of the proportionality constant, and Newton cooling models temperature difference relative to constant ambient temperature with positive cooling constant. These models directly support interpretation of the stated normalized growth, decay, and thermal-response forms; they do not claim dimensionalized numerical prediction.",
+                    "missingCapabilities": [],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
                 }
               ]
             },
@@ -2868,7 +3030,18 @@
                     "mesl-ode-second-order-homogeneous-form",
                     "mesl-ode-characteristic-equation"
                   ],
-                  "candidateLegacyTopicIds": []
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "partial",
+                    "rationale": "The second-order homogeneous constant-coefficient equation and characteristic polynomial directly represent the standard construction for that restricted family. The outcome is broader than second-order homogeneous equations, and the model's positive-leading-coefficient constraint is stricter than the mathematical nonzero-coefficient requirement.",
+                    "missingCapabilities": [
+                      "Explicit scope for supported order/linearity/homogeneity",
+                      "allow any nonzero leading coefficient or document a justified normalized positive-coefficient convention",
+                      "additional constant-coefficient forms if required"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
                 },
                 {
                   "outcomeId": "higher-order-systems:outcome:2",
@@ -2880,7 +3053,17 @@
                     "mesl-ode-distinct-root-solution",
                     "mesl-ode-repeated-root-solution"
                   ],
-                  "candidateLegacyTopicIds": []
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "partial",
+                    "rationale": "The discriminant, Vieta relations, and general solutions cover distinct real and repeated real characteristic roots. They omit the complex-conjugate-root case, which is essential to a complete second-order constant-coefficient solution classification.",
+                    "missingCapabilities": [
+                      "Complex-conjugate characteristic roots and corresponding real-valued sine/cosine solution form",
+                      "complete discriminant-to-solution selection logic"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
                 },
                 {
                   "outcomeId": "higher-order-systems:outcome:3",
@@ -2891,7 +3074,14 @@
                     "mesl-ode-damped-spring-mass",
                     "mesl-ode-forced-spring-mass"
                   ],
-                  "candidateLegacyTopicIds": []
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "sufficient",
+                    "rationale": "The three normalized equations explicitly distinguish inertial, damping, stiffness, and external-forcing terms for undamped, damped, and forced spring-mass models. This is sufficient for the authored outcome's limited interpretation of normalized equation terms, not for response classification, resonance analysis, or dimensionalized physical prediction.",
+                    "missingCapabilities": [],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
                 }
               ]
             }

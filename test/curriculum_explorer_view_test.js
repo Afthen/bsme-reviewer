@@ -124,9 +124,29 @@ test("MESL plane and spherical trigonometry candidate outcome links retain seman
     find("statistics-probability", "descriptive-data", 2),
     find("statistics-probability", "probability-inference", 0),
     find("statistics-probability", "probability-inference", 1),
-    find("statistics-probability", "probability-inference", 2)
+    find("statistics-probability", "probability-inference", 2),
+    find("differential-calculus", "limits-derivatives", 0),
+    find("differential-calculus", "limits-derivatives", 1),
+    find("differential-calculus", "limits-derivatives", 2),
+    find("differential-calculus", "limits-derivatives", 3),
+    find("differential-calculus", "derivative-applications", 0),
+    find("differential-calculus", "derivative-applications", 1),
+    find("differential-calculus", "derivative-applications", 2),
+    find("differential-calculus", "derivative-applications", 3),
+    find("integral-calculus", "integral-theory", 0),
+    find("integral-calculus", "integral-theory", 1),
+    find("integral-calculus", "integral-theory", 2),
+    find("integral-calculus", "integration-applications", 0),
+    find("integral-calculus", "integration-applications", 1),
+    find("integral-calculus", "integration-applications", 2),
+    find("differential-equations", "first-order-odes", 0),
+    find("differential-equations", "first-order-odes", 1),
+    find("differential-equations", "first-order-odes", 2),
+    find("differential-equations", "higher-order-systems", 0),
+    find("differential-equations", "higher-order-systems", 1),
+    find("differential-equations", "higher-order-systems", 2)
   ];
-  assert.equal(reviewed.length, 30);
+  assert.equal(reviewed.length, 50);
   assert.ok(reviewed.every(mapping => mapping?.status === "candidate"));
   assert.ok(reviewed.every(mapping => mapping?.semanticReview?.reviewedAt === "2026-12-29"));
   assert.ok(reviewed.every(mapping => Array.isArray(mapping?.semanticReview?.missingCapabilities)));
@@ -144,6 +164,18 @@ test("MESL plane and spherical trigonometry candidate outcome links retain seman
   assert.deepEqual(reviewed.slice(24).map(mapping => mapping.semanticReview.status), [
     "sufficient", "partial", "sufficient", "sufficient", "sufficient", "sufficient"
   ]);
+  assert.deepEqual(reviewed.slice(30).map(mapping => mapping.semanticReview.status), [
+    "partial", "sufficient", "sufficient", "partial",
+    "partial", "partial", "partial", "partial",
+    "partial", "sufficient", "sufficient",
+    "partial", "partial", "partial",
+    "partial", "partial", "sufficient",
+    "partial", "partial", "sufficient"
+  ]);
+  assert.ok(reviewed[30].semanticReview.rationale.includes("finite difference quotient"));
+  assert.ok(reviewed[34].semanticReview.missingCapabilities.some(item => item.includes("implicit constraint")));
+  assert.ok(reviewed[43].semanticReview.missingCapabilities.some(item => item.includes("error bounds")));
+  assert.ok(reviewed[48].semanticReview.missingCapabilities.some(item => item.includes("complex-conjugate")));
 });
 
 test("PRC weights, MESL scope, and recommended prerequisite labels remain coherent", () => {

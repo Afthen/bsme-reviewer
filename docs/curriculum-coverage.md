@@ -308,7 +308,7 @@ The candidate inventory is validated structurally by regression tests: typed top
 
 The 83 candidate outcome links are provisional. A separate `semanticReview` record now distinguishes a candidate association from its actual fit to the authored outcome. This review status is not assessment coverage or learner attainment.
 
-The first thirty outcomes reviewed against their typed models have explicit semantic-fit dispositions:
+The first fifty outcomes reviewed against their typed models have explicit semantic-fit dispositions:
 
 | Module / outcome | Semantic fit | Finding |
 |---|---|---|
@@ -349,7 +349,29 @@ The first thirty outcomes reviewed against their typed models have explicit sema
 | Probability — conditional probability versus independence | Sufficient (knowledge fit) | Conditional probability and the independence multiplication rule are separately modeled with assumptions. |
 | Probability — Bayes' theorem | Sufficient (knowledge fit) | Bayes' relation is modeled with a nonzero evidence-probability condition. |
 
-These findings are intentionally conservative. The eight mappings remain `candidate`; semantic review does not promote them to accepted coverage. The next authoring work should close these exact missing capabilities or narrow the corresponding outcome wording with owner approval. The remaining 53 candidate links have not yet received this semantic review.
+
+| Differential Calculus — explain derivative as a limiting instantaneous rate | Partial | The finite difference quotient is explicit and distinguished from the derivative, but the limit operator is only described in prose. |
+| Differential Calculus — differentiate elementary functions | Sufficient (knowledge fit) | Constant, power, linearity, trigonometric, natural-exponential, and natural-logarithmic rules are represented with relevant assumptions. |
+| Differential Calculus — apply product, quotient, and chain rules | Sufficient (knowledge fit) | All three rules are separate typed relations with differentiability and denominator conditions. |
+| Differential Calculus — preserve physical derivative units | Partial | A dimensioned volumetric-flow derivative is modeled; general quantity-kind propagation and multiple physical examples are absent. |
+| Differential Calculus — translate changing quantities into related-rate models | Partial | Position, velocity, and acceleration derivatives exist, but coupled implicit-constraint related-rate models do not. |
+| Differential Calculus — analyze monotonicity, concavity, and local behavior | Partial | Sign semantics and test caveats are documented, but the sign-to-behavior criteria are not explicit checkable relations. |
+| Differential Calculus — construct and solve constrained optimization models | Partial | A closed one-variable method and rectangle example exist; arbitrary engineering constraints and multivariable feasible sets are excluded. |
+| Differential Calculus — interpret stationary points under physical/domain constraints | Partial | Endpoint and critical-candidate comparison is modeled, but the physical example is limited to a fixed-perimeter rectangle. |
+| Integral Calculus — interpret definite integrals as signed/net accumulation | Partial | FTC and oriented-bound properties exist, but signed versus total accumulation and sign-changing examples are not explicit. |
+| Integral Calculus — evaluate definite integrals with antiderivatives and FTC | Sufficient (knowledge fit) | Basic antiderivatives, linearity, and both FTC parts directly support the authored evaluation outcome. |
+| Integral Calculus — apply integral properties and average values | Sufficient (knowledge fit) | Reversal, additivity, zero-width, and average-value relations are represented. |
+| Integral Calculus — select integration techniques from integrand structure | Partial | Integration by parts is modeled, but method-selection criteria and other techniques are absent. |
+| Integral Calculus — translate geometric/mechanical accumulation into integrals | Partial | Area, volumes, variable-force work, and arc length are represented; general integrand/bound construction and method selection are not. |
+| Integral Calculus — apply numerical integration with approximation limits | Partial | The trapezoidal rule is exact for linear force variation; general error bounds and step-size criteria are absent. |
+| Differential Equations — classify first-order ODEs by structure | Partial | Separable and linear forms are represented, but broader classification criteria and other structures are absent. |
+| Differential Equations — solve separable and first-order linear equations | Partial | Forms and an integrating factor are present, but full separation/integration and general integrating-factor solution steps are not. |
+| Differential Equations — interpret growth, decay, and thermal response | Sufficient (knowledge fit) | Normalized growth/decay and Newton-cooling models encode the stated coefficient and ambient-temperature assumptions. |
+| Differential Equations — construct characteristic equations | Partial | The second-order homogeneous constant-coefficient case is modeled, not the broader constant-coefficient ODE family. |
+| Differential Equations — select solution forms from characteristic roots | Partial | Distinct-real and repeated-real cases exist; complex-conjugate roots and selection logic are missing. |
+| Differential Equations — interpret normalized vibration and damping/forcing terms | Sufficient (knowledge fit) | Undamped, damped, and forced normalized spring-mass equations explicitly distinguish the modeled terms. |
+
+These findings are intentionally conservative. The eight mappings remain `candidate`; semantic review does not promote them to accepted coverage. The next authoring work should close these exact missing capabilities or narrow the corresponding outcome wording with owner approval. The remaining 30 candidate links have not yet received this semantic review.
 
 ### MESL professional-practice source authority register
 
