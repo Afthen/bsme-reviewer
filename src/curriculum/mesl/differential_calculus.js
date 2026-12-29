@@ -1,6 +1,5 @@
 import { DIMENSIONS } from "../../core/dimensions.js";
 const OPENSTAX = Object.freeze({ citation: "OpenStax, Calculus Volume 1, §§3.1–3.9: derivative definition, differentiation rules, rates of change, trigonometric, chain, exponential and logarithmic derivatives", url: "https://openstax.org/details/books/calculus-volume-1" });
-
 const LIMITS = Object.freeze({ citation: "OpenStax, Calculus Volume 1, §3.1: Defining the Derivative", url: "https://openstax.org/books/calculus-volume-1/pages/3-1-defining-the-derivative" });
 const RULES = Object.freeze({ citation: "OpenStax, Calculus Volume 1, §3.3 Differentiation Rules", url: "https://openstax.org/books/calculus-volume-1/pages/3-3-differentiation-rules" });
 const CHAIN = Object.freeze({ citation: "OpenStax, Calculus Volume 1, §3.6 The Chain Rule", url: "https://openstax.org/books/calculus-volume-1/pages/3-6-the-chain-rule" });
@@ -22,7 +21,6 @@ export const MESL_DIFFERENTIAL_CALCULUS_TOPICS = Object.freeze([
     model({ id: "mesl-calculus-cosine-derivative", title: "MESL — Derivative of Cosine", varsDb: { x: scalar("Angle in radians", "x", "angle"), y: scalar("Derivative of cosine", "y", "derivative") }, equations: [{ id: "cosine-derivative", name: "Derivative of cosine", baseFormula: "y = -sin(x)", kind: "differentiation-rule", assumptions: ["x is measured in radians."], provenance: TRIG }] }),
     model({ id: "mesl-calculus-exponential-derivative", title: "MESL — Derivative of the Natural Exponential", varsDb: { x: scalar("Independent variable", "x", "independent-variable"), y: scalar("Derivative of the natural exponential", "y", "derivative") }, equations: [{ id: "natural-exponential-derivative", name: "Derivative of the natural exponential", baseFormula: "y = exp(x)", kind: "differentiation-rule", provenance: EXPLOG }] }),
     model({ id: "mesl-calculus-logarithmic-derivative", title: "MESL — Derivative of the Natural Logarithm", varsDb: { x: scalar("Positive independent variable", "x", "independent-variable"), y: scalar("Derivative of the natural logarithm", "y", "derivative") }, equations: [{ id: "natural-logarithm-derivative", name: "Derivative of the natural logarithm", baseFormula: "y = 1 / x", kind: "differentiation-rule", assumptions: ["The logarithm's argument is positive."], provenance: EXPLOG }], constraints: [{ variable: "x", positive: true, provenance: EXPLOG }] }),
-
     model({
         id: "mesl-calculus-derivative-difference-quotient",
         title: "MESL — Difference Quotient and Limiting Definition of Derivative",
