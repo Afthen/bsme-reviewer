@@ -72,7 +72,7 @@ test("controlled replay reproduces both historical malformed-state reader failur
     cwd: root,
     encoding: "utf8"
   });
-  const masteryMatch = masterySource.match(/function readObject\\(key: string\\): Record<string, unknown> \\{[\\s\\S]*?\\n\\}/);
+  const masteryMatch = masterySource.match(/function readObject\(key: string\): Record<string, unknown> \{[\s\S]*?\n\}/);
   assert.ok(masteryMatch, "historical mastery readObject must exist at the audited pre-fix SHA");
   const historicalReadObject = vm.runInNewContext(`(${transpile(masteryMatch[0])})`, {
     getStorage: () => ({ getItem: () => raw }),
@@ -89,7 +89,7 @@ test("controlled replay reproduces both historical malformed-state reader failur
     cwd: root,
     encoding: "utf8"
   });
-  const assessmentMatch = assessmentSource.match(/function readAttempts\\(\\): unknown\\[\\] \\{[\\s\\S]*?\\n\\}/);
+  const assessmentMatch = assessmentSource.match(/function readAttempts\(\): unknown\[\] \{[\s\S]*?\n\}/);
   assert.ok(assessmentMatch, "historical structured-assessment readAttempts must exist at the audited pre-fix SHA");
   const historicalReadAttempts = vm.runInNewContext(`(${transpile(assessmentMatch[0])})`, {
     localStorage: { getItem: () => raw },
