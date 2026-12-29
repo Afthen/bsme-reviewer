@@ -13,24 +13,32 @@ const skill = fs.readFileSync(skillPath, "utf8");
 const featureIndex = fs.readFileSync(featureIndexPath, "utf8");
 const featurePage = fs.readFileSync(featurePagePath, "utf8");
 
-test("feature map identifies one bounded generic Study journey without claiming it passed", () => {
+test("feature map identifies one bounded generic Study journey and binds browser evidence to an exact SHA", () => {
   assert.equal(featureMap.schemaVersion, 1);
   assert.equal(featureMap.authority.issue, 981);
   assert.equal(featureMap.authority.controllerIssue, 977);
   assert.equal(featureMap.journeys.length, 1);
   const [journey] = featureMap.journeys;
   assert.equal(journey.id, "study-session-lifecycle-and-recovery");
-  assert.equal(journey.status, "mapped-not-yet-reverified-on-this-revision");
+  assert.equal(journey.status, "verified-on-recorded-revision");
+  assert.equal(journey.verification.sourceSha, "fe0b54de4aaacaefc5ee0d634a9ecfe614414d4f");
+  assert.equal(journey.verification.workflowRun, 52450867071);
+  assert.equal(journey.verification.result, "success");
+  assert.equal(journey.verification.exitCode, 0);
+  assert.equal(journey.verification.manifestEntriesVerified, 7);
+  assert.equal(journey.verification.changedPaths, 0);
   assert.ok(featureMap.scope.excluded.some(item => item.includes("Integrative Subject")));
   assert.ok(journey.checks.length >= 3);
   for (const check of journey.checks) {
-    assert.equal(check.status, "defined-not-executed-in-this-change", check.id);
+    assert.ok(["defined-not-executed-in-this-change","not-run-in-this-browser-session","passed-via-browser-e2e","passed-exact-sha"].includes(check.status), check.id);
     for (const relative of check.sourcePaths) {
       const absolute = path.resolve(root, relative);
       assert.ok(absolute.startsWith(root + path.sep), relative);
       assert.ok(fs.existsSync(absolute), relative);
     }
   }
+  assert.equal(journey.checks.find(check => check.id === "study-session-unit-contracts").status, "not-run-in-this-browser-session");
+  assert.equal(journey.checks.find(check => check.id === "canonical-browser-journeys").status, "passed-exact-sha");
 });
 
 test("feature-map verification commands are discoverable in the package scripts or repository", () => {
