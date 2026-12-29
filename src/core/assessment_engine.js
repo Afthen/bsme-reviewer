@@ -866,7 +866,7 @@ export function createAssessmentEngine(options = {}) {
                         }
                         continue;
                     }
-                              if (relation.kind === "engineering-dimension-recovery" &&
+                    if (relation.kind === "engineering-dimension-recovery" &&
                         (relation.sourceRelationId === "inclined-member-vertical-projection" ||
                             relation.sourceRelationId === "inclined-member-horizontal-projection")) {
                         if (requestedKinds.includes("numerical-mcq")) {
