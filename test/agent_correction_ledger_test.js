@@ -4,6 +4,7 @@ import path from "node:path";
 import test from "node:test";
 import { execFileSync } from "node:child_process";
 import vm from "node:vm";
+import ts from "typescript";
 
 const root = process.cwd();
 const ledgerPath = path.join(root, "docs", "agent-corrections", "ledger.json");
@@ -64,7 +65,9 @@ test("controlled replay reproduces the historical malformed-state reader failure
   const match = source.match(/function readObject\(key: string\): Record<string, unknown> \{[\s\S]*?\n\}/);
   assert.ok(match, "historical readObject implementation must be present at the audited pre-fix SHA");
   const raw = "{malformed-learner-evidence";
-  const executableSource = match[0].replace("(key: string): Record<string, unknown>", "(key)");
+  const executableSource = ts.transpileModule(match[0], {
+    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.None }
+  }).outputText;
   const historicalReadObject = vm.runInNewContext(`(${executableSource})`, {
     getStorage: () => ({ getItem: () => raw }),
     isRecord: value => typeof value === "object" && value !== null && !Array.isArray(value)
