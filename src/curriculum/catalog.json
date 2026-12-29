@@ -3490,12 +3490,10 @@
                   ],
                   "candidateLegacyTopicIds": [],
                   "semanticReview": {
-                    "status": "incorrect",
-                    "rationale": "The two-member joint model sets the vector sum of only two member forces to zero and contains no applied/external joint-load components. For two non-collinear member directions, those equations force both member forces to zero; they do not represent the intended loaded determinate truss-joint problem.",
+                    "status": "partial",
+                    "rationale": "The corrected two-member joint model now includes signed known external load components in both equilibrium equations and a non-collinear two-unknown solvability assumption, allowing nontrivial member-force solutions. It remains a two-member special case rather than a general multi-member joint solver.",
                     "missingCapabilities": [
-                      "Include the known external joint-load vector in both equilibrium components",
-                      "define signed member-force directions and admissible joint geometry",
-                      "independently verify a nontrivial loaded joint solution"
+                      "General determinate joints with more than two unknown member forces; explicit joint geometry and external-load completeness checks"
                     ],
                     "reviewedAt": "2026-12-29",
                     "reviewBasis": "typed-model-inspection"

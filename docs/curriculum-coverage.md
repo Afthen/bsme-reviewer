@@ -392,7 +392,7 @@ All **33 candidate links** across Advanced Mathematics, Statics, Dynamics, Stren
 | Statics — apply force and moment equilibrium | Sufficient (knowledge fit) | Planar force and moment equilibrium relations use a consistent selected reference/sign convention. |
 | Statics — reduce uniform distributed loads | Sufficient (knowledge fit) | Uniform resultant and midpoint location are modeled. |
 | Statics — apply dot/cross products in a common Cartesian frame | Sufficient (knowledge fit) | Work dot product and right-handed position-force cross product have explicit SI semantics. |
-| Statics — solve a determinate truss joint | Incorrect | The two-member equilibrium model omits external joint loads and collapses to a zero-force solution for non-collinear member directions. |
+| Statics — solve a determinate truss joint | Partial | The two-member model now includes known signed external load components and a non-collinear solvability condition; general multi-member joints remain unsupported. |
 | Statics — distinguish static and kinetic friction | Sufficient (knowledge fit) | Limiting static friction and sliding kinetic friction are separately modeled. |
 | Statics — calculate composite centroid and center of mass | Partial | Two-component one-coordinate models exist; full coordinate and signed-hole treatment are absent. |
 | Statics — determine rectangular-section second moments | Sufficient (knowledge fit) | Both centroidal-axis formulas are represented with correct orientation assumptions. |
@@ -414,7 +414,7 @@ All **33 candidate links** across Advanced Mathematics, Statics, Dynamics, Stren
 | Engineering Economics — compare alternatives on a consistent basis | Partial | Break-even and simple ROI are separate USD measures, not a common-basis alternative comparison. |
 | Engineering Economics — evaluate decision sensitivity to changed assumptions | Partial | Selected inputs exist, but sensitivity/risk analysis and decision thresholds are absent; PHP and USD remain distinct. |
 
-The truss finding is a concrete model defect, not just missing breadth. The next corrective increment must add the external joint-load vector and an independent nontrivial equilibrium check before this outcome can be reconsidered. The 16 professional-practice outcomes remain explicitly unmapped; legal/code clause-level assessment is gated on verified authoritative text and human review.
+The truss finding exposed a concrete model defect, not just missing breadth. The current increment adds the external joint-load vector to both equilibrium components and an independent nonzero two-member solution check. The mapping remains partial because general multi-member joints are not represented. The 16 professional-practice outcomes remain explicitly unmapped; legal/code clause-level assessment is gated on verified authoritative text and human review.
 
 ### MESL professional-practice source authority register
 
