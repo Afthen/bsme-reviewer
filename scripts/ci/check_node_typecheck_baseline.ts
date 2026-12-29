@@ -131,3 +131,19 @@ if (removable > 0) {
 } else {
   process.stdout.write(`Node TypeScript ratchet passed at ${actualTotal} recorded error(s).\n`);
 }
+
+export function findRatchetRegressions(
+  actual: ReadonlyMap<string, number>,
+  baseline: { totalErrors: number; files: Readonly<Record<string, number>> }
+): string[] {
+  const regressions: string[] = [];
+  const actualTotal = [...actual.values()].reduce((sum, value) => sum + value, 0);
+  for (const [file, count] of [...actual.entries()].sort(([a], [b]) => a.localeCompare(b))) {
+    const allowed = baseline.files[file] ?? 0;
+    if (count > allowed) regressions.push(`${file}: ${count} error(s), baseline allows ${allowed}`);
+  }
+  if (actualTotal > baseline.totalErrors) {
+    regressions.push(`total: ${actualTotal} error(s), baseline allows ${baseline.totalErrors}`);
+  }
+  return regressions;
+}
