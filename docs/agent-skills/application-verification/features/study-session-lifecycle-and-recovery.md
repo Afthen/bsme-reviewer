@@ -31,6 +31,16 @@ The browser script uses real Playwright interactions against the static applicat
 
 The observable proof includes the rendered Study launcher/activity selector, the visible active-session state, and the persisted `bsme.studySession.v1` snapshot after the tested actions and refresh. The deterministic unit suite separately checks lifecycle and persistence contracts.
 
+## Verification evidence
+
+- Exact candidate SHA: `fe0b54de4aaacaefc5ee0d634a9ecfe614414d4f`.
+- Command: `npm run browser:e2e` through the existing read-only `browser-e2e` profile.
+- Result: exit code 0 in 235,782 ms; [Actions run #52450867071](https://github.com/Afthen/bsme-reviewer/actions/runs/52450867071).
+- Coverage included harness readiness, 29 learner journeys, Study persistence/reload, equation selection, pressure-unit behavior, and desktop/mobile/narrow-mobile interface checks.
+- All seven manifest entries were independently recomputed; request/result/checkpoint identities match, checked-out SHA equals the requested candidate, and the patch is empty. The run continued from the prior execution/checkpoint.
+- The workspace artifact retains command logs and structured evidence. No separate successful screenshot or trace is claimed because the profile declares no evidence paths.
+- The deterministic command `node --test test/study_session_test.js` remains unrun.
+
 ## Gotchas
 
 - The standalone browser script uses fixed port 4175. A second run can collide; confirm the port is free rather than killing an unrelated process.
