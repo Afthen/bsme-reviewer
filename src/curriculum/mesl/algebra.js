@@ -466,7 +466,6 @@ export const MESL_ALGEBRA_TOPICS = Object.freeze([
             { variable: "d", nonNegative: true, provenance: OPENSTAX_ALGEBRA }
         ]
     }),
-
     algebraModel({
         id: "mesl-advanced-algebra-complex-addition-subtraction",
         title: "MESL — Complex-Number Addition and Subtraction",
