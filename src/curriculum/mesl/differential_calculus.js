@@ -70,7 +70,6 @@ export const MESL_DIFFERENTIAL_CALCULUS_TOPICS = Object.freeze([
             "At a stationary point c where the first derivative is zero, if the second derivative is continuous near c, a positive second derivative at c implies a local minimum and a negative second derivative implies a local maximum; a zero second derivative or failed test hypotheses are inconclusive."
         ]
     }),
-
     model({
         id: "mesl-calculus-bounded-optimization",
         title: "MESL — Bounded One-Variable Optimization",
