@@ -54,6 +54,19 @@ test("MESL plane and spherical trigonometry enter the canonical knowledge model 
   assert.equal(generated.questions.length, 2);
   assert.ok(generated.questions.every(question => question.kind === "numerical-mcq" && question.solution.independentlyValidated));
   assert.ok(generated.questions.every(question => question.solution.oracleId === "inclined-member-trigonometric-projection-oracle-v1"));
+  const verticalRelation = projectionTheory.relations.find(relation => relation.sourceRelationId === "inclined-member-vertical-projection");
+  const horizontalRelation = projectionTheory.relations.find(relation => relation.sourceRelationId === "inclined-member-horizontal-projection");
+  const verticalQuestion = generated.questions.find(question => question.solution.steps.some(step => step.relationId === verticalRelation?.id));
+  const horizontalQuestion = generated.questions.find(question => question.solution.steps.some(step => step.relationId === horizontalRelation?.id));
+  assert.ok(verticalQuestion && horizontalQuestion);
+  const correctValue = question => Number.parseFloat(question.response.choices.find(choice => choice.id === question.response.correctChoiceId)?.text ?? "NaN");
+  assert.ok(Math.abs(correctValue(verticalQuestion) - 5) < 1e-9);
+  assert.ok(Math.abs(correctValue(horizontalQuestion) - 5 * Math.sqrt(3)) < 1e-4);
+  for (const question of [verticalQuestion, horizontalQuestion]) {
+    assert.equal(question.response.choices.filter(choice => choice.role === "distractor").length, 3);
+    assert.ok(question.premise.assumptions.some(assumption => assumption.includes("first quadrant")));
+    assert.ok(question.premise.constraints.length >= 2);
+  }
 
 
   // Independent geometric invariant: the two orthogonal projections must

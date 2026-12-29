@@ -184,8 +184,8 @@ The typed fact layer now also covers the Plane Trigonometry and Spherical Trigon
 - Spherical trigonometry: spherical laws of sines and cosines, plus spherical excess.
 - The models distinguish side lengths in metres, plane angles in radians, spherical angular distances in radians, and dimensionless trigonometric ratios. Domain constraints and assumptions are explicit.
 - The inclined-member extension recovers vertical and horizontal projections from a positive member length and a first-quadrant radian inclination. Tests check dimensional semantics, domain assumptions, and the independent geometric invariant that the squared orthogonal projections sum to the squared member length.
+- The two inclined-member projection relations now generate deterministic numerical MCQs through the shared assessment engine. A dedicated trigonometric oracle checks the sine/cosine projection values, unit admission, unique distractors, and premise constraints. This is bounded objective-assessment coverage for these two relations only; the rest of the plane/spherical trigonometry models remain knowledge-backed, not assessment-backed.
 - The plane models cite OpenStax *Precalculus 2e*; spherical models cite Todhunter's public-domain *Spherical Trigonometry*.
-- These remain **knowledge-backed, not assessment-backed**. The current shared assessment strategy generates numerical questions for supported monomial proportionality relations; it does not yet generate trigonometric-function relation questions. The projection models therefore must not be counted as objective-assessment or validated question coverage until a deterministic trigonometric assessment/oracle strategy and learner journey exist.
 
 ### MESL plane/solid geometry and analytic geometry knowledge status
 
