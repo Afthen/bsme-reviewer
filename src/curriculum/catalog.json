@@ -3362,6 +3362,11 @@
                 }
               ]
             }
+          ],
+          "relatedProfessionalPracticeTopicIds": [
+            "philippine-mechanical-engineering-act",
+            "code-of-ethics-mechanical-engineers",
+            "obligations-and-contracts"
           ]
         },
         {
@@ -3439,6 +3444,9 @@
                 }
               ]
             }
+          ],
+          "relatedProfessionalPracticeTopicIds": [
+            "mechanical-engineering-code"
           ]
         }
       ],
@@ -3513,6 +3521,9 @@
                 }
               ]
             }
+          ],
+          "relatedSourceIds": [
+            "prc-ra-8495-irr"
           ]
         },
         {
@@ -3586,6 +3597,9 @@
                 }
               ]
             }
+          ],
+          "relatedSourceIds": [
+            "prc-ra-8495"
           ]
         },
         {
@@ -3733,6 +3747,10 @@
                 }
               ]
             }
+          ],
+          "relatedSourceIds": [
+            "prc-ra-8495",
+            "prc-ra-8495-irr"
           ]
         }
       ],
@@ -3935,6 +3953,117 @@
           "url": "https://ocw.mit.edu/courses/18-03sc-differential-equations-fall-2011/",
           "scope": "Linear differential equations and engineering applications, including Laplace transforms, unit-step and impulse response.",
           "authorityStatus": "recommended-study-resource-not-official-requirement"
+        }
+      ],
+      "sourceRegistry": [
+        {
+          "id": "prc-ra-8495",
+          "title": "Republic Act No. 8495 — Philippine Mechanical Engineering Act of 1998",
+          "authorityType": "enacted-law",
+          "issuingBody": "Congress of the Philippines",
+          "approvalDate": "1998-02-12",
+          "sourceUrls": [
+            {
+              "label": "PRC official PDF",
+              "url": "https://www.prc.gov.ph/sites/default/files/RA%208495%20Phil%20Mechanical%20Eng%20Act%20of%201998.PDF",
+              "sourceType": "official-regulator"
+            },
+            {
+              "label": "LawPhil full text",
+              "url": "https://lawphil.net/statutes/repacts/ra1998/ra_8495_1998.html",
+              "sourceType": "legal-reference"
+            }
+          ],
+          "accessStatus": "public",
+          "currentnessStatus": "not-assessed",
+          "notes": "Primary statutory source for licensure categories, scope of practice, Board authority, and regulated activities. Check subsequent amendments and current PRC/Board issuances before building legal scenarios or compliance assessments."
+        },
+        {
+          "id": "prc-ra-8495-irr",
+          "title": "PRC Board of Mechanical Engineering Resolution No. 16, s. 1998 — Rules and Regulations Implementing RA 8495",
+          "authorityType": "implementing-rules",
+          "issuingBody": "Professional Regulation Commission, Board of Mechanical Engineering",
+          "approvalDate": "1998",
+          "sourceUrls": [
+            {
+              "label": "PRC Mechanical Engineering Board page",
+              "url": "https://www.prc.gov.ph/Pages/PRBv4/MechanicalEngineering.htm",
+              "sourceType": "official-regulator"
+            },
+            {
+              "label": "Supreme Court E-Library",
+              "url": "https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/10/46177",
+              "sourceType": "official-government"
+            }
+          ],
+          "accessStatus": "public",
+          "currentnessStatus": "not-assessed",
+          "notes": "Use with RA 8495, not as a substitute for the Act. Verify amendments and later Board/PRC issuances before treating any provision as current."
+        },
+        {
+          "id": "prc-code-me-ethics",
+          "title": "Code of Mechanical Engineering Ethics in the Philippines",
+          "authorityType": "official-board-document",
+          "issuingBody": "Professional Regulation Commission, Board of Mechanical Engineering",
+          "sourceUrls": [
+            {
+              "label": "PRC-hosted Code of Mechanical Engineering Ethics PDF",
+              "url": "https://www.prc.gov.ph/uploaded/documents/Board%20of%20Mechanical%20Engineering-CE.pdf",
+              "sourceType": "official-regulator"
+            },
+            {
+              "label": "PRC Mechanical Engineering Board page",
+              "url": "https://www.prc.gov.ph/Pages/PRBv4/MechanicalEngineering.htm",
+              "sourceType": "official-regulator"
+            }
+          ],
+          "accessStatus": "public",
+          "currentnessStatus": "not-assessed",
+          "notes": "The PRC-hosted document's preamble refers to Commonwealth Act No. 294. Reconcile its adoption basis and currentness with RA 8495 Section 9(h), subsequent Board action, and any superseding ethics/technical-standards issuance before authoring current-law assessments."
+        },
+        {
+          "id": "ra-386-civil-code",
+          "title": "Republic Act No. 386 — Civil Code of the Philippines",
+          "authorityType": "enacted-law",
+          "issuingBody": "Congress of the Philippines",
+          "approvalDate": "1949-06-18",
+          "sourceUrls": [
+            {
+              "label": "Official Gazette",
+              "url": "https://officialgazette.gov.ph/1949/06/18/republic-act-no-386/",
+              "sourceType": "official-government"
+            },
+            {
+              "label": "Supreme Court E-Library",
+              "url": "https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/2/53360",
+              "sourceType": "official-government"
+            }
+          ],
+          "accessStatus": "public",
+          "currentnessStatus": "not-assessed",
+          "notes": "Primary enacted text for obligations and contracts. Review amendments, special statutes, and applicable jurisprudence before treating a clause as a complete current legal rule."
+        },
+        {
+          "id": "psme-me-code-2012",
+          "title": "2012 Philippine Mechanical Engineering Code: The Mechanical Code of the Philippines",
+          "authorityType": "technical-professional-code",
+          "issuingBody": "Philippine Society of Mechanical Engineers; identified by PRC as the 2012 edition",
+          "edition": "2012",
+          "sourceUrls": [
+            {
+              "label": "PSME publisher listing",
+              "url": "https://www.psme.org/product-page/philippine-mechanical-engineering-code-2012-",
+              "sourceType": "publisher"
+            },
+            {
+              "label": "PRC FOI confirmation of 2012 edition",
+              "url": "https://www.foi.gov.ph/en/agencies/prc/mechanical-engineering-code-of-the-philippines/",
+              "sourceType": "official-foi-record"
+            }
+          ],
+          "accessStatus": "publisher-listed-access-not-verified",
+          "currentnessStatus": "edition-confirmed-currentness-unverified",
+          "notes": "PRC's 2025-10-15 FOI response points to the 2012 edition at PSME. This confirms the edition PRC directed the requester to, not that it remains the latest or unamended edition. Obtain/verify an authorized copy, edition, errata, and superseding notices before clause-level modeling or assessment."
         }
       ]
     }

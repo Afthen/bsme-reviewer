@@ -37,13 +37,19 @@ export interface CurriculumCatalog {
         url: string; scope: string;
         authorityStatus: "recommended-study-resource-not-official-requirement";
       }>;
+      sourceRegistry: Array<{
+        id: string; title: string; authorityType: string; issuingBody: string;
+        approvalDate?: string; edition?: string;
+        sourceUrls: Array<{ label: string; url: string; sourceType: string }>;
+        accessStatus: string; currentnessStatus: string; notes: string;
+      }>;
       foundations: Array<{
         id: string; title: string; modules: CurriculumModule[];
         referenceCoverageStatus?: "provisional" | "partial" | "unmapped";
         referenceCoverageNote?: string;
       }>;
-      courses: Array<{ id: string; title: string; relatedCatalogCourseIds: string[]; modules: CurriculumModule[] }>;
-      professionalPracticeTopics: Array<{ id: string; title: string; sourceId: string; authorityType: string; modules: CurriculumModule[] }>;
+      courses: Array<{ id: string; title: string; relatedCatalogCourseIds: string[]; relatedProfessionalPracticeTopicIds?: string[]; modules: CurriculumModule[] }>;
+      professionalPracticeTopics: Array<{ id: string; title: string; sourceId: string; relatedSourceIds?: string[]; authorityType: string; modules: CurriculumModule[] }>;
     };
     electiveOptions: Array<{ id: string; title: string; options: string[] }>;
     programChoices: string[];

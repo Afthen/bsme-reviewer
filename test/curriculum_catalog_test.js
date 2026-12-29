@@ -498,3 +498,43 @@ test("MESL outcome candidate mappings account for all 107 authored outcomes", ()
   assert.equal(outcomeCount, 107);
   assert.equal(unmappedCount, 32);
 });
+
+
+test("MESL professional-practice sources resolve to authoritative records", () => {
+  const mesl = catalog.curriculum.meslCurriculum;
+  const registry = mesl.sourceRegistry;
+  const sourceIds = uniqueIds(registry, "MESL source registry");
+  assert.equal(registry.length, 5);
+  for (const source of registry) {
+    assert.ok(source.title.trim());
+    assert.ok(source.issuingBody.trim());
+    assert.ok(source.sourceUrls.length > 0);
+    assert.ok(source.sourceUrls.every(item => item.url.startsWith("https://")));
+    assert.ok(source.notes.trim());
+  }
+  for (const topic of mesl.professionalPracticeTopics) {
+    assert.ok(sourceIds.has(topic.sourceId), topic.id + " has an unresolved primary source");
+    assert.ok((topic.relatedSourceIds ?? []).every(id => sourceIds.has(id)), topic.id + " has an unresolved related source");
+  }
+  const ra8495 = registry.find(source => source.id === "prc-ra-8495");
+  assert.ok(ra8495.sourceUrls.some(item => item.url.includes("prc.gov.ph")));
+  const irr = registry.find(source => source.id === "prc-ra-8495-irr");
+  assert.ok(irr.sourceUrls.some(item => item.url.includes("elibrary.judiciary.gov.ph")));
+  const ethics = registry.find(source => source.id === "prc-code-me-ethics");
+  assert.equal(ethics.currentnessStatus, "not-assessed");
+  const civilCode = registry.find(source => source.id === "ra-386-civil-code");
+  assert.ok(civilCode.sourceUrls.some(item => item.url.includes("officialgazette.gov.ph")));
+  const mechanicalCode = registry.find(source => source.id === "psme-me-code-2012");
+  assert.equal(mechanicalCode.edition, "2012");
+  assert.equal(mechanicalCode.currentnessStatus, "edition-confirmed-currentness-unverified");
+  assert.equal(mechanicalCode.accessStatus, "publisher-listed-access-not-verified");
+  assert.ok(mechanicalCode.sourceUrls.some(item => item.url.includes("foi.gov.ph")));
+  const contracts = mesl.courses.find(course => course.id === "mesl-contracts-laws-ethics");
+  assert.deepEqual(contracts.relatedProfessionalPracticeTopicIds, [
+    "philippine-mechanical-engineering-act",
+    "code-of-ethics-mechanical-engineers",
+    "obligations-and-contracts"
+  ]);
+  const codeCourse = mesl.courses.find(course => course.id === "mesl-bsme-code");
+  assert.deepEqual(codeCourse.relatedProfessionalPracticeTopicIds, ["mechanical-engineering-code"]);
+});
