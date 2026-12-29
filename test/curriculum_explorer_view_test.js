@@ -175,7 +175,7 @@ test("MESL plane and spherical trigonometry candidate outcome links retain seman
   assert.ok(reviewed[30].semanticReview.rationale.includes("finite difference quotient"));
   assert.ok(reviewed[34].semanticReview.missingCapabilities.some(item => item.toLowerCase().includes("implicit constraint")));
   assert.ok(reviewed[43].semanticReview.missingCapabilities.some(item => item.includes("error bounds")));
-  assert.ok(reviewed[48].semanticReview.missingCapabilities.some(item => item.includes("complex-conjugate")));
+  assert.ok(reviewed[48].semanticReview.missingCapabilities.some(item => item.toLowerCase().includes("complex-conjugate")));
 });
 
 

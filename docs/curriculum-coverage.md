@@ -304,7 +304,7 @@ The Engineering Economics course now has an initial source-backed canonical fact
 
 The candidate inventory is validated structurally by regression tests: typed topic identifiers are unique, every typed identifier is assigned to exactly one candidate module, and modules without typed MESL models remain explicitly unmapped. All 107 authored learning outcomes also have a candidate/unmapped disposition (83 candidate, 24 unmapped), keyed by module and source-outcome ordinal. Candidate links are constrained to the module-level inventory and separately identify legacy topic references. These checks do not establish that each candidate is the correct or sufficient match for an outcome; semantic review, actual assessment paths, independent checks, and learner evidence remain required.
 
-### MESL outcome-mapping semantic review — first four tranches
+### MESL mathematical-foundation outcome-mapping semantic review
 
 The 83 candidate outcome links are provisional. A separate `semanticReview` record now distinguishes a candidate association from its actual fit to the authored outcome. This review status is not assessment coverage or learner attainment.
 
@@ -371,7 +371,7 @@ The first fifty outcomes reviewed against their typed models have explicit seman
 | Differential Equations — select solution forms from characteristic roots | Partial | Distinct-real and repeated-real cases exist; complex-conjugate roots and selection logic are missing. |
 | Differential Equations — interpret normalized vibration and damping/forcing terms | Sufficient (knowledge fit) | Undamped, damped, and forced normalized spring-mass equations explicitly distinguish the modeled terms. |
 
-These findings are intentionally conservative. The eight mappings remain `candidate`; semantic review does not promote them to accepted coverage. The next authoring work should close these exact missing capabilities or narrow the corresponding outcome wording with owner approval. The remaining 30 candidate links have not yet received this semantic review.
+These findings are intentionally conservative. All 50 mathematical-foundation mappings remain `candidate`; semantic review does not promote them to accepted coverage. Together with the 33 course mappings reviewed below, all 83 candidate links now have explicit semantic-fit dispositions: 29 sufficient, 53 partial, and one unsupported. The next authoring work should close the recorded missing capabilities or narrow the corresponding outcome wording with owner approval. The remaining 24 authored outcomes are explicitly unmapped: eight in the Contracts/Laws/Ethics and BSME Code course entries, and sixteen across the four professional-practice areas.
 
 
 ### MESL course outcome-mapping semantic review — first tranche
