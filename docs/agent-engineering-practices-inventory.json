@@ -272,20 +272,22 @@
       ],
       "externalEvidence": [
         {
-          "pullRequest": 953,
-          "claim": "Merged bounded Bombadil, TLA+/TLC, and Lean POCs."
-        },
-        {
-          "issue": 952,
-          "claim": "Owner clarified formal verification must apply to software functions, not only formulas."
-        },
-        {
+          "kind": "bounded-formal-pilot",
           "pullRequest": 979,
-          "claim": "Draft Study-session lifecycle pilot; its status records incomplete function inventory and implementation correspondence."
-        },
-        {
-          "issue": 977,
-          "claim": "Single owner for the integrated assurance controller."
+          "sourceSha": "fd433ee33858285d07f30312bb387be0a6458c57",
+          "workflowRun": 52320336065,
+          "url": "https://github.com/Afthen/bsme-reviewer/actions/runs/52320336065",
+          "result": "success",
+          "leanVectors": {
+            "studySession": 12,
+            "agentEventMarker": 14
+          },
+          "tla": {
+            "statesGenerated": 775,
+            "distinctStates": 281,
+            "errors": 0
+          },
+          "limitations": "Bounded Study-session pilot; reference-model/differential evidence and finite TLC state exploration, not a general production refinement proof; no broken-variant negative control claimed."
         }
       ],
       "gaps": [

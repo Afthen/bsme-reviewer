@@ -76,6 +76,18 @@ The current Study-session pilot is owned by #977 / PR #979. Its bounded artifact
 
 Check the live PR #979 head and workflow result before relying on any artifact. The inventory itself explicitly records unmodeled invariants and distinguishes abstract TLA+ analogues, reference-model theorems, and finite differential evidence. Do not generalize its results to functions, state transitions, or domains outside the recorded scope.
 
+
+
+### Observed Study-session pilot evidence (owner PR #979)
+
+At the live draft PR #979 head `fd433ee33858285d07f30312bb387be0a6458c57`, [formal-assurance workflow #52320336065](https://github.com/Afthen/bsme-reviewer/actions/runs/52320336065) completed successfully:
+
+- Lean job built the pinned toolchain and checked the reference theorems; the differential harness matched 12 finite Study-session vectors and 14 finite agent-event marker vectors against the production TypeScript runtime.
+- TLC job used the pinned TLA+ 1.8.0 tool with Java 17; it reported no invariant error, 775 states generated, 281 distinct states, and an empty work queue.
+- The same PR head's [BSME Reviewer Tests #52320336653](https://github.com/Afthen/bsme-reviewer/actions/runs/52320336653) passed.
+
+This is a bounded pilot owned by #977, not evidence that the whole application or all exported Study functions are formally verified. The Lean results are reference-model theorems plus finite differential vectors; TLC checked the configured finite lifecycle model. The inventory records unmodeled invariants and the missing general refinement argument. No negative-control/broken-variant result is claimed by this PStack adoption PR. Check the live PR #979 head and runs before reuse.
+
 ## Run and record evidence
 
 For the current Study-session pilot, when the relevant files are present on the exact checkout:

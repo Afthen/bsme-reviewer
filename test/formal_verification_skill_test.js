@@ -22,6 +22,8 @@ test("formal verification skill is routed through existing #977 ownership", () =
   ]) assert.ok(skill.includes(heading), heading);
   assert.ok(skill.includes("#977"));
   assert.ok(skill.includes("#979"));
+  assert.ok(skill.includes("52320336065"));
+  assert.ok(skill.includes("fd433ee33858285d07f30312bb387be0a6458c57"));
   assert.ok(workspace.includes("agent-skills/formal-verification/SKILL.md"));
   assert.ok(inventory.practices.find(item => item.id === "function-level-formal-verification")
     .evidence.some(([file]) => file === "docs/agent-skills/formal-verification/SKILL.md"));
@@ -68,4 +70,8 @@ test("formal skill reuses existing Study-session artifacts and pinned verificati
   assert.match(skill, /TLA\+ TLC 1\.8\.0/);
   assert.match(skill, /Java 17/);
   assert.match(skill, /node scripts\/verify_study_session_formal_conformance\.mjs/);
+  assert.match(skill, /12 finite Study-session vectors/);
+  assert.match(skill, /14 finite agent-event marker vectors/);
+  assert.match(skill, /775 states generated, 281 distinct states/);
+  assert.match(skill, /No negative-control\/broken-variant result is claimed/);
 });
