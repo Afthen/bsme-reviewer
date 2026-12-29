@@ -263,5 +263,4 @@ export const MESL_TRIGONOMETRY_TOPICS = Object.freeze([
             "Vertical and horizontal projections are positive lengths. The model recovers orthogonal projections only; it does not model signed direction, offsets, compound mechanisms, or three-dimensional orientation."
         ]
     })
-
 ]);
