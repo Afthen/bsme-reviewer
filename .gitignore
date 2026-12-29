@@ -1,7 +1,49 @@
+# Agent and local scratch files
 .aider*
-tmp/
 migrate_relations.js
 tmp/
-tmp/
+
+# Operating-system metadata
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+Thumbs.db
+Desktop.ini
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Logs and diagnostic profiles
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
 *.cpuprofile
-node_modules/
+*.heapprofile
+
+# Dependencies
+/node_modules/
+
+# Temporary editor and working files
+*.tmp
+*.temp
+*.swp
+*.swo
+*~
+
+# TypeScript incremental compiler state
+*.tsbuildinfo
+
+# Test and coverage output
+/coverage/
+/playwright-report/
+/test-results/
+/blob-report/
+/playwright/.cache/
+
+# Tool caches
+.cache/
