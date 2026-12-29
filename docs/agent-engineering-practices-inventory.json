@@ -355,6 +355,14 @@
           "sourceSha": "4fe6bab40ade908ef9f16657525d9edef14824ae",
           "conclusion": "failure",
           "details": "Correction-skill meta-test expected exact wording for the audit-job result; the skill now explicitly names the audit job conclusion as a separate result."
+        },
+        {
+          "kind": "recurring-agent-test-authoring-failure",
+          "runId": 52462850283,
+          "url": "https://github.com/Afthen/bsme-reviewer/actions/runs/52462850283",
+          "sourceSha": "18f517a21cc3ee3b81c8a96ca104b9784dcbf04c",
+          "conclusion": "failure",
+          "details": "Correction meta-test used an exact failed-run count; replaced with unique run-ID membership and a lower-bound assertion."
         }
       ],
       "verification": {

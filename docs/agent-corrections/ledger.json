@@ -263,6 +263,13 @@
             "conclusion": "failure",
             "url": "https://github.com/Afthen/bsme-reviewer/actions/runs/52462571001",
             "description": "The correction skill meta-test expected the exact phrase 'audit job conclusion' while the skill described the same requirement as job-level results; the skill now states the stable term explicitly."
+          },
+          {
+            "id": 52462850283,
+            "sourceSha": "18f517a21cc3ee3b81c8a96ca104b9784dcbf04c",
+            "conclusion": "failure",
+            "url": "https://github.com/Afthen/bsme-reviewer/actions/runs/52462850283",
+            "description": "The correction meta-test asserted an exact failed-run count; adding the seventh false-red occurrence made that assertion itself false. Replaced with unique run-ID membership and a minimum count."
           }
         ],
         "verificationRun": {
