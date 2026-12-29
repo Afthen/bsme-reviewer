@@ -4975,53 +4975,875 @@
               "id": "mathematics",
               "title": "Mathematics",
               "itemCount": 32,
-              "sourceWeightPercent": 24
+              "sourceWeightPercent": 24,
+              "classificationCounts": {
+                "knowledge": 6,
+                "comprehension": 13,
+                "application": 7,
+                "analysis": 6,
+                "synthesis": 0,
+                "evaluation": 0
+              }
             },
             {
               "id": "analytic-geometry",
               "title": "Analytic Geometry",
               "itemCount": 12,
-              "sourceWeightPercent": 8
+              "sourceWeightPercent": 8,
+              "classificationCounts": {
+                "knowledge": 3,
+                "comprehension": 2,
+                "application": 4,
+                "analysis": 3,
+                "synthesis": 0,
+                "evaluation": 0
+              }
             },
             {
               "id": "engineering-economics-me-law-code-ethics",
               "title": "Engineering Economics, ME Law and Code of Ethics",
               "itemCount": 15,
-              "sourceWeightPercent": 14
+              "sourceWeightPercent": 14,
+              "classificationCounts": {
+                "knowledge": 8,
+                "comprehension": 2,
+                "application": 3,
+                "analysis": 2,
+                "synthesis": 0,
+                "evaluation": 0
+              }
             },
             {
               "id": "chemistry",
               "title": "Chemistry",
               "itemCount": 12,
-              "sourceWeightPercent": 8
+              "sourceWeightPercent": 8,
+              "classificationCounts": {
+                "knowledge": 4,
+                "comprehension": 2,
+                "application": 4,
+                "analysis": 2,
+                "synthesis": 0,
+                "evaluation": 0
+              }
             },
             {
               "id": "physics",
               "title": "Physics",
               "itemCount": 10,
-              "sourceWeightPercent": 10
+              "sourceWeightPercent": 10,
+              "classificationCounts": {
+                "knowledge": 4,
+                "comprehension": 0,
+                "application": 6,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
             },
             {
               "id": "strength-of-materials",
               "title": "Strength of Materials",
               "itemCount": 9,
-              "sourceWeightPercent": 14
+              "sourceWeightPercent": 14,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 0,
+                "application": 4,
+                "analysis": 4,
+                "synthesis": 0,
+                "evaluation": 0
+              }
             },
             {
               "id": "thermodynamics",
               "title": "Thermodynamics",
               "itemCount": 6,
-              "sourceWeightPercent": 12
+              "sourceWeightPercent": 12,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 2,
+                "application": 2,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
             },
             {
               "id": "fluid-mechanics",
               "title": "Fluid Mechanics",
               "itemCount": 4,
-              "sourceWeightPercent": 10
+              "sourceWeightPercent": 10,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 1,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
             }
           ],
           "sourceWeightColumnTotal": 100,
-          "sourceWeightNote": "Raw values from the PRC TOS 'Weight' column. Preserve as printed; do not infer identical normalization semantics across subject tables."
+          "sourceWeightNote": "Raw values from the PRC TOS 'Weight' column. Preserve as printed; do not infer identical normalization semantics across subject tables.",
+          "sourceTopicRows": [
+            {
+              "id": "math-mathematics-1-1",
+              "sourceCode": "1.1",
+              "sourceTitle": "Fundamental Algebraic Laws",
+              "parentSectionId": "mathematics",
+              "weightPercent": 3,
+              "itemCount": 4,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 1,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "math-mathematics-1-2",
+              "sourceCode": "1.2",
+              "sourceTitle": "Polynomials",
+              "parentSectionId": "mathematics",
+              "weightPercent": 3,
+              "itemCount": 4,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 1,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "math-mathematics-1-3",
+              "sourceCode": "1.3",
+              "sourceTitle": "Roots of quadratic equations",
+              "parentSectionId": "mathematics",
+              "weightPercent": 3,
+              "itemCount": 5,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 2,
+                "application": 1,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "math-mathematics-1-4",
+              "sourceCode": "1.4",
+              "sourceTitle": "Rules for Exponents and Radicals",
+              "parentSectionId": "mathematics",
+              "weightPercent": 3,
+              "itemCount": 3,
+              "classificationCounts": {
+                "knowledge": 0,
+                "comprehension": 2,
+                "application": 0,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "math-mathematics-1-5",
+              "sourceCode": "1.5",
+              "sourceTitle": "Logarithms and Logarithm Identities",
+              "parentSectionId": "mathematics",
+              "weightPercent": 3,
+              "itemCount": 4,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 2,
+                "application": 0,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "math-mathematics-1-6",
+              "sourceCode": "1.6",
+              "sourceTitle": "Simultaneous Linear Equations",
+              "parentSectionId": "mathematics",
+              "weightPercent": 3,
+              "itemCount": 2,
+              "classificationCounts": {
+                "knowledge": 0,
+                "comprehension": 1,
+                "application": 0,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "math-mathematics-1-7",
+              "sourceCode": "1.7",
+              "sourceTitle": "Degrees, Radians and Plane Angles",
+              "parentSectionId": "mathematics",
+              "weightPercent": 2,
+              "itemCount": 3,
+              "classificationCounts": {
+                "knowledge": 0,
+                "comprehension": 1,
+                "application": 2,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "math-mathematics-1-8",
+              "sourceCode": "1.8",
+              "sourceTitle": "Triangles, Right Triangles and Circular Transcendental Functions",
+              "parentSectionId": "mathematics",
+              "weightPercent": 2,
+              "itemCount": 4,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 2,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "math-mathematics-1-9",
+              "sourceCode": "1.9",
+              "sourceTitle": "Trigonometric Identities",
+              "parentSectionId": "mathematics",
+              "weightPercent": 2,
+              "itemCount": 3,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 2,
+                "application": 0,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "math-analytic-geometry-1",
+              "sourceCode": "1",
+              "sourceTitle": "Mensuration of regular shapes",
+              "parentSectionId": "analytic-geometry",
+              "weightPercent": 2,
+              "itemCount": 4,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 0,
+                "analysis": 2,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "math-analytic-geometry-2",
+              "sourceCode": "2",
+              "sourceTitle": "Straight Lines",
+              "parentSectionId": "analytic-geometry",
+              "weightPercent": 2,
+              "itemCount": 2,
+              "classificationCounts": {
+                "knowledge": 0,
+                "comprehension": 0,
+                "application": 1,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "math-analytic-geometry-3",
+              "sourceCode": "3",
+              "sourceTitle": "Planes and Conic Sections",
+              "parentSectionId": "analytic-geometry",
+              "weightPercent": 2,
+              "itemCount": 2,
+              "classificationCounts": {
+                "knowledge": 0,
+                "comprehension": 0,
+                "application": 1,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "math-analytic-geometry-4",
+              "sourceCode": "4",
+              "sourceTitle": "Distances and Angles between geometric figures",
+              "parentSectionId": "analytic-geometry",
+              "weightPercent": 2,
+              "itemCount": 4,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 2,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "math-engineering-economics-me-law-code-ethics-1-1",
+              "sourceCode": "1.1",
+              "sourceTitle": "Interest, Annuities, Depreciation",
+              "parentSectionId": "engineering-economics-me-law-code-ethics",
+              "weightPercent": 2,
+              "itemCount": 3,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 0,
+                "application": 1,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "math-engineering-economics-me-law-code-ethics-1-2",
+              "sourceCode": "1.2",
+              "sourceTitle": "Principles of Engineering Accounting",
+              "parentSectionId": "engineering-economics-me-law-code-ethics",
+              "weightPercent": 2,
+              "itemCount": 1,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 0,
+                "application": 0,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "math-engineering-economics-me-law-code-ethics-1-3",
+              "sourceCode": "1.3",
+              "sourceTitle": "Alternative Investments",
+              "parentSectionId": "engineering-economics-me-law-code-ethics",
+              "weightPercent": 2,
+              "itemCount": 3,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 0,
+                "application": 1,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "math-engineering-economics-me-law-code-ethics-1-4",
+              "sourceCode": "1.4",
+              "sourceTitle": "Replacement Analysis",
+              "parentSectionId": "engineering-economics-me-law-code-ethics",
+              "weightPercent": 2,
+              "itemCount": 2,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 0,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "math-engineering-economics-me-law-code-ethics-1-5",
+              "sourceCode": "1.5",
+              "sourceTitle": "Break Even Analysis",
+              "parentSectionId": "engineering-economics-me-law-code-ethics",
+              "weightPercent": 2,
+              "itemCount": 2,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 0,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "math-engineering-economics-me-law-code-ethics-2",
+              "sourceCode": "2",
+              "sourceTitle": "Mechanical Engineering Law",
+              "parentSectionId": "engineering-economics-me-law-code-ethics",
+              "weightPercent": 1,
+              "itemCount": 1,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 0,
+                "application": 0,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "math-engineering-economics-me-law-code-ethics-3",
+              "sourceCode": "3",
+              "sourceTitle": "Mechanical Engineering Code",
+              "parentSectionId": "engineering-economics-me-law-code-ethics",
+              "weightPercent": 1,
+              "itemCount": 1,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 0,
+                "application": 0,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "math-engineering-economics-me-law-code-ethics-4",
+              "sourceCode": "4",
+              "sourceTitle": "Code of Ethics for Mechanical Engineers",
+              "parentSectionId": "engineering-economics-me-law-code-ethics",
+              "weightPercent": 1,
+              "itemCount": 1,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 0,
+                "application": 0,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "math-engineering-economics-me-law-code-ethics-5",
+              "sourceCode": "5",
+              "sourceTitle": "Obligations and Contracts",
+              "parentSectionId": "engineering-economics-me-law-code-ethics",
+              "weightPercent": 1,
+              "itemCount": 1,
+              "classificationCounts": {
+                "knowledge": 0,
+                "comprehension": 0,
+                "application": 1,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "math-chemistry-1",
+              "sourceCode": "1",
+              "sourceTitle": "Theory of atoms and molecules",
+              "parentSectionId": "chemistry",
+              "weightPercent": 2,
+              "itemCount": 6,
+              "classificationCounts": {
+                "knowledge": 2,
+                "comprehension": 1,
+                "application": 2,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "math-chemistry-2",
+              "sourceCode": "2",
+              "sourceTitle": "Calculation of chemical changes and energy",
+              "parentSectionId": "chemistry",
+              "weightPercent": 2,
+              "itemCount": 1,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 0,
+                "application": 0,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "math-chemistry-3",
+              "sourceCode": "3",
+              "sourceTitle": "Chemical bonding",
+              "parentSectionId": "chemistry",
+              "weightPercent": 2,
+              "itemCount": 2,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 0,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "math-chemistry-4",
+              "sourceCode": "4",
+              "sourceTitle": "Nuclear Chemistry",
+              "parentSectionId": "chemistry",
+              "weightPercent": 2,
+              "itemCount": 3,
+              "classificationCounts": {
+                "knowledge": 0,
+                "comprehension": 0,
+                "application": 2,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "math-physics-1",
+              "sourceCode": "1",
+              "sourceTitle": "Waves",
+              "parentSectionId": "physics",
+              "weightPercent": 2,
+              "itemCount": 2,
+              "classificationCounts": {
+                "knowledge": 2,
+                "comprehension": 0,
+                "application": 0,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "math-physics-2",
+              "sourceCode": "2",
+              "sourceTitle": "Sound",
+              "parentSectionId": "physics",
+              "weightPercent": 2,
+              "itemCount": 2,
+              "classificationCounts": {
+                "knowledge": 2,
+                "comprehension": 0,
+                "application": 0,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "math-physics-3",
+              "sourceCode": "3",
+              "sourceTitle": "Heat",
+              "parentSectionId": "physics",
+              "weightPercent": 2,
+              "itemCount": 2,
+              "classificationCounts": {
+                "knowledge": 0,
+                "comprehension": 0,
+                "application": 2,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "math-physics-4",
+              "sourceCode": "4",
+              "sourceTitle": "Light",
+              "parentSectionId": "physics",
+              "weightPercent": 2,
+              "itemCount": 2,
+              "classificationCounts": {
+                "knowledge": 0,
+                "comprehension": 0,
+                "application": 2,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "math-physics-5",
+              "sourceCode": "5",
+              "sourceTitle": "Electricity and Magnetism",
+              "parentSectionId": "physics",
+              "weightPercent": 2,
+              "itemCount": 2,
+              "classificationCounts": {
+                "knowledge": 0,
+                "comprehension": 0,
+                "application": 2,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "math-strength-of-materials-1",
+              "sourceCode": "1",
+              "sourceTitle": "Stress and Strain",
+              "parentSectionId": "strength-of-materials",
+              "weightPercent": 4,
+              "itemCount": 3,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 0,
+                "application": 1,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "math-strength-of-materials-2",
+              "sourceCode": "2",
+              "sourceTitle": "Torsion and Bending",
+              "parentSectionId": "strength-of-materials",
+              "weightPercent": 4,
+              "itemCount": 2,
+              "classificationCounts": {
+                "knowledge": 0,
+                "comprehension": 0,
+                "application": 1,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "math-strength-of-materials-3",
+              "sourceCode": "3",
+              "sourceTitle": "Tensile and Compressive Stresses",
+              "parentSectionId": "strength-of-materials",
+              "weightPercent": 4,
+              "itemCount": 2,
+              "classificationCounts": {
+                "knowledge": 0,
+                "comprehension": 0,
+                "application": 1,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "math-strength-of-materials-4",
+              "sourceCode": "4",
+              "sourceTitle": "Combine Stresses",
+              "parentSectionId": "strength-of-materials",
+              "weightPercent": 2,
+              "itemCount": 2,
+              "classificationCounts": {
+                "knowledge": 0,
+                "comprehension": 0,
+                "application": 1,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "math-thermodynamics-1",
+              "sourceCode": "1",
+              "sourceTitle": "Define/describe basic knowledge of concepts/principles",
+              "parentSectionId": "thermodynamics",
+              "weightPercent": 2,
+              "itemCount": 1,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 0,
+                "application": 0,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "math-thermodynamics-2",
+              "sourceCode": "2",
+              "sourceTitle": "Explain basic methods/theories",
+              "parentSectionId": "thermodynamics",
+              "weightPercent": 4,
+              "itemCount": 2,
+              "classificationCounts": {
+                "knowledge": 0,
+                "comprehension": 2,
+                "application": 0,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "math-thermodynamics-3",
+              "sourceCode": "3",
+              "sourceTitle": "Apply the concepts/compute using applicable formulas",
+              "parentSectionId": "thermodynamics",
+              "weightPercent": 4,
+              "itemCount": 2,
+              "classificationCounts": {
+                "knowledge": 0,
+                "comprehension": 0,
+                "application": 2,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "math-thermodynamics-4",
+              "sourceCode": "4",
+              "sourceTitle": "Analyze - e.g. the cause or effect (Problem Solving)",
+              "parentSectionId": "thermodynamics",
+              "weightPercent": 2,
+              "itemCount": 1,
+              "classificationCounts": {
+                "knowledge": 0,
+                "comprehension": 0,
+                "application": 0,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "math-fluid-mechanics-1",
+              "sourceCode": "1",
+              "sourceTitle": "Define/describe basic knowledge of concepts/principles",
+              "parentSectionId": "fluid-mechanics",
+              "weightPercent": 3,
+              "itemCount": 1,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 0,
+                "application": 0,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "math-fluid-mechanics-2",
+              "sourceCode": "2",
+              "sourceTitle": "Explain basic methods/theories",
+              "parentSectionId": "fluid-mechanics",
+              "weightPercent": 3,
+              "itemCount": 1,
+              "classificationCounts": {
+                "knowledge": 0,
+                "comprehension": 1,
+                "application": 0,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "math-fluid-mechanics-3",
+              "sourceCode": "3",
+              "sourceTitle": "Apply the concepts/compute using applicable formulas",
+              "parentSectionId": "fluid-mechanics",
+              "weightPercent": 2,
+              "itemCount": 1,
+              "classificationCounts": {
+                "knowledge": 0,
+                "comprehension": 0,
+                "application": 1,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "math-fluid-mechanics-4",
+              "sourceCode": "4",
+              "sourceTitle": "Analyze - e.g. the cause or effect (Problem Solving)",
+              "parentSectionId": "fluid-mechanics",
+              "weightPercent": 2,
+              "itemCount": 1,
+              "classificationCounts": {
+                "knowledge": 0,
+                "comprehension": 0,
+                "application": 0,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            }
+          ],
+          "sourceWeightReconciliation": {
+            "status": "matches",
+            "subjectWeightPercent": 100,
+            "sectionRowsTotalPercent": 100,
+            "sectionRowsDifferenceFromSubjectPercent": 0,
+            "topicRowsTotalPercent": 100,
+            "topicRowsDifferenceFromSubjectPercent": 0,
+            "note": "The printed section rows and detailed topic rows both reconcile to the 100% subject weight."
+          },
+          "sourceClassificationReconciliation": {
+            "status": "source-discrepancy",
+            "sectionRowsTotals": {
+              "knowledge": 28,
+              "comprehension": 22,
+              "application": 31,
+              "analysis": 19,
+              "synthesis": 0,
+              "evaluation": 0
+            },
+            "topicRowsTotals": {
+              "knowledge": 27,
+              "comprehension": 22,
+              "application": 31,
+              "analysis": 20,
+              "synthesis": 0,
+              "evaluation": 0
+            },
+            "printedSubjectTotals": {
+              "knowledge": 28,
+              "comprehension": 22,
+              "application": 31,
+              "analysis": 19,
+              "synthesis": 0,
+              "evaluation": 0
+            },
+            "differenceTopicMinusPrinted": {
+              "knowledge": -1,
+              "comprehension": 0,
+              "application": 0,
+              "analysis": 1,
+              "synthesis": 0,
+              "evaluation": 0
+            },
+            "note": "The Analytic Geometry parent row prints K=3 and Analysis=3, while its four detailed topic rows sum to K=2 and Analysis=4. Other section rows reconcile. Preserve parent and topic allocations separately; do not force the detailed rows to match the printed subject totals."
+          },
+          "sourceAnomalies": [
+            {
+              "type": "topic-parent-classification-mismatch",
+              "sourceSectionId": "analytic-geometry",
+              "sectionRowTotals": {
+                "knowledge": 3,
+                "comprehension": 2,
+                "application": 4,
+                "analysis": 3,
+                "synthesis": 0,
+                "evaluation": 0
+              },
+              "topicRowTotals": {
+                "knowledge": 2,
+                "comprehension": 2,
+                "application": 4,
+                "analysis": 4,
+                "synthesis": 0,
+                "evaluation": 0
+              },
+              "note": "The Analytic Geometry parent row prints K=3 and Analysis=3, while its detailed topic rows sum to K=2 and Analysis=4. Preserve both source layers."
+            }
+          ]
         }
       },
       {
@@ -5635,7 +6457,8 @@
             "sectionRowsTotalPercent": 29.3,
             "sectionRowsDifferenceFromSubjectPercent": -0.7,
             "topicRowsTotalPercent": 30.72,
-            "topicRowsDifferenceFromSubjectPercent": 0.72,                      "topicRowScope": "1.1-1.3 Kinematics; 2.1-2.27 Machine Design; 3.0 Shop Machinery; 4.0 Shop Practice",
+            "topicRowsDifferenceFromSubjectPercent": 0.72,
+            "topicRowScope": "1.1-1.3 Kinematics; 2.1-2.27 Machine Design; 3.0 Shop Machinery; 4.0 Shop Practice",
             "note": "The PRC Annex A-3 prints 2.38 for the 1.0 Kinematics section row and 0.96 for the 4.0 Shop Practice section row. The section-row values (2.38 + 25.00 + 0.96 + 0.96) sum to 29.30, not the printed 30% subject total. The detailed topic rows print 0.96 for each of 1.1-1.3 and 2.1-2.27, plus 0.96 for 3.0 and 4.0, summing to 30.72. Preserve the printed section and topic row values separately; do not normalize or silently substitute child sums for parent values."
           },
           "sourceAnomalies": [

@@ -99,3 +99,28 @@ test("PRC Machine Design topic rows preserve all 100 items, cognitive allocation
     totals.sourceWeightReconciliation.sectionRowsTotalPercent
   );
 });
+
+
+test("PRC Mathematics topic rows preserve the complete 100-item allocation and expose the Analytic Geometry discrepancy", () => {
+  const math = groups.get("prc-mathematics-economics-basic-sciences");
+  const totals = math.tosSourceTotals;
+  const rows = totals.sourceTopicRows;
+  const round2 = value => Math.round(value * 100) / 100;
+  assert.equal(rows.length, 43);
+  assert.equal(new Set(rows.map(row => row.id)).size, rows.length);
+  assert.ok(rows.every(row => totals.sourceSections.some(section => section.id === row.parentSectionId)));
+  assert.equal(rows.reduce((sum, row) => sum + row.itemCount, 0), 100);
+  assert.equal(round2(rows.reduce((sum, row) => sum + row.weightPercent, 0)), 100);
+  const cognitive = Object.fromEntries(Object.keys(totals.classificationColumnTotals).map(key => [
+    key, rows.reduce((sum, row) => sum + row.classificationCounts[key], 0)
+  ]));
+  assert.deepEqual(cognitive, totals.sourceClassificationReconciliation.topicRowsTotals);
+  const sectionCognitive = Object.fromEntries(Object.keys(totals.classificationColumnTotals).map(key => [
+    key, totals.sourceSections.reduce((sum, section) => sum + section.classificationCounts[key], 0)
+  ]));
+  assert.deepEqual(sectionCognitive, totals.sourceClassificationReconciliation.sectionRowsTotals);
+  assert.deepEqual(totals.sourceClassificationReconciliation.printedSubjectTotals, totals.classificationColumnTotals);
+  assert.equal(totals.sourceClassificationReconciliation.status, "source-discrepancy");
+  assert.equal(totals.sourceWeightReconciliation.status, "matches");
+  assert.equal(totals.sourceAnomalies[0].sourceSectionId, "analytic-geometry");
+});
