@@ -65,7 +65,7 @@ test("MESL plane and spherical trigonometry enter the canonical knowledge model 
   assert.ok(Math.abs(correctValue(horizontalQuestion) - 5 * Math.sqrt(3)) < 1e-4);
   for (const question of [verticalQuestion, horizontalQuestion]) {
     assert.equal(question.response.choices.filter(choice => choice.role === "distractor").length, 3);
-    assert.ok(question.premise.assumptions.some(assumption => assumption.includes("first quadrant")));
+    assert.ok(question.premise.assumptions.some(assumption => assumption.includes("strictly between zero and pi/2")));
     assert.ok(question.premise.constraints.length >= 2);
   }
 
