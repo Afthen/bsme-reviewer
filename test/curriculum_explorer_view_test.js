@@ -76,6 +76,19 @@ test("MESL Statics force-equilibrium exposes stable vector assessment topic iden
   ]);
 });
 
+test("MESL practice actions are limited to the implemented vector and inclined-member assessment slices", () => {
+  const statics = model.meslCourses.find(course => course.id === "mesl-statics")
+    ?.modules.find(item => item.id === "force-equilibrium");
+  const trigonometry = model.meslFoundations.find(group => group.id === "trigonometry")
+    ?.modules.find(item => item.id === "identities-applications");
+  assert.deepEqual(statics?.knowledgeTopicIds, [
+    "mesl-statics-vector-dot-product",
+    "mesl-statics-vector-cross-product"
+  ]);
+  assert.ok(trigonometry?.knowledgeTopicIds?.includes("mesl-trig-inclined-member-vertical-projection"));
+  assert.ok(trigonometry?.knowledgeTopicIds?.includes("mesl-trig-inclined-member-horizontal-projection"));
+});
+
 test("PRC weights, MESL scope, and recommended prerequisite labels remain coherent", () => {
   assert.equal(model.prcGroups.reduce((sum, group) => sum + group.weightPercent, 0), 100);
   assert.equal(model.meslFoundations.length, catalog.curriculum.integrativeScopes.find(scope => scope.id === "mesl-bsme-integrative").foundationIds.length);

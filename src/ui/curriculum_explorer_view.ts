@@ -262,8 +262,13 @@ function renderMeslCurriculumSection(model: ExplorerModel, options: CurriculumEx
         container.append(el("p", "curriculum-detail-heading", "Assessment patterns"));
         list(container, module.assessmentPatterns);
       }
-      if (module.knowledgeTopicIds?.length && options.onPracticeTopics) {
-        const practice = el("button", "btn btn-primary curriculum-practice-module", "Practice vector operations");
+      const practiceLabel = module.id === "force-equilibrium"
+        ? "Practice vector operations"
+        : module.id === "identities-applications"
+          ? "Practice inclined-member projections"
+          : null;
+      if (practiceLabel && module.knowledgeTopicIds?.length && options.onPracticeTopics) {
+        const practice = el("button", "btn btn-primary curriculum-practice-module", practiceLabel);
         practice.type = "button";
         practice.addEventListener("click", () => options.onPracticeTopics?.(module.knowledgeTopicIds ?? []));
         container.append(practice);

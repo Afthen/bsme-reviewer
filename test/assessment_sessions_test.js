@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createAssessmentSessionController } from "../src/ui/assessment_sessions.js";
 import { MESL_STATICS_TOPICS } from "../src/curriculum/mesl/courses/statics.js";
+import { MESL_TRIGONOMETRY_TOPICS } from "../src/curriculum/mesl/trigonometry.js";
 
 const GENERATED_MCQ_SETS_KEY = "bsme.generatedMcqSets.v1";
 const GENERATED_MCQ_SNAPSHOT_KEY = "bsme.generatedMcqSnapshot.v1";
@@ -365,11 +366,10 @@ function installMeslAssessmentEnvironment(t) {
   return values;
 }
 
-function createMeslAssessmentController(start) {
-  const topics = MESL_STATICS_TOPICS.filter(topic =>
-    topic.id === "mesl-statics-vector-dot-product" ||
-    topic.id === "mesl-statics-vector-cross-product"
-  );
+function createMeslAssessmentController(start, topics = MESL_STATICS_TOPICS.filter(topic =>
+  topic.id === "mesl-statics-vector-dot-product" ||
+  topic.id === "mesl-statics-vector-cross-product"
+)) {
   return createAssessmentSessionController({
     getTopics: async () => [],
     getKnowledgeTopics: async () => topics,
@@ -389,6 +389,45 @@ function createMeslAssessmentController(start) {
     }
   });
 }
+
+
+test("MESL inclined-member projection assessment enters the existing Study session", async t => {
+  installMeslAssessmentEnvironment(t);
+  let launched = null;
+  const topics = MESL_TRIGONOMETRY_TOPICS.filter(topic =>
+    topic.id === "mesl-trig-inclined-member-vertical-projection" ||
+    topic.id === "mesl-trig-inclined-member-horizontal-projection"
+  );
+  const controller = createMeslAssessmentController((mode, sets, count, timer) => {
+    launched = { mode, sets, count, timer };
+  }, topics);
+  await controller.generateKnowledgeMcqReview([], "study");
+  const questions = launched.sets.flatMap(set => set.questions);
+  assert.equal(launched.mode, "study");
+  assert.equal(launched.count, 2);
+  assert.equal(questions.length, 2);
+  assert.ok(questions.every(question => question.assessment?.kind === "numerical-mcq"));
+  assert.equal(launched.timer, 0);
+});
+
+test("MESL inclined-member projection assessment enters the existing untimed Test session", async t => {
+  installMeslAssessmentEnvironment(t);
+  let launched = null;
+  const topics = MESL_TRIGONOMETRY_TOPICS.filter(topic =>
+    topic.id === "mesl-trig-inclined-member-vertical-projection" ||
+    topic.id === "mesl-trig-inclined-member-horizontal-projection"
+  );
+  const controller = createMeslAssessmentController((mode, sets, count, timer) => {
+    launched = { mode, sets, count, timer };
+  }, topics);
+  await controller.generateKnowledgeMcqReview([], "test");
+  const questions = launched.sets.flatMap(set => set.questions);
+  assert.equal(launched.mode, "test");
+  assert.equal(launched.count, 2);
+  assert.equal(questions.length, 2);
+  assert.ok(questions.every(question => question.assessment?.kind === "numerical-mcq"));
+  assert.equal(launched.timer, 0);
+});
 
 test("MESL vector assessment enters the existing Study session without legacy topic selections", async t => {
   installMeslAssessmentEnvironment(t);
