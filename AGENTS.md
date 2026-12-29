@@ -115,3 +115,5 @@ Use these stable aliases instead of deep relative imports. Leave imports inside 
 - `@contracts/*` -> `types/*`
 
 `scripts/ci/check_relative_imports.js` fails a change when an import crosses folders with two or more `../` levels. TypeScript configs use `baseUrl` and `paths`; the browser uses the import map in `index.html`; Node uses `scripts/ci/alias_loader.mjs`.
+
+The Node loader is a two-file JavaScript shim (`scripts/ci/alias_loader.mjs` and `scripts/ci/alias_resolver.mjs`). It must stay JavaScript because Node loads `--import` files before TypeScript compilation or generated JavaScript exists. It contains only alias registration and resolution; it is not a general script and is the only new hand-written JavaScript exception in this change.
