@@ -226,8 +226,7 @@ export const MESL_TRIGONOMETRY_TOPICS = Object.freeze([
             { variable: "B", positive: true, provenance: TODHUNTER_SPHERICAL },
             { variable: "C", positive: true, provenance: TODHUNTER_SPHERICAL }
         ]
-    })
-
+    }),
     trigonometryModel({
         id: "mesl-trig-inclined-member-projections",
         title: "MESL — Inclined Member Dimension Recovery",
