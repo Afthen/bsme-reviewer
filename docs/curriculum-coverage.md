@@ -308,7 +308,7 @@ The candidate inventory is validated structurally by regression tests: typed top
 
 The 83 candidate outcome links are provisional. A separate `semanticReview` record now distinguishes a candidate association from its actual fit to the authored outcome. This review status is not assessment coverage or learner attainment.
 
-The first twenty-nine outcomes reviewed against their typed models have explicit semantic-fit dispositions:
+The first thirty outcomes reviewed against their typed models have explicit semantic-fit dispositions:
 
 | Module / outcome | Semantic fit | Finding |
 |---|---|---|
@@ -349,7 +349,7 @@ The first twenty-nine outcomes reviewed against their typed models have explicit
 | Probability — conditional probability versus independence | Sufficient (knowledge fit) | Conditional probability and the independence multiplication rule are separately modeled with assumptions. |
 | Probability — Bayes' theorem | Sufficient (knowledge fit) | Bayes' relation is modeled with a nonzero evidence-probability condition. |
 
-These findings are intentionally conservative. The eight mappings remain `candidate`; semantic review does not promote them to accepted coverage. The next authoring work should close these exact missing capabilities or narrow the corresponding outcome wording with owner approval. The remaining 54 candidate links have not yet received this semantic review.
+These findings are intentionally conservative. The eight mappings remain `candidate`; semantic review does not promote them to accepted coverage. The next authoring work should close these exact missing capabilities or narrow the corresponding outcome wording with owner approval. The remaining 53 candidate links have not yet received this semantic review.
 
 ### MESL professional-practice source authority register
 

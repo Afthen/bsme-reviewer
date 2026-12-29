@@ -121,11 +121,12 @@ test("MESL plane and spherical trigonometry candidate outcome links retain seman
     find("analytic-geometry", "conics-3d", 1),
     find("statistics-probability", "descriptive-data", 0),
     find("statistics-probability", "descriptive-data", 1),
+    find("statistics-probability", "descriptive-data", 2),
     find("statistics-probability", "probability-inference", 0),
     find("statistics-probability", "probability-inference", 1),
     find("statistics-probability", "probability-inference", 2)
   ];
-  assert.equal(reviewed.length, 29);
+  assert.equal(reviewed.length, 30);
   assert.ok(reviewed.every(mapping => mapping?.status === "candidate"));
   assert.ok(reviewed.every(mapping => mapping?.semanticReview?.reviewedAt === "2026-12-29"));
   assert.ok(reviewed.every(mapping => Array.isArray(mapping?.semanticReview?.missingCapabilities)));
@@ -141,7 +142,7 @@ test("MESL plane and spherical trigonometry candidate outcome links retain seman
   assert.ok(reviewed[17].semanticReview.rationale.includes("square metres"));
   assert.ok(reviewed[23].semanticReview.missingCapabilities.some(item => item.includes("rotated")));
   assert.deepEqual(reviewed.slice(24).map(mapping => mapping.semanticReview.status), [
-    "sufficient", "partial", "sufficient", "sufficient", "sufficient"
+    "sufficient", "partial", "sufficient", "sufficient", "sufficient", "sufficient"
   ]);
 });
 
