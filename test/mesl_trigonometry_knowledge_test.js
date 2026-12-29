@@ -47,7 +47,8 @@ test("MESL plane and spherical trigonometry enter the canonical knowledge model 
     topic.id === "mesl-trig-inclined-member-vertical-projection" ||
     topic.id === "mesl-trig-inclined-member-horizontal-projection"
   );
-  const generated = createAssessmentEngine().generate(createEngineeringKnowledgeTheory(projectionTopics), {
+  const projectionTheory = createEngineeringKnowledgeTheory(projectionTopics);
+  const generated = createAssessmentEngine().generate(projectionTheory, {
     count: 2, kinds: ["numerical-mcq"], seed: "mesl-inclined-member-projections-v1",
     maxCompositionDepth: 0, maxCandidateEvaluations: 40
   });
