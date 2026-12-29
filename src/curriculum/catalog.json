@@ -2269,7 +2269,8 @@
               "candidateKnowledgeTopicIds": [
                 "mesl-calculus-position-rate",
                 "mesl-calculus-velocity-rate",
-                "mesl-calculus-derivative-sign-analysis"
+                "mesl-calculus-derivative-sign-analysis",
+                "mesl-calculus-bounded-optimization"
               ],
               "knowledgeMappingStatus": "candidate",
               "candidateOutcomeMappings": [
@@ -2295,8 +2296,10 @@
                 {
                   "outcomeId": "derivative-applications:outcome:3",
                   "sourceOutcomeIndex": 2,
-                  "status": "unmapped",
-                  "candidateKnowledgeTopicIds": [],
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-calculus-bounded-optimization"
+                  ],
                   "candidateLegacyTopicIds": []
                 },
                 {

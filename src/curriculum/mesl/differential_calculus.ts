@@ -4,6 +4,7 @@ import type { KnowledgeTopicInput } from "../../core/engineering_theory.js";
 const OPENSTAX = Object.freeze({ citation: "OpenStax, Calculus Volume 1, §§3.1–3.9: derivative definition, differentiation rules, rates of change, trigonometric, chain, exponential and logarithmic derivatives", url: "https://openstax.org/details/books/calculus-volume-1" });
 
 const LIMITS = Object.freeze({ citation: "OpenStax, Calculus Volume 1, §3.1: Defining the Derivative", url: "https://openstax.org/books/calculus-volume-1/pages/3-1-defining-the-derivative" });
+const OPTIMIZATION = Object.freeze({ citation: "OpenStax, Calculus Volume 1, §4.7: Optimization Problems", url: "https://openstax.org/books/calculus-volume-1/pages/4-7-optimization-problems" });
 const SHAPE = Object.freeze({ citation: "OpenStax, Calculus Volume 1, §4.5: Derivatives and the Shape of a Graph", url: "https://openstax.org/books/calculus-volume-1/pages/4-5-derivatives-and-the-shape-of-a-graph" });
 const RULES = Object.freeze({ citation: "OpenStax, Calculus Volume 1, §3.3 Differentiation Rules", url: "https://openstax.org/books/calculus-volume-1/pages/3-3-differentiation-rules" });
 const CHAIN = Object.freeze({ citation: "OpenStax, Calculus Volume 1, §3.6 The Chain Rule", url: "https://openstax.org/books/calculus-volume-1/pages/3-6-the-chain-rule" });
@@ -73,6 +74,32 @@ export const MESL_DIFFERENTIAL_CALCULUS_TOPICS: readonly KnowledgeTopicInput[] =
    "On an interval where the function is differentiable, a positive first derivative implies increasing behavior and a negative first derivative implies decreasing behavior; a zero first derivative throughout an interval implies a constant function. An isolated zero identifies only a stationary candidate.",
    "Where the function is twice differentiable on an interval, a positive second derivative implies concavity up and a negative second derivative implies concavity down. A zero of the second derivative alone is inconclusive; an inflection point requires a change in concavity.",
    "At a stationary point c where the first derivative is zero, if the second derivative is continuous near c, a positive second derivative at c implies a local minimum and a negative second derivative implies a local maximum; a zero second derivative or failed test hypotheses are inconclusive."
+  ]
+ }),
+
+ model({
+  id:"mesl-calculus-bounded-optimization",
+  title:"MESL — Bounded One-Variable Optimization",
+  varsDb:{
+   lowerBound:scalar("Lower endpoint of the feasible interval","a","feasible-bound"),
+   upperBound:scalar("Upper endpoint of the feasible interval","b","feasible-bound"),
+   normalizedParameter:scalar("Normalized design parameter","t","design-parameter"),
+   designVariable:scalar("Design variable on the feasible interval","x","design-variable"),
+   objectiveDerivative:scalar("Derivative of the objective with respect to the normalized parameter","fPrime","objective-derivative"),
+   objectiveAtLower:scalar("Objective value at the lower endpoint","fLower","objective-value"),
+   objectiveAtUpper:scalar("Objective value at the upper endpoint","fUpper","objective-value"),
+   objectiveAtCandidate:scalar("Objective value at an interior critical candidate","fCandidate","objective-value")
+  },
+  equations:[
+   {id:"closed-interval-parameterization",name:"Parameterize the closed feasible interval",baseFormula:"designVariable = lowerBound + normalizedParameter * (upperBound - lowerBound)",kind:"feasible-domain-parameterization",solverCapable:true,provenance:OPTIMIZATION},
+   {id:"interior-stationarity-condition",name:"Interior stationary-point condition",baseFormula:"objectiveDerivative = 0",kind:"optimization-stationarity-condition",solverCapable:false,provenance:OPTIMIZATION}
+  ],
+  constraints:[{variable:"normalizedParameter",min:0,max:1,provenance:OPTIMIZATION}],
+  assumptions:[
+   "The feasible set is the closed interval [a,b], with a no greater than b; t in [0,1] parameterizes every feasible design variable x = a + t(b-a).",
+   "Assume the objective is continuous on [a,b] and differentiable on (a,b). A global extremum on this closed interval must be sought among both endpoints and interior critical points where the derivative is zero or does not exist.",
+   "A stationary point alone does not establish an optimum. Evaluate the objective at every feasible endpoint and critical candidate and compare the values; second-derivative tests classify local behavior only when their hypotheses hold.",
+   "This model covers a normalized one-variable closed-interval method only. It does not represent arbitrary engineering constraints, multiple design variables, physical units, or Lagrange/KKT conditions; those require explicit domain-specific models."
   ]
  }),
  model({ id:"mesl-calculus-position-rate", title:"MESL — Velocity as the Derivative of Position", varsDb:{ dx:physical("Differential change in position","dx",DIMENSIONS.LENGTH,"m","position-differential"), dt:physical("Differential change in time","dt",DIMENSIONS.TIME,"s","time-differential"), v:physical("Instantaneous velocity","v",DIMENSIONS.VELOCITY,"m/s","time-derivative-of-position") }, equations:[{ id:"velocity-position-derivative", name:"Velocity as position derivative", baseFormula:"v = dx / dt", kind:"physical-rate-of-change", assumptions:["dx/dt denotes the instantaneous derivative of position with respect to time; dt is nonzero."], provenance:OPENSTAX }] }),

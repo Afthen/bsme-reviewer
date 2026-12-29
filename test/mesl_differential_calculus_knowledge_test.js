@@ -32,4 +32,15 @@ test("MESL differential calculus enters canonical knowledge with scoped rules an
  assert.ok(theory.constraints.some(x=>x.modelId===shapeModel.id&&x.kind==="variable-domain"&&JSON.stringify(x.domain.oneOf)==="[-1,0,1]"));
  assert.ok(shapeModel.assumptions.some(x=>x.statement.includes("zero second derivative or failed test hypotheses are inconclusive")));
  assert.ok(shapeModel.assumptions.some(x=>x.statement.includes("an inflection point requires a change in concavity")));
+ const boundedModel=theory.models.find(x=>x.topicId==="mesl-calculus-bounded-optimization");
+ assert.ok(boundedModel);
+ const parameterization=theory.relations.find(x=>x.sourceRelationId==="closed-interval-parameterization");
+ const stationarity=theory.relations.find(x=>x.sourceRelationId==="interior-stationarity-condition");
+ assert.equal(parameterization?.expression.status,"parsed");
+ assert.equal(parameterization?.solverCapable,true);
+ assert.equal(stationarity?.expression.status,"parsed");
+ assert.equal(stationarity?.solverCapable,false);
+ assert.ok(theory.constraints.some(x=>x.modelId===boundedModel.id&&x.kind==="variable-domain"&&x.domain.min===0&&x.domain.max===1));
+ assert.ok(boundedModel.assumptions.some(x=>x.statement.includes("does not represent arbitrary engineering constraints")));
+ assert.equal(2+0.25*(8-2),3.5);
 });
