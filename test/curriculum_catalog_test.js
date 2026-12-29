@@ -5,6 +5,20 @@ import { TOPIC_MANIFEST } from "../src/topics/index.js";
 import { MCQ_MANIFEST } from "../src/mcq/index.js";
 import { MESL_STATICS_TOPICS } from "../src/curriculum/mesl/courses/statics.js";
 import { MESL_DYNAMICS_TOPICS } from "../src/curriculum/mesl/courses/dynamics.js";
+import { MESL_ALGEBRA_TOPICS } from "../src/curriculum/mesl/algebra.js";
+import { MESL_TRIGONOMETRY_TOPICS } from "../src/curriculum/mesl/trigonometry.js";
+import { MESL_GEOMETRY_TOPICS } from "../src/curriculum/mesl/geometry.js";
+import { MESL_STATISTICS_TOPICS } from "../src/curriculum/mesl/statistics.js";
+import { MESL_DIFFERENTIAL_CALCULUS_TOPICS } from "../src/curriculum/mesl/differential_calculus.js";
+import { MESL_INTEGRAL_CALCULUS_TOPICS } from "../src/curriculum/mesl/integral_calculus.js";
+import { MESL_DIFFERENTIAL_EQUATIONS_TOPICS } from "../src/curriculum/mesl/differential_equations.js";
+import { MESL_ADVANCED_LINEAR_ALGEBRA_TOPICS } from "../src/curriculum/mesl/courses/linear_algebra.js";
+import { MESL_ADVANCED_ANALYSIS_TOPICS } from "../src/curriculum/mesl/courses/multivariable_calculus.js";
+import { MESL_STATICS_TOPICS } from "../src/curriculum/mesl/courses/statics.js";
+import { MESL_DYNAMICS_TOPICS } from "../src/curriculum/mesl/courses/dynamics.js";
+import { MESL_STRENGTH_TOPICS } from "../src/curriculum/mesl/courses/strength_of_materials.js";
+import { MESL_ENGINEERING_ECONOMICS_TOPICS } from "../src/curriculum/mesl/courses/engineering_economics.js";
+
 
 const catalog = JSON.parse(readFileSync(
   new URL("../src/curriculum/catalog.json", import.meta.url),
@@ -408,4 +422,31 @@ test("CHED Statics course outcomes retain partial knowledge mappings and explici
   assert.ok(clo5.knowledgeMapping.relatedOutOfCourseTopicIds.every(id => dynamicsTopicIds.has(id)));
   assert.ok(clo5.knowledgeMapping.relatedOutOfCourseTopicIds.every(id => !staticsTopicIds.has(id)));
   assert.ok(clo5.knowledgeMapping.gapNotes.some(note => /not counted as Statics course coverage/i.test(note)));
+});
+
+
+test("MESL module knowledge crosswalk accounts for every typed topic without claiming validated coverage" = () => {
+  const mesl = catalog.curriculum.meslCurriculum;
+  const modules = [...mesl.foundations, ...mesl.courses, ...mesl.professionalPracticeTopics].flatMap(item => item.modules);
+  const typedTopics = [
+    ...MESL_ALGEBRA_TOPICS, ...MESL_TRIGONOMETRY_TOPICS, ...MESL_GEOMETRY_TOPICS,
+    ...MESL_STATISTICS_TOPICS, ...MESL_DIFFERENTIAL_CALCULUS_TOPICS, ...MESL_INTEGRAL_CALCULUS_TOPICS,
+    ...MESL_DIFFERENTIAL_EQUATIONS_TOPICS, ...MESL_ADVANCED_LINEAR_ALGEBRA_TOPICS,
+    ...MESL_ADVANCED_ANALYSIS_TOPICS, ...MESL_STATICS_TOPICS, ...MESL_DYNAMICS_TOPICS,
+    ...MESL_STRENGTH_TOPICS, ...MESL_ENGINEERING_ECONOMICS_TOPICS
+  ];
+  const typedIds = typedTopics.map(topic => topic.id);
+  assert.equal(modules.length, 42);
+  assert.equal(new Set(typedIds).size, typedIds.length, "typed MESL topic IDs must be unique");
+  const candidateIds = modules.flatMap(module => {
+    assert.ok(Array.isArray(module.candidateKnowledgeTopicIds), module.id + " needs an explicit candidate mapping disposition");
+    assert.ok(["candidate", "unmapped"].includes(module.knowledgeMappingStatus), module.id + " has an unsupported mapping status");
+    assert.equal(module.knowledgeMappingStatus, module.candidateKnowledgeTopicIds.length ? "candidate" : "unmapped");
+    assert.equal(new Set(module.candidateKnowledgeTopicIds).size, module.candidateKnowledgeTopicIds.length);
+    return module.candidateKnowledgeTopicIds;
+  });
+  assert.equal(new Set(candidateIds).size, candidateIds.length, "a typed topic must not be assigned to multiple MESL outline modules");
+  assert.deepEqual([...candidateIds].sort(), [...typedIds].sort(), "every typed MESL topic must have one explicit candidate module mapping");
+  assert.equal(candidateIds.length, 145);
+  assert.equal(modules.filter(module => module.knowledgeMappingStatus === "unmapped").length, 12);
 });

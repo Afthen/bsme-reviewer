@@ -1415,7 +1415,16 @@
               ],
               "referenceIds": [
                 "openstax-algebra-trigonometry-2e"
-              ]
+              ],
+              "candidateKnowledgeTopicIds": [
+                "mesl-algebra-addition",
+                "mesl-algebra-order-of-operations",
+                "mesl-algebra-scientific-notation",
+                "mesl-algebra-ratio",
+                "mesl-algebra-percentage",
+                "mesl-algebra-percentage-change"
+              ],
+              "knowledgeMappingStatus": "candidate"
             },
             {
               "id": "equations-polynomials",
@@ -1434,7 +1443,14 @@
               ],
               "referenceIds": [
                 "openstax-algebra-trigonometry-2e"
-              ]
+              ],
+              "candidateKnowledgeTopicIds": [
+                "mesl-algebra-radicals",
+                "mesl-algebra-polynomial-addition",
+                "mesl-algebra-linear-equation",
+                "mesl-algebra-quadratic-equation"
+              ],
+              "knowledgeMappingStatus": "candidate"
             }
           ],
           "referenceCoverageStatus": "provisional"
@@ -1460,7 +1476,12 @@
               ],
               "referenceIds": [
                 "openstax-precalculus-2e"
-              ]
+              ],
+              "candidateKnowledgeTopicIds": [
+                "mesl-algebra-linear-function",
+                "mesl-algebra-quadratic-formula"
+              ],
+              "knowledgeMappingStatus": "candidate"
             },
             {
               "id": "exponential-complex",
@@ -1480,7 +1501,12 @@
               ],
               "referenceIds": [
                 "openstax-precalculus-2e"
-              ]
+              ],
+              "candidateKnowledgeTopicIds": [
+                "mesl-advanced-algebra-exponent-laws",
+                "mesl-advanced-algebra-exponential-function"
+              ],
+              "knowledgeMappingStatus": "candidate"
             }
           ],
           "referenceCoverageStatus": "provisional"
@@ -1508,7 +1534,15 @@
               "referenceIds": [
                 "openstax-algebra-trigonometry-2e",
                 "openstax-precalculus-2e"
-              ]
+              ],
+              "candidateKnowledgeTopicIds": [
+                "mesl-plane-trig-sine-ratio",
+                "mesl-plane-trig-cosine-ratio",
+                "mesl-plane-trig-tangent-ratio",
+                "mesl-plane-trig-law-of-sines",
+                "mesl-plane-trig-law-of-cosines"
+              ],
+              "knowledgeMappingStatus": "candidate"
             },
             {
               "id": "identities-applications",
@@ -1529,7 +1563,11 @@
               "referenceIds": [
                 "openstax-algebra-trigonometry-2e",
                 "openstax-precalculus-2e"
-              ]
+              ],
+              "candidateKnowledgeTopicIds": [
+                "mesl-plane-trig-pythagorean-identity"
+              ],
+              "knowledgeMappingStatus": "candidate"
             }
           ],
           "referenceCoverageStatus": "provisional"
@@ -1555,7 +1593,11 @@
               ],
               "referenceIds": [
                 "todhunter-spherical-trigonometry"
-              ]
+              ],
+              "candidateKnowledgeTopicIds": [
+                "mesl-spherical-trig-excess"
+              ],
+              "knowledgeMappingStatus": "candidate"
             },
             {
               "id": "spherical-relations",
@@ -1574,7 +1616,12 @@
               ],
               "referenceIds": [
                 "todhunter-spherical-trigonometry"
-              ]
+              ],
+              "candidateKnowledgeTopicIds": [
+                "mesl-spherical-trig-law-of-sines",
+                "mesl-spherical-trig-law-of-cosines"
+              ],
+              "knowledgeMappingStatus": "candidate"
             }
           ],
           "referenceCoverageStatus": "provisional"
@@ -1601,7 +1648,12 @@
               "referenceIds": [
                 "euclid-first-six-books",
                 "openstax-prealgebra-2e"
-              ]
+              ],
+              "candidateKnowledgeTopicIds": [
+                "mesl-plane-geometry-pythagorean",
+                "mesl-plane-geometry-circle-area"
+              ],
+              "knowledgeMappingStatus": "candidate"
             },
             {
               "id": "measurement-spatial",
@@ -1621,7 +1673,14 @@
               ],
               "referenceIds": [
                 "openstax-prealgebra-2e"
-              ]
+              ],
+              "candidateKnowledgeTopicIds": [
+                "mesl-solid-geometry-rectangular-prism",
+                "mesl-solid-geometry-cylinder",
+                "mesl-solid-geometry-cone",
+                "mesl-solid-geometry-sphere"
+              ],
+              "knowledgeMappingStatus": "candidate"
             }
           ],
           "referenceCoverageStatus": "partial",
@@ -1652,7 +1711,18 @@
               ],
               "referenceIds": [
                 "openstax-introductory-statistics-2e"
-              ]
+              ],
+              "candidateKnowledgeTopicIds": [
+                "mesl-statistics-arithmetic-mean",
+                "mesl-statistics-weighted-mean",
+                "mesl-statistics-sample-variance",
+                "mesl-statistics-standard-deviation",
+                "mesl-statistics-z-score",
+                "mesl-statistics-standard-error",
+                "mesl-statistics-regression-line",
+                "mesl-statistics-regression-slope"
+              ],
+              "knowledgeMappingStatus": "candidate"
             },
             {
               "id": "probability-inference",
@@ -1674,7 +1744,15 @@
               ],
               "referenceIds": [
                 "openstax-introductory-statistics-2e"
-              ]
+              ],
+              "candidateKnowledgeTopicIds": [
+                "mesl-probability-complement",
+                "mesl-probability-addition-rule",
+                "mesl-probability-conditional",
+                "mesl-probability-independence",
+                "mesl-probability-bayes"
+              ],
+              "knowledgeMappingStatus": "candidate"
             }
           ],
           "referenceCoverageStatus": "provisional"
@@ -1701,7 +1779,13 @@
               ],
               "referenceIds": [
                 "openstax-precalculus-2e"
-              ]
+              ],
+              "candidateKnowledgeTopicIds": [
+                "mesl-analytic-geometry-distance",
+                "mesl-analytic-geometry-slope",
+                "mesl-analytic-geometry-line"
+              ],
+              "knowledgeMappingStatus": "candidate"
             },
             {
               "id": "conics-3d",
@@ -1720,7 +1804,14 @@
               ],
               "referenceIds": [
                 "openstax-precalculus-2e"
-              ]
+              ],
+              "candidateKnowledgeTopicIds": [
+                "mesl-analytic-geometry-circle",
+                "mesl-analytic-geometry-parabola",
+                "mesl-analytic-geometry-ellipse",
+                "mesl-analytic-geometry-hyperbola"
+              ],
+              "knowledgeMappingStatus": "candidate"
             }
           ],
           "referenceCoverageStatus": "provisional"
@@ -1754,7 +1845,22 @@
               ],
               "referenceIds": [
                 "openstax-calculus-volume-1"
-              ]
+              ],
+              "candidateKnowledgeTopicIds": [
+                "mesl-calculus-constant-rule",
+                "mesl-calculus-power-rule",
+                "mesl-calculus-constant-multiple-rule",
+                "mesl-calculus-sum-rule",
+                "mesl-calculus-difference-rule",
+                "mesl-calculus-product-rule",
+                "mesl-calculus-quotient-rule",
+                "mesl-calculus-chain-rule",
+                "mesl-calculus-sine-derivative",
+                "mesl-calculus-cosine-derivative",
+                "mesl-calculus-exponential-derivative",
+                "mesl-calculus-logarithmic-derivative"
+              ],
+              "knowledgeMappingStatus": "candidate"
             },
             {
               "id": "derivative-applications",
@@ -1778,7 +1884,12 @@
               ],
               "referenceIds": [
                 "openstax-calculus-volume-1"
-              ]
+              ],
+              "candidateKnowledgeTopicIds": [
+                "mesl-calculus-position-rate",
+                "mesl-calculus-velocity-rate"
+              ],
+              "knowledgeMappingStatus": "candidate"
             }
           ],
           "referenceCoverageStatus": "provisional"
@@ -1809,7 +1920,20 @@
               "referenceIds": [
                 "openstax-calculus-volume-1",
                 "openstax-calculus-volume-2"
-              ]
+              ],
+              "candidateKnowledgeTopicIds": [
+                "mesl-integral-power-antiderivative",
+                "mesl-integral-constant-antiderivative",
+                "mesl-integral-constant-multiple",
+                "mesl-integral-sum-rule",
+                "mesl-integral-fundamental-theorem-part-one",
+                "mesl-integral-fundamental-theorem-part-two",
+                "mesl-integral-reversal",
+                "mesl-integral-interval-additivity",
+                "mesl-integral-zero-width",
+                "mesl-integral-average-value"
+              ],
+              "knowledgeMappingStatus": "candidate"
             },
             {
               "id": "integration-applications",
@@ -1832,7 +1956,17 @@
               ],
               "referenceIds": [
                 "openstax-calculus-volume-2"
-              ]
+              ],
+              "candidateKnowledgeTopicIds": [
+                "mesl-integral-integration-by-parts",
+                "mesl-integral-area-between-curves",
+                "mesl-integral-volume-slicing",
+                "mesl-integral-disk-volume",
+                "mesl-integral-work-variable-force",
+                "mesl-integral-arc-length",
+                "mesl-integral-trapezoidal-rule"
+              ],
+              "knowledgeMappingStatus": "candidate"
             }
           ],
           "referenceCoverageStatus": "provisional"
@@ -1862,7 +1996,16 @@
               ],
               "referenceIds": [
                 "openstax-calculus-volume-2"
-              ]
+              ],
+              "candidateKnowledgeTopicIds": [
+                "mesl-ode-separable-form",
+                "mesl-ode-first-order-linear-form",
+                "mesl-ode-exponential-growth-decay",
+                "mesl-ode-newton-cooling",
+                "mesl-ode-first-order-homogeneous-solution",
+                "mesl-ode-integrating-factor"
+              ],
+              "knowledgeMappingStatus": "candidate"
             },
             {
               "id": "higher-order-systems",
@@ -1884,7 +2027,19 @@
               ],
               "referenceIds": [
                 "openstax-calculus-volume-3"
-              ]
+              ],
+              "candidateKnowledgeTopicIds": [
+                "mesl-ode-second-order-homogeneous-form",
+                "mesl-ode-characteristic-equation",
+                "mesl-ode-characteristic-discriminant",
+                "mesl-ode-vieta-characteristic-roots",
+                "mesl-ode-undamped-spring-mass",
+                "mesl-ode-damped-spring-mass",
+                "mesl-ode-forced-spring-mass",
+                "mesl-ode-distinct-root-solution",
+                "mesl-ode-repeated-root-solution"
+              ],
+              "knowledgeMappingStatus": "candidate"
             }
           ],
           "referenceCoverageStatus": "provisional"
@@ -1918,7 +2073,14 @@
               ],
               "referenceIds": [
                 "mit-18-06sc-linear-algebra"
-              ]
+              ],
+              "candidateKnowledgeTopicIds": [
+                "mesl-advanced-math-2x2-determinant",
+                "mesl-advanced-math-cramers-rule-2x2",
+                "mesl-advanced-math-triangular-eigenvalues",
+                "mesl-advanced-math-triangular-eigenvectors"
+              ],
+              "knowledgeMappingStatus": "candidate"
             },
             {
               "id": "advanced-analysis",
@@ -1944,7 +2106,14 @@
                 "mit-18-02-multivariable-calculus",
                 "mit-18-03sc-differential-equations",
                 "openstax-calculus-volume-3"
-              ]
+              ],
+              "candidateKnowledgeTopicIds": [
+                "mesl-advanced-math-polynomial-partial-derivatives",
+                "mesl-advanced-math-rectangular-double-integral",
+                "mesl-advanced-math-laplace-unit-step",
+                "mesl-advanced-math-laplace-decaying-exponential"
+              ],
+              "knowledgeMappingStatus": "candidate"
             }
           ]
         },
@@ -1985,7 +2154,19 @@
               "knowledgeTopicIds": [
                 "mesl-statics-vector-dot-product",
                 "mesl-statics-vector-cross-product"
-              ]
+              ],
+              "candidateKnowledgeTopicIds": [
+                "mesl-statics-force-components",
+                "mesl-statics-force-resultant",
+                "mesl-statics-planar-equilibrium",
+                "mesl-statics-moment-of-force",
+                "mesl-statics-couple-moment",
+                "mesl-statics-uniform-distributed-load",
+                "mesl-statics-simply-supported-beam-point-load",
+                "mesl-statics-vector-dot-product",
+                "mesl-statics-vector-cross-product"
+              ],
+              "knowledgeMappingStatus": "candidate"
             },
             {
               "id": "structures-friction",
@@ -2012,7 +2193,15 @@
                 "openstax-university-physics-volume-1",
                 "libretexts-geometric-properties",
                 "libretexts-statics-center-of-mass"
-              ]
+              ],
+              "candidateKnowledgeTopicIds": [
+                "mesl-statics-composite-area-centroid",
+                "mesl-statics-center-of-mass",
+                "mesl-statics-dry-friction",
+                "mesl-statics-truss-joint-two-members",
+                "mesl-statics-rectangular-area-moments"
+              ],
+              "knowledgeMappingStatus": "candidate"
             }
           ]
         },
@@ -2043,7 +2232,14 @@
               ],
               "referenceIds": [
                 "openstax-university-physics-volume-1"
-              ]
+              ],
+              "candidateKnowledgeTopicIds": [
+                "mesl-dynamics-rectilinear-constant-acceleration",
+                "mesl-dynamics-projectile-motion",
+                "mesl-dynamics-circular-acceleration",
+                "mesl-dynamics-angular-kinematics"
+              ],
+              "knowledgeMappingStatus": "candidate"
             },
             {
               "id": "kinetics-vibration",
@@ -2066,7 +2262,19 @@
               ],
               "referenceIds": [
                 "openstax-university-physics-volume-1"
-              ]
+              ],
+              "candidateKnowledgeTopicIds": [
+                "mesl-dynamics-newton-second-law",
+                "mesl-dynamics-work-constant-force",
+                "mesl-dynamics-kinetic-energy",
+                "mesl-dynamics-work-energy",
+                "mesl-dynamics-linear-momentum",
+                "mesl-dynamics-impulse-momentum",
+                "mesl-dynamics-rotational-equation",
+                "mesl-dynamics-rotational-kinetic-energy",
+                "mesl-dynamics-rolling-no-slip"
+              ],
+              "knowledgeMappingStatus": "candidate"
             }
           ]
         },
@@ -2098,7 +2306,16 @@
               ],
               "referenceIds": [
                 "libretexts-strength-of-materials"
-              ]
+              ],
+              "candidateKnowledgeTopicIds": [
+                "mesl-som-axial-normal-stress",
+                "mesl-som-axial-normal-strain",
+                "mesl-som-uniaxial-hooke-law",
+                "mesl-som-axial-deformation",
+                "mesl-som-thermal-strain",
+                "mesl-som-shear-hooke-law"
+              ],
+              "knowledgeMappingStatus": "candidate"
             },
             {
               "id": "torsion-bending-failure",
@@ -2123,7 +2340,17 @@
               ],
               "referenceIds": [
                 "libretexts-strength-of-materials"
-              ]
+              ],
+              "candidateKnowledgeTopicIds": [
+                "mesl-som-circular-shaft-torsion-stress",
+                "mesl-som-circular-shaft-angle-of-twist",
+                "mesl-som-flexure-formula",
+                "mesl-som-cantilever-end-load-deflection",
+                "mesl-som-thin-wall-cylinder",
+                "mesl-som-factor-of-safety",
+                "mesl-som-euler-column-buckling"
+              ],
+              "knowledgeMappingStatus": "candidate"
             }
           ]
         },
@@ -2148,7 +2375,9 @@
               "assessmentPatterns": [
                 "Interest-convention MCQ",
                 "Present/future worth problem"
-              ]
+              ],
+              "candidateKnowledgeTopicIds": [],
+              "knowledgeMappingStatus": "unmapped"
             },
             {
               "id": "alternatives-risk",
@@ -2164,7 +2393,12 @@
               "assessmentPatterns": [
                 "Alternative-selection MCQ",
                 "Increase/decrease break-even scenario"
-              ]
+              ],
+              "candidateKnowledgeTopicIds": [
+                "mesl-engineering-economics-break-even",
+                "mesl-engineering-economics-simple-roi"
+              ],
+              "knowledgeMappingStatus": "candidate"
             }
           ]
         },
@@ -2189,7 +2423,9 @@
               "assessmentPatterns": [
                 "Case-based issue-spotting MCQ",
                 "Contract-performance scenario"
-              ]
+              ],
+              "candidateKnowledgeTopicIds": [],
+              "knowledgeMappingStatus": "unmapped"
             },
             {
               "id": "professional-law-ethics",
@@ -2205,7 +2441,9 @@
               "assessmentPatterns": [
                 "Statute-application scenario",
                 "Ethical dilemma MCQ"
-              ]
+              ],
+              "candidateKnowledgeTopicIds": [],
+              "knowledgeMappingStatus": "unmapped"
             }
           ]
         },
@@ -2230,7 +2468,9 @@
               "assessmentPatterns": [
                 "Authority hierarchy MCQ",
                 "Code applicability scenario"
-              ]
+              ],
+              "candidateKnowledgeTopicIds": [],
+              "knowledgeMappingStatus": "unmapped"
             },
             {
               "id": "compliance-practice",
@@ -2246,7 +2486,9 @@
               "assessmentPatterns": [
                 "Compliance scenario MCQ",
                 "Evidence-backed structured decision"
-              ]
+              ],
+              "candidateKnowledgeTopicIds": [],
+              "knowledgeMappingStatus": "unmapped"
             }
           ]
         }
@@ -2270,7 +2512,9 @@
               ],
               "assessmentPatterns": [
                 "Statute interpretation MCQ"
-              ]
+              ],
+              "candidateKnowledgeTopicIds": [],
+              "knowledgeMappingStatus": "unmapped"
             },
             {
               "id": "ra8495-practice",
@@ -2284,7 +2528,9 @@
               ],
               "assessmentPatterns": [
                 "Professional-scope scenario"
-              ]
+              ],
+              "candidateKnowledgeTopicIds": [],
+              "knowledgeMappingStatus": "unmapped"
             }
           ]
         },
@@ -2307,7 +2553,9 @@
               ],
               "assessmentPatterns": [
                 "Ethical dilemma MCQ"
-              ]
+              ],
+              "candidateKnowledgeTopicIds": [],
+              "knowledgeMappingStatus": "unmapped"
             },
             {
               "id": "ethics-practice",
@@ -2321,7 +2569,9 @@
               ],
               "assessmentPatterns": [
                 "Professional conduct scenario"
-              ]
+              ],
+              "candidateKnowledgeTopicIds": [],
+              "knowledgeMappingStatus": "unmapped"
             }
           ]
         },
@@ -2344,7 +2594,9 @@
               ],
               "assessmentPatterns": [
                 "Obligation classification MCQ"
-              ]
+              ],
+              "candidateKnowledgeTopicIds": [],
+              "knowledgeMappingStatus": "unmapped"
             },
             {
               "id": "civil-contracts",
@@ -2358,7 +2610,9 @@
               ],
               "assessmentPatterns": [
                 "Contract scenario MCQ"
-              ]
+              ],
+              "candidateKnowledgeTopicIds": [],
+              "knowledgeMappingStatus": "unmapped"
             }
           ]
         },
@@ -2381,7 +2635,9 @@
               ],
               "assessmentPatterns": [
                 "Edition/version MCQ"
-              ]
+              ],
+              "candidateKnowledgeTopicIds": [],
+              "knowledgeMappingStatus": "unmapped"
             },
             {
               "id": "code-compliance",
@@ -2396,7 +2652,9 @@
               ],
               "assessmentPatterns": [
                 "Compliance scenario MCQ"
-              ]
+              ],
+              "candidateKnowledgeTopicIds": [],
+              "knowledgeMappingStatus": "unmapped"
             }
           ]
         }
