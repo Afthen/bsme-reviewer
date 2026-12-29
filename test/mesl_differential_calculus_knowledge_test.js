@@ -89,6 +89,5 @@ test("MESL derivative semantics preserve physical quotient units", () => {
   const h = 1e-5;
   const centralDifference = (volume(time + h) - volume(time - h)) / (2 * h);
   assert.ok(Math.abs(centralDifference - analyticRate) < 1e-8);
-  assert.equal("m^3/s", "m^3/s");
  }
 });
