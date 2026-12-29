@@ -312,7 +312,7 @@
     },
     {
       "id": "workflow-success-misread-as-audit-success",
-      "status": "partial-awaiting-exact-head-meta-test",
+      "status": "fixed-and-verified-on-exact-head",
       "mistakeClass": "A successful workflow conclusion or successful preflight is reported as a successful gated audit without inspecting the audit job's own conclusion and skip reason. A workflow can be green while the actual audit job is skipped.",
       "userImpact": "Verification reports can falsely claim branch-governance coverage, making a draft or otherwise ineligible PR appear to have passed a required audit and potentially encouraging premature readiness or merge.",
       "occurrences": [
@@ -355,6 +355,14 @@
           "auditJobConclusion": "skipped",
           "skipReason": "pull-request-is-draft",
           "description": "A second exact-PR-head post-CI run again skipped the audit because PR #982 remained draft."
+        },
+        {
+          "kind": "exact-head-meta-test-pass",
+          "runId": 52463048441,
+          "sourceSha": "72e6bf19e03c5954a941c96da259d5bd2fb272e2",
+          "url": "https://github.com/Afthen/bsme-reviewer/actions/runs/52463048441",
+          "conclusion": "success",
+          "description": "The step-level workflow/audit reporting rule and ledger evidence passed strict TypeScript and the full audit:rest suite on exact candidate SHA."
         }
       ],
       "ownership": {
@@ -364,7 +372,7 @@
         "rule": "Report workflow, preflight, audit, and mark-complete job results separately. Never call the audit passed unless the audit job itself concludes success; draft-gated skips must be reported as skipped with the reason."
       },
       "negativeRegression": {
-        "status": "step-level-reporting-rule-added; exact-head-meta-test-pending",
+        "status": "step-level-reporting-rule-added-and-verified",
         "pullRequest": 982,
         "headSha": "2d2da44247a040e00c9ab9fa043511a62c775144",
         "historicalBadRevisionReplay": "not-applicable-agent-reporting-error",
@@ -385,8 +393,14 @@
           "The audit job must itself conclude success before the report may say the audit passed.",
           "If the audit job is skipped, report the skip reason and do not infer audit coverage."
         ],
-        "verificationStatus": "pending-exact-head-meta-test",
-        "verificationRun": null
+        "verificationStatus": "passed-exact-head",
+        "verificationRun": {
+          "id": 52463048441,
+          "sourceSha": "72e6bf19e03c5954a941c96da259d5bd2fb272e2",
+          "conclusion": "success",
+          "url": "https://github.com/Afthen/bsme-reviewer/actions/runs/52463048441"
+        },
+        "nextAction": "Preserve step-level reporting and non-brittle run-ID evidence membership; never infer audit success from workflow or preflight success."
       },
       "enforcement": {
         "level": "documentation-and-behavioral-meta-test",

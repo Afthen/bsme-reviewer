@@ -87,11 +87,16 @@ test("each correction case records negative-regression provenance and honest pro
       assert.match(regression.verificationRun.url, /^https:\/\/github\.com\//);
       assert.ok(item.nextAction.length > 0);
     } else if (item.id === "workflow-success-misread-as-audit-success") {
-      assert.equal(regression.status, "step-level-reporting-rule-added; exact-head-meta-test-pending");
+      assert.equal(regression.status, "step-level-reporting-rule-added-and-verified");
       assert.equal(regression.historicalBadRevisionReplay, "not-applicable-agent-reporting-error");
-      assert.equal(regression.verificationStatus, "pending-exact-head-meta-test");
-      assert.equal(regression.verificationRun, null);
-      assert.equal(item.corroboration.length, 2);
+      assert.equal(regression.verificationStatus, "passed-exact-head");
+      assert.equal(regression.verificationRun.id, 52463048441);
+      assert.equal(regression.verificationRun.sourceSha, "72e6bf19e03c5954a941c96da259d5bd2fb272e2");
+      assert.equal(regression.verificationRun.conclusion, "success");
+      assert.match(regression.verificationRun.url, /^https:\/\/github\.com\//);
+      assert.ok(item.corroboration.length >= 2);
+      const workflowEvidenceIds = new Set(item.corroboration.map(run => run.runId));
+      for (const id of [52459068084, 52460522976]) assert.ok(workflowEvidenceIds.has(id));
       assert.ok(item.corroboration.every(run =>
         run.workflowConclusion === "success" &&
         run.preflightJobConclusion === "success" &&

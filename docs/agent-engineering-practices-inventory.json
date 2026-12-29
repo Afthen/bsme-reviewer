@@ -249,7 +249,7 @@
         "Production remediation and preservation regressions remain on open #954 / PR #973; the ledger does not claim the fix has landed on main.",
         "The correction rule is routed through task documentation and a completeness test; no repository-wide AGENTS.md rule table or static prohibition has been approved.",
         "The structural and ownership-aware meta-test correction passed on exact head; full production persistence/write-path replay and independent human review remain outstanding.",
-        "A third recurring agent reporting error was observed: workflow/preflight success was reported as audit success while the gated audit job was skipped for draft PRs; the step-level reporting rule and meta-test are added but await exact-head verification."
+        "The workflow-success/audit-skipped reporting correction passed exact-head meta-tests; human review and production write-path replay remain outstanding."
       ],
       "adoption": [
         "Coordinate with the #954 / PR #973 owner before further production persistence replay; keep full pre-fix write-path replay bounded to a controlled scratch variant.",
@@ -363,6 +363,14 @@
           "sourceSha": "18f517a21cc3ee3b81c8a96ca104b9784dcbf04c",
           "conclusion": "failure",
           "details": "Correction meta-test used an exact failed-run count; replaced with unique run-ID membership and a lower-bound assertion."
+        },
+        {
+          "kind": "exact-head-step-level-workflow-reporting-meta-test-pass",
+          "runId": 52463048441,
+          "url": "https://github.com/Afthen/bsme-reviewer/actions/runs/52463048441",
+          "sourceSha": "72e6bf19e03c5954a941c96da259d5bd2fb272e2",
+          "conclusion": "success",
+          "details": "Step-level workflow/audit reporting assertions and all correction ledger evidence passed strict TypeScript and the full audit:rest suite; 2,046 tests, 0 failures, 150 files."
         }
       ],
       "verification": {
