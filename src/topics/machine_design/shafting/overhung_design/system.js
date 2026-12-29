@@ -4,7 +4,7 @@
  * Each system keeps its original scenario inputs. US values are normalized to
  * SI before evaluating the shared beam, stress, and critical-speed equations.
  */
-import { SHAFT_OVERHUNG_VARS_DB } from "@topics/machine_design/shafting/overhung_design/schema.js";
+import { SHAFT_OVERHUNG_VARS_DB } from "./schema.js";
 import { convertUnitValue } from "@cas/units/index.js";
 import { projectTopicSystem } from "@core/knowledge/topic_system_projection.js";
 const US_UNITS = Object.freeze({

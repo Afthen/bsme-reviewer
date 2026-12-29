@@ -2,7 +2,7 @@ import type { ProjectedTopicSystem, TopicSystem } from "@core/knowledge/topic_sy
 /**
  * Mixed-air handling ground truth, evaluated in canonical SI units.
  */
-import { MIXED_AIR_VARS_DB } from "@topics/hvac/air_handling/outside_air_with_return/schema.js";
+import { MIXED_AIR_VARS_DB } from "./schema.js";
 import { projectTopicSystem } from "@core/knowledge/topic_system_projection.js";
 
 export function createMixedAirSystem({ sys = "SI", rng = Math.random }: { sys?: TopicSystem; rng?: () => number } = {}): ProjectedTopicSystem {

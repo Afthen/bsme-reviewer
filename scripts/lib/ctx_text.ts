@@ -1,7 +1,7 @@
 /**
  * Shared text formatting for context directives.
  */
-import { LIMITS } from "@scripts/lib/ctx_limits.js";
+import { LIMITS } from "./ctx_limits.js";
 export const FENCE = "`".repeat(3);
 export const fenced = (header, body) => `${FENCE} ${header}\n${body}\n${FENCE}\n`;
 export const clip = value =>

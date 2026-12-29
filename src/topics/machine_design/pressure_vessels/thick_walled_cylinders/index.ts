@@ -3,10 +3,10 @@
  * Thick-Walled Cylinders & Lamé Theory Topic.
  */
 
-import { THICK_WALLED_CYLINDERS_VARS_DB } from "@topics/machine_design/pressure_vessels/thick_walled_cylinders/schema.js";
-import { THICK_WALLED_CYLINDERS_RELATIONS } from "@topics/machine_design/pressure_vessels/thick_walled_cylinders/relations.js";
-import { createThickWalledCylindersSystem } from "@topics/machine_design/pressure_vessels/thick_walled_cylinders/system.js";
-import { createThickWalledCylinderRecursiveSpatialView } from "@topics/machine_design/pressure_vessels/thick_walled_cylinders/spatial_composition.js";
+import { THICK_WALLED_CYLINDERS_VARS_DB } from "./schema.js";
+import { THICK_WALLED_CYLINDERS_RELATIONS } from "./relations.js";
+import { createThickWalledCylindersSystem } from "./system.js";
+import { createThickWalledCylinderRecursiveSpatialView } from "./spatial_composition.js";
 
 export const thickWalledCylindersTopic = Object.freeze({
   id: "pv_thick_walled_cylinders",

@@ -5,7 +5,7 @@
 
 import type { MathAst } from "@cas/ast";
 import type { VariableDatabase } from "@cas/algebra.js";
-import type { DimensionMap, UnitOverrideMap } from "@cas/units/dimensional_analysis.js";
+import type { DimensionMap, UnitOverrideMap } from "./dimensional_analysis.js";
 import { parseMathAST, evalAST, getAstIdentifiers, astHasVariable, countVariableOccurrences } from "@cas/ast.js";
 import { resolveCanonicalKey, isReservedMathToken } from "@cas/algebra.js";
 import { DIMENSIONS } from "@core/physics/dimensions.js";
@@ -22,14 +22,14 @@ import {
   toDeltaUnit,
   valueToCoherentBase,
   formatValueInUnit
-} from "@cas/units/definitions.js";
+} from "./definitions.js";
 import {
   fmtScale,
   formatPairConversion,
   formatComponentMismatch,
   isCanonicalScaleFactor,
   buildCompoundTokenConversions
-} from "@cas/units/scales.js";
+} from "./scales.js";
 
 type UnitAtomBag = ReturnType<typeof getUnitAtomBag>;
 type UnitSemanticAtom = ReturnType<typeof parseUnitToSemanticAST>[number];

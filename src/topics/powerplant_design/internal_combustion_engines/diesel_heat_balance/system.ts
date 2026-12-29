@@ -3,7 +3,7 @@
  * Heat fractions and cooling-water temperature rise are exercise inputs;
  * constant water specific heat is used only to close the teaching balance.
  */
-import { DIESEL_HEAT_BALANCE_VARS_DB } from "@topics/powerplant_design/internal_combustion_engines/diesel_heat_balance/schema.js";
+import { DIESEL_HEAT_BALANCE_VARS_DB } from "./schema.js";
 import { projectTopicSystem } from "@core/knowledge/topic_system_projection.js";
 import type { ProjectedTopicSystem, TopicGroundTruth, TopicSystem } from "@core/knowledge/topic_system_projection.js";
 

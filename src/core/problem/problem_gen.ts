@@ -12,7 +12,7 @@ import { parseMathAST } from "@cas/ast.js";
 import { isolateVariable, resolveCanonicalKey } from "@cas/algebra.js";
 import { evaluatePhysicalAST } from "@cas/units/index.js";
 import { phi, fib, FADING_THRESHOLD } from "@mastery/index.js";
-import { buildProblemStatement } from "@core/problem/problem_statement.js";
+import { buildProblemStatement } from "./problem_statement.js";
 export { buildProblemStatement };
 import {
   applyProblemUnitSampling, sampleSystemMode,
@@ -27,7 +27,7 @@ import { CONSTANTS_DB } from "@core/physics/constants_registry.js";
 import type { EquationEntityLike } from "@core/knowledge/equation.js";
 import type { MasteryLookup, SolutionStep } from "@core/knowledge/graph_solver.js";
 import type { VariableDatabase as AlgebraVariableDatabase } from "@cas/algebra.js";
-import type { GeneratedProblem, ProblemStep, ProblemSystem, ProblemTopic } from "@core/problem/problem_types.js";
+import type { GeneratedProblem, ProblemStep, ProblemSystem, ProblemTopic } from "./problem_types.js";
 import type { PhysicalConstraint, PhysicalDomain, PhysicalTopic, PhysicalRelation } from "@core/physics/physical_constraints.js";
 
 
@@ -1098,7 +1098,7 @@ function buildProblemOnce(topic: TopicRecord, getMastery: MasteryResolver = () =
     ...(options.statementSeed !== undefined ? { seed: options.statementSeed } : {})
   });
   const statement = buildProblemStatement(
-    statementGivens, visibleGoals, resolved.S_display, varsDb, topic as unknown as import("@core/problem/statement_types.js").StatementTopicConfig, statementContext
+    statementGivens, visibleGoals, resolved.S_display, varsDb, topic as unknown as import("./statement_types.js").StatementTopicConfig, statementContext
   );
   const spatialView = typeof createSpatialView === "function"
     ? (() => {

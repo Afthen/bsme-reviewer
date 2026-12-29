@@ -8,7 +8,7 @@ import type { MathAst } from "@cas/ast.js";
 import type { VariableDatabase } from "@cas/algebra.js";
 import { parseMathAST, getAstIdentifiers } from "@cas/ast.js";
 import { resolveCanonicalKey, isReservedMathToken } from "@cas/algebra.js";
-import { getUnitAtomBag, isDimEqual, areQuantityKindsCompatible } from "@cas/units/definitions.js";
+import { getUnitAtomBag, isDimEqual, areQuantityKindsCompatible } from "./definitions.js";
 
 export type DimensionMap = Record<string, number>;
 export type UnitOverrideMap = Readonly<Record<string, string>>;

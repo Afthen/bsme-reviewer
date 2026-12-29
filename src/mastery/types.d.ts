@@ -1,4 +1,4 @@
-import type { MaterialEquation, MaterialTopic } from "@mastery/material.js";
+import type { MaterialEquation, MaterialTopic } from "./material.js";
 
 export type WorkVector = Record<string, number>;
 export type JsonRecord = Record<string, unknown>;

@@ -2,7 +2,7 @@
  * src/topics/machine_design/springs/helical_coil/system.js
  * Independent ground-truth generator for helical coil springs.
  */
-import { HELICAL_COIL_VARS_DB } from "@topics/machine_design/springs/helical_coil/schema.js";
+import { HELICAL_COIL_VARS_DB } from "./schema.js";
 import { convertUnitValue } from "@cas/units/index.js";
 export function createHelicalCoilSystem({ sys = "SI" } = {}) {
     const isUS = sys === "US";

@@ -5,7 +5,7 @@
  * treat it as illustrative, not as a verified institutional lecture example. The SI
  * fixture is a separate illustrative case, not a unit-converted counterpart of US.
  */
-import { CANTILEVER_LEAF_VARS_DB } from "@topics/machine_design/springs/cantilever_leaf/schema.js";
+import { CANTILEVER_LEAF_VARS_DB } from "./schema.js";
 import { convertUnitValue } from "@cas/units/index.js";
 export function createCantileverLeafSystem({ sys = "SI" } = {}) {
     const isUS = sys === "US";

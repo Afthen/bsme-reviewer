@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import { mkdir } from "node:fs/promises";
-import { withBrowserCase } from "@scripts/browser/browser_test_harness.js";
+import { withBrowserCase } from "./browser_test_harness.js";
 const axeSource = fs.readFileSync(new URL("../../node_modules/axe-core/axe.min.js", import.meta.url), "utf8");
 const scenarios = [
     { id: "launcher", ready: "#view-study .study-launcher-start" },

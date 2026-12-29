@@ -9,11 +9,11 @@
 import { convertUnitValue } from "@cas/units/definitions.js";
 import {
   inspectCanonicalPhysicalDomain
-} from "@core/physics/physical-domain.js";
+} from "./physical-domain.js";
 import type {
   PhysicalDomain,
   PhysicalDomainViolationReason
-} from "@core/physics/physical-domain.js";
+} from "./physical-domain.js";
 
 export type { PhysicalDomain, PhysicalDomainViolationReason };
 

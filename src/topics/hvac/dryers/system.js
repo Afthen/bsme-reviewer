@@ -7,7 +7,7 @@
  */
 import { convertUnitValue } from "@cas/units/index.js";
 import { projectTopicSystem } from "@core/knowledge/topic_system_projection.js";
-import { DRYER_VARS_DB } from "@topics/hvac/dryers/schema.js";
+import { DRYER_VARS_DB } from "./schema.js";
 const US_UNITS = Object.freeze({
     m_f: "lb_m/min", m_p: "lb_m/min", m_s: "lb_m/min", m_w: "lb_m/min",
     M_w1: "%", M_w2: "%", X_1: "dimless", X_2: "dimless",

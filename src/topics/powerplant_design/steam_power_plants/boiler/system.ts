@@ -1,7 +1,7 @@
 /**
  * Independent boiler ground truth from fuel input and supplied steam-table enthalpies.
  */
-import { BOILER_VARS_DB } from "@topics/powerplant_design/steam_power_plants/boiler/schema.js";
+import { BOILER_VARS_DB } from "./schema.js";
 import { projectTopicSystem } from "@core/knowledge/topic_system_projection.js";
 import { convertUnitValue } from "@cas/units/index.js";
 export function createBoilerSystem({sys="SI"}={}) {

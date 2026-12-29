@@ -2,13 +2,13 @@
  * Independent SI ground truth for a recursive electrical-demand hierarchy.
  * Reverse-preorder evaluation avoids an artificial maximum hierarchy depth.
  */
-import { flattenDemandHierarchy } from "@topics/powerplant_design/plant_operation/variable_loads/demand_hierarchy/model.js";
-import type { DemandNodeInput } from "@topics/powerplant_design/plant_operation/variable_loads/demand_hierarchy/model.js";
+import { flattenDemandHierarchy } from "./model.js";
+import type { DemandNodeInput } from "./model.js";
 import {
   demandDiversityKey,
   demandPeakKey,
   demandSumKey
-} from "@topics/powerplant_design/plant_operation/variable_loads/demand_hierarchy/schema.js";
+} from "./schema.js";
 
 export interface DemandHierarchySystemResult {
   readonly rootPeak: number;

@@ -6,7 +6,7 @@
  * Combining subtrees unions those identities and adds material shares. This
  * preserves both the pooled mean and posterior covariance for shared formulas.
  */
-import { getMaterialWeight } from "@mastery/material.js";
+import { getMaterialWeight } from "./material.js";
 export function relationMaterialWeight(relation, topic = null) {
     return getMaterialWeight(relation, topic);
 }

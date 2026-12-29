@@ -3,7 +3,7 @@
  * Ground-truth generator for Stepped & Statically Indeterminate Axial Bars.
  * Reference: Beer & Johnston, Mechanics of Materials, Ch. 2 (Steel E=200 GPa / 29e3 ksi; Al E=70 GPa / 10e3 ksi).
  */
-import { AXIAL_MEMBERS_VARS_DB } from "@topics/machine_design/stress/axial_members/schema.js";
+import { AXIAL_MEMBERS_VARS_DB } from "./schema.js";
 import { convertUnitValue } from "@cas/units/index.js";
 export function createAxialMembersSystem({ sys = "SI" } = {}) {
     const isUS = sys === "US";

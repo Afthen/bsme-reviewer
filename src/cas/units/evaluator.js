@@ -5,10 +5,10 @@
  */
 import { evalAST, getAstIdentifiers } from "@cas/ast.js";
 import { resolveCanonicalKey, isReservedMathToken } from "@cas/algebra.js";
-import { solveUnitAlgebra } from "@cas/units/analysis.js";
-import { getUnitAtomBag, valueToCoherentBase, formatValueInUnit, convertUnitValue } from "@cas/units/definitions.js";
+import { solveUnitAlgebra } from "./analysis.js";
+import { getUnitAtomBag, valueToCoherentBase, formatValueInUnit, convertUnitValue } from "./definitions.js";
 import { DIMENSIONS } from "@core/physics/dimensions.js";
-import { auditExpressionDimensions } from "@cas/units/dimensional_analysis.js";
+import { auditExpressionDimensions } from "./dimensional_analysis.js";
 export function isExpressionInDegrees(node, state, varsDb) {
     if (!node)
         return false;

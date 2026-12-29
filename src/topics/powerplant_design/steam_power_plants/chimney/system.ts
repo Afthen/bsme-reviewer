@@ -1,7 +1,7 @@
 /**
  * Independent natural-draft ground truth using ideal-gas density and flow resistance.
  */
-import { CHIMNEY_VARS_DB } from "@topics/powerplant_design/steam_power_plants/chimney/schema.js";
+import { CHIMNEY_VARS_DB } from "./schema.js";
 import { projectTopicSystem } from "@core/knowledge/topic_system_projection.js";
 export function createChimneySystem({sys="SI"}={}) {
   const h_chimney=60,d_chimney=4,L_chimney=60,P_atm=101325;

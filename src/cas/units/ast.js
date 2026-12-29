@@ -2,7 +2,7 @@
  * src/cas/units/ast.ts
  * Lexer and recursive-descent parser for unit expressions.
  */
-import { resolveUnitToken } from "@cas/units/definitions.js";
+import { resolveUnitToken } from "./definitions.js";
 export function tokenizeUnitExpr(str) {
     const tokens = [];
     let i = 0;

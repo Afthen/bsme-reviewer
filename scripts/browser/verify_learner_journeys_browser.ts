@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { withBrowserCase } from "@scripts/browser/browser_test_harness.js";
+import { withBrowserCase } from "./browser_test_harness.js";
 
 const topicId = "shafting_rigidity_deflection";
 const bankId = "mcq_pipe_cns_01_psychrometrics";
@@ -2342,4 +2342,4 @@ console.log(JSON.stringify({ check: "real-learner-journeys", cases: results.leng
 
 
 // Execute the real-browser shared Study queue and standalone MCQ acceptance suite.
-await import("@scripts/browser/verify_shared_study_queue_browser.js");
+await import("./verify_shared_study_queue_browser.js");

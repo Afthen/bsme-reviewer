@@ -1,6 +1,6 @@
 import { parseMathAST, getAstIdentifiers } from "@cas/ast.js";
 import { resolveCanonicalKey, isReservedMathToken } from "@cas/algebra.js";
-import { getUnitAtomBag, isDimEqual, areQuantityKindsCompatible } from "@cas/units/definitions.js";
+import { getUnitAtomBag, isDimEqual, areQuantityKindsCompatible } from "./definitions.js";
 const ZERO = Object.freeze({});
 function mergeDimensions(a = ZERO, b = ZERO, sign = 1) {
     const out = { ...a };

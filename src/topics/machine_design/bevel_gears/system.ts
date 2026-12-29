@@ -2,7 +2,7 @@
  * Independent straight-bevel gear ground truth for intersecting right-angle
  * shafts. The generated face width satisfies b <= min(R/3, 8m).
  */
-import { BEVEL_GEAR_VARS_DB } from "@topics/machine_design/bevel_gears/schema.js";
+import { BEVEL_GEAR_VARS_DB } from "./schema.js";
 import { convertUnitValue } from "@cas/units/index.js";
 
 interface GearSystemOptions {

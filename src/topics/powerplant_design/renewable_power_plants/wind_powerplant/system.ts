@@ -15,7 +15,7 @@ import { convertUnitValue } from "@cas/units/index.js";
 import { DIMENSIONS } from "@core/physics/dimensions.js";
 import { projectTopicSystem } from "@core/knowledge/topic_system_projection.js";
 import type { ProjectedTopicSystem, TopicSystem } from "@core/knowledge/topic_system_projection.js";
-import { createWindPowerVarsDb } from "@topics/powerplant_design/renewable_power_plants/wind_powerplant/schema.js";
+import { createWindPowerVarsDb } from "./schema.js";
 
 export interface WindPowerSystemOptions {
   sys?: TopicSystem | undefined;

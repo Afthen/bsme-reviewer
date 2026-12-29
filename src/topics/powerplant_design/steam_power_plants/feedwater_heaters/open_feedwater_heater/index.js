@@ -1,10 +1,10 @@
 /**
  * Canonical leaf for direct-contact open feedwater-heater mixing.
  */
-import { OPEN_FEEDWATER_VARS_DB } from "@topics/powerplant_design/steam_power_plants/feedwater_heaters/open_feedwater_heater/schema.js";
-import { OPEN_FEEDWATER_RELATIONS } from "@topics/powerplant_design/steam_power_plants/feedwater_heaters/open_feedwater_heater/relations.js";
-import { createOpenFeedwaterSystem } from "@topics/powerplant_design/steam_power_plants/feedwater_heaters/open_feedwater_heater/system.js";
-import { createOpenFeedwaterRecursiveSpatialView } from "@topics/powerplant_design/steam_power_plants/feedwater_heaters/open_feedwater_heater/spatial_composition.js";
+import { OPEN_FEEDWATER_VARS_DB } from "./schema.js";
+import { OPEN_FEEDWATER_RELATIONS } from "./relations.js";
+import { createOpenFeedwaterSystem } from "./system.js";
+import { createOpenFeedwaterRecursiveSpatialView } from "./spatial_composition.js";
 export const openFeedwaterTopic = Object.freeze({
     id: "powerplant_design_open_feedwater_heater",
     title: "Open Feedwater Heater",

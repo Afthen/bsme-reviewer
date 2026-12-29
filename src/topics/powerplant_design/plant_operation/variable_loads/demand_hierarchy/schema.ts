@@ -3,8 +3,8 @@
  * Every internal node gets its own child-peak sum and diversity factor.
  */
 import { DIMENSIONS } from "@core/physics/dimensions.js";
-import { flattenDemandHierarchy } from "@topics/powerplant_design/plant_operation/variable_loads/demand_hierarchy/model.js";
-import type { DemandHierarchyNode, DemandNodeInput } from "@topics/powerplant_design/plant_operation/variable_loads/demand_hierarchy/model.js";
+import { flattenDemandHierarchy } from "./model.js";
+import type { DemandHierarchyNode, DemandNodeInput } from "./model.js";
 
 interface DemandStatementCollection {
   readonly id: string;

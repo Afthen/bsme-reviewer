@@ -1,6 +1,6 @@
 "use strict";
 
-const { isHexSha } = require("@scripts/governance/structured-text.cjs");
+const { isHexSha } = require("./structured-text.cjs");
 
 const REQUIRED_CI_WORKFLOWS = Object.freeze([
   "BSME Reviewer Tests",

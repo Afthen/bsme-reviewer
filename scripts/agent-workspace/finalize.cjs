@@ -56,7 +56,7 @@ function finalize(outputDir, outcomes) {
     }
     if (result.patchFile === undefined)
         result.patchFile = null;
-    const { createProgress, writeProgress } = require("@scripts/agent-workspace/progress.cjs");
+    const { createProgress, writeProgress } = require("./progress.cjs");
     if (!result.progress)
         result.progress = createProgress({ taskId: result.taskId, status: result.status === "rejected" ? "rejected" : result.status === "success" ? "completed" : "failed", currentStage: result.status === "success" ? "complete" : result.status, stageIndex: 0, totalStages: 0, completedStages: 0, startedAt: result.startedAt, elapsedMs: result.durationMs, timeBudgetSeconds: result.execution?.timeBudgetSeconds || 1800 });
     else {

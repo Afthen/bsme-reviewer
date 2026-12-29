@@ -6,7 +6,7 @@
  * - PILLAR III: Case-Sensitive Physical Nomenclature
  * ============================================================================
  */
-import { parseMathAST, astToExprStr, astHasVariable, countVariableOccurrences, unwrapGroup } from "@cas/ast.js";
+import { parseMathAST, astToExprStr, astHasVariable, countVariableOccurrences, unwrapGroup } from "./ast.js";
 export const RESERVED_MATH_TOKENS = Object.freeze(new Set([
     "pi", "e", "sin", "cos", "tan", "asin", "acos", "atan", "sqrt", "exp", "ln", "log", "abs"
 ]));

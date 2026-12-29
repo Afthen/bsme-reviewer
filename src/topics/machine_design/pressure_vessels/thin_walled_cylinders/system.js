@@ -5,7 +5,7 @@
  * material inputs. US inputs are normalized at the boundary; the shared
  * cylinder model is evaluated in canonical SI before output projection.
  */
-import { THIN_WALLED_CYLINDERS_VARS_DB } from "@topics/machine_design/pressure_vessels/thin_walled_cylinders/schema.js";
+import { THIN_WALLED_CYLINDERS_VARS_DB } from "./schema.js";
 import { projectTopicSystem } from "@core/knowledge/topic_system_projection.js";
 import { convertUnitValue } from "@cas/units/index.js";
 const US_UNITS = Object.freeze({

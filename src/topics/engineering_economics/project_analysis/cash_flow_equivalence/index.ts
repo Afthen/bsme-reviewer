@@ -1,6 +1,6 @@
-import { CASH_FLOW_VARS_DB } from "@topics/engineering_economics/project_analysis/cash_flow_equivalence/schema.js";
-import { CASH_FLOW_RELATIONS } from "@topics/engineering_economics/project_analysis/cash_flow_equivalence/relations.js";
-import { createCashFlowSystem } from "@topics/engineering_economics/project_analysis/cash_flow_equivalence/system.js";
+import { CASH_FLOW_VARS_DB } from "./schema.js";
+import { CASH_FLOW_RELATIONS } from "./relations.js";
+import { createCashFlowSystem } from "./system.js";
 import type { TopicDescriptor } from "@contracts/topic.js";
 export const cashFlowEquivalenceTopic=Object.freeze({
  id:"engineering_economics_cash_flow_equivalence",title:"Engineering Economics: Cash-Flow Equivalence",subject:"Engineering Economics",

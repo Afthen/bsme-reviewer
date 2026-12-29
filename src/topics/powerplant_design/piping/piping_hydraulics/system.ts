@@ -1,4 +1,4 @@
-import { PIPING_HYDRAULICS_VARS_DB } from "@topics/powerplant_design/piping/piping_hydraulics/schema.js";
+import { PIPING_HYDRAULICS_VARS_DB } from "./schema.js";
 import { projectTopicSystem } from "@core/knowledge/topic_system_projection.js";
 import type { ProjectedTopicSystem, TopicSystem } from "@core/knowledge/topic_system_projection.js";
 export interface PipingHydraulicsSystemOptions { readonly sys?: TopicSystem; readonly rng?: () => number; }

@@ -1,13 +1,13 @@
-import type { SpatialCompositionInput, SpatialResolvedComposition } from "@core/spatial/spatial_composition.js";
+import type { SpatialCompositionInput, SpatialResolvedComposition } from "./spatial_composition.js";
 import {
   createSpatialComposition,
   resolveSpatialComposition
-} from "@core/spatial/spatial_composition.js";
-import type { SpatialLayoutResult, SpatialProjection } from "@core/spatial/spatial_layout.js";
+} from "./spatial_composition.js";
+import type { SpatialLayoutResult, SpatialProjection } from "./spatial_layout.js";
 import {
   createHierarchicalDagStrategy,
   resolveSpatialLayout
-} from "@core/spatial/spatial_layout.js";
+} from "./spatial_layout.js";
 
 export interface ProcessFlowPortInput {
   readonly id: string;

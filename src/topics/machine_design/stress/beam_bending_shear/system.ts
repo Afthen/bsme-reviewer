@@ -4,7 +4,7 @@
  * Reference: Beer & Johnston, Mechanics of Materials, Ch. 4 & 6; Hibbeler, Ch. 6 & 7.
  */
 
-import { BEAM_BENDING_VARS_DB } from "@topics/machine_design/stress/beam_bending_shear/schema.js";
+import { BEAM_BENDING_VARS_DB } from "./schema.js";
 import { convertUnitValue } from "@cas/units/index.js";
 
 export function createBeamBendingSystem({ sys = "SI" } = {}) {

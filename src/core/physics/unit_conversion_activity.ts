@@ -5,8 +5,8 @@
  * quantity-kind, affine-temperature, and scale semantics are delegated to the
  * canonical unit model; this module contains no conversion constants.
  */
-import { getCategories, buildConversion, isRegisteredUnitChoice } from "@core/physics/unit_catalog.js";
-import type { ConversionSuccess } from "@core/physics/unit_catalog.js";
+import { getCategories, buildConversion, isRegisteredUnitChoice } from "./unit_catalog.js";
+import type { ConversionSuccess } from "./unit_catalog.js";
 import type { DimensionVector, UnitAtomBag } from "@cas/units/definitions.js";
 import {
   getUnitAtomBag,

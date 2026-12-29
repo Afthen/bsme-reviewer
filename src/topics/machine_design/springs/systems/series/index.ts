@@ -3,9 +3,9 @@
  * Series Spring System topic with dynamic variadic n support.
  */
 
-import { SERIES_VARS_DB, createSeriesVarsDb } from "@topics/machine_design/springs/systems/series/schema.js";
-import { SERIES_RELATIONS, createSeriesRelations } from "@topics/machine_design/springs/systems/series/relations.js";
-import { createSeriesSystem } from "@topics/machine_design/springs/systems/series/system.js";
+import { SERIES_VARS_DB, createSeriesVarsDb } from "./schema.js";
+import { SERIES_RELATIONS, createSeriesRelations } from "./relations.js";
+import { createSeriesSystem } from "./system.js";
 
 import type { SpringNetworkTopicDefinition, SpringNetworkTopicInstance, SpringNetworkSystemOptions, SpringSystemGroundTruth } from "@topics/machine_design/springs/types.js";
 

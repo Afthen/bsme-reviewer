@@ -5,7 +5,7 @@
 import { getUnitAtomBag } from "@cas/units/index.js";
 import { ENTRY_BY_ID, chipsFromUnit, composeUnit, buildConversion } from "@core/physics/unit_catalog.js";
 import { chipText } from "@core/physics/unit_forms.js";
-import { openUnitDial } from "@ui/unit/unit_dial_view.js";
+import { openUnitDial } from "./unit_dial_view.js";
 import { createOcticon } from "@ui/octicons.js";
 const el = (tag, cls = "", text) => {
     const node = document.createElement(tag);

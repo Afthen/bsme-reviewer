@@ -1,4 +1,4 @@
-import { createProportionalityResponseSpec, evaluateProportionality } from "@core/assessment/proportionality.js";
+import { createProportionalityResponseSpec, evaluateProportionality } from "./proportionality.js";
 import { convertUnitValue } from "@cas/units/index.js";
 function nonEmpty(value) {
     return typeof value === "string" && value.trim().length > 0;

@@ -3,8 +3,8 @@
  * Universal core engineering constants registry with memory mode flags.
  */
 
-import { DIMENSIONS } from "@core/physics/dimensions.js";
-import type { DimensionLabel } from "@core/physics/dimensions.js";
+import { DIMENSIONS } from "./dimensions.js";
+import type { DimensionLabel } from "./dimensions.js";
 
 export type ConstantClass = "material_property" | "reference_property" | "empirical_coefficient" | "environmental_parameter";
 export type GoalEligibility = "sampled-only" | "never";

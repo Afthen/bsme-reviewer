@@ -2,7 +2,7 @@
  * Independent square-thread power-screw ground truth.
  * Collar friction is omitted to match the relation model.
  */
-import { SQUARE_POWER_SCREW_VARS_DB } from "@topics/machine_design/threaded_members/power_screws/square_thread_design/schema.js";
+import { SQUARE_POWER_SCREW_VARS_DB } from "./schema.js";
 import { convertUnitValue } from "@cas/units/index.js";
 
 export function createSquarePowerScrewSystem({ sys = "SI" } = {}) {

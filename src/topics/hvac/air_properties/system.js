@@ -2,7 +2,7 @@
  * Psychrometric ground truth is evaluated in canonical SI units, then projected
  * into the requested system at the output boundary.
  */
-import { AIR_PROPERTIES_VARS_DB } from "@topics/hvac/air_properties/schema.js";
+import { AIR_PROPERTIES_VARS_DB } from "./schema.js";
 import { makeDraw } from "@core/physics/unit_sampler.js";
 import { convertUnitValue } from "@cas/units/index.js";
 import { projectTopicSystem } from "@core/knowledge/topic_system_projection.js";

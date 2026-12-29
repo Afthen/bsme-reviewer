@@ -7,7 +7,7 @@
  * empirical performance claims. It samples independent operating quantities and
  * solves the unmeasured residual loss rather than normalizing arbitrary energy shares.
  */
-import { POWERPLANT_ENERGY_BALANCE_VARS_DB } from "@topics/powerplant_design/plant_operation/energy_balance/schema.js";
+import { POWERPLANT_ENERGY_BALANCE_VARS_DB } from "./schema.js";
 import { projectTopicSystem } from "@core/knowledge/topic_system_projection.js";
 import type { ProjectedTopicSystem, TopicSystem } from "@core/knowledge/topic_system_projection.js";
 import { closeEnergyRateBalance } from "@topics/powerplant_design/common/energy_rate_balance.js";

@@ -3,7 +3,7 @@
  * Fixed k, cp, and cv are synthetic constant-property exercise assumptions,
  * not a variable-property air model or empirical engine-performance dataset.
  */
-import { DIESEL_CYCLE_VARS_DB } from "@topics/powerplant_design/internal_combustion_engines/diesel_cycle/schema.js";
+import { DIESEL_CYCLE_VARS_DB } from "./schema.js";
 import { projectTopicSystem } from "@core/knowledge/topic_system_projection.js";
 import type { ProjectedTopicSystem, TopicGroundTruth, TopicSystem } from "@core/knowledge/topic_system_projection.js";
 

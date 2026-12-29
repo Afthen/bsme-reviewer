@@ -11,7 +11,7 @@ import type {
   KnowledgeModelScope,
   KnowledgeProvenance,
   KnowledgeRelation
-} from "@core/knowledge/engineering_theory.js";
+} from "./engineering_theory.js";
 
 export type KnowledgeGraphResolution = "quantity" | "relation" | "concept" | "model" | "topic" | "subject";
 export type KnowledgeGraphNodeType = "quantity" | "relation" | "derivation" | "concept" | "model" | "topic" | "subject";

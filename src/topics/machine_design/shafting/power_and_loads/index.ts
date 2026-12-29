@@ -1,6 +1,6 @@
-import { SHAFT_POWER_LOADS_VARS_DB } from "@topics/machine_design/shafting/power_and_loads/schema.js";
-import { SHAFT_POWER_LOADS_RELATIONS } from "@topics/machine_design/shafting/power_and_loads/relations.js";
-import { createShaftPowerLoadsSystem } from "@topics/machine_design/shafting/power_and_loads/system.js";
+import { SHAFT_POWER_LOADS_VARS_DB } from "./schema.js";
+import { SHAFT_POWER_LOADS_RELATIONS } from "./relations.js";
+import { createShaftPowerLoadsSystem } from "./system.js";
 
 interface ShaftPowerLoadsTopicDescriptor {
   readonly id: "shafting_power_and_loads";

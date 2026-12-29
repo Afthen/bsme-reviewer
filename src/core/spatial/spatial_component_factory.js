@@ -1,4 +1,4 @@
-import { isValidSpatialVisualClass } from "@core/spatial/spatial_visual_class.js";
+import { isValidSpatialVisualClass } from "./spatial_visual_class.js";
 /**
  * Build a validated, renderer-neutral recursive spatial composition.
  * Validation intentionally remains at this boundary so malformed external

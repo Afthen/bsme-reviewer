@@ -3,7 +3,7 @@
  * Clean ground truth spur gear system generator (SI and US Imperial).
  * Evaluates pure physical relations natively without hardcoded conversion factors.
  */
-import { GEAR_VARS_DB } from "@topics/machine_design/spur_gears/schema.js";
+import { GEAR_VARS_DB } from "./schema.js";
 import { convertUnitValue } from "@cas/units/index.js";
 import { SPUR_GEAR_SYNTHETIC_ASSUMPTIONS } from "@topics/machine_design/common/gear_design_assumptions.js";
 import { lookupLewisFormFactor, minimumFullDepthPinionTeeth } from "@topics/machine_design/common/gear_form_factors.js";

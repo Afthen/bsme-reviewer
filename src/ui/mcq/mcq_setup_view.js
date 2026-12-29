@@ -1,5 +1,5 @@
 import { createOcticon } from "@ui/octicons.js";
-import { secondsToDigitBuffer, formatDigitBuffer, digitBufferToSeconds, formatTimeTrimmed } from "@ui/mcq/mcq_timer.js";
+import { secondsToDigitBuffer, formatDigitBuffer, digitBufferToSeconds, formatTimeTrimmed } from "./mcq_timer.js";
 function buildPillGroup(max, currentValue, onSelect, getBatchSteps) {
     const group = document.createElement("div");
     group.className = "mcq-pill-group";

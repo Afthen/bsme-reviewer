@@ -9,8 +9,8 @@ import { solveUnitAlgebra, isCanonicalScaleFactor } from "@cas/units/index.js";
 import { buildAlignedDerivation } from "@core/knowledge/derivation.js";
 import { withSeededRandom, restate, collectSteps } from "@test/matrix_helpers.js";
 import { assertDerivationMatchesAnswer } from "@test/latex_oracle.js";
-import { findTopic, getTopics } from "@scripts/lib/ctx_topics.js";
-import { clip, formatResult } from "@scripts/lib/ctx_output.js";
+import { findTopic, getTopics } from "./ctx_topics.js";
+import { clip, formatResult } from "./ctx_output.js";
 function countVisualFractionDepth(texStr) {
     let maxDepth = 0;
     let depth = 0;

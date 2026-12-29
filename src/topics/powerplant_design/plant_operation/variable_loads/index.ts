@@ -10,9 +10,9 @@ import type { QuadratureMethod } from "@core/physics/numerical_quadrature.js";
 import type { ProjectedTopicSystem, TopicSystem } from "@core/knowledge/topic_system_projection.js";
 import { DEFAULT_DEMAND_HIERARCHY } from "@topics/powerplant_design/plant_operation/variable_loads/demand_hierarchy/model.js";
 import type { DemandNodeInput } from "@topics/powerplant_design/plant_operation/variable_loads/demand_hierarchy/model.js";
-import { VARIABLE_LOADS_VARS_DB, createVariableLoadsVarsDb } from "@topics/powerplant_design/plant_operation/variable_loads/schema.js";
-import { VARIABLE_LOADS_RELATIONS, createVariableLoadsRelations } from "@topics/powerplant_design/plant_operation/variable_loads/relations.js";
-import { createVariableLoadsSystem } from "@topics/powerplant_design/plant_operation/variable_loads/system.js";
+import { VARIABLE_LOADS_VARS_DB, createVariableLoadsVarsDb } from "./schema.js";
+import { VARIABLE_LOADS_RELATIONS, createVariableLoadsRelations } from "./relations.js";
+import { createVariableLoadsSystem } from "./system.js";
 
 interface VariableLoadsFactoryOptions {
   readonly count?: number;

@@ -1,4 +1,4 @@
-import { CASH_FLOW_VARS_DB } from "@topics/engineering_economics/project_analysis/cash_flow_equivalence/schema.js";
+import { CASH_FLOW_VARS_DB } from "./schema.js";
 import { projectTopicSystem } from "@core/knowledge/topic_system_projection.js";
 import type { ProjectedTopicSystem, TopicSystem } from "@core/knowledge/topic_system_projection.js";
 export interface CashFlowSystemOptions {readonly sys?:TopicSystem;readonly rng?:()=>number;}

@@ -14,33 +14,33 @@
     "rootTypeScriptSources": 1,
     "githubScriptJavaScriptSources": 2,
     "githubScriptTypeScriptSources": 0,
-    "scriptJavaScriptSources": 94,
-    "scriptTypeScriptSources": 94,
+    "scriptJavaScriptSources": 97,
+    "scriptTypeScriptSources": 95,
     "bombadilJavaScriptSources": 0,
     "bombadilTypeScriptSources": 1,
-    "testJavaScriptSources": 175,
-    "testTypeScriptSources": 230,
+    "testJavaScriptSources": 176,
+    "testTypeScriptSources": 231,
     "typeSupportTypeScriptSources": 2,
-    "outsideSrcJavaScriptSources": 272,
-    "outsideSrcTypeScriptSources": 328,
-    "wholeRepositoryJavaScriptSources": 783,
-    "wholeRepositoryTypeScriptSources": 850,
-    "firstPartyJavaScriptSources": 731,
-    "firstPartyUnpairedJavaScriptSources": 2,
+    "outsideSrcJavaScriptSources": 276,
+    "outsideSrcTypeScriptSources": 330,
+    "wholeRepositoryJavaScriptSources": 787,
+    "wholeRepositoryTypeScriptSources": 852,
+    "firstPartyJavaScriptSources": 735,
+    "firstPartyUnpairedJavaScriptSources": 4,
     "outsideSrcJavaScriptByExtension": {
-      ".js": 236,
+      ".js": 238,
       ".cjs": 29,
-      ".mjs": 7
+      ".mjs": 9
     },
     "wholeRepositoryJavaScriptByExtension": {
-      ".js": 747,
+      ".js": 749,
       ".cjs": 29,
-      ".mjs": 7
+      ".mjs": 9
     },
     "scriptJavaScriptByExtension": {
-      ".js": 60,
+      ".js": 61,
       ".cjs": 29,
-      ".mjs": 5
+      ".mjs": 7
     }
   },
   "excluded": {
@@ -58,7 +58,9 @@
   "baselineCommit": "2f78f24cc3c420c1e21121d5babedb02b5f4d811",
   "legacyUnpairedOutsideSrcSources": [
     ".github/scripts/generated-output-profile-commands.mjs",
-    ".github/scripts/run-generated-output-profile.mjs"
+    ".github/scripts/run-generated-output-profile.mjs",
+    "scripts/ci/alias_loader.mjs",
+    "scripts/ci/alias_resolver.mjs"
   ],
   "outsideTypeScriptSources": [
     "app.ts",
@@ -103,6 +105,7 @@
     "scripts/build/verify_generated_output_freshness.cts",
     "scripts/ci/check_contrast.ts",
     "scripts/ci/check_node_typecheck_baseline.ts",
+    "scripts/ci/check_relative_imports.ts",
     "scripts/ci/ci_verification_plan.mts",
     "scripts/ci/filter_existing_changed_paths.ts",
     "scripts/ci/quiet_reporter.ts",
@@ -204,6 +207,7 @@
     "test/hvac_dryers_projection_test.ts",
     "test/hvac_mixed_air_reference_test.ts",
     "test/hvac_saturation_properties_test.ts",
+    "test/import_alias_check_test.ts",
     "test/issue_pr_bijection_test.ts",
     "test/katex_asset_integrity_test.ts",
     "test/knowledge_graph_projection_test.ts",

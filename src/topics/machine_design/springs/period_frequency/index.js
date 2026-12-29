@@ -2,9 +2,9 @@
  * src/topics/machine_design/springs/period_frequency/index.js
  * Period and Frequency Topic.
  */
-import { PERIOD_FREQUENCY_VARS_DB } from "@topics/machine_design/springs/period_frequency/schema.js";
-import { PERIOD_FREQUENCY_RELATIONS } from "@topics/machine_design/springs/period_frequency/relations.js";
-import { createPeriodFrequencySystem } from "@topics/machine_design/springs/period_frequency/system.js";
+import { PERIOD_FREQUENCY_VARS_DB } from "./schema.js";
+import { PERIOD_FREQUENCY_RELATIONS } from "./relations.js";
+import { createPeriodFrequencySystem } from "./system.js";
 export const periodFrequencyTopic = Object.freeze({
     id: "springs_period_frequency",
     title: "Spring Period & Frequency",

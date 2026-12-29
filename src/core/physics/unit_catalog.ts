@@ -9,7 +9,7 @@ import {
   areQuantityKindsCompatible, convertUnitValue, unitToTex, unitToCancelledTex, formatPairConversion,
   buildCompoundTokenConversions, isCanonicalScaleFactor
 } from "@cas/units/index.js";
-import { fmtSigFig } from "@core/physics/dimensions.js";
+import { fmtSigFig } from "./dimensions.js";
 import { buildTempConversionExpr } from "@core/knowledge/derivation.js";
 
 import type { DimensionVector, UnitAtomBag, UnitDefinition } from "@cas/units/definitions.js";

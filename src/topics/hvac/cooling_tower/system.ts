@@ -6,8 +6,8 @@
  */
 import { convertUnitValue } from "@cas/units/index.js";
 import { sampleSystemMode } from "@core/physics/unit_sampler.js";
-import { TOWER_VARS_DB } from "@topics/hvac/cooling_tower/schema.js";
-import { COOLING_TOWER_SYNTHETIC_ASSUMPTIONS } from "@topics/hvac/cooling_tower/assumptions.js";
+import { TOWER_VARS_DB } from "./schema.js";
+import { COOLING_TOWER_SYNTHETIC_ASSUMPTIONS } from "./assumptions.js";
 
 type CoolingTowerMode = ReturnType<typeof sampleSystemMode>;
 type CoolingTowerValues = {

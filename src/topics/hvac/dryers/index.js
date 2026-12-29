@@ -1,9 +1,9 @@
 /**
  * Topic manifest for Industrial / Air Dryers under Air Conditioning.
  */
-import { DRYER_VARS_DB } from "@topics/hvac/dryers/schema.js";
-import { DRYER_RELATIONS } from "@topics/hvac/dryers/relations.js";
-import { createDryerSystem } from "@topics/hvac/dryers/system.js";
+import { DRYER_VARS_DB } from "./schema.js";
+import { DRYER_RELATIONS } from "./relations.js";
+import { createDryerSystem } from "./system.js";
 export const dryersTopic = Object.freeze({
     id: "hvac_dryers",
     title: "Dryers",

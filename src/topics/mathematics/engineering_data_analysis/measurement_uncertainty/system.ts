@@ -1,4 +1,4 @@
-import { MEASUREMENT_UNCERTAINTY_VARS_DB } from "@topics/mathematics/engineering_data_analysis/measurement_uncertainty/schema.js";
+import { MEASUREMENT_UNCERTAINTY_VARS_DB } from "./schema.js";
 import { projectTopicSystem } from "@core/knowledge/topic_system_projection.js";
 import type { ProjectedTopicSystem, TopicSystem } from "@core/knowledge/topic_system_projection.js";
 export interface MeasurementUncertaintySystemOptions {readonly sys?:TopicSystem;readonly rng?:()=>number;}

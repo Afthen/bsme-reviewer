@@ -1,4 +1,4 @@
-import { isStudyActivityType, type StudyActivityType, type StudyRecipeEntry } from "@core/study/study_types.js";
+import { isStudyActivityType, type StudyActivityType, type StudyRecipeEntry } from "./study_types.js";
 
 export interface BuildStudyActivityRecipeOptions {
   mcqBlockSize?: number;

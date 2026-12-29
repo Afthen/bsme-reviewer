@@ -1,4 +1,4 @@
-import { isStudyActivityType } from "@core/study/study_types.js";
+import { isStudyActivityType } from "./study_types.js";
 export function buildStudyActivityRecipe(activityTypes, { mcqBlockSize = 5, topicIds = [], mcqBankIds = null } = {}) {
     if (!Array.isArray(activityTypes) || activityTypes.length === 0) {
         throw new TypeError("Study mode selection must be a non-empty ordered array.");

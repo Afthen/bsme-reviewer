@@ -1,5 +1,5 @@
 import type { CompiledRelation, RelationSpec } from "@core/knowledge/relation_builder.js";
-import type { TopicVariableDefinition } from "@contracts/engineering.js";
+import type { TopicVariableDefinition } from "./engineering.js";
 
 export type TopicModelClassification =
   | "idealized-teaching-model"

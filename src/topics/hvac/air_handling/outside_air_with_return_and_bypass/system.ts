@@ -2,7 +2,7 @@ import type { ProjectedTopicSystem, TopicSystem } from "@core/knowledge/topic_sy
 /**
  * Cooling coil with bypass and reheat ground truth, evaluated in canonical SI.
  */
-import { BYPASS_AIR_VARS_DB } from "@topics/hvac/air_handling/outside_air_with_return_and_bypass/schema.js";
+import { BYPASS_AIR_VARS_DB } from "./schema.js";
 import { projectTopicSystem } from "@core/knowledge/topic_system_projection.js";
 import { convertUnitValue } from "@cas/units/index.js";
 import { getConstantValue } from "@core/physics/constants_registry.js";

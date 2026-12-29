@@ -1,4 +1,4 @@
-import { isStudyActivityType } from "@core/study/study_types.js";
+import { isStudyActivityType } from "./study_types.js";
 export const STUDY_COMMANDS = [
     "activity-selection", "launch-mode", "settings", "start", "answer", "submit", "checkpoint",
     "complete", "skip", "finish", "restore", "timeout"

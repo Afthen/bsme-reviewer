@@ -1,4 +1,4 @@
-import { selectTestsForChangedPaths } from "@scripts/ci/test_file_selection.js";
+import { selectTestsForChangedPaths } from "./test_file_selection.js";
 import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);

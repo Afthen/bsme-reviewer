@@ -3,9 +3,9 @@
  */
 import { commonQuadratureIntervalMultiple, DEFAULT_QUADRATURE_METHOD, QUADRATURE_METHODS } from "@core/physics/numerical_quadrature.js";
 import { DEFAULT_DEMAND_HIERARCHY } from "@topics/powerplant_design/plant_operation/variable_loads/demand_hierarchy/model.js";
-import { VARIABLE_LOADS_VARS_DB, createVariableLoadsVarsDb } from "@topics/powerplant_design/plant_operation/variable_loads/schema.js";
-import { VARIABLE_LOADS_RELATIONS, createVariableLoadsRelations } from "@topics/powerplant_design/plant_operation/variable_loads/relations.js";
-import { createVariableLoadsSystem } from "@topics/powerplant_design/plant_operation/variable_loads/system.js";
+import { VARIABLE_LOADS_VARS_DB, createVariableLoadsVarsDb } from "./schema.js";
+import { VARIABLE_LOADS_RELATIONS, createVariableLoadsRelations } from "./relations.js";
+import { createVariableLoadsSystem } from "./system.js";
 function sampleUnboundedIntervalCount(rng = Math.random) {
     const u = rng();
     const positiveBlockCount = 1 + Math.floor(Math.log1p(-u) / Math.log(0.5));

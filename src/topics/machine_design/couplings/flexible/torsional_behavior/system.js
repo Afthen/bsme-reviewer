@@ -4,7 +4,7 @@
  * not unit-equivalent or sourced catalog data; no operating envelope is claimed.
  * See docs/coupling-model-boundaries.md.
  */
-import { FLEXIBLE_TORSION_VARS_DB } from "@topics/machine_design/couplings/flexible/torsional_behavior/schema.js";
+import { FLEXIBLE_TORSION_VARS_DB } from "./schema.js";
 import { createCouplingBaseState } from "@topics/machine_design/couplings/common/system_base.js";
 export function createFlexibleTorsionSystem({ sys = "SI" } = {}) {
     const isUS = sys === "US";

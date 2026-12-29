@@ -5,7 +5,7 @@
  * The session controller remains the sole owner of answers and submission.
  */
 import type { McqSessionItem } from "@mcq/mcq_types.js";
-import { renderMcqSafeContent } from "@ui/mcq/mcq_safe_content.js";
+import { renderMcqSafeContent } from "./mcq_safe_content.js";
 
 type McqExamItem = McqSessionItem;
 

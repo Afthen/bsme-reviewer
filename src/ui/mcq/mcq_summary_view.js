@@ -1,5 +1,5 @@
-import { renderMcqBatchCountSection } from "@ui/mcq/mcq_setup_view.js";
-import { renderMcqExamListDom } from "@ui/mcq/mcq_exam_view.js";
+import { renderMcqBatchCountSection } from "./mcq_setup_view.js";
+import { renderMcqExamListDom } from "./mcq_exam_view.js";
 function createBreadcrumbs(labels) {
     const nav = document.createElement("nav");
     nav.className = "primer-breadcrumbs";

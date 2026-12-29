@@ -1,6 +1,6 @@
 import { createOcticon } from "@ui/octicons.js";
 import { renderMcqLauncherTimerControl } from "@ui/mcq/mcq_setup_view.js";
-import { STUDY_ACTIVITY_DEFINITIONS } from "@ui/study/study_activity_definitions.js";
+import { STUDY_ACTIVITY_DEFINITIONS } from "./study_activity_definitions.js";
 import { getCurrentStudyActivity } from "@core/study/study_session.js";
 import { formatStudySessionTime, formatStudySessionPlanSummary, getStudySessionActivityLabels, getStudySessionEndExplanation, getStudySessionSummaryHeading } from "@core/study/study_session_format.js";
 function element(tag, className, text) {

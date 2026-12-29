@@ -4,7 +4,7 @@
  * Reference: Hibbeler, Mechanics of Materials, Sec. 1.3–1.6; Shigley's MED, Sec. 1.
  */
 
-import { SHEAR_BEARING_VARS_DB } from "@topics/machine_design/stress/shear_and_bearing/schema.js";
+import { SHEAR_BEARING_VARS_DB } from "./schema.js";
 import { convertUnitValue } from "@cas/units/index.js";
 
 export function createShearBearingSystem({ sys = "SI" } = {}) {

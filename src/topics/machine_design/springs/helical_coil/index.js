@@ -2,9 +2,9 @@
  * src/topics/machine_design/springs/helical_coil/index.js
  * Round-wire Helical Coil Spring Topic.
  */
-import { HELICAL_COIL_VARS_DB } from "@topics/machine_design/springs/helical_coil/schema.js";
-import { HELICAL_COIL_RELATIONS } from "@topics/machine_design/springs/helical_coil/relations.js";
-import { createHelicalCoilSystem } from "@topics/machine_design/springs/helical_coil/system.js";
+import { HELICAL_COIL_VARS_DB } from "./schema.js";
+import { HELICAL_COIL_RELATIONS } from "./relations.js";
+import { createHelicalCoilSystem } from "./system.js";
 export const helicalCoilTopic = Object.freeze({
     id: "springs_helical_coil",
     title: "Helical Coil Springs",

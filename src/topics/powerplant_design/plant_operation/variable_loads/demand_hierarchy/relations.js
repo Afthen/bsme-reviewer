@@ -2,8 +2,8 @@
  * Canonical equations for each level of an arbitrary electrical-demand hierarchy.
  */
 import { defineRelation } from "@core/knowledge/relation_builder.js";
-import { flattenDemandHierarchy } from "@topics/powerplant_design/plant_operation/variable_loads/demand_hierarchy/model.js";
-import { demandDiversityKey, demandPeakKey, demandSumKey } from "@topics/powerplant_design/plant_operation/variable_loads/demand_hierarchy/schema.js";
+import { flattenDemandHierarchy } from "./model.js";
+import { demandDiversityKey, demandPeakKey, demandSumKey } from "./schema.js";
 const ROOT_SUM_ID = "eq_load_demand_sum__node0";
 export function createDemandHierarchyRelations(root) {
     const { nodes } = flattenDemandHierarchy(root);

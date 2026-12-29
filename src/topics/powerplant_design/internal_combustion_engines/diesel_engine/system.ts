@@ -3,7 +3,7 @@
  * Sampled brake power, efficiencies, and heating value are exercise inputs,
  * not measured or representative engine-performance data.
  */
-import { DIESEL_ENGINE_VARS_DB } from "@topics/powerplant_design/internal_combustion_engines/diesel_engine/schema.js";
+import { DIESEL_ENGINE_VARS_DB } from "./schema.js";
 import { projectTopicSystem } from "@core/knowledge/topic_system_projection.js";
 import type { ProjectedTopicSystem, TopicGroundTruth, TopicSystem } from "@core/knowledge/topic_system_projection.js";
 

@@ -1,4 +1,4 @@
-import type { Region } from '@vendor/iapws-if97/types.js';
+import type { Region } from './types.js';
 export { detectRegionPT } from '@vendor/iapws-if97/core/region-detector.js';
 export { detectRegionPH, detectRegionPS } from '@vendor/iapws-if97/backward/pressure-property-region.js';
 export { detectRegionHS } from '@vendor/iapws-if97/backward/hs-region.js';

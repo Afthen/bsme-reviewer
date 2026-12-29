@@ -1,4 +1,4 @@
-import { completeStudyActivity, finishStudySession, getCurrentStudyActivity } from "@core/study/study_session.js";
+import { completeStudyActivity, finishStudySession, getCurrentStudyActivity } from "./study_session.js";
 /** Apply one activity outcome and coordinate the canonical Study lifecycle effects. */
 export function completeStudyActivityLifecycle(status, details, activityId, services) {
     const state = services.getState();

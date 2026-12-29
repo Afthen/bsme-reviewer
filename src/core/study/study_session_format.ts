@@ -47,7 +47,7 @@ export function getStudySessionEndExplanation(
   return "The " + (launchMode === "test" ? "Test" : "Study") + " session ended before its outcome was confirmed.";
 }
 
-import type { StudyActivityType } from "@core/study/study_types.js";
+import type { StudyActivityType } from "./study_types.js";
 
 /** Converts typed activity IDs to learner-facing names in stable session order. */
 export function getStudySessionActivityLabels(

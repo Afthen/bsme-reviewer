@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-const fs = require("node:fs"), path = require("node:path"), { validateFilePath } = require("@scripts/agent-workspace/request.cjs");
+const fs = require("node:fs"), path = require("node:path"), { validateFilePath } = require("./request.cjs");
 function ensureDirectory(root, relative) { let cur = root; for (const part of relative.split("/").filter(Boolean)) {
     cur = path.join(cur, part);
     if (fs.existsSync(cur)) {

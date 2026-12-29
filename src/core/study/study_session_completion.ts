@@ -2,12 +2,12 @@ import {
   completeStudyActivity,
   finishStudySession,
   getCurrentStudyActivity
-} from "@core/study/study_session.js";
+} from "./study_session.js";
 import type {
   StudyActivityOutcomeStatus,
   StudySessionState,
   StudyTransitionResult
-} from "@core/study/study_session.js";
+} from "./study_session.js";
 
 export interface StudySessionCompletionServices {
   readonly getState: () => StudySessionState | null;

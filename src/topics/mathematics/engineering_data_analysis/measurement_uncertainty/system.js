@@ -1,4 +1,4 @@
-import { MEASUREMENT_UNCERTAINTY_VARS_DB } from "@topics/mathematics/engineering_data_analysis/measurement_uncertainty/schema.js";
+import { MEASUREMENT_UNCERTAINTY_VARS_DB } from "./schema.js";
 import { projectTopicSystem } from "@core/knowledge/topic_system_projection.js";
 function sample(rng, min, max) { const u = rng(); if (!Number.isFinite(u) || u < 0 || u >= 1)
     throw new RangeError("Measurement random source must return values in [0, 1)."); return min + u * (max - min); }

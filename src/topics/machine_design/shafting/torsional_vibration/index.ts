@@ -2,9 +2,9 @@
  * src/topics/machine_design/shafting/torsional_vibration/index.js
  */
 
-import { SHAFT_TORSIONAL_VIB_VARS_DB } from "@topics/machine_design/shafting/torsional_vibration/schema.js";
-import { SHAFT_TORSIONAL_VIB_RELATIONS } from "@topics/machine_design/shafting/torsional_vibration/relations.js";
-import { createShaftTorsionalVibSystem } from "@topics/machine_design/shafting/torsional_vibration/system.js";
+import { SHAFT_TORSIONAL_VIB_VARS_DB } from "./schema.js";
+import { SHAFT_TORSIONAL_VIB_RELATIONS } from "./relations.js";
+import { createShaftTorsionalVibSystem } from "./system.js";
 
 export const shaftTorsionalVibTopic = Object.freeze({
   id: "shafting_torsional_vibration",

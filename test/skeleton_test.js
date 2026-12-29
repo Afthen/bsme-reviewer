@@ -41,7 +41,7 @@ describe("repo_skeleton modes", () => {
     });
     test("slim mode: topic leaf collapses to one line with only external imports", () => {
         const out = skeleton();
-        assert.match(out, /topics\/sub\/leaf \| export: leafTopic \| external imports: core\/dimensions/);
+        assert.match(out, /topics\/sub\/leaf \| export: leafTopic \| external imports: @core\/dimensions/);
         assert.doesNotMatch(out, /src\/topics\/sub\/leaf\/schema\.js/);
     });
     test("slim mode: README keeps sections 0-3 and 10-12, stubs 4-9", () => {

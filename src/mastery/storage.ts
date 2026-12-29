@@ -27,7 +27,7 @@ import type {
   UnitConversionShard,
   UnitConversionSkillRecord,
   LegacyV4Record
-} from "@mastery/types.js";
+} from "./types.js";
 
 interface StorageLike {
   getItem(key: string): string | null;

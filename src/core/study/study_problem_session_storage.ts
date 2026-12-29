@@ -1,4 +1,4 @@
-import type { StudyQueueItem } from "@core/study/study_session.js";
+import type { StudyQueueItem } from "./study_session.js";
 import { STUDY_PROBLEM_SESSION_STORAGE_KEY } from "@core/problem/problem_session.js";
 
 type StudyProblemActivity = Pick<StudyQueueItem, "activityId" | "bundleId">;

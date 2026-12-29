@@ -1,4 +1,4 @@
-import { isValidSpatialVisualClass } from "@core/spatial/spatial_visual_class.js";
+import { isValidSpatialVisualClass } from "./spatial_visual_class.js";
 
 /**
  * Build a recursive spatial composition from semantic physical components.

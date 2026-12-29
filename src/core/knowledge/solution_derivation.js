@@ -6,7 +6,7 @@
 import { parseMathAST, astToExprStr, astHasVariable, countVariableOccurrences, getAstIdentifiers, unwrapGroup } from "@cas/ast.js";
 import { astToLatex } from "@cas/latex.js";
 import { isolateVariable, resolveCanonicalKey } from "@cas/algebra.js";
-import { getDerivationGraph } from "@core/knowledge/equation.js";
+import { getDerivationGraph } from "./equation.js";
 function activeEquation(equation, system) {
     if (!equation)
         return null;

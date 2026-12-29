@@ -1,4 +1,4 @@
-import type { AuthoredAssessmentQuestion } from "@core/assessment/assessment_types.js";
+import type { AuthoredAssessmentQuestion } from "./assessment_types.js";
 
 export interface AuthoredAssessmentQuestionValidation {
   readonly valid: boolean;

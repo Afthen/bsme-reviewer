@@ -1,4 +1,4 @@
-import { STUDY_ACTIVITY_TYPES, isStudyActivityType } from "@core/study/study_types.js";
+import { STUDY_ACTIVITY_TYPES, isStudyActivityType } from "./study_types.js";
 function isRecord(value) {
     return Boolean(value) && typeof value === "object" && !Array.isArray(value);
 }

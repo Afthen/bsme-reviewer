@@ -3,7 +3,7 @@ import type {
   KnowledgeProvenance,
   KnowledgeConstraint
 } from "@core/knowledge/engineering_theory.js";
-import type { ProportionalityQuestionModel, ProportionalityTrend } from "@core/assessment/proportionality.js";
+import type { ProportionalityQuestionModel, ProportionalityTrend } from "./proportionality.js";
 import type { SelectedProblemResult } from "@core/problem/problem_selection.js";
 
 /**

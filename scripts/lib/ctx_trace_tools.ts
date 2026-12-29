@@ -3,9 +3,9 @@
  */
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { parseCase } from "@scripts/lib/trace_parse.js";
-import { LIMITS } from "@scripts/lib/ctx_limits.js";
-import { clip, fenced } from "@scripts/lib/ctx_text.js";
+import { parseCase } from "./trace_parse.js";
+import { LIMITS } from "./ctx_limits.js";
+import { clip, fenced } from "./ctx_text.js";
 
 const TRACE_SCRIPT = fileURLToPath(new URL("../trace_case.js", import.meta.url));
 

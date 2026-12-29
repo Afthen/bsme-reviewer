@@ -7,7 +7,7 @@ import type {
   StructuredResponseSpec,
   SymbolicResponseSpec,
   SelectionResponseSpec
-} from "@core/assessment/assessment_types.js";
+} from "./assessment_types.js";
 
 export type AssessmentStructuredFieldSubmission =
   | { readonly kind: "numeric"; readonly value: number; readonly unit?: string }

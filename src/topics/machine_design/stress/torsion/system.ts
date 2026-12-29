@@ -4,7 +4,7 @@
  * Reference: Beer & Johnston, Mechanics of Materials, Ch. 3 (Steel G ≈ 80 GPa / 11.5 Mpsi; Al G ≈ 28 GPa / 4 Mpsi).
  */
 
-import { TORSION_VARS_DB } from "@topics/machine_design/stress/torsion/schema.js";
+import { TORSION_VARS_DB } from "./schema.js";
 import { convertUnitValue } from "@cas/units/index.js";
 
 interface TorsionSystemOptions {

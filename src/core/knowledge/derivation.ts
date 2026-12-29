@@ -41,7 +41,7 @@ import type { ConstantDisplayMetadata, NumberFormatOptions } from "@core/physics
 import type { ConstantMetadata } from "@core/physics/constants_registry.js";
 import type { UnitAnalysisResult, TemperatureAnalysis } from "@cas/units/analysis.js";
 import type { DimensionVector, UnitAtomBag } from "@cas/units/definitions.js";
-import type { EquationEntityLike } from "@core/knowledge/equation.js";
+import type { EquationEntityLike } from "./equation.js";
 import type { ProblemStep, ProblemSystem } from "@core/problem/problem_types.js";
 
 

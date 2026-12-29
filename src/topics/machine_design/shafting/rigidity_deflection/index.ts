@@ -2,10 +2,10 @@
  * src/topics/machine_design/shafting/rigidity_deflection/index.js
  */
 
-import { SHAFT_RIGIDITY_DEFLECTION_VARS_DB } from "@topics/machine_design/shafting/rigidity_deflection/schema.js";
-import { SHAFT_RIGIDITY_DEFLECTION_RELATIONS } from "@topics/machine_design/shafting/rigidity_deflection/relations.js";
-import { createShaftBearingSpanSpatialView } from "@topics/machine_design/shafting/rigidity_deflection/diagram.js";
-import { createShaftRigidityDeflectionSystem } from "@topics/machine_design/shafting/rigidity_deflection/system.js";
+import { SHAFT_RIGIDITY_DEFLECTION_VARS_DB } from "./schema.js";
+import { SHAFT_RIGIDITY_DEFLECTION_RELATIONS } from "./relations.js";
+import { createShaftBearingSpanSpatialView } from "./diagram.js";
+import { createShaftRigidityDeflectionSystem } from "./system.js";
 
 export const shaftRigidityDeflectionTopic = Object.freeze({
   id: "shafting_rigidity_deflection",

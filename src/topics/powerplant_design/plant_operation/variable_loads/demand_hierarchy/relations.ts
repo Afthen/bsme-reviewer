@@ -3,13 +3,13 @@
  */
 import { defineRelation } from "@core/knowledge/relation_builder.js";
 import type { CompiledRelation } from "@core/knowledge/relation_builder.js";
-import { flattenDemandHierarchy } from "@topics/powerplant_design/plant_operation/variable_loads/demand_hierarchy/model.js";
-import type { DemandNodeInput } from "@topics/powerplant_design/plant_operation/variable_loads/demand_hierarchy/model.js";
+import { flattenDemandHierarchy } from "./model.js";
+import type { DemandNodeInput } from "./model.js";
 import {
   demandDiversityKey,
   demandPeakKey,
   demandSumKey
-} from "@topics/powerplant_design/plant_operation/variable_loads/demand_hierarchy/schema.js";
+} from "./schema.js";
 
 const ROOT_SUM_ID = "eq_load_demand_sum__node0";
 

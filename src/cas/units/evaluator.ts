@@ -6,14 +6,14 @@
 
 import type { MathAst, UnitResolver } from "@cas/ast";
 import type { VariableDatabase } from "@cas/algebra.js";
-import type { DimensionalAuditResult, UnitOverrideMap } from "@cas/units/dimensional_analysis.js";
-import type { PhysicalEvaluationState, UnitAnalysisResult } from "@cas/units/analysis.js";
+import type { DimensionalAuditResult, UnitOverrideMap } from "./dimensional_analysis.js";
+import type { PhysicalEvaluationState, UnitAnalysisResult } from "./analysis.js";
 import { evalAST, getAstIdentifiers } from "@cas/ast.js";
 import { resolveCanonicalKey, isReservedMathToken } from "@cas/algebra.js";
-import { solveUnitAlgebra } from "@cas/units/analysis.js";
-import { getUnitAtomBag, valueToCoherentBase, formatValueInUnit, convertUnitValue } from "@cas/units/definitions.js";
+import { solveUnitAlgebra } from "./analysis.js";
+import { getUnitAtomBag, valueToCoherentBase, formatValueInUnit, convertUnitValue } from "./definitions.js";
 import { DIMENSIONS } from "@core/physics/dimensions.js";
-import { auditExpressionDimensions } from "@cas/units/dimensional_analysis.js";
+import { auditExpressionDimensions } from "./dimensional_analysis.js";
 
 export interface PhysicalEvaluationResult {
   readonly value: number;

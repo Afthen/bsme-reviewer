@@ -1,4 +1,4 @@
-import { compileAuthoredAssessmentQuestion } from "@core/assessment/assessment_authoring.js";
+import { compileAuthoredAssessmentQuestion } from "./assessment_authoring.js";
 const TOPIC_ID = "mesl-algebra-linear-function";
 const COLLECTION_ID = "algebra";
 const SECTION_ID = "functions-domains-composition-inverses";

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { withBrowserCase } from "@scripts/browser/browser_test_harness.js";
+import { withBrowserCase } from "./browser_test_harness.js";
 const scenarios = [
     { id: "desktop", viewport: { width: 1365, height: 900 }, mobile: false },
     { id: "mobile", viewport: { width: 390, height: 844 }, mobile: true }

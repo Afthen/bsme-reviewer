@@ -15,7 +15,7 @@ import type {
   KnowledgeQuantityOccurrence,
   KnowledgeProvenance,
   KnowledgeModelScope
-} from "@core/knowledge/engineering_theory.js";
+} from "./engineering_theory.js";
 
 export interface EngineeringSolverIsolation {
   readonly id: string;

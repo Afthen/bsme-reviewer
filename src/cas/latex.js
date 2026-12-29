@@ -1,5 +1,5 @@
-import { parseMathAST } from "@cas/ast.js";
-import { resolveCanonicalKey } from "@cas/algebra.js";
+import { parseMathAST } from "./ast.js";
+import { resolveCanonicalKey } from "./algebra.js";
 export function toLatexSymbol(name, varsDb = {}) {
     const canonicalSymbol = varsDb[resolveCanonicalKey(name, varsDb)]?.symbol;
     if (canonicalSymbol)

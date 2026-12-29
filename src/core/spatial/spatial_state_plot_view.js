@@ -1,5 +1,5 @@
-import { createStatePlotPreservationStrategy } from "@core/spatial/spatial_layout.js";
-import { createDeclaredComponentView } from "@core/spatial/spatial_component_view.js";
+import { createStatePlotPreservationStrategy } from "./spatial_layout.js";
+import { createDeclaredComponentView } from "./spatial_component_view.js";
 export function createStatePlotSpatialView(options = {}) {
     return createDeclaredComponentView({
         ...options,

@@ -1,9 +1,9 @@
 /**
  * Shaft-key design: parallel/sunk keys transmitting torque between a shaft and hub.
  */
-import { SHAFT_KEYS_VARS_DB } from "@topics/machine_design/keys/shaft_keys/schema.js";
-import { SHAFT_KEYS_RELATIONS } from "@topics/machine_design/keys/shaft_keys/relations.js";
-import { createShaftKeysSystem } from "@topics/machine_design/keys/shaft_keys/system.js";
+import { SHAFT_KEYS_VARS_DB } from "./schema.js";
+import { SHAFT_KEYS_RELATIONS } from "./relations.js";
+import { createShaftKeysSystem } from "./system.js";
 
 export const shaftKeysTopic = Object.freeze({
   id: "keys_shaft_keys",

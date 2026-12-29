@@ -1,4 +1,4 @@
-import { renderMcqSafeContent } from "@ui/mcq/mcq_safe_content.js";
+import { renderMcqSafeContent } from "./mcq_safe_content.js";
 export function renderMcqExamListDom(graded, context) {
     const { sessionItems, letters, isLocked, getAnswer, isPaused, onToggleAnswer, getAnsweredCount, getIsUnansweredPromptOpen, onClearUnansweredPrompt, renderQuestionMedia } = context;
     const list = document.createElement("div");

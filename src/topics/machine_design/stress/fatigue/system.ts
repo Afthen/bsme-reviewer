@@ -4,7 +4,7 @@
  * Reference: Shigley's Mechanical Engineering Design, Ch. 6 (Machined steel bar: a_SI=4.51, a_US=2.70, b=-0.265).
  */
 
-import { FATIGUE_VARS_DB } from "@topics/machine_design/stress/fatigue/schema.js";
+import { FATIGUE_VARS_DB } from "./schema.js";
 
 export function createFatigueSystem({ sys = "SI" } = {}) {
   const isUS = sys === "US";

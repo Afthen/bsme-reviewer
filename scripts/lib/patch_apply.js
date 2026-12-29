@@ -6,7 +6,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
-import { parsePatch } from "@scripts/lib/patch_parse.js";
+import { parsePatch } from "./patch_parse.js";
 const TEXT_EXT = /\.(js|mjs|cjs|json|md|html|css|txt|yml|yaml)$/i;
 const MAX_REPORT_HITS = 40;
 function toRel(rootDir, abs) {

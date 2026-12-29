@@ -1,4 +1,4 @@
-import { MACHINING_PARAMETERS_VARS_DB } from "@topics/manufacturing/machining/machining_parameters/schema.js";
+import { MACHINING_PARAMETERS_VARS_DB } from "./schema.js";
 import { projectTopicSystem } from "@core/knowledge/topic_system_projection.js";
 import type { ProjectedTopicSystem, TopicSystem } from "@core/knowledge/topic_system_projection.js";
 export interface MachiningParametersSystemOptions {readonly sys?:TopicSystem;readonly rng?:()=>number;}

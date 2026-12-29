@@ -1,5 +1,5 @@
-import { createStudyPlan, materializeStudyQueue, createStudySessionState } from "@core/study/study_session.js";
-import { buildStudyActivityRecipe } from "@core/study/study_activity_recipe.js";
+import { createStudyPlan, materializeStudyQueue, createStudySessionState } from "./study_session.js";
+import { buildStudyActivityRecipe } from "./study_activity_recipe.js";
 /** Build and persist one canonical Study session before presenting its first queued activity. */
 export async function launchStudySession(input, services) {
     const state = services.getState();

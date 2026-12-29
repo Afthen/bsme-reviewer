@@ -2,7 +2,7 @@
  * Region 3 subregion coefficient data and aggregate lookup.
  * Reference: Supplementary Release on Backward Equations for v(P,T) in Region 3
  */
-import type { SubregionConfig } from '@vendor/iapws-if97/regions/region3-eval.js';
+import type { SubregionConfig } from './region3-eval.js';
 export declare const R3A: SubregionConfig;
 export declare const R3B: SubregionConfig;
 export declare const R3C: SubregionConfig;

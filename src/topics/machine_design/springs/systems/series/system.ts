@@ -4,7 +4,7 @@
  */
 
 import { createSpringSystemGroundTruth } from "@topics/machine_design/springs/systems/common/system_helper.js";
-import { createSeriesVarsDb } from "@topics/machine_design/springs/systems/series/schema.js";
+import { createSeriesVarsDb } from "./schema.js";
 
 import type { SpringNetworkSystemOptions, SpringSystemGroundTruth } from "@topics/machine_design/springs/types.js";
 

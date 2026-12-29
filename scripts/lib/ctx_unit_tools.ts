@@ -19,7 +19,7 @@ import {
 import { DIMENSIONS } from "@core/physics/dimensions.js";
 import { CONSTANTS_DB } from "@core/physics/constants_registry.js";
 import { DIMENSION_TOKEN_PALETTES, COUPLED_VARIABLE_GROUPS } from "@core/physics/unit_sampler.js";
-import { clip, formatResult } from "@scripts/lib/ctx_output.js";
+import { clip, formatResult } from "./ctx_output.js";
 
 const dimVec = (dimMap) =>
   Object.entries(dimMap || {}).filter(([, p]) => p !== 0).map(([d, p]) => `${d}${p}`).join(" ") || "-";

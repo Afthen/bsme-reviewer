@@ -1,9 +1,9 @@
 /**
  * Canonical leaf for photovoltaic array conversion, inverter limits, and energy yield.
  */
-import { createSolarPvVarsDb } from "@topics/powerplant_design/renewable_power_plants/solar_photovoltaic/schema.js";
-import { createSolarPvRelations } from "@topics/powerplant_design/renewable_power_plants/solar_photovoltaic/relations.js";
-import { createSolarPvSystem } from "@topics/powerplant_design/renewable_power_plants/solar_photovoltaic/system.js";
+import { createSolarPvVarsDb } from "./schema.js";
+import { createSolarPvRelations } from "./relations.js";
+import { createSolarPvSystem } from "./system.js";
 import { commonQuadratureIntervalMultiple, DEFAULT_QUADRATURE_METHOD, QUADRATURE_METHODS } from "@core/physics/numerical_quadrature.js";
 function sampleIntervalCount(rng = Math.random) {
     const u = rng();

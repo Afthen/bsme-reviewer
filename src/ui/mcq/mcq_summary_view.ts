@@ -1,5 +1,5 @@
-import { renderMcqBatchCountSection, type McqBatchCountContext } from "@ui/mcq/mcq_setup_view.js";
-import { renderMcqExamListDom, type McqExamContext } from "@ui/mcq/mcq_exam_view.js";
+import { renderMcqBatchCountSection, type McqBatchCountContext } from "./mcq_setup_view.js";
+import { renderMcqExamListDom, type McqExamContext } from "./mcq_exam_view.js";
 
 export interface McqSummaryContext {
   readonly mode: "study" | "exam";

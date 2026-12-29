@@ -1,4 +1,4 @@
-import type { EquationEntityLike, EquationVariantLike } from "@core/knowledge/equation.js";
+import type { EquationEntityLike, EquationVariantLike } from "./equation.js";
 import type { VariableDatabase } from "@cas/algebra.js";
 import type {
     DerivationProducer, DerivationTrace, EquationPathInput, EquationPathResult,

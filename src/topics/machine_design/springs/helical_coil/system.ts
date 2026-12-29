@@ -3,7 +3,7 @@
  * Independent ground-truth generator for helical coil springs.
  */
 
-import { HELICAL_COIL_VARS_DB } from "@topics/machine_design/springs/helical_coil/schema.js";
+import { HELICAL_COIL_VARS_DB } from "./schema.js";
 import { convertUnitValue } from "@cas/units/index.js";
 
 import type { SpringNumericSystem, SpringSystemOptions } from "@topics/machine_design/springs/types.js";

@@ -4,8 +4,8 @@
  */
 import { solveDAG, canSolveTarget } from "@core/knowledge/graph_solver.js";
 import { withSeededRandom } from "@test/matrix_helpers.js";
-import { findTopic, getTopics } from "@scripts/lib/ctx_topics.js";
-import { formatResult } from "@scripts/lib/ctx_output.js";
+import { findTopic, getTopics } from "./ctx_topics.js";
+import { formatResult } from "./ctx_output.js";
 export async function handleGraph(arg, { remaining }) {
     const topics = await getTopics();
     const parts = arg.trim().split(/\s+/);

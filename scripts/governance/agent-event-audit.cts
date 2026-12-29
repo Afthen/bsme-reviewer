@@ -5,9 +5,9 @@ const {
   parseEventMetadata,
   validateEventMetadata,
   validateUtcTimestamp
-} = require("@scripts/governance/agent-event-metadata.cjs");
-const { extractTopLevelMarkedBlock, extractMarkedContent, extractFencedCode, parseKnownTrailers, isDecimalInteger } = require("@scripts/governance/structured-text.cjs");
-const { parseTypedEventEnvelope, selectTypedEventMetadata } = require("@scripts/governance/agent-event-metadata.v2.cjs");
+} = require("./agent-event-metadata.cjs");
+const { extractTopLevelMarkedBlock, extractMarkedContent, extractFencedCode, parseKnownTrailers, isDecimalInteger } = require("./structured-text.cjs");
+const { parseTypedEventEnvelope, selectTypedEventMetadata } = require("./agent-event-metadata.v2.cjs");
 
 const AUTHORED_MARKER = "<!-- authored-by:assistant -->";
 const EVENT_START = "<!-- agent-event:v1 -->";

@@ -7,8 +7,8 @@ import { BASE_UNITS, PREFIXES, SUBSTITUTION_GRAPH, getUnitAtomBag, isDimEqual } 
 import {
   ENTRY_BY_ID, getCategories, categoryIndexOf, composeUnit, chipsFromUnit,
   canComposeUnit, choiceMatchesContract
-} from "@core/physics/unit_catalog.js";
-import type { UnitChip, UnitRow, UnitSide, RequiredUnitContract } from "@core/physics/unit_catalog.js";
+} from "./unit_catalog.js";
+import type { UnitChip, UnitRow, UnitSide, RequiredUnitContract } from "./unit_catalog.js";
 import type { DimensionVector, UnitDecomposition } from "@cas/units/definitions.js";
 
 interface SignedUnitChip { entryId: string; prefix: string | null; power: number; }

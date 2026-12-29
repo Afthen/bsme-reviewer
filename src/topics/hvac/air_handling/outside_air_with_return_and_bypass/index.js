@@ -1,6 +1,6 @@
-import { BYPASS_AIR_VARS_DB } from "@topics/hvac/air_handling/outside_air_with_return_and_bypass/schema.js";
-import { BYPASS_AIR_RELATIONS } from "@topics/hvac/air_handling/outside_air_with_return_and_bypass/relations.js";
-import { createBypassAirSystem } from "@topics/hvac/air_handling/outside_air_with_return_and_bypass/system.js";
+import { BYPASS_AIR_VARS_DB } from "./schema.js";
+import { BYPASS_AIR_RELATIONS } from "./relations.js";
+import { createBypassAirSystem } from "./system.js";
 export const bypassAirTopic = Object.freeze({
     id: "hvac_bypass_air",
     title: "Coil with Bypass",

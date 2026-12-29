@@ -3,11 +3,11 @@
  */
 import fs from "node:fs";
 import path from "node:path";
-import { extractSymbols, findEnclosing } from "@scripts/lib/symbols.js";
-import { fuzzyQueryTerms, fuzzyLineScore, mergeWindows } from "@scripts/lib/fuzzy_search.js";
-import { collectFiles, resolveInRoot } from "@scripts/lib/ctx_file_tools.js";
-import { LIMITS, SEARCH_ROOTS } from "@scripts/lib/ctx_limits.js";
-import { clip, fenced } from "@scripts/lib/ctx_text.js";
+import { extractSymbols, findEnclosing } from "./symbols.js";
+import { fuzzyQueryTerms, fuzzyLineScore, mergeWindows } from "./fuzzy_search.js";
+import { collectFiles, resolveInRoot } from "./ctx_file_tools.js";
+import { LIMITS, SEARCH_ROOTS } from "./ctx_limits.js";
+import { clip, fenced } from "./ctx_text.js";
 
 export function parseGrepArgs(arg) {
   let rest = arg;

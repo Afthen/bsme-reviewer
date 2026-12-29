@@ -16,11 +16,11 @@ import {
   isDimEqual,
   unitToTex,
   unitToCancelledTex
-} from "@cas/units/definitions.js";
+} from "./definitions.js";
 import { addSeparators, formatScientific, DIMENSIONS } from "@core/physics/dimensions.js";
 import { fmtSigFig, DISPLAY_SIG_FIGS } from "@core/physics/dimensions.js";
-import type { UnitFactor } from "@cas/units/ast.js";
-import type { DimensionVector, UnitAtomBag, UnitDecomposition, UnitDefinition, UnitReference } from "@cas/units/definitions.js";
+import type { UnitFactor } from "./ast.js";
+import type { DimensionVector, UnitAtomBag, UnitDecomposition, UnitDefinition, UnitReference } from "./definitions.js";
 
 export interface UnitTokenEntry {
   readonly tok: string;

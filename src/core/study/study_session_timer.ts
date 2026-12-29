@@ -1,4 +1,4 @@
-import type { StudySessionState } from "@core/study/study_session.js";
+import type { StudySessionState } from "./study_session.js";
 
 export interface StudySessionTimerServices {
   readonly getState: () => StudySessionState | null;

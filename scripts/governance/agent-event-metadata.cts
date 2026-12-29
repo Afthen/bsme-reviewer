@@ -1,7 +1,7 @@
 "use strict";
 
 const crypto = require("node:crypto");
-const { extractTopLevelMarkedBlock, extractMarkedContent, extractFencedCode, isValidIdentifier } = require("@scripts/governance/structured-text.cjs");
+const { extractTopLevelMarkedBlock, extractMarkedContent, extractFencedCode, isValidIdentifier } = require("./structured-text.cjs");
 
 const START = "<!-- agent-event:v1 -->";
 const END = "<!-- /agent-event:v1 -->";

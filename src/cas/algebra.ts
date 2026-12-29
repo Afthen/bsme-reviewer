@@ -7,11 +7,11 @@
  * ============================================================================
  */
 
-import type { MathAst } from "@cas/ast.js";
+import type { MathAst } from "./ast.js";
 import {
   parseMathAST, astToExprStr, astHasVariable,
   countVariableOccurrences, unwrapGroup
-} from "@cas/ast.js";
+} from "./ast.js";
 
 export interface VariableMetadata {
   readonly aliases?: readonly string[];

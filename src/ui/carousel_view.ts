@@ -29,7 +29,7 @@ interface CarouselSystem {
 let activeKeyDownHandler: ((event: KeyboardEvent) => void) | null = null;
 
 /** Facade re-export preserves the established UI import boundary. */
-export { attachTooltips } from "@ui/tooltip_view.js";
+export { attachTooltips } from "./tooltip_view.js";
 
 export function openCarouselForVariable(
   varKey: string,

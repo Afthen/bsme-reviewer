@@ -1,5 +1,5 @@
 import { getOklabMasteryColor } from "@ui/mastery/mastery_colors.js";
-import { createOcticon } from "@ui/octicons.js";
+import { createOcticon } from "./octicons.js";
 export const THEME_STORAGE_KEY = "bsme.themeMode";
 export const THEME_MODES = Object.freeze(["system", "light", "dark"]);
 function isThemeMode(value) {

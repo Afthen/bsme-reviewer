@@ -1,4 +1,4 @@
-import type { UnitConversionAttemptResult, UnitConversionMasteryRecord, UnitConversionReplicaMap } from "@mastery/types.js";
+import type { UnitConversionAttemptResult, UnitConversionMasteryRecord, UnitConversionReplicaMap } from "./types.js";
 /**
  * Independent unit-conversion mastery API.
  *
@@ -12,7 +12,7 @@ import {
   readUnitConversionReplicas,
   validateUnitConversionReplicas,
   writeUnitConversionMasteryStore
-} from "@mastery/storage.js";
+} from "./storage.js";
 
 export function loadUnitConversionMastery(): Record<string, UnitConversionMasteryRecord> {
   const replicas = readUnitConversionReplicas();

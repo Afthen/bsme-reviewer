@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { chromium } from "playwright-core";
-import { startStaticServer } from "@scripts/browser/browser_test_harness.js";
+import { startStaticServer } from "./browser_test_harness.js";
 
 const server = await startStaticServer(process.cwd());
 let browser;

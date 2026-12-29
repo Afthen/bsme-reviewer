@@ -6,7 +6,7 @@
  * natural-frequency equations are evaluated. L_n1/L_n2 are equivalent-shaft
  * nodal coordinates; they are not physical distances along the stepped shaft.
  */
-import { SHAFT_TORSIONAL_VIB_VARS_DB } from "@topics/machine_design/shafting/torsional_vibration/schema.js";
+import { SHAFT_TORSIONAL_VIB_VARS_DB } from "./schema.js";
 import { convertUnitValue } from "@cas/units/index.js";
 import { projectTopicSystem } from "@core/knowledge/topic_system_projection.js";
 

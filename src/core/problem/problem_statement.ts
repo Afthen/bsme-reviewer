@@ -14,7 +14,7 @@ import {
     createStatementChooser,
     validateStatementComposition,
     attachStatementMetadata
-} from "@core/problem/statement_ir.js";
+} from "./statement_ir.js";
 import type {
     StatementBlock,
     StatementBlockRenderer,
@@ -35,7 +35,7 @@ import type {
     StatementContext,
     StatementVariableDatabase,
     StatementDocument
-} from "@core/problem/statement_types.js";
+} from "./statement_types.js";
 
 const BLOCK_RENDERERS = new Map<string, StatementBlockRenderer>();
 const INLINE_RENDERERS = new Map<string, StatementInlineRenderer>();

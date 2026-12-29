@@ -12,7 +12,7 @@
     "skeleton": "node scripts/dev/repo_skeleton.js",
     "ctx": "node scripts/dev/fulfill_ctx.js",
     "clean:mcqs": "node scripts/dev/clean_mcqs.js",
-    "test": "node scripts/ci/run_tests.js",
+    "test": "node --import ./scripts/ci/alias_loader.mjs scripts/ci/run_tests.js",
     "test:targeted": "node scripts/ci/run_tests.js",
     "check:contrast": "node scripts/ci/check_contrast.js",
     "audit:a11y": "node scripts/browser/verify_accessibility.js",

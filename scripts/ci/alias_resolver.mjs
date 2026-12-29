@@ -15,17 +15,20 @@ const ALIASES = Object.freeze({
   "@spatial/": "src/spatial_extensions/",
   "@vendor/": "src/vendor/",
   "@scripts/": "scripts/",
-  "@helpers/": "test/helpers/",
   "@test/": "test/",
+  "@helpers/": "test/helpers/",
   "@contracts/": "types/"
 });
 
 export function resolve(specifier, context, nextResolve) {
   for (const [prefix, target] of Object.entries(ALIASES)) {
     if (!specifier.startsWith(prefix)) continue;
-    const relative = specifier.slice(prefix.length);
-    const absolute = path.join(ROOT, target, relative);
-    return nextResolve(pathToFileURL(absolute).href, context);
+    const rest = specifier.slice(prefix.length);
+    const queryIndex = rest.search(/[?#]/);
+    const pathPart = queryIndex === -1 ? rest : rest.slice(0, queryIndex);
+    const suffix = queryIndex === -1 ? "" : rest.slice(queryIndex);
+    const absolute = path.join(ROOT, target, pathPart);
+    return nextResolve(pathToFileURL(absolute).href + suffix, context);
   }
   return nextResolve(specifier, context);
 }

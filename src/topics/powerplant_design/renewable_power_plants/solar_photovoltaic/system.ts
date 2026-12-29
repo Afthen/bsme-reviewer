@@ -6,7 +6,7 @@ import { integrateUniform, DEFAULT_QUADRATURE_METHOD } from "@core/physics/numer
 import type { QuadratureMethod } from "@core/physics/numerical_quadrature.js";
 import { projectTopicSystem } from "@core/knowledge/topic_system_projection.js";
 import type { ProjectedTopicSystem, TopicSystem } from "@core/knowledge/topic_system_projection.js";
-import { createSolarPvVarsDb } from "@topics/powerplant_design/renewable_power_plants/solar_photovoltaic/schema.js";
+import { createSolarPvVarsDb } from "./schema.js";
 
 export interface SolarPvSystemOptions {
   sys?: TopicSystem | undefined;

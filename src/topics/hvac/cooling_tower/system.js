@@ -6,8 +6,8 @@
  */
 import { convertUnitValue } from "@cas/units/index.js";
 import { sampleSystemMode } from "@core/physics/unit_sampler.js";
-import { TOWER_VARS_DB } from "@topics/hvac/cooling_tower/schema.js";
-import { COOLING_TOWER_SYNTHETIC_ASSUMPTIONS } from "@topics/hvac/cooling_tower/assumptions.js";
+import { TOWER_VARS_DB } from "./schema.js";
+import { COOLING_TOWER_SYNTHETIC_ASSUMPTIONS } from "./assumptions.js";
 function choose(values, rng) {
     const index = Math.max(0, Math.min(values.length - 1, Math.floor(rng() * values.length)));
     const value = values[index];

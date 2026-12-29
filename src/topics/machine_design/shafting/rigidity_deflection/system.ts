@@ -7,7 +7,7 @@
  */
 import { projectTopicSystem } from "@core/knowledge/topic_system_projection.js";
 import { convertUnitValue } from "@cas/units/index.js";
-import { SHAFT_RIGIDITY_DEFLECTION_VARS_DB } from "@topics/machine_design/shafting/rigidity_deflection/schema.js";
+import { SHAFT_RIGIDITY_DEFLECTION_VARS_DB } from "./schema.js";
 
 const US_UNITS = Object.freeze({
   L: "in", a: "in", b: "in",

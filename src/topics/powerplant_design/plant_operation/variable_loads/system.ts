@@ -14,7 +14,7 @@ import { DEFAULT_DEMAND_HIERARCHY } from "@topics/powerplant_design/plant_operat
 import type { DemandNodeInput } from "@topics/powerplant_design/plant_operation/variable_loads/demand_hierarchy/model.js";
 import { createDemandHierarchySystem } from "@topics/powerplant_design/plant_operation/variable_loads/demand_hierarchy/system.js";
 import type { DemandHierarchySystemResult } from "@topics/powerplant_design/plant_operation/variable_loads/demand_hierarchy/system.js";
-import { createVariableLoadsVarsDb } from "@topics/powerplant_design/plant_operation/variable_loads/schema.js";
+import { createVariableLoadsVarsDb } from "./schema.js";
 
 export interface VariableLoadsSystemOptions {
   sys?: TopicSystem | undefined;

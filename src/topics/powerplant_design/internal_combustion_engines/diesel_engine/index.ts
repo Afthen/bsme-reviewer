@@ -1,8 +1,8 @@
 import type { CompiledRelation, RelationSpec } from "@core/knowledge/relation_builder.js";
 import type { TopicVariableDefinition } from "@contracts/engineering.js";
-import { DIESEL_ENGINE_VARS_DB } from "@topics/powerplant_design/internal_combustion_engines/diesel_engine/schema.js";
-import { DIESEL_ENGINE_RELATIONS } from "@topics/powerplant_design/internal_combustion_engines/diesel_engine/relations.js";
-import { createDieselEngineSystem } from "@topics/powerplant_design/internal_combustion_engines/diesel_engine/system.js";
+import { DIESEL_ENGINE_VARS_DB } from "./schema.js";
+import { DIESEL_ENGINE_RELATIONS } from "./relations.js";
+import { createDieselEngineSystem } from "./system.js";
 
 interface DieselEngineTopicDefinition {
   readonly id: string;

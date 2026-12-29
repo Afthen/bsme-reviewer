@@ -4,7 +4,7 @@
  * Dynamically resolves SI/US variants and requiredUnits contracts.
  */
 import { isolateVariable } from "@cas/algebra.js";
-import { getSolverRelations } from "@core/knowledge/equation.js";
+import { getSolverRelations } from "./equation.js";
 import { FADING_THRESHOLD, phi } from "@mastery/constants.js";
 export function solveDAG(givensArray, S, relations = [], varsDb = {}, getMastery = () => 0) {
     const known = new Set(givensArray);

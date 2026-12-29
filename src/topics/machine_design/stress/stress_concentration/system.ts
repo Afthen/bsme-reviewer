@@ -4,7 +4,7 @@
  * Reference: Shigley's MED, Sec. 3-13 & 6-10; Peterson's Stress Concentration Factors.
  */
 
-import { STRESS_CONCENTRATION_VARS_DB } from "@topics/machine_design/stress/stress_concentration/schema.js";
+import { STRESS_CONCENTRATION_VARS_DB } from "./schema.js";
 import { convertUnitValue } from "@cas/units/index.js";
 
 export function createStressConcentrationSystem({ sys = "SI" } = {}) {

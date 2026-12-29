@@ -8,7 +8,7 @@
 import { CONSTANTS_DB } from "@core/physics/constants_registry.js";
 import { formatGivenValue } from "@core/physics/dimensions.js";
 import { unitToTex } from "@cas/units/definitions.js";
-import { buildStatementIR, composeStatementIR, createStatementChooser, validateStatementComposition, attachStatementMetadata } from "@core/problem/statement_ir.js";
+import { buildStatementIR, composeStatementIR, createStatementChooser, validateStatementComposition, attachStatementMetadata } from "./statement_ir.js";
 const BLOCK_RENDERERS = new Map();
 const INLINE_RENDERERS = new Map();
 function escapeHtml(value) {

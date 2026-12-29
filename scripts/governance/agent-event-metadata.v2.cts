@@ -1,6 +1,6 @@
 "use strict";
-const {extractTopLevelMarkedBlock,extractMarkedContent,extractFencedCode}=require("@scripts/governance/structured-text.cjs");
-const {validateEventMetadata,validateUtcTimestamp}=require("@scripts/governance/agent-event-metadata.cjs");
+const {extractTopLevelMarkedBlock,extractMarkedContent,extractFencedCode}=require("./structured-text.cjs");
+const {validateEventMetadata,validateUtcTimestamp}=require("./agent-event-metadata.cjs");
 const S="<!-- agent-event:v2 -->",E="<!-- /agent-event:v2 -->",EK=["events","schemaVersion"],VK=["eventId","executionId","runId","sourceId","sourceType","taskId"],LEGACY_VK=[...VK,"occurredAt","recordedAt"];
 const exact=(v,k)=>Object.keys(v).sort().join("|")===k.slice().sort().join("|");
 const hasTypedEventMarker=b=>typeof b==="string"&&(b.includes(S)||b.includes(E));

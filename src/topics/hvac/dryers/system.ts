@@ -7,7 +7,7 @@
  */
 import { convertUnitValue } from "@cas/units/index.js";
 import { projectTopicSystem, type ProjectedTopicSystem, type TopicSystem } from "@core/knowledge/topic_system_projection.js";
-import { DRYER_VARS_DB } from "@topics/hvac/dryers/schema.js";
+import { DRYER_VARS_DB } from "./schema.js";
 
 export interface DryerSystemOptions {
   readonly sys?: TopicSystem;

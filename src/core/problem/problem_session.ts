@@ -6,7 +6,7 @@ import type {
     PersistedProblem,
     ProblemStep,
     ProblemTopic
-} from "@core/problem/problem_types.js";
+} from "./problem_types.js";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
     return typeof value === "object" && value !== null && !Array.isArray(value);

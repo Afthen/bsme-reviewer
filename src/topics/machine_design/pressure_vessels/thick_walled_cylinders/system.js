@@ -7,7 +7,7 @@
  * the signed tensor component at the bore is -p_i. Consequently, the maximum
  * shear calculation uses hoop tension minus signed radial compression.
  */
-import { THICK_WALLED_CYLINDERS_VARS_DB } from "@topics/machine_design/pressure_vessels/thick_walled_cylinders/schema.js";
+import { THICK_WALLED_CYLINDERS_VARS_DB } from "./schema.js";
 import { convertUnitValue } from "@cas/units/index.js";
 import { projectTopicSystem } from "@core/knowledge/topic_system_projection.js";
 const US_UNITS = Object.freeze({

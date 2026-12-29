@@ -1,4 +1,4 @@
-import { createAssessmentEngine } from "@core/assessment/assessment_engine.js";
+import { createAssessmentEngine } from "./assessment_engine.js";
 import { parseMathAST } from "@cas/ast.js";
 import { isolateVariable } from "@cas/algebra.js";
 import { evaluatePhysicalAST } from "@cas/units/index.js";

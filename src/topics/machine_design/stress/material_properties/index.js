@@ -2,9 +2,9 @@
  * src/topics/machine_design/stress/material_properties/index.js
  * Material Properties & Elastic Constants Topic.
  */
-import { MATERIAL_PROPERTIES_VARS_DB } from "@topics/machine_design/stress/material_properties/schema.js";
-import { MATERIAL_PROPERTIES_RELATIONS } from "@topics/machine_design/stress/material_properties/relations.js";
-import { createMaterialPropertiesSystem } from "@topics/machine_design/stress/material_properties/system.js";
+import { MATERIAL_PROPERTIES_VARS_DB } from "./schema.js";
+import { MATERIAL_PROPERTIES_RELATIONS } from "./relations.js";
+import { createMaterialPropertiesSystem } from "./system.js";
 export const materialPropertiesTopic = Object.freeze({
     id: "stress_material_properties",
     title: "Material Properties & Elastic Constants",

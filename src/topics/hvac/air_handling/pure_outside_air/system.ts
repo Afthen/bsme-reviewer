@@ -2,7 +2,7 @@ import type { ProjectedTopicSystem, TopicSystem } from "@core/knowledge/topic_sy
 /**
  * 100% outside-air cooling coil ground truth, evaluated in canonical SI units.
  */
-import { PURE_AIR_VARS_DB } from "@topics/hvac/air_handling/pure_outside_air/schema.js";
+import { PURE_AIR_VARS_DB } from "./schema.js";
 import { projectTopicSystem } from "@core/knowledge/topic_system_projection.js";
 
 export function createPureAirSystem({ sys = "SI", rng = Math.random }: { sys?: TopicSystem; rng?: () => number } = {}): ProjectedTopicSystem {

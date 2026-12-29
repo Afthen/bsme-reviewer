@@ -1,4 +1,4 @@
-import { createProportionalityResponseSpec, evaluateProportionality } from "@core/assessment/proportionality.js";
+import { createProportionalityResponseSpec, evaluateProportionality } from "./proportionality.js";
 import { convertUnitValue } from "@cas/units/index.js";
 import type {
   AssessmentDifficulty,
@@ -14,8 +14,8 @@ import type {
   NumericResponseSpec,
   SingleChoiceResponseSpec,
   StructuredResponseSpec
-} from "@core/assessment/assessment_types.js";
-import type { ProportionalityQuestionModel } from "@core/assessment/proportionality.js";
+} from "./assessment_types.js";
+import type { ProportionalityQuestionModel } from "./proportionality.js";
 import type { KnowledgeProvenance, KnowledgeConstraint } from "@core/knowledge/engineering_theory.js";
 import type { GeneratedProblem, ProblemStep } from "@core/problem/problem_types.js";
 

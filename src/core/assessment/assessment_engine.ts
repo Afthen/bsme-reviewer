@@ -13,7 +13,7 @@ import type {
   KnowledgeAnchor,
   NumericResponseSpec,
   SingleChoiceResponseSpec
-} from "@core/assessment/assessment_types.js";
+} from "./assessment_types.js";
 import {
   createGeneratedProblemAssessment,
   buildProportionalityAssessmentDraft,
@@ -22,7 +22,7 @@ import {
   createProportionalityScenarioAssessment,
   createStructuredMultiStepAssessment,
   createMultiStepNumericalMcq
-} from "@core/assessment/assessment_generation.js";
+} from "./assessment_generation.js";
 import type {
   EngineeringKnowledgeTheory,
   KnowledgeConstraint,
@@ -32,8 +32,8 @@ import type {
   KnowledgeRelation
 } from "@core/knowledge/engineering_theory.js";
 import type { GeneratedProblem } from "@core/problem/problem_types.js";
-import { discoverProportionalityModels } from "@core/assessment/proportionality_discovery.js";
-import type { ProportionalityQuestionModel } from "@core/assessment/proportionality.js";
+import { discoverProportionalityModels } from "./proportionality_discovery.js";
+import type { ProportionalityQuestionModel } from "./proportionality.js";
 import type { SelectedProblemResult } from "@core/problem/problem_selection.js";
 import { crossProduct3, dotProduct3 } from "@core/physics/vector3.js";
 

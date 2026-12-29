@@ -10,8 +10,8 @@ import { convertUnitValue } from "@cas/units/definitions.js";
 import { astToExprStr, parseMathAST } from "@cas/ast.js";
 import { generateProblem } from "@core/problem/problem_gen.js";
 import { renderProblemStatementComposition } from "@core/problem/problem_statement.js";
-import { composeEngineeringKnowledgeTheory, createEngineeringKnowledgeTheory, discoverEngineeringKnowledgeStructures } from "@core/knowledge/engineering_theory.js";
-import { projectEngineeringTheoryForSolver } from "@core/knowledge/engineering_theory_solver.js";
+import { composeEngineeringKnowledgeTheory, createEngineeringKnowledgeTheory, discoverEngineeringKnowledgeStructures } from "./engineering_theory.js";
+import { projectEngineeringTheoryForSolver } from "./engineering_theory_solver.js";
 export class CrossSubjectGenerationError extends Error {
     code = "CROSS_SUBJECT_GENERATION_UNAVAILABLE";
     reasons;

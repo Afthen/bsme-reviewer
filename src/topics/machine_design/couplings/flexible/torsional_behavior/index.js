@@ -1,9 +1,9 @@
 /**
  * General torsional response of a flexible coupling element.
  */
-import { FLEXIBLE_TORSION_VARS_DB } from "@topics/machine_design/couplings/flexible/torsional_behavior/schema.js";
-import { FLEXIBLE_TORSION_RELATIONS } from "@topics/machine_design/couplings/flexible/torsional_behavior/relations.js";
-import { createFlexibleTorsionSystem } from "@topics/machine_design/couplings/flexible/torsional_behavior/system.js";
+import { FLEXIBLE_TORSION_VARS_DB } from "./schema.js";
+import { FLEXIBLE_TORSION_RELATIONS } from "./relations.js";
+import { createFlexibleTorsionSystem } from "./system.js";
 export const flexibleCouplingTorsionTopic = Object.freeze({
     id: "couplings_flexible_torsional_behavior",
     title: "Flexible Coupling Torsional Behavior",

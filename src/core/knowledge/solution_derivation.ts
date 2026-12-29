@@ -1,7 +1,7 @@
 import type { MathAst } from "@cas/ast.js";
 import type { VariableDatabase } from "@cas/algebra.js";
-import type { EquationEntityLike } from "@core/knowledge/equation.js";
-import type { DerivationDefinition, UnitMap } from "@core/knowledge/relation_builder.js";
+import type { EquationEntityLike } from "./equation.js";
+import type { DerivationDefinition, UnitMap } from "./relation_builder.js";
 import type {
     ComposedEquation, ComposedEquationParts, ProblemStep, ProblemSystem,
     SolutionDerivationInput, SolutionDerivationLayers
@@ -18,7 +18,7 @@ import {
 } from "@cas/ast.js";
 import { astToLatex } from "@cas/latex.js";
 import { isolateVariable, resolveCanonicalKey } from "@cas/algebra.js";
-import { getDerivationGraph } from "@core/knowledge/equation.js";
+import { getDerivationGraph } from "./equation.js";
 
 function activeEquation(equation: EquationEntityLike | undefined, system: ProblemSystem): EquationEntityLike | null {
     if (!equation) return null;

@@ -2,7 +2,7 @@
  * src/ui/unit/unit_click_view.js
  * Wires .interactive-unit spans (statement givens/goals and step headers) to the unit card.
  */
-import { openUnitCard } from "@ui/unit/unit_card_view.js";
+import { openUnitCard } from "./unit_card_view.js";
 import { CONSTANTS_DB } from "@core/physics/constants_registry.js";
 const isConstantKey = (key) => Object.prototype.hasOwnProperty.call(CONSTANTS_DB, key);
 export function attachUnitClicks(problem, root = document) {

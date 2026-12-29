@@ -5,13 +5,13 @@
  * Solver-capable equations are projected into the relation graph; all equations
  * remain available to taxonomy, derivations, and reference resolution.
  */
-import { defineRelation } from "@core/knowledge/relation_builder.js";
+import { defineRelation } from "./relation_builder.js";
 import { auditEquationEntity } from "@cas/units/dimensional_analysis.js";
 import { parseMathAST, getAstIdentifiers } from "@cas/ast.js";
 import { resolveCanonicalKey, isReservedMathToken } from "@cas/algebra.js";
 import type { VariableDatabase } from "@cas/algebra.js";
 import type { DimensionalAuditResult, EquationEntityAudit } from "@cas/units/dimensional_analysis.js";
-import type { CompiledRelation, RelationOptions, RelationSpec, DerivationDefinition, DerivationNode, DerivationEdge, UnitMap } from "@core/knowledge/relation_builder.js";
+import type { CompiledRelation, RelationOptions, RelationSpec, DerivationDefinition, DerivationNode, DerivationEdge, UnitMap } from "./relation_builder.js";
 const EMPTY_VARS_DB: VariableDatabase = Object.freeze({});
 export interface EquationVariantLike {
   readonly formula?: string;

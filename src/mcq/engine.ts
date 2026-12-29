@@ -18,7 +18,7 @@ import type {
   McqSessionItem,
   McqSet,
   McqSetReviewSummary
-} from "@mcq/mcq_types.js";
+} from "./mcq_types.js";
 
 interface OptionEntry {
   text: string;

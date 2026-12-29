@@ -6,7 +6,7 @@
  * to SI before the code equations are evaluated, then the completed state is
  * projected to the requested representation.
  */
-import { SHAFT_ASME_VARS_DB } from "@topics/machine_design/shafting/asme_design/schema.js";
+import { SHAFT_ASME_VARS_DB } from "./schema.js";
 import { convertUnitValue } from "@cas/units/index.js";
 import { projectTopicSystem } from "@core/knowledge/topic_system_projection.js";
 

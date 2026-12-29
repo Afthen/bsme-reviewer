@@ -7,7 +7,7 @@
 export const STUDY_SESSION_VERSION = 1;
 export const STUDY_ACTIVITY_PREPARATION_RETRY_LIMIT = 3;
 export const STUDY_SESSION_STORAGE_KEY = "bsme.studySession.v1";
-import { STUDY_ACTIVITY_TYPES } from "@core/study/study_types.js";
+import { STUDY_ACTIVITY_TYPES } from "./study_types.js";
 function isRecord(value) {
     return Boolean(value) && typeof value === "object" && !Array.isArray(value);
 }
