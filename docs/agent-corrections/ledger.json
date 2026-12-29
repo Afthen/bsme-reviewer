@@ -62,7 +62,7 @@
         "rule": "Do not modify PR #973's product changes or #977's controller from this correction record; coordinate any additional storage remediation with their owners."
       },
       "negativeRegression": {
-        "status": "passed-on-fixed-owner-pr-head; historical-red-replay-outstanding",
+        "status": "partial; controlled helper replay passed; full production write-path replay outstanding",
         "pullRequest": 973,
         "headSha": "358e16a65758dba3297b0ac8dc47265022cabfb5",
         "run": {
@@ -73,15 +73,24 @@
         "testFiles": [
           {
             "path": "test/mcq_mastery_storage_test.js",
-            "case": "invalid persisted MCQ replica snapshots are preserved and block lossy operations"
+            "case": "invalid persisted MCQ replica snapshots are preserved and block lossy operations",
+            "ownerPR": 973,
+            "sourceSha": "358e16a65758dba3297b0ac8dc47265022cabfb5",
+            "url": "https://github.com/Afthen/bsme-reviewer/pull/973"
           },
           {
             "path": "test/learner_evidence_storage_integrity_test.js",
-            "case": "malformed/schema-invalid formula replicas and unit-conversion history are preserved and block writes"
+            "case": "malformed/schema-invalid formula replicas and unit-conversion history are preserved and block writes",
+            "ownerPR": 973,
+            "sourceSha": "358e16a65758dba3297b0ac8dc47265022cabfb5",
+            "url": "https://github.com/Afthen/bsme-reviewer/pull/973"
           },
           {
             "path": "test/structured_assessment_persistence_test.js",
-            "case": "malformed/schema-invalid assessment evidence and drafts are preserved and block subsequent writes"
+            "case": "malformed/schema-invalid assessment evidence and drafts are preserved and block subsequent writes",
+            "ownerPR": 973,
+            "sourceSha": "358e16a65758dba3297b0ac8dc47265022cabfb5",
+            "url": "https://github.com/Afthen/bsme-reviewer/pull/973"
           }
         ],
         "assertions": [
@@ -126,9 +135,9 @@
       "nextAction": "The controlled helper replay confirms the historical reader behavior but does not run the full production persistence regression against the pre-fix tree; keep the case partial until broader historical behavior and independent review are demonstrated."
     },
     {
-      "id": "documentation-contract-tests-coupled-to-prose",
+      "id": "documentation-meta-tests-encode-incidental-assumptions",
       "status": "partial-awaiting-exact-head-structural-test-pass",
-      "mistakeClass": "Documentation meta-tests assert literal narrative sentences instead of the structured evidence or semantic contract they are meant to protect. Equivalent wording changes then create false CI failures and encourage editing prose to satisfy tests.",
+      "mistakeClass": "Meta-tests encode incidental narrative, section placement, or checkout ownership assumptions rather than the semantic contracts they are meant to protect. Equivalent wording changes or references to another owner's tests then create false CI failures and encourage edits to prose or ownership boundaries instead of the test.",
       "userImpact": "Ordinary documentation refinement can fail CI without a behavior or evidence regression, wasting feedback cycles and rewarding wording preservation over semantic correctness.",
       "occurrences": [
         {
@@ -144,6 +153,13 @@
             "formal skill selects tools by claim and keeps model results separate from production correspondence"
           ],
           "behavior": "The test required the literal phrase 'finite state-space pass proves only the configured model'; the skill's semantically equivalent wording included 'finite TLA+ state-space', causing a false red in run #52453055198."
+        },
+        {
+          "sourcePath": "test/agent_correction_ledger_test.js",
+          "symbols": [
+            "each correction case records negative-regression provenance and honest proof gaps"
+          ],
+          "behavior": "The meta-test assumed every referenced regression test file must exist in the current PR checkout and used a case-sensitive ownership phrase. It rejected valid #973-owned test paths and an equivalent ownership rule, causing a false red in run #52454631160."
         }
       ],
       "corroboration": [
@@ -160,6 +176,13 @@
           "sourceSha": "a027f2c0f1d4191869ae7729988ae41b42edf426",
           "url": "https://github.com/Afthen/bsme-reviewer/actions/runs/52453055198",
           "description": "Formal skill assertion was coupled to a literal phrase rather than the model/implementation boundary."
+        },
+        {
+          "kind": "workflow-failure",
+          "runId": 52454631160,
+          "sourceSha": "8058a4eeedf21c111e5cf75d4567f6e08a7fc013",
+          "url": "https://github.com/Afthen/bsme-reviewer/actions/runs/52454631160",
+          "description": "Correction-ledger meta-test incorrectly required tests owned by PR #973 to exist in the #982 checkout and case-matched an ownership rule."
         }
       ],
       "ownership": {
@@ -171,7 +194,7 @@
       "negativeRegression": {
         "status": "red-reproduced; structural-test-fix-pending-exact-head-verification",
         "pullRequest": 982,
-        "headSha": "a027f2c0f1d4191869ae7729988ae41b42edf426",
+        "headSha": "8058a4eeedf21c111e5cf75d4567f6e08a7fc013",
         "failedRuns": [
           {
             "id": 52452520549,
@@ -184,6 +207,12 @@
             "sourceSha": "a027f2c0f1d4191869ae7729988ae41b42edf426",
             "conclusion": "failure",
             "url": "https://github.com/Afthen/bsme-reviewer/actions/runs/52453055198"
+          },
+          {
+            "id": 52454631160,
+            "sourceSha": "8058a4eeedf21c111e5cf75d4567f6e08a7fc013",
+            "conclusion": "failure",
+            "url": "https://github.com/Afthen/bsme-reviewer/actions/runs/52454631160"
           }
         ],
         "verificationRun": null,
@@ -195,6 +224,11 @@
           {
             "path": "test/formal_verification_skill_test.js",
             "case": "formal tool-selection and model/implementation boundaries are asserted semantically by section, while exact identifiers, toolchain pins, and measured vector/state counts remain exact."
+          },
+          {
+            "path": "test/agent_correction_ledger_test.js",
+            "ownerPR": 982,
+            "case": "external test-file ownership is represented explicitly; only files owned by the current PR are required in its checkout."
           }
         ],
         "assertions": [
@@ -208,7 +242,7 @@
         "level": "behavioral-regression-and-structured-evidence",
         "details": "Use structured inventory/evidence fields and semantic section-level assertions. Reserve exact-string checks for identifiers, schema keys, commands, toolchain versions, and measured evidence—not explanatory prose."
       },
-      "nextAction": "Run the corrected structural assertions on the exact candidate head. Only after that run passes should the case receive a verificationRun and be marked fixed."
+      "nextAction": "Run the corrected ownership-aware and semantic meta-tests on the exact candidate head. Only after that run passes should the case receive a verificationRun and be marked fixed."
     }
   ]
 }

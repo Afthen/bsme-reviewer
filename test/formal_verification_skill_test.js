@@ -51,7 +51,7 @@ test("formal skill selects tools by claim and keeps model results separate from 
   assert.ok(claim.toLowerCase().includes("preconditions"));
   assert.ok(claim.toLowerCase().includes("admissible inputs"));
   assert.ok(claim.toLowerCase().includes("invariants"));
-  assert.ok(correspondence.toLowerCase().includes("fairness"));
+  assert.ok(methods.toLowerCase().includes("fairness"));
 });
 
 test("formal skill requires a falsifiable broken-variant control and preserves M-08", () => {

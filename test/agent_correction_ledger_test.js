@@ -28,7 +28,7 @@ test("correction ledger requires two independent occurrences and preserves owner
     assert.ok(item.ownership.productionIssue > 0);
     assert.ok(item.ownership.productionPullRequest > 0);
     assert.ok(item.ownership.assuranceControllerIssue > 0);
-    assert.match(item.ownership.rule, /Do not modify/);
+    assert.match(item.ownership.rule, /do not (modify|edit)/i);
   }
 });
 
@@ -40,7 +40,12 @@ test("each correction case records negative-regression provenance and honest pro
     assert.ok(regression.testFiles.length >= 2);
     for (const entry of regression.testFiles) {
       assert.ok(entry.path.startsWith("test/"));
-      assert.ok(fs.existsSync(path.join(root, entry.path)), entry.path);
+      if (entry.ownerPR === 982) assert.ok(fs.existsSync(path.join(root, entry.path)), entry.path);
+      else {
+        assert.ok(entry.ownerPR > 0);
+        assert.match(entry.sourceSha, /^[a-f0-9]{40}$/);
+        assert.match(entry.url, /^https:\/\/github\.com\/Afthen\/bsme-reviewer\/pull\//);
+      }
       assert.ok(entry.case.length > 0);
     }
     if (item.id === "invalid-persisted-learner-state-treated-as-absence") {
@@ -48,6 +53,7 @@ test("each correction case records negative-regression provenance and honest pro
       assert.equal(regression.run.conclusion, "success");
       assert.match(regression.run.url, /^https:\/\/github\.com\//);
       assert.equal(regression.historicalBadRevisionReplay, "controlled-reader-helper-replay-demonstrated");
+      assert.ok(fs.existsSync(path.join(root, regression.historicalReplay.testPath)));
       assert.equal(regression.historicalReplay.revision, "bc88421b3739e386edb33bba0938f19a73effa3");
       assert.equal(regression.historicalReplay.sourcePath, "src/mastery/storage.ts");
       assert.equal(regression.historicalReplay.symbol, "readObject");
@@ -62,11 +68,12 @@ test("each correction case records negative-regression provenance and honest pro
         "src/ui/structured_assessment_view.ts"
       ]);
       assert.match(item.nextAction, /pre-fix tree/);
-    } else if (item.id === "documentation-contract-tests-coupled-to-prose") {
+    } else if (item.id === "documentation-meta-tests-encode-incidental-assumptions") {
       assert.equal(regression.status, "red-reproduced; structural-test-fix-pending-exact-head-verification");
       assert.equal(regression.historicalBadRevisionReplay, "not-applicable-agent-test-failure");
-      assert.equal(regression.failedRuns.length, 2);
-      assert.ok(regression.failedRuns.every(run => run.conclusion === "failure" && run.id > 0));
+      assert.equal(regression.failedRuns.length, 3);
+      assert.ok(regression.failedRuns.every(run => run.conclusion === "failure" && run.id > 0 && /^[a-f0-9]{40}$/.test(run.sourceSha)));
+      assert.ok(regression.testFiles.some(entry => entry.path === "test/agent_correction_ledger_test.js" && entry.ownerPR === 982));
       assert.equal(regression.verificationRun, null);
       assert.match(item.nextAction, /exact-head/);
     } else {
