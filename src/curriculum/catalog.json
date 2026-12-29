@@ -1441,10 +1441,8 @@
                 {
                   "outcomeId": "algebraic-operations:outcome:2",
                   "sourceOutcomeIndex": 1,
-                  "status": "candidate",
-                  "candidateKnowledgeTopicIds": [
-                    "mesl-algebra-linear-equation"
-                  ],
+                  "status": "unmapped",
+                  "candidateKnowledgeTopicIds": [],
                   "candidateLegacyTopicIds": []
                 }
               ]
@@ -2225,11 +2223,8 @@
                 {
                   "outcomeId": "limits-derivatives:outcome:4",
                   "sourceOutcomeIndex": 3,
-                  "status": "candidate",
-                  "candidateKnowledgeTopicIds": [
-                    "mesl-calculus-position-rate",
-                    "mesl-calculus-velocity-rate"
-                  ],
+                  "status": "unmapped",
+                  "candidateKnowledgeTopicIds": [],
                   "candidateLegacyTopicIds": []
                 }
               ]
@@ -2266,8 +2261,11 @@
                 {
                   "outcomeId": "derivative-applications:outcome:1",
                   "sourceOutcomeIndex": 0,
-                  "status": "unmapped",
-                  "candidateKnowledgeTopicIds": [],
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-calculus-position-rate",
+                    "mesl-calculus-velocity-rate"
+                  ],
                   "candidateLegacyTopicIds": []
                 },
                 {
