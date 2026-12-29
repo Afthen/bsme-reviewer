@@ -1855,7 +1855,18 @@
                     "mesl-spherical-trig-law-of-sines",
                     "mesl-spherical-trig-law-of-cosines"
                   ],
-                  "candidateLegacyTopicIds": []
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "partial",
+                    "rationale": "The spherical law-of-sines and law-of-cosines models encode two valid relations with non-degenerate spherical-triangle assumptions. They do not yet provide a selection procedure covering known-data configurations, admissibility, and solution branches.",
+                    "missingCapabilities": [
+                      "Known-data configuration and relation-selection rules",
+                      "Admissibility checks and solution-branch handling",
+                      "Assessment path that tests method selection rather than formula recognition alone"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
                 },
                 {
                   "outcomeId": "spherical-relations:outcome:2",
@@ -1865,7 +1876,17 @@
                     "mesl-spherical-trig-law-of-sines",
                     "mesl-spherical-trig-law-of-cosines"
                   ],
-                  "candidateLegacyTopicIds": []
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "unsupported",
+                    "rationale": "The mapped spherical sine/cosine relations solve spherical-triangle relationships but do not compare a planar approximation against a spherical result or quantify acceptable approximation error.",
+                    "missingCapabilities": [
+                      "Explicit planar approximation model",
+                      "Error metric/tolerance and conditions under which planar approximation is acceptable"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
                 }
               ]
             }

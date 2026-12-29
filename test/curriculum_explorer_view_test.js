@@ -101,8 +101,8 @@ test("MESL plane and spherical trigonometry candidate outcome links retain seman
     find("plane-trigonometry", "identities-applications", 1),
     find("spherical-trigonometry", "spherical-geometry", 0),
     find("spherical-trigonometry", "spherical-geometry", 1),
-    find("spherical-trigonometry", "spherical-triangle-relations", 0),
-    find("spherical-trigonometry", "spherical-triangle-relations", 1)
+    find("spherical-trigonometry", "spherical-relations", 0),
+    find("spherical-trigonometry", "spherical-relations", 1)
   ];
   assert.equal(reviewed.length, 8);
   assert.ok(reviewed.every(mapping => mapping?.status === "candidate"));
