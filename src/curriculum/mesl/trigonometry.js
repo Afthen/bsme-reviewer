@@ -227,7 +227,6 @@ export const MESL_TRIGONOMETRY_TOPICS = Object.freeze([
             { variable: "C", positive: true, provenance: TODHUNTER_SPHERICAL }
         ]
     }),
-
     trigonometryModel({
         id: "mesl-trig-inclined-member-vertical-projection",
         title: "MESL — Inclined Member Vertical Projection",
@@ -241,7 +240,7 @@ export const MESL_TRIGONOMETRY_TOPICS = Object.freeze([
                 name: "Vertical projection from member length and inclination",
                 baseFormula: "verticalProjection = memberLength * sin(inclination)",
                 kind: "engineering-dimension-recovery",
-                solverCapable: true,
+                    solverCapable: true,
                 provenance: OPENSTAX_PRECALCULUS
             }],
         constraints: [
