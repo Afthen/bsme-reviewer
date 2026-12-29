@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { assertCanonicalKnowledge } from "../tests/helpers/mesl_knowledge_invariants.js";
 import { createEngineeringKnowledgeTheory } from "../src/core/engineering_theory.js";
+import { createAssessmentEngine } from "../src/core/assessment_engine.js";
 import { DIMENSIONS } from "../src/core/dimensions.js";
 import { MESL_DIFFERENTIAL_CALCULUS_TOPICS } from "../src/curriculum/mesl/differential_calculus.js";
 
@@ -43,4 +44,24 @@ test("MESL differential calculus enters canonical knowledge with scoped rules an
  assert.ok(theory.constraints.some(x=>x.modelId===boundedModel.id&&x.kind==="variable-domain"&&x.domain.min===0&&x.domain.max===1));
  assert.ok(boundedModel.assumptions.some(x=>x.statement.includes("does not represent arbitrary engineering constraints")));
  assert.equal(2+0.25*(8-2),3.5);
+ const rectangleModel=theory.models.find(x=>x.topicId==="mesl-calculus-fixed-perimeter-rectangle-optimization");
+ assert.ok(rectangleModel);
+ const rectangleQuantity=(key)=>theory.quantities.find(x=>x.modelId===rectangleModel.id&&x.localKey===key);
+ assert.equal(rectangleQuantity("perimeter")?.dimensionLabel,DIMENSIONS.LENGTH);
+ assert.equal(rectangleQuantity("width")?.unit,"m");
+ assert.equal(rectangleQuantity("area")?.dimensionLabel,DIMENSIONS.AREA);
+ assert.equal(rectangleQuantity("areaDerivative")?.unit,"m^2");
+ const rectangleRelations=theory.relations.filter(x=>x.modelId===rectangleModel.id);
+ assert.equal(rectangleRelations.length,8);
+ assert.ok(rectangleRelations.every(x=>x.expression.status==="parsed"));
+ assert.equal(rectangleRelations.find(x=>x.sourceRelationId==="rectangle-area-stationarity")?.solverCapable,false);
+ const P=12,t=0.5,w=(P/2)*t,l=(P/2)*(1-t),A=w*l,dAdt=(P**2/4)*(1-2*t),d2Adt2=-(P**2)/2,Amax=P**2/16;
+ assert.deepEqual({w,l,A,dAdt,d2Adt2,Amax},{w:3,l:3,A:9,dAdt:0,d2Adt2:-72,Amax:9});
+ assert.equal((P/2)*0,0);
+ assert.equal((P/2)*(1-1),0);
+ const generatedOptimization=createAssessmentEngine().generate(createEngineeringKnowledgeTheory([MESL_DIFFERENTIAL_CALCULUS_TOPICS.find(x=>x.id==="mesl-calculus-fixed-perimeter-rectangle-optimization")]),{
+  count:1,kinds:["numerical-mcq"],seed:"mesl-fixed-perimeter-optimization-v1",maxCompositionDepth:0,maxCandidateEvaluations:40
+ });
+ assert.equal(generatedOptimization.questions.length,1);
+ assert.equal(generatedOptimization.questions[0]?.kind,"numerical-mcq");
 });

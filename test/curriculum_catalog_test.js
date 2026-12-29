@@ -446,7 +446,7 @@ test("MESL module knowledge crosswalk accounts for every typed topic without cla
   });
   assert.equal(new Set(candidateIds).size, candidateIds.length, "a typed topic must not be assigned to multiple MESL outline modules");
   assert.deepEqual([...candidateIds].sort(), [...typedIds].sort(), "every typed MESL topic must have one explicit candidate module mapping");
-  assert.equal(candidateIds.length, 153);
+  assert.equal(candidateIds.length, 154);
   assert.equal(modules.filter(module => module.knowledgeMappingStatus === "unmapped").length, 13);
 });
 

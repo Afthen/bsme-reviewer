@@ -2270,7 +2270,8 @@
                 "mesl-calculus-position-rate",
                 "mesl-calculus-velocity-rate",
                 "mesl-calculus-derivative-sign-analysis",
-                "mesl-calculus-bounded-optimization"
+                "mesl-calculus-bounded-optimization",
+                "mesl-calculus-fixed-perimeter-rectangle-optimization"
               ],
               "knowledgeMappingStatus": "candidate",
               "candidateOutcomeMappings": [
@@ -2298,7 +2299,8 @@
                   "sourceOutcomeIndex": 2,
                   "status": "candidate",
                   "candidateKnowledgeTopicIds": [
-                    "mesl-calculus-bounded-optimization"
+                    "mesl-calculus-bounded-optimization",
+                    "mesl-calculus-fixed-perimeter-rectangle-optimization"
                   ],
                   "candidateLegacyTopicIds": []
                 },

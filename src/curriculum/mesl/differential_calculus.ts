@@ -12,6 +12,13 @@ const TRIG = Object.freeze({ citation: "OpenStax, Calculus Volume 1, §3.5 Deriv
 const EXPLOG = Object.freeze({ citation: "OpenStax, Calculus Volume 1, §3.9 Derivatives of Exponential and Logarithmic Functions", url: "https://openstax.org/books/calculus-volume-1/pages/3-9-derivatives-of-exponential-and-logarithmic-functions" });
 function scalar(name: string, symbol: string, semanticRole: string) { return Object.freeze({ name, symbol, dimension: DIMENSIONS.DIMENSIONLESS, unit: "dimless", semanticRole, provenance: OPENSTAX }); }
 function physical(name: string, symbol: string, dimension: string, unit: string, semanticRole: string) { return Object.freeze({ name, symbol, dimension, unit, semanticRole, provenance: Object.freeze({ citation: "OpenStax, Calculus Volume 1, §3.4 Derivatives as Rates of Change", url: "https://openstax.org/books/calculus-volume-1/pages/3-4-derivatives-as-rates-of-change" }) }); }
+
+function optimizationScalar(name: string, symbol: string, semanticRole: string) {
+  return Object.freeze({ ...scalar(name, symbol, semanticRole), provenance: OPTIMIZATION });
+}
+function optimizationPhysical(name: string, symbol: string, dimension: string, unit: string, semanticRole: string) {
+  return Object.freeze({ ...physical(name, symbol, dimension, unit, semanticRole), provenance: OPTIMIZATION });
+}
 function model(input: KnowledgeTopicInput): KnowledgeTopicInput { return Object.freeze({ subject: "Mathematical Foundations", category: "MESL", assumptions: ["Function values and independent variables are normalized dimensionless scalars unless a model explicitly declares physical units."], ...input }); }
 
 export const MESL_DIFFERENTIAL_CALCULUS_TOPICS: readonly KnowledgeTopicInput[] = Object.freeze([
@@ -100,6 +107,42 @@ export const MESL_DIFFERENTIAL_CALCULUS_TOPICS: readonly KnowledgeTopicInput[] =
    "Assume the objective is continuous on [a,b] and differentiable on (a,b). A global extremum on this closed interval must be sought among both endpoints and interior critical points where the derivative is zero or does not exist.",
    "A stationary point alone does not establish an optimum. Evaluate the objective at every feasible endpoint and critical candidate and compare the values; second-derivative tests classify local behavior only when their hypotheses hold.",
    "This model covers a normalized one-variable closed-interval method only. It does not represent arbitrary engineering constraints, multiple design variables, physical units, or Lagrange/KKT conditions; those require explicit domain-specific models."
+  ]
+ }),
+
+ model({
+  id:"mesl-calculus-fixed-perimeter-rectangle-optimization",
+  title:"MESL — Maximum Area of a Fixed-Perimeter Rectangle",
+  varsDb:{
+   perimeter:optimizationPhysical("Fixed rectangle perimeter","P",DIMENSIONS.LENGTH,"m","fixed-perimeter"),
+   normalizedParameter:optimizationScalar("Normalized width allocation","t","design-parameter"),
+   width:optimizationPhysical("Rectangle width","w",DIMENSIONS.LENGTH,"m","design-variable"),
+   length:optimizationPhysical("Rectangle length","l",DIMENSIONS.LENGTH,"m","design-variable"),
+   area:optimizationPhysical("Rectangle area","A",DIMENSIONS.AREA,"m^2","objective-value"),
+   areaDerivative:optimizationPhysical("Area derivative with respect to normalized allocation","dA/dt",DIMENSIONS.AREA,"m^2","objective-derivative"),
+   areaSecondDerivative:optimizationPhysical("Second area derivative with respect to normalized allocation","d2A/dt2",DIMENSIONS.AREA,"m^2","objective-second-derivative"),
+   optimalParameter:optimizationScalar("Optimal normalized width allocation","tStar","optimal-design-parameter"),
+   maximumArea:optimizationPhysical("Maximum rectangle area","Amax",DIMENSIONS.AREA,"m^2","maximum-objective-value")
+  },
+  equations:[
+   {id:"rectangle-width-parameterization",name:"Rectangle width from fixed perimeter",baseFormula:"width = (perimeter / 2) * normalizedParameter",kind:"design-parameterization",solverCapable:true,provenance:OPTIMIZATION},
+   {id:"rectangle-length-parameterization",name:"Rectangle length from fixed perimeter",baseFormula:"length = (perimeter / 2) * (1 - normalizedParameter)",kind:"design-parameterization",solverCapable:true,provenance:OPTIMIZATION},
+   {id:"rectangle-area-objective",name:"Rectangle area objective",baseFormula:"area = width * length",kind:"optimization-objective",solverCapable:true,provenance:OPTIMIZATION},
+   {id:"rectangle-area-first-derivative",name:"Area derivative with respect to normalized allocation",baseFormula:"areaDerivative = (perimeter ^ 2 / 4) * (1 - 2 * normalizedParameter)",kind:"optimization-derivative",solverCapable:true,provenance:OPTIMIZATION},
+   {id:"rectangle-area-stationarity",name:"Interior stationary condition for rectangle area",baseFormula:"areaDerivative = 0",kind:"optimization-stationarity-condition",solverCapable:false,provenance:OPTIMIZATION},
+   {id:"rectangle-optimal-allocation",name:"Optimal normalized width allocation",baseFormula:"optimalParameter = 1 / 2",kind:"optimization-solution",solverCapable:true,provenance:OPTIMIZATION},
+   {id:"rectangle-area-second-derivative",name:"Second derivative of rectangle area",baseFormula:"areaSecondDerivative = -(perimeter ^ 2) / 2",kind:"optimization-second-derivative",solverCapable:true,provenance:OPTIMIZATION},
+   {id:"rectangle-maximum-area",name:"Maximum area for fixed perimeter",baseFormula:"maximumArea = perimeter ^ 2 / 16",kind:"optimization-maximum-objective",solverCapable:true,provenance:OPTIMIZATION}
+  ],
+  constraints:[
+   {variable:"perimeter",positive:true,provenance:OPTIMIZATION},
+   {variable:"normalizedParameter",min:0,max:1,provenance:OPTIMIZATION}
+  ],
+  assumptions:[
+   "The rectangle has a fixed positive perimeter P. The normalized allocation t lies in [0,1], so width and length are nonnegative and every feasible allocation is represented.",
+   "The area objective is A(t) = (P^2/4)t(1-t). Its first derivative is zero at t = 1/2 and its second derivative is -P^2/2, which is negative for P > 0; the interior stationary point is therefore the unique maximum.",
+   "At t = 0 and t = 1 the area is zero. The maximum area is P^2/16, attained by the square with width and length P/4.",
+   "This is a mathematical MESL optimization example, not a complete mechanical design model. Wall thickness, strength, buckling, manufacturing, thermal, flow, and other engineering constraints are intentionally outside this model."
   ]
  }),
  model({ id:"mesl-calculus-position-rate", title:"MESL — Velocity as the Derivative of Position", varsDb:{ dx:physical("Differential change in position","dx",DIMENSIONS.LENGTH,"m","position-differential"), dt:physical("Differential change in time","dt",DIMENSIONS.TIME,"s","time-differential"), v:physical("Instantaneous velocity","v",DIMENSIONS.VELOCITY,"m/s","time-derivative-of-position") }, equations:[{ id:"velocity-position-derivative", name:"Velocity as position derivative", baseFormula:"v = dx / dt", kind:"physical-rate-of-change", assumptions:["dx/dt denotes the instantaneous derivative of position with respect to time; dt is nonzero."], provenance:OPENSTAX }] }),
