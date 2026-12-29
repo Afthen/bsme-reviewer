@@ -67,6 +67,15 @@ The machine-readable ledger is `docs/agent-corrections/ledger.json`. Each case m
 
 The ledger completeness test is `test/agent_correction_ledger_test.js`. It validates record structure and source-path existence; it does not substitute for running the underlying behavioral regressions.
 
+### Distinguish workflow, preflight, and audit results
+
+A successful workflow conclusion does not mean every job or gated audit passed. Inspect the job-level conclusions and the preflight/audit/mark-complete steps before reporting verification status.
+
+- Report workflow conclusion, preflight result, audit-job result, and mark-complete result separately.
+- Say the audit passed only when the audit job itself has conclusion `success`.
+- If the audit job is `skipped`, report it as skipped and preserve the exact reason (for example, `pull-request-is-draft`). A successful preflight is not an audit pass.
+- Do not promote a draft or change PR readiness merely to force a gated audit to run.
+
 ## Review and maintenance
 
 For material corrections, a human reviewer who did not implement the change or an independent deterministic/adversarial process must challenge the failure classification, evidence independence, test quality, and whether a higher enforcement level would work. Repository rule M-08 prohibits a second reasoning agent; the author cannot certify the correction alone.

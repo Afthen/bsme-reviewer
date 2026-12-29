@@ -82,6 +82,21 @@ test("each correction case records negative-regression provenance and honest pro
       assert.equal(regression.verificationRun.conclusion, "success");
       assert.match(regression.verificationRun.url, /^https:\/\/github\.com\//);
       assert.ok(item.nextAction.length > 0);
+    } else if (item.id === "workflow-success-misread-as-audit-success") {
+      assert.equal(regression.status, "step-level-reporting-rule-added; exact-head-meta-test-pending");
+      assert.equal(regression.historicalBadRevisionReplay, "not-applicable-agent-reporting-error");
+      assert.equal(regression.verificationStatus, "pending-exact-head-meta-test");
+      assert.equal(regression.verificationRun, null);
+      assert.equal(item.corroboration.length, 2);
+      assert.ok(item.corroboration.every(run =>
+        run.workflowConclusion === "success" &&
+        run.preflightJobConclusion === "success" &&
+        run.auditJobConclusion === "skipped" &&
+        run.skipReason === "pull-request-is-draft"
+      ));
+      assert.ok(regression.assertions.some(x => x.includes("workflow conclusion of success")));
+      assert.ok(regression.assertions.some(x => x.includes("audit job itself")));
+      assert.ok(item.nextAction.length > 0);
     } else {
       assert.fail("unexpected correction case: " + item.id);
     }
@@ -151,6 +166,9 @@ test("correction playbook selects the highest effective enforcement level and re
     "Static checks",
     "Behavioral regression",
     "historical bad revision",
+    "workflow-level conclusion",
+    "audit job conclusion",
+    "pull-request-is-draft",
     "did not implement"
   ]) assert.ok(skill.toLowerCase().includes(phrase.toLowerCase()), phrase);
 });

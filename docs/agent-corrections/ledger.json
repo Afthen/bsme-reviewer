@@ -288,6 +288,90 @@
         "details": "Use structured inventory/evidence fields and semantic section-level assertions. Reserve exact-string checks for identifiers, schema keys, commands, toolchain versions, and measured evidence—not explanatory prose."
       },
       "nextAction": "Run the corrected ownership-aware and semantic meta-tests on the exact candidate head. Only after that run passes should the case receive a verificationRun and be marked fixed."
+    },
+    {
+      "id": "workflow-success-misread-as-audit-success",
+      "status": "partial-awaiting-exact-head-meta-test",
+      "mistakeClass": "A successful workflow conclusion or successful preflight is reported as a successful gated audit without inspecting the audit job's own conclusion and skip reason. A workflow can be green while the actual audit job is skipped.",
+      "userImpact": "Verification reports can falsely claim branch-governance coverage, making a draft or otherwise ineligible PR appear to have passed a required audit and potentially encouraging premature readiness or merge.",
+      "occurrences": [
+        {
+          "sourcePath": ".github/workflows/branch-lifecycle-audit.yml",
+          "symbols": [
+            "preflight job",
+            "audit job",
+            "mark-complete job"
+          ],
+          "behavior": "The workflow separates successful preflight from the gated audit and mark-complete jobs. For a draft PR, the overall workflow can conclude success while the audit and mark-complete jobs are skipped."
+        },
+        {
+          "sourcePath": "docs/agent-engineering-practices-inventory.md",
+          "symbols": [
+            "branch-lifecycle verification report"
+          ],
+          "behavior": "The report initially described successful workflow/preflight runs as passed branch-lifecycle audits without inspecting the audit job conclusion."
+        }
+      ],
+      "corroboration": [
+        {
+          "kind": "workflow-job-skip",
+          "runId": 52459068084,
+          "sourceSha": "418a386ac80735c47aaa179e05e5acf14f3860ae",
+          "url": "https://github.com/Afthen/bsme-reviewer/actions/runs/52459068084",
+          "workflowConclusion": "success",
+          "preflightJobConclusion": "success",
+          "auditJobConclusion": "skipped",
+          "skipReason": "pull-request-is-draft",
+          "description": "The preflight job succeeded; the audit and mark-complete jobs were skipped because PR #982 remained draft."
+        },
+        {
+          "kind": "workflow-job-skip",
+          "runId": 52460522976,
+          "sourceSha": "418a386ac80735c47aaa179e05e5acf14f3860ae",
+          "url": "https://github.com/Afthen/bsme-reviewer/actions/runs/52460522976",
+          "workflowConclusion": "success",
+          "preflightJobConclusion": "success",
+          "auditJobConclusion": "skipped",
+          "skipReason": "pull-request-is-draft",
+          "description": "A second exact-PR-head post-CI run again skipped the audit because PR #982 remained draft."
+        }
+      ],
+      "ownership": {
+        "productionIssue": 981,
+        "productionPullRequest": 982,
+        "assuranceControllerIssue": 977,
+        "rule": "Report workflow, preflight, audit, and mark-complete job results separately. Never call the audit passed unless the audit job itself concludes success; draft-gated skips must be reported as skipped with the reason."
+      },
+      "negativeRegression": {
+        "status": "step-level-reporting-rule-added; exact-head-meta-test-pending",
+        "pullRequest": 982,
+        "headSha": "2d2da44247a040e00c9ab9fa043511a62c775144",
+        "historicalBadRevisionReplay": "not-applicable-agent-reporting-error",
+        "testFiles": [
+          {
+            "path": "test/agent_correction_ledger_test.js",
+            "ownerPR": 982,
+            "case": "correction ledger verifies both independently observed workflow-success/audit-skipped cases and the step-level reporting rule."
+          },
+          {
+            "path": "test/agent_engineering_practices_inventory_test.js",
+            "ownerPR": 982,
+            "case": "inventory records the exact workflow and audit-job conclusions separately."
+          }
+        ],
+        "assertions": [
+          "A workflow conclusion of success does not imply that every job or gated audit succeeded.",
+          "The audit job must itself conclude success before the report may say the audit passed.",
+          "If the audit job is skipped, report the skip reason and do not infer audit coverage."
+        ],
+        "verificationStatus": "pending-exact-head-meta-test",
+        "verificationRun": null
+      },
+      "enforcement": {
+        "level": "documentation-and-behavioral-meta-test",
+        "details": "The correction skill requires step-level job inspection; the ledger meta-test requires structured workflowConclusion, preflightJobConclusion, auditJobConclusion, and skipReason evidence."
+      },
+      "nextAction": "Run the correction-ledger meta-test and full exact-head checks; then record the verification run without conflating workflow success with audit-job success."
     }
   ]
 }

@@ -248,13 +248,15 @@
         "Both historical reader helpers have now been replayed with fail-closed assertions reproduced red inside a passing controlled-replay test; full production persistence/write regressions against the pre-fix tree remain unrun.",
         "Production remediation and preservation regressions remain on open #954 / PR #973; the ledger does not claim the fix has landed on main.",
         "The correction rule is routed through task documentation and a completeness test; no repository-wide AGENTS.md rule table or static prohibition has been approved.",
-        "The structural and ownership-aware meta-test correction passed on exact head; full production persistence/write-path replay and independent human review remain outstanding."
+        "The structural and ownership-aware meta-test correction passed on exact head; full production persistence/write-path replay and independent human review remain outstanding.",
+        "A third recurring agent reporting error was observed: workflow/preflight success was reported as audit success while the gated audit job was skipped for draft PRs; the step-level reporting rule and meta-test are added but await exact-head verification."
       ],
       "adoption": [
         "Coordinate with the #954 / PR #973 owner before further production persistence replay; keep full pre-fix write-path replay bounded to a controlled scratch variant.",
         "For new cases, require two independent occurrences, one owning issue/PR, one correction class per commit, negative regression, and independent review.",
         "Route product-code changes to the owning issue and controller changes to #977.",
-        "For documentation/skill contracts, test structured evidence and semantic sections; reserve exact strings for identifiers, commands, pinned tool versions, and measured values."
+        "For documentation/skill contracts, test structured evidence and semantic sections; reserve exact strings for identifiers, commands, pinned tool versions, and measured values.",
+        "For gated workflows, inspect job-level conclusions and skip reasons; never infer audit success from a successful workflow or preflight."
       ],
       "externalEvidence": [
         {
@@ -313,6 +315,30 @@
           "sourceSha": "d8847a27b3c57de4978465adc5e156f833ebe55f",
           "conclusion": "success",
           "details": "Structured inventory assertions, semantic formal-skill section checks, and owner-aware correction ledger tests passed; strict TypeScript passed."
+        },
+        {
+          "kind": "workflow-success-audit-skipped-reporting-error",
+          "runId": 52459068084,
+          "url": "https://github.com/Afthen/bsme-reviewer/actions/runs/52459068084",
+          "sourceSha": "418a386ac80735c47aaa179e05e5acf14f3860ae",
+          "workflowConclusion": "success",
+          "preflightJobConclusion": "success",
+          "auditJobConclusion": "skipped",
+          "skipReason": "pull-request-is-draft",
+          "result": "misreported-as-audit-pass",
+          "details": "Post-CI branch lifecycle decision skipped the audit because PR #982 was draft."
+        },
+        {
+          "kind": "workflow-success-audit-skipped-reporting-error",
+          "runId": 52460522976,
+          "url": "https://github.com/Afthen/bsme-reviewer/actions/runs/52460522976",
+          "sourceSha": "418a386ac80735c47aaa179e05e5acf14f3860ae",
+          "workflowConclusion": "success",
+          "preflightJobConclusion": "success",
+          "auditJobConclusion": "skipped",
+          "skipReason": "pull-request-is-draft",
+          "result": "misreported-as-audit-pass",
+          "details": "A second post-CI run again skipped the audit because PR #982 was draft."
         }
       ],
       "verification": {
