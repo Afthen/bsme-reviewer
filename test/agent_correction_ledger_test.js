@@ -43,7 +43,7 @@ test("each correction case records negative-regression provenance and honest pro
       assert.ok(entry.case.length > 0);
     }
     assert.equal(regression.historicalBadRevisionReplay, "not-yet-executed");
-    assert.match(item.nextAction, /historical bad revision/);
+    assert.match(item.nextAction, /historical bad revision|pre-fix revision/);
   }
 });
 
