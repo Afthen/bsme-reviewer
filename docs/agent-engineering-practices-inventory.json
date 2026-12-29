@@ -347,6 +347,14 @@
           "sourceSha": "9cbf6e446cfcfdea5ec00859d7adaa9911fc9dfe",
           "conclusion": "failure",
           "details": "New workflow/audit correction meta-test asserted incidental phrases rather than stable job-level concepts; corrected to test semantic evidence."
+        },
+        {
+          "kind": "recurring-agent-test-authoring-failure",
+          "runId": 52462571001,
+          "url": "https://github.com/Afthen/bsme-reviewer/actions/runs/52462571001",
+          "sourceSha": "4fe6bab40ade908ef9f16657525d9edef14824ae",
+          "conclusion": "failure",
+          "details": "Correction-skill meta-test expected exact wording for the audit-job result; the skill now explicitly names the audit job conclusion as a separate result."
         }
       ],
       "verification": {

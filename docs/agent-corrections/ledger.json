@@ -256,6 +256,13 @@
             "conclusion": "failure",
             "url": "https://github.com/Afthen/bsme-reviewer/actions/runs/52462371669",
             "description": "The newly added workflow/audit correction test used incidental phrase assertions instead of semantic contract checks; corrected to test stable job-level concepts."
+          },
+          {
+            "id": 52462571001,
+            "sourceSha": "4fe6bab40ade908ef9f16657525d9edef14824ae",
+            "conclusion": "failure",
+            "url": "https://github.com/Afthen/bsme-reviewer/actions/runs/52462571001",
+            "description": "The correction skill meta-test expected the exact phrase 'audit job conclusion' while the skill described the same requirement as job-level results; the skill now states the stable term explicitly."
           }
         ],
         "verificationRun": {

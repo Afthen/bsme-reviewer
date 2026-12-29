@@ -72,7 +72,7 @@ The ledger completeness test is `test/agent_correction_ledger_test.js`. It valid
 A workflow-level conclusion of success does not mean every job or gated audit passed. Inspect the job-level conclusions and the preflight/audit/mark-complete steps before reporting verification status.
 
 - Report workflow conclusion, preflight result, audit-job result, and mark-complete result separately.
-- Say the audit passed only when the audit job itself has conclusion `success`.
+- Inspect and record the audit job conclusion independently. Say the audit passed only when that job's conclusion is `success`.
 - If the audit job is `skipped`, report it as skipped and preserve the exact reason (for example, `pull-request-is-draft`). A successful preflight is not an audit pass.
 - Do not promote a draft or change PR readiness merely to force a gated audit to run.
 
