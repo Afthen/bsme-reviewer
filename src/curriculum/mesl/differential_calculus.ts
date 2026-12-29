@@ -4,6 +4,7 @@ import type { KnowledgeTopicInput } from "../../core/engineering_theory.js";
 const OPENSTAX = Object.freeze({ citation: "OpenStax, Calculus Volume 1, §§3.1–3.9: derivative definition, differentiation rules, rates of change, trigonometric, chain, exponential and logarithmic derivatives", url: "https://openstax.org/details/books/calculus-volume-1" });
 
 const LIMITS = Object.freeze({ citation: "OpenStax, Calculus Volume 1, §3.1: Defining the Derivative", url: "https://openstax.org/books/calculus-volume-1/pages/3-1-defining-the-derivative" });
+const SHAPE = Object.freeze({ citation: "OpenStax, Calculus Volume 1, §4.5: Derivatives and the Shape of a Graph", url: "https://openstax.org/books/calculus-volume-1/pages/4-5-derivatives-and-the-shape-of-a-graph" });
 const RULES = Object.freeze({ citation: "OpenStax, Calculus Volume 1, §3.3 Differentiation Rules", url: "https://openstax.org/books/calculus-volume-1/pages/3-3-differentiation-rules" });
 const CHAIN = Object.freeze({ citation: "OpenStax, Calculus Volume 1, §3.6 The Chain Rule", url: "https://openstax.org/books/calculus-volume-1/pages/3-6-the-chain-rule" });
 const TRIG = Object.freeze({ citation: "OpenStax, Calculus Volume 1, §3.5 Derivatives of Trigonometric Functions", url: "https://openstax.org/books/calculus-volume-1/pages/3-5-derivatives-of-trigonometric-functions" });
@@ -46,6 +47,33 @@ export const MESL_DIFFERENTIAL_CALCULUS_TOPICS: readonly KnowledgeTopicInput[] =
   }],
   constraints:[{variable:"h",nonzero:true,provenance:LIMITS}],
   assumptions:["The derivative f'(x), when it exists, is the limit of this quotient as h approaches zero. The limit is the defining concept; the finite-h quotient is not itself asserted to equal the derivative."]
+ }),
+
+ model({
+  id:"mesl-calculus-derivative-sign-analysis",
+  title:"MESL — First- and Second-Derivative Sign Analysis",
+  varsDb:{
+   firstDerivativeSign:scalar("Sign class of the first derivative on an interval","s1","derivative-sign-class"),
+   secondDerivativeSign:scalar("Sign class of the second derivative on an interval","s2","derivative-sign-class"),
+   firstDerivativeAtCriticalPoint:scalar("First derivative at a stationary candidate","fPrimeAtC","derivative"),
+   secondDerivativeAtCriticalPoint:scalar("Second derivative at a stationary candidate","fDoublePrimeAtC","second-derivative")
+  },
+  equations:[{
+   id:"stationary-point-condition",
+   name:"Stationary-point first-derivative condition",
+   baseFormula:"firstDerivativeAtCriticalPoint = 0",
+   kind:"critical-point-condition",
+   provenance:SHAPE
+  }],
+  constraints:[
+   {variable:"firstDerivativeSign",integer:true,oneOf:[-1,0,1],provenance:SHAPE},
+   {variable:"secondDerivativeSign",integer:true,oneOf:[-1,0,1],provenance:SHAPE}
+  ],
+  assumptions:[
+   "On an interval, first-derivative sign +1 indicates increasing behavior and -1 indicates decreasing behavior; sign 0 throughout an interval indicates a constant function. An isolated zero of the first derivative identifies only a stationary or critical candidate.",
+   "On an interval, second-derivative sign +1 indicates concavity up and -1 indicates concavity down. A zero or sign change requires further analysis and does not by itself establish an inflection point.",
+   "At a stationary point, a positive second derivative is sufficient for a local minimum and a negative second derivative is sufficient for a local maximum under the second-derivative test; a zero second derivative is inconclusive."
+  ]
  }),
  model({ id:"mesl-calculus-position-rate", title:"MESL — Velocity as the Derivative of Position", varsDb:{ dx:physical("Differential change in position","dx",DIMENSIONS.LENGTH,"m","position-differential"), dt:physical("Differential change in time","dt",DIMENSIONS.TIME,"s","time-differential"), v:physical("Instantaneous velocity","v",DIMENSIONS.VELOCITY,"m/s","time-derivative-of-position") }, equations:[{ id:"velocity-position-derivative", name:"Velocity as position derivative", baseFormula:"v = dx / dt", kind:"physical-rate-of-change", assumptions:["dx/dt denotes the instantaneous derivative of position with respect to time; dt is nonzero."], provenance:OPENSTAX }] }),
  model({ id:"mesl-calculus-velocity-rate", title:"MESL — Acceleration as the Derivative of Velocity", varsDb:{ dv:physical("Differential change in velocity","dv",DIMENSIONS.VELOCITY,"m/s","velocity-differential"), dt:physical("Differential change in time","dt",DIMENSIONS.TIME,"s","time-differential"), a:physical("Instantaneous acceleration","a",DIMENSIONS.ACCELERATION,"m/s^2","time-derivative-of-velocity") }, equations:[{ id:"acceleration-velocity-derivative", name:"Acceleration as velocity derivative", baseFormula:"a = dv / dt", kind:"physical-rate-of-change", assumptions:["dv/dt denotes the instantaneous derivative of velocity with respect to time; dt is nonzero."], provenance:OPENSTAX }] })

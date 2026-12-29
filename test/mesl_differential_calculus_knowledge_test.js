@@ -24,4 +24,11 @@ test("MESL differential calculus enters canonical knowledge with scoped rules an
  assert.ok(theory.constraints.some(x=>x.modelId===limitModel.id&&x.kind==="variable-domain"&&x.domain.nonzero===true));
  const quotientOccurrence=theory.quantities.find(x=>x.modelId===limitModel.id&&x.localKey==="differenceQuotient");
  assert.equal(quotientOccurrence?.unit,"dimless");
+ const shapeModel=theory.models.find(x=>x.topicId==="mesl-calculus-derivative-sign-analysis");
+ assert.ok(shapeModel);
+ const stationary=theory.relations.find(x=>x.sourceRelationId==="stationary-point-condition");
+ assert.equal(stationary?.expression.status,"parsed");
+ assert.equal(stationary?.solverCapable,false);
+ assert.ok(theory.constraints.some(x=>x.modelId===shapeModel.id&&x.kind==="variable-domain"&&JSON.stringify(x.domain.oneOf)==="[-1,0,1]"));
+ assert.ok(shapeModel.assumptions.some(x=>x.statement.includes("zero second derivative is inconclusive")));
 });
