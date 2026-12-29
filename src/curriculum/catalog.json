@@ -4089,6 +4089,25 @@
           "accessStatus": "publisher-listed-access-not-verified",
           "currentnessStatus": "edition-confirmed-currentness-unverified",
           "notes": "PRC's 2025-10-15 FOI response points to the 2012 edition at PSME. This confirms the edition PRC directed the requester to, not that it remains the latest or unamended edition. Obtain/verify an authorized copy, edition, errata, and superseding notices before clause-level modeling or assessment."
+        },
+        {
+          "id": "prc-prbme-resolution-08-2021",
+          "title": "PRB of Mechanical Engineering Resolution No. 08, s. 2021 — Career Progression and Specialization Program Guidelines",
+          "authorityType": "professional-qualification-guideline",
+          "issuingBody": "Professional Regulatory Board of Mechanical Engineering, Professional Regulation Commission",
+          "approvalDate": "2021-05-18",
+          "publicationDate": "2021-08-02",
+          "effectiveDate": "2021-08-17",
+          "sourceUrls": [
+            {
+              "label": "PRC official Resolution No. 08, Series of 2021",
+              "url": "https://prc.gov.ph/sites/default/files/2021-08%20published_Mechanical%20Engineering.pdf",
+              "sourceType": "official-regulator"
+            }
+          ],
+          "accessStatus": "public",
+          "currentnessStatus": "not-assessed",
+          "notes": "Supplementary professional-practice and qualification-progression context. Annex A states PQF Level 7 Professional Mechanical Engineering qualification outcomes, including complex problem analysis, design, investigation, tool selection, legal/ethical/societal responsibility, and professional practice. These are Level 7 PME outcomes, not undergraduate BSME/MESL learning outcomes and not the PRC MELE Table of Specifications; do not map them as direct MESL requirements. Verify subsequent amendments or superseding Board/PRC issuances before treating this resolution as current."
         }
       ]
     }

@@ -512,7 +512,7 @@ test("MESL professional-practice sources resolve to authoritative records", () =
   const mesl = catalog.curriculum.meslCurriculum;
   const registry = mesl.sourceRegistry;
   const sourceIds = uniqueIds(registry, "MESL source registry");
-  assert.equal(registry.length, 5);
+  assert.equal(registry.length, 6);
   for (const source of registry) {
     assert.ok(source.title.trim());
     assert.ok(source.issuingBody.trim());
@@ -532,6 +532,10 @@ test("MESL professional-practice sources resolve to authoritative records", () =
   assert.equal(ethics.currentnessStatus, "not-assessed");
   const civilCode = registry.find(source => source.id === "ra-386-civil-code");
   assert.ok(civilCode.sourceUrls.some(item => item.url.includes("officialgazette.gov.ph")));
+  const progression = registry.find(source => source.id === "prc-prbme-resolution-08-2021");
+  assert.equal(progression.effectiveDate, "2021-08-17");
+  assert.equal(progression.currentnessStatus, "not-assessed");
+  assert.match(progression.notes, /Level 7 PME outcomes, not undergraduate BSME\/MESL learning outcomes/);
   const mechanicalCode = registry.find(source => source.id === "psme-me-code-2012");
   assert.equal(mechanicalCode.edition, "2012");
   assert.equal(mechanicalCode.currentnessStatus, "edition-confirmed-currentness-unverified");
