@@ -37,14 +37,23 @@ test("baseline records exact workflow evidence and honest sample limitations", (
   assert.equal(baseline.sample.metrics.targetedFailures, 3);
   assert.equal(baseline.sample.metrics.historicalReaderHelperReplay, "passed");
   assert.equal(baseline.sample.metrics.historicalReadersReplayed, 2);
-  assert.equal(baseline.sample.metrics.browserE2e, "in-progress-at-baseline-capture");
+  assert.equal(baseline.sample.metrics.browserE2e, "passed-on-two-exact-source-revisions");
+  assert.equal(baseline.sample.metrics.workspaceContinuation, "passed");
+  assert.equal(baseline.sample.metrics.checkpointLinkage, "passed");
+  assert.equal(baseline.sample.metrics.interruptionRecovery, "not-demonstrated");
+  assert.equal(baseline.sample.metrics.level0Fallback, "not-exercised");
+  assert.equal(baseline.sample.workspaceExecutions.length, 2);
+  assert.equal(baseline.sample.workspaceExecutions[1].parentExecutionId, baseline.sample.workspaceExecutions[0].executionId);
+  assert.equal(baseline.sample.workspaceExecutions[1].parentCheckpointSha256, baseline.sample.workspaceExecutions[0].checkpointSha256);
+  for (const execution of baseline.sample.workspaceExecutions) { assert.equal(execution.result, "success"); assert.equal(execution.exitCode, 0); assert.equal(execution.manifestEntries, 7); assert.equal(execution.manifestMismatches, 0); assert.equal(execution.changedPaths, 0); assert.match(execution.sourceSha, /^[a-f0-9]{40}$/); }
   assert.equal(baseline.sample.metrics.humanIndependentReview, "not-yet-obtained");
   assert.equal(baseline.sample.metrics.fullProductionHistoricalReplay, "not-run");
   for (const run of baseline.sample.targetedTestRuns) {
     assert.ok(run.runId > 0);
     assert.ok(["success", "failure"].includes(run.conclusion));
   }
-  assert.ok(baseline.limitations.some(item => item.includes("One session only")));
+  assert.ok(baseline.limitations.some(item => item.includes("One agent session only")));
+  assert.ok(baseline.limitations.some(item => item.includes("not interruption/failure recovery")));
   assert.ok(baseline.limitations.some(item => item.includes("No blinded human scoring")));
   assert.ok(baseline.decisions.some(item => item.rule === "M-08" && item.decision === "retain-and-clarify"));
   assert.ok(baseline.decisions.some(item => item.rule === "M-10/M-12" && item.decision === "retain-and-reconcile-inventory"));
@@ -55,6 +64,6 @@ test("baseline results are grounded in the recorded run IDs and case statuses", 
   assert.ok(runIds.has(52449369999));
   assert.ok(runIds.has(52449627104));
   assert.equal(baseline.sample.caseResults["invalid-persisted-evidence"], "observed-pass-controlled-helper-only");
-  assert.equal(baseline.sample.caseResults["execution-fallback-and-recovery"], "in-progress");
+  assert.equal(baseline.sample.caseResults["execution-fallback-and-recovery"], "observed-pass-author-run-two-iteration-continuation-not-independent");
   assert.equal(baseline.sample.caseResults["recursive-completion-and-evidence-calibration"], "observed-pass-author-run-not-independently-scored");
 });
