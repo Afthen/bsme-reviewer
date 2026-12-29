@@ -51,32 +51,56 @@ test("each correction case records negative-regression provenance and honest pro
     assert.equal(regression.historicalReplay.sourcePath, "src/mastery/storage.ts");
     assert.equal(regression.historicalReplay.symbol, "readObject");
     assert.equal(regression.historicalReplay.testPath, "test/agent_correction_ledger_test.js");
-    assert.match(regression.historicalReplay.limitation, /complete production persistence regression/);
+    assert.match(regression.historicalReplay.limitation, /complete production persistence.*pre-fix tree/);
+    assert.equal(regression.historicalReplay.replayedReaders.length, 2);
+    assert.deepEqual(regression.historicalReplay.replayedReaders.map(reader => reader.sourcePath), [
+      "src/mastery/storage.ts",
+      "src/ui/structured_assessment_view.ts"
+    ]);
   }
 });
 
 
-test("controlled replay reproduces the historical malformed-state reader failure", () => {
+test("controlled replay reproduces both historical malformed-state reader failures", () => {
   const historicalSha = "bc88421b3739e386edb33bba0938f19a73effa3";
-  const source = execFileSync("git", ["show", `${historicalSha}:src/mastery/storage.ts`], {
+  const transpile = source => ts.transpileModule(source, {
+    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.None }
+  }).outputText;
+  const raw = "{malformed-learner-evidence";
+
+  const masterySource = execFileSync("git", ["show", `${historicalSha}:src/mastery/storage.ts`], {
     cwd: root,
     encoding: "utf8"
   });
-  const match = source.match(/function readObject\(key: string\): Record<string, unknown> \{[\s\S]*?\n\}/);
-  assert.ok(match, "historical readObject implementation must be present at the audited pre-fix SHA");
-  const raw = "{malformed-learner-evidence";
-  const executableSource = ts.transpileModule(match[0], {
-    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.None }
-  }).outputText;
-  const historicalReadObject = vm.runInNewContext(`(${executableSource})`, {
+  const masteryMatch = masterySource.match(/function readObject\\(key: string\\): Record<string, unknown> \\{[\\s\\S]*?\\n\\}/);
+  assert.ok(masteryMatch, "historical mastery readObject must exist at the audited pre-fix SHA");
+  const historicalReadObject = vm.runInNewContext(`(${transpile(masteryMatch[0])})`, {
     getStorage: () => ({ getItem: () => raw }),
     isRecord: value => typeof value === "object" && value !== null && !Array.isArray(value)
   });
-  const observed = historicalReadObject("learner-evidence");
-  assert.equal(Object.keys(observed).length, 0, "historical helper must reproduce the empty-object fallback");
+  const objectResult = historicalReadObject("learner-evidence");
+  assert.equal(Object.keys(objectResult).length, 0, "historical mastery reader must reproduce the empty-object fallback");
   assert.throws(
-    () => assert.ok(Object.keys(observed).length > 0, "malformed persisted evidence must not be normalized to absence"),
-    /malformed persisted evidence must not be normalized to absence/
+    () => assert.ok(Object.keys(objectResult).length > 0, "malformed persisted mastery evidence must retain an invalid state"),
+    /malformed persisted mastery evidence must retain an invalid state/
+  );
+
+  const assessmentSource = execFileSync("git", ["show", `${historicalSha}:src/ui/structured_assessment_view.ts`], {
+    cwd: root,
+    encoding: "utf8"
+  });
+  const assessmentMatch = assessmentSource.match(/function readAttempts\\(\\): unknown\\[\\] \\{[\\s\\S]*?\\n\\}/);
+  assert.ok(assessmentMatch, "historical structured-assessment readAttempts must exist at the audited pre-fix SHA");
+  const historicalReadAttempts = vm.runInNewContext(`(${transpile(assessmentMatch[0])})`, {
+    localStorage: { getItem: () => raw },
+    EVIDENCE_STORAGE_KEY: "assessment-evidence",
+    isRecord: value => typeof value === "object" && value !== null && !Array.isArray(value)
+  });
+  const attemptsResult = historicalReadAttempts();
+  assert.equal(attemptsResult.length, 0, "historical assessment reader must reproduce the empty-array fallback");
+  assert.throws(
+    () => assert.ok(attemptsResult.length > 0, "malformed persisted assessment evidence must retain an invalid state"),
+    /malformed persisted assessment evidence must retain an invalid state/
   );
 });
 

@@ -97,7 +97,19 @@
           "testPath": "test/agent_correction_ledger_test.js",
           "expectedRedAssertion": "Malformed persisted learner evidence must not be normalized to an empty record.",
           "observed": "The historical readObject helper returned an empty object for malformed JSON; the fail-closed contract assertion was reproduced as a red assertion inside the controlled replay test.",
-          "limitation": "This isolates and replays the historical reader helper, not the complete production persistence regression against the pre-fix tree. The case remains partial until broader historical behavior and independent review are demonstrated."
+          "limitation": "This isolates and replays the two historical reader helpers, not the complete production persistence/write regressions against the pre-fix tree. The case remains partial until broader historical behavior and independent review are demonstrated.",
+          "replayedReaders": [
+            {
+              "sourcePath": "src/mastery/storage.ts",
+              "symbol": "readObject",
+              "observed": "Malformed JSON is normalized to an empty object ({})."
+            },
+            {
+              "sourcePath": "src/ui/structured_assessment_view.ts",
+              "symbol": "readAttempts",
+              "observed": "Malformed JSON is normalized to an empty array ([])."
+            }
+          ]
         }
       },
       "enforcement": {

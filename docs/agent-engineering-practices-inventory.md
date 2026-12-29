@@ -14,7 +14,7 @@ The gap is not “there are no tests.” This increment now supplies routed appl
 |---|---|---|
 | [#954 / PR #973](https://github.com/Afthen/bsme-reviewer/pull/973) | Draft, head `358e16a` | Source of product, curriculum, learner-evidence, and architecture findings. Do not repeat this audit. |
 | [#977 / PR #979](https://github.com/Afthen/bsme-reviewer/pull/979) | Draft, head `fd433ee` | Sole owner of the integrated agentic engineering-assurance controller and bounded Study-session formal pilot. |
-| [#981 / PR #982](https://github.com/Afthen/bsme-reviewer/pull/982) | Draft, head `0116476` | Verification-first skills and practices; this PR adds application-verification and correction playbooks without duplicating #977. |
+| [#981 / PR #982](https://github.com/Afthen/bsme-reviewer/pull/982) | Draft, last reviewed head `0116476` | Verification-first skills and practices; this PR adds application-verification and correction playbooks without duplicating #977. |
 | [#415 / PR #974](https://github.com/Afthen/bsme-reviewer/pull/974) | Draft, based on a non-main branch; deferred | Performance work remains behind correctness, architecture, and assurance foundations. |
 
 ## Practice inventory
@@ -63,7 +63,7 @@ Do **not** copy Cursor commands, Cursor runtime assumptions, or Claude-specific 
 2. Complete the integrated controller and assurance architecture in #977.
 3. Build one project-local application-verification skill around the existing browser harness and map one high-value learner journey end to end.
 4. Add correction and formal-verification playbooks only where the inventory and real failure history justify them.
-5. Add independent verifier roles only with separate inputs, exact-head evidence, bounded repair authority, and no self-certification.
+5. Pilot human or deterministic/adversarial independent verification with separate inputs, exact-head evidence, bounded repair authority, and no self-certification; do not spawn another reasoning agent under M-08.
 6. Build an agent-evaluation set from real repository failure modes before expanding or pruning instructions.
 7. Consider longer autonomous runs only after isolation, durable decisions, stop conditions, and evidence contracts exist.
 
