@@ -22,7 +22,7 @@ The gap is not “there are no tests.” This increment now supplies the first r
 | # | Practice | Status | What exists | What is missing |
 |---:|---|---|---|---|
 | 1 | Application verification skill and feature map | **Partial** | `browser:e2e`, reusable browser harness, learner-journey, persistence, equation-selection and physical-unit checks, UI-quality workflow, Bombadil POC. | No project-local skill standardizes launch/doctor/drive/evidence/cleanup; no authoritative feature map links features to journeys, side effects, evidence, and gaps. |
-| 2 | Recurring-mistake correction workflow | **Partial** | `AGENTS.md`, `CORE_RULES.md`, `AGENTS.index.json`, changed-area validation, named task profiles. | No recurring-mistake ledger converts repeated failures into architectural/type/lint/test constraints with negative tests against historical failures. |
+| 2 | Recurring-mistake correction workflow | **Partial** | A correction playbook and ledger now record one repeated persisted-state failure class across mastery and structured-assessment readers; PR #973 contains preservation regressions. | The historical bad revision has not yet been replayed to prove the new regression fails red; the production fix remains on open PR #973; no repository-wide rule table or static guard has been approved. |
 | 3 | Function-level formal verification | **Partial** | Merged bounded Bombadil/TLA+/Lean POCs; current Study-session lifecycle work in #979. | No reusable formal skill; incomplete function inventory/invariant mapping; limited production correspondence; mutation/vacuity and invalid-state contracts remain. |
 | 4 | Evidence-backed feature acceptance | **Partial** | Browser diagnostics, screenshots, traces, network/console checks, exact-SHA workflow evidence, machine-readable workspace artifacts. | No common feature-level evidence bundle proves visible behavior, persisted effects, exact app SHA, diagnostics, and cleanup together. |
 | 5 | Independent verifier roles | **Missing** | Deterministic tests, task-graph checks, branch audits, and issue/PR bijection run independently of implementation. | No separate reasoning-agent verifier role or independent challenge protocol. CI checks are not independent agents. |
@@ -79,3 +79,10 @@ Do **not** copy Cursor commands, Cursor runtime assumptions, or Claude-specific 
 ## Remaining adoption work
 
 The correction loop still needs a source-backed recurring failure and a negative regression that proves its durable constraint. Independent reasoning-agent verification, an agent-evaluation baseline, additional task playbooks, and the bounded autonomous-session protocol remain outstanding. Controller changes remain under #977.
+
+
+## First correction case — invalid persisted learner state treated as absence
+
+The new `docs/agent-skills/correction/SKILL.md` defines the PStack correction procedure and `docs/agent-corrections/ledger.json` records the first recurring class. It is evidenced in two independent reader boundaries: mastery/replica storage (`src/mastery/storage.ts`) and structured-assessment evidence/drafts (`src/ui/structured_assessment_view.ts`). The persistence ADR also documents the broader risk.
+
+The owning product/audit PR is #954 / [PR #973](https://github.com/Afthen/bsme-reviewer/pull/973); the correction record links its MCQ, formula/unit, and structured-assessment preservation regressions and exact-head BSME run [#52326082807](https://github.com/Afthen/bsme-reviewer/actions/runs/52326082807). This PR does not change those production files or take over that PR. The historical bad-revision red replay remains outstanding, so the case is only partially proven. Controller-level integration remains under #977.

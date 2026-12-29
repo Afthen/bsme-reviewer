@@ -184,17 +184,29 @@
         [
           "scripts/agent-workspace/tasks.json",
           "Bounded named task profiles."
+        ],
+        [
+          "docs/agent-skills/correction/SKILL.md",
+          "Project-local workflow for evidence-backed recurring-mistake correction and highest-level enforcement."
+        ],
+        [
+          "docs/agent-corrections/ledger.json",
+          "First source-backed repeated invalid-persisted-state-as-empty correction case, with ownership and proof gaps."
+        ],
+        [
+          "test/agent_correction_ledger_test.js",
+          "Regression checks for recurrence threshold, evidence, ownership, and negative-test provenance."
         ]
       ],
       "gaps": [
-        "No recurring-mistake ledger links repeated failures to architectural, type, lint, or test constraints.",
-        "No negative test proves each new constraint rejects a concrete historical failure.",
-        "Instruction pruning is not measured against an agent-error evaluation set."
+        "The first case is recorded from two independent persisted-state reader boundaries, but the historical bad revision has not yet been replayed to demonstrate the new regression failing red.",
+        "Production remediation and regression tests remain on the open #954 / PR #973 owner branch; the ledger does not claim the fix has landed on main.",
+        "The correction rule is routed through task documentation and a completeness test; no repository-wide AGENTS.md rule table or static prohibition has been approved."
       ],
       "adoption": [
-        "Use architecture/types/validators/tests before adding more prose.",
-        "Require a reproducer or negative/mutation test for each new constraint.",
-        "Record recurring failures only when repository history or a reproducible test supports them."
+        "Before declaring a correction fully proven, run a negative replay against the historical bad revision or a controlled scratch variant and preserve the red evidence.",
+        "For new cases, require two independent occurrences, one owning issue/PR, one correction class per commit, a negative regression, and independent review.",
+        "Route product-code changes to their owning issue and controller integration to #977; do not duplicate or take over those workstreams."
       ]
     },
     {
@@ -400,11 +412,16 @@
         [
           "docs/agent-skills/application-verification/features/study-session-lifecycle-and-recovery.md",
           "Concrete user-POV journey instructions and limitations."
+        ],
+        [
+          "docs/agent-skills/correction/SKILL.md",
+          "Task-specific PStack correction playbook linked from agent workspace documentation."
         ]
       ],
       "gaps": [
         "Only application verification has an initial playbook; architecture, domain correctness, assessment integrity, persistence/formal methods, security, and release playbooks remain to be evaluated.",
-        "The skill is documentation-routed through the existing browser-e2e task profile; it is not yet a machine-enforced workflow gate."
+        "The skill is documentation-routed through the existing browser-e2e task profile; it is not yet a machine-enforced workflow gate.",
+        "Only application-verification and correction playbooks exist; other task domains remain unmapped."
       ],
       "adoption": [
         "Add additional playbooks only for demonstrated recurring work and route them through existing canonical task documentation.",

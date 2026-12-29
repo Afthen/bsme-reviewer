@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "recurrencePolicy": {
+    "minimumIndependentOccurrences": 2,
+    "oneCorrectionClassPerCommit": true,
+    "requireNegativeRegression": true,
+    "requireHistoricalBadRevisionReplayForFullyProven": true
+  },
+  "cases": [
+    {
+      "id": "invalid-persisted-learner-state-treated-as-absence",
+      "status": "partial-remediation-on-open-owner-pr",
+      "mistakeClass": "A persisted learner-evidence reader maps malformed or schema-invalid bytes to an empty collection/map. A later save can then overwrite the original evidence as though the store had been absent.",
+      "userImpact": "A malformed or integrity-rejected local snapshot can be silently replaced by a reconstructed empty/partial ledger, losing learner-event provenance or assessment history.",
+      "occurrences": [
+        {
+          "sourcePath": "src/mastery/storage.ts",
+          "symbols": [
+            "readObject",
+            "readMasteryReplicas",
+            "readMcqMasteryReplicas",
+            "readUnitConversionReplicas"
+          ],
+          "behavior": "readObject returns {} for malformed JSON/non-record values; replica readers return {} for invalid schemas. Later load/save paths can interpret invalid state as absent and write a replacement."
+        },
+        {
+          "sourcePath": "src/ui/structured_assessment_view.ts",
+          "symbols": [
+            "readAttempts",
+            "readDrafts",
+            "persistAssessmentAttempt"
+          ],
+          "behavior": "readAttempts/readDrafts return [] for malformed JSON or invalid shapes; persistence reads the empty result and writes a new collection, risking replacement of original evidence/drafts."
+        }
+      ],
+      "corroboration": [
+        {
+          "kind": "adr",
+          "path": "docs/adr/mastery-persistence-integrity.md",
+          "description": "The persistence ADR explicitly records malformed/invalid storage normalization to empty values and the risk of later overwrite.",
+          "lines": [
+            58,
+            77
+          ]
+        },
+        {
+          "kind": "review-finding",
+          "url": "https://github.com/Afthen/bsme-reviewer/pull/973#issuecomment-8141913884",
+          "description": "A review finding traced rejected MCQ replicas through load, reconstruction, append, and overwrite."
+        },
+        {
+          "kind": "review-resolution",
+          "url": "https://github.com/Afthen/bsme-reviewer/pull/973#issuecomment-8142255130",
+          "description": "The owner recorded the storage fix, preservation behavior, visible integrity failure, and regression coverage."
+        }
+      ],
+      "ownership": {
+        "productionIssue": 954,
+        "productionPullRequest": 973,
+        "assuranceControllerIssue": 977,
+        "correctionPracticeIssue": 981,
+        "rule": "Do not modify PR #973's product changes or #977's controller from this correction record; coordinate any additional storage remediation with their owners."
+      },
+      "negativeRegression": {
+        "status": "passed-on-fixed-owner-pr-head; historical-red-replay-outstanding",
+        "pullRequest": 973,
+        "headSha": "358e16a65758dba3297b0ac8dc47265022cabfb5",
+        "run": {
+          "id": 52326082807,
+          "url": "https://github.com/Afthen/bsme-reviewer/actions/runs/52326082807",
+          "conclusion": "success"
+        },
+        "testFiles": [
+          {
+            "path": "test/mcq_mastery_storage_test.js",
+            "case": "invalid persisted MCQ replica snapshots are preserved and block lossy operations"
+          },
+          {
+            "path": "test/learner_evidence_storage_integrity_test.js",
+            "case": "malformed/schema-invalid formula replicas and unit-conversion history are preserved and block writes"
+          },
+          {
+            "path": "test/structured_assessment_persistence_test.js",
+            "case": "malformed/schema-invalid assessment evidence and drafts are preserved and block subsequent writes"
+          }
+        ],
+        "assertions": [
+          "Original raw persisted bytes remain unchanged after load/append/save attempts.",
+          "No lossy writes occur while integrity is unresolved.",
+          "An actionable integrity failure is surfaced to the caller/UI."
+        ],
+        "historicalBadRevisionReplay": "not-yet-executed"
+      },
+      "enforcement": {
+        "level": "architecture-and-behavioral-regression",
+        "details": "The owner PR distinguishes absent, valid, and invalid persisted snapshots; invalid state blocks lossy writes and is surfaced. Regression tests cover multiple storage domains."
+      },
+      "nextAction": "Replay at least one of the new regression tests against the pre-fix revision or a controlled scratch variant and record the red result; independently review the other persisted-state readers before marking the case fully proven."
+    }
+  ]
+}

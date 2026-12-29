@@ -206,3 +206,8 @@ Both TypeScript task profiles run strict type/generated-output verification befo
 ## Task-routable application-verification playbook
 
 The registered `browser-e2e` task profile remains the canonical browser execution route. Before selecting or interpreting that profile for user-visible behavior, read [the application-verification skill](agent-skills/application-verification/SKILL.md) and select the relevant journey from [the application feature map](app-feature-map.json). The skill defines how to bind evidence to an exact source SHA, drive the real application, inspect persisted effects, handle failure artifacts, and report limitations. It does not add a task profile, runner, workflow, controller, or permission. The initial map covers only generic Study-session lifecycle/recovery; it explicitly excludes subject-specific curriculum and Integrative Subject work.
+
+
+## Task-routable correction playbook
+
+When an operator correction, review finding, revert, or workaround suggests a repeated agent mistake, read [the correction playbook](agent-skills/correction/SKILL.md) and record qualifying evidence in [the correction ledger](agent-corrections/ledger.json). A mistake class requires at least two independent occurrences. The playbook routes production changes to the owning issue and controller changes to #977; it does not create a new task profile or authorize edits to another agent's product work.
