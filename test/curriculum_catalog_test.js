@@ -14,8 +14,6 @@ import { MESL_INTEGRAL_CALCULUS_TOPICS } from "../src/curriculum/mesl/integral_c
 import { MESL_DIFFERENTIAL_EQUATIONS_TOPICS } from "../src/curriculum/mesl/differential_equations.js";
 import { MESL_ADVANCED_LINEAR_ALGEBRA_TOPICS } from "../src/curriculum/mesl/courses/linear_algebra.js";
 import { MESL_ADVANCED_ANALYSIS_TOPICS } from "../src/curriculum/mesl/courses/multivariable_calculus.js";
-import { MESL_STATICS_TOPICS } from "../src/curriculum/mesl/courses/statics.js";
-import { MESL_DYNAMICS_TOPICS } from "../src/curriculum/mesl/courses/dynamics.js";
 import { MESL_STRENGTH_TOPICS } from "../src/curriculum/mesl/courses/strength_of_materials.js";
 import { MESL_ENGINEERING_ECONOMICS_TOPICS } from "../src/curriculum/mesl/courses/engineering_economics.js";
 
