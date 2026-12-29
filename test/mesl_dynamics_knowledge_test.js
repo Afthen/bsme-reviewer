@@ -16,6 +16,8 @@ test("MESL Dynamics enters canonical knowledge with kinematics, kinetics, energy
   "vx = v0x","vy = v0y - g * t","x = x0 + v0x * t","y = y0 + v0y * t - g * t^2 / 2"
  ]);
  assert.equal(projectile?.varsDb?.x?.dimension,DIMENSIONS.LENGTH);
+ assert.ok(projectile?.constraints?.some(constraint=>constraint.variable==="g"&&constraint.positive===true));
+ assert.ok(projectile?.constraints?.some(constraint=>constraint.variable==="t"&&constraint.nonNegative===true));
  const initialProjectile={x0:2,y0:5,v0x:3,v0y:4,g:9.81,t:1.5};
  assert.equal(initialProjectile.x0+initialProjectile.v0x*initialProjectile.t,6.5);
  assert.ok(Math.abs(initialProjectile.y0+initialProjectile.v0y*initialProjectile.t-initialProjectile.g*initialProjectile.t**2/2+0.03625)<1e-10);

@@ -5,6 +5,7 @@ import { createEngineeringKnowledgeTheory } from "../src/core/engineering_theory
 import { createAssessmentEngine } from "../src/core/assessment_engine.js";
 import { evaluateAssessmentResponse } from "../src/core/assessment_validation.js";
 import { MESL_STRENGTH_TOPICS } from "../src/curriculum/mesl/courses/strength_of_materials.js";
+import { DIMENSIONS } from "../src/core/dimensions.js";
 test("MESL Strength of Materials canonical models parse with known units and independent engineering oracles",()=>{
  const t=createEngineeringKnowledgeTheory(MESL_STRENGTH_TOPICS);
  const d = assertCanonicalKnowledge(t, {});

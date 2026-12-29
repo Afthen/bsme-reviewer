@@ -161,7 +161,7 @@ test("MESL plane and spherical trigonometry candidate outcome links retain seman
   ]);
   assert.ok(reviewed[17].semanticReview.rationale.includes("square metres"));
   assert.ok(reviewed[23].semanticReview.missingCapabilities.some(item => item.includes("rotated")));
-  assert.deepEqual(reviewed.slice(24).map(mapping => mapping.semanticReview.status), [
+  assert.deepEqual(reviewed.slice(24, 30).map(mapping => mapping.semanticReview.status), [
     "sufficient", "partial", "sufficient", "sufficient", "sufficient", "sufficient"
   ]);
   assert.deepEqual(reviewed.slice(30).map(mapping => mapping.semanticReview.status), [
@@ -223,7 +223,7 @@ test("MESL course candidate outcome mappings retain typed-model semantic reviews
   assert.ok(reviewed.every(mapping => mapping?.semanticReview?.reviewedAt === "2026-12-29"));
   assert.ok(reviewed.every(mapping => Array.isArray(mapping?.semanticReview?.missingCapabilities)));
   assert.ok(reviewed.every(mapping => mapping.semanticReview.status === "sufficient" || mapping.semanticReview.missingCapabilities.length > 0));
-  assert.equal(reviewed[12].semanticReview.status, "incorrect");
+  assert.equal(reviewed[12].semanticReview.status, "partial");
   assert.ok(reviewed[12].semanticReview.rationale.includes("external joint-load components"));
   assert.ok(reviewed[29].semanticReview.rationale.includes("PHP"));
   assert.equal(reviewed[30].semanticReview.status, "sufficient");
