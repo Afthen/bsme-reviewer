@@ -2163,7 +2163,14 @@
                     "mesl-statistics-sample-variance",
                     "mesl-statistics-standard-deviation"
                   ],
-                  "candidateLegacyTopicIds": []
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "sufficient",
+                    "rationale": "The arithmetic mean, weighted mean, sample variance, and standard-deviation models directly cover the descriptive statistics named by this outcome. The formulas accept already-prepared observations/aggregates; this does not claim to validate the upstream data-cleaning or normalization process.",
+                    "missingCapabilities": [],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
                 },
                 {
                   "outcomeId": "descriptive-data:outcome:2",
@@ -2173,7 +2180,17 @@
                     "mesl-statistics-z-score",
                     "mesl-statistics-standard-error"
                   ],
-                  "candidateLegacyTopicIds": []
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "partial",
+                    "rationale": "The z-score and standard-error models encode standardized distance and sampling variability formulas, but the model set does not yet represent sampling distributions, uncertainty interpretation, or inference boundaries.",
+                    "missingCapabilities": [
+                      "Sampling-distribution context and interpretation",
+                      "uncertainty/inference limits for the reported standard error"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
                 },
                 {
                   "outcomeId": "descriptive-data:outcome:3",
@@ -2225,7 +2242,14 @@
                     "mesl-probability-complement",
                     "mesl-probability-addition-rule"
                   ],
-                  "candidateLegacyTopicIds": []
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "sufficient",
+                    "rationale": "The complement and general addition-rule models directly represent complements and unions, with the intersection probability included to avoid double counting.",
+                    "missingCapabilities": [],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
                 },
                 {
                   "outcomeId": "probability-inference:outcome:2",
@@ -2235,7 +2259,14 @@
                     "mesl-probability-conditional",
                     "mesl-probability-independence"
                   ],
-                  "candidateLegacyTopicIds": []
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "sufficient",
+                    "rationale": "The conditional-probability and independence models encode the conditional ratio with a nonzero conditioning-event condition and the multiplication rule under an explicit independence assumption.",
+                    "missingCapabilities": [],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
                 },
                 {
                   "outcomeId": "probability-inference:outcome:3",
@@ -2244,7 +2275,14 @@
                   "candidateKnowledgeTopicIds": [
                     "mesl-probability-bayes"
                   ],
-                  "candidateLegacyTopicIds": []
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "sufficient",
+                    "rationale": "The Bayes model directly encodes posterior probability from prior probability, likelihood, and evidence probability, with a nonzero evidence-probability condition.",
+                    "missingCapabilities": [],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
                 }
               ]
             }

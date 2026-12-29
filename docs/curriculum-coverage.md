@@ -304,11 +304,11 @@ The Engineering Economics course now has an initial source-backed canonical fact
 
 The candidate inventory is validated structurally by regression tests: typed topic identifiers are unique, every typed identifier is assigned to exactly one candidate module, and modules without typed MESL models remain explicitly unmapped. All 107 authored learning outcomes also have a candidate/unmapped disposition (83 candidate, 24 unmapped), keyed by module and source-outcome ordinal. Candidate links are constrained to the module-level inventory and separately identify legacy topic references. These checks do not establish that each candidate is the correct or sufficient match for an outcome; semantic review, actual assessment paths, independent checks, and learner evidence remain required.
 
-### MESL outcome-mapping semantic review — first two tranches
+### MESL outcome-mapping semantic review — first four tranches
 
 The 83 candidate outcome links are provisional. A separate `semanticReview` record now distinguishes a candidate association from its actual fit to the authored outcome. This review status is not assessment coverage or learner attainment.
 
-The first sixteen outcomes reviewed against their typed models are incomplete at the stated outcome scope:
+The first twenty-nine outcomes reviewed against their typed models have explicit semantic-fit dispositions:
 
 | Module / outcome | Semantic fit | Finding |
 |---|---|---|
@@ -341,7 +341,15 @@ The first sixteen outcomes reviewed against their typed models are incomplete at
 | Analytic Geometry — identify standard conic forms | Partial | Circle, parabola, ellipse, and hyperbola forms exist, but orientation/rotation and 3D scope are incomplete. |
 | Analytic Geometry — interpret conic parameters | Partial | Center/radius, focal parameter, and semi-axes exist only within the current restricted canonical forms. |
 
-These findings are intentionally conservative. The eight mappings remain `candidate`; semantic review does not promote them to accepted coverage. The next authoring work should close these exact missing capabilities or narrow the corresponding outcome wording with owner approval. The remaining 59 candidate links have not yet received this semantic review.
+
+| Statistics — calculate descriptive statistics from normalized observations | Sufficient (knowledge fit) | Mean, weighted mean, sample variance, and standard deviation are directly modeled; upstream data normalization is assumed, not validated. |
+| Statistics — interpret standardized values and sampling variability | Partial | Z-score and standard-error formulas exist, but sampling-distribution and uncertainty interpretation are absent. |
+| Statistics — interpret simple-regression slope and intercept | Sufficient (knowledge fit) | Simple linear regression and its slope relation are modeled. |
+| Probability — unions, complements, and intersections | Sufficient (knowledge fit) | Complement and general addition rules encode the required event relationships. |
+| Probability — conditional probability versus independence | Sufficient (knowledge fit) | Conditional probability and the independence multiplication rule are separately modeled with assumptions. |
+| Probability — Bayes' theorem | Sufficient (knowledge fit) | Bayes' relation is modeled with a nonzero evidence-probability condition. |
+
+These findings are intentionally conservative. The eight mappings remain `candidate`; semantic review does not promote them to accepted coverage. The next authoring work should close these exact missing capabilities or narrow the corresponding outcome wording with owner approval. The remaining 54 candidate links have not yet received this semantic review.
 
 ### MESL professional-practice source authority register
 
