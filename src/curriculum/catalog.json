@@ -3625,11 +3625,10 @@
                   "candidateLegacyTopicIds": [],
                   "semanticReview": {
                     "status": "partial",
-                    "rationale": "Constant-acceleration rectilinear position/velocity and projectile velocity components are modeled, but the projectile position trajectory is absent and the coverage does not establish general variable-acceleration kinematics.",
+                    "rationale": "The projectile model now includes both horizontal and vertical position trajectories as well as velocity components under no-drag constant-gravity assumptions. Coverage remains limited to constant-acceleration rectilinear/projectile motion and does not establish general variable-acceleration kinematics.",
                     "missingCapabilities": [
-                      "Projectile position equations and trajectory checks",
-                      "broader kinematic relations beyond constant acceleration",
-                      "explicit consistency between position, velocity, and acceleration"
+                      "Variable-acceleration kinematic relations and trajectory verification beyond constant gravity",
+                      "Explicit coordinate-frame selection and sign-convention comparison across alternate axes"
                     ],
                     "reviewedAt": "2026-12-29",
                     "reviewBasis": "typed-model-inspection"
@@ -3837,11 +3836,10 @@
                   "candidateLegacyTopicIds": [],
                   "semanticReview": {
                     "status": "partial",
-                    "rationale": "The axial deformation relation is explicit and dimensionally typed; the thermal model provides free thermal strain αΔT but does not calculate the corresponding free length change or constrained thermal stress/deformation.",
+                    "rationale": "The course now models axial deformation of a prismatic bar and free thermal strain plus free thermal length change for a homogeneous member with constant expansion coefficient. Restrained thermal expansion/stress and temperature-dependent material properties remain outside the model.",
                     "missingCapabilities": [
-                      "Free thermal length change ΔL=αLΔT",
-                      "distinguish free versus restrained thermal expansion and corresponding stress",
-                      "independent dimensional checks"
+                      "Restrained thermal deformation and resulting thermal stress under explicit support conditions",
+                      "Temperature-dependent expansion coefficients and piecewise/nonuniform temperature fields where required"
                     ],
                     "reviewedAt": "2026-12-29",
                     "reviewBasis": "typed-model-inspection"

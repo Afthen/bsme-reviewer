@@ -397,14 +397,14 @@ All **33 candidate links** across Advanced Mathematics, Statics, Dynamics, Stren
 | Statics — calculate composite centroid and center of mass | Partial | Two-component one-coordinate models exist; full coordinate and signed-hole treatment are absent. |
 | Statics — determine rectangular-section second moments | Sufficient (knowledge fit) | Both centroidal-axis formulas are represented with correct orientation assumptions. |
 | Dynamics — choose coordinates and sign conventions | Partial | Some conventions are stated, but selecting and checking coordinate frames is not modeled. |
-| Dynamics — relate position, velocity, and acceleration | Partial | Constant-acceleration and projectile velocity relations exist; projectile position and broader kinematics are absent. |
+| Dynamics — relate position, velocity, and acceleration | Partial | Rectilinear and projectile position/velocity relations now exist under constant-acceleration assumptions; variable-acceleration kinematics remain absent. |
 | Dynamics — distinguish tangential speed and centripetal acceleration | Sufficient (knowledge fit) | Uniform circular-motion relations explicitly distinguish speed and inward acceleration. |
 | Dynamics — choose system boundary and apply Newton's second law | Partial | Net external force is modeled, but system-boundary selection/internal-external classification is not. |
 | Dynamics — select force, energy, or impulse-momentum method | Partial | All three relation families exist; method-selection criteria are absent. |
 | Dynamics — relate angular acceleration, torque, and inertia | Sufficient (knowledge fit) | Fixed-axis rotational dynamics relation is explicitly dimensioned. |
 | Strength — distinguish applied load, internal resultant, stress, strain, and deformation | Partial | Stress/strain/deformation relations exist, but external-load-to-internal-resultant reasoning is absent. |
 | Strength — apply linear-elastic constitutive relations | Sufficient (knowledge fit) | Normal and shear Hooke relations include linear-elastic assumptions. |
-| Strength — calculate axial and thermal deformation | Partial | Axial deformation is modeled; thermal strain is not converted to free length change or restrained thermal response. |
+| Strength — calculate axial and thermal deformation | Partial | Axial deformation and free thermal length change are modeled; restrained thermal stress/deformation remains absent. |
 | Strength — calculate circular-shaft torsional stress and twist | Sufficient (knowledge fit) | Both relations and elastic shaft assumptions are modeled. |
 | Strength — apply flexure and cantilever deflection | Sufficient (knowledge fit) | Flexure and end-load cantilever relations include beam assumptions. |
 | Strength — distinguish thin-wall hoop and longitudinal stress | Sufficient (knowledge fit) | Closed-end cylinder hoop and longitudinal stresses are separately modeled. |

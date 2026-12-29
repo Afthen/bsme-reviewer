@@ -19,6 +19,14 @@ test("MESL Strength of Materials canonical models parse with known units and ind
  assert.equal(1e6*.5/.01,50e6);assert.equal(1e6*.5/(2*.01),25e6);
  assert.equal(250e6/100e6,2.5);
  const pcr=Math.PI**2*200e9*1e-5/2**2;assert.ok(Math.abs(pcr-4.934802200544679e6)<1e-6);
+ const thermal=MESL_STRENGTH_TOPICS.find(topic=>topic.id==="mesl-som-thermal-strain");
+ assert.deepEqual(thermal?.equations?.map(equation=>equation.baseFormula),[
+  "epsilonT = alphaT * deltaT","deltaL = alphaT * deltaT * L"
+ ]);
+ assert.equal(thermal?.varsDb?.deltaL?.dimension,DIMENSIONS.LENGTH);
+ const alphaT=12e-6,deltaT=50,L=2;
+ assert.equal(alphaT*deltaT,0.0006);
+ assert.equal(alphaT*deltaT*L,0.0012);
 });
 
 test("MESL axial stress is assessment-backed by the shared engine with deterministic misconception grading",()=>{
