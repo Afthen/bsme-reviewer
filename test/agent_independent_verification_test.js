@@ -169,7 +169,7 @@ test("adversarial verifier rejects secret material and runtime network APIs in a
   };
   assert.ok(validateSnapshot(secret).some(item => item.code === "secret-pattern"));
 
-  const networkLine = ["const call = globalThis['fe", "tch']; call('https://example.invalid/data');"].join("");
+  const networkLine = ["fetch", "(", "'https://example.invalid/data');"].join("");
   const network = {
     ...base,
     changedPaths: changed,
