@@ -201,3 +201,8 @@ The separate generated-output sync workflow is active on `main` and requires an 
 The five full-acceptance workflows no longer include the canonical feature branch in their push filters. Full acceptance is initiated by ready-for-review PR events (and configured main/performance pushes); draft PR updates run only changed-area targeted regression and strict TypeScript. PR-head workflow definitions are active for PR events, as confirmed by live runs on PR #879, so do not assume workflow changes wait until merge into the base branch.
 
 Both TypeScript task profiles run strict type/generated-output verification before invoking the compiler. They then generate and verify registries; the TypeScript-focused profile now includes the registry verification step. This avoids running the clean-generated-output check after the build has intentionally changed generated files.
+
+
+## Task-routable application-verification playbook
+
+The registered `browser-e2e` task profile remains the canonical browser execution route. Before selecting or interpreting that profile for user-visible behavior, read [the application-verification skill](agent-skills/application-verification/SKILL.md) and select the relevant journey from [the application feature map](app-feature-map.json). The skill defines how to bind evidence to an exact source SHA, drive the real application, inspect persisted effects, handle failure artifacts, and report limitations. It does not add a task profile, runner, workflow, controller, or permission. The initial map covers only generic Study-session lifecycle/recovery; it explicitly excludes subject-specific curriculum and Integrative Subject work.

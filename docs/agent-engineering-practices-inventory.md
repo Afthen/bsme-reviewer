@@ -1,12 +1,12 @@
 # Verification-first agent engineering practices inventory
 
-**Draft baseline.** Reviewed 2026-12-28 against `main` at `27db79ec3e3dca67dfa4d4c1f1be301939f34e3f`. This is the first deliverable for [issue #981](https://github.com/Afthen/bsme-reviewer/issues/981), arising from [discussion #980](https://github.com/Afthen/bsme-reviewer/discussions/980). It inventories existing, partial, missing, and deliberately deferred practices. It is **not** an application feature map or a claim that a learner journey is fully verified.
+**Live baseline.** Reconciled 2026-12-29 against `main` at `be367347372d83f7cf3e6183a463c47e5f58d6b4`. This is the first deliverable for [issue #981](https://github.com/Afthen/bsme-reviewer/issues/981), arising from [discussion #980](https://github.com/Afthen/bsme-reviewer/discussions/980). It inventories existing, partial, missing, and deliberately deferred practices. This increment adds one initial application-verification playbook and one generic Study-session feature-map slice; neither implies complete feature coverage or a passing verification run.
 
 ## Executive finding
 
 The repository already has substantial verification infrastructure: a real-app browser harness, named learner-journey checks, Study persistence tests, UI-quality checks, bounded Bombadil and formal-assurance pilots, exact-head CI, deterministic task profiles, and governance workflows.
 
-The gap is not “there are no tests.” The gap is that these mechanisms are not yet assembled into a coherent application-specific verification practice with a feature map, durable evidence per journey, independent verifier roles, and measured agent quality. The integrated controller belongs to [#977](https://github.com/Afthen/bsme-reviewer/issues/977); this issue adds reusable practices and skills without building a second controller.
+The gap is not “there are no tests.” This increment now supplies the first routed application-verification playbook and a bounded feature-map slice. Durable exact-head evidence, broad journey coverage, independent verifier roles, and measured agent quality remain incomplete. The integrated controller belongs to [#977](https://github.com/Afthen/bsme-reviewer/issues/977); this issue adds reusable practices and skills without building a second controller.
 
 ## Current workstreams
 
@@ -65,3 +65,16 @@ Do **not** copy Cursor commands, Cursor runtime assumptions, or Claude-specific 
 7. Consider longer autonomous runs only after isolation, durable decisions, stop conditions, and evidence contracts exist.
 
 **Autonomous merging is not part of this increment.** No unrestricted overnight merge should be introduced. Merge authority remains governed and separate from implementation. Performance work remains deferred behind foundational correctness and assurance. Assessment availability must not be represented as demonstrated learner competence.
+
+
+## First operational slice — application verification
+
+- `docs/agent-skills/application-verification/SKILL.md` defines the project-local procedure for exact-SHA selection, real-app browser driving, persisted-effect inspection, failure evidence, cleanup, and truthful reporting.
+- `docs/app-feature-map.json` maps one generic Study-session lifecycle/recovery journey to existing unit and browser commands. It explicitly excludes subject-specific curriculum and Integrative Subject work.
+- `docs/agent-workspace.md` routes the existing `browser-e2e` task profile to this playbook. No new runner, workflow, task profile, or controller is introduced.
+- The feature map labels checks as defined but not executed in this change. A later exact-head run must record actual outcomes and artifacts before any journey is called verified.
+- The legacy Study persistence browser script currently uses a standalone fixed-port server rather than the shared `withBrowserCase` harness. This is documented as a gap; no unverified refactor is bundled into this adoption increment.
+
+## Remaining adoption work
+
+The correction loop still needs a source-backed recurring failure and a negative regression that proves its durable constraint. Independent reasoning-agent verification, an agent-evaluation baseline, additional task playbooks, and the bounded autonomous-session protocol remain outstanding. Controller changes remain under #977.
