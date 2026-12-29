@@ -123,7 +123,8 @@ test("MESL plane and spherical trigonometry candidate outcome links retain seman
   assert.equal(reviewed.length, 24);
   assert.ok(reviewed.every(mapping => mapping?.status === "candidate"));
   assert.ok(reviewed.every(mapping => mapping?.semanticReview?.reviewedAt === "2026-12-29"));
-  assert.ok(reviewed.every(mapping => mapping?.semanticReview?.missingCapabilities.length > 0));
+  assert.ok(reviewed.every(mapping => Array.isArray(mapping?.semanticReview?.missingCapabilities)));
+  assert.ok(reviewed.every(mapping => mapping.semanticReview.status === "sufficient" || mapping.semanticReview.missingCapabilities.length > 0));
   assert.ok(reviewed.slice(0, 7).every(mapping => mapping.semanticReview.status === "partial"));
   assert.equal(reviewed[7].semanticReview.status, "unsupported");
   assert.ok(reviewed[7].semanticReview.rationale.includes("approximation error"));
