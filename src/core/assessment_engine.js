@@ -381,7 +381,6 @@ function createVectorProductQuestion(knowledge, relation, model, quantities, req
         explanation
     });
 }
-
 function createTrigonometricProjectionQuestion(knowledge, relation, model, quantities, request) {
     const vertical = relation.sourceRelationId === "inclined-member-vertical-projection";
     const horizontal = relation.sourceRelationId === "inclined-member-horizontal-projection";
@@ -389,7 +388,7 @@ function createTrigonometricProjectionQuestion(knowledge, relation, model, quant
         return null;
     const byKey = new Map(relation.quantityIds
         .map(id => quantities.get(id))
-        .filter(quantity => quantity !== undefined)
+        .filter((quantity) => quantity !== undefined)
         .map(quantity => [quantity.localKey, quantity]));
     const memberLength = byKey.get("memberLength");
     const inclination = byKey.get("inclination");
@@ -493,13 +492,13 @@ function createTrigonometricProjectionQuestion(knowledge, relation, model, quant
         }),
         solution: Object.freeze({
             steps: Object.freeze([Object.freeze({
-                id: "step:" + output.id,
-                relationId: relation.id,
-                targetQuantityId: output.id,
-                inputQuantityIds: Object.freeze([memberLength.id, inclination.id]),
-                explanation,
-                dependsOn: Object.freeze([])
-            })]),
+                    id: "step:" + output.id,
+                    relationId: relation.id,
+                    targetQuantityId: output.id,
+                    inputQuantityIds: Object.freeze([memberLength.id, inclination.id]),
+                    explanation,
+                    dependsOn: Object.freeze([])
+                })]),
             finalQuantityIds: Object.freeze([output.id]),
             oracleId: "inclined-member-trigonometric-projection-oracle-v1",
             independentlyValidated: true
@@ -510,7 +509,6 @@ function createTrigonometricProjectionQuestion(knowledge, relation, model, quant
         explanation
     });
 }
-
 function isUnsafeRatioDomain(domain) {
     if (!domain)
         return false;
@@ -868,17 +866,17 @@ export function createAssessmentEngine(options = {}) {
                         }
                         continue;
                     }
-                      if (relation.kind === "engineering-dimension-recovery" &&
-                (relation.sourceRelationId === "inclined-member-vertical-projection" ||
-                    relation.sourceRelationId === "inclined-member-horizontal-projection")) {
-                if (requestedKinds.includes("numerical-mcq")) {
-                    addQuestion(createTrigonometricProjectionQuestion(knowledge, relation, modelScope, quantities, request), relation.id + ":trigonometric-projection");
-                    if (hasEnoughCandidates())
-                        break relationLoop;
-                }
-                continue;
-            }
-          const discoveredModels = discoverProportionalityModels(relation);
+                              if (relation.kind === "engineering-dimension-recovery" &&
+                        (relation.sourceRelationId === "inclined-member-vertical-projection" ||
+                            relation.sourceRelationId === "inclined-member-horizontal-projection")) {
+                        if (requestedKinds.includes("numerical-mcq")) {
+                            addQuestion(createTrigonometricProjectionQuestion(knowledge, relation, modelScope, quantities, request), relation.id + ":trigonometric-projection");
+                            if (hasEnoughCandidates())
+                                break relationLoop;
+                        }
+                        continue;
+                    }
+                    const discoveredModels = discoverProportionalityModels(relation);
                     if (discoveredModels.length === 0) {
                         diagnostics.push({
                             code: "RELATION_NOT_MONOMIAL",
