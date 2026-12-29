@@ -79,7 +79,7 @@ test("MESL Statics force-equilibrium exposes stable vector assessment topic iden
 test("MESL practice actions are limited to the implemented vector and inclined-member assessment slices", () => {
   const statics = model.meslCourses.find(course => course.id === "mesl-statics")
     ?.modules.find(item => item.id === "force-equilibrium");
-  const trigonometry = model.meslFoundations.find(group => group.id === "trigonometry")
+  const trigonometry = model.meslFoundations.find(group => group.id === "plane-trigonometry")
     ?.modules.find(item => item.id === "identities-applications");
   assert.deepEqual(statics?.knowledgeTopicIds, [
     "mesl-statics-vector-dot-product",
