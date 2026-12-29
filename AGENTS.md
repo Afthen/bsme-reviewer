@@ -86,6 +86,8 @@ Read [docs/agent-workspace.md](docs/agent-workspace.md) before dispatching or wa
 - Keep TypeScript pinned in the lockfile with `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `noImplicitOverride`, and `noFallthroughCasesInSwitch`.
 - No `allowJs`, blanket `any`, `@ts-ignore`, broad suppressions, or unchecked casts. Use `unknown` + runtime validation at untrusted boundaries.
 - Migrate one cohesive runtime responsibility at a time (`.d.ts` files do not count as migrated runtime). Build generated JavaScript with `npm run build`; never commit generated JavaScript. Emitted JS must be reproducible byte-for-byte from the committed compiler config—never hand-edit generated output.
+
+Machine-enforced (see `npm run verify:agent-rules`): no hand-written JS outside the alias shim and ratchet allowlists (`scripts/ci/check_no_handwritten_js.js`), no committed generated output (`scripts/ci/check_committed_generated_output.js`), folder direction (`scripts/ci/check_folder_direction.js`), import depth (`scripts/ci/check_relative_imports.js`), and the Node TypeScript ratchet (`scripts/ci/check_node_typecheck_baseline.js`).
 - Pair migrations with strict compile-time contract fixtures and runtime tests using independent engineering oracles.
 
 ## Verification, test discipline, and delivery

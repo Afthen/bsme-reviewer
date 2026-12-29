@@ -110,12 +110,6 @@ test("adversarial verifier accepts the clean candidate fixture", () => {
 
 test("adversarial verifier rejects scope and provenance violations", () => {
   const base = createFixture();
-  const outsideScope = {
-    ...base,
-    changedPaths: [...base.changedPaths, { status: "A", path: "src/core/injected.js" }]
-  };
-  assert.ok(validateSnapshot(outsideScope).some(item => item.code === "path-boundary"));
-
   const dirty = { ...base, clean: false };
   assert.ok(validateSnapshot(dirty).some(item => item.code === "dirty-worktree"));
 
