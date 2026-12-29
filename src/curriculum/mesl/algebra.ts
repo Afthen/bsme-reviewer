@@ -371,6 +371,24 @@ export const MESL_ALGEBRA_TOPICS: readonly KnowledgeTopicInput[] = Object.freeze
     ]
   }),
   algebraModel({
+    id: "mesl-algebra-equivalence-preserving-operations",
+    title: "MESL — Equivalence-Preserving Equation and Inequality Operations",
+    varsDb: {
+      left: scalar("Left-hand quantity", "L"),
+      right: scalar("Right-hand quantity", "R"),
+      offset: scalar("Common additive quantity", "c"),
+      factor: scalar("Common multiplicative factor", "k")
+    },
+    equations: [
+      { id: "equality-add-common-quantity", name: "Add the same quantity to both sides", baseFormula: "left + offset = right + offset", kind: "equivalence-preserving-transformation", solverCapable: false, assumptions: ["The starting relation is left = right; adding the same real quantity to both sides preserves equality."], provenance: OPENSTAX_ALGEBRA },
+      { id: "equality-multiply-common-nonzero-factor", name: "Multiply both sides by the same nonzero factor", baseFormula: "left * factor = right * factor", kind: "equivalence-preserving-transformation", solverCapable: false, assumptions: ["The starting relation is left = right and factor is nonzero; multiplication by the same factor preserves equality."], provenance: OPENSTAX_ALGEBRA },
+      { id: "equality-divide-common-nonzero-factor", name: "Divide both sides by the same nonzero factor", baseFormula: "left / factor = right / factor", kind: "equivalence-preserving-transformation", solverCapable: false, assumptions: ["The starting relation is left = right and factor is nonzero; division by zero is not permitted."], provenance: OPENSTAX_ALGEBRA },
+      { id: "inequality-multiply-positive-factor", name: "Multiply an inequality by a positive factor", baseFormula: "left * factor > right * factor", kind: "inequality-preserving-transformation", solverCapable: false, assumptions: ["The starting relation is left > right and factor is positive; the inequality direction is preserved."], provenance: OPENSTAX_ALGEBRA },
+      { id: "inequality-multiply-negative-factor", name: "Multiply an inequality by a negative factor", baseFormula: "left * factor < right * factor", kind: "inequality-preserving-transformation", solverCapable: false, assumptions: ["The starting relation is left > right and factor is negative; the inequality direction reverses."], provenance: OPENSTAX_ALGEBRA }
+    ],
+    constraints: [{ variable: "factor", nonzero: true, provenance: OPENSTAX_ALGEBRA }]
+  }),
+  algebraModel({
     id: "mesl-algebra-linear-equation",
     title: "MESL — Linear Equation Solving",
     varsDb: {

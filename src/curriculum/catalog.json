@@ -1422,7 +1422,8 @@
                 "mesl-algebra-scientific-notation",
                 "mesl-algebra-ratio",
                 "mesl-algebra-percentage",
-                "mesl-algebra-percentage-change"
+                "mesl-algebra-percentage-change",
+                "mesl-algebra-equivalence-preserving-operations"
               ],
               "knowledgeMappingStatus": "candidate",
               "candidateOutcomeMappings": [
@@ -1441,8 +1442,10 @@
                 {
                   "outcomeId": "algebraic-operations:outcome:2",
                   "sourceOutcomeIndex": 1,
-                  "status": "unmapped",
-                  "candidateKnowledgeTopicIds": [],
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-algebra-equivalence-preserving-operations"
+                  ],
                   "candidateLegacyTopicIds": []
                 }
               ]
