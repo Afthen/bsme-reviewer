@@ -99,7 +99,7 @@ Do not add a second browser harness or task profile to make this playbook appear
 
 ## Independent verification
 
-For material or high-risk changes, ask a verifier who did not implement the change to inspect the requirements, diff, contracts, and evidence independently. Give the verifier the exact candidate SHA and a focused challenge brief, not the implementer's conclusion. The verifier should look for omitted acceptance criteria, boundary cases, invalid assumptions, weak/vacuous assertions, incorrect persistence behavior, and mismatches between observed and claimed behavior.
+For material or high-risk changes, use a human reviewer who did not implement the change or an independent deterministic/adversarial challenge process. Repository rule M-08 prohibits spawning, delegating to, or depending on a second reasoning agent. Give the verifier the exact candidate SHA, requirements, diff, contracts, and a focused challenge brief—not the implementer's conclusion. The verifier should look for omitted acceptance criteria, boundary cases, invalid assumptions, weak/vacuous assertions, incorrect persistence behavior, and mismatches between observed and claimed behavior.
 
 Any patch after verification invalidates the prior exact-head result for the affected scope. Re-run relevant deterministic and browser checks on the final candidate SHA. Independent review supplements but never waives required deterministic checks, formal obligations, security controls, or repository governance.
 

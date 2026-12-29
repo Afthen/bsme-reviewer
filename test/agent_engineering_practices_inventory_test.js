@@ -50,6 +50,24 @@ test("controller, product audit, and deferred performance work retain their owne
   assert.equal(autonomous.subpractices.find(item => item.id === "overnight-execution-loop").status, "missing");
 });
 
+test("independent verification respects the single-agent boundary", () => {
+  const verifier = inventory.practices.find(item => item.id === "independent-verifier-roles");
+  assert.equal(verifier.status, "partial");
+  assert.ok(verifier.gaps.some(gap => gap.includes("M-08")));
+  assert.ok(verifier.adoption.some(rule => rule.includes("human reviewer")));
+  assert.ok(verifier.adoption.some(rule => rule.includes("deterministic/adversarial")));
+});
+
+test("autonomous execution inventory reflects existing stop and fallback contracts", () => {
+  const autonomous = inventory.practices.find(item => item.id === "disciplined-autonomous-execution");
+  const evidencePaths = autonomous.evidence.map(([repoPath]) => repoPath);
+  assert.ok(evidencePaths.includes("CORE_RULES.md"));
+  assert.ok(evidencePaths.includes("AGENTS.md"));
+  assert.ok(evidencePaths.includes("docs/agent-workspace.md"));
+  assert.ok(autonomous.gaps.some(gap => gap.includes("No end-to-end multi-iteration run")));
+  assert.ok(autonomous.adoption.some(rule => rule.includes("checkpoint")));
+});
+
 test("the inventory records missing project-local skills and evaluation harnesses explicitly", () => {
   for (const relativePath of [".cursor/skills", ".github/skills", "scripts/agent-evaluation", "tests/agent-evaluation"]) {
     assert.equal(fs.existsSync(path.join(root, relativePath)), false, relativePath + " appeared; update the inventory when added");

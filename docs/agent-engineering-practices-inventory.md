@@ -14,7 +14,7 @@ The gap is not “there are no tests.” This increment now supplies routed appl
 |---|---|---|
 | [#954 / PR #973](https://github.com/Afthen/bsme-reviewer/pull/973) | Draft, head `358e16a` | Source of product, curriculum, learner-evidence, and architecture findings. Do not repeat this audit. |
 | [#977 / PR #979](https://github.com/Afthen/bsme-reviewer/pull/979) | Draft, head `fd433ee` | Sole owner of the integrated agentic engineering-assurance controller and bounded Study-session formal pilot. |
-| [#981 / PR #982](https://github.com/Afthen/bsme-reviewer/pull/982) | Draft, head `36d30b7` | Verification-first skills and practices; this PR adds application-verification and correction playbooks without duplicating #977. |
+| [#981 / PR #982](https://github.com/Afthen/bsme-reviewer/pull/982) | Draft, head `0116476` | Verification-first skills and practices; this PR adds application-verification and correction playbooks without duplicating #977. |
 | [#415 / PR #974](https://github.com/Afthen/bsme-reviewer/pull/974) | Draft, based on a non-main branch; deferred | Performance work remains behind correctness, architecture, and assurance foundations. |
 
 ## Practice inventory
@@ -25,11 +25,11 @@ The gap is not “there are no tests.” This increment now supplies routed appl
 | 2 | Recurring-mistake correction workflow | **Partial** | A correction playbook and ledger now record one repeated persisted-state failure class across mastery and structured-assessment readers; PR #973 contains preservation regressions. | The historical bad revision has not yet been replayed to prove the new regression fails red; the production fix remains on open PR #973; no repository-wide rule table or static guard has been approved. |
 | 3 | Function-level formal verification | **Partial** | Merged bounded Bombadil/TLA+/Lean POCs; current Study-session lifecycle work in #979. | No reusable formal skill; incomplete function inventory/invariant mapping; limited production correspondence; mutation/vacuity and invalid-state contracts remain. |
 | 4 | Evidence-backed feature acceptance | **Partial** | Browser diagnostics, screenshots, traces, network/console checks, exact-SHA workflow evidence, machine-readable workspace artifacts. | No common feature-level evidence bundle proves visible behavior, persisted effects, exact app SHA, diagnostics, and cleanup together. |
-| 5 | Independent verifier roles | **Missing** | Deterministic tests, task-graph checks, branch audits, and issue/PR bijection run independently of implementation. | No separate reasoning-agent verifier role or independent challenge protocol. CI checks are not independent agents. |
+| 5 | Independent verifier roles | **Partial** | Deterministic tests, task-graph checks, branch audits, and issue/PR bijection run independently of implementation; M-08 intentionally prohibits second reasoning agents. | A human reviewer or independent deterministic/adversarial challenge protocol has not yet been piloted on an exact candidate. CI enforcement alone does not challenge completeness of requirements or oracles. |
 | 6 | Small independently verifiable work units | **Partial** | One issue/one owning PR, branch lifecycle, exact-head CI, changed-area test selection, bounded task profiles. | No enforced small acceptance slice or durable per-subtask decision trail; issue/PR bijection alone does not prevent broad PRs. |
 | 7 | Task-specific playbooks and project skills | **Partial** | Application-verification and correction playbooks are routed through existing workspace documentation and task profiles. | Architecture, domain correctness, assessment integrity, persistence/formal methods, security, and release playbooks remain unmapped; current routing is documentation-level rather than a machine-enforced workflow gate. |
 | 8 | Agent evaluations and instruction pruning | **Missing** | Agent event metadata/audits, evidence cache, workflow-run lookup. | No repeatable or blinded evaluation suite for agent correctness, evidence quality, scope discipline, or instruction changes. Event observability is not evaluation. |
-| 9 | Disciplined autonomous execution and governed merging | **Partial** | Authorized workspace runs, task-graph audit, ready-queue handoff, main checkpoint controller, trusted output sync, branch lifecycle checks. | No durable autonomous decision loop or per-iteration decision log. Overnight execution is absent; autonomous merging is intentionally deferred. |
+| 9 | Disciplined autonomous execution and governed merging | **Partial** | CORE_RULES M-10/M-12 define recursive completion and mandatory fallback; AGENTS.md and the workspace docs define one-agent execution, bounded runs, task records, checkpoints, failure-first resumption, and recovery boundaries. | No end-to-end multi-iteration run has demonstrated interruption, checkpoint continuation, failure recovery, and final exact-head acceptance as one lifecycle. Overnight execution is absent; autonomous merging is intentionally deferred. |
 
 ## Existing capability map
 
@@ -39,7 +39,9 @@ The `browser:e2e` command already orchestrates real-app browser checks through `
 
 ### Agent execution and governance
 
-- `docs/agent-workspace.md` documents a Level 1 GitHub Actions workspace and Level 0 GitHub-native fallback.
+- `CORE_RULES.md` M-10/M-12 require recursive completion and fallback rather than stopping when a preferred workflow is unavailable.
+- `AGENTS.md` enforces single-agent execution, exact-head governance, durable issue/PR state, failure-first resumption, and bounded workspace use.
+- `docs/agent-workspace.md` documents a Level 1 GitHub Actions workspace and Level 0 GitHub-native fallback, including budgets, progress, checkpoint verification, and continuation.
 - `scripts/agent-workspace/tasks.json` defines named profiles and bounded output scopes.
 - `scripts/ci_verification_plan.mjs` selects validation from changed paths.
 - `agent-workspace`, `agent-task-graph`, `agent-ready-queue-handoff`, `branch-lifecycle-audit`, `issue-pr-bijection`, `main-checkpoint-controller`, and `sync-generated-outputs` provide distinct execution and governance mechanisms.
@@ -78,7 +80,7 @@ Do **not** copy Cursor commands, Cursor runtime assumptions, or Claude-specific 
 
 ## Remaining adoption work
 
-The correction loop still needs a source-backed recurring failure and a negative regression that proves its durable constraint. Independent reasoning-agent verification, an agent-evaluation baseline, additional task playbooks, and the bounded autonomous-session protocol remain outstanding. Controller changes remain under #977.
+The correction loop has a source-backed recurring failure and fixed-owner regression evidence, but still needs a red-on-historical-bad replay. A human or deterministic/adversarial independent challenge has not yet been piloted, and an agent-evaluation baseline remains outstanding. Core stop/recovery rules already exist in CORE_RULES M-10/M-12 and the workspace contract; what remains is an end-to-end multi-iteration interruption/recovery demonstration. Controller changes remain under #977.
 
 
 ## First correction case — invalid persisted learner state treated as absence

@@ -30,11 +30,11 @@
         "issue": 981,
         "pullRequest": 982,
         "branch": "feat/981-verification-first-agent-practices",
-        "headSha": "36d30b7c367142a3ec0c3c242ff3165f8731901a",
-        "baseSha": "bc88421b3739e386edb33bba0938f19a73effa3b",
+        "headSha": "0116476e34ad1766ab7546a9c9ec6916f534a47a",
+        "baseSha": "be367347372d83f7cf3e6183a463c47e5f58d6b4",
         "draft": true,
         "baseIsMain": false,
-        "status": "inventory plus initial application-verification skill and feature-map slice; draft"
+        "status": "verification-first skills and practices; application-verification and correction playbooks; draft"
       },
       {
         "issue": 415,
@@ -48,7 +48,7 @@
       }
     ],
     "reviewedAt": "2026-12-29",
-    "note": "Live main SHA and open workstream heads checked 2026-12-29. The #981 head is the pre-reconciliation candidate used for this inventory refresh; recheck before each material integration decision."
+    "note": "Live main SHA and open workstream heads checked 2026-12-29. The #981 head is refreshed to the current candidate at this inventory update; recheck before each material integration decision."
   },
   "scope": {
     "sourceDiscussion": 980,
@@ -298,7 +298,7 @@
     {
       "id": "independent-verifier-roles",
       "priority": 5,
-      "status": "missing",
+      "status": "partial",
       "name": "Independent verifier roles",
       "evidence": [
         [
@@ -319,14 +319,14 @@
         ]
       ],
       "gaps": [
-        "No independent reasoning-agent verifier role or challenge protocol.",
-        "No verifier swarm for high-risk changes.",
-        "Deterministic workflows are independent checks, not independent reasoning agents."
+        "Repository rule M-08 prohibits a second reasoning agent or agent swarm; this is an intentional execution boundary, not an adoption gap.",
+        "A human reviewer or independent deterministic/adversarial challenge protocol has not yet been piloted against an exact candidate head.",
+        "Existing CI independently enforces declared assertions but does not, by itself, challenge whether requirements, assumptions, or test oracles are complete."
       ],
       "adoption": [
-        "Introduce verifier roles only through #977 with separate inputs and no self-certification.",
-        "Use one independent verifier for routine work and multiple focused verifiers only when risk warrants it.",
-        "Keep merge authority and required deterministic checks outside implementer control."
+        "Use a human reviewer who did not implement the change or a separately defined deterministic/adversarial challenge process; never spawn or delegate to another reasoning agent.",
+        "Give the verifier requirements, candidate diff, contracts, and exact SHA without the implementer's conclusions; record findings and resolution.",
+        "Keep deterministic required checks and formal obligations as separate acceptance gates."
       ]
     },
     {
@@ -491,12 +491,24 @@
         [
           ".github/workflows/branch-lifecycle-audit.yml",
           "Branch lifecycle monitoring."
+        ],
+        [
+          "CORE_RULES.md",
+          "M-10 requires recursive completion within the active session; M-12 requires Level 0 fallback when Level 1 cannot progress, while preserving authority and verification."
+        ],
+        [
+          "AGENTS.md",
+          "Repository operating model enforces one reasoning agent, exact-head PR work, durable issue/PR records, failure-first resumption, and bounded workspace execution."
+        ],
+        [
+          "docs/agent-workspace.md",
+          "Defines bounded request budgets, progress/ETA, checkpoint/artifact verification, continuation identity, and recovery boundaries."
         ]
       ],
       "gaps": [
-        "No durable autonomous loop with isolated workers, per-iteration decisions, and explicit stop conditions.",
-        "No persistent decision log records attempted actions, evidence, and stop rationale.",
-        "The task graph, profiles, and evidence contracts are not one integrated risk-based controller; #977 owns that integration."
+        "Core rules already define recursive completion, execution-tier fallback, stop conditions, durable task records, and failure-first resumption; the gap is not absence of written stop/recovery rules.",
+        "No end-to-end multi-iteration autonomous session has yet demonstrated interruption, checkpoint-based continuation, failure recovery, and final exact-head acceptance as one bounded lifecycle.",
+        "The workspace is bounded and non-writing; the integrated risk-based controller remains under #977. Overnight execution is absent and autonomous merging is intentionally deferred."
       ],
       "subpractices": [
         {
@@ -509,9 +521,9 @@
         }
       ],
       "adoption": [
-        "Extend the existing authorized workspace through #977; do not create a parallel controller.",
-        "Add durable decisions and stop conditions before increasing autonomy.",
-        "Keep merge authority separate from implementation and verification; no unattended merge in this increment."
+        "Demonstrate a bounded multi-iteration session through the existing authorized workspace, using exact source SHAs, task/execution/event identity, durable issue/PR decisions, and checkpoint integrity.",
+        "Test interruption, failed execution, fallback, continuation, and stop behavior without adding a parallel controller.",
+        "Keep merge authority separate from implementation and verification; no unattended merge or deployment."
       ]
     }
   ],

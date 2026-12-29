@@ -65,7 +65,7 @@ The ledger completeness test is `test/agent_correction_ledger_test.js`. It valid
 
 ## Review and maintenance
 
-For material corrections, a verifier who did not implement the change must challenge the failure classification, evidence independence, test quality, and whether a higher enforcement level would work. The author cannot certify the correction alone.
+For material corrections, a human reviewer who did not implement the change or an independent deterministic/adversarial process must challenge the failure classification, evidence independence, test quality, and whether a higher enforcement level would work. Repository rule M-08 prohibits a second reasoning agent; the author cannot certify the correction alone.
 
 After the fix lands, search again for the same unsafe pattern in adjacent boundaries. Update the ledger only when the owning fix and evidence are current. Remove a correction rule only when the bad state is no longer representable or the enforcing check proves it cannot recur.
 
