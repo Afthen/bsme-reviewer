@@ -267,7 +267,7 @@ function renderMeslCurriculumSection(model: ExplorerModel, options: CurriculumEx
         : module.id === "identities-applications"
           ? "Practice inclined-member projections"
           : null;
-      if (practiceLabel && module.knowledgeTopicIds?.length && options.onPracticeTopics) {
+      if (practiceLabel && (module.knowledgeTopicIds?.length || module.candidateKnowledgeTopicIds?.length) && options.onPracticeTopics) {
         const practice = el("button", "btn btn-primary curriculum-practice-module", practiceLabel);
         practice.type = "button";
         practice.addEventListener("click", () => options.onPracticeTopics?.(module.knowledgeTopicIds ?? module.candidateKnowledgeTopicIds ?? []));

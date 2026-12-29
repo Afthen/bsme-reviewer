@@ -185,6 +185,72 @@ async function runMeslVectorAssessmentTestJourney() {
   });
 }
 
+
+async function runMeslTrigonometricProjectionAssessmentJourney() {
+  return withBrowserCase({
+    name: "journey-mesl-trigonometric-projection-study-recovery",
+    viewport: { width: 390, height: 844 },
+    storageSeed: {
+      "bsme.selectedTopicIds": "[]",
+      "bsme.selectedMcqIds": "[]",
+      "bsme.studySessionSettings.v1": JSON.stringify({ questionCount: 6, testTimerSeconds: 0 })
+    },
+    seed: 32033
+  }, async ({ page }) => {
+    await waitForApp(page);
+    await openCurriculumOnMobile(page);
+    const foundation = page.locator('#view-curriculum [data-curriculum-id="plane-trigonometry"]');
+    await foundation.locator("summary").click();
+    const module = foundation.locator(".curriculum-course-details").filter({ hasText: "Identities and applications" });
+    const practice = module.locator(".curriculum-practice-module");
+    await practice.waitFor({ state: "visible", timeout: 30000 });
+    assert.equal((await practice.innerText()).trim(), "Practice inclined-member projections");
+    await practice.click();
+
+    await page.locator("#view-mcq").waitFor({ state: "visible", timeout: 30000 });
+    await page.waitForFunction(() => {
+      const sets = JSON.parse(localStorage.getItem("bsme.generatedMcqSets.v1") || "null");
+      return Array.isArray(sets) &&
+        sets.reduce((sum, set) => sum + (Array.isArray(set.questions) ? set.questions.length : 0), 0) === 2;
+    }, null, { timeout: 60000 });
+    const generated = await page.evaluate(() => {
+      const sets = JSON.parse(localStorage.getItem("bsme.generatedMcqSets.v1") || "[]");
+      const questions = sets.flatMap(set => set.questions || []);
+      return {
+        count: questions.length,
+        kinds: questions.map(question => question.assessment?.kind),
+        oracleIds: questions.map(question => question.assessment?.solution?.oracleId),
+        targetIds: questions.map(question => question.assessment?.prompt?.targetQuantityIds ?? [])
+      };
+    });
+    assert.equal(generated.count, 2);
+    assert.ok(generated.kinds.every(kind => kind === "numerical-mcq"));
+    assert.ok(generated.oracleIds.every(id => id === "inclined-member-trigonometric-projection-oracle-v1"));
+    assert.ok(generated.targetIds.every(ids => ids.length === 1));
+
+    const options = page.locator("#mcq-stage .mcq-option-btn");
+    await options.first().waitFor({ state: "visible", timeout: 30000 });
+    await options.first().click();
+    await page.waitForFunction(() =>
+      [...document.querySelectorAll("#mcq-stage .mcq-option-btn")]
+        .some(button => button.classList.contains("correct") || button.classList.contains("wrong"))
+    );
+    const selected = await page.locator("#mcq-stage .mcq-option-btn.correct, #mcq-stage .mcq-option-btn.wrong")
+      .first().locator(".mcq-option-key").innerText();
+    await page.reload({ waitUntil: "load", timeout: 60000 });
+    await waitForApp(page);
+    await page.locator("#view-mcq").waitFor({ state: "visible", timeout: 30000 });
+    await page.waitForFunction(() =>
+      Boolean(document.querySelector("#mcq-stage .mcq-option-btn.correct, #mcq-stage .mcq-option-btn.wrong")),
+      null, { timeout: 30000 }
+    );
+    const restored = await page.locator("#mcq-stage .mcq-option-btn.correct, #mcq-stage .mcq-option-btn.wrong")
+      .first().locator(".mcq-option-key").innerText();
+    assert.equal(restored, selected, "projection response and feedback must restore through the existing local Study path");
+    return { generated, selected: selected.trim(), restored: restored.trim() };
+  });
+}
+
 async function runMeslReferenceJourney() {
   return withBrowserCase({
     name: "journey-mesl-reference-provenance",
@@ -2217,6 +2283,7 @@ const results = [];
 results.push(await runMeslReferenceJourney());
 results.push(await runMeslVectorAssessmentJourney());
 results.push(await runMeslVectorAssessmentTestJourney());
+results.push(await runMeslTrigonometricProjectionAssessmentJourney());
 results.push(await runCorrectProblemGradingJourney());
 results.push(await runPartialProblemGradingJourney());
 results.push(await runRatioPercentagePartialFeedbackJourney("light"));
