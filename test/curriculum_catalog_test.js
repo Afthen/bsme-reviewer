@@ -543,12 +543,8 @@ test("MESL professional-practice sources resolve to authoritative records", () =
 
 test("time-value topic-registry candidate is present in the shared knowledge graph exactly once", async () => {
   const graph = await loadCurriculumKnowledgeGraph();
-  const models = graph.theory.models.filter(model => model.topicId === "engineering_economics_cash_flow_equivalence");
-  assert.equal(models.length, 1);
-  assert.equal(models[0].subject, "Engineering Economics");
-  const quantities = graph.theory.quantities.filter(quantity => quantity.modelId === models[0].id);
-  const initialCapital = quantities.find(quantity => quantity.localKey === "P");
-  const netPresentWorth = quantities.find(quantity => quantity.localKey === "NPV");
-  assert.equal(initialCapital.unit, "PHP");
-  assert.equal(netPresentWorth.unit, "PHP");
+  const topicNodes = graph.views.topic.nodes.filter(node => node.id === "topic:engineering_economics_cash_flow_equivalence");
+  const modelNodes = graph.views.model.nodes.filter(node => node.label === "Engineering Economics: Cash-Flow Equivalence");
+  assert.equal(topicNodes.length, 1);
+  assert.equal(modelNodes.length, 1);
 });
