@@ -463,3 +463,38 @@ test("legacy MESL topic candidates resolve without being counted as typed covera
   assert.equal(timeValue.legacyKnowledgeMappingStatus, "candidate");
   assert.ok(TOPIC_MANIFEST.some(topic => topic.id === "engineering_economics_cash_flow_equivalence"));
 });
+
+
+test("MESL outcome candidate mappings account for all 107 authored outcomes", () => {
+  const modules = [...catalog.curriculum.meslCurriculum.foundations, ...catalog.curriculum.meslCurriculum.courses, ...catalog.curriculum.meslCurriculum.professionalPracticeTopics].flatMap(item => item.modules);
+  const typedIds = new Set([
+    ...MESL_ALGEBRA_TOPICS, ...MESL_TRIGONOMETRY_TOPICS, ...MESL_GEOMETRY_TOPICS,
+    ...MESL_STATISTICS_TOPICS, ...MESL_DIFFERENTIAL_CALCULUS_TOPICS, ...MESL_INTEGRAL_CALCULUS_TOPICS,
+    ...MESL_DIFFERENTIAL_EQUATIONS_TOPICS, ...MESL_ADVANCED_LINEAR_ALGEBRA_TOPICS,
+    ...MESL_ADVANCED_ANALYSIS_TOPICS, ...MESL_STATICS_TOPICS, ...MESL_DYNAMICS_TOPICS,
+    ...MESL_STRENGTH_TOPICS, ...MESL_ENGINEERING_ECONOMICS_TOPICS
+  ].map(topic => topic.id));
+  const legacyIds = new Set(TOPIC_MANIFEST.map(topic => topic.id));
+  let outcomeCount = 0, unmappedCount = 0;
+  for (const module of modules) {
+    assert.equal(module.candidateOutcomeMappings.length, module.learningOutcomes.length, module.id + " needs one mapping disposition per outcome");
+    const seenIndices = new Set();
+    for (const mapping of module.candidateOutcomeMappings) {
+      outcomeCount += 1;
+      assert.equal(mapping.outcomeId, module.id + ":outcome:" + (mapping.sourceOutcomeIndex + 1));
+      assert.ok(mapping.sourceOutcomeIndex >= 0 && mapping.sourceOutcomeIndex < module.learningOutcomes.length);
+      assert.equal(seenIndices.has(mapping.sourceOutcomeIndex), false, module.id + " has a duplicate outcome index");
+      seenIndices.add(mapping.sourceOutcomeIndex);
+      assert.ok(["candidate", "unmapped"].includes(mapping.status));
+      assert.ok(mapping.candidateKnowledgeTopicIds.every(id => typedIds.has(id)));
+      assert.ok(mapping.candidateLegacyTopicIds.every(id => legacyIds.has(id)));
+      assert.ok(mapping.candidateKnowledgeTopicIds.every(id => module.candidateKnowledgeTopicIds.includes(id)));
+      assert.ok(mapping.candidateLegacyTopicIds.every(id => (module.candidateLegacyTopicIds ?? []).includes(id)));
+      assert.equal(mapping.status, mapping.candidateKnowledgeTopicIds.length || mapping.candidateLegacyTopicIds.length ? "candidate" : "unmapped");
+      if (mapping.status === "unmapped") unmappedCount += 1;
+    }
+    assert.equal(seenIndices.size, module.learningOutcomes.length);
+  }
+  assert.equal(outcomeCount, 107);
+  assert.equal(unmappedCount, 31);
+});

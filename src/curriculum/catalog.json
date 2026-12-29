@@ -1424,7 +1424,30 @@
                 "mesl-algebra-percentage",
                 "mesl-algebra-percentage-change"
               ],
-              "knowledgeMappingStatus": "candidate"
+              "knowledgeMappingStatus": "candidate",
+              "candidateOutcomeMappings": [
+                {
+                  "outcomeId": "algebraic-operations:outcome:1",
+                  "sourceOutcomeIndex": 0,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-algebra-addition",
+                    "mesl-algebra-ratio",
+                    "mesl-algebra-percentage",
+                    "mesl-algebra-percentage-change"
+                  ],
+                  "candidateLegacyTopicIds": []
+                },
+                {
+                  "outcomeId": "algebraic-operations:outcome:2",
+                  "sourceOutcomeIndex": 1,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-algebra-linear-equation"
+                  ],
+                  "candidateLegacyTopicIds": []
+                }
+              ]
             },
             {
               "id": "equations-polynomials",
@@ -1450,7 +1473,29 @@
                 "mesl-algebra-linear-equation",
                 "mesl-algebra-quadratic-equation"
               ],
-              "knowledgeMappingStatus": "candidate"
+              "knowledgeMappingStatus": "candidate",
+              "candidateOutcomeMappings": [
+                {
+                  "outcomeId": "equations-polynomials:outcome:1",
+                  "sourceOutcomeIndex": 0,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-algebra-linear-equation",
+                    "mesl-algebra-quadratic-equation",
+                    "mesl-algebra-radicals"
+                  ],
+                  "candidateLegacyTopicIds": []
+                },
+                {
+                  "outcomeId": "equations-polynomials:outcome:2",
+                  "sourceOutcomeIndex": 1,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-algebra-linear-equation"
+                  ],
+                  "candidateLegacyTopicIds": []
+                }
+              ]
             }
           ],
           "referenceCoverageStatus": "provisional"
@@ -1481,7 +1526,27 @@
                 "mesl-algebra-linear-function",
                 "mesl-advanced-algebra-quadratic-formula"
               ],
-              "knowledgeMappingStatus": "candidate"
+              "knowledgeMappingStatus": "candidate",
+              "candidateOutcomeMappings": [
+                {
+                  "outcomeId": "functions-polynomials:outcome:1",
+                  "sourceOutcomeIndex": 0,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-algebra-linear-function"
+                  ],
+                  "candidateLegacyTopicIds": []
+                },
+                {
+                  "outcomeId": "functions-polynomials:outcome:2",
+                  "sourceOutcomeIndex": 1,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-advanced-algebra-quadratic-formula"
+                  ],
+                  "candidateLegacyTopicIds": []
+                }
+              ]
             },
             {
               "id": "exponential-complex",
@@ -1506,7 +1571,26 @@
                 "mesl-advanced-algebra-exponent-laws",
                 "mesl-advanced-algebra-exponential-function"
               ],
-              "knowledgeMappingStatus": "candidate"
+              "knowledgeMappingStatus": "candidate",
+              "candidateOutcomeMappings": [
+                {
+                  "outcomeId": "exponential-complex:outcome:1",
+                  "sourceOutcomeIndex": 0,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-advanced-algebra-exponent-laws",
+                    "mesl-advanced-algebra-exponential-function"
+                  ],
+                  "candidateLegacyTopicIds": []
+                },
+                {
+                  "outcomeId": "exponential-complex:outcome:2",
+                  "sourceOutcomeIndex": 1,
+                  "status": "unmapped",
+                  "candidateKnowledgeTopicIds": [],
+                  "candidateLegacyTopicIds": []
+                }
+              ]
             }
           ],
           "referenceCoverageStatus": "provisional"
@@ -1542,7 +1626,30 @@
                 "mesl-plane-trig-law-of-sines",
                 "mesl-plane-trig-law-of-cosines"
               ],
-              "knowledgeMappingStatus": "candidate"
+              "knowledgeMappingStatus": "candidate",
+              "candidateOutcomeMappings": [
+                {
+                  "outcomeId": "angles-triangles:outcome:1",
+                  "sourceOutcomeIndex": 0,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-plane-trig-sine-ratio",
+                    "mesl-plane-trig-cosine-ratio",
+                    "mesl-plane-trig-tangent-ratio"
+                  ],
+                  "candidateLegacyTopicIds": []
+                },
+                {
+                  "outcomeId": "angles-triangles:outcome:2",
+                  "sourceOutcomeIndex": 1,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-plane-trig-law-of-sines",
+                    "mesl-plane-trig-law-of-cosines"
+                  ],
+                  "candidateLegacyTopicIds": []
+                }
+              ]
             },
             {
               "id": "identities-applications",
@@ -1567,7 +1674,25 @@
               "candidateKnowledgeTopicIds": [
                 "mesl-plane-trig-pythagorean-identity"
               ],
-              "knowledgeMappingStatus": "candidate"
+              "knowledgeMappingStatus": "candidate",
+              "candidateOutcomeMappings": [
+                {
+                  "outcomeId": "identities-applications:outcome:1",
+                  "sourceOutcomeIndex": 0,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-plane-trig-pythagorean-identity"
+                  ],
+                  "candidateLegacyTopicIds": []
+                },
+                {
+                  "outcomeId": "identities-applications:outcome:2",
+                  "sourceOutcomeIndex": 1,
+                  "status": "unmapped",
+                  "candidateKnowledgeTopicIds": [],
+                  "candidateLegacyTopicIds": []
+                }
+              ]
             }
           ],
           "referenceCoverageStatus": "provisional"
@@ -1597,7 +1722,27 @@
               "candidateKnowledgeTopicIds": [
                 "mesl-spherical-trig-excess"
               ],
-              "knowledgeMappingStatus": "candidate"
+              "knowledgeMappingStatus": "candidate",
+              "candidateOutcomeMappings": [
+                {
+                  "outcomeId": "spherical-geometry:outcome:1",
+                  "sourceOutcomeIndex": 0,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-spherical-trig-excess"
+                  ],
+                  "candidateLegacyTopicIds": []
+                },
+                {
+                  "outcomeId": "spherical-geometry:outcome:2",
+                  "sourceOutcomeIndex": 1,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-spherical-trig-excess"
+                  ],
+                  "candidateLegacyTopicIds": []
+                }
+              ]
             },
             {
               "id": "spherical-relations",
@@ -1621,7 +1766,29 @@
                 "mesl-spherical-trig-law-of-sines",
                 "mesl-spherical-trig-law-of-cosines"
               ],
-              "knowledgeMappingStatus": "candidate"
+              "knowledgeMappingStatus": "candidate",
+              "candidateOutcomeMappings": [
+                {
+                  "outcomeId": "spherical-relations:outcome:1",
+                  "sourceOutcomeIndex": 0,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-spherical-trig-law-of-sines",
+                    "mesl-spherical-trig-law-of-cosines"
+                  ],
+                  "candidateLegacyTopicIds": []
+                },
+                {
+                  "outcomeId": "spherical-relations:outcome:2",
+                  "sourceOutcomeIndex": 1,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-spherical-trig-law-of-sines",
+                    "mesl-spherical-trig-law-of-cosines"
+                  ],
+                  "candidateLegacyTopicIds": []
+                }
+              ]
             }
           ],
           "referenceCoverageStatus": "provisional"
@@ -1653,7 +1820,27 @@
                 "mesl-plane-geometry-pythagorean",
                 "mesl-plane-geometry-circle-area"
               ],
-              "knowledgeMappingStatus": "candidate"
+              "knowledgeMappingStatus": "candidate",
+              "candidateOutcomeMappings": [
+                {
+                  "outcomeId": "plane-geometry:outcome:1",
+                  "sourceOutcomeIndex": 0,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-plane-geometry-pythagorean"
+                  ],
+                  "candidateLegacyTopicIds": []
+                },
+                {
+                  "outcomeId": "plane-geometry:outcome:2",
+                  "sourceOutcomeIndex": 1,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-plane-geometry-circle-area"
+                  ],
+                  "candidateLegacyTopicIds": []
+                }
+              ]
             },
             {
               "id": "measurement-spatial",
@@ -1680,7 +1867,33 @@
                 "mesl-solid-geometry-cone",
                 "mesl-solid-geometry-sphere"
               ],
-              "knowledgeMappingStatus": "candidate"
+              "knowledgeMappingStatus": "candidate",
+              "candidateOutcomeMappings": [
+                {
+                  "outcomeId": "measurement-spatial:outcome:1",
+                  "sourceOutcomeIndex": 0,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-solid-geometry-rectangular-prism",
+                    "mesl-solid-geometry-cylinder",
+                    "mesl-solid-geometry-cone",
+                    "mesl-solid-geometry-sphere"
+                  ],
+                  "candidateLegacyTopicIds": []
+                },
+                {
+                  "outcomeId": "measurement-spatial:outcome:2",
+                  "sourceOutcomeIndex": 1,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-solid-geometry-rectangular-prism",
+                    "mesl-solid-geometry-cylinder",
+                    "mesl-solid-geometry-cone",
+                    "mesl-solid-geometry-sphere"
+                  ],
+                  "candidateLegacyTopicIds": []
+                }
+              ]
             }
           ],
           "referenceCoverageStatus": "partial",
@@ -1722,7 +1935,41 @@
                 "mesl-statistics-regression-line",
                 "mesl-statistics-regression-slope"
               ],
-              "knowledgeMappingStatus": "candidate"
+              "knowledgeMappingStatus": "candidate",
+              "candidateOutcomeMappings": [
+                {
+                  "outcomeId": "descriptive-data:outcome:1",
+                  "sourceOutcomeIndex": 0,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-statistics-arithmetic-mean",
+                    "mesl-statistics-weighted-mean",
+                    "mesl-statistics-sample-variance",
+                    "mesl-statistics-standard-deviation"
+                  ],
+                  "candidateLegacyTopicIds": []
+                },
+                {
+                  "outcomeId": "descriptive-data:outcome:2",
+                  "sourceOutcomeIndex": 1,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-statistics-z-score",
+                    "mesl-statistics-standard-error"
+                  ],
+                  "candidateLegacyTopicIds": []
+                },
+                {
+                  "outcomeId": "descriptive-data:outcome:3",
+                  "sourceOutcomeIndex": 2,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-statistics-regression-line",
+                    "mesl-statistics-regression-slope"
+                  ],
+                  "candidateLegacyTopicIds": []
+                }
+              ]
             },
             {
               "id": "probability-inference",
@@ -1752,7 +1999,38 @@
                 "mesl-probability-independence",
                 "mesl-probability-bayes"
               ],
-              "knowledgeMappingStatus": "candidate"
+              "knowledgeMappingStatus": "candidate",
+              "candidateOutcomeMappings": [
+                {
+                  "outcomeId": "probability-inference:outcome:1",
+                  "sourceOutcomeIndex": 0,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-probability-complement",
+                    "mesl-probability-addition-rule"
+                  ],
+                  "candidateLegacyTopicIds": []
+                },
+                {
+                  "outcomeId": "probability-inference:outcome:2",
+                  "sourceOutcomeIndex": 1,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-probability-conditional",
+                    "mesl-probability-independence"
+                  ],
+                  "candidateLegacyTopicIds": []
+                },
+                {
+                  "outcomeId": "probability-inference:outcome:3",
+                  "sourceOutcomeIndex": 2,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-probability-bayes"
+                  ],
+                  "candidateLegacyTopicIds": []
+                }
+              ]
             }
           ],
           "referenceCoverageStatus": "provisional"
@@ -1785,7 +2063,28 @@
                 "mesl-analytic-geometry-slope",
                 "mesl-analytic-geometry-line"
               ],
-              "knowledgeMappingStatus": "candidate"
+              "knowledgeMappingStatus": "candidate",
+              "candidateOutcomeMappings": [
+                {
+                  "outcomeId": "coordinates-lines:outcome:1",
+                  "sourceOutcomeIndex": 0,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-analytic-geometry-distance",
+                    "mesl-analytic-geometry-slope"
+                  ],
+                  "candidateLegacyTopicIds": []
+                },
+                {
+                  "outcomeId": "coordinates-lines:outcome:2",
+                  "sourceOutcomeIndex": 1,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-analytic-geometry-line"
+                  ],
+                  "candidateLegacyTopicIds": []
+                }
+              ]
             },
             {
               "id": "conics-3d",
@@ -1811,7 +2110,33 @@
                 "mesl-analytic-geometry-ellipse",
                 "mesl-analytic-geometry-hyperbola"
               ],
-              "knowledgeMappingStatus": "candidate"
+              "knowledgeMappingStatus": "candidate",
+              "candidateOutcomeMappings": [
+                {
+                  "outcomeId": "conics-3d:outcome:1",
+                  "sourceOutcomeIndex": 0,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-analytic-geometry-circle",
+                    "mesl-analytic-geometry-parabola",
+                    "mesl-analytic-geometry-ellipse",
+                    "mesl-analytic-geometry-hyperbola"
+                  ],
+                  "candidateLegacyTopicIds": []
+                },
+                {
+                  "outcomeId": "conics-3d:outcome:2",
+                  "sourceOutcomeIndex": 1,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-analytic-geometry-circle",
+                    "mesl-analytic-geometry-parabola",
+                    "mesl-analytic-geometry-ellipse",
+                    "mesl-analytic-geometry-hyperbola"
+                  ],
+                  "candidateLegacyTopicIds": []
+                }
+              ]
             }
           ],
           "referenceCoverageStatus": "provisional"
@@ -1860,7 +2185,54 @@
                 "mesl-calculus-exponential-derivative",
                 "mesl-calculus-logarithmic-derivative"
               ],
-              "knowledgeMappingStatus": "candidate"
+              "knowledgeMappingStatus": "candidate",
+              "candidateOutcomeMappings": [
+                {
+                  "outcomeId": "limits-derivatives:outcome:1",
+                  "sourceOutcomeIndex": 0,
+                  "status": "unmapped",
+                  "candidateKnowledgeTopicIds": [],
+                  "candidateLegacyTopicIds": []
+                },
+                {
+                  "outcomeId": "limits-derivatives:outcome:2",
+                  "sourceOutcomeIndex": 1,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-calculus-constant-rule",
+                    "mesl-calculus-power-rule",
+                    "mesl-calculus-constant-multiple-rule",
+                    "mesl-calculus-sum-rule",
+                    "mesl-calculus-difference-rule",
+                    "mesl-calculus-sine-derivative",
+                    "mesl-calculus-cosine-derivative",
+                    "mesl-calculus-exponential-derivative",
+                    "mesl-calculus-logarithmic-derivative"
+                  ],
+                  "candidateLegacyTopicIds": []
+                },
+                {
+                  "outcomeId": "limits-derivatives:outcome:3",
+                  "sourceOutcomeIndex": 2,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-calculus-product-rule",
+                    "mesl-calculus-quotient-rule",
+                    "mesl-calculus-chain-rule"
+                  ],
+                  "candidateLegacyTopicIds": []
+                },
+                {
+                  "outcomeId": "limits-derivatives:outcome:4",
+                  "sourceOutcomeIndex": 3,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-calculus-position-rate",
+                    "mesl-calculus-velocity-rate"
+                  ],
+                  "candidateLegacyTopicIds": []
+                }
+              ]
             },
             {
               "id": "derivative-applications",
@@ -1889,7 +2261,37 @@
                 "mesl-calculus-position-rate",
                 "mesl-calculus-velocity-rate"
               ],
-              "knowledgeMappingStatus": "candidate"
+              "knowledgeMappingStatus": "candidate",
+              "candidateOutcomeMappings": [
+                {
+                  "outcomeId": "derivative-applications:outcome:1",
+                  "sourceOutcomeIndex": 0,
+                  "status": "unmapped",
+                  "candidateKnowledgeTopicIds": [],
+                  "candidateLegacyTopicIds": []
+                },
+                {
+                  "outcomeId": "derivative-applications:outcome:2",
+                  "sourceOutcomeIndex": 1,
+                  "status": "unmapped",
+                  "candidateKnowledgeTopicIds": [],
+                  "candidateLegacyTopicIds": []
+                },
+                {
+                  "outcomeId": "derivative-applications:outcome:3",
+                  "sourceOutcomeIndex": 2,
+                  "status": "unmapped",
+                  "candidateKnowledgeTopicIds": [],
+                  "candidateLegacyTopicIds": []
+                },
+                {
+                  "outcomeId": "derivative-applications:outcome:4",
+                  "sourceOutcomeIndex": 3,
+                  "status": "unmapped",
+                  "candidateKnowledgeTopicIds": [],
+                  "candidateLegacyTopicIds": []
+                }
+              ]
             }
           ],
           "referenceCoverageStatus": "provisional"
@@ -1933,7 +2335,46 @@
                 "mesl-integral-zero-width",
                 "mesl-integral-average-value"
               ],
-              "knowledgeMappingStatus": "candidate"
+              "knowledgeMappingStatus": "candidate",
+              "candidateOutcomeMappings": [
+                {
+                  "outcomeId": "integral-theory:outcome:1",
+                  "sourceOutcomeIndex": 0,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-integral-fundamental-theorem-part-one",
+                    "mesl-integral-fundamental-theorem-part-two",
+                    "mesl-integral-interval-additivity"
+                  ],
+                  "candidateLegacyTopicIds": []
+                },
+                {
+                  "outcomeId": "integral-theory:outcome:2",
+                  "sourceOutcomeIndex": 1,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-integral-power-antiderivative",
+                    "mesl-integral-constant-antiderivative",
+                    "mesl-integral-constant-multiple",
+                    "mesl-integral-sum-rule",
+                    "mesl-integral-fundamental-theorem-part-one",
+                    "mesl-integral-fundamental-theorem-part-two"
+                  ],
+                  "candidateLegacyTopicIds": []
+                },
+                {
+                  "outcomeId": "integral-theory:outcome:3",
+                  "sourceOutcomeIndex": 2,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-integral-reversal",
+                    "mesl-integral-interval-additivity",
+                    "mesl-integral-zero-width",
+                    "mesl-integral-average-value"
+                  ],
+                  "candidateLegacyTopicIds": []
+                }
+              ]
             },
             {
               "id": "integration-applications",
@@ -1966,7 +2407,40 @@
                 "mesl-integral-arc-length",
                 "mesl-integral-trapezoidal-rule"
               ],
-              "knowledgeMappingStatus": "candidate"
+              "knowledgeMappingStatus": "candidate",
+              "candidateOutcomeMappings": [
+                {
+                  "outcomeId": "integration-applications:outcome:1",
+                  "sourceOutcomeIndex": 0,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-integral-integration-by-parts"
+                  ],
+                  "candidateLegacyTopicIds": []
+                },
+                {
+                  "outcomeId": "integration-applications:outcome:2",
+                  "sourceOutcomeIndex": 1,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-integral-area-between-curves",
+                    "mesl-integral-volume-slicing",
+                    "mesl-integral-disk-volume",
+                    "mesl-integral-work-variable-force",
+                    "mesl-integral-arc-length"
+                  ],
+                  "candidateLegacyTopicIds": []
+                },
+                {
+                  "outcomeId": "integration-applications:outcome:3",
+                  "sourceOutcomeIndex": 2,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-integral-trapezoidal-rule"
+                  ],
+                  "candidateLegacyTopicIds": []
+                }
+              ]
             }
           ],
           "referenceCoverageStatus": "provisional"
@@ -2005,7 +2479,40 @@
                 "mesl-ode-first-order-homogeneous-solution",
                 "mesl-ode-integrating-factor"
               ],
-              "knowledgeMappingStatus": "candidate"
+              "knowledgeMappingStatus": "candidate",
+              "candidateOutcomeMappings": [
+                {
+                  "outcomeId": "first-order-odes:outcome:1",
+                  "sourceOutcomeIndex": 0,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-ode-separable-form",
+                    "mesl-ode-first-order-linear-form"
+                  ],
+                  "candidateLegacyTopicIds": []
+                },
+                {
+                  "outcomeId": "first-order-odes:outcome:2",
+                  "sourceOutcomeIndex": 1,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-ode-separable-form",
+                    "mesl-ode-first-order-linear-form",
+                    "mesl-ode-integrating-factor"
+                  ],
+                  "candidateLegacyTopicIds": []
+                },
+                {
+                  "outcomeId": "first-order-odes:outcome:3",
+                  "sourceOutcomeIndex": 2,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-ode-exponential-growth-decay",
+                    "mesl-ode-newton-cooling"
+                  ],
+                  "candidateLegacyTopicIds": []
+                }
+              ]
             },
             {
               "id": "higher-order-systems",
@@ -2039,7 +2546,42 @@
                 "mesl-ode-distinct-root-solution",
                 "mesl-ode-repeated-root-solution"
               ],
-              "knowledgeMappingStatus": "candidate"
+              "knowledgeMappingStatus": "candidate",
+              "candidateOutcomeMappings": [
+                {
+                  "outcomeId": "higher-order-systems:outcome:1",
+                  "sourceOutcomeIndex": 0,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-ode-second-order-homogeneous-form",
+                    "mesl-ode-characteristic-equation"
+                  ],
+                  "candidateLegacyTopicIds": []
+                },
+                {
+                  "outcomeId": "higher-order-systems:outcome:2",
+                  "sourceOutcomeIndex": 1,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-ode-characteristic-discriminant",
+                    "mesl-ode-vieta-characteristic-roots",
+                    "mesl-ode-distinct-root-solution",
+                    "mesl-ode-repeated-root-solution"
+                  ],
+                  "candidateLegacyTopicIds": []
+                },
+                {
+                  "outcomeId": "higher-order-systems:outcome:3",
+                  "sourceOutcomeIndex": 2,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-ode-undamped-spring-mass",
+                    "mesl-ode-damped-spring-mass",
+                    "mesl-ode-forced-spring-mass"
+                  ],
+                  "candidateLegacyTopicIds": []
+                }
+              ]
             }
           ],
           "referenceCoverageStatus": "provisional"
@@ -2080,7 +2622,38 @@
                 "mesl-advanced-math-triangular-eigenvalues",
                 "mesl-advanced-math-triangular-eigenvectors"
               ],
-              "knowledgeMappingStatus": "candidate"
+              "knowledgeMappingStatus": "candidate",
+              "candidateOutcomeMappings": [
+                {
+                  "outcomeId": "linear-algebra:outcome:1",
+                  "sourceOutcomeIndex": 0,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-advanced-math-2x2-determinant"
+                  ],
+                  "candidateLegacyTopicIds": []
+                },
+                {
+                  "outcomeId": "linear-algebra:outcome:2",
+                  "sourceOutcomeIndex": 1,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-advanced-math-2x2-determinant",
+                    "mesl-advanced-math-cramers-rule-2x2"
+                  ],
+                  "candidateLegacyTopicIds": []
+                },
+                {
+                  "outcomeId": "linear-algebra:outcome:3",
+                  "sourceOutcomeIndex": 2,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-advanced-math-triangular-eigenvalues",
+                    "mesl-advanced-math-triangular-eigenvectors"
+                  ],
+                  "candidateLegacyTopicIds": []
+                }
+              ]
             },
             {
               "id": "advanced-analysis",
@@ -2113,7 +2686,47 @@
                 "mesl-advanced-math-laplace-unit-step",
                 "mesl-advanced-math-laplace-decaying-exponential"
               ],
-              "knowledgeMappingStatus": "candidate"
+              "knowledgeMappingStatus": "candidate",
+              "candidateOutcomeMappings": [
+                {
+                  "outcomeId": "advanced-analysis:outcome:1",
+                  "sourceOutcomeIndex": 0,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-advanced-math-polynomial-partial-derivatives"
+                  ],
+                  "candidateLegacyTopicIds": []
+                },
+                {
+                  "outcomeId": "advanced-analysis:outcome:2",
+                  "sourceOutcomeIndex": 1,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-advanced-math-rectangular-double-integral"
+                  ],
+                  "candidateLegacyTopicIds": []
+                },
+                {
+                  "outcomeId": "advanced-analysis:outcome:3",
+                  "sourceOutcomeIndex": 2,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-advanced-math-laplace-unit-step",
+                    "mesl-advanced-math-laplace-decaying-exponential"
+                  ],
+                  "candidateLegacyTopicIds": []
+                },
+                {
+                  "outcomeId": "advanced-analysis:outcome:4",
+                  "sourceOutcomeIndex": 3,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-advanced-math-laplace-unit-step",
+                    "mesl-advanced-math-laplace-decaying-exponential"
+                  ],
+                  "candidateLegacyTopicIds": []
+                }
+              ]
             }
           ]
         },
@@ -2166,7 +2779,58 @@
                 "mesl-statics-vector-dot-product",
                 "mesl-statics-vector-cross-product"
               ],
-              "knowledgeMappingStatus": "candidate"
+              "knowledgeMappingStatus": "candidate",
+              "candidateOutcomeMappings": [
+                {
+                  "outcomeId": "force-equilibrium:outcome:1",
+                  "sourceOutcomeIndex": 0,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-statics-force-components",
+                    "mesl-statics-force-resultant"
+                  ],
+                  "candidateLegacyTopicIds": []
+                },
+                {
+                  "outcomeId": "force-equilibrium:outcome:2",
+                  "sourceOutcomeIndex": 1,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-statics-simply-supported-beam-point-load"
+                  ],
+                  "candidateLegacyTopicIds": []
+                },
+                {
+                  "outcomeId": "force-equilibrium:outcome:3",
+                  "sourceOutcomeIndex": 2,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-statics-planar-equilibrium",
+                    "mesl-statics-moment-of-force",
+                    "mesl-statics-couple-moment"
+                  ],
+                  "candidateLegacyTopicIds": []
+                },
+                {
+                  "outcomeId": "force-equilibrium:outcome:4",
+                  "sourceOutcomeIndex": 3,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-statics-uniform-distributed-load"
+                  ],
+                  "candidateLegacyTopicIds": []
+                },
+                {
+                  "outcomeId": "force-equilibrium:outcome:5",
+                  "sourceOutcomeIndex": 4,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-statics-vector-dot-product",
+                    "mesl-statics-vector-cross-product"
+                  ],
+                  "candidateLegacyTopicIds": []
+                }
+              ]
             },
             {
               "id": "structures-friction",
@@ -2201,7 +2865,46 @@
                 "mesl-statics-truss-joint-two-members",
                 "mesl-statics-rectangular-area-moments"
               ],
-              "knowledgeMappingStatus": "candidate"
+              "knowledgeMappingStatus": "candidate",
+              "candidateOutcomeMappings": [
+                {
+                  "outcomeId": "structures-friction:outcome:1",
+                  "sourceOutcomeIndex": 0,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-statics-truss-joint-two-members"
+                  ],
+                  "candidateLegacyTopicIds": []
+                },
+                {
+                  "outcomeId": "structures-friction:outcome:2",
+                  "sourceOutcomeIndex": 1,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-statics-dry-friction"
+                  ],
+                  "candidateLegacyTopicIds": []
+                },
+                {
+                  "outcomeId": "structures-friction:outcome:3",
+                  "sourceOutcomeIndex": 2,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-statics-composite-area-centroid",
+                    "mesl-statics-center-of-mass"
+                  ],
+                  "candidateLegacyTopicIds": []
+                },
+                {
+                  "outcomeId": "structures-friction:outcome:4",
+                  "sourceOutcomeIndex": 3,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-statics-rectangular-area-moments"
+                  ],
+                  "candidateLegacyTopicIds": []
+                }
+              ]
             }
           ]
         },
@@ -2239,7 +2942,39 @@
                 "mesl-dynamics-circular-acceleration",
                 "mesl-dynamics-angular-kinematics"
               ],
-              "knowledgeMappingStatus": "candidate"
+              "knowledgeMappingStatus": "candidate",
+              "candidateOutcomeMappings": [
+                {
+                  "outcomeId": "kinematics:outcome:1",
+                  "sourceOutcomeIndex": 0,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-dynamics-rectilinear-constant-acceleration",
+                    "mesl-dynamics-projectile-motion"
+                  ],
+                  "candidateLegacyTopicIds": []
+                },
+                {
+                  "outcomeId": "kinematics:outcome:2",
+                  "sourceOutcomeIndex": 1,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-dynamics-rectilinear-constant-acceleration",
+                    "mesl-dynamics-projectile-motion",
+                    "mesl-dynamics-circular-acceleration"
+                  ],
+                  "candidateLegacyTopicIds": []
+                },
+                {
+                  "outcomeId": "kinematics:outcome:3",
+                  "sourceOutcomeIndex": 2,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-dynamics-circular-acceleration"
+                  ],
+                  "candidateLegacyTopicIds": []
+                }
+              ]
             },
             {
               "id": "kinetics-vibration",
@@ -2274,7 +3009,39 @@
                 "mesl-dynamics-rotational-kinetic-energy",
                 "mesl-dynamics-rolling-no-slip"
               ],
-              "knowledgeMappingStatus": "candidate"
+              "knowledgeMappingStatus": "candidate",
+              "candidateOutcomeMappings": [
+                {
+                  "outcomeId": "kinetics-vibration:outcome:1",
+                  "sourceOutcomeIndex": 0,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-dynamics-newton-second-law"
+                  ],
+                  "candidateLegacyTopicIds": []
+                },
+                {
+                  "outcomeId": "kinetics-vibration:outcome:2",
+                  "sourceOutcomeIndex": 1,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-dynamics-newton-second-law",
+                    "mesl-dynamics-work-energy",
+                    "mesl-dynamics-impulse-momentum"
+                  ],
+                  "candidateLegacyTopicIds": []
+                },
+                {
+                  "outcomeId": "kinetics-vibration:outcome:3",
+                  "sourceOutcomeIndex": 2,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-dynamics-rotational-equation",
+                    "mesl-dynamics-rotational-kinetic-energy"
+                  ],
+                  "candidateLegacyTopicIds": []
+                }
+              ]
             }
           ]
         },
@@ -2315,7 +3082,40 @@
                 "mesl-som-thermal-strain",
                 "mesl-som-shear-hooke-law"
               ],
-              "knowledgeMappingStatus": "candidate"
+              "knowledgeMappingStatus": "candidate",
+              "candidateOutcomeMappings": [
+                {
+                  "outcomeId": "stress-deformation:outcome:1",
+                  "sourceOutcomeIndex": 0,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-som-axial-normal-stress",
+                    "mesl-som-axial-normal-strain",
+                    "mesl-som-axial-deformation"
+                  ],
+                  "candidateLegacyTopicIds": []
+                },
+                {
+                  "outcomeId": "stress-deformation:outcome:2",
+                  "sourceOutcomeIndex": 1,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-som-uniaxial-hooke-law",
+                    "mesl-som-shear-hooke-law"
+                  ],
+                  "candidateLegacyTopicIds": []
+                },
+                {
+                  "outcomeId": "stress-deformation:outcome:3",
+                  "sourceOutcomeIndex": 2,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-som-axial-deformation",
+                    "mesl-som-thermal-strain"
+                  ],
+                  "candidateLegacyTopicIds": []
+                }
+              ]
             },
             {
               "id": "torsion-bending-failure",
@@ -2350,7 +3150,48 @@
                 "mesl-som-factor-of-safety",
                 "mesl-som-euler-column-buckling"
               ],
-              "knowledgeMappingStatus": "candidate"
+              "knowledgeMappingStatus": "candidate",
+              "candidateOutcomeMappings": [
+                {
+                  "outcomeId": "torsion-bending-failure:outcome:1",
+                  "sourceOutcomeIndex": 0,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-som-circular-shaft-torsion-stress",
+                    "mesl-som-circular-shaft-angle-of-twist"
+                  ],
+                  "candidateLegacyTopicIds": []
+                },
+                {
+                  "outcomeId": "torsion-bending-failure:outcome:2",
+                  "sourceOutcomeIndex": 1,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-som-flexure-formula",
+                    "mesl-som-cantilever-end-load-deflection"
+                  ],
+                  "candidateLegacyTopicIds": []
+                },
+                {
+                  "outcomeId": "torsion-bending-failure:outcome:3",
+                  "sourceOutcomeIndex": 2,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-som-thin-wall-cylinder"
+                  ],
+                  "candidateLegacyTopicIds": []
+                },
+                {
+                  "outcomeId": "torsion-bending-failure:outcome:4",
+                  "sourceOutcomeIndex": 3,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-som-factor-of-safety",
+                    "mesl-som-euler-column-buckling"
+                  ],
+                  "candidateLegacyTopicIds": []
+                }
+              ]
             }
           ]
         },
@@ -2381,7 +3222,27 @@
               "candidateLegacyTopicIds": [
                 "engineering_economics_cash_flow_equivalence"
               ],
-              "legacyKnowledgeMappingStatus": "candidate"
+              "legacyKnowledgeMappingStatus": "candidate",
+              "candidateOutcomeMappings": [
+                {
+                  "outcomeId": "time-value:outcome:1",
+                  "sourceOutcomeIndex": 0,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [],
+                  "candidateLegacyTopicIds": [
+                    "engineering_economics_cash_flow_equivalence"
+                  ]
+                },
+                {
+                  "outcomeId": "time-value:outcome:2",
+                  "sourceOutcomeIndex": 1,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [],
+                  "candidateLegacyTopicIds": [
+                    "engineering_economics_cash_flow_equivalence"
+                  ]
+                }
+              ]
             },
             {
               "id": "alternatives-risk",
@@ -2402,7 +3263,29 @@
                 "mesl-engineering-economics-break-even",
                 "mesl-engineering-economics-simple-roi"
               ],
-              "knowledgeMappingStatus": "candidate"
+              "knowledgeMappingStatus": "candidate",
+              "candidateOutcomeMappings": [
+                {
+                  "outcomeId": "alternatives-risk:outcome:1",
+                  "sourceOutcomeIndex": 0,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-engineering-economics-break-even",
+                    "mesl-engineering-economics-simple-roi"
+                  ],
+                  "candidateLegacyTopicIds": []
+                },
+                {
+                  "outcomeId": "alternatives-risk:outcome:2",
+                  "sourceOutcomeIndex": 1,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-engineering-economics-break-even",
+                    "mesl-engineering-economics-simple-roi"
+                  ],
+                  "candidateLegacyTopicIds": []
+                }
+              ]
             }
           ]
         },
@@ -2429,7 +3312,23 @@
                 "Contract-performance scenario"
               ],
               "candidateKnowledgeTopicIds": [],
-              "knowledgeMappingStatus": "unmapped"
+              "knowledgeMappingStatus": "unmapped",
+              "candidateOutcomeMappings": [
+                {
+                  "outcomeId": "obligations-contracts:outcome:1",
+                  "sourceOutcomeIndex": 0,
+                  "status": "unmapped",
+                  "candidateKnowledgeTopicIds": [],
+                  "candidateLegacyTopicIds": []
+                },
+                {
+                  "outcomeId": "obligations-contracts:outcome:2",
+                  "sourceOutcomeIndex": 1,
+                  "status": "unmapped",
+                  "candidateKnowledgeTopicIds": [],
+                  "candidateLegacyTopicIds": []
+                }
+              ]
             },
             {
               "id": "professional-law-ethics",
@@ -2447,7 +3346,23 @@
                 "Ethical dilemma MCQ"
               ],
               "candidateKnowledgeTopicIds": [],
-              "knowledgeMappingStatus": "unmapped"
+              "knowledgeMappingStatus": "unmapped",
+              "candidateOutcomeMappings": [
+                {
+                  "outcomeId": "professional-law-ethics:outcome:1",
+                  "sourceOutcomeIndex": 0,
+                  "status": "unmapped",
+                  "candidateKnowledgeTopicIds": [],
+                  "candidateLegacyTopicIds": []
+                },
+                {
+                  "outcomeId": "professional-law-ethics:outcome:2",
+                  "sourceOutcomeIndex": 1,
+                  "status": "unmapped",
+                  "candidateKnowledgeTopicIds": [],
+                  "candidateLegacyTopicIds": []
+                }
+              ]
             }
           ]
         },
@@ -2474,7 +3389,23 @@
                 "Code applicability scenario"
               ],
               "candidateKnowledgeTopicIds": [],
-              "knowledgeMappingStatus": "unmapped"
+              "knowledgeMappingStatus": "unmapped",
+              "candidateOutcomeMappings": [
+                {
+                  "outcomeId": "code-authority:outcome:1",
+                  "sourceOutcomeIndex": 0,
+                  "status": "unmapped",
+                  "candidateKnowledgeTopicIds": [],
+                  "candidateLegacyTopicIds": []
+                },
+                {
+                  "outcomeId": "code-authority:outcome:2",
+                  "sourceOutcomeIndex": 1,
+                  "status": "unmapped",
+                  "candidateKnowledgeTopicIds": [],
+                  "candidateLegacyTopicIds": []
+                }
+              ]
             },
             {
               "id": "compliance-practice",
@@ -2492,7 +3423,23 @@
                 "Evidence-backed structured decision"
               ],
               "candidateKnowledgeTopicIds": [],
-              "knowledgeMappingStatus": "unmapped"
+              "knowledgeMappingStatus": "unmapped",
+              "candidateOutcomeMappings": [
+                {
+                  "outcomeId": "compliance-practice:outcome:1",
+                  "sourceOutcomeIndex": 0,
+                  "status": "unmapped",
+                  "candidateKnowledgeTopicIds": [],
+                  "candidateLegacyTopicIds": []
+                },
+                {
+                  "outcomeId": "compliance-practice:outcome:2",
+                  "sourceOutcomeIndex": 1,
+                  "status": "unmapped",
+                  "candidateKnowledgeTopicIds": [],
+                  "candidateLegacyTopicIds": []
+                }
+              ]
             }
           ]
         }
@@ -2518,7 +3465,23 @@
                 "Statute interpretation MCQ"
               ],
               "candidateKnowledgeTopicIds": [],
-              "knowledgeMappingStatus": "unmapped"
+              "knowledgeMappingStatus": "unmapped",
+              "candidateOutcomeMappings": [
+                {
+                  "outcomeId": "ra8495-framework:outcome:1",
+                  "sourceOutcomeIndex": 0,
+                  "status": "unmapped",
+                  "candidateKnowledgeTopicIds": [],
+                  "candidateLegacyTopicIds": []
+                },
+                {
+                  "outcomeId": "ra8495-framework:outcome:2",
+                  "sourceOutcomeIndex": 1,
+                  "status": "unmapped",
+                  "candidateKnowledgeTopicIds": [],
+                  "candidateLegacyTopicIds": []
+                }
+              ]
             },
             {
               "id": "ra8495-practice",
@@ -2534,7 +3497,23 @@
                 "Professional-scope scenario"
               ],
               "candidateKnowledgeTopicIds": [],
-              "knowledgeMappingStatus": "unmapped"
+              "knowledgeMappingStatus": "unmapped",
+              "candidateOutcomeMappings": [
+                {
+                  "outcomeId": "ra8495-practice:outcome:1",
+                  "sourceOutcomeIndex": 0,
+                  "status": "unmapped",
+                  "candidateKnowledgeTopicIds": [],
+                  "candidateLegacyTopicIds": []
+                },
+                {
+                  "outcomeId": "ra8495-practice:outcome:2",
+                  "sourceOutcomeIndex": 1,
+                  "status": "unmapped",
+                  "candidateKnowledgeTopicIds": [],
+                  "candidateLegacyTopicIds": []
+                }
+              ]
             }
           ]
         },
@@ -2559,7 +3538,23 @@
                 "Ethical dilemma MCQ"
               ],
               "candidateKnowledgeTopicIds": [],
-              "knowledgeMappingStatus": "unmapped"
+              "knowledgeMappingStatus": "unmapped",
+              "candidateOutcomeMappings": [
+                {
+                  "outcomeId": "ethics-principles:outcome:1",
+                  "sourceOutcomeIndex": 0,
+                  "status": "unmapped",
+                  "candidateKnowledgeTopicIds": [],
+                  "candidateLegacyTopicIds": []
+                },
+                {
+                  "outcomeId": "ethics-principles:outcome:2",
+                  "sourceOutcomeIndex": 1,
+                  "status": "unmapped",
+                  "candidateKnowledgeTopicIds": [],
+                  "candidateLegacyTopicIds": []
+                }
+              ]
             },
             {
               "id": "ethics-practice",
@@ -2575,7 +3570,23 @@
                 "Professional conduct scenario"
               ],
               "candidateKnowledgeTopicIds": [],
-              "knowledgeMappingStatus": "unmapped"
+              "knowledgeMappingStatus": "unmapped",
+              "candidateOutcomeMappings": [
+                {
+                  "outcomeId": "ethics-practice:outcome:1",
+                  "sourceOutcomeIndex": 0,
+                  "status": "unmapped",
+                  "candidateKnowledgeTopicIds": [],
+                  "candidateLegacyTopicIds": []
+                },
+                {
+                  "outcomeId": "ethics-practice:outcome:2",
+                  "sourceOutcomeIndex": 1,
+                  "status": "unmapped",
+                  "candidateKnowledgeTopicIds": [],
+                  "candidateLegacyTopicIds": []
+                }
+              ]
             }
           ]
         },
@@ -2600,7 +3611,23 @@
                 "Obligation classification MCQ"
               ],
               "candidateKnowledgeTopicIds": [],
-              "knowledgeMappingStatus": "unmapped"
+              "knowledgeMappingStatus": "unmapped",
+              "candidateOutcomeMappings": [
+                {
+                  "outcomeId": "civil-obligations:outcome:1",
+                  "sourceOutcomeIndex": 0,
+                  "status": "unmapped",
+                  "candidateKnowledgeTopicIds": [],
+                  "candidateLegacyTopicIds": []
+                },
+                {
+                  "outcomeId": "civil-obligations:outcome:2",
+                  "sourceOutcomeIndex": 1,
+                  "status": "unmapped",
+                  "candidateKnowledgeTopicIds": [],
+                  "candidateLegacyTopicIds": []
+                }
+              ]
             },
             {
               "id": "civil-contracts",
@@ -2616,7 +3643,23 @@
                 "Contract scenario MCQ"
               ],
               "candidateKnowledgeTopicIds": [],
-              "knowledgeMappingStatus": "unmapped"
+              "knowledgeMappingStatus": "unmapped",
+              "candidateOutcomeMappings": [
+                {
+                  "outcomeId": "civil-contracts:outcome:1",
+                  "sourceOutcomeIndex": 0,
+                  "status": "unmapped",
+                  "candidateKnowledgeTopicIds": [],
+                  "candidateLegacyTopicIds": []
+                },
+                {
+                  "outcomeId": "civil-contracts:outcome:2",
+                  "sourceOutcomeIndex": 1,
+                  "status": "unmapped",
+                  "candidateKnowledgeTopicIds": [],
+                  "candidateLegacyTopicIds": []
+                }
+              ]
             }
           ]
         },
@@ -2641,7 +3684,23 @@
                 "Edition/version MCQ"
               ],
               "candidateKnowledgeTopicIds": [],
-              "knowledgeMappingStatus": "unmapped"
+              "knowledgeMappingStatus": "unmapped",
+              "candidateOutcomeMappings": [
+                {
+                  "outcomeId": "code-use:outcome:1",
+                  "sourceOutcomeIndex": 0,
+                  "status": "unmapped",
+                  "candidateKnowledgeTopicIds": [],
+                  "candidateLegacyTopicIds": []
+                },
+                {
+                  "outcomeId": "code-use:outcome:2",
+                  "sourceOutcomeIndex": 1,
+                  "status": "unmapped",
+                  "candidateKnowledgeTopicIds": [],
+                  "candidateLegacyTopicIds": []
+                }
+              ]
             },
             {
               "id": "code-compliance",
@@ -2658,7 +3717,23 @@
                 "Compliance scenario MCQ"
               ],
               "candidateKnowledgeTopicIds": [],
-              "knowledgeMappingStatus": "unmapped"
+              "knowledgeMappingStatus": "unmapped",
+              "candidateOutcomeMappings": [
+                {
+                  "outcomeId": "code-compliance:outcome:1",
+                  "sourceOutcomeIndex": 0,
+                  "status": "unmapped",
+                  "candidateKnowledgeTopicIds": [],
+                  "candidateLegacyTopicIds": []
+                },
+                {
+                  "outcomeId": "code-compliance:outcome:2",
+                  "sourceOutcomeIndex": 1,
+                  "status": "unmapped",
+                  "candidateKnowledgeTopicIds": [],
+                  "candidateLegacyTopicIds": []
+                }
+              ]
             }
           ]
         }
