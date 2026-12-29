@@ -9,7 +9,6 @@ const TRIG = Object.freeze({ citation: "OpenStax, Calculus Volume 1, §3.5 Deriv
 const EXPLOG = Object.freeze({ citation: "OpenStax, Calculus Volume 1, §3.9 Derivatives of Exponential and Logarithmic Functions", url: "https://openstax.org/books/calculus-volume-1/pages/3-9-derivatives-of-exponential-and-logarithmic-functions" });
 function scalar(name, symbol, semanticRole) { return Object.freeze({ name, symbol, dimension: DIMENSIONS.DIMENSIONLESS, unit: "dimless", semanticRole, provenance: OPENSTAX }); }
 function physical(name, symbol, dimension, unit, semanticRole) { return Object.freeze({ name, symbol, dimension, unit, semanticRole, provenance: Object.freeze({ citation: "OpenStax, Calculus Volume 1, §3.4 Derivatives as Rates of Change", url: "https://openstax.org/books/calculus-volume-1/pages/3-4-derivatives-as-rates-of-change" }) }); }
-
 function optimizationScalar(name, symbol, semanticRole) {
     return Object.freeze({ ...scalar(name, symbol, semanticRole), provenance: OPTIMIZATION });
 }
@@ -102,7 +101,6 @@ export const MESL_DIFFERENTIAL_CALCULUS_TOPICS = Object.freeze([
             "This model covers a normalized one-variable closed-interval method only. It does not represent arbitrary engineering constraints, multiple design variables, physical units, or Lagrange/KKT conditions; those require explicit domain-specific models."
         ]
     }),
-
     model({
         id: "mesl-calculus-fixed-perimeter-rectangle-optimization",
         title: "MESL — Maximum Area of a Fixed-Perimeter Rectangle",
