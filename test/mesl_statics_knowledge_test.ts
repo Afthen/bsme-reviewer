@@ -1,12 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { assertCanonicalKnowledge } from "./helpers/mesl_knowledge_invariants.js";
-import { createEngineeringKnowledgeTheory } from "../src/core/knowledge/engineering_theory.js";
-import { createAssessmentEngine } from "../src/core/assessment/assessment_engine.js";
-import { evaluateAssessmentResponse } from "../src/core/assessment/assessment_validation.js";
-import { DIMENSIONS } from "../src/core/physics/dimensions.js";
-import { MESL_STATICS_TOPICS } from "../src/curriculum/mesl/courses/statics.js";
-import { dotProduct3, crossProduct3 } from "../src/core/physics/vector3.js";
+import { assertCanonicalKnowledge } from "@helpers/mesl_knowledge_invariants.js";
+import { createEngineeringKnowledgeTheory } from "@core/knowledge/engineering_theory.js";
+import { createAssessmentEngine } from "@core/assessment/assessment_engine.js";
+import { evaluateAssessmentResponse } from "@core/assessment/assessment_validation.js";
+import { DIMENSIONS } from "@core/physics/dimensions.js";
+import { MESL_STATICS_TOPICS } from "@curriculum/mesl/courses/statics.js";
+import { dotProduct3, crossProduct3 } from "@core/physics/vector3.js";
 test("MESL Statics enters canonical knowledge with force, moment, equilibrium, friction, and section-property units",()=>{
  const t=createEngineeringKnowledgeTheory(MESL_STATICS_TOPICS);
  const d = assertCanonicalKnowledge(t, {});

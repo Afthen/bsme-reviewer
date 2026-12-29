@@ -10,7 +10,7 @@ import {
   completeStudyActivity,
   finishStudySession,
   restoreStudySession
-} from "../../src/core/study/study_session.js";
+} from "@core/study/study_session.js";
 
 const repositoryRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const leanDirectory = path.join(repositoryRoot, "formal", "lean");

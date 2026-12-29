@@ -1,7 +1,7 @@
 /**
  * Canonical Wind Powerplant leaf: lecture equations, turbine operating limits, and sampled energy yield.
  */
-import { commonQuadratureIntervalMultiple, DEFAULT_QUADRATURE_METHOD, QUADRATURE_METHODS } from "../../../../core/physics/numerical_quadrature.js";
+import { commonQuadratureIntervalMultiple, DEFAULT_QUADRATURE_METHOD, QUADRATURE_METHODS } from "@core/physics/numerical_quadrature.js";
 import { createWindPowerVarsDb } from "./schema.js";
 import { createWindPowerRelations } from "./relations.js";
 import { createWindPowerSystem } from "./system.js";

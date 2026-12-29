@@ -3,7 +3,7 @@
  * Ground truth generator for spring & pendulum period/frequency.
  */
 import { PERIOD_FREQUENCY_VARS_DB } from "./schema.js";
-import { convertUnitValue } from "../../../../cas/units/index.js";
+import { convertUnitValue } from "@cas/units/index.js";
 export function createPeriodFrequencySystem({ sys = "SI" } = {}) {
     const isUS = sys === "US";
     let T_period, f, m, k, L_p, g, n_cycle;

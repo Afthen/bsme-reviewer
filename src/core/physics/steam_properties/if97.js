@@ -4,7 +4,7 @@
  * Topics consume normalized states from this module, never vendor-specific
  * field names or region/error classes directly.
  */
-import { solveBasic, Region, IF97Error, AmbiguousStateError, OutOfRangeError, ConvergenceError } from "../../../vendor/iapws-if97/index.js";
+import { solveBasic, Region, IF97Error, AmbiguousStateError, OutOfRangeError, ConvergenceError } from "@vendor/iapws-if97/index.js";
 export const STEAM_PROPERTY_UNITS = Object.freeze({
     pressure: "MPa",
     temperature: "K",

@@ -2,7 +2,7 @@ import type {
   ControlEngineeringDiagramModel,
   ControlEngineeringDiagramView,
   ControlEngineeringDiagramSource
-} from "../../src/mcq/control_engineering/spatial_diagram.js";
+} from "@mcq/control_engineering/spatial_diagram.js";
 
 declare const model: ControlEngineeringDiagramModel;
 declare const view: ControlEngineeringDiagramView;

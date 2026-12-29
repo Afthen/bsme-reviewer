@@ -1,4 +1,4 @@
-import { convertUnitValue } from "../../cas/units/index.js";
+import { convertUnitValue } from "@cas/units/index.js";
 
 interface TopicReferenceEntry {
   readonly id: string;

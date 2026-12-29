@@ -7,7 +7,7 @@ import { SERIES_VARS_DB, createSeriesVarsDb } from "./schema.js";
 import { SERIES_RELATIONS, createSeriesRelations } from "./relations.js";
 import { createSeriesSystem } from "./system.js";
 
-import type { SpringNetworkTopicDefinition, SpringNetworkTopicInstance, SpringNetworkSystemOptions, SpringSystemGroundTruth } from "../../types.js";
+import type { SpringNetworkTopicDefinition, SpringNetworkTopicInstance, SpringNetworkSystemOptions, SpringSystemGroundTruth } from "@topics/machine_design/springs/types.js";
 
 export const springSeriesTopic = Object.freeze({
   id: "springs_series",

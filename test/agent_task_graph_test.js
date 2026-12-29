@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { parse as parseYaml } from "yaml";
 const require = createRequire(import.meta.url);
-const { metadataFromIssue, pathsOverlap, validateTaskGraph, buildTaskQueue } = require("../scripts/governance/validate-agent-task-graph.cjs");
+const { metadataFromIssue, pathsOverlap, validateTaskGraph, buildTaskQueue } = require("@scripts/governance/validate-agent-task-graph.cjs");
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const fixture = name => JSON.parse(readFileSync(path.join(root, "test/fixtures/agent-task-graph", name), "utf8"));
 const loadWorkflow = name => parseYaml(readFileSync(path.join(root, ".github/workflows", name), "utf8"));

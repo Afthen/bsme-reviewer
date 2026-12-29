@@ -7,7 +7,7 @@ import { HELICAL_COIL_VARS_DB } from "./schema.js";
 import { HELICAL_COIL_RELATIONS } from "./relations.js";
 import { createHelicalCoilSystem } from "./system.js";
 
-import type { SpringTopicDefinition } from "../types.js";
+import type { SpringTopicDefinition } from "@topics/machine_design/springs/types.js";
 
 export const helicalCoilTopic = Object.freeze({
   id: "springs_helical_coil",

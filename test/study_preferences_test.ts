@@ -22,8 +22,8 @@ import {
   loadStudyMcqSettings,
   saveStudyMcqSettings,
   normalizeStudyMcqSettings,
-} from "../src/core/study/study_preferences.js";
-import { STUDY_ACTIVITY_TYPES } from "../src/core/study/study_session.js";
+} from "@core/study/study_preferences.js";
+import { STUDY_ACTIVITY_TYPES } from "@core/study/study_session.js";
 
 function createStorage(initial = {}) {
   const values = new Map(Object.entries(initial));

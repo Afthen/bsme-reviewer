@@ -1,8 +1,8 @@
 /**
  * Variables for C-H-O-S fuel stoichiometry and dry combustion products.
  */
-import { DIMENSIONS } from "../../../../core/physics/dimensions.js";
-import { POWERPLANT_BASE_VARS } from "../../common/powerplant_base_schema.js";
+import { DIMENSIONS } from "@core/physics/dimensions.js";
+import { POWERPLANT_BASE_VARS } from "@topics/powerplant_design/common/powerplant_base_schema.js";
 const MOLAR_FLOW = DIMENSIONS.MOLAR_FLOW;
 const MOLAR_MASS = DIMENSIONS.MOLAR_MASS;
 const DIMLESS = DIMENSIONS.DIMENSIONLESS;

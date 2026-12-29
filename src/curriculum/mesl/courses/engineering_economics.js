@@ -1,4 +1,4 @@
-import { DIMENSIONS } from "../../../core/physics/dimensions.js";
+import { DIMENSIONS } from "@core/physics/dimensions.js";
 const LIBRETEXTS_BREAK_EVEN = Object.freeze({
     citation: "Susan Johnson, Engineering Economics, §12.5: Break Even Point, Johnson County Community College / Engineering LibreTexts (CC BY-NC 4.0)",
     url: "https://eng.libretexts.org/Courses/Johnson_County_Community_College/Engineering_Orientation/12%3A_Engineering_Economics/12.05%3A_Break_Even_Point"

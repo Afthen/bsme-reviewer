@@ -2,8 +2,8 @@
  * src/topics/machine_design/stress/transformation_mohr/schema.js
  * Schema for Plane Stress Transformation, Mohr's Circle & 3D Principal Stress States (Part VII, Sec. 12-14).
  */
-import { STRESS_BASE_VARS } from "../../common/stress_base_schema.js";
-import { DIMENSIONS } from "../../../../core/physics/dimensions.js";
+import { STRESS_BASE_VARS } from "@topics/machine_design/common/stress_base_schema.js";
+import { DIMENSIONS } from "@core/physics/dimensions.js";
 export const TRANSFORMATION_MOHR_VARS_DB = Object.freeze({
     sigma_1: STRESS_BASE_VARS.sigma_1,
     sigma_2: STRESS_BASE_VARS.sigma_2,

@@ -1,8 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createBevelGearSystem } from "../src/topics/machine_design/bevel_gears/system.js";
-import { createGroundTruthHelicalSystem } from "../src/topics/machine_design/helical_gears/system.js";
-import { createGroundTruthSystem } from "../src/topics/machine_design/spur_gears/system.js";
+import { createBevelGearSystem } from "@topics/machine_design/bevel_gears/system.js";
+import { createGroundTruthHelicalSystem } from "@topics/machine_design/helical_gears/system.js";
+import { createGroundTruthSystem } from "@topics/machine_design/spur_gears/system.js";
 
 const fixedRng = () => 0.37;
 const close = (actual, expected, tolerance = 1e-10) =>

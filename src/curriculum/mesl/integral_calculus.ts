@@ -1,5 +1,5 @@
-import { DIMENSIONS } from "../../core/physics/dimensions.js";
-import type { KnowledgeTopicInput } from "../../core/knowledge/engineering_theory.js";
+import { DIMENSIONS } from "@core/physics/dimensions.js";
+import type { KnowledgeTopicInput } from "@core/knowledge/engineering_theory.js";
 const OPENSTAX=Object.freeze({citation:"OpenStax, Calculus Volume 1, Chapters 5 and 6: definite integrals, antiderivatives, the Fundamental Theorem of Calculus, and accumulation",url:"https://openstax.org/details/books/calculus-volume-1"});
 const DEFINITE=Object.freeze({citation:"OpenStax, Calculus Volume 1, §5.2 The Definite Integral",url:"https://openstax.org/books/calculus-volume-1/pages/5-2-the-definite-integral"});
 const FTC=Object.freeze({citation:"OpenStax, Calculus Volume 1, §5.3 The Fundamental Theorem of Calculus",url:"https://openstax.org/books/calculus-volume-1/pages/5-3-the-fundamental-theorem-of-calculus"});

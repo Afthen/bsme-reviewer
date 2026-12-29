@@ -6,7 +6,7 @@
  *
  * Reference: IAPWS-IF97, Section 7 (Equations for Region 3)
  */
-import type { BasicProperties, CoefficientTable } from '../types.js';
+import type { BasicProperties, CoefficientTable } from '@vendor/iapws-if97/types.js';
 export declare const COEFFICIENTS: CoefficientTable;
 /** Internal pressure residual: near criticality, rounding pressure before subtraction hides real density error. */
 export declare function region3PressureResidual(rho: number, T: number, pressure: number, pressureLow?: number): number;

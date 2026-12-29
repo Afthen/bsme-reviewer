@@ -3,9 +3,9 @@
  * Variable schema for Thin-Walled Spherical Pressure Vessels (Part II, Sec. 6 & 7).
  * References: Beer & Johnston Sec. 7.9, Hibbeler Sec. 8.1.
  */
-import { DIMENSIONS } from "../../../../core/physics/dimensions.js";
-import { STRESS_BASE_VARS } from "../../common/stress_base_schema.js";
-import { PRESSURE_VESSEL_BASE_VARS } from "../../common/pressure_vessel_base_schema.js";
+import { DIMENSIONS } from "@core/physics/dimensions.js";
+import { STRESS_BASE_VARS } from "@topics/machine_design/common/stress_base_schema.js";
+import { PRESSURE_VESSEL_BASE_VARS } from "@topics/machine_design/common/pressure_vessel_base_schema.js";
 export const THIN_WALLED_SPHERES_VARS_DB = Object.freeze({
     "D_i": PRESSURE_VESSEL_BASE_VARS.D_i,
     "D_o": PRESSURE_VESSEL_BASE_VARS.D_o,

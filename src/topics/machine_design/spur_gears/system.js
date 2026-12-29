@@ -4,9 +4,9 @@
  * Evaluates pure physical relations natively without hardcoded conversion factors.
  */
 import { GEAR_VARS_DB } from "./schema.js";
-import { convertUnitValue } from "../../../cas/units/index.js";
-import { SPUR_GEAR_SYNTHETIC_ASSUMPTIONS } from "../common/gear_design_assumptions.js";
-import { lookupLewisFormFactor, minimumFullDepthPinionTeeth } from "../common/gear_form_factors.js";
+import { convertUnitValue } from "@cas/units/index.js";
+import { SPUR_GEAR_SYNTHETIC_ASSUMPTIONS } from "@topics/machine_design/common/gear_design_assumptions.js";
+import { lookupLewisFormFactor, minimumFullDepthPinionTeeth } from "@topics/machine_design/common/gear_form_factors.js";
 function choose(values, rng) {
     const sample = rng();
     if (!Number.isFinite(sample) || sample < 0 || sample >= 1) {

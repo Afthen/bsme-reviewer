@@ -1,5 +1,5 @@
-import { DIMENSIONS } from "../../../core/physics/dimensions.js";
-import type { KnowledgeTopicInput } from "../../../core/knowledge/engineering_theory.js";
+import { DIMENSIONS } from "@core/physics/dimensions.js";
+import type { KnowledgeTopicInput } from "@core/knowledge/engineering_theory.js";
 
 const MITCALC = Object.freeze({
   citation: "MIT OpenCourseWare, 18.02 Multivariable Calculus, Fall 2007: partial derivatives, double/triple integrals and vector calculus",

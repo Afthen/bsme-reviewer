@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { prepareStudyProblemActivity } from "../src/ui/study/study_problem_activity.js";
+import { prepareStudyProblemActivity } from "@ui/study/study_problem_activity.js";
 function createServices(overrides = {}) {
     const topic = { id: "topic-a", title: "Elastic Curve" };
     const problem = { id: "problem-a" };
@@ -115,7 +115,7 @@ test("stale queue work and missing topic identifiers do not generate or checkpoi
     await assert.rejects(prepareStudyProblemActivity({ ...activity, topicId: null }, stale.services), /no topic/);
 });
 test("problem continuation stays disabled until all visible solution steps are answered", async () => {
-    const { updateStudyProblemContinueButton } = await import("../src/ui/study/study_problem_activity.js");
+    const { updateStudyProblemContinueButton } = await import("@ui/study/study_problem_activity.js");
     const button = { textContent: "", disabled: false, title: "" };
     let problem = { solution: [
             { isFaded: false, isAnswered: true },
@@ -136,7 +136,7 @@ test("problem continuation stays disabled until all visible solution steps are a
     assert.equal(button.title, "Continue your Study session");
 });
 test("problem continuation does not mutate controls outside an active Study problem", async () => {
-    const { updateStudyProblemContinueButton } = await import("../src/ui/study/study_problem_activity.js");
+    const { updateStudyProblemContinueButton } = await import("@ui/study/study_problem_activity.js");
     let buttonReads = 0;
     updateStudyProblemContinueButton({
         isStudyProblem: () => false,
@@ -146,7 +146,7 @@ test("problem continuation does not mutate controls outside an active Study prob
     assert.equal(buttonReads, 0);
 });
 test("current problem view preserves queue identity and renders structured assessments", async () => {
-    const { renderCurrentProblemView } = await import("../src/ui/study/study_problem_activity.js");
+    const { renderCurrentProblemView } = await import("@ui/study/study_problem_activity.js");
     const topic = { id: "topic-a", solverRelations: ["topic-relation"], equations: ["topic-equation"], applicationReference: { id: "ref-a" } };
     const problem = {
         assessmentQuestion: { kind: "structured-multi-step", steps: [] },
@@ -180,7 +180,7 @@ test("current problem view preserves queue identity and renders structured asses
     ]);
 });
 test("current problem view falls back to the canonical problem renderer and topic metadata", async () => {
-    const { renderCurrentProblemView } = await import("../src/ui/study/study_problem_activity.js");
+    const { renderCurrentProblemView } = await import("@ui/study/study_problem_activity.js");
     const topic = { id: "topic-a", solverRelations: ["topic-relation"], equations: ["topic-equation"], applicationReference: null };
     const problem = { assessmentQuestion: null, solverRelations: null, equations: null };
     const calls = [];
@@ -198,7 +198,7 @@ test("current problem view falls back to the canonical problem renderer and topi
     assert.deepEqual(calls[1], ["badge", topic]);
 });
 test("current problem view supplies empty relation and equation arrays when both sources omit them", async () => {
-    const { renderCurrentProblemView } = await import("../src/ui/study/study_problem_activity.js");
+    const { renderCurrentProblemView } = await import("@ui/study/study_problem_activity.js");
     const topic = { id: "topic-a", applicationReference: null };
     const problem = { assessmentQuestion: null };
     const calls = [];
@@ -216,7 +216,7 @@ test("current problem view supplies empty relation and equation arrays when both
     assert.deepEqual(calls[1], ["badge", topic]);
 });
 test("current problem view leaves the page unchanged when topic or problem is missing", async () => {
-    const { renderCurrentProblemView } = await import("../src/ui/study/study_problem_activity.js");
+    const { renderCurrentProblemView } = await import("@ui/study/study_problem_activity.js");
     let reads = 0;
     renderCurrentProblemView({
         getTopic: () => null,
@@ -231,7 +231,7 @@ test("current problem view leaves the page unchanged when topic or problem is mi
     assert.equal(reads, 0);
 });
 test("structured assessment spatial context dispatches projection and legacy views without mastery effects", async () => {
-    const { renderStructuredAssessmentSpatialContext } = await import("../src/ui/assessment/structured_assessment_view.js");
+    const { renderStructuredAssessmentSpatialContext } = await import("@ui/assessment/structured_assessment_view.js");
     const calls = [];
     const svgNode = { kind: "svg-node" };
     const legacyNode = { kind: "legacy-node" };

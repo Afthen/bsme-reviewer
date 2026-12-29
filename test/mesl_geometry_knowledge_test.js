@@ -1,8 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { assertCanonicalKnowledge } from "./helpers/mesl_knowledge_invariants.js";
-import { createEngineeringKnowledgeTheory } from "../src/core/knowledge/engineering_theory.js";
-import { MESL_GEOMETRY_TOPICS } from "../src/curriculum/mesl/geometry.js";
+import { assertCanonicalKnowledge } from "@helpers/mesl_knowledge_invariants.js";
+import { createEngineeringKnowledgeTheory } from "@core/knowledge/engineering_theory.js";
+import { MESL_GEOMETRY_TOPICS } from "@curriculum/mesl/geometry.js";
 test("MESL plane, solid, and analytic geometry enter canonical knowledge with physical dimensions", () => {
     const theory = createEngineeringKnowledgeTheory(MESL_GEOMETRY_TOPICS);
     const discovery = assertCanonicalKnowledge(theory, {});

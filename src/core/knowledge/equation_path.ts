@@ -1,10 +1,10 @@
 import type { EquationEntityLike, EquationVariantLike } from "./equation.js";
-import type { VariableDatabase } from "../../cas/algebra.js";
+import type { VariableDatabase } from "@cas/algebra.js";
 import type {
     DerivationProducer, DerivationTrace, EquationPathInput, EquationPathResult,
     EquationPathStep, EquationSelectionAssessment, EquationSelectionExercise,
     EquationSelectionFrontier, GeneratedProblem
-} from "../problem/problem_types.js";
+} from "@core/problem/problem_types.js";
 
 interface ActiveEquationRelation {
     readonly variant: EquationVariantLike | null;
@@ -23,7 +23,7 @@ interface EquationChoiceInput extends EquationPathInput {
   * This module validates symbolic dependency paths only. It never evaluates
   * numerical values, reads UI state, or writes mastery evidence.
   */
-import { isolateVariable } from "../../cas/algebra.js";
+import { isolateVariable } from "@cas/algebra.js";
 
 function canIsolate(formula: string, variable: string, varsDb: VariableDatabase): boolean {
     try { return isolateVariable(formula, variable, varsDb).success; }

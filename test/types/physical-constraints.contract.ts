@@ -1,4 +1,4 @@
-import { PhysicalDomainError } from "../../src/core/physics/physical_constraints.js";
+import { PhysicalDomainError } from "@core/physics/physical_constraints.js";
 import type {
   LinearConstraintTerm,
   LinearPhysicalConstraint,
@@ -12,7 +12,7 @@ import type {
   RelationOperator,
   RelationalPhysicalConstraint,
   VariableDomainConstraint
-} from "../../src/core/physics/physical_constraints.js";
+} from "@core/physics/physical_constraints.js";
 
 const domain = { min: 0, minInclusive: false, max: 10 } as const;
 const metadata: PhysicalVariableMetadata = {

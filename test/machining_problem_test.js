@@ -1,8 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { machiningParametersTopic } from "../src/topics/manufacturing/machining/machining_parameters/index.js";
+import { machiningParametersTopic } from "@topics/manufacturing/machining/machining_parameters/index.js";
 import { checkStep, collectSteps, restate, withSeededRandom } from "./matrix_helpers.js";
-import { loadTopics } from "../src/topics/index.js";
+import { loadTopics } from "@topics/index.js";
 test("machining problems preserve independent time, volume and removal-rate oracles", () => {
     const s = machiningParametersTopic.createSystem({ sys: "SI", rng: () => 0.5 });
     const time = s.L_cut / s.v_f, rate = s.v_f * s.d_cut * s.w_cut, volume = s.L_cut * s.d_cut * s.w_cut;

@@ -3,10 +3,10 @@
  * State values are normalized for plotting, while process paths remain
  * explicit recursive components and preserve their closed-cycle order.
  */
-import { convertUnitValue } from "../../../../cas/units/index.js";
-import { DIMENSIONS } from "../../../../core/physics/dimensions.js";
-import { createSpatialCompositionFromComponents } from "../../../../core/spatial/spatial_component_factory.js";
-import { createStatePlotSpatialView } from "../../../../core/spatial/spatial_state_plot_view.js";
+import { convertUnitValue } from "@cas/units/index.js";
+import { DIMENSIONS } from "@core/physics/dimensions.js";
+import { createSpatialCompositionFromComponents } from "@core/spatial/spatial_component_factory.js";
+import { createStatePlotSpatialView } from "@core/spatial/spatial_state_plot_view.js";
 export function createDieselCycleTvSpatialView(system = {}) {
     const r_k = typeof system.r_k === "number" ? system.r_k : Number.NaN;
     const r_c = typeof system.r_c === "number" ? system.r_c : Number.NaN;

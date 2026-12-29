@@ -1,5 +1,5 @@
-import { createOcticon } from "../octicons.js";
-import type { StudyActivityType } from "../../core/study/study_types.js";
+import { createOcticon } from "@ui/octicons.js";
+import type { StudyActivityType } from "@core/study/study_types.js";
 import { STUDY_ACTIVITY_DEFINITIONS } from "./study_activity_definitions.js";
 
 export interface StudyActivitySelectorOptions {

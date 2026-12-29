@@ -1,7 +1,7 @@
 import { PIPING_HYDRAULICS_VARS_DB } from "./schema.js";
 import { PIPING_HYDRAULICS_RELATIONS } from "./relations.js";
 import { createPipingHydraulicsSystem } from "./system.js";
-import type { TopicDescriptor } from "../../../../../types/topic.js";
+import type { TopicDescriptor } from "@contracts/topic.js";
 export const pipingHydraulicsTopic=Object.freeze({
  id:"powerplant_design_piping_hydraulics",title:"Power Plant Piping Hydraulics",subject:"Powerplant Design",
  category:"Piping",categoryPath:Object.freeze(["Piping"]),

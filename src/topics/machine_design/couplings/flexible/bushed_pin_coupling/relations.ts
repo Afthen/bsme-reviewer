@@ -1,8 +1,8 @@
 /**
  * Bushed-pin mechanics under equal pin-load sharing and nominal stresses.
  */
-import { defineRelation, compileRelations } from "../../../../../core/knowledge/relation_builder.js";
-import { COUPLING_BASE_RELATIONS } from "../../common/relations.js";
+import { defineRelation, compileRelations } from "@core/knowledge/relation_builder.js";
+import { COUPLING_BASE_RELATIONS } from "@topics/machine_design/couplings/common/relations.js";
 export const BUSHED_PIN_COUPLING_RELATIONS = compileRelations([
   ...COUPLING_BASE_RELATIONS,
   defineRelation({

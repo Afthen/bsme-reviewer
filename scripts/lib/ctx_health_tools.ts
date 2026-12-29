@@ -2,9 +2,9 @@
  * HYGIENE and FAILURES commands.
  * Both report on cross-topic correctness and validation evidence.
  */
-import { hasPointTempInCompound } from "../../src/cas/units/index.js";
-import { fmtSigFig } from "../../src/core/physics/dimensions.js";
-import { runMatrixForTopicIds } from "../../test/matrix_worker.js";
+import { hasPointTempInCompound } from "@cas/units/index.js";
+import { fmtSigFig } from "@core/physics/dimensions.js";
+import { runMatrixForTopicIds } from "@test/matrix_worker.js";
 import { findTopic, getTopics } from "./ctx_topics.js";
 import { clip, formatResult } from "./ctx_output.js";
 

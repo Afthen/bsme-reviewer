@@ -10,7 +10,7 @@ import {
   formatGivenValue,
   formatScientific,
   targetLabel
-} from "../../src/core/physics/dimensions.js";
+} from "@core/physics/dimensions.js";
 
 const key: DimensionKey = "LENGTH";
 const label: DimensionLabel = DIMENSIONS[key];

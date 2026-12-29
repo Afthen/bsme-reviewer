@@ -7,9 +7,9 @@
  */
 
 import { CANTILEVER_LEAF_VARS_DB } from "./schema.js";
-import { convertUnitValue } from "../../../../cas/units/index.js";
+import { convertUnitValue } from "@cas/units/index.js";
 
-import type { SpringNumericSystem, SpringSystemOptions } from "../types.js";
+import type { SpringNumericSystem, SpringSystemOptions } from "@topics/machine_design/springs/types.js";
 
 export function createCantileverLeafSystem({ sys = "SI" }: SpringSystemOptions = {}): SpringNumericSystem {
   const isUS = sys === "US";

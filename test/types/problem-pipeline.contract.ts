@@ -4,7 +4,7 @@ import type {
   LearnerDerivation,
   ProblemSession,
   SolutionDerivationLayers
-} from "../../src/core/problem/problem_types.js";
+} from "@core/problem/problem_types.js";
 import {
   ensureProblemMeasurementId,
   createProblemMeasurementEventId,
@@ -12,22 +12,22 @@ import {
   loadProblemSession,
   restoreProblemSession,
   clearProblemSession
-} from "../../src/core/problem/problem_session.js";
+} from "@core/problem/problem_session.js";
 import {
   getEquationSelectionCandidates,
   buildEquationSelectionExercise,
   getEquationSelectionFrontier,
   assessEquationChoice,
   validateEquationPath
-} from "../../src/core/knowledge/equation_path.js";
+} from "@core/knowledge/equation_path.js";
 import {
   findLearnerAvailableDerivation,
   getLearnerVisibleEquationDerivation,
   getUnansweredPrerequisiteSteps,
   projectLearnerKnowledge,
   getInferablePrerequisiteChain
-} from "../../src/core/study/learner_knowledge.js";
-import { buildSolutionDerivationLayers } from "../../src/core/knowledge/solution_derivation.js";
+} from "@core/study/learner_knowledge.js";
+import { buildSolutionDerivationLayers } from "@core/knowledge/solution_derivation.js";
 
 const ensureId: typeof ensureProblemMeasurementId = ensureProblemMeasurementId;
 const createEventId: typeof createProblemMeasurementEventId = createProblemMeasurementEventId;

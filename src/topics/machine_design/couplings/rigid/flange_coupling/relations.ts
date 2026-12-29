@@ -2,8 +2,8 @@
  * Flange coupling load paths and nominal component stresses.
  * Relations use design torque; key and fastener strength checks are delegated.
  */
-import { defineRelation, compileRelations } from "../../../../../core/knowledge/relation_builder.js";
-import { COUPLING_BASE_RELATIONS } from "../../common/relations.js";
+import { defineRelation, compileRelations } from "@core/knowledge/relation_builder.js";
+import { COUPLING_BASE_RELATIONS } from "@topics/machine_design/couplings/common/relations.js";
 export const FLANGE_COUPLING_RELATIONS = compileRelations([
   ...COUPLING_BASE_RELATIONS,
   defineRelation({

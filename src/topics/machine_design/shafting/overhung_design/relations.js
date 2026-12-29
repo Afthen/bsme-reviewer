@@ -6,8 +6,8 @@
  *   3. Dynamics:  f_cr, omega_cr, n_cr, r_cr
  * References: Shigley (Table A-9-10, Ch. 7), Mott (Ch. 12).
  */
-import { defineRelation, compileRelations } from "../../../../core/knowledge/relation_builder.js";
-import { EQ_BASE_SHAFT_OMEGA, EQ_BASE_SHAFT_POWER, EQ_BASE_SHAFT_SOLID_I, EQ_BASE_SHAFT_SOLID_Z, EQ_BASE_SHAFT_SOLID_ZP, EQ_BASE_SHAFT_TORSION_ZP } from "../../common/shaft_base_relations.js";
+import { defineRelation, compileRelations } from "@core/knowledge/relation_builder.js";
+import { EQ_BASE_SHAFT_OMEGA, EQ_BASE_SHAFT_POWER, EQ_BASE_SHAFT_SOLID_I, EQ_BASE_SHAFT_SOLID_Z, EQ_BASE_SHAFT_SOLID_ZP, EQ_BASE_SHAFT_TORSION_ZP } from "@topics/machine_design/common/shaft_base_relations.js";
 export const SHAFT_OVERHUNG_RELATIONS = compileRelations([
     EQ_BASE_SHAFT_OMEGA,
     EQ_BASE_SHAFT_POWER,

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { launchStudySession } from "../src/core/study/study_session_launcher.js";
+import { launchStudySession } from "@core/study/study_session_launcher.js";
 function createServices(overrides = {}) {
     let state = null;
     let pending = false;

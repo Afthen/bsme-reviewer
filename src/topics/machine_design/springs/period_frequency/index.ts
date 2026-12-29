@@ -7,7 +7,7 @@ import { PERIOD_FREQUENCY_VARS_DB } from "./schema.js";
 import { PERIOD_FREQUENCY_RELATIONS } from "./relations.js";
 import { createPeriodFrequencySystem } from "./system.js";
 
-import type { SpringTopicDefinition } from "../types.js";
+import type { SpringTopicDefinition } from "@topics/machine_design/springs/types.js";
 
 export const periodFrequencyTopic = Object.freeze({
   id: "springs_period_frequency",

@@ -1,7 +1,7 @@
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 const require = createRequire(import.meta.url);
-import { selectTestsForChangedPaths } from "../scripts/ci/test_file_selection.js";
+import { selectTestsForChangedPaths } from "@scripts/ci/test_file_selection.js";
 const __dirname = fileURLToPath(new URL(".", import.meta.url));
 "use strict";
 
@@ -25,7 +25,7 @@ const {
   requiresStatementCorpusReview,
   hasSuccessfulPostCiAuditMarker,
   selectPostCiAudit
-} = require("../scripts/governance/audit-workflow-coalescing.cjs");
+} = require("@scripts/governance/audit-workflow-coalescing.cjs");
 
 function fixture({ uiQualityRequired = true, includeUiRun = true } = {}) {
   const headSha = "a".repeat(40);

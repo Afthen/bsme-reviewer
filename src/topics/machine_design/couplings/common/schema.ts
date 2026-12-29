@@ -2,9 +2,9 @@
  * Shared coupling operating variables.
  * Shaft power, speed, and torque retain the Machine Design shafting contracts.
  */
-import { DIMENSIONS } from "../../../../core/physics/dimensions.js";
-import { SHAFT_BASE_VARS } from "../../common/shaft_base_schema.js";
-import type { TopicVariableDefinition } from "../../../../../types/engineering.js";
+import { DIMENSIONS } from "@core/physics/dimensions.js";
+import { SHAFT_BASE_VARS } from "@topics/machine_design/common/shaft_base_schema.js";
+import type { TopicVariableDefinition } from "@contracts/engineering.js";
 export const COUPLING_BASE_VARS = Object.freeze({
   n_op: SHAFT_BASE_VARS.n_op,
   omega: SHAFT_BASE_VARS.omega,

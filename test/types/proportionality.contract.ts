@@ -1,14 +1,14 @@
-import type { SingleChoiceResponseSpec } from "../../src/core/assessment/assessment_types.js";
+import type { SingleChoiceResponseSpec } from "@core/assessment/assessment_types.js";
 import type {
   ProportionalityQuestionModel,
   ProportionalityResult,
   ProportionalityChoiceSet
-} from "../../src/core/assessment/proportionality.js";
+} from "@core/assessment/proportionality.js";
 import {
   evaluateProportionality,
   buildProportionalityChoices,
   createProportionalityResponseSpec
-} from "../../src/core/assessment/proportionality.js";
+} from "@core/assessment/proportionality.js";
 
 const law: ProportionalityQuestionModel = {
   id: "torque-speed",

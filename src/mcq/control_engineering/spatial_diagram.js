@@ -6,9 +6,9 @@
  * resolved instances and typed connections, then delegates placement to the
  * shared declared-geometry strategy. It never reads or emits authored SVG.
  */
-import { createSpatialComposition, resolveSpatialComposition } from "../../core/spatial/spatial_composition.js";
-import { createDeclaredSchematicStrategy, resolveSpatialLayout } from "../../core/spatial/spatial_layout.js";
-import { getSpatialGeometryBounds, transformSpatialGeometry } from "../../core/spatial/spatial_geometry.js";
+import { createSpatialComposition, resolveSpatialComposition } from "@core/spatial/spatial_composition.js";
+import { createDeclaredSchematicStrategy, resolveSpatialLayout } from "@core/spatial/spatial_layout.js";
+import { getSpatialGeometryBounds, transformSpatialGeometry } from "@core/spatial/spatial_geometry.js";
 const isObject = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
 function fail(path, message) {
     const error = new TypeError(`Invalid Control Engineering spatial diagram at ${path}: ${message}`);

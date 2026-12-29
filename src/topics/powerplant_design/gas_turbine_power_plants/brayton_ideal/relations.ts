@@ -2,7 +2,7 @@
  * Ideal Brayton state, work, heat, and performance equations.
  * Absolute state temperatures use K in SI and °R in US.
  */
-import { defineRelation, systemUnitVariants } from "../../../../core/knowledge/relation_builder.js";
+import { defineRelation, systemUnitVariants } from "@core/knowledge/relation_builder.js";
 
 export const IDEAL_BRAYTON_RELATIONS = Object.freeze([
   defineRelation({

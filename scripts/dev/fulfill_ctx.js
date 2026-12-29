@@ -17,14 +17,14 @@
 import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { LIMITS } from "../lib/ctx_limits.js";
-import { FENCE } from "../lib/ctx_text.js";
-import { handleOutline, handleRead } from "../lib/ctx_file_tools.js";
-import { handleGrep } from "../lib/ctx_grep_tools.js";
-import { handleTrace } from "../lib/ctx_trace_tools.js";
-import { allocateCacheSequence, findLineDelivery, findOutputDelivery, hashText, loadContextCache, recordLineDelivery, recordOutputDelivery, resetContextCache, saveContextCache } from "../lib/ctx_cache.js";
-import { handleGraph, handleTopic, handleUnit, handleConvert, handleSolve, handleHygiene, handleFailures, handleDerive, handleAuditLatex, handleAuditStep, handleRenderStep, handleProblemSteps, handleStepAst, handleDiffStep, handleDiffDerive, handleRoundtripStep, handleRegistry } from "../lib/ctx_tools.js";
-export { LIMITS } from "../lib/ctx_limits.js";
+import { LIMITS } from "@scripts/lib/ctx_limits.js";
+import { FENCE } from "@scripts/lib/ctx_text.js";
+import { handleOutline, handleRead } from "@scripts/lib/ctx_file_tools.js";
+import { handleGrep } from "@scripts/lib/ctx_grep_tools.js";
+import { handleTrace } from "@scripts/lib/ctx_trace_tools.js";
+import { allocateCacheSequence, findLineDelivery, findOutputDelivery, hashText, loadContextCache, recordLineDelivery, recordOutputDelivery, resetContextCache, saveContextCache } from "@scripts/lib/ctx_cache.js";
+import { handleGraph, handleTopic, handleUnit, handleConvert, handleSolve, handleHygiene, handleFailures, handleDerive, handleAuditLatex, handleAuditStep, handleRenderStep, handleProblemSteps, handleStepAst, handleDiffStep, handleDiffDerive, handleRoundtripStep, handleRegistry } from "@scripts/lib/ctx_tools.js";
+export { LIMITS } from "@scripts/lib/ctx_limits.js";
 const HANDLERS = {
     READ: handleRead,
     OUTLINE: handleOutline,

@@ -1,8 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { BEVEL_GEAR_RELATIONS } from "../src/topics/machine_design/bevel_gears/relations.js";
-import { HELICAL_RELATION_GRAPH } from "../src/topics/machine_design/helical_gears/relations.js";
-import { GEAR_RELATION_GRAPH } from "../src/topics/machine_design/spur_gears/relations.js";
+import { BEVEL_GEAR_RELATIONS } from "@topics/machine_design/bevel_gears/relations.js";
+import { HELICAL_RELATION_GRAPH } from "@topics/machine_design/helical_gears/relations.js";
+import { GEAR_RELATION_GRAPH } from "@topics/machine_design/spur_gears/relations.js";
 function assertRelationSet(relations, minimum) {
     assert.ok(relations.length >= minimum);
     const ids = relations.map(relation => relation.id);

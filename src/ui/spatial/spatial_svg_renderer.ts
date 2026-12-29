@@ -1,7 +1,7 @@
-import type { SpatialProjection, SpatialLayoutResult } from "../../core/spatial/spatial_layout.js";
-import { validateSpatialLayoutResult, validateSpatialProjection } from "../../core/spatial/spatial_layout.js";
-import type { SpatialPoint } from "../../core/spatial/spatial_geometry.js";
-import { getSpatialGeometryBounds } from "../../core/spatial/spatial_geometry.js";
+import type { SpatialProjection, SpatialLayoutResult } from "@core/spatial/spatial_layout.js";
+import { validateSpatialLayoutResult, validateSpatialProjection } from "@core/spatial/spatial_layout.js";
+import type { SpatialPoint } from "@core/spatial/spatial_geometry.js";
+import { getSpatialGeometryBounds } from "@core/spatial/spatial_geometry.js";
 
 type PlainRecord = Record<string, unknown>;
 type TextAnchor = "start" | "middle" | "end";

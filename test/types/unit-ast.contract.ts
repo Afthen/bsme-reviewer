@@ -5,7 +5,7 @@ import {
   type UnitExpression,
   type UnitFactor,
   type UnitToken
-} from "../../src/cas/units/ast.js";
+} from "@cas/units/ast.js";
 
 const tokens: UnitToken[] = tokenizeUnitExpr("kg*m/s^2");
 const expression: UnitExpression | null = parseUnitAST("kg*m/s^2");

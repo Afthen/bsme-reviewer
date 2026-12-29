@@ -6,17 +6,17 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { deflateRawSync } from "node:zlib";
-import { MCQ_MANIFEST, loadMcqSet } from "../src/mcq/index.js";
+import { MCQ_MANIFEST, loadMcqSet } from "@mcq/index.js";
 import {
   buildSessionItems, restoreSessionItems, McqSourceChangedError, classifyOptionsGrid, getQuestionMastery,
   recordQuestionAttempt, getSetMastery, getSetStats,
   getSetsReviewSummary, getMcqManifestReviewSummary, selectBatch
-} from "../src/mcq/engine.js";
-import { readMcqMasteryStore, writeMcqMasteryStore } from "../src/mastery/storage.js";
-import { parseZipArchive } from "../src/mcq/zip_reader.js";
-import { listCustomManifests, loadCustomSet, deleteCustomSet } from "../src/mcq/custom_store.js";
-import { MATH_DELIMITERS, typesetMath } from "../src/ui/math_typesetting.js";
-import { createControlEngineeringDiagramView } from "../src/mcq/control_engineering/spatial_diagram.js";
+} from "@mcq/engine.js";
+import { readMcqMasteryStore, writeMcqMasteryStore } from "@mastery/storage.js";
+import { parseZipArchive } from "@mcq/zip_reader.js";
+import { listCustomManifests, loadCustomSet, deleteCustomSet } from "@mcq/custom_store.js";
+import { MATH_DELIMITERS, typesetMath } from "@ui/math_typesetting.js";
+import { createControlEngineeringDiagramView } from "@mcq/control_engineering/spatial_diagram.js";
 function buildTestZip(entries) {
   const localParts = [];
   const cdParts = [];

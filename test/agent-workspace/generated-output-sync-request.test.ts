@@ -453,8 +453,8 @@ test("source-derived promotion accepts a complete 153-file migration batch but r
 test("verify:types separates prebuild contracts from committed-output freshness", () => {
   const scripts = JSON.parse(fs.readFileSync(path.join(process.cwd(), "package.json"), "utf8")).scripts;
   assert.equal(scripts["verify:types:contracts"],
-    "npm run typecheck && node --test test/typescript.test.js test/pages-release-manifest.test.js");
-  assert.equal(scripts["verify:types"], "npm run verify:types:contracts && npm run verify:generated");
+    "npm run typecheck && node --import ./scripts/ci/alias_loader.mjs --test test/typescript.test.js test/pages-release-manifest.test.js");
+  assert.equal(scripts["verify:types"], "npm run verify:types:contracts && npm run verify:generated && npm run verify:imports");
 });
 
 test("task profile assertions use trusted main during promotion and candidate files in PR tests", () => {

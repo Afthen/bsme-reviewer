@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { renderMcqEmptyPrompt } from "../src/ui/mcq/mcq_empty_prompt_view.js";
+import { renderMcqEmptyPrompt } from "@ui/mcq/mcq_empty_prompt_view.js";
 
 class FakeElement {
   constructor(tagName, ownerDocument) {

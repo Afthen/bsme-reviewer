@@ -4,8 +4,8 @@
  * not measured or representative engine-performance data.
  */
 import { DIESEL_ENGINE_VARS_DB } from "./schema.js";
-import { projectTopicSystem } from "../../../../core/knowledge/topic_system_projection.js";
-import type { ProjectedTopicSystem, TopicGroundTruth, TopicSystem } from "../../../../core/knowledge/topic_system_projection.js";
+import { projectTopicSystem } from "@core/knowledge/topic_system_projection.js";
+import type { ProjectedTopicSystem, TopicGroundTruth, TopicSystem } from "@core/knowledge/topic_system_projection.js";
 
 export function createDieselEngineSystem(
   { sys = "SI", rng = Math.random }: { readonly sys?: TopicSystem; readonly rng?: () => number } = {}

@@ -3,11 +3,11 @@
  * Universal physical AST evaluator. Numerical evaluation is separate from
  * dimensional inference and unit-frame analysis.
  */
-import { evalAST, getAstIdentifiers } from "../ast.js";
-import { resolveCanonicalKey, isReservedMathToken } from "../algebra.js";
+import { evalAST, getAstIdentifiers } from "@cas/ast.js";
+import { resolveCanonicalKey, isReservedMathToken } from "@cas/algebra.js";
 import { solveUnitAlgebra } from "./analysis.js";
 import { getUnitAtomBag, valueToCoherentBase, formatValueInUnit, convertUnitValue } from "./definitions.js";
-import { DIMENSIONS } from "../../core/physics/dimensions.js";
+import { DIMENSIONS } from "@core/physics/dimensions.js";
 import { auditExpressionDimensions } from "./dimensional_analysis.js";
 export function isExpressionInDegrees(node, state, varsDb) {
     if (!node)

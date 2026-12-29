@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { MASTERY_TEMP_HIGH_K, MASTERY_TEMP_LOW_K, blackbodyLinearRgb, getMasteryOklab, getOklabMasteryColor, masteryToKelvin } from "../src/ui/mastery/mastery_colors.js";
+import { MASTERY_TEMP_HIGH_K, MASTERY_TEMP_LOW_K, blackbodyLinearRgb, getMasteryOklab, getOklabMasteryColor, masteryToKelvin } from "@ui/mastery/mastery_colors.js";
 test("mastery color path is finite, gamut-bounded, and monotonically warm-to-white", () => {
     let previousKelvin = -Infinity;
     for (let index = 0; index <= 100; index += 1) {

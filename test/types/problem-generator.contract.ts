@@ -6,8 +6,8 @@ import {
   isGoalEligibleParameter,
   projectSolutionPathForStatement,
   snapProblemGivens
-} from "../../src/core/problem/problem_gen.js";
-import type { GeneratedProblem, ProblemTopic } from "../../src/core/problem/problem_types.js";
+} from "@core/problem/problem_gen.js";
+import type { GeneratedProblem, ProblemTopic } from "@core/problem/problem_types.js";
 
 const generate: typeof generateProblem = generateProblem;
 const generateAutonomous: typeof generateAutonomousProblem = generateAutonomousProblem;

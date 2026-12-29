@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { composeSpatialSvgAtlas } from "../src/ui/spatial/spatial_svg_atlas.js";
+import { composeSpatialSvgAtlas } from "@ui/spatial/spatial_svg_atlas.js";
 
 class FakeElement {
   constructor(localName) {

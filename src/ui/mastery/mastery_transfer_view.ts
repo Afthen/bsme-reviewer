@@ -1,4 +1,4 @@
-import type { MasteryImportResult } from "../../mastery/types.js";
+import type { MasteryImportResult } from "@mastery/types.js";
 
 export interface MasteryTransferServices {
   readonly exportMasteryJSON: () => string;

@@ -8,9 +8,9 @@
  * solves the unmeasured residual loss rather than normalizing arbitrary energy shares.
  */
 import { POWERPLANT_ENERGY_BALANCE_VARS_DB } from "./schema.js";
-import { projectTopicSystem } from "../../../../core/knowledge/topic_system_projection.js";
-import type { ProjectedTopicSystem, TopicSystem } from "../../../../core/knowledge/topic_system_projection.js";
-import { closeEnergyRateBalance } from "../../common/energy_rate_balance.js";
+import { projectTopicSystem } from "@core/knowledge/topic_system_projection.js";
+import type { ProjectedTopicSystem, TopicSystem } from "@core/knowledge/topic_system_projection.js";
+import { closeEnergyRateBalance } from "@topics/powerplant_design/common/energy_rate_balance.js";
 
 export interface EnergyBalanceInputs {
   readonly m_f: number;

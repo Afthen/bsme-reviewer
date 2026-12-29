@@ -1,5 +1,5 @@
-import type { BasicProperties } from '../types.js';
-import { Region } from '../types.js';
+import type { BasicProperties } from '@vendor/iapws-if97/types.js';
+import { Region } from '@vendor/iapws-if97/types.js';
 export interface HSClassificationCandidate {
     state?: BasicProperties;
 }

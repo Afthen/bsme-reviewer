@@ -1,7 +1,7 @@
-import { createBoilerRecursiveSpatialView, deriveBoilerProcessOracle } from "../src/topics/powerplant_design/steam_power_plants/boiler/spatial_composition.js";
+import { createBoilerRecursiveSpatialView, deriveBoilerProcessOracle } from "@topics/powerplant_design/steam_power_plants/boiler/spatial_composition.js";
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createProcessFlowSpatialView } from "../src/core/spatial/spatial_process_view.js";
+import { createProcessFlowSpatialView } from "@core/spatial/spatial_process_view.js";
 
 const validation = { status: "valid", validatorId: "test.mass-energy-closure", version: "1" };
 const components = [

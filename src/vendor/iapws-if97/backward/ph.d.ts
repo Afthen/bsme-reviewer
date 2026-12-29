@@ -6,7 +6,7 @@
  *
  * Reference: IAPWS-IF97 Supplementary Release on Backward Equations
  */
-import type { BasicProperties } from '../types.js';
+import type { BasicProperties } from '@vendor/iapws-if97/types.js';
 export declare function r1BackwardT(p: number, h: number): number;
 /** B2bc boundary: h → p, discriminating subregions 2b and 2c.
  *  Ref: IAPWS-IF97, Eq. 20. Check point: h = 3516.004323 → p = 100 MPa. */

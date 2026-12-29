@@ -12,8 +12,8 @@ import {
   sequenceOf,
   validateStatementComposition,
   validateStatementIR
-} from "../src/core/problem/statement_ir.js";
-import { projectSolutionPathForStatement } from "../src/core/problem/problem_gen.js";
+} from "@core/problem/statement_ir.js";
+import { projectSolutionPathForStatement } from "@core/problem/problem_gen.js";
 
 const scalarVars = {
   t_db: { name: "Dry-bulb temperature", symbol: "T_{db}", unit: "°C", dimension: "Temperature" },

@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { APP_MODES, APP_MODE_STORAGE_KEY, STUDY_ACTIVITY_STORAGE_KEY, DEFAULT_STUDY_ACTIVITY_TYPES, STUDY_LAUNCH_MODE_STORAGE_KEY, STUDY_MCQ_SETTINGS_STORAGE_KEY, DEFAULT_STUDY_MCQ_SETTINGS, STUDY_SESSION_SETTINGS_STORAGE_KEY, DEFAULT_STUDY_SESSION_SETTINGS, loadStudySessionSettings, saveStudySessionSettings, normalizeStudySessionSettings, loadStudyActivityTypes, saveStudyActivityTypes, loadAppMode, saveAppMode, loadStudyLaunchMode, saveStudyLaunchMode, loadStudyMcqSettings, saveStudyMcqSettings, normalizeStudyMcqSettings, } from "../src/core/study/study_preferences.js";
-import { STUDY_ACTIVITY_TYPES } from "../src/core/study/study_session.js";
+import { APP_MODES, APP_MODE_STORAGE_KEY, STUDY_ACTIVITY_STORAGE_KEY, DEFAULT_STUDY_ACTIVITY_TYPES, STUDY_LAUNCH_MODE_STORAGE_KEY, STUDY_MCQ_SETTINGS_STORAGE_KEY, DEFAULT_STUDY_MCQ_SETTINGS, STUDY_SESSION_SETTINGS_STORAGE_KEY, DEFAULT_STUDY_SESSION_SETTINGS, loadStudySessionSettings, saveStudySessionSettings, normalizeStudySessionSettings, loadStudyActivityTypes, saveStudyActivityTypes, loadAppMode, saveAppMode, loadStudyLaunchMode, saveStudyLaunchMode, loadStudyMcqSettings, saveStudyMcqSettings, normalizeStudyMcqSettings, } from "@core/study/study_preferences.js";
+import { STUDY_ACTIVITY_TYPES } from "@core/study/study_session.js";
 function createStorage(initial = {}) {
     const values = new Map(Object.entries(initial));
     return {

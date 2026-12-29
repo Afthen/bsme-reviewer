@@ -1,7 +1,7 @@
 import { MACHINING_PARAMETERS_VARS_DB } from "./schema.js";
 import { MACHINING_PARAMETERS_RELATIONS } from "./relations.js";
 import { createMachiningParametersSystem } from "./system.js";
-import type { TopicDescriptor } from "../../../../../types/topic.js";
+import type { TopicDescriptor } from "@contracts/topic.js";
 export const machiningParametersTopic=Object.freeze({
  id:"manufacturing_machining_parameters",title:"Machining Time and Material Removal",subject:"Manufacturing Engineering",
  category:"Machining",categoryPath:Object.freeze(["Machining"]),

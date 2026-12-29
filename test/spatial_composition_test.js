@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { SpatialCompositionError, createSpatialComposition, validateSpatialComposition, resolveSpatialComposition } from "../src/core/spatial/spatial_composition.js";
+import { SpatialCompositionError, createSpatialComposition, validateSpatialComposition, resolveSpatialComposition } from "@core/spatial/spatial_composition.js";
 const frame = () => ({
     dimension: 2,
     coordinateSystem: "cartesian",

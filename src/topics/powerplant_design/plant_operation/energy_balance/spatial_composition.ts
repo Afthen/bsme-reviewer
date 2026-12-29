@@ -1,6 +1,6 @@
-import { createProcessFlowSpatialView } from "../../../../core/spatial/spatial_process_view.js";
-import { convertUnitValue } from "../../../../cas/units/index.js";
-import { DIMENSIONS } from "../../../../core/physics/dimensions.js";
+import { createProcessFlowSpatialView } from "@core/spatial/spatial_process_view.js";
+import { convertUnitValue } from "@cas/units/index.js";
+import { DIMENSIONS } from "@core/physics/dimensions.js";
 
 interface EnergyBalanceSystemState {
   readonly [key: string]: unknown;

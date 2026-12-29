@@ -3,12 +3,12 @@
  * Relations for Combined Axial, Eccentric Bending & Torsion Superposition on a Circular Member.
  */
 
-import { defineRelation, compileRelations } from "../../../../core/knowledge/relation_builder.js";
+import { defineRelation, compileRelations } from "@core/knowledge/relation_builder.js";
 import {
   EQ_BASE_FLEXURE_STRESS,
   EQ_BASE_SECTION_MODULUS,
   EQ_BASE_FLEXURE_Z
-} from "../../common/stress_base_relations.js";
+} from "@topics/machine_design/common/stress_base_relations.js";
 
 export const COMBINED_LOADING_RELATIONS = compileRelations([
   EQ_BASE_FLEXURE_STRESS,

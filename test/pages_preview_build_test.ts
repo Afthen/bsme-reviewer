@@ -8,7 +8,7 @@ import {
   assemblePagesPreview,
   PREVIEW_STORAGE_NAMESPACE,
   PREVIEW_STORAGE_ISOLATION_SCRIPT
-} from "../scripts/build/assemble_pages_preview.js";
+} from "@scripts/build/assemble_pages_preview.js";
 
 async function addKatexFixture(root) {
   const packageRoot = path.join(root, "node_modules", "katex");

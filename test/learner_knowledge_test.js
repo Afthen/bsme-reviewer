@@ -1,8 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { DIMENSIONS } from "../src/core/physics/dimensions.js";
-import { solveUnitAlgebra } from "../src/cas/units/index.js";
-import { findLearnerAvailableDerivation, getUnansweredPrerequisiteSteps, getSingleUnansweredParentStep, getInferablePrerequisiteChain, getLearnerVisibleEquationDerivation, projectLearnerKnowledge } from "../src/core/study/learner_knowledge.js";
+import { DIMENSIONS } from "@core/physics/dimensions.js";
+import { solveUnitAlgebra } from "@cas/units/index.js";
+import { findLearnerAvailableDerivation, getUnansweredPrerequisiteSteps, getSingleUnansweredParentStep, getInferablePrerequisiteChain, getLearnerVisibleEquationDerivation, projectLearnerKnowledge } from "@core/study/learner_knowledge.js";
 const varsDb = {
     a: { name: "A" }, b: { name: "B" }, x: { name: "X" },
     y: { name: "Y" }, z: { name: "Z" }, c: { name: "C" }
@@ -83,7 +83,7 @@ test("missing ancestor references do not invent prerequisites or loop", () => {
     assert.deepEqual(getUnansweredPrerequisiteSteps(step, [step], []), []);
 });
 test("an unanswered prerequisite remains symbolic in the rendered numeric derivation", async () => {
-    const { buildAlignedDerivation } = await import("../src/core/knowledge/derivation.js");
+    const { buildAlignedDerivation } = await import("@core/knowledge/derivation.js");
     const vars = {
         x: { name: "X", symbol: "x", unit: "dimless", dimension: "Dimensionless" },
         b: { name: "B", symbol: "b", unit: "dimless", dimension: "Dimensionless" },

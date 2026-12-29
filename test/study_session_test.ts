@@ -1,10 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createStudyCommandDispatcher } from "../src/core/study/study_commands.js";
+import { createStudyCommandDispatcher } from "@core/study/study_commands.js";
 import {
   getStudyProblemSessionStorageKey,
   getStudyProblemSessionStorageKeys
-} from "../src/core/study/study_problem_session_storage.js";
+} from "@core/study/study_problem_session_storage.js";
 import {
   createStudyPlan,
   validateStudyPlan,
@@ -25,7 +25,7 @@ import {
   loadStudySession,
   clearStudySession,
   STUDY_SESSION_STORAGE_KEY
-} from "../src/core/study/study_session.js";
+} from "@core/study/study_session.js";
 
 test("Study problem storage keys are shared by linked activities and isolated by activity identity", () => {
   assert.equal(

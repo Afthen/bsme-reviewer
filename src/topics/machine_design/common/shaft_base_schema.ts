@@ -4,8 +4,8 @@
  * Reuses foundational STRESS_BASE_VARS where definitions match.
  */
 
-import { DIMENSIONS } from "../../../core/physics/dimensions.js";
-import type { TopicVariableDefinition } from "../../../../types/engineering.js";
+import { DIMENSIONS } from "@core/physics/dimensions.js";
+import type { TopicVariableDefinition } from "@contracts/engineering.js";
 import { STRESS_BASE_VARS } from "./stress_base_schema.js";
 
 export const SHAFT_BASE_VARS = Object.freeze({

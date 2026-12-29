@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { loadAllTopics } from "../src/topics/index.js";
+import { loadAllTopics } from "@topics/index.js";
 import { mulberry32 as matrixMulberry32, withSeededRandom } from "./matrix_helpers.js";
-import { createCheckedValidatorRng, createValidatorCase, createValidatorRng, deriveValidatorSeed, normalizeValidatorSeed, projectValidatorInputs } from "../scripts/lib/validator_rng.js";
+import { createCheckedValidatorRng, createValidatorCase, createValidatorRng, deriveValidatorSeed, normalizeValidatorSeed, projectValidatorInputs } from "@scripts/lib/validator_rng.js";
 describe("explicit validator RNG contract", () => {
     it("derives stable seeds from root, topic identity, mode, and sample index", () => {
         const input = { rootSeed: 20261210, topicId: "hvac_cooling_tower", systemMode: "SI", sampleIndex: 0 };

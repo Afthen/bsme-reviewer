@@ -1,5 +1,5 @@
 import { createProportionalityResponseSpec, evaluateProportionality } from "./proportionality.js";
-import { convertUnitValue } from "../../cas/units/index.js";
+import { convertUnitValue } from "@cas/units/index.js";
 import type {
   AssessmentDifficulty,
   AssessmentGenerationTrace,
@@ -16,8 +16,8 @@ import type {
   StructuredResponseSpec
 } from "./assessment_types.js";
 import type { ProportionalityQuestionModel } from "./proportionality.js";
-import type { KnowledgeProvenance, KnowledgeConstraint } from "../knowledge/engineering_theory.js";
-import type { GeneratedProblem, ProblemStep } from "../problem/problem_types.js";
+import type { KnowledgeProvenance, KnowledgeConstraint } from "@core/knowledge/engineering_theory.js";
+import type { GeneratedProblem, ProblemStep } from "@core/problem/problem_types.js";
 
 export type ProportionalityResponseMode = "single-choice" | "numeric";
 

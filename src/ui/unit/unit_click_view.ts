@@ -4,7 +4,7 @@
  */
 
 import { openUnitCard } from "./unit_card_view.js";
-import { CONSTANTS_DB } from "../../core/physics/constants_registry.js";
+import { CONSTANTS_DB } from "@core/physics/constants_registry.js";
 
 export interface UnitClickSystem {
   _displayNames?: Record<string, string>;

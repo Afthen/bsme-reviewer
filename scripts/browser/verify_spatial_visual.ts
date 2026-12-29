@@ -1,10 +1,10 @@
 import { spawn } from "node:child_process";
 import { mkdir, writeFile } from "node:fs/promises";
 import { chromium } from "playwright-core";
-import { generateProblem } from "../../src/core/problem/problem_gen.js";
-import { PROBLEM_SESSION_STORAGE_KEY, saveProblemSession } from "../../src/core/problem/problem_session.js";
-import { loadTopic } from "../../src/topics/index.js";
-import { DEFAULT_QUADRATURE_METHOD } from "../../src/core/physics/numerical_quadrature.js";
+import { generateProblem } from "@core/problem/problem_gen.js";
+import { PROBLEM_SESSION_STORAGE_KEY, saveProblemSession } from "@core/problem/problem_session.js";
+import { loadTopic } from "@topics/index.js";
+import { DEFAULT_QUADRATURE_METHOD } from "@core/physics/numerical_quadrature.js";
 
 const port=4178,base=`http://127.0.0.1:${port}`;
 

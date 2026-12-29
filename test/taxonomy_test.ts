@@ -32,14 +32,14 @@ import {
   importMasteryJSON,
   recordUnitConversionAttempt,
   getUnitConversionMastery
-} from "../src/mastery/index.js";
+} from "@mastery/index.js";
 import {
   buildEquationMaterialProjection,
   formulaComplexity
-} from "../src/mastery/material.js";
-import { phi } from "../src/mastery/constants.js";
-import { generateAutonomousProblem } from "../src/core/problem/problem_gen.js";
-import { recordQuestionAttempt, getQuestionRecord } from "../src/mcq/engine.js";
+} from "@mastery/material.js";
+import { phi } from "@mastery/constants.js";
+import { generateAutonomousProblem } from "@core/problem/problem_gen.js";
+import { recordQuestionAttempt, getQuestionRecord } from "@mcq/engine.js";
 import {
   STORAGE_KEY_MASTERY,
   STORAGE_KEY_MASTERY_WORK,
@@ -48,11 +48,11 @@ import {
   validateMasteryReplicas,
   readMasteryStore,
   readMasteryWorkClock
-} from "../src/mastery/storage.js";
+} from "@mastery/storage.js";
 import {
   saveProblemSession, loadProblemSession, restoreProblemSession,
   clearProblemSession, PROBLEM_SESSION_STORAGE_KEY
-} from "../src/core/problem/problem_session.js";
+} from "@core/problem/problem_session.js";
 
 const easy = { id: "eq_easy", baseFormula: "x = a" };
 const hard = { id: "eq_hard", baseFormula: "y = (a + b) * (c + d)" };

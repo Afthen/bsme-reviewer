@@ -7,7 +7,7 @@
  * Shigley (Ch. 7), Mott (Ch. 12).
  */
 
-import { defineRelation, compileRelations } from "../../../../core/knowledge/relation_builder.js";
+import { defineRelation, compileRelations } from "@core/knowledge/relation_builder.js";
 
 export const SHAFT_TORSIONAL_VIB_RELATIONS = compileRelations([
   defineRelation({

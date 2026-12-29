@@ -5,7 +5,7 @@
  */
 
 import { STATIC_FAILURE_VARS_DB } from "./schema.js";
-import { convertUnitValue } from "../../../../cas/units/index.js";
+import { convertUnitValue } from "@cas/units/index.js";
 
 export function createStaticFailureSystem({ sys = "SI" } = {}) {
   const isUS = sys === "US";

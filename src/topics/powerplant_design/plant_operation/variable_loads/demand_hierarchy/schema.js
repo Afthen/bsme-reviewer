@@ -2,7 +2,7 @@
  * Demand-hierarchy variable projection.
  * Every internal node gets its own child-peak sum and diversity factor.
  */
-import { DIMENSIONS } from "../../../../../core/physics/dimensions.js";
+import { DIMENSIONS } from "@core/physics/dimensions.js";
 import { flattenDemandHierarchy } from "./model.js";
 export function demandPeakKey(node) {
     return node.index === 0 ? "Max_Load" : "P_peak_n" + node.index;

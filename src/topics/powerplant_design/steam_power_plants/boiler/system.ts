@@ -2,8 +2,8 @@
  * Independent boiler ground truth from fuel input and supplied steam-table enthalpies.
  */
 import { BOILER_VARS_DB } from "./schema.js";
-import { projectTopicSystem } from "../../../../core/knowledge/topic_system_projection.js";
-import { convertUnitValue } from "../../../../cas/units/index.js";
+import { projectTopicSystem } from "@core/knowledge/topic_system_projection.js";
+import { convertUnitValue } from "@cas/units/index.js";
 export function createBoilerSystem({sys="SI"}={}) {
   const m_f=0.12,HV=42000,Q_f=m_f*HV;
   const m_flow=1.45,h_in=420,h_out=2800;

@@ -1,7 +1,7 @@
 /**
  * Variables for mixing extraction steam directly with feedwater.
  */
-import { DIMENSIONS } from "../../../../../core/physics/dimensions.js";
+import { DIMENSIONS } from "@core/physics/dimensions.js";
 export const OPEN_FEEDWATER_VARS_DB = Object.freeze({
     m_fw: { name: "Feedwater Inlet Mass Flow Rate", symbol: "\\dot m_{fw}", dimension: DIMENSIONS.MASS_FLOW, unit: "kg/s" },
     m_bleed: { name: "Extraction Steam Mass Flow Rate", symbol: "\\dot m_b", dimension: DIMENSIONS.MASS_FLOW, unit: "kg/s" },

@@ -4,8 +4,8 @@
  * bearing reactions, and horizontal/vertical/resultant bending moments.
  * Reference: Shigley's Mechanical Engineering Design, Ch. 3 & Ch. 7; Mott, Ch. 12.
  */
-import { defineRelation, compileRelations } from "../../../../core/knowledge/relation_builder.js";
-import { EQ_BASE_SHAFT_OMEGA } from "../../common/shaft_base_relations.js";
+import { defineRelation, compileRelations } from "@core/knowledge/relation_builder.js";
+import { EQ_BASE_SHAFT_OMEGA } from "@topics/machine_design/common/shaft_base_relations.js";
 export const SHAFT_POWER_LOADS_RELATIONS = compileRelations([
     EQ_BASE_SHAFT_OMEGA,
     defineRelation({

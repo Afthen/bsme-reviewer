@@ -5,9 +5,9 @@ import {
   commonQuadratureIntervalMultiple,
   DEFAULT_QUADRATURE_METHOD,
   QUADRATURE_METHODS
-} from "../../../../core/physics/numerical_quadrature.js";
-import type { QuadratureMethod } from "../../../../core/physics/numerical_quadrature.js";
-import type { ProjectedTopicSystem } from "../../../../core/knowledge/topic_system_projection.js";
+} from "@core/physics/numerical_quadrature.js";
+import type { QuadratureMethod } from "@core/physics/numerical_quadrature.js";
+import type { ProjectedTopicSystem } from "@core/knowledge/topic_system_projection.js";
 import { createWindPowerVarsDb } from "./schema.js";
 import { createWindPowerRelations } from "./relations.js";
 import { createWindPowerSystem } from "./system.js";

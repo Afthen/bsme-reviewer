@@ -3,7 +3,7 @@
  * Membrane stresses, end-closure thrust, biaxial elastic deformations, and failure criteria.
  * References: Beer & Johnston Mechanics of Materials Sec. 7.9, Shigley Sec. 3.15.
  */
-import { defineRelation, compileRelations } from "../../../../core/knowledge/relation_builder.js";
+import { defineRelation, compileRelations } from "@core/knowledge/relation_builder.js";
 export const THIN_WALLED_CYLINDERS_RELATIONS = compileRelations([
     defineRelation({
         id: "eq_pv_cyl_di_ri",

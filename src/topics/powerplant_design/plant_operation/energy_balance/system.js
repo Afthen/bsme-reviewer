@@ -8,8 +8,8 @@
  * solves the unmeasured residual loss rather than normalizing arbitrary energy shares.
  */
 import { POWERPLANT_ENERGY_BALANCE_VARS_DB } from "./schema.js";
-import { projectTopicSystem } from "../../../../core/knowledge/topic_system_projection.js";
-import { closeEnergyRateBalance } from "../../common/energy_rate_balance.js";
+import { projectTopicSystem } from "@core/knowledge/topic_system_projection.js";
+import { closeEnergyRateBalance } from "@topics/powerplant_design/common/energy_rate_balance.js";
 function createSyntheticInputs(rng) {
     const randomBetween = (min, max) => min + rng() * (max - min);
     const m_f = randomBetween(0.25, 0.45);

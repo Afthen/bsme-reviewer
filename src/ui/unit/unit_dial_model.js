@@ -3,8 +3,8 @@
  * Vertical motion selects an equivalent registered decomposition; horizontal
  * motion selects a same-dimension registered variant for one fraction slot.
  */
-import { createXmbModel } from "../xmb_model.js";
-import { getFormLadder, getSlotVariants } from "../../core/physics/unit_forms.js";
+import { createXmbModel } from "@ui/xmb_model.js";
+import { getFormLadder, getSlotVariants } from "@core/physics/unit_forms.js";
 const cloneSide = (side) => ({ num: side.num.map(c => ({ ...c })), den: side.den.map(c => ({ ...c })) });
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 export function slotCounts(form) {

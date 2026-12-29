@@ -1,13 +1,13 @@
-import { createSpatialCompositionFromComponents } from "../../../../core/spatial/spatial_component_factory.js";
+import { createSpatialCompositionFromComponents } from "@core/spatial/spatial_component_factory.js";
 import type {
   SpatialAnnotationInput,
   SpatialComponentInput,
   SpatialConnectionInput,
   SpatialRelationshipInput,
   SpatialTranslation
-} from "../../../../core/spatial/spatial_component_factory.js";
-import { createDeclaredSchematicSpatialView } from "../../../../core/spatial/spatial_schematic_view.js";
-import type { ProjectedTopicSystem } from "../../../../core/knowledge/topic_system_projection.js";
+} from "@core/spatial/spatial_component_factory.js";
+import { createDeclaredSchematicSpatialView } from "@core/spatial/spatial_schematic_view.js";
+import type { ProjectedTopicSystem } from "@core/knowledge/topic_system_projection.js";
 
 const FRAME = Object.freeze({
   dimension: 2,

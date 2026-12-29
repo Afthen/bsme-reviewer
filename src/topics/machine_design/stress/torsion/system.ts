@@ -5,7 +5,7 @@
  */
 
 import { TORSION_VARS_DB } from "./schema.js";
-import { convertUnitValue } from "../../../../cas/units/index.js";
+import { convertUnitValue } from "@cas/units/index.js";
 
 interface TorsionSystemOptions {
   readonly sys?: "SI" | "US";

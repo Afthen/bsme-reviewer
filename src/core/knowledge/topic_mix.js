@@ -1,5 +1,5 @@
-import { relationMaterialWeight, summarizeMasteryMaterial, combineMasterySummaries } from "../../mastery/aggregation.js";
-import { normalizeSelectionMasses, sampleCategoricalIndex } from "../../mastery/statistics.js";
+import { relationMaterialWeight, summarizeMasteryMaterial, combineMasterySummaries } from "@mastery/aggregation.js";
+import { normalizeSelectionMasses, sampleCategoricalIndex } from "@mastery/statistics.js";
 /** Material allocated to one topic leaf for a relation. */
 export function relationShare(equation, topic = null) {
     return relationMaterialWeight(equation, topic);

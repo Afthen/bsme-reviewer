@@ -1,8 +1,8 @@
 /**
  * Canonical equations for each level of an arbitrary electrical-demand hierarchy.
  */
-import { defineRelation } from "../../../../../core/knowledge/relation_builder.js";
-import type { CompiledRelation } from "../../../../../core/knowledge/relation_builder.js";
+import { defineRelation } from "@core/knowledge/relation_builder.js";
+import type { CompiledRelation } from "@core/knowledge/relation_builder.js";
 import { flattenDemandHierarchy } from "./model.js";
 import type { DemandNodeInput } from "./model.js";
 import {

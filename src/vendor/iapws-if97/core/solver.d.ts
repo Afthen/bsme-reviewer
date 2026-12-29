@@ -2,7 +2,7 @@
  * Main IF97 solve dispatcher.
  * Computes basic or full thermodynamic states.
  */
-import type { BasicProperties, SteamState, SolveInput } from '../types.js';
+import type { BasicProperties, SteamState, SolveInput } from '@vendor/iapws-if97/types.js';
 /**
  * Solve for full thermodynamic state given pressure [MPa] and temperature [K].
  */

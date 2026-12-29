@@ -1,4 +1,4 @@
-import { shaftRigidityTorsionTopic } from "../../src/topics/machine_design/shafting/rigidity_torsion/index.js";
+import { shaftRigidityTorsionTopic } from "@topics/machine_design/shafting/rigidity_torsion/index.js";
 
 const system = shaftRigidityTorsionTopic.createSystem({ sys: "US", application: "line" });
 const twist: number = system.theta_tot;

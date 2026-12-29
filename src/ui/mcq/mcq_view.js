@@ -6,11 +6,11 @@
  * - Exam Mode: scrollable borderless-option sheet, click-to-unselect, unanswered guard, total timer, pause
  * - Summary View: score, time, Retry Missed, New Batch with pill picker, graded review
  */
-import { selectBatch, buildSessionItems, recordQuestionAttempt, getQuestionMastery, getQuestionRecord, getSetsReviewSummary, restoreSessionItems, shuffleArray } from "../../mcq/engine.js";
-import { MASTERY_CHANGED_EVENT } from "../mastery/mastery_events.js";
-import { createOcticon } from "../octicons.js";
+import { selectBatch, buildSessionItems, recordQuestionAttempt, getQuestionMastery, getQuestionRecord, getSetsReviewSummary, restoreSessionItems, shuffleArray } from "@mcq/engine.js";
+import { MASTERY_CHANGED_EVENT } from "@ui/mastery/mastery_events.js";
+import { createOcticon } from "@ui/octicons.js";
 import { createMcqTimer, formatClock } from "./mcq_timer.js";
-import { configureStudyCommandDispatcher, dispatchStudyCommand } from "../../core/study/study_commands.js";
+import { configureStudyCommandDispatcher, dispatchStudyCommand } from "@core/study/study_commands.js";
 import { renderMcqSetupView } from "./mcq_setup_view.js";
 import { renderMcqStudyView } from "./mcq_study_view.js";
 import { renderMcqExamView, renderMcqExamListDom } from "./mcq_exam_view.js";

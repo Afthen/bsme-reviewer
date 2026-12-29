@@ -2,7 +2,7 @@ import type {
   OpenBeltOracle,
   OpenBeltOracleInput,
   OpenBeltSpatialView
-} from "../../src/spatial_extensions/open_belt_drive.js";
+} from "@spatial/open_belt_drive.js";
 
 const input: OpenBeltOracleInput = {
   driverPitchDiameter: 120,

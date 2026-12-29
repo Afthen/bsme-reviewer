@@ -1,6 +1,6 @@
-import { createProcessFlowSpatialView } from "../../../../../core/spatial/spatial_process_view.js";
-import { convertUnitValue } from "../../../../../cas/units/index.js";
-import { DIMENSIONS } from "../../../../../core/physics/dimensions.js";
+import { createProcessFlowSpatialView } from "@core/spatial/spatial_process_view.js";
+import { convertUnitValue } from "@cas/units/index.js";
+import { DIMENSIONS } from "@core/physics/dimensions.js";
 function normalize(system, key, unit, dimension) {
     const sourceUnit = system?._u?.[key];
     const rawValue = system?.[key];

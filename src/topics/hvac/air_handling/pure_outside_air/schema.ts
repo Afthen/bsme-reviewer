@@ -1,10 +1,10 @@
-import type { TopicVariableDefinition } from "../../../../../types/engineering.js";
+import type { TopicVariableDefinition } from "@contracts/engineering.js";
 /**
  * src/topics/hvac/air_handling/pure_outside_air/schema.js
  * Scoped schema for 100% Outside Air systems.
  */
 
-import { HVAC_BASE_VARS } from "../../common/hvac_base_schema.js";
+import { HVAC_BASE_VARS } from "@topics/hvac/common/hvac_base_schema.js";
 
 export const PURE_AIR_VARS_DB = Object.freeze({
   "m_o": HVAC_BASE_VARS.m_o,

@@ -1,4 +1,4 @@
-import { startStaticServer } from "../browser/browser_test_harness.js";
+import { startStaticServer } from "@scripts/browser/browser_test_harness.js";
 
 const server = await startStaticServer(process.cwd());
 process.stdout.write(server.url + "\n");

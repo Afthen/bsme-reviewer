@@ -1,4 +1,4 @@
-import { selectTestsForChangedPaths } from "../scripts/ci/test_file_selection.js";
+import { selectTestsForChangedPaths } from "@scripts/ci/test_file_selection.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";

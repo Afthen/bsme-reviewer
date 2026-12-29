@@ -3,8 +3,8 @@
  * Variable schema for ASME Section VIII Division 1 Shells and Formed Heads (Part V & XI).
  * References: ASME Boiler and Pressure Vessel Code Section VIII Div 1 (UG-27, UG-32, UG-34).
  */
-import { DIMENSIONS } from "../../../../core/physics/dimensions.js";
-import { PRESSURE_VESSEL_BASE_VARS } from "../../common/pressure_vessel_base_schema.js";
+import { DIMENSIONS } from "@core/physics/dimensions.js";
+import { PRESSURE_VESSEL_BASE_VARS } from "@topics/machine_design/common/pressure_vessel_base_schema.js";
 export const ASME_SHELLS_AND_HEADS_VARS_DB = Object.freeze({
     "P_des": {
         name: "ASME Design Pressure",

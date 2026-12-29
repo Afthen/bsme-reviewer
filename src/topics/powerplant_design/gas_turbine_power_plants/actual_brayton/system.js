@@ -3,7 +3,7 @@
  * This is an air-standard model with constant specific heats, not a combustion-product model.
  */
 import { ACTUAL_BRAYTON_VARS_DB } from "./schema.js";
-import { projectTopicSystem } from "../../../../core/knowledge/topic_system_projection.js";
+import { projectTopicSystem } from "@core/knowledge/topic_system_projection.js";
 export function createActualBraytonSystem({ sys = "SI" } = {}) {
     const P_1 = 100, r_p = 8, P_2 = P_1 * r_p, dp_burner = 0.04, P_3 = P_2 * (1 - dp_burner), P_4 = P_1;
     const T_1 = 300, T_3 = 1400, gamma = 1.4, c_p = 1.005, eta_c = 0.84, eta_t = 0.88;

@@ -5,8 +5,8 @@
  * SI before evaluating the shared beam, stress, and critical-speed equations.
  */
 import { SHAFT_OVERHUNG_VARS_DB } from "./schema.js";
-import { convertUnitValue } from "../../../../cas/units/index.js";
-import { projectTopicSystem } from "../../../../core/knowledge/topic_system_projection.js";
+import { convertUnitValue } from "@cas/units/index.js";
+import { projectTopicSystem } from "@core/knowledge/topic_system_projection.js";
 const US_UNITS = Object.freeze({
     g: "ft/s^2", m: "lb_m", W: "lb_f",
     L: "in", a: "in", L_tot: "in",

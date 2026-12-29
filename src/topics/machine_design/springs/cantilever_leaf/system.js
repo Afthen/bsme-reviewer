@@ -6,7 +6,7 @@
  * fixture is a separate illustrative case, not a unit-converted counterpart of US.
  */
 import { CANTILEVER_LEAF_VARS_DB } from "./schema.js";
-import { convertUnitValue } from "../../../../cas/units/index.js";
+import { convertUnitValue } from "@cas/units/index.js";
 export function createCantileverLeafSystem({ sys = "SI" } = {}) {
     const isUS = sys === "US";
     let F, L, delta, S, n_leaves, b, t, E, k, M, I, Z, SPE;

@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createStudyPlan, createStudySessionState, materializeStudyQueue } from "../src/core/study/study_session.js";
-import { completeStudyActivityLifecycle, finishStudySessionEarly, expireStudyTestSession } from "../src/core/study/study_session_completion.js";
+import { createStudyPlan, createStudySessionState, materializeStudyQueue } from "@core/study/study_session.js";
+import { completeStudyActivityLifecycle, finishStudySessionEarly, expireStudyTestSession } from "@core/study/study_session_completion.js";
 function createHarness(type = "problem") {
     const plan = createStudyPlan({
         sessionId: "completion-session", topicIds: ["topic-a"],

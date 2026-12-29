@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { clearProblemSelectionPrompt, renderProblemSelectionPrompt, renderProblemTopicBadge } from "../src/ui/problem/problem_selection_prompt_view.js";
+import { clearProblemSelectionPrompt, renderProblemSelectionPrompt, renderProblemTopicBadge } from "@ui/problem/problem_selection_prompt_view.js";
 class FakeElement {
     constructor(tagName, ownerDocument) {
         this.tagName = tagName.toUpperCase();

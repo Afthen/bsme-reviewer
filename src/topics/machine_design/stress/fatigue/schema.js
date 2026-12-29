@@ -2,8 +2,8 @@
  * src/topics/machine_design/stress/fatigue/schema.js
  * Schema for Fluctuating Stress, Marin Endurance Limit, Basquin S-N Curve & Fatigue Criteria (Part X, Sec. 18-20).
  */
-import { STRESS_BASE_VARS } from "../../common/stress_base_schema.js";
-import { DIMENSIONS } from "../../../../core/physics/dimensions.js";
+import { STRESS_BASE_VARS } from "@topics/machine_design/common/stress_base_schema.js";
+import { DIMENSIONS } from "@core/physics/dimensions.js";
 export const FATIGUE_VARS_DB = Object.freeze({
     S_ut: STRESS_BASE_VARS.S_ut,
     S_y: STRESS_BASE_VARS.S_y,

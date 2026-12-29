@@ -1,7 +1,7 @@
 /**
  * State and performance variables for a constant-specific-heat ideal Brayton cycle.
  */
-import { DIMENSIONS } from "../../../../core/physics/dimensions.js";
+import { DIMENSIONS } from "@core/physics/dimensions.js";
 export const IDEAL_BRAYTON_VARS_DB = Object.freeze({
   P_1:{name:"Compressor Inlet Absolute Pressure",symbol:"P_1",dimension:DIMENSIONS.PRESSURE,unit:"kPa"},
   P_2:{name:"Compressor Exit Absolute Pressure",symbol:"P_2",dimension:DIMENSIONS.PRESSURE,unit:"kPa"},

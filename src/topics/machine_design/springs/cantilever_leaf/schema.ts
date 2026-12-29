@@ -4,10 +4,10 @@
  * are illustrative; the reproduced slide source is not authenticated.
  */
 
-import { SPRING_BASE_VARS } from "../common/schema.js";
-import { DIMENSIONS } from "../../../../core/physics/dimensions.js";
+import { SPRING_BASE_VARS } from "@topics/machine_design/springs/common/schema.js";
+import { DIMENSIONS } from "@core/physics/dimensions.js";
 
-import type { TopicVariableDefinition } from "../../../../../types/engineering.js";
+import type { TopicVariableDefinition } from "@contracts/engineering.js";
 export const CANTILEVER_LEAF_VARS_DB = Object.freeze({
   "F": {
     ...SPRING_BASE_VARS.F,

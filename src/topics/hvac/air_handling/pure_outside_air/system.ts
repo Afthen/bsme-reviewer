@@ -1,9 +1,9 @@
-import type { ProjectedTopicSystem, TopicSystem } from "../../../../core/knowledge/topic_system_projection.js";
+import type { ProjectedTopicSystem, TopicSystem } from "@core/knowledge/topic_system_projection.js";
 /**
  * 100% outside-air cooling coil ground truth, evaluated in canonical SI units.
  */
 import { PURE_AIR_VARS_DB } from "./schema.js";
-import { projectTopicSystem } from "../../../../core/knowledge/topic_system_projection.js";
+import { projectTopicSystem } from "@core/knowledge/topic_system_projection.js";
 
 export function createPureAirSystem({ sys = "SI", rng = Math.random }: { sys?: TopicSystem; rng?: () => number } = {}): ProjectedTopicSystem {
   const choose = <T>(values: readonly T[]): T => {

@@ -1,19 +1,19 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { inspectPhysicalDomain, validatePhysicalState, validateRelationConstraints, validateTopicConstraints, PhysicalDomainError } from "../src/core/physics/physical_constraints.js";
-import { SHAFT_RIGIDITY_DEFLECTION_VARS_DB } from "../src/topics/machine_design/shafting/rigidity_deflection/schema.js";
-import { SHAFT_RIGIDITY_DEFLECTION_RELATIONS } from "../src/topics/machine_design/shafting/rigidity_deflection/relations.js";
-import { solveDAG } from "../src/core/knowledge/graph_solver.js";
-import { shaftRigidityDeflectionTopic } from "../src/topics/machine_design/shafting/rigidity_deflection/index.js";
-import { generateProblem, snapProblemGivens } from "../src/core/problem/problem_gen.js";
-import { convertUnitValue, evaluatePhysicalAST } from "../src/cas/units/index.js";
-import { parseMathAST } from "../src/cas/ast.js";
+import { inspectPhysicalDomain, validatePhysicalState, validateRelationConstraints, validateTopicConstraints, PhysicalDomainError } from "@core/physics/physical_constraints.js";
+import { SHAFT_RIGIDITY_DEFLECTION_VARS_DB } from "@topics/machine_design/shafting/rigidity_deflection/schema.js";
+import { SHAFT_RIGIDITY_DEFLECTION_RELATIONS } from "@topics/machine_design/shafting/rigidity_deflection/relations.js";
+import { solveDAG } from "@core/knowledge/graph_solver.js";
+import { shaftRigidityDeflectionTopic } from "@topics/machine_design/shafting/rigidity_deflection/index.js";
+import { generateProblem, snapProblemGivens } from "@core/problem/problem_gen.js";
+import { convertUnitValue, evaluatePhysicalAST } from "@cas/units/index.js";
+import { parseMathAST } from "@cas/ast.js";
 import { withSeededRandom } from "./matrix_helpers.js";
-import { thickWalledCylindersTopic } from "../src/topics/machine_design/pressure_vessels/thick_walled_cylinders/index.js";
-import { shaftOverhungDesignTopic } from "../src/topics/machine_design/shafting/overhung_design/index.js";
-import { AIR_PROPERTIES_VARS_DB } from "../src/topics/hvac/air_properties/schema.js";
-import { AIR_PROPERTIES_RELATIONS } from "../src/topics/hvac/air_properties/relations.js";
-import { getConstantValue } from "../src/core/physics/constants_registry.js";
+import { thickWalledCylindersTopic } from "@topics/machine_design/pressure_vessels/thick_walled_cylinders/index.js";
+import { shaftOverhungDesignTopic } from "@topics/machine_design/shafting/overhung_design/index.js";
+import { AIR_PROPERTIES_VARS_DB } from "@topics/hvac/air_properties/schema.js";
+import { AIR_PROPERTIES_RELATIONS } from "@topics/hvac/air_properties/relations.js";
+import { getConstantValue } from "@core/physics/constants_registry.js";
 const spanRelation = SHAFT_RIGIDITY_DEFLECTION_RELATIONS.find(relation => relation.id === "eq_shaft_rdef_span");
 test("bearing-span variables declare strictly positive physical domains", () => {
     for (const key of ["L", "a", "b"]) {
@@ -84,7 +84,7 @@ test("domain inspection rejects non-finite values and respects inclusive bounds"
     assert.equal(inspectPhysicalDomain(Infinity, meta, "mm").reason, "not-finite");
 });
 test("shared mechanics schemas enforce positive material properties and section geometry", async () => {
-    const { STRESS_BASE_VARS } = await import("../src/topics/machine_design/common/stress_base_schema.js");
+    const { STRESS_BASE_VARS } = await import("@topics/machine_design/common/stress_base_schema.js");
     for (const key of ["A", "E", "G", "I", "J", "c", "Z", "S_y", "S_ut", "S_e", "sigma_allow", "n_s"]) {
         assert.ok(STRESS_BASE_VARS[key].domain, `${key} must declare its physical domain`);
         assert.equal(STRESS_BASE_VARS[key].domain.minInclusive, false);
@@ -94,15 +94,15 @@ test("shared mechanics schemas enforce positive material properties and section 
     assert.equal(inspectPhysicalDomain(0.5, STRESS_BASE_VARS.nu, "dimless").reason, "above-maximum");
 });
 test("shared gear and vessel schemas reject nonphysical dimensions and tooth counts", async () => {
-    const { BASE_GEAR_VARS } = await import("../src/topics/machine_design/common/gear_base_schema.js");
-    const { PRESSURE_VESSEL_BASE_VARS } = await import("../src/topics/machine_design/common/pressure_vessel_base_schema.js");
+    const { BASE_GEAR_VARS } = await import("@topics/machine_design/common/gear_base_schema.js");
+    const { PRESSURE_VESSEL_BASE_VARS } = await import("@topics/machine_design/common/pressure_vessel_base_schema.js");
     assert.equal(inspectPhysicalDomain(24, BASE_GEAR_VARS.T_1, "teeth"), null);
     assert.equal(inspectPhysicalDomain(24.5, BASE_GEAR_VARS.T_1, "teeth").reason, "must-be-integer");
     assert.equal(inspectPhysicalDomain(0, PRESSURE_VESSEL_BASE_VARS.t, "mm").reason, "below-minimum");
     assert.equal(inspectPhysicalDomain(0, PRESSURE_VESSEL_BASE_VARS.c_a, "mm"), null);
 });
 test("psychrometric domains reject impossible absolute temperatures and negative humidity ratios", async () => {
-    const { HVAC_BASE_VARS } = await import("../src/topics/hvac/common/hvac_base_schema.js");
+    const { HVAC_BASE_VARS } = await import("@topics/hvac/common/hvac_base_schema.js");
     assert.equal(inspectPhysicalDomain(-273, HVAC_BASE_VARS.t_db, "°C"), null);
     assert.equal(inspectPhysicalDomain(-273.16, HVAC_BASE_VARS.t_db, "°C").reason, "below-minimum");
     assert.equal(inspectPhysicalDomain(-0.001, HVAC_BASE_VARS.W, "dimless").reason, "below-minimum");

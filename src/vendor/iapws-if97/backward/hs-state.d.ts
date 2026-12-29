@@ -1,7 +1,7 @@
 /** Backward H-S state construction within a selected region or formulation seam. */
-import type { BasicProperties } from '../types.js';
-import { Region } from '../types.js';
-import type { FormulationSeamResolution } from '../core/formulation-seams.js';
+import type { BasicProperties } from '@vendor/iapws-if97/types.js';
+import { Region } from '@vendor/iapws-if97/types.js';
+import type { FormulationSeamResolution } from '@vendor/iapws-if97/core/formulation-seams.js';
 export declare function r1Phs(h: number, s: number): number;
 /** Boundary between Region 2a and Region 2b in h-s plane. */
 export declare function b2abBoundary(s: number): number;

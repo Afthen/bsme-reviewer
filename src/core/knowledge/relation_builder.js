@@ -4,9 +4,9 @@
  * Supports standard equations, SI/US variants, requiredUnits, multi-"=" chains,
  * indexed (_i) laws, and nested continued operators: sum(...), prod(...), chain(...).
  */
-import { parseMathAST, astToExprStr, getAstIdentifiers, unwrapGroup } from "../../cas/ast.js";
-import { isReservedMathToken } from "../../cas/algebra.js";
-import { astToLatex } from "../../cas/latex.js";
+import { parseMathAST, astToExprStr, getAstIdentifiers, unwrapGroup } from "@cas/ast.js";
+import { isReservedMathToken } from "@cas/algebra.js";
+import { astToLatex } from "@cas/latex.js";
 const DEFAULT_COUNT = 3;
 /**
  * Build the standard SI/US unit contract for a relation.

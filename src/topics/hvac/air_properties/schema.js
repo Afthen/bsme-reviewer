@@ -2,7 +2,7 @@
  * src/topics/hvac/air_properties/schema.js
  * Scoped Psychrometric Air Properties Schema.
  */
-import { HVAC_BASE_VARS } from "../common/hvac_base_schema.js";
+import { HVAC_BASE_VARS } from "@topics/hvac/common/hvac_base_schema.js";
 export const AIR_PROPERTIES_VARS_DB = Object.freeze({
     "P_v": HVAC_BASE_VARS.P_v,
     "P_sat": { ...HVAC_BASE_VARS.P_sat, goalEligibility: "never" },

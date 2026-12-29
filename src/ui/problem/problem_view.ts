@@ -8,39 +8,39 @@
  *   are reinforced upon correct submission and penalized upon failure.
  */
 
-import type { VariableMetadata, VariableDatabase } from "../../cas/algebra.js";
-import type { EquationEntityLike } from "../../core/knowledge/equation.js";
-import type { DerivationDefinition } from "../../core/knowledge/relation_builder.js";
-import type { ProblemStep, GeneratedProblem, ProblemSystem, LearnerDerivation } from "../../core/problem/problem_types.js";
-import type { ParsedAnswerInput } from "../../core/assessment/numeric_answer_input.js";
-import type { AlignedDerivationResult } from "../../core/knowledge/derivation.js";
-import type { MeasurementSource } from "../../mastery/types.js";
-import { createOcticon } from "../octicons.js";
-import { buildAlignedDerivationWithAnalysis } from "../../core/knowledge/derivation.js";
-import { renderEquationDerivation, renderSolutionDerivationLayers } from "../equations/equation_derivation_view.js";
-import { buildSolutionDerivationLayers } from "../../core/knowledge/solution_derivation.js";
-import { targetLabel, fmtSigFig, displayFloorOk } from "../../core/physics/dimensions.js";
-import { unitToTex, getRegisteredUnitReferences, getUnitAtomBag, parseUnitToSemanticAST, convertUnitValue, isCanonicalScaleFactor } from "../../cas/units/index.js";
-import { CONSTANTS_DB } from "../../core/physics/constants_registry.js";
-import { createProblemMeasurementEventId } from "../../core/problem/problem_session.js";
-import { parseAnswerInput } from "../../core/assessment/numeric_answer_input.js";
+import type { VariableMetadata, VariableDatabase } from "@cas/algebra.js";
+import type { EquationEntityLike } from "@core/knowledge/equation.js";
+import type { DerivationDefinition } from "@core/knowledge/relation_builder.js";
+import type { ProblemStep, GeneratedProblem, ProblemSystem, LearnerDerivation } from "@core/problem/problem_types.js";
+import type { ParsedAnswerInput } from "@core/assessment/numeric_answer_input.js";
+import type { AlignedDerivationResult } from "@core/knowledge/derivation.js";
+import type { MeasurementSource } from "@mastery/types.js";
+import { createOcticon } from "@ui/octicons.js";
+import { buildAlignedDerivationWithAnalysis } from "@core/knowledge/derivation.js";
+import { renderEquationDerivation, renderSolutionDerivationLayers } from "@ui/equations/equation_derivation_view.js";
+import { buildSolutionDerivationLayers } from "@core/knowledge/solution_derivation.js";
+import { targetLabel, fmtSigFig, displayFloorOk } from "@core/physics/dimensions.js";
+import { unitToTex, getRegisteredUnitReferences, getUnitAtomBag, parseUnitToSemanticAST, convertUnitValue, isCanonicalScaleFactor } from "@cas/units/index.js";
+import { CONSTANTS_DB } from "@core/physics/constants_registry.js";
+import { createProblemMeasurementEventId } from "@core/problem/problem_session.js";
+import { parseAnswerInput } from "@core/assessment/numeric_answer_input.js";
 export { parseAnswerInput };
 import {
   recordAttempt, penalizeAncestors, reinforceAncestors, phi,
   getUnitConversionFactorFlags, setUnitConversionFactorFlag
-} from "../../mastery/index.js";
-import { attachTooltips } from "../carousel_view.js";
-import { attachUnitClicks } from "../unit/unit_click_view.js";
-import { MASTERY_CHANGED_EVENT } from "../mastery/mastery_events.js";
-import { renderSpatialModel } from "../spatial/spatial_scene_view.js";
-import { renderSpatialSvg } from "../spatial/spatial_svg_renderer.js";
-import { renderTopicReferencePanel } from "../topic/topic_reference_view.js";
+} from "@mastery/index.js";
+import { attachTooltips } from "@ui/carousel_view.js";
+import { attachUnitClicks } from "@ui/unit/unit_click_view.js";
+import { MASTERY_CHANGED_EVENT } from "@ui/mastery/mastery_events.js";
+import { renderSpatialModel } from "@ui/spatial/spatial_scene_view.js";
+import { renderSpatialSvg } from "@ui/spatial/spatial_svg_renderer.js";
+import { renderTopicReferencePanel } from "@ui/topic/topic_reference_view.js";
 import {
   findLearnerAvailableDerivation,
   getInferablePrerequisiteChain,
   getLearnerVisibleEquationDerivation,
   projectLearnerKnowledge
-} from "../../core/study/learner_knowledge.js";
+} from "@core/study/learner_knowledge.js";
 
 
 type ProblemVariableMetadata = VariableMetadata & {

@@ -2,7 +2,7 @@
  * Preloaded joint stiffness, load sharing, separation, and proof-strength data.
  * A_t is supplied from the selected thread standard's tensile-stress-area table.
  */
-import { DIMENSIONS } from "../../../../../core/physics/dimensions.js";
+import { DIMENSIONS } from "@core/physics/dimensions.js";
 
 export const PRELOADED_JOINT_VARS_DB = Object.freeze({
   "k_b": { name: "Bolt Axial Stiffness", symbol: "k_b", dimension: DIMENSIONS.STIFFNESS, unit: "N/mm",

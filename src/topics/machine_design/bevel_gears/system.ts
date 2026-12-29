@@ -3,7 +3,7 @@
  * shafts. The generated face width satisfies b <= min(R/3, 8m).
  */
 import { BEVEL_GEAR_VARS_DB } from "./schema.js";
-import { convertUnitValue } from "../../../cas/units/index.js";
+import { convertUnitValue } from "@cas/units/index.js";
 
 interface GearSystemOptions {
   readonly sys?: "SI" | "US" | null;

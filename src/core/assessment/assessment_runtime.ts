@@ -1,15 +1,15 @@
 import { createAssessmentEngine } from "./assessment_engine.js";
-import { parseMathAST } from "../../cas/ast.js";
-import { isolateVariable } from "../../cas/algebra.js";
-import { evaluatePhysicalAST } from "../../cas/units/index.js";
-import { CONSTANTS_DB } from "../physics/constants_registry.js";
+import { parseMathAST } from "@cas/ast.js";
+import { isolateVariable } from "@cas/algebra.js";
+import { evaluatePhysicalAST } from "@cas/units/index.js";
+import { CONSTANTS_DB } from "@core/physics/constants_registry.js";
 import type { AssessmentProblemCandidate, AssessmentProblemProvider } from "./assessment_engine.js";
-import { createEngineeringKnowledgeTheory } from "../knowledge/engineering_theory.js";
-import type { EngineeringKnowledgeTheory, KnowledgeTopicInput } from "../knowledge/engineering_theory.js";
-import { generateSelectedProblem } from "../problem/problem_selection.js";
-import type { CrossSubjectProblem } from "../knowledge/topic_connections.js";
-import type { GeneratedProblem } from "../problem/problem_types.js";
-import { createStudySeededRandom } from "../study/study_session.js";
+import { createEngineeringKnowledgeTheory } from "@core/knowledge/engineering_theory.js";
+import type { EngineeringKnowledgeTheory, KnowledgeTopicInput } from "@core/knowledge/engineering_theory.js";
+import { generateSelectedProblem } from "@core/problem/problem_selection.js";
+import type { CrossSubjectProblem } from "@core/knowledge/topic_connections.js";
+import type { GeneratedProblem } from "@core/problem/problem_types.js";
+import { createStudySeededRandom } from "@core/study/study_session.js";
 import type { AssessmentEngine, AssessmentGenerationRequest } from "./assessment_types.js";
 
 type SelectionArguments = Parameters<typeof generateSelectedProblem>;

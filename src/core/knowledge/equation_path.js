@@ -4,7 +4,7 @@
   * This module validates symbolic dependency paths only. It never evaluates
   * numerical values, reads UI state, or writes mastery evidence.
   */
-import { isolateVariable } from "../../cas/algebra.js";
+import { isolateVariable } from "@cas/algebra.js";
 function canIsolate(formula, variable, varsDb) {
     try {
         return isolateVariable(formula, variable, varsDb).success;

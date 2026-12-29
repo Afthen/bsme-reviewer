@@ -9,17 +9,17 @@ import type {
   AssessmentReasoning,
   SingleChoiceResponseSpec,
   NumericResponseSpec
-} from "../../src/core/assessment/assessment_types.js";
-import type { EngineeringKnowledgeTheory } from "../../src/core/knowledge/engineering_theory.js";
-import type { AssessmentResponseSubmission } from "../../src/core/assessment/assessment_validation.js";
-import type { ProportionalityAssessmentDraft, GeneratedProblemAssessmentContext, ProportionalityPremiseContext, ProportionalityConceptualContext } from "../../src/core/assessment/assessment_generation.js";
-import { adaptGeneratedProblemToAssessment, buildProportionalityAssessmentDraft, createProportionalityAssessment, createProportionalityConceptualAssessment, generateProportionalityAssessment } from "../../src/core/assessment/assessment_generation.js";
-import { createAssessmentEngine } from "../../src/core/assessment/assessment_engine.js";
-import { createAssessmentRuntime } from "../../src/core/assessment/assessment_runtime.js";
-import type { AssessmentRuntimeSources } from "../../src/core/assessment/assessment_runtime.js";
-import type { AssessmentEngineOptions, AssessmentProblemProvider } from "../../src/core/assessment/assessment_engine.js";
-import type { GeneratedProblem } from "../../src/core/problem/problem_types.js";
-import type { ProportionalityQuestionModel } from "../../src/core/assessment/proportionality.js";
+} from "@core/assessment/assessment_types.js";
+import type { EngineeringKnowledgeTheory } from "@core/knowledge/engineering_theory.js";
+import type { AssessmentResponseSubmission } from "@core/assessment/assessment_validation.js";
+import type { ProportionalityAssessmentDraft, GeneratedProblemAssessmentContext, ProportionalityPremiseContext, ProportionalityConceptualContext } from "@core/assessment/assessment_generation.js";
+import { adaptGeneratedProblemToAssessment, buildProportionalityAssessmentDraft, createProportionalityAssessment, createProportionalityConceptualAssessment, generateProportionalityAssessment } from "@core/assessment/assessment_generation.js";
+import { createAssessmentEngine } from "@core/assessment/assessment_engine.js";
+import { createAssessmentRuntime } from "@core/assessment/assessment_runtime.js";
+import type { AssessmentRuntimeSources } from "@core/assessment/assessment_runtime.js";
+import type { AssessmentEngineOptions, AssessmentProblemProvider } from "@core/assessment/assessment_engine.js";
+import type { GeneratedProblem } from "@core/problem/problem_types.js";
+import type { ProportionalityQuestionModel } from "@core/assessment/proportionality.js";
 
 const kinds: readonly AssessmentQuestionKind[] = [
   "conceptual-mcq",

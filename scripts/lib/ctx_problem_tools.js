@@ -1,9 +1,9 @@
 /**
  * PROBLEM-STEPS command: generate a complete student-facing solution narrative.
  */
-import { fmtSigFig } from "../../src/core/physics/dimensions.js";
-import { generateProblem } from "../../src/core/problem/problem_gen.js";
-import { withSeededRandom } from "../../test/matrix_helpers.js";
+import { fmtSigFig } from "@core/physics/dimensions.js";
+import { generateProblem } from "@core/problem/problem_gen.js";
+import { withSeededRandom } from "@test/matrix_helpers.js";
 import { findTopic, getTopics } from "./ctx_topics.js";
 import { formatResult } from "./ctx_output.js";
 export async function handleProblemSteps(arg, { remaining }) {

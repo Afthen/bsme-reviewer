@@ -1,4 +1,4 @@
-import type { RelationSpec } from "../../../../core/knowledge/relation_builder.js";
+import type { RelationSpec } from "@core/knowledge/relation_builder.js";
 /**
  * src/topics/powerplant_design/diesel_cycle/relations.js
  * Invertible Air-Standard Diesel relations using lowercase notation for specific energy.

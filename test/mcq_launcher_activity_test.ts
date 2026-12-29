@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { renderMcqSummaryView } from "../src/ui/mcq/mcq_summary_view.js";
+import { renderMcqSummaryView } from "@ui/mcq/mcq_summary_view.js";
 import {
   startMcqStudyActivity,
   startMcqExamActivity,
@@ -8,7 +8,7 @@ import {
   getMcqStudySnapshot,
   restoreMcqStudyActivity,
   cancelMcqStudyActivity
-} from "../src/ui/mcq/mcq_view.js";
+} from "@ui/mcq/mcq_view.js";
 
 class FakeClassList {
   constructor() { this.values = new Set(); }

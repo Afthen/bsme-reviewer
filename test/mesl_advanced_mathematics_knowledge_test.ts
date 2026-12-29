@@ -1,11 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { assertCanonicalKnowledge } from "./helpers/mesl_knowledge_invariants.js";
-import { createEngineeringKnowledgeTheory } from "../src/core/knowledge/engineering_theory.js";
-import { createAssessmentEngine } from "../src/core/assessment/assessment_engine.js";
-import { evaluateAssessmentResponse } from "../src/core/assessment/assessment_validation.js";
-import { MESL_ADVANCED_LINEAR_ALGEBRA_TOPICS } from "../src/curriculum/mesl/courses/linear_algebra.js";
-import { MESL_ADVANCED_ANALYSIS_TOPICS } from "../src/curriculum/mesl/courses/multivariable_calculus.js";
+import { assertCanonicalKnowledge } from "@helpers/mesl_knowledge_invariants.js";
+import { createEngineeringKnowledgeTheory } from "@core/knowledge/engineering_theory.js";
+import { createAssessmentEngine } from "@core/assessment/assessment_engine.js";
+import { evaluateAssessmentResponse } from "@core/assessment/assessment_validation.js";
+import { MESL_ADVANCED_LINEAR_ALGEBRA_TOPICS } from "@curriculum/mesl/courses/linear_algebra.js";
+import { MESL_ADVANCED_ANALYSIS_TOPICS } from "@curriculum/mesl/courses/multivariable_calculus.js";
 
 test("MESL Advanced Mathematics models parse, preserve units, and pass independent oracles", () => {
   const topics = [...MESL_ADVANCED_LINEAR_ALGEBRA_TOPICS, ...MESL_ADVANCED_ANALYSIS_TOPICS];

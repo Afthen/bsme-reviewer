@@ -6,17 +6,17 @@ import assert from "node:assert/strict";
 import {
   summarizeMasteryMaterial,
   combineMasterySummaries
-} from "../src/mastery/index.js";
+} from "@mastery/index.js";
 import {
   buildEquationMaterialProjection,
   formulaComplexity
-} from "../src/mastery/material.js";
-import { sampleBetaPosterior } from "../src/mastery/statistics.js";
+} from "@mastery/material.js";
+import { sampleBetaPosterior } from "@mastery/statistics.js";
 import {
   topicScore,
   pickWeakestTopic,
   relationShare
-} from "../src/core/knowledge/topic_mix.js";
+} from "@core/knowledge/topic_mix.js";
 
 function mulberry32(seed) {
   return function rng() {

@@ -3,8 +3,8 @@
  * Variable schema for Thin-Walled Cylindrical Pressure Vessels (Part II, Sec. 5 & 7).
  * References: Beer & Johnston Ch. 7, Hibbeler Ch. 8, Shigley Ch. 3.
  */
-import { STRESS_BASE_VARS } from "../../common/stress_base_schema.js";
-import { PRESSURE_VESSEL_BASE_VARS } from "../../common/pressure_vessel_base_schema.js";
+import { STRESS_BASE_VARS } from "@topics/machine_design/common/stress_base_schema.js";
+import { PRESSURE_VESSEL_BASE_VARS } from "@topics/machine_design/common/pressure_vessel_base_schema.js";
 export const THIN_WALLED_CYLINDERS_VARS_DB = Object.freeze({
     "D_i": PRESSURE_VESSEL_BASE_VARS.D_i,
     "D_o": PRESSURE_VESSEL_BASE_VARS.D_o,

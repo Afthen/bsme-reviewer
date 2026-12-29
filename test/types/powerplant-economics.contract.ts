@@ -2,7 +2,7 @@ import {
   createPlantEconomicsRelations,
   type PlantEconomicsRelation,
   type PlantEconomicsRelationOptions
-} from "../../src/topics/powerplant_design/common/plant_economics_relations.js";
+} from "@topics/powerplant_design/common/plant_economics_relations.js";
 
 const options: PlantEconomicsRelationOptions = {
   quadratureRelationId: "eq_energy",

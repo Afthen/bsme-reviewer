@@ -2,8 +2,8 @@
  * REGISTRY, UNIT, CONVERT, and SOLVE commands.
  * This module knows unit registries and unit algebra, not topic session flows.
  */
-import { isolateVariable } from "../../src/cas/algebra.js";
-import { astToLatex } from "../../src/cas/latex.js";
+import { isolateVariable } from "@cas/algebra.js";
+import { astToLatex } from "@cas/latex.js";
 import {
   isCanonicalScaleFactor,
   formatPairConversion,
@@ -15,10 +15,10 @@ import {
   getAbsoluteCompanionUnit,
   BASE_UNITS,
   PREFIXES
-} from "../../src/cas/units/index.js";
-import { DIMENSIONS } from "../../src/core/physics/dimensions.js";
-import { CONSTANTS_DB } from "../../src/core/physics/constants_registry.js";
-import { DIMENSION_TOKEN_PALETTES, COUPLED_VARIABLE_GROUPS } from "../../src/core/physics/unit_sampler.js";
+} from "@cas/units/index.js";
+import { DIMENSIONS } from "@core/physics/dimensions.js";
+import { CONSTANTS_DB } from "@core/physics/constants_registry.js";
+import { DIMENSION_TOKEN_PALETTES, COUPLED_VARIABLE_GROUPS } from "@core/physics/unit_sampler.js";
 import { clip, formatResult } from "./ctx_output.js";
 
 const dimVec = (dimMap) =>

@@ -9,33 +9,33 @@
  */
 import os from "node:os";
 import { performance } from "node:perf_hooks";
-import { MCQ_MANIFEST, loadMcqSets } from "../../src/mcq/index.js";
-import { selectBatch, getSetStats, getSetMastery, getSetsReviewSummary } from "../../src/mcq/engine.js";
+import { MCQ_MANIFEST, loadMcqSets } from "@mcq/index.js";
+import { selectBatch, getSetStats, getSetMastery, getSetsReviewSummary } from "@mcq/engine.js";
 import {
   readMcqMasteryReplicas, writeMcqMasteryStore, writeMcqMasteryReplicas,
   flattenMcqReplicas, appendMcqMasteryAttempt
-} from "../../src/mastery/storage.js";
-import { TOPIC_MANIFEST, loadAllTopics } from "../../src/topics/index.js";
-import { getCategories, isRegisteredUnitChoice, buildConversion } from "../../src/core/physics/unit_catalog.js";
-import { getUnitAtomBag, areQuantityKindsCompatible } from "../../src/cas/units/index.js";
-import { loadMastery, saveMastery } from "../../src/mastery/engine.js";
+} from "@mastery/storage.js";
+import { TOPIC_MANIFEST, loadAllTopics } from "@topics/index.js";
+import { getCategories, isRegisteredUnitChoice, buildConversion } from "@core/physics/unit_catalog.js";
+import { getUnitAtomBag, areQuantityKindsCompatible } from "@cas/units/index.js";
+import { loadMastery, saveMastery } from "@mastery/engine.js";
 import {
   createStudyPlan, materializeStudyQueue, createStudySessionState,
   validateStudySessionState, saveStudySession, loadStudySession
-} from "../../src/core/study/study_session.js";
+} from "@core/study/study_session.js";
 import {
   getUnitConversionPairs, generateUnitConversionExercise, gradeUnitConversionAnswer
-} from "../../src/core/physics/unit_conversion_activity.js";
+} from "@core/physics/unit_conversion_activity.js";
 import {
   writeUnitConversionReplicas, flattenUnitConversionReplicas,
   appendUnitConversionMasteryAttempt
-} from "../../src/mastery/storage.js";
+} from "@mastery/storage.js";
 import {
   loadUnitConversionMastery, getUnitConversionMastery
-} from "../../src/mastery/unit_conversion.js";
+} from "@mastery/unit_conversion.js";
 import {
   buildTopicMasteryTree, summarizeTopicMasteryTree, sortTopicMasteryTree
-} from "../../src/ui/topic/topic_mastery_tree.js";
+} from "@ui/topic/topic_mastery_tree.js";
 
 const WARMUP = Math.max(0, Number(process.env.BENCH_WARMUP || 1));
 const ITERATIONS = Math.max(1, Number(process.env.BENCH_ITERATIONS || 3));

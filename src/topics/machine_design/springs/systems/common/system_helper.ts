@@ -1,7 +1,7 @@
 /**
  * Shared typed ground-truth builder for Series and Parallel spring systems.
  */
-import type { SpringSystemGroundTruth, SpringSystemHelperOptions } from "../../types.js";
+import type { SpringSystemGroundTruth, SpringSystemHelperOptions } from "@topics/machine_design/springs/types.js";
 
 export function createSpringSystemGroundTruth(
   { sys = "SI", isParallel = false, count = 3, varsDb = {} }: SpringSystemHelperOptions = {}

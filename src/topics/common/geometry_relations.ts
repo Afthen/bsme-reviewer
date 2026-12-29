@@ -1,4 +1,4 @@
-import { defineRelation } from "../../core/knowledge/relation_builder.js";
+import { defineRelation } from "@core/knowledge/relation_builder.js";
 
 export interface CircularCrossSectionAreaRelationOptions {
   readonly id: string;

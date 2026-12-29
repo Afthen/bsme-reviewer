@@ -1,5 +1,5 @@
-import type { RelationSpec } from "../../../../core/knowledge/relation_builder.js";
-import type { TopicVariableDefinition } from "../../../../../types/engineering.js";
+import type { RelationSpec } from "@core/knowledge/relation_builder.js";
+import type { TopicVariableDefinition } from "@contracts/engineering.js";
 import { DIESEL_HEAT_BALANCE_VARS_DB } from "./schema.js";
 import { DIESEL_HEAT_BALANCE_RELATIONS } from "./relations.js";
 import { createDieselHeatBalanceSystem } from "./system.js";

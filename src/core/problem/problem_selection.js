@@ -6,8 +6,8 @@
  * established mastery-weighted single-topic selection remains the fallback.
  */
 import { generateProblem } from "./problem_gen.js";
-import { generateCrossSubjectProblem } from "../knowledge/topic_connections.js";
-import { pickWeakestTopic } from "../knowledge/topic_mix.js";
+import { generateCrossSubjectProblem } from "@core/knowledge/topic_connections.js";
+import { pickWeakestTopic } from "@core/knowledge/topic_mix.js";
 /**
  * Attempt a cross-subject problem with the requested probability, then retain
  * the normal mastery-weighted topic selection as a safe fallback.

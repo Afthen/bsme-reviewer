@@ -14,9 +14,9 @@
  * Source scan: https://ftp.idu.ac.id/wp-content/uploads/ebook/tdg/DESIGN%20SISTEM%20DAYA%20GERAK/Machine%20Elements%20in%20Mechanical%20Design.pdf?MTC8rzE4IY=4YghPhLt#page=129.
  */
 
-import { defineRelation, compileRelations } from "../../../../core/knowledge/relation_builder.js";
-import { EQ_BASE_FLEXURE_Z } from "../../common/stress_base_relations.js";
-import { EQ_BASE_SHAFT_SOLID_I, EQ_BASE_SHAFT_SOLID_Z } from "../../common/shaft_base_relations.js";
+import { defineRelation, compileRelations } from "@core/knowledge/relation_builder.js";
+import { EQ_BASE_FLEXURE_Z } from "@topics/machine_design/common/stress_base_relations.js";
+import { EQ_BASE_SHAFT_SOLID_I, EQ_BASE_SHAFT_SOLID_Z } from "@topics/machine_design/common/shaft_base_relations.js";
 
 export const SHAFT_RIGIDITY_DEFLECTION_RELATIONS = compileRelations([
   EQ_BASE_SHAFT_SOLID_I,

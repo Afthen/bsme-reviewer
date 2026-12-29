@@ -1,7 +1,7 @@
 /**
  * Variables for photovoltaic conversion, sampled irradiance, clipping, and energy yield.
  */
-import { DIMENSIONS } from "../../../../core/physics/dimensions.js";
+import { DIMENSIONS } from "@core/physics/dimensions.js";
 export function createSolarPvVarsDb(count = 12) {
     if (!Number.isSafeInteger(count) || count < 1) {
         throw new RangeError("A PV irradiance profile requires a positive safe-integer interval count.");

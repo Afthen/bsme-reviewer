@@ -3,10 +3,10 @@
  * Formulas-as-Nodes / Variables-as-Edges Solver Engine.
  * Dynamically resolves SI/US variants and requiredUnits contracts.
  */
-import { isolateVariable } from "../../cas/algebra.js";
+import { isolateVariable } from "@cas/algebra.js";
 import { getSolverRelations } from "./equation.js";
-import { FADING_THRESHOLD, phi } from "../../mastery/constants.js";
-import type { VariableDatabase } from "../../cas/algebra.js";
+import { FADING_THRESHOLD, phi } from "@mastery/constants.js";
+import type { VariableDatabase } from "@cas/algebra.js";
 import type { EquationEntityLike, EquationVariantLike } from "./equation.js";
 import type { DerivationDefinition } from "./relation_builder.js";
 

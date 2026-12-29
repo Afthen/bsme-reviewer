@@ -6,7 +6,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { createXmbModel } from "../src/ui/xmb_model.js";
+import { createXmbModel } from "@ui/xmb_model.js";
 
 const COLS = [9, 9, 9, 9, 9, 9, 9];
 const mk = (extra = {}) => createXmbModel({ columns: COLS, col: 3, row: 4, ...extra });

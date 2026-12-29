@@ -6,7 +6,7 @@
  * and raising efficiency. The friction-angle intermediates factor repeated
  * friction terms so each relation remains direction-agnostic.
  */
-import { defineRelation, compileRelations } from "../../../../../core/knowledge/relation_builder.js";
+import { defineRelation, compileRelations } from "@core/knowledge/relation_builder.js";
 
 export const SQUARE_POWER_SCREW_RELATIONS = compileRelations([
   defineRelation({

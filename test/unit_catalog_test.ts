@@ -5,25 +5,25 @@
  */
 
 import { test } from "node:test";
-import { parseMathAST } from "../src/cas/ast.js";
+import { parseMathAST } from "@cas/ast.js";
 import assert from "node:assert/strict";
 import {
   BASE_UNITS, UNIT_FORM_REGISTRY, PREFIXES, getUnitAtomBag, isDimEqual, parseUnitToSemanticAST, convertUnitValue, getUnitQuantityKind, unitToTex, evaluatePhysicalAST
-} from "../src/cas/units/index.js";
+} from "@cas/units/index.js";
 import {
   getCategories, ENTRY_BY_ID, composeUnit, chipsFromUnit, buildConversion,
   isRegisteredUnitChoice, canComposeUnit, getCategoriesForComposition, getAllowedPowersForChip
-} from "../src/core/physics/unit_catalog.js";
-import { ORACLE_REL_TOLERANCE, ORACLE_ABS_TOLERANCE, targetLabel, DIMENSIONS } from "../src/core/physics/dimensions.js";
-import { generateProblem, snapProblemGivens, isGoalEligibleParameter } from "../src/core/problem/problem_gen.js";
-import { CONSTANTS_DB } from "../src/core/physics/constants_registry.js";
-import { loadAllTopics } from "../src/topics/index.js";
+} from "@core/physics/unit_catalog.js";
+import { ORACLE_REL_TOLERANCE, ORACLE_ABS_TOLERANCE, targetLabel, DIMENSIONS } from "@core/physics/dimensions.js";
+import { generateProblem, snapProblemGivens, isGoalEligibleParameter } from "@core/problem/problem_gen.js";
+import { CONSTANTS_DB } from "@core/physics/constants_registry.js";
+import { loadAllTopics } from "@topics/index.js";
 import { evalLatexMathToNumber, validateStatementLatex } from "./latex_oracle.js";
-import { auditEquationDimensions } from "../src/cas/units/dimensional_analysis.js";
-import { HVAC_BASE_VARS } from "../src/topics/hvac/common/hvac_base_schema.js";
-import { TOWER_VARS_DB } from "../src/topics/hvac/cooling_tower/schema.js";
-import { DRYER_VARS_DB } from "../src/topics/hvac/dryers/schema.js";
-import { isAnswerCorrect, classifyAnswer, parseAnswerInput, classifyVariableAnswer } from "../src/ui/problem/problem_view.js";
+import { auditEquationDimensions } from "@cas/units/dimensional_analysis.js";
+import { HVAC_BASE_VARS } from "@topics/hvac/common/hvac_base_schema.js";
+import { TOWER_VARS_DB } from "@topics/hvac/cooling_tower/schema.js";
+import { DRYER_VARS_DB } from "@topics/hvac/dryers/schema.js";
+import { isAnswerCorrect, classifyAnswer, parseAnswerInput, classifyVariableAnswer } from "@ui/problem/problem_view.js";
 import { withSeededRandom, collectSteps, restate, checkStep } from "./matrix_helpers.js";
 
 const cats = getCategories();

@@ -4,12 +4,12 @@
  * Applies KaTeX structural template memoization and deterministic-system seed deduplication.
  */
 import { parentPort, workerData } from "node:worker_threads";
-import { buildMatrixWorkItems } from "../scripts/ci/test_matrix_sharding.js";
+import { buildMatrixWorkItems } from "@scripts/ci/test_matrix_sharding.js";
 import assert from "node:assert/strict";
-import { loadTopics } from "../src/topics/index.js";
-import { parseMathAST } from "../src/cas/ast.js";
-import { generateProblem } from "../src/core/problem/problem_gen.js";
-import { valueToCoherentBase, formatValueInUnit } from "../src/cas/units/index.js";
+import { loadTopics } from "@topics/index.js";
+import { parseMathAST } from "@cas/ast.js";
+import { generateProblem } from "@core/problem/problem_gen.js";
+import { valueToCoherentBase, formatValueInUnit } from "@cas/units/index.js";
 import { validateDerivationLatex, validateStatementLatex } from "./latex_oracle.js";
 import { SEEDS, GEN_SEEDS, mulberry32, withSeededRandom, unitLevels, coveringRows, restate, collectSteps, checkStep, levelStats } from "./matrix_helpers.js";
 function collectCalls(n, acc = new Set()) {

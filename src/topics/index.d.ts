@@ -1,5 +1,5 @@
-import type { KnowledgeTopicInput } from "../core/knowledge/engineering_theory.js";
-import type { TopicModelClassification } from "../../types/topic.js";
+import type { KnowledgeTopicInput } from "@core/knowledge/engineering_theory.js";
+import type { TopicModelClassification } from "@contracts/topic.js";
 
 export interface TopicManifestEntry {
   readonly id: string;

@@ -1,7 +1,7 @@
 /**
  * Variables for flat-plate solar collection, absorber heat flux, and radiation.
  */
-import { DIMENSIONS } from "../../../../core/physics/dimensions.js";
+import { DIMENSIONS } from "@core/physics/dimensions.js";
 export const FLAT_PLATE_SOLAR_VARS_DB = Object.freeze({
     tau_g: { name: "Glazing Transmissivity", symbol: "\\tau_g", dimension: DIMENSIONS.DIMENSIONLESS, unit: "dimless" },
     alpha_abs: { name: "Absorber Plate Solar Absorptivity", symbol: "\\alpha", dimension: DIMENSIONS.DIMENSIONLESS, unit: "dimless" },

@@ -2,8 +2,8 @@
  * src/topics/machine_design/shafting/critical_speed/schema.js
  * Schema for Lateral Critical Speed (Rayleigh & Dunkerley), Unbalance & Jeffcott Whirl.
  */
-import { DIMENSIONS } from "../../../../core/physics/dimensions.js";
-import { SHAFT_BASE_VARS } from "../../common/shaft_base_schema.js";
+import { DIMENSIONS } from "@core/physics/dimensions.js";
+import { SHAFT_BASE_VARS } from "@topics/machine_design/common/shaft_base_schema.js";
 export const SHAFT_CRITICAL_SPEED_VARS_DB = Object.freeze({
     "g": {
         name: "Gravitational Acceleration",

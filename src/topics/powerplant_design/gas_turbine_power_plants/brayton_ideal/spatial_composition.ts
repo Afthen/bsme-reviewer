@@ -1,11 +1,11 @@
-import { createSpatialCompositionFromComponents } from "../../../../core/spatial/spatial_component_factory.js";
+import { createSpatialCompositionFromComponents } from "@core/spatial/spatial_component_factory.js";
 import type {
   SpatialAnnotationInput,
   SpatialComponentInput,
   SpatialConnectionInput,
   SpatialRelationshipInput
-} from "../../../../core/spatial/spatial_component_factory.js";
-import { createDeclaredSchematicSpatialView } from "../../../../core/spatial/spatial_schematic_view.js";
+} from "@core/spatial/spatial_component_factory.js";
+import { createDeclaredSchematicSpatialView } from "@core/spatial/spatial_schematic_view.js";
 
 const FRAME = Object.freeze({
   dimension: 2,

@@ -4,7 +4,7 @@
  */
 
 import { SHAFT_RIGIDITY_TORSION_VARS_DB } from "./schema.js";
-import { convertUnitValue } from "../../../../cas/units/index.js";
+import { convertUnitValue } from "@cas/units/index.js";
 
 // User-supplied application reference data. Source marker [2] is retained as
 // provided; bibliographic details were not supplied. k values are reference

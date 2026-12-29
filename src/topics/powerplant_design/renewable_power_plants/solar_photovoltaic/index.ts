@@ -9,9 +9,9 @@ import {
   commonQuadratureIntervalMultiple,
   DEFAULT_QUADRATURE_METHOD,
   QUADRATURE_METHODS
-} from "../../../../core/physics/numerical_quadrature.js";
-import type { QuadratureMethod } from "../../../../core/physics/numerical_quadrature.js";
-import type { ProjectedTopicSystem } from "../../../../core/knowledge/topic_system_projection.js";
+} from "@core/physics/numerical_quadrature.js";
+import type { QuadratureMethod } from "@core/physics/numerical_quadrature.js";
+import type { ProjectedTopicSystem } from "@core/knowledge/topic_system_projection.js";
 
 function sampleIntervalCount(rng: () => number = Math.random): number {
   const u = rng();

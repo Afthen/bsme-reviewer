@@ -1,8 +1,8 @@
 /**
  * Variable dictionary for a keyed sleeve coupling.
  */
-import { DIMENSIONS } from "../../../../../core/physics/dimensions.js";
-import { COUPLING_BASE_VARS } from "../../common/schema.js";
+import { DIMENSIONS } from "@core/physics/dimensions.js";
+import { COUPLING_BASE_VARS } from "@topics/machine_design/couplings/common/schema.js";
 export const SLEEVE_COUPLING_VARS_DB = Object.freeze({
   ...COUPLING_BASE_VARS,
   D_muff: {

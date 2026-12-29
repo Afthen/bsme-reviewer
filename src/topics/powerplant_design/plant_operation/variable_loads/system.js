@@ -2,10 +2,10 @@
  * Independent SI ground truth for sampled variable loads and recursive demand diversity.
  * Numerical integration is evaluated before the output unit frame is projected.
  */
-import { DEFAULT_QUADRATURE_METHOD, integrateUniform } from "../../../../core/physics/numerical_quadrature.js";
-import { projectTopicSystem } from "../../../../core/knowledge/topic_system_projection.js";
-import { DEFAULT_DEMAND_HIERARCHY } from "./demand_hierarchy/model.js";
-import { createDemandHierarchySystem } from "./demand_hierarchy/system.js";
+import { DEFAULT_QUADRATURE_METHOD, integrateUniform } from "@core/physics/numerical_quadrature.js";
+import { projectTopicSystem } from "@core/knowledge/topic_system_projection.js";
+import { DEFAULT_DEMAND_HIERARCHY } from "@topics/powerplant_design/plant_operation/variable_loads/demand_hierarchy/model.js";
+import { createDemandHierarchySystem } from "@topics/powerplant_design/plant_operation/variable_loads/demand_hierarchy/system.js";
 import { createVariableLoadsVarsDb } from "./schema.js";
 export function createVariableLoadsSystem({ sys = "SI", count = null, method = DEFAULT_QUADRATURE_METHOD, hierarchy = DEFAULT_DEMAND_HIERARCHY, loadSamples = null, timeStep = null, ratedCapacity = null, rng = Math.random } = {}) {
     const randomBetween = (min, max) => min + rng() * (max - min);

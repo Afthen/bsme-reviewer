@@ -1,11 +1,11 @@
-import { composeEngineeringKnowledgeTheory } from "../../src/core/knowledge/engineering_theory.js";
+import { composeEngineeringKnowledgeTheory } from "@core/knowledge/engineering_theory.js";
 import type {
   BoundaryEqualityAssertion,
   EngineeringKnowledgeTheory,
   KnowledgeCompositionInput,
   KnowledgeTopicInput,
   QuantityCorrespondenceCandidate
-} from "../../src/core/knowledge/engineering_theory.js";
+} from "@core/knowledge/engineering_theory.js";
 
 const topic: KnowledgeTopicInput = {
   id: "contract-topic",

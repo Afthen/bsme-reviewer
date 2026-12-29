@@ -3,13 +3,13 @@
  * Alternate forms follow declared decomposition edges; slot variants are
  * registered atoms/presets only and must satisfy the catalog composition contract.
  */
-import { BASE_UNITS, PREFIXES, SUBSTITUTION_GRAPH, getUnitAtomBag, isDimEqual } from "../../cas/units/index.js";
+import { BASE_UNITS, PREFIXES, SUBSTITUTION_GRAPH, getUnitAtomBag, isDimEqual } from "@cas/units/index.js";
 import {
   ENTRY_BY_ID, getCategories, categoryIndexOf, composeUnit, chipsFromUnit,
   canComposeUnit, choiceMatchesContract
 } from "./unit_catalog.js";
 import type { UnitChip, UnitRow, UnitSide, RequiredUnitContract } from "./unit_catalog.js";
-import type { DimensionVector, UnitDecomposition } from "../../cas/units/definitions.js";
+import type { DimensionVector, UnitDecomposition } from "@cas/units/definitions.js";
 
 interface SignedUnitChip { entryId: string; prefix: string | null; power: number; }
 export interface UnitFormLadder { forms: UnitSide[]; current: number; }

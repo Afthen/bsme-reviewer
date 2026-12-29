@@ -1,5 +1,5 @@
-import type { CompiledRelation, RelationSpec } from "../../../../core/knowledge/relation_builder.js";
-import type { TopicVariableDefinition } from "../../../../../types/engineering.js";
+import type { CompiledRelation, RelationSpec } from "@core/knowledge/relation_builder.js";
+import type { TopicVariableDefinition } from "@contracts/engineering.js";
 import { DIESEL_ENGINE_VARS_DB } from "./schema.js";
 import { DIESEL_ENGINE_RELATIONS } from "./relations.js";
 import { createDieselEngineSystem } from "./system.js";

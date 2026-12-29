@@ -5,8 +5,8 @@
  */
 
 import assert from "node:assert/strict";
-import { ORACLE_REL_TOLERANCE, ORACLE_ABS_TOLERANCE } from "../src/core/physics/dimensions.js";
-import { BASE_UNITS, semanticASTToTex } from "../src/cas/units/definitions.js";
+import { ORACLE_REL_TOLERANCE, ORACLE_ABS_TOLERANCE } from "@core/physics/dimensions.js";
+import { BASE_UNITS, semanticASTToTex } from "@cas/units/definitions.js";
 
 // KaTeX must be installed: a missing module would silently turn every render check into a no-op.
 const katexModule = await import("katex");

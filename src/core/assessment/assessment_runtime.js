@@ -1,11 +1,11 @@
 import { createAssessmentEngine } from "./assessment_engine.js";
-import { parseMathAST } from "../../cas/ast.js";
-import { isolateVariable } from "../../cas/algebra.js";
-import { evaluatePhysicalAST } from "../../cas/units/index.js";
-import { CONSTANTS_DB } from "../physics/constants_registry.js";
-import { createEngineeringKnowledgeTheory } from "../knowledge/engineering_theory.js";
-import { generateSelectedProblem } from "../problem/problem_selection.js";
-import { createStudySeededRandom } from "../study/study_session.js";
+import { parseMathAST } from "@cas/ast.js";
+import { isolateVariable } from "@cas/algebra.js";
+import { evaluatePhysicalAST } from "@cas/units/index.js";
+import { CONSTANTS_DB } from "@core/physics/constants_registry.js";
+import { createEngineeringKnowledgeTheory } from "@core/knowledge/engineering_theory.js";
+import { generateSelectedProblem } from "@core/problem/problem_selection.js";
+import { createStudySeededRandom } from "@core/study/study_session.js";
 function nonEmpty(value) {
     return typeof value === "string" && value.trim().length > 0;
 }

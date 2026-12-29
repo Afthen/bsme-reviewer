@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {
   getSpatialGeometryBounds,
   transformSpatialGeometry
-} from "../src/core/spatial/spatial_geometry.js";
+} from "@core/spatial/spatial_geometry.js";
 
 const translate = [1, 0, 0, 1, 10, 20];
 

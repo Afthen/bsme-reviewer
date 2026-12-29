@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { initMasteryTransfer } from "../src/ui/mastery/mastery_transfer_view.js";
+import { initMasteryTransfer } from "@ui/mastery/mastery_transfer_view.js";
 
 class FakeElement {
   constructor() {

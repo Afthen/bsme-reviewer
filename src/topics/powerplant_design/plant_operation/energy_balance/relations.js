@@ -3,8 +3,8 @@
  * Gross generation is an exit; auxiliary consumption is subtracted afterward
  * to obtain net export and is not double-counted as a plant energy loss.
  */
-import { defineRelation } from "../../../../core/knowledge/relation_builder.js";
-import { PP_FUEL_ENERGY_RATE } from "../../common/physical_relations.js";
+import { defineRelation } from "@core/knowledge/relation_builder.js";
+import { PP_FUEL_ENERGY_RATE } from "@topics/powerplant_design/common/physical_relations.js";
 export const POWERPLANT_ENERGY_BALANCE_RELATIONS = Object.freeze([
     PP_FUEL_ENERGY_RATE,
     defineRelation({

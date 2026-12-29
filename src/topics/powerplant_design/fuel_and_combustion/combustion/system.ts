@@ -3,7 +3,7 @@
  * Elemental flow balances are constructed directly, independent of the solver.
  */
 import { COMBUSTION_VARS_DB } from "./schema.js";
-import { projectTopicSystem } from "../../../../core/knowledge/topic_system_projection.js";
+import { projectTopicSystem } from "@core/knowledge/topic_system_projection.js";
 
 export function createCombustionSystem({ sys = "SI" } = {}) {
   const n_fuel = 0.001;

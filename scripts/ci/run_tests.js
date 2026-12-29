@@ -6,17 +6,20 @@
  */
 import fs from "node:fs";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 import { spawn, execFileSync } from "node:child_process";
 import { selectTestFiles } from "./test_file_selection.js";
 import { discoverTestFiles, validateHelperImports, validateTestInventory } from "./test_inventory.js";
 const ROOT = process.cwd();
 const TMP_DIR = path.join(ROOT, "tmp");
+const ALIAS_LOADER = pathToFileURL(path.join(ROOT, "scripts", "ci", "alias_loader.mjs")).href;
+process.env.NODE_OPTIONS = [process.env.NODE_OPTIONS, `--import ${ALIAS_LOADER}`].filter(Boolean).join(" ");
 const OUT_FILE = path.join(TMP_DIR, "test_out.txt");
 fs.mkdirSync(TMP_DIR, { recursive: true });
 // 1. Verify generated registries without mutating committed source files.
-const genReg = path.join(ROOT, "scripts", "build", "gen_registry.js");
+const genReg = "scripts/build/gen_registry.js";
 if (fs.existsSync(genReg)) {
-    execFileSync(process.execPath, [genReg, "--check"], { cwd: ROOT, stdio: "inherit" });
+    execFileSync(process.execPath, ["--import", ALIAS_LOADER, genReg, "--check"], { cwd: ROOT, stdio: "inherit" });
 }
 // 2. Build test file suite
 const helperTestFiles = {
@@ -68,6 +71,7 @@ function runTestFile(file) {
         process.stdout.write(`[test] Running ${file}\n`);
         logStream.write(`[test] Running ${file}\n`);
         const child = spawn(process.execPath, [
+            "--import", ALIAS_LOADER,
             "--test",
             `--test-reporter=${reporterPath}`,
             file,

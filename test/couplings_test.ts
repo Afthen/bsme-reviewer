@@ -5,9 +5,9 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { TOPIC_MANIFEST, loadTopic } from "../src/topics/index.js";
-import { calculateCardanVelocityRatio } from "../src/topics/machine_design/couplings/flexible/kinematic_joints/single_cardan_joint/system.js";
-import { convertUnitValue } from "../src/cas/units/index.js";
+import { TOPIC_MANIFEST, loadTopic } from "@topics/index.js";
+import { calculateCardanVelocityRatio } from "@topics/machine_design/couplings/flexible/kinematic_joints/single_cardan_joint/system.js";
+import { convertUnitValue } from "@cas/units/index.js";
 
 const EXPECTED_PATHS = {
   couplings_rigid_flange: ["Couplings", "Rigid"],

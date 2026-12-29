@@ -2,7 +2,7 @@
 
 const fs = require("node:fs");
 const path = require("node:path");
-const {createEventMetadata} = require("../governance/agent-event-metadata.cjs");
+const {createEventMetadata} = require("@scripts/governance/agent-event-metadata.cjs");
 
 function finalize(outputDir, outcomes) {
   const file = path.join(outputDir, "result.json");

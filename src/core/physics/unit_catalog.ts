@@ -8,12 +8,12 @@ import {
   BASE_UNITS, PREFIXES, PREFIX_SYMBOLS, UNIT_FORM_REGISTRY, parseUnitToSemanticAST, getUnitAtomBag, isDimEqual,
   areQuantityKindsCompatible, convertUnitValue, unitToTex, unitToCancelledTex, formatPairConversion,
   buildCompoundTokenConversions, isCanonicalScaleFactor
-} from "../../cas/units/index.js";
+} from "@cas/units/index.js";
 import { fmtSigFig } from "./dimensions.js";
-import { buildTempConversionExpr } from "../knowledge/derivation.js";
+import { buildTempConversionExpr } from "@core/knowledge/derivation.js";
 
-import type { DimensionVector, UnitAtomBag, UnitDefinition } from "../../cas/units/definitions.js";
-import type { CompoundTokenConversionResult, ScaleConversionResult } from "../../cas/units/scales.js";
+import type { DimensionVector, UnitAtomBag, UnitDefinition } from "@cas/units/definitions.js";
+import type { CompoundTokenConversionResult, ScaleConversionResult } from "@cas/units/scales.js";
 
 export type UnitRow = "num" | "den";
 

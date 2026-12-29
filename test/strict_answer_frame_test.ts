@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { classifyAnswer } from "../src/ui/problem/problem_view.js";
-import { DIMENSIONS } from "../src/core/physics/dimensions.js";
+import { classifyAnswer } from "@ui/problem/problem_view.js";
+import { DIMENSIONS } from "@core/physics/dimensions.js";
 
 test("dimensioned answers require the exact requested registered unit frame", () => {
   assert.equal(classifyAnswer(100, 100, 1e-9, "mm", DIMENSIONS.LENGTH, "mm"), "correct");

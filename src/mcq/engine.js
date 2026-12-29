@@ -2,8 +2,8 @@
  * src/mcq/engine.js
  * MCQ session builder, adaptive choice layout classifier, and phi-based mastery tracking.
  */
-import { phi, fib, MASTERY_PRIOR_MEAN, MASTERY_PRIOR_STRENGTH } from "../mastery/constants.js";
-import { readMcqMasteryStore, appendMcqMasteryAttempt } from "../mastery/storage.js";
+import { phi, fib, MASTERY_PRIOR_MEAN, MASTERY_PRIOR_STRENGTH } from "@mastery/constants.js";
+import { readMcqMasteryStore, appendMcqMasteryAttempt } from "@mastery/storage.js";
 const LETTERS = ["A", "B", "C", "D", "E", "F"];
 const MCQ_WINDOW = fib(5); // 5-attempt window
 export function normalizeText(str) {

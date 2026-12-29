@@ -14,7 +14,7 @@ import {
   type BasicProperties,
   type SaturationEndpoints,
   type SolveInput
-} from "../../../vendor/iapws-if97/index.js";
+} from "@vendor/iapws-if97/index.js";
 
 export const STEAM_PROPERTY_UNITS = Object.freeze({
   pressure: "MPa",

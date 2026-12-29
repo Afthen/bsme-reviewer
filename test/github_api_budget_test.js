@@ -5,7 +5,7 @@ const __dirname = fileURLToPath(new URL(".", import.meta.url));
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { classifyApiError, withRateAwareRetry } = require("../scripts/governance/github-api-budget.cjs");
+const { classifyApiError, withRateAwareRetry } = require("@scripts/governance/github-api-budget.cjs");
 function rateLimitError(headers, status = 403, message = "API rate limit exceeded") {
     const error = new Error(message);
     error.status = status;

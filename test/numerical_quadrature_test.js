@@ -3,7 +3,7 @@
  */
 import test from "node:test";
 import assert from "node:assert/strict";
-import { integrateUniform, quadratureCoefficients, QUADRATURE_RULES, DEFAULT_QUADRATURE_METHOD, commonQuadratureIntervalMultiple, uniformQuadratureFormula } from "../src/core/physics/numerical_quadrature.js";
+import { integrateUniform, quadratureCoefficients, QUADRATURE_RULES, DEFAULT_QUADRATURE_METHOD, commonQuadratureIntervalMultiple, uniformQuadratureFormula } from "@core/physics/numerical_quadrature.js";
 const polynomialSamples = (degree, intervalCount, step = 1) => Array.from({ length: intervalCount + 1 }, (_, index) => (index * step) ** degree);
 test("all four quadrature rules are registered with their actual panel constraints", () => {
     const registered = Object.keys(QUADRATURE_RULES);

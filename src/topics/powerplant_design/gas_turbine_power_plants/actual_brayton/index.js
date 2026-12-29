@@ -4,7 +4,7 @@
 import { ACTUAL_BRAYTON_VARS_DB } from "./schema.js";
 import { ACTUAL_BRAYTON_RELATIONS } from "./relations.js";
 import { createActualBraytonSystem } from "./system.js";
-import { createBraytonRecursiveSpatialView } from "../brayton_ideal/spatial_composition.js";
+import { createBraytonRecursiveSpatialView } from "@topics/powerplant_design/gas_turbine_power_plants/brayton_ideal/spatial_composition.js";
 export const actualBraytonTopic = Object.freeze({
     id: "powerplant_design_actual_brayton",
     title: "Actual Brayton Cycle",

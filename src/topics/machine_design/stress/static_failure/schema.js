@@ -2,8 +2,8 @@
  * src/topics/machine_design/stress/static_failure/schema.js
  * Schema for Static Failure Theories (Ductile & Brittle) and Allowable Stress Design (Part IX, Sec. 16-17).
  */
-import { STRESS_BASE_VARS } from "../../common/stress_base_schema.js";
-import { DIMENSIONS } from "../../../../core/physics/dimensions.js";
+import { STRESS_BASE_VARS } from "@topics/machine_design/common/stress_base_schema.js";
+import { DIMENSIONS } from "@core/physics/dimensions.js";
 export const STATIC_FAILURE_VARS_DB = Object.freeze({
     sigma_1: STRESS_BASE_VARS.sigma_1,
     sigma_2: STRESS_BASE_VARS.sigma_2,

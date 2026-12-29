@@ -1,4 +1,4 @@
-import { defineRelation } from "../../../../core/knowledge/relation_builder.js";
+import { defineRelation } from "@core/knowledge/relation_builder.js";
 export const CASH_FLOW_RELATIONS = Object.freeze([
     defineRelation({ id: "eq_eco_future_worth", name: "Future Worth of a Single Present Amount", canonicalTex: "F=P(1+i)^n", formula: "F = P * ((1 + i)^n)" }),
     defineRelation({ id: "eq_eco_annual_worth", name: "Equivalent Uniform Annual Capital Recovery", canonicalTex: "A=P\\frac{i(1+i)^n}{(1+i)^n-1}", formula: "A_annual = (P * i * ((1 + i)^n)) / (((1 + i)^n) - 1)" }),

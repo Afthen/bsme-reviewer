@@ -3,9 +3,9 @@
  * Series Spring System relations using continued-formula operators.
  */
 
-import { defineRelation, compileRelations } from "../../../../../core/knowledge/relation_builder.js";
-import type { RelationSpec } from "../../../../../core/knowledge/relation_builder.js";
-import { createSpringSystemBaseRelations } from "../common/relations.js";
+import { defineRelation, compileRelations } from "@core/knowledge/relation_builder.js";
+import type { RelationSpec } from "@core/knowledge/relation_builder.js";
+import { createSpringSystemBaseRelations } from "@topics/machine_design/springs/systems/common/relations.js";
 
 export function createSeriesRelations(count: number = 3): readonly RelationSpec[] {
   return compileRelations([

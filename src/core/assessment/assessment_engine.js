@@ -1,6 +1,6 @@
 import { createGeneratedProblemAssessment, buildProportionalityAssessmentDraft, createProportionalityAssessment, createProportionalityConceptualAssessment, createProportionalityScenarioAssessment, createStructuredMultiStepAssessment, createMultiStepNumericalMcq } from "./assessment_generation.js";
 import { discoverProportionalityModels } from "./proportionality_discovery.js";
-import { crossProduct3, dotProduct3 } from "../physics/vector3.js";
+import { crossProduct3, dotProduct3 } from "@core/physics/vector3.js";
 const SUPPORTED_KINDS = new Set([
     "conceptual-mcq",
     "scenario-mcq",

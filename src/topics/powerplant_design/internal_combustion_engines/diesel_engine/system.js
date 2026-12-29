@@ -4,7 +4,7 @@
  * not measured or representative engine-performance data.
  */
 import { DIESEL_ENGINE_VARS_DB } from "./schema.js";
-import { projectTopicSystem } from "../../../../core/knowledge/topic_system_projection.js";
+import { projectTopicSystem } from "@core/knowledge/topic_system_projection.js";
 export function createDieselEngineSystem({ sys = "SI", rng = Math.random } = {}) {
     const BP = [1000, 1500, 2000, 2500, 3000][Math.floor(rng() * 5)];
     const eta_m = [0.82, 0.85, 0.88, 0.90][Math.floor(rng() * 4)];

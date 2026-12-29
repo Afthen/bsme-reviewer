@@ -6,4 +6,4 @@
  * high-level solvers such as solvePx/solveTx apply stricter triple-point and
  * critical-point rules.
  */
-export { saturationPressure, saturationTemperature } from './regions/region4.js';
+export { saturationPressure, saturationTemperature } from '@vendor/iapws-if97/regions/region4.js';

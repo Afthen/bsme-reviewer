@@ -4,8 +4,8 @@
  * torsional shear stress, angle of twist, and indeterminate composite compatibility.
  */
 
-import { defineRelation, compileRelations } from "../../../../core/knowledge/relation_builder.js";
-import { defineEquation } from "../../../../core/knowledge/equation.js";
+import { defineRelation, compileRelations } from "@core/knowledge/relation_builder.js";
+import { defineEquation } from "@core/knowledge/equation.js";
 
 
 const TORSION_FOUNDATION_EQUATIONS = Object.freeze([

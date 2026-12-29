@@ -8,7 +8,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 import { parse as parseYaml } from "yaml";
-const { REQUIRED_CI_WORKFLOWS, UI_QUALITY_EXACT_PATHS, UI_QUALITY_DIRECTORY_PREFIXES, BROWSER_PERFORMANCE_DIRECTORY_PREFIXES, requiresUiQuality, requiresBrowserPerformance, SPATIAL_VISUAL_EXACT_PATHS, SPATIAL_VISUAL_DIRECTORY_PREFIXES, STATEMENT_REVIEW_EXACT_PATHS, STATEMENT_REVIEW_DIRECTORY_PREFIXES, requiresSpatialVisualVerification, requiresStatementCorpusReview, hasSuccessfulPostCiAuditMarker, selectPostCiAudit } = require("../scripts/governance/audit-workflow-coalescing.cjs");
+const { REQUIRED_CI_WORKFLOWS, UI_QUALITY_EXACT_PATHS, UI_QUALITY_DIRECTORY_PREFIXES, BROWSER_PERFORMANCE_DIRECTORY_PREFIXES, requiresUiQuality, requiresBrowserPerformance, SPATIAL_VISUAL_EXACT_PATHS, SPATIAL_VISUAL_DIRECTORY_PREFIXES, STATEMENT_REVIEW_EXACT_PATHS, STATEMENT_REVIEW_DIRECTORY_PREFIXES, requiresSpatialVisualVerification, requiresStatementCorpusReview, hasSuccessfulPostCiAuditMarker, selectPostCiAudit } = require("@scripts/governance/audit-workflow-coalescing.cjs");
 function fixture({ uiQualityRequired = true, includeUiRun = true } = {}) {
     const headSha = "a".repeat(40);
     const pullRequest = { number: 42, state: "open", head: { sha: headSha } };

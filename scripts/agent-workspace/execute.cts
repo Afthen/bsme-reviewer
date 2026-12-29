@@ -5,9 +5,9 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { spawn, execFileSync } = require("node:child_process");
 const { validateFilePath, validateWriteSetPath, normalizeExecution } = require("./request.cjs");
-const { validateEventMetadata } = require("../governance/agent-event-metadata.cjs");
+const { validateEventMetadata } = require("@scripts/governance/agent-event-metadata.cjs");
 const { createProgress, writeProgress } = require("./progress.cjs");
-const { isTaskProfileId, isHexSha, isScriptIdentifier, isCommandLogFilename, isPosixRelativePath } = require("../governance/structured-text.cjs");
+const { isTaskProfileId, isHexSha, isScriptIdentifier, isCommandLogFilename, isPosixRelativePath } = require("@scripts/governance/structured-text.cjs");
 
 const TASKS_PATH = path.join(__dirname, "tasks.json");
 const LOG_LIMIT_BYTES = 5 * 1024 * 1024;

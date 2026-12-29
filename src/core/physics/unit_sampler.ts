@@ -10,11 +10,11 @@ import {
   BASE_UNITS, PREFIXES, UNIT_FORM_REGISTRY, parseUnitToSemanticAST,
   getUnitAtomBag, getUnitKind, toDeltaUnit, isDimEqual,
   valueToCoherentBase, formatValueInUnit
-} from "../../cas/units/definitions.js";
-import type { UnitFormRecord, UnitDefinition } from "../../cas/units/definitions.js";
-import type { UnitFactor } from "../../cas/units/ast.js";
+} from "@cas/units/definitions.js";
+import type { UnitFormRecord, UnitDefinition } from "@cas/units/definitions.js";
+import type { UnitFactor } from "@cas/units/ast.js";
 import type { ConstantMetadata } from "./constants_registry.js";
-import { formatPairConversion, isCanonicalScaleFactor } from "../../cas/units/scales.js";
+import { formatPairConversion, isCanonicalScaleFactor } from "@cas/units/scales.js";
 import { CONSTANTS_DB } from "./constants_registry.js";
 import { DIMENSIONS } from "./dimensions.js";
 type SystemMode = "SI" | "US" | "MIXED";

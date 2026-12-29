@@ -1,8 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createEngineeringKnowledgeTheory } from "../src/core/knowledge/engineering_theory.js";
-import { loadCurriculumKnowledgeGraph } from "../src/curriculum/knowledge_graph.js";
-import { MESL_ENGINEERING_ECONOMICS_TOPICS } from "../src/curriculum/mesl/courses/engineering_economics.js";
+import { createEngineeringKnowledgeTheory } from "@core/knowledge/engineering_theory.js";
+import { loadCurriculumKnowledgeGraph } from "@curriculum/knowledge_graph.js";
+import { MESL_ENGINEERING_ECONOMICS_TOPICS } from "@curriculum/mesl/courses/engineering_economics.js";
 
 function findQuantity(theory, modelId, localKey) {
   const quantity = theory.quantities.find(item => item.modelId === modelId && item.localKey === localKey);

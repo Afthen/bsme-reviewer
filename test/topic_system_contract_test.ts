@@ -1,8 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { TOPIC_MANIFEST, loadTopic } from "../src/topics/index.js";
-import { convertUnitValue } from "../src/cas/units/index.js";
+import { TOPIC_MANIFEST, loadTopic } from "@topics/index.js";
+import { convertUnitValue } from "@cas/units/index.js";
 import { withSeededRandom } from "./matrix_helpers.js";
 
 // Keep pressure-vessel SI/US equivalence covered alongside the existing system contract.

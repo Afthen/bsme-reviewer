@@ -4,8 +4,8 @@
  * and brittle (Rankine, Coulomb-Mohr, Modified Mohr) materials plus allowable stress design.
  * Reference: Shigley's MED, Ch. 5; Norton, Machine Design, Ch. 5; Ugural & Fenster.
  */
-import { defineRelation, compileRelations } from "../../../../core/knowledge/relation_builder.js";
-import { EQ_BASE_ALLOWABLE_STRESS, EQ_BASE_VON_MISES_PRINCIPAL } from "../../common/stress_base_relations.js";
+import { defineRelation, compileRelations } from "@core/knowledge/relation_builder.js";
+import { EQ_BASE_ALLOWABLE_STRESS, EQ_BASE_VON_MISES_PRINCIPAL } from "@topics/machine_design/common/stress_base_relations.js";
 export const STATIC_FAILURE_RELATIONS = compileRelations([
     EQ_BASE_VON_MISES_PRINCIPAL,
     EQ_BASE_ALLOWABLE_STRESS,

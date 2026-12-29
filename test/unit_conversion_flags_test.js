@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { STORAGE_KEY_MASTERY, STORAGE_KEY_UNIT_CONVERSION_MASTERY, STORAGE_KEY_UNIT_CONVERSION_FLAGS, STORAGE_KEY_MASTERY_DEVICE, getUnitConversionFactorFlags, mergeUnitConversionFlags, parseMasteryPayload, readUnitConversionFlags, serializeMasteryPayload, setUnitConversionFactorFlag } from "../src/mastery/storage.js";
+import { STORAGE_KEY_MASTERY, STORAGE_KEY_UNIT_CONVERSION_MASTERY, STORAGE_KEY_UNIT_CONVERSION_FLAGS, STORAGE_KEY_MASTERY_DEVICE, getUnitConversionFactorFlags, mergeUnitConversionFlags, parseMasteryPayload, readUnitConversionFlags, serializeMasteryPayload, setUnitConversionFactorFlag } from "@mastery/storage.js";
 const originalStorageDescriptor = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
 const values = new Map();
 const writes = [];

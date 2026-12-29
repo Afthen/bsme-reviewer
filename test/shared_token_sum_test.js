@@ -5,7 +5,7 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { loadTopic } from "../src/topics/index.js";
+import { loadTopic } from "@topics/index.js";
 import { withSeededRandom, collectSteps, restate, checkStep } from "./matrix_helpers.js";
 const CASES = [
     { I: "in^4" },

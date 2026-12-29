@@ -5,8 +5,8 @@
  * - Inverse-token compound decomposition probability ($w_i = 1/t_i$)
  * - 3-significant-figure retention validation ($|v| >= 0.100$)
  */
-import { BASE_UNITS, PREFIXES, UNIT_FORM_REGISTRY, parseUnitToSemanticAST, getUnitAtomBag, toDeltaUnit, isDimEqual, valueToCoherentBase, formatValueInUnit } from "../../cas/units/definitions.js";
-import { formatPairConversion, isCanonicalScaleFactor } from "../../cas/units/scales.js";
+import { BASE_UNITS, PREFIXES, UNIT_FORM_REGISTRY, parseUnitToSemanticAST, getUnitAtomBag, toDeltaUnit, isDimEqual, valueToCoherentBase, formatValueInUnit } from "@cas/units/definitions.js";
+import { formatPairConversion, isCanonicalScaleFactor } from "@cas/units/scales.js";
 import { CONSTANTS_DB } from "./constants_registry.js";
 import { DIMENSIONS } from "./dimensions.js";
 function buildDimensionTokenPalettes() {

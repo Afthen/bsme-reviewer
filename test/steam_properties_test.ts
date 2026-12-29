@@ -5,7 +5,7 @@ import {
   STEAM_PROPERTY_UNITS,
   SteamPropertyError,
   querySteamState
-} from "../src/core/physics/steam_properties/index.js";
+} from "@core/physics/steam_properties/index.js";
 
 test("IF97 adapter preserves an official Region 1 compressed-liquid check", () => {
   const state = querySteamState({ mode: "PT", p: 3, T: 300 });

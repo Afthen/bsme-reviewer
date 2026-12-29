@@ -3,13 +3,13 @@
  * into the requested system at the output boundary.
  */
 import { AIR_PROPERTIES_VARS_DB } from "./schema.js";
-import type { TopicSystem, ProjectedTopicSystem } from "../../../core/knowledge/topic_system_projection.js";
-import type { DewFrostPointResult } from "../common/saturation_pressure.js";
-import { makeDraw } from "../../../core/physics/unit_sampler.js";
-import { convertUnitValue } from "../../../cas/units/index.js";
-import { projectTopicSystem } from "../../../core/knowledge/topic_system_projection.js";
-import { getConstantValue } from "../../../core/physics/constants_registry.js";
-import { saturationPressurePa, dewFrostPointFromPressurePa } from "../common/saturation_pressure.js";
+import type { TopicSystem, ProjectedTopicSystem } from "@core/knowledge/topic_system_projection.js";
+import type { DewFrostPointResult } from "@topics/hvac/common/saturation_pressure.js";
+import { makeDraw } from "@core/physics/unit_sampler.js";
+import { convertUnitValue } from "@cas/units/index.js";
+import { projectTopicSystem } from "@core/knowledge/topic_system_projection.js";
+import { getConstantValue } from "@core/physics/constants_registry.js";
+import { saturationPressurePa, dewFrostPointFromPressurePa } from "@topics/hvac/common/saturation_pressure.js";
 
 export interface AirPropertiesSystemOptions { readonly sys?: TopicSystem; readonly rng?: () => number; }
 

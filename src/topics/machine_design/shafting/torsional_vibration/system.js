@@ -7,8 +7,8 @@
  * nodal coordinates; they are not physical distances along the stepped shaft.
  */
 import { SHAFT_TORSIONAL_VIB_VARS_DB } from "./schema.js";
-import { convertUnitValue } from "../../../../cas/units/index.js";
-import { projectTopicSystem } from "../../../../core/knowledge/topic_system_projection.js";
+import { convertUnitValue } from "@cas/units/index.js";
+import { projectTopicSystem } from "@core/knowledge/topic_system_projection.js";
 const US_UNITS = Object.freeze({
     m_1: "lb_m", m_2: "lb_m", R_1: "ft", R_2: "ft",
     I_m1: "lb_m*ft^2", I_m2: "lb_m*ft^2", I_eq: "lb_m*ft^2",

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {
   saturationPressurePa,
   dewFrostPointFromPressurePa
-} from "../src/topics/hvac/common/saturation_pressure.js";
+} from "@topics/hvac/common/saturation_pressure.js";
 
 test("Hyland-Wexler forward property matches independent ice and liquid reference points", () => {
   const iceMinusOne = saturationPressurePa(272.15, "ice");

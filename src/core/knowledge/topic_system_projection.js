@@ -5,7 +5,7 @@
  * converts the completed state only at the representation boundary, keeping
  * physical equations independent from the requested display system.
  */
-import { convertUnitValue } from "../../cas/units/index.js";
+import { convertUnitValue } from "@cas/units/index.js";
 export function projectTopicSystem(varsDb, values, sys = "SI", usUnits = {}) {
     if (sys !== "SI" && sys !== "US") {
         throw new RangeError(`Unsupported topic system "${sys}". Expected "SI" or "US".`);

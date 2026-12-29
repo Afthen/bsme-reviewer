@@ -5,10 +5,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { TOPIC_MANIFEST, TOPIC_EQUATION_MANIFEST, loadTopic, loadTopics } from "../src/topics/index.js";
-import { buildTopicMasteryTree, summarizeTopicMasteryTree } from "../src/ui/topic/topic_mastery_tree.js";
-import { buildEquationMaterialProjection, formulaComplexity } from "../src/mastery/material.js";
-import { configureMasteryModel, configureMasteryPool, loadMastery, recordAttempt, getMasteryDetails } from "../src/mastery/index.js";
+import { TOPIC_MANIFEST, TOPIC_EQUATION_MANIFEST, loadTopic, loadTopics } from "@topics/index.js";
+import { buildTopicMasteryTree, summarizeTopicMasteryTree } from "@ui/topic/topic_mastery_tree.js";
+import { buildEquationMaterialProjection, formulaComplexity } from "@mastery/material.js";
+import { configureMasteryModel, configureMasteryPool, loadMastery, recordAttempt, getMasteryDetails } from "@mastery/index.js";
 const read = path => fs.readFileSync(new URL(path, import.meta.url), "utf8");
 test("normal app startup uses a generated equation metadata projection, not all topic implementations", () => {
     const app = read("../app.js");

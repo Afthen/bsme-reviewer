@@ -1,9 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { assertCanonicalKnowledge } from "./helpers/mesl_knowledge_invariants.js";
-import { createEngineeringKnowledgeTheory } from "../src/core/knowledge/engineering_theory.js";
-import { DIMENSIONS } from "../src/core/physics/dimensions.js";
-import { MESL_DYNAMICS_TOPICS } from "../src/curriculum/mesl/courses/dynamics.js";
+import { assertCanonicalKnowledge } from "@helpers/mesl_knowledge_invariants.js";
+import { createEngineeringKnowledgeTheory } from "@core/knowledge/engineering_theory.js";
+import { DIMENSIONS } from "@core/physics/dimensions.js";
+import { MESL_DYNAMICS_TOPICS } from "@curriculum/mesl/courses/dynamics.js";
 test("MESL Dynamics enters canonical knowledge with kinematics, kinetics, energy, momentum, and rotation",()=>{
  const t=createEngineeringKnowledgeTheory(MESL_DYNAMICS_TOPICS);
  const d = assertCanonicalKnowledge(t, {});

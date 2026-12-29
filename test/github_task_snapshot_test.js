@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 const require = createRequire(import.meta.url);
-const { buildTaskGraphSnapshot, buildBranchLifecycleSnapshot, parseTaskMetadata, buildCommentReviewPageQuery, trackedPullRequestNumbers, eventTrackedPullRequestNumbers, captureWorkflowRuns, captureTrackedPullRequestDetails, buildDetailsQuery } = require("../scripts/governance/github-task-snapshot.cjs");
+const { buildTaskGraphSnapshot, buildBranchLifecycleSnapshot, parseTaskMetadata, buildCommentReviewPageQuery, trackedPullRequestNumbers, eventTrackedPullRequestNumbers, captureWorkflowRuns, captureTrackedPullRequestDetails, buildDetailsQuery } = require("@scripts/governance/github-task-snapshot.cjs");
 const task = {
     schemaVersion: 1, issue: 10, parent: null, children: [], dependencies: [],
     writeSet: ["src/topics/hvac/example.ts"], sharedResources: [],

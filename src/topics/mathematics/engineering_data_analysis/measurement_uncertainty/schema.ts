@@ -1,5 +1,5 @@
-import { DIMENSIONS } from "../../../../core/physics/dimensions.js";
-import type { TopicVariableDefinition } from "../../../../../types/engineering.js";
+import { DIMENSIONS } from "@core/physics/dimensions.js";
+import type { TopicVariableDefinition } from "@contracts/engineering.js";
 export const MEASUREMENT_UNCERTAINTY_VARS_DB=Object.freeze({
  x1:{name:"First Repeated Measurement",symbol:"x_1",dimension:DIMENSIONS.LENGTH,unit:"mm"},
  x2:{name:"Second Repeated Measurement",symbol:"x_2",dimension:DIMENSIONS.LENGTH,unit:"mm"},

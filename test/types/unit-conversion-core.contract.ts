@@ -5,7 +5,7 @@ import {
   type UnitConversionExercise,
   type UnitConversionGradeResult,
   type UnitConversionPair
-} from "../../src/core/physics/unit_conversion_activity.js";
+} from "@core/physics/unit_conversion_activity.js";
 
 const pairs: UnitConversionPair[] = getUnitConversionPairs();
 const exercise: UnitConversionExercise = generateUnitConversionExercise({

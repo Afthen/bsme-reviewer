@@ -5,10 +5,10 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { BASE_UNITS, PREFIXES, PREFIX_SYMBOLS, UNIT_FORM_REGISTRY, SUBSTITUTION_GRAPH, getRegisteredUnitReferences, parseUnitToSemanticAST, getUnitAtomBag, isDimEqual, resolveUnitTokenUncached, isCanonicalScaleFactor, buildCompoundTokenConversions, unitToTex, unitToCancelledTex, convertUnitValue } from "../src/cas/units/index.js";
-import { DIMENSION_TOKEN_PALETTES, inferUnitSystem } from "../src/core/physics/unit_sampler.js";
-import { DIMENSIONS } from "../src/core/physics/dimensions.js";
-import { canComposeUnit, isRegisteredUnitChoice, getCategoriesForComposition } from "../src/core/physics/unit_catalog.js";
+import { BASE_UNITS, PREFIXES, PREFIX_SYMBOLS, UNIT_FORM_REGISTRY, SUBSTITUTION_GRAPH, getRegisteredUnitReferences, parseUnitToSemanticAST, getUnitAtomBag, isDimEqual, resolveUnitTokenUncached, isCanonicalScaleFactor, buildCompoundTokenConversions, unitToTex, unitToCancelledTex, convertUnitValue } from "@cas/units/index.js";
+import { DIMENSION_TOKEN_PALETTES, inferUnitSystem } from "@core/physics/unit_sampler.js";
+import { DIMENSIONS } from "@core/physics/dimensions.js";
+import { canComposeUnit, isRegisteredUnitChoice, getCategoriesForComposition } from "@core/physics/unit_catalog.js";
 const resolvesAs = (code, key, symbol) => {
     const ast = parseUnitToSemanticAST(`${code}${symbol}`);
     return ast.length === 1 && ast[0].power === 1 && ast[0].prefix === PREFIXES[code].name && ast[0].base === key;

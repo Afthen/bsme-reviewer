@@ -1,7 +1,7 @@
 import { selectTestsForChangedPaths } from "./test_file_selection.js";
 import { createRequire } from "node:module";
 const require = createRequire(import.meta.url);
-const { REQUIRED_CI_WORKFLOWS, requiresUiQuality, requiresBrowserPerformance, requiresSpatialVisualVerification, requiresStatementCorpusReview } = require("../governance/audit-workflow-coalescing.cjs");
+const { REQUIRED_CI_WORKFLOWS, requiresUiQuality, requiresBrowserPerformance, requiresSpatialVisualVerification, requiresStatementCorpusReview } = require("@scripts/governance/audit-workflow-coalescing.cjs");
 /**
  * The single change-aware validation policy consumed by PR CI and generated-output promotion.
  * Unknown source paths fail closed to smoke + hygiene + UI/browser checks; specialized checks

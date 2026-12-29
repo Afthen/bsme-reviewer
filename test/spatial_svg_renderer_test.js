@@ -1,10 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { createHierarchicalDagStrategy, createPhysicalPreservationStrategy, createStatePlotPreservationStrategy, resolveSpatialLayout, validateSpatialLayoutResult, validateSpatialProjection } from "../src/core/spatial/spatial_layout.js";
-import { createSpatialCompositionFromComponents } from "../src/core/spatial/spatial_component_factory.js";
-import { createDeclaredSchematicSpatialView } from "../src/core/spatial/spatial_schematic_view.js";
-import { createSpatialSvgRenderPlan, renderSpatialSvg } from "../src/ui/spatial/spatial_svg_renderer.js";
+import { createHierarchicalDagStrategy, createPhysicalPreservationStrategy, createStatePlotPreservationStrategy, resolveSpatialLayout, validateSpatialLayoutResult, validateSpatialProjection } from "@core/spatial/spatial_layout.js";
+import { createSpatialCompositionFromComponents } from "@core/spatial/spatial_component_factory.js";
+import { createDeclaredSchematicSpatialView } from "@core/spatial/spatial_schematic_view.js";
+import { createSpatialSvgRenderPlan, renderSpatialSvg } from "@ui/spatial/spatial_svg_renderer.js";
 function physicalView(annotations = []) {
     const projection = {
         schemaVersion: 1,

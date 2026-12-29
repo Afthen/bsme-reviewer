@@ -5,8 +5,8 @@
  * source values are normalized at the boundary; all mass, moisture, air-flow,
  * and heat-balance calculations then run in the schema's canonical SI units.
  */
-import { convertUnitValue } from "../../../cas/units/index.js";
-import { projectTopicSystem, type ProjectedTopicSystem, type TopicSystem } from "../../../core/knowledge/topic_system_projection.js";
+import { convertUnitValue } from "@cas/units/index.js";
+import { projectTopicSystem, type ProjectedTopicSystem, type TopicSystem } from "@core/knowledge/topic_system_projection.js";
 import { DRYER_VARS_DB } from "./schema.js";
 
 export interface DryerSystemOptions {

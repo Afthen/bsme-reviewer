@@ -4,7 +4,7 @@
  * application factor or a universal design recommendation. See docs/coupling-model-boundaries.md.
  */
 import { COUPLING_BASE_VARS } from "./schema.js";
-import { convertUnitValue } from "../../../../cas/units/index.js";
+import { convertUnitValue } from "@cas/units/index.js";
 export function createCouplingBaseState({ sys = "SI" } = {}) {
     const isUS = sys === "US";
     const n_op = 1200.0;

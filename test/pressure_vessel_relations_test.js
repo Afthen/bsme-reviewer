@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { THIN_WALLED_CYLINDERS_RELATIONS } from "../src/topics/machine_design/pressure_vessels/thin_walled_cylinders/relations.js";
-import { THICK_WALLED_CYLINDERS_RELATIONS } from "../src/topics/machine_design/pressure_vessels/thick_walled_cylinders/relations.js";
+import { THIN_WALLED_CYLINDERS_RELATIONS } from "@topics/machine_design/pressure_vessels/thin_walled_cylinders/relations.js";
+import { THICK_WALLED_CYLINDERS_RELATIONS } from "@topics/machine_design/pressure_vessels/thick_walled_cylinders/relations.js";
 test("thin-walled cylinder relations preserve compiled geometry, membrane, and deformation equations", () => {
     assert.ok(THIN_WALLED_CYLINDERS_RELATIONS.length >= 10);
     const hoop = THIN_WALLED_CYLINDERS_RELATIONS.find(relation => relation.id === "eq_pv_cyl_sigma_h");

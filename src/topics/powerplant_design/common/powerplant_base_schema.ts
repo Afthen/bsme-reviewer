@@ -3,7 +3,7 @@
  * Universal thermodynamics and powerplant variables.
  */
 
-import { DIMENSIONS } from "../../../core/physics/dimensions.js";
+import { DIMENSIONS } from "@core/physics/dimensions.js";
 
 export const POWERPLANT_BASE_VARS = Object.freeze({
   "eta_m": {

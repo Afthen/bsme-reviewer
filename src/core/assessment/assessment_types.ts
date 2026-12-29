@@ -2,9 +2,9 @@ import type {
   EngineeringKnowledgeTheory,
   KnowledgeProvenance,
   KnowledgeConstraint
-} from "../knowledge/engineering_theory.js";
+} from "@core/knowledge/engineering_theory.js";
 import type { ProportionalityQuestionModel, ProportionalityTrend } from "./proportionality.js";
-import type { SelectedProblemResult } from "../problem/problem_selection.js";
+import type { SelectedProblemResult } from "@core/problem/problem_selection.js";
 
 /**
  * Shared assessment vocabulary. A generated problem and an MCQ are delivery

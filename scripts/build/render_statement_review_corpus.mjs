@@ -1,9 +1,9 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
-import { buildProblemStatementDocument, renderProblemStatementDocument } from "../../src/core/problem/problem_statement.js";
-import { generateProblem, projectSolutionPathForStatement } from "../../src/core/problem/problem_gen.js";
-import { withSeededRandom } from "../../test/matrix_helpers.js";
-import { loadTopic } from "../../src/topics/index.js";
+import { buildProblemStatementDocument, renderProblemStatementDocument } from "@core/problem/problem_statement.js";
+import { generateProblem, projectSolutionPathForStatement } from "@core/problem/problem_gen.js";
+import { withSeededRandom } from "@test/matrix_helpers.js";
+import { loadTopic } from "@topics/index.js";
 const topicIds = [
     "shafting_rigidity_deflection",
     "hvac_air_properties",

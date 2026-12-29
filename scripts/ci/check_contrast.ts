@@ -1,5 +1,5 @@
 import fs from "node:fs";
-import { auditThemeContrast } from "../../src/core/contrast.js";
+import { auditThemeContrast } from "@core/contrast.js";
 
 const css = fs.readFileSync(new URL("../../styles/base.css", import.meta.url), "utf8");
 const result = auditThemeContrast(css);

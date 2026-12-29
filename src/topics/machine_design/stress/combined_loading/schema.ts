@@ -3,8 +3,8 @@
  * Schema for Combined Axial, Eccentric, Bending & Torsion Loading (Part VI, Sec. 11 & Sec. 8.14).
  */
 
-import { STRESS_BASE_VARS } from "../../common/stress_base_schema.js";
-import { DIMENSIONS } from "../../../../core/physics/dimensions.js";
+import { STRESS_BASE_VARS } from "@topics/machine_design/common/stress_base_schema.js";
+import { DIMENSIONS } from "@core/physics/dimensions.js";
 
 export const COMBINED_LOADING_VARS_DB = Object.freeze({
   A: STRESS_BASE_VARS.A,

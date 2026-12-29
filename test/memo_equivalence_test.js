@@ -4,9 +4,9 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { loadAllTopics } from "../src/topics/index.js";
-import { isolateVariable, isolateVariableUncached } from "../src/cas/algebra.js";
-import { BASE_UNITS, PREFIXES, DIMENSIONS, resolveUnitToken, resolveUnitTokenUncached, findExactBase, findPrefixedBase } from "../src/cas/units/definitions.js";
+import { loadAllTopics } from "@topics/index.js";
+import { isolateVariable, isolateVariableUncached } from "@cas/algebra.js";
+import { BASE_UNITS, PREFIXES, DIMENSIONS, resolveUnitToken, resolveUnitTokenUncached, findExactBase, findPrefixedBase } from "@cas/units/definitions.js";
 const topics = await loadAllTopics();
 test("Cached isolateVariable equals a fresh computation for every relation, target, system and varsDb", () => {
     let checked = 0;

@@ -8,17 +8,17 @@
 import {
   isReservedMathToken,
   resolveCanonicalKey
-} from "../../cas/algebra.js";
-import { convertUnitValue } from "../../cas/units/definitions.js";
-import type { VariableDatabase, VariableMetadata } from "../../cas/algebra.js";
-import { astToExprStr, parseMathAST } from "../../cas/ast.js";
-import type { MathAst } from "../../cas/ast.js";
+} from "@cas/algebra.js";
+import { convertUnitValue } from "@cas/units/definitions.js";
+import type { VariableDatabase, VariableMetadata } from "@cas/algebra.js";
+import { astToExprStr, parseMathAST } from "@cas/ast.js";
+import type { MathAst } from "@cas/ast.js";
 import type { EquationEntityLike } from "./equation.js";
-import type { PhysicalConstraint } from "../physics/physical_constraints.js";
-import type { GeneratedProblem } from "../problem/problem_types.js";
+import type { PhysicalConstraint } from "@core/physics/physical_constraints.js";
+import type { GeneratedProblem } from "@core/problem/problem_types.js";
 import type { MasteryLookup } from "./graph_solver.js";
-import { generateProblem } from "../problem/problem_gen.js";
-import { renderProblemStatementComposition } from "../problem/problem_statement.js";
+import { generateProblem } from "@core/problem/problem_gen.js";
+import { renderProblemStatementComposition } from "@core/problem/problem_statement.js";
 import {
   composeEngineeringKnowledgeTheory,
   createEngineeringKnowledgeTheory,
@@ -37,7 +37,7 @@ import type {
   StatementIR,
   StatementTopicConfig,
   StatementVariableDatabase
-} from "../problem/statement_types.js";
+} from "@core/problem/statement_types.js";
 
 type SystemMode = "SI" | "US";
 type SystemState = Record<string, unknown>;

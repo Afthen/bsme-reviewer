@@ -8,7 +8,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 import { parse as parseYaml } from "yaml";
-const { escapeMarkdown, renderReadyQueue, buildArtifact, extractQueueFromLogs, shouldPublishHandoff } = require("../scripts/governance/render-agent-ready-queue.cjs");
+const { escapeMarkdown, renderReadyQueue, buildArtifact, extractQueueFromLogs, shouldPublishHandoff } = require("@scripts/governance/render-agent-ready-queue.cjs");
 const root = path.resolve(__dirname, "..");
 const loadWorkflow = name => parseYaml(fs.readFileSync(path.join(root, ".github/workflows", name), "utf8"));
 const findStep = (workflow, jobName, stepName) => {

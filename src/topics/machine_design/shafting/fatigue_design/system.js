@@ -6,8 +6,8 @@
  * The completed state is then projected to the requested display system.
  */
 import { SHAFT_FATIGUE_VARS_DB } from "./schema.js";
-import { convertUnitValue } from "../../../../cas/units/index.js";
-import { projectTopicSystem } from "../../../../core/knowledge/topic_system_projection.js";
+import { convertUnitValue } from "@cas/units/index.js";
+import { projectTopicSystem } from "@core/knowledge/topic_system_projection.js";
 const US_UNITS = Object.freeze({
     D_maj: "in", d: "in", r_f: "in",
     S_ut: "psi", S_y: "psi", S_ep: "psi", S_e: "psi",

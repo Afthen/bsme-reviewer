@@ -1,5 +1,5 @@
 import type { StudyQueueItem } from "./study_session.js";
-import { STUDY_PROBLEM_SESSION_STORAGE_KEY } from "../problem/problem_session.js";
+import { STUDY_PROBLEM_SESSION_STORAGE_KEY } from "@core/problem/problem_session.js";
 
 type StudyProblemActivity = Pick<StudyQueueItem, "activityId" | "bundleId">;
 type StorageKeyReader = Pick<Storage, "length" | "key">;

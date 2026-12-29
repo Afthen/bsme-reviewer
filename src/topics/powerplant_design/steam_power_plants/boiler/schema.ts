@@ -1,9 +1,9 @@
 /**
  * Variables for boiler steam output, equivalent evaporation, and fuel efficiency.
  */
-import { DIMENSIONS } from "../../../../core/physics/dimensions.js";
-import { POWERPLANT_BASE_VARS } from "../../common/powerplant_base_schema.js";
-import { PP_FLOW_ENERGY_VARS } from "../../common/flow_energy_schema.js";
+import { DIMENSIONS } from "@core/physics/dimensions.js";
+import { POWERPLANT_BASE_VARS } from "@topics/powerplant_design/common/powerplant_base_schema.js";
+import { PP_FLOW_ENERGY_VARS } from "@topics/powerplant_design/common/flow_energy_schema.js";
 export const BOILER_VARS_DB = Object.freeze({
   ...PP_FLOW_ENERGY_VARS,
   m_f:POWERPLANT_BASE_VARS.m_f,

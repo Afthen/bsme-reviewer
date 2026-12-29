@@ -5,18 +5,18 @@
  * Shared mastery identities contribute once globally, with material shares
  * recombined before recursive probabilities are derived from remaining weakness.
  */
-import type { MaterialEquation, MaterialTopic } from "../../mastery/material.js";
-import type { MasteryMaterialEntry, MasteryObservationInput, MasterySummary, MasteryTopic } from "../../mastery/types.js";
+import type { MaterialEquation, MaterialTopic } from "@mastery/material.js";
+import type { MasteryMaterialEntry, MasteryObservationInput, MasterySummary, MasteryTopic } from "@mastery/types.js";
 import {
   relationMaterialWeight,
   summarizeMasteryMaterial,
   combineMasterySummaries
-} from "../../mastery/aggregation.js";
+} from "@mastery/aggregation.js";
 import {
   normalizeSelectionMasses,
   sampleCategoricalIndex,
   type RandomSource
-} from "../../mastery/statistics.js";
+} from "@mastery/statistics.js";
 
 export interface TopicSelectionTopic extends MasteryTopic { readonly id:string }
 export interface TopicSelectionManifestEntry {

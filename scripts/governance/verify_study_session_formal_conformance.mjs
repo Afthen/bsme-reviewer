@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { createStudyPlan, materializeStudyQueue, createStudySessionState, markStudyActivityPresented, completeStudyActivity, finishStudySession, restoreStudySession } from "../../src/core/study/study_session.js";
+import { createStudyPlan, materializeStudyQueue, createStudySessionState, markStudyActivityPresented, completeStudyActivity, finishStudySession, restoreStudySession } from "@core/study/study_session.js";
 const repositoryRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const leanDirectory = path.join(repositoryRoot, "formal", "lean");
 const lean = spawnSync("lake", ["exe", "studySessionVectors"], {

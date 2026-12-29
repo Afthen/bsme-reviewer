@@ -1,8 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { loadTopic } from "../src/topics/index.js";
-import { convertUnitValue, evaluatePhysicalAST } from "../src/cas/units/index.js";
-import { parseMathAST } from "../src/cas/ast.js";
+import { loadTopic } from "@topics/index.js";
+import { convertUnitValue, evaluatePhysicalAST } from "@cas/units/index.js";
+import { parseMathAST } from "@cas/ast.js";
 function closeWithin(actual, expected, tolerance, label) {
     assert.ok(Number.isFinite(actual) && Math.abs(actual - expected) <= tolerance, `${label}: expected ${expected} ± ${tolerance}, received ${actual}`);
 }

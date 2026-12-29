@@ -6,7 +6,7 @@ import {
 import { buildStudyActivityRecipe } from "./study_activity_recipe.js";
 import type { StudySessionState } from "./study_session.js";
 import type { StudyActivityType, StudyLaunchMode, StudyMcqQuestionRef } from "./study_types.js";
-import type { McqSet } from "../../mcq/mcq_types.js";
+import type { McqSet } from "@mcq/mcq_types.js";
 
 export interface StudySessionLaunchInput {
   readonly activityTypes: readonly StudyActivityType[];

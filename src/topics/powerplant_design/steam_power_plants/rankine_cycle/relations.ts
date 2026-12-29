@@ -1,7 +1,7 @@
 /**
  * Canonical specific-work and heat balances for the ideal simple Rankine cycle.
  */
-import { defineRelation } from "../../../../core/knowledge/relation_builder.js";
+import { defineRelation } from "@core/knowledge/relation_builder.js";
 
 export const RANKINE_CYCLE_RELATIONS = Object.freeze([
   defineRelation({

@@ -8,13 +8,13 @@ import {
   renderTopicMasteryTree,
   summarizeTopicMasteryTree,
   sortTopicMasteryTree
-} from "../src/ui/topic/topic_mastery_tree.js";
+} from "@ui/topic/topic_mastery_tree.js";
 import {
   buildEquationMaterialProjection
-} from "../src/mastery/material.js";
+} from "@mastery/material.js";
 import {
   combineMasterySummaries
-} from "../src/mastery/aggregation.js";
+} from "@mastery/aggregation.js";
 
 class MockElement {
   constructor(tagName = "div") {

@@ -5,7 +5,7 @@
  */
 
 import { BEAM_BENDING_VARS_DB } from "./schema.js";
-import { convertUnitValue } from "../../../../cas/units/index.js";
+import { convertUnitValue } from "@cas/units/index.js";
 
 export function createBeamBendingSystem({ sys = "SI" } = {}) {
   const isUS = sys === "US";

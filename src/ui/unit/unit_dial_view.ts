@@ -3,8 +3,8 @@
  * this view owns the centered presentation and input surface.
  */
 import { createDialModel } from "./unit_dial_model.js";
-import { chipText } from "../../core/physics/unit_forms.js";
-import type { UnitSide, UnitRow, UnitChip, RequiredUnitContract } from "../../core/physics/unit_catalog.js";
+import { chipText } from "@core/physics/unit_forms.js";
+import type { UnitSide, UnitRow, UnitChip, RequiredUnitContract } from "@core/physics/unit_catalog.js";
 import type { UnitDialFocus, UnitDialModel, UnitDialStrip } from "./unit_dial_model.js";
 
 const TAP_PX = 6, CLOSE_DELAY = 360;

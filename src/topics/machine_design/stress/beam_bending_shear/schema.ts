@@ -3,8 +3,8 @@
  * Schema for Simple Beam Bending, Flexure, Parallel-Axis Theorem & Transverse Shear (Part IV, Sec. 7-9).
  */
 
-import { STRESS_BASE_VARS } from "../../common/stress_base_schema.js";
-import { DIMENSIONS } from "../../../../core/physics/dimensions.js";
+import { STRESS_BASE_VARS } from "@topics/machine_design/common/stress_base_schema.js";
+import { DIMENSIONS } from "@core/physics/dimensions.js";
 
 export const BEAM_BENDING_VARS_DB = Object.freeze({
   F: STRESS_BASE_VARS.F,

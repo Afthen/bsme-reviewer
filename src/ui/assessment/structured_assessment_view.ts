@@ -1,15 +1,15 @@
-import type { AssessmentQuestion, StructuredResponseSpec } from "../../core/assessment/assessment_types.js";
-import { renderSpatialModel } from "../spatial/spatial_scene_view.js";
-import { renderSpatialSvg } from "../spatial/spatial_svg_renderer.js";
-import { evaluateAssessmentResponse } from "../../core/assessment/assessment_validation.js";
-import { renderTopicReferencePanel } from "../topic/topic_reference_view.js";
-import { attachUnitClicks, type UnitClickProblem } from "../unit/unit_click_view.js";
+import type { AssessmentQuestion, StructuredResponseSpec } from "@core/assessment/assessment_types.js";
+import { renderSpatialModel } from "@ui/spatial/spatial_scene_view.js";
+import { renderSpatialSvg } from "@ui/spatial/spatial_svg_renderer.js";
+import { evaluateAssessmentResponse } from "@core/assessment/assessment_validation.js";
+import { renderTopicReferencePanel } from "@ui/topic/topic_reference_view.js";
+import { attachUnitClicks, type UnitClickProblem } from "@ui/unit/unit_click_view.js";
 import type {
   AssessmentFieldEvaluation,
   AssessmentResponseEvaluation,
   AssessmentResponseSubmission,
   AssessmentStructuredFieldSubmission
-} from "../../core/assessment/assessment_validation.js";
+} from "@core/assessment/assessment_validation.js";
 
 const EVIDENCE_STORAGE_KEY = "bsme.assessmentEvidence.v1";
 const DRAFT_STORAGE_KEY = "bsme.assessmentDraft.v1";

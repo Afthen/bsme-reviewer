@@ -1,6 +1,6 @@
 import { PIPING_HYDRAULICS_VARS_DB } from "./schema.js";
-import { projectTopicSystem } from "../../../../core/knowledge/topic_system_projection.js";
-import type { ProjectedTopicSystem, TopicSystem } from "../../../../core/knowledge/topic_system_projection.js";
+import { projectTopicSystem } from "@core/knowledge/topic_system_projection.js";
+import type { ProjectedTopicSystem, TopicSystem } from "@core/knowledge/topic_system_projection.js";
 export interface PipingHydraulicsSystemOptions { readonly sys?: TopicSystem; readonly rng?: () => number; }
 function sample(rng:()=>number,min:number,max:number):number {
  const value=rng();

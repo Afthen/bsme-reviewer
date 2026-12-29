@@ -1,5 +1,5 @@
-import { bevelGearsTopic } from "../../src/topics/machine_design/bevel_gears/index.js";
-import type { TopicDescriptor } from "../../types/topic.js";
+import { bevelGearsTopic } from "@topics/machine_design/bevel_gears/index.js";
+import type { TopicDescriptor } from "@contracts/topic.js";
 
 const system = bevelGearsTopic.createSystem({ sys: "SI", rng: () => 0.5 });
 const view = bevelGearsTopic.createSpatialView(system);

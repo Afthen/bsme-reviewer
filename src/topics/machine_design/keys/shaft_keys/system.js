@@ -7,7 +7,7 @@
  * not replace these generated SI/US fixtures.
  */
 import { SHAFT_KEYS_VARS_DB } from "./schema.js";
-import { convertUnitValue } from "../../../../cas/units/index.js";
+import { convertUnitValue } from "@cas/units/index.js";
 export function createShaftKeysSystem({ sys = "SI" } = {}) {
     const isUS = sys === "US";
     const n_d = 2;

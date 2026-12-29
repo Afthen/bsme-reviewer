@@ -2,10 +2,10 @@
  * Independent four-state ground truth for the ideal simple Rankine cycle.
  * Water/steam properties come only from the shared IAPWS-IF97 state adapter.
  */
-import { querySteamState, IF97_REGIONS } from "../../../../core/physics/steam_properties/index.js";
-import { projectTopicSystem } from "../../../../core/knowledge/topic_system_projection.js";
+import { querySteamState, IF97_REGIONS } from "@core/physics/steam_properties/index.js";
+import { projectTopicSystem } from "@core/knowledge/topic_system_projection.js";
 import { RANKINE_CYCLE_VARS_DB } from "./schema.js";
-import type { ProjectedTopicSystem, TopicSystem } from "../../../../core/knowledge/topic_system_projection.js";
+import type { ProjectedTopicSystem, TopicSystem } from "@core/knowledge/topic_system_projection.js";
 
 const DEFAULT_INPUTS = Object.freeze({
   p_cond: 0.008,

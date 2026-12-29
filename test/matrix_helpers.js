@@ -4,12 +4,12 @@
  * seeded RNG, per-variable unit levels, pairwise covering rows, unit restating,
  * and step collection. Moved verbatim out of derivation_matrix_test.js.
  */
-import { parseMathAST } from "../src/cas/ast.js";
-import { mulberry32 } from "../scripts/lib/validator_rng.js";
-import { isolateVariable } from "../src/cas/algebra.js";
-import { buildAlignedDerivationWithAnalysis } from "../src/core/knowledge/derivation.js";
-import { candidateUnitsFor, retainsSufficientSigFigs } from "../src/core/physics/unit_sampler.js";
-import { convertUnitValue, getUnitAtomBag, isDimEqual, evaluatePhysicalAST, solveUnitAlgebra, isCanonicalScaleFactor } from "../src/cas/units/index.js";
+import { parseMathAST } from "@cas/ast.js";
+import { mulberry32 } from "@scripts/lib/validator_rng.js";
+import { isolateVariable } from "@cas/algebra.js";
+import { buildAlignedDerivationWithAnalysis } from "@core/knowledge/derivation.js";
+import { candidateUnitsFor, retainsSufficientSigFigs } from "@core/physics/unit_sampler.js";
+import { convertUnitValue, getUnitAtomBag, isDimEqual, evaluatePhysicalAST, solveUnitAlgebra, isCanonicalScaleFactor } from "@cas/units/index.js";
 import { assertDerivationMatchesAnswer, validateDerivationLatex } from "./latex_oracle.js";
 export const SEEDS = [1, 2];
 export const GEN_SEEDS = [1, 2, 3, 4, 5, 6];

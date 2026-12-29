@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { measurementUncertaintyTopic } from "../src/topics/mathematics/engineering_data_analysis/measurement_uncertainty/index.js";
+import { measurementUncertaintyTopic } from "@topics/mathematics/engineering_data_analysis/measurement_uncertainty/index.js";
 test("measurement-analysis problems use an independent sample-standard-deviation oracle",()=>{
  const s=measurementUncertaintyTopic.createSystem({sys:"SI",rng:()=>0.5});
  const mean=(s.x1+s.x2+s.x3)/3,deviation=Math.sqrt(((s.x1-mean)**2+(s.x2-mean)**2+(s.x3-mean)**2)/2);

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { renderMcqStudyActivity } from "../src/ui/study/study_mcq_activity.js";
+import { renderMcqStudyActivity } from "@ui/study/study_mcq_activity.js";
 
 function createServices(overrides = {}) {
   const activity = { activityId: "mcq-1", type: "mcq", bankId: "bank-a", questionId: "q-2" };

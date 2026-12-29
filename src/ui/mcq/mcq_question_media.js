@@ -1,5 +1,5 @@
-import { createControlEngineeringDiagramView } from "../../mcq/control_engineering/spatial_diagram.js";
-import { renderSpatialSvg } from "../spatial/spatial_svg_renderer.js";
+import { createControlEngineeringDiagramView } from "@mcq/control_engineering/spatial_diagram.js";
+import { renderSpatialSvg } from "@ui/spatial/spatial_svg_renderer.js";
 let diagramControlSequence = 0;
 /**
  * Shared question-media boundary used by Study, Exam, and graded Summary.

@@ -1,15 +1,15 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { convertUnitValue } from "../src/cas/units/index.js";
-import { DIMENSIONS } from "../src/core/physics/dimensions.js";
-import { createSpatialCompositionFromComponents } from "../src/core/spatial/spatial_component_factory.js";
-import { createDeclaredSchematicSpatialView } from "../src/core/spatial/spatial_schematic_view.js";
-import { createGroundTruthSystem } from "../src/topics/machine_design/spur_gears/system.js";
-import { createThickWalledCylindersSystem } from "../src/topics/machine_design/pressure_vessels/thick_walled_cylinders/system.js";
-import { createThickWalledCylinderRecursiveSpatialView, deriveThickCylinderOracle, validateThickCylinderComposition } from "../src/topics/machine_design/pressure_vessels/thick_walled_cylinders/spatial_composition.js";
-import { createSpurGearRecursiveSpatialView, deriveSpurGearPitchOracle, validateSpurGearComposition } from "../src/topics/machine_design/spur_gears/spatial_composition.js";
-import { createOpenFeedwaterSystem } from "../src/topics/powerplant_design/steam_power_plants/feedwater_heaters/open_feedwater_heater/system.js";
-import { createOpenFeedwaterRecursiveSpatialView, deriveOpenFeedwaterMixingOracle, validateOpenFeedwaterComposition } from "../src/topics/powerplant_design/steam_power_plants/feedwater_heaters/open_feedwater_heater/spatial_composition.js";
+import { convertUnitValue } from "@cas/units/index.js";
+import { DIMENSIONS } from "@core/physics/dimensions.js";
+import { createSpatialCompositionFromComponents } from "@core/spatial/spatial_component_factory.js";
+import { createDeclaredSchematicSpatialView } from "@core/spatial/spatial_schematic_view.js";
+import { createGroundTruthSystem } from "@topics/machine_design/spur_gears/system.js";
+import { createThickWalledCylindersSystem } from "@topics/machine_design/pressure_vessels/thick_walled_cylinders/system.js";
+import { createThickWalledCylinderRecursiveSpatialView, deriveThickCylinderOracle, validateThickCylinderComposition } from "@topics/machine_design/pressure_vessels/thick_walled_cylinders/spatial_composition.js";
+import { createSpurGearRecursiveSpatialView, deriveSpurGearPitchOracle, validateSpurGearComposition } from "@topics/machine_design/spur_gears/spatial_composition.js";
+import { createOpenFeedwaterSystem } from "@topics/powerplant_design/steam_power_plants/feedwater_heaters/open_feedwater_heater/system.js";
+import { createOpenFeedwaterRecursiveSpatialView, deriveOpenFeedwaterMixingOracle, validateOpenFeedwaterComposition } from "@topics/powerplant_design/steam_power_plants/feedwater_heaters/open_feedwater_heater/spatial_composition.js";
 function near(actual, expected, tolerance = Math.max(1e-8, Math.abs(expected) * 1e-10)) {
     assert.ok(Number.isFinite(actual));
     assert.ok(Math.abs(actual - expected) <= tolerance, `${actual} != ${expected} ± ${tolerance}`);

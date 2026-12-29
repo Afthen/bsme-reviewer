@@ -3,7 +3,7 @@
  * Axial stress, stiffness, stepped series deformation, and fixed-end indeterminate compatibility.
  */
 
-import { defineRelation, compileRelations } from "../../../../core/knowledge/relation_builder.js";
+import { defineRelation, compileRelations } from "@core/knowledge/relation_builder.js";
 
 export const AXIAL_MEMBERS_RELATIONS = compileRelations([
   defineRelation({

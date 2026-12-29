@@ -3,7 +3,7 @@
  * this view owns the centered presentation and input surface.
  */
 import { createDialModel } from "./unit_dial_model.js";
-import { chipText } from "../../core/physics/unit_forms.js";
+import { chipText } from "@core/physics/unit_forms.js";
 const TAP_PX = 6, CLOSE_DELAY = 360;
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 const lerp = (a, b, t) => a + (b - a) * t;

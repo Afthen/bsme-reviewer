@@ -5,7 +5,7 @@
  */
 
 import { MATERIAL_PROPERTIES_VARS_DB } from "./schema.js";
-import { convertUnitValue } from "../../../../cas/units/index.js";
+import { convertUnitValue } from "@cas/units/index.js";
 
 export function createMaterialPropertiesSystem({ sys = "SI" } = {}) {
   const isUS = sys === "US";

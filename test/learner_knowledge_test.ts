@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { DIMENSIONS } from "../src/core/physics/dimensions.js";
-import { solveUnitAlgebra } from "../src/cas/units/index.js";
+import { DIMENSIONS } from "@core/physics/dimensions.js";
+import { solveUnitAlgebra } from "@cas/units/index.js";
 import {
   findLearnerAvailableDerivation,
   getUnansweredPrerequisiteSteps,
@@ -9,7 +9,7 @@ import {
   getInferablePrerequisiteChain,
   getLearnerVisibleEquationDerivation,
   projectLearnerKnowledge
-} from "../src/core/study/learner_knowledge.js";
+} from "@core/study/learner_knowledge.js";
 
 const varsDb = {
   a: { name: "A" }, b: { name: "B" }, x: { name: "X" },
@@ -101,7 +101,7 @@ test("missing ancestor references do not invent prerequisites or loop", () => {
 });
 
 test("an unanswered prerequisite remains symbolic in the rendered numeric derivation", async () => {
-  const { buildAlignedDerivation } = await import("../src/core/knowledge/derivation.js");
+  const { buildAlignedDerivation } = await import("@core/knowledge/derivation.js");
   const vars = {
     x: { name: "X", symbol: "x", unit: "dimless", dimension: "Dimensionless" },
     b: { name: "B", symbol: "b", unit: "dimless", dimension: "Dimensionless" },

@@ -2,7 +2,7 @@
  * Renders a derivation graph by resolving every node against the topic's
  * canonical equation inventory. The UI never stores equation text itself.
  */
-import { getDerivationGraph } from "../../core/knowledge/equation.js";
+import { getDerivationGraph } from "@core/knowledge/equation.js";
 function isRecord(value) {
     return value !== null && typeof value === "object" && !Array.isArray(value);
 }

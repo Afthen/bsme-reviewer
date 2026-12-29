@@ -1,7 +1,7 @@
-import type { MaterialEquation, MaterialTopic } from "../../mastery/material.js";
-import { combineMasterySummaries, summarizeMasteryMaterial } from "../../mastery/aggregation.js";
-import type { MasteryObservationInput, MasterySummary } from "../../mastery/types.js";
-import type { CustomMcqManifest, McqManifestEntry, McqManifestReviewSummary } from "../../mcq/mcq_types.js";
+import type { MaterialEquation, MaterialTopic } from "@mastery/material.js";
+import { combineMasterySummaries, summarizeMasteryMaterial } from "@mastery/aggregation.js";
+import type { MasteryObservationInput, MasterySummary } from "@mastery/types.js";
+import type { CustomMcqManifest, McqManifestEntry, McqManifestReviewSummary } from "@mcq/mcq_types.js";
 
 export interface TopicMasteryManifestEntry {
   readonly id: string;

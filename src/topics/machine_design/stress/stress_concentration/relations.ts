@@ -4,7 +4,7 @@
  * and Local Peak Combined Stress.
  */
 
-import { defineRelation, compileRelations } from "../../../../core/knowledge/relation_builder.js";
+import { defineRelation, compileRelations } from "@core/knowledge/relation_builder.js";
 
 export const STRESS_CONCENTRATION_RELATIONS = compileRelations([
   defineRelation({

@@ -10,8 +10,8 @@
  * Source: https://www.mechfamily-ju.com/storage/images/files/file_1731443577xeDvd.pdf#page=330.
  */
 
-import { defineRelation, compileRelations } from "../../../../core/knowledge/relation_builder.js";
-import { EQ_BASE_GOODMAN } from "../../common/stress_base_relations.js";
+import { defineRelation, compileRelations } from "@core/knowledge/relation_builder.js";
+import { EQ_BASE_GOODMAN } from "@topics/machine_design/common/stress_base_relations.js";
 
 export const FATIGUE_RELATIONS = compileRelations([
   EQ_BASE_GOODMAN,

@@ -1,6 +1,6 @@
-import { Region } from '../types.js';
-import type { BasicProperties } from '../types.js';
-import { type FormulationSeamResolution } from '../core/formulation-seams.js';
+import { Region } from '@vendor/iapws-if97/types.js';
+import type { BasicProperties } from '@vendor/iapws-if97/types.js';
+import { type FormulationSeamResolution } from '@vendor/iapws-if97/core/formulation-seams.js';
 /** Resolve the native saturation/B23 intersection before choosing one inverse region. */
 export declare function pressurePropertyBoundaryState(p: number, target: number, property: 'enthalpy' | 'entropy'): BasicProperties | null;
 /** Reject proven fixed-pressure envelope violations without classifying interior gaps. */

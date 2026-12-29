@@ -4,8 +4,8 @@
  * Withdrawn in 1954 and superseded by ANSI/ASME B106.1M-1985; keep this legacy method distinct from modern fatigue criteria.
  */
 
-import { DIMENSIONS } from "../../../../core/physics/dimensions.js";
-import { SHAFT_BASE_VARS } from "../../common/shaft_base_schema.js";
+import { DIMENSIONS } from "@core/physics/dimensions.js";
+import { SHAFT_BASE_VARS } from "@topics/machine_design/common/shaft_base_schema.js";
 
 export const SHAFT_ASME_VARS_DB = Object.freeze({
   "n_op": SHAFT_BASE_VARS.n_op,

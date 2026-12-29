@@ -6,7 +6,7 @@
  *
  * Reference: IAPWS-IF97, Section 5 (Equations for Region 1)
  */
-import type { BasicProperties, CoefficientTable } from '../types.js';
+import type { BasicProperties, CoefficientTable } from '@vendor/iapws-if97/types.js';
 export declare const COEFFICIENTS: CoefficientTable;
 /**
  * Compute Region 1 thermodynamic properties from pressure and temperature.

@@ -1,4 +1,4 @@
-import { closeEnergyRateBalance } from "../../src/topics/powerplant_design/common/energy_rate_balance.js";
+import { closeEnergyRateBalance } from "@topics/powerplant_design/common/energy_rate_balance.js";
 
 const valid = closeEnergyRateBalance({
   terms: [

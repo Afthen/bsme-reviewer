@@ -3,10 +3,10 @@
  * Parallel Spring System ground truth generator (mirrors Video Problem 3).
  */
 
-import { createSpringSystemGroundTruth } from "../common/system_helper.js";
+import { createSpringSystemGroundTruth } from "@topics/machine_design/springs/systems/common/system_helper.js";
 import { createParallelVarsDb } from "./schema.js";
 
-import type { SpringNetworkSystemOptions, SpringSystemGroundTruth } from "../../types.js";
+import type { SpringNetworkSystemOptions, SpringSystemGroundTruth } from "@topics/machine_design/springs/types.js";
 
 export function createParallelSystem({ sys = "SI", count = 3 }: SpringNetworkSystemOptions = {}): SpringSystemGroundTruth {
   return createSpringSystemGroundTruth({

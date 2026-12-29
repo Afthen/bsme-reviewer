@@ -45,7 +45,7 @@ describe("repo_skeleton modes", () => {
     );
     write(
       "src/topics/sub/leaf/schema.js",
-      'import { DIMENSIONS } from "../../../core/dimensions.js";\nexport const V = { a: DIMENSIONS };'
+      'import { DIMENSIONS } from "@core/dimensions.js";\nexport const V = { a: DIMENSIONS };'
     );
     write("src/topics/sub/leaf/relations.js", "export const R = [];");
     write("src/topics/sub/leaf/system.js", "export function createLeafSystem() { return {}; }");
@@ -59,7 +59,7 @@ describe("repo_skeleton modes", () => {
 
   test("slim mode: topic leaf collapses to one line with only external imports", () => {
     const out = skeleton();
-    assert.match(out, /topics\/sub\/leaf \| export: leafTopic \| external imports: core\/dimensions/);
+    assert.match(out, /topics\/sub\/leaf \| export: leafTopic \| external imports: @core\/dimensions/);
     assert.doesNotMatch(out, /src\/topics\/sub\/leaf\/schema\.js/);
   });
 

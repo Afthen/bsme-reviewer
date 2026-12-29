@@ -1,7 +1,7 @@
 /**
  * Variables for buoyancy draft, flue-gas flow, and chimney pressure loss.
  */
-import { DIMENSIONS } from "../../../../core/physics/dimensions.js";
+import { DIMENSIONS } from "@core/physics/dimensions.js";
 export const CHIMNEY_VARS_DB = Object.freeze({
   h_chimney:{name:"Chimney Height",symbol:"H",dimension:DIMENSIONS.LENGTH,unit:"m"},
   d_chimney:{name:"Chimney Diameter",symbol:"D",dimension:DIMENSIONS.LENGTH,unit:"m"},

@@ -1,7 +1,7 @@
-import type { RelationSpec } from "../../../core/knowledge/relation_builder.js";
-import type { TopicSystem } from "../../../core/knowledge/topic_system_projection.js";
-import type { TopicVariableDefinition } from "../../../../types/engineering.js";
-import type { VariableDatabase } from "../../../cas/algebra.js";
+import type { RelationSpec } from "@core/knowledge/relation_builder.js";
+import type { TopicSystem } from "@core/knowledge/topic_system_projection.js";
+import type { TopicVariableDefinition } from "@contracts/engineering.js";
+import type { VariableDatabase } from "@cas/algebra.js";
 
 export interface SpringNumericSystem {
   readonly sys: TopicSystem;

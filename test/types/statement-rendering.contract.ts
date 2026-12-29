@@ -1,13 +1,13 @@
-import { buildStatementIR, composeStatementIR, attachStatementMetadata } from "../../src/core/problem/statement_ir.js";
+import { buildStatementIR, composeStatementIR, attachStatementMetadata } from "@core/problem/statement_ir.js";
 import {
   renderProblemStatementComposition,
   renderProblemStatementDocument
-} from "../../src/core/problem/problem_statement.js";
+} from "@core/problem/problem_statement.js";
 import type {
   StatementDocument,
   StatementIRInput,
   StatementInlineSegment
-} from "../../src/core/problem/statement_types.js";
+} from "@core/problem/statement_types.js";
 
 const input: StatementIRInput = {
   givens: ["T_1"],

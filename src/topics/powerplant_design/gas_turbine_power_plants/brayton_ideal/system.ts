@@ -2,7 +2,7 @@
  * Independent constant-specific-heat air-standard Brayton ground truth.
  */
 import { IDEAL_BRAYTON_VARS_DB } from "./schema.js";
-import { projectTopicSystem } from "../../../../core/knowledge/topic_system_projection.js";
+import { projectTopicSystem } from "@core/knowledge/topic_system_projection.js";
 export function createIdealBraytonSystem({sys="SI"}={}) {
   const P_1=100,r_p=8,P_2=P_1*r_p,P_3=P_2,P_4=P_1;
   const T_1=300,T_3=1400,gamma=1.4,c_p=1.005;

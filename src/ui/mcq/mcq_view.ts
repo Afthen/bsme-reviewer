@@ -16,25 +16,25 @@ import {
   getSetsReviewSummary,
   restoreSessionItems,
   shuffleArray
-} from "../../mcq/engine.js";
+} from "@mcq/engine.js";
 import type {
   McqPackedQuestion,
   McqQuestionProjection,
   McqSessionItem,
   McqSet
-} from "../../mcq/mcq_types.js";
-import { MASTERY_CHANGED_EVENT } from "../mastery/mastery_events.js";
-import { createOcticon } from "../octicons.js";
+} from "@mcq/mcq_types.js";
+import { MASTERY_CHANGED_EVENT } from "@ui/mastery/mastery_events.js";
+import { createOcticon } from "@ui/octicons.js";
 import { createMcqTimer, formatClock, type McqTimerMode } from "./mcq_timer.js";
 import {
   configureStudyCommandDispatcher,
   dispatchStudyCommand
-} from "../../core/study/study_commands.js";
+} from "@core/study/study_commands.js";
 import { renderMcqSetupView, type McqSetupContext } from "./mcq_setup_view.js";
 import { renderMcqStudyView, type McqStudyContext } from "./mcq_study_view.js";
 import { renderMcqExamView, renderMcqExamListDom, type McqExamContext } from "./mcq_exam_view.js";
 import { renderMcqSummaryView, type McqSummaryContext } from "./mcq_summary_view.js";
-import type { McqStudyCompletionResult } from "../study/study_mcq_activity.js";
+import type { McqStudyCompletionResult } from "@ui/study/study_mcq_activity.js";
 import { typesetMcqMath } from "./mcq_math_typesetting.js";
 import { renderMcqQuestionMedia } from "./mcq_question_media.js";
 

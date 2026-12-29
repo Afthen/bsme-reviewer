@@ -4,8 +4,8 @@
  * not a variable-property air model or empirical engine-performance dataset.
  */
 import { DIESEL_CYCLE_VARS_DB } from "./schema.js";
-import { projectTopicSystem } from "../../../../core/knowledge/topic_system_projection.js";
-import type { ProjectedTopicSystem, TopicGroundTruth, TopicSystem } from "../../../../core/knowledge/topic_system_projection.js";
+import { projectTopicSystem } from "@core/knowledge/topic_system_projection.js";
+import type { ProjectedTopicSystem, TopicGroundTruth, TopicSystem } from "@core/knowledge/topic_system_projection.js";
 
 export function createDieselCycleSystem(
   { sys = "SI", rng = Math.random }: { readonly sys?: TopicSystem; readonly rng?: () => number } = {}

@@ -5,7 +5,7 @@
  */
 
 import { COMBINED_LOADING_VARS_DB } from "./schema.js";
-import { convertUnitValue } from "../../../../cas/units/index.js";
+import { convertUnitValue } from "@cas/units/index.js";
 
 export function createCombinedLoadingSystem({ sys = "SI" } = {}) {
   const isUS = sys === "US";

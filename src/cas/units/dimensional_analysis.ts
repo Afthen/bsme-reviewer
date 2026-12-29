@@ -4,10 +4,10 @@
  * This audit reasons from registered units and the formula tree; it does not
  * evaluate magnitudes or infer units from empirical coefficient values.
  */
-import type { MathAst } from "../ast.js";
-import type { VariableDatabase } from "../algebra.js";
-import { parseMathAST, getAstIdentifiers } from "../ast.js";
-import { resolveCanonicalKey, isReservedMathToken } from "../algebra.js";
+import type { MathAst } from "@cas/ast.js";
+import type { VariableDatabase } from "@cas/algebra.js";
+import { parseMathAST, getAstIdentifiers } from "@cas/ast.js";
+import { resolveCanonicalKey, isReservedMathToken } from "@cas/algebra.js";
 import { getUnitAtomBag, isDimEqual, areQuantityKindsCompatible } from "./definitions.js";
 
 export type DimensionMap = Record<string, number>;

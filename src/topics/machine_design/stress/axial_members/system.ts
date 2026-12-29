@@ -5,7 +5,7 @@
  */
 
 import { AXIAL_MEMBERS_VARS_DB } from "./schema.js";
-import { convertUnitValue } from "../../../../cas/units/index.js";
+import { convertUnitValue } from "@cas/units/index.js";
 
 export function createAxialMembersSystem({ sys = "SI" } = {}) {
   const isUS = sys === "US";

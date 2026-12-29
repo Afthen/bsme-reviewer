@@ -1,8 +1,8 @@
-import type { MathAst } from "../../cas/ast.js";
-import type { VariableDatabase } from "../../cas/algebra.js";
-import type { MaterialTopic } from "../../mastery/material.js";
-import type { EquationEntityLike } from "../knowledge/equation.js";
-import type { DerivationDefinition, DerivationEdge, DerivationNode, UnitMap } from "../knowledge/relation_builder.js";
+import type { MathAst } from "@cas/ast.js";
+import type { VariableDatabase } from "@cas/algebra.js";
+import type { MaterialTopic } from "@mastery/material.js";
+import type { EquationEntityLike } from "@core/knowledge/equation.js";
+import type { DerivationDefinition, DerivationEdge, DerivationNode, UnitMap } from "@core/knowledge/relation_builder.js";
 
 export interface ProblemSystem extends Record<string, unknown> {
   readonly sys?: string;

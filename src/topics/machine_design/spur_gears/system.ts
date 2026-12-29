@@ -5,9 +5,9 @@
  */
 
 import { GEAR_VARS_DB } from "./schema.js";
-import { convertUnitValue } from "../../../cas/units/index.js";
-import { SPUR_GEAR_SYNTHETIC_ASSUMPTIONS } from "../common/gear_design_assumptions.js";
-import { lookupLewisFormFactor, minimumFullDepthPinionTeeth } from "../common/gear_form_factors.js";
+import { convertUnitValue } from "@cas/units/index.js";
+import { SPUR_GEAR_SYNTHETIC_ASSUMPTIONS } from "@topics/machine_design/common/gear_design_assumptions.js";
+import { lookupLewisFormFactor, minimumFullDepthPinionTeeth } from "@topics/machine_design/common/gear_form_factors.js";
 
 type GearSystemState = Record<string, number | string | Readonly<Record<string, string>>>;
 

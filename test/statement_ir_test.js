@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { asFact, asTable, buildStatementIR, composeAlternatives, composeStatementIR, createStatementChooser, groupExplicit, paragraphOf, sequenceOf, validateStatementComposition, validateStatementIR } from "../src/core/problem/statement_ir.js";
-import { projectSolutionPathForStatement } from "../src/core/problem/problem_gen.js";
+import { asFact, asTable, buildStatementIR, composeAlternatives, composeStatementIR, createStatementChooser, groupExplicit, paragraphOf, sequenceOf, validateStatementComposition, validateStatementIR } from "@core/problem/statement_ir.js";
+import { projectSolutionPathForStatement } from "@core/problem/problem_gen.js";
 const scalarVars = {
     t_db: { name: "Dry-bulb temperature", symbol: "T_{db}", unit: "°C", dimension: "Temperature" },
     t_wb: { name: "Wet-bulb temperature", symbol: "T_{wb}", unit: "°C", dimension: "Temperature" },

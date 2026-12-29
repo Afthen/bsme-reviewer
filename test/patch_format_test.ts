@@ -9,7 +9,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { applyPatch } from "../scripts/lib/patch_apply.js";
+import { applyPatch } from "@scripts/lib/patch_apply.js";
 
 const F = "`".repeat(3);
 const block = (info, body) => `${F}${info}\n${body}\n${F}`;

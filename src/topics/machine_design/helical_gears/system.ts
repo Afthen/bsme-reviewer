@@ -5,9 +5,9 @@
  */
 
 import { HELICAL_VARS_DB } from "./schema.js";
-import { convertUnitValue } from "../../../cas/units/index.js";
-import { HELICAL_GEAR_SYNTHETIC_ASSUMPTIONS } from "../common/gear_design_assumptions.js";
-import { lookupLewisFormFactor, minimumFullDepthPinionTeeth } from "../common/gear_form_factors.js";
+import { convertUnitValue } from "@cas/units/index.js";
+import { HELICAL_GEAR_SYNTHETIC_ASSUMPTIONS } from "@topics/machine_design/common/gear_design_assumptions.js";
+import { lookupLewisFormFactor, minimumFullDepthPinionTeeth } from "@topics/machine_design/common/gear_form_factors.js";
 
 interface GearCandidate { readonly psi: number; readonly phi_n: number; readonly T_1: number; readonly T_v: number; }
 type GearSystemState = Record<string, number | string | Readonly<Record<string, string>>>;

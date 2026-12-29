@@ -1,8 +1,8 @@
 import { TOWER_VARS_DB } from "./schema.js";
 import { COOLING_TOWER_RELATIONS } from "./relations.js";
 import { createCoolingTowerSystem, type CoolingTowerSystem, type CoolingTowerSystemOptions } from "./system.js";
-import type { RelationSpec } from "../../../core/knowledge/relation_builder.js";
-import type { TopicVariableDefinition } from "../../../../types/engineering.js";
+import type { RelationSpec } from "@core/knowledge/relation_builder.js";
+import type { TopicVariableDefinition } from "@contracts/engineering.js";
 
 interface CoolingTowerTopicDefinition {
   readonly id: string;

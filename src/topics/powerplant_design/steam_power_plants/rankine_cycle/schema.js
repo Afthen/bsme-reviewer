@@ -2,7 +2,7 @@
  * Ideal simple Rankine cycle variables.
  * All values are canonical SI internally; display conversion is projected later.
  */
-import { DIMENSIONS } from "../../../../core/physics/dimensions.js";
+import { DIMENSIONS } from "@core/physics/dimensions.js";
 const pressure = (unit) => ({
     dimension: DIMENSIONS.PRESSURE,
     unit,

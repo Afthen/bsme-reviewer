@@ -5,7 +5,7 @@ import {
   getMasteryOklab,
   getOklabMasteryColor,
   masteryToKelvin
-} from "../../src/ui/mastery/mastery_colors.js";
+} from "@ui/mastery/mastery_colors.js";
 
 const rgb: readonly [number, number, number] = blackbodyLinearRgb(3200);
 const kelvin: number = masteryToKelvin(0.5);

@@ -2,9 +2,9 @@
  * Canonical Wind Powerplant equations.
  * Lecture equations are distinguished from the explicitly idealized operating-curve extension.
  */
-import { defineRelation, compileRelations, systemUnitVariants } from "../../../../core/knowledge/relation_builder.js";
-import { defineEquation } from "../../../../core/knowledge/equation.js";
-import { uniformQuadratureFormula } from "../../../../core/physics/numerical_quadrature.js";
+import { defineRelation, compileRelations, systemUnitVariants } from "@core/knowledge/relation_builder.js";
+import { defineEquation } from "@core/knowledge/equation.js";
+import { uniformQuadratureFormula } from "@core/physics/numerical_quadrature.js";
 export function createWindPowerRelations(intervalCount = 12, method = "simpson_1_3") {
     if (!Number.isSafeInteger(intervalCount) || intervalCount < 1) {
         throw new RangeError("A wind profile requires a positive safe-integer interval count.");

@@ -11,15 +11,15 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import os from "node:os";
 import { Worker } from "node:worker_threads";
-import { TOPIC_MANIFEST, loadTopics } from "../src/topics/index.js";
-import { DIMENSION_TOKEN_PALETTES } from "../src/core/physics/unit_sampler.js";
-import { DIMENSIONS } from "../src/core/physics/dimensions.js";
+import { TOPIC_MANIFEST, loadTopics } from "@topics/index.js";
+import { DIMENSION_TOKEN_PALETTES } from "@core/physics/unit_sampler.js";
+import { DIMENSIONS } from "@core/physics/dimensions.js";
 import { buildAtomicMatrixWorkItems, runAtomicMatrixForWorkItems } from "./matrix_worker.js";
 import {
   estimateMatrixWorkItemWeight,
   partitionMatrixWorkItems,
   selectMatrixTopics
-} from "../scripts/ci/test_matrix_sharding.js";
+} from "@scripts/ci/test_matrix_sharding.js";
 
 function runWorker(workItems) {
   return new Promise((resolve, reject) => {

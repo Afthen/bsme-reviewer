@@ -3,7 +3,7 @@
  * Shared Machine Design shafting variable dictionary.
  * Reuses foundational STRESS_BASE_VARS where definitions match.
  */
-import { DIMENSIONS } from "../../../core/physics/dimensions.js";
+import { DIMENSIONS } from "@core/physics/dimensions.js";
 import { STRESS_BASE_VARS } from "./stress_base_schema.js";
 export const SHAFT_BASE_VARS = Object.freeze({
     "P": {

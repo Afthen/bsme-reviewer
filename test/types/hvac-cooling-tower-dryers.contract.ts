@@ -1,9 +1,9 @@
-import { coolingTowerTopic } from "../../src/topics/hvac/cooling_tower/index.js";
-import { dryersTopic } from "../../src/topics/hvac/dryers/index.js";
-import type { CoolingTowerSystem } from "../../src/topics/hvac/cooling_tower/system.js";
-import type { ProjectedTopicSystem } from "../../src/core/knowledge/topic_system_projection.js";
-import type { TopicVariableDefinition } from "../../types/engineering.js";
-import type { RelationSpec } from "../../src/core/knowledge/relation_builder.js";
+import { coolingTowerTopic } from "@topics/hvac/cooling_tower/index.js";
+import { dryersTopic } from "@topics/hvac/dryers/index.js";
+import type { CoolingTowerSystem } from "@topics/hvac/cooling_tower/system.js";
+import type { ProjectedTopicSystem } from "@core/knowledge/topic_system_projection.js";
+import type { TopicVariableDefinition } from "@contracts/engineering.js";
+import type { RelationSpec } from "@core/knowledge/relation_builder.js";
 
 interface CoolingTowerTopicContract {
   readonly id: string;

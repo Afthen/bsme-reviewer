@@ -4,11 +4,11 @@
  */
 import test from "node:test";
 import assert from "node:assert/strict";
-import { normalizeSelectionMasses, sampleBetaPosterior, sampleCategoricalIndex, weightedSampleOrder } from "../src/mastery/statistics.js";
-import { buildEquationMaterialProjection } from "../src/mastery/material.js";
-import { getTopicSelectionDistribution } from "../src/core/knowledge/topic_mix.js";
-import { FADING_THRESHOLD, phi } from "../src/mastery/constants.js";
-import { pruneSolutionPath } from "../src/core/knowledge/graph_solver.js";
+import { normalizeSelectionMasses, sampleBetaPosterior, sampleCategoricalIndex, weightedSampleOrder } from "@mastery/statistics.js";
+import { buildEquationMaterialProjection } from "@mastery/material.js";
+import { getTopicSelectionDistribution } from "@core/knowledge/topic_mix.js";
+import { FADING_THRESHOLD, phi } from "@mastery/constants.js";
+import { pruneSolutionPath } from "@core/knowledge/graph_solver.js";
 
 function close(left, right, epsilon = 1e-10) {
   return Math.abs(left - right) <= epsilon * Math.max(1, Math.abs(right));

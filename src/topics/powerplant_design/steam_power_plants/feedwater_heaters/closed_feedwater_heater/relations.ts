@@ -1,8 +1,8 @@
 /**
  * Closed feedwater-heater energy transfer retains separate steam and water streams.
  */
-import { defineRelation } from "../../../../../core/knowledge/relation_builder.js";
-import { PP_FLOW_ENERGY_RATE } from "../../../common/physical_relations.js";
+import { defineRelation } from "@core/knowledge/relation_builder.js";
+import { PP_FLOW_ENERGY_RATE } from "@topics/powerplant_design/common/physical_relations.js";
 export const CLOSED_FEEDWATER_RELATIONS = Object.freeze([
   PP_FLOW_ENERGY_RATE,
   defineRelation({

@@ -1,11 +1,11 @@
-import type { MathAst } from "../../cas/ast.js";
-import type { VariableDatabase } from "../../cas/algebra.js";
+import type { MathAst } from "@cas/ast.js";
+import type { VariableDatabase } from "@cas/algebra.js";
 import type { EquationEntityLike } from "./equation.js";
 import type { DerivationDefinition, UnitMap } from "./relation_builder.js";
 import type {
     ComposedEquation, ComposedEquationParts, ProblemStep, ProblemSystem,
     SolutionDerivationInput, SolutionDerivationLayers
-} from "../problem/problem_types.js";
+} from "@core/problem/problem_types.js";
 
 /**
   * Compose the symbolic application layer from an authored canonical equation
@@ -15,9 +15,9 @@ import type {
 import {
     parseMathAST, astToExprStr, astHasVariable, countVariableOccurrences,
     getAstIdentifiers, unwrapGroup
-} from "../../cas/ast.js";
-import { astToLatex } from "../../cas/latex.js";
-import { isolateVariable, resolveCanonicalKey } from "../../cas/algebra.js";
+} from "@cas/ast.js";
+import { astToLatex } from "@cas/latex.js";
+import { isolateVariable, resolveCanonicalKey } from "@cas/algebra.js";
 import { getDerivationGraph } from "./equation.js";
 
 function activeEquation(equation: EquationEntityLike | undefined, system: ProblemSystem): EquationEntityLike | null {

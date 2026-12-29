@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createTorsionSystem } from "../src/topics/machine_design/stress/torsion/system.js";
+import { createTorsionSystem } from "@topics/machine_design/stress/torsion/system.js";
 test("torsion system closes parallel torque equilibrium in SI and US and rejects unsupported units", () => {
     for (const sys of ["SI", "US"]) {
         const system = createTorsionSystem({ sys });

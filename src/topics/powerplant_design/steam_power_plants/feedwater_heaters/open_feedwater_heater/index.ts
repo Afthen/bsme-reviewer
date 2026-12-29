@@ -5,7 +5,7 @@ import { OPEN_FEEDWATER_VARS_DB } from "./schema.js";
 import { OPEN_FEEDWATER_RELATIONS } from "./relations.js";
 import { createOpenFeedwaterSystem } from "./system.js";
 import { createOpenFeedwaterRecursiveSpatialView } from "./spatial_composition.js";
-import type { ProjectedTopicSystem } from "../../../../../core/knowledge/topic_system_projection.js";
+import type { ProjectedTopicSystem } from "@core/knowledge/topic_system_projection.js";
 export const openFeedwaterTopic = Object.freeze({
   id:"powerplant_design_open_feedwater_heater",
   title:"Open Feedwater Heater",

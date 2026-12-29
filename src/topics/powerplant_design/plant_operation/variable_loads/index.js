@@ -1,8 +1,8 @@
 /**
  * Canonical variable-load topic. Sample count, quadrature method, and demand topology are composable.
  */
-import { commonQuadratureIntervalMultiple, DEFAULT_QUADRATURE_METHOD, QUADRATURE_METHODS } from "../../../../core/physics/numerical_quadrature.js";
-import { DEFAULT_DEMAND_HIERARCHY } from "./demand_hierarchy/model.js";
+import { commonQuadratureIntervalMultiple, DEFAULT_QUADRATURE_METHOD, QUADRATURE_METHODS } from "@core/physics/numerical_quadrature.js";
+import { DEFAULT_DEMAND_HIERARCHY } from "@topics/powerplant_design/plant_operation/variable_loads/demand_hierarchy/model.js";
 import { VARIABLE_LOADS_VARS_DB, createVariableLoadsVarsDb } from "./schema.js";
 import { VARIABLE_LOADS_RELATIONS, createVariableLoadsRelations } from "./relations.js";
 import { createVariableLoadsSystem } from "./system.js";

@@ -5,7 +5,7 @@
  */
 
 import { SHAFT_POWER_LOADS_VARS_DB } from "./schema.js";
-import { convertUnitValue } from "../../../../cas/units/index.js";
+import { convertUnitValue } from "@cas/units/index.js";
 
 export interface ShaftPowerLoadsSystemOptions {
   readonly sys?: "SI" | "US";

@@ -10,8 +10,8 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
-import { parsePatch } from "../scripts/lib/patch_parse.js";
-import { applyPatch } from "../scripts/lib/patch_apply.js";
+import { parsePatch } from "@scripts/lib/patch_parse.js";
+import { applyPatch } from "@scripts/lib/patch_apply.js";
 
 const F3 = "`".repeat(3);
 const F4 = "`".repeat(4);

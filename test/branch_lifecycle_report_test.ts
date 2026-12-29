@@ -7,7 +7,7 @@ import path from "node:path";
 import { parse as parseYaml } from "yaml";
 
 const require = createRequire(import.meta.url);
-const { buildBranchLifecycleReport, compareLocalRefs } = require("../scripts/governance/branch-lifecycle-report.cjs");
+const { buildBranchLifecycleReport, compareLocalRefs } = require("@scripts/governance/branch-lifecycle-report.cjs");
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const fixture = () => JSON.parse(readFileSync(path.join(root, "test/fixtures/branch-lifecycle/representative.json"), "utf8"));
 const loadWorkflow = name => parseYaml(readFileSync(path.join(root, ".github/workflows", name), "utf8"));

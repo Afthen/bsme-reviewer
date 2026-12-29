@@ -8,8 +8,8 @@
  * shear calculation uses hoop tension minus signed radial compression.
  */
 import { THICK_WALLED_CYLINDERS_VARS_DB } from "./schema.js";
-import { convertUnitValue } from "../../../../cas/units/index.js";
-import { projectTopicSystem } from "../../../../core/knowledge/topic_system_projection.js";
+import { convertUnitValue } from "@cas/units/index.js";
+import { projectTopicSystem } from "@core/knowledge/topic_system_projection.js";
 
 const US_UNITS = Object.freeze({
   D_i: "in", D_o: "in", r_i: "in", r_o: "in", t: "in",

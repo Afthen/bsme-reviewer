@@ -4,7 +4,7 @@
  * Reference: Beer & Johnston, Mechanics of Materials, Sec. 2.5 (Steel α ≈ 12 um/(m·°C), Al α ≈ 23 um/(m·°C)).
  */
 import { THERMAL_STRESS_VARS_DB } from "./schema.js";
-import { convertUnitValue } from "../../../../cas/units/index.js";
+import { convertUnitValue } from "@cas/units/index.js";
 export function createThermalStressSystem({ sys = "SI" } = {}) {
     const isUS = sys === "US";
     let T_i, T_f, dT, alpha_1, alpha_2, d_alpha, L, A, E, k_b;

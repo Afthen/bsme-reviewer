@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { createAssessmentSessionController } from "../src/ui/assessment/assessment_sessions.js";
-import { MESL_STATICS_TOPICS } from "../src/curriculum/mesl/courses/statics.js";
-import { MESL_TRIGONOMETRY_TOPICS } from "../src/curriculum/mesl/trigonometry.js";
+import { createAssessmentSessionController } from "@ui/assessment/assessment_sessions.js";
+import { MESL_STATICS_TOPICS } from "@curriculum/mesl/courses/statics.js";
+import { MESL_TRIGONOMETRY_TOPICS } from "@curriculum/mesl/trigonometry.js";
 
 const GENERATED_MCQ_SETS_KEY = "bsme.generatedMcqSets.v1";
 const GENERATED_MCQ_SNAPSHOT_KEY = "bsme.generatedMcqSnapshot.v1";
@@ -105,7 +105,7 @@ test("malformed persisted generated banks are discarded before restoration", t =
 
 
 test("persisted structured assessment restores recompute cached evaluations", async () => {
-  const { restorePersistedAssessmentAttempt } = await import("../src/ui/assessment/structured_assessment_view.js");
+  const { restorePersistedAssessmentAttempt } = await import("@ui/assessment/structured_assessment_view.js");
   const question = {
     id: "structured:persistence:mass",
     kind: "structured-multi-step",
@@ -143,8 +143,8 @@ test("persisted structured assessment restores recompute cached evaluations", as
 });
 
 test("persisted structured assessment normalizes field data before recomputing its evaluation", async () => {
-  const { restorePersistedAssessmentAttempt } = await import("../src/ui/assessment/structured_assessment_view.js");
-  const { evaluateAssessmentResponse } = await import("../src/core/assessment/assessment_validation.js");
+  const { restorePersistedAssessmentAttempt } = await import("@ui/assessment/structured_assessment_view.js");
+  const { evaluateAssessmentResponse } = await import("@core/assessment/assessment_validation.js");
   const question = {
     id: "structured:persistence:normalized",
     kind: "structured-multi-step",
@@ -188,8 +188,8 @@ test("persisted structured assessment normalizes field data before recomputing i
 });
 
 test("persisted structured assessment recovers malformed field containers without throwing", async () => {
-  const { restorePersistedAssessmentAttempt } = await import("../src/ui/assessment/structured_assessment_view.js");
-  const { evaluateAssessmentResponse } = await import("../src/core/assessment/assessment_validation.js");
+  const { restorePersistedAssessmentAttempt } = await import("@ui/assessment/structured_assessment_view.js");
+  const { evaluateAssessmentResponse } = await import("@core/assessment/assessment_validation.js");
   const question = {
     id: "structured:persistence:malformed",
     kind: "structured-multi-step",
@@ -225,7 +225,7 @@ test("persisted structured assessment recovers malformed field containers withou
 });
 
 test("persisted structured assessment can recover when cached evaluation is absent", async () => {
-  const { restorePersistedAssessmentAttempt } = await import("../src/ui/assessment/structured_assessment_view.js");
+  const { restorePersistedAssessmentAttempt } = await import("@ui/assessment/structured_assessment_view.js");
   const question = {
     id: "structured:persistence:missing-cache",
     kind: "structured-multi-step",
@@ -264,7 +264,7 @@ test("structured assessment evidence retains attempts beyond the former 200-reco
   const {
     persistAssessmentAttempt,
     restoreLatestPersistedAssessmentAttempt
-  } = await import("../src/ui/assessment/structured_assessment_view.js");
+  } = await import("@ui/assessment/structured_assessment_view.js");
   const key = "bsme.assessmentEvidence.v1";
   const previous = globalThis.localStorage;
   const values = new Map();

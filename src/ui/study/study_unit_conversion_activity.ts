@@ -1,11 +1,11 @@
-import type { StudyQueueItem } from "../../core/study/study_session.js";
-import type { UnitConversionExercise } from "../../core/physics/unit_conversion_activity.js";
+import type { StudyQueueItem } from "@core/study/study_session.js";
+import type { UnitConversionExercise } from "@core/physics/unit_conversion_activity.js";
 import type {
   UnitConversionAttempt,
   UnitConversionCompletion,
   UnitConversionSnapshot,
   UnitConversionViewOptions
-} from "../unit/unit_conversion_view.js";
+} from "@ui/unit/unit_conversion_view.js";
 
 export type UnitConversionCheckpoint = UnitConversionSnapshot & {
   readonly attempts?: readonly UnitConversionAttempt[];

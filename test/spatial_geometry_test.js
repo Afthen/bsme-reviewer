@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getSpatialGeometryBounds, transformSpatialGeometry } from "../src/core/spatial/spatial_geometry.js";
+import { getSpatialGeometryBounds, transformSpatialGeometry } from "@core/spatial/spatial_geometry.js";
 const translate = [1, 0, 0, 1, 10, 20];
 test("spatial geometry transforms points, circles, lines, arrows, and point collections", () => {
     assert.deepEqual(transformSpatialGeometry({ kind: "point", position: { x: 1, y: 2 } }, translate), { kind: "point", position: { x: 11, y: 22 } });

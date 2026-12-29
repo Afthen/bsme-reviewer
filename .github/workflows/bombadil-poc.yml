@@ -59,7 +59,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/bombadil-artifacts"
-          node scripts/bombadil/serve.mjs > "$RUNNER_TEMP/bombadil-server.log" 2>&1 &
+          node --import ./scripts/ci/alias_loader.mjs scripts/bombadil/serve.mjs > "$RUNNER_TEMP/bombadil-server.log" 2>&1 &
           server_pid=$!
           trap 'kill "$server_pid" 2>/dev/null || true' EXIT
 

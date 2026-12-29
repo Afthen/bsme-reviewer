@@ -7,7 +7,7 @@ import {
   getMasteryOklab,
   getOklabMasteryColor,
   masteryToKelvin
-} from "../src/ui/mastery/mastery_colors.js";
+} from "@ui/mastery/mastery_colors.js";
 
 test("mastery color path is finite, gamut-bounded, and monotonically warm-to-white", () => {
   let previousKelvin = -Infinity;

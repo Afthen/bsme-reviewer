@@ -5,8 +5,8 @@
  * Reference: Shigley's Mechanical Engineering Design, Ch. 6 & Ch. 7 (Eqs. 7-5 to 7-16).
  */
 
-import { defineRelation, compileRelations } from "../../../../core/knowledge/relation_builder.js";
-import { EQ_BASE_SHAFT_SOLID_ZP } from "../../common/shaft_base_relations.js";
+import { defineRelation, compileRelations } from "@core/knowledge/relation_builder.js";
+import { EQ_BASE_SHAFT_SOLID_ZP } from "@topics/machine_design/common/shaft_base_relations.js";
 
 export const SHAFT_FATIGUE_RELATIONS = compileRelations([
   EQ_BASE_SHAFT_SOLID_ZP,

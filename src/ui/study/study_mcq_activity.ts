@@ -1,5 +1,5 @@
-import type { McqSet } from "../../mcq/mcq_types.js";
-import type { StudyQueueItem } from "../../core/study/study_session.js";
+import type { McqSet } from "@mcq/mcq_types.js";
+import type { StudyQueueItem } from "@core/study/study_session.js";
 
 export interface McqStudyCompletionResult {
   readonly status?: string;

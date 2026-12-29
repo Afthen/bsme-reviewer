@@ -4,7 +4,7 @@
  * Public API exports.
  */
 import type { SteamState } from './types.js';
-export { solve, solveBasic, solvePT } from './core/solver.js';
+export { solve, solveBasic, solvePT } from '@vendor/iapws-if97/core/solver.js';
 export declare function solvePH(p: number, h: number): SteamState;
 export declare function solvePS(p: number, s: number): SteamState;
 export declare function solveHS(h: number, s: number): SteamState;

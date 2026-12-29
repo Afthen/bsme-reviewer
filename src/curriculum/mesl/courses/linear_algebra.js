@@ -1,4 +1,4 @@
-import { DIMENSIONS } from "../../../core/physics/dimensions.js";
+import { DIMENSIONS } from "@core/physics/dimensions.js";
 const MIT = Object.freeze({
     citation: "MIT OpenCourseWare, 18.06SC Linear Algebra, Fall 2011: determinants, linear systems, eigenvalues and eigenvectors",
     url: "https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/"

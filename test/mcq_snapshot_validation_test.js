@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { validateMcqStudySnapshot } from "../src/ui/mcq/mcq_view.js";
+import { validateMcqStudySnapshot } from "@ui/mcq/mcq_view.js";
 function createMcqStudySnapshot(overrides = {}) {
     return {
         version: 1,

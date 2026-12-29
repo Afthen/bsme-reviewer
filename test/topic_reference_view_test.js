@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { renderTopicReferencePanel } from "../src/ui/topic/topic_reference_view.js";
+import { renderTopicReferencePanel } from "@ui/topic/topic_reference_view.js";
 class FakeClassList {
     constructor() { this.values = new Set(); }
     toggle(name, force) {

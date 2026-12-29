@@ -1,12 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { defineRelation, systemUnitVariants } from "../src/core/knowledge/relation_builder.js";
-import { buildSolutionDerivationLayers } from "../src/core/knowledge/solution_derivation.js";
-import { buildAlignedDerivationWithAnalysis } from "../src/core/knowledge/derivation.js";
-import { projectLearnerKnowledge } from "../src/core/study/learner_knowledge.js";
-import { fmtSigFig, displayFloorOk } from "../src/core/physics/dimensions.js";
-import { idealBraytonTopic } from "../src/topics/powerplant_design/gas_turbine_power_plants/brayton_ideal/index.js";
-import { boilerTopic } from "../src/topics/powerplant_design/steam_power_plants/boiler/index.js";
+import { defineRelation, systemUnitVariants } from "@core/knowledge/relation_builder.js";
+import { buildSolutionDerivationLayers } from "@core/knowledge/solution_derivation.js";
+import { buildAlignedDerivationWithAnalysis } from "@core/knowledge/derivation.js";
+import { projectLearnerKnowledge } from "@core/study/learner_knowledge.js";
+import { fmtSigFig, displayFloorOk } from "@core/physics/dimensions.js";
+import { idealBraytonTopic } from "@topics/powerplant_design/gas_turbine_power_plants/brayton_ideal/index.js";
+import { boilerTopic } from "@topics/powerplant_design/steam_power_plants/boiler/index.js";
 const dimensionless = {
     a: { name: "A", symbol: "a", unit: "dimless", dimension: "Dimensionless" },
     b: { name: "B", symbol: "b", unit: "dimless", dimension: "Dimensionless" },

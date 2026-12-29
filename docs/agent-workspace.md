@@ -234,3 +234,9 @@ When a change touches a high-consequence pure function, state machine, persisten
 ## Task-routable correction playbook
 
 When an operator correction, review finding, revert, or workaround suggests a repeated agent mistake, read [the correction playbook](agent-skills/correction/SKILL.md) and record qualifying evidence in [the correction ledger](agent-corrections/ledger.json). A mistake class requires at least two independent occurrences. The playbook routes production changes to the owning issue and controller changes to #977; it does not create a new task profile or authorize edits to another agent's product work.
+
+## Path aliases
+
+Repository code uses stable path aliases instead of deep relative imports. See `AGENTS.md` for the full alias list. The browser resolves them through the import map in `index.html`; Node resolves them through `scripts/ci/alias_loader.mjs`. `scripts/ci/check_relative_imports.js` fails when an import crosses folders with two or more `../` levels.
+
+The Node loader is a two-file JavaScript shim (`scripts/ci/alias_loader.mjs` and `scripts/ci/alias_resolver.mjs`). It must stay JavaScript because Node loads `--import` files before TypeScript compilation or generated JavaScript exists. It contains only alias registration and resolution.

@@ -1,9 +1,9 @@
 import { AIR_PROPERTIES_VARS_DB } from "./schema.js";
 import { AIR_PROPERTIES_RELATIONS } from "./relations.js";
 import { createAirPropertiesSystem } from "./system.js";
-import type { TopicVariableDefinition } from "../../../../types/engineering.js";
-import type { RelationSpec } from "../../../core/knowledge/relation_builder.js";
-import type { ProjectedTopicSystem, TopicSystem } from "../../../core/knowledge/topic_system_projection.js";
+import type { TopicVariableDefinition } from "@contracts/engineering.js";
+import type { RelationSpec } from "@core/knowledge/relation_builder.js";
+import type { ProjectedTopicSystem, TopicSystem } from "@core/knowledge/topic_system_projection.js";
 
 interface AirPropertiesTopicDefinition {
   readonly id: string;

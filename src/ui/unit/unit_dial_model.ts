@@ -3,11 +3,11 @@
  * Vertical motion selects an equivalent registered decomposition; horizontal
  * motion selects a same-dimension registered variant for one fraction slot.
  */
-import { createXmbModel } from "../xmb_model.js";
-import { getFormLadder, getSlotVariants } from "../../core/physics/unit_forms.js";
-import type { UnitFormLadder, UnitSlotVariant } from "../../core/physics/unit_forms.js";
-import type { RequiredUnitContract, UnitRow, UnitSide } from "../../core/physics/unit_catalog.js";
-import type { XmbModel } from "../xmb_model.js";
+import { createXmbModel } from "@ui/xmb_model.js";
+import { getFormLadder, getSlotVariants } from "@core/physics/unit_forms.js";
+import type { UnitFormLadder, UnitSlotVariant } from "@core/physics/unit_forms.js";
+import type { RequiredUnitContract, UnitRow, UnitSide } from "@core/physics/unit_catalog.js";
+import type { XmbModel } from "@ui/xmb_model.js";
 
 const cloneSide = (side: UnitSide): UnitSide => ({ num: side.num.map(c => ({ ...c })), den: side.den.map(c => ({ ...c })) });
 export interface UnitDialFocus { row: UnitRow; index: number; }

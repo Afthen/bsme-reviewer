@@ -1,9 +1,9 @@
-import type { CompiledRelation, RelationSpec } from "../../src/core/knowledge/relation_builder.js";
-import type { ProjectedTopicSystem } from "../../src/core/knowledge/topic_system_projection.js";
-import type { TopicVariableDefinition } from "../../types/engineering.js";
-import { dieselCycleTopic } from "../../src/topics/powerplant_design/internal_combustion_engines/diesel_cycle/index.js";
-import { dieselEngineTopic } from "../../src/topics/powerplant_design/internal_combustion_engines/diesel_engine/index.js";
-import { dieselHeatBalanceTopic } from "../../src/topics/powerplant_design/internal_combustion_engines/diesel_heat_balance/index.js";
+import type { CompiledRelation, RelationSpec } from "@core/knowledge/relation_builder.js";
+import type { ProjectedTopicSystem } from "@core/knowledge/topic_system_projection.js";
+import type { TopicVariableDefinition } from "@contracts/engineering.js";
+import { dieselCycleTopic } from "@topics/powerplant_design/internal_combustion_engines/diesel_cycle/index.js";
+import { dieselEngineTopic } from "@topics/powerplant_design/internal_combustion_engines/diesel_engine/index.js";
+import { dieselHeatBalanceTopic } from "@topics/powerplant_design/internal_combustion_engines/diesel_heat_balance/index.js";
 
 interface DieselTopicContract {
   readonly id: string;

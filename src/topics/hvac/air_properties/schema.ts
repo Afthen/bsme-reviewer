@@ -3,8 +3,8 @@
  * Scoped Psychrometric Air Properties Schema.
  */
 
-import { HVAC_BASE_VARS } from "../common/hvac_base_schema.js";
-import type { TopicVariableDefinition } from "../../../../types/engineering.js";
+import { HVAC_BASE_VARS } from "@topics/hvac/common/hvac_base_schema.js";
+import type { TopicVariableDefinition } from "@contracts/engineering.js";
 
 export const AIR_PROPERTIES_VARS_DB = Object.freeze({
   "P_v":   HVAC_BASE_VARS.P_v,

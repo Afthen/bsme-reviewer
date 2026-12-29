@@ -5,7 +5,7 @@
  * See docs/coupling-model-boundaries.md.
  */
 import { FLEXIBLE_TORSION_VARS_DB } from "./schema.js";
-import { createCouplingBaseState } from "../../common/system_base.js";
+import { createCouplingBaseState } from "@topics/machine_design/couplings/common/system_base.js";
 export function createFlexibleTorsionSystem({ sys = "SI" } = {}) {
   const isUS = sys === "US";
   const base = createCouplingBaseState({ sys });

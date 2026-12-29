@@ -1,9 +1,9 @@
 /**
  * Variable dictionary for pin-group and elastomer-bush loading.
  */
-import { DIMENSIONS } from "../../../../../core/physics/dimensions.js";
-import { COUPLING_BASE_VARS } from "../../common/schema.js";
-import type { TopicVariableDefinition } from "../../../../../../types/engineering.js";
+import { DIMENSIONS } from "@core/physics/dimensions.js";
+import { COUPLING_BASE_VARS } from "@topics/machine_design/couplings/common/schema.js";
+import type { TopicVariableDefinition } from "@contracts/engineering.js";
 export const BUSHED_PIN_COUPLING_VARS_DB = Object.freeze({
   ...COUPLING_BASE_VARS,
   N_pin: {

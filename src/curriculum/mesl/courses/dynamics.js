@@ -1,4 +1,4 @@
-import { DIMENSIONS } from "../../../core/physics/dimensions.js";
+import { DIMENSIONS } from "@core/physics/dimensions.js";
 const KIN = Object.freeze({ citation: "OpenStax, University Physics Volume 1, Chapters 3–4: Motion Along a Straight Line and Motion in Two and Three Dimensions", url: "https://openstax.org/books/university-physics-volume-1/pages/3-introduction" });
 const NEWTON = Object.freeze({ citation: "OpenStax, University Physics Volume 1, Chapter 5: Newton's Laws of Motion", url: "https://openstax.org/books/university-physics-volume-1/pages/5-introduction" });
 const ENERGY = Object.freeze({ citation: "OpenStax, University Physics Volume 1, Chapters 7–8: Work, Kinetic Energy, and Conservation of Energy", url: "https://openstax.org/books/university-physics-volume-1/pages/7-introduction" });

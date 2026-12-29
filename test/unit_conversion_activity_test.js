@@ -1,8 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getUnitConversionPairs, generateUnitConversionExercise, gradeUnitConversionAnswer } from "../src/core/physics/unit_conversion_activity.js";
-import { convertUnitValue, getUnitAtomBag, areQuantityKindsCompatible } from "../src/cas/units/index.js";
-import { buildConversion, getCategories, isRegisteredUnitChoice } from "../src/core/physics/unit_catalog.js";
+import { getUnitConversionPairs, generateUnitConversionExercise, gradeUnitConversionAnswer } from "@core/physics/unit_conversion_activity.js";
+import { convertUnitValue, getUnitAtomBag, areQuantityKindsCompatible } from "@cas/units/index.js";
+import { buildConversion, getCategories, isRegisteredUnitChoice } from "@core/physics/unit_catalog.js";
 test("precomputed unit descriptors preserve the exhaustive canonical pair inventory", () => {
     const units = new Set();
     for (const category of getCategories()) {

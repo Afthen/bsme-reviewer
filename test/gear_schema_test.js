@@ -1,10 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { DIMENSIONS } from "../src/core/physics/dimensions.js";
-import { BEVEL_GEAR_VARS_DB } from "../src/topics/machine_design/bevel_gears/schema.js";
-import { HELICAL_VARS_DB } from "../src/topics/machine_design/helical_gears/schema.js";
-import { GEAR_VARS_DB } from "../src/topics/machine_design/spur_gears/schema.js";
-import { BASE_GEAR_VARS } from "../src/topics/machine_design/common/gear_base_schema.js";
+import { DIMENSIONS } from "@core/physics/dimensions.js";
+import { BEVEL_GEAR_VARS_DB } from "@topics/machine_design/bevel_gears/schema.js";
+import { HELICAL_VARS_DB } from "@topics/machine_design/helical_gears/schema.js";
+import { GEAR_VARS_DB } from "@topics/machine_design/spur_gears/schema.js";
+import { BASE_GEAR_VARS } from "@topics/machine_design/common/gear_base_schema.js";
 test("bevel gear schema preserves distinct cone, angle, and tooth-load dimensions", () => {
     assert.equal(BEVEL_GEAR_VARS_DB.T_1.dimension, DIMENSIONS.COUNT);
     assert.equal(BEVEL_GEAR_VARS_DB.m.dimension, DIMENSIONS.LENGTH);

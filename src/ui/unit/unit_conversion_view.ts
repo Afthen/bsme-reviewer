@@ -1,6 +1,6 @@
-import { gradeUnitConversionAnswer } from "../../core/physics/unit_conversion_activity.js";
-import type { UnitConversionExercise } from "../../core/physics/unit_conversion_activity.js";
-import { createOcticon } from "../octicons.js";
+import { gradeUnitConversionAnswer } from "@core/physics/unit_conversion_activity.js";
+import type { UnitConversionExercise } from "@core/physics/unit_conversion_activity.js";
+import { createOcticon } from "@ui/octicons.js";
 
 export interface UnitConversionSnapshot {
   answer: string;

@@ -9,9 +9,9 @@
  * ============================================================================
  */
 
-import { parseMathAST, getAstIdentifiers, countVariableOccurrences, unwrapGroup } from "../../cas/ast.js";
-import { resolveCanonicalKey, isReservedMathToken } from "../../cas/algebra.js";
-import { casToTex, astToLatex, toLatexSymbol } from "../../cas/latex.js";
+import { parseMathAST, getAstIdentifiers, countVariableOccurrences, unwrapGroup } from "@cas/ast.js";
+import { resolveCanonicalKey, isReservedMathToken } from "@cas/algebra.js";
+import { casToTex, astToLatex, toLatexSymbol } from "@cas/latex.js";
 import {
   solveUnitAlgebra,
   analyzeTempAST,
@@ -32,17 +32,17 @@ import {
   convertUnitValue,
   valueToCoherentBase,
   formatValueInUnit
-} from "../../cas/units/index.js";
-import { CONSTANTS_DB } from "../physics/constants_registry.js";
-import { DIMENSIONS, fmtSigFig, formatGivenValue, displayFloorOk } from "../physics/dimensions.js";
-import type { MathAst } from "../../cas/ast.js";
-import type { VariableDatabase, VariableMetadata } from "../../cas/algebra.js";
-import type { ConstantDisplayMetadata, NumberFormatOptions } from "../physics/dimensions.js";
-import type { ConstantMetadata } from "../physics/constants_registry.js";
-import type { UnitAnalysisResult, TemperatureAnalysis } from "../../cas/units/analysis.js";
-import type { DimensionVector, UnitAtomBag } from "../../cas/units/definitions.js";
+} from "@cas/units/index.js";
+import { CONSTANTS_DB } from "@core/physics/constants_registry.js";
+import { DIMENSIONS, fmtSigFig, formatGivenValue, displayFloorOk } from "@core/physics/dimensions.js";
+import type { MathAst } from "@cas/ast.js";
+import type { VariableDatabase, VariableMetadata } from "@cas/algebra.js";
+import type { ConstantDisplayMetadata, NumberFormatOptions } from "@core/physics/dimensions.js";
+import type { ConstantMetadata } from "@core/physics/constants_registry.js";
+import type { UnitAnalysisResult, TemperatureAnalysis } from "@cas/units/analysis.js";
+import type { DimensionVector, UnitAtomBag } from "@cas/units/definitions.js";
 import type { EquationEntityLike } from "./equation.js";
-import type { ProblemStep, ProblemSystem } from "../problem/problem_types.js";
+import type { ProblemStep, ProblemSystem } from "@core/problem/problem_types.js";
 
 
 type DerivationMeta = VariableMetadata | ConstantMetadata;

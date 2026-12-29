@@ -3,9 +3,9 @@
  * Pure unit catalog for the converter card: categories derived from complete SI base
  * vectors and semantic quantity kinds in BASE_UNITS, chip composition, and conversions.
  */
-import { BASE_UNITS, PREFIXES, PREFIX_SYMBOLS, UNIT_FORM_REGISTRY, parseUnitToSemanticAST, getUnitAtomBag, isDimEqual, areQuantityKindsCompatible, convertUnitValue, unitToTex, unitToCancelledTex, formatPairConversion, buildCompoundTokenConversions, isCanonicalScaleFactor } from "../../cas/units/index.js";
+import { BASE_UNITS, PREFIXES, PREFIX_SYMBOLS, UNIT_FORM_REGISTRY, parseUnitToSemanticAST, getUnitAtomBag, isDimEqual, areQuantityKindsCompatible, convertUnitValue, unitToTex, unitToCancelledTex, formatPairConversion, buildCompoundTokenConversions, isCanonicalScaleFactor } from "@cas/units/index.js";
 import { fmtSigFig } from "./dimensions.js";
-import { buildTempConversionExpr } from "../knowledge/derivation.js";
+import { buildTempConversionExpr } from "@core/knowledge/derivation.js";
 export function dimKeyOf(dimMap = {}) {
     return Object.entries(dimMap).sort(([a], [b]) => (a < b ? -1 : 1)).map(([k, v]) => `${k}${v}`).join("");
 }

@@ -1,15 +1,15 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { DIMENSIONS } from "../src/core/physics/dimensions.js";
-import { COUPLING_BASE_VARS } from "../src/topics/machine_design/couplings/common/schema.js";
-import { BUSHED_PIN_COUPLING_VARS_DB } from "../src/topics/machine_design/couplings/flexible/bushed_pin_coupling/schema.js";
-import { FLANGE_COUPLING_VARS_DB } from "../src/topics/machine_design/couplings/rigid/flange_coupling/schema.js";
-import { FLEXIBLE_TORSION_VARS_DB } from "../src/topics/machine_design/couplings/flexible/torsional_behavior/schema.js";
-import { SLEEVE_COUPLING_VARS_DB } from "../src/topics/machine_design/couplings/rigid/sleeve_coupling/schema.js";
-import { COUPLING_BASE_RELATIONS } from "../src/topics/machine_design/couplings/common/relations.js";
-import { FLEXIBLE_TORSION_RELATIONS } from "../src/topics/machine_design/couplings/flexible/torsional_behavior/relations.js";
-import { SLEEVE_COUPLING_RELATIONS } from "../src/topics/machine_design/couplings/rigid/sleeve_coupling/relations.js";
-import { SHAFT_KEYS_VARS_DB } from "../src/topics/machine_design/keys/shaft_keys/schema.js";
+import { DIMENSIONS } from "@core/physics/dimensions.js";
+import { COUPLING_BASE_VARS } from "@topics/machine_design/couplings/common/schema.js";
+import { BUSHED_PIN_COUPLING_VARS_DB } from "@topics/machine_design/couplings/flexible/bushed_pin_coupling/schema.js";
+import { FLANGE_COUPLING_VARS_DB } from "@topics/machine_design/couplings/rigid/flange_coupling/schema.js";
+import { FLEXIBLE_TORSION_VARS_DB } from "@topics/machine_design/couplings/flexible/torsional_behavior/schema.js";
+import { SLEEVE_COUPLING_VARS_DB } from "@topics/machine_design/couplings/rigid/sleeve_coupling/schema.js";
+import { COUPLING_BASE_RELATIONS } from "@topics/machine_design/couplings/common/relations.js";
+import { FLEXIBLE_TORSION_RELATIONS } from "@topics/machine_design/couplings/flexible/torsional_behavior/relations.js";
+import { SLEEVE_COUPLING_RELATIONS } from "@topics/machine_design/couplings/rigid/sleeve_coupling/relations.js";
+import { SHAFT_KEYS_VARS_DB } from "@topics/machine_design/keys/shaft_keys/schema.js";
 
 test("coupling schemas share canonical shaft torque, speed and service-factor contracts", () => {
   for (const schema of [BUSHED_PIN_COUPLING_VARS_DB, FLANGE_COUPLING_VARS_DB]) {

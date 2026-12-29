@@ -2,8 +2,8 @@
  * src/topics/machine_design/springs/helical_coil/schema.js
  * Round-wire helical coil spring schema (Lecture Video sections 1-4).
  */
-import { SPRING_BASE_VARS } from "../common/schema.js";
-import { DIMENSIONS } from "../../../../core/physics/dimensions.js";
+import { SPRING_BASE_VARS } from "@topics/machine_design/springs/common/schema.js";
+import { DIMENSIONS } from "@core/physics/dimensions.js";
 export const HELICAL_COIL_VARS_DB = Object.freeze({
     ...SPRING_BASE_VARS,
     // Diameters & Spring Index

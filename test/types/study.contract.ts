@@ -3,20 +3,20 @@ import {
   saveStudyActivityTypes,
   saveAppMode,
   type StudyPreferenceStorage
-} from "../../src/core/study/study_preferences.js";
-import { renderStudyActivitySelector } from "../../src/ui/study/study_activity_selector.js";
-import { renderStudyLauncherView } from "../../src/ui/study/study_launcher_view.js";
-import { renderStudyTopicTags } from "../../src/ui/study/study_topic_tags.js";
+} from "@core/study/study_preferences.js";
+import { renderStudyActivitySelector } from "@ui/study/study_activity_selector.js";
+import { renderStudyLauncherView } from "@ui/study/study_launcher_view.js";
+import { renderStudyTopicTags } from "@ui/study/study_topic_tags.js";
 import {
   STUDY_ACTIVITY_TYPES,
   isStudyActivityType,
   type StudyActivityType,
   type StudyRecipeEntry
-} from "../../src/core/study/study_types.js";
+} from "@core/study/study_types.js";
 import {
   buildStudyActivityRecipe,
   type BuildStudyActivityRecipeOptions
-} from "../../src/core/study/study_activity_recipe.js";
+} from "@core/study/study_activity_recipe.js";
 import {
   createStudyPlan,
   materializeStudyQueue,
@@ -25,11 +25,11 @@ import {
   validateStudySessionState,
   type StudyPlan,
   type StudySessionState
-} from "../../src/core/study/study_session.js";
+} from "@core/study/study_session.js";
 import {
   createStudyCommandDispatcher,
   type StudyCommandHandlers
-} from "../../src/core/study/study_commands.js";
+} from "@core/study/study_commands.js";
 
 const activity: StudyActivityType = "equation-selection";
 const recipeEntry: StudyRecipeEntry = { type: activity, topicId: "hvac-air-properties" };

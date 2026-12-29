@@ -1,7 +1,7 @@
 /**
  * Square-thread power-screw geometry, friction, torque, and efficiency.
  */
-import { DIMENSIONS } from "../../../../../core/physics/dimensions.js";
+import { DIMENSIONS } from "@core/physics/dimensions.js";
 
 export const SQUARE_POWER_SCREW_VARS_DB = Object.freeze({
   "W": { name: "Axial Load", symbol: "W", dimension: DIMENSIONS.FORCE, unit: "N",

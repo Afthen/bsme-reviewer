@@ -4,7 +4,7 @@
  * and a belt pulley (at a_2 > a_1), with orthogonal W_t (vertical) and (W_r, F_b) (horizontal).
  */
 import { SHAFT_POWER_LOADS_VARS_DB } from "./schema.js";
-import { convertUnitValue } from "../../../../cas/units/index.js";
+import { convertUnitValue } from "@cas/units/index.js";
 export function createShaftPowerLoadsSystem({ sys = "SI" } = {}) {
     if (sys !== "SI" && sys !== "US")
         throw new RangeError("Shaft power-and-loads system must use SI or US units.");

@@ -1,5 +1,5 @@
-import { gradeUnitConversionAnswer } from "../../core/physics/unit_conversion_activity.js";
-import { createOcticon } from "../octicons.js";
+import { gradeUnitConversionAnswer } from "@core/physics/unit_conversion_activity.js";
+import { createOcticon } from "@ui/octicons.js";
 function makeElement(tag, className = "", text) {
     const element = document.createElement(tag);
     if (className)

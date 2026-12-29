@@ -3,8 +3,8 @@
  * Schema for Direct Shear, Bearing, Net-Section Tension & Tear-Out Connections (Part III, Sec. 5-6).
  */
 
-import { STRESS_BASE_VARS } from "../../common/stress_base_schema.js";
-import { DIMENSIONS } from "../../../../core/physics/dimensions.js";
+import { STRESS_BASE_VARS } from "@topics/machine_design/common/stress_base_schema.js";
+import { DIMENSIONS } from "@core/physics/dimensions.js";
 
 export const SHEAR_BEARING_VARS_DB = Object.freeze({
   F: STRESS_BASE_VARS.F,

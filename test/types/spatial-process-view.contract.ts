@@ -1,8 +1,8 @@
-import { createProcessFlowSpatialView } from "../../src/core/spatial/spatial_process_view.js";
+import { createProcessFlowSpatialView } from "@core/spatial/spatial_process_view.js";
 import type {
   CreateProcessFlowSpatialViewInput,
   ProcessFlowSpatialView
-} from "../../src/core/spatial/spatial_process_view.js";
+} from "@core/spatial/spatial_process_view.js";
 
 const validInput: CreateProcessFlowSpatialViewInput = {
   id: "feedwater-process",

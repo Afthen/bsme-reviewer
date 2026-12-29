@@ -2,9 +2,9 @@
  * src/cas/units/analysis.js
  * AST-Driven Unit Analysis, In-Situ Conversion, and Factor-Label Markup Engine.
  */
-import { parseMathAST, evalAST, getAstIdentifiers, astHasVariable, countVariableOccurrences } from "../ast.js";
-import { resolveCanonicalKey, isReservedMathToken } from "../algebra.js";
-import { DIMENSIONS } from "../../core/physics/dimensions.js";
+import { parseMathAST, evalAST, getAstIdentifiers, astHasVariable, countVariableOccurrences } from "@cas/ast.js";
+import { resolveCanonicalKey, isReservedMathToken } from "@cas/algebra.js";
+import { DIMENSIONS } from "@core/physics/dimensions.js";
 import { parseUnitToSemanticAST, BASE_UNITS, PREFIX_SYMBOLS, getUnitAtomBag, isDimEqual, unitToTex, unitToCancelledTex, getUnitKind, toDeltaUnit, valueToCoherentBase, formatValueInUnit } from "./definitions.js";
 import { fmtScale, formatPairConversion, formatComponentMismatch, isCanonicalScaleFactor, buildCompoundTokenConversions } from "./scales.js";
 function getFormulaFractionDepth(node, targetName, currentDepth = 0) {

@@ -3,7 +3,7 @@
  * The pin load is shared equally and the pin is treated as a cantilever.
  */
 import { BUSHED_PIN_COUPLING_VARS_DB } from "./schema.js";
-import { createCouplingBaseState } from "../../common/system_base.js";
+import { createCouplingBaseState } from "@topics/machine_design/couplings/common/system_base.js";
 export function createBushedPinCouplingSystem({ sys = "SI" } = {}) {
   const isUS = sys === "US";
   const base = createCouplingBaseState({ sys });

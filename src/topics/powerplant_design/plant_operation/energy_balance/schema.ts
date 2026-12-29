@@ -1,8 +1,8 @@
 /**
  * Variables for the stated plant boundary: gross electricity, auxiliary use, and heat exits.
  */
-import { DIMENSIONS } from "../../../../core/physics/dimensions.js";
-import { POWERPLANT_BASE_VARS } from "../../common/powerplant_base_schema.js";
+import { DIMENSIONS } from "@core/physics/dimensions.js";
+import { POWERPLANT_BASE_VARS } from "@topics/powerplant_design/common/powerplant_base_schema.js";
 export const POWERPLANT_ENERGY_BALANCE_VARS_DB = Object.freeze({
   m_f:POWERPLANT_BASE_VARS.m_f,
   HV:POWERPLANT_BASE_VARS.HV,

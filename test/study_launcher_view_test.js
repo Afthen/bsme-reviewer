@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { renderStudyLauncherView, renderStudySessionBar, renderStudySummaryView } from "../src/ui/study/study_launcher_view.js";
+import { renderStudyLauncherView, renderStudySessionBar, renderStudySummaryView } from "@ui/study/study_launcher_view.js";
 class FakeClassList {
     add() { }
     remove() { }

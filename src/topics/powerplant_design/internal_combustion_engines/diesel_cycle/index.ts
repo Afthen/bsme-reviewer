@@ -1,5 +1,5 @@
-import type { RelationSpec } from "../../../../core/knowledge/relation_builder.js";
-import type { TopicVariableDefinition } from "../../../../../types/engineering.js";
+import type { RelationSpec } from "@core/knowledge/relation_builder.js";
+import type { TopicVariableDefinition } from "@contracts/engineering.js";
 /**
  * src/topics/powerplant_design/diesel_cycle/index.js
  * Ideal air-standard Diesel cycle with full state point chain and cognitive fading.

@@ -17,8 +17,8 @@ import {
   unitToTex,
   unitToCancelledTex
 } from "./definitions.js";
-import { addSeparators, formatScientific, DIMENSIONS } from "../../core/physics/dimensions.js";
-import { fmtSigFig, DISPLAY_SIG_FIGS } from "../../core/physics/dimensions.js";
+import { addSeparators, formatScientific, DIMENSIONS } from "@core/physics/dimensions.js";
+import { fmtSigFig, DISPLAY_SIG_FIGS } from "@core/physics/dimensions.js";
 import type { UnitFactor } from "./ast.js";
 import type { DimensionVector, UnitAtomBag, UnitDecomposition, UnitDefinition, UnitReference } from "./definitions.js";
 

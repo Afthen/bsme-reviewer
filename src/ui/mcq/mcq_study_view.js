@@ -1,4 +1,4 @@
-import { createOcticon } from "../octicons.js";
+import { createOcticon } from "@ui/octicons.js";
 import { renderMcqSafeContent } from "./mcq_safe_content.js";
 /**
  * Study-mode question renderer.

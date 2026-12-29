@@ -2,8 +2,8 @@
  * Renders a derivation graph by resolving every node against the topic's
  * canonical equation inventory. The UI never stores equation text itself.
  */
-import { getDerivationGraph, type EquationEntityLike } from "../../core/knowledge/equation.js";
-import type { DerivationDefinition, DerivationEdge, DerivationNode } from "../../core/knowledge/relation_builder.js";
+import { getDerivationGraph, type EquationEntityLike } from "@core/knowledge/equation.js";
+import type { DerivationDefinition, DerivationEdge, DerivationNode } from "@core/knowledge/relation_builder.js";
 
 interface RenderableDerivation extends DerivationDefinition {
   readonly title?: string;

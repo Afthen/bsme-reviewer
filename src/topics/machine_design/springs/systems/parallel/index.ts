@@ -7,7 +7,7 @@ import { PARALLEL_VARS_DB, createParallelVarsDb } from "./schema.js";
 import { PARALLEL_RELATIONS, createParallelRelations } from "./relations.js";
 import { createParallelSystem } from "./system.js";
 
-import type { SpringNetworkTopicDefinition, SpringNetworkTopicInstance, SpringNetworkSystemOptions, SpringSystemGroundTruth } from "../../types.js";
+import type { SpringNetworkTopicDefinition, SpringNetworkTopicInstance, SpringNetworkSystemOptions, SpringSystemGroundTruth } from "@topics/machine_design/springs/types.js";
 
 export const springParallelTopic = Object.freeze({
   id: "springs_parallel",

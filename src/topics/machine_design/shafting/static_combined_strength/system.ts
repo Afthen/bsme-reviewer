@@ -5,8 +5,8 @@
  * converted once at the boundary; shared physical equations run in canonical
  * SI units and the completed state is projected to the requested display system.
  */
-import { projectTopicSystem } from "../../../../core/knowledge/topic_system_projection.js";
-import { convertUnitValue } from "../../../../cas/units/index.js";
+import { projectTopicSystem } from "@core/knowledge/topic_system_projection.js";
+import { convertUnitValue } from "@cas/units/index.js";
 import { SHAFT_STATIC_STRENGTH_VARS_DB } from "./schema.js";
 
 const US_UNITS = Object.freeze({

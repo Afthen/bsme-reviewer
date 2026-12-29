@@ -1,4 +1,4 @@
-import type { BasicProperties } from '../types.js';
+import type { BasicProperties } from '@vendor/iapws-if97/types.js';
 export interface GibbsPropertyDerivatives {
     dhDp: number;
     dhDT: number;

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { evaluateProportionality, buildProportionalityChoices, createProportionalityResponseSpec, formatProportionalityFactor } from "../src/core/assessment/proportionality.js";
+import { evaluateProportionality, buildProportionalityChoices, createProportionalityResponseSpec, formatProportionalityFactor } from "@core/assessment/proportionality.js";
 const model = (overrides = {}) => ({
     id: "power-law-example",
     dependentQuantityId: "power",

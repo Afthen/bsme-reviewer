@@ -1,4 +1,4 @@
-import type { StudyActivityType } from "../../core/study/study_types.js";
+import type { StudyActivityType } from "@core/study/study_types.js";
 
 export interface StudyActivityDefinition {
   readonly id: StudyActivityType;

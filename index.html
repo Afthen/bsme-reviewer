@@ -159,6 +159,25 @@
   <div id="tooltip"></div>
 
   <!-- NATIVE ES MODULE ENTRY POINT -->
+  <script type="importmap">
+    {
+      "imports": {
+        "@core/": "/src/core/",
+        "@ui/": "/src/ui/",
+        "@topics/": "/src/topics/",
+        "@mastery/": "/src/mastery/",
+        "@curriculum/": "/src/curriculum/",
+        "@cas/": "/src/cas/",
+        "@mcq/": "/src/mcq/",
+        "@spatial/": "/src/spatial_extensions/",
+        "@vendor/": "/src/vendor/",
+        "@scripts/": "/scripts/",
+        "@helpers/": "/test/helpers/",
+        "@test/": "/test/",
+        "@contracts/": "/types/"
+      }
+    }
+  </script>
   <script type="module" src="app.js"></script>
 </body>
 </html>

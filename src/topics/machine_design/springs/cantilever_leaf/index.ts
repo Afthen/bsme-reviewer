@@ -7,7 +7,7 @@ import { CANTILEVER_LEAF_VARS_DB } from "./schema.js";
 import { CANTILEVER_LEAF_RELATIONS } from "./relations.js";
 import { createCantileverLeafSystem } from "./system.js";
 
-import type { SpringTopicDefinition } from "../types.js";
+import type { SpringTopicDefinition } from "@topics/machine_design/springs/types.js";
 
 export const cantileverLeafTopic = Object.freeze({
   id: "springs_cantilever_leaf",

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { closeAutomaticSolutionSteps } from "../src/ui/problem/problem_view.js";
+import { closeAutomaticSolutionSteps } from "@ui/problem/problem_view.js";
 import {
   PROBLEM_SESSION_STORAGE_KEY,
   STUDY_PROBLEM_SESSION_STORAGE_KEY,
@@ -9,7 +9,7 @@ import {
   loadProblemSession,
   restoreProblemSession,
   clearProblemSession
-} from "../src/core/problem/problem_session.js";
+} from "@core/problem/problem_session.js";
 
 test("correct-answer cleanup closes previous automatic steps and preserves the current and manual steps", () => {
   const steps = [

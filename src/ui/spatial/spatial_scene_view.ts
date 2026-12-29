@@ -6,7 +6,7 @@ import {
   type SpatialModel,
   type SpatialPointEntity,
   type SpatialScreenPoint
-} from "../../core/spatial/spatial_model.js";
+} from "@core/spatial/spatial_model.js";
 
 type RenderableSpatialEntity = SpatialEntity & { readonly className?: string };
 interface RenderableSpatialModel extends Omit<SpatialModel, "entities"> {

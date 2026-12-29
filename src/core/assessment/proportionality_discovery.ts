@@ -1,4 +1,4 @@
-import type { KnowledgeExpression, KnowledgeRelation } from "../knowledge/engineering_theory.js";
+import type { KnowledgeExpression, KnowledgeRelation } from "@core/knowledge/engineering_theory.js";
 import type { ProportionalityLawFactor, ProportionalityQuestionModel } from "./proportionality.js";
 
 interface Monomial {

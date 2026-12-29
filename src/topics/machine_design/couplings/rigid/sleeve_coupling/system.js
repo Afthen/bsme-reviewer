@@ -2,7 +2,7 @@
  * Independent SI/US ground truth for a keyed sleeve (muff) coupling.
  */
 import { SLEEVE_COUPLING_VARS_DB } from "./schema.js";
-import { createCouplingBaseState } from "../../common/system_base.js";
+import { createCouplingBaseState } from "@topics/machine_design/couplings/common/system_base.js";
 export function createSleeveCouplingSystem({ sys = "SI" } = {}) {
     const isUS = sys === "US";
     const base = createCouplingBaseState({ sys });

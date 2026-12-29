@@ -2,10 +2,10 @@
  * Recursive physical composition and projection for an external spur-gear
  * pitch mesh. The topic system remains the source of all engineering values.
  */
-import { convertUnitValue } from "../../../cas/units/index.js";
-import { DIMENSIONS } from "../../../core/physics/dimensions.js";
-import { createSpatialComposition, resolveSpatialComposition, validateSpatialComposition } from "../../../core/spatial/spatial_composition.js";
-import { createPhysicalPreservationStrategy, resolveSpatialLayout } from "../../../core/spatial/spatial_layout.js";
+import { convertUnitValue } from "@cas/units/index.js";
+import { DIMENSIONS } from "@core/physics/dimensions.js";
+import { createSpatialComposition, resolveSpatialComposition, validateSpatialComposition } from "@core/spatial/spatial_composition.js";
+import { createPhysicalPreservationStrategy, resolveSpatialLayout } from "@core/spatial/spatial_layout.js";
 const FRAME = Object.freeze({
     dimension: 2,
     coordinateSystem: "cartesian",

@@ -7,7 +7,7 @@
  */
 import fs from "node:fs";
 import path from "node:path";
-import { normalizeText, getAnswerText } from "../../src/mcq/engine.js";
+import { normalizeText, getAnswerText } from "@mcq/engine.js";
 const MCQ_ROOT = "src/mcq";
 function findSetFiles(dir, acc = []) {
     const files = fs.readdirSync(dir, { withFileTypes: true });

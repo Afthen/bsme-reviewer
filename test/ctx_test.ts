@@ -11,11 +11,11 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { extractSymbols } from "../scripts/lib/symbols.js";
-import { fulfill, LIMITS, parseDirectives } from "../scripts/dev/fulfill_ctx.js";
-import { BASE_UNITS } from "../src/cas/units/index.js";
-import { COUPLED_VARIABLE_GROUPS } from "../src/core/physics/unit_sampler.js";
-import { summarizeMatrixFailures } from "../scripts/lib/ctx_tools.js";
+import { extractSymbols } from "@scripts/lib/symbols.js";
+import { fulfill, LIMITS, parseDirectives } from "@scripts/dev/fulfill_ctx.js";
+import { BASE_UNITS } from "@cas/units/index.js";
+import { COUPLED_VARIABLE_GROUPS } from "@core/physics/unit_sampler.js";
+import { summarizeMatrixFailures } from "@scripts/lib/ctx_tools.js";
 
 const SAMPLE = [
   "/** header */",

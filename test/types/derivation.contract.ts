@@ -2,9 +2,9 @@ import {
   buildAlignedDerivation,
   buildAlignedDerivationWithAnalysis,
   buildTempConversionExpr
-} from "../../src/core/knowledge/derivation.js";
-import type { AlignedDerivationResult } from "../../src/core/knowledge/derivation.js";
-import type { ProblemStep, ProblemSystem } from "../../src/core/problem/problem_types.js";
+} from "@core/knowledge/derivation.js";
+import type { AlignedDerivationResult } from "@core/knowledge/derivation.js";
+import type { ProblemStep, ProblemSystem } from "@core/problem/problem_types.js";
 
 const step: ProblemStep = { targetVar: "x" };
 const system: ProblemSystem = {};
