@@ -3133,7 +3133,18 @@
                   "candidateKnowledgeTopicIds": [
                     "mesl-advanced-math-2x2-determinant"
                   ],
-                  "candidateLegacyTopicIds": []
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "partial",
+                    "rationale": "The only mapped matrix model is a 2×2 determinant, which does not represent matrix-vector systems, row/column structure, or general matrix representations of engineering systems.",
+                    "missingCapabilities": [
+                      "Matrix representation of linear systems and coefficient/unknown vectors",
+                      "matrix-vector relation and dimensional compatibility",
+                      "representative engineering-system examples"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
                 },
                 {
                   "outcomeId": "linear-algebra:outcome:2",
@@ -3143,7 +3154,14 @@
                     "mesl-advanced-math-2x2-determinant",
                     "mesl-advanced-math-cramers-rule-2x2"
                   ],
-                  "candidateLegacyTopicIds": []
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "sufficient",
+                    "rationale": "The determinant and Cramer's-rule models directly solve a nonsingular 2×2 system and state the nonzero determinant condition. The fit is intentionally limited to the authored 2×2 outcome.",
+                    "missingCapabilities": [],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
                 },
                 {
                   "outcomeId": "linear-algebra:outcome:3",
@@ -3153,7 +3171,18 @@
                     "mesl-advanced-math-triangular-eigenvalues",
                     "mesl-advanced-math-triangular-eigenvectors"
                   ],
-                  "candidateLegacyTopicIds": []
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "partial",
+                    "rationale": "Triangular-matrix diagonal entries and eigenvector components are modeled for a 2×2 triangular matrix with distinct diagonal entries. This does not establish general eigenvalue/eigenvector methods or interpret eigenmodes in a coupled engineering system.",
+                    "missingCapabilities": [
+                      "Repeated-eigenvalue and non-triangular cases",
+                      "eigenmode interpretation in a defined coupled-system example",
+                      "limits of the current triangular structure"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
                 }
               ]
             },
@@ -3197,7 +3226,17 @@
                   "candidateKnowledgeTopicIds": [
                     "mesl-advanced-math-polynomial-partial-derivatives"
                   ],
-                  "candidateLegacyTopicIds": []
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "partial",
+                    "rationale": "Both first partial derivatives and equality of mixed partials are modeled for one polynomial scalar field, with the other variable held constant. The mapping does not yet cover a broader class of scalar fields or functions of more independent variables.",
+                    "missingCapabilities": [
+                      "Additional multivariable function families and independent variables",
+                      "explicit domain/regularity checks for partial and mixed derivatives"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
                 },
                 {
                   "outcomeId": "advanced-analysis:outcome:2",
@@ -3206,7 +3245,18 @@
                   "candidateKnowledgeTopicIds": [
                     "mesl-advanced-math-rectangular-double-integral"
                   ],
-                  "candidateLegacyTopicIds": []
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "partial",
+                    "rationale": "The model evaluates a constant scalar field over a rectangular domain with positive side lengths. It does not represent variable integrands, nonrectangular domains, or setting up limits for a general multiple integral.",
+                    "missingCapabilities": [
+                      "Variable integrands",
+                      "nonrectangular or bounded-by-curves domains",
+                      "explicit integration-limit construction and evaluation"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
                 },
                 {
                   "outcomeId": "advanced-analysis:outcome:3",
@@ -3216,7 +3266,18 @@
                     "mesl-advanced-math-laplace-unit-step",
                     "mesl-advanced-math-laplace-decaying-exponential"
                   ],
-                  "candidateLegacyTopicIds": []
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "partial",
+                    "rationale": "Two transform pairs are modeled: a causal unit step and a decaying exponential, each with a real convergence condition. The candidate set does not support selecting among a broader set of transform pairs or inverse-transform cases.",
+                    "missingCapabilities": [
+                      "Broader transform-pair families and inverse transforms",
+                      "selection criteria based on signal/function structure",
+                      "complex s-plane convergence regions where in scope"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
                 },
                 {
                   "outcomeId": "advanced-analysis:outcome:4",
@@ -3226,7 +3287,17 @@
                     "mesl-advanced-math-laplace-unit-step",
                     "mesl-advanced-math-laplace-decaying-exponential"
                   ],
-                  "candidateLegacyTopicIds": []
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "partial",
+                    "rationale": "The two models record distinct real-domain restrictions (s > 0 and s > -a), but they do not explicitly contrast domain validity with algebraic equivalence or demonstrate invalid manipulations outside the region of convergence.",
+                    "missingCapabilities": [
+                      "Explicit transform-domain versus algebraic-equivalence examples",
+                      "fail-closed handling of manipulations that violate the region of convergence"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
                 }
               ]
             }
@@ -3291,7 +3362,17 @@
                     "mesl-statics-force-components",
                     "mesl-statics-force-resultant"
                   ],
-                  "candidateLegacyTopicIds": []
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "partial",
+                    "rationale": "The force-component equations use an angle measured counterclockwise from positive x and correctly preserve sine/cosine signs for a signed angle, but the model does not state the admissible angle convention/range or explicitly test quadrant/sign cases. The resultant model sums already-resolved components.",
+                    "missingCapabilities": [
+                      "Explicit signed-angle domain/convention and quadrant cases",
+                      "independent sign verification for all Cartesian quadrants"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
                 },
                 {
                   "outcomeId": "force-equilibrium:outcome:2",
@@ -3300,7 +3381,17 @@
                   "candidateKnowledgeTopicIds": [
                     "mesl-statics-simply-supported-beam-point-load"
                   ],
-                  "candidateLegacyTopicIds": []
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "partial",
+                    "rationale": "A simply supported beam with one vertical point load provides two support-reaction equilibrium equations. It does not model free-body-diagram artifacts or the general support-reaction selection/constraint process needed for complete diagrams.",
+                    "missingCapabilities": [
+                      "Explicit FBD representation and force/moment inventory",
+                      "support-type reaction constraints and additional loading/support configurations"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
                 },
                 {
                   "outcomeId": "force-equilibrium:outcome:3",
@@ -3311,7 +3402,14 @@
                     "mesl-statics-moment-of-force",
                     "mesl-statics-couple-moment"
                   ],
-                  "candidateLegacyTopicIds": []
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "sufficient",
+                    "rationale": "The model explicitly encodes planar force equilibrium in x/y and moment equilibrium about a consistently selected point and sign convention. This is a direct knowledge-model fit for the stated equilibrium relation, not evidence that a learner can construct a correct FBD.",
+                    "missingCapabilities": [],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
                 },
                 {
                   "outcomeId": "force-equilibrium:outcome:4",
@@ -3320,7 +3418,14 @@
                   "candidateKnowledgeTopicIds": [
                     "mesl-statics-uniform-distributed-load"
                   ],
-                  "candidateLegacyTopicIds": []
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "sufficient",
+                    "rationale": "The uniform-load model gives the equivalent resultant wL and locates it at the midpoint L/2 under a constant-intensity assumption, with force-per-length and SI quantity semantics.",
+                    "missingCapabilities": [],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
                 },
                 {
                   "outcomeId": "force-equilibrium:outcome:5",
@@ -3330,7 +3435,14 @@
                     "mesl-statics-vector-dot-product",
                     "mesl-statics-vector-cross-product"
                   ],
-                  "candidateLegacyTopicIds": []
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "sufficient",
+                    "rationale": "The dot-product model computes force-displacement work in a common right-handed Cartesian frame; the cross-product model computes all three components of r×F with metre, newton, and N·m semantics and right-hand-rule assumptions.",
+                    "missingCapabilities": [],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
                 }
               ]
             },
@@ -3376,7 +3488,18 @@
                   "candidateKnowledgeTopicIds": [
                     "mesl-statics-truss-joint-two-members"
                   ],
-                  "candidateLegacyTopicIds": []
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "incorrect",
+                    "rationale": "The two-member joint model sets the vector sum of only two member forces to zero and contains no applied/external joint-load components. For two non-collinear member directions, those equations force both member forces to zero; they do not represent the intended loaded determinate truss-joint problem.",
+                    "missingCapabilities": [
+                      "Include the known external joint-load vector in both equilibrium components",
+                      "define signed member-force directions and admissible joint geometry",
+                      "independently verify a nontrivial loaded joint solution"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
                 },
                 {
                   "outcomeId": "structures-friction:outcome:2",
@@ -3385,7 +3508,14 @@
                   "candidateKnowledgeTopicIds": [
                     "mesl-statics-dry-friction"
                   ],
-                  "candidateLegacyTopicIds": []
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "sufficient",
+                    "rationale": "The model distinguishes the limiting static-friction magnitude at impending slip from kinetic friction during sliding, and its assumptions correctly state that static friction below the limit adjusts to the applied tangential force.",
+                    "missingCapabilities": [],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
                 },
                 {
                   "outcomeId": "structures-friction:outcome:3",
@@ -3395,7 +3525,18 @@
                     "mesl-statics-composite-area-centroid",
                     "mesl-statics-center-of-mass"
                   ],
-                  "candidateLegacyTopicIds": []
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "partial",
+                    "rationale": "The area-centroid and particle center-of-mass relations correctly weight two positive components measured from one common origin, but each model covers only one coordinate component and does not handle full planar/spatial coordinates or signed hole areas.",
+                    "missingCapabilities": [
+                      "Full x/y (and where needed z) coordinate relations",
+                      "composite-area treatment of holes using signed areas",
+                      "additional component counts and common-origin checks"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
                 },
                 {
                   "outcomeId": "structures-friction:outcome:4",
@@ -3404,7 +3545,14 @@
                   "candidateKnowledgeTopicIds": [
                     "mesl-statics-rectangular-area-moments"
                   ],
-                  "candidateLegacyTopicIds": []
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "sufficient",
+                    "rationale": "Both rectangular-section second moments are modeled about the stated centroidal axes with the corresponding width/height orientation and positive geometric dimensions.",
+                    "missingCapabilities": [],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
                 }
               ]
             }
@@ -3454,7 +3602,18 @@
                     "mesl-dynamics-rectilinear-constant-acceleration",
                     "mesl-dynamics-projectile-motion"
                   ],
-                  "candidateLegacyTopicIds": []
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "partial",
+                    "rationale": "The rectilinear and projectile models provide one-dimensional position/velocity and two-dimensional velocity relations, with an upward-positive vertical convention. They do not make coordinate-frame/sign selection an explicit modeling or assessment step.",
+                    "missingCapabilities": [
+                      "Explicit coordinate-frame and sign-convention selection",
+                      "transform/re-express the same motion under alternate valid axes",
+                      "complete position relations for the projectile case"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
                 },
                 {
                   "outcomeId": "kinematics:outcome:2",
@@ -3465,7 +3624,18 @@
                     "mesl-dynamics-projectile-motion",
                     "mesl-dynamics-circular-acceleration"
                   ],
-                  "candidateLegacyTopicIds": []
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "partial",
+                    "rationale": "Constant-acceleration rectilinear position/velocity and projectile velocity components are modeled, but the projectile position trajectory is absent and the coverage does not establish general variable-acceleration kinematics.",
+                    "missingCapabilities": [
+                      "Projectile position equations and trajectory checks",
+                      "broader kinematic relations beyond constant acceleration",
+                      "explicit consistency between position, velocity, and acceleration"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
                 },
                 {
                   "outcomeId": "kinematics:outcome:3",
@@ -3474,7 +3644,14 @@
                   "candidateKnowledgeTopicIds": [
                     "mesl-dynamics-circular-acceleration"
                   ],
-                  "candidateLegacyTopicIds": []
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "sufficient",
+                    "rationale": "The circular-motion model distinguishes tangential speed from inward centripetal acceleration and relates acceleration magnitude to speed/radius and angular speed. This is sufficient for the stated distinction within uniform circular motion.",
+                    "missingCapabilities": [],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
                 }
               ]
             },
@@ -3520,7 +3697,17 @@
                   "candidateKnowledgeTopicIds": [
                     "mesl-dynamics-newton-second-law"
                   ],
-                  "candidateLegacyTopicIds": []
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "partial",
+                    "rationale": "Newton's second-law modeling uses the net external force on a selected system, but the model does not teach or verify how to choose the system boundary or distinguish internal from external interactions.",
+                    "missingCapabilities": [
+                      "Explicit system-boundary representation and external/internal force classification",
+                      "representative particle and rigid-body system-selection cases"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
                 },
                 {
                   "outcomeId": "kinetics-vibration:outcome:2",
@@ -3531,7 +3718,17 @@
                     "mesl-dynamics-work-energy",
                     "mesl-dynamics-impulse-momentum"
                   ],
-                  "candidateLegacyTopicIds": []
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "partial",
+                    "rationale": "Force-acceleration, work-energy, and impulse-momentum relations are all present with their stated assumptions. No method-selection criteria explain which approach is appropriate for a given system, interval, or known data.",
+                    "missingCapabilities": [
+                      "Method-selection decision criteria and contrasting problems",
+                      "conditions for conservative/nonconservative work and variable-force impulse cases"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
                 },
                 {
                   "outcomeId": "kinetics-vibration:outcome:3",
@@ -3541,7 +3738,14 @@
                     "mesl-dynamics-rotational-equation",
                     "mesl-dynamics-rotational-kinetic-energy"
                   ],
-                  "candidateLegacyTopicIds": []
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "sufficient",
+                    "rationale": "The fixed-axis rotational equation directly relates net torque, constant mass moment of inertia, and angular acceleration with N·m, kg·m², and rad/s² semantics.",
+                    "missingCapabilities": [],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
                 }
               ]
             }
@@ -3595,7 +3799,17 @@
                     "mesl-som-axial-normal-strain",
                     "mesl-som-axial-deformation"
                   ],
-                  "candidateLegacyTopicIds": []
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "partial",
+                    "rationale": "Average axial stress, strain, and prismatic-bar deformation are modeled, but the chain from applied external loads through section cuts/internal resultants to the local stress/strain/deformation state is not represented.",
+                    "missingCapabilities": [
+                      "External-load-to-internal-resultant equilibrium/cut relations",
+                      "clear distinction between applied load, internal resultant, stress, strain, and displacement/deformation"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
                 },
                 {
                   "outcomeId": "stress-deformation:outcome:2",
@@ -3605,7 +3819,14 @@
                     "mesl-som-uniaxial-hooke-law",
                     "mesl-som-shear-hooke-law"
                   ],
-                  "candidateLegacyTopicIds": []
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "sufficient",
+                    "rationale": "Uniaxial normal Hooke's law and elastic shear Hooke's law are separately modeled with positive moduli and explicit linear-elastic assumptions.",
+                    "missingCapabilities": [],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
                 },
                 {
                   "outcomeId": "stress-deformation:outcome:3",
@@ -3615,7 +3836,18 @@
                     "mesl-som-axial-deformation",
                     "mesl-som-thermal-strain"
                   ],
-                  "candidateLegacyTopicIds": []
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "partial",
+                    "rationale": "The axial deformation relation is explicit and dimensionally typed; the thermal model provides free thermal strain αΔT but does not calculate the corresponding free length change or constrained thermal stress/deformation.",
+                    "missingCapabilities": [
+                      "Free thermal length change ΔL=αLΔT",
+                      "distinguish free versus restrained thermal expansion and corresponding stress",
+                      "independent dimensional checks"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
                 }
               ]
             },
@@ -3662,7 +3894,14 @@
                     "mesl-som-circular-shaft-torsion-stress",
                     "mesl-som-circular-shaft-angle-of-twist"
                   ],
-                  "candidateLegacyTopicIds": []
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "sufficient",
+                    "rationale": "Circular-shaft torsional stress and angle of twist are both modeled with polar second moment of area, torque, geometry, and linear-elastic/Saint-Venant assumptions.",
+                    "missingCapabilities": [],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
                 },
                 {
                   "outcomeId": "torsion-bending-failure:outcome:2",
@@ -3672,7 +3911,14 @@
                     "mesl-som-flexure-formula",
                     "mesl-som-cantilever-end-load-deflection"
                   ],
-                  "candidateLegacyTopicIds": []
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "sufficient",
+                    "rationale": "The flexure formula and cantilever end-point-load deflection formula are both modeled with their slender/prismatic/linear-elastic and small-deflection assumptions.",
+                    "missingCapabilities": [],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
                 },
                 {
                   "outcomeId": "torsion-bending-failure:outcome:3",
@@ -3681,7 +3927,14 @@
                   "candidateKnowledgeTopicIds": [
                     "mesl-som-thin-wall-cylinder"
                   ],
-                  "candidateLegacyTopicIds": []
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "sufficient",
+                    "rationale": "The closed-end thin-wall cylinder model separately encodes hoop and longitudinal stress with the thin-wall and radial-stress-neglect assumptions.",
+                    "missingCapabilities": [],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
                 },
                 {
                   "outcomeId": "torsion-bending-failure:outcome:4",
@@ -3691,7 +3944,14 @@
                     "mesl-som-factor-of-safety",
                     "mesl-som-euler-column-buckling"
                   ],
-                  "candidateLegacyTopicIds": []
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "sufficient",
+                    "rationale": "Yield factor of safety and Euler elastic critical buckling load are separately modeled with explicit positive-property and ideal-column/loading assumptions. This does not extend the claim to inelastic, imperfect, eccentric, or non-Euler column behavior.",
+                    "missingCapabilities": [],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
                 }
               ]
             }
@@ -3733,7 +3993,17 @@
                   "candidateKnowledgeTopicIds": [],
                   "candidateLegacyTopicIds": [
                     "engineering_economics_cash_flow_equivalence"
-                  ]
+                  ],
+                  "semanticReview": {
+                    "status": "partial",
+                    "rationale": "The legacy cash-flow-equivalence topic provides annual periods, future worth, annual capital recovery, straight-line depreciation, book value, and net present worth in PHP. It does not provide an explicit timeline artifact showing dated/period-positioned inflows and outflows or sign/timing conventions for arbitrary cash-flow series.",
+                    "missingCapabilities": [
+                      "Explicit cash-flow timeline representation with period indexing, inflow/outflow signs, and beginning/end-of-period timing",
+                      "multiple nonuniform cash-flow examples"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
                 },
                 {
                   "outcomeId": "time-value:outcome:2",
@@ -3742,7 +4012,14 @@
                   "candidateKnowledgeTopicIds": [],
                   "candidateLegacyTopicIds": [
                     "engineering_economics_cash_flow_equivalence"
-                  ]
+                  ],
+                  "semanticReview": {
+                    "status": "sufficient",
+                    "rationale": "The shared cash-flow topic directly models future worth, equivalent uniform annual capital recovery, straight-line depreciation, book value, and net present worth under explicit effective-annual-interest, end-of-year, straight-line, and PHP assumptions. It is sufficient for the stated conventions, not for all depreciation or discounted-cash-flow methods.",
+                    "missingCapabilities": [],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
                 }
               ]
             },
@@ -3775,7 +4052,18 @@
                     "mesl-engineering-economics-break-even",
                     "mesl-engineering-economics-simple-roi"
                   ],
-                  "candidateLegacyTopicIds": []
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "partial",
+                    "rationale": "Break-even and simple ROI are modeled as distinct USD decision measures, but they do not compare two or more alternatives on one consistent worth/time basis. Simple ROI is explicitly not IRR or discounted worth.",
+                    "missingCapabilities": [
+                      "Common evaluation basis and comparable alternatives",
+                      "present/future/annual worth or another owner-approved consistent metric",
+                      "preserve currency and evaluation-period semantics"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
                 },
                 {
                   "outcomeId": "alternatives-risk:outcome:2",
@@ -3785,7 +4073,18 @@
                     "mesl-engineering-economics-break-even",
                     "mesl-engineering-economics-simple-roi"
                   ],
-                  "candidateLegacyTopicIds": []
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "partial",
+                    "rationale": "Break-even and simple ROI expose selected input assumptions, but the models do not provide sensitivity analysis, uncertainty/risk distributions, or a decision-change procedure. The two models are limited and use USD, unlike the PHP cash-flow-equivalence topic.",
+                    "missingCapabilities": [
+                      "Sensitivity analysis over defined input ranges",
+                      "uncertainty/risk representation and decision thresholds",
+                      "explicit no-cross-currency comparison without an authorized conversion basis"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
                 }
               ]
             }

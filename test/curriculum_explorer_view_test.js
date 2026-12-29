@@ -178,6 +178,58 @@ test("MESL plane and spherical trigonometry candidate outcome links retain seman
   assert.ok(reviewed[48].semanticReview.missingCapabilities.some(item => item.includes("complex-conjugate")));
 });
 
+
+test("MESL course candidate outcome mappings retain typed-model semantic reviews", () => {
+  const find = (courseId, moduleId, outcomeIndex) => model.meslCourses
+    .find(course => course.id === courseId)?.modules.find(module => module.id === moduleId)
+    ?.candidateOutcomeMappings.find(mapping => mapping.sourceOutcomeIndex === outcomeIndex);
+  const reviewed = [
+    find("mesl-advanced-mathematics", "linear-algebra", 0),
+    find("mesl-advanced-mathematics", "linear-algebra", 1),
+    find("mesl-advanced-mathematics", "linear-algebra", 2),
+    find("mesl-advanced-mathematics", "advanced-analysis", 0),
+    find("mesl-advanced-mathematics", "advanced-analysis", 1),
+    find("mesl-advanced-mathematics", "advanced-analysis", 2),
+    find("mesl-advanced-mathematics", "advanced-analysis", 3),
+    find("mesl-statics", "force-equilibrium", 0),
+    find("mesl-statics", "force-equilibrium", 1),
+    find("mesl-statics", "force-equilibrium", 2),
+    find("mesl-statics", "force-equilibrium", 3),
+    find("mesl-statics", "force-equilibrium", 4),
+    find("mesl-statics", "structures-friction", 0),
+    find("mesl-statics", "structures-friction", 1),
+    find("mesl-statics", "structures-friction", 2),
+    find("mesl-statics", "structures-friction", 3),
+    find("mesl-dynamics", "kinematics", 0),
+    find("mesl-dynamics", "kinematics", 1),
+    find("mesl-dynamics", "kinematics", 2),
+    find("mesl-dynamics", "kinetics-vibration", 0),
+    find("mesl-dynamics", "kinetics-vibration", 1),
+    find("mesl-dynamics", "kinetics-vibration", 2),
+    find("mesl-strength-of-materials", "stress-deformation", 0),
+    find("mesl-strength-of-materials", "stress-deformation", 1),
+    find("mesl-strength-of-materials", "stress-deformation", 2),
+    find("mesl-strength-of-materials", "torsion-bending-failure", 0),
+    find("mesl-strength-of-materials", "torsion-bending-failure", 1),
+    find("mesl-strength-of-materials", "torsion-bending-failure", 2),
+    find("mesl-strength-of-materials", "torsion-bending-failure", 3),
+    find("mesl-engineering-economics", "time-value", 0),
+    find("mesl-engineering-economics", "time-value", 1),
+    find("mesl-engineering-economics", "alternatives-risk", 0),
+    find("mesl-engineering-economics", "alternatives-risk", 1)
+  ];
+  assert.equal(reviewed.length, 33);
+  assert.ok(reviewed.every(mapping => mapping?.status === "candidate"));
+  assert.ok(reviewed.every(mapping => mapping?.semanticReview?.reviewedAt === "2026-12-29"));
+  assert.ok(reviewed.every(mapping => Array.isArray(mapping?.semanticReview?.missingCapabilities)));
+  assert.ok(reviewed.every(mapping => mapping.semanticReview.status === "sufficient" || mapping.semanticReview.missingCapabilities.length > 0));
+  assert.equal(reviewed[12].semanticReview.status, "incorrect");
+  assert.ok(reviewed[12].semanticReview.rationale.includes("external joint-load components"));
+  assert.ok(reviewed[29].semanticReview.rationale.includes("PHP"));
+  assert.equal(reviewed[30].semanticReview.status, "sufficient");
+  assert.ok(reviewed[32].semanticReview.missingCapabilities.some(item => item.includes("currency")));
+});
+
 test("PRC weights, MESL scope, and recommended prerequisite labels remain coherent", () => {
   assert.equal(model.prcGroups.reduce((sum, group) => sum + group.weightPercent, 0), 100);
   assert.equal(model.meslFoundations.length, catalog.curriculum.integrativeScopes.find(scope => scope.id === "mesl-bsme-integrative").foundationIds.length);

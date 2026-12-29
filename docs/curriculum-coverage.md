@@ -373,6 +373,49 @@ The first fifty outcomes reviewed against their typed models have explicit seman
 
 These findings are intentionally conservative. The eight mappings remain `candidate`; semantic review does not promote them to accepted coverage. The next authoring work should close these exact missing capabilities or narrow the corresponding outcome wording with owner approval. The remaining 30 candidate links have not yet received this semantic review.
 
+
+### MESL course outcome-mapping semantic review — first tranche
+
+All **33 candidate links** across Advanced Mathematics, Statics, Dynamics, Strength of Materials, and Engineering Economics have now been inspected against their referenced typed models. Candidate status is preserved; semantic sufficiency is not assessment coverage or learner attainment.
+
+| Course / outcome | Semantic fit | Finding |
+|---|---|---|
+| Advanced Mathematics — interpret matrix representations of linear engineering systems | Partial | A 2×2 determinant is modeled, but not a general matrix/system representation. |
+| Advanced Mathematics — solve nonsingular 2×2 systems and explain determinant condition | Sufficient (knowledge fit) | Determinant and Cramer's rule include the nonzero determinant condition. |
+| Advanced Mathematics — determine eigenvalues and interpret coupled-system role | Partial | Only a 2×2 triangular matrix with distinct diagonal entries is represented; coupled-system interpretation is not. |
+| Advanced Mathematics — compute partial derivatives | Partial | Both partials and mixed-partial equality are shown for one polynomial field only. |
+| Advanced Mathematics — set up/evaluate a multiple integral | Partial | Only a constant field over a rectangle is modeled. |
+| Advanced Mathematics — select/apply Laplace transform pairs | Partial | Only unit-step and decaying-exponential pairs are represented. |
+| Advanced Mathematics — distinguish transform restrictions from algebraic manipulation | Partial | Convergence restrictions exist, but invalid algebraic manipulation is not explicitly distinguished. |
+| Statics — resolve planar forces into signed components | Partial | Sine/cosine components exist, but quadrant/sign conventions are not explicitly verified. |
+| Statics — construct complete free-body diagrams and support reactions | Partial | One simply supported beam case exists; no FBD or general support-reaction model exists. |
+| Statics — apply force and moment equilibrium | Sufficient (knowledge fit) | Planar force and moment equilibrium relations use a consistent selected reference/sign convention. |
+| Statics — reduce uniform distributed loads | Sufficient (knowledge fit) | Uniform resultant and midpoint location are modeled. |
+| Statics — apply dot/cross products in a common Cartesian frame | Sufficient (knowledge fit) | Work dot product and right-handed position-force cross product have explicit SI semantics. |
+| Statics — solve a determinate truss joint | Incorrect | The two-member equilibrium model omits external joint loads and collapses to a zero-force solution for non-collinear member directions. |
+| Statics — distinguish static and kinetic friction | Sufficient (knowledge fit) | Limiting static friction and sliding kinetic friction are separately modeled. |
+| Statics — calculate composite centroid and center of mass | Partial | Two-component one-coordinate models exist; full coordinate and signed-hole treatment are absent. |
+| Statics — determine rectangular-section second moments | Sufficient (knowledge fit) | Both centroidal-axis formulas are represented with correct orientation assumptions. |
+| Dynamics — choose coordinates and sign conventions | Partial | Some conventions are stated, but selecting and checking coordinate frames is not modeled. |
+| Dynamics — relate position, velocity, and acceleration | Partial | Constant-acceleration and projectile velocity relations exist; projectile position and broader kinematics are absent. |
+| Dynamics — distinguish tangential speed and centripetal acceleration | Sufficient (knowledge fit) | Uniform circular-motion relations explicitly distinguish speed and inward acceleration. |
+| Dynamics — choose system boundary and apply Newton's second law | Partial | Net external force is modeled, but system-boundary selection/internal-external classification is not. |
+| Dynamics — select force, energy, or impulse-momentum method | Partial | All three relation families exist; method-selection criteria are absent. |
+| Dynamics — relate angular acceleration, torque, and inertia | Sufficient (knowledge fit) | Fixed-axis rotational dynamics relation is explicitly dimensioned. |
+| Strength — distinguish applied load, internal resultant, stress, strain, and deformation | Partial | Stress/strain/deformation relations exist, but external-load-to-internal-resultant reasoning is absent. |
+| Strength — apply linear-elastic constitutive relations | Sufficient (knowledge fit) | Normal and shear Hooke relations include linear-elastic assumptions. |
+| Strength — calculate axial and thermal deformation | Partial | Axial deformation is modeled; thermal strain is not converted to free length change or restrained thermal response. |
+| Strength — calculate circular-shaft torsional stress and twist | Sufficient (knowledge fit) | Both relations and elastic shaft assumptions are modeled. |
+| Strength — apply flexure and cantilever deflection | Sufficient (knowledge fit) | Flexure and end-load cantilever relations include beam assumptions. |
+| Strength — distinguish thin-wall hoop and longitudinal stress | Sufficient (knowledge fit) | Closed-end cylinder hoop and longitudinal stresses are separately modeled. |
+| Strength — evaluate yield safety factor and Euler buckling | Sufficient (knowledge fit) | Both relations include stated idealizations and constraints. |
+| Engineering Economics — place cash flows on a consistent timeline | Partial | The shared PHP topic has time-value relations but no explicit period-indexed cash-flow timeline/sign convention. |
+| Engineering Economics — compute worth and depreciation | Sufficient (knowledge fit) | Future worth, annual capital recovery, straight-line depreciation, book value, and NPV are modeled under stated conventions. |
+| Engineering Economics — compare alternatives on a consistent basis | Partial | Break-even and simple ROI are separate USD measures, not a common-basis alternative comparison. |
+| Engineering Economics — evaluate decision sensitivity to changed assumptions | Partial | Selected inputs exist, but sensitivity/risk analysis and decision thresholds are absent; PHP and USD remain distinct. |
+
+The truss finding is a concrete model defect, not just missing breadth. The next corrective increment must add the external joint-load vector and an independent nontrivial equilibrium check before this outcome can be reconsidered. The 16 professional-practice outcomes remain explicitly unmapped; legal/code clause-level assessment is gated on verified authoritative text and human review.
+
 ### MESL professional-practice source authority register
 
 `curriculum.meslCurriculum.sourceRegistry` is the canonical source register for the four professional-practice areas. Each practice area resolves a primary source and may cite related governing sources; the Contracts/Laws/Ethics and BSME Code course entries link to the corresponding practice areas rather than duplicating legal text. A sixth record, PRBME Resolution No. 08, s. 2021, is included as supplementary professional-progression context. Its Annex A describes PQF Level 7 Professional Mechanical Engineering outcomes; it is not an undergraduate BSME/MESL outcome set or the PRC MELE Table of Specifications.
