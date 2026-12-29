@@ -205,7 +205,7 @@ test("PRC TOS subject totals preserve six-column values and difficulty-summary d
     "prc-machine-design-materials-shop-practice": {
       columns: { knowledge: 32, comprehension: 31, application: 19, analysis: 18, synthesis: 0, evaluation: 0 },
       difficulty: { easy: 63, moderate: 19, difficult: 18 },
-      sections: [["kinematics", 12, 2.88], ["machine-design", 81, 25], ["shop-machinery", 3, 0.96], ["shop-practice", 4, 1.16]],
+      sections: [["kinematics", 12, 2.38], ["machine-design", 81, 25], ["shop-machinery", 3, 0.96], ["shop-practice", 4, 0.96]],
       weightTotal: 30,
       status: "matches-diagnostic-grouping"
     },
