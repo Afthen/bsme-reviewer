@@ -91,7 +91,9 @@ jobs:
           path: ~/.cache/ms-playwright
           key: ${{ steps.playwright-cache.outputs.cache-primary-key }}
 
-      - name: Verify committed generated registry
+      - name: Build generated JavaScript from TypeScript
+        run: npm run build
+      - name: Verify generated registry
         run: npm run gen:registry -- --check
       - name: Verify documented clean-checkout static-server path in Chromium
         run: node scripts/browser/verify_clean_checkout_browser.js

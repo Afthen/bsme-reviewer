@@ -94,7 +94,7 @@ From a clean checkout, generate the topic registry before serving the applicatio
 
 ```sh
 npm ci
-npm run gen:registry
+npm run build
 npm run verify:types
 python3 -m http.server 8000
 ```

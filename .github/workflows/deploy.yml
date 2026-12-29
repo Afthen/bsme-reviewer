@@ -260,7 +260,11 @@ jobs:
         if: steps.candidate.outputs.current == 'true'
         run: npm ci --prefix main-source
 
-      - name: Verify strict TypeScript and committed generated runtime
+      - name: Build production JavaScript from TypeScript
+        if: steps.candidate.outputs.current == 'true'
+        run: npm run build --prefix main-source
+
+      - name: Verify strict TypeScript and generated runtime
         if: steps.candidate.outputs.current == 'true'
         run: npm run verify:types --prefix main-source
 
@@ -268,16 +272,14 @@ jobs:
         if: steps.candidate.outputs.current == 'true'
         run: npm run gen:registry --prefix main-source -- --check
 
-      - name: Reject generated-output drift
+      - name: Verify site has published files
         if: steps.candidate.outputs.current == 'true'
         shell: bash
         run: |
           set -euo pipefail
-          if [[ -n "$(git -C main-source status --porcelain)" ]]; then
-            git -C main-source status --short
-            echo "Production source contains uncommitted generated-output drift." >&2
-            exit 1
-          fi
+          test -f main-source/index.html
+          test -f main-source/app.js
+          test -f main-source/build-manifest.json
 
       - name: Resolve optional development preview revision
         id: dev_ref
@@ -311,13 +313,9 @@ jobs:
         run: |
           set -euo pipefail
           npm ci --prefix dev-source
+          npm run build --prefix dev-source
           npm run verify:types --prefix dev-source
           npm run gen:registry --prefix dev-source -- --check
-          if [[ -n "$(git -C dev-source status --porcelain)" ]]; then
-            git -C dev-source status --short
-            echo "Development preview has generated-output drift." >&2
-            exit 1
-          fi
 
       - name: Assemble exact production site and optional isolated preview
         id: assemble
@@ -338,6 +336,7 @@ jobs:
           fi
           test -f _site/index.html
           test -f _site/.nojekyll
+          test "$(find _site -type f | wc -l)" -gt 0
 
       - name: Write exact production release identity
         if: steps.candidate.outputs.current == 'true' && steps.assemble.outcome == 'success'

@@ -47,3 +47,15 @@ pnpm-debug.log*
 
 # Tool caches
 .cache/
+
+# Generated JavaScript build output (build with npm run build)
+/app.js
+/src/**/*.js
+!/src/vendor/**/*.js
+/scripts/**/*.js
+/scripts/**/*.cjs
+/scripts/**/*.mjs
+!/scripts/ci/alias_loader.mjs
+!/scripts/ci/alias_resolver.mjs
+/test/**/*.js
+/build-manifest.json
