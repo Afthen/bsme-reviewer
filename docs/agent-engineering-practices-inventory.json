@@ -138,12 +138,20 @@
         [
           "test/application_verification_skill_test.js",
           "Regression checks for feature-map references and skill contract."
+        ],
+        [
+          "docs/agent-skills/application-verification/features/README.md",
+          "Feature-map index for the initial generic Study journey."
+        ],
+        [
+          "docs/agent-skills/application-verification/features/study-session-lifecycle-and-recovery.md",
+          "User-POV feature entry with sub-features, drive instructions, and gotchas."
         ]
       ],
       "gaps": [
-        "The initial map covers one generic Study-session lifecycle/recovery journey, not every user-visible feature or subject-specific journey.",
         "Journey evidence is linked to existing commands but has not yet been freshly executed and recorded against this PR's exact head.",
-        "The standalone Study persistence browser script uses its own fixed-port server rather than the shared browser harness; this is a known integration boundary, not proof of a failure."
+        "The standalone Study persistence browser script uses its own fixed-port server rather than the shared browser harness; this is a known integration boundary, not proof of a failure.",
+        "The feature map still covers only one generic Study journey; the playbook and journey have not yet been run end-to-end on the current PR head."
       ],
       "adoption": [
         "Extend the map from #954's audited journeys only when ownership and scope are clear; do not duplicate the Integrative or board-exam product workstreams.",
@@ -384,6 +392,14 @@
         [
           "docs/agent-workspace.md",
           "Existing browser-e2e task profile now routes agents to the playbook."
+        ],
+        [
+          "docs/agent-skills/application-verification/features/README.md",
+          "Index of mapped application journeys."
+        ],
+        [
+          "docs/agent-skills/application-verification/features/study-session-lifecycle-and-recovery.md",
+          "Concrete user-POV journey instructions and limitations."
         ]
       ],
       "gaps": [

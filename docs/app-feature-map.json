@@ -128,13 +128,17 @@
       ],
       "failureEvidence": {
         "location": "browser-artifacts/",
-        "policy": "The shared harness writes screenshot, trace, and JSON diagnostics on failure; successful runs do not retain traces. Preserve workflow logs and artifact links for the exact run. The standalone persistence script may emit its own console diagnostics and must not be assumed to create shared-harness artifacts."
+        "sharedHarness": "On failure, the shared harness writes a screenshot, Playwright trace, and JSON diagnostics; successful runs do not retain traces.",
+        "standaloneStudyRunner": "The standalone Study persistence script writes selected checkpoint screenshots and emits per-check JSON to stdout. It does not automatically write a trace or shared-harness failure diagnostics.",
+        "cleanup": "Both runners own their server/browser lifetimes and clean them up in finally blocks; the standalone script sends SIGTERM only to its own spawned Python server."
       },
       "knownGaps": [
         "The map intentionally covers one generic journey only.",
-        "The standalone persistence runner has a fixed port and separate lifecycle management; assess convergence with the shared harness separately.",
+        "The standalone persistence runner has a fixed loopback port and separate lifecycle management; assess convergence with the shared harness separately.",
+        "The playbook has not yet been executed end-to-end against the current PR head; it remains a draft.",
         "A passing browser journey demonstrates only the tested software behavior, not learner competence, retention, transfer, or pedagogical efficacy."
       ]
     }
-  ]
+  ],
+  "featureIndex": "docs/agent-skills/application-verification/features/README.md"
 }

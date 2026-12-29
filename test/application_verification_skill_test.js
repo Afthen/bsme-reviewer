@@ -6,8 +6,12 @@ import test from "node:test";
 const root = process.cwd();
 const mapPath = path.join(root, "docs", "app-feature-map.json");
 const skillPath = path.join(root, "docs", "agent-skills", "application-verification", "SKILL.md");
+const featureIndexPath = path.join(root, "docs", "agent-skills", "application-verification", "features", "README.md");
+const featurePagePath = path.join(root, "docs", "agent-skills", "application-verification", "features", "study-session-lifecycle-and-recovery.md");
 const featureMap = JSON.parse(fs.readFileSync(mapPath, "utf8"));
 const skill = fs.readFileSync(skillPath, "utf8");
+const featureIndex = fs.readFileSync(featureIndexPath, "utf8");
+const featurePage = fs.readFileSync(featurePagePath, "utf8");
 
 test("feature map identifies one bounded generic Study journey without claiming it passed", () => {
   assert.equal(featureMap.schemaVersion, 1);
@@ -40,10 +44,15 @@ test("feature-map verification commands are discoverable in the package scripts 
 
 test("application-verification skill states exact-SHA, real-browser, privacy, and evidence boundaries", () => {
   for (const heading of [
-    "## Verification procedure",
+    "## Launch",
+    "## Doctor",
+    "## Drive",
+    "## Evidence",
+    "## Cleanup",
+    "## Helpers",
     "## Independent verification",
     "## Evidence language",
-    "## Generic Study-session lifecycle example"
+    "## Feature-map maintenance"
   ]) assert.ok(skill.includes(heading), heading);
   for (const phrase of [
     "exact revision",
@@ -54,4 +63,8 @@ test("application-verification skill states exact-SHA, real-browser, privacy, an
   ]) assert.ok(skill.toLowerCase().includes(phrase.toLowerCase()), phrase);
   assert.ok(skill.includes("browser-e2e"));
   assert.ok(skill.includes("#977"));
+  assert.ok(featureIndex.includes("study-session-lifecycle-and-recovery.md"));
+  for (const heading of ["## Sub-features", "## How to get to it (user POV)", "## Driving it with Playwright", "## Gotchas"]) {
+    assert.ok(featurePage.includes(heading), heading);
+  }
 });

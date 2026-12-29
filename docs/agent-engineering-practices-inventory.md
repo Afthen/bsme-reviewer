@@ -70,9 +70,9 @@ Do **not** copy Cursor commands, Cursor runtime assumptions, or Claude-specific 
 ## First operational slice — application verification
 
 - `docs/agent-skills/application-verification/SKILL.md` defines the project-local procedure for exact-SHA selection, real-app browser driving, persisted-effect inspection, failure evidence, cleanup, and truthful reporting.
-- `docs/app-feature-map.json` maps one generic Study-session lifecycle/recovery journey to existing unit and browser commands. It explicitly excludes subject-specific curriculum and Integrative Subject work.
+- `docs/app-feature-map.json` and `docs/agent-skills/application-verification/features/` map one generic Study-session lifecycle/recovery journey to existing unit and browser commands, including user-facing entry points, persisted effects, evidence, and gotchas. They explicitly exclude subject-specific curriculum and Integrative Subject work.
 - `docs/agent-workspace.md` routes the existing `browser-e2e` task profile to this playbook. No new runner, workflow, task profile, or controller is introduced.
-- The feature map labels checks as defined but not executed in this change. A later exact-head run must record actual outcomes and artifacts before any journey is called verified.
+- The feature map labels checks as defined but not executed in this change. The playbook has not yet been run end-to-end. A later exact-head browser run must prove launch, readiness, one mapped journey, evidence persistence, and cleanup before the skill is called verified.
 - The legacy Study persistence browser script currently uses a standalone fixed-port server rather than the shared `withBrowserCase` harness. This is documented as a gap; no unverified refactor is bundled into this adoption increment.
 
 ## Remaining adoption work
