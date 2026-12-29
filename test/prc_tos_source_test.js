@@ -1,0 +1,66 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const catalog = JSON.parse(readFileSync(
+  new URL("../src/curriculum/catalog.json", import.meta.url),
+  "utf8"
+));
+
+const groups = new Map(catalog.licensure.examinationGroups.map(group => [group.id, group]));
+
+test("PRC MELE subject source weights preserve raw section totals and source discrepancies", () => {
+  const machine = groups.get("prc-machine-design-materials-shop-practice");
+  const mathematics = groups.get("prc-mathematics-economics-basic-sciences");
+  const powerPlant = groups.get("prc-power-plant-engineering");
+  assert.ok(machine && mathematics && powerPlant);
+
+  assert.deepEqual(
+    machine.tosSourceTotals.sourceSections.map(section => [section.id, section.sourceWeightPercent]),
+    [
+      ["kinematics", 2.38],
+      ["machine-design", 25],
+      ["shop-machinery", 0.96],
+      ["shop-practice", 0.96]
+    ]
+  );
+  assert.equal(machine.tosSourceTotals.sourceWeightColumnTotal, 30);
+  assert.deepEqual(machine.tosSourceTotals.sourceWeightReconciliation, {
+    status: "source-discrepancy",
+    subjectWeightPercent: 30,
+    sectionRowsTotalPercent: 29.3,
+    sectionRowsDifferenceFromSubjectPercent: -0.7,
+    topicRowsTotalPercent: 30.72,
+    topicRowsDifferenceFromSubjectPercent: 0.72,
+    topicRowScope: "1.1-1.3 Kinematics; 2.1-2.27 Machine Design; 3.0 Shop Machinery; 4.0 Shop Practice",
+    note: machine.tosSourceTotals.sourceWeightReconciliation.note
+  });
+  assert.match(machine.tosSourceTotals.sourceWeightReconciliation.note, /do not normalize/i);
+  assert.equal(
+    mathematics.tosSourceTotals.sourceSections.reduce((sum, section) => sum + section.sourceWeightPercent, 0),
+    mathematics.tosSourceTotals.sourceWeightColumnTotal
+  );
+  assert.equal(
+    powerPlant.tosSourceTotals.sourceSections.reduce((sum, section) => sum + section.sourceWeightPercent, 0),
+    powerPlant.tosSourceTotals.sourceWeightColumnTotal
+  );
+});
+
+test("PRC MELE raw cognitive columns and published difficulty summaries remain distinct", () => {
+  const powerPlant = groups.get("prc-power-plant-engineering");
+  assert.ok(powerPlant);
+  assert.deepEqual(powerPlant.tosSourceTotals.classificationColumnTotals, {
+    knowledge: 13,
+    comprehension: 34,
+    application: 35,
+    analysis: 14,
+    synthesis: 1,
+    evaluation: 3
+  });
+  assert.deepEqual(powerPlant.tosSourceTotals.difficultySummary, {
+    easy: 54,
+    moderate: 36,
+    difficult: 10
+  });
+  assert.equal(powerPlant.tosSourceTotals.difficultyReconciliation.status, "source-discrepancy");
+});

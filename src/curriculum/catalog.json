@@ -5093,7 +5093,7 @@
               "id": "kinematics",
               "title": "Kinematics",
               "itemCount": 12,
-              "sourceWeightPercent": 2.88
+              "sourceWeightPercent": 2.38
             },
             {
               "id": "machine-design",
@@ -5111,11 +5111,21 @@
               "id": "shop-practice",
               "title": "Shop Practice",
               "itemCount": 4,
-              "sourceWeightPercent": 1.16
+              "sourceWeightPercent": 0.96
             }
           ],
           "sourceWeightColumnTotal": 30,
-          "sourceWeightNote": "Raw values from the PRC TOS 'Weight' column. Preserve as printed; do not infer identical normalization semantics across subject tables."
+          "sourceWeightNote": "Raw values from the PRC TOS 'Weight' column. Preserve as printed; do not infer identical normalization semantics across subject tables.",
+          "sourceWeightReconciliation": {
+            "status": "source-discrepancy",
+            "subjectWeightPercent": 30,
+            "sectionRowsTotalPercent": 29.3,
+            "sectionRowsDifferenceFromSubjectPercent": -0.7,
+            "topicRowsTotalPercent": 30.72,
+            "topicRowsDifferenceFromSubjectPercent": 0.72,
+            "topicRowScope": "1.1-1.3 Kinematics; 2.1-2.27 Machine Design; 3.0 Shop Machinery; 4.0 Shop Practice",
+            "note": "The PRC Annex A-3 prints 2.38 for the 1.0 Kinematics section row and 0.96 for the 4.0 Shop Practice section row. The section-row values (2.38 + 25.00 + 0.96 + 0.96) sum to 29.30, not the printed 30% subject total. The detailed topic rows print 0.96 for each of 1.1-1.3 and 2.1-2.27, plus 0.96 for 3.0 and 4.0, summing to 30.72. Preserve the printed section and topic row values separately; do not normalize or silently substitute child sums for parent values."
+          }
         }
       },
       {
