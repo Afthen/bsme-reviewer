@@ -238,10 +238,10 @@ export const MESL_TRIGONOMETRY_TOPICS = Object.freeze([
         },
         equations: [{
                 id: "inclined-member-vertical-projection",
-            name: "Vertical projection from member length and inclination",
-            baseFormula: "verticalProjection = memberLength * sin(inclination)",
-            kind: "engineering-dimension-recovery",
-            solverCapable: true,
+                name: "Vertical projection from member length and inclination",
+                baseFormula: "verticalProjection = memberLength * sin(inclination)",
+                kind: "engineering-dimension-recovery",
+                solverCapable: true,
                 provenance: OPENSTAX_PRECALCULUS
             }],
         constraints: [
@@ -263,9 +263,9 @@ export const MESL_TRIGONOMETRY_TOPICS = Object.freeze([
         },
         equations: [{
                 id: "inclined-member-horizontal-projection",
-            name: "Horizontal projection from member length and inclination",
-            baseFormula: "horizontalProjection = memberLength * cos(inclination)",
-            kind: "engineering-dimension-recovery",
+                name: "Horizontal projection from member length and inclination",
+                baseFormula: "horizontalProjection = memberLength * cos(inclination)",
+                kind: "engineering-dimension-recovery",
             solverCapable: true,
                 provenance: OPENSTAX_PRECALCULUS
             }],

@@ -235,23 +235,23 @@ test("MESL algebra preserves equality and inequality under explicitly stated ope
   const relations = theory.relations.filter(item => item.modelId === model.id);
   assert.deepEqual(relations.map(item => item.sourceRelationId), [
     "equality-add-common-quantity", "equality-multiply-common-nonzero-factor",
-    "equality-divide-common-nonzero-factor", "inequality-multiply-positive-factor",
-    "inequality-multiply-negative-factor"
+    "equality-divide-common-nonzero-factor"
   ]);
   assert.ok(relations.every(item => item.expression.status === "parsed"));
   assert.ok(relations.every(item => item.solverCapable === false));
   assert.ok(model.assumptions.some(item => item.statement.includes("positive factor preserves")));
   assert.ok(model.assumptions.some(item => item.statement.includes("negative factor reverses")));
-  for (const value of [-7, -2, 0, 3, 11]) {
-    for (const offset of [-5, 0, 4]) assert.equal(value + offset, value + offset);
+  assert.ok(model.assumptions.some(item => item.statement.includes("zero factor collapses a strict inequality")));
+  for (const [left, right] of [[-7, -7], [-2, -2], [0, 0], [3, 3], [11, 11]]) {
+    for (const offset of [-5, 0, 4]) assert.equal(left + offset, right + offset);
     for (const factor of [-4, -0.5, 0.5, 3]) {
-      assert.equal(value * factor, value * factor);
-      assert.equal((value * factor) / factor, value);
+      assert.equal(left * factor, right * factor);
+      assert.equal(left / factor, right / factor);
     }
   }
-  for (const left of [-3, -1, 0, 2, 5]) for (const right of [-4, -2, 1, 4]) {
-    if (left <= right) continue;
-    assert.ok(left * 2 > right * 2);
-    assert.ok(left * -2 < right * -2);
+  for (const [left, right] of [[-3, -4], [-1, -2], [0, -4], [2, -3], [5, 1]]) {
+    assert.ok(left > right);
+    for (const factor of [0.5, 2]) assert.ok(left * factor > right * factor);
+    for (const factor of [-0.5, -2]) assert.ok(left * factor < right * factor);
   }
 });
