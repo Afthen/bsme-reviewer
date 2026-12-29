@@ -89,7 +89,7 @@
           "No lossy writes occur while integrity is unresolved.",
           "An actionable integrity failure is surfaced to the caller/UI."
         ],
-        "historicalBadRevisionReplay": "pending-controlled-reader-helper-replay",
+        "historicalBadRevisionReplay": "controlled-reader-helper-replay-demonstrated",
         "historicalReplay": {
           "revision": "bc88421b3739e386edb33bba0938f19a73effa3",
           "sourcePath": "src/mastery/storage.ts",
@@ -109,7 +109,14 @@
               "symbol": "readAttempts",
               "observed": "Malformed JSON is normalized to an empty array ([])."
             }
-          ]
+          ],
+          "run": {
+            "id": 52449369999,
+            "url": "https://github.com/Afthen/bsme-reviewer/actions/runs/52449369999",
+            "sourceSha": "367769154b05c9ce5ccb230f2189df275ca6f2e7",
+            "conclusion": "success",
+            "testPath": "test/agent_correction_ledger_test.js"
+          }
         }
       },
       "enforcement": {

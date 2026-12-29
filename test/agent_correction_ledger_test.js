@@ -45,12 +45,16 @@ test("each correction case records negative-regression provenance and honest pro
       assert.ok(entry.path.startsWith("test/"));
       assert.ok(entry.case.length > 0);
     }
-    assert.equal(regression.historicalBadRevisionReplay, "pending-controlled-reader-helper-replay");
+    assert.equal(regression.historicalBadRevisionReplay, "controlled-reader-helper-replay-demonstrated");
     assert.match(item.nextAction, /pre-fix tree/);
     assert.equal(regression.historicalReplay.revision, "bc88421b3739e386edb33bba0938f19a73effa3");
     assert.equal(regression.historicalReplay.sourcePath, "src/mastery/storage.ts");
     assert.equal(regression.historicalReplay.symbol, "readObject");
     assert.equal(regression.historicalReplay.testPath, "test/agent_correction_ledger_test.js");
+    assert.equal(regression.historicalReplay.run.id, 52449369999);
+    assert.equal(regression.historicalReplay.run.sourceSha, "367769154b05c9ce5ccb230f2189df275ca6f2e7");
+    assert.equal(regression.historicalReplay.run.conclusion, "success");
+    assert.match(regression.historicalReplay.run.url, /^https:\/\/github\.com\//);
     assert.match(regression.historicalReplay.limitation, /complete production persistence.*pre-fix tree/);
     assert.equal(regression.historicalReplay.replayedReaders.length, 2);
     assert.deepEqual(regression.historicalReplay.replayedReaders.map(reader => reader.sourcePath), [
