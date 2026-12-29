@@ -32,7 +32,7 @@ Preserve textbook-style unit layout:
 - Keep scalar multipliers outside unit fractions.
 - Cancel the highest valid AST node.
 
-Use the derivation and rendering diagnostics in [Development Workflow](development.md) when investigating a display or derivation defect.
+Use the repository verification commands in [Agent Instructions](../AGENTS.md) when investigating a display or derivation defect.
 
 ## Authored MCQ mathematics
 

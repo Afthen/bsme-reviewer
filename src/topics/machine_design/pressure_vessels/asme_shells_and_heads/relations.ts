@@ -4,7 +4,7 @@
  * Citations: ASME Sec VIII Div 1 (2021/2023), UG-27(c)(1-2), UG-32(d-g), UG-34.
  */
 
-import { defineRelation, compileRelations } from "../../../../core/relation_builder.js";
+import { defineRelation, compileRelations } from "../../../../core/knowledge/relation_builder.js";
 
 export const ASME_SHELLS_AND_HEADS_RELATIONS = compileRelations([
   defineRelation({

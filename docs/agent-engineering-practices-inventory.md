@@ -39,7 +39,7 @@ Live heads were rechecked on 2026-12-29. Workstreams other than this PR remain o
 | 2 | Recurring-mistake correction workflow | **Partial** | Correction playbook and three source-backed cases: invalid persisted-state readers (controlled two-reader historical replay #52449369999), prose/ownership-coupled meta-tests (corrected and exact-head verified in #52455283754), and workflow-success misread as audit-success (step-level reporting rule verified in #52464269307). | Full production persistence/write regression replay against the pre-fix tree remains with #954 / PR #973; no repository-wide rule table is approved; human review of classifications remains outstanding. |
 | 3 | Function-level formal verification | **Partial** | Formal-verification playbook routes work to #977 / PR #979; the owner's bounded pilot #52320336065 passed Lean and TLC checks on its exact head. | Function/invariant mapping remains incomplete; finite model/reference results do not prove production TypeScript; no broken-variant negative control or general refinement proof is claimed by #981. |
 | 4 | Evidence-backed feature acceptance | **Partial** | Browser diagnostics, screenshots/traces on failure, exact-SHA workflow/workspace evidence, structured checkpoints, and machine-readable feature map/evidence fields. | No common feature-level evidence bundle proves visible behavior, persisted effects, exact app SHA, diagnostics, and cleanup together. |
-| 5 | Independent verifier roles | **Partial** | M-08 preserves the single-agent boundary. `scripts/verify_pstack_adoption.mjs` now performs deterministic adversarial checks of scope, discussion reconciliation, evidence paths/commands, ledger consistency, provenance, and prohibited content; negative controls run in `test/agent_independent_verification_test.js`. | Human semantic review has not been obtained; the verifier is scoped to the #981 candidate and is not integrated into the #977 controller; CI checks do not by themselves judge requirement/oracle completeness. |
+| 5 | Independent verifier roles | **Partial** | M-08 preserves the single-agent boundary. `scripts/governance/verify_pstack_adoption.mjs` now performs deterministic adversarial checks of scope, discussion reconciliation, evidence paths/commands, ledger consistency, provenance, and prohibited content; negative controls run in `test/agent_independent_verification_test.js`. | Human semantic review has not been obtained; the verifier is scoped to the #981 candidate and is not integrated into the #977 controller; CI checks do not by themselves judge requirement/oracle completeness. |
 | 6 | Small independently verifiable work units | **Partial** | One issue/one owning PR, branch lifecycle, exact-head CI, changed-area test selection, bounded task profiles, and coherent-batch rules. | No enforced small acceptance slice or maximum scope per subtask; issue/PR bijection alone does not prevent broad PRs; durable per-subtask decision logs are not enforced. |
 | 7 | Task-specific playbooks and skills | **Partial** | Application-verification, correction, and formal-verification playbooks are routed from canonical workspace instructions. | Routing is documentation-level rather than a machine-enforced workflow gate; architecture, physical-domain, assessment-integrity, security, and release playbooks remain to be evaluated. |
 | 8 | Agent evaluations and instruction pruning | **Partial** | Five repeatable repository failure/governance cases and a one-session operational baseline with explicit limitations and retain/revise decisions. | Only one observed adoption session; no blinded human scoring or repeated independent sessions; the suite does not measure latent reasoning quality or learner outcomes. |
@@ -49,7 +49,7 @@ Live heads were rechecked on 2026-12-29. Workstreams other than this PR remain o
 
 ### Application verification
 
-`npm run browser:e2e` orchestrates the real-app checks through `scripts/browser_test_harness.js` and the existing browser journey scripts. Recorded exact-head evidence includes:
+`npm run browser:e2e` orchestrates the real-app checks through `scripts/browser/browser_test_harness.js` and the existing browser journey scripts. Recorded exact-head evidence includes:
 
 - Browser run [#52458122519](https://github.com/Afthen/bsme-reviewer/actions/runs/52458122519) on `164d41ad877910d069ed25774fd3537a00223a9e`: exit 0 in 214,580 ms; requested/checked-out SHAs matched; seven artifact-manifest entries independently verified; empty patch.
 - Browser run [#52459508443](https://github.com/Afthen/bsme-reviewer/actions/runs/52459508443) on `dfc51b2fa8294e3da7f8e056a3a9d0379876d9e8`: exit 0 in 182,929 ms; requested/checked-out SHAs matched; seven manifest entries independently verified; empty patch.
@@ -62,7 +62,7 @@ The workspace artifact retains command logs and structured execution/checkpoint 
 - `CORE_RULES.md` M-10/M-12 require recursive completion and fallback rather than stopping when a preferred workflow is unavailable; checkpoint-linked continuation and failed-execution recovery are demonstrated, while interruption recovery remains untested.
 - `AGENTS.md` enforces single-agent execution, exact-head governance, durable issue/PR state, failure-first resumption, and bounded workspace use.
 - `docs/agent-workspace.md` documents the Level 1 GitHub Actions workspace and Level 0 GitHub-native fallback, including checkpoints and recovery.
-- `scripts/agent-workspace/tasks.json` defines named profiles and bounded output scopes; `scripts/ci_verification_plan.mjs` owns changed-path validation routing.
+- `scripts/agent-workspace/tasks.json` defines named profiles and bounded output scopes; `scripts/ci/ci_verification_plan.mjs` owns changed-path validation routing.
 - `agent-workspace`, `agent-task-graph`, `agent-ready-queue-handoff`, `branch-lifecycle-audit`, `issue-pr-bijection`, `main-checkpoint-controller`, and `sync-generated-outputs` provide distinct execution and governance mechanisms. The integrated risk-based controller remains #977's responsibility.
 
 ### Formal and exploratory assurance
@@ -96,10 +96,10 @@ Do **not** copy Cursor commands, Cursor runtime assumptions, or Claude-specific 
 
 ## Independent verification pilot
 
-`scripts/verify_pstack_adoption.mjs` is a deterministic adversarial verifier for the #981 candidate diff. It reads a candidate commit and its main base from Git objects, so it does not depend on the working tree when evaluating another revision. Run it from the repository root:
+`scripts/governance/verify_pstack_adoption.mjs` is a deterministic adversarial verifier for the #981 candidate diff. It reads a candidate commit and its main base from Git objects, so it does not depend on the working tree when evaluating another revision. Run it from the repository root:
 
 ```sh
-node scripts/verify_pstack_adoption.mjs --candidate <exact-candidate-sha> --base <main-sha>
+node scripts/governance/verify_pstack_adoption.mjs --candidate <exact-candidate-sha> --base <main-sha>
 ```
 
 The verifier checks:
@@ -119,7 +119,7 @@ This process is deterministic and independent of the implementer's narrative, bu
 
 ## First correction case - invalid persisted learner state treated as absence
 
-`docs/agent-skills/correction/SKILL.md` defines the correction procedure and `docs/agent-corrections/ledger.json` records the recurring class. Two independent reader boundaries are evidenced: mastery/replica storage (`src/mastery/storage.ts`) and structured-assessment evidence/drafts (`src/ui/structured_assessment_view.ts`). The persistence ADR records the broader risk.
+`docs/agent-skills/correction/SKILL.md` defines the correction procedure and `docs/agent-corrections/ledger.json` records the recurring class. Two independent reader boundaries are evidenced: mastery/replica storage (`src/mastery/storage.ts`) and structured-assessment evidence/drafts (`src/ui/assessment/structured_assessment_view.ts`). The persistence ADR records the broader risk.
 
 The owning product/audit PR is #954 / [PR #973](https://github.com/Afthen/bsme-reviewer/pull/973); it links preservation regressions and exact-head BSME evidence. Controlled replay [#52449369999](https://github.com/Afthen/bsme-reviewer/actions/runs/52449369999) executed both historical helpers from `bc88421b3739e386edb33bba0938f19a73effa3` and reproduced malformed `{}`/`[]` fallbacks with fail-closed assertions observed red. Full production write-path replay remains outstanding and owned by #973; #981 does not modify production files or take over that PR.
 

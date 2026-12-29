@@ -2,8 +2,8 @@
  * Canonical plant load, capacity, reserve, and coincident-demand identities.
  * Derivation references are supplied with the selected numerical integration relation.
  */
-import { defineRelation } from "../../../core/relation_builder.js";
-import type { CompiledRelation } from "../../../core/relation_builder.js";
+import { defineRelation } from "../../../core/knowledge/relation_builder.js";
+import type { CompiledRelation } from "../../../core/knowledge/relation_builder.js";
 
 export interface PlantEconomicsRelationOptions {
   readonly quadratureRelationId?: string | null;

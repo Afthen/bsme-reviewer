@@ -1,4 +1,4 @@
-import { DIMENSIONS } from "../../../../core/dimensions.js";
+import { DIMENSIONS } from "../../../../core/physics/dimensions.js";
 import type { TopicVariableDefinition } from "../../../../../types/engineering.js";
 export const MACHINING_PARAMETERS_VARS_DB = Object.freeze({
  L_cut:{name:"Effective Cutting Length",symbol:"L_c",dimension:DIMENSIONS.LENGTH,unit:"m",typical:[0.5,2],domain:{min:0.1,max:5}},

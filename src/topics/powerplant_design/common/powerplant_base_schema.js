@@ -2,7 +2,7 @@
  * src/topics/powerplant_design/common/powerplant_base_schema.js
  * Universal thermodynamics and powerplant variables.
  */
-import { DIMENSIONS } from "../../../core/dimensions.js";
+import { DIMENSIONS } from "../../../core/physics/dimensions.js";
 export const POWERPLANT_BASE_VARS = Object.freeze({
     "eta_m": {
         name: "Mechanical Efficiency",

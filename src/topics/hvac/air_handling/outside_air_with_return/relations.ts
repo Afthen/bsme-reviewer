@@ -1,4 +1,4 @@
-import type { RelationSpec } from "../../../../core/relation_builder.js";
+import type { RelationSpec } from "../../../../core/knowledge/relation_builder.js";
 export const MIXED_AIR_RELATIONS = [
   { id: "eq_mixed_mass_balance", name: "Air Mass Balance", canonicalTex: "\\dot{m}_m = \\dot{m}_o + \\dot{m}_r", baseFormula: "m_m = m_o + m_r", nodes: ["m_m", "m_o", "m_r"] },
   { id: "eq_mixed_enthalpy_bal", name: "Enthalpy Balance (Mixing)", canonicalTex: "\\dot{m}_m h_m = \\dot{m}_o h_o + \\dot{m}_r h_r", baseFormula: "m_m * h_m = m_o * h_o + m_r * h_r", nodes: ["m_m", "h_m", "m_o", "h_o", "m_r", "h_r"] },

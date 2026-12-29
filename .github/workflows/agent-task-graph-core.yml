@@ -77,7 +77,7 @@ jobs:
           script: |
             const fs = require('fs');
             const crypto = require('crypto');
-            const { isHexSha } = require('./scripts/structured-text.cjs');
+            const { isHexSha } = require('./scripts/governance/structured-text.cjs');
             const callerPath = '.github/workflows/agent-task-graph.yml';
             const manifest = JSON.parse(fs.readFileSync('agent-audit-caller-manifest.json', 'utf8'));
             const entry = manifest.callers[callerPath];
@@ -132,10 +132,10 @@ jobs:
           script: |
             const fs = require('fs');
             const { execFileSync } = require('child_process');
-            const { isHexSha } = require('./scripts/structured-text.cjs');
-            const { captureRepositorySnapshot, buildTaskGraphSnapshot } = require('./scripts/github-task-snapshot.cjs');
-            const { serializeEvidenceCache } = require('./scripts/agent-evidence-cache.cjs');
-            const { createQueryCheckpoint, serializeQueryCheckpoint, createRateAwareGraphql, createRateAwareRest } = require('./scripts/github-api-budget.cjs');
+            const { isHexSha } = require('./scripts/governance/structured-text.cjs');
+            const { captureRepositorySnapshot, buildTaskGraphSnapshot } = require('./scripts/governance/github-task-snapshot.cjs');
+            const { serializeEvidenceCache } = require('./scripts/governance/agent-evidence-cache.cjs');
+            const { createQueryCheckpoint, serializeQueryCheckpoint, createRateAwareGraphql, createRateAwareRest } = require('./scripts/governance/github-api-budget.cjs');
             const cachePath = '/tmp/agent-evidence-cache.json';
             const checkpointPath = '/tmp/agent-api-checkpoint.json';
             if (process.env.CALLER_EVENT_NAME !== context.eventName) {
@@ -247,4 +247,4 @@ jobs:
           path: /tmp/agent-evidence-cache.json
           key: agent-evidence-task-graph-${{ (inputs.caller_event_name == 'pull_request' || (inputs.caller_event_name == 'workflow_run' && github.event.workflow_run.event == 'pull_request')) && 'pr' || 'repo' }}-v1-${{ github.run_id }}
       - name: Validate task hierarchy, readiness, write-set ownership, and durable event metadata
-        run: node scripts/validate-agent-task-graph.cjs /tmp/agent-issues.json - /tmp/agent-events.json
+        run: node scripts/governance/validate-agent-task-graph.cjs /tmp/agent-issues.json - /tmp/agent-events.json

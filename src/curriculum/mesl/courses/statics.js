@@ -1,4 +1,4 @@
-import { DIMENSIONS } from "../../../core/dimensions.js";
+import { DIMENSIONS } from "../../../core/physics/dimensions.js";
 const OPENSTAX_STATICS = Object.freeze({ citation: "OpenStax, University Physics Volume 1, §§12.1–12.2: Conditions and Examples of Static Equilibrium", url: "https://openstax.org/books/university-physics-volume-1/pages/12-1-conditions-for-static-equilibrium" });
 const OPENSTAX_FRICTION = Object.freeze({ citation: "OpenStax, University Physics Volume 1, §6.2: Friction", url: "https://openstax.org/books/university-physics-volume-1/pages/6-2-friction" });
 const OPENSTAX_VECTORS = Object.freeze({ citation: "OpenStax, University Physics Volume 1, §2.4: Products of Vectors", url: "https://openstax.org/books/university-physics-volume-1/pages/2-4-products-of-vectors" });

@@ -2,7 +2,7 @@
  * Shaft-key variables. Key shear and bearing areas follow the uniform-load
  * sunk-key model; standard key proportions remain supplied design inputs.
  */
-import { DIMENSIONS } from "../../../../core/dimensions.js";
+import { DIMENSIONS } from "../../../../core/physics/dimensions.js";
 
 import type { TopicVariableDefinition } from "../../../../../types/engineering.js";
 export const SHAFT_KEYS_VARS_DB = Object.freeze({

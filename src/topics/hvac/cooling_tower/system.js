@@ -5,7 +5,7 @@
  * mode while using the canonical SI value set and SI display units.
  */
 import { convertUnitValue } from "../../../cas/units/index.js";
-import { sampleSystemMode } from "../../../core/unit_sampler.js";
+import { sampleSystemMode } from "../../../core/physics/unit_sampler.js";
 import { TOWER_VARS_DB } from "./schema.js";
 import { COOLING_TOWER_SYNTHETIC_ASSUMPTIONS } from "./assumptions.js";
 function choose(values, rng) {

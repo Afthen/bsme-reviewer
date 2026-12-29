@@ -2,7 +2,7 @@
  * Scoped Dryer schema covering wet/dry-basis moisture, solid mass conservation,
  * psychrometric air moisture pickup, and thermal efficiency.
  */
-import { DIMENSIONS } from "../../../core/dimensions.js";
+import { DIMENSIONS } from "../../../core/physics/dimensions.js";
 import { HVAC_BASE_VARS } from "../common/hvac_base_schema.js";
 import type { TopicVariableDefinition } from "../../../../types/engineering.js";
 

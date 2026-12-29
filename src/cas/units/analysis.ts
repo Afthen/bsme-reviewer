@@ -8,7 +8,7 @@ import type { VariableDatabase } from "../algebra.js";
 import type { DimensionMap, UnitOverrideMap } from "./dimensional_analysis.js";
 import { parseMathAST, evalAST, getAstIdentifiers, astHasVariable, countVariableOccurrences } from "../ast.js";
 import { resolveCanonicalKey, isReservedMathToken } from "../algebra.js";
-import { DIMENSIONS } from "../../core/dimensions.js";
+import { DIMENSIONS } from "../../core/physics/dimensions.js";
 import {
   parseUnitToSemanticAST,
   BASE_UNITS,

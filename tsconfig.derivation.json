@@ -5,6 +5,6 @@
     "noEmitOnError": true
   },
   "include": [
-    "src/core/derivation.ts"
+    "src/core/knowledge/derivation.ts"
   ]
 }

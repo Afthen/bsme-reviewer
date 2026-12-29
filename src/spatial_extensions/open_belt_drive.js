@@ -2,8 +2,8 @@
  * Domain-owned open-belt pitch-geometry extension.
  * Shared composition, layout and rendering layers remain unaware of belt-drive rules.
  */
-import { createSpatialComposition, resolveSpatialComposition, validateSpatialComposition } from "../core/spatial_composition.js";
-import { createPhysicalPreservationStrategy, resolveSpatialLayout } from "../core/spatial_layout.js";
+import { createSpatialComposition, resolveSpatialComposition, validateSpatialComposition } from "../core/spatial/spatial_composition.js";
+import { createPhysicalPreservationStrategy, resolveSpatialLayout } from "../core/spatial/spatial_layout.js";
 function isRecord(value) {
     return value !== null && typeof value === "object" && !Array.isArray(value);
 }

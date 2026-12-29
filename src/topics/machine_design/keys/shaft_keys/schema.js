@@ -2,7 +2,7 @@
  * Shaft-key variables. Key shear and bearing areas follow the uniform-load
  * sunk-key model; standard key proportions remain supplied design inputs.
  */
-import { DIMENSIONS } from "../../../../core/dimensions.js";
+import { DIMENSIONS } from "../../../../core/physics/dimensions.js";
 export const SHAFT_KEYS_VARS_DB = Object.freeze({
     "T": { name: "Transmitted Torque", symbol: "T", dimension: DIMENSIONS.TORQUE, unit: "N-m",
         nameAliases: ["Transmitted Torque", "Shaft Torque"], symbolAliases: ["T"], aliases: ["Transmitted Torque", "Shaft Torque"] },

@@ -6,10 +6,10 @@ on:
     paths:
       - "src/**/spatial_*"
       - "src/spatial_extensions/**"
-      - "src/core/problem_gen.js"
-      - "src/core/problem_gen.ts"
-      - "src/ui/problem_view.js"
-      - "src/ui/problem_view.ts"
+      - "src/core/problem/problem_gen.js"
+      - "src/core/problem/problem_gen.ts"
+      - "src/ui/problem/problem_view.js"
+      - "src/ui/problem/problem_view.ts"
       - "src/topics/**/spatial_composition.js"
       - "src/topics/**/spatial_composition.ts"
       - "src/topics/**/diagram.js"
@@ -27,7 +27,7 @@ on:
       - "test/spatial_visual.html"
       - "test/spatial_*_test.js"
       - "test/spatial_renderer_visual.html"
-      - "scripts/verify_spatial_visual.js"
+      - "scripts/browser/verify_spatial_visual.js"
       - ".github/workflows/spatial-visual.yml"
       - ".github/workflows/deploy.yml"
   pull_request:
@@ -36,10 +36,10 @@ on:
     paths:
       - "src/**/spatial_*"
       - "src/spatial_extensions/**"
-      - "src/core/problem_gen.js"
-      - "src/core/problem_gen.ts"
-      - "src/ui/problem_view.js"
-      - "src/ui/problem_view.ts"
+      - "src/core/problem/problem_gen.js"
+      - "src/core/problem/problem_gen.ts"
+      - "src/ui/problem/problem_view.js"
+      - "src/ui/problem/problem_view.ts"
       - "src/topics/**/spatial_composition.js"
       - "src/topics/**/spatial_composition.ts"
       - "src/topics/**/diagram.js"
@@ -57,7 +57,7 @@ on:
       - "test/spatial_visual.html"
       - "test/spatial_*_test.js"
       - "test/spatial_renderer_visual.html"
-      - "scripts/verify_spatial_visual.js"
+      - "scripts/browser/verify_spatial_visual.js"
       - ".github/workflows/spatial-visual.yml"
       - ".github/workflows/deploy.yml"
   workflow_dispatch:
@@ -118,7 +118,7 @@ jobs:
           path: ~/.cache/ms-playwright
           key: ${{ steps.playwright-cache.outputs.cache-primary-key }}
       - name: Render and verify desktop/mobile diagrams
-        run: node scripts/verify_spatial_visual.js
+        run: node scripts/browser/verify_spatial_visual.js
       - name: Upload rendered screenshots and vector atlas evidence
         if: always()
         uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0

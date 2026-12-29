@@ -2,9 +2,9 @@
  * Lazily builds the curriculum graph from the repository's canonical topic models.
  * No topic manifest is copied or synchronized into a second relationship registry.
  */
-import { createEngineeringKnowledgeTheory, discoverEngineeringKnowledgeStructures } from "../core/engineering_theory.js";
-import { buildEngineeringKnowledgeGraph } from "../core/knowledge_graph.js";
-import type { EngineeringKnowledgeGraph } from "../core/knowledge_graph.js";
+import { createEngineeringKnowledgeTheory, discoverEngineeringKnowledgeStructures } from "../core/knowledge/engineering_theory.js";
+import { buildEngineeringKnowledgeGraph } from "../core/knowledge/knowledge_graph.js";
+import type { EngineeringKnowledgeGraph } from "../core/knowledge/knowledge_graph.js";
 import { loadAllTopics } from "../topics/index.js";
 import { MESL_ALGEBRA_TOPICS } from "./mesl/algebra.js";
 import { MESL_DIFFERENTIAL_CALCULUS_TOPICS } from "./mesl/differential_calculus.js";

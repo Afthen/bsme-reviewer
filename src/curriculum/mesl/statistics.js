@@ -5,7 +5,7 @@
  * mathematical relations remain unit-neutral. The same formulas apply to
  * same-unit measurements when their unit semantics are carried consistently.
  */
-import { DIMENSIONS } from "../../core/dimensions.js";
+import { DIMENSIONS } from "../../core/physics/dimensions.js";
 const OPENSTAX_STATISTICS = Object.freeze({
     citation: "OpenStax, Introductory Statistics 2e, descriptive statistics, probability, conditional probability, independence, and regression",
     url: "https://openstax.org/details/books/introductory-statistics-2e"

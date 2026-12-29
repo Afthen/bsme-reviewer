@@ -4,7 +4,7 @@
  * constant water specific heat is used only to close the teaching balance.
  */
 import { DIESEL_HEAT_BALANCE_VARS_DB } from "./schema.js";
-import { projectTopicSystem } from "../../../../core/topic_system_projection.js";
+import { projectTopicSystem } from "../../../../core/knowledge/topic_system_projection.js";
 export function createDieselHeatBalanceSystem({ sys = "SI", rng = Math.random } = {}) {
     const Q_f = [4000, 5000, 6000, 7000][Math.floor(rng() * 4)];
     const pct_ip = [35, 36, 38, 40][Math.floor(rng() * 4)];

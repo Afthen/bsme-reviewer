@@ -1,4 +1,4 @@
-import type { RelationSpec } from "../../../../core/relation_builder.js";
+import type { RelationSpec } from "../../../../core/knowledge/relation_builder.js";
 import type { TopicVariableDefinition } from "../../../../../types/engineering.js";
 /**
  * src/topics/powerplant_design/diesel_cycle/index.js

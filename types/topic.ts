@@ -1,4 +1,4 @@
-import type { CompiledRelation, RelationSpec } from "../src/core/relation_builder.js";
+import type { CompiledRelation, RelationSpec } from "../src/core/knowledge/relation_builder.js";
 import type { TopicVariableDefinition } from "./engineering.js";
 
 export type TopicModelClassification =

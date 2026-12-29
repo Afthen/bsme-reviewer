@@ -13,7 +13,7 @@ A layout strategy consumes a domain-validated projection and returns presentatio
 
 `resolved problem state → domain model → recursive composition → domain projection → layout strategy → renderer`
 
-The Phase 3 module is `src/core/spatial_layout.js`. It is deliberately independent from `spatial_scene_view.js`; neither current nor future renderers are imported by the strategy layer.
+The Phase 3 module is `src/core/spatial/spatial_layout.js`. It is deliberately independent from `spatial_scene_view.js`; neither current nor future renderers are imported by the strategy layer.
 
 A projection carries:
 - `schemaVersion` and stable `id`;

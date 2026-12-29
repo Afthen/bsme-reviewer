@@ -9,86 +9,86 @@ import {
   listCustomManifests, loadCustomSet, deleteCustomSet
 } from "./src/mcq/custom_store.js";
 import { getMcqManifestReviewSummary, selectBatch } from "./src/mcq/engine.js";
-import { generateProblem } from "./src/core/problem_gen.js";
-import { createAssessmentSessionController } from "./src/ui/assessment_sessions.js";
-import { formatStudySessionTime } from "./src/core/study_session_format.js";
-import { StudySessionTimer } from "./src/core/study_session_timer.js";
-import { renderUnitConversionStudyActivity } from "./src/ui/study_unit_conversion_activity.js";
-import { renderMcqStudyActivity } from "./src/ui/study_mcq_activity.js";
-import { coordinateStudyActivity, renderStudyActivityWithRecovery } from "./src/ui/study_activity_coordinator.js";
-import { prepareStudyProblemActivity, updateStudyProblemContinueButton, renderCurrentProblemView } from "./src/ui/study_problem_activity.js";
-import { launchStudySession } from "./src/core/study_session_launcher.js";
-import { completeStudyActivityLifecycle, finishStudySessionEarly, expireStudyTestSession } from "./src/core/study_session_completion.js";
-import { SELECTED_TOPICS_KEY, SELECTED_MCQS_KEY, loadSelectedTopicIds, loadSelectedMcqIds, normalizeCurriculumSelection } from "./src/core/selection_storage.js";
-import { getStudyProblemSessionStorageKey, getStudyProblemSessionStorageKeys, listStudyProblemSessionStorageKeys } from "./src/core/study_problem_session_storage.js";
+import { generateProblem } from "./src/core/problem/problem_gen.js";
+import { createAssessmentSessionController } from "./src/ui/assessment/assessment_sessions.js";
+import { formatStudySessionTime } from "./src/core/study/study_session_format.js";
+import { StudySessionTimer } from "./src/core/study/study_session_timer.js";
+import { renderUnitConversionStudyActivity } from "./src/ui/study/study_unit_conversion_activity.js";
+import { renderMcqStudyActivity } from "./src/ui/study/study_mcq_activity.js";
+import { coordinateStudyActivity, renderStudyActivityWithRecovery } from "./src/ui/study/study_activity_coordinator.js";
+import { prepareStudyProblemActivity, updateStudyProblemContinueButton, renderCurrentProblemView } from "./src/ui/study/study_problem_activity.js";
+import { launchStudySession } from "./src/core/study/study_session_launcher.js";
+import { completeStudyActivityLifecycle, finishStudySessionEarly, expireStudyTestSession } from "./src/core/study/study_session_completion.js";
+import { SELECTED_TOPICS_KEY, SELECTED_MCQS_KEY, loadSelectedTopicIds, loadSelectedMcqIds, normalizeCurriculumSelection } from "./src/core/study/selection_storage.js";
+import { getStudyProblemSessionStorageKey, getStudyProblemSessionStorageKeys, listStudyProblemSessionStorageKeys } from "./src/core/study/study_problem_session_storage.js";
 import {
   loadMastery, configureMasteryModel, configureMasteryPool,
   buildEquationMaterialProjection, getDecayedMastery, getMasteryDetails,
   exportMasteryJSON, importMasteryJSON, parseMasteryPayload, recordEquationSelectionAttempt, recordUnitConversionAttempt
 } from "./src/mastery/index.js";
-import { renderProblemView, PROBLEM_SESSION_CHANGED_EVENT } from "./src/ui/problem_view.js";
-import { renderStructuredAssessmentView } from "./src/ui/structured_assessment_view.js";
+import { renderProblemView, PROBLEM_SESSION_CHANGED_EVENT } from "./src/ui/problem/problem_view.js";
+import { renderStructuredAssessmentView } from "./src/ui/assessment/structured_assessment_view.js";
 import {
   saveProblemSession, restoreProblemSession, clearProblemSession, STUDY_PROBLEM_SESSION_STORAGE_KEY
-} from "./src/core/problem_session.js";
+} from "./src/core/problem/problem_session.js";
 import {
   renderMcqSets, startMcqStudyActivity, startMcqExamActivity, cancelMcqStudyActivity,
   getMcqStudySnapshot, restoreMcqStudyActivity, MCQ_STUDY_STATE_CHANGED_EVENT,
   handleMcqAnswerCommand, handleMcqSubmitCommand
-} from "./src/ui/mcq_view.js";
+} from "./src/ui/mcq/mcq_view.js";
 import { initSidebarView, openSidebar, closeSidebar, initWorkspaceNavigation, setActivePanel, setSidebarNavSelection, activateWorkspacePanel } from "./src/ui/sidebar_view.js";
-import { MASTERY_CHANGED_EVENT } from "./src/ui/mastery_events.js";
-import { initMasteryTransfer } from "./src/ui/mastery_transfer_view.js";
-import { renderMcqEmptyPrompt as renderMcqEmptyPromptView } from "./src/ui/mcq_empty_prompt_view.js";
-import { clearProblemSelectionPrompt, renderProblemSelectionPrompt, renderProblemTopicBadge } from "./src/ui/problem_selection_prompt_view.js";
-import { applyStudyWorkspaceMode, renderStudyActivityErrorView, renderStudyHomeView } from "./src/ui/study_workspace_view.js";
+import { MASTERY_CHANGED_EVENT } from "./src/ui/mastery/mastery_events.js";
+import { initMasteryTransfer } from "./src/ui/mastery/mastery_transfer_view.js";
+import { renderMcqEmptyPrompt as renderMcqEmptyPromptView } from "./src/ui/mcq/mcq_empty_prompt_view.js";
+import { clearProblemSelectionPrompt, renderProblemSelectionPrompt, renderProblemTopicBadge } from "./src/ui/problem/problem_selection_prompt_view.js";
+import { applyStudyWorkspaceMode, renderStudyActivityErrorView, renderStudyHomeView } from "./src/ui/study/study_workspace_view.js";
 import {
   createStudySeededRandom,
   markStudyActivityPresented, recordStudyPreparationFailure, STUDY_ACTIVITY_PREPARATION_RETRY_LIMIT,
   getCurrentStudyActivity,
   checkpointStudyActivity, loadStudySession, resumeStudySession, saveStudySession
-} from "./src/core/study_session.js";
-import { buildEquationSelectionExercise } from "./src/core/equation_path.js";
-import { renderEquationSelectionView } from "./src/ui/equation_selection_view.js";
-import { renderStudyLauncherView, renderStudySessionBar as renderStudySessionBarView, renderStudySummaryView } from "./src/ui/study_launcher_view.js";
-import { renderCurriculumExplorerView } from "./src/ui/curriculum_explorer_view.js";
+} from "./src/core/study/study_session.js";
+import { buildEquationSelectionExercise } from "./src/core/knowledge/equation_path.js";
+import { renderEquationSelectionView } from "./src/ui/equations/equation_selection_view.js";
+import { renderStudyLauncherView, renderStudySessionBar as renderStudySessionBarView, renderStudySummaryView } from "./src/ui/study/study_launcher_view.js";
+import { renderCurriculumExplorerView } from "./src/ui/curriculum/curriculum_explorer_view.js";
 import { MESL_STATICS_TOPICS } from "./src/curriculum/mesl/courses/statics.js";
 import { MESL_TRIGONOMETRY_TOPICS } from "./src/curriculum/mesl/trigonometry.js";
-import { CurriculumExplorerController, isCurriculumCatalog } from "./src/ui/curriculum_explorer_controller.js";
-import { configureStudyCommandDispatcher } from "./src/core/study_commands.js";
-import { renderStudyActivitySelector } from "./src/ui/study_activity_selector.js";
+import { CurriculumExplorerController, isCurriculumCatalog } from "./src/ui/curriculum/curriculum_explorer_controller.js";
+import { configureStudyCommandDispatcher } from "./src/core/study/study_commands.js";
+import { renderStudyActivitySelector } from "./src/ui/study/study_activity_selector.js";
 import {
   loadStudyActivityTypes, saveStudyActivityTypes,
   loadStudyLaunchMode, saveStudyLaunchMode,
   loadStudyMcqSettings,
   loadStudySessionSettings, saveStudySessionSettings
-} from "./src/core/study_preferences.js";
-import { generateUnitConversionExercise } from "./src/core/unit_conversion_activity.js";
-import { renderUnitConversionView } from "./src/ui/unit_conversion_view.js";
+} from "./src/core/study/study_preferences.js";
+import { generateUnitConversionExercise } from "./src/core/physics/unit_conversion_activity.js";
+import { renderUnitConversionView } from "./src/ui/unit/unit_conversion_view.js";
 import { initializeThemeController } from "./src/ui/theme_controller.js";
 import { hydrateOcticons } from "./src/ui/octicons.js";
 import {
   initTopicMasteryTree, updateTopicMasteryTree
-} from "./src/ui/topic_mastery_tree.js";
+} from "./src/ui/topic/topic_mastery_tree.js";
 import type { TopicEquationManifestEntry } from "./src/topics/index.js";
-import type { CrossSubjectTopic } from "./src/core/topic_connections.js";
-import type { KnowledgeTopicInput } from "./src/core/engineering_theory.js";
-import type { GeneratedProblem, PersistedProblem, ProblemStep, ProblemTopic, ProblemSystem } from "./src/core/problem_types.js";
-import type { AssessmentQuestion } from "./src/core/assessment_types.js";
-import type { StudySessionState, StudyQueueItem, StudyActivityOutcomeStatus, StudyTransitionResult } from "./src/core/study_session.js";
-import type { StudyActivityType, StudyLaunchMode } from "./src/core/study_types.js";
-import type { StudySessionSettings, StudyMcqSettings } from "./src/core/study_preferences.js";
-import type { TopicMasteryTreeOptions } from "./src/ui/topic_mastery_tree.js";
-import type { EquationEntityLike } from "./src/core/equation.js";
+import type { CrossSubjectTopic } from "./src/core/knowledge/topic_connections.js";
+import type { KnowledgeTopicInput } from "./src/core/knowledge/engineering_theory.js";
+import type { GeneratedProblem, PersistedProblem, ProblemStep, ProblemTopic, ProblemSystem } from "./src/core/problem/problem_types.js";
+import type { AssessmentQuestion } from "./src/core/assessment/assessment_types.js";
+import type { StudySessionState, StudyQueueItem, StudyActivityOutcomeStatus, StudyTransitionResult } from "./src/core/study/study_session.js";
+import type { StudyActivityType, StudyLaunchMode } from "./src/core/study/study_types.js";
+import type { StudySessionSettings, StudyMcqSettings } from "./src/core/study/study_preferences.js";
+import type { TopicMasteryTreeOptions } from "./src/ui/topic/topic_mastery_tree.js";
+import type { EquationEntityLike } from "./src/core/knowledge/equation.js";
 import type { VariableMetadata } from "./src/cas/algebra.js";
-import type { StudySessionLauncherServices } from "./src/core/study_session_launcher.js";
-import type { StudySessionCompletionServices } from "./src/core/study_session_completion.js";
-import type { UnitConversionCheckpoint } from "./src/ui/study_unit_conversion_activity.js";
-import type { UnitClickProblem, UnitClickVariable } from "./src/ui/unit_click_view.js";
+import type { StudySessionLauncherServices } from "./src/core/study/study_session_launcher.js";
+import type { StudySessionCompletionServices } from "./src/core/study/study_session_completion.js";
+import type { UnitConversionCheckpoint } from "./src/ui/study/study_unit_conversion_activity.js";
+import type { UnitClickProblem, UnitClickVariable } from "./src/ui/unit/unit_click_view.js";
 import type { McqSet, McqManifestEntry, CustomMcqManifest, McqManifestReviewSummary } from "./src/mcq/mcq_types.js";
-import type { McqStudyCompletionResult } from "./src/ui/study_mcq_activity.js";
-import type { MasteryLookup } from "./src/core/graph_solver.js";
-import type { TopicSelectionTopic, TopicSelectionManifestEntry, TopicResolver } from "./src/core/topic_mix.js";
+import type { McqStudyCompletionResult } from "./src/ui/study/study_mcq_activity.js";
+import type { MasteryLookup } from "./src/core/knowledge/graph_solver.js";
+import type { TopicSelectionTopic, TopicSelectionManifestEntry, TopicResolver } from "./src/core/knowledge/topic_mix.js";
 import type { MasteryTopic } from "./src/mastery/types.js";
 import type { MaterialTopic } from "./src/mastery/material.js";
 

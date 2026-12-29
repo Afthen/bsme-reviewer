@@ -1,5 +1,5 @@
-import { DIMENSIONS } from "../../../core/dimensions.js";
-import type { KnowledgeTopicInput } from "../../../core/engineering_theory.js";
+import { DIMENSIONS } from "../../../core/physics/dimensions.js";
+import type { KnowledgeTopicInput } from "../../../core/knowledge/engineering_theory.js";
 
 const LIBRETEXTS_BREAK_EVEN = Object.freeze({
   citation: "Susan Johnson, Engineering Economics, §12.5: Break Even Point, Johnson County Community College / Engineering LibreTexts (CC BY-NC 4.0)",

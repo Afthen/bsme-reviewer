@@ -30,10 +30,10 @@ Historical exceptions must never be copied from another repository. Any future B
 
 ## Implementation
 
-- `scripts/agent-event-metadata.cjs` and `scripts/agent-event-metadata.v2.cjs`: parse and validate versioned metadata.
-- `scripts/agent-event-audit.cjs`: validate source-native issue, PR, comment, review, workflow, and commit evidence.
-- `scripts/github-task-snapshot.cjs`: capture read-only repository evidence.
-- `scripts/validate-agent-task-graph.cjs`: run task-graph validation and surface event-audit diagnostics as warnings rather than blocking unrelated product integration.
+- `scripts/governance/agent-event-metadata.cjs` and `scripts/governance/agent-event-metadata.v2.cjs`: parse and validate versioned metadata.
+- `scripts/governance/agent-event-audit.cjs`: validate source-native issue, PR, comment, review, workflow, and commit evidence.
+- `scripts/governance/github-task-snapshot.cjs`: capture read-only repository evidence.
+- `scripts/governance/validate-agent-task-graph.cjs`: run task-graph validation and surface event-audit diagnostics as warnings rather than blocking unrelated product integration.
 - `.github/workflows/agent-task-graph-core.yml`: execute the audit with bounded API budgets and resumable checkpoints.
 
 The audit does not authenticate human authorship from GitHub account identity or marker absence. Markers are routing annotations, not signatures.

@@ -7,10 +7,10 @@ on:
     paths:
       - "formal/**"
       - "tla/**"
-      - "scripts/verify_study_session_formal_conformance.mjs"
+      - "scripts/governance/verify_study_session_formal_conformance.mjs"
       - ".github/workflows/formal-assurance-poc.yml"
-      - "src/core/study_session.ts"
-      - "src/core/study_session.js"
+      - "src/core/study/study_session.ts"
+      - "src/core/study/study_session.js"
   workflow_dispatch:
 
 concurrency:
@@ -39,7 +39,7 @@ jobs:
           use-mathlib-cache: false
 
       - name: Compare Lean reference vectors with production TypeScript functions
-        run: node scripts/verify_study_session_formal_conformance.mjs
+        run: node scripts/governance/verify_study_session_formal_conformance.mjs
 
   tla-model-check:
     runs-on: ubuntu-24.04

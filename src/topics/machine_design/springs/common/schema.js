@@ -2,7 +2,7 @@
  * src/topics/machine_design/springs/common/schema.js
  * Universal core spring variables shared across all mechanical spring subtopics.
  */
-import { DIMENSIONS } from "../../../../core/dimensions.js";
+import { DIMENSIONS } from "../../../../core/physics/dimensions.js";
 export const SPRING_BASE_VARS = Object.freeze({
     "F": {
         name: "Applied Load",

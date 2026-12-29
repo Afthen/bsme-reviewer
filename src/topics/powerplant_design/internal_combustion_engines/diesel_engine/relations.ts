@@ -1,4 +1,4 @@
-import type { CompiledRelation, RelationSpec } from "../../../../core/relation_builder.js";
+import type { CompiledRelation, RelationSpec } from "../../../../core/knowledge/relation_builder.js";
 /**
  * src/topics/powerplant/diesel_engine/relations.js
  * Physical relations for stationary diesel engine machinery.

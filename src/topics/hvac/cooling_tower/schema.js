@@ -1,8 +1,8 @@
 /**
  * Self-contained Cooling Tower schema with exhaustive board-exam aliases.
  */
-import { DIMENSIONS } from "../../../core/dimensions.js";
-import { CONSTANTS_DB } from "../../../core/constants_registry.js";
+import { DIMENSIONS } from "../../../core/physics/dimensions.js";
+import { CONSTANTS_DB } from "../../../core/physics/constants_registry.js";
 export const TOWER_VARS_DB = Object.freeze({
     m_w: { name: "Water Mass Flow", symbol: "\\dot{m}_w", dimension: DIMENSIONS.MASS_FLOW, unit: "kg/s", aliases: ["Water Mass Flow", "Circulating Water Rate", "Cooling Water Rate", "Condenser Water Flow Rate", "Warm Water Rate"] },
     m_a: { name: "Air Mass Flow", symbol: "\\dot{m}_a", dimension: DIMENSIONS.MASS_FLOW, unit: "kg/s", aliases: ["Air Mass Flow", "Draft Air Rate", "Cooling Tower Air Flow", "Air Mass Flow Rate", "Dry Air Rate"] },

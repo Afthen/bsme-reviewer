@@ -4,8 +4,8 @@
 import { DRYER_VARS_DB } from "./schema.js";
 import { DRYER_RELATIONS } from "./relations.js";
 import { createDryerSystem, type DryerSystemOptions } from "./system.js";
-import type { ProjectedTopicSystem } from "../../../core/topic_system_projection.js";
-import type { RelationSpec } from "../../../core/relation_builder.js";
+import type { ProjectedTopicSystem } from "../../../core/knowledge/topic_system_projection.js";
+import type { RelationSpec } from "../../../core/knowledge/relation_builder.js";
 import type { TopicVariableDefinition } from "../../../../types/engineering.js";
 
 interface DryerTopicDefinition {

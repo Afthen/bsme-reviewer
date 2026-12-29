@@ -1,4 +1,4 @@
-import { DIMENSIONS } from "../../core/dimensions.js";
+import { DIMENSIONS } from "../../core/physics/dimensions.js";
 const OPENSTAX = Object.freeze({ citation: "OpenStax, Calculus Volume 1, §§3.1–3.9: derivative definition, differentiation rules, rates of change, trigonometric, chain, exponential and logarithmic derivatives", url: "https://openstax.org/details/books/calculus-volume-1" });
 const LIMITS = Object.freeze({ citation: "OpenStax, Calculus Volume 1, §3.1: Defining the Derivative", url: "https://openstax.org/books/calculus-volume-1/pages/3-1-defining-the-derivative" });
 const OPTIMIZATION = Object.freeze({ citation: "OpenStax, Calculus Volume 1, §4.7: Optimization Problems", url: "https://openstax.org/books/calculus-volume-1/pages/4-7-optimization-problems" });

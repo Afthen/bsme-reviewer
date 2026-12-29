@@ -3,7 +3,7 @@
  * Schema for Stepped-Shaft Torsional Rigidity, Equivalent Diameter & Torsional Sizing.
  */
 
-import { DIMENSIONS } from "../../../../core/dimensions.js";
+import { DIMENSIONS } from "../../../../core/physics/dimensions.js";
 import { SHAFT_BASE_VARS } from "../../common/shaft_base_schema.js";
 import type { TopicVariableDefinition } from "../../../../../types/engineering.js";
 

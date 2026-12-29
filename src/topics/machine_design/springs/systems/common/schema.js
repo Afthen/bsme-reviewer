@@ -2,7 +2,7 @@
  * src/topics/machine_design/springs/systems/common/schema.js
  * Fractal schema template for multi-spring network systems (Series & Parallel).
  */
-import { DIMENSIONS } from "../../../../../core/dimensions.js";
+import { DIMENSIONS } from "../../../../../core/physics/dimensions.js";
 export const SPRING_SYSTEM_BASE_VARS = Object.freeze({
     "F_T": {
         name: "Total Applied Load",

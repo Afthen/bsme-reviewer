@@ -5,7 +5,7 @@ import type { TopicVariableDefinition } from "../../../../../types/engineering.j
  */
 
 import { POWERPLANT_BASE_VARS } from "../../common/powerplant_base_schema.js";
-import { DIMENSIONS } from "../../../../core/dimensions.js";
+import { DIMENSIONS } from "../../../../core/physics/dimensions.js";
 
 export const DIESEL_HEAT_BALANCE_VARS_DB = Object.freeze({
   "Q_f":     POWERPLANT_BASE_VARS.Q_f,

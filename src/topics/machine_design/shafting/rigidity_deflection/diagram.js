@@ -3,9 +3,9 @@
  * Physical bearing/load positions are generated from L=a+b in canonical mm.
  */
 import { convertUnitValue } from "../../../../cas/units/index.js";
-import { DIMENSIONS } from "../../../../core/dimensions.js";
-import { createPhysicalSpatialView } from "../../../../core/spatial_physical_view.js";
-import { createSpatialCompositionFromComponents } from "../../../../core/spatial_component_factory.js";
+import { DIMENSIONS } from "../../../../core/physics/dimensions.js";
+import { createPhysicalSpatialView } from "../../../../core/spatial/spatial_physical_view.js";
+import { createSpatialCompositionFromComponents } from "../../../../core/spatial/spatial_component_factory.js";
 const mm = (value, unit) => {
     if (value === undefined)
         return Number.NaN;

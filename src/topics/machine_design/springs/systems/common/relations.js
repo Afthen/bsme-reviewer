@@ -2,7 +2,7 @@
  * Shared canonical equations for Series and Parallel spring systems.
  * Indexed element equations are interned by physical identity and reused.
  */
-import { defineRelation } from "../../../../../core/relation_builder.js";
+import { defineRelation } from "../../../../../core/knowledge/relation_builder.js";
 const baseEquation = defineRelation({
     id: "eq_base_spring_system_rate",
     name: "System Hooke's Law",

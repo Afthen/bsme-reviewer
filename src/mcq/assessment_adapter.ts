@@ -3,9 +3,9 @@ import type {
   AssessmentQuestion,
   AuthoredAssessmentQuestion,
   GeneratedAssessmentQuestion
-} from "../core/assessment_types.js";
-import { validateAuthoredAssessmentQuestion } from "../core/assessment_authoring.js";
-import type { EngineeringKnowledgeTheory } from "../core/engineering_theory.js";
+} from "../core/assessment/assessment_types.js";
+import { validateAuthoredAssessmentQuestion } from "../core/assessment/assessment_authoring.js";
+import type { EngineeringKnowledgeTheory } from "../core/knowledge/engineering_theory.js";
 import type { McqQuestion, McqSet } from "./mcq_types.js";
 
 function isMcqKind(question: AssessmentQuestion): boolean {

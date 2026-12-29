@@ -2,7 +2,7 @@
  * Variable dictionary for rigid flange coupling component loading.
  * Detailed key and threaded-fastener strength methods remain in their own modules.
  */
-import { DIMENSIONS } from "../../../../../core/dimensions.js";
+import { DIMENSIONS } from "../../../../../core/physics/dimensions.js";
 import { COUPLING_BASE_VARS } from "../../common/schema.js";
 export const FLANGE_COUPLING_VARS_DB = Object.freeze({
     ...COUPLING_BASE_VARS,

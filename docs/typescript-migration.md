@@ -47,7 +47,7 @@ Preserve the existing native ES-module format and runtime paths. Do not introduc
 
 ## Strictness rules
 
-- Keep compile-time contract fixtures under `tests/types/` in the root `tsconfig.json` (`noEmit: true`). Never include them in an emitting application project: doing so creates untracked JavaScript beside the fixtures, pollutes the whole-repository migration inventory, and causes the read-only audit to fail after `build:types`.
+- Keep compile-time contract fixtures under `test/types/` in the root `tsconfig.json` (`noEmit: true`). Never include them in an emitting application project: doing so creates untracked JavaScript beside the fixtures, pollutes the whole-repository migration inventory, and causes the read-only audit to fail after `build:types`.
 
 - No `allowJs` as a migration shortcut.
 - No blanket `any`, `@ts-ignore`, broad suppression, or unchecked casts.
@@ -58,9 +58,9 @@ Preserve the existing native ES-module format and runtime paths. Do not introduc
 
 ## Current foundation
 
-The first strict runtime slice is `src/core/physical-domain.ts`. It owns the canonical physical-domain evaluator; the existing `src/core/physical_constraints.js` adapter delegates canonical-bound checks to the generated `src/core/physical-domain.js` module after unit normalization.
+The first strict runtime slice is `src/core/physics/physical-domain.ts`. It owns the canonical physical-domain evaluator; the existing `src/core/physics/physical_constraints.js` adapter delegates canonical-bound checks to the generated `src/core/physics/physical-domain.js` module after unit normalization.
 
-The initial typed contracts are in `types/engineering.ts`. Compile-time fixtures are in `tests/types/engineering.contract.ts`; compiler, generated-output parity, and focused runtime semantics are checked by `tests/typescript.test.js`.
+The initial typed contracts are in `types/engineering.ts`. Compile-time fixtures are in `test/types/engineering.contract.ts`; compiler, generated-output parity, and focused runtime semantics are checked by `test/typescript.test.js`.
 
 ## Migration inventory
 
@@ -72,23 +72,35 @@ Baseline on `main` before the first runtime slice (commit `be2fab1be1a52ffacb41d
 | `scripts/` | 51 | 0 | 0 |
 | `test/` | 93 | 0 | 0 |
 
-Current branch inventory at PR #953 exact head `f18cb14f460ecd9f598a35f5dcf9dfe6e7e6b370` (2026-12-28), including the assurance tooling added by this PR, recorded by `scripts/typescript-migration-baseline.json`:
+Current repository inventory recorded by `scripts/typescript-migration-baseline.json` (all test runtime suites and compile-time contract fixtures now live under `test/`):
 
 | Area | JavaScript-like files | TypeScript-like files | Unpaired JavaScript-like sources |
 |---|---:|---:|---:|
-| `src/` | 511 | 365 | 157 |
+| `src/` | 511 | 522 | 0 |
 | Repository root | 1 | 1 | 0 |
 | `.github/scripts/` | 2 | 0 | 2 |
-| `scripts/` | 90 | 0 | 90 |
-| `test/` | 165 | 3 | 165 |
-| `tests/` | 4 | 52 | 4 |
+| `scripts/` | 94 | 94 | 0 |
+| `test/` | 175 | 230 | 0 |
 | `types/` | 0 | 2 | 0 |
 | `bombadil/` | 0 | 1 | 0 |
-| **Total** | **773** | **424** | **418** |
+| **Total** | **783** | **850** | **2** |
 
-JavaScript-like counts include `.js`, `.cjs`, and `.mjs`; TypeScript-like counts include `.ts`, `.cts`, and `.mts`. The 55 TypeScript files under `test/` and `tests/` are test/type-support sources, not runtime application implementations. The two files under `types/` are shared type support, and root `app.ts` is the strict TypeScript source for the public `app.js` browser entrypoint. The manifest records exact unpaired source paths outside `src/` as well as the remaining `src/` remainder. Across the 773 JavaScript-like files, 738 are `.js`, 29 are `.cjs`, and 6 are `.mjs`. The CommonJS and ESM files are Node tooling; JavaScript under `test/` and `tests/` is Node test support. The 90 JavaScript-like files under `scripts/` comprise 57 `.js`, 29 `.cjs`, and 4 `.mjs`; `.github/scripts/` adds 2 `.mjs` files. The two new `.mjs` scripts are the Bombadil loopback server and the Lean/TypeScript conformance runner; the Bombadil specification is explicitly counted as test-support TypeScript. The preserved PR #759 Algebra corpus is a test-only migration fixture, not a learner-facing runtime bank; 21 independent answer oracles protect its source integrity while the remaining questions are re-authored into the unified knowledge and assessment model.
+Every hand-authored runtime source under `src/` is strict TypeScript. The 511 JavaScript-like files under `src/` are compiler outputs: 459 paired outputs for runtime TypeScript sources, 50 vendored files under `src/vendor/iapws-if97/`, and 2 generated registry manifests (`src/topics/index.js` and `src/mcq/index.js`). All 94 tooling and test runtime files under `scripts/` and all 175 runtime test files under `test/` have TypeScript sources (`.ts`, `.cts`, or `.mts`). `npm run build:tooling` deterministically emits their JavaScript runtime siblings through the pinned TypeScript compiler API, and `npm run build:types` runs this step. The tooling and runtime test sources are transpiled for the existing Node entrypoints and covered by the separate strict Node project and its ratchet baseline, described below. The two unpaired JavaScript-like files are under `.github/scripts/`, outside the requested `src/`, `scripts/`, and `test/` scope. The two files under `types/` are shared type support, and root `app.ts` is the strict TypeScript source for the public `app.js` browser entrypoint. The preserved PR #759 Algebra corpus is a test-only migration fixture, not a learner-facing runtime bank; 21 independent answer oracles protect its source integrity while the remaining questions are re-authored into the unified knowledge and assessment model.
 
 Declaration-only `.d.ts` files do not count as migrated runtime code. Track the inventory as slices land; the JavaScript remainder must shrink rather than grow without an explicit migration reason.
+
+## Node/tooling strict TypeScript ratchet
+
+`tsconfig.node.json` extends the root strict compiler options for `scripts/` and `test/`, targets Node `ES2022`, enables the strict no-emit checks with `types: ["node"]`, and includes the test type contracts. The browser application `tsconfig.json` keeps DOM types and sets `types: []`, so `@types/node` does not leak into `app.ts` or browser `src/` modules (for example, `setTimeout` remains `number` there). `@types/node` is a dev dependency used only by the Node project.
+
+`npm run typecheck` runs the root browser/project typecheck and then `npm run typecheck:node`. The Node gate runs the pinned compiler against `tsconfig.node.json` and compares per-file diagnostics with `scripts/typescript-node-baseline.json`. The initial baseline recorded 9,348 errors across 244 files. It currently records 9,317 errors across 235 files after clearing 31 errors, including nine fully cleared files: `scripts/build/topic_taxonomy.ts`, `scripts/build/verify_generated_output_freshness.cts`, `scripts/ci/ci_verification_plan.mts`, `scripts/ci/test_file_selection.ts`, `test/ci_verification_plan_test.ts`, `test/github_platform_contract_test.ts`, `test/proportionality_test.ts`, `test/reporter_test.ts`, and `test/validator_rng_test.ts`.
+
+The baseline is a ratchet intended to reach zero. `npm run typecheck:node` fails when any file has more errors than its recorded count, when a file not in the baseline has any error, or when the total exceeds the baseline. The baseline may only shrink; never edit a count upward to accept a regression. To lower it after fixing type errors in a tooling or test source:
+
+1. Fix the TypeScript source and, when source files were added or renamed, update generated siblings with `npm run build:tooling`.
+2. Run `npm run typecheck:node:update`. It refuses to write a baseline if any file regressed and otherwise records the current lower per-file counts.
+3. If the file inventory changed, run `node scripts/build/sync_ts_inventory.js` and commit the updated inventory/allowlists with the change.
+4. Rerun `npm run typecheck:node` and `npm run typecheck`. Never lower the baseline by suppressing errors, using `any`, or editing generated JavaScript instead of its TypeScript source.
 
 ## Engineering and product invariants
 
@@ -118,13 +130,13 @@ These are repeatable lab baselines, not physical-device guarantees. Use the same
 
 ## Historical migration checkpoint (PR #931 workstream)
 
-At PR #931 exact code head `8016942e644946b0511a5a6ade3bf4040b8fd7ec` (historical snapshot), `src/` contained 364 TypeScript files: 301 runtime implementations and 63 declaration files. Its 510 JavaScript files comprised 301 paired compiler outputs, 157 unpaired first-party application sources, 50 vendored files, and 2 generated registry manifests. The new reusable `src/core/vector3.ts` module supplies finite-number-safe 3D dot/cross primitives; its `src/core/vector3.js` sibling is compiler-generated through the trusted output-sync workflow. The new Statics dot-product and cross-product knowledge models in `src/curriculum/mesl/courses/statics.ts` use dimensionally coherent force·displacement and position×force examples. The existing `src/ui/mcq_safe_content.ts` renderer remains part of this strict runtime inventory and its JavaScript sibling is compiler-generated. Outside `src/`, the repository contains 258 JavaScript-like sources: the public root `app.js` entrypoint has its paired `app.ts` source, plus 2 `.github/scripts/` files, 87 `scripts/` files, 164 `test/` files, and 4 `tests/` files. The repository-wide inventory at that historical PR #931 checkpoint contained 768 JavaScript-like and 422 TypeScript-like files, with 414 unpaired first-party JavaScript sources in total. The 55 test-support TypeScript files, 2 shared type files, and root `app.ts` are tracked separately from `src/` runtime implementations. Numerical quadrature, theme contrast, mastery events, math typesetting, the mastery palette, the curriculum explorer, unified assessment modules, study-session elapsed-time formatting, validated learner-selection storage, study problem-session storage-key lifecycle, migrated MESL topic knowledge including Engineering Economics, the root application, the problem presenter, the safe MCQ content renderer, and the new Vector3 primitive are authored in strict TypeScript with deterministic generated siblings. First-party scripts and substantial test support remain outside the strict TypeScript graph. Across the 768 JavaScript-like files at that historical checkpoint, 736 were `.js`, 28 were `.cjs`, and 4 were `.mjs`; the 87 files under `scripts/` comprised 57 `.js`, 28 `.cjs`, and 2 `.mjs`. Update this paragraph and the inventory manifest together whenever a migration batch changes the counts.
+At PR #931 exact code head `8016942e644946b0511a5a6ade3bf4040b8fd7ec` (historical snapshot), `src/` contained 364 TypeScript files: 301 runtime implementations and 63 declaration files. Its 510 JavaScript files comprised 301 paired compiler outputs, 157 unpaired first-party application sources, 50 vendored files, and 2 generated registry manifests. The new reusable `src/core/physics/vector3.ts` module supplies finite-number-safe 3D dot/cross primitives; its `src/core/physics/vector3.js` sibling is compiler-generated through the trusted output-sync workflow. The new Statics dot-product and cross-product knowledge models in `src/curriculum/mesl/courses/statics.ts` use dimensionally coherent force·displacement and position×force examples. The existing `src/ui/mcq/mcq_safe_content.ts` renderer remains part of this strict runtime inventory and its JavaScript sibling is compiler-generated. Outside `src/`, the repository contains 258 JavaScript-like sources: the public root `app.js` entrypoint has its paired `app.ts` source, plus 2 `.github/scripts/` files, 87 `scripts/` files, 164 `test/` files, and 4 `tests/` files. The repository-wide inventory at that historical PR #931 checkpoint contained 768 JavaScript-like and 422 TypeScript-like files, with 414 unpaired first-party JavaScript sources in total. The 55 test-support TypeScript files, 2 shared type files, and root `app.ts` are tracked separately from `src/` runtime implementations. Numerical quadrature, theme contrast, mastery events, math typesetting, the mastery palette, the curriculum explorer, unified assessment modules, study-session elapsed-time formatting, validated learner-selection storage, study problem-session storage-key lifecycle, migrated MESL topic knowledge including Engineering Economics, the root application, the problem presenter, the safe MCQ content renderer, and the new Vector3 primitive are authored in strict TypeScript with deterministic generated siblings. First-party scripts and substantial test support remain outside the strict TypeScript graph. Across the 768 JavaScript-like files at that historical checkpoint, 736 were `.js`, 28 were `.cjs`, and 4 were `.mjs`; the 87 files under `scripts/` comprised 57 `.js`, 28 `.cjs`, and 2 `.mjs`. Update this paragraph and the inventory manifest together whenever a migration batch changes the counts.
 
 The quadrature module's type contract now constrains the supported method set, rule descriptors, coefficient output, and integration/formula APIs. Its existing exactness and admissibility tests remain the behavioral oracle. The TypeScript build emits to the existing native ES-module path; no browser runtime compiler is introduced.
 
 ## Root application composition and problem presenter migration (staged; core exact-head verification passed)
 
-The root `app.ts` and `src/ui/problem_view.ts` sources, strict project membership, migration inventory, and compiler-generated JavaScript siblings are staged on `migration/875-root-app-typescript`. The generated `app.js` and `src/ui/problem_view.js` outputs were promoted with the pinned compiler in commit `e55568995e030e55ddf0aba9ef0017679484e157`. Exact-head runs `51906666473` (source `30002fce`) and `51909129081` (source `e0580858`) both passed `build:types`, registry generation, and strict TypeScript verification; both reported an empty generated-output patch. Their full audits stopped on task-registry contract regressions, not application-source diagnostics, so neither run reached browser E2E or the app benchmark. Run `51910173726` exercised the new repository-wide output freshness gate and found one stale compiler output, `src/ui/study_problem_activity.js`; the strict-type command failed before the full audit. A bounded one-file promotion in commit `338b0f8c6c05d0a8af44796fae28d28dcafa265e` now matches the generated JavaScript to `study_problem_activity.ts`. Full verification then passed on `7d32b825` (1,965 tests, browser E2E, app benchmark) and again on exact latest code commit `426a08c7` (1,966 tests, browser E2E, app benchmark); the latter run checked out the exact requested SHA and returned no generated-output patch drift.
+The root `app.ts` and `src/ui/problem/problem_view.ts` sources, strict project membership, migration inventory, and compiler-generated JavaScript siblings are staged on `migration/875-root-app-typescript`. The generated `app.js` and `src/ui/problem/problem_view.js` outputs were promoted with the pinned compiler in commit `e55568995e030e55ddf0aba9ef0017679484e157`. Exact-head runs `51906666473` (source `30002fce`) and `51909129081` (source `e0580858`) both passed `build:types`, registry generation, and strict TypeScript verification; both reported an empty generated-output patch. Their full audits stopped on task-registry contract regressions, not application-source diagnostics, so neither run reached browser E2E or the app benchmark. Run `51910173726` exercised the new repository-wide output freshness gate and found one stale compiler output, `src/ui/study/study_problem_activity.js`; the strict-type command failed before the full audit. A bounded one-file promotion in commit `338b0f8c6c05d0a8af44796fae28d28dcafa265e` now matches the generated JavaScript to `study_problem_activity.ts`. Full verification then passed on `7d32b825` (1,965 tests, browser E2E, app benchmark) and again on exact latest code commit `426a08c7` (1,966 tests, browser E2E, app benchmark); the latter run checked out the exact requested SHA and returned no generated-output patch drift.
 
 ### Remaining composition-root decomposition
 
@@ -143,8 +155,8 @@ The migration inventory still records 157 unpaired first-party JavaScript source
 ### Source dependency boundary
 
 - Root `app.ts` is now the source for the public `app.js` entrypoint. Its 41 runtime imports retain the existing dependency graph; 38 local imports resolve to strict TypeScript siblings, while the two generated topic/MCQ manifests already have declaration files.
-- `src/ui/problem_view.ts` now supplies the strict presenter implementation. All 17 local modules imported by the presenter already have TypeScript siblings; the former unpaired JavaScript dependency is now covered by the emitting project.
-- The emitting `tsconfig.study.json` and strict `tsconfig.json` now explicitly include `app.ts` and `src/ui/problem_view.ts`. Their generated outputs are allowlisted as `app.js` and `src/ui/problem_view.js`. No other root TypeScript implementation is permitted.
+- `src/ui/problem/problem_view.ts` now supplies the strict presenter implementation. All 17 local modules imported by the presenter already have TypeScript siblings; the former unpaired JavaScript dependency is now covered by the emitting project.
+- The emitting `tsconfig.study.json` and strict `tsconfig.json` now explicitly include `app.ts` and `src/ui/problem/problem_view.ts`. Their generated outputs are allowlisted as `app.js` and `src/ui/problem/problem_view.js`. No other root TypeScript implementation is permitted.
 
 ### Existing behavior and consumers to preserve
 
@@ -156,9 +168,9 @@ Direct regression consumers include:
 - `test/unit_catalog_test.js` — answer parsing/classification and registered-unit semantics.
 - `test/strict_answer_frame_test.js` — exact answer-frame grading.
 - `test/run_test.js` — presenter integration/export contract.
-- `scripts/verify_learner_journeys_browser.js` — live browser learner journey.
+- `scripts/browser/verify_learner_journeys_browser.js` — live browser learner journey.
 
-The root entrypoint also composes topic/MCQ registries, problem generation, assessment sessions, study command dispatch, local persistence, browser UI controllers, and recovery. Reuse existing typed contracts from `src/core/study_commands.ts`, `src/core/problem_session.ts`, `src/core/problem_gen.ts`, the study/session modules, and `types/engineering.ts`. Define narrow presenter/application interfaces for active problems, solution steps, relations, topic references, and command payloads. Keep DOM and persisted-data boundaries validated; do not introduce blanket `any`, unchecked casts, or a parallel generic application model.
+The root entrypoint also composes topic/MCQ registries, problem generation, assessment sessions, study command dispatch, local persistence, browser UI controllers, and recovery. Reuse existing typed contracts from `src/core/study/study_commands.ts`, `src/core/problem/problem_session.ts`, `src/core/problem/problem_gen.ts`, the study/session modules, and `types/engineering.ts`. Define narrow presenter/application interfaces for active problems, solution steps, relations, topic references, and command payloads. Keep DOM and persisted-data boundaries validated; do not introduce blanket `any`, unchecked casts, or a parallel generic application model.
 
 ### Required one-batch write set
 
@@ -169,7 +181,7 @@ The `typescript-focused` task profile now explicitly permits this bounded write 
 ### Acceptance for this slice
 
 1. **Passed** Strict `tsconfig.json` and emitting `tsconfig.study.json` compile both sources without diagnostics.
-2. **Passed on exact code head `426a08c7`** Root `app.js`, `src/ui/problem_view.js`, and `src/ui/study_problem_activity.js` are committed from the pinned compiler. Repository-wide `verify:generated` passed with no changed output paths.
+2. **Passed on exact code head `426a08c7`** Root `app.js`, `src/ui/problem/problem_view.js`, and `src/ui/study/study_problem_activity.js` are committed from the pinned compiler. Repository-wide `verify:generated` passed with no changed output paths.
 3. **Passed** The TypeScript inventory records the two additional runtime implementations and two fewer unpaired JavaScript sources; declarations and generated manifests remain excluded from runtime counts.
 4. **Passed on exact code head `426a08c7`** The full regression audit passed (1,966/1,966 across 144 files), and browser E2E passed across learner journeys, equation selection, persistence, pressure conversion, GitHub Primer, Curriculum Explorer, Principle/Application/Instance, and desktop/mobile performance checks.
 5. **Core exact-head verification passed on `426a08c7`; latest staging head still pending** A fresh run is required after the subsequent parser-based workflow-test and documentation commits. Remaining release gates are the dedicated 16-shard matrix/REST/aggregate workflow, UI/accessibility, spatial visual verification, statement-corpus review, and merged-main Pages artifact verification. The root composition-root decomposition above is also still required.

@@ -3,7 +3,7 @@
  * Universal gear schema shared across Spur, Helical, Bevel, and Worm drives.
  */
 
-import { DIMENSIONS } from "../../../core/dimensions.js";
+import { DIMENSIONS } from "../../../core/physics/dimensions.js";
 import type { TopicVariableDefinition } from "../../../../types/engineering.js";
 
 export const BASE_GEAR_VARS = Object.freeze({

@@ -36,7 +36,7 @@ jobs:
           SOURCE_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
         with:
           script: |
-            const { shouldPublishHandoff } = require("./scripts/render-agent-ready-queue.cjs");
+            const { shouldPublishHandoff } = require("./scripts/governance/render-agent-ready-queue.cjs");
             const response = await github.rest.actions.listJobsForWorkflowRun({
               owner: context.repo.owner, repo: context.repo.repo,
               run_id: Number(process.env.SOURCE_RUN_ID), per_page: 100
@@ -84,7 +84,7 @@ jobs:
           SOURCE_RUN_ID: ${{ github.event.workflow_run.id }}
           SOURCE_HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
           AUDIT_GENERATED_AT: ${{ github.event.workflow_run.updated_at }}
-        run: node scripts/render-agent-ready-queue.cjs "$RUNNER_TEMP/agent-task-graph.log" "$RUNNER_TEMP/agent-ready-queue.json" >> "$GITHUB_STEP_SUMMARY"
+        run: node scripts/governance/render-agent-ready-queue.cjs "$RUNNER_TEMP/agent-task-graph.log" "$RUNNER_TEMP/agent-ready-queue.json" >> "$GITHUB_STEP_SUMMARY"
       - name: Upload machine-readable ready-queue snapshot
         uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f
         with:

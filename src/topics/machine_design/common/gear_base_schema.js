@@ -2,7 +2,7 @@
  * src/topics/machine_design/common/gear_base_schema.js
  * Universal gear schema shared across Spur, Helical, Bevel, and Worm drives.
  */
-import { DIMENSIONS } from "../../../core/dimensions.js";
+import { DIMENSIONS } from "../../../core/physics/dimensions.js";
 export const BASE_GEAR_VARS = Object.freeze({
     "D_P": { name: "Pitch Diameter", symbol: "D", dimension: DIMENSIONS.LENGTH, isAbstract: true, baseVar: "D_P", aliases: ["Pitch Diameter", "Pitch Circle Diameter", "Pitch Line Diameter"] },
     "D_P1": { domain: { min: 0, minInclusive: false }, name: "Pinion Pitch Diameter", symbol: "D_1", dimension: DIMENSIONS.LENGTH, baseVar: "D_P", aliases: ["Pinion Pitch Diameter", "Pinion Diameter", "D_p", "D_1"], nameAliases: ["Pinion Pitch Diameter", "Driver Diameter", "Pinion Diameter"], symbolAliases: ["D_1", "D_p", "d_1"] },

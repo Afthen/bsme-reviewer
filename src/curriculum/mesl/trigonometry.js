@@ -5,7 +5,7 @@
  * angles, spherical angular distances, and dimensionless trig ratios retain
  * their own unit/dimension semantics.
  */
-import { DIMENSIONS } from "../../core/dimensions.js";
+import { DIMENSIONS } from "../../core/physics/dimensions.js";
 const OPENSTAX_PRECALCULUS = Object.freeze({
     citation: "OpenStax, Precalculus 2e, trigonometric functions, right triangles, laws of sines and cosines",
     url: "https://openstax.org/details/books/precalculus-2e"

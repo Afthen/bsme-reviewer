@@ -87,7 +87,7 @@ jobs:
           REQUEST_OUTPUT_PATH: ${{ runner.temp }}/main-checkpoint-request.json
         run: |
           set -euo pipefail
-          node scripts/main_checkpoint_controller.cjs validate
+          node scripts/governance/main_checkpoint_controller.cjs validate
           request_sha256="$(jq -r '.requestSha256' "$REQUEST_OUTPUT_PATH")"
           expected_main_sha="$(jq -r '.expectedMainSha' "$REQUEST_OUTPUT_PATH")"
           mode="$(jq -r '.mode' "$REQUEST_OUTPUT_PATH")"
@@ -104,7 +104,7 @@ jobs:
           README_PATH: README.md
         run: |
           set -euo pipefail
-          node scripts/main_checkpoint_controller.cjs render
+          node scripts/governance/main_checkpoint_controller.cjs render
           git diff --check
           mapfile -t changed < <(git diff --name-only)
           if [[ "${#changed[@]}" -eq 0 ]]; then
@@ -165,7 +165,7 @@ jobs:
           live_title="$(jq -r '.title' "$RUNNER_TEMP/live-issue.json")"
           live_state="$(jq -r '.state' "$RUNNER_TEMP/live-issue.json")"
           live_is_pr="$(jq -r 'has("pull_request")' "$RUNNER_TEMP/live-issue.json")"
-          ISSUE_BODY="$(jq -r '.body // ""' "$RUNNER_TEMP/live-issue.json")" ISSUE_AUTHOR="$live_author" ISSUE_TITLE="$live_title" ISSUE_STATE="$live_state" ISSUE_IS_PULL_REQUEST="$live_is_pr" node scripts/main_checkpoint_controller.cjs validate
+          ISSUE_BODY="$(jq -r '.body // ""' "$RUNNER_TEMP/live-issue.json")" ISSUE_AUTHOR="$live_author" ISSUE_TITLE="$live_title" ISSUE_STATE="$live_state" ISSUE_IS_PULL_REQUEST="$live_is_pr" node scripts/governance/main_checkpoint_controller.cjs validate
           actual_request_sha="$(jq -r '.requestSha256' "$REQUEST_OUTPUT_PATH")"
           [[ "$actual_request_sha" == "$EXPECTED_REQUEST_SHA256" ]] || {
             echo "::error::The owner request changed after initial validation."
@@ -193,7 +193,7 @@ jobs:
             exit 1
           fi
           git switch --create "$CANDIDATE_BRANCH" "$EXPECTED_MAIN_SHA"
-          node scripts/main_checkpoint_controller.cjs render
+          node scripts/governance/main_checkpoint_controller.cjs render
           git diff --check
           changed="$(git diff --name-only)"
           [[ "$changed" == "README.md" ]] || {
@@ -310,7 +310,7 @@ jobs:
           live_title="$(jq -r '.title' "$RUNNER_TEMP/live-issue.json")"
           live_state="$(jq -r '.state' "$RUNNER_TEMP/live-issue.json")"
           live_is_pr="$(jq -r 'has("pull_request")' "$RUNNER_TEMP/live-issue.json")"
-          ISSUE_BODY="$(jq -r '.body // ""' "$RUNNER_TEMP/live-issue.json")" ISSUE_AUTHOR="$live_author" ISSUE_TITLE="$live_title" ISSUE_STATE="$live_state" ISSUE_IS_PULL_REQUEST="$live_is_pr" CURRENT_MAIN_SHA="$EXPECTED_MAIN_SHA" node scripts/main_checkpoint_controller.cjs validate
+          ISSUE_BODY="$(jq -r '.body // ""' "$RUNNER_TEMP/live-issue.json")" ISSUE_AUTHOR="$live_author" ISSUE_TITLE="$live_title" ISSUE_STATE="$live_state" ISSUE_IS_PULL_REQUEST="$live_is_pr" CURRENT_MAIN_SHA="$EXPECTED_MAIN_SHA" node scripts/governance/main_checkpoint_controller.cjs validate
           open_prs="$(gh pr list --repo "$GITHUB_REPOSITORY" --state open --base main --json number,body --limit 100)"
           owners="$(jq -r --arg issue "$ISSUE_NUMBER" '[.[] | select((.body // "") | test("(?im)^Closes #" + $issue + "$"))] | length' <<< "$open_prs")"
           [[ "$owners" == "1" ]] || {

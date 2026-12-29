@@ -41,4 +41,4 @@ sudo ./node_modules/.bin/playwright install-deps chromium
 ./node_modules/.bin/playwright install chromium
 
 npm run gen:registry
-node scripts/verify_browser_harness.js
+node scripts/browser/verify_browser_harness.js

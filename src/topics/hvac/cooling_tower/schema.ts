@@ -1,8 +1,8 @@
 /**
  * Self-contained Cooling Tower schema with exhaustive board-exam aliases.
  */
-import { DIMENSIONS } from "../../../core/dimensions.js";
-import { CONSTANTS_DB } from "../../../core/constants_registry.js";
+import { DIMENSIONS } from "../../../core/physics/dimensions.js";
+import { CONSTANTS_DB } from "../../../core/physics/constants_registry.js";
 import type { TopicVariableDefinition } from "../../../../types/engineering.js";
 
 export const TOWER_VARS_DB = Object.freeze({

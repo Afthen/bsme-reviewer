@@ -2,7 +2,7 @@
  * Canonical plant load, capacity, reserve, and coincident-demand identities.
  * Derivation references are supplied with the selected numerical integration relation.
  */
-import { defineRelation } from "../../../core/relation_builder.js";
+import { defineRelation } from "../../../core/knowledge/relation_builder.js";
 export function createPlantEconomicsRelations({ quadratureRelationId = null, periodDurationRelationId = null, demandSumRelationId = null } = {}) {
     const actualEnergyRelationId = quadratureRelationId || "eq_pe_avg";
     const averageLoadDerivation = quadratureRelationId && periodDurationRelationId

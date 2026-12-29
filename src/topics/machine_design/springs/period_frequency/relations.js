@@ -2,7 +2,7 @@
  * src/topics/machine_design/springs/period_frequency/relations.js
  * Period and Frequency relations (Lecture Video section 11).
  */
-import { defineRelation, compileRelations } from "../../../../core/relation_builder.js";
+import { defineRelation, compileRelations } from "../../../../core/knowledge/relation_builder.js";
 export const PERIOD_FREQUENCY_RELATIONS = compileRelations([
     defineRelation({
         id: "eq_spring_period_frequency",

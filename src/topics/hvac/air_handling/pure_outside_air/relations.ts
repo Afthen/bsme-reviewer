@@ -1,4 +1,4 @@
-import type { RelationSpec } from "../../../../core/relation_builder.js";
+import type { RelationSpec } from "../../../../core/knowledge/relation_builder.js";
 export const PURE_AIR_RELATIONS = [
   { 
     id: "eq_pure_cooling_load", 

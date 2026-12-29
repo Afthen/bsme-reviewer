@@ -55,8 +55,16 @@ The application uses native browser ES modules. It is a local browser applicatio
 | [Agent Events](docs/agent-events.md) | Source-native event identity, versioned metadata, commit correlation, and audit boundaries. |
 | [Agent Responsibility Matrix](docs/agentic-responsibility-matrix.md) | Agent/system responsibility boundaries, enforcement paths, and verified adoption status. |
 | [Repository Audit (2026-12-25)](docs/repository-audit-2026-12-25.md) | Durable audit findings, unresolved risks, historical work to re-intake, and continuation priorities. |
+| [Repository Architecture Assessment](docs/repository-architecture-assessment.md) | Preliminary evidence on language ownership, typed domain boundaries, curriculum coverage, UI, and CI/CD organization. |
+| [Engineering Assurance Assessment](docs/engineering-assurance-assessment.md) | Evidence-backed engineering assurance findings and limits. |
+| [Development Throughput](docs/development-throughput.md) | Measured CI and test costs, fan-out observations, and verification design principles. |
+| [Verification-first Agent Engineering Practices Inventory](docs/agent-engineering-practices-inventory.md) | Implemented, partial, missing, and deferred repository engineering practices with bounded evidence. |
+| [Main Checkpoint Controller](docs/main-checkpoint-controller.md) | Trusted main checkpoint integration controller purpose, authority boundary, and request contract. |
 | [Per-chat Agent Initiation](docs/agent-chat-initiation.md) | Reusable session bootstrap; the current copyable bootstrap is maintained below and points to canonical policy, audit evidence, and live task ownership. |
 | [Architecture](docs/architecture.md) | Unified engineering knowledge and question generation, runtime discovery, assessment modes, TypeScript compilation, and persistence boundaries. |
+| [Topic Authoring](docs/topic-authoring.md) | Topic structure, knowledge and assessment authoring, physical-domain constraints, and validation. |
+| [Problem Statement Composition](docs/problem-statement-composition.md) | Semantic problem-statement facts, typed blocks, deterministic composition, and topic-composer extension contracts. |
+| [Strict TypeScript Migration](docs/typescript-migration.md) | Migration goal, strict compiler baseline, runtime migration pattern, inventory, and invariants. |
 | [Engineering Knowledge Discovery](docs/engineering-knowledge-discovery.md) | Canonical engineering evidence, runtime discovery, multi-resolution DAG projections, cross-subject premise composition, unified question models, and coverage evidence. |
 | [Local Data and Privacy](docs/local-data-and-privacy.md) | Browser storage inventory, portable mastery export/import scope, retention, deletion, and external asset privacy boundary. |
 | [Spatial Models](docs/spatial-models.md) | Physical 2D scene models, constraints, proportional projection, topic adapters, and visual verification. |
@@ -68,12 +76,17 @@ The application uses native browser ES modules. It is a local browser applicatio
 | [Spatial SVG Evidence Atlas](docs/spatial-svg-atlas.md) | Multiscale, vector-preserving evidence composition, source SVG contracts, manifests, and resource budgets. |
 | [Spatial Domain Semantics](docs/spatial-domain-semantics.md) | Domain/geometry/layout/rendering ownership, representation semantics, constraint classes, solver capabilities, diagnostics, and independent vertical-slice oracles. |
 | [Units and Formulas](docs/units-and-formulas.md) | Engineering-wide unit coverage, SI/US/CGS systems, dimensional and quantity-kind semantics, conversion models, formula syntax, and source traceability. |
+| [Engineering Unit Inventory](docs/engineering-unit-inventory.md) | Coverage rules and inventory of SI and engineering units. |
+| [Water and Steam Properties](docs/steam-properties.md) | Pinned upstream property artifact and project adapter boundary. |
+| [Coupling Model Boundaries](docs/coupling-model-boundaries.md) | Coupling-model assumptions, synthetic fixtures, and SI/US validity boundaries. |
+| [Powerplant Diesel Model Assumptions](docs/powerplant-diesel-model-assumptions.md) | Diesel teaching-topic model assumptions and evidence boundaries. |
 | [Derivations and Display](docs/derivations-and-display.md) | First-principles derivation graphs and textbook-style mathematical rendering conventions. |
 | [Mastery](docs/mastery.md) | Formula evidence, material-weighted aggregation, problem selection, and practice exposure. |
 | [Adaptive Learning Evidence](docs/adaptive-learning-evidence.md) | Durable research synthesis, deterministic personalization loop, heuristic decisions, and validation protocol. |
 | [Learning Design](docs/learning-design.md) | Normative pedagogical requirements: outcomes, retrieval, diagnosis, scaffolding, interleaving, conceptual learning, cross-domain knowledge, notation, analytics, validation, and accessibility. |
 | [Constant Classification](docs/constant-classification.md) | Scientific parameter classes, goal eligibility, and sampled physical values. |
 | [Multiple-Choice Review](docs/multiple-choice.md) | MCQ as a first-class response/assessment mode, bank import transition, distractor models, and assessment evidence. |
+| [Control Engineering MCQ Coverage](docs/control-engineering-mcq.md) | Supplemental Control Engineering MCQ expansion, source and figure handling, and coverage boundaries. |
 
 ## Local static run
 
@@ -225,7 +238,7 @@ Discussion [#905](https://github.com/Afthen/bsme-reviewer/discussions/905) remai
 **Repository and source inventory**
 - The recursive tree at the audited base contains **1,379 tracked blobs**: 736 `.js`, 422 `.ts`, 28 `.cjs`, and 4 `.mjs` files. Top-level ownership is concentrated in `src/` (963 blobs), `test/` (175), `tests/` (56), `scripts/` (89), `docs/` (37), and `.github/` (22).
 - The committed migration manifest and recursive tree show 510 JavaScript files under `src/` (including 301 paired compiler outputs, 157 unpaired first-party runtime JS sources, 50 vendor JS files, and 2 generated manifests) and 364 TypeScript files (including 63 declaration files). Repository-wide it reports 716 first-party JS sources, 414 unpaired first-party JS sources, 768 JS-like sources (including CJS/MJS), and 422 TS files. Outside `src/`: 258 JS-like and 58 TS files, including 87 script JS files, 164 test JS files, and test/type-support TS files. Do not use raw extension counts or GitHub language-byte shares as a single migration-completion denominator.
-- The root `app.ts` remains 1,293 lines. Other large boundaries include `src/ui/problem_view.ts` (1,237), `src/core/problem_gen.ts` (1,140), `src/core/engineering_theory.ts` (1,252), `src/core/topic_connections.ts` (1,158), `src/core/assessment_engine.ts` (834), `src/mastery/engine.ts` (681), and `src/mastery/storage.ts` (759). Line count is a decomposition signal, not a quality metric.
+- The root `app.ts` remains 1,293 lines. Other large boundaries include `src/ui/problem/problem_view.ts` (1,237), `src/core/problem/problem_gen.ts` (1,140), `src/core/knowledge/engineering_theory.ts` (1,252), `src/core/knowledge/topic_connections.ts` (1,158), `src/core/assessment/assessment_engine.ts` (834), `src/mastery/engine.ts` (681), and `src/mastery/storage.ts` (759). Line count is a decomposition signal, not a quality metric.
 
 **Curriculum and knowledge inventory**
 - The catalog contains 68 course entries: 49 CHED sample curriculum, 18 CHED sample nontechnical, and 1 supplemental non-CHED-core entry. PRC course mapping has 27 direct, 15 related, and 26 not-in-PRC-TOS entries. The PRC TOS contains 27 competency rows across three groups weighted 35%, 30%, and 35%; thermodynamics is repeated across groups, so there are 26 distinct competency IDs.
@@ -240,7 +253,7 @@ Discussion [#905](https://github.com/Afthen/bsme-reviewer/discussions/905) remai
 
 **Persistence, privacy, and security**
 - Learner data remains browser-local: `localStorage` for preferences, sessions, and evidence ledgers; IndexedDB for legacy custom MCQ banks; versioned mastery export/import. No application learner-data backend is present.
-- Legacy custom MCQ records are now runtime-validated in `src/mcq/custom_store.ts`; `src/ui/mcq_safe_content.ts` rebuilds content through a constrained formatting allowlist and drops active-content subtrees. `test/mcq_test.js` covers malformed legacy records. The prior #905 stored-content XSS finding is therefore **mitigated in implementation**, not a confirmed exploit; a dedicated hostile-markup browser regression for the complete learner-render path was not found in the inspected test inventory and remains an acceptance gap.
+- Legacy custom MCQ records are now runtime-validated in `src/mcq/custom_store.ts`; `src/ui/mcq/mcq_safe_content.ts` rebuilds content through a constrained formatting allowlist and drops active-content subtrees. `test/mcq_test.js` covers malformed legacy records. The prior #905 stored-content XSS finding is therefore **mitigated in implementation**, not a confirmed exploit; a dedicated hostile-markup browser regression for the complete learner-render path was not found in the inspected test inventory and remains an acceptance gap.
 - Mastery updates still use localStorage read/modify/write across separately stored ledgers. `importMasteryJSON` persists unit-conversion replicas/projections/flags and MCQ snapshots in sequential writes before aggregate save. No transaction or explicit cross-tab lock is present in the inspected paths. This is a verified atomicity/concurrency design gap; a reproduced data-loss incident is not claimed.
 - `src/mastery/statistics.ts` silently falls back to global `Math.random()` when an injected RNG returns a non-finite value, including categorical sampling. This breaks the injected deterministic-source contract and should fail explicitly or use a documented deterministic fallback.
 - `index.html` currently pins KaTeX 0.19.1 CSS, core JS, and auto-render JS with per-asset SRI hashes and `crossorigin="anonymous"`. `docs/local-data-and-privacy.md` still says SRI is absent and cites source baseline `17d34dc15c18d88ef89ec39f24e1c2c16c8151b7` (2026-12-11); this is a verified documentation contradiction. CDN request metadata is disclosed to jsDelivr; learner records are not encoded in those asset URLs; full offline math rendering is not provided.

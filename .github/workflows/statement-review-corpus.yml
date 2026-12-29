@@ -5,17 +5,17 @@ on:
     branches: [main]
     paths:
       - "app.js"
-      - "src/core/problem_statement.js"
-      - "src/core/problem_statement.ts"
-      - "src/core/problem_gen.js"
-      - "src/core/problem_gen.ts"
-      - "src/core/assessment_generation.js"
-      - "src/core/assessment_generation.ts"
-      - "src/core/assessment_engine.js"
-      - "src/core/assessment_engine.ts"
+      - "src/core/problem/problem_statement.js"
+      - "src/core/problem/problem_statement.ts"
+      - "src/core/problem/problem_gen.js"
+      - "src/core/problem/problem_gen.ts"
+      - "src/core/assessment/assessment_generation.js"
+      - "src/core/assessment/assessment_generation.ts"
+      - "src/core/assessment/assessment_engine.js"
+      - "src/core/assessment/assessment_engine.ts"
       - "src/topics/**"
       - "test/problem_statement_test.js"
-      - "scripts/render_statement_review_corpus.mjs"
+      - "scripts/build/render_statement_review_corpus.mjs"
       - "docs/problem-statement-composition.md"
       - "package.json"
       - "package-lock.json"
@@ -28,17 +28,17 @@ on:
     types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - "app.js"
-      - "src/core/problem_statement.js"
-      - "src/core/problem_statement.ts"
-      - "src/core/problem_gen.js"
-      - "src/core/problem_gen.ts"
-      - "src/core/assessment_generation.js"
-      - "src/core/assessment_generation.ts"
-      - "src/core/assessment_engine.js"
-      - "src/core/assessment_engine.ts"
+      - "src/core/problem/problem_statement.js"
+      - "src/core/problem/problem_statement.ts"
+      - "src/core/problem/problem_gen.js"
+      - "src/core/problem/problem_gen.ts"
+      - "src/core/assessment/assessment_generation.js"
+      - "src/core/assessment/assessment_generation.ts"
+      - "src/core/assessment/assessment_engine.js"
+      - "src/core/assessment/assessment_engine.ts"
       - "src/topics/**"
       - "test/problem_statement_test.js"
-      - "scripts/render_statement_review_corpus.mjs"
+      - "scripts/build/render_statement_review_corpus.mjs"
       - "docs/problem-statement-composition.md"
       - "package.json"
       - "package-lock.json"
@@ -76,7 +76,7 @@ jobs:
       - name: Install locked dependencies
         run: npm ci
       - name: Render seeded statement corpus
-        run: node scripts/render_statement_review_corpus.mjs
+        run: node scripts/build/render_statement_review_corpus.mjs
       - uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f
         with:
           name: statement-review-corpus

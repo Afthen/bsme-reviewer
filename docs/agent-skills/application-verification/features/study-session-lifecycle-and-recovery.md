@@ -16,7 +16,7 @@
 4. Start the session using the Study launcher.
 5. Complete or checkpoint an activity, then reload to exercise recovery.
 
-The initial automated route is implemented in `scripts/verify_study_persistence_browser.js`; its selectors and fixture setup are the executable source for the current journey.
+The initial automated route is implemented in `scripts/browser/verify_study_persistence_browser.js`; its selectors and fixture setup are the executable source for the current journey.
 
 ## Driving it with Playwright
 
@@ -24,7 +24,7 @@ From the repository root, with lockfile dependencies and Chromium installed:
 
 ```sh
 node --test test/study_session_test.js
-node scripts/verify_study_persistence_browser.js
+node scripts/browser/verify_study_persistence_browser.js
 ```
 
 The browser script uses real Playwright interactions against the static application. It starts a Python HTTP server on loopback port 4175 and launches Chromium. The shared browser suite remains available through `npm run browser:e2e`.

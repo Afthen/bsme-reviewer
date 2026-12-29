@@ -3,11 +3,11 @@
  * Universal psychrometric and HVAC variables with dual-layer name & symbol aliases.
  */
 
-import { DIMENSIONS } from "../../../core/dimensions.js";
+import { DIMENSIONS } from "../../../core/physics/dimensions.js";
 import type { TopicVariableDefinition } from "../../../../types/engineering.js";
 
 
-import { CONSTANTS_DB } from "../../../core/constants_registry.js";
+import { CONSTANTS_DB } from "../../../core/physics/constants_registry.js";
 
 export const HVAC_BASE_VARS = Object.freeze({
   // --- Pressures ---

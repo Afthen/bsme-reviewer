@@ -4,9 +4,9 @@
  * tooth profiles and 3D solids are intentionally not implied.
  */
 import { convertUnitValue } from "../../../cas/units/index.js";
-import { DIMENSIONS } from "../../../core/dimensions.js";
-import { createPhysicalSpatialView } from "../../../core/spatial_physical_view.js";
-import { createSpatialCompositionFromComponents } from "../../../core/spatial_component_factory.js";
+import { DIMENSIONS } from "../../../core/physics/dimensions.js";
+import { createPhysicalSpatialView } from "../../../core/spatial/spatial_physical_view.js";
+import { createSpatialCompositionFromComponents } from "../../../core/spatial/spatial_component_factory.js";
 function numericValue(value, name) {
     if (typeof value !== "number") {
         throw new TypeError("Bevel-gear spatial input [" + name + "] must be numeric.");

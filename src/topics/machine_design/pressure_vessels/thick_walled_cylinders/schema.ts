@@ -4,7 +4,7 @@
  * References: Shigley Sec. 3.16 (Thick-Walled Cylinders), Beer & Johnston Ch. 7.
  */
 
-import { DIMENSIONS } from "../../../../core/dimensions.js";
+import { DIMENSIONS } from "../../../../core/physics/dimensions.js";
 import { STRESS_BASE_VARS } from "../../common/stress_base_schema.js";
 import { PRESSURE_VESSEL_BASE_VARS } from "../../common/pressure_vessel_base_schema.js";
 import type { TopicVariableDefinition } from "../../../../../types/engineering.js";

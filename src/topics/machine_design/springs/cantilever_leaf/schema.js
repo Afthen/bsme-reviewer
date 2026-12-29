@@ -4,7 +4,7 @@
  * are illustrative; the reproduced slide source is not authenticated.
  */
 import { SPRING_BASE_VARS } from "../common/schema.js";
-import { DIMENSIONS } from "../../../../core/dimensions.js";
+import { DIMENSIONS } from "../../../../core/physics/dimensions.js";
 export const CANTILEVER_LEAF_VARS_DB = Object.freeze({
     "F": {
         ...SPRING_BASE_VARS.F,

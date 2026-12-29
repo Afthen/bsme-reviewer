@@ -3,8 +3,8 @@
  * Invertible Helical Coil Spring relations (Lecture Video sections 1-4).
  */
 
-import { defineRelation, compileRelations } from "../../../../core/relation_builder.js";
-import type { RelationSpec } from "../../../../core/relation_builder.js";
+import { defineRelation, compileRelations } from "../../../../core/knowledge/relation_builder.js";
+import type { RelationSpec } from "../../../../core/knowledge/relation_builder.js";
 import { SPRING_BASE_RELATIONS } from "../common/relations.js";
 
 export const HELICAL_COIL_RELATIONS: readonly RelationSpec[] = compileRelations([
