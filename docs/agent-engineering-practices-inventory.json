@@ -339,6 +339,14 @@
           "skipReason": "pull-request-is-draft",
           "result": "misreported-as-audit-pass",
           "details": "A second post-CI run again skipped the audit because PR #982 was draft."
+        },
+        {
+          "kind": "recurring-agent-test-authoring-failure",
+          "runId": 52462371669,
+          "url": "https://github.com/Afthen/bsme-reviewer/actions/runs/52462371669",
+          "sourceSha": "9cbf6e446cfcfdea5ec00859d7adaa9911fc9dfe",
+          "conclusion": "failure",
+          "details": "New workflow/audit correction meta-test asserted incidental phrases rather than stable job-level concepts; corrected to test semantic evidence."
         }
       ],
       "verification": {
