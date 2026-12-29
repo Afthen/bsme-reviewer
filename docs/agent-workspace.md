@@ -203,9 +203,20 @@ The five full-acceptance workflows no longer include the canonical feature branc
 Both TypeScript task profiles run strict type/generated-output verification before invoking the compiler. They then generate and verify registries; the TypeScript-focused profile now includes the registry verification step. This avoids running the clean-generated-output check after the build has intentionally changed generated files.
 
 
+
+
+## PStack adoption browser evidence — 2026-12-29
+
+Two bounded, read-only `browser-e2e` workspace executions completed successfully:
+
+- Iteration 1: [run #52449480770](https://github.com/Afthen/bsme-reviewer/actions/runs/52449480770), exact SHA `367769154b05c9ce5ccb230f2189df275ca6f2e7`, execution `exec-7e33b860-f76f-4b9e-b0c6-ac4a54526388`, checkpoint digest `f410c327ec5b557f228f872e2bedf54eba61025c192fd32a1ad49b35b66889a7`.
+- Iteration 2: [run #52450867071](https://github.com/Afthen/bsme-reviewer/actions/runs/52450867071), exact SHA `fe0b54de4aaacaefc5ee0d634a9ecfe614414d4f`, execution `exec-1db49cf4-a582-4ead-9517-f39d1eb0d30d`, parent execution/checkpoint matching iteration 1.
+
+Both ran `npm run browser:e2e` to exit code 0 in approximately 236 seconds. The second covered harness readiness, 29 learner journeys, Study persistence/reload, equation selection, pressure-unit behavior, and responsive interface checks. All seven manifest entries in each artifact were independently recomputed; both patches were empty. This proves bounded continuation, not interruption/failure recovery or Level 0 fallback. The profile has no separate success screenshot/trace paths; command logs and structured evidence are retained.
+
 ## Task-routable application-verification playbook
 
-The registered `browser-e2e` task profile remains the canonical browser execution route. Before selecting or interpreting that profile for user-visible behavior, read [the application-verification skill](agent-skills/application-verification/SKILL.md) and select the relevant journey from [the application feature map](app-feature-map.json). The skill defines how to bind evidence to an exact source SHA, drive the real application, inspect persisted effects, handle failure artifacts, and report limitations. It does not add a task profile, runner, workflow, controller, or permission. The initial map covers only generic Study-session lifecycle/recovery; it explicitly excludes subject-specific curriculum and Integrative Subject work.
+The registered `browser-e2e` task profile remains the canonical browser execution route. Before selecting or interpreting that profile for user-visible behavior, read [the application-verification skill](agent-skills/application-verification/SKILL.md) and select the relevant journey from [the application feature map](app-feature-map.json). The skill defines how to bind evidence to an exact source SHA, drive the real application, inspect persisted effects, handle failure artifacts, and report limitations. It does not add a task profile, runner, workflow, controller, or permission. The initial map covers only generic Study-session lifecycle/recovery; it explicitly excludes subject-specific curriculum and Integrative Subject work. Its first exact-head browser evidence is [run #52450867071](https://github.com/Afthen/bsme-reviewer/actions/runs/52450867071) against `fe0b54de4aaacaefc5ee0d634a9ecfe614414d4f`; the deterministic Study-session unit command remains unrun in this slice.
 
 
 ## Task-routable correction playbook
