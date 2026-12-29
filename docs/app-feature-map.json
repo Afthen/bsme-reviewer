@@ -1,0 +1,169 @@
+{
+  "schemaVersion": 1,
+  "title": "BSME Reviewer application feature verification map",
+  "reviewedAgainst": {
+    "repository": "Afthen/bsme-reviewer",
+    "mainSha": "418a386ac80735c47aaa179e05e5acf14f3860ae",
+    "reviewedAt": "2026-12-29"
+  },
+  "authority": {
+    "issue": 981,
+    "controllerIssue": 977,
+    "productAuditIssue": 954,
+    "note": "This map records verification routes and evidence boundaries. It is not a product roadmap, a second controller, or proof that a journey passed."
+  },
+  "scope": {
+    "included": [
+      "Generic Study-session lifecycle and local persistence/recovery behavior."
+    ],
+    "excluded": [
+      "Subject-specific curriculum, Integrative Subject, MESL content design, and board-exam preparation."
+    ],
+    "privacy": "Use synthetic fixtures only. Never export real learner records or imported learner content."
+  },
+  "journeys": [
+    {
+      "id": "study-session-lifecycle-and-recovery",
+      "title": "Launch, checkpoint, reload, resume, and finish a Study session",
+      "status": "verified-on-recorded-revision",
+      "entryPoints": [
+        {
+          "label": "Study view and launcher",
+          "selector": "#view-study .study-launcher-start",
+          "source": "scripts/verify_study_persistence_browser.js"
+        },
+        {
+          "label": "Study activity selector",
+          "selector": "#study-activity-selector [data-activity-type]",
+          "source": "scripts/verify_study_persistence_browser.js"
+        }
+      ],
+      "prerequisites": [
+        "Install lockfile-pinned dependencies with npm ci.",
+        "Install the repository-pinned Chromium browser for browser checks.",
+        "Use deterministic synthetic fixtures; do not use personal learner storage."
+      ],
+      "actions": [
+        "Select one or more Study activity lanes through the visible selector.",
+        "Start a session through the visible Study launcher.",
+        "Allow the active activity to checkpoint through the production interaction.",
+        "Reload the page and verify restoration of the active session.",
+        "Exercise pause/resume and terminal completion through the relevant production controls where covered by the selected check."
+      ],
+      "observableOutcomes": [
+        "The visible Study session state agrees with the persisted session lifecycle state.",
+        "Reload recovery preserves the active session and its current activity when the tested scenario requires it.",
+        "Pause/resume and completion transitions preserve their declared lifecycle invariants."
+      ],
+      "persistedEffects": [
+        {
+          "key": "bsme.studySession.v1",
+          "meaning": "Versioned Study-session lifecycle snapshot."
+        },
+        {
+          "key": "bsme.studyProblemSession",
+          "meaning": "Study problem activity checkpoint namespace; scenario-specific suffixes may be used."
+        }
+      ],
+      "checks": [
+        {
+          "id": "study-session-unit-contracts",
+          "kind": "deterministic-unit",
+          "command": "node --test test/study_session_test.js",
+          "sourcePaths": [
+            "test/study_session_test.js",
+            "src/core/study_session.ts",
+            "src/core/study_session.js"
+          ],
+          "covers": [
+            "plan and queue invariants",
+            "pause/checkpoint/restore/resume",
+            "completion and persisted-state validation"
+          ],
+          "status": "passed-in-audit-rest",
+          "evidence": {
+            "sourceSha": "164d41ad877910d069ed25774fd3537a00223a9e",
+            "workflowRun": 52457703676,
+            "suite": "audit:rest",
+            "result": "success"
+          }
+        },
+        {
+          "id": "study-session-browser-persistence",
+          "kind": "real-browser",
+          "command": "node scripts/verify_study_persistence_browser.js",
+          "sourcePaths": [
+            "scripts/verify_study_persistence_browser.js"
+          ],
+          "covers": [
+            "visible Study launcher and activity selector",
+            "local persistence and refresh recovery",
+            "representative activity-lane behavior"
+          ],
+          "status": "passed-via-browser-e2e",
+          "runnerNote": "This legacy script starts its own Python static server on loopback port 4175 and launches Playwright directly; it does not use withBrowserCase."
+        },
+        {
+          "id": "canonical-browser-journeys",
+          "kind": "real-browser-suite",
+          "command": "npm run browser:e2e",
+          "sourcePaths": [
+            "package.json",
+            "scripts/browser_test_harness.js",
+            "scripts/verify_learner_journeys_browser.js",
+            "scripts/verify_study_persistence_browser.js"
+          ],
+          "covers": [
+            "canonical browser harness and the registered real-app browser journey suite"
+          ],
+          "status": "passed-exact-sha"
+        },
+        {
+          "id": "browser-harness-readiness",
+          "kind": "harness-health",
+          "command": "node scripts/verify_browser_harness.js",
+          "sourcePaths": [
+            "scripts/verify_browser_harness.js",
+            "scripts/browser_test_harness.js"
+          ],
+          "covers": [
+            "real static app launch and browser readiness"
+          ],
+          "status": "passed-exact-sha"
+        }
+      ],
+      "failureEvidence": {
+        "location": "browser-artifacts/",
+        "sharedHarness": "On failure, the shared harness writes a screenshot, Playwright trace, and JSON diagnostics; successful runs do not retain traces.",
+        "standaloneStudyRunner": "The standalone Study persistence script writes selected checkpoint screenshots and emits per-check JSON to stdout. It does not automatically write a trace or shared-harness failure diagnostics.",
+        "cleanup": "Both runners own their server/browser lifetimes and clean them up in finally blocks; the standalone script sends SIGTERM only to its own spawned Python server."
+      },
+      "knownGaps": [
+        "Only one generic Study journey is mapped; other learner/admin journeys remain outside this slice.",
+        "The deterministic unit command node --test test/study_session_test.js passed within audit:rest on exact candidate 164d41ad877910d069ed25774fd3537a00223a9e (workflow run 52457703676); it is not invoked by browser:e2e.",
+        "The standalone Study persistence runner has a fixed loopback port and separate lifecycle management; assess convergence separately.",
+        "The successful workspace artifact retains command logs and structured results but the profile declares no separate evidencePaths; no persistent success screenshot/trace is claimed.",
+        "The scripts' finally-based cleanup path was inspected, but no separate post-run OS process inventory was captured.",
+        "A passing browser journey demonstrates tested software behavior, not learner competence, retention, transfer, or pedagogical efficacy."
+      ],
+      "verification": {
+        "sourceSha": "164d41ad877910d069ed25774fd3537a00223a9e",
+        "command": "npm run browser:e2e",
+        "workflowRun": 52458122519,
+        "workflowUrl": "https://github.com/Afthen/bsme-reviewer/actions/runs/52458122519",
+        "workspaceArtifactId": 18117074338,
+        "workspaceArtifactSha256": "02d268c833550158a3db47947617cc413032d9bff40e32504c661b4e6ee0b9a8",
+        "result": "success",
+        "exitCode": 0,
+        "checkedOutSha": "164d41ad877910d069ed25774fd3537a00223a9e",
+        "commandDurationMs": 214580,
+        "parentExecutionId": null,
+        "parentCheckpointSha256": null,
+        "manifestEntriesVerified": 7,
+        "changedPaths": 0,
+        "evidence": "Artifact manifest independently recomputed for all seven entries without mismatch; request/result/checkpoint identities match, checked-out SHA equals requested candidate, and workspace.patch is empty. Browser suite covered harness readiness, learner journeys, Study persistence/reload, equation selection, pressure-unit behavior, responsive interface checks, and browser startup metrics."
+      }
+    }
+  ],
+  "featureIndex": "docs/agent-skills/application-verification/features/README.md"
+}

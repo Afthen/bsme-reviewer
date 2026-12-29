@@ -201,3 +201,36 @@ The separate generated-output sync workflow is active on `main` and requires an 
 The five full-acceptance workflows no longer include the canonical feature branch in their push filters. Full acceptance is initiated by ready-for-review PR events (and configured main/performance pushes); draft PR updates run only changed-area targeted regression and strict TypeScript. PR-head workflow definitions are active for PR events, as confirmed by live runs on PR #879, so do not assume workflow changes wait until merge into the base branch.
 
 Both TypeScript task profiles run strict type/generated-output verification before invoking the compiler. They then generate and verify registries; the TypeScript-focused profile now includes the registry verification step. This avoids running the clean-generated-output check after the build has intentionally changed generated files.
+
+
+
+
+## PStack adoption browser evidence — 2026-12-29
+
+Two bounded, read-only `browser-e2e` workspace executions completed successfully:
+
+- Iteration 1: [run #52449480770](https://github.com/Afthen/bsme-reviewer/actions/runs/52449480770), exact SHA `367769154b05c9ce5ccb230f2189df275ca6f2e7`, execution `exec-7e33b860-f76f-4b9e-b0c6-ac4a54526388`, checkpoint digest `f410c327ec5b557f228f872e2bedf54eba61025c192fd32a1ad49b35b66889a7`.
+- Iteration 2: [run #52450867071](https://github.com/Afthen/bsme-reviewer/actions/runs/52450867071), exact SHA `fe0b54de4aaacaefc5ee0d634a9ecfe614414d4f`, execution `exec-1db49cf4-a582-4ead-9517-f39d1eb0d30d`, parent execution/checkpoint matching iteration 1.
+
+Both ran `npm run browser:e2e` to exit code 0 in approximately 236 seconds. The second covered harness readiness, 29 learner journeys, Study persistence/reload, equation selection, pressure-unit behavior, and responsive interface checks. All seven manifest entries in each artifact were independently recomputed; both patches were empty. This proves bounded continuation and failure-to-corrected-iteration recovery, not interruption recovery or Level 0 fallback. The profile has no separate success screenshot/trace paths; command logs and structured evidence are retained.
+
+### Failed-execution recovery proof
+
+- Failed iteration 1: [run #52456050447](https://github.com/Afthen/bsme-reviewer/actions/runs/52456050447), execution `exec-6eeac7dd-47de-4212-a648-04bb9063ef58`, exact checkpoint digest `d63e0fbcead1fdf632864ebd26bcd55f899b38067555795f500760654abda114`. The read-only full audit exposed two integration defects and retained its failure checkpoint.
+- Corrected iteration 2: [run #52460049570](https://github.com/Afthen/bsme-reviewer/actions/runs/52460049570), execution `exec-ec24d451-3c89-489b-ae80-b8fb387cb53f`, exact source SHA `dfc51b2fa8294e3da7f8e056a3a9d0379876d9e8`. Its request and checkpoint both bind the parent execution ID and exact parent checkpoint digest. Strict TypeScript and `audit:rest` passed (2,046 tests, 0 failures across 150 files); nine manifest entries were independently verified and the patch was empty.
+- This demonstrates failure-to-corrected-iteration recovery. It does not demonstrate process interruption recovery; Level 0 fallback was not exercised because Level 1 remained available.
+
+## Task-routable application-verification playbook
+
+The registered `browser-e2e` task profile remains the canonical browser execution route. Before selecting or interpreting that profile for user-visible behavior, read [the application-verification skill](agent-skills/application-verification/SKILL.md) and select the relevant journey from [the application feature map](app-feature-map.json). The skill defines how to bind evidence to an exact source SHA, drive the real application, inspect persisted effects, handle failure artifacts, and report limitations. It does not add a task profile, runner, workflow, controller, or permission. The initial map covers only generic Study-session lifecycle/recovery; it explicitly excludes subject-specific curriculum and Integrative Subject work. Its latest exact-head browser evidence is [run #52458122519](https://github.com/Afthen/bsme-reviewer/actions/runs/52458122519) against `164d41ad877910d069ed25774fd3537a00223a9e`; the deterministic Study-session unit command passed in the full read-only audit [#52457703676](https://github.com/Afthen/bsme-reviewer/actions/runs/52457703676), though it is not part of browser:e2e.
+
+
+
+
+## Task-routable formal-verification playbook
+
+When a change touches a high-consequence pure function, state machine, persistence protocol, concurrency/retry path, or other claim that ordinary tests do not adequately explore, read [the formal-verification skill](agent-skills/formal-verification/SKILL.md) before choosing a tool. It distinguishes Lean reference-model theorems from production TypeScript, TLA+/TLC model checking from implementation conformance, and bounded model results from universal claims. It requires explicit assumptions/bounds, exact-source linkage, negative controls, and a tested correspondence argument. The integrated formal-assurance controller and current Study-session pilot remain owned by #977 / PR #979; this playbook adds guidance only and must not edit or duplicate that work. The bounded owner pilot passed [formal workflow #52320336065](https://github.com/Afthen/bsme-reviewer/actions/runs/52320336065) at exact head `fd433ee33858285d07f30312bb387be0a6458c57` (12 Study-session and 14 marker vectors; TLC 775 generated / 281 distinct states, zero errors); this is not a general production refinement proof.
+
+## Task-routable correction playbook
+
+When an operator correction, review finding, revert, or workaround suggests a repeated agent mistake, read [the correction playbook](agent-skills/correction/SKILL.md) and record qualifying evidence in [the correction ledger](agent-corrections/ledger.json). A mistake class requires at least two independent occurrences. The playbook routes production changes to the owning issue and controller changes to #977; it does not create a new task profile or authorize edits to another agent's product work.
