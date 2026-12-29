@@ -796,3 +796,22 @@ input[type="number"]::-webkit-inner-spin-button {
   .structured-assessment-inputs { flex-wrap: wrap; }
   .structured-assessment-unit { flex: 1 1 5rem; }
 }
+
+/* Study screen support panel */
+.study-support-panel {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+.study-feedback {
+  min-height: 1.25rem;
+}
+.study-support-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.study-self-explanation textarea {
+  width: 100%;
+  min-height: 3rem;
+}

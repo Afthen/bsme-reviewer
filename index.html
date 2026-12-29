@@ -114,8 +114,22 @@
 
           <div id="distractor-banner" class="distractor-banner"></div>
 
+          <div class="study-support-panel" aria-label="Study support">
+            <div id="study-feedback" class="study-feedback" role="status" aria-live="polite" aria-atomic="true"></div>
+            <div class="study-support-actions">
+              <button class="btn" id="btn-hint" type="button" aria-label="Show one hint">Hint</button>
+              <button class="btn" id="btn-worked-example" type="button" aria-label="Show worked example">Worked example</button>
+              <button class="btn" id="btn-retry-similar" type="button" aria-label="Try a similar problem">Try similar</button>
+            </div>
+            <details class="study-self-explanation">
+              <summary>Self-explanation</summary>
+              <label for="self-explanation-input">Why does this step work?</label>
+              <textarea id="self-explanation-input" rows="2" aria-label="Why does this step work?"></textarea>
+            </details>
+          </div>
+
           <div class="problem-footer-actions">
-            <button class="btn-generate-next" id="btn-generate-next" data-octicon="arrow-right">Generate Next Problem</button>
+            <button class="btn-generate-next" id="btn-generate-next" data-octicon="arrow-right">Skip / Next problem</button>
           </div>
         </div>
       </section>
