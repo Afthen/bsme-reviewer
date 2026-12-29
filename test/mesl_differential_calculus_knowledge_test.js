@@ -65,3 +65,20 @@ test("MESL differential calculus enters canonical knowledge with scoped rules an
  assert.equal(generatedOptimization.questions.length,1);
  assert.equal(generatedOptimization.questions[0]?.kind,"numerical-mcq");
 });
+
+test("MESL derivative semantics preserve physical quotient units", () => {
+ const theory=createEngineeringKnowledgeTheory(MESL_DIFFERENTIAL_CALCULUS_TOPICS);
+ const model=theory.models.find(item=>item.topicId==="mesl-calculus-physical-derivative-units");
+ assert.ok(model);
+ const quantity=key=>theory.quantities.find(item=>item.modelId===model.id&&item.localKey===key);
+ assert.equal(quantity("differentialVolume")?.dimensionLabel,DIMENSIONS.VOLUME);
+ assert.equal(quantity("differentialVolume")?.unit,"m^3");
+ assert.equal(quantity("differentialTime")?.dimensionLabel,DIMENSIONS.TIME);
+ assert.equal(quantity("differentialTime")?.unit,"s");
+ assert.equal(quantity("volumeFlowRate")?.dimensionLabel,DIMENSIONS.VOLUME_FLOW);
+ assert.equal(quantity("volumeFlowRate")?.unit,"m^3/s");
+ const relation=theory.relations.find(item=>item.modelId===model.id&&item.sourceRelationId==="volumetric-flow-derivative");
+ assert.equal(relation?.expression.status,"parsed");
+ assert.equal(relation?.solverCapable,false);
+ assert.ok(model.assumptions.some(item=>item.statement.includes("not a finite-change approximation")));
+});

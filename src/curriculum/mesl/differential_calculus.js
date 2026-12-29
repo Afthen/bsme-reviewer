@@ -138,4 +138,22 @@ export const MESL_DIFFERENTIAL_CALCULUS_TOPICS = Object.freeze([
     }),
     model({ id: "mesl-calculus-position-rate", title: "MESL — Velocity as the Derivative of Position", varsDb: { dx: physical("Differential change in position", "dx", DIMENSIONS.LENGTH, "m", "position-differential"), dt: physical("Differential change in time", "dt", DIMENSIONS.TIME, "s", "time-differential"), v: physical("Instantaneous velocity", "v", DIMENSIONS.VELOCITY, "m/s", "time-derivative-of-position") }, equations: [{ id: "velocity-position-derivative", name: "Velocity as position derivative", baseFormula: "v = dx / dt", kind: "physical-rate-of-change", assumptions: ["dx/dt denotes the instantaneous derivative of position with respect to time; dt is nonzero."], provenance: OPENSTAX }] }),
     model({ id: "mesl-calculus-velocity-rate", title: "MESL — Acceleration as the Derivative of Velocity", varsDb: { dv: physical("Differential change in velocity", "dv", DIMENSIONS.VELOCITY, "m/s", "velocity-differential"), dt: physical("Differential change in time", "dt", DIMENSIONS.TIME, "s", "time-differential"), a: physical("Instantaneous acceleration", "a", DIMENSIONS.ACCELERATION, "m/s^2", "time-derivative-of-velocity") }, equations: [{ id: "acceleration-velocity-derivative", name: "Acceleration as velocity derivative", baseFormula: "a = dv / dt", kind: "physical-rate-of-change", assumptions: ["dv/dt denotes the instantaneous derivative of velocity with respect to time; dt is nonzero."], provenance: OPENSTAX }] })
+    model({
+        id: "mesl-calculus-physical-derivative-units",
+        title: "MESL — Physical Units of a Derivative",
+        varsDb: {
+            differentialVolume: physical("Differential volume", "dV", DIMENSIONS.VOLUME, "m^3", "differential-volume"),
+            differentialTime: physical("Differential time", "dt", DIMENSIONS.TIME, "s", "differential-time"),
+            volumeFlowRate: physical("Instantaneous volumetric flow rate", "dV/dt", DIMENSIONS.VOLUME_FLOW, "m^3/s", "physical-derivative")
+        },
+        equations: [{
+            id: "volumetric-flow-derivative",
+            name: "Volumetric flow rate as a derivative",
+            baseFormula: "volumeFlowRate = differentialVolume / differentialTime",
+            kind: "physical-derivative-unit-semantics",
+            solverCapable: false,
+            assumptions: ["The quotient denotes the differential relation dV/dt at an operating point, not a finite-change approximation ΔV/Δt.", "The derivative exists at the operating point; its physical dimension is the volume dimension divided by the time dimension."],
+            provenance: LIMITS
+        }]
+    }),
 ]);

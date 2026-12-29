@@ -2199,7 +2199,8 @@
                 "mesl-calculus-cosine-derivative",
                 "mesl-calculus-exponential-derivative",
                 "mesl-calculus-logarithmic-derivative",
-                "mesl-calculus-derivative-difference-quotient"
+                "mesl-calculus-derivative-difference-quotient",
+                "mesl-calculus-physical-derivative-units"
               ],
               "knowledgeMappingStatus": "candidate",
               "candidateOutcomeMappings": [
@@ -2243,8 +2244,10 @@
                 {
                   "outcomeId": "limits-derivatives:outcome:4",
                   "sourceOutcomeIndex": 3,
-                  "status": "unmapped",
-                  "candidateKnowledgeTopicIds": [],
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-calculus-physical-derivative-units"
+                  ],
                   "candidateLegacyTopicIds": []
                 }
               ]
