@@ -1,12 +1,12 @@
 # Verification-first agent engineering practices inventory
 
-**Live baseline.** Reconciled 2026-12-29 against `main` at `be367347372d83f7cf3e6183a463c47e5f58d6b4`. This is the first deliverable for [issue #981](https://github.com/Afthen/bsme-reviewer/issues/981), arising from [discussion #980](https://github.com/Afthen/bsme-reviewer/discussions/980). It inventories existing, partial, missing, and deliberately deferred practices. This increment adds one initial application-verification playbook and one generic Study-session feature-map slice; neither implies complete feature coverage or a passing verification run.
+**Live baseline.** Reconciled 2026-12-29 against `main` at `be367347372d83f7cf3e6183a463c47e5f58d6b4`. This is the first deliverable for [issue #981](https://github.com/Afthen/bsme-reviewer/issues/981), arising from [discussion #980](https://github.com/Afthen/bsme-reviewer/discussions/980). It inventories existing, partial, missing, and deliberately deferred practices. This increment adds an application-verification playbook, one generic Study-session feature-map slice, and a correction playbook with one source-backed recurring-failure case; none implies complete feature coverage or a fully proven correction.
 
 ## Executive finding
 
 The repository already has substantial verification infrastructure: a real-app browser harness, named learner-journey checks, Study persistence tests, UI-quality checks, bounded Bombadil and formal-assurance pilots, exact-head CI, deterministic task profiles, and governance workflows.
 
-The gap is not “there are no tests.” This increment now supplies the first routed application-verification playbook and a bounded feature-map slice. Durable exact-head evidence, broad journey coverage, independent verifier roles, and measured agent quality remain incomplete. The integrated controller belongs to [#977](https://github.com/Afthen/bsme-reviewer/issues/977); this issue adds reusable practices and skills without building a second controller.
+The gap is not “there are no tests.” This increment now supplies routed application-verification and correction playbooks, a bounded feature-map slice, and a first correction ledger case. End-to-end browser evidence, historical-red replay, broad journey coverage, independent verifier roles, and measured agent quality remain incomplete. The integrated controller belongs to [#977](https://github.com/Afthen/bsme-reviewer/issues/977); this issue adds reusable practices and skills without building a second controller.
 
 ## Current workstreams
 
@@ -14,20 +14,20 @@ The gap is not “there are no tests.” This increment now supplies the first r
 |---|---|---|
 | [#954 / PR #973](https://github.com/Afthen/bsme-reviewer/pull/973) | Draft, head `358e16a` | Source of product, curriculum, learner-evidence, and architecture findings. Do not repeat this audit. |
 | [#977 / PR #979](https://github.com/Afthen/bsme-reviewer/pull/979) | Draft, head `fd433ee` | Sole owner of the integrated agentic engineering-assurance controller and bounded Study-session formal pilot. |
-| [#981 / PR #982](https://github.com/Afthen/bsme-reviewer/pull/982) | Draft, head `36d30b7` | Verification-first skills and practices; this PR adds the first application-verification slice without duplicating #977. |
+| [#981 / PR #982](https://github.com/Afthen/bsme-reviewer/pull/982) | Draft, head `36d30b7` | Verification-first skills and practices; this PR adds application-verification and correction playbooks without duplicating #977. |
 | [#415 / PR #974](https://github.com/Afthen/bsme-reviewer/pull/974) | Draft, based on a non-main branch; deferred | Performance work remains behind correctness, architecture, and assurance foundations. |
 
 ## Practice inventory
 
 | # | Practice | Status | What exists | What is missing |
 |---:|---|---|---|---|
-| 1 | Application verification skill and feature map | **Partial** | `browser:e2e`, reusable browser harness, learner-journey, persistence, equation-selection and physical-unit checks, UI-quality workflow, Bombadil POC. | No project-local skill standardizes launch/doctor/drive/evidence/cleanup; no authoritative feature map links features to journeys, side effects, evidence, and gaps. |
+| 1 | Application verification skill and feature map | **Partial** | `browser:e2e`, reusable browser harness, application-verification skill, one generic Study-session feature entry, and linked unit/browser checks. | The playbook and journey have not yet been executed end-to-end on an exact candidate; only one generic journey is mapped; the standalone persistence runner remains separate from the shared harness. |
 | 2 | Recurring-mistake correction workflow | **Partial** | A correction playbook and ledger now record one repeated persisted-state failure class across mastery and structured-assessment readers; PR #973 contains preservation regressions. | The historical bad revision has not yet been replayed to prove the new regression fails red; the production fix remains on open PR #973; no repository-wide rule table or static guard has been approved. |
 | 3 | Function-level formal verification | **Partial** | Merged bounded Bombadil/TLA+/Lean POCs; current Study-session lifecycle work in #979. | No reusable formal skill; incomplete function inventory/invariant mapping; limited production correspondence; mutation/vacuity and invalid-state contracts remain. |
 | 4 | Evidence-backed feature acceptance | **Partial** | Browser diagnostics, screenshots, traces, network/console checks, exact-SHA workflow evidence, machine-readable workspace artifacts. | No common feature-level evidence bundle proves visible behavior, persisted effects, exact app SHA, diagnostics, and cleanup together. |
 | 5 | Independent verifier roles | **Missing** | Deterministic tests, task-graph checks, branch audits, and issue/PR bijection run independently of implementation. | No separate reasoning-agent verifier role or independent challenge protocol. CI checks are not independent agents. |
 | 6 | Small independently verifiable work units | **Partial** | One issue/one owning PR, branch lifecycle, exact-head CI, changed-area test selection, bounded task profiles. | No enforced small acceptance slice or durable per-subtask decision trail; issue/PR bijection alone does not prevent broad PRs. |
-| 7 | Task-specific playbooks and project skills | **Partial** | Central instructions, core rules, index, workspace documentation, request schemas, execution profiles. | No project-local feature-specific skill/playbook directory; command profiles do not teach domain-specific journey verification. |
+| 7 | Task-specific playbooks and project skills | **Partial** | Application-verification and correction playbooks are routed through existing workspace documentation and task profiles. | Architecture, domain correctness, assessment integrity, persistence/formal methods, security, and release playbooks remain unmapped; current routing is documentation-level rather than a machine-enforced workflow gate. |
 | 8 | Agent evaluations and instruction pruning | **Missing** | Agent event metadata/audits, evidence cache, workflow-run lookup. | No repeatable or blinded evaluation suite for agent correctness, evidence quality, scope discipline, or instruction changes. Event observability is not evaluation. |
 | 9 | Disciplined autonomous execution and governed merging | **Partial** | Authorized workspace runs, task-graph audit, ready-queue handoff, main checkpoint controller, trusted output sync, branch lifecycle checks. | No durable autonomous decision loop or per-iteration decision log. Overnight execution is absent; autonomous merging is intentionally deferred. |
 

@@ -419,9 +419,9 @@
         ]
       ],
       "gaps": [
-        "Only application verification has an initial playbook; architecture, domain correctness, assessment integrity, persistence/formal methods, security, and release playbooks remain to be evaluated.",
         "The skill is documentation-routed through the existing browser-e2e task profile; it is not yet a machine-enforced workflow gate.",
-        "Only application-verification and correction playbooks exist; other task domains remain unmapped."
+        "Only application-verification and correction playbooks exist; other task domains remain unmapped.",
+        "Only application-verification and correction playbooks have initial coverage; architecture, domain correctness, assessment integrity, persistence/formal methods, security, and release playbooks remain to be evaluated."
       ],
       "adoption": [
         "Add additional playbooks only for demonstrated recurring work and route them through existing canonical task documentation.",
