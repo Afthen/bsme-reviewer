@@ -124,3 +124,29 @@ test("PRC Mathematics topic rows preserve the complete 100-item allocation and e
   assert.equal(totals.sourceWeightReconciliation.status, "matches");
   assert.equal(totals.sourceAnomalies[0].sourceSectionId, "analytic-geometry");
 });
+
+
+test("PRC Power Plant topic rows preserve 100 items and all three classification source layers", () => {
+  const powerPlant = groups.get("prc-power-plant-engineering");
+  const totals = powerPlant.tosSourceTotals;
+  const rows = totals.sourceTopicRows;
+  const round2 = value => Math.round(value * 100) / 100;
+  assert.equal(rows.length, 46);
+  assert.equal(new Set(rows.map(row => row.id)).size, rows.length);
+  assert.ok(rows.every(row => totals.sourceSections.some(section => section.id === row.parentSectionId)));
+  assert.equal(rows.reduce((sum, row) => sum + row.itemCount, 0), 100);
+  assert.equal(round2(rows.reduce((sum, row) => sum + row.weightPercent, 0)), 34.96);
+  const topicCognitive = Object.fromEntries(Object.keys(totals.classificationColumnTotals).map(key => [
+    key, rows.reduce((sum, row) => sum + row.classificationCounts[key], 0)
+  ]));
+  assert.deepEqual(topicCognitive, totals.sourceClassificationReconciliation.topicRowsTotals);
+  const sectionCognitive = Object.fromEntries(Object.keys(totals.classificationColumnTotals).map(key => [
+    key, totals.sourceSections.reduce((sum, section) => sum + section.classificationCounts[key], 0)
+  ]));
+  assert.deepEqual(sectionCognitive, totals.sourceClassificationReconciliation.sectionRowsTotals);
+  assert.deepEqual(totals.sourceClassificationReconciliation.printedSubjectTotals, totals.classificationColumnTotals);
+  assert.equal(totals.sourceWeightReconciliation.sectionRowsTotalPercent, 35);
+  assert.equal(totals.sourceWeightReconciliation.topicRowsTotalPercent, 34.96);
+  assert.equal(totals.sourceClassificationReconciliation.status, "source-discrepancy");
+  assert.equal(totals.sourceAnomalies.length, 4);
+});
