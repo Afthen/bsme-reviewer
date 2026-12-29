@@ -1437,7 +1437,17 @@
                     "mesl-algebra-percentage",
                     "mesl-algebra-percentage-change"
                   ],
-                  "candidateLegacyTopicIds": []
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "partial",
+                    "rationale": "The mapped addition, ratio, percentage, and percentage-change models represent selected algebraic operations and relationships, but they do not encode translation from verbal statements into symbolic expressions or variables.",
+                    "missingCapabilities": [
+                      "Explicit verbal-to-symbolic translation tasks",
+                      "variable/parameter identification and expression construction"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
                 },
                 {
                   "outcomeId": "algebraic-operations:outcome:2",
@@ -1446,7 +1456,17 @@
                   "candidateKnowledgeTopicIds": [
                     "mesl-algebra-equivalence-preserving-operations"
                   ],
-                  "candidateLegacyTopicIds": []
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "partial",
+                    "rationale": "The equivalence-preserving model encodes adding, multiplying, and dividing both sides of an equality under stated conditions. It does not encode inequality transformations, including reversal when multiplying or dividing by a negative quantity.",
+                    "missingCapabilities": [
+                      "Order-preserving and order-reversing inequality transformations",
+                      "domain and sign conditions for inequality operations"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
                 }
               ]
             },
@@ -1485,7 +1505,18 @@
                     "mesl-algebra-quadratic-equation",
                     "mesl-algebra-radicals"
                   ],
-                  "candidateLegacyTopicIds": []
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "partial",
+                    "rationale": "The linear, quadratic, and radical models cover selected equation families and principal-radical constraints. The mapped set does not yet establish systematic root substitution/verification or all extraneous-root cases arising from domain-changing operations.",
+                    "missingCapabilities": [
+                      "Substitution-based root verification",
+                      "extraneous-root rejection across radical and other domain-restricted equations",
+                      "broader polynomial families"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
                 },
                 {
                   "outcomeId": "equations-polynomials:outcome:2",
@@ -1494,7 +1525,17 @@
                   "candidateKnowledgeTopicIds": [
                     "mesl-algebra-linear-equation"
                   ],
-                  "candidateLegacyTopicIds": []
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "partial",
+                    "rationale": "The mapped linear equation model supports isolating one variable in a restricted affine equation. It does not establish general formula rearrangement for multivariable engineering relationships.",
+                    "missingCapabilities": [
+                      "Rearrangement of general multi-variable formulas",
+                      "denominator/nonzero conditions and variable-domain preservation"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
                 }
               ]
             }
@@ -1536,7 +1577,17 @@
                   "candidateKnowledgeTopicIds": [
                     "mesl-algebra-linear-function"
                   ],
-                  "candidateLegacyTopicIds": []
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "partial",
+                    "rationale": "The only mapped function model is linear. It does not support general function-domain analysis or behavior across polynomial, rational, radical, exponential, and piecewise families.",
+                    "missingCapabilities": [
+                      "Domain/range restrictions for multiple function families",
+                      "function behavior and qualitative analysis beyond a linear model"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
                 },
                 {
                   "outcomeId": "functions-polynomials:outcome:2",
@@ -1545,7 +1596,17 @@
                   "candidateKnowledgeTopicIds": [
                     "mesl-advanced-algebra-quadratic-formula"
                   ],
-                  "candidateLegacyTopicIds": []
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "partial",
+                    "rationale": "The mapped quadratic formula model solves real quadratic equations under a nonnegative-discriminant constraint. It does not cover higher-degree polynomial equations or verification of roots introduced by domain-restricting transformations.",
+                    "missingCapabilities": [
+                      "Higher-degree polynomial methods",
+                      "systematic substitution/verification and extraneous-root checks"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
                 }
               ]
             },
@@ -1587,7 +1648,18 @@
                     "mesl-advanced-algebra-exponent-laws",
                     "mesl-advanced-algebra-exponential-function"
                   ],
-                  "candidateLegacyTopicIds": []
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "partial",
+                    "rationale": "The mapped exponent-law and exponential-function models cover a product-of-powers identity and a real exponential growth/decay form. No logarithm model or inverse transformation between exponential and logarithmic forms is present.",
+                    "missingCapabilities": [
+                      "Logarithm definition and domain",
+                      "logarithm laws",
+                      "exponential/logarithmic inverse transformations and equation solving"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
                 },
                 {
                   "outcomeId": "exponential-complex:outcome:2",
@@ -1600,7 +1672,18 @@
                     "mesl-advanced-algebra-complex-division",
                     "mesl-advanced-algebra-imaginary-unit-powers"
                   ],
-                  "candidateLegacyTopicIds": []
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "partial",
+                    "rationale": "The mapped models cover component-wise arithmetic, conjugation, modulus, division, and selected powers of i. They do not encode the complex argument/phase or conversion between rectangular and polar forms.",
+                    "missingCapabilities": [
+                      "Argument/phase with quadrant handling",
+                      "polar representation and rectangular-polar conversion",
+                      "general integer powers/roots beyond the cyclic powers of i"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
                 }
               ]
             }

@@ -304,11 +304,11 @@ The Engineering Economics course now has an initial source-backed canonical fact
 
 The candidate inventory is validated structurally by regression tests: typed topic identifiers are unique, every typed identifier is assigned to exactly one candidate module, and modules without typed MESL models remain explicitly unmapped. All 107 authored learning outcomes also have a candidate/unmapped disposition (83 candidate, 24 unmapped), keyed by module and source-outcome ordinal. Candidate links are constrained to the module-level inventory and separately identify legacy topic references. These checks do not establish that each candidate is the correct or sufficient match for an outcome; semantic review, actual assessment paths, independent checks, and learner evidence remain required.
 
-### MESL outcome-mapping semantic review — first tranche
+### MESL outcome-mapping semantic review — first two tranches
 
 The 83 candidate outcome links are provisional. A separate `semanticReview` record now distinguishes a candidate association from its actual fit to the authored outcome. This review status is not assessment coverage or learner attainment.
 
-The first eight outcomes reviewed against their typed models are all incomplete at the stated outcome scope:
+The first sixteen outcomes reviewed against their typed models are incomplete at the stated outcome scope:
 
 | Module / outcome | Semantic fit | Finding |
 |---|---|---|
@@ -321,7 +321,17 @@ The first eight outcomes reviewed against their typed models are all incomplete 
 | Spherical Trigonometry — choose a valid spherical relation | Partial | Two relations exist, but known-data selection, admissibility, and solution-branch handling are not modeled. |
 | Spherical Trigonometry — justify planar approximation | Unsupported | No planar-approximation comparison, error metric, or acceptance tolerance exists. |
 
-These findings are intentionally conservative. The eight mappings remain `candidate`; semantic review does not promote them to accepted coverage. The next authoring work should close these exact missing capabilities or narrow the corresponding outcome wording with owner approval. The remaining 75 candidate links have not yet received this semantic review.
+
+| Algebra — translate verbal conditions into algebraic expressions | Partial | Current models represent selected operations and ratios but do not encode verbal-to-symbolic translation. |
+| Algebra — preserve equality and inequality under valid operations | Partial | Equality transformations are modeled; inequality sign-reversal and order-preservation rules are absent. |
+| Algebra — solve and verify equations with domain restrictions | Partial | Selected linear/quadratic/radical forms exist, but systematic root verification and extraneous-root rejection are incomplete. |
+| Algebra — rearrange engineering formulas | Partial | Only a restricted affine equation is mapped; general multi-variable formula rearrangement is absent. |
+| Advanced Algebra — analyze function domains and behavior | Partial | The mapped function model is linear only. |
+| Advanced Algebra — solve polynomial equations and check extraneous roots | Partial | The quadratic formula covers real quadratics, not higher-degree polynomials or systematic root verification. |
+| Advanced Algebra — transform exponential and logarithmic forms | Partial | Exponent laws and an exponential model exist; logarithm definitions/laws and inverse transformations are absent. |
+| Advanced Algebra — complex arithmetic and magnitude/phase | Partial | Component arithmetic, conjugate, and modulus exist; argument/phase and polar conversion are absent. |
+
+These findings are intentionally conservative. The eight mappings remain `candidate`; semantic review does not promote them to accepted coverage. The next authoring work should close these exact missing capabilities or narrow the corresponding outcome wording with owner approval. The remaining 67 candidate links have not yet received this semantic review.
 
 ### MESL professional-practice source authority register
 

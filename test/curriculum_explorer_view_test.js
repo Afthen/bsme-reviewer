@@ -102,16 +102,25 @@ test("MESL plane and spherical trigonometry candidate outcome links retain seman
     find("spherical-trigonometry", "spherical-geometry", 0),
     find("spherical-trigonometry", "spherical-geometry", 1),
     find("spherical-trigonometry", "spherical-relations", 0),
-    find("spherical-trigonometry", "spherical-relations", 1)
+    find("spherical-trigonometry", "spherical-relations", 1),
+    find("algebra", "algebraic-operations", 0),
+    find("algebra", "algebraic-operations", 1),
+    find("algebra", "equations-polynomials", 0),
+    find("algebra", "equations-polynomials", 1),
+    find("advanced-algebra", "functions-polynomials", 0),
+    find("advanced-algebra", "functions-polynomials", 1),
+    find("advanced-algebra", "exponential-complex", 0),
+    find("advanced-algebra", "exponential-complex", 1)
   ];
-  assert.equal(reviewed.length, 8);
+  assert.equal(reviewed.length, 16);
   assert.ok(reviewed.every(mapping => mapping?.status === "candidate"));
   assert.ok(reviewed.every(mapping => mapping?.semanticReview?.reviewedAt === "2026-12-29"));
   assert.ok(reviewed.every(mapping => mapping?.semanticReview?.missingCapabilities.length > 0));
-  assert.deepEqual(reviewed.map(mapping => mapping.semanticReview.status), [
-    "partial", "partial", "partial", "partial", "partial", "partial", "partial", "unsupported"
-  ]);
+  assert.ok(reviewed.slice(0, 7).every(mapping => mapping.semanticReview.status === "partial"));
+  assert.equal(reviewed[7].semanticReview.status, "unsupported");
   assert.ok(reviewed[7].semanticReview.rationale.includes("approximation error"));
+  assert.ok(reviewed.slice(8).every(mapping => mapping.semanticReview.status === "partial"));
+  assert.ok(reviewed[15].semanticReview.missingCapabilities.some(item => item.includes("phase")));
 });
 
 test("PRC weights, MESL scope, and recommended prerequisite labels remain coherent", () => {
