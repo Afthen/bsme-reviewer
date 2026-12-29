@@ -555,4 +555,5 @@ export const MESL_ALGEBRA_TOPICS = Object.freeze([
             { id: "imaginary-unit-fourth-power", name: "Fourth power of the imaginary unit", baseFormula: "fourthRealPart = 1", kind: "complex-identity", solverCapable: true, provenance: OPENSTAX_COMPLEX }
         ]
     })
-
+  })
+]);
