@@ -56,7 +56,7 @@ test("application-verification skill states exact-SHA, real-browser, privacy, an
   ]) assert.ok(skill.includes(heading), heading);
   for (const phrase of [
     "exact revision",
-    "synthetic fixtures",
+    "synthetic learner fixtures",
     "Playwright locator",
     "skipped",
     "never waives"

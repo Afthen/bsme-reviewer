@@ -14,7 +14,8 @@ The gap is not “there are no tests.” This increment now supplies the first r
 |---|---|---|
 | [#954 / PR #973](https://github.com/Afthen/bsme-reviewer/pull/973) | Draft, head `358e16a` | Source of product, curriculum, learner-evidence, and architecture findings. Do not repeat this audit. |
 | [#977 / PR #979](https://github.com/Afthen/bsme-reviewer/pull/979) | Draft, head `fd433ee` | Sole owner of the integrated agentic engineering-assurance controller and bounded Study-session formal pilot. |
-| [#981 / PR #982](https://github.com/Afthen/bsme-reviewer/pull/982) | Draft, head `36d30b7` | Verification-first skills and practices; this PR adds the first application-verification slice without duplicating #977. |\n| [#415 / PR #974](https://github.com/Afthen/bsme-reviewer/pull/974) | Draft, based on a non-main branch; deferred | Performance work remains behind correctness, architecture, and assurance foundations. |
+| [#981 / PR #982](https://github.com/Afthen/bsme-reviewer/pull/982) | Draft, head `36d30b7` | Verification-first skills and practices; this PR adds the first application-verification slice without duplicating #977. |
+| [#415 / PR #974](https://github.com/Afthen/bsme-reviewer/pull/974) | Draft, based on a non-main branch; deferred | Performance work remains behind correctness, architecture, and assurance foundations. |
 
 ## Practice inventory
 
