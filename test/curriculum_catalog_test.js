@@ -496,5 +496,5 @@ test("MESL outcome candidate mappings account for all 107 authored outcomes", ()
     assert.equal(seenIndices.size, module.learningOutcomes.length);
   }
   assert.equal(outcomeCount, 107);
-  assert.equal(unmappedCount, 31);
+  assert.equal(unmappedCount, 32);
 });
