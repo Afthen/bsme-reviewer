@@ -1681,7 +1681,8 @@
                 "openstax-precalculus-2e"
               ],
               "candidateKnowledgeTopicIds": [
-                "mesl-plane-trig-pythagorean-identity"
+                "mesl-plane-trig-pythagorean-identity",
+                "mesl-trig-inclined-member-projections"
               ],
               "knowledgeMappingStatus": "candidate",
               "candidateOutcomeMappings": [
@@ -1697,8 +1698,10 @@
                 {
                   "outcomeId": "identities-applications:outcome:2",
                   "sourceOutcomeIndex": 1,
-                  "status": "unmapped",
-                  "candidateKnowledgeTopicIds": [],
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-trig-inclined-member-projections"
+                  ],
                   "candidateLegacyTopicIds": []
                 }
               ]

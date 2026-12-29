@@ -245,4 +245,42 @@ export const MESL_TRIGONOMETRY_TOPICS: readonly KnowledgeTopicInput[] = Object.f
       { variable: "C", positive: true, provenance: TODHUNTER_SPHERICAL }
     ]
   })
+
+  trigonometryModel({
+    id: "mesl-trig-inclined-member-projections",
+    title: "MESL — Inclined Member Dimension Recovery",
+    varsDb: {
+      memberLength: length("Inclined member length", "L"),
+      inclination: planeAngle("Inclination from the horizontal", "θ"),
+      verticalProjection: length("Vertical projection", "h"),
+      horizontalProjection: length("Horizontal projection", "r")
+    },
+    equations: [
+      {
+        id: "inclined-member-vertical-projection",
+        name: "Vertical projection from member length and inclination",
+        baseFormula: "verticalProjection = memberLength * sin(inclination)",
+        kind: "engineering-dimension-recovery",
+        solverCapable: true,
+        provenance: OPENSTAX_PRECALCULUS
+      },
+      {
+        id: "inclined-member-horizontal-projection",
+        name: "Horizontal projection from member length and inclination",
+        baseFormula: "horizontalProjection = memberLength * cos(inclination)",
+        kind: "engineering-dimension-recovery",
+        solverCapable: true,
+        provenance: OPENSTAX_PRECALCULUS
+      }
+    ],
+    constraints: [
+      { variable: "memberLength", positive: true, provenance: OPENSTAX_PRECALCULUS },
+      { variable: "inclination", min: 0, minInclusive: false, max: Math.PI / 2, maxInclusive: false, provenance: OPENSTAX_PRECALCULUS }
+    ],
+    assumptions: [
+      "The member is a straight planar segment with known positive length. Inclination is measured from the positive horizontal axis in radians and lies strictly between zero and pi/2.",
+      "Vertical and horizontal projections are positive lengths. The model recovers orthogonal projections only; it does not model signed direction, offsets, compound mechanisms, or three-dimensional orientation."
+    ]
+  })
+
 ]);
