@@ -64,3 +64,15 @@ test("PRC MELE raw cognitive columns and published difficulty summaries remain d
   });
   assert.equal(powerPlant.tosSourceTotals.difficultyReconciliation.status, "source-discrepancy");
 });
+
+
+test("PRC Machine Design duplicate source titles remain explicit and are not deduplicated", () => {
+  const machine = groups.get("prc-machine-design-materials-shop-practice");
+  assert.ok(machine);
+  assert.deepEqual(machine.tosSourceTotals.sourceAnomalies, [{
+    type: "duplicate-source-title",
+    sourceCodes: ["2.8", "2.14"],
+    sourceTitle: "Journal and Plane-Surface Bearings",
+    note: "The official Annex A-3 prints this title at both 2.8 and 2.14. Preserve both source rows as distinct entries; do not silently deduplicate."
+  }]);
+});
