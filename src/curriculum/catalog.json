@@ -1567,7 +1567,12 @@
               ],
               "candidateKnowledgeTopicIds": [
                 "mesl-advanced-algebra-exponent-laws",
-                "mesl-advanced-algebra-exponential-function"
+                "mesl-advanced-algebra-exponential-function",
+                "mesl-advanced-algebra-complex-addition-subtraction",
+                "mesl-advanced-algebra-complex-multiplication",
+                "mesl-advanced-algebra-complex-conjugate-modulus",
+                "mesl-advanced-algebra-complex-division",
+                "mesl-advanced-algebra-imaginary-unit-powers"
               ],
               "knowledgeMappingStatus": "candidate",
               "candidateOutcomeMappings": [
@@ -1584,8 +1589,14 @@
                 {
                   "outcomeId": "exponential-complex:outcome:2",
                   "sourceOutcomeIndex": 1,
-                  "status": "unmapped",
-                  "candidateKnowledgeTopicIds": [],
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-advanced-algebra-complex-addition-subtraction",
+                    "mesl-advanced-algebra-complex-multiplication",
+                    "mesl-advanced-algebra-complex-conjugate-modulus",
+                    "mesl-advanced-algebra-complex-division",
+                    "mesl-advanced-algebra-imaginary-unit-powers"
+                  ],
                   "candidateLegacyTopicIds": []
                 }
               ]
