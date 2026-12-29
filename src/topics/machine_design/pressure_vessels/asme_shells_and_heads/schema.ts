@@ -4,7 +4,7 @@
  * References: ASME Boiler and Pressure Vessel Code Section VIII Div 1 (UG-27, UG-32, UG-34).
  */
 
-import { DIMENSIONS } from "../../../../core/dimensions.js";
+import { DIMENSIONS } from "../../../../core/physics/dimensions.js";
 import { PRESSURE_VESSEL_BASE_VARS } from "../../common/pressure_vessel_base_schema.js";
 import type { TopicVariableDefinition } from "../../../../../types/engineering.js";
 

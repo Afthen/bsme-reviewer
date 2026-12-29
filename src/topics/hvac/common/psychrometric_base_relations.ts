@@ -1,4 +1,4 @@
-import type { RelationSpec } from "../../../core/relation_builder.js";
+import type { RelationSpec } from "../../../core/knowledge/relation_builder.js";
 
 /**
  * src/topics/hvac/common/psychrometric_base_relations.js

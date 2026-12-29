@@ -4,7 +4,7 @@
  */
 
 import { BASE_GEAR_VARS } from "../common/gear_base_schema.js";
-import { DIMENSIONS } from "../../../core/dimensions.js";
+import { DIMENSIONS } from "../../../core/physics/dimensions.js";
 import type { TopicVariableDefinition } from "../../../../types/engineering.js";
 
 export const GEAR_VARS_DB = Object.freeze({

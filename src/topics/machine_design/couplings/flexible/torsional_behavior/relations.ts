@@ -2,7 +2,7 @@
  * Linear torsional spring model for the flexible element's elastic response.
  * Actual stiffness and damping are element- and manufacturer-dependent.
  */
-import { defineRelation, compileRelations } from "../../../../../core/relation_builder.js";
+import { defineRelation, compileRelations } from "../../../../../core/knowledge/relation_builder.js";
 import { COUPLING_BASE_RELATIONS } from "../../common/relations.js";
 export const FLEXIBLE_TORSION_RELATIONS = compileRelations([
   ...COUPLING_BASE_RELATIONS,

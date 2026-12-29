@@ -2,7 +2,7 @@
  * src/topics/machine_design/shafting/power_and_loads/schema.js
  * Schema for 3D Shaft Power Transmission, Gear/Belt Forces, Bearing Reactions & Bending Moments.
  */
-import { DIMENSIONS } from "../../../../core/dimensions.js";
+import { DIMENSIONS } from "../../../../core/physics/dimensions.js";
 import { SHAFT_BASE_VARS } from "../../common/shaft_base_schema.js";
 export const SHAFT_POWER_LOADS_VARS_DB = Object.freeze({
     "P_in": {

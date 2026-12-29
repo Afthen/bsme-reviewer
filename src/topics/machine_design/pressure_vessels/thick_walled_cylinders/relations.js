@@ -7,7 +7,7 @@
  * radial stress is -p_i); tau_max_i therefore uses (sigma_t_i + sigma_r_i)/2.
  * Extract: https://jinliuchao.github.io/files/Course_Materials/Undergraduate_Course/MEMS1028/Mechanical_Engineering_Design_10th_Edition.pdf#page=151
  */
-import { defineRelation, compileRelations } from "../../../../core/relation_builder.js";
+import { defineRelation, compileRelations } from "../../../../core/knowledge/relation_builder.js";
 export const THICK_WALLED_CYLINDERS_RELATIONS = compileRelations([
     defineRelation({
         id: "eq_pv_thk_di_ri",

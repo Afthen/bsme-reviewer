@@ -70,7 +70,7 @@ The current Study-session pilot is owned by #977 / PR #979. Its bounded artifact
 - `formal/assurance-inventory.json`: function/invariant coverage, formal relationships, and explicit proof gaps.
 - `formal/lean/`: Lean reference-model theorem and conformance executables.
 - `tla/StudySessionLifecycle.tla` and `tla/StudySessionLifecycle.cfg`: finite Study-session lifecycle model and TLC property configuration.
-- `scripts/verify_study_session_formal_conformance.mjs`: finite differential comparison against the production Study-session runtime.
+- `scripts/governance/verify_study_session_formal_conformance.mjs`: finite differential comparison against the production Study-session runtime.
 - `test/study_session_test.js` and `test/formal_assurance_inventory_test.js`: production behavior and assurance-inventory checks.
 - `.github/workflows/formal-assurance-poc.yml`: exact-head Lean/TLC proof-of-concept workflow, with pinned toolchain/action versions.
 
@@ -92,7 +92,7 @@ This is a bounded pilot owned by #977, not evidence that the whole application o
 
 For the current Study-session pilot, when the relevant files are present on the exact checkout:
 - Lean: run the repository's pinned `lake` build/executable commands from `formal/lean`; the existing workflow invokes `lake build` and the finite conformance script.
-- Differential conformance: `node scripts/verify_study_session_formal_conformance.mjs`.
+- Differential conformance: `node scripts/governance/verify_study_session_formal_conformance.mjs`.
 - TLC: use the pinned TLA+ TLC 1.8.0 JAR, Java 17, and the committed `tla/StudySessionLifecycle.cfg` against `tla/StudySessionLifecycle.tla`, with the exact command in `.github/workflows/formal-assurance-poc.yml`.
 - Deterministic production tests: `node --test test/study_session_test.js` and `node --test test/formal_assurance_inventory_test.js`.
 

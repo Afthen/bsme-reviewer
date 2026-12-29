@@ -4,7 +4,7 @@
  * Reuses foundational STRESS_BASE_VARS where definitions match.
  */
 
-import { DIMENSIONS } from "../../../core/dimensions.js";
+import { DIMENSIONS } from "../../../core/physics/dimensions.js";
 import type { TopicVariableDefinition } from "../../../../types/engineering.js";
 import { STRESS_BASE_VARS } from "./stress_base_schema.js";
 

@@ -1,4 +1,4 @@
-import type { RelationSpec } from "../../../../core/relation_builder.js";
+import type { RelationSpec } from "../../../../core/knowledge/relation_builder.js";
 import { MIXED_AIR_RELATIONS } from "../outside_air_with_return/relations.js";
 
 export const BYPASS_AIR_RELATIONS = [

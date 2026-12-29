@@ -6,7 +6,7 @@
  * spherical-shell model is evaluated in canonical SI before output projection.
  */
 import { THIN_WALLED_SPHERES_VARS_DB } from "./schema.js";
-import { projectTopicSystem } from "../../../../core/topic_system_projection.js";
+import { projectTopicSystem } from "../../../../core/knowledge/topic_system_projection.js";
 import { convertUnitValue } from "../../../../cas/units/index.js";
 
 const US_UNITS = Object.freeze({

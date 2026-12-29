@@ -31,7 +31,7 @@ export const retainsWorkspaceNavigation = always(
 // outcomes must be exactly the completed queue prefix, and the exposed or
 // timed-out activity must remain the current queue item. Keep the key and
 // field semantics aligned with STUDY_SESSION_STORAGE_KEY and
-// validateStudySessionState in src/core/study_session.ts.
+// validateStudySessionState in src/core/study/study_session.ts.
 const persistedStudySession = extract(state => {
   try {
     return state.window.localStorage.getItem("bsme.studySession.v1") ?? "";

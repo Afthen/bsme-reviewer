@@ -12,7 +12,7 @@ import { evalAST, getAstIdentifiers } from "../ast.js";
 import { resolveCanonicalKey, isReservedMathToken } from "../algebra.js";
 import { solveUnitAlgebra } from "./analysis.js";
 import { getUnitAtomBag, valueToCoherentBase, formatValueInUnit, convertUnitValue } from "./definitions.js";
-import { DIMENSIONS } from "../../core/dimensions.js";
+import { DIMENSIONS } from "../../core/physics/dimensions.js";
 import { auditExpressionDimensions } from "./dimensional_analysis.js";
 
 export interface PhysicalEvaluationResult {

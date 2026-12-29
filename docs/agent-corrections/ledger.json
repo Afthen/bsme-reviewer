@@ -24,7 +24,7 @@
           "behavior": "readObject returns {} for malformed JSON/non-record values; replica readers return {} for invalid schemas. Later load/save paths can interpret invalid state as absent and write a replacement."
         },
         {
-          "sourcePath": "src/ui/structured_assessment_view.ts",
+          "sourcePath": "src/ui/assessment/structured_assessment_view.ts",
           "symbols": [
             "readAttempts",
             "readDrafts",
@@ -114,7 +114,7 @@
               "observed": "Malformed JSON is normalized to an empty object ({})."
             },
             {
-              "sourcePath": "src/ui/structured_assessment_view.ts",
+              "sourcePath": "src/ui/assessment/structured_assessment_view.ts",
               "symbol": "readAttempts",
               "observed": "Malformed JSON is normalized to an empty array ([])."
             }

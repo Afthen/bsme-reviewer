@@ -4,7 +4,7 @@
  */
 
 import { SPRING_BASE_VARS } from "../common/schema.js";
-import { DIMENSIONS } from "../../../../core/dimensions.js";
+import { DIMENSIONS } from "../../../../core/physics/dimensions.js";
 
 import type { TopicVariableDefinition } from "../../../../../types/engineering.js";
 export const PERIOD_FREQUENCY_VARS_DB = Object.freeze({

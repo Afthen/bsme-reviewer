@@ -268,7 +268,7 @@ Bombadil's v0.9.0 `LICENCE` file is MIT. This resolves the basic license-identif
 
 ### 9.6 Runtime debugging and diagnostic evidence
 
-The existing [browser-testing contract](./browser-testing.md) and `scripts/browser_test_harness.js` already provide a concrete runtime-debugging layer for CI:
+The existing [browser-testing contract](./browser-testing.md) and `scripts/browser/browser_test_harness.js` already provide a concrete runtime-debugging layer for CI:
 
 - Each browser case uses the real static application, a fresh Chromium browser/context, an ephemeral loopback server, and waits for the `bsme:app-ready` performance mark.
 - The harness records uncaught page errors, console errors, failed requests, and HTTP 5xx responses.
@@ -279,7 +279,7 @@ This is a meaningful baseline, not a complete runtime-observability system. Curr
 
 ### 9.7 TLA+ / TLC Study-session model result
 
-The bounded model is in `tla/StudySessionLifecycle.tla` with its TLC configuration in `tla/StudySessionLifecycle.cfg`. It models a two-activity Test session and the actual lifecycle shape represented by `src/core/study_session.ts`: present, complete, duplicate callbacks, pause/resume, deadline, timeout, early finish, and restore.
+The bounded model is in `tla/StudySessionLifecycle.tla` with its TLC configuration in `tla/StudySessionLifecycle.cfg`. It models a two-activity Test session and the actual lifecycle shape represented by `src/core/study/study_session.ts`: present, complete, duplicate callbacks, pause/resume, deadline, timeout, early finish, and restore.
 
 The pinned TLA+ tools v1.8.0 JAR was downloaded and SHA-256 verified before execution. The exact-head run [#52208801294](https://github.com/Afthen/bsme-reviewer/actions/runs/52208801294) completed successfully: **112 states generated, 30 distinct states, no invariant violations**. The checked safety invariants cover type/state validity, ordered outcome-prefix integrity, outcomes only for previously presented activities, coherent terminal reasons, completion at queue exhaustion, deadline-gated timeout, no outcome for the unanswered timed-out activity, correct timeout-target exposure semantics, and no timeout target on early finish.
 
@@ -289,7 +289,7 @@ The model intentionally makes no liveness claim: learner response and external s
 
 A minimal dependency-free Lean 4.37.1 project is in `formal/lean/`. The reference functions cover Study-session presentation, completion, timeout, early finish, and restore. The checked theorems include cursor preservation, presentation idempotence, duplicate-completion no-op behavior, exact cursor advancement and outcome append on eligible completion, timeout-before-deadline no-op behavior, timeout/early-finish preservation of outcomes, restore preservation of cursor/outcomes, and restore idempotence.
 
-The executable Lean reference model emits twelve finite vectors. `scripts/verify_study_session_formal_conformance.mjs` runs the Lean executable and compares the projections with the actual generated JavaScript for the TypeScript Study-session functions. Exact-head run [#52210453694](https://github.com/Afthen/bsme-reviewer/actions/runs/52210453694) passed both the Lean build/proof check and the TypeScript conformance comparison: **12/12 vectors matched**. The vectors cover initial state, first presentation, repeated presentation, one completion, duplicate completion, full completion, timeout before deadline, timeout after presentation, restore of active state, restore of presented state, early finish after partial outcomes, and restore of ended state.
+The executable Lean reference model emits twelve finite vectors. `scripts/governance/verify_study_session_formal_conformance.mjs` runs the Lean executable and compares the projections with the actual generated JavaScript for the TypeScript Study-session functions. Exact-head run [#52210453694](https://github.com/Afthen/bsme-reviewer/actions/runs/52210453694) passed both the Lean build/proof check and the TypeScript conformance comparison: **12/12 vectors matched**. The vectors cover initial state, first presentation, repeated presentation, one completion, duplicate completion, full completion, timeout before deadline, timeout after presentation, restore of active state, restore of presented state, early finish after partial outcomes, and restore of ended state.
 
 This is function-level formal reasoning plus finite differential conformance evidence. It is **not** a proof of all possible TypeScript executions: the Lean reference model is a separate formal definition, the twelve vectors are finite, and no verified code extraction or mechanically checked refinement from Lean to TypeScript exists. The canonical production source remains TypeScript. The experiment demonstrates a maintainable boundary for selected pure state-transition contracts; broader use requires a generated/shared contract or a reviewed refinement strategy that prevents silent model drift.
 

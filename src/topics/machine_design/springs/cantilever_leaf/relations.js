@@ -9,7 +9,7 @@
  * arrangements. Rectangular-section identities use I = n*b*t^3/12 and Z = I/(t/2).
  * Source scan: https://d2t1xqejof9utc.cloudfront.net/files/12615/CH-23.PDF?1338278308=#page=49
  */
-import { defineRelation, compileRelations } from "../../../../core/relation_builder.js";
+import { defineRelation, compileRelations } from "../../../../core/knowledge/relation_builder.js";
 import { SPRING_BASE_RELATIONS } from "../common/relations.js";
 export const CANTILEVER_LEAF_RELATIONS = compileRelations([
     ...SPRING_BASE_RELATIONS,

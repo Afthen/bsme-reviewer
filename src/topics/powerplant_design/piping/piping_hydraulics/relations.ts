@@ -1,4 +1,4 @@
-import { defineRelation, systemUnitVariants } from "../../../../core/relation_builder.js";
+import { defineRelation, systemUnitVariants } from "../../../../core/knowledge/relation_builder.js";
 import { defineCircularCrossSectionAreaRelation } from "../../../common/geometry_relations.js";
 export const PIPING_HYDRAULICS_RELATIONS = Object.freeze([
  defineCircularCrossSectionAreaRelation({id:"eq_base_pipe_area",name:"Circular Pipe Flow Area",areaVariable:"A",diameterVariable:"D",canonicalTex:"A=\\frac{\\pi D^2}{4}"}),

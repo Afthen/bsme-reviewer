@@ -5,7 +5,7 @@
  * References: ASME Boiler and Pressure Vessel Code Section VIII Div 1, Shigley, Beer & Johnston.
  */
 
-import { DIMENSIONS } from "../../../core/dimensions.js";
+import { DIMENSIONS } from "../../../core/physics/dimensions.js";
 import type { TopicVariableDefinition } from "../../../../types/engineering.js";
 
 export const PRESSURE_VESSEL_BASE_VARS = Object.freeze({

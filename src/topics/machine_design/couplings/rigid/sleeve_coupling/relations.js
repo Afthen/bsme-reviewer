@@ -2,7 +2,7 @@
  * Sleeve coupling component relations.
  * Shaft/key strength is intentionally delegated to the shared Keys module.
  */
-import { defineRelation, compileRelations } from "../../../../../core/relation_builder.js";
+import { defineRelation, compileRelations } from "../../../../../core/knowledge/relation_builder.js";
 import { COUPLING_BASE_RELATIONS } from "../../common/relations.js";
 export const SLEEVE_COUPLING_RELATIONS = compileRelations([
     ...COUPLING_BASE_RELATIONS,

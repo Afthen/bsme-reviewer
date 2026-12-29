@@ -11,14 +11,14 @@ import {
   type SpatialFrame,
   type SpatialResolvedComposition,
   type SpatialResolvedInstance
-} from "../core/spatial_composition.js";
+} from "../core/spatial/spatial_composition.js";
 import {
   createPhysicalPreservationStrategy,
   resolveSpatialLayout,
   type SpatialProjection,
   type SpatialProjectionNode,
   type SpatialLayoutResult
-} from "../core/spatial_layout.js";
+} from "../core/spatial/spatial_layout.js";
 
 export interface OpenBeltOracleInput {
   readonly driverPitchDiameter: number;

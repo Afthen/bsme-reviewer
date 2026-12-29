@@ -1,5 +1,5 @@
-import { DIMENSIONS } from "../../core/dimensions.js";
-import type { KnowledgeTopicInput } from "../../core/engineering_theory.js";
+import { DIMENSIONS } from "../../core/physics/dimensions.js";
+import type { KnowledgeTopicInput } from "../../core/knowledge/engineering_theory.js";
 
 const OPENSTAX = Object.freeze({ citation: "OpenStax, Calculus Volume 1, §§3.1–3.9: derivative definition, differentiation rules, rates of change, trigonometric, chain, exponential and logarithmic derivatives", url: "https://openstax.org/details/books/calculus-volume-1" });
 

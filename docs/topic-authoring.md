@@ -54,7 +54,7 @@ Topic folders are the current authoring and migration partitions, not the canoni
 
 Check typed-model/schema hygiene, relation admission, discovery evidence, solver reachability, independent numerical ground truth, physical domains, premise provenance, assessment response validity, and both SI and US behavior where applicable. Add regression coverage for changed topic data or behavior.
 
-Use the repository diagnostics described in [Development Workflow](development.md).
+Use the repository verification commands described in [Agent Instructions](../AGENTS.md).
 
 
 ## Optional topic reference panels

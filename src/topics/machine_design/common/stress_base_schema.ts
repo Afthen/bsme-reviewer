@@ -4,7 +4,7 @@
  * Designed for reuse across Stress, Shafting, Couplings, Keys, Pressure Vessels, and Bolted Joints.
  */
 
-import { DIMENSIONS } from "../../../core/dimensions.js";
+import { DIMENSIONS } from "../../../core/physics/dimensions.js";
 import type { TopicVariableDefinition } from "../../../../types/engineering.js";
 
 export const STRESS_BASE_VARS = Object.freeze({

@@ -3,7 +3,7 @@
  * Complete Helical Gear Schema extending Base Gear Schema.
  */
 import { BASE_GEAR_VARS } from "../common/gear_base_schema.js";
-import { DIMENSIONS } from "../../../core/dimensions.js";
+import { DIMENSIONS } from "../../../core/physics/dimensions.js";
 export const HELICAL_VARS_DB = Object.freeze({
     ...BASE_GEAR_VARS,
     "k_buck": { name: "Buckingham Dynamic-Load Coefficient", symbol: "k_B", dimension: DIMENSIONS.BUCKINGHAM_COEFFICIENT, unit: "N^0.5*s/m", isConstant: true, constantClass: "empirical_coefficient", goalEligibility: "never", baseVar: "k_buck", aliases: ["Buckingham Dynamic-Load Coefficient", "k_buck"] },

@@ -1,7 +1,7 @@
 /**
  * Shared powerplant load, capacity, energy, reserve, and diversity quantities.
  */
-import { DIMENSIONS } from "../../../core/dimensions.js";
+import { DIMENSIONS } from "../../../core/physics/dimensions.js";
 
 export const PLANT_ECONOMICS_VARS = Object.freeze({
   Avg_Load: { name: "Average Load", symbol: "P_{avg}", dimension: DIMENSIONS.POWER, unit: "kW" },

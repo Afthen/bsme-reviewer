@@ -2,7 +2,7 @@
  * src/topics/machine_design/stress/torsion/schema.js
  * Schema for Elastic Torsion of Solid & Hollow Circular Members (Part V, Sec. 10).
  */
-import { DIMENSIONS } from "../../../../core/dimensions.js";
+import { DIMENSIONS } from "../../../../core/physics/dimensions.js";
 export const TORSION_VARS_DB = Object.freeze({
     "P": {
         name: "Transmitted Mechanical Power",

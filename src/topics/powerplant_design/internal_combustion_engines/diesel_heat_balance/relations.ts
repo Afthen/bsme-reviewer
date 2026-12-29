@@ -1,4 +1,4 @@
-import type { RelationSpec } from "../../../../core/relation_builder.js";
+import type { RelationSpec } from "../../../../core/knowledge/relation_builder.js";
 /**
  * src/topics/powerplant_design/diesel_heat_balance/relations.js
  * First-law heat balance relations with pure physical scaling (zero conversion constants).

@@ -4,7 +4,7 @@
  * References: Beer & Johnston (Mechanics of Materials), Hibbeler, Shigley's Mechanical Engineering Design.
  */
 
-import { defineRelation } from "../../../core/relation_builder.js";
+import { defineRelation } from "../../../core/knowledge/relation_builder.js";
 
 export const EQ_BASE_HOOKES_AXIAL = defineRelation({
   id: "eq_base_hookes_axial",

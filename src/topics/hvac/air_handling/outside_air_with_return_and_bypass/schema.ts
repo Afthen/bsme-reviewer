@@ -4,7 +4,7 @@ import type { TopicVariableDefinition } from "../../../../../types/engineering.j
  * Scoped schema for Cooling Coil with Bypass Air handling with full State Points 1 to 6.
  */
 import { HVAC_BASE_VARS } from "../../common/hvac_base_schema.js";
-import { DIMENSIONS } from "../../../../core/dimensions.js";
+import { DIMENSIONS } from "../../../../core/physics/dimensions.js";
 
 export const BYPASS_AIR_VARS_DB = Object.freeze({
   "m_o":   HVAC_BASE_VARS.m_o,

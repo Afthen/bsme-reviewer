@@ -2,7 +2,7 @@
  * Scoped Dryer schema covering wet/dry-basis moisture, solid mass conservation,
  * psychrometric air moisture pickup, and thermal efficiency.
  */
-import { DIMENSIONS } from "../../../core/dimensions.js";
+import { DIMENSIONS } from "../../../core/physics/dimensions.js";
 import { HVAC_BASE_VARS } from "../common/hvac_base_schema.js";
 export const DRYER_VARS_DB = Object.freeze({
     m_f: { name: "Wet Feed Mass Flow", symbol: "\\dot{m}_f", dimension: DIMENSIONS.MASS_FLOW, unit: "kg/s", aliases: ["Wet Feed Mass Flow", "Wet Material Feed Rate", "Entering Feed Rate"] },

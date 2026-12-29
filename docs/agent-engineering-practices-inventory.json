@@ -134,23 +134,23 @@
           "browser:e2e already orchestrates real-app browser checks."
         ],
         [
-          "scripts/browser_test_harness.js",
+          "scripts/browser/browser_test_harness.js",
           "Reusable app launch/readiness/browser/diagnostics harness."
         ],
         [
-          "scripts/verify_learner_journeys_browser.js",
+          "scripts/browser/verify_learner_journeys_browser.js",
           "Named learner-journey checks."
         ],
         [
-          "scripts/verify_study_persistence_browser.js",
+          "scripts/browser/verify_study_persistence_browser.js",
           "Study persistence and reload checks."
         ],
         [
-          "scripts/verify_equation_selection_browser.js",
+          "scripts/browser/verify_equation_selection_browser.js",
           "Equation-selection checks."
         ],
         [
-          "scripts/verify_pressure_unit_browser.js",
+          "scripts/browser/verify_pressure_unit_browser.js",
           "Physical-unit checks."
         ],
         [
@@ -278,7 +278,7 @@
           "Instruction navigation index."
         ],
         [
-          "scripts/ci_verification_plan.mjs",
+          "scripts/ci/ci_verification_plan.mjs",
           "Deterministic changed-area validation selection."
         ],
         [
@@ -463,7 +463,7 @@
       "name": "Function-level formal verification",
       "evidence": [
         [
-          "src/core/study_session.ts",
+          "src/core/study/study_session.ts",
           "Production Study-session lifecycle functions are a concrete target."
         ],
         [
@@ -526,11 +526,11 @@
       "name": "Evidence-backed feature acceptance",
       "evidence": [
         [
-          "scripts/browser_test_harness.js",
+          "scripts/browser/browser_test_harness.js",
           "Captures browser diagnostics, screenshots, and traces."
         ],
         [
-          "scripts/verify_learner_journeys_browser.js",
+          "scripts/browser/verify_learner_journeys_browser.js",
           "Executable learner-journey acceptance."
         ],
         [
@@ -589,11 +589,11 @@
       "adoption": [
         "Use a human reviewer who did not implement the change or a separately defined deterministic/adversarial challenge process; never spawn or delegate to another reasoning agent.",
         "Give the verifier requirements, candidate diff, contracts, and exact SHA without the implementer's conclusions; record findings and resolution.",
-        "For #981, run node scripts/verify_pstack_adoption.mjs --candidate <exact-sha> --base <main-sha>; record the machine-readable result against the exact candidate and resolve or explicitly disposition findings.",
+        "For #981, run node scripts/governance/verify_pstack_adoption.mjs --candidate <exact-sha> --base <main-sha>; record the machine-readable result against the exact candidate and resolve or explicitly disposition findings.",
         "Keep deterministic required checks and formal obligations as separate acceptance gates."
       ],
       "verification": {
-        "protocol": "scripts/verify_pstack_adoption.mjs",
+        "protocol": "scripts/governance/verify_pstack_adoption.mjs",
         "negativeControls": "test/agent_independent_verification_test.js",
         "protocolStatus": "implemented-and-negative-controlled",
         "exactHeadEvidence": "recorded-in-issue-981-and-pr-982-canonical-status",
@@ -604,7 +604,7 @@
       "externalEvidence": [
         {
           "kind": "deterministic-adversarial-protocol",
-          "path": "scripts/verify_pstack_adoption.mjs",
+          "path": "scripts/governance/verify_pstack_adoption.mjs",
           "details": "Checks scope, discussion reconciliation, structured evidence paths/commands, ledger consistency, exact-SHA provenance, and prohibited executable/content patterns."
         },
         {
@@ -621,7 +621,7 @@
       "name": "Small independently verifiable work units",
       "evidence": [
         [
-          "scripts/issue-pr-bijection.cjs",
+          "scripts/governance/issue-pr-bijection.cjs",
           "One owning PR per open issue."
         ],
         [
@@ -629,7 +629,7 @@
           "Branch lifecycle governance."
         ],
         [
-          "scripts/ci_verification_plan.mjs",
+          "scripts/ci/ci_verification_plan.mjs",
           "Changed-path validation selection."
         ],
         [
@@ -723,19 +723,19 @@
       "name": "Agent evaluations and instruction pruning",
       "evidence": [
         [
-          "scripts/agent-event-audit.cjs",
+          "scripts/governance/agent-event-audit.cjs",
           "Agent-related workflow events can be audited."
         ],
         [
-          "scripts/agent-event-metadata.cjs",
+          "scripts/governance/agent-event-metadata.cjs",
           "Task events carry structured metadata."
         ],
         [
-          "scripts/agent-evidence-cache.cjs",
+          "scripts/governance/agent-evidence-cache.cjs",
           "Evidence lookup can be cached."
         ],
         [
-          "scripts/agent-workflow-run-lookup.cjs",
+          "scripts/governance/agent-workflow-run-lookup.cjs",
           "Workflow runs can be looked up by task context."
         ],
         [
@@ -898,7 +898,7 @@
     "Do not introduce unrestricted autonomous or overnight merging."
   ],
   "independentVerification": {
-    "protocol": "scripts/verify_pstack_adoption.mjs",
+    "protocol": "scripts/governance/verify_pstack_adoption.mjs",
     "negativeControls": "test/agent_independent_verification_test.js",
     "scope": "Deterministic adversarial verification of the #981 candidate diff against its main base: authorized path boundary, owner-discussion reconciliation, evidence paths and commands, correction-ledger consistency, exact-SHA provenance, and prohibited secret/network/dynamic-code patterns.",
     "m08Boundary": "No second reasoning agent is spawned; the process is deterministic and human semantic review remains separate.",

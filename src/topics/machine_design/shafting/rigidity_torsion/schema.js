@@ -2,7 +2,7 @@
  * src/topics/machine_design/shafting/rigidity_torsion/schema.js
  * Schema for Stepped-Shaft Torsional Rigidity, Equivalent Diameter & Torsional Sizing.
  */
-import { DIMENSIONS } from "../../../../core/dimensions.js";
+import { DIMENSIONS } from "../../../../core/physics/dimensions.js";
 import { SHAFT_BASE_VARS } from "../../common/shaft_base_schema.js";
 export const SHAFT_RIGIDITY_TORSION_VARS_DB = Object.freeze({
     "n_op": SHAFT_BASE_VARS.n_op,

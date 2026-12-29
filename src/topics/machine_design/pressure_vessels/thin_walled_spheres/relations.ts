@@ -4,7 +4,7 @@
  * References: Beer & Johnston Sec. 7.9, Hibbeler Sec. 8.1.
  */
 
-import { defineRelation, compileRelations } from "../../../../core/relation_builder.js";
+import { defineRelation, compileRelations } from "../../../../core/knowledge/relation_builder.js";
 
 export const THIN_WALLED_SPHERES_RELATIONS = compileRelations([
   defineRelation({

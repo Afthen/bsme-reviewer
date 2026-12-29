@@ -1,4 +1,4 @@
-import type { ProjectedTopicSystem } from "../../../../core/topic_system_projection.js";
+import type { ProjectedTopicSystem } from "../../../../core/knowledge/topic_system_projection.js";
 
 export interface ThickCylinderOracle {
   readonly ri: number;

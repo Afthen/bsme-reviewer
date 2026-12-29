@@ -52,4 +52,4 @@ jobs:
           GITHUB_EVENT_PATH: ${{ github.event_path }}
           GITHUB_REF: ${{ github.ref }}
           MANUAL_DRY_RUN: ${{ inputs.dry_run }}
-        run: node scripts/merged_branch_cleanup.js
+        run: node scripts/governance/merged_branch_cleanup.js

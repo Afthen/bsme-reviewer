@@ -1,4 +1,4 @@
-import { getOklabMasteryColor } from "./mastery_colors.js";
+import { getOklabMasteryColor } from "./mastery/mastery_colors.js";
 import { createOcticon } from "./octicons.js";
 
 export const THEME_STORAGE_KEY = "bsme.themeMode";

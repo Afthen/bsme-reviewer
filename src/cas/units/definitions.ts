@@ -5,7 +5,7 @@
  */
 
 import { parseUnitAST, flattenUnitAST } from "./ast.js";
-import { DIMENSIONS } from "../../core/dimensions.js";
+import { DIMENSIONS } from "../../core/physics/dimensions.js";
 
 export { DIMENSIONS };
 

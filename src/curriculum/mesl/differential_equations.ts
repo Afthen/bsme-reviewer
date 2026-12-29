@@ -1,4 +1,4 @@
-import type { KnowledgeTopicInput } from "../../core/engineering_theory.js";
+import type { KnowledgeTopicInput } from "../../core/knowledge/engineering_theory.js";
 const OPENSTAX_DIFFERENTIAL_EQUATIONS=Object.freeze({citation:"OpenStax, Calculus Volumes 2 and 3, differential-equation foundations",url:"https://openstax.org/details/books/calculus-volume-2"});
 const OPENSTAX_FIRST_ORDER=Object.freeze({citation:"OpenStax, Calculus Volume 2, §§4.3 and 4.5: separable equations and first-order linear equations",url:"https://openstax.org/details/books/calculus-volume-2"});
 const OPENSTAX_SECOND_ORDER=Object.freeze({citation:"OpenStax, Calculus Volume 3, §7.1: second-order linear equations with constant coefficients",url:"https://openstax.org/books/calculus-volume-3/pages/7-1-second-order-linear-equations"});

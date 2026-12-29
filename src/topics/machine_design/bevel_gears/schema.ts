@@ -2,7 +2,7 @@
  * Straight bevel gear schema: right-angle intersecting shafts and standard
  * straight teeth. Dimensions are measured at the outer and mean pitch cones.
  */
-import { DIMENSIONS } from "../../../core/dimensions.js";
+import { DIMENSIONS } from "../../../core/physics/dimensions.js";
 import type { TopicVariableDefinition } from "../../../../types/engineering.js";
 
 export const BEVEL_GEAR_VARS_DB = Object.freeze({

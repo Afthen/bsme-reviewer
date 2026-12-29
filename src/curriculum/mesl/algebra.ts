@@ -5,8 +5,8 @@
  * gets its own model scope so a reused symbol (for example, "a") cannot
  * silently merge an addend with a polynomial coefficient.
  */
-import { DIMENSIONS } from "../../core/dimensions.js";
-import type { KnowledgeTopicInput } from "../../core/engineering_theory.js";
+import { DIMENSIONS } from "../../core/physics/dimensions.js";
+import type { KnowledgeTopicInput } from "../../core/knowledge/engineering_theory.js";
 
 const OPENSTAX_ALGEBRA = Object.freeze({
   citation: "OpenStax, Algebra and Trigonometry 2e, real numbers, equations, inequalities, polynomials, and rational expressions",

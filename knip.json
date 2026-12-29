@@ -12,7 +12,8 @@
   ],
   "ignoreExportsUsedInFile": true,
   "ignore": [
-    "src/vendor/iapws-if97/**"
+    "src/vendor/iapws-if97/**",
+    ".agents/**"
   ],
   "ignoreBinaries": [
     "bombadil",

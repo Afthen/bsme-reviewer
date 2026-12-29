@@ -2,7 +2,7 @@
  * src/topics/machine_design/springs/systems/series/relations.js
  * Series Spring System relations using continued-formula operators.
  */
-import { defineRelation, compileRelations } from "../../../../../core/relation_builder.js";
+import { defineRelation, compileRelations } from "../../../../../core/knowledge/relation_builder.js";
 import { createSpringSystemBaseRelations } from "../common/relations.js";
 export function createSeriesRelations(count = 3) {
     return compileRelations([

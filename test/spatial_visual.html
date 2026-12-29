@@ -26,8 +26,8 @@ p{color:var(--text-muted);margin:0 0 1rem}
 <div id="scenes"></div>
 </main>
 <script type="module">
-import { createSpatialModel } from "../src/core/spatial_model.js";
-import { renderSpatialModel } from "../src/ui/spatial_scene_view.js";
+import { createSpatialModel } from "../src/core/spatial/spatial_model.js";
+import { renderSpatialModel } from "../src/ui/spatial/spatial_scene_view.js";
 
 const root=document.getElementById("scenes");
 const sceneWidth=()=>Math.max(1,root.clientWidth>=936?(root.clientWidth-16)/2-58:root.clientWidth-58);

@@ -61,7 +61,7 @@ jobs:
               selectPostCiAudit, hasSuccessfulPostCiAuditMarker,
               requiresUiQuality, requiresBrowserPerformance,
               requiresSpatialVisualVerification, requiresStatementCorpusReview
-            } = require("./scripts/audit-workflow-coalescing.cjs");
+            } = require("./scripts/governance/audit-workflow-coalescing.cjs");
             const sourceRun = context.payload.workflow_run;
             const pullRequestNumber = Number(process.env.SOURCE_PR_NUMBER);
             const pr = await github.rest.pulls.get({

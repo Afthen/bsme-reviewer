@@ -1,5 +1,5 @@
-import { DIMENSIONS } from "../../../core/dimensions.js";
-import type { KnowledgeTopicInput } from "../../../core/engineering_theory.js";
+import { DIMENSIONS } from "../../../core/physics/dimensions.js";
+import type { KnowledgeTopicInput } from "../../../core/knowledge/engineering_theory.js";
 
 const MIT = Object.freeze({
   citation: "MIT OpenCourseWare, 18.06SC Linear Algebra, Fall 2011: determinants, linear systems, eigenvalues and eigenvectors",

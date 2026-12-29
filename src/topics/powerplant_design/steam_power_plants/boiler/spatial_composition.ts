@@ -1,10 +1,10 @@
 /**
  * Domain-validated recursive process view for a steady-flow steam boiler.
  */
-import { createProcessFlowSpatialView } from "../../../../core/spatial_process_view.js";
-import type { ProcessFlowSpatialView } from "../../../../core/spatial_process_view.js";
+import { createProcessFlowSpatialView } from "../../../../core/spatial/spatial_process_view.js";
+import type { ProcessFlowSpatialView } from "../../../../core/spatial/spatial_process_view.js";
 import { convertUnitValue } from "../../../../cas/units/index.js";
-import { DIMENSIONS } from "../../../../core/dimensions.js";
+import { DIMENSIONS } from "../../../../core/physics/dimensions.js";
 
 type BoilerProcessQuantity = "m_flow" | "h_in" | "h_out" | "m_f" | "HV" | "Q_flow" | "Q_f";
 

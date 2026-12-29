@@ -2,7 +2,7 @@
  * src/topics/powerplant_design/common/physical_relations.js
  * Canonical physical identities shared by equipment topics when the governing law is identical.
  */
-import { defineRelation } from "../../../core/relation_builder.js";
+import { defineRelation } from "../../../core/knowledge/relation_builder.js";
 function defineSingleRelation(spec) {
     const result = defineRelation(spec, { count: 1 });
     if (Array.isArray(result)) {

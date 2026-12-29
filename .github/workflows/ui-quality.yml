@@ -8,11 +8,11 @@ on:
       - "index.html"
       - "src/**"
       - "styles/**"
-      - "scripts/browser_test_harness.js"
-      - "scripts/verify_accessibility.js"
-      - "scripts/verify_clean_checkout_browser.js"
-      - "scripts/verify_github_interface.js"
-      - "scripts/check_contrast.js"
+      - "scripts/browser/browser_test_harness.js"
+      - "scripts/browser/verify_accessibility.js"
+      - "scripts/browser/verify_clean_checkout_browser.js"
+      - "scripts/browser/verify_github_interface.js"
+      - "scripts/ci/check_contrast.js"
       - "package.json"
       - "package-lock.json"
       - ".nvmrc"
@@ -28,11 +28,11 @@ on:
       - "index.html"
       - "src/**"
       - "styles/**"
-      - "scripts/browser_test_harness.js"
-      - "scripts/verify_accessibility.js"
-      - "scripts/verify_clean_checkout_browser.js"
-      - "scripts/verify_github_interface.js"
-      - "scripts/check_contrast.js"
+      - "scripts/browser/browser_test_harness.js"
+      - "scripts/browser/verify_accessibility.js"
+      - "scripts/browser/verify_clean_checkout_browser.js"
+      - "scripts/browser/verify_github_interface.js"
+      - "scripts/ci/check_contrast.js"
       - "package.json"
       - "package-lock.json"
       - ".nvmrc"
@@ -94,7 +94,7 @@ jobs:
       - name: Verify committed generated registry
         run: npm run gen:registry -- --check
       - name: Verify documented clean-checkout static-server path in Chromium
-        run: node scripts/verify_clean_checkout_browser.js
+        run: node scripts/browser/verify_clean_checkout_browser.js
       - name: Run contrast, accessibility, and browser-interface checks
         run: npm run ui:quality
       - name: Upload failure diagnostics

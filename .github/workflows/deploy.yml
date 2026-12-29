@@ -123,7 +123,7 @@ jobs:
             cd policy-source
             CHANGED_PATHS_FILE="$changed_paths_file" REQUIRED_WORKFLOWS_FILE="$required_workflows_file" node --input-type=module <<'NODE'
           import fs from "node:fs";
-          import { createCiVerificationPlan } from "./scripts/ci_verification_plan.mjs";
+          import { createCiVerificationPlan } from "./scripts/ci/ci_verification_plan.mjs";
           const changedPaths = fs.readFileSync(process.env.CHANGED_PATHS_FILE, "utf8").split("\0").filter(Boolean);
           const plan = createCiVerificationPlan(changedPaths, { fileExists: file => fs.existsSync(file) });
           fs.writeFileSync(process.env.REQUIRED_WORKFLOWS_FILE, JSON.stringify(plan.requiredWorkflows));
@@ -330,10 +330,10 @@ jobs:
         run: |
           set -euo pipefail
           if [[ "$DEV_EXISTS" == "true" ]]; then
-            node main-source/scripts/assemble_pages_preview.js main-source dev-source _site
+            node main-source/scripts/build/assemble_pages_preview.js main-source dev-source _site
             test -f _site/previews/dev/index.html
           else
-            node main-source/scripts/assemble_pages_preview.js main-source "" _site
+            node main-source/scripts/build/assemble_pages_preview.js main-source "" _site
             test ! -e _site/previews/dev
           fi
           test -f _site/index.html
@@ -344,7 +344,7 @@ jobs:
         env:
           RELEASE_REPOSITORY: ${{ github.repository }}
           RELEASE_SHA: ${{ steps.candidate.outputs.sha }}
-        run: node main-source/scripts/pages-release-manifest.cjs _site/release.json "$RELEASE_REPOSITORY" "$RELEASE_SHA"
+        run: node main-source/scripts/build/pages-release-manifest.cjs _site/release.json "$RELEASE_REPOSITORY" "$RELEASE_SHA"
 
       - name: Revalidate production SHA before artifact promotion
         id: freshness

@@ -15,11 +15,12 @@
     "noFallthroughCasesInSwitch": true,
     "forceConsistentCasingInFileNames": true,
     "skipLibCheck": true,
+    "types": [],
     "noEmit": true
   },
   "include": [
     "types/**/*.ts",
-    "tests/types/**/*.ts",
+    "test/types/**/*.ts",
     "src/**/*.ts",
     "app.ts"
   ]

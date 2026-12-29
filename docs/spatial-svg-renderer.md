@@ -71,7 +71,7 @@ SVG IDs combine the projection identity, local semantic IDs, and a per-render in
 ## 5. Verification and migration boundary
 
 - `test/spatial_svg_renderer_test.js` covers public validation, physical circle/point geometry, schematic nodes/routes, identity/topology mismatch rejection, unsupported geometry, axis semantics, annotation collisions, leader/dimension annotations, DOM text safety, accessible metadata, stable IDs, and immutability.
-- `test/spatial_renderer_visual.html` and `scripts/verify_spatial_visual.js` exercise both Phase 4 slices at desktop, mobile, and narrow-mobile widths.
+- `test/spatial_renderer_visual.html` and `scripts/browser/verify_spatial_visual.js` exercise both Phase 4 slices at desktop, mobile, and narrow-mobile widths.
 - `Spatial Diagram Visual Verification` captures and uploads rendered artifacts. The existing legacy fixture and generated-problem app-path checks remain in place.
 - `Browser Performance Baseline` remains required because the new renderer and core validation boundary are browser-facing.
 - The recursive renderer is used by the current generated-problem spatial consumers listed in [Spatial Models](spatial-models.md). The list is maintained only in that canonical inventory; this renderer guide does not duplicate a second consumer registry. The flat legacy renderer remains only for saved version-2 session compatibility and migration-era comparison tests.

@@ -1,6 +1,6 @@
 import { CASH_FLOW_VARS_DB } from "./schema.js";
-import { projectTopicSystem } from "../../../../core/topic_system_projection.js";
-import type { ProjectedTopicSystem, TopicSystem } from "../../../../core/topic_system_projection.js";
+import { projectTopicSystem } from "../../../../core/knowledge/topic_system_projection.js";
+import type { ProjectedTopicSystem, TopicSystem } from "../../../../core/knowledge/topic_system_projection.js";
 export interface CashFlowSystemOptions {readonly sys?:TopicSystem;readonly rng?:()=>number;}
 function sample(rng:()=>number,min:number,max:number):number {const u=rng();if(!Number.isFinite(u)||u<0||u>=1)throw new RangeError("Economics random source must return values in [0, 1).");return min+u*(max-min);}
 export function createCashFlowSystem({sys="SI",rng=Math.random}:CashFlowSystemOptions={}):ProjectedTopicSystem {

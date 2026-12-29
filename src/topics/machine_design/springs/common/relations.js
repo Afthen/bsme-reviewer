@@ -2,7 +2,7 @@
  * src/topics/machine_design/springs/common/relations.js
  * Universal spring physics relations shared across all spring topics.
  */
-import { defineRelation, compileRelations } from "../../../../core/relation_builder.js";
+import { defineRelation, compileRelations } from "../../../../core/knowledge/relation_builder.js";
 export const SPRING_BASE_RELATIONS = compileRelations([
     defineRelation({
         id: "eq_base_spring_rate",

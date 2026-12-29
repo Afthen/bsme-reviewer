@@ -3,7 +3,7 @@
  * Shared Machine Design mechanics-of-materials variable schema.
  * Designed for reuse across Stress, Shafting, Couplings, Keys, Pressure Vessels, and Bolted Joints.
  */
-import { DIMENSIONS } from "../../../core/dimensions.js";
+import { DIMENSIONS } from "../../../core/physics/dimensions.js";
 export const STRESS_BASE_VARS = Object.freeze({
     "F": {
         name: "Applied Force",

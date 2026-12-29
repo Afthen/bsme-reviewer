@@ -6,7 +6,7 @@
  */
 import { ASME_SHELLS_AND_HEADS_VARS_DB } from "./schema.js";
 import { convertUnitValue } from "../../../../cas/units/index.js";
-import { projectTopicSystem } from "../../../../core/topic_system_projection.js";
+import { projectTopicSystem } from "../../../../core/knowledge/topic_system_projection.js";
 const US_UNITS = Object.freeze({
     P_des: "psi", S_allow: "psi", E_w: "dimless",
     D_i: "in", r_i: "in", c_a: "in", t_nom: "in",

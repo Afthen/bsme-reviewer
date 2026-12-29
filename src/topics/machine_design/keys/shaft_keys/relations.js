@@ -10,7 +10,7 @@
  * with T = 3240 lbf-in, d_s = 1.625 in, L_k = 0.75 in, and design factor 2.
  * Source extract: https://www.mechfamily-ju.com/storage/images/files/file_1731443577xeDvd.pdf#page=963
  */
-import { defineRelation, compileRelations } from "../../../../core/relation_builder.js";
+import { defineRelation, compileRelations } from "../../../../core/knowledge/relation_builder.js";
 export const SHAFT_KEYS_RELATIONS = compileRelations([
     defineRelation({
         id: "eq_keys_tangential_force",

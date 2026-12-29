@@ -30,12 +30,12 @@
         {
           "label": "Study view and launcher",
           "selector": "#view-study .study-launcher-start",
-          "source": "scripts/verify_study_persistence_browser.js"
+          "source": "scripts/browser/verify_study_persistence_browser.js"
         },
         {
           "label": "Study activity selector",
           "selector": "#study-activity-selector [data-activity-type]",
-          "source": "scripts/verify_study_persistence_browser.js"
+          "source": "scripts/browser/verify_study_persistence_browser.js"
         }
       ],
       "prerequisites": [
@@ -72,8 +72,8 @@
           "command": "node --test test/study_session_test.js",
           "sourcePaths": [
             "test/study_session_test.js",
-            "src/core/study_session.ts",
-            "src/core/study_session.js"
+            "src/core/study/study_session.ts",
+            "src/core/study/study_session.js"
           ],
           "covers": [
             "plan and queue invariants",
@@ -91,9 +91,9 @@
         {
           "id": "study-session-browser-persistence",
           "kind": "real-browser",
-          "command": "node scripts/verify_study_persistence_browser.js",
+          "command": "node scripts/browser/verify_study_persistence_browser.js",
           "sourcePaths": [
-            "scripts/verify_study_persistence_browser.js"
+            "scripts/browser/verify_study_persistence_browser.js"
           ],
           "covers": [
             "visible Study launcher and activity selector",
@@ -109,9 +109,9 @@
           "command": "npm run browser:e2e",
           "sourcePaths": [
             "package.json",
-            "scripts/browser_test_harness.js",
-            "scripts/verify_learner_journeys_browser.js",
-            "scripts/verify_study_persistence_browser.js"
+            "scripts/browser/browser_test_harness.js",
+            "scripts/browser/verify_learner_journeys_browser.js",
+            "scripts/browser/verify_study_persistence_browser.js"
           ],
           "covers": [
             "canonical browser harness and the registered real-app browser journey suite"
@@ -121,10 +121,10 @@
         {
           "id": "browser-harness-readiness",
           "kind": "harness-health",
-          "command": "node scripts/verify_browser_harness.js",
+          "command": "node scripts/browser/verify_browser_harness.js",
           "sourcePaths": [
-            "scripts/verify_browser_harness.js",
-            "scripts/browser_test_harness.js"
+            "scripts/browser/verify_browser_harness.js",
+            "scripts/browser/browser_test_harness.js"
           ],
           "covers": [
             "real static app launch and browser readiness"

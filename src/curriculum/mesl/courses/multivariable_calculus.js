@@ -1,4 +1,4 @@
-import { DIMENSIONS } from "../../../core/dimensions.js";
+import { DIMENSIONS } from "../../../core/physics/dimensions.js";
 const MITCALC = Object.freeze({
     citation: "MIT OpenCourseWare, 18.02 Multivariable Calculus, Fall 2007: partial derivatives, double/triple integrals and vector calculus",
     url: "https://ocw.mit.edu/courses/18-02-multivariable-calculus-fall-2007/"

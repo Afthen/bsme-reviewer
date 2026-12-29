@@ -26,7 +26,7 @@ From the repository root:
 ```sh
 npm ci
 node node_modules/playwright-core/cli.js install chromium
-node scripts/verify_study_persistence_browser.js
+node scripts/browser/verify_study_persistence_browser.js
 ```
 
 The Study persistence script starts a Python 3 static server bound to `127.0.0.1:4175`, launches the lockfile-pinned Playwright Chromium, loads the real application, and drives its Study UI. Ensure port 4175 is free before running it. Do not start a second copy against the same port or shared browser state.
@@ -34,7 +34,7 @@ The Study persistence script starts a Python 3 static server bound to `127.0.0.1
 For the shared harness readiness suite, run:
 
 ```sh
-node scripts/verify_browser_harness.js
+node scripts/browser/verify_browser_harness.js
 ```
 
 That command starts its own ephemeral loopback server through `withBrowserCase`, checks desktop/mobile app readiness and browser-context isolation, and imports additional dedicated browser checks.
@@ -43,7 +43,7 @@ That command starts its own ephemeral loopback server through `withBrowserCase`,
 
 There is no separate read-only doctor for a persistent app instance because the static application and browser harness are started and torn down by each verification command. Do not mistake an arbitrary HTTP response or an already-open browser tab for a valid test instance.
 
-Use `node scripts/verify_browser_harness.js` as the disposable environment/readiness gate. It verifies the real app title, the `bsme:app-ready` signal, desktop/mobile viewport setup, and storage isolation. It is an executable browser check, not a read-only ping; it launches and closes its own test resources.
+Use `node scripts/browser/verify_browser_harness.js` as the disposable environment/readiness gate. It verifies the real app title, the `bsme:app-ready` signal, desktop/mobile viewport setup, and storage isolation. It is an executable browser check, not a read-only ping; it launches and closes its own test resources.
 
 If startup or readiness fails, inspect the command output and any `browser-artifacts/` produced by the shared harness before attempting a feature journey.
 
@@ -53,7 +53,7 @@ Select the narrowest mapped journey in the feature map. For the initial generic 
 
 ```sh
 node --test test/study_session_test.js
-node scripts/verify_study_persistence_browser.js
+node scripts/browser/verify_study_persistence_browser.js
 ```
 
 For the complete registered browser suite, use the existing task profile:
@@ -90,9 +90,9 @@ Do not kill processes by name, terminate unrelated Python/Node processes, or rem
 ## Helpers
 
 No new helper is required for this first slice. Reuse:
-- `scripts/browser_test_harness.js` and `withBrowserCase`.
-- `scripts/verify_browser_harness.js`.
-- `scripts/verify_study_persistence_browser.js`.
+- `scripts/browser/browser_test_harness.js` and `withBrowserCase`.
+- `scripts/browser/verify_browser_harness.js`.
+- `scripts/browser/verify_study_persistence_browser.js`.
 - The registered `browser-e2e` task profile in `scripts/agent-workspace/tasks.json`.
 
 Do not add a second browser harness or task profile to make this playbook appear more complete.

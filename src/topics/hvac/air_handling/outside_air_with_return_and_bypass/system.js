@@ -2,9 +2,9 @@
  * Cooling coil with bypass and reheat ground truth, evaluated in canonical SI.
  */
 import { BYPASS_AIR_VARS_DB } from "./schema.js";
-import { projectTopicSystem } from "../../../../core/topic_system_projection.js";
+import { projectTopicSystem } from "../../../../core/knowledge/topic_system_projection.js";
 import { convertUnitValue } from "../../../../cas/units/index.js";
-import { getConstantValue } from "../../../../core/constants_registry.js";
+import { getConstantValue } from "../../../../core/physics/constants_registry.js";
 import { saturationPressurePa } from "../../common/saturation_pressure.js";
 export function createBypassAirSystem({ sys = "SI", rng = Math.random } = {}) {
     const m_o = 2.0;

@@ -4,7 +4,7 @@
  * References: Shigley's Mechanical Engineering Design (Ch. 7), Mott (Ch. 12).
  */
 
-import { defineRelation } from "../../../core/relation_builder.js";
+import { defineRelation } from "../../../core/knowledge/relation_builder.js";
 import { defineCircularCrossSectionAreaRelation } from "../../common/geometry_relations.js";
 
 export const EQ_BASE_SHAFT_OMEGA = defineRelation({

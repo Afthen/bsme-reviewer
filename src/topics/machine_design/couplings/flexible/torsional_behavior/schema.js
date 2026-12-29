@@ -1,7 +1,7 @@
 /**
  * Variables for measured/catalog torsional stiffness of a flexible element.
  */
-import { DIMENSIONS } from "../../../../../core/dimensions.js";
+import { DIMENSIONS } from "../../../../../core/physics/dimensions.js";
 import { COUPLING_BASE_VARS } from "../../common/schema.js";
 export const FLEXIBLE_TORSION_VARS_DB = Object.freeze({
     ...COUPLING_BASE_VARS,

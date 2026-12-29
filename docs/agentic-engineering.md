@@ -13,7 +13,7 @@ The reasoning agent is outside the learner-facing application. This does not add
 | Responsibility | Primary owner | Evidence or boundary |
 |---|---|---|
 | Discover work and choose the next coherent outcome | External reasoning agent | Live issue graph, repository state, owner authority, exact source SHA |
-| Trace impact and choose validation | Agent using canonical planner | Changed paths and `scripts/ci_verification_plan.mjs`; unknown paths fail closed |
+| Trace impact and choose validation | Agent using canonical planner | Changed paths and `scripts/ci/ci_verification_plan.mjs`; unknown paths fail closed |
 | Execute compilers, tests, oracles, security checks, browser journeys, benchmarks | Deterministic Actions jobs or verified disposable workspace | Exact SHA, reproducible commands, logs, artifacts, independent expected results |
 | Diagnose failures and choose repairs | External reasoning agent | Full failure set, job logs, source, failure ledger, root-cause hypothesis |
 | Produce source changes | Agent through authorized GitHub operations or accepted workspace patch | Bounded write set, coherent commit, complete diff, generated-output contract |
@@ -25,7 +25,7 @@ The reasoning agent is outside the learner-facing application. This does not add
 1. Refresh canonical branch, active issue/PR graph, comments/reviews, exact heads, checks, release state, and governing subsystem contracts.
 2. Select the highest-impact executable root-cause outcome; keep scope and acceptance in the owning GitHub issue.
 3. Trace the complete affected path and declare intended changed paths.
-4. Derive validation from `scripts/ci_verification_plan.mjs`; do not create a second path classifier. Keep the 16-shard derivation matrix and specialized gates as independent acceptance where required.
+4. Derive validation from `scripts/ci/ci_verification_plan.mjs`; do not create a second path classifier. Keep the 16-shard derivation matrix and specialized gates as independent acceptance where required.
 5. Execute focused checks during iteration through available Actions events or a verified workspace transport. Do not invent a dispatch capability. If an operation is unavailable, use the authorized Level 0 GitHub-native path and state the limitation.
 6. Inspect every failure and relevant logs. Group failures by root cause, consult the failure ledger, and change the hypothesis before retrying a known failed approach.
 7. Apply a coherent patch on a short-lived branch. Keep TypeScript and generated JavaScript together where required. The task runner must not push, commit, merge, or deploy.
@@ -44,7 +44,7 @@ The repository contains 19 workflow files:
 - Workspace and generated outputs: `agent-workspace.yml`, `sync-generated-outputs.yml`.
 - Release and lifecycle: `deploy.yml`, `branch-prune.yml`, `merged-branch-cleanup.yml`.
 
-`scripts/ci_verification_plan.mjs` centralizes changed-path test selection and specialized workflow requirements. The derivation matrix remains a separate required 16-shard gate. Registered workspace profiles are `repository-checks`, `browser-e2e`, `full-verification`, `ui-quality`, `typescript-focused`, `derivation-focused`, `governance-checks`, and `registry-focused`.
+`scripts/ci/ci_verification_plan.mjs` centralizes changed-path test selection and specialized workflow requirements. The derivation matrix remains a separate required 16-shard gate. Registered workspace profiles are `repository-checks`, `browser-e2e`, `full-verification`, `ui-quality`, `typescript-focused`, `derivation-focused`, `governance-checks`, and `registry-focused`.
 
 Workflow count is not evidence of duplication. Any consolidation must be justified by measured fan-out, duplicate runner-seconds, queue/setup/execution latency, reruns, diagnosis cost, and preserved acceptance coverage.
 
