@@ -469,3 +469,19 @@ The truss finding exposed a concrete model defect, not just missing breadth. The
 - **Professional progression:** PRBME Resolution No. 08, s. 2021 took effect on 2021-08-17 and publishes PQF Level 7 Professional Mechanical Engineering qualification outcomes. Use it only as a progression/context reference; do not downgrade Level 7 PME outcomes into undergraduate BSME/MESL requirements or conflate them with the MELE TOS. Currentness and subsequent Board action remain to be checked.
 
 **Authoring gate:** no clause-level question, compliance decision, or legal/ethics claim is marked validated until the exact authoritative text, applicable edition, clause/rule, amendment status, and human review are recorded. Do not reproduce proprietary code text; cite clause identifiers and use only authorized source access.
+
+### PRC MELE TOS — complete topic-row source inventory and reconciliation
+
+The catalog now records **121 numbered topic rows** from the official PRC Resolution No. 57, s. 2013 Annex A-3: 43 Mathematics rows, 32 Machine Design rows, and 46 Power Plant rows. Each row preserves its source code/title, parent section, printed Weight value, item count, and six cognitive allocations. Each subject's topic-row item counts total 100. These are source blueprint rows, not counts of validated questions or demonstrated learner competence.
+
+The source has material parent/topic/grand-total inconsistencies that must remain explicit:
+
+- **Machine Design:** parent section weights print 2.38, 25.00, 0.96, and 0.96 (sum **29.30**) while the subject total prints **30.00**. The detailed topic rows sum **30.72**. The source prints “Journal and Plane-Surface Bearings” twice, at 2.8 and 2.14; both rows remain distinct.
+- **Mathematics:** section weights and topic weights both total **100.00**. Parent-section and printed subject cognitive totals are 28/22/31/19/0/0, while detailed topic rows total 27/22/31/20/0/0. The discrepancy is localized to Analytic Geometry: its parent row prints K=3 and Analysis=3, while its four topic rows sum K=2 and Analysis=4.
+- **Power Plant:** parent-section weights total **35.00**, but the 46 topic rows sum **34.96**. Parent-section cognitive totals are 13/34/36/13/1/2 (99 items); topic rows sum 13/34/37/12/1/3 (100); the printed grand-total row is 13/34/35/14/1/3 (100). Power Plant Design's parent row and topic rows differ by one Application and one Analysis item. Air Conditioning's parent row reports 18 items but its six cognitive columns sum to 17; its topic rows sum to 18 and contain two Evaluation items. The PDF also places 9.12 in the Weight cell on an outcome continuation row under 4.12, while the 4.0 parent section separately prints 9.12; this continuation cell is not counted as an additional topic weight.
+- **Power Plant difficulty summary:** the published summary remains Easy 54 / Moderate 36 / Difficult 10. The diagnostic grouping of the printed six-column grand total (Easy=K+C; Moderate=Application; Difficult=Analysis+Synthesis+Evaluation) yields 47/35/18. This grouping is diagnostic only, not an asserted universal PRC conversion.
+
+Source: [PRC Resolution No. 57, s. 2013 — official Annex A-3 TOS PDF](https://www.prc.gov.ph/sites/default/files/TOS%20mechanical%20eng%20Reso%2057%20s%202013.pdf), source page ranges Machine Design 3–4, Power Plant 5–8, Mathematics 9. The PRC Board page currently lists this resolution under MELE TOS; its 3 Dec 2024 FOI response described it as the ongoing TOS.
+
+**Blueprint rule:** do not silently normalize parent/topic differences, deduplicate source titles, move cognitive counts between columns, or sample by a fabricated normalized weight. A fully faithful exam-form generator must retain the source layers and surface unresolved discrepancies until PRC clarification or an authoritative correction is obtained.
+
