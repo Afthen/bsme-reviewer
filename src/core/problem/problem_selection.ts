@@ -5,18 +5,18 @@
  * topic pool; if no physically valid cross-topic path can be built, the
  * established mastery-weighted single-topic selection remains the fallback.
  */
-import { generateProblem } from "./problem_gen.js";
-import { generateCrossSubjectProblem } from "../knowledge/topic_connections.js";
-import { pickWeakestTopic } from "../knowledge/topic_mix.js";
-import type { MasteryLookup } from "../knowledge/graph_solver.js";
-import type { GeneratedProblem, ProblemTopic } from "./problem_types.js";
+import { generateProblem } from "@core/problem/problem_gen.js";
+import { generateCrossSubjectProblem } from "@core/knowledge/topic_connections.js";
+import { pickWeakestTopic } from "@core/knowledge/topic_mix.js";
+import type { MasteryLookup } from "@core/knowledge/graph_solver.js";
+import type { GeneratedProblem, ProblemTopic } from "@core/problem/problem_types.js";
 import type {
   TopicSelectionManifestEntry,
   TopicSelectionTopic,
   TopicResolver,
   TopicMaterialManifestEntry
-} from "../knowledge/topic_mix.js";
-import type { CrossSubjectTopic } from "../knowledge/topic_connections.js";
+} from "@core/knowledge/topic_mix.js";
+import type { CrossSubjectTopic } from "@core/knowledge/topic_connections.js";
 
 type GenerationOptions = NonNullable<Parameters<typeof generateProblem>[2]>;
 

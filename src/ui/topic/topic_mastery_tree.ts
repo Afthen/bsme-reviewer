@@ -1,9 +1,9 @@
-import { getOklabMasteryColor } from "../mastery/mastery_colors.js";
-import { createOcticon } from "../octicons.js";
-import { buildTopicMasteryTree, summarizeTopicMasteryTree, sortTopicMasteryTree, masteryPresentationForNode, recursiveDisplayScore } from "./topic_mastery_tree_model.js";
-import type { TopicMasteryManifestEntry, TopicMasteryMcqManifestEntry, TopicMasteryNode, TopicMasteryTopic, McqMasteryIndex } from "./topic_mastery_tree_model.js";
-import type { MaterialEquation, MaterialTopic } from "../../mastery/material.js";
-import type { MasteryObservationInput, MasterySummary } from "../../mastery/types.js";
+import { getOklabMasteryColor } from "@ui/mastery/mastery_colors.js";
+import { createOcticon } from "@ui/octicons.js";
+import { buildTopicMasteryTree, summarizeTopicMasteryTree, sortTopicMasteryTree, masteryPresentationForNode, recursiveDisplayScore } from "@ui/topic/topic_mastery_tree_model.js";
+import type { TopicMasteryManifestEntry, TopicMasteryMcqManifestEntry, TopicMasteryNode, TopicMasteryTopic, McqMasteryIndex } from "@ui/topic/topic_mastery_tree_model.js";
+import type { MaterialEquation, MaterialTopic } from "@mastery/material.js";
+import type { MasteryObservationInput, MasterySummary } from "@mastery/types.js";
 export { buildTopicMasteryTree, summarizeTopicMasteryTree, sortTopicMasteryTree };
 
 interface ExpansionState { expanded: Set<string>; collapsed: Set<string>; }

@@ -6,8 +6,8 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { DIMENSIONS } from "../src/core/physics/dimensions.js";
-import { solveUnitAlgebra, isCanonicalScaleFactor } from "../src/cas/units/index.js";
+import { DIMENSIONS } from "@core/physics/dimensions.js";
+import { solveUnitAlgebra, isCanonicalScaleFactor } from "@cas/units/index.js";
 test("Q_s / (Q_s + Q_l) with Btu/h and kW yields only canonical scalars", () => {
     const varsDb = {
         SHR: { dimension: DIMENSIONS.DIMENSIONLESS, unit: "dimless" },

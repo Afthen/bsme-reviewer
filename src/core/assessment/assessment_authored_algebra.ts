@@ -1,6 +1,6 @@
-import { compileAuthoredAssessmentQuestion } from "./assessment_authoring.js";
-import type { AuthoredAssessmentQuestion } from "./assessment_types.js";
-import type { EngineeringKnowledgeTheory, KnowledgeProvenance } from "../knowledge/engineering_theory.js";
+import { compileAuthoredAssessmentQuestion } from "@core/assessment/assessment_authoring.js";
+import type { AuthoredAssessmentQuestion } from "@core/assessment/assessment_types.js";
+import type { EngineeringKnowledgeTheory, KnowledgeProvenance } from "@core/knowledge/engineering_theory.js";
 
 const TOPIC_ID = "mesl-algebra-linear-function";
 const COLLECTION_ID = "algebra";

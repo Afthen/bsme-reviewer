@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { openUnitCard, UNIT_CONVERTER_DEFAULT_VALUE } from "../src/ui/unit/unit_card_view.js";
-import { DIMENSIONS } from "../src/core/physics/dimensions.js";
+import { openUnitCard, UNIT_CONVERTER_DEFAULT_VALUE } from "@ui/unit/unit_card_view.js";
+import { DIMENSIONS } from "@core/physics/dimensions.js";
 test("unit converter ignores any caller-supplied problem answer and starts from neutral one", () => {
     class Element {
         constructor(tag) {

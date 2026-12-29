@@ -3,9 +3,9 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { renderTopicMasteryTree } from "../src/ui/topic/topic_mastery_tree.js";
-import { MCQ_MANIFEST } from "../src/mcq/index.js";
-import { activateWorkspacePanel, closeSidebar, initSidebarView, openSidebar } from "../src/ui/sidebar_view.js";
+import { renderTopicMasteryTree } from "@ui/topic/topic_mastery_tree.js";
+import { MCQ_MANIFEST } from "@mcq/index.js";
+import { activateWorkspacePanel, closeSidebar, initSidebarView, openSidebar } from "@ui/sidebar_view.js";
 class MockElement {
     constructor(tag = "div") {
         this.tagName = tag.toUpperCase();

@@ -4,14 +4,14 @@
  */
 import test from "node:test";
 import assert from "node:assert/strict";
-import { TOPIC_MANIFEST, loadTopic } from "../src/topics/index.js";
+import { TOPIC_MANIFEST, loadTopic } from "@topics/index.js";
 import { validateTopic } from "./validator.js";
-import { generateProblem } from "../src/core/problem/problem_gen.js";
-import { validatePhysicalState, validateTopicConstraints } from "../src/core/physics/physical_constraints.js";
-import { evaluatePhysicalAST, convertUnitValue } from "../src/cas/units/index.js";
-import { parseMathAST, evalAST } from "../src/cas/ast.js";
+import { generateProblem } from "@core/problem/problem_gen.js";
+import { validatePhysicalState, validateTopicConstraints } from "@core/physics/physical_constraints.js";
+import { evaluatePhysicalAST, convertUnitValue } from "@cas/units/index.js";
+import { parseMathAST, evalAST } from "@cas/ast.js";
 import { withSeededRandom } from "./matrix_helpers.js";
-import { lookupLewisFormFactor, minimumFullDepthPinionTeeth } from "../src/topics/machine_design/common/gear_form_factors.js";
+import { lookupLewisFormFactor, minimumFullDepthPinionTeeth } from "@topics/machine_design/common/gear_form_factors.js";
 
 
 const TOPIC_PATHS = {
@@ -350,7 +350,7 @@ test("Helical coil graph retains the core design coverage and systems remain var
 test("Straight bevel gear geometry, force components, and cone schematic satisfy independent checks", async () => {
   const topic = await loadTopic("bevel_gears");
   assert.ok(topic, "Bevel gear topic must be registered");
-  const { createBevelGearSpatialView } = await import("../src/topics/machine_design/bevel_gears/diagram.js");
+  const { createBevelGearSpatialView } = await import("@topics/machine_design/bevel_gears/diagram.js");
   for (const sys of ["SI", "US"]) {
     const s = withSeededRandom(8675309, () => topic.createSystem({ sys }));
     const angle1 = s.delta1 * Math.PI / 180;
@@ -673,7 +673,7 @@ test("Combined axial, bending, and torsion stresses independently reproduce sect
 
 test("Straight bevel gear generator survives broad deterministic SI/US sampling and rejects impossible cones", async () => {
   const topic = await loadTopic("bevel_gears");
-  const { createBevelGearSpatialView } = await import("../src/topics/machine_design/bevel_gears/diagram.js");
+  const { createBevelGearSpatialView } = await import("@topics/machine_design/bevel_gears/diagram.js");
   for (const sys of ["SI", "US"]) {
     for (let seed = 1; seed <= 64; seed++) {
       const s = withSeededRandom(seed * 7919, () => topic.createSystem({ sys }));

@@ -1,9 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { solveDAG } from "../src/core/knowledge/graph_solver.js";
-import { PhysicalDomainError, validateRelationConstraints, validateTopicConstraints } from "../src/core/physics/physical_constraints.js";
-import { thinWalledCylindersTopic } from "../src/topics/machine_design/pressure_vessels/thin_walled_cylinders/index.js";
-import { thinWalledSpheresTopic } from "../src/topics/machine_design/pressure_vessels/thin_walled_spheres/index.js";
+import { solveDAG } from "@core/knowledge/graph_solver.js";
+import { PhysicalDomainError, validateRelationConstraints, validateTopicConstraints } from "@core/physics/physical_constraints.js";
+import { thinWalledCylindersTopic } from "@topics/machine_design/pressure_vessels/thin_walled_cylinders/index.js";
+import { thinWalledSpheresTopic } from "@topics/machine_design/pressure_vessels/thin_walled_spheres/index.js";
 const topics = [thinWalledCylindersTopic, thinWalledSpheresTopic];
 const state = (t, ri, units = {}) => ({ t, r_i: ri, p_i: 1, _u: { t: units.t || "mm", r_i: units.r_i || "mm", p_i: "MPa" } });
 test("cylindrical and spherical membrane topics reject t/r_i at or above 0.1", () => {

@@ -6,17 +6,17 @@
  * - Exam Mode: scrollable borderless-option sheet, click-to-unselect, unanswered guard, total timer, pause
  * - Summary View: score, time, Retry Missed, New Batch with pill picker, graded review
  */
-import { selectBatch, buildSessionItems, recordQuestionAttempt, getQuestionMastery, getQuestionRecord, getSetsReviewSummary, restoreSessionItems, shuffleArray } from "../../mcq/engine.js";
-import { MASTERY_CHANGED_EVENT } from "../mastery/mastery_events.js";
-import { createOcticon } from "../octicons.js";
-import { createMcqTimer, formatClock } from "./mcq_timer.js";
-import { configureStudyCommandDispatcher, dispatchStudyCommand } from "../../core/study/study_commands.js";
-import { renderMcqSetupView } from "./mcq_setup_view.js";
-import { renderMcqStudyView } from "./mcq_study_view.js";
-import { renderMcqExamView, renderMcqExamListDom } from "./mcq_exam_view.js";
-import { renderMcqSummaryView } from "./mcq_summary_view.js";
-import { typesetMcqMath } from "./mcq_math_typesetting.js";
-import { renderMcqQuestionMedia } from "./mcq_question_media.js";
+import { selectBatch, buildSessionItems, recordQuestionAttempt, getQuestionMastery, getQuestionRecord, getSetsReviewSummary, restoreSessionItems, shuffleArray } from "@mcq/engine.js";
+import { MASTERY_CHANGED_EVENT } from "@ui/mastery/mastery_events.js";
+import { createOcticon } from "@ui/octicons.js";
+import { createMcqTimer, formatClock } from "@ui/mcq/mcq_timer.js";
+import { configureStudyCommandDispatcher, dispatchStudyCommand } from "@core/study/study_commands.js";
+import { renderMcqSetupView } from "@ui/mcq/mcq_setup_view.js";
+import { renderMcqStudyView } from "@ui/mcq/mcq_study_view.js";
+import { renderMcqExamView, renderMcqExamListDom } from "@ui/mcq/mcq_exam_view.js";
+import { renderMcqSummaryView } from "@ui/mcq/mcq_summary_view.js";
+import { typesetMcqMath } from "@ui/mcq/mcq_math_typesetting.js";
+import { renderMcqQuestionMedia } from "@ui/mcq/mcq_question_media.js";
 const LETTERS = ["A", "B", "C", "D", "E", "F"];
 const DECADE_1_MULTS = [1, 1.5, 2, 2.5, 5, 7.5];
 const DECADE_N_MULTS = [1, 1.25, 1.5, 2, 2.5, 5, 7.5];

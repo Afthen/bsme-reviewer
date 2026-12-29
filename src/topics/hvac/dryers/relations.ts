@@ -1,7 +1,7 @@
 /**
  * Pure physics relations for continuous/batch air dryers.
  */
-import type { RelationSpec } from "../../../core/knowledge/relation_builder.js";
+import type { RelationSpec } from "@core/knowledge/relation_builder.js";
 
 export const DRYER_RELATIONS = Object.freeze([
   { id: "eq_dryer_mass_bal", name: "Overall Moisture Balance", canonicalTex: "\\dot{m}_f = \\dot{m}_p + \\dot{m}_w", baseFormula: "m_f = m_p + m_w", nodes: ["m_f", "m_p", "m_w"] },

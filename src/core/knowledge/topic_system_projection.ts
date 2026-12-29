@@ -5,7 +5,7 @@
  * converts the completed state only at the representation boundary, keeping
  * physical equations independent from the requested display system.
  */
-import { convertUnitValue } from "../../cas/units/index.js";
+import { convertUnitValue } from "@cas/units/index.js";
 
 export type TopicSystem = "SI" | "US";
 export interface TopicVariableMetadata {

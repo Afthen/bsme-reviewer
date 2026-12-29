@@ -5,8 +5,8 @@ import {
   type UnitConversionSnapshot,
   type UnitConversionViewController,
   type UnitConversionViewOptions
-} from "../../src/ui/unit/unit_conversion_view.js";
-import { generateUnitConversionExercise } from "../../src/core/physics/unit_conversion_activity.js";
+} from "@ui/unit/unit_conversion_view.js";
+import { generateUnitConversionExercise } from "@core/physics/unit_conversion_activity.js";
 
 const exercise = generateUnitConversionExercise({ seed: "view-contract" });
 const snapshot: UnitConversionSnapshot = { answer: "", attemptCount: 0, completed: false };

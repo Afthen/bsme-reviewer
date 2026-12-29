@@ -6,16 +6,16 @@ import {
   restoreSessionItems,
   selectBatch,
   McqSourceChangedError
-} from "../../src/mcq/engine.js";
-import { parseZipArchive } from "../../src/mcq/zip_reader.js";
-import { listCustomManifests, loadCustomSet } from "../../src/mcq/custom_store.js";
-import { MCQ_MANIFEST, loadMcqSet } from "../../src/mcq/index.js";
+} from "@mcq/engine.js";
+import { parseZipArchive } from "@mcq/zip_reader.js";
+import { listCustomManifests, loadCustomSet } from "@mcq/custom_store.js";
+import { MCQ_MANIFEST, loadMcqSet } from "@mcq/index.js";
 import type {
   McqQuestion,
   McqQuestionProjection,
   McqSet,
   McqSessionItem
-} from "../../src/mcq/mcq_types.js";
+} from "@mcq/mcq_types.js";
 
 const question: McqQuestion = {
   id: "q1",

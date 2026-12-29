@@ -5,9 +5,9 @@
  * assumptions, constraints, and source evidence. Similar quantities are never
  * silently merged: discovery emits evidence-bearing candidates only.
  */
-import { parseMathAST } from "../../cas/ast.js";
-import { isReservedMathToken } from "../../cas/algebra.js";
-import { areQuantityKindsCompatible, getUnitAtomBag, isDimEqual } from "../../cas/units/definitions.js";
+import { parseMathAST } from "@cas/ast.js";
+import { isReservedMathToken } from "@cas/algebra.js";
+import { areQuantityKindsCompatible, getUnitAtomBag, isDimEqual } from "@cas/units/definitions.js";
 const DEFAULT_MAX_COMPARISONS = 50000;
 const DEFAULT_MAX_CANDIDATES = 5000;
 function isRecord(value) {

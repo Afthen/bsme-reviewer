@@ -26,7 +26,7 @@ import type {
     StatementSelectedRelationFact,
     StatementBlock,
     StatementDocument
-} from "./statement_types.js";
+} from "@core/problem/statement_types.js";
 
 interface CollectionFactsResult {
     supported: boolean;

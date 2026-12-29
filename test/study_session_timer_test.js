@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { StudySessionTimer } from "../src/core/study/study_session_timer.js";
+import { StudySessionTimer } from "@core/study/study_session_timer.js";
 function createTimer(initialState, now = 1000) {
     let state = initialState;
     let nextHandle = 1;

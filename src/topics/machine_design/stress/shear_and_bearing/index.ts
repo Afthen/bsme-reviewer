@@ -3,9 +3,9 @@
  * Direct Shear, Bearing & Plate Connections Topic.
  */
 
-import { SHEAR_BEARING_VARS_DB } from "./schema.js";
-import { SHEAR_BEARING_RELATIONS } from "./relations.js";
-import { createShearBearingSystem } from "./system.js";
+import { SHEAR_BEARING_VARS_DB } from "@topics/machine_design/stress/shear_and_bearing/schema.js";
+import { SHEAR_BEARING_RELATIONS } from "@topics/machine_design/stress/shear_and_bearing/relations.js";
+import { createShearBearingSystem } from "@topics/machine_design/stress/shear_and_bearing/system.js";
 
 export const shearAndBearingTopic = Object.freeze({
   id: "stress_shear_and_bearing",

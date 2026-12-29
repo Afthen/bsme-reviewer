@@ -4,11 +4,11 @@
  * and prints every non-canonical scalar with the stack frames that created it.
  * Usage: node scripts/dev/trace_case.js 'topic[US] eq_id -> var {tok:unit, ...} [seed=N]'
  */
-import { loadAllTopics } from "../../src/topics/index.js";
-import { solveUnitAlgebra, isCanonicalScaleFactor } from "../../src/cas/units/index.js";
-import { SEEDS, withSeededRandom, restate, collectSteps } from "../../test/matrix_helpers.js";
-import { parseCase } from "../lib/trace_parse.js";
-import { recordNumericPushes } from "../lib/trace_hooks.js";
+import { loadAllTopics } from "@topics/index.js";
+import { solveUnitAlgebra, isCanonicalScaleFactor } from "@cas/units/index.js";
+import { SEEDS, withSeededRandom, restate, collectSteps } from "@test/matrix_helpers.js";
+import { parseCase } from "@scripts/lib/trace_parse.js";
+import { recordNumericPushes } from "@scripts/lib/trace_hooks.js";
 /**
  * Scalars visible in rendered conversion TeX: strips unit names and unit powers, removes
  * thousands separators, and expands (x)^p into p copies, so the result is comparable with

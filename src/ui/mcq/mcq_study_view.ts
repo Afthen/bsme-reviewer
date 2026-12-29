@@ -1,6 +1,6 @@
-import { createOcticon } from "../octicons.js";
-import type { McqSessionItem } from "../../mcq/mcq_types.js";
-import { renderMcqSafeContent } from "./mcq_safe_content.js";
+import { createOcticon } from "@ui/octicons.js";
+import type { McqSessionItem } from "@mcq/mcq_types.js";
+import { renderMcqSafeContent } from "@ui/mcq/mcq_safe_content.js";
 
 export interface McqStudyContext {
   readonly sessionItems: readonly McqSessionItem[];

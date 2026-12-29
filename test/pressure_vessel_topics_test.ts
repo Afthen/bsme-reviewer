@@ -1,9 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { thickWalledCylindersTopic } from "../src/topics/machine_design/pressure_vessels/thick_walled_cylinders/index.js";
-import { thinWalledCylindersTopic } from "../src/topics/machine_design/pressure_vessels/thin_walled_cylinders/index.js";
-import { thinWalledSpheresTopic } from "../src/topics/machine_design/pressure_vessels/thin_walled_spheres/index.js";
-import { asmeShellsAndHeadsTopic } from "../src/topics/machine_design/pressure_vessels/asme_shells_and_heads/index.js";
+import { thickWalledCylindersTopic } from "@topics/machine_design/pressure_vessels/thick_walled_cylinders/index.js";
+import { thinWalledCylindersTopic } from "@topics/machine_design/pressure_vessels/thin_walled_cylinders/index.js";
+import { thinWalledSpheresTopic } from "@topics/machine_design/pressure_vessels/thin_walled_spheres/index.js";
+import { asmeShellsAndHeadsTopic } from "@topics/machine_design/pressure_vessels/asme_shells_and_heads/index.js";
 
 test("pressure-vessel topic modules expose stable canonical IDs, relations, constraints, and systems", () => {
   const topics = [thickWalledCylindersTopic, thinWalledCylindersTopic, thinWalledSpheresTopic, asmeShellsAndHeadsTopic];

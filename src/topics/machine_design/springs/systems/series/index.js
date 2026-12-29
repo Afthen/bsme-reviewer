@@ -2,9 +2,9 @@
  * src/topics/machine_design/springs/systems/series/index.js
  * Series Spring System topic with dynamic variadic n support.
  */
-import { SERIES_VARS_DB, createSeriesVarsDb } from "./schema.js";
-import { SERIES_RELATIONS, createSeriesRelations } from "./relations.js";
-import { createSeriesSystem } from "./system.js";
+import { SERIES_VARS_DB, createSeriesVarsDb } from "@topics/machine_design/springs/systems/series/schema.js";
+import { SERIES_RELATIONS, createSeriesRelations } from "@topics/machine_design/springs/systems/series/relations.js";
+import { createSeriesSystem } from "@topics/machine_design/springs/systems/series/system.js";
 export const springSeriesTopic = Object.freeze({
     id: "springs_series",
     title: "Springs in Series",

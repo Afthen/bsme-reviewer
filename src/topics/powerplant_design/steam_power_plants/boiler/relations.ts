@@ -1,8 +1,8 @@
 /**
  * Boiler performance equations; fuel input and stream enthalpy rise are shared identities.
  */
-import { defineRelation } from "../../../../core/knowledge/relation_builder.js";
-import { PP_FUEL_ENERGY_RATE, PP_FLOW_ENERGY_RATE } from "../../common/physical_relations.js";
+import { defineRelation } from "@core/knowledge/relation_builder.js";
+import { PP_FUEL_ENERGY_RATE, PP_FLOW_ENERGY_RATE } from "@topics/powerplant_design/common/physical_relations.js";
 
 const boilerHorsepowerUnits = {
   formula: "BHP_boiler = Q_flow",

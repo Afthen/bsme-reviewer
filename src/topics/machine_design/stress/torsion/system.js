@@ -3,8 +3,8 @@
  * Ground-truth generator for Solid & Hollow Circular Torsion Members.
  * Reference: Beer & Johnston, Mechanics of Materials, Ch. 3 (Steel G ≈ 80 GPa / 11.5 Mpsi; Al G ≈ 28 GPa / 4 Mpsi).
  */
-import { TORSION_VARS_DB } from "./schema.js";
-import { convertUnitValue } from "../../../../cas/units/index.js";
+import { TORSION_VARS_DB } from "@topics/machine_design/stress/torsion/schema.js";
+import { convertUnitValue } from "@cas/units/index.js";
 export function createTorsionSystem({ sys = "SI" } = {}) {
     if (sys !== "SI" && sys !== "US") {
         throw new RangeError("Torsion system must use SI or US units.");

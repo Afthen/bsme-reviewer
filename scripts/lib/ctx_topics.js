@@ -1,7 +1,7 @@
 /**
  * Shared topic access for context diagnostics.
  */
-import { loadAllTopics } from "../../src/topics/index.js";
+import { loadAllTopics } from "@topics/index.js";
 let cachedTopics = null;
 export async function getTopics() {
     if (!cachedTopics) {

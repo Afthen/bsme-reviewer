@@ -1,4 +1,4 @@
-import { auditThemeContrast, contrastRatio, parseHexColor, type ContrastAuditResult, type ColorInput } from "../../src/core/contrast.js";
+import { auditThemeContrast, contrastRatio, parseHexColor, type ContrastAuditResult, type ColorInput } from "@core/contrast.js";
 
 const color: ColorInput = "#ffffff";
 const channels: readonly [number, number, number] | null = parseHexColor(color);

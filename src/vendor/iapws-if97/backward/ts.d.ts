@@ -3,7 +3,7 @@
  *
  * Returns a state only when temperature and entropy determine it uniquely.
  */
-import type { BasicProperties } from '../types.js';
+import type { BasicProperties } from '@vendor/iapws-if97/types.js';
 /**
  * Solve for full basic thermodynamic state from temperature and entropy.
  *

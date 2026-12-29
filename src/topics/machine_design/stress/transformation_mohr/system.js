@@ -3,8 +3,8 @@
  * Ground-truth generator for 2D/3D Stress Transformation & Mohr's Circle.
  * Reference: Beer & Johnston, Mechanics of Materials, Ch. 7; Hibbeler, Ch. 9.
  */
-import { TRANSFORMATION_MOHR_VARS_DB } from "./schema.js";
-import { convertUnitValue } from "../../../../cas/units/index.js";
+import { TRANSFORMATION_MOHR_VARS_DB } from "@topics/machine_design/stress/transformation_mohr/schema.js";
+import { convertUnitValue } from "@cas/units/index.js";
 export function createTransformationMohrSystem({ sys = "SI" } = {}) {
     const isUS = sys === "US";
     let sigma_x, sigma_y, tau_xy, sigma_avg, sigma_diff, R_c, tau_max_in, sigma_1, sigma_2;

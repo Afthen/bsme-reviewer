@@ -3,12 +3,12 @@
  * AST-Driven Unit Analysis, In-Situ Conversion, and Factor-Label Markup Engine.
  */
 
-import type { MathAst } from "../ast";
-import type { VariableDatabase } from "../algebra.js";
-import type { DimensionMap, UnitOverrideMap } from "./dimensional_analysis.js";
-import { parseMathAST, evalAST, getAstIdentifiers, astHasVariable, countVariableOccurrences } from "../ast.js";
-import { resolveCanonicalKey, isReservedMathToken } from "../algebra.js";
-import { DIMENSIONS } from "../../core/physics/dimensions.js";
+import type { MathAst } from "@cas/ast";
+import type { VariableDatabase } from "@cas/algebra.js";
+import type { DimensionMap, UnitOverrideMap } from "@cas/units/dimensional_analysis.js";
+import { parseMathAST, evalAST, getAstIdentifiers, astHasVariable, countVariableOccurrences } from "@cas/ast.js";
+import { resolveCanonicalKey, isReservedMathToken } from "@cas/algebra.js";
+import { DIMENSIONS } from "@core/physics/dimensions.js";
 import {
   parseUnitToSemanticAST,
   BASE_UNITS,
@@ -22,14 +22,14 @@ import {
   toDeltaUnit,
   valueToCoherentBase,
   formatValueInUnit
-} from "./definitions.js";
+} from "@cas/units/definitions.js";
 import {
   fmtScale,
   formatPairConversion,
   formatComponentMismatch,
   isCanonicalScaleFactor,
   buildCompoundTokenConversions
-} from "./scales.js";
+} from "@cas/units/scales.js";
 
 type UnitAtomBag = ReturnType<typeof getUnitAtomBag>;
 type UnitSemanticAtom = ReturnType<typeof parseUnitToSemanticAST>[number];

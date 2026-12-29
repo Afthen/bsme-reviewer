@@ -1,8 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { convertUnitValue } from "../src/cas/units/index.js";
-import { saturationPressurePa } from "../src/topics/hvac/common/saturation_pressure.js";
-import { createBypassAirSystem } from "../src/topics/hvac/air_handling/outside_air_with_return_and_bypass/system.js";
+import { convertUnitValue } from "@cas/units/index.js";
+import { saturationPressurePa } from "@topics/hvac/common/saturation_pressure.js";
+import { createBypassAirSystem } from "@topics/hvac/air_handling/outside_air_with_return_and_bypass/system.js";
 
 const close = (actual, expected, tolerance, message) => {
   assert.ok(Math.abs(actual - expected) <= tolerance,

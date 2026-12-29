@@ -2,8 +2,8 @@
  * src/topics/hvac/common/hvac_base_schema.js
  * Universal psychrometric and HVAC variables with dual-layer name & symbol aliases.
  */
-import { DIMENSIONS } from "../../../core/physics/dimensions.js";
-import { CONSTANTS_DB } from "../../../core/physics/constants_registry.js";
+import { DIMENSIONS } from "@core/physics/dimensions.js";
+import { CONSTANTS_DB } from "@core/physics/constants_registry.js";
 export const HVAC_BASE_VARS = Object.freeze({
     // --- Pressures ---
     "P_v": {

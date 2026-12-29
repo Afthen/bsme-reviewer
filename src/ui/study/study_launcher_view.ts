@@ -1,12 +1,12 @@
-import { createOcticon } from "../octicons.js";
-import { renderMcqLauncherTimerControl } from "../mcq/mcq_setup_view.js";
-import type { StudyActivityType, StudyLaunchMode } from "../../core/study/study_types.js";
-import type { StudyPreferenceResult, StudySessionSettings } from "../../core/study/study_preferences.js";
-import { STUDY_ACTIVITY_DEFINITIONS } from "./study_activity_definitions.js";
-import type { StudyActivityDefinition } from "./study_activity_definitions.js";
-import { getCurrentStudyActivity } from "../../core/study/study_session.js";
-import type { StudyActivityOutcome, StudySessionState } from "../../core/study/study_session.js";
-import { formatStudySessionTime, formatStudySessionPlanSummary, getStudySessionActivityLabels, getStudySessionEndExplanation, getStudySessionSummaryHeading } from "../../core/study/study_session_format.js";
+import { createOcticon } from "@ui/octicons.js";
+import { renderMcqLauncherTimerControl } from "@ui/mcq/mcq_setup_view.js";
+import type { StudyActivityType, StudyLaunchMode } from "@core/study/study_types.js";
+import type { StudyPreferenceResult, StudySessionSettings } from "@core/study/study_preferences.js";
+import { STUDY_ACTIVITY_DEFINITIONS } from "@ui/study/study_activity_definitions.js";
+import type { StudyActivityDefinition } from "@ui/study/study_activity_definitions.js";
+import { getCurrentStudyActivity } from "@core/study/study_session.js";
+import type { StudyActivityOutcome, StudySessionState } from "@core/study/study_session.js";
+import { formatStudySessionTime, formatStudySessionPlanSummary, getStudySessionActivityLabels, getStudySessionEndExplanation, getStudySessionSummaryHeading } from "@core/study/study_session_format.js";
 
 export interface StudyLauncherOptions {
   topicCount?: number;

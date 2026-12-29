@@ -8,8 +8,8 @@
  * Temperatures are stored as absolute Kelvin values; SI/US projection occurs only at
  * the representation boundary. Fourth-power radiation always uses absolute temperature.
  */
-import { FLAT_PLATE_SOLAR_VARS_DB } from "./schema.js";
-import { projectTopicSystem } from "../../../../core/knowledge/topic_system_projection.js";
+import { FLAT_PLATE_SOLAR_VARS_DB } from "@topics/powerplant_design/solar_energy_applications/flat_plate_solar_collector/schema.js";
+import { projectTopicSystem } from "@core/knowledge/topic_system_projection.js";
 export function createFlatPlateSolarSystem({ sys = "SI" } = {}) {
     // Synthetic educational assumptions; preserve these values as an illustrative fixture.
     const tau_g = 0.90;

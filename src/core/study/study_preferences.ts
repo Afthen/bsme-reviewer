@@ -1,5 +1,5 @@
-import { STUDY_ACTIVITY_TYPES, isStudyActivityType } from "./study_types.js";
-import type { StudyActivityType, StudyLaunchMode } from "./study_types.js";
+import { STUDY_ACTIVITY_TYPES, isStudyActivityType } from "@core/study/study_types.js";
+import type { StudyActivityType, StudyLaunchMode } from "@core/study/study_types.js";
 
 type AppMode = (typeof APP_MODES)[number];
 export interface StudySessionSettings {

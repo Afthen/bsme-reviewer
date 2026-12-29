@@ -1,9 +1,9 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-const { parseEventMetadata } = require("./agent-event-metadata.cjs");
-const { createEvidenceCache, getCommitInventory, putCommitInventory, getWorkflowRun, putWorkflowRun } = require("./agent-evidence-cache.cjs");
-const { extractTopLevelMarkedBlock, extractMarkedContent, extractFencedCode, isDecimalInteger, isHexSha, parseKnownTrailers, scanIssueReferences } = require("./structured-text.cjs");
-const { enrichWorkflowRunEvidence } = require("./agent-workflow-run-lookup.cjs");
+const { parseEventMetadata } = require("@scripts/governance/agent-event-metadata.cjs");
+const { createEvidenceCache, getCommitInventory, putCommitInventory, getWorkflowRun, putWorkflowRun } = require("@scripts/governance/agent-evidence-cache.cjs");
+const { extractTopLevelMarkedBlock, extractMarkedContent, extractFencedCode, isDecimalInteger, isHexSha, parseKnownTrailers, scanIssueReferences } = require("@scripts/governance/structured-text.cjs");
+const { enrichWorkflowRunEvidence } = require("@scripts/governance/agent-workflow-run-lookup.cjs");
 const TASK_MARKER = "<!-- agent-task:v1 -->";
 const TASK_END = "<!-- /agent-task:v1 -->";
 const AUTHORED_MARKER = "<!-- authored-by:assistant -->";

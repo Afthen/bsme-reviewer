@@ -2,13 +2,13 @@
  * Recursive schematic composition and projection for an idealized
  * direct-contact open feedwater heater.
  */
-import { convertUnitValue } from "../../../../../cas/units/index.js";
-import { DIMENSIONS } from "../../../../../core/physics/dimensions.js";
+import { convertUnitValue } from "@cas/units/index.js";
+import { DIMENSIONS } from "@core/physics/dimensions.js";
 import {
   createSpatialComposition,
   resolveSpatialComposition,
   validateSpatialComposition
-} from "../../../../../core/spatial/spatial_composition.js";
+} from "@core/spatial/spatial_composition.js";
 import type {
   SpatialCompositionInput,
   SpatialConnection,
@@ -17,13 +17,13 @@ import type {
   SpatialInstance,
   SpatialPort,
   SpatialResolvedInstance
-} from "../../../../../core/spatial/spatial_composition.js";
+} from "@core/spatial/spatial_composition.js";
 import {
   createHierarchicalDagStrategy,
   resolveSpatialLayout
-} from "../../../../../core/spatial/spatial_layout.js";
-import type { SpatialProjection } from "../../../../../core/spatial/spatial_layout.js";
-import type { ProjectedTopicSystem } from "../../../../../core/knowledge/topic_system_projection.js";
+} from "@core/spatial/spatial_layout.js";
+import type { SpatialProjection } from "@core/spatial/spatial_layout.js";
+import type { ProjectedTopicSystem } from "@core/knowledge/topic_system_projection.js";
 
 const FRAME = Object.freeze({
   dimension: 2 as const,

@@ -1,9 +1,9 @@
-import type { EquationEntityLike } from "../knowledge/equation.js";
-import type { VariableDatabase } from "../../cas/algebra.js";
+import type { EquationEntityLike } from "@core/knowledge/equation.js";
+import type { VariableDatabase } from "@cas/algebra.js";
 import type {
     LearnerAvailableDerivationInput, LearnerDerivation, ProblemStep, ProblemSystem
-} from "../problem/problem_types.js";
-import type { DerivationDefinition } from "../knowledge/relation_builder.js";
+} from "@core/problem/problem_types.js";
+import type { DerivationDefinition } from "@core/knowledge/relation_builder.js";
 
 /**
   * Learner-visible knowledge projection for multi-step derivations.
@@ -11,9 +11,9 @@ import type { DerivationDefinition } from "../knowledge/relation_builder.js";
   * Ground truth is not learner knowledge. Only givens and explicitly answered
   * steps may be numerically substituted into an instructional derivation.
   */
-import { isolateVariable } from "../../cas/algebra.js";
-import { buildAlignedDerivationWithAnalysis } from "../knowledge/derivation.js";
-import { getUnitAtomBag } from "../../cas/units/index.js";
+import { isolateVariable } from "@cas/algebra.js";
+import { buildAlignedDerivationWithAnalysis } from "@core/knowledge/derivation.js";
+import { getUnitAtomBag } from "@cas/units/index.js";
 
 function activeRelation(relation: EquationEntityLike | null | undefined, system: ProblemSystem): EquationEntityLike | null {
     if (!relation) return null;

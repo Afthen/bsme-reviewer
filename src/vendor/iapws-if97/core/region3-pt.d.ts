@@ -4,7 +4,7 @@
  * Region 3 is formulated as f(ρ, T), so a pressure target requires
  * iterating on density. This module provides that inversion.
  */
-import type { BasicProperties } from '../types.js';
+import type { BasicProperties } from '@vendor/iapws-if97/types.js';
 /**
  * Solve for the Region 3 state at a target pressure and temperature.
  *

@@ -1,8 +1,8 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 const fs = require("node:fs"), path = require("node:path"), crypto = require("node:crypto");
-const { createEventMetadata, validateEventMetadata } = require("../governance/agent-event-metadata.cjs");
-const { extractLeadingFencedCode, isValidIdentifier, isTaskProfileId, isHexSha, isSha256Digest, hasControlCharacters } = require("../governance/structured-text.cjs");
+const { createEventMetadata, validateEventMetadata } = require("@scripts/governance/agent-event-metadata.cjs");
+const { extractLeadingFencedCode, isValidIdentifier, isTaskProfileId, isHexSha, isSha256Digest, hasControlCharacters } = require("@scripts/governance/structured-text.cjs");
 function pathsOverlap(left, right) { return left === right || left.startsWith(right.replace(/\/$/, "") + "/") || right.startsWith(left.replace(/\/$/, "") + "/"); }
 const MARKER = "<!-- agent-workspace:dispatch:v1 -->", CANONICAL_STATUS_MARKER = "<!-- authored-by:assistant | canonical-status -->";
 const ROOT_FILES = new Set(["index.html", "app.js", "app.ts", "README.md", "package.json", "package-lock.json", "tsconfig.json", "tsconfig.study.json", "tsconfig.physical-domain.json", ".nvmrc", ".gitignore", ".gitattributes", ".jscpd.json", "knip.json"]);

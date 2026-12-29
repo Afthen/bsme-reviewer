@@ -1,4 +1,4 @@
-import { validateAuthoredAssessmentQuestion } from "../core/assessment/assessment_authoring.js";
+import { validateAuthoredAssessmentQuestion } from "@core/assessment/assessment_authoring.js";
 function isMcqKind(question) {
     return question.kind === "conceptual-mcq" ||
         question.kind === "scenario-mcq" ||

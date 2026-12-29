@@ -1,4 +1,4 @@
-import { defineRelation, compileRelations, expandIndexedVarsDb, systemUnitVariants, type CompiledRelation } from "../../src/core/knowledge/relation_builder.js";
+import { defineRelation, compileRelations, expandIndexedVarsDb, systemUnitVariants, type CompiledRelation } from "@core/knowledge/relation_builder.js";
 import {
   defineEquation,
   getSolverRelations,
@@ -7,9 +7,9 @@ import {
   getDerivationGraph,
   type EquationEntityLike,
   type SolverAdmissionResult
-} from "../../src/core/knowledge/equation.js";
-import { solveDAG, canSolveTarget, pruneSolutionPath, type SolutionStep } from "../../src/core/knowledge/graph_solver.js";
-import { DIMENSIONS } from "../../src/core/physics/dimensions.js";
+} from "@core/knowledge/equation.js";
+import { solveDAG, canSolveTarget, pruneSolutionPath, type SolutionStep } from "@core/knowledge/graph_solver.js";
+import { DIMENSIONS } from "@core/physics/dimensions.js";
 
 const varsDb = {
   force: { unit: "N", dimension: DIMENSIONS.FORCE },

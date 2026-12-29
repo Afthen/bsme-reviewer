@@ -1,4 +1,4 @@
-import { applyProblemUnitSampling, candidateUnitsFor, findCoupledGroup, makeDraw, sampleConstantUnit, sampleSystemMode, weightedCandidateOrder } from "../../src/core/physics/unit_sampler.js";
+import { applyProblemUnitSampling, candidateUnitsFor, findCoupledGroup, makeDraw, sampleConstantUnit, sampleSystemMode, weightedCandidateOrder } from "@core/physics/unit_sampler.js";
 
 const mode: "SI" | "US" | "MIXED" = sampleSystemMode("MIXED");
 const candidates = candidateUnitsFor("SI", "Length", "m");
@@ -12,8 +12,8 @@ const state = applyProblemUnitSampling({ length: 2, _u: { length: "m" } }, {
 }, "SI");
 void [mode, firstUnit, draw, constant, group, ordered, state];
 
-import { expandIndexedVarsDb } from "../../src/core/knowledge/relation_builder.js";
-import type { VariableDatabase } from "../../src/cas/algebra.js";
+import { expandIndexedVarsDb } from "@core/knowledge/relation_builder.js";
+import type { VariableDatabase } from "@cas/algebra.js";
 
 const indexedVariables: VariableDatabase = expandIndexedVarsDb({
   force_i: {

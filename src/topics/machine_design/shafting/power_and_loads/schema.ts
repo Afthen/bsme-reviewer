@@ -3,9 +3,9 @@
  * Schema for 3D Shaft Power Transmission, Gear/Belt Forces, Bearing Reactions & Bending Moments.
  */
 
-import { DIMENSIONS } from "../../../../core/physics/dimensions.js";
-import { SHAFT_BASE_VARS } from "../../common/shaft_base_schema.js";
-import type { TopicVariableDefinition } from "../../../../../types/engineering.js";
+import { DIMENSIONS } from "@core/physics/dimensions.js";
+import { SHAFT_BASE_VARS } from "@topics/machine_design/common/shaft_base_schema.js";
+import type { TopicVariableDefinition } from "@contracts/engineering.js";
 
 export const SHAFT_POWER_LOADS_VARS_DB = Object.freeze({
   "P_in": {

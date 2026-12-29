@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-const executor = require("./execute.cjs");
+const executor = require("@scripts/agent-workspace/execute.cjs");
 module.exports = {
     validateCommitSha: executor.validateCommitSha,
     validateExecutionProfile: executor.validateExecutionProfile,

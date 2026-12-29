@@ -3,8 +3,8 @@
  * Semantic Unit AST Registry with Explicit Force/Mass Distinction,
  * Dimension-Aware Token Resolution, and Beautification Translation Layer.
  */
-import { parseUnitAST, flattenUnitAST } from "./ast.js";
-import { DIMENSIONS } from "../../core/physics/dimensions.js";
+import { parseUnitAST, flattenUnitAST } from "@cas/units/ast.js";
+import { DIMENSIONS } from "@core/physics/dimensions.js";
 export { DIMENSIONS };
 export const PREFIXES = Object.freeze({
     "Q": { name: "quetta", scale: 1e30 },

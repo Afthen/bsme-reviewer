@@ -5,13 +5,13 @@
  * represented by explicit, provenance-bearing boundary equations; the adapter
  * never merges variables merely because their keys or labels match.
  */
-import { isReservedMathToken, resolveCanonicalKey } from "../../cas/algebra.js";
-import { convertUnitValue } from "../../cas/units/definitions.js";
-import { astToExprStr, parseMathAST } from "../../cas/ast.js";
-import { generateProblem } from "../problem/problem_gen.js";
-import { renderProblemStatementComposition } from "../problem/problem_statement.js";
-import { composeEngineeringKnowledgeTheory, createEngineeringKnowledgeTheory, discoverEngineeringKnowledgeStructures } from "./engineering_theory.js";
-import { projectEngineeringTheoryForSolver } from "./engineering_theory_solver.js";
+import { isReservedMathToken, resolveCanonicalKey } from "@cas/algebra.js";
+import { convertUnitValue } from "@cas/units/definitions.js";
+import { astToExprStr, parseMathAST } from "@cas/ast.js";
+import { generateProblem } from "@core/problem/problem_gen.js";
+import { renderProblemStatementComposition } from "@core/problem/problem_statement.js";
+import { composeEngineeringKnowledgeTheory, createEngineeringKnowledgeTheory, discoverEngineeringKnowledgeStructures } from "@core/knowledge/engineering_theory.js";
+import { projectEngineeringTheoryForSolver } from "@core/knowledge/engineering_theory_solver.js";
 export class CrossSubjectGenerationError extends Error {
     code = "CROSS_SUBJECT_GENERATION_UNAVAILABLE";
     reasons;

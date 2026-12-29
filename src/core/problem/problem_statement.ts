@@ -5,16 +5,16 @@
   * collection membership; shared composers and renderers decide presentation.
   * Topics do not author HTML or fixed page positions.
   */
-import { CONSTANTS_DB } from "../physics/constants_registry.js";
-import { formatGivenValue } from "../physics/dimensions.js";
-import { unitToTex } from "../../cas/units/definitions.js";
+import { CONSTANTS_DB } from "@core/physics/constants_registry.js";
+import { formatGivenValue } from "@core/physics/dimensions.js";
+import { unitToTex } from "@cas/units/definitions.js";
 import {
     buildStatementIR,
     composeStatementIR,
     createStatementChooser,
     validateStatementComposition,
     attachStatementMetadata
-} from "./statement_ir.js";
+} from "@core/problem/statement_ir.js";
 import type {
     StatementBlock,
     StatementBlockRenderer,
@@ -35,7 +35,7 @@ import type {
     StatementContext,
     StatementVariableDatabase,
     StatementDocument
-} from "./statement_types.js";
+} from "@core/problem/statement_types.js";
 
 const BLOCK_RENDERERS = new Map<string, StatementBlockRenderer>();
 const INLINE_RENDERERS = new Map<string, StatementInlineRenderer>();

@@ -6,8 +6,8 @@
  * comparisons. The unit-conversion implementation remains JavaScript until its
  * own migration slice and is described by definitions.d.ts.
  */
-import { convertUnitValue } from "../../cas/units/definitions.js";
-import { inspectCanonicalPhysicalDomain } from "./physical-domain.js";
+import { convertUnitValue } from "@cas/units/definitions.js";
+import { inspectCanonicalPhysicalDomain } from "@core/physics/physical-domain.js";
 const RELATION_OPERATORS = [
     "<", "<=", ">", ">=", "==", "!="
 ];

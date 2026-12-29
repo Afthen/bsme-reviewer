@@ -4,8 +4,8 @@
  * Reference: Beer & Johnston, Mechanics of Materials, Ch. 7; Hibbeler, Ch. 9.
  */
 
-import { TRANSFORMATION_MOHR_VARS_DB } from "./schema.js";
-import { convertUnitValue } from "../../../../cas/units/index.js";
+import { TRANSFORMATION_MOHR_VARS_DB } from "@topics/machine_design/stress/transformation_mohr/schema.js";
+import { convertUnitValue } from "@cas/units/index.js";
 
 export function createTransformationMohrSystem({ sys = "SI" } = {}) {
   const isUS = sys === "US";

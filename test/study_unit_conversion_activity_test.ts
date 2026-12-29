@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { renderUnitConversionStudyActivity } from "../src/ui/study/study_unit_conversion_activity.js";
+import { renderUnitConversionStudyActivity } from "@ui/study/study_unit_conversion_activity.js";
 
 test("unit-conversion Study activity restores attempts and checkpoints new evidence", () => {
   const activity = { activityId: "unit-1", type: "unit-conversion" };

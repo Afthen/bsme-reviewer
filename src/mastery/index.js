@@ -1,10 +1,10 @@
 /**
  * Public entry point for the formula mastery model.
  */
-export * from "./constants.js";
-export * from "./storage.js";
-export * from "./material.js";
-export * from "./statistics.js";
-export * from "./engine.js";
-export * from "./aggregation.js";
-export { loadUnitConversionMastery, recordUnitConversionAttempt, getUnitConversionMastery, getUnitConversionMasteryStore, getUnitConversionMasteryReplicas } from "./unit_conversion.js";
+export * from "@mastery/constants.js";
+export * from "@mastery/storage.js";
+export * from "@mastery/material.js";
+export * from "@mastery/statistics.js";
+export * from "@mastery/engine.js";
+export * from "@mastery/aggregation.js";
+export { loadUnitConversionMastery, recordUnitConversionAttempt, getUnitConversionMastery, getUnitConversionMasteryStore, getUnitConversionMasteryReplicas } from "@mastery/unit_conversion.js";

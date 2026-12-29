@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { IF97_REGIONS, STEAM_PROPERTY_UNITS, SteamPropertyError, querySteamState } from "../src/core/physics/steam_properties/index.js";
+import { IF97_REGIONS, STEAM_PROPERTY_UNITS, SteamPropertyError, querySteamState } from "@core/physics/steam_properties/index.js";
 test("IF97 adapter preserves an official Region 1 compressed-liquid check", () => {
     const state = querySteamState({ mode: "PT", p: 3, T: 300 });
     assert.equal(state.region, IF97_REGIONS.REGION_1);

@@ -1,4 +1,4 @@
-import type { SolveInput } from '../types.js';
+import type { SolveInput } from '@vendor/iapws-if97/types.js';
 export type CanonicalSolveInput = {
     mode: 'PT';
     p: number;

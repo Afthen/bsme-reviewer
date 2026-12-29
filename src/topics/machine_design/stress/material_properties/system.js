@@ -3,8 +3,8 @@
  * Ground-truth generator for Material Properties & Elastic Constants (Ti-6Al-4V reference alloy).
  * Reference properties: Shigley's MED, Table A-5 (E ≈ 114 GPa / 16.5 Mpsi, ν ≈ 0.34, Sy ≈ 880 MPa / 128 ksi).
  */
-import { MATERIAL_PROPERTIES_VARS_DB } from "./schema.js";
-import { convertUnitValue } from "../../../../cas/units/index.js";
+import { MATERIAL_PROPERTIES_VARS_DB } from "@topics/machine_design/stress/material_properties/schema.js";
+import { convertUnitValue } from "@cas/units/index.js";
 export function createMaterialPropertiesSystem({ sys = "SI" } = {}) {
     const isUS = sys === "US";
     let d_0, A_0, L_0, E, nu, G, K, S_y, eps_y, u_r, sigma, F, n_s, epsilon, delta;

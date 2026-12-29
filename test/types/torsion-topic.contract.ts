@@ -1,4 +1,4 @@
-import { torsionTopic } from "../../src/topics/machine_design/stress/torsion/index.js";
+import { torsionTopic } from "@topics/machine_design/stress/torsion/index.js";
 
 const system = torsionTopic.createSystem({ sys: "SI" });
 const appliedTorque: number = system.T_0;

@@ -1,9 +1,9 @@
-import type { EquationSelectionExercise } from "../../core/problem/problem_types.js";
+import type { EquationSelectionExercise } from "@core/problem/problem_types.js";
 import type {
   StudyQueueItem,
   StudyTransitionResult
-} from "../../core/study/study_session.js";
-import type { StudyProblemActivityResult } from "./study_problem_activity.js";
+} from "@core/study/study_session.js";
+import type { StudyProblemActivityResult } from "@ui/study/study_problem_activity.js";
 
 export interface StudyEquationSelectionAttempt {
   readonly masteryId: string;

@@ -3,7 +3,7 @@ import {
   renderSpatialSvg,
   type SpatialSvgRenderInput,
   type SpatialSvgRenderPlan
-} from "../../src/ui/spatial/spatial_svg_renderer.js";
+} from "@ui/spatial/spatial_svg_renderer.js";
 
 declare const input: SpatialSvgRenderInput;
 const plan: SpatialSvgRenderPlan = createSpatialSvgRenderPlan(input);

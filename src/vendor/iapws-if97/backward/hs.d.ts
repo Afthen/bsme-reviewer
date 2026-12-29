@@ -6,7 +6,7 @@
  *
  * Reference: IAPWS-IF97 Supplementary Release on Backward Equations p(h,s)
  */
-import type { BasicProperties } from '../types.js';
+import type { BasicProperties } from '@vendor/iapws-if97/types.js';
 /**
  * Solve for thermodynamic state given H and S.
  * @param h - Specific enthalpy [kJ/kg]

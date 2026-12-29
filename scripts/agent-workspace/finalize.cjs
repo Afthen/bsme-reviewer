@@ -2,7 +2,7 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 const fs = require("node:fs");
 const path = require("node:path");
-const { createEventMetadata } = require("../governance/agent-event-metadata.cjs");
+const { createEventMetadata } = require("@scripts/governance/agent-event-metadata.cjs");
 function finalize(outputDir, outcomes) {
     const file = path.join(outputDir, "result.json");
     let result;
@@ -56,7 +56,7 @@ function finalize(outputDir, outcomes) {
     }
     if (result.patchFile === undefined)
         result.patchFile = null;
-    const { createProgress, writeProgress } = require("./progress.cjs");
+    const { createProgress, writeProgress } = require("@scripts/agent-workspace/progress.cjs");
     if (!result.progress)
         result.progress = createProgress({ taskId: result.taskId, status: result.status === "rejected" ? "rejected" : result.status === "success" ? "completed" : "failed", currentStage: result.status === "success" ? "complete" : result.status, stageIndex: 0, totalStages: 0, completedStages: 0, startedAt: result.startedAt, elapsedMs: result.durationMs, timeBudgetSeconds: result.execution?.timeBudgetSeconds || 1800 });
     else {

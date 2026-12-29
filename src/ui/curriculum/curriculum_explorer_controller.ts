@@ -1,7 +1,7 @@
 import type {
   CurriculumCatalog,
   CurriculumExplorerOptions
-} from "./curriculum_explorer_view.js";
+} from "@ui/curriculum/curriculum_explorer_view.js";
 
 export interface CurriculumExplorerControllerServices {
   readonly getRoot: () => HTMLElement | null;

@@ -5,8 +5,8 @@ import {
   buildProportionalityChoices,
   createProportionalityResponseSpec,
   formatProportionalityFactor
-} from "../src/core/assessment/proportionality.js";
-import type { ProportionalityQuestionModel } from "../src/core/assessment/proportionality.js";
+} from "@core/assessment/proportionality.js";
+import type { ProportionalityQuestionModel } from "@core/assessment/proportionality.js";
 
 const model = (overrides: Partial<ProportionalityQuestionModel> = {}): ProportionalityQuestionModel => ({
   id: "power-law-example",

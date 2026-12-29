@@ -1,4 +1,4 @@
-import { convertUnitValue } from "../../cas/units/index.js";
+import { convertUnitValue } from "@cas/units/index.js";
 import type {
   AssessmentQuestion,
   GeneratedAssessmentQuestion,
@@ -7,7 +7,7 @@ import type {
   StructuredResponseSpec,
   SymbolicResponseSpec,
   SelectionResponseSpec
-} from "./assessment_types.js";
+} from "@core/assessment/assessment_types.js";
 
 export type AssessmentStructuredFieldSubmission =
   | { readonly kind: "numeric"; readonly value: number; readonly unit?: string }

@@ -1,8 +1,8 @@
 /**
  * Variable hover tooltip, synonym resolution, and navigation to the equation carousel.
  */
-import { casToTex } from "../cas/latex.js";
-import { openCarouselForVariable } from "./carousel_view.js";
+import { casToTex } from "@cas/latex.js";
+import { openCarouselForVariable } from "@ui/carousel_view.js";
 function isTooltipProblem(value) {
     return typeof value === "object" && value !== null &&
         "solution" in value && Array.isArray(value.solution);

@@ -10,8 +10,8 @@
  * with distinct declared units; the unit-aware evaluator performs those exact
  * conversions. Do not duplicate conversion factors in the executable AST.
  */
-import { defineRelation, compileRelations } from "../../../../core/knowledge/relation_builder.js";
-import { EQ_BASE_SHAFT_OMEGA } from "../../common/shaft_base_relations.js";
+import { defineRelation, compileRelations } from "@core/knowledge/relation_builder.js";
+import { EQ_BASE_SHAFT_OMEGA } from "@topics/machine_design/common/shaft_base_relations.js";
 export const SHAFT_CRITICAL_SPEED_RELATIONS = compileRelations([
     EQ_BASE_SHAFT_OMEGA,
     defineRelation({

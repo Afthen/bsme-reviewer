@@ -1,4 +1,4 @@
-import { IF97Error, type Region } from './types.js';
+import { IF97Error, type Region } from '@vendor/iapws-if97/types.js';
 export declare class SaturationEndpointError extends IF97Error {
 }
 export declare class NumericalStateError extends IF97Error {

@@ -1,5 +1,5 @@
-import { PIPING_HYDRAULICS_VARS_DB } from "./schema.js";
-import { projectTopicSystem } from "../../../../core/knowledge/topic_system_projection.js";
+import { PIPING_HYDRAULICS_VARS_DB } from "@topics/powerplant_design/piping/piping_hydraulics/schema.js";
+import { projectTopicSystem } from "@core/knowledge/topic_system_projection.js";
 function sample(rng, min, max) {
     const value = rng();
     if (!Number.isFinite(value) || value < 0 || value >= 1)

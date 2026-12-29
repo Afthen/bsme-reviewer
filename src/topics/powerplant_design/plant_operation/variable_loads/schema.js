@@ -1,11 +1,11 @@
 /**
  * Sampled load-profile variables and topology-derived demand hierarchy quantities.
  */
-import { DIMENSIONS } from "../../../../core/physics/dimensions.js";
-import { commonQuadratureIntervalMultiple } from "../../../../core/physics/numerical_quadrature.js";
-import { PLANT_ECONOMICS_VARS } from "../../common/plant_economics_schema.js";
-import { DEFAULT_DEMAND_HIERARCHY } from "./demand_hierarchy/model.js";
-import { createDemandHierarchyVarsDb } from "./demand_hierarchy/schema.js";
+import { DIMENSIONS } from "@core/physics/dimensions.js";
+import { commonQuadratureIntervalMultiple } from "@core/physics/numerical_quadrature.js";
+import { PLANT_ECONOMICS_VARS } from "@topics/powerplant_design/common/plant_economics_schema.js";
+import { DEFAULT_DEMAND_HIERARCHY } from "@topics/powerplant_design/plant_operation/variable_loads/demand_hierarchy/model.js";
+import { createDemandHierarchyVarsDb } from "@topics/powerplant_design/plant_operation/variable_loads/demand_hierarchy/schema.js";
 export function createVariableLoadsVarsDb(count = commonQuadratureIntervalMultiple(), hierarchy = DEFAULT_DEMAND_HIERARCHY) {
     if (!Number.isSafeInteger(count) || count < 1) {
         throw new RangeError("A sampled load profile requires a positive safe-integer interval count.");

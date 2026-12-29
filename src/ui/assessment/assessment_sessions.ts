@@ -1,15 +1,15 @@
-import { createAssessmentRuntime } from "../../core/assessment/assessment_runtime.js";
-import { evaluateAssessmentResponse } from "../../core/assessment/assessment_validation.js";
-import type { AssessmentResponseEvaluation, AssessmentResponseSubmission } from "../../core/assessment/assessment_validation.js";
-import type { AssessmentRuntimeSources } from "../../core/assessment/assessment_runtime.js";
+import { createAssessmentRuntime } from "@core/assessment/assessment_runtime.js";
+import { evaluateAssessmentResponse } from "@core/assessment/assessment_validation.js";
+import type { AssessmentResponseEvaluation, AssessmentResponseSubmission } from "@core/assessment/assessment_validation.js";
+import type { AssessmentRuntimeSources } from "@core/assessment/assessment_runtime.js";
 import type {
   AssessmentGeneratedProblemArtifact,
   AssessmentGenerationRequest,
   AssessmentQuestion
-} from "../../core/assessment/assessment_types.js";
-import { toGeneratedMcqSets } from "../../mcq/assessment_adapter.js";
-import type { McqSet } from "../../mcq/mcq_types.js";
-import type { KnowledgeTopicInput } from "../../core/knowledge/engineering_theory.js";
+} from "@core/assessment/assessment_types.js";
+import { toGeneratedMcqSets } from "@mcq/assessment_adapter.js";
+import type { McqSet } from "@mcq/mcq_types.js";
+import type { KnowledgeTopicInput } from "@core/knowledge/engineering_theory.js";
 
 export interface AssessmentMcqSessionBridge<TSnapshot> {
   readonly eventName: string;

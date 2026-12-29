@@ -1,8 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { DIMENSIONS } from "../src/core/physics/dimensions.js";
-import { createEngineeringKnowledgeTheory, discoverEngineeringKnowledgeStructures } from "../src/core/knowledge/engineering_theory.js";
-import { buildEngineeringKnowledgeGraph } from "../src/core/knowledge/knowledge_graph.js";
+import { DIMENSIONS } from "@core/physics/dimensions.js";
+import { createEngineeringKnowledgeTheory, discoverEngineeringKnowledgeStructures } from "@core/knowledge/engineering_theory.js";
+import { buildEngineeringKnowledgeGraph } from "@core/knowledge/knowledge_graph.js";
 function quantity(name, symbol, dimension, unit, semanticRole, engineeringConceptId) {
     return { name, symbol, dimension, unit, semanticRole, ...(engineeringConceptId ? { engineeringConceptId } : {}), provenance: { citation: "Synthetic graph fixture" } };
 }

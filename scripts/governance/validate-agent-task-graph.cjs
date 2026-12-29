@@ -2,9 +2,9 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 const fs = require("node:fs");
 const path = require("node:path");
-const { validateAgentEventSnapshot } = require("./agent-event-audit.cjs");
-const { extractTopLevelMarkedBlock, extractMarkedContent, extractFencedCode, isHexSha, splitLines } = require("./structured-text.cjs");
-const { requiresUiQuality } = require("./audit-workflow-coalescing.cjs");
+const { validateAgentEventSnapshot } = require("@scripts/governance/agent-event-audit.cjs");
+const { extractTopLevelMarkedBlock, extractMarkedContent, extractFencedCode, isHexSha, splitLines } = require("@scripts/governance/structured-text.cjs");
+const { requiresUiQuality } = require("@scripts/governance/audit-workflow-coalescing.cjs");
 const START = "<!-- agent-task:v1 -->", END = "<!-- /agent-task:v1 -->";
 const RESERVING_STATES = new Set(["ready", "active", "blocked"]);
 function metadataFromIssue(issue) {

@@ -1,9 +1,9 @@
 /**
  * Independent single-Cardan kinematic ground truth at a fixed input angle.
  */
-import { UNIVERSAL_JOINT_VARS_DB } from "./schema.js";
-import { createCouplingBaseState } from "../../../common/system_base.js";
-import { convertUnitValue } from "../../../../../../cas/units/index.js";
+import { UNIVERSAL_JOINT_VARS_DB } from "@topics/machine_design/couplings/flexible/kinematic_joints/single_cardan_joint/schema.js";
+import { createCouplingBaseState } from "@topics/machine_design/couplings/common/system_base.js";
+import { convertUnitValue } from "@cas/units/index.js";
 
 /**
  * Instantaneous speed ratio from the derivative of the Cardan yoke mapping.

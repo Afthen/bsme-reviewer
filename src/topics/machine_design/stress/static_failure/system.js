@@ -3,8 +3,8 @@
  * Ground-truth generator comparing ductile and brittle static failure theories
  * at a critical fourth-quadrant stress state (σ1 > 0 > σ2, |σ2| > σ1).
  */
-import { STATIC_FAILURE_VARS_DB } from "./schema.js";
-import { convertUnitValue } from "../../../../cas/units/index.js";
+import { STATIC_FAILURE_VARS_DB } from "@topics/machine_design/stress/static_failure/schema.js";
+import { convertUnitValue } from "@cas/units/index.js";
 export function createStaticFailureSystem({ sys = "SI" } = {}) {
     const isUS = sys === "US";
     let sigma_1, sigma_2, S_y, nu, S_ut, S_uc;

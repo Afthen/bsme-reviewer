@@ -3,7 +3,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const crypto = require("node:crypto");
-const { isSha256Digest, isPosixRelativePath } = require("../governance/structured-text.cjs");
+const { isSha256Digest, isPosixRelativePath } = require("@scripts/governance/structured-text.cjs");
 
 const MANIFEST_NAME = "SHA256SUMS.json";
 

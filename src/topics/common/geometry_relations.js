@@ -1,4 +1,4 @@
-import { defineRelation } from "../../core/knowledge/relation_builder.js";
+import { defineRelation } from "@core/knowledge/relation_builder.js";
 /**
  * Shared core geometry primitive for the area of a solid circular cross-section.
  * The caller supplies topic-local variable names; the equation definition remains centralized.

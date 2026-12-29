@@ -3,9 +3,9 @@
  */
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildTopicMasteryTree, renderTopicMasteryTree, summarizeTopicMasteryTree, sortTopicMasteryTree } from "../src/ui/topic/topic_mastery_tree.js";
-import { buildEquationMaterialProjection } from "../src/mastery/material.js";
-import { combineMasterySummaries } from "../src/mastery/aggregation.js";
+import { buildTopicMasteryTree, renderTopicMasteryTree, summarizeTopicMasteryTree, sortTopicMasteryTree } from "@ui/topic/topic_mastery_tree.js";
+import { buildEquationMaterialProjection } from "@mastery/material.js";
+import { combineMasterySummaries } from "@mastery/aggregation.js";
 class MockElement {
     constructor(tagName = "div") {
         this.tagName = tagName.toUpperCase();

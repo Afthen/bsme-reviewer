@@ -16,11 +16,11 @@
  * ============================================================================
  */
 
-import { astHasVariable, parseMathAST } from "../src/cas/ast.js";
-import { isolateVariable } from "../src/cas/algebra.js";
-import { getUnitAtomBag, hasPointTempInCompound, evaluatePhysicalAST } from "../src/cas/units/index.js";
-import { solveDAG, pruneSolutionPath } from "../src/core/knowledge/graph_solver.js";
-import { createValidatorCase, projectValidatorInputs } from "../scripts/lib/validator_rng.js";
+import { astHasVariable, parseMathAST } from "@cas/ast.js";
+import { isolateVariable } from "@cas/algebra.js";
+import { getUnitAtomBag, hasPointTempInCompound, evaluatePhysicalAST } from "@cas/units/index.js";
+import { solveDAG, pruneSolutionPath } from "@core/knowledge/graph_solver.js";
+import { createValidatorCase, projectValidatorInputs } from "@scripts/lib/validator_rng.js";
 
 export function validateTopic(topic, { rootSeed = 20261210, sampleIndex = 0 } = {}) {
   const { id, title, varsDb, createSystem } = topic;

@@ -1,5 +1,5 @@
-import { spurGearsTopic } from "../../src/topics/machine_design/spur_gears/index.js";
-import type { TopicDescriptor } from "../../types/topic.js";
+import { spurGearsTopic } from "@topics/machine_design/spur_gears/index.js";
+import type { TopicDescriptor } from "@contracts/topic.js";
 
 const system = spurGearsTopic.createSystem({ sys: "SI", rng: () => 0.5 });
 const view = spurGearsTopic.createSpatialView(system);

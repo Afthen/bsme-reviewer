@@ -1,4 +1,4 @@
-import { STUDY_PROBLEM_SESSION_STORAGE_KEY } from "../problem/problem_session.js";
+import { STUDY_PROBLEM_SESSION_STORAGE_KEY } from "@core/problem/problem_session.js";
 /**
  * Returns the storage key for one queued problem activity.
  * Linked choose/apply activities share the scenario bundle's checkpoint.

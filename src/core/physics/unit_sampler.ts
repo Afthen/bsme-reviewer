@@ -10,13 +10,13 @@ import {
   BASE_UNITS, PREFIXES, UNIT_FORM_REGISTRY, parseUnitToSemanticAST,
   getUnitAtomBag, getUnitKind, toDeltaUnit, isDimEqual,
   valueToCoherentBase, formatValueInUnit
-} from "../../cas/units/definitions.js";
-import type { UnitFormRecord, UnitDefinition } from "../../cas/units/definitions.js";
-import type { UnitFactor } from "../../cas/units/ast.js";
-import type { ConstantMetadata } from "./constants_registry.js";
-import { formatPairConversion, isCanonicalScaleFactor } from "../../cas/units/scales.js";
-import { CONSTANTS_DB } from "./constants_registry.js";
-import { DIMENSIONS } from "./dimensions.js";
+} from "@cas/units/definitions.js";
+import type { UnitFormRecord, UnitDefinition } from "@cas/units/definitions.js";
+import type { UnitFactor } from "@cas/units/ast.js";
+import type { ConstantMetadata } from "@core/physics/constants_registry.js";
+import { formatPairConversion, isCanonicalScaleFactor } from "@cas/units/scales.js";
+import { CONSTANTS_DB } from "@core/physics/constants_registry.js";
+import { DIMENSIONS } from "@core/physics/dimensions.js";
 type SystemMode = "SI" | "US" | "MIXED";
 interface UnitCandidate { readonly unit: string; readonly tokens: number }
 interface VariableMetadata {
@@ -93,7 +93,7 @@ export function sampleByInverseTokens(candidateList: readonly UnitCandidate[] = 
   return candidateList[candidateList.length - 1]?.unit ?? null;
 }
 
-import { MIN_DISPLAY_MAGNITUDE } from "./dimensions.js";
+import { MIN_DISPLAY_MAGNITUDE } from "@core/physics/dimensions.js";
 
 export function retainsSufficientSigFigs(convertedValue: unknown): convertedValue is number {
   if (typeof convertedValue !== "number" || isNaN(convertedValue)) return false;

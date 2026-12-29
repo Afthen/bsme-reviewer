@@ -13,8 +13,8 @@ import {
   type RequiredUnitContract,
   type UnitCategory,
   type UnitSide
-} from "../../src/core/physics/unit_catalog.js";
-import { getUnitAtomBag } from "../../src/cas/units/index.js";
+} from "@core/physics/unit_catalog.js";
+import { getUnitAtomBag } from "@cas/units/index.js";
 
 const categories: UnitCategory[] = getCategories();
 const side: UnitSide = {

@@ -5,10 +5,10 @@
  * - Inverse-token compound decomposition probability ($w_i = 1/t_i$)
  * - 3-significant-figure retention validation ($|v| >= 0.100$)
  */
-import { BASE_UNITS, PREFIXES, UNIT_FORM_REGISTRY, parseUnitToSemanticAST, getUnitAtomBag, toDeltaUnit, isDimEqual, valueToCoherentBase, formatValueInUnit } from "../../cas/units/definitions.js";
-import { formatPairConversion, isCanonicalScaleFactor } from "../../cas/units/scales.js";
-import { CONSTANTS_DB } from "./constants_registry.js";
-import { DIMENSIONS } from "./dimensions.js";
+import { BASE_UNITS, PREFIXES, UNIT_FORM_REGISTRY, parseUnitToSemanticAST, getUnitAtomBag, toDeltaUnit, isDimEqual, valueToCoherentBase, formatValueInUnit } from "@cas/units/definitions.js";
+import { formatPairConversion, isCanonicalScaleFactor } from "@cas/units/scales.js";
+import { CONSTANTS_DB } from "@core/physics/constants_registry.js";
+import { DIMENSIONS } from "@core/physics/dimensions.js";
 function buildDimensionTokenPalettes() {
     const palettes = {};
     for (const form of UNIT_FORM_REGISTRY) {
@@ -65,7 +65,7 @@ export function sampleByInverseTokens(candidateList = []) {
     }
     return candidateList[candidateList.length - 1]?.unit ?? null;
 }
-import { MIN_DISPLAY_MAGNITUDE } from "./dimensions.js";
+import { MIN_DISPLAY_MAGNITUDE } from "@core/physics/dimensions.js";
 export function retainsSufficientSigFigs(convertedValue) {
     if (typeof convertedValue !== "number" || isNaN(convertedValue))
         return false;

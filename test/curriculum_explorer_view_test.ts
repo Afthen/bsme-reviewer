@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { buildCurriculumExplorerModel, buildKnowledgeGraphExplorerModel, filterCurriculumCourses } from "../src/ui/curriculum/curriculum_explorer_view.js";
-import { loadCurriculumKnowledgeGraph } from "../src/curriculum/knowledge_graph.js";
+import { buildCurriculumExplorerModel, buildKnowledgeGraphExplorerModel, filterCurriculumCourses } from "@ui/curriculum/curriculum_explorer_view.js";
+import { loadCurriculumKnowledgeGraph } from "@curriculum/knowledge_graph.js";
 
 const catalog = JSON.parse(readFileSync(new URL("../src/curriculum/catalog.json", import.meta.url), "utf8"));
 const model = buildCurriculumExplorerModel(catalog);

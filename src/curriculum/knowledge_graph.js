@@ -2,22 +2,22 @@
  * Lazily builds the curriculum graph from the repository's canonical topic models.
  * No topic manifest is copied or synchronized into a second relationship registry.
  */
-import { createEngineeringKnowledgeTheory, discoverEngineeringKnowledgeStructures } from "../core/knowledge/engineering_theory.js";
-import { buildEngineeringKnowledgeGraph } from "../core/knowledge/knowledge_graph.js";
-import { loadAllTopics } from "../topics/index.js";
-import { MESL_ALGEBRA_TOPICS } from "./mesl/algebra.js";
-import { MESL_DIFFERENTIAL_CALCULUS_TOPICS } from "./mesl/differential_calculus.js";
-import { MESL_INTEGRAL_CALCULUS_TOPICS } from "./mesl/integral_calculus.js";
-import { MESL_DIFFERENTIAL_EQUATIONS_TOPICS } from "./mesl/differential_equations.js";
-import { MESL_GEOMETRY_TOPICS } from "./mesl/geometry.js";
-import { MESL_STATISTICS_TOPICS } from "./mesl/statistics.js";
-import { MESL_TRIGONOMETRY_TOPICS } from "./mesl/trigonometry.js";
-import { MESL_ADVANCED_LINEAR_ALGEBRA_TOPICS } from "./mesl/courses/linear_algebra.js";
-import { MESL_ADVANCED_ANALYSIS_TOPICS } from "./mesl/courses/multivariable_calculus.js";
-import { MESL_STATICS_TOPICS } from "./mesl/courses/statics.js";
-import { MESL_DYNAMICS_TOPICS } from "./mesl/courses/dynamics.js";
-import { MESL_STRENGTH_TOPICS } from "./mesl/courses/strength_of_materials.js";
-import { MESL_ENGINEERING_ECONOMICS_TOPICS } from "./mesl/courses/engineering_economics.js";
+import { createEngineeringKnowledgeTheory, discoverEngineeringKnowledgeStructures } from "@core/knowledge/engineering_theory.js";
+import { buildEngineeringKnowledgeGraph } from "@core/knowledge/knowledge_graph.js";
+import { loadAllTopics } from "@topics/index.js";
+import { MESL_ALGEBRA_TOPICS } from "@curriculum/mesl/algebra.js";
+import { MESL_DIFFERENTIAL_CALCULUS_TOPICS } from "@curriculum/mesl/differential_calculus.js";
+import { MESL_INTEGRAL_CALCULUS_TOPICS } from "@curriculum/mesl/integral_calculus.js";
+import { MESL_DIFFERENTIAL_EQUATIONS_TOPICS } from "@curriculum/mesl/differential_equations.js";
+import { MESL_GEOMETRY_TOPICS } from "@curriculum/mesl/geometry.js";
+import { MESL_STATISTICS_TOPICS } from "@curriculum/mesl/statistics.js";
+import { MESL_TRIGONOMETRY_TOPICS } from "@curriculum/mesl/trigonometry.js";
+import { MESL_ADVANCED_LINEAR_ALGEBRA_TOPICS } from "@curriculum/mesl/courses/linear_algebra.js";
+import { MESL_ADVANCED_ANALYSIS_TOPICS } from "@curriculum/mesl/courses/multivariable_calculus.js";
+import { MESL_STATICS_TOPICS } from "@curriculum/mesl/courses/statics.js";
+import { MESL_DYNAMICS_TOPICS } from "@curriculum/mesl/courses/dynamics.js";
+import { MESL_STRENGTH_TOPICS } from "@curriculum/mesl/courses/strength_of_materials.js";
+import { MESL_ENGINEERING_ECONOMICS_TOPICS } from "@curriculum/mesl/courses/engineering_economics.js";
 const MESL_KNOWLEDGE_TOPICS = Object.freeze([
     ...MESL_ALGEBRA_TOPICS,
     ...MESL_DIFFERENTIAL_CALCULUS_TOPICS,

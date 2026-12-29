@@ -1,10 +1,10 @@
 /**
  * Canonical topic leaf for boiler steam-generation and fuel performance.
  */
-import { BOILER_VARS_DB } from "./schema.js";
-import { BOILER_RELATIONS } from "./relations.js";
-import { createBoilerSystem } from "./system.js";
-import { createBoilerRecursiveSpatialView } from "./spatial_composition.js";
+import { BOILER_VARS_DB } from "@topics/powerplant_design/steam_power_plants/boiler/schema.js";
+import { BOILER_RELATIONS } from "@topics/powerplant_design/steam_power_plants/boiler/relations.js";
+import { createBoilerSystem } from "@topics/powerplant_design/steam_power_plants/boiler/system.js";
+import { createBoilerRecursiveSpatialView } from "@topics/powerplant_design/steam_power_plants/boiler/spatial_composition.js";
 export const boilerTopic = Object.freeze({
     id: "powerplant_design_boiler",
     title: "Boiler Performance",

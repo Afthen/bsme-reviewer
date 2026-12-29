@@ -1,4 +1,4 @@
-import { renderStructuredAssessmentSpatialContext } from "../assessment/structured_assessment_view.js";
+import { renderStructuredAssessmentSpatialContext } from "@ui/assessment/structured_assessment_view.js";
 function isRecord(value) {
     return typeof value === "object" && value !== null && !Array.isArray(value);
 }

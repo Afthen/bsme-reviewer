@@ -2,8 +2,8 @@
  * src/mastery/material.ts
  * Intrinsic formula material, curriculum normalization, and conserved sharing.
  */
-import { parseMathAST } from "../cas/ast.js";
-import type { MathAst } from "../cas/ast.js";
+import { parseMathAST } from "@cas/ast.js";
+import type { MathAst } from "@cas/ast.js";
 
 const SEP = "\u0000";
 

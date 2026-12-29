@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createOpenBeltSpatialView, deriveOpenBeltOracle, validateOpenBeltComposition } from "../src/spatial_extensions/open_belt_drive.js";
-import { createSpatialSvgRenderPlan } from "../src/ui/spatial/spatial_svg_renderer.js";
+import { createOpenBeltSpatialView, deriveOpenBeltOracle, validateOpenBeltComposition } from "@spatial/open_belt_drive.js";
+import { createSpatialSvgRenderPlan } from "@ui/spatial/spatial_svg_renderer.js";
 
 test("new open-belt domain extends composition, physical strategy, and renderer without central dispatch", () => {
   const view = createOpenBeltSpatialView({ driverPitchDiameter: 120, drivenPitchDiameter: 240, centerDistance: 500 });

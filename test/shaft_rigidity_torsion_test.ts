@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createShaftRigidityTorsionSystem } from "../src/topics/machine_design/shafting/rigidity_torsion/system.js";
+import { createShaftRigidityTorsionSystem } from "@topics/machine_design/shafting/rigidity_torsion/system.js";
 
 test("stepped-shaft torsional rigidity closes segment twist and sizing identities in SI and US", () => {
   for (const sys of ["SI", "US"]) {

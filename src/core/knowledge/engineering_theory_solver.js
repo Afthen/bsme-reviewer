@@ -5,8 +5,8 @@
  * It preserves occurrence identity, source guards, scoped assumptions,
  * constraints, units, and provenance on every exact isolation.
  */
-import { solveLinearRationalAST } from "../../cas/algebra.js";
-import { astHasVariable, astToExprStr } from "../../cas/ast.js";
+import { solveLinearRationalAST } from "@cas/algebra.js";
+import { astHasVariable, astToExprStr } from "@cas/ast.js";
 function safeIdentifier(prefix, index) {
     return prefix + index.toString(36);
 }

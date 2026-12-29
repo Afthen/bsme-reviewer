@@ -3,9 +3,9 @@
  * The quantitative system is an illustrative model with explicitly synthetic inputs;
  * it is not an authenticated lecture example or measured collector-performance dataset.
  */
-import { FLAT_PLATE_SOLAR_VARS_DB } from "./schema.js";
-import { FLAT_PLATE_SOLAR_RELATIONS } from "./relations.js";
-import { createFlatPlateSolarSystem } from "./system.js";
+import { FLAT_PLATE_SOLAR_VARS_DB } from "@topics/powerplant_design/solar_energy_applications/flat_plate_solar_collector/schema.js";
+import { FLAT_PLATE_SOLAR_RELATIONS } from "@topics/powerplant_design/solar_energy_applications/flat_plate_solar_collector/relations.js";
+import { createFlatPlateSolarSystem } from "@topics/powerplant_design/solar_energy_applications/flat_plate_solar_collector/system.js";
 
 export const flatPlateSolarCollectorTopic = Object.freeze({
   id: "powerplant_design_flat_plate_solar_collector",

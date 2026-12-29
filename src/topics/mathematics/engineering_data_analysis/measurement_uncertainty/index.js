@@ -1,6 +1,6 @@
-import { MEASUREMENT_UNCERTAINTY_VARS_DB } from "./schema.js";
-import { MEASUREMENT_UNCERTAINTY_RELATIONS } from "./relations.js";
-import { createMeasurementUncertaintySystem } from "./system.js";
+import { MEASUREMENT_UNCERTAINTY_VARS_DB } from "@topics/mathematics/engineering_data_analysis/measurement_uncertainty/schema.js";
+import { MEASUREMENT_UNCERTAINTY_RELATIONS } from "@topics/mathematics/engineering_data_analysis/measurement_uncertainty/relations.js";
+import { createMeasurementUncertaintySystem } from "@topics/mathematics/engineering_data_analysis/measurement_uncertainty/system.js";
 export const measurementUncertaintyTopic = Object.freeze({
     id: "mathematics_measurement_uncertainty", title: "Engineering Measurement Error and Uncertainty", subject: "Mathematics",
     category: "Engineering Data Analysis", categoryPath: Object.freeze(["Engineering Data Analysis"]),

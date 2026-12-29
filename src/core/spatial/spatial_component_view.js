@@ -1,7 +1,7 @@
-import { isValidSpatialVisualClass } from "./spatial_visual_class.js";
-import { createSpatialComposition, resolveSpatialComposition } from "./spatial_composition.js";
-import { resolveSpatialLayout } from "./spatial_layout.js";
-import { getSpatialGeometryBounds, transformSpatialGeometry } from "./spatial_geometry.js";
+import { isValidSpatialVisualClass } from "@core/spatial/spatial_visual_class.js";
+import { createSpatialComposition, resolveSpatialComposition } from "@core/spatial/spatial_composition.js";
+import { resolveSpatialLayout } from "@core/spatial/spatial_layout.js";
+import { getSpatialGeometryBounds, transformSpatialGeometry } from "@core/spatial/spatial_geometry.js";
 function isRecord(value) {
     return typeof value === "object" && value !== null && !Array.isArray(value);
 }

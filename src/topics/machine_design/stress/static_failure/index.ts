@@ -3,9 +3,9 @@
  * Static Failure Theories & Allowable Stress Design Topic.
  */
 
-import { STATIC_FAILURE_VARS_DB } from "./schema.js";
-import { STATIC_FAILURE_RELATIONS } from "./relations.js";
-import { createStaticFailureSystem } from "./system.js";
+import { STATIC_FAILURE_VARS_DB } from "@topics/machine_design/stress/static_failure/schema.js";
+import { STATIC_FAILURE_RELATIONS } from "@topics/machine_design/stress/static_failure/relations.js";
+import { createStaticFailureSystem } from "@topics/machine_design/stress/static_failure/system.js";
 
 export const staticFailureTopic = Object.freeze({
   id: "stress_static_failure",

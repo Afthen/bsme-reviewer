@@ -5,14 +5,14 @@
  * assumptions, constraints, and source evidence. Similar quantities are never
  * silently merged: discovery emits evidence-bearing candidates only.
  */
-import { parseMathAST, type BinaryOperator, type MathAst } from "../../cas/ast.js";
-import { isReservedMathToken, type VariableDatabase, type VariableMetadata } from "../../cas/algebra.js";
+import { parseMathAST, type BinaryOperator, type MathAst } from "@cas/ast.js";
+import { isReservedMathToken, type VariableDatabase, type VariableMetadata } from "@cas/algebra.js";
 import {
   areQuantityKindsCompatible,
   getUnitAtomBag,
   isDimEqual,
   type UnitKind
-} from "../../cas/units/definitions.js";
+} from "@cas/units/definitions.js";
 
 export interface KnowledgeTopicInput {
   readonly id: string;

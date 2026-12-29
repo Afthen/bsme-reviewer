@@ -1,8 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { generateSelectedProblem } from "../src/core/problem/problem_selection.js";
-import { loadAllTopics } from "../src/topics/index.js";
-import { CrossSubjectGenerationError, buildTopicKnowledgeDiscoveryIndex, discoverCrossSubjectConnections, generateCrossSubjectProblem } from "../src/core/knowledge/topic_connections.js";
+import { generateSelectedProblem } from "@core/problem/problem_selection.js";
+import { loadAllTopics } from "@topics/index.js";
+import { CrossSubjectGenerationError, buildTopicKnowledgeDiscoveryIndex, discoverCrossSubjectConnections, generateCrossSubjectProblem } from "@core/knowledge/topic_connections.js";
 function topic(id, subject, varsDb, equations, system = {}, sampledParameters = Object.keys(system)) {
     return {
         id,

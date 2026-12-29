@@ -8,12 +8,12 @@
  * - In-situ factor-label unit conversions with "omit 1" rule
  * ============================================================================
  */
-import { parseMathAST, getAstIdentifiers, countVariableOccurrences, unwrapGroup } from "../../cas/ast.js";
-import { resolveCanonicalKey, isReservedMathToken } from "../../cas/algebra.js";
-import { casToTex, astToLatex, toLatexSymbol } from "../../cas/latex.js";
-import { solveUnitAlgebra, analyzeTempAST, toPointUnit, getUnitAtomBag, getUnitOffset, getUnitKind, getAbsoluteCompanionUnit, toDeltaUnit, parseUnitToSemanticAST, buildCompoundTokenConversions, isCanonicalScaleFactor, isDimEqual, unitToTex, unitToCancelledTex, formatPairConversion, fmtScale, convertUnitValue, valueToCoherentBase, formatValueInUnit } from "../../cas/units/index.js";
-import { CONSTANTS_DB } from "../physics/constants_registry.js";
-import { DIMENSIONS, fmtSigFig, formatGivenValue, displayFloorOk } from "../physics/dimensions.js";
+import { parseMathAST, getAstIdentifiers, countVariableOccurrences, unwrapGroup } from "@cas/ast.js";
+import { resolveCanonicalKey, isReservedMathToken } from "@cas/algebra.js";
+import { casToTex, astToLatex, toLatexSymbol } from "@cas/latex.js";
+import { solveUnitAlgebra, analyzeTempAST, toPointUnit, getUnitAtomBag, getUnitOffset, getUnitKind, getAbsoluteCompanionUnit, toDeltaUnit, parseUnitToSemanticAST, buildCompoundTokenConversions, isCanonicalScaleFactor, isDimEqual, unitToTex, unitToCancelledTex, formatPairConversion, fmtScale, convertUnitValue, valueToCoherentBase, formatValueInUnit } from "@cas/units/index.js";
+import { CONSTANTS_DB } from "@core/physics/constants_registry.js";
+import { DIMENSIONS, fmtSigFig, formatGivenValue, displayFloorOk } from "@core/physics/dimensions.js";
 const EMPTY_META = Object.freeze({});
 function getDisplayMetadata(meta) {
     const display = "display" in meta ? meta.display : undefined;

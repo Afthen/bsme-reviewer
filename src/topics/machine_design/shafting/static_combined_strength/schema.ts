@@ -3,8 +3,8 @@
  * Schema for Static Combined Shaft Strength (MSS, DE, Equivalent Moments, Hollow Weight Savings, Axial+Bending+Torsion).
  */
 
-import { DIMENSIONS } from "../../../../core/physics/dimensions.js";
-import { SHAFT_BASE_VARS } from "../../common/shaft_base_schema.js";
+import { DIMENSIONS } from "@core/physics/dimensions.js";
+import { SHAFT_BASE_VARS } from "@topics/machine_design/common/shaft_base_schema.js";
 
 export const SHAFT_STATIC_STRENGTH_VARS_DB = Object.freeze({
   "n_op": SHAFT_BASE_VARS.n_op,

@@ -3,14 +3,14 @@
  * All verbs in this module operate on formula derivations, their ASTs,
  * rendering constraints, and equivalent engineering representations.
  */
-import { parseMathAST, astToExprStr } from "../../src/cas/ast.js";
-import { astToLatex } from "../../src/cas/latex.js";
-import { solveUnitAlgebra, isCanonicalScaleFactor } from "../../src/cas/units/index.js";
-import { buildAlignedDerivation } from "../../src/core/knowledge/derivation.js";
-import { withSeededRandom, restate, collectSteps } from "../../test/matrix_helpers.js";
-import { assertDerivationMatchesAnswer } from "../../test/latex_oracle.js";
-import { findTopic, getTopics } from "./ctx_topics.js";
-import { clip, formatResult } from "./ctx_output.js";
+import { parseMathAST, astToExprStr } from "@cas/ast.js";
+import { astToLatex } from "@cas/latex.js";
+import { solveUnitAlgebra, isCanonicalScaleFactor } from "@cas/units/index.js";
+import { buildAlignedDerivation } from "@core/knowledge/derivation.js";
+import { withSeededRandom, restate, collectSteps } from "@test/matrix_helpers.js";
+import { assertDerivationMatchesAnswer } from "@test/latex_oracle.js";
+import { findTopic, getTopics } from "@scripts/lib/ctx_topics.js";
+import { clip, formatResult } from "@scripts/lib/ctx_output.js";
 
 
 function countVisualFractionDepth(texStr) {

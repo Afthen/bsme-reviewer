@@ -10,7 +10,7 @@ import {
   DEFAULT_QUADRATURE_METHOD,
   commonQuadratureIntervalMultiple,
   uniformQuadratureFormula
-} from "../src/core/physics/numerical_quadrature.js";
+} from "@core/physics/numerical_quadrature.js";
 
 const polynomialSamples = (degree, intervalCount, step = 1) =>
   Array.from({ length: intervalCount + 1 }, (_, index) => (index * step) ** degree);

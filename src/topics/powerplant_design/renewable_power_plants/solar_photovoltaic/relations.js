@@ -3,9 +3,9 @@
  * The numerical clipping constraint is enforced by the ground-truth model; f_clip
  * exposes its realized limiting factor as a normal dimensionless equation variable.
  */
-import { defineRelation, compileRelations, systemUnitVariants } from "../../../../core/knowledge/relation_builder.js";
-import { DEFAULT_QUADRATURE_METHOD } from "../../../../core/physics/numerical_quadrature.js";
-import { uniformQuadratureFormula } from "../../../../core/physics/numerical_quadrature.js";
+import { defineRelation, compileRelations, systemUnitVariants } from "@core/knowledge/relation_builder.js";
+import { DEFAULT_QUADRATURE_METHOD } from "@core/physics/numerical_quadrature.js";
+import { uniformQuadratureFormula } from "@core/physics/numerical_quadrature.js";
 export function createSolarPvRelations(count = 12, method = DEFAULT_QUADRATURE_METHOD) {
     if (!Number.isSafeInteger(count) || count < 1) {
         throw new RangeError("A PV irradiance profile requires a positive safe-integer interval count.");

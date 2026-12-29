@@ -1,10 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { loadTopic } from "../src/topics/index.js";
-import { convertUnitValue } from "../src/cas/units/index.js";
+import { loadTopic } from "@topics/index.js";
+import { convertUnitValue } from "@cas/units/index.js";
 import { withSeededRandom } from "./matrix_helpers.js";
-import { buildProblemStatement } from "../src/core/problem/problem_statement.js";
+import { buildProblemStatement } from "@core/problem/problem_statement.js";
 
 function close(actual, expected, label) {
   const tolerance = Math.max(1e-10, Math.abs(expected) * 1e-8);

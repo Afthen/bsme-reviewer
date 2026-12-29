@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildCleanupPlan, guardedDeleteArguments } from "../scripts/governance/merged_branch_cleanup.js";
+import { buildCleanupPlan, guardedDeleteArguments } from "@scripts/governance/merged_branch_cleanup.js";
 import { execFileSync, spawnSync } from "node:child_process";
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";

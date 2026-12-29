@@ -4,8 +4,8 @@ import {
   getSlotVariants,
   type UnitFormLadder,
   type UnitSlotVariants
-} from "../../src/core/physics/unit_forms.js";
-import type { RequiredUnitContract, UnitSide } from "../../src/core/physics/unit_catalog.js";
+} from "@core/physics/unit_forms.js";
+import type { RequiredUnitContract, UnitSide } from "@core/physics/unit_catalog.js";
 
 const side: UnitSide = { num: [], den: [] };
 const contract: RequiredUnitContract | null = null;

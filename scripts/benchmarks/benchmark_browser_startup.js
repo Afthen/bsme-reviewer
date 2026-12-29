@@ -2,7 +2,7 @@ import os from "node:os";
 import { spawn } from "node:child_process";
 import { setTimeout as delay } from "node:timers/promises";
 import { chromium } from "playwright-core";
-import { STUDY_MCQ_SETTINGS_STORAGE_KEY, STUDY_SESSION_SETTINGS_STORAGE_KEY } from "../../src/core/study/study_preferences.js";
+import { STUDY_MCQ_SETTINGS_STORAGE_KEY, STUDY_SESSION_SETTINGS_STORAGE_KEY } from "@core/study/study_preferences.js";
 const PORT = Number(process.env.BROWSER_BENCH_PORT || 4173);
 const URL = `http://127.0.0.1:${PORT}/`;
 const REPETITIONS = Math.max(3, Number(process.env.BROWSER_BENCH_REPETITIONS || 5));

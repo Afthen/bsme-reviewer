@@ -1,9 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { assertCanonicalKnowledge } from "./helpers/mesl_knowledge_invariants.js";
-import { createEngineeringKnowledgeTheory } from "../src/core/knowledge/engineering_theory.js";
-import { createAssessmentEngine } from "../src/core/assessment/assessment_engine.js";
-import { MESL_TRIGONOMETRY_TOPICS } from "../src/curriculum/mesl/trigonometry.js";
+import { assertCanonicalKnowledge } from "@helpers/mesl_knowledge_invariants.js";
+import { createEngineeringKnowledgeTheory } from "@core/knowledge/engineering_theory.js";
+import { createAssessmentEngine } from "@core/assessment/assessment_engine.js";
+import { MESL_TRIGONOMETRY_TOPICS } from "@curriculum/mesl/trigonometry.js";
 
 test("MESL plane and spherical trigonometry enter the canonical knowledge model with dimensioned, sourced facts", () => {
   const theory = createEngineeringKnowledgeTheory(MESL_TRIGONOMETRY_TOPICS);

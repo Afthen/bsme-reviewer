@@ -1,8 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { shaftKeysTopic } from "../src/topics/machine_design/keys/shaft_keys/index.js";
-import { SHAFT_KEYS_RELATIONS } from "../src/topics/machine_design/keys/shaft_keys/relations.js";
-import { createShaftKeysSystem } from "../src/topics/machine_design/keys/shaft_keys/system.js";
+import { shaftKeysTopic } from "@topics/machine_design/keys/shaft_keys/index.js";
+import { SHAFT_KEYS_RELATIONS } from "@topics/machine_design/keys/shaft_keys/relations.js";
+import { createShaftKeysSystem } from "@topics/machine_design/keys/shaft_keys/system.js";
 
 const close = (actual, expected, tolerance = 1e-10) =>
   assert.ok(Math.abs(actual - expected) <= tolerance * Math.max(1, Math.abs(expected)),

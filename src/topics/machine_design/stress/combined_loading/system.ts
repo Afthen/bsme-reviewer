@@ -4,8 +4,8 @@
  * Reference: Hibbeler, Mechanics of Materials, Ch. 8; Shigley's MED, Sec. 3-12.
  */
 
-import { COMBINED_LOADING_VARS_DB } from "./schema.js";
-import { convertUnitValue } from "../../../../cas/units/index.js";
+import { COMBINED_LOADING_VARS_DB } from "@topics/machine_design/stress/combined_loading/schema.js";
+import { convertUnitValue } from "@cas/units/index.js";
 
 export function createCombinedLoadingSystem({ sys = "SI" } = {}) {
   const isUS = sys === "US";

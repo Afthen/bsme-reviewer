@@ -1,5 +1,5 @@
-import type { PhysicalDomain } from "../src/core/physics/physical-domain.js";
-export type { PhysicalDomain } from "../src/core/physics/physical-domain.js";
+import type { PhysicalDomain } from "@core/physics/physical-domain.js";
+export type { PhysicalDomain } from "@core/physics/physical-domain.js";
 
 /**
  * Strict, runtime-independent contracts for BSME engineering domain data.

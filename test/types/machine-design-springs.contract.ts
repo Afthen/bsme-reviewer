@@ -1,16 +1,16 @@
-import { cantileverLeafTopic } from "../../src/topics/machine_design/springs/cantilever_leaf/index.js";
-import { helicalCoilTopic } from "../../src/topics/machine_design/springs/helical_coil/index.js";
-import { periodFrequencyTopic } from "../../src/topics/machine_design/springs/period_frequency/index.js";
-import { springParallelTopic } from "../../src/topics/machine_design/springs/systems/parallel/index.js";
-import { springSeriesTopic } from "../../src/topics/machine_design/springs/systems/series/index.js";
-import { createSpringSystemBaseRelations } from "../../src/topics/machine_design/springs/systems/common/relations.js";
+import { cantileverLeafTopic } from "@topics/machine_design/springs/cantilever_leaf/index.js";
+import { helicalCoilTopic } from "@topics/machine_design/springs/helical_coil/index.js";
+import { periodFrequencyTopic } from "@topics/machine_design/springs/period_frequency/index.js";
+import { springParallelTopic } from "@topics/machine_design/springs/systems/parallel/index.js";
+import { springSeriesTopic } from "@topics/machine_design/springs/systems/series/index.js";
+import { createSpringSystemBaseRelations } from "@topics/machine_design/springs/systems/common/relations.js";
 import type {
   SpringNetworkTopicDefinition,
   SpringNumericSystem,
   SpringSystemGroundTruth,
   SpringTopicDefinition
-} from "../../src/topics/machine_design/springs/types.js";
-import type { RelationSpec } from "../../src/core/knowledge/relation_builder.js";
+} from "@topics/machine_design/springs/types.js";
+import type { RelationSpec } from "@core/knowledge/relation_builder.js";
 
 const individualTopics: readonly SpringTopicDefinition[] = [
   cantileverLeafTopic,

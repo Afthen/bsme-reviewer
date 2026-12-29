@@ -10,9 +10,9 @@
  * Source scan: https://d2t1xqejof9utc.cloudfront.net/files/12615/CH-23.PDF?1338278308=#page=49
  */
 
-import { defineRelation, compileRelations } from "../../../../core/knowledge/relation_builder.js";
-import type { RelationSpec } from "../../../../core/knowledge/relation_builder.js";
-import { SPRING_BASE_RELATIONS } from "../common/relations.js";
+import { defineRelation, compileRelations } from "@core/knowledge/relation_builder.js";
+import type { RelationSpec } from "@core/knowledge/relation_builder.js";
+import { SPRING_BASE_RELATIONS } from "@topics/machine_design/springs/common/relations.js";
 
 export const CANTILEVER_LEAF_RELATIONS: readonly RelationSpec[] = compileRelations([
   ...SPRING_BASE_RELATIONS,

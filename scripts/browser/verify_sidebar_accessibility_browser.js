@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { withBrowserCase } from "./browser_test_harness.js";
+import { withBrowserCase } from "@scripts/browser/browser_test_harness.js";
 const scenarios = [
     { id: "desktop", viewport: { width: 1365, height: 900 }, mobile: false },
     { id: "mobile", viewport: { width: 390, height: 844 }, mobile: true }
@@ -74,7 +74,7 @@ for (const scenario of scenarios) {
         }
         // The exported programmatic path must use the same state synchronizer.
         await page.evaluate(async () => {
-            const sidebar = await import("../../src/ui/sidebar_view.js");
+            const sidebar = await import("@ui/sidebar_view.js");
             sidebar.openSidebar();
         });
         await page.waitForFunction(() => {

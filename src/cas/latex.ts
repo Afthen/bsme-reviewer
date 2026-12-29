@@ -1,7 +1,7 @@
-import type { MathAst } from "./ast.js";
-import type { VariableDatabase } from "./algebra.js";
-import { parseMathAST } from "./ast.js";
-import { resolveCanonicalKey } from "./algebra.js";
+import type { MathAst } from "@cas/ast.js";
+import type { VariableDatabase } from "@cas/algebra.js";
+import { parseMathAST } from "@cas/ast.js";
+import { resolveCanonicalKey } from "@cas/algebra.js";
 
 export type SubstitutionMap = Readonly<Record<string, string | undefined>>;
 

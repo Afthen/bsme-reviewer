@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";
 const require = createRequire(import.meta.url);
-const { EFFECTIVE_PR_NUMBER, parseCommitTrailers, isForeignMergeCommit, validateAgentEventSnapshot } = require("../scripts/governance/agent-event-audit.cjs");
+const { EFFECTIVE_PR_NUMBER, parseCommitTrailers, isForeignMergeCommit, validateAgentEventSnapshot } = require("@scripts/governance/agent-event-audit.cjs");
 test("event audit activation is bound to the BSME governance adoption PR", () => {
     assert.equal(EFFECTIVE_PR_NUMBER, 740);
 });

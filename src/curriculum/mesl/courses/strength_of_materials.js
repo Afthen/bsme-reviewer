@@ -1,4 +1,4 @@
-import { DIMENSIONS } from "../../../core/physics/dimensions.js";
+import { DIMENSIONS } from "@core/physics/dimensions.js";
 const SOM = Object.freeze({ citation: "Lord, Richardson, Davison, and Dillard, Engineering LibreTexts, Strength of Materials, Chapters 2–4: Stress, Strain, and Mechanical Properties", url: "https://eng.libretexts.org/Bookshelves/Mechanical_Engineering/Strength_of_Materials" });
 const AXIAL = Object.freeze({ citation: "Engineering LibreTexts, Strength of Materials, Chapter 5: Axial Loading", url: "https://eng.libretexts.org/Bookshelves/Mechanical_Engineering/Strength_of_Materials/05%3A_Axial_Loading" });
 const TORSION = Object.freeze({ citation: "Engineering LibreTexts, Strength of Materials, Chapter 6: Torsion", url: "https://eng.libretexts.org/Bookshelves/Mechanical_Engineering/Strength_of_Materials/06%3A_Torsion" });

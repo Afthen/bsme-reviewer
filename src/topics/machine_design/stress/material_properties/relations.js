@@ -2,8 +2,8 @@
  * src/topics/machine_design/stress/material_properties/relations.js
  * Mechanics relations for Material Properties, Tensile Testing & Elastic Constants.
  */
-import { defineRelation, compileRelations } from "../../../../core/knowledge/relation_builder.js";
-import { EQ_BASE_HOOKES_AXIAL, EQ_BASE_HOOKES_SHEAR, EQ_BASE_ELASTIC_E_G_NU, EQ_BASE_ELASTIC_E_K_NU, EQ_BASE_SAFETY_FACTOR } from "../../common/stress_base_relations.js";
+import { defineRelation, compileRelations } from "@core/knowledge/relation_builder.js";
+import { EQ_BASE_HOOKES_AXIAL, EQ_BASE_HOOKES_SHEAR, EQ_BASE_ELASTIC_E_G_NU, EQ_BASE_ELASTIC_E_K_NU, EQ_BASE_SAFETY_FACTOR } from "@topics/machine_design/common/stress_base_relations.js";
 export const MATERIAL_PROPERTIES_RELATIONS = compileRelations([
     EQ_BASE_HOOKES_AXIAL,
     EQ_BASE_HOOKES_SHEAR,

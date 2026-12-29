@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
-import { withBrowserCase } from "./browser_test_harness.js";
+import { withBrowserCase } from "@scripts/browser/browser_test_harness.js";
 
 const topicId = "shafting_rigidity_deflection";
 const bankId = "mcq_pipe_cns_01_psychrometrics";

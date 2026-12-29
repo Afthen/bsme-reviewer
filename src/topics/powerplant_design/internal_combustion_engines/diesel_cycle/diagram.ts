@@ -1,13 +1,13 @@
-import type { ProjectedTopicSystem } from "../../../../core/knowledge/topic_system_projection.js";
+import type { ProjectedTopicSystem } from "@core/knowledge/topic_system_projection.js";
 /**
  * Parametric T-v diagram for the ideal air-standard Diesel cycle.
  * State values are normalized for plotting, while process paths remain
  * explicit recursive components and preserve their closed-cycle order.
  */
-import { convertUnitValue } from "../../../../cas/units/index.js";
-import { DIMENSIONS } from "../../../../core/physics/dimensions.js";
-import { createSpatialCompositionFromComponents } from "../../../../core/spatial/spatial_component_factory.js";
-import { createStatePlotSpatialView } from "../../../../core/spatial/spatial_state_plot_view.js";
+import { convertUnitValue } from "@cas/units/index.js";
+import { DIMENSIONS } from "@core/physics/dimensions.js";
+import { createSpatialCompositionFromComponents } from "@core/spatial/spatial_component_factory.js";
+import { createStatePlotSpatialView } from "@core/spatial/spatial_state_plot_view.js";
 
 type DieselCycleDiagramSystem = Partial<ProjectedTopicSystem> & Readonly<Record<string, unknown>>;
 type PlotPoint = Readonly<{ x: number; y: number }>;

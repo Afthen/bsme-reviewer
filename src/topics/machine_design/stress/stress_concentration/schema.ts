@@ -3,8 +3,8 @@
  * Schema for Stress Concentration Factors, Nominal Stress & Notch Sensitivity (Part VIII, Sec. 15).
  */
 
-import { STRESS_BASE_VARS } from "../../common/stress_base_schema.js";
-import { DIMENSIONS } from "../../../../core/physics/dimensions.js";
+import { STRESS_BASE_VARS } from "@topics/machine_design/common/stress_base_schema.js";
+import { DIMENSIONS } from "@core/physics/dimensions.js";
 
 export const STRESS_CONCENTRATION_VARS_DB = Object.freeze({
   F: STRESS_BASE_VARS.F,

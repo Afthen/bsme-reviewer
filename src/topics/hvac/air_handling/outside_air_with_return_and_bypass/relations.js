@@ -1,4 +1,4 @@
-import { MIXED_AIR_RELATIONS } from "../outside_air_with_return/relations.js";
+import { MIXED_AIR_RELATIONS } from "@topics/hvac/air_handling/outside_air_with_return/relations.js";
 export const BYPASS_AIR_RELATIONS = [
     ...MIXED_AIR_RELATIONS,
     { id: "eq_contact_factor", name: "Contact Factor Definition", canonicalTex: "CF = 1 - BF", baseFormula: "CF = 1 - BF", nodes: ["CF", "BF"] },

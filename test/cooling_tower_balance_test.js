@@ -1,9 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createCoolingTowerSystem } from "../src/topics/hvac/cooling_tower/system.js";
-import { COOLING_TOWER_RELATIONS } from "../src/topics/hvac/cooling_tower/relations.js";
-import { COOLING_TOWER_SYNTHETIC_ASSUMPTIONS } from "../src/topics/hvac/cooling_tower/assumptions.js";
-import { convertUnitValue } from "../src/cas/units/index.js";
+import { createCoolingTowerSystem } from "@topics/hvac/cooling_tower/system.js";
+import { COOLING_TOWER_RELATIONS } from "@topics/hvac/cooling_tower/relations.js";
+import { COOLING_TOWER_SYNTHETIC_ASSUMPTIONS } from "@topics/hvac/cooling_tower/assumptions.js";
+import { convertUnitValue } from "@cas/units/index.js";
 import { withSeededRandom } from "./matrix_helpers.js";
 const close = (actual, expected, label, tolerance = 1e-9) => {
     assert.ok(Math.abs(actual - expected) <= tolerance * Math.max(1, Math.abs(expected)), `${label}: expected ${expected}, received ${actual}`);

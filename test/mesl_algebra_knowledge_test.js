@@ -1,10 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { assertCanonicalKnowledge } from "./helpers/mesl_knowledge_invariants.js";
-import { createEngineeringKnowledgeTheory } from "../src/core/knowledge/engineering_theory.js";
-import { createAssessmentEngine } from "../src/core/assessment/assessment_engine.js";
-import { DIMENSIONS } from "../src/core/physics/dimensions.js";
-import { MESL_ALGEBRA_TOPICS } from "../src/curriculum/mesl/algebra.js";
+import { assertCanonicalKnowledge } from "@helpers/mesl_knowledge_invariants.js";
+import { createEngineeringKnowledgeTheory } from "@core/knowledge/engineering_theory.js";
+import { createAssessmentEngine } from "@core/assessment/assessment_engine.js";
+import { DIMENSIONS } from "@core/physics/dimensions.js";
+import { MESL_ALGEBRA_TOPICS } from "@curriculum/mesl/algebra.js";
 test("MESL algebra enters canonical knowledge as scoped, sourced relations", () => {
     const theory = createEngineeringKnowledgeTheory(MESL_ALGEBRA_TOPICS);
     const discovery = assertCanonicalKnowledge(theory, {});

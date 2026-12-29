@@ -11,7 +11,7 @@ import {
   readUnitConversionFlags,
   serializeMasteryPayload,
   setUnitConversionFactorFlag
-} from "../src/mastery/storage.js";
+} from "@mastery/storage.js";
 
 const originalStorageDescriptor = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
 const values = new Map();

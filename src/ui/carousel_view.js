@@ -2,11 +2,11 @@
  * Flashcard carousel and formula-variable isolation interaction.
  * The canonical equation and algebra operations remain owned by the CAS layer.
  */
-import { isolateVariable } from "../cas/algebra.js";
-import { casToTex } from "../cas/latex.js";
+import { isolateVariable } from "@cas/algebra.js";
+import { casToTex } from "@cas/latex.js";
 let activeKeyDownHandler = null;
 /** Facade re-export preserves the established UI import boundary. */
-export { attachTooltips } from "./tooltip_view.js";
+export { attachTooltips } from "@ui/tooltip_view.js";
 export function openCarouselForVariable(varKey, relations = [], varsDb = {}, system = {}, initialRelId = null) {
     const matchingRels = relations.filter(relation => relation.nodes?.includes(varKey));
     if (matchingRels.length === 0)

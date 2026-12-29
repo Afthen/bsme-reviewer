@@ -8,7 +8,7 @@ import {
   type ResolvedUnitToken,
   type UnitAtomBag,
   type UnitKind
-} from "../../src/cas/units/definitions.js";
+} from "@cas/units/definitions.js";
 
 const gram = BASE_UNITS.gram;
 if (gram) {

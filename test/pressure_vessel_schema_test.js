@@ -1,10 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { DIMENSIONS } from "../src/core/physics/dimensions.js";
-import { PRESSURE_VESSEL_BASE_VARS } from "../src/topics/machine_design/common/pressure_vessel_base_schema.js";
-import { THIN_WALLED_CYLINDERS_VARS_DB } from "../src/topics/machine_design/pressure_vessels/thin_walled_cylinders/schema.js";
-import { THICK_WALLED_CYLINDERS_VARS_DB } from "../src/topics/machine_design/pressure_vessels/thick_walled_cylinders/schema.js";
-import { THIN_WALLED_SPHERES_VARS_DB } from "../src/topics/machine_design/pressure_vessels/thin_walled_spheres/schema.js";
+import { DIMENSIONS } from "@core/physics/dimensions.js";
+import { PRESSURE_VESSEL_BASE_VARS } from "@topics/machine_design/common/pressure_vessel_base_schema.js";
+import { THIN_WALLED_CYLINDERS_VARS_DB } from "@topics/machine_design/pressure_vessels/thin_walled_cylinders/schema.js";
+import { THICK_WALLED_CYLINDERS_VARS_DB } from "@topics/machine_design/pressure_vessels/thick_walled_cylinders/schema.js";
+import { THIN_WALLED_SPHERES_VARS_DB } from "@topics/machine_design/pressure_vessels/thin_walled_spheres/schema.js";
 test("pressure-vessel base variables preserve dimensional semantics and explicit domains", () => {
     assert.equal(PRESSURE_VESSEL_BASE_VARS.p_i.dimension, DIMENSIONS.PRESSURE);
     assert.equal(PRESSURE_VESSEL_BASE_VARS.p_i.unit, "MPa");

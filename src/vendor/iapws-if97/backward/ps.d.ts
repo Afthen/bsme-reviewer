@@ -3,7 +3,7 @@
  *
  * Reference: IAPWS-IF97 Supplementary Release on Backward Equations
  */
-import type { BasicProperties } from '../types.js';
+import type { BasicProperties } from '@vendor/iapws-if97/types.js';
 export declare function r1BackwardT(p: number, s: number): number;
 export declare function r2BackwardT(p: number, s: number): number;
 export declare function r3BackwardPSInitial(p: number, s: number): {

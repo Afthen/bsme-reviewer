@@ -1,18 +1,18 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { DIMENSIONS } from "../src/core/physics/dimensions.js";
-import { parseMathAST } from "../src/cas/ast.js";
-import { evaluatePhysicalAST } from "../src/cas/units/evaluator.js";
-import { convertUnitValue } from "../src/cas/units/index.js";
-import { auditExpressionDimensions } from "../src/cas/units/dimensional_analysis.js";
-import { applyDimensionalSolverAdmission, getSolverRelations } from "../src/core/knowledge/equation.js";
-import { solveDAG, canSolveTarget } from "../src/core/knowledge/graph_solver.js";
-import { loadAllTopics } from "../src/topics/index.js";
-import { isGoalEligibleParameter } from "../src/core/problem/problem_gen.js";
-import { saturationPressurePa, dewFrostPointFromPressurePa } from "../src/topics/hvac/common/saturation_pressure.js";
-import { createGroundTruthSystem } from "../src/topics/machine_design/spur_gears/system.js";
-import { createGroundTruthHelicalSystem } from "../src/topics/machine_design/helical_gears/system.js";
-import { createAirPropertiesSystem } from "../src/topics/hvac/air_properties/system.js";
+import { DIMENSIONS } from "@core/physics/dimensions.js";
+import { parseMathAST } from "@cas/ast.js";
+import { evaluatePhysicalAST } from "@cas/units/evaluator.js";
+import { convertUnitValue } from "@cas/units/index.js";
+import { auditExpressionDimensions } from "@cas/units/dimensional_analysis.js";
+import { applyDimensionalSolverAdmission, getSolverRelations } from "@core/knowledge/equation.js";
+import { solveDAG, canSolveTarget } from "@core/knowledge/graph_solver.js";
+import { loadAllTopics } from "@topics/index.js";
+import { isGoalEligibleParameter } from "@core/problem/problem_gen.js";
+import { saturationPressurePa, dewFrostPointFromPressurePa } from "@topics/hvac/common/saturation_pressure.js";
+import { createGroundTruthSystem } from "@topics/machine_design/spur_gears/system.js";
+import { createGroundTruthHelicalSystem } from "@topics/machine_design/helical_gears/system.js";
+import { createAirPropertiesSystem } from "@topics/hvac/air_properties/system.js";
 const varsDb = {
     F: { name: "Force", unit: "N", dimension: DIMENSIONS.FORCE },
     m: { name: "Mass", unit: "kg", dimension: DIMENSIONS.MASS },

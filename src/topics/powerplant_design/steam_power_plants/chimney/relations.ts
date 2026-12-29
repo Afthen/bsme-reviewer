@@ -3,7 +3,7 @@
  * Absolute gas temperatures are pinned to K (SI) or °R (US); Celsius is not
  * a valid ideal-gas state-temperature frame for these equations.
  */
-import { defineRelation, systemUnitVariants } from "../../../../core/knowledge/relation_builder.js";
+import { defineRelation, systemUnitVariants } from "@core/knowledge/relation_builder.js";
 
 export const CHIMNEY_RELATIONS = Object.freeze([
   defineRelation({

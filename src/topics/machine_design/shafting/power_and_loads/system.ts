@@ -4,8 +4,8 @@
  * and a belt pulley (at a_2 > a_1), with orthogonal W_t (vertical) and (W_r, F_b) (horizontal).
  */
 
-import { SHAFT_POWER_LOADS_VARS_DB } from "./schema.js";
-import { convertUnitValue } from "../../../../cas/units/index.js";
+import { SHAFT_POWER_LOADS_VARS_DB } from "@topics/machine_design/shafting/power_and_loads/schema.js";
+import { convertUnitValue } from "@cas/units/index.js";
 
 export interface ShaftPowerLoadsSystemOptions {
   readonly sys?: "SI" | "US";

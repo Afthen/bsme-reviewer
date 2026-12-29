@@ -2,9 +2,9 @@
  * src/topics/machine_design/shafting/asme_design/index.js
  */
 
-import { SHAFT_ASME_VARS_DB } from "./schema.js";
-import { SHAFT_ASME_RELATIONS } from "./relations.js";
-import { createShaftAsmeSystem } from "./system.js";
+import { SHAFT_ASME_VARS_DB } from "@topics/machine_design/shafting/asme_design/schema.js";
+import { SHAFT_ASME_RELATIONS } from "@topics/machine_design/shafting/asme_design/relations.js";
+import { createShaftAsmeSystem } from "@topics/machine_design/shafting/asme_design/system.js";
 
 export const shaftAsmeDesignTopic = Object.freeze({
   id: "shafting_asme_design",

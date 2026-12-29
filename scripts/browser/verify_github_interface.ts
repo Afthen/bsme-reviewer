@@ -2,7 +2,7 @@ import fs from "node:fs";
 import { spawn } from "node:child_process";
 import { setTimeout as delay } from "node:timers/promises";
 import { chromium } from "playwright-core";
-import { getOklabMasteryColor } from "../../src/ui/mastery/mastery_colors.js";
+import { getOklabMasteryColor } from "@ui/mastery/mastery_colors.js";
 
 const port = 4177;
 const url = `http://127.0.0.1:${port}/`;

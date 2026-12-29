@@ -3,8 +3,8 @@
  * Wires .interactive-unit spans (statement givens/goals and step headers) to the unit card.
  */
 
-import { openUnitCard } from "./unit_card_view.js";
-import { CONSTANTS_DB } from "../../core/physics/constants_registry.js";
+import { openUnitCard } from "@ui/unit/unit_card_view.js";
+import { CONSTANTS_DB } from "@core/physics/constants_registry.js";
 
 export interface UnitClickSystem {
   _displayNames?: Record<string, string>;

@@ -1,11 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { generateProblem } from "../src/core/problem/problem_gen.js";
+import { generateProblem } from "@core/problem/problem_gen.js";
 
-import { convertUnitValue, evaluatePhysicalAST } from "../src/cas/units/index.js";
-import { parseMathAST } from "../src/cas/ast.js";
-import { shaftRigidityTorsionTopic } from "../src/topics/machine_design/shafting/rigidity_torsion/index.js";
-import { SHAFT_APPLICATION_ALLOWABLE_STRESS_REFERENCE } from "../src/topics/machine_design/shafting/rigidity_torsion/system.js";
+import { convertUnitValue, evaluatePhysicalAST } from "@cas/units/index.js";
+import { parseMathAST } from "@cas/ast.js";
+import { shaftRigidityTorsionTopic } from "@topics/machine_design/shafting/rigidity_torsion/index.js";
+import { SHAFT_APPLICATION_ALLOWABLE_STRESS_REFERENCE } from "@topics/machine_design/shafting/rigidity_torsion/system.js";
 
 const EXPECTED = {
   main: { psi: 4000, calculatedK: 80.25, standardK: 80 },
@@ -103,7 +103,7 @@ test("Main is the deterministic default and invalid system/application selectors
 
 
 test("Mott Example Problem 3-16 independently validates single-load shaft deflection and bearing slopes", async () => {
-  const topic = await import("../src/topics/machine_design/shafting/rigidity_deflection/index.js")
+  const topic = await import("@topics/machine_design/shafting/rigidity_deflection/index.js")
     .then(module => module.shaftRigidityDeflectionTopic);
 
   // Mott, Vavrek & Wang, Machine Elements in Mechanical Design, 6th ed. (2018),

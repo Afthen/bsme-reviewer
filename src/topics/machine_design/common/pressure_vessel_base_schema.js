@@ -4,7 +4,7 @@
  * Designed for reuse across Thin-Walled, Thick-Walled (Lamé), Compound, and ASME Code topics.
  * References: ASME Boiler and Pressure Vessel Code Section VIII Div 1, Shigley, Beer & Johnston.
  */
-import { DIMENSIONS } from "../../../core/physics/dimensions.js";
+import { DIMENSIONS } from "@core/physics/dimensions.js";
 export const PRESSURE_VESSEL_BASE_VARS = Object.freeze({
     "p_i": {
         name: "Internal Pressure",

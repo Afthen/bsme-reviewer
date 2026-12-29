@@ -1,12 +1,12 @@
 /**
  * Topic manifest for Industrial / Air Dryers under Air Conditioning.
  */
-import { DRYER_VARS_DB } from "./schema.js";
-import { DRYER_RELATIONS } from "./relations.js";
-import { createDryerSystem, type DryerSystemOptions } from "./system.js";
-import type { ProjectedTopicSystem } from "../../../core/knowledge/topic_system_projection.js";
-import type { RelationSpec } from "../../../core/knowledge/relation_builder.js";
-import type { TopicVariableDefinition } from "../../../../types/engineering.js";
+import { DRYER_VARS_DB } from "@topics/hvac/dryers/schema.js";
+import { DRYER_RELATIONS } from "@topics/hvac/dryers/relations.js";
+import { createDryerSystem, type DryerSystemOptions } from "@topics/hvac/dryers/system.js";
+import type { ProjectedTopicSystem } from "@core/knowledge/topic_system_projection.js";
+import type { RelationSpec } from "@core/knowledge/relation_builder.js";
+import type { TopicVariableDefinition } from "@contracts/engineering.js";
 
 interface DryerTopicDefinition {
   readonly id: string;

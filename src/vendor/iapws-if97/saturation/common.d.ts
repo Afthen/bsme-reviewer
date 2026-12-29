@@ -5,8 +5,8 @@
  * two-phase boundary, and provides helpers for quality interpolation
  * and two-phase mixing.
  */
-import type { BasicProperties, SaturationEndpoints } from '../types.js';
-export type { SaturationEndpoints } from '../types.js';
+import type { BasicProperties, SaturationEndpoints } from '@vendor/iapws-if97/types.js';
+export type { SaturationEndpoints } from '@vendor/iapws-if97/types.js';
 export declare function rawQualityFromSaturationProperty(liquidValue: number, vaporValue: number, mixtureValue: number): number;
 /**
  * Compute saturated liquid and vapour properties at a given pressure.

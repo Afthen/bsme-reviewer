@@ -1,4 +1,4 @@
-import { fib, phi, snapToFibonacci } from "../../src/mastery/constants.js";
+import { fib, phi, snapToFibonacci } from "@mastery/constants.js";
 import {
   betaVariance,
   normalizeSelectionMasses,
@@ -7,15 +7,15 @@ import {
   samplePosteriorMastery,
   weightedSampleOrder,
   type MasteryObservation
-} from "../../src/mastery/statistics.js";
+} from "@mastery/statistics.js";
 import {
   buildEquationMaterialProjection,
   formulaComplexity,
   getMasteryMaterialScale,
   type MaterialScale,
   type MaterialTopic
-} from "../../src/mastery/material.js";
-import type { TopicSelectionRandomSource } from "../../src/core/knowledge/topic_mix.js";
+} from "@mastery/material.js";
+import type { TopicSelectionRandomSource } from "@core/knowledge/topic_mix.js";
 
 const fibonacciValue: number = fib(8);
 const goldenRatio: number = phi(1);
@@ -34,12 +34,12 @@ const scale: MaterialScale = getMasteryMaterialScale(complexity);
 const topicSelectionRandomSource: TopicSelectionRandomSource = () => 0.5;
 void [fibonacciValue, goldenRatio, snappedWindow, variance, mastery, posterior, selectedIndex, order, projection, scale, topicSelectionRandomSource];
 
-import type { MasteryDetails, MasterySummary, MasteryState, UnitConversionFlags } from "../../src/mastery/types.js";
-import { getMasteryDetails, recordAttempt, exportMasteryJSON, importMasteryJSON } from "../../src/mastery/engine.js";
-import { combineMasterySummaries, summarizeMasteryMaterial } from "../../src/mastery/aggregation.js";
-import { readMasteryReplicas, readUnitConversionFlags, validateMasteryReplicas } from "../../src/mastery/storage.js";
-import { recordUnitConversionAttempt, getUnitConversionMastery } from "../../src/mastery/unit_conversion.js";
-import * as masteryApi from "../../src/mastery/index.js";
+import type { MasteryDetails, MasterySummary, MasteryState, UnitConversionFlags } from "@mastery/types.js";
+import { getMasteryDetails, recordAttempt, exportMasteryJSON, importMasteryJSON } from "@mastery/engine.js";
+import { combineMasterySummaries, summarizeMasteryMaterial } from "@mastery/aggregation.js";
+import { readMasteryReplicas, readUnitConversionFlags, validateMasteryReplicas } from "@mastery/storage.js";
+import { recordUnitConversionAttempt, getUnitConversionMastery } from "@mastery/unit_conversion.js";
+import * as masteryApi from "@mastery/index.js";
 
 const details: MasteryDetails = getMasteryDetails("eq_typed");
 const summary: MasterySummary = summarizeMasteryMaterial([], () => details);

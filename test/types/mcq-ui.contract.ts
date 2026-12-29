@@ -5,13 +5,13 @@ import {
   digitBufferToSeconds,
   type McqTimerConfig,
   type McqTimerController
-} from "../../src/ui/mcq/mcq_timer.js";
+} from "@ui/mcq/mcq_timer.js";
 import {
   renderMcqBatchCountSection,
   renderMcqLauncherTimerControl,
   renderMcqSetupView,
   type McqSetupContext
-} from "../../src/ui/mcq/mcq_setup_view.js";
+} from "@ui/mcq/mcq_setup_view.js";
 
 const setupContext: McqSetupContext = {
   mode: "study",
@@ -49,9 +49,9 @@ const seconds: number = digitBufferToSeconds(digitBuffer, "study");
 
 void [timer, setupRenderer, batchRenderer, launcherTimer, clock, seconds];
 
-import type { McqSessionItem } from "../../src/mcq/mcq_types.js";
-import type { McqStudyContext } from "../../src/ui/mcq/mcq_study_view.js";
-import type { McqExamContext } from "../../src/ui/mcq/mcq_exam_view.js";
+import type { McqSessionItem } from "@mcq/mcq_types.js";
+import type { McqStudyContext } from "@ui/mcq/mcq_study_view.js";
+import type { McqExamContext } from "@ui/mcq/mcq_exam_view.js";
 
 const canonicalSessionItem: McqSessionItem = {
   setId: "machine-design",

@@ -1,7 +1,7 @@
-import { createProcessFlowSpatialView } from "../../../../../core/spatial/spatial_process_view.js";
-import { convertUnitValue } from "../../../../../cas/units/index.js";
-import { DIMENSIONS } from "../../../../../core/physics/dimensions.js";
-import type { ProjectedTopicSystem } from "../../../../../core/knowledge/topic_system_projection.js";
+import { createProcessFlowSpatialView } from "@core/spatial/spatial_process_view.js";
+import { convertUnitValue } from "@cas/units/index.js";
+import { DIMENSIONS } from "@core/physics/dimensions.js";
+import type { ProjectedTopicSystem } from "@core/knowledge/topic_system_projection.js";
 
 function normalize(system: ProjectedTopicSystem, key: string, unit: string, dimension: string): number {
   const sourceUnit = system?._u?.[key];

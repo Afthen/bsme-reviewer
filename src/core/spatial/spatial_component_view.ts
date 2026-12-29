@@ -1,26 +1,26 @@
-import { isValidSpatialVisualClass } from "./spatial_visual_class.js";
+import { isValidSpatialVisualClass } from "@core/spatial/spatial_visual_class.js";
 import {
   createSpatialComposition,
   resolveSpatialComposition
-} from "./spatial_composition.js";
+} from "@core/spatial/spatial_composition.js";
 import type {
   SpatialCompositionInput,
   SpatialEntity,
   SpatialRelationship,
   SpatialResolvedComposition,
   SpatialResolvedInstance
-} from "./spatial_composition.js";
-import { resolveSpatialLayout } from "./spatial_layout.js";
+} from "@core/spatial/spatial_composition.js";
+import { resolveSpatialLayout } from "@core/spatial/spatial_layout.js";
 import type {
   SpatialLayoutResult,
   SpatialLayoutStrategy,
   SpatialProjection
-} from "./spatial_layout.js";
+} from "@core/spatial/spatial_layout.js";
 import {
   getSpatialGeometryBounds,
   transformSpatialGeometry
-} from "./spatial_geometry.js";
-import type { SpatialPoint } from "./spatial_geometry.js";
+} from "@core/spatial/spatial_geometry.js";
+import type { SpatialPoint } from "@core/spatial/spatial_geometry.js";
 
 export interface SpatialComponentViewOptions {
   readonly id: string;

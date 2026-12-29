@@ -3,9 +3,9 @@
  * Complete Helical Gear Schema extending Base Gear Schema.
  */
 
-import { BASE_GEAR_VARS } from "../common/gear_base_schema.js";
-import { DIMENSIONS } from "../../../core/physics/dimensions.js";
-import type { TopicVariableDefinition } from "../../../../types/engineering.js";
+import { BASE_GEAR_VARS } from "@topics/machine_design/common/gear_base_schema.js";
+import { DIMENSIONS } from "@core/physics/dimensions.js";
+import type { TopicVariableDefinition } from "@contracts/engineering.js";
 
 export const HELICAL_VARS_DB = Object.freeze({
   ...BASE_GEAR_VARS,

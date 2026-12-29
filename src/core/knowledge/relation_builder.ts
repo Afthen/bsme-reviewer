@@ -5,11 +5,11 @@
  * indexed (_i) laws, and nested continued operators: sum(...), prod(...), chain(...).
  */
 
-import { parseMathAST, astToExprStr, getAstIdentifiers, unwrapGroup } from "../../cas/ast.js";
-import { isReservedMathToken } from "../../cas/algebra.js";
-import { astToLatex } from "../../cas/latex.js";
-import type { MathAst } from "../../cas/ast.js";
-import type { VariableDatabase, VariableMetadata } from "../../cas/algebra.js";
+import { parseMathAST, astToExprStr, getAstIdentifiers, unwrapGroup } from "@cas/ast.js";
+import { isReservedMathToken } from "@cas/algebra.js";
+import { astToLatex } from "@cas/latex.js";
+import type { MathAst } from "@cas/ast.js";
+import type { VariableDatabase, VariableMetadata } from "@cas/algebra.js";
 
 export type UnitMap = Readonly<Record<string, string>>;
 export interface RelationConstraint {

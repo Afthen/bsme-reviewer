@@ -2,7 +2,7 @@ import test from "node:test";
 import { spawnSync } from "node:child_process";
 import {
   loadMastery, saveMastery, exportMasteryJSON, importMasteryJSON
-} from "../src/mastery/engine.js";
+} from "@mastery/engine.js";
 import assert from "node:assert/strict";
 import {
   appendMcqMasteryAttempt,
@@ -14,7 +14,7 @@ import {
   readMcqMasteryStore,
   writeMcqMasteryReplicas,
   writeMcqMasteryStore
-} from "../src/mastery/storage.js";
+} from "@mastery/storage.js";
 
 const originalStorageDescriptor = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
 const storageValues = new Map();

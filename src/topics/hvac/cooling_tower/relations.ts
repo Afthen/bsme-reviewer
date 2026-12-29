@@ -1,7 +1,7 @@
 /**
  * Pure physics relations for induced/forced draft cooling towers.
  */
-import type { RelationSpec } from "../../../core/knowledge/relation_builder.js";
+import type { RelationSpec } from "@core/knowledge/relation_builder.js";
 
 export const COOLING_TOWER_RELATIONS = Object.freeze([
   { id: "eq_ct_range", name: "Cooling Range", canonicalTex: "Range = t_{w1} - t_{w2}", baseFormula: "R_ct = t_w1 - t_w2", nodes: ["R_ct", "t_w1", "t_w2"] },

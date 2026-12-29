@@ -1,10 +1,10 @@
-import type { TopicVariableDefinition } from "../../../../../types/engineering.js";
+import type { TopicVariableDefinition } from "@contracts/engineering.js";
 /**
  * src/topics/hvac/air_handling/outside_air_with_return_and_bypass/schema.js
  * Scoped schema for Cooling Coil with Bypass Air handling with full State Points 1 to 6.
  */
-import { HVAC_BASE_VARS } from "../../common/hvac_base_schema.js";
-import { DIMENSIONS } from "../../../../core/physics/dimensions.js";
+import { HVAC_BASE_VARS } from "@topics/hvac/common/hvac_base_schema.js";
+import { DIMENSIONS } from "@core/physics/dimensions.js";
 
 export const BYPASS_AIR_VARS_DB = Object.freeze({
   "m_o":   HVAC_BASE_VARS.m_o,

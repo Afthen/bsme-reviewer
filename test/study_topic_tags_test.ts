@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { renderStudyTopicTags } from "../src/ui/study/study_topic_tags.js";
+import { renderStudyTopicTags } from "@ui/study/study_topic_tags.js";
 
 class MockClassList {
   constructor() { this.values = new Set(); }

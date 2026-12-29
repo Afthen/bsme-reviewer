@@ -3,8 +3,8 @@ Object.defineProperty(exports, "__esModule", { value: true });
 const fs = require("node:fs");
 const path = require("node:path");
 const crypto = require("node:crypto");
-const { validateEventMetadata } = require("../governance/agent-event-metadata.cjs");
-const { isPosixRelativePath } = require("../governance/structured-text.cjs");
+const { validateEventMetadata } = require("@scripts/governance/agent-event-metadata.cjs");
+const { isPosixRelativePath } = require("@scripts/governance/structured-text.cjs");
 function sha256(bytes) { return crypto.createHash("sha256").update(bytes).digest("hex"); }
 function readJson(file) { return JSON.parse(fs.readFileSync(file, "utf8")); }
 function safeRelative(value) {

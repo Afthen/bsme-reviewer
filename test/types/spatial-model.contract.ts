@@ -1,5 +1,5 @@
-import { createSpatialModel, solveSpatialModel, validateSpatialModel } from "../../src/core/spatial/spatial_model.js";
-import type { SpatialConstraint, SpatialModel } from "../../src/core/spatial/spatial_model.js";
+import { createSpatialModel, solveSpatialModel, validateSpatialModel } from "@core/spatial/spatial_model.js";
+import type { SpatialConstraint, SpatialModel } from "@core/spatial/spatial_model.js";
 
 const model: SpatialModel = {
   id: "right-triangle",

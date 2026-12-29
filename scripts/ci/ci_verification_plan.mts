@@ -1,4 +1,4 @@
-import { selectTestsForChangedPaths } from "./test_file_selection.js";
+import { selectTestsForChangedPaths } from "@scripts/ci/test_file_selection.js";
 import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
@@ -8,7 +8,7 @@ const {
   requiresBrowserPerformance,
   requiresSpatialVisualVerification,
   requiresStatementCorpusReview
-} = require("../governance/audit-workflow-coalescing.cjs");
+} = require("@scripts/governance/audit-workflow-coalescing.cjs");
 
 /**
  * The single change-aware validation policy consumed by PR CI and generated-output promotion.

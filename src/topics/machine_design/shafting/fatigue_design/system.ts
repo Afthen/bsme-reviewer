@@ -5,9 +5,9 @@
  * are normalized to SI before the shared fatigue equations are evaluated.
  * The completed state is then projected to the requested display system.
  */
-import { SHAFT_FATIGUE_VARS_DB } from "./schema.js";
-import { convertUnitValue } from "../../../../cas/units/index.js";
-import { projectTopicSystem } from "../../../../core/knowledge/topic_system_projection.js";
+import { SHAFT_FATIGUE_VARS_DB } from "@topics/machine_design/shafting/fatigue_design/schema.js";
+import { convertUnitValue } from "@cas/units/index.js";
+import { projectTopicSystem } from "@core/knowledge/topic_system_projection.js";
 
 const US_UNITS = Object.freeze({
   D_maj: "in", d: "in", r_f: "in",

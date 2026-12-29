@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { coordinateStudyActivity } from "../src/ui/study/study_activity_coordinator.js";
+import { coordinateStudyActivity } from "@ui/study/study_activity_coordinator.js";
 
 function createServices(overrides = {}) {
   const calls = [];
@@ -90,7 +90,7 @@ test("problem preparation can become stale without rendering or marking a later 
 });
 
 test("activity recovery ignores failures from a stale queue item", async () => {
-  const { renderStudyActivityWithRecovery } = await import("../src/ui/study/study_activity_coordinator.js");
+  const { renderStudyActivityWithRecovery } = await import("@ui/study/study_activity_coordinator.js");
   const calls = [];
   const error = new Error("late network response");
   const result = await renderStudyActivityWithRecovery({
@@ -109,7 +109,7 @@ test("activity recovery ignores failures from a stale queue item", async () => {
 });
 
 test("activity recovery checkpoints current failures and offers retry before the limit", async () => {
-  const { renderStudyActivityWithRecovery } = await import("../src/ui/study/study_activity_coordinator.js");
+  const { renderStudyActivityWithRecovery } = await import("@ui/study/study_activity_coordinator.js");
   const calls = [];
   const error = new Error("temporary preparation failure");
   const result = await renderStudyActivityWithRecovery({
@@ -130,7 +130,7 @@ test("activity recovery checkpoints current failures and offers retry before the
 });
 
 test("activity recovery stops offering retries at the configured limit without consuming work", async () => {
-  const { renderStudyActivityWithRecovery } = await import("../src/ui/study/study_activity_coordinator.js");
+  const { renderStudyActivityWithRecovery } = await import("@ui/study/study_activity_coordinator.js");
   const calls = [];
   await renderStudyActivityWithRecovery({
     getCurrentActivityId: () => "activity-current",

@@ -2,9 +2,9 @@
  * src/topics/machine_design/springs/systems/parallel/index.js
  * Parallel Spring System topic with dynamic variadic n support.
  */
-import { PARALLEL_VARS_DB, createParallelVarsDb } from "./schema.js";
-import { PARALLEL_RELATIONS, createParallelRelations } from "./relations.js";
-import { createParallelSystem } from "./system.js";
+import { PARALLEL_VARS_DB, createParallelVarsDb } from "@topics/machine_design/springs/systems/parallel/schema.js";
+import { PARALLEL_RELATIONS, createParallelRelations } from "@topics/machine_design/springs/systems/parallel/relations.js";
+import { createParallelSystem } from "@topics/machine_design/springs/systems/parallel/system.js";
 export const springParallelTopic = Object.freeze({
     id: "springs_parallel",
     title: "Springs in Parallel",

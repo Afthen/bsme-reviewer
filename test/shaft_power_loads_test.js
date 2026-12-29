@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createShaftPowerLoadsSystem } from "../src/topics/machine_design/shafting/power_and_loads/system.js";
+import { createShaftPowerLoadsSystem } from "@topics/machine_design/shafting/power_and_loads/system.js";
 test("shaft power-and-loads generator closes orthogonal support reactions in SI and US", () => {
     for (const sys of ["SI", "US"]) {
         const system = createShaftPowerLoadsSystem({ sys });

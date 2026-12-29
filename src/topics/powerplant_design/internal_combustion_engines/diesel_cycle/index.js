@@ -2,10 +2,10 @@
  * src/topics/powerplant_design/diesel_cycle/index.js
  * Ideal air-standard Diesel cycle with full state point chain and cognitive fading.
  */
-import { DIESEL_CYCLE_VARS_DB } from "./schema.js";
-import { DIESEL_CYCLE_RELATIONS } from "./relations.js";
-import { createDieselCycleSystem } from "./system.js";
-import { createDieselCycleTvSpatialView } from "./diagram.js";
+import { DIESEL_CYCLE_VARS_DB } from "@topics/powerplant_design/internal_combustion_engines/diesel_cycle/schema.js";
+import { DIESEL_CYCLE_RELATIONS } from "@topics/powerplant_design/internal_combustion_engines/diesel_cycle/relations.js";
+import { createDieselCycleSystem } from "@topics/powerplant_design/internal_combustion_engines/diesel_cycle/system.js";
+import { createDieselCycleTvSpatialView } from "@topics/powerplant_design/internal_combustion_engines/diesel_cycle/diagram.js";
 export const dieselCycleTopic = Object.freeze({
     id: "powerplant_design_diesel_cycle",
     title: "Diesel Cycle (Ideal)",

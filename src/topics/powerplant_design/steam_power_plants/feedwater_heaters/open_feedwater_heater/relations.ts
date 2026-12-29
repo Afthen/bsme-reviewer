@@ -1,7 +1,7 @@
 /**
  * Open feedwater-heater mixing mass and energy balances.
  */
-import { defineRelation } from "../../../../../core/knowledge/relation_builder.js";
+import { defineRelation } from "@core/knowledge/relation_builder.js";
 export const OPEN_FEEDWATER_RELATIONS = Object.freeze([
   defineRelation({
     id:"eq_open_fwh_mass_balance",name:"Open Heater Mass Balance",

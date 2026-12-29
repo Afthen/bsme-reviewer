@@ -1,10 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { buildAuthoredAlgebraCandidateQuestions, buildAuthoredAlgebraQuestions } from "../src/core/assessment/assessment_authored_algebra.js";
-import { createEngineeringKnowledgeTheory } from "../src/core/knowledge/engineering_theory.js";
-import { MESL_ALGEBRA_TOPICS } from "../src/curriculum/mesl/algebra.js";
-import { MCQ_MANIFEST } from "../src/mcq/index.js";
+import { buildAuthoredAlgebraCandidateQuestions, buildAuthoredAlgebraQuestions } from "@core/assessment/assessment_authored_algebra.js";
+import { createEngineeringKnowledgeTheory } from "@core/knowledge/engineering_theory.js";
+import { MESL_ALGEBRA_TOPICS } from "@curriculum/mesl/algebra.js";
+import { MCQ_MANIFEST } from "@mcq/index.js";
 const source = JSON.parse(readFileSync(new URL("./fixtures/migration_inputs/algebra_pr759_source.json", import.meta.url), "utf8"));
 const catalog = JSON.parse(readFileSync(new URL("../src/curriculum/catalog.json", import.meta.url), "utf8"));
 const powerPlantSource = JSON.parse(readFileSync(new URL("./fixtures/migration_inputs/powerplant_pr835_source.json", import.meta.url), "utf8"));

@@ -1,6 +1,6 @@
-import { getOklabMasteryColor } from "../mastery/mastery_colors.js";
-import { createOcticon } from "../octicons.js";
-import { buildTopicMasteryTree, summarizeTopicMasteryTree, sortTopicMasteryTree, masteryPresentationForNode, recursiveDisplayScore } from "./topic_mastery_tree_model.js";
+import { getOklabMasteryColor } from "@ui/mastery/mastery_colors.js";
+import { createOcticon } from "@ui/octicons.js";
+import { buildTopicMasteryTree, summarizeTopicMasteryTree, sortTopicMasteryTree, masteryPresentationForNode, recursiveDisplayScore } from "@ui/topic/topic_mastery_tree_model.js";
 export { buildTopicMasteryTree, summarizeTopicMasteryTree, sortTopicMasteryTree };
 function nodeIsExpanded(node, state) {
     return state.expanded.has(node.id) && !state.collapsed.has(node.id);

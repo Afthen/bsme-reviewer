@@ -1,10 +1,10 @@
-import type { TopicVariableDefinition } from "../../../../../types/engineering.js";
+import type { TopicVariableDefinition } from "@contracts/engineering.js";
 /**
  * src/topics/powerplant_design/diesel_cycle/schema.js
  * Scoped schema for Air-Standard Diesel Cycle.
  * Enforces lowercase symbols for Specific Energy (kJ/kg) and rich State Point aliases.
  */
-import { DIMENSIONS } from "../../../../core/physics/dimensions.js";
+import { DIMENSIONS } from "@core/physics/dimensions.js";
 
 export const DIESEL_CYCLE_VARS_DB = Object.freeze({
   "r_k": {

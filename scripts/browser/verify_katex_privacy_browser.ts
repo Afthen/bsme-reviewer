@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { chromium } from "playwright-core";
-import { startStaticServer } from "./browser_test_harness.js";
+import { startStaticServer } from "@scripts/browser/browser_test_harness.js";
 
 const server = await startStaticServer(process.cwd());
 let browser;
@@ -34,7 +34,7 @@ try {
   ]) assert.ok(runtime.localAssets.includes(asset), "missing same-origin asset " + asset);
 
   const rendered = await page.evaluate(async () => {
-    const { renderEquationSelectionView } = await import("../../src/ui/equations/equation_selection_view.js");
+    const { renderEquationSelectionView } = await import("@ui/equations/equation_selection_view.js");
     const root = document.createElement("main");
     document.body.appendChild(root);
     renderEquationSelectionView(root, {
@@ -60,7 +60,7 @@ try {
   await fallbackPage.goto(server.url, { waitUntil: "load", timeout: 60000 });
   await fallbackPage.waitForFunction(() => performance.getEntriesByName("bsme:app-ready").length > 0, null, { timeout: 60000 });
   const fallback = await fallbackPage.evaluate(async () => {
-    const { renderEquationSelectionView } = await import("../../src/ui/equations/equation_selection_view.js");
+    const { renderEquationSelectionView } = await import("@ui/equations/equation_selection_view.js");
     const root = document.createElement("main");
     document.body.appendChild(root);
     renderEquationSelectionView(root, {

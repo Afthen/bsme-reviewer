@@ -143,10 +143,10 @@ const AUTHORED_LOADERS = Object.freeze({
       { createEngineeringKnowledgeTheory },
       { MESL_ALGEBRA_TOPICS }
     ] = await Promise.all([
-      import("../core/assessment/assessment_authored_algebra.js"),
-      import("./assessment_adapter.js"),
-      import("../core/knowledge/engineering_theory.js"),
-      import("../curriculum/mesl/algebra.js")
+      import("@core/assessment/assessment_authored_algebra.js"),
+      import("@mcq/assessment_adapter.js"),
+      import("@core/knowledge/engineering_theory.js"),
+      import("@curriculum/mesl/algebra.js")
     ]);
     const knowledge = createEngineeringKnowledgeTheory(MESL_ALGEBRA_TOPICS);
     return toAuthoredMcqSets(buildAuthoredAlgebraQuestions(knowledge)).find(set => set.id === "authored_algebra_functions_domains_composition_inverses") ?? null;
@@ -158,10 +158,10 @@ const AUTHORED_LOADERS = Object.freeze({
       { createEngineeringKnowledgeTheory },
       { MESL_ALGEBRA_TOPICS }
     ] = await Promise.all([
-      import("../core/assessment/assessment_authored_algebra.js"),
-      import("./assessment_adapter.js"),
-      import("../core/knowledge/engineering_theory.js"),
-      import("../curriculum/mesl/algebra.js")
+      import("@core/assessment/assessment_authored_algebra.js"),
+      import("@mcq/assessment_adapter.js"),
+      import("@core/knowledge/engineering_theory.js"),
+      import("@curriculum/mesl/algebra.js")
     ]);
     const knowledge = createEngineeringKnowledgeTheory(MESL_ALGEBRA_TOPICS);
     return toAuthoredMcqSets(buildAuthoredAlgebraQuestions(knowledge)).find(set => set.id === "authored_algebra_linear_equations_inequalities_and_absolute_value") ?? null;
@@ -173,10 +173,10 @@ const AUTHORED_LOADERS = Object.freeze({
       { createEngineeringKnowledgeTheory },
       { MESL_ALGEBRA_TOPICS }
     ] = await Promise.all([
-      import("../core/assessment/assessment_authored_algebra.js"),
-      import("./assessment_adapter.js"),
-      import("../core/knowledge/engineering_theory.js"),
-      import("../curriculum/mesl/algebra.js")
+      import("@core/assessment/assessment_authored_algebra.js"),
+      import("@mcq/assessment_adapter.js"),
+      import("@core/knowledge/engineering_theory.js"),
+      import("@curriculum/mesl/algebra.js")
     ]);
     const knowledge = createEngineeringKnowledgeTheory(MESL_ALGEBRA_TOPICS);
     return toAuthoredMcqSets(buildAuthoredAlgebraQuestions(knowledge)).find(set => set.id === "authored_algebra_quadratic_equations_and_functions") ?? null;
@@ -188,10 +188,10 @@ const AUTHORED_LOADERS = Object.freeze({
       { createEngineeringKnowledgeTheory },
       { MESL_ALGEBRA_TOPICS }
     ] = await Promise.all([
-      import("../core/assessment/assessment_authored_algebra.js"),
-      import("./assessment_adapter.js"),
-      import("../core/knowledge/engineering_theory.js"),
-      import("../curriculum/mesl/algebra.js")
+      import("@core/assessment/assessment_authored_algebra.js"),
+      import("@mcq/assessment_adapter.js"),
+      import("@core/knowledge/engineering_theory.js"),
+      import("@curriculum/mesl/algebra.js")
     ]);
     const knowledge = createEngineeringKnowledgeTheory(MESL_ALGEBRA_TOPICS);
     return toAuthoredMcqSets(buildAuthoredAlgebraQuestions(knowledge)).find(set => set.id === "authored_algebra_ratios_proportions_and_percentages") ?? null;
@@ -203,10 +203,10 @@ const AUTHORED_LOADERS = Object.freeze({
       { createEngineeringKnowledgeTheory },
       { MESL_ALGEBRA_TOPICS }
     ] = await Promise.all([
-      import("../core/assessment/assessment_authored_algebra.js"),
-      import("./assessment_adapter.js"),
-      import("../core/knowledge/engineering_theory.js"),
-      import("../curriculum/mesl/algebra.js")
+      import("@core/assessment/assessment_authored_algebra.js"),
+      import("@mcq/assessment_adapter.js"),
+      import("@core/knowledge/engineering_theory.js"),
+      import("@curriculum/mesl/algebra.js")
     ]);
     const knowledge = createEngineeringKnowledgeTheory(MESL_ALGEBRA_TOPICS);
     return toAuthoredMcqSets(buildAuthoredAlgebraQuestions(knowledge)).find(set => set.id === "authored_algebra_real_numbers_and_operations") ?? null;
@@ -218,10 +218,10 @@ const AUTHORED_LOADERS = Object.freeze({
       { createEngineeringKnowledgeTheory },
       { MESL_ALGEBRA_TOPICS }
     ] = await Promise.all([
-      import("../core/assessment/assessment_authored_algebra.js"),
-      import("./assessment_adapter.js"),
-      import("../core/knowledge/engineering_theory.js"),
-      import("../curriculum/mesl/algebra.js")
+      import("@core/assessment/assessment_authored_algebra.js"),
+      import("@mcq/assessment_adapter.js"),
+      import("@core/knowledge/engineering_theory.js"),
+      import("@curriculum/mesl/algebra.js")
     ]);
     const knowledge = createEngineeringKnowledgeTheory(MESL_ALGEBRA_TOPICS);
     return toAuthoredMcqSets(buildAuthoredAlgebraQuestions(knowledge)).find(set => set.id === "authored_algebra_scientific_notation") ?? null;
@@ -233,10 +233,10 @@ const AUTHORED_LOADERS = Object.freeze({
       { createEngineeringKnowledgeTheory },
       { MESL_ALGEBRA_TOPICS }
     ] = await Promise.all([
-      import("../core/assessment/assessment_authored_algebra.js"),
-      import("./assessment_adapter.js"),
-      import("../core/knowledge/engineering_theory.js"),
-      import("../curriculum/mesl/algebra.js")
+      import("@core/assessment/assessment_authored_algebra.js"),
+      import("@mcq/assessment_adapter.js"),
+      import("@core/knowledge/engineering_theory.js"),
+      import("@curriculum/mesl/algebra.js")
     ]);
     const knowledge = createEngineeringKnowledgeTheory(MESL_ALGEBRA_TOPICS);
     return toAuthoredMcqSets(buildAuthoredAlgebraQuestions(knowledge)).find(set => set.id === "authored_algebra_exponents_radicals_and_logarithms") ?? null;
@@ -248,10 +248,10 @@ const AUTHORED_LOADERS = Object.freeze({
       { createEngineeringKnowledgeTheory },
       { MESL_ALGEBRA_TOPICS }
     ] = await Promise.all([
-      import("../core/assessment/assessment_authored_algebra.js"),
-      import("./assessment_adapter.js"),
-      import("../core/knowledge/engineering_theory.js"),
-      import("../curriculum/mesl/algebra.js")
+      import("@core/assessment/assessment_authored_algebra.js"),
+      import("@mcq/assessment_adapter.js"),
+      import("@core/knowledge/engineering_theory.js"),
+      import("@curriculum/mesl/algebra.js")
     ]);
     const knowledge = createEngineeringKnowledgeTheory(MESL_ALGEBRA_TOPICS);
     return toAuthoredMcqSets(buildAuthoredAlgebraQuestions(knowledge)).find(set => set.id === "authored_algebra_polynomial_operations") ?? null;

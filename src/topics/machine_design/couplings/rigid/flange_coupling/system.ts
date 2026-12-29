@@ -2,8 +2,8 @@
  * Independent SI/US ground truth for a rigid flange coupling.
  * Equal bolt-load sharing and nominal elastic stress formulas are assumed.
  */
-import { FLANGE_COUPLING_VARS_DB } from "./schema.js";
-import { createCouplingBaseState } from "../../common/system_base.js";
+import { FLANGE_COUPLING_VARS_DB } from "@topics/machine_design/couplings/rigid/flange_coupling/schema.js";
+import { createCouplingBaseState } from "@topics/machine_design/couplings/common/system_base.js";
 export function createFlangeCouplingSystem({ sys = "SI" } = {}) {
   const isUS = sys === "US";
   const base = createCouplingBaseState({ sys });

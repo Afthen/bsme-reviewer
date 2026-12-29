@@ -1,5 +1,5 @@
-import { DIMENSIONS } from "../../../../core/physics/dimensions.js";
-import type { TopicVariableDefinition } from "../../../../../types/engineering.js";
+import { DIMENSIONS } from "@core/physics/dimensions.js";
+import type { TopicVariableDefinition } from "@contracts/engineering.js";
 export const CASH_FLOW_VARS_DB=Object.freeze({
  P:{name:"Initial Capital Investment",symbol:"P",dimension:DIMENSIONS.CURRENCY,unit:"PHP"},
  F:{name:"Future Equivalent Worth",symbol:"F",dimension:DIMENSIONS.CURRENCY,unit:"PHP"},

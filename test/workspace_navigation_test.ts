@@ -4,7 +4,7 @@ import {
   initWorkspaceNavigation,
   setActivePanel,
   setSidebarNavSelection
-} from "../src/ui/sidebar_view.js";
+} from "@ui/sidebar_view.js";
 
 class FakeElement {
   constructor(dataset = {}) {

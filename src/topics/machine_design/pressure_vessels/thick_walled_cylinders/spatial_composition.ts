@@ -2,26 +2,26 @@
  * Recursive physical composition and projection for a Lamé thick-cylinder
  * radial section. The canonical topic system remains the source of all values.
  */
-import { convertUnitValue } from "../../../../cas/units/index.js";
-import { DIMENSIONS } from "../../../../core/physics/dimensions.js";
+import { convertUnitValue } from "@cas/units/index.js";
+import { DIMENSIONS } from "@core/physics/dimensions.js";
 import {
   createSpatialComposition,
   resolveSpatialComposition,
   validateSpatialComposition
-} from "../../../../core/spatial/spatial_composition.js";
+} from "@core/spatial/spatial_composition.js";
 import type {
   SpatialAffineMatrix,
   SpatialCompositionInput,
   SpatialDefinition,
   SpatialPort,
   SpatialResolvedInstance
-} from "../../../../core/spatial/spatial_composition.js";
+} from "@core/spatial/spatial_composition.js";
 import {
   createPhysicalPreservationStrategy,
   resolveSpatialLayout
-} from "../../../../core/spatial/spatial_layout.js";
-import type { SpatialProjection } from "../../../../core/spatial/spatial_layout.js";
-import type { ProjectedTopicSystem } from "../../../../core/knowledge/topic_system_projection.js";
+} from "@core/spatial/spatial_layout.js";
+import type { SpatialProjection } from "@core/spatial/spatial_layout.js";
+import type { ProjectedTopicSystem } from "@core/knowledge/topic_system_projection.js";
 
 export interface ThickCylinderOracle {
   readonly ri: number;

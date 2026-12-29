@@ -7,10 +7,12 @@
 import fs from "node:fs";
 import path from "node:path";
 import { spawn, execFileSync } from "node:child_process";
-import { selectTestFiles } from "./test_file_selection.js";
-import { discoverTestFiles, validateHelperImports, validateTestInventory } from "./test_inventory.js";
+import { selectTestFiles } from "@scripts/ci/test_file_selection.js";
+import { discoverTestFiles, validateHelperImports, validateTestInventory } from "@scripts/ci/test_inventory.js";
 const ROOT = process.cwd();
 const TMP_DIR = path.join(ROOT, "tmp");
+const ALIAS_LOADER = path.join(ROOT, "scripts", "ci", "alias_loader.mjs");
+process.env.NODE_OPTIONS = [process.env.NODE_OPTIONS, `--import ${ALIAS_LOADER}`].filter(Boolean).join(" ");
 const OUT_FILE = path.join(TMP_DIR, "test_out.txt");
 fs.mkdirSync(TMP_DIR, { recursive: true });
 // 1. Verify generated registries without mutating committed source files.
@@ -67,7 +69,9 @@ function runTestFile(file) {
         let hasSummary = false;
         process.stdout.write(`[test] Running ${file}\n`);
         logStream.write(`[test] Running ${file}\n`);
+        const aliasLoader = path.join(ROOT, "scripts", "ci", "alias_loader.mjs");
         const child = spawn(process.execPath, [
+            "--import", aliasLoader,
             "--test",
             `--test-reporter=${reporterPath}`,
             file,

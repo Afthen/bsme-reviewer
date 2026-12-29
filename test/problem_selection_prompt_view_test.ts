@@ -4,7 +4,7 @@ import {
   clearProblemSelectionPrompt,
   renderProblemSelectionPrompt,
   renderProblemTopicBadge
-} from "../src/ui/problem/problem_selection_prompt_view.js";
+} from "@ui/problem/problem_selection_prompt_view.js";
 
 class FakeElement {
   constructor(tagName, ownerDocument) {

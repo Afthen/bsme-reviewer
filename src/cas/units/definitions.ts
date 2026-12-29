@@ -4,8 +4,8 @@
  * Dimension-Aware Token Resolution, and Beautification Translation Layer.
  */
 
-import { parseUnitAST, flattenUnitAST } from "./ast.js";
-import { DIMENSIONS } from "../../core/physics/dimensions.js";
+import { parseUnitAST, flattenUnitAST } from "@cas/units/ast.js";
+import { DIMENSIONS } from "@core/physics/dimensions.js";
 
 export { DIMENSIONS };
 
@@ -1298,7 +1298,7 @@ export function isDimEqual(aMap: DimensionVector = {}, bMap: DimensionVector = {
 }
 
 
-import type { UnitFactor } from "./ast.js";
+import type { UnitFactor } from "@cas/units/ast.js";
 
 export type UnitRole = string;
 export type UnitKind = "linear" | "delta" | "point";

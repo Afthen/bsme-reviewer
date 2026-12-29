@@ -4,7 +4,7 @@
  * IndexedDB is an untrusted persistence boundary: old application versions,
  * browser extensions, manual edits, and corruption can leave arbitrary values.
  */
-import type { CustomMcqManifest, McqQuestion, McqSet } from "./mcq_types.js";
+import type { CustomMcqManifest, McqQuestion, McqSet } from "@mcq/mcq_types.js";
 
 const DB_NAME = "bsme_mcq_custom_v1";
 const STORE_NAME = "sets";

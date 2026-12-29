@@ -2,8 +2,8 @@
  * Independent closed-heater ground truth with distinct steam-side and feedwater streams.
  * The simplified heater is steady, adiabatic to surroundings, and has no leakage.
  */
-import { CLOSED_FEEDWATER_VARS_DB } from "./schema.js";
-import { projectTopicSystem } from "../../../../../core/knowledge/topic_system_projection.js";
+import { CLOSED_FEEDWATER_VARS_DB } from "@topics/powerplant_design/steam_power_plants/feedwater_heaters/closed_feedwater_heater/schema.js";
+import { projectTopicSystem } from "@core/knowledge/topic_system_projection.js";
 export function createClosedFeedwaterSystem({ sys = "SI" } = {}) {
     const m_flow = 10, h_in = 500, h_out = 800;
     const Q_flow = m_flow * (h_out - h_in);

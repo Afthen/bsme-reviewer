@@ -4,7 +4,7 @@ import {
   composeEngineeringKnowledgeTheory,
   createEngineeringKnowledgeTheory,
   discoverEngineeringKnowledgeStructures
-} from "../src/core/knowledge/engineering_theory.js";
+} from "@core/knowledge/engineering_theory.js";
 
 function makeTopic(id, subject, varsDb, formula, nodes) {
   return {
@@ -433,7 +433,7 @@ test("composition requires connected source models and explicit evidence", () =>
 
 
 test("solver projection reuses the CAS and preserves source and inversion guards", async () => {
-  const { projectEngineeringTheoryForSolver } = await import("../src/core/knowledge/engineering_theory_solver.js");
+  const { projectEngineeringTheoryForSolver } = await import("@core/knowledge/engineering_theory_solver.js");
   const topic = makeTopic("drive", "Machine Design", {
     power: { name: "Power", symbol: "P", unit: "W", dimension: "Power" },
     torque: { name: "Torque", symbol: "T", unit: "N*m", dimension: "Torque" },
@@ -455,7 +455,7 @@ test("solver projection reuses the CAS and preserves source and inversion guards
 });
 
 test("solver projection fails closed for descriptive and unsupported relations", async () => {
-  const { projectEngineeringTheoryForSolver } = await import("../src/core/knowledge/engineering_theory_solver.js");
+  const { projectEngineeringTheoryForSolver } = await import("@core/knowledge/engineering_theory_solver.js");
   const descriptive = makeTopic("descriptive", "HVAC", {
     heat: { name: "Heat", symbol: "Q", unit: "J", dimension: "Energy" },
     mass: { name: "Mass", symbol: "m", unit: "kg", dimension: "Mass" }
@@ -469,7 +469,7 @@ test("solver projection fails closed for descriptive and unsupported relations",
 
 
 test("CAS projection eliminates an explicitly shared quantity across two source models", async () => {
-  const { projectEngineeringTheoryForSolver } = await import("../src/core/knowledge/engineering_theory_solver.js");
+  const { projectEngineeringTheoryForSolver } = await import("@core/knowledge/engineering_theory_solver.js");
   const drive = makeTopic("drive", "Machine Design", {
     power: { name: "Drive power", symbol: "P", unit: "W", dimension: "Power" },
     torque: { name: "Torque", symbol: "T", unit: "N*m", dimension: "Torque" },

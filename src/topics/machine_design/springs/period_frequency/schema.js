@@ -2,8 +2,8 @@
  * src/topics/machine_design/springs/period_frequency/schema.js
  * Period and Frequency schema (Lecture Video section 11).
  */
-import { SPRING_BASE_VARS } from "../common/schema.js";
-import { DIMENSIONS } from "../../../../core/physics/dimensions.js";
+import { SPRING_BASE_VARS } from "@topics/machine_design/springs/common/schema.js";
+import { DIMENSIONS } from "@core/physics/dimensions.js";
 export const PERIOD_FREQUENCY_VARS_DB = Object.freeze({
     "n_cycle": {
         name: "Cycles per Oscillation",

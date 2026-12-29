@@ -1,6 +1,6 @@
-import { createControlEngineeringDiagramView } from "../../mcq/control_engineering/spatial_diagram.js";
-import { renderSpatialSvg } from "../spatial/spatial_svg_renderer.js";
-import type { McqSessionItem } from "../../mcq/mcq_types.js";
+import { createControlEngineeringDiagramView } from "@mcq/control_engineering/spatial_diagram.js";
+import { renderSpatialSvg } from "@ui/spatial/spatial_svg_renderer.js";
+import type { McqSessionItem } from "@mcq/mcq_types.js";
 
 let diagramControlSequence = 0;
 

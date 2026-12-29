@@ -4,7 +4,7 @@ import {
   type ConstantClass,
   type ConstantMetadata,
   type GoalEligibility
-} from "../../src/core/physics/constants_registry.js";
+} from "@core/physics/constants_registry.js";
 
 const gravity: ConstantMetadata = CONSTANTS_DB.g;
 const constantClass: ConstantClass = gravity.constantClass;

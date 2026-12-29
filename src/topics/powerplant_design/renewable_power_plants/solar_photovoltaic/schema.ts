@@ -1,7 +1,7 @@
 /**
  * Variables for photovoltaic conversion, sampled irradiance, clipping, and energy yield.
  */
-import { DIMENSIONS } from "../../../../core/physics/dimensions.js";
+import { DIMENSIONS } from "@core/physics/dimensions.js";
 
 interface SolarVariableDefinition {
   readonly name: string;

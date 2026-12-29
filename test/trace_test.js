@@ -6,9 +6,9 @@
  */
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
-import { parseCase } from "../scripts/lib/trace_parse.js";
-import { recordNumericPushes } from "../scripts/lib/trace_hooks.js";
-import { fulfill, LIMITS } from "../scripts/dev/fulfill_ctx.js";
+import { parseCase } from "@scripts/lib/trace_parse.js";
+import { recordNumericPushes } from "@scripts/lib/trace_hooks.js";
+import { fulfill, LIMITS } from "@scripts/dev/fulfill_ctx.js";
 describe("trace_parse.parseCase", () => {
     test("parses a matrix line with and without seed", () => {
         const line = "hvac_cooling_tower[US] eq_ct_heat_air -> m_a {Q_rej:kg*m^2/s^3, m_a:lb_m/h, h_2:kJ/kg}";

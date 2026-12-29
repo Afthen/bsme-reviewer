@@ -2,8 +2,8 @@
  * src/topics/machine_design/shafting/fatigue_design/schema.js
  * Schema for Rotating Shaft Fatigue Design (Stepped Shoulders, Notch Sensitivity, Marin Limit, DE Criteria).
  */
-import { DIMENSIONS } from "../../../../core/physics/dimensions.js";
-import { SHAFT_BASE_VARS } from "../../common/shaft_base_schema.js";
+import { DIMENSIONS } from "@core/physics/dimensions.js";
+import { SHAFT_BASE_VARS } from "@topics/machine_design/common/shaft_base_schema.js";
 export const SHAFT_FATIGUE_VARS_DB = Object.freeze({
     "D_maj": {
         name: "Shoulder Major Diameter",

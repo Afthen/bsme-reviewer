@@ -1,7 +1,7 @@
 /**
  * Canonical collector heat-balance, absorber-flux, and radiative-property equations.
  */
-import { defineRelation, systemUnitVariants } from "../../../../core/knowledge/relation_builder.js";
+import { defineRelation, systemUnitVariants } from "@core/knowledge/relation_builder.js";
 export const FLAT_PLATE_SOLAR_RELATIONS = Object.freeze([
     defineRelation({
         id: "eq_solar_collector_absorbed_heat",

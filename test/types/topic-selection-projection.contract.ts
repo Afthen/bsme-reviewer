@@ -8,13 +8,13 @@ import {
   type TopicSelectionTopic,
   type TopicResolver,
   type TopicMaterialManifestEntry
-} from "../../src/core/knowledge/topic_mix.js";
+} from "@core/knowledge/topic_mix.js";
 import {
   projectTopicSystem,
   type ProjectedTopicSystem,
   type TopicVariableDatabase
-} from "../../src/core/knowledge/topic_system_projection.js";
-import type { MaterialEquation } from "../../src/mastery/material.js";
+} from "@core/knowledge/topic_system_projection.js";
+import type { MaterialEquation } from "@mastery/material.js";
 
 const equation: MaterialEquation = { id: "eq_1", masteryId: "eq_1", materialWeight: 2 };
 const topics: TopicSelectionTopic[] = [{ id: "topic_1", equations: [equation] }];

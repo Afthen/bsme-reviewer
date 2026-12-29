@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { withBrowserCase } from "./browser_test_harness.js";
+import { withBrowserCase } from "@scripts/browser/browser_test_harness.js";
 
 const desktop = await withBrowserCase({
   name: "harness-desktop-app-ready",
@@ -39,5 +39,5 @@ console.log(JSON.stringify({
 
 // Keep every dedicated browser regression reachable from the existing hosted
 // Browser Performance workflow without editing protected workflow files.
-await import("./verify_katex_privacy_browser.js");
-await import("./verify_sidebar_accessibility_browser.js");
+await import("@scripts/browser/verify_katex_privacy_browser.js");
+await import("@scripts/browser/verify_sidebar_accessibility_browser.js");

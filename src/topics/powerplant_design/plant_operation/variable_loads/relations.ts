@@ -1,20 +1,20 @@
 /**
  * Variable-load equations: numerical integration, plant metrics, and recursive diversity.
  */
-import { defineRelation, compileRelations } from "../../../../core/knowledge/relation_builder.js";
-import type { CompiledRelation } from "../../../../core/knowledge/relation_builder.js";
+import { defineRelation, compileRelations } from "@core/knowledge/relation_builder.js";
+import type { CompiledRelation } from "@core/knowledge/relation_builder.js";
 import {
   commonQuadratureIntervalMultiple,
   DEFAULT_QUADRATURE_METHOD,
   QUADRATURE_METHODS,
   quadratureCoefficients,
   QUADRATURE_RULES
-} from "../../../../core/physics/numerical_quadrature.js";
-import type { QuadratureMethod } from "../../../../core/physics/numerical_quadrature.js";
-import { createPlantEconomicsRelations } from "../../common/plant_economics_relations.js";
-import { DEFAULT_DEMAND_HIERARCHY } from "./demand_hierarchy/model.js";
-import type { DemandNodeInput } from "./demand_hierarchy/model.js";
-import { createDemandHierarchyRelations } from "./demand_hierarchy/relations.js";
+} from "@core/physics/numerical_quadrature.js";
+import type { QuadratureMethod } from "@core/physics/numerical_quadrature.js";
+import { createPlantEconomicsRelations } from "@topics/powerplant_design/common/plant_economics_relations.js";
+import { DEFAULT_DEMAND_HIERARCHY } from "@topics/powerplant_design/plant_operation/variable_loads/demand_hierarchy/model.js";
+import type { DemandNodeInput } from "@topics/powerplant_design/plant_operation/variable_loads/demand_hierarchy/model.js";
+import { createDemandHierarchyRelations } from "@topics/powerplant_design/plant_operation/variable_loads/demand_hierarchy/relations.js";
 
 function formulaCoefficient(coefficient: number, key: string): string {
   return coefficient === 1 ? key : coefficient + " * " + key;

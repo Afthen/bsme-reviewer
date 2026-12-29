@@ -3,10 +3,10 @@
  * Ground truth generator for spring & pendulum period/frequency.
  */
 
-import { PERIOD_FREQUENCY_VARS_DB } from "./schema.js";
-import { convertUnitValue } from "../../../../cas/units/index.js";
+import { PERIOD_FREQUENCY_VARS_DB } from "@topics/machine_design/springs/period_frequency/schema.js";
+import { convertUnitValue } from "@cas/units/index.js";
 
-import type { SpringNumericSystem, SpringSystemOptions } from "../types.js";
+import type { SpringNumericSystem, SpringSystemOptions } from "@topics/machine_design/springs/types.js";
 
 export function createPeriodFrequencySystem({ sys = "SI" }: SpringSystemOptions = {}): SpringNumericSystem {
   const isUS = sys === "US";

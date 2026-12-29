@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { renderUnitConversionView } from "../src/ui/unit/unit_conversion_view.js";
+import { renderUnitConversionView } from "@ui/unit/unit_conversion_view.js";
 class FakeClassList {
     constructor() { this.values = new Set(); }
     add(value) { this.values.add(value); }
@@ -104,8 +104,8 @@ test("unit conversion view restores a completed activity without duplicate attem
     assert.equal(attempts.length, 0);
     assert.equal(completions.length, 1);
 });
-import { openUnitCard, UNIT_CONVERTER_DEFAULT_VALUE } from "../src/ui/unit/unit_card_view.js";
-import { DIMENSIONS } from "../src/core/physics/dimensions.js";
+import { openUnitCard, UNIT_CONVERTER_DEFAULT_VALUE } from "@ui/unit/unit_card_view.js";
+import { DIMENSIONS } from "@core/physics/dimensions.js";
 test("unit converter starts at one and cannot accept the hidden problem answer as its initial value", () => {
     class Element {
         constructor(tag) {

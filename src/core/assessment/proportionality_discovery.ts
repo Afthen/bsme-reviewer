@@ -1,5 +1,5 @@
-import type { KnowledgeExpression, KnowledgeRelation } from "../knowledge/engineering_theory.js";
-import type { ProportionalityLawFactor, ProportionalityQuestionModel } from "./proportionality.js";
+import type { KnowledgeExpression, KnowledgeRelation } from "@core/knowledge/engineering_theory.js";
+import type { ProportionalityLawFactor, ProportionalityQuestionModel } from "@core/assessment/proportionality.js";
 
 interface Monomial {
   readonly coefficient: number;

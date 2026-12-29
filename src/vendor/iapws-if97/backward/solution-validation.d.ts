@@ -1,6 +1,6 @@
-import type { FormulationSeamResolution } from '../core/formulation-seams.js';
-import type { BasicProperties } from '../types.js';
-import { IF97Error, Region } from '../types.js';
+import type { FormulationSeamResolution } from '@vendor/iapws-if97/core/formulation-seams.js';
+import type { BasicProperties } from '@vendor/iapws-if97/types.js';
+import { IF97Error, Region } from '@vendor/iapws-if97/types.js';
 export interface BackwardConstraint {
     label: 'pressure' | 'temperature' | 'enthalpy' | 'entropy';
     expected: number;

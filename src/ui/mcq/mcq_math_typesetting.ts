@@ -1,4 +1,4 @@
-import { typesetMath, type MathRenderer } from "../math_typesetting.js";
+import { typesetMath, type MathRenderer } from "@ui/math_typesetting.js";
 
 type MathGlobal = typeof globalThis & { renderMathInElement?: MathRenderer };
 

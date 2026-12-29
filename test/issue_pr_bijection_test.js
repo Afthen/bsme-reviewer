@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import { createRequire } from "node:module";
 const require = createRequire(import.meta.url);
-const { closingReferences, validateIssuePrBijection } = require("../scripts/governance/issue-pr-bijection.cjs");
+const { closingReferences, validateIssuePrBijection } = require("@scripts/governance/issue-pr-bijection.cjs");
 test("accepts a strict one-to-one open issue and PR mapping", () => {
     const report = validateIssuePrBijection({
         issues: [{ number: 10, state: "open" }, { number: 11, state: "open" }, { number: 90, state: "open", pull_request: {} }],

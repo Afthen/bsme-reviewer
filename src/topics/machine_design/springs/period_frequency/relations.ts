@@ -3,9 +3,9 @@
  * Period and Frequency relations (Lecture Video section 11).
  */
 
-import { defineRelation, compileRelations } from "../../../../core/knowledge/relation_builder.js";
+import { defineRelation, compileRelations } from "@core/knowledge/relation_builder.js";
 
-import type { RelationSpec } from "../../../../core/knowledge/relation_builder.js";
+import type { RelationSpec } from "@core/knowledge/relation_builder.js";
 export const PERIOD_FREQUENCY_RELATIONS: readonly RelationSpec[] = compileRelations([
   defineRelation({
     id: "eq_spring_period_frequency",

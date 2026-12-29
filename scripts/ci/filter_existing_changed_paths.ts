@@ -1,5 +1,5 @@
 import fs from "node:fs";
-import { filterExistingChangedPaths } from "./test_file_selection.js";
+import { filterExistingChangedPaths } from "@scripts/ci/test_file_selection.js";
 
 let input = "";
 process.stdin.setEncoding("utf8");

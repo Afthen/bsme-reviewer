@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { cashFlowEquivalenceTopic } from "../src/topics/engineering_economics/project_analysis/cash_flow_equivalence/index.js";
+import { cashFlowEquivalenceTopic } from "@topics/engineering_economics/project_analysis/cash_flow_equivalence/index.js";
 test("engineering-economics problems preserve independent cash-flow oracles", () => {
     const s = cashFlowEquivalenceTopic.createSystem({ rng: () => 0.5 }), factor = (1 + s.i) ** s.n;
     assert.ok(Math.abs(s.F - s.P * factor) < 1e-7);

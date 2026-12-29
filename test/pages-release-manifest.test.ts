@@ -10,7 +10,7 @@ const {
   createPagesReleaseManifest,
   serializePagesReleaseManifest,
   writePagesReleaseManifest
-} = require("../scripts/build/pages-release-manifest.cjs");
+} = require("@scripts/build/pages-release-manifest.cjs");
 
 const repository = "Afthen/bsme-reviewer";
 const sourceSha = "ABCDEF0123456789ABCDEF0123456789ABCDEF01";

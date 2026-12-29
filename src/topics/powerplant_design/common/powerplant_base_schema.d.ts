@@ -1,4 +1,4 @@
-import type { TopicVariableDefinition } from "../../../../types/engineering.js";
+import type { TopicVariableDefinition } from "@contracts/engineering.js";
 
 export interface PowerplantBaseVariableMap extends Readonly<Record<string, TopicVariableDefinition>> {
   readonly Q_f: TopicVariableDefinition;

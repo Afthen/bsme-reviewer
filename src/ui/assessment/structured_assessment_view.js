@@ -1,8 +1,8 @@
-import { renderSpatialModel } from "../spatial/spatial_scene_view.js";
-import { renderSpatialSvg } from "../spatial/spatial_svg_renderer.js";
-import { evaluateAssessmentResponse } from "../../core/assessment/assessment_validation.js";
-import { renderTopicReferencePanel } from "../topic/topic_reference_view.js";
-import { attachUnitClicks } from "../unit/unit_click_view.js";
+import { renderSpatialModel } from "@ui/spatial/spatial_scene_view.js";
+import { renderSpatialSvg } from "@ui/spatial/spatial_svg_renderer.js";
+import { evaluateAssessmentResponse } from "@core/assessment/assessment_validation.js";
+import { renderTopicReferencePanel } from "@ui/topic/topic_reference_view.js";
+import { attachUnitClicks } from "@ui/unit/unit_click_view.js";
 const EVIDENCE_STORAGE_KEY = "bsme.assessmentEvidence.v1";
 const DRAFT_STORAGE_KEY = "bsme.assessmentDraft.v1";
 const MAX_STORED_DRAFTS = 200;

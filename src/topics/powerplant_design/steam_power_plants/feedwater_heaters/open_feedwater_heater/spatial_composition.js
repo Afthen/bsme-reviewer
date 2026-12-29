@@ -2,10 +2,10 @@
  * Recursive schematic composition and projection for an idealized
  * direct-contact open feedwater heater.
  */
-import { convertUnitValue } from "../../../../../cas/units/index.js";
-import { DIMENSIONS } from "../../../../../core/physics/dimensions.js";
-import { createSpatialComposition, resolveSpatialComposition, validateSpatialComposition } from "../../../../../core/spatial/spatial_composition.js";
-import { createHierarchicalDagStrategy, resolveSpatialLayout } from "../../../../../core/spatial/spatial_layout.js";
+import { convertUnitValue } from "@cas/units/index.js";
+import { DIMENSIONS } from "@core/physics/dimensions.js";
+import { createSpatialComposition, resolveSpatialComposition, validateSpatialComposition } from "@core/spatial/spatial_composition.js";
+import { createHierarchicalDagStrategy, resolveSpatialLayout } from "@core/spatial/spatial_layout.js";
 const FRAME = Object.freeze({
     dimension: 2,
     coordinateSystem: "cartesian",

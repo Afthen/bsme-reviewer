@@ -5,8 +5,8 @@
  * Coordinate-geometry relations are scoped independently so repeated symbols
  * cannot imply identity between unrelated geometric quantities.
  */
-import { DIMENSIONS } from "../../core/physics/dimensions.js";
-import type { KnowledgeTopicInput } from "../../core/knowledge/engineering_theory.js";
+import { DIMENSIONS } from "@core/physics/dimensions.js";
+import type { KnowledgeTopicInput } from "@core/knowledge/engineering_theory.js";
 
 const OPENSTAX_PREALGEBRA = Object.freeze({
   citation: "OpenStax, Prealgebra 2e, section 9.6, circles, area, volume of rectangular solids, cylinders, cones, and spheres",

@@ -3,10 +3,10 @@
  * Posterior-sampled, recursive, material-conserving topic selection tests.
  */
 import assert from "node:assert/strict";
-import { summarizeMasteryMaterial, combineMasterySummaries } from "../src/mastery/index.js";
-import { buildEquationMaterialProjection, formulaComplexity } from "../src/mastery/material.js";
-import { sampleBetaPosterior } from "../src/mastery/statistics.js";
-import { pickWeakestTopic, relationShare } from "../src/core/knowledge/topic_mix.js";
+import { summarizeMasteryMaterial, combineMasterySummaries } from "@mastery/index.js";
+import { buildEquationMaterialProjection, formulaComplexity } from "@mastery/material.js";
+import { sampleBetaPosterior } from "@mastery/statistics.js";
+import { pickWeakestTopic, relationShare } from "@core/knowledge/topic_mix.js";
 function mulberry32(seed) {
     return function rng() {
         let t = seed += 0x6D2B79F5;

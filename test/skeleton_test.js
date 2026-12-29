@@ -30,7 +30,7 @@ describe("repo_skeleton modes", () => {
         write("src/core/many.js", Array.from({ length: 12 }, (_, i) => `export function fn${i}() { return ${i}; }`).join("\n"));
         write("src/core/work.js", "export function main() { return 1; }\nfunction helperOne() { return 1; }\nfunction helperTwo() { return 2; }");
         write("src/topics/sub/leaf/index.js", 'import { V } from "./schema.js";\nexport const leafTopic = Object.freeze({ id: "leaf", varsDb: V });');
-        write("src/topics/sub/leaf/schema.js", 'import { DIMENSIONS } from "../../../core/dimensions.js";\nexport const V = { a: DIMENSIONS };');
+        write("src/topics/sub/leaf/schema.js", 'import { DIMENSIONS } from "@core/dimensions.js";\nexport const V = { a: DIMENSIONS };');
         write("src/topics/sub/leaf/relations.js", "export const R = [];");
         write("src/topics/sub/leaf/system.js", "export function createLeafSystem() { return {}; }");
     });

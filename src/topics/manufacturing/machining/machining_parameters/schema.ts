@@ -1,5 +1,5 @@
-import { DIMENSIONS } from "../../../../core/physics/dimensions.js";
-import type { TopicVariableDefinition } from "../../../../../types/engineering.js";
+import { DIMENSIONS } from "@core/physics/dimensions.js";
+import type { TopicVariableDefinition } from "@contracts/engineering.js";
 export const MACHINING_PARAMETERS_VARS_DB = Object.freeze({
  L_cut:{name:"Effective Cutting Length",symbol:"L_c",dimension:DIMENSIONS.LENGTH,unit:"m",typical:[0.5,2],domain:{min:0.1,max:5}},
  v_f:{name:"Linear Feed Rate",symbol:"v_f",dimension:DIMENSIONS.VELOCITY,unit:"m/s",typical:[0.004,0.012],domain:{min:0.0005,max:0.05}},

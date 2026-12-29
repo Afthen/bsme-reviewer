@@ -10,7 +10,7 @@ import {
   formatDigitBuffer,
   digitBufferToSeconds,
   formatTimeTrimmed
-} from "../src/ui/mcq/mcq_timer.js";
+} from "@ui/mcq/mcq_timer.js";
 
 test("clock formatting retains hour-aware and compact duration semantics", () => {
   assert.equal(formatClock(0), "00:00");

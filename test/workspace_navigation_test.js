@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { initWorkspaceNavigation, setActivePanel, setSidebarNavSelection } from "../src/ui/sidebar_view.js";
+import { initWorkspaceNavigation, setActivePanel, setSidebarNavSelection } from "@ui/sidebar_view.js";
 class FakeElement {
     constructor(dataset = {}) {
         this.dataset = dataset;

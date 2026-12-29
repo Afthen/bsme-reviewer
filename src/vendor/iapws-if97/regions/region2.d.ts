@@ -6,7 +6,7 @@
  *
  * Reference: IAPWS-IF97, Section 6 (Equations for Region 2)
  */
-import type { BasicProperties, CoefficientTable } from '../types.js';
+import type { BasicProperties, CoefficientTable } from '@vendor/iapws-if97/types.js';
 export declare const RESIDUAL_COEFFICIENTS: CoefficientTable;
 /**
  * Compute Region 2 thermodynamic properties from pressure and temperature.

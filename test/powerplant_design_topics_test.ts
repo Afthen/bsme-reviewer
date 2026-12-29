@@ -4,24 +4,24 @@
  */
 import test from "node:test";
 import assert from "node:assert/strict";
-import { TOPIC_MANIFEST, loadTopic } from "../src/topics/index.js";
-import { auditEquationEntity } from "../src/cas/units/dimensional_analysis.js";
-import { getUnitAtomBag, convertUnitValue, evaluatePhysicalAST } from "../src/cas/units/index.js";
-import { parseMathAST } from "../src/cas/ast.js";
-import { DIMENSIONS } from "../src/core/physics/dimensions.js";
-import { PLANT_ECONOMICS_RELATIONS } from "../src/topics/powerplant_design/common/plant_economics_relations.js";
-import { integrateUniform, QUADRATURE_RULES, commonQuadratureIntervalMultiple } from "../src/core/physics/numerical_quadrature.js";
+import { TOPIC_MANIFEST, loadTopic } from "@topics/index.js";
+import { auditEquationEntity } from "@cas/units/dimensional_analysis.js";
+import { getUnitAtomBag, convertUnitValue, evaluatePhysicalAST } from "@cas/units/index.js";
+import { parseMathAST } from "@cas/ast.js";
+import { DIMENSIONS } from "@core/physics/dimensions.js";
+import { PLANT_ECONOMICS_RELATIONS } from "@topics/powerplant_design/common/plant_economics_relations.js";
+import { integrateUniform, QUADRATURE_RULES, commonQuadratureIntervalMultiple } from "@core/physics/numerical_quadrature.js";
 import { BOARD_DEMAND_HIERARCHY } from "./fixtures/powerplant_board_demand_hierarchy.js";
-import { flattenDemandHierarchy } from "../src/topics/powerplant_design/plant_operation/variable_loads/demand_hierarchy/model.js";
-import { createDemandHierarchySystem } from "../src/topics/powerplant_design/plant_operation/variable_loads/demand_hierarchy/system.js";
-import { createDemandHierarchyRelations } from "../src/topics/powerplant_design/plant_operation/variable_loads/demand_hierarchy/relations.js";
-import { createDemandHierarchyVarsDb } from "../src/topics/powerplant_design/plant_operation/variable_loads/demand_hierarchy/schema.js";
-import { closeEnergyRateBalance } from "../src/topics/powerplant_design/common/energy_rate_balance.js";
-import { buildProblemStatementDocument } from "../src/core/problem/problem_statement.js";
-import { snapProblemGivens } from "../src/core/problem/problem_gen.js";
-import { createDieselCycleSystem } from "../src/topics/powerplant_design/internal_combustion_engines/diesel_cycle/system.js";
-import { createDieselEngineSystem } from "../src/topics/powerplant_design/internal_combustion_engines/diesel_engine/system.js";
-import { createDieselHeatBalanceSystem } from "../src/topics/powerplant_design/internal_combustion_engines/diesel_heat_balance/system.js";
+import { flattenDemandHierarchy } from "@topics/powerplant_design/plant_operation/variable_loads/demand_hierarchy/model.js";
+import { createDemandHierarchySystem } from "@topics/powerplant_design/plant_operation/variable_loads/demand_hierarchy/system.js";
+import { createDemandHierarchyRelations } from "@topics/powerplant_design/plant_operation/variable_loads/demand_hierarchy/relations.js";
+import { createDemandHierarchyVarsDb } from "@topics/powerplant_design/plant_operation/variable_loads/demand_hierarchy/schema.js";
+import { closeEnergyRateBalance } from "@topics/powerplant_design/common/energy_rate_balance.js";
+import { buildProblemStatementDocument } from "@core/problem/problem_statement.js";
+import { snapProblemGivens } from "@core/problem/problem_gen.js";
+import { createDieselCycleSystem } from "@topics/powerplant_design/internal_combustion_engines/diesel_cycle/system.js";
+import { createDieselEngineSystem } from "@topics/powerplant_design/internal_combustion_engines/diesel_engine/system.js";
+import { createDieselHeatBalanceSystem } from "@topics/powerplant_design/internal_combustion_engines/diesel_heat_balance/system.js";
 
 const IDS = [
   "powerplant_design_combustion",

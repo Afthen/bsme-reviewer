@@ -13,13 +13,13 @@ if (typeof globalThis.localStorage === "undefined") {
         clear: () => { Object.keys(store).forEach(key => delete store[key]); }
     };
 }
-import { getTopicAncestors, configureMasteryModel, configureMasteryPool, recordAttempt, recordEquationSelectionAttempt, getDecayedMastery, getMasteryDetails, loadMastery, saveMastery, getMasteryWorkClock, penalizeAncestors, reinforceAncestors, exportMasteryJSON, importMasteryJSON, recordUnitConversionAttempt, getUnitConversionMastery } from "../src/mastery/index.js";
-import { buildEquationMaterialProjection, formulaComplexity } from "../src/mastery/material.js";
-import { phi } from "../src/mastery/constants.js";
-import { generateAutonomousProblem } from "../src/core/problem/problem_gen.js";
-import { recordQuestionAttempt, getQuestionRecord } from "../src/mcq/engine.js";
-import { STORAGE_KEY_MASTERY, STORAGE_KEY_MASTERY_WORK, STORAGE_KEY_MASTERY_VECTOR, STORAGE_KEY_LEGACY_MASTERY, validateMasteryReplicas, readMasteryStore, readMasteryWorkClock } from "../src/mastery/storage.js";
-import { saveProblemSession, loadProblemSession, restoreProblemSession, clearProblemSession, PROBLEM_SESSION_STORAGE_KEY } from "../src/core/problem/problem_session.js";
+import { getTopicAncestors, configureMasteryModel, configureMasteryPool, recordAttempt, recordEquationSelectionAttempt, getDecayedMastery, getMasteryDetails, loadMastery, saveMastery, getMasteryWorkClock, penalizeAncestors, reinforceAncestors, exportMasteryJSON, importMasteryJSON, recordUnitConversionAttempt, getUnitConversionMastery } from "@mastery/index.js";
+import { buildEquationMaterialProjection, formulaComplexity } from "@mastery/material.js";
+import { phi } from "@mastery/constants.js";
+import { generateAutonomousProblem } from "@core/problem/problem_gen.js";
+import { recordQuestionAttempt, getQuestionRecord } from "@mcq/engine.js";
+import { STORAGE_KEY_MASTERY, STORAGE_KEY_MASTERY_WORK, STORAGE_KEY_MASTERY_VECTOR, STORAGE_KEY_LEGACY_MASTERY, validateMasteryReplicas, readMasteryStore, readMasteryWorkClock } from "@mastery/storage.js";
+import { saveProblemSession, loadProblemSession, restoreProblemSession, clearProblemSession, PROBLEM_SESSION_STORAGE_KEY } from "@core/problem/problem_session.js";
 const easy = { id: "eq_easy", baseFormula: "x = a" };
 const hard = { id: "eq_hard", baseFormula: "y = (a + b) * (c + d)" };
 function reset(topics = [{ id: "test_topic", equations: [easy, hard] }]) {

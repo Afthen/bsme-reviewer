@@ -2,9 +2,9 @@
  * src/topics/machine_design/pressure_vessels/thin_walled_spheres/index.js
  * Thin-Walled Spherical Pressure Vessels Topic.
  */
-import { THIN_WALLED_SPHERES_VARS_DB } from "./schema.js";
-import { THIN_WALLED_SPHERES_RELATIONS } from "./relations.js";
-import { createThinWalledSpheresSystem } from "./system.js";
+import { THIN_WALLED_SPHERES_VARS_DB } from "@topics/machine_design/pressure_vessels/thin_walled_spheres/schema.js";
+import { THIN_WALLED_SPHERES_RELATIONS } from "@topics/machine_design/pressure_vessels/thin_walled_spheres/relations.js";
+import { createThinWalledSpheresSystem } from "@topics/machine_design/pressure_vessels/thin_walled_spheres/system.js";
 export const thinWalledSpheresTopic = Object.freeze({
     id: "pv_thin_walled_spheres",
     title: "Thin-Walled Spherical Vessels",

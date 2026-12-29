@@ -1,5 +1,5 @@
-import { validateSpatialLayoutResult, validateSpatialProjection } from "../../core/spatial/spatial_layout.js";
-import { getSpatialGeometryBounds } from "../../core/spatial/spatial_geometry.js";
+import { validateSpatialLayoutResult, validateSpatialProjection } from "@core/spatial/spatial_layout.js";
+import { getSpatialGeometryBounds } from "@core/spatial/spatial_geometry.js";
 /**
  * Terminal SVG projection for validated semantic projections and spatial layouts.
  *

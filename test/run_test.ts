@@ -8,16 +8,16 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 
-import { TOPIC_MANIFEST, loadAllTopics } from "../src/topics/index.js";
+import { TOPIC_MANIFEST, loadAllTopics } from "@topics/index.js";
 import { validateTopic } from "./validator.js";
 import { validateDerivationLatex, validateStatementLatex, assertDerivationMatchesAnswer, evalLatexMathToNumber } from "./latex_oracle.js";
 import { withSeededRandom, unitLevels, mulberry32 } from "./matrix_helpers.js";
-import { generateProblem, determineGraphDistance, snapProblemGivens } from "../src/core/problem/problem_gen.js";
-import { buildAlignedDerivation, buildAlignedDerivationWithAnalysis } from "../src/core/knowledge/derivation.js";
-import { evaluatePhysicalAST, solveUnitAlgebra, isCanonicalScaleFactor, formatPairConversion } from "../src/cas/units/index.js";
-import { parseMathAST } from "../src/cas/ast.js";
-import { isolateVariable } from "../src/cas/algebra.js";
-import { casToTex } from "../src/cas/latex.js";
+import { generateProblem, determineGraphDistance, snapProblemGivens } from "@core/problem/problem_gen.js";
+import { buildAlignedDerivation, buildAlignedDerivationWithAnalysis } from "@core/knowledge/derivation.js";
+import { evaluatePhysicalAST, solveUnitAlgebra, isCanonicalScaleFactor, formatPairConversion } from "@cas/units/index.js";
+import { parseMathAST } from "@cas/ast.js";
+import { isolateVariable } from "@cas/algebra.js";
+import { casToTex } from "@cas/latex.js";
 import { runTopicMixTests } from "./topic_mix_test.js";
 import "./spatial_geometry_test.js";
 import "./spatial_extension_proof_test.js";
@@ -38,13 +38,13 @@ import "./curriculum_explorer_view_test.js";
 import "./knowledge_graph_projection_test.js";
 import {
   configureMasteryModel, recordAttempt, getDecayedMastery, getMasteryDetails, FADING_THRESHOLD
-} from "../src/mastery/index.js";
-import { pruneSolutionPath, solveDAG, canSolveTarget } from "../src/core/knowledge/graph_solver.js";
-import { formatGivenValue, formatScientific, targetLabel, fmtSigFig, displayFloorOk, MIN_DISPLAY_FLOOR } from "../src/core/physics/dimensions.js";
+} from "@mastery/index.js";
+import { pruneSolutionPath, solveDAG, canSolveTarget } from "@core/knowledge/graph_solver.js";
+import { formatGivenValue, formatScientific, targetLabel, fmtSigFig, displayFloorOk, MIN_DISPLAY_FLOOR } from "@core/physics/dimensions.js";
 import {
   sampleSystemMode, sampleByInverseTokens, retainsSufficientSigFigs,
   applyProblemUnitSampling, snapClean, makeDraw, smallerUnitsFor
-} from "../src/core/physics/unit_sampler.js";
+} from "@core/physics/unit_sampler.js";
 import {
   getUnitAtomBag,
   unitToTex,
@@ -52,7 +52,7 @@ import {
   convertUnitValue,
   valueToCoherentBase,
   formatValueInUnit
-} from "../src/cas/units/definitions.js";
+} from "@cas/units/definitions.js";
 import {
   MASTERY_TEMP_LOW_K,
   MASTERY_TEMP_HIGH_K,
@@ -60,7 +60,7 @@ import {
   masteryToKelvin,
   getMasteryOklab,
   getOklabMasteryColor
-} from "../src/ui/mastery/mastery_colors.js";
+} from "@ui/mastery/mastery_colors.js";
 import { runMcqTests } from "./mcq_test.js";
 
 const ALL_TOPICS = await loadAllTopics();
@@ -776,8 +776,8 @@ describe("Regression: Cognitive Fading & Recall Mode Real Mastery Contract", () 
 // ============================================================================
 describe("Frontend UI Module & Import Integrity Smoke Tests", () => {
   test("Sidebar shell and unified curriculum tree expose their owned interfaces", async () => {
-    const shell = await import("../src/ui/sidebar_view.js");
-    const curriculum = await import("../src/ui/topic/topic_mastery_tree.js");
+    const shell = await import("@ui/sidebar_view.js");
+    const curriculum = await import("@ui/topic/topic_mastery_tree.js");
     assert.equal(typeof shell.initSidebarView, "function");
     assert.equal(typeof shell.openSidebar, "function");
     assert.equal(typeof curriculum.buildTopicMasteryTree, "function");
@@ -785,13 +785,13 @@ describe("Frontend UI Module & Import Integrity Smoke Tests", () => {
   });
 
   test("Verify src/ui/carousel_view.js integrity and exports", async () => {
-    const mod = await import("../src/ui/carousel_view.js");
+    const mod = await import("@ui/carousel_view.js");
     assert.equal(typeof mod.attachTooltips, "function");
     assert.equal(typeof mod.openCarouselForVariable, "function");
   });
 
   test("Verify src/ui/problem/problem_view.js integrity and exports", async () => {
-    const mod = await import("../src/ui/problem/problem_view.js");
+    const mod = await import("@ui/problem/problem_view.js");
     assert.equal(typeof mod.renderProblemView, "function");
   });
 

@@ -3,11 +3,11 @@
  * The recursive composition is derived from canonical topic-system values;
  * tooth profiles and 3D solids are intentionally not implied.
  */
-import { convertUnitValue } from "../../../cas/units/index.js";
-import { DIMENSIONS } from "../../../core/physics/dimensions.js";
-import type { ProjectedTopicSystem } from "../../../core/knowledge/topic_system_projection.js";
-import { createPhysicalSpatialView } from "../../../core/spatial/spatial_physical_view.js";
-import { createSpatialCompositionFromComponents } from "../../../core/spatial/spatial_component_factory.js";
+import { convertUnitValue } from "@cas/units/index.js";
+import { DIMENSIONS } from "@core/physics/dimensions.js";
+import type { ProjectedTopicSystem } from "@core/knowledge/topic_system_projection.js";
+import { createPhysicalSpatialView } from "@core/spatial/spatial_physical_view.js";
+import { createSpatialCompositionFromComponents } from "@core/spatial/spatial_component_factory.js";
 
 type BevelGearSpatialSystem = Partial<ProjectedTopicSystem> & Readonly<Record<string, unknown>>;
 

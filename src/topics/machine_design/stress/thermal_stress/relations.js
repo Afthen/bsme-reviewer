@@ -2,7 +2,7 @@
  * src/topics/machine_design/stress/thermal_stress/relations.js
  * Relations for Thermal Expansion, Restrained Thermal Stress & Composite Thermal Assemblies.
  */
-import { defineRelation, compileRelations } from "../../../../core/knowledge/relation_builder.js";
+import { defineRelation, compileRelations } from "@core/knowledge/relation_builder.js";
 export const THERMAL_STRESS_RELATIONS = compileRelations([
     defineRelation({
         id: "eq_stress_th_dt",

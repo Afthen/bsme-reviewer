@@ -6,15 +6,15 @@ import {
   commonQuadratureIntervalMultiple,
   DEFAULT_QUADRATURE_METHOD,
   integrateUniform
-} from "../../../../core/physics/numerical_quadrature.js";
-import type { QuadratureMethod } from "../../../../core/physics/numerical_quadrature.js";
-import { projectTopicSystem } from "../../../../core/knowledge/topic_system_projection.js";
-import type { ProjectedTopicSystem, TopicSystem } from "../../../../core/knowledge/topic_system_projection.js";
-import { DEFAULT_DEMAND_HIERARCHY } from "./demand_hierarchy/model.js";
-import type { DemandNodeInput } from "./demand_hierarchy/model.js";
-import { createDemandHierarchySystem } from "./demand_hierarchy/system.js";
-import type { DemandHierarchySystemResult } from "./demand_hierarchy/system.js";
-import { createVariableLoadsVarsDb } from "./schema.js";
+} from "@core/physics/numerical_quadrature.js";
+import type { QuadratureMethod } from "@core/physics/numerical_quadrature.js";
+import { projectTopicSystem } from "@core/knowledge/topic_system_projection.js";
+import type { ProjectedTopicSystem, TopicSystem } from "@core/knowledge/topic_system_projection.js";
+import { DEFAULT_DEMAND_HIERARCHY } from "@topics/powerplant_design/plant_operation/variable_loads/demand_hierarchy/model.js";
+import type { DemandNodeInput } from "@topics/powerplant_design/plant_operation/variable_loads/demand_hierarchy/model.js";
+import { createDemandHierarchySystem } from "@topics/powerplant_design/plant_operation/variable_loads/demand_hierarchy/system.js";
+import type { DemandHierarchySystemResult } from "@topics/powerplant_design/plant_operation/variable_loads/demand_hierarchy/system.js";
+import { createVariableLoadsVarsDb } from "@topics/powerplant_design/plant_operation/variable_loads/schema.js";
 
 export interface VariableLoadsSystemOptions {
   sys?: TopicSystem | undefined;

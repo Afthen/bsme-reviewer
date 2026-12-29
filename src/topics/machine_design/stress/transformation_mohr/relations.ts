@@ -3,7 +3,7 @@
  * Relations for 2D Stress Transformation, Mohr's Circle & 3D Principal Stress States.
  */
 
-import { defineRelation, compileRelations } from "../../../../core/knowledge/relation_builder.js";
+import { defineRelation, compileRelations } from "@core/knowledge/relation_builder.js";
 
 export const TRANSFORMATION_MOHR_RELATIONS = compileRelations([
   defineRelation({

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { normalizeMcqFractionStyle, typesetMcqMath } from "../src/ui/mcq/mcq_math_typesetting.js";
+import { normalizeMcqFractionStyle, typesetMcqMath } from "@ui/mcq/mcq_math_typesetting.js";
 
 test("inline and display MCQ fractions use full-height dfrac semantics", () => {
   assert.equal(normalizeMcqFractionStyle("Ratio: \\(x=\\frac{a}{b}\\)"), "Ratio: \\(x=\\dfrac{a}{b}\\)");

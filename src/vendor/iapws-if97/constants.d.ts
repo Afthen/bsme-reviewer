@@ -4,7 +4,7 @@
  * Physical constants, critical point properties, and range limits
  * for the IAPWS Industrial Formulation 1997.
  */
-export { R } from './gas-constant.js';
+export { R } from '@vendor/iapws-if97/gas-constant.js';
 /** Specific gas constant used by the IAPWS 2011 thermal conductivity λ₂ correlation [kJ/(kg·K)].
  *  Intentionally differs from IF97's `R`; keep both constants distinct and named. */
 export declare const R_IAPWS_2011_THERMAL = 0.46151805;

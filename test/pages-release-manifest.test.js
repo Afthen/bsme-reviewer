@@ -5,7 +5,7 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 const require = createRequire(import.meta.url);
-const { createPagesReleaseManifest, serializePagesReleaseManifest, writePagesReleaseManifest } = require("../scripts/build/pages-release-manifest.cjs");
+const { createPagesReleaseManifest, serializePagesReleaseManifest, writePagesReleaseManifest } = require("@scripts/build/pages-release-manifest.cjs");
 const repository = "Afthen/bsme-reviewer";
 const sourceSha = "ABCDEF0123456789ABCDEF0123456789ABCDEF01";
 test("Pages release identity records the exact repository and normalized source SHA", () => {

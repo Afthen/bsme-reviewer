@@ -4,8 +4,8 @@
  * References: Shigley (Ch. 3 & Ch. 7), Beer & Johnston (Ch. 3).
  */
 
-import { defineRelation, compileRelations } from "../../../../core/knowledge/relation_builder.js";
-import { EQ_BASE_SHAFT_OMEGA, EQ_BASE_SHAFT_POWER } from "../../common/shaft_base_relations.js";
+import { defineRelation, compileRelations } from "@core/knowledge/relation_builder.js";
+import { EQ_BASE_SHAFT_OMEGA, EQ_BASE_SHAFT_POWER } from "@topics/machine_design/common/shaft_base_relations.js";
 
 export const SHAFT_RIGIDITY_TORSION_RELATIONS = compileRelations([
   EQ_BASE_SHAFT_OMEGA,

@@ -4,9 +4,9 @@
  */
 import fs from "node:fs";
 import path from "node:path";
-import { extractSymbols } from "./symbols.js";
-import { LIMITS, SEARCH_ROOTS, TEXT_EXT } from "./ctx_limits.js";
-import { fenced } from "./ctx_text.js";
+import { extractSymbols } from "@scripts/lib/symbols.js";
+import { LIMITS, SEARCH_ROOTS, TEXT_EXT } from "@scripts/lib/ctx_limits.js";
+import { fenced } from "@scripts/lib/ctx_text.js";
 
 function sourceBlock(rel, header, lines, a, b, { complete = true, group = 0, notes = [] } = {}) {
   const noteLines = notes.length ? [`[${notes.join("; ")}]`] : [];

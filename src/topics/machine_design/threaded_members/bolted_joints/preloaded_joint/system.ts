@@ -1,7 +1,7 @@
 /**
  * Independent preloaded-joint ground truth (one bolt; axial tension only).
  */
-import { PRELOADED_JOINT_VARS_DB } from "./schema.js";
+import { PRELOADED_JOINT_VARS_DB } from "@topics/machine_design/threaded_members/bolted_joints/preloaded_joint/schema.js";
 
 export function createPreloadedJointSystem({ sys = "SI" } = {}) {
   const isUS = sys === "US";

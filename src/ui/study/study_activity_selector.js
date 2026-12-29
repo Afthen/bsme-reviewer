@@ -1,5 +1,5 @@
-import { createOcticon } from "../octicons.js";
-import { STUDY_ACTIVITY_DEFINITIONS } from "./study_activity_definitions.js";
+import { createOcticon } from "@ui/octicons.js";
+import { STUDY_ACTIVITY_DEFINITIONS } from "@ui/study/study_activity_definitions.js";
 function make(tag, cls, value) {
     const node = document.createElement(tag);
     if (cls)

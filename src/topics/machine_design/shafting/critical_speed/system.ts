@@ -3,8 +3,8 @@
  * Ground-truth generator for Two-Rotor Lateral Critical Speed & Jeffcott Unbalance Whirl.
  */
 
-import { SHAFT_CRITICAL_SPEED_VARS_DB } from "./schema.js";
-import { convertUnitValue } from "../../../../cas/units/index.js";
+import { SHAFT_CRITICAL_SPEED_VARS_DB } from "@topics/machine_design/shafting/critical_speed/schema.js";
+import { convertUnitValue } from "@cas/units/index.js";
 
 export function createShaftCriticalSpeedSystem({ sys = "SI" } = {}) {
   const isUS = sys === "US";

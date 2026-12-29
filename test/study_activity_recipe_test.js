@@ -1,8 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildStudyActivityRecipe } from "../src/core/study/study_activity_recipe.js";
-import { STUDY_ACTIVITY_TYPES, isStudyActivityType } from "../src/core/study/study_types.js";
-import { createStudyPlan, materializeStudyQueue } from "../src/core/study/study_session.js";
+import { buildStudyActivityRecipe } from "@core/study/study_activity_recipe.js";
+import { STUDY_ACTIVITY_TYPES, isStudyActivityType } from "@core/study/study_types.js";
+import { createStudyPlan, materializeStudyQueue } from "@core/study/study_session.js";
 function materialize(activityTypes, rounds = 1) {
     const recipe = buildStudyActivityRecipe(activityTypes);
     const plan = createStudyPlan({

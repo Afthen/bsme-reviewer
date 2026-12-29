@@ -4,9 +4,9 @@
   * Ground truth is not learner knowledge. Only givens and explicitly answered
   * steps may be numerically substituted into an instructional derivation.
   */
-import { isolateVariable } from "../../cas/algebra.js";
-import { buildAlignedDerivationWithAnalysis } from "../knowledge/derivation.js";
-import { getUnitAtomBag } from "../../cas/units/index.js";
+import { isolateVariable } from "@cas/algebra.js";
+import { buildAlignedDerivationWithAnalysis } from "@core/knowledge/derivation.js";
+import { getUnitAtomBag } from "@cas/units/index.js";
 function activeRelation(relation, system) {
     if (!relation)
         return null;

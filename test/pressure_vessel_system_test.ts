@@ -1,9 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createThickWalledCylindersSystem } from "../src/topics/machine_design/pressure_vessels/thick_walled_cylinders/system.js";
-import { createThinWalledCylindersSystem } from "../src/topics/machine_design/pressure_vessels/thin_walled_cylinders/system.js";
-import { createThinWalledSpheresSystem } from "../src/topics/machine_design/pressure_vessels/thin_walled_spheres/system.js";
-import { createAsmeShellsAndHeadsSystem } from "../src/topics/machine_design/pressure_vessels/asme_shells_and_heads/system.js";
+import { createThickWalledCylindersSystem } from "@topics/machine_design/pressure_vessels/thick_walled_cylinders/system.js";
+import { createThinWalledCylindersSystem } from "@topics/machine_design/pressure_vessels/thin_walled_cylinders/system.js";
+import { createThinWalledSpheresSystem } from "@topics/machine_design/pressure_vessels/thin_walled_spheres/system.js";
+import { createAsmeShellsAndHeadsSystem } from "@topics/machine_design/pressure_vessels/asme_shells_and_heads/system.js";
 
 test("thick-walled cylinder SI ground truth independently satisfies Lamé equations", () => {
   const system = createThickWalledCylindersSystem({ sys: "SI" });

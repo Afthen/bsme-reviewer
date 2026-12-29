@@ -3,8 +3,8 @@
  * Ground-truth generator for 3-Segment Stepped Shaft Torsional Rigidity vs. Shear Strength.
  */
 
-import { SHAFT_RIGIDITY_TORSION_VARS_DB } from "./schema.js";
-import { convertUnitValue } from "../../../../cas/units/index.js";
+import { SHAFT_RIGIDITY_TORSION_VARS_DB } from "@topics/machine_design/shafting/rigidity_torsion/schema.js";
+import { convertUnitValue } from "@cas/units/index.js";
 
 // User-supplied application reference data. Source marker [2] is retained as
 // provided; bibliographic details were not supplied. k values are reference

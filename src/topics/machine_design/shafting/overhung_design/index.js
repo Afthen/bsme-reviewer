@@ -1,9 +1,9 @@
 /**
  * src/topics/machine_design/shafting/overhung_design/index.js
  */
-import { SHAFT_OVERHUNG_VARS_DB } from "./schema.js";
-import { SHAFT_OVERHUNG_RELATIONS } from "./relations.js";
-import { createShaftOverhungSystem } from "./system.js";
+import { SHAFT_OVERHUNG_VARS_DB } from "@topics/machine_design/shafting/overhung_design/schema.js";
+import { SHAFT_OVERHUNG_RELATIONS } from "@topics/machine_design/shafting/overhung_design/relations.js";
+import { createShaftOverhungSystem } from "@topics/machine_design/shafting/overhung_design/system.js";
 export const shaftOverhungDesignTopic = Object.freeze({
     id: "shafting_overhung_design",
     title: "Overhung Shaft: Strength, Rigidity & Dynamics",

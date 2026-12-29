@@ -2,9 +2,9 @@
  * src/topics/machine_design/shafting/static_combined_strength/index.js
  */
 
-import { SHAFT_STATIC_STRENGTH_VARS_DB } from "./schema.js";
-import { SHAFT_STATIC_STRENGTH_RELATIONS } from "./relations.js";
-import { createShaftStaticStrengthSystem } from "./system.js";
+import { SHAFT_STATIC_STRENGTH_VARS_DB } from "@topics/machine_design/shafting/static_combined_strength/schema.js";
+import { SHAFT_STATIC_STRENGTH_RELATIONS } from "@topics/machine_design/shafting/static_combined_strength/relations.js";
+import { createShaftStaticStrengthSystem } from "@topics/machine_design/shafting/static_combined_strength/system.js";
 
 export const shaftStaticStrengthTopic = Object.freeze({
   id: "shafting_static_combined_strength",

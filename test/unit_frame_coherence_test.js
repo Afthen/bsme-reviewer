@@ -8,14 +8,14 @@
  */
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
-import { loadTopic } from "../src/topics/index.js";
+import { loadTopic } from "@topics/index.js";
 import { withSeededRandom, collectSteps, restate, checkStep, mulberry32 } from "./matrix_helpers.js";
-import { weightedCandidateOrder } from "../src/core/physics/unit_sampler.js";
-import { DIMENSIONS } from "../src/core/physics/dimensions.js";
-import { buildAlignedDerivationWithAnalysis } from "../src/core/knowledge/derivation.js";
+import { weightedCandidateOrder } from "@core/physics/unit_sampler.js";
+import { DIMENSIONS } from "@core/physics/dimensions.js";
+import { buildAlignedDerivationWithAnalysis } from "@core/knowledge/derivation.js";
 import { validateDerivationLatex, assertDerivationMatchesAnswer } from "./latex_oracle.js";
-import { convertUnitValue } from "../src/cas/units/definitions.js";
-import { fmtSigFig, ORACLE_REL_TOLERANCE } from "../src/core/physics/dimensions.js";
+import { convertUnitValue } from "@cas/units/definitions.js";
+import { fmtSigFig, ORACLE_REL_TOLERANCE } from "@core/physics/dimensions.js";
 const DERIV_CASES = [
     { topic: "shafting_static_combined_strength", sys: "SI", rel: "eq_shaft_stat_zp_de_sizing", target: "S_y",
         units: { Z_p: "mm^3", n_DE: "dimless", M: "lb_f-ft", T: "N-m", S_y: "bar" } },

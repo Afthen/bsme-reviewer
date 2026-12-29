@@ -6,7 +6,7 @@
  *
  * Reference: IAPWS-IF97, Section 9 (Equations for Region 5)
  */
-import type { BasicProperties, CoefficientTable } from '../types.js';
+import type { BasicProperties, CoefficientTable } from '@vendor/iapws-if97/types.js';
 export declare const RESIDUAL_COEFFICIENTS: CoefficientTable;
 /**
  * Compute Region 5 thermodynamic properties from pressure and temperature.

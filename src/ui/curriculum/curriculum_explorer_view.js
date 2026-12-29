@@ -378,7 +378,7 @@ function renderKnowledgeGraphSection() {
     loadButton.addEventListener("click", () => {
         loadButton.disabled = true;
         status.textContent = "Loading canonical topic models and discovering relationships…";
-        void import("../../curriculum/knowledge_graph.js")
+        void import("@curriculum/knowledge_graph.js")
             .then(module => module.loadCurriculumKnowledgeGraph())
             .then(value => {
             graph = value;

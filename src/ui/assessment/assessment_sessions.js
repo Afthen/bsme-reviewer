@@ -1,6 +1,6 @@
-import { createAssessmentRuntime } from "../../core/assessment/assessment_runtime.js";
-import { evaluateAssessmentResponse } from "../../core/assessment/assessment_validation.js";
-import { toGeneratedMcqSets } from "../../mcq/assessment_adapter.js";
+import { createAssessmentRuntime } from "@core/assessment/assessment_runtime.js";
+import { evaluateAssessmentResponse } from "@core/assessment/assessment_validation.js";
+import { toGeneratedMcqSets } from "@mcq/assessment_adapter.js";
 const GENERATED_MCQ_SETS_KEY = "bsme.generatedMcqSets.v1";
 const GENERATED_MCQ_SNAPSHOT_KEY = "bsme.generatedMcqSnapshot.v1";
 function isRecord(value) {

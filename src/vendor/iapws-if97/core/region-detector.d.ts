@@ -1,4 +1,4 @@
-import { Region } from '../types.js';
+import { Region } from '@vendor/iapws-if97/types.js';
 /**
  * Detect the IAPWS-IF97 region for given P and T.
  * @returns Region number (1–5) or -1 if out of range

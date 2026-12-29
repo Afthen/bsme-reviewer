@@ -3,11 +3,11 @@ import assert from "node:assert/strict";
 import {
   HELICAL_GEAR_SYNTHETIC_ASSUMPTIONS,
   SPUR_GEAR_SYNTHETIC_ASSUMPTIONS
-} from "../src/topics/machine_design/common/gear_design_assumptions.js";
+} from "@topics/machine_design/common/gear_design_assumptions.js";
 import {
   lookupLewisFormFactor,
   minimumFullDepthPinionTeeth
-} from "../src/topics/machine_design/common/gear_form_factors.js";
+} from "@topics/machine_design/common/gear_form_factors.js";
 
 test("synthetic gear assumptions are immutable, explicit SI values", () => {
   assert.deepEqual(SPUR_GEAR_SYNTHETIC_ASSUMPTIONS, { S_n_MPa: 250, k_f: 1.45, K_w_MPa: 0.55 });

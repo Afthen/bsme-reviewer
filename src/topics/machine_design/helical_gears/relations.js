@@ -3,7 +3,7 @@
  * Helical Gear Relations with native SI (module) and US (diametral pitch) variants.
  * Zero hardcoded conversion factors in physical equations.
  */
-import { BASE_GEAR_RELATIONS } from "../common/gear_base_relations.js";
+import { BASE_GEAR_RELATIONS } from "@topics/machine_design/common/gear_base_relations.js";
 export const HELICAL_RELATION_GRAPH = [
     ...BASE_GEAR_RELATIONS,
     { id: "eq_helical_pcn", name: "Normal Circular Pitch", canonicalTex: "P_{cn} = P_c \\cos\\psi", baseFormula: "P_cn = P_c * cos(psi)", nodes: ["P_cn", "P_c", "psi"] },

@@ -1,5 +1,5 @@
-import type { MaterialEquation, MaterialTopic } from "./material.js";
-import type { MasteryMaterialEntry, MasteryContribution, MasterySummary, NormalizedMasteryObservation, MasteryObservationInput } from "./types.js";
+import type { MaterialEquation, MaterialTopic } from "@mastery/material.js";
+import type { MasteryMaterialEntry, MasteryContribution, MasterySummary, NormalizedMasteryObservation, MasteryObservationInput } from "@mastery/types.js";
 /**
  * src/mastery/aggregation.js
  * Associative, identity-aware aggregation over recursive taxonomy partitions.
@@ -8,7 +8,7 @@ import type { MasteryMaterialEntry, MasteryContribution, MasterySummary, Normali
  * Combining subtrees unions those identities and adds material shares. This
  * preserves both the pooled mean and posterior covariance for shared formulas.
  */
-import { getMaterialWeight } from "./material.js";
+import { getMaterialWeight } from "@mastery/material.js";
 
 export function relationMaterialWeight(relation: MaterialEquation, topic: MaterialTopic | string | null = null): number {
   return getMaterialWeight(relation, topic);

@@ -5,8 +5,8 @@
 
 import {
   phi, fib, MASTERY_PRIOR_MEAN, MASTERY_PRIOR_STRENGTH
-} from "../mastery/constants.js";
-import { readMcqMasteryStore, appendMcqMasteryAttempt } from "../mastery/storage.js";
+} from "@mastery/constants.js";
+import { readMcqMasteryStore, appendMcqMasteryAttempt } from "@mastery/storage.js";
 import type {
   McqManifestEntry,
   McqManifestReviewSummary,
@@ -18,7 +18,7 @@ import type {
   McqSessionItem,
   McqSet,
   McqSetReviewSummary
-} from "./mcq_types.js";
+} from "@mcq/mcq_types.js";
 
 interface OptionEntry {
   text: string;

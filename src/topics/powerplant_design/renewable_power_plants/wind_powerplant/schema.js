@@ -3,7 +3,7 @@
  * Wind power density is a distinct quantity kind from solar irradiance despite sharing its
  * physical power-per-area dimension.
  */
-import { DIMENSIONS } from "../../../../core/physics/dimensions.js";
+import { DIMENSIONS } from "@core/physics/dimensions.js";
 export function createWindPowerVarsDb(intervalCount = 12) {
     if (!Number.isSafeInteger(intervalCount) || intervalCount < 1) {
         throw new RangeError("A wind profile requires a positive safe-integer interval count.");

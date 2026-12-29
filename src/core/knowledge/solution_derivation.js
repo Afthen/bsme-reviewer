@@ -3,10 +3,10 @@
   * derivation graph. Numeric substitution is delegated to the existing
   * learner-knowledge projection and aligned derivation renderer.
   */
-import { parseMathAST, astToExprStr, astHasVariable, countVariableOccurrences, getAstIdentifiers, unwrapGroup } from "../../cas/ast.js";
-import { astToLatex } from "../../cas/latex.js";
-import { isolateVariable, resolveCanonicalKey } from "../../cas/algebra.js";
-import { getDerivationGraph } from "./equation.js";
+import { parseMathAST, astToExprStr, astHasVariable, countVariableOccurrences, getAstIdentifiers, unwrapGroup } from "@cas/ast.js";
+import { astToLatex } from "@cas/latex.js";
+import { isolateVariable, resolveCanonicalKey } from "@cas/algebra.js";
+import { getDerivationGraph } from "@core/knowledge/equation.js";
 function activeEquation(equation, system) {
     if (!equation)
         return null;

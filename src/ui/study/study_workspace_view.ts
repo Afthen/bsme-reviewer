@@ -1,7 +1,7 @@
-import type { StudyActivityType, StudyLaunchMode } from "../../core/study/study_types.js";
-import type { StudySessionSettings } from "../../core/study/study_preferences.js";
-import type { StudySessionState } from "../../core/study/study_session.js";
-import type { StudyLauncherOptions } from "./study_launcher_view.js";
+import type { StudyActivityType, StudyLaunchMode } from "@core/study/study_types.js";
+import type { StudySessionSettings } from "@core/study/study_preferences.js";
+import type { StudySessionState } from "@core/study/study_session.js";
+import type { StudyLauncherOptions } from "@ui/study/study_launcher_view.js";
 
 export interface StudyHomeViewServices {
   readonly root: HTMLElement | null;

@@ -5,9 +5,9 @@
  * normalized at the boundary; all physical calculations then run in the
  * schema's canonical SI units before the completed state is projected.
  */
-import { projectTopicSystem } from "../../../../core/knowledge/topic_system_projection.js";
-import { convertUnitValue } from "../../../../cas/units/index.js";
-import { SHAFT_RIGIDITY_DEFLECTION_VARS_DB } from "./schema.js";
+import { projectTopicSystem } from "@core/knowledge/topic_system_projection.js";
+import { convertUnitValue } from "@cas/units/index.js";
+import { SHAFT_RIGIDITY_DEFLECTION_VARS_DB } from "@topics/machine_design/shafting/rigidity_deflection/schema.js";
 const US_UNITS = Object.freeze({
     L: "in", a: "in", b: "in",
     F_v: "lb_f", F_h: "lb_f", F: "lb_f",

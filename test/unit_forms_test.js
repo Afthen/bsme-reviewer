@@ -3,10 +3,10 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { getUnitAtomBag } from "../src/cas/units/index.js";
-import { getCategories, chipsFromUnit, composeUnit, canComposeUnit } from "../src/core/physics/unit_catalog.js";
-import { getFormLadder, getSlotVariants, chipText } from "../src/core/physics/unit_forms.js";
-import { createDialModel, slotCounts } from "../src/ui/unit/unit_dial_model.js";
+import { getUnitAtomBag } from "@cas/units/index.js";
+import { getCategories, chipsFromUnit, composeUnit, canComposeUnit } from "@core/physics/unit_catalog.js";
+import { getFormLadder, getSlotVariants, chipText } from "@core/physics/unit_forms.js";
+import { createDialModel, slotCounts } from "@ui/unit/unit_dial_model.js";
 const sideOf = unit => chipsFromUnit(unit);
 const contractOf = unit => getUnitAtomBag(unit);
 const ladderUnits = unit => {

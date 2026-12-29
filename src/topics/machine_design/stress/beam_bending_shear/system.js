@@ -3,8 +3,8 @@
  * Ground-truth generator for Simply Supported Rectangular Beam Bending & Transverse Shear.
  * Reference: Beer & Johnston, Mechanics of Materials, Ch. 4 & 6; Hibbeler, Ch. 6 & 7.
  */
-import { BEAM_BENDING_VARS_DB } from "./schema.js";
-import { convertUnitValue } from "../../../../cas/units/index.js";
+import { BEAM_BENDING_VARS_DB } from "@topics/machine_design/stress/beam_bending_shear/schema.js";
+import { convertUnitValue } from "@cas/units/index.js";
 export function createBeamBendingSystem({ sys = "SI" } = {}) {
     const isUS = sys === "US";
     let F, V, M, I, c, Z, sigma_b, S_y, L, b, h, A, Q_max, d_y, I_off;

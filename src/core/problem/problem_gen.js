@@ -4,21 +4,21 @@
  * ARCHITECTURAL PILLAR: Formula-as-Node Graph Problem Generator
  * ============================================================================
  */
-import { solveDAG, canSolveTarget, pruneSolutionPath } from "../knowledge/graph_solver.js";
-import { weightedSampleOrder } from "../../mastery/statistics.js";
-import { getMaterialWeight } from "../../mastery/material.js";
-import { parseMathAST } from "../../cas/ast.js";
-import { isolateVariable, resolveCanonicalKey } from "../../cas/algebra.js";
-import { evaluatePhysicalAST } from "../../cas/units/index.js";
-import { phi, fib, FADING_THRESHOLD } from "../../mastery/index.js";
-import { buildProblemStatement } from "./problem_statement.js";
+import { solveDAG, canSolveTarget, pruneSolutionPath } from "@core/knowledge/graph_solver.js";
+import { weightedSampleOrder } from "@mastery/statistics.js";
+import { getMaterialWeight } from "@mastery/material.js";
+import { parseMathAST } from "@cas/ast.js";
+import { isolateVariable, resolveCanonicalKey } from "@cas/algebra.js";
+import { evaluatePhysicalAST } from "@cas/units/index.js";
+import { phi, fib, FADING_THRESHOLD } from "@mastery/index.js";
+import { buildProblemStatement } from "@core/problem/problem_statement.js";
 export { buildProblemStatement };
-import { applyProblemUnitSampling, sampleSystemMode, findCoupledGroup, smallerUnitsFor, largerUnitsFor, retainsSufficientSigFigs, snapClean } from "../physics/unit_sampler.js";
-import { displayFloorOk, MIN_DISPLAY_FLOOR } from "../physics/dimensions.js";
-import { getUnitKind, toDeltaUnit, toPointUnit, convertUnitValue } from "../../cas/units/definitions.js";
-import { getSolverRelations, validateEquationDerivations } from "../knowledge/equation.js";
-import { inspectPhysicalDomain, validatePhysicalState, validateRelationConstraints, validateTopicConstraints } from "../physics/physical_constraints.js";
-import { CONSTANTS_DB } from "../physics/constants_registry.js";
+import { applyProblemUnitSampling, sampleSystemMode, findCoupledGroup, smallerUnitsFor, largerUnitsFor, retainsSufficientSigFigs, snapClean } from "@core/physics/unit_sampler.js";
+import { displayFloorOk, MIN_DISPLAY_FLOOR } from "@core/physics/dimensions.js";
+import { getUnitKind, toDeltaUnit, toPointUnit, convertUnitValue } from "@cas/units/definitions.js";
+import { getSolverRelations, validateEquationDerivations } from "@core/knowledge/equation.js";
+import { inspectPhysicalDomain, validatePhysicalState, validateRelationConstraints, validateTopicConstraints } from "@core/physics/physical_constraints.js";
+import { CONSTANTS_DB } from "@core/physics/constants_registry.js";
 /**
  * Generate nearby points on the shared clean-number grid, ordered by distance.
  * Typical ranges are preferred bounds when declared; physical domains remain

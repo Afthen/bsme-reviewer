@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import controller from "../scripts/governance/main_checkpoint_controller.cjs";
+import controller from "@scripts/governance/main_checkpoint_controller.cjs";
 const { DISPATCH_MARKER, START_MARKER, END_MARKER, extractRequestJson, validateIssueRequest, renderReadmeCheckpoint } = controller;
 const MAIN = "a".repeat(40);
 const checkpoint = `## Current operational checkpoint — test

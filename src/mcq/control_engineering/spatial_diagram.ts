@@ -12,7 +12,7 @@ import {
   type SpatialCompositionInput,
   type SpatialDefinition,
   type SpatialRelationship
-} from "../../core/spatial/spatial_composition.js";
+} from "@core/spatial/spatial_composition.js";
 import {
   createDeclaredSchematicStrategy,
   resolveSpatialLayout,
@@ -20,13 +20,13 @@ import {
   type SpatialProjectionEdge,
   type SpatialProjectionNode,
   type SpatialLayoutResult
-} from "../../core/spatial/spatial_layout.js";
+} from "@core/spatial/spatial_layout.js";
 import {
   getSpatialGeometryBounds,
   transformSpatialGeometry,
   type SpatialGeometry,
   type SpatialBounds
-} from "../../core/spatial/spatial_geometry.js";
+} from "@core/spatial/spatial_geometry.js";
 
 export interface ControlEngineeringDiagramSource {
   readonly file: string;

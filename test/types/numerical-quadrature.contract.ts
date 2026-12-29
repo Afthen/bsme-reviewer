@@ -4,7 +4,7 @@ import {
   type QuadratureMethod,
   integrateUniform,
   uniformQuadratureFormula
-} from "../../src/core/physics/numerical_quadrature.js";
+} from "@core/physics/numerical_quadrature.js";
 
 const methods: readonly QuadratureMethod[] = QUADRATURE_METHODS;
 const defaultMethod: QuadratureMethod = DEFAULT_QUADRATURE_METHOD;

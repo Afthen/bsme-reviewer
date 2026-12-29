@@ -1,4 +1,4 @@
-import { validateSpatialModel, projectSpatialModel, getSpatialBounds } from "../../core/spatial/spatial_model.js";
+import { validateSpatialModel, projectSpatialModel, getSpatialBounds } from "@core/spatial/spatial_model.js";
 const NS = "http://www.w3.org/2000/svg";
 let renderSequence = 0;
 function safeId(value) { return String(value).replace(/[^A-Za-z0-9_-]/g, "-").slice(0, 48) || "model"; }

@@ -5,15 +5,15 @@ import {
   commonQuadratureIntervalMultiple,
   DEFAULT_QUADRATURE_METHOD,
   QUADRATURE_METHODS
-} from "../../../../core/physics/numerical_quadrature.js";
-import type { QuadratureMethod } from "../../../../core/physics/numerical_quadrature.js";
-import type { ProjectedTopicSystem } from "../../../../core/knowledge/topic_system_projection.js";
-import { createWindPowerVarsDb } from "./schema.js";
-import { createWindPowerRelations } from "./relations.js";
-import { createWindPowerSystem } from "./system.js";
-import type { WindPowerSystemOptions } from "./system.js";
-import { createWindPowerRecursiveSpatialView } from "./spatial_composition.js";
-import { WIND_POWERPLANT_CURRICULUM } from "./curriculum.js";
+} from "@core/physics/numerical_quadrature.js";
+import type { QuadratureMethod } from "@core/physics/numerical_quadrature.js";
+import type { ProjectedTopicSystem } from "@core/knowledge/topic_system_projection.js";
+import { createWindPowerVarsDb } from "@topics/powerplant_design/renewable_power_plants/wind_powerplant/schema.js";
+import { createWindPowerRelations } from "@topics/powerplant_design/renewable_power_plants/wind_powerplant/relations.js";
+import { createWindPowerSystem } from "@topics/powerplant_design/renewable_power_plants/wind_powerplant/system.js";
+import type { WindPowerSystemOptions } from "@topics/powerplant_design/renewable_power_plants/wind_powerplant/system.js";
+import { createWindPowerRecursiveSpatialView } from "@topics/powerplant_design/renewable_power_plants/wind_powerplant/spatial_composition.js";
+import { WIND_POWERPLANT_CURRICULUM } from "@topics/powerplant_design/renewable_power_plants/wind_powerplant/curriculum.js";
 
 function sampleIntervalCount(rng: () => number = Math.random): number {
   const u = rng();

@@ -2,10 +2,10 @@
  * Domain-validated recursive process view for C-H-O-S fuel combustion.
  * The canonical combustion system remains the source of all flow and balance values.
  */
-import { convertUnitValue } from "../../../../cas/units/index.js";
-import { DIMENSIONS } from "../../../../core/physics/dimensions.js";
-import { createProcessFlowSpatialView } from "../../../../core/spatial/spatial_process_view.js";
-import type { ProjectedTopicSystem } from "../../../../core/knowledge/topic_system_projection.js";
+import { convertUnitValue } from "@cas/units/index.js";
+import { DIMENSIONS } from "@core/physics/dimensions.js";
+import { createProcessFlowSpatialView } from "@core/spatial/spatial_process_view.js";
+import type { ProjectedTopicSystem } from "@core/knowledge/topic_system_projection.js";
 
 function close(actual: number, expected: number, path: string, tolerance: number = 1e-9): void {
   if (!Number.isFinite(actual) || !Number.isFinite(expected) ||

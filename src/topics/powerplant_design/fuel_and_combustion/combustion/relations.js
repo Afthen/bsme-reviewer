@@ -2,9 +2,9 @@
  * Canonical equations for complete C-H-O-S combustion in dry air.
  * Molar product rates retain their amount-of-substance dimension.
  */
-import { defineRelation } from "../../../../core/knowledge/relation_builder.js";
-import { defineEquation } from "../../../../core/knowledge/equation.js";
-import { PP_FUEL_ENERGY_RATE } from "../../common/physical_relations.js";
+import { defineRelation } from "@core/knowledge/relation_builder.js";
+import { defineEquation } from "@core/knowledge/equation.js";
+import { PP_FUEL_ENERGY_RATE } from "@topics/powerplant_design/common/physical_relations.js";
 export const COMBUSTION_RELATIONS = Object.freeze([
     defineRelation({
         id: "eq_combustion_fuel_molar_mass",

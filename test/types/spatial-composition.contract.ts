@@ -5,7 +5,7 @@ import {
   type SpatialAffineMatrix,
   type SpatialCompositionInput,
   type SpatialResolvedComposition
-} from "../../src/core/spatial/spatial_composition.js";
+} from "@core/spatial/spatial_composition.js";
 
 const composition: SpatialCompositionInput = {
   schemaVersion: 1,

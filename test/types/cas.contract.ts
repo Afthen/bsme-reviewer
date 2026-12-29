@@ -1,16 +1,16 @@
-import type { BinaryOperator, EvaluationState, MathAst, UnitResolver } from "../../src/cas/ast.js";
-import { astToExprStr, evalAST, parseMathAST } from "../../src/cas/ast.js";
-import type { InversionResult, IsolationResult, VariableDatabase } from "../../src/cas/algebra.js";
-import { invertEquationAST, isolateVariable, resolveCanonicalKey } from "../../src/cas/algebra.js";
-import type { SubstitutionMap } from "../../src/cas/latex.js";
-import { astToLatex, casToTex } from "../../src/cas/latex.js";
-import type { DimensionalAuditResult, EquationEntity, EquationEntityAudit, UnitOverrideMap } from "../../src/cas/units/dimensional_analysis.js";
-import { auditEquationDimensions, auditEquationEntity, auditExpressionDimensions } from "../../src/cas/units/dimensional_analysis.js";
-import type { PhysicalEvaluationState, TemperatureAnalysis, UnitAnalysisResult } from "../../src/cas/units/analysis.js";
-import { analyzeTempAST, solveUnitAlgebra } from "../../src/cas/units/analysis.js";
-import type { PhysicalEvaluationResult } from "../../src/cas/units/evaluator.js";
-import { evaluatePhysicalAST, isExpressionInDegrees } from "../../src/cas/units/evaluator.js";
-import { unitToCancelledTex } from "../../src/cas/units/definitions.js";
+import type { BinaryOperator, EvaluationState, MathAst, UnitResolver } from "@cas/ast.js";
+import { astToExprStr, evalAST, parseMathAST } from "@cas/ast.js";
+import type { InversionResult, IsolationResult, VariableDatabase } from "@cas/algebra.js";
+import { invertEquationAST, isolateVariable, resolveCanonicalKey } from "@cas/algebra.js";
+import type { SubstitutionMap } from "@cas/latex.js";
+import { astToLatex, casToTex } from "@cas/latex.js";
+import type { DimensionalAuditResult, EquationEntity, EquationEntityAudit, UnitOverrideMap } from "@cas/units/dimensional_analysis.js";
+import { auditEquationDimensions, auditEquationEntity, auditExpressionDimensions } from "@cas/units/dimensional_analysis.js";
+import type { PhysicalEvaluationState, TemperatureAnalysis, UnitAnalysisResult } from "@cas/units/analysis.js";
+import { analyzeTempAST, solveUnitAlgebra } from "@cas/units/analysis.js";
+import type { PhysicalEvaluationResult } from "@cas/units/evaluator.js";
+import { evaluatePhysicalAST, isExpressionInDegrees } from "@cas/units/evaluator.js";
+import { unitToCancelledTex } from "@cas/units/definitions.js";
 
 const expression: MathAst = {
   type: "binary",
@@ -52,8 +52,8 @@ void [temperatureAnalysis, unitAnalysis, physicalResult, angleCheck];
 const partialCancellation: string = unitToCancelledTex("kg*m", false, null, new Set<number>([0]));
 void partialCancellation;
 
-import type { UnitFactor, UnitTokenEntry, ScaleConversionResult, DimensionalAuditResult as BarrelDimensionalAuditResult, UnitAnalysisResult as BarrelUnitAnalysisResult, PhysicalEvaluationResult as BarrelPhysicalEvaluationResult } from "../../src/cas/units/index.js";
-import { parseUnitAST as parseUnitASTFromBarrel, formatPairConversion as formatPairConversionFromBarrel, auditExpressionDimensions as auditExpressionDimensionsFromBarrel, solveUnitAlgebra as solveUnitAlgebraFromBarrel, evaluatePhysicalAST as evaluatePhysicalASTFromBarrel } from "../../src/cas/units/index.js";
+import type { UnitFactor, UnitTokenEntry, ScaleConversionResult, DimensionalAuditResult as BarrelDimensionalAuditResult, UnitAnalysisResult as BarrelUnitAnalysisResult, PhysicalEvaluationResult as BarrelPhysicalEvaluationResult } from "@cas/units/index.js";
+import { parseUnitAST as parseUnitASTFromBarrel, formatPairConversion as formatPairConversionFromBarrel, auditExpressionDimensions as auditExpressionDimensionsFromBarrel, solveUnitAlgebra as solveUnitAlgebraFromBarrel, evaluatePhysicalAST as evaluatePhysicalASTFromBarrel } from "@cas/units/index.js";
 
 const barrelFactor: UnitFactor = { base: "meter", prefix: null, power: 1 };
 const barrelToken: UnitTokenEntry = { tok: "x", uName: "m", exp: 1 };

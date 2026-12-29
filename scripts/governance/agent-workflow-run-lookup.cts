@@ -1,16 +1,16 @@
 "use strict";
 
-const { parseEventMetadata } = require("./agent-event-metadata.cjs");
+const { parseEventMetadata } = require("@scripts/governance/agent-event-metadata.cjs");
 let parseTypedEventEnvelope = null;
 try {
-  ({ parseTypedEventEnvelope } = require("./agent-event-metadata.v2.cjs"));
+  ({ parseTypedEventEnvelope } = require("@scripts/governance/agent-event-metadata.v2.cjs"));
 } catch {}
 const {
   extractTopLevelMarkedBlock,
   extractMarkedContent,
   extractFencedCode,
   isHexSha
-} = require("./structured-text.cjs");
+} = require("@scripts/governance/structured-text.cjs");
 
 const TASK_START = "<!-- agent-task:v1 -->";
 const TASK_END = "<!-- /agent-task:v1 -->";

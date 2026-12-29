@@ -5,8 +5,8 @@
  * propose both an equation and the quantity to isolate; the symbolic assessor
  * validates that reasoning against known quantities and the requested target.
  */
-import { assessEquationChoice, validateEquationPath, getEquationSelectionFrontier } from "../../core/knowledge/equation_path.js";
-import { casToTex } from "../../cas/latex.js";
+import { assessEquationChoice, validateEquationPath, getEquationSelectionFrontier } from "@core/knowledge/equation_path.js";
+import { casToTex } from "@cas/latex.js";
 function variableLabel(key, varsDb = {}) {
     const meta = varsDb[key] || {};
     const symbol = meta.symbol || key;

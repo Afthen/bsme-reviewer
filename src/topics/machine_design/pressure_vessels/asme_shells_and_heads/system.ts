@@ -4,9 +4,9 @@
  * The SI and US scenarios retain their original source inputs. US values are
  * normalized to SI before evaluating the shared UG-27/UG-32/UG-34 equations.
  */
-import { ASME_SHELLS_AND_HEADS_VARS_DB } from "./schema.js";
-import { convertUnitValue } from "../../../../cas/units/index.js";
-import { projectTopicSystem } from "../../../../core/knowledge/topic_system_projection.js";
+import { ASME_SHELLS_AND_HEADS_VARS_DB } from "@topics/machine_design/pressure_vessels/asme_shells_and_heads/schema.js";
+import { convertUnitValue } from "@cas/units/index.js";
+import { projectTopicSystem } from "@core/knowledge/topic_system_projection.js";
 
 const US_UNITS = Object.freeze({
   P_des: "psi", S_allow: "psi", E_w: "dimless",

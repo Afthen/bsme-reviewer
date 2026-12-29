@@ -1,11 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { assertCanonicalKnowledge } from "./helpers/mesl_knowledge_invariants.js";
-import { createEngineeringKnowledgeTheory } from "../src/core/knowledge/engineering_theory.js";
-import { createAssessmentEngine } from "../src/core/assessment/assessment_engine.js";
-import { evaluateAssessmentResponse } from "../src/core/assessment/assessment_validation.js";
-import { MESL_STRENGTH_TOPICS } from "../src/curriculum/mesl/courses/strength_of_materials.js";
-import { DIMENSIONS } from "../src/core/physics/dimensions.js";
+import { assertCanonicalKnowledge } from "@helpers/mesl_knowledge_invariants.js";
+import { createEngineeringKnowledgeTheory } from "@core/knowledge/engineering_theory.js";
+import { createAssessmentEngine } from "@core/assessment/assessment_engine.js";
+import { evaluateAssessmentResponse } from "@core/assessment/assessment_validation.js";
+import { MESL_STRENGTH_TOPICS } from "@curriculum/mesl/courses/strength_of_materials.js";
+import { DIMENSIONS } from "@core/physics/dimensions.js";
 test("MESL Strength of Materials canonical models parse with known units and independent engineering oracles",()=>{
  const t=createEngineeringKnowledgeTheory(MESL_STRENGTH_TOPICS);
  const d = assertCanonicalKnowledge(t, {});

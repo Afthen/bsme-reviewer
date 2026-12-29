@@ -5,11 +5,11 @@
  * propose both an equation and the quantity to isolate; the symbolic assessor
  * validates that reasoning against known quantities and the requested target.
  */
-import { assessEquationChoice, validateEquationPath, getEquationSelectionFrontier } from "../../core/knowledge/equation_path.js";
-import type { EquationEntityLike } from "../../core/knowledge/equation.js";
-import type { EquationPathResult, EquationSelectionAssessment, EquationSelectionExercise } from "../../core/problem/problem_types.js";
-import type { VariableDatabase } from "../../cas/algebra.js";
-import { casToTex } from "../../cas/latex.js";
+import { assessEquationChoice, validateEquationPath, getEquationSelectionFrontier } from "@core/knowledge/equation_path.js";
+import type { EquationEntityLike } from "@core/knowledge/equation.js";
+import type { EquationPathResult, EquationSelectionAssessment, EquationSelectionExercise } from "@core/problem/problem_types.js";
+import type { VariableDatabase } from "@cas/algebra.js";
+import { casToTex } from "@cas/latex.js";
 
 type MathWindow = Omit<Window, "katex"> & {
   katex?: {

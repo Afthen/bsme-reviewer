@@ -1,11 +1,11 @@
-import type { MaterialTopic } from "./material.js";
+import type { MaterialTopic } from "@mastery/material.js";
 import type {
   AggregateMasteryRecord, AncestorEvidenceInput, DecayedMasteryOptions,
   EvidenceOptions, EvidenceSnapshot, EquationSelectionOptions, LegacyV4Import,
   MasteryDetails, MasteryReplicaMap, MasteryShard, MasteryState, MasteryTarget,
   MasteryTopic, McqReplicaMap, MeasurementMetadata, MeasurementSource,
   MasteryEvidenceRecord, WorkVector
-} from "./types.js";
+} from "@mastery/types.js";
 /**
  * src/mastery/engine.js
  * Complexity-derived Beta mastery, discounted evidence, and material-work time.
@@ -20,9 +20,9 @@ import {
   getMasteryMaterialScale,
   resolveMasteryKey,
   isMasteryEligible
-} from "./material.js";
-import { betaVariance } from "./statistics.js";
-import { phi } from "./constants.js";
+} from "@mastery/material.js";
+import { betaVariance } from "@mastery/statistics.js";
+import { phi } from "@mastery/constants.js";
 import {
   readMasteryStore,
   writeMasteryStore,
@@ -41,7 +41,7 @@ import {
   writeUnitConversionMasteryStore, flattenUnitConversionReplicas,
   mergeUnitConversionReplicas,
   readUnitConversionFlags, writeUnitConversionFlags, mergeUnitConversionFlags
-} from "./storage.js";
+} from "@mastery/storage.js";
 
 let masteryState: MasteryState = {};
 let masteryWork = 0;

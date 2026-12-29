@@ -3,9 +3,9 @@
  * Universal core spring variables shared across all mechanical spring subtopics.
  */
 
-import { DIMENSIONS } from "../../../../core/physics/dimensions.js";
+import { DIMENSIONS } from "@core/physics/dimensions.js";
 
-import type { TopicVariableDefinition } from "../../../../../types/engineering.js";
+import type { TopicVariableDefinition } from "@contracts/engineering.js";
 export const SPRING_BASE_VARS = Object.freeze({
   "F": {
     name: "Applied Load",

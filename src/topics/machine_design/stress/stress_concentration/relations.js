@@ -3,7 +3,7 @@
  * Relations for Geometric Stress Concentration (Kt, Kts), Notch Sensitivity (q, Kf, Kfs),
  * and Local Peak Combined Stress.
  */
-import { defineRelation, compileRelations } from "../../../../core/knowledge/relation_builder.js";
+import { defineRelation, compileRelations } from "@core/knowledge/relation_builder.js";
 export const STRESS_CONCENTRATION_RELATIONS = compileRelations([
     defineRelation({
         id: "eq_stress_sc_dd_ratio",

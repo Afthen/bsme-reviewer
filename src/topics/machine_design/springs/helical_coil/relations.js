@@ -2,8 +2,8 @@
  * src/topics/machine_design/springs/helical_coil/relations.js
  * Invertible Helical Coil Spring relations (Lecture Video sections 1-4).
  */
-import { defineRelation, compileRelations } from "../../../../core/knowledge/relation_builder.js";
-import { SPRING_BASE_RELATIONS } from "../common/relations.js";
+import { defineRelation, compileRelations } from "@core/knowledge/relation_builder.js";
+import { SPRING_BASE_RELATIONS } from "@topics/machine_design/springs/common/relations.js";
 export const HELICAL_COIL_RELATIONS = compileRelations([
     ...SPRING_BASE_RELATIONS,
     // Geometric Relations

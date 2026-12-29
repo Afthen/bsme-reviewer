@@ -1,9 +1,9 @@
-import { SHAFT_RIGIDITY_TORSION_VARS_DB } from "./schema.js";
-import { SHAFT_RIGIDITY_TORSION_RELATIONS } from "./relations.js";
+import { SHAFT_RIGIDITY_TORSION_VARS_DB } from "@topics/machine_design/shafting/rigidity_torsion/schema.js";
+import { SHAFT_RIGIDITY_TORSION_RELATIONS } from "@topics/machine_design/shafting/rigidity_torsion/relations.js";
 import {
   createShaftRigidityTorsionSystem,
   SHAFT_APPLICATION_ALLOWABLE_STRESS_REFERENCE
-} from "./system.js";
+} from "@topics/machine_design/shafting/rigidity_torsion/system.js";
 
 interface ShaftRigidityTorsionTopicDescriptor {
   readonly id: "shafting_rigidity_torsion";

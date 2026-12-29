@@ -1,8 +1,8 @@
 import test from "node:test";
 import { spawnSync } from "node:child_process";
-import { loadMastery, saveMastery, exportMasteryJSON, importMasteryJSON } from "../src/mastery/engine.js";
+import { loadMastery, saveMastery, exportMasteryJSON, importMasteryJSON } from "@mastery/engine.js";
 import assert from "node:assert/strict";
-import { appendMcqMasteryAttempt, STORAGE_KEY_MCQ_REPLICAS, STORAGE_KEY_MCQ_MASTERY, STORAGE_KEY_MCQ_PROJECTION_SIGNATURE, flattenMcqReplicas, readMcqMasteryReplicas, readMcqMasteryStore, writeMcqMasteryReplicas, writeMcqMasteryStore } from "../src/mastery/storage.js";
+import { appendMcqMasteryAttempt, STORAGE_KEY_MCQ_REPLICAS, STORAGE_KEY_MCQ_MASTERY, STORAGE_KEY_MCQ_PROJECTION_SIGNATURE, flattenMcqReplicas, readMcqMasteryReplicas, readMcqMasteryStore, writeMcqMasteryReplicas, writeMcqMasteryStore } from "@mastery/storage.js";
 const originalStorageDescriptor = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
 const storageValues = new Map();
 const storageWrites = [];

@@ -1,8 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createStudyCommandDispatcher } from "../src/core/study/study_commands.js";
-import { getStudyProblemSessionStorageKey, getStudyProblemSessionStorageKeys } from "../src/core/study/study_problem_session_storage.js";
-import { createStudyPlan, validateStudyPlan, materializeStudyQueue, createStudySessionState, markStudyActivityPresented, recordStudyPreparationFailure, STUDY_ACTIVITY_PREPARATION_RETRY_LIMIT, getCurrentStudyActivity, checkpointStudyActivity, pauseStudySession, resumeStudySession, completeStudyActivity, finishStudySession, restoreStudySession, validateStudySessionState, saveStudySession, loadStudySession, clearStudySession, STUDY_SESSION_STORAGE_KEY } from "../src/core/study/study_session.js";
+import { createStudyCommandDispatcher } from "@core/study/study_commands.js";
+import { getStudyProblemSessionStorageKey, getStudyProblemSessionStorageKeys } from "@core/study/study_problem_session_storage.js";
+import { createStudyPlan, validateStudyPlan, materializeStudyQueue, createStudySessionState, markStudyActivityPresented, recordStudyPreparationFailure, STUDY_ACTIVITY_PREPARATION_RETRY_LIMIT, getCurrentStudyActivity, checkpointStudyActivity, pauseStudySession, resumeStudySession, completeStudyActivity, finishStudySession, restoreStudySession, validateStudySessionState, saveStudySession, loadStudySession, clearStudySession, STUDY_SESSION_STORAGE_KEY } from "@core/study/study_session.js";
 test("Study problem storage keys are shared by linked activities and isolated by activity identity", () => {
     assert.equal(getStudyProblemSessionStorageKey({ activityId: "problem-a", bundleId: null }), "bsme.studyProblemSession:problem-a");
     assert.equal(getStudyProblemSessionStorageKey({ activityId: "apply-a", bundleId: "scenario-a" }), "bsme.studyProblemSession:scenario-a");

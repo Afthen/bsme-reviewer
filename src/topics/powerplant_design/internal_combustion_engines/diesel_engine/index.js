@@ -1,6 +1,6 @@
-import { DIESEL_ENGINE_VARS_DB } from "./schema.js";
-import { DIESEL_ENGINE_RELATIONS } from "./relations.js";
-import { createDieselEngineSystem } from "./system.js";
+import { DIESEL_ENGINE_VARS_DB } from "@topics/powerplant_design/internal_combustion_engines/diesel_engine/schema.js";
+import { DIESEL_ENGINE_RELATIONS } from "@topics/powerplant_design/internal_combustion_engines/diesel_engine/relations.js";
+import { createDieselEngineSystem } from "@topics/powerplant_design/internal_combustion_engines/diesel_engine/system.js";
 export const dieselEngineTopic = Object.freeze({
     id: "powerplant_design_diesel_engine",
     title: "Diesel Engine Machinery",

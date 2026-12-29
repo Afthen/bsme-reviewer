@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { resolveTopicCategoryPath } from "../scripts/build/topic_taxonomy.js";
+import { resolveTopicCategoryPath } from "@scripts/build/topic_taxonomy.js";
 
 test("explicit topic taxonomy is resolved from metadata alone", () => {
   const topic = Object.freeze({

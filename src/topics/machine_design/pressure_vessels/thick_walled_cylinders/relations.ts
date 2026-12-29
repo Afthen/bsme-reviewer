@@ -8,7 +8,7 @@
  * Extract: https://jinliuchao.github.io/files/Course_Materials/Undergraduate_Course/MEMS1028/Mechanical_Engineering_Design_10th_Edition.pdf#page=151
  */
 
-import { defineRelation, compileRelations } from "../../../../core/knowledge/relation_builder.js";
+import { defineRelation, compileRelations } from "@core/knowledge/relation_builder.js";
 
 export const THICK_WALLED_CYLINDERS_RELATIONS = compileRelations([
   defineRelation({

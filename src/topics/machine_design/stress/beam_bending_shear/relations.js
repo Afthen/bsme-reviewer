@@ -2,8 +2,8 @@
  * src/topics/machine_design/stress/beam_bending_shear/relations.js
  * Relations for Simply Supported Rectangular Beam Bending, Parallel-Axis Theorem & Transverse Shear.
  */
-import { defineRelation, compileRelations } from "../../../../core/knowledge/relation_builder.js";
-import { EQ_BASE_FLEXURE_STRESS, EQ_BASE_SECTION_MODULUS, EQ_BASE_FLEXURE_Z } from "../../common/stress_base_relations.js";
+import { defineRelation, compileRelations } from "@core/knowledge/relation_builder.js";
+import { EQ_BASE_FLEXURE_STRESS, EQ_BASE_SECTION_MODULUS, EQ_BASE_FLEXURE_Z } from "@topics/machine_design/common/stress_base_relations.js";
 export const BEAM_BENDING_RELATIONS = compileRelations([
     EQ_BASE_FLEXURE_STRESS,
     EQ_BASE_SECTION_MODULUS,

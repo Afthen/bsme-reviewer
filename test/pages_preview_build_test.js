@@ -4,7 +4,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import vm from "node:vm";
-import { assemblePagesPreview, PREVIEW_STORAGE_NAMESPACE, PREVIEW_STORAGE_ISOLATION_SCRIPT } from "../scripts/build/assemble_pages_preview.js";
+import { assemblePagesPreview, PREVIEW_STORAGE_NAMESPACE, PREVIEW_STORAGE_ISOLATION_SCRIPT } from "@scripts/build/assemble_pages_preview.js";
 async function addKatexFixture(root) {
     const packageRoot = path.join(root, "node_modules", "katex");
     const dist = path.join(packageRoot, "dist");

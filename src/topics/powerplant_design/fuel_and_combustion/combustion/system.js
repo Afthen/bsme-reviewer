@@ -2,8 +2,8 @@
  * Independent SI ground truth for complete combustion of a C-H-O-S fuel.
  * Elemental flow balances are constructed directly, independent of the solver.
  */
-import { COMBUSTION_VARS_DB } from "./schema.js";
-import { projectTopicSystem } from "../../../../core/knowledge/topic_system_projection.js";
+import { COMBUSTION_VARS_DB } from "@topics/powerplant_design/fuel_and_combustion/combustion/schema.js";
+import { projectTopicSystem } from "@core/knowledge/topic_system_projection.js";
 export function createCombustionSystem({ sys = "SI" } = {}) {
     const n_fuel = 0.001;
     const x_C = 12;

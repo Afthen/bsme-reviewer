@@ -1,4 +1,4 @@
-import type { McqManifestEntry, McqSet } from "./mcq_types.js";
+import type { McqManifestEntry, McqSet } from "@mcq/mcq_types.js";
 
 export const MCQ_MANIFEST: readonly McqManifestEntry[];
 export function hasMcqSet(id: string): boolean;

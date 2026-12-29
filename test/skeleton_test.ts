@@ -45,7 +45,7 @@ describe("repo_skeleton modes", () => {
     );
     write(
       "src/topics/sub/leaf/schema.js",
-      'import { DIMENSIONS } from "../../../core/dimensions.js";\nexport const V = { a: DIMENSIONS };'
+      'import { DIMENSIONS } from "@core/dimensions.js";\nexport const V = { a: DIMENSIONS };'
     );
     write("src/topics/sub/leaf/relations.js", "export const R = [];");
     write("src/topics/sub/leaf/system.js", "export function createLeafSystem() { return {}; }");

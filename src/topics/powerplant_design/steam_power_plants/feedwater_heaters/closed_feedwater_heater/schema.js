@@ -1,8 +1,8 @@
 /**
  * Variables for separate feedwater and extraction-steam streams in a closed heater.
  */
-import { DIMENSIONS } from "../../../../../core/physics/dimensions.js";
-import { PP_FLOW_ENERGY_VARS } from "../../../common/flow_energy_schema.js";
+import { DIMENSIONS } from "@core/physics/dimensions.js";
+import { PP_FLOW_ENERGY_VARS } from "@topics/powerplant_design/common/flow_energy_schema.js";
 export const CLOSED_FEEDWATER_VARS_DB = Object.freeze({
     ...PP_FLOW_ENERGY_VARS,
     m_bleed: { name: "Extraction Steam Mass Flow Rate", symbol: "\\dot m_b", dimension: DIMENSIONS.MASS_FLOW, unit: "kg/s" },

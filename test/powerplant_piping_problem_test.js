@@ -1,8 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { pipingHydraulicsTopic } from "../src/topics/powerplant_design/piping/piping_hydraulics/index.js";
+import { pipingHydraulicsTopic } from "@topics/powerplant_design/piping/piping_hydraulics/index.js";
 import { checkStep, collectSteps, restate, withSeededRandom } from "./matrix_helpers.js";
-import { loadTopics } from "../src/topics/index.js";
+import { loadTopics } from "@topics/index.js";
 test("power-plant piping problems preserve independent hydraulic ground truth", () => {
     const s = pipingHydraulicsTopic.createSystem({ sys: "SI", rng: () => 0.5 });
     const A = Math.PI * s.D ** 2 / 4, V = s.Q / A, Re = s.rho * V * s.D / s.mu;

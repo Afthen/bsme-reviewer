@@ -2,9 +2,9 @@
  * Independent SI ground truth for a PV array driven by a sampled irradiance profile.
  * Inverter clipping is enforced at each sample before AC energy integration.
  */
-import { integrateUniform, DEFAULT_QUADRATURE_METHOD } from "../../../../core/physics/numerical_quadrature.js";
-import { projectTopicSystem } from "../../../../core/knowledge/topic_system_projection.js";
-import { createSolarPvVarsDb } from "./schema.js";
+import { integrateUniform, DEFAULT_QUADRATURE_METHOD } from "@core/physics/numerical_quadrature.js";
+import { projectTopicSystem } from "@core/knowledge/topic_system_projection.js";
+import { createSolarPvVarsDb } from "@topics/powerplant_design/renewable_power_plants/solar_photovoltaic/schema.js";
 function defaultProfile(count) {
     // Sample the daylight interval at interior points so every default sample
     // has positive irradiance and each indexed conversion equation is invertible.

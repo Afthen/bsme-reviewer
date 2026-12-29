@@ -2,8 +2,8 @@
  * src/topics/machine_design/stress/material_properties/schema.js
  * Schema for Material Properties, Tensile Testing & Elastic Constants (Part I, Sec. 1-2).
  */
-import { STRESS_BASE_VARS } from "../../common/stress_base_schema.js";
-import { DIMENSIONS } from "../../../../core/physics/dimensions.js";
+import { STRESS_BASE_VARS } from "@topics/machine_design/common/stress_base_schema.js";
+import { DIMENSIONS } from "@core/physics/dimensions.js";
 export const MATERIAL_PROPERTIES_VARS_DB = Object.freeze({
     F: STRESS_BASE_VARS.F,
     sigma: STRESS_BASE_VARS.sigma,

@@ -3,7 +3,7 @@
  * Schema for Stepped, Series & Statically Indeterminate Axial Bars (Part II, Sec. 3).
  */
 
-import { DIMENSIONS } from "../../../../core/physics/dimensions.js";
+import { DIMENSIONS } from "@core/physics/dimensions.js";
 
 export const AXIAL_MEMBERS_VARS_DB = Object.freeze({
   "P": {

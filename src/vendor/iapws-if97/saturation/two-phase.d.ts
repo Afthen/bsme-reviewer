@@ -6,7 +6,7 @@
  *
  * Reference: IAPWS-IF97, Region 4 (Saturation Line)
  */
-import type { BasicProperties } from '../types.js';
+import type { BasicProperties } from '@vendor/iapws-if97/types.js';
 /**
  * Solve for thermodynamic state given pressure and vapour quality.
  * @param p - Pressure [MPa], Pt <= p < Pc

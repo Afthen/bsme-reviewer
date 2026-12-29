@@ -5,8 +5,8 @@
  * quantity-kind, affine-temperature, and scale semantics are delegated to the
  * canonical unit model; this module contains no conversion constants.
  */
-import { getCategories, buildConversion, isRegisteredUnitChoice } from "./unit_catalog.js";
-import { getUnitAtomBag, areQuantityKindsCompatible, convertUnitValue } from "../../cas/units/index.js";
+import { getCategories, buildConversion, isRegisteredUnitChoice } from "@core/physics/unit_catalog.js";
+import { getUnitAtomBag, areQuantityKindsCompatible, convertUnitValue } from "@cas/units/index.js";
 const SAMPLE_VALUES = Object.freeze([1, 2, 5, 10, 20, 25, 50, 100, 250, 500, 1000]);
 const MIN_RESULT_MAGNITUDE = 1e-5;
 const MAX_RESULT_MAGNITUDE = 1e8;

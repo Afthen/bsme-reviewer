@@ -1,4 +1,4 @@
-import { combineMasterySummaries, summarizeMasteryMaterial } from "../../mastery/aggregation.js";
+import { combineMasterySummaries, summarizeMasteryMaterial } from "@mastery/aggregation.js";
 function makeNode(id, label, type, extra = {}) {
     return { id, label, type, children: [], topicIds: [], mcqIds: [], ...extra, _childMap: new Map() };
 }

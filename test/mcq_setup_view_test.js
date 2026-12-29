@@ -3,7 +3,7 @@
  */
 import test from "node:test";
 import assert from "node:assert/strict";
-import { renderMcqSetupView } from "../src/ui/mcq/mcq_setup_view.js";
+import { renderMcqSetupView } from "@ui/mcq/mcq_setup_view.js";
 class Element {
     constructor(tag) {
         this.tagName = tag;

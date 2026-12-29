@@ -2,8 +2,8 @@
  * src/topics/machine_design/stress/thermal_stress/schema.js
  * Schema for Thermal Expansion, Restrained & Composite Thermal Stress (Part II, Sec. 4).
  */
-import { STRESS_BASE_VARS } from "../../common/stress_base_schema.js";
-import { DIMENSIONS } from "../../../../core/physics/dimensions.js";
+import { STRESS_BASE_VARS } from "@topics/machine_design/common/stress_base_schema.js";
+import { DIMENSIONS } from "@core/physics/dimensions.js";
 export const THERMAL_STRESS_VARS_DB = Object.freeze({
     A: STRESS_BASE_VARS.A,
     E: STRESS_BASE_VARS.E,

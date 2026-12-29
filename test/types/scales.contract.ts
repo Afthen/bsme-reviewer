@@ -8,7 +8,7 @@ import {
   type ScaleConversionResult,
   type ComponentMismatchResult,
   type CompoundTokenConversionResult
-} from "../../src/cas/units/scales.js";
+} from "@cas/units/scales.js";
 
 const entry: UnitTokenEntry = { tok: "v", uName: "m/s", dim: "Linear Velocity", exp: 1 };
 const pair: ScaleConversionResult = formatPairConversion("m", "cm");

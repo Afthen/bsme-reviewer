@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { coordinateStudyActivity } from "../src/ui/study/study_activity_coordinator.js";
+import { coordinateStudyActivity } from "@ui/study/study_activity_coordinator.js";
 function createServices(overrides = {}) {
     const calls = [];
     const topic = { id: "topic-a" };
@@ -82,7 +82,7 @@ test("problem preparation can become stale without rendering or marking a later 
     assert.deepEqual(h.calls.map(call => call[0]), ["current", "reset", "bar"]);
 });
 test("activity recovery ignores failures from a stale queue item", async () => {
-    const { renderStudyActivityWithRecovery } = await import("../src/ui/study/study_activity_coordinator.js");
+    const { renderStudyActivityWithRecovery } = await import("@ui/study/study_activity_coordinator.js");
     const calls = [];
     const error = new Error("late network response");
     const result = await renderStudyActivityWithRecovery({
@@ -100,7 +100,7 @@ test("activity recovery ignores failures from a stale queue item", async () => {
     assert.deepEqual(calls, []);
 });
 test("activity recovery checkpoints current failures and offers retry before the limit", async () => {
-    const { renderStudyActivityWithRecovery } = await import("../src/ui/study/study_activity_coordinator.js");
+    const { renderStudyActivityWithRecovery } = await import("@ui/study/study_activity_coordinator.js");
     const calls = [];
     const error = new Error("temporary preparation failure");
     const result = await renderStudyActivityWithRecovery({
@@ -120,7 +120,7 @@ test("activity recovery checkpoints current failures and offers retry before the
     assert.equal(calls[3][2], undefined);
 });
 test("activity recovery stops offering retries at the configured limit without consuming work", async () => {
-    const { renderStudyActivityWithRecovery } = await import("../src/ui/study/study_activity_coordinator.js");
+    const { renderStudyActivityWithRecovery } = await import("@ui/study/study_activity_coordinator.js");
     const calls = [];
     await renderStudyActivityWithRecovery({
         getCurrentActivityId: () => "activity-current",

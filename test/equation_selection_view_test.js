@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { renderEquationSelectionView } from "../src/ui/equations/equation_selection_view.js";
+import { renderEquationSelectionView } from "@ui/equations/equation_selection_view.js";
 class FakeClassList {
     constructor() { this.values = new Set(); }
     add(value) { this.values.add(value); }

@@ -1,5 +1,5 @@
 "use strict";
-const fs=require("node:fs"),path=require("node:path"),{validateFilePath}=require("./request.cjs");
+const fs=require("node:fs"),path=require("node:path"),{validateFilePath}=require("@scripts/agent-workspace/request.cjs");
 function ensureDirectory(root,relative){let cur=root;for(const part of relative.split("/").filter(Boolean)){cur=path.join(cur,part);if(fs.existsSync(cur)){const s=fs.lstatSync(cur);if(s.isSymbolicLink()||!s.isDirectory())throw Error("refusing symlink/non-directory path: "+relative);}else fs.mkdirSync(cur);}}
 function applyFiles(request,workspace){
  const root=path.resolve(workspace);if(!fs.statSync(root).isDirectory())throw Error("workspace is not a directory.");const changed=[];

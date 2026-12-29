@@ -8,36 +8,36 @@
 import {
   isReservedMathToken,
   resolveCanonicalKey
-} from "../../cas/algebra.js";
-import { convertUnitValue } from "../../cas/units/definitions.js";
-import type { VariableDatabase, VariableMetadata } from "../../cas/algebra.js";
-import { astToExprStr, parseMathAST } from "../../cas/ast.js";
-import type { MathAst } from "../../cas/ast.js";
-import type { EquationEntityLike } from "./equation.js";
-import type { PhysicalConstraint } from "../physics/physical_constraints.js";
-import type { GeneratedProblem } from "../problem/problem_types.js";
-import type { MasteryLookup } from "./graph_solver.js";
-import { generateProblem } from "../problem/problem_gen.js";
-import { renderProblemStatementComposition } from "../problem/problem_statement.js";
+} from "@cas/algebra.js";
+import { convertUnitValue } from "@cas/units/definitions.js";
+import type { VariableDatabase, VariableMetadata } from "@cas/algebra.js";
+import { astToExprStr, parseMathAST } from "@cas/ast.js";
+import type { MathAst } from "@cas/ast.js";
+import type { EquationEntityLike } from "@core/knowledge/equation.js";
+import type { PhysicalConstraint } from "@core/physics/physical_constraints.js";
+import type { GeneratedProblem } from "@core/problem/problem_types.js";
+import type { MasteryLookup } from "@core/knowledge/graph_solver.js";
+import { generateProblem } from "@core/problem/problem_gen.js";
+import { renderProblemStatementComposition } from "@core/problem/problem_statement.js";
 import {
   composeEngineeringKnowledgeTheory,
   createEngineeringKnowledgeTheory,
   discoverEngineeringKnowledgeStructures
-} from "./engineering_theory.js";
+} from "@core/knowledge/engineering_theory.js";
 import type {
   BoundaryEqualityAssertion,
   EngineeringKnowledgeTheory,
   KnowledgeDiscoveryResult
-} from "./engineering_theory.js";
-import { projectEngineeringTheoryForSolver } from "./engineering_theory_solver.js";
-import type { EngineeringSolverProjection } from "./engineering_theory_solver.js";
+} from "@core/knowledge/engineering_theory.js";
+import { projectEngineeringTheoryForSolver } from "@core/knowledge/engineering_theory_solver.js";
+import type { EngineeringSolverProjection } from "@core/knowledge/engineering_theory_solver.js";
 import type {
   StatementBlock,
   StatementComposition,
   StatementIR,
   StatementTopicConfig,
   StatementVariableDatabase
-} from "../problem/statement_types.js";
+} from "@core/problem/statement_types.js";
 
 type SystemMode = "SI" | "US";
 type SystemState = Record<string, unknown>;

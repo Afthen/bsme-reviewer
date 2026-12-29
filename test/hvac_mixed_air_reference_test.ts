@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createMixedAirSystem } from "../src/topics/hvac/air_handling/outside_air_with_return/system.js";
-import { getConstantValue } from "../src/core/physics/constants_registry.js";
+import { createMixedAirSystem } from "@topics/hvac/air_handling/outside_air_with_return/system.js";
+import { getConstantValue } from "@core/physics/constants_registry.js";
 import { withSeededRandom } from "./matrix_helpers.js";
 
 test("bounded sensible-mixing approximation stays within independent moist-air closure envelope", () => {

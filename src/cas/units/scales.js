@@ -3,9 +3,9 @@
  * Single Source of Truth for canonical unit conversion factors, 6-sig-fig
  * scale formatting (6 s.f., 6-decimal display cap), and factor-label decomposition.
  */
-import { BASE_UNITS, PREFIX_SYMBOLS, SUBSTITUTION_GRAPH, getRegisteredUnitReferences, parseUnitToSemanticAST, resolveUnitToken, getUnitAtomBag, isDimEqual, unitToTex, unitToCancelledTex } from "./definitions.js";
-import { formatScientific, DIMENSIONS } from "../../core/physics/dimensions.js";
-import { fmtSigFig, DISPLAY_SIG_FIGS } from "../../core/physics/dimensions.js";
+import { BASE_UNITS, PREFIX_SYMBOLS, SUBSTITUTION_GRAPH, getRegisteredUnitReferences, parseUnitToSemanticAST, resolveUnitToken, getUnitAtomBag, isDimEqual, unitToTex, unitToCancelledTex } from "@cas/units/definitions.js";
+import { formatScientific, DIMENSIONS } from "@core/physics/dimensions.js";
+import { fmtSigFig, DISPLAY_SIG_FIGS } from "@core/physics/dimensions.js";
 ;
 ;
 /**

@@ -1,9 +1,9 @@
 /**
  * Variable hover tooltip, synonym resolution, and navigation to the equation carousel.
  */
-import { casToTex } from "../cas/latex.js";
-import type { VariableDatabase, VariableMetadata } from "../cas/algebra.js";
-import { openCarouselForVariable, type CarouselRelation } from "./carousel_view.js";
+import { casToTex } from "@cas/latex.js";
+import type { VariableDatabase, VariableMetadata } from "@cas/algebra.js";
+import { openCarouselForVariable, type CarouselRelation } from "@ui/carousel_view.js";
 
 interface TooltipSystem {
   readonly _u?: Readonly<Record<string, string | undefined>>;

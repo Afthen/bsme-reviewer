@@ -1,8 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { createCiVerificationPlan } from "../scripts/ci/ci_verification_plan.mjs";
-import { selectTestsForChangedPaths } from "../scripts/ci/test_file_selection.js";
+import { createCiVerificationPlan } from "@scripts/ci/ci_verification_plan.mjs";
+import { selectTestsForChangedPaths } from "@scripts/ci/test_file_selection.js";
 
 test("test files run in isolated processes with the largest suite serialized first", () => {
   const runner = fs.readFileSync(new URL("../scripts/ci/run_tests.js", import.meta.url), "utf8");

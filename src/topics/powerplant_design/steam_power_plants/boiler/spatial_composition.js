@@ -1,9 +1,9 @@
 /**
  * Domain-validated recursive process view for a steady-flow steam boiler.
  */
-import { createProcessFlowSpatialView } from "../../../../core/spatial/spatial_process_view.js";
-import { convertUnitValue } from "../../../../cas/units/index.js";
-import { DIMENSIONS } from "../../../../core/physics/dimensions.js";
+import { createProcessFlowSpatialView } from "@core/spatial/spatial_process_view.js";
+import { convertUnitValue } from "@cas/units/index.js";
+import { DIMENSIONS } from "@core/physics/dimensions.js";
 function close(actual, expected, path, tolerance = 1e-9) {
     if (!Number.isFinite(actual) || !Number.isFinite(expected) ||
         Math.abs(actual - expected) > Math.max(1, Math.abs(actual), Math.abs(expected)) * tolerance) {

@@ -1,6 +1,6 @@
-import { createDeclaredComponentView } from "../../src/core/spatial/spatial_component_view.js";
-import { createPhysicalPreservationStrategy } from "../../src/core/spatial/spatial_layout.js";
-import type { SpatialComponentViewOptions } from "../../src/core/spatial/spatial_component_view.js";
+import { createDeclaredComponentView } from "@core/spatial/spatial_component_view.js";
+import { createPhysicalPreservationStrategy } from "@core/spatial/spatial_layout.js";
+import type { SpatialComponentViewOptions } from "@core/spatial/spatial_component_view.js";
 
 const options: Partial<SpatialComponentViewOptions> = {
   id: "physical-view",

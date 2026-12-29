@@ -3,7 +3,7 @@
  * Relations for Direct Shear, Bearing, Net-Section Tension & Tear-Out Connections.
  */
 
-import { defineRelation, compileRelations } from "../../../../core/knowledge/relation_builder.js";
+import { defineRelation, compileRelations } from "@core/knowledge/relation_builder.js";
 
 export const SHEAR_BEARING_RELATIONS = compileRelations([
   defineRelation({

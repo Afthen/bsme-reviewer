@@ -3,7 +3,7 @@
  * Physical relations for stationary diesel engine machinery.
  * Pure physical definitions without hardcoded unit conversion factors.
  */
-import { PP_FUEL_ENERGY_RATE } from "../../common/physical_relations.js";
+import { PP_FUEL_ENERGY_RATE } from "@topics/powerplant_design/common/physical_relations.js";
 export const DIESEL_ENGINE_RELATIONS = Object.freeze([
     { id: "eq_de_power_bal", name: "Engine Power Balance", canonicalTex: "IP = BP + FP", baseFormula: "IP = BP + FP", nodes: ["IP", "BP", "FP"] },
     { id: "eq_de_etam", name: "Mechanical Efficiency", canonicalTex: "\\eta_m = \\frac{BP}{IP}", baseFormula: "eta_m = BP / IP", nodes: ["eta_m", "BP", "IP"] },

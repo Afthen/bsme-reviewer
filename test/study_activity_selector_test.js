@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { renderStudyActivitySelector } from "../src/ui/study/study_activity_selector.js";
+import { renderStudyActivitySelector } from "@ui/study/study_activity_selector.js";
 class FakeClassList {
     constructor() { this.values = new Set(); }
     toggle(value, force) { if (force)

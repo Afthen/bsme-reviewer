@@ -1,5 +1,5 @@
-import { DIMENSIONS } from "../../../../core/physics/dimensions.js";
-import type { TopicVariableDefinition } from "../../../../../types/engineering.js";
+import { DIMENSIONS } from "@core/physics/dimensions.js";
+import type { TopicVariableDefinition } from "@contracts/engineering.js";
 export const PIPING_HYDRAULICS_VARS_DB = Object.freeze({
  D:{name:"Pipe Internal Diameter",symbol:"D",dimension:DIMENSIONS.LENGTH,unit:"m",typical:[0.15,0.25],domain:{min:0.1,max:0.6}},
  L:{name:"Straight Pipe Length",symbol:"L",dimension:DIMENSIONS.LENGTH,unit:"m",typical:[150,500],domain:{min:50,max:1000}},

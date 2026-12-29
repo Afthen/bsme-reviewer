@@ -2,7 +2,7 @@
  * Actual Brayton equations with fixed-cp air-standard assumptions, actual efficiencies,
  * and explicit combustor pressure loss. Absolute temperature uses K / °R.
  */
-import { defineRelation, systemUnitVariants } from "../../../../core/knowledge/relation_builder.js";
+import { defineRelation, systemUnitVariants } from "@core/knowledge/relation_builder.js";
 export const ACTUAL_BRAYTON_RELATIONS = Object.freeze([
     defineRelation({
         id: "eq_actual_brayton_p2", name: "Compressor Exit Pressure", canonicalTex: "P_2=P_1r_p",

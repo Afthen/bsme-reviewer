@@ -1,10 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createSpatialCompositionFromComponents } from "../src/core/spatial/spatial_component_factory.js";
-import { createPhysicalSpatialView } from "../src/core/spatial/spatial_physical_view.js";
-import { createDeclaredSchematicSpatialView } from "../src/core/spatial/spatial_schematic_view.js";
-import { createStatePlotSpatialView } from "../src/core/spatial/spatial_state_plot_view.js";
-import { isValidSpatialVisualClass } from "../src/core/spatial/spatial_visual_class.js";
+import { createSpatialCompositionFromComponents } from "@core/spatial/spatial_component_factory.js";
+import { createPhysicalSpatialView } from "@core/spatial/spatial_physical_view.js";
+import { createDeclaredSchematicSpatialView } from "@core/spatial/spatial_schematic_view.js";
+import { createStatePlotSpatialView } from "@core/spatial/spatial_state_plot_view.js";
+import { isValidSpatialVisualClass } from "@core/spatial/spatial_visual_class.js";
 import {
   SpatialLayoutError,
   createDeclaredSchematicStrategy,
@@ -12,7 +12,7 @@ import {
   createPhysicalPreservationStrategy,
   createStatePlotPreservationStrategy,
   resolveSpatialLayout
-} from "../src/core/spatial/spatial_layout.js";
+} from "@core/spatial/spatial_layout.js";
 
 function physicalProjection() {
   return {

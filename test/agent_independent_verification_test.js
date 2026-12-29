@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
-import { createMemorySnapshot, validateSnapshot } from "../scripts/governance/verify_pstack_adoption.mjs";
+import { createMemorySnapshot, validateSnapshot } from "@scripts/governance/verify_pstack_adoption.mjs";
 const root = process.cwd();
 const BASE_SHA = "1".repeat(40);
 const CANDIDATE_SHA = "2".repeat(40);

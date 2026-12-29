@@ -1,4 +1,4 @@
-import { defineRelation } from "../../../../core/knowledge/relation_builder.js";
+import { defineRelation } from "@core/knowledge/relation_builder.js";
 export const MEASUREMENT_UNCERTAINTY_RELATIONS = Object.freeze([
     defineRelation({ id: "eq_math_measurement_mean", name: "Arithmetic Mean of Three Readings", canonicalTex: "\\bar{x}=\\frac{x_1+x_2+x_3}{3}", formula: "x_mean = (x1 + x2 + x3) / 3" }),
     defineRelation({ id: "eq_math_measurement_sample_std", name: "Sample Standard Deviation", canonicalTex: "s=\\sqrt{\\frac{\\sum_{j=1}^{3}(x_j-\\bar{x})^2}{2}}", formula: "s = sqrt(((x1 - x_mean)^2 + (x2 - x_mean)^2 + (x3 - x_mean)^2) / 2)", solverCapable: false }),

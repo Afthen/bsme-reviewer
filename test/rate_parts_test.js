@@ -6,7 +6,7 @@
  */
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
-import { formatPairConversion, isCanonicalScaleFactor } from "../src/cas/units/index.js";
+import { formatPairConversion, isCanonicalScaleFactor } from "@cas/units/index.js";
 describe("formatPairConversion with parenthesised rate targets", () => {
     test("kJ/kg -> ft-lb_f/(lb_m) decomposes into canonical numerator and denominator ratios", () => {
         const conv = formatPairConversion("kJ/kg", "ft-lb_f/(lb_m)");

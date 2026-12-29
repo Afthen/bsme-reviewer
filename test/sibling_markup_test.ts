@@ -6,8 +6,8 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { DIMENSIONS } from "../src/core/physics/dimensions.js";
-import { solveUnitAlgebra } from "../src/cas/units/index.js";
+import { DIMENSIONS } from "@core/physics/dimensions.js";
+import { solveUnitAlgebra } from "@cas/units/index.js";
 
 const varsDb = {
   m_m: { unit: "kg/s", dimension: DIMENSIONS.MASS_FLOW },

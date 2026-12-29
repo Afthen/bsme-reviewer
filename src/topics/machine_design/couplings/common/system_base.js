@@ -3,8 +3,8 @@
  * SI uses 20 kW; US uses 25 hp. K_s=1.25 is illustrative, not a sourced
  * application factor or a universal design recommendation. See docs/coupling-model-boundaries.md.
  */
-import { COUPLING_BASE_VARS } from "./schema.js";
-import { convertUnitValue } from "../../../../cas/units/index.js";
+import { COUPLING_BASE_VARS } from "@topics/machine_design/couplings/common/schema.js";
+import { convertUnitValue } from "@cas/units/index.js";
 export function createCouplingBaseState({ sys = "SI" } = {}) {
     const isUS = sys === "US";
     const n_op = 1200.0;

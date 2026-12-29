@@ -13,14 +13,14 @@
  *   do not treat as interchangeable with modern Distortion-Energy fatigue design.
  */
 
-import { defineRelation, compileRelations } from "../../../../core/knowledge/relation_builder.js";
+import { defineRelation, compileRelations } from "@core/knowledge/relation_builder.js";
 import {
   EQ_BASE_SHAFT_OMEGA,
   EQ_BASE_SHAFT_POWER,
   EQ_BASE_SHAFT_MOMENT_RES,
   EQ_BASE_SHAFT_SOLID_ZP,
   EQ_BASE_SHAFT_HOLLOW_RATIO
-} from "../../common/shaft_base_relations.js";
+} from "@topics/machine_design/common/shaft_base_relations.js";
 
 export const SHAFT_ASME_RELATIONS = compileRelations([
   EQ_BASE_SHAFT_OMEGA,

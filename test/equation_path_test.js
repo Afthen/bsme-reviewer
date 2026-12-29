@@ -1,9 +1,9 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
-import { assessEquationChoice, buildEquationSelectionExercise, getEquationSelectionCandidates, getEquationSelectionFrontier, validateEquationPath } from "../src/core/knowledge/equation_path.js";
-import { generateAutonomousProblem, generateProblem, ProblemGenerationDepthError } from "../src/core/problem/problem_gen.js";
-import { SHAFT_RIGIDITY_DEFLECTION_RELATIONS } from "../src/topics/machine_design/shafting/rigidity_deflection/relations.js";
-import { SHAFT_RIGIDITY_DEFLECTION_VARS_DB } from "../src/topics/machine_design/shafting/rigidity_deflection/schema.js";
+import { assessEquationChoice, buildEquationSelectionExercise, getEquationSelectionCandidates, getEquationSelectionFrontier, validateEquationPath } from "@core/knowledge/equation_path.js";
+import { generateAutonomousProblem, generateProblem, ProblemGenerationDepthError } from "@core/problem/problem_gen.js";
+import { SHAFT_RIGIDITY_DEFLECTION_RELATIONS } from "@topics/machine_design/shafting/rigidity_deflection/relations.js";
+import { SHAFT_RIGIDITY_DEFLECTION_VARS_DB } from "@topics/machine_design/shafting/rigidity_deflection/schema.js";
 const relations = [
     { id: "eq-x-sum", masteryId: "x-sum", nodes: ["x", "a", "b"], baseFormula: "x = a + b" },
     { id: "eq-y-product", masteryId: "y-product", nodes: ["y", "x", "c"], baseFormula: "y = x * c" },

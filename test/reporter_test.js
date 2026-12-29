@@ -9,7 +9,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import quietReporter from "../scripts/ci/quiet_reporter.js";
+import quietReporter from "@scripts/ci/quiet_reporter.js";
 import { spawnSync } from "node:child_process";
 const REPORTER = pathToFileURL(path.resolve("scripts/ci/quiet_reporter.js")).href;
 function runWithQuietReporter(testCode, { timings = false } = {}) {

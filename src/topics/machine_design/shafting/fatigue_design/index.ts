@@ -2,9 +2,9 @@
  * src/topics/machine_design/shafting/fatigue_design/index.js
  */
 
-import { SHAFT_FATIGUE_VARS_DB } from "./schema.js";
-import { SHAFT_FATIGUE_RELATIONS } from "./relations.js";
-import { createShaftFatigueSystem } from "./system.js";
+import { SHAFT_FATIGUE_VARS_DB } from "@topics/machine_design/shafting/fatigue_design/schema.js";
+import { SHAFT_FATIGUE_RELATIONS } from "@topics/machine_design/shafting/fatigue_design/relations.js";
+import { createShaftFatigueSystem } from "@topics/machine_design/shafting/fatigue_design/system.js";
 
 export const shaftFatigueDesignTopic = Object.freeze({
   id: "shafting_fatigue_design",

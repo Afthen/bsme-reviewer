@@ -1,6 +1,6 @@
-import { createDeclaredSchematicStrategy } from "./spatial_layout.js";
-import { createDeclaredComponentView } from "./spatial_component_view.js";
-import type { SpatialComponentViewOptions } from "./spatial_component_view.js";
+import { createDeclaredSchematicStrategy } from "@core/spatial/spatial_layout.js";
+import { createDeclaredComponentView } from "@core/spatial/spatial_component_view.js";
+import type { SpatialComponentViewOptions } from "@core/spatial/spatial_component_view.js";
 
 export function createDeclaredSchematicSpatialView(
   options: Partial<SpatialComponentViewOptions> = {}

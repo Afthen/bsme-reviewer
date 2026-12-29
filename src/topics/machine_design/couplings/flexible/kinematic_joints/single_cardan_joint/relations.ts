@@ -5,8 +5,8 @@
  * the yoke-coordinate map gives d(theta_out)/d(theta_in) = cos(beta) /
  * (1 - sin(beta)^2 sin(theta_in)^2).
  */
-import { defineRelation, compileRelations } from "../../../../../../core/knowledge/relation_builder.js";
-import { COUPLING_BASE_RELATIONS } from "../../../common/relations.js";
+import { defineRelation, compileRelations } from "@core/knowledge/relation_builder.js";
+import { COUPLING_BASE_RELATIONS } from "@topics/machine_design/couplings/common/relations.js";
 export const UNIVERSAL_JOINT_RELATIONS = compileRelations([
   ...COUPLING_BASE_RELATIONS,
   defineRelation({

@@ -95,3 +95,23 @@ Read [docs/agent-workspace.md](docs/agent-workspace.md) before dispatching or wa
 - Test invariants, not private helpers: protect independent physical truth, dimensional/domain validity, provenance completeness, selected-source membership, acyclic derivation dependencies, deterministic seeded generation, single defensible MCQ answer with distinct misconception-backed distractors, response-mode equivalence, fail-closed handling, and real Chromium learner journeys. Source-text/workflow contract tests are justified only for security, permission, trigger, allowlist, or governance invariants.
 - Keep CI failure-oriented (suppress verbose passing logs; upload diagnostics on failure) and optimize total feedback latency and confidence, not vanity test counts.
 - **Recursive completion (M-10):** A pending workflow is an active wait state, not completion. Continue through Actions feedback, root-cause fixes, exact-head verification (any new commit invalidates prior evidence), integration, and verified **Pages deployment for the merged `main` SHA** before reporting a change as live. Never claim an unverified check passed.
+
+## Path aliases
+
+Use these stable aliases instead of deep relative imports. Leave imports inside the same folder relative.
+
+- `@core/*` -> `src/core/*`
+- `@ui/*` -> `src/ui/*`
+- `@topics/*` -> `src/topics/*`
+- `@mastery/*` -> `src/mastery/*`
+- `@curriculum/*` -> `src/curriculum/*`
+- `@cas/*` -> `src/cas/*`
+- `@mcq/*` -> `src/mcq/*`
+- `@spatial/*` -> `src/spatial_extensions/*`
+- `@vendor/*` -> `src/vendor/*`
+- `@scripts/*` -> `scripts/*`
+- `@test/*` -> `test/*`
+- `@helpers/*` -> `test/helpers/*`
+- `@contracts/*` -> `types/*`
+
+`scripts/ci/check_relative_imports.js` fails a change when an import crosses folders with two or more `../` levels. TypeScript configs use `baseUrl` and `paths`; the browser uses the import map in `index.html`; Node uses `scripts/ci/alias_loader.mjs`.

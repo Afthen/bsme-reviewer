@@ -298,7 +298,7 @@ const showBlocked = error => {
 if (window.__BSME_PREVIEW_STORAGE_ISOLATED !== true) {
   showBlocked(new Error("Preview storage isolation was not enabled."));
 } else {
-  await import("./app.js").catch(showBlocked);
+  await import("@scripts/build/app.js").catch(showBlocked);
 }
 </script>`;
 

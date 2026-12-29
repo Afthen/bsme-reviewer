@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getCleanHumanAliases, attachTooltips } from "../src/ui/tooltip_view.js";
-import { openCarouselForVariable } from "../src/ui/carousel_view.js";
+import { getCleanHumanAliases, attachTooltips } from "@ui/tooltip_view.js";
+import { openCarouselForVariable } from "@ui/carousel_view.js";
 class FakeElement {
     constructor(tagName = "div") {
         this.tagName = tagName;

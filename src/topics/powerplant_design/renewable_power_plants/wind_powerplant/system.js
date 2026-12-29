@@ -4,12 +4,12 @@
  * Rated power, cut-in/cut-out speeds, and drivetrain efficiency are illustrative model inputs,
  * not instructor-supplied turbine data or empirical performance claims.
  */
-import { commonQuadratureIntervalMultiple, DEFAULT_QUADRATURE_METHOD, integrateUniform } from "../../../../core/physics/numerical_quadrature.js";
-import { getConstantValue } from "../../../../core/physics/constants_registry.js";
-import { convertUnitValue } from "../../../../cas/units/index.js";
-import { DIMENSIONS } from "../../../../core/physics/dimensions.js";
-import { projectTopicSystem } from "../../../../core/knowledge/topic_system_projection.js";
-import { createWindPowerVarsDb } from "./schema.js";
+import { commonQuadratureIntervalMultiple, DEFAULT_QUADRATURE_METHOD, integrateUniform } from "@core/physics/numerical_quadrature.js";
+import { getConstantValue } from "@core/physics/constants_registry.js";
+import { convertUnitValue } from "@cas/units/index.js";
+import { DIMENSIONS } from "@core/physics/dimensions.js";
+import { projectTopicSystem } from "@core/knowledge/topic_system_projection.js";
+import { createWindPowerVarsDb } from "@topics/powerplant_design/renewable_power_plants/wind_powerplant/schema.js";
 const DEFAULT_INPUTS = Object.freeze({
     // Video 2 Problem 1 givens are converted from their stated U.S. units at the input boundary.
     P_amb: convertUnitValue(14.5, "psi", "Pa", DIMENSIONS.PRESSURE),

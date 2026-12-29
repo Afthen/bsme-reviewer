@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { applyStudyWorkspaceMode, renderStudyActivityErrorView, renderStudyHomeView } from "../src/ui/study/study_workspace_view.js";
+import { applyStudyWorkspaceMode, renderStudyActivityErrorView, renderStudyHomeView } from "@ui/study/study_workspace_view.js";
 
 class FakeElement {
   constructor() {

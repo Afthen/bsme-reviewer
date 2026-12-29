@@ -5,30 +5,30 @@
  * ============================================================================
  */
 
-import { solveDAG, canSolveTarget, pruneSolutionPath } from "../knowledge/graph_solver.js";
-import { weightedSampleOrder } from "../../mastery/statistics.js";
-import { getMaterialWeight } from "../../mastery/material.js";
-import { parseMathAST } from "../../cas/ast.js";
-import { isolateVariable, resolveCanonicalKey } from "../../cas/algebra.js";
-import { evaluatePhysicalAST } from "../../cas/units/index.js";
-import { phi, fib, FADING_THRESHOLD } from "../../mastery/index.js";
-import { buildProblemStatement } from "./problem_statement.js";
+import { solveDAG, canSolveTarget, pruneSolutionPath } from "@core/knowledge/graph_solver.js";
+import { weightedSampleOrder } from "@mastery/statistics.js";
+import { getMaterialWeight } from "@mastery/material.js";
+import { parseMathAST } from "@cas/ast.js";
+import { isolateVariable, resolveCanonicalKey } from "@cas/algebra.js";
+import { evaluatePhysicalAST } from "@cas/units/index.js";
+import { phi, fib, FADING_THRESHOLD } from "@mastery/index.js";
+import { buildProblemStatement } from "@core/problem/problem_statement.js";
 export { buildProblemStatement };
 import {
   applyProblemUnitSampling, sampleSystemMode,
   findCoupledGroup, smallerUnitsFor, largerUnitsFor, retainsSufficientSigFigs, snapClean
-} from "../physics/unit_sampler.js";
-import { fmtSigFig, DIMENSIONS, displayFloorOk, MIN_DISPLAY_FLOOR } from "../physics/dimensions.js";
-import { getUnitKind, toDeltaUnit, toPointUnit, convertUnitValue } from "../../cas/units/definitions.js";
-import { getSolverRelations, validateEquationDerivations } from "../knowledge/equation.js";
-import { inspectPhysicalDomain, validatePhysicalState, validateRelationConstraints, validateTopicConstraints } from "../physics/physical_constraints.js";
-import { CONSTANTS_DB } from "../physics/constants_registry.js";
+} from "@core/physics/unit_sampler.js";
+import { fmtSigFig, DIMENSIONS, displayFloorOk, MIN_DISPLAY_FLOOR } from "@core/physics/dimensions.js";
+import { getUnitKind, toDeltaUnit, toPointUnit, convertUnitValue } from "@cas/units/definitions.js";
+import { getSolverRelations, validateEquationDerivations } from "@core/knowledge/equation.js";
+import { inspectPhysicalDomain, validatePhysicalState, validateRelationConstraints, validateTopicConstraints } from "@core/physics/physical_constraints.js";
+import { CONSTANTS_DB } from "@core/physics/constants_registry.js";
 
-import type { EquationEntityLike } from "../knowledge/equation.js";
-import type { MasteryLookup, SolutionStep } from "../knowledge/graph_solver.js";
-import type { VariableDatabase as AlgebraVariableDatabase } from "../../cas/algebra.js";
-import type { GeneratedProblem, ProblemStep, ProblemSystem, ProblemTopic } from "./problem_types.js";
-import type { PhysicalConstraint, PhysicalDomain, PhysicalTopic, PhysicalRelation } from "../physics/physical_constraints.js";
+import type { EquationEntityLike } from "@core/knowledge/equation.js";
+import type { MasteryLookup, SolutionStep } from "@core/knowledge/graph_solver.js";
+import type { VariableDatabase as AlgebraVariableDatabase } from "@cas/algebra.js";
+import type { GeneratedProblem, ProblemStep, ProblemSystem, ProblemTopic } from "@core/problem/problem_types.js";
+import type { PhysicalConstraint, PhysicalDomain, PhysicalTopic, PhysicalRelation } from "@core/physics/physical_constraints.js";
 
 
 type DynamicRecord = Record<string, unknown>;
@@ -38,7 +38,7 @@ type VariableMetadata = NonNullable<AlgebraVariableDatabase[string]> & {
   readonly isInteger?: boolean;
   readonly isConstant?: boolean;
   readonly snap?: boolean;
-  readonly domain?: import("../physics/physical_constraints.js").PhysicalDomain;
+  readonly domain?: import("@core/physics/physical_constraints.js").PhysicalDomain;
   readonly goalEligibility?: "never" | "sampled-only";
   readonly nameAliases?: readonly string[];
   readonly symbol?: string;
@@ -65,13 +65,13 @@ type MutableStep = SolutionStep & {
   userVal?: number;
 };
 type MasteryResolver = MasteryLookup;
-type TopicRecord = Omit<ProblemTopic, "equations"> & import("../physics/physical_constraints.js").PhysicalTopic & {
+type TopicRecord = Omit<ProblemTopic, "equations"> & import("@core/physics/physical_constraints.js").PhysicalTopic & {
   readonly id: string;
   readonly title?: string;
   readonly varsDb: VariableDatabase;
   readonly equations?: readonly EquationEntityLike[];
   readonly solverRelations?: readonly EquationEntityLike[];
-  readonly constraints?: readonly import("../physics/physical_constraints.js").PhysicalConstraint[];
+  readonly constraints?: readonly import("@core/physics/physical_constraints.js").PhysicalConstraint[];
   readonly createSystem: (options: { sys: SystemMode }) => MutableSystem;
   readonly createSpatialView?: (state: MutableSystem, varsDb: VariableDatabase) => {
     projection: unknown;
@@ -1098,7 +1098,7 @@ function buildProblemOnce(topic: TopicRecord, getMastery: MasteryResolver = () =
     ...(options.statementSeed !== undefined ? { seed: options.statementSeed } : {})
   });
   const statement = buildProblemStatement(
-    statementGivens, visibleGoals, resolved.S_display, varsDb, topic as unknown as import("./statement_types.js").StatementTopicConfig, statementContext
+    statementGivens, visibleGoals, resolved.S_display, varsDb, topic as unknown as import("@core/problem/statement_types.js").StatementTopicConfig, statementContext
   );
   const spatialView = typeof createSpatialView === "function"
     ? (() => {

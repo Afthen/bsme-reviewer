@@ -3,9 +3,9 @@
  * Static shaft strength sizing (solid & hollow) under combined axial, bending & torsion.
  * References: Shigley (Ch. 5 & 7), Norton (Ch. 10), Beer & Johnston.
  */
-import { defineRelation, compileRelations } from "../../../../core/knowledge/relation_builder.js";
-import { EQ_BASE_FLEXURE_Z } from "../../common/stress_base_relations.js";
-import { EQ_BASE_SHAFT_OMEGA, EQ_BASE_SHAFT_POWER, EQ_BASE_SHAFT_MOMENT_RES, EQ_BASE_SHAFT_SOLID_AREA, EQ_BASE_SHAFT_SOLID_Z, EQ_BASE_SHAFT_SOLID_ZP, EQ_BASE_SHAFT_TORSION_ZP, EQ_BASE_SHAFT_HOLLOW_RATIO } from "../../common/shaft_base_relations.js";
+import { defineRelation, compileRelations } from "@core/knowledge/relation_builder.js";
+import { EQ_BASE_FLEXURE_Z } from "@topics/machine_design/common/stress_base_relations.js";
+import { EQ_BASE_SHAFT_OMEGA, EQ_BASE_SHAFT_POWER, EQ_BASE_SHAFT_MOMENT_RES, EQ_BASE_SHAFT_SOLID_AREA, EQ_BASE_SHAFT_SOLID_Z, EQ_BASE_SHAFT_SOLID_ZP, EQ_BASE_SHAFT_TORSION_ZP, EQ_BASE_SHAFT_HOLLOW_RATIO } from "@topics/machine_design/common/shaft_base_relations.js";
 export const SHAFT_STATIC_STRENGTH_RELATIONS = compileRelations([
     EQ_BASE_SHAFT_OMEGA,
     EQ_BASE_SHAFT_POWER,

@@ -1,14 +1,14 @@
-import type { AssessmentQuestion } from "../../core/assessment/assessment_types.js";
+import type { AssessmentQuestion } from "@core/assessment/assessment_types.js";
 import {
   renderStructuredAssessmentSpatialContext,
   type StructuredAssessmentSpatialView
-} from "../assessment/structured_assessment_view.js";
-import type { EquationEntityLike } from "../../core/knowledge/equation.js";
+} from "@ui/assessment/structured_assessment_view.js";
+import type { EquationEntityLike } from "@core/knowledge/equation.js";
 import type {
   StudyQueueItem,
   StudySessionState,
   StudyTransitionResult
-} from "../../core/study/study_session.js";
+} from "@core/study/study_session.js";
 
 export interface StudyProblemArtifact<Topic, Problem> {
   readonly topic: Topic;

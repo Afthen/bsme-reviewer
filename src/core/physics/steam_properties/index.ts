@@ -3,10 +3,10 @@ export {
   STEAM_PROPERTY_UNITS,
   SteamPropertyError,
   querySteamState
-} from "./if97.js";
+} from "@core/physics/steam_properties/if97.js";
 export type {
   NormalizedSteamEndpoint,
   NormalizedSteamSaturation,
   SteamPhase,
   SteamStateResult
-} from "./if97.js";
+} from "@core/physics/steam_properties/if97.js";

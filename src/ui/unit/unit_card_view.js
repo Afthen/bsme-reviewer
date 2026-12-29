@@ -2,11 +2,11 @@
  * Converter card: [value] [from] = [result] [to], with a factor-label train.
  * Fraction slots open the in-place unit dial.
  */
-import { getUnitAtomBag } from "../../cas/units/index.js";
-import { ENTRY_BY_ID, chipsFromUnit, composeUnit, buildConversion } from "../../core/physics/unit_catalog.js";
-import { chipText } from "../../core/physics/unit_forms.js";
-import { openUnitDial } from "./unit_dial_view.js";
-import { createOcticon } from "../octicons.js";
+import { getUnitAtomBag } from "@cas/units/index.js";
+import { ENTRY_BY_ID, chipsFromUnit, composeUnit, buildConversion } from "@core/physics/unit_catalog.js";
+import { chipText } from "@core/physics/unit_forms.js";
+import { openUnitDial } from "@ui/unit/unit_dial_view.js";
+import { createOcticon } from "@ui/octicons.js";
 const el = (tag, cls = "", text) => {
     const node = document.createElement(tag);
     if (cls)

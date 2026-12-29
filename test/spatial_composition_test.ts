@@ -5,7 +5,7 @@ import {
   createSpatialComposition,
   validateSpatialComposition,
   resolveSpatialComposition
-} from "../src/core/spatial/spatial_composition.js";
+} from "@core/spatial/spatial_composition.js";
 
 const frame = () => ({
   dimension: 2,

@@ -1,6 +1,6 @@
 import os from "node:os";
 import { performance } from "node:perf_hooks";
-import { flattenMcqReplicas, flattenUnitConversionReplicas } from "../../src/mastery/storage.js";
+import { flattenMcqReplicas, flattenUnitConversionReplicas } from "@mastery/storage.js";
 const sizes = (process.env.BENCH_HISTORY_SIZES || "100,250,500,1000")
     .split(",").map(value => Number(value.trim()));
 const repetitions = Number(process.env.BENCH_HISTORY_REPETITIONS || 5);

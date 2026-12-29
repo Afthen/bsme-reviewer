@@ -1,8 +1,8 @@
-import { GEAR_RELATION_GRAPH } from "./relations.js";
-import { GEAR_VARS_DB } from "./schema.js";
-import { createGroundTruthSystem } from "./system.js";
-import { createSpurGearRecursiveSpatialView } from "./spatial_composition.js";
-import type { TopicDescriptor } from "../../../../types/topic.js";
+import { GEAR_RELATION_GRAPH } from "@topics/machine_design/spur_gears/relations.js";
+import { GEAR_VARS_DB } from "@topics/machine_design/spur_gears/schema.js";
+import { createGroundTruthSystem } from "@topics/machine_design/spur_gears/system.js";
+import { createSpurGearRecursiveSpatialView } from "@topics/machine_design/spur_gears/spatial_composition.js";
+import type { TopicDescriptor } from "@contracts/topic.js";
 
 type SpurGearSystem = ReturnType<typeof createGroundTruthSystem>;
 export const spurGearsTopic = Object.freeze({

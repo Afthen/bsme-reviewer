@@ -5,10 +5,10 @@
  * Solver-capable equations are projected into the relation graph; all equations
  * remain available to taxonomy, derivations, and reference resolution.
  */
-import { defineRelation } from "./relation_builder.js";
-import { auditEquationEntity } from "../../cas/units/dimensional_analysis.js";
-import { parseMathAST, getAstIdentifiers } from "../../cas/ast.js";
-import { resolveCanonicalKey, isReservedMathToken } from "../../cas/algebra.js";
+import { defineRelation } from "@core/knowledge/relation_builder.js";
+import { auditEquationEntity } from "@cas/units/dimensional_analysis.js";
+import { parseMathAST, getAstIdentifiers } from "@cas/ast.js";
+import { resolveCanonicalKey, isReservedMathToken } from "@cas/algebra.js";
 const EMPTY_VARS_DB = Object.freeze({});
 const DIMENSIONAL_ADMISSION_CACHE = new WeakMap();
 /**

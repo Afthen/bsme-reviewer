@@ -1,5 +1,5 @@
-import { createSpatialCompositionFromComponents } from "../../../../core/spatial/spatial_component_factory.js";
-import { createDeclaredSchematicSpatialView } from "../../../../core/spatial/spatial_schematic_view.js";
+import { createSpatialCompositionFromComponents } from "@core/spatial/spatial_component_factory.js";
+import { createDeclaredSchematicSpatialView } from "@core/spatial/spatial_schematic_view.js";
 const FRAME = Object.freeze({
     dimension: 2,
     coordinateSystem: "cartesian",

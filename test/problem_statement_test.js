@@ -1,13 +1,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { buildProblemStatement, buildProblemStatementDocument, composeProblemStatementBlocks, renderProblemStatementDocument, renderProblemStatementComposition, registerProblemStatementBlockRenderer, registerProblemStatementInlineRenderer } from "../src/core/problem/problem_statement.js";
-import { createSolarPvVarsDb } from "../src/topics/powerplant_design/renewable_power_plants/solar_photovoltaic/schema.js";
+import { buildProblemStatement, buildProblemStatementDocument, composeProblemStatementBlocks, renderProblemStatementDocument, renderProblemStatementComposition, registerProblemStatementBlockRenderer, registerProblemStatementInlineRenderer } from "@core/problem/problem_statement.js";
+import { createSolarPvVarsDb } from "@topics/powerplant_design/renewable_power_plants/solar_photovoltaic/schema.js";
 import { validateStatementLatex } from "./latex_oracle.js";
-import { DIMENSIONS } from "../src/core/physics/dimensions.js";
-import { AIR_PROPERTIES_VARS_DB } from "../src/topics/hvac/air_properties/schema.js";
-import { generateProblem, projectSolutionPathForStatement } from "../src/core/problem/problem_gen.js";
+import { DIMENSIONS } from "@core/physics/dimensions.js";
+import { AIR_PROPERTIES_VARS_DB } from "@topics/hvac/air_properties/schema.js";
+import { generateProblem, projectSolutionPathForStatement } from "@core/problem/problem_gen.js";
 import { withSeededRandom } from "./matrix_helpers.js";
-import { loadTopic } from "../src/topics/index.js";
+import { loadTopic } from "@topics/index.js";
 test("indexed topic collections compose into accessible tables without topic-specific markup", () => {
     const varsDb = createSolarPvVarsDb(2);
     const system = {

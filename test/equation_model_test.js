@@ -3,16 +3,16 @@
  */
 import test from "node:test";
 import assert from "node:assert/strict";
-import { defineEquation, getSolverRelations, validateEquationDerivations, getDerivationGraph } from "../src/core/knowledge/equation.js";
-import { defineRelation, systemUnitVariants } from "../src/core/knowledge/relation_builder.js";
-import { solveDAG } from "../src/core/knowledge/graph_solver.js";
-import { summarizeMasteryMaterial } from "../src/mastery/aggregation.js";
-import { torsionTopic } from "../src/topics/machine_design/stress/torsion/index.js";
-import { renderEquationDerivation } from "../src/ui/equations/equation_derivation_view.js";
-import { generateProblem } from "../src/core/problem/problem_gen.js";
-import { springSeriesTopic } from "../src/topics/machine_design/springs/systems/series/index.js";
+import { defineEquation, getSolverRelations, validateEquationDerivations, getDerivationGraph } from "@core/knowledge/equation.js";
+import { defineRelation, systemUnitVariants } from "@core/knowledge/relation_builder.js";
+import { solveDAG } from "@core/knowledge/graph_solver.js";
+import { summarizeMasteryMaterial } from "@mastery/aggregation.js";
+import { torsionTopic } from "@topics/machine_design/stress/torsion/index.js";
+import { renderEquationDerivation } from "@ui/equations/equation_derivation_view.js";
+import { generateProblem } from "@core/problem/problem_gen.js";
+import { springSeriesTopic } from "@topics/machine_design/springs/systems/series/index.js";
 import { withSeededRandom } from "./matrix_helpers.js";
-import { PROBLEM_SESSION_STORAGE_KEY, saveProblemSession, loadProblemSession, restoreProblemSession } from "../src/core/problem/problem_session.js";
+import { PROBLEM_SESSION_STORAGE_KEY, saveProblemSession, loadProblemSession, restoreProblemSession } from "@core/problem/problem_session.js";
 class MockElement {
     constructor(tag = "div") {
         this.tagName = tag.toUpperCase();

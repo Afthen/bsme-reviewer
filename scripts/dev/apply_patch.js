@@ -6,7 +6,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import readline from "node:readline/promises";
-import { applyPatch } from "../lib/patch_apply.js";
+import { applyPatch } from "@scripts/lib/patch_apply.js";
 const args = process.argv.slice(2);
 const autoYes = args.includes("-y") || args.includes("--yes");
 const dryOnly = args.includes("--dry-run");

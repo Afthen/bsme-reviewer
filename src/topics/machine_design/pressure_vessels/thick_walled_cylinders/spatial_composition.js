@@ -2,10 +2,10 @@
  * Recursive physical composition and projection for a Lamé thick-cylinder
  * radial section. The canonical topic system remains the source of all values.
  */
-import { convertUnitValue } from "../../../../cas/units/index.js";
-import { DIMENSIONS } from "../../../../core/physics/dimensions.js";
-import { createSpatialComposition, resolveSpatialComposition, validateSpatialComposition } from "../../../../core/spatial/spatial_composition.js";
-import { createPhysicalPreservationStrategy, resolveSpatialLayout } from "../../../../core/spatial/spatial_layout.js";
+import { convertUnitValue } from "@cas/units/index.js";
+import { DIMENSIONS } from "@core/physics/dimensions.js";
+import { createSpatialComposition, resolveSpatialComposition, validateSpatialComposition } from "@core/spatial/spatial_composition.js";
+import { createPhysicalPreservationStrategy, resolveSpatialLayout } from "@core/spatial/spatial_layout.js";
 const FRAME = Object.freeze({ dimension: 2, coordinateSystem: "cartesian", unit: "mm", handedness: "right" });
 const close = (actual, expected) => Number.isFinite(actual) && Math.abs(actual - expected) <= Math.max(1e-8, Math.abs(expected) * 1e-10);
 function positive(value, path) {

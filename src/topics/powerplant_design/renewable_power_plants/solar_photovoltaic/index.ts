@@ -1,17 +1,17 @@
 /**
  * Canonical leaf for photovoltaic array conversion, inverter limits, and energy yield.
  */
-import { createSolarPvVarsDb } from "./schema.js";
-import { createSolarPvRelations } from "./relations.js";
-import { createSolarPvSystem } from "./system.js";
-import type { SolarPvSystemOptions } from "./system.js";
+import { createSolarPvVarsDb } from "@topics/powerplant_design/renewable_power_plants/solar_photovoltaic/schema.js";
+import { createSolarPvRelations } from "@topics/powerplant_design/renewable_power_plants/solar_photovoltaic/relations.js";
+import { createSolarPvSystem } from "@topics/powerplant_design/renewable_power_plants/solar_photovoltaic/system.js";
+import type { SolarPvSystemOptions } from "@topics/powerplant_design/renewable_power_plants/solar_photovoltaic/system.js";
 import {
   commonQuadratureIntervalMultiple,
   DEFAULT_QUADRATURE_METHOD,
   QUADRATURE_METHODS
-} from "../../../../core/physics/numerical_quadrature.js";
-import type { QuadratureMethod } from "../../../../core/physics/numerical_quadrature.js";
-import type { ProjectedTopicSystem } from "../../../../core/knowledge/topic_system_projection.js";
+} from "@core/physics/numerical_quadrature.js";
+import type { QuadratureMethod } from "@core/physics/numerical_quadrature.js";
+import type { ProjectedTopicSystem } from "@core/knowledge/topic_system_projection.js";
 
 function sampleIntervalCount(rng: () => number = Math.random): number {
   const u = rng();

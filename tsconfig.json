@@ -14,6 +14,22 @@
     "noImplicitOverride": true,
     "noFallthroughCasesInSwitch": true,
     "forceConsistentCasingInFileNames": true,
+    "baseUrl": ".",
+    "paths": {
+      "@core/*": ["src/core/*"],
+      "@ui/*": ["src/ui/*"],
+      "@topics/*": ["src/topics/*"],
+      "@mastery/*": ["src/mastery/*"],
+      "@curriculum/*": ["src/curriculum/*"],
+      "@cas/*": ["src/cas/*"],
+      "@mcq/*": ["src/mcq/*"],
+      "@spatial/*": ["src/spatial_extensions/*"],
+      "@vendor/*": ["src/vendor/*"],
+      "@scripts/*": ["scripts/*"],
+      "@helpers/*": ["test/helpers/*"],
+      "@test/*": ["test/*"],
+      "@contracts/*": ["types/*"]
+    },
     "skipLibCheck": true,
     "types": [],
     "noEmit": true

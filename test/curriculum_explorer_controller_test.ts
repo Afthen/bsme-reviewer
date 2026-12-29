@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {
   CurriculumExplorerController,
   isCurriculumCatalog
-} from "../src/ui/curriculum/curriculum_explorer_controller.js";
+} from "@ui/curriculum/curriculum_explorer_controller.js";
 
 class FakeElement {
   constructor(tagName, ownerDocument) {

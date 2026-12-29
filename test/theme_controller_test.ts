@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { initializeThemeController } from "../src/ui/theme_controller.js";
-import { getOklabMasteryColor } from "../src/ui/mastery/mastery_colors.js";
+import { initializeThemeController } from "@ui/theme_controller.js";
+import { getOklabMasteryColor } from "@ui/mastery/mastery_colors.js";
 
 class FakeButton {
   constructor() { this.listeners = {}; this.attributes = {}; this.dataset = {}; this.children = []; this.title = ""; }

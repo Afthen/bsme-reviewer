@@ -5,9 +5,9 @@
  * It preserves occurrence identity, source guards, scoped assumptions,
  * constraints, units, and provenance on every exact isolation.
  */
-import { solveLinearRationalAST } from "../../cas/algebra.js";
-import { astHasVariable, astToExprStr } from "../../cas/ast.js";
-import type { MathAst } from "../../cas/ast.js";
+import { solveLinearRationalAST } from "@cas/algebra.js";
+import { astHasVariable, astToExprStr } from "@cas/ast.js";
+import type { MathAst } from "@cas/ast.js";
 import type {
   EngineeringKnowledgeTheory,
   KnowledgeExpression,
@@ -15,7 +15,7 @@ import type {
   KnowledgeQuantityOccurrence,
   KnowledgeProvenance,
   KnowledgeModelScope
-} from "./engineering_theory.js";
+} from "@core/knowledge/engineering_theory.js";
 
 export interface EngineeringSolverIsolation {
   readonly id: string;

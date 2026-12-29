@@ -4,7 +4,7 @@
  * Unit conversion is tracked by physical dimension and quantity kind. It does
  * not share formula mastery evidence or MCQ question records.
  */
-import { appendUnitConversionMasteryAttempt, flattenUnitConversionReplicas, readUnitConversionReplicas, validateUnitConversionReplicas, writeUnitConversionMasteryStore } from "./storage.js";
+import { appendUnitConversionMasteryAttempt, flattenUnitConversionReplicas, readUnitConversionReplicas, validateUnitConversionReplicas, writeUnitConversionMasteryStore } from "@mastery/storage.js";
 export function loadUnitConversionMastery() {
     const replicas = readUnitConversionReplicas();
     if (!validateUnitConversionReplicas(replicas))

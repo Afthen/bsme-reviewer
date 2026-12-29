@@ -3,7 +3,7 @@
  * Wind power density is a distinct quantity kind from solar irradiance despite sharing its
  * physical power-per-area dimension.
  */
-import { DIMENSIONS } from "../../../../core/physics/dimensions.js";
+import { DIMENSIONS } from "@core/physics/dimensions.js";
 
 interface WindVariableDefinition {
   readonly name: string;

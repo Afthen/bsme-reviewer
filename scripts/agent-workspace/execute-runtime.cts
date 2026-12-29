@@ -1,6 +1,6 @@
 "use strict";
 
-const executor = require("./execute.cjs");
+const executor = require("@scripts/agent-workspace/execute.cjs");
 
 module.exports = {
   validateCommitSha: executor.validateCommitSha,

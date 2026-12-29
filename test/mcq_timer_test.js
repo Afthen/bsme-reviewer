@@ -3,7 +3,7 @@
  */
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createMcqTimer, formatClock, secondsToDigitBuffer, formatDigitBuffer, digitBufferToSeconds, formatTimeTrimmed } from "../src/ui/mcq/mcq_timer.js";
+import { createMcqTimer, formatClock, secondsToDigitBuffer, formatDigitBuffer, digitBufferToSeconds, formatTimeTrimmed } from "@ui/mcq/mcq_timer.js";
 test("clock formatting retains hour-aware and compact duration semantics", () => {
     assert.equal(formatClock(0), "00:00");
     assert.equal(formatClock(65), "01:05");

@@ -3,8 +3,8 @@
  * Schema for Overhung Shaft Design integrating the Three Distinct Checks:
  * (1) Strength, (2) Rigidity, and (3) Dynamics.
  */
-import { DIMENSIONS } from "../../../../core/physics/dimensions.js";
-import { SHAFT_BASE_VARS } from "../../common/shaft_base_schema.js";
+import { DIMENSIONS } from "@core/physics/dimensions.js";
+import { SHAFT_BASE_VARS } from "@topics/machine_design/common/shaft_base_schema.js";
 export const SHAFT_OVERHUNG_VARS_DB = Object.freeze({
     "g": {
         name: "Gravitational Acceleration",

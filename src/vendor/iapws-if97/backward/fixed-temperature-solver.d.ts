@@ -4,7 +4,7 @@
  * Solves for pressure at fixed temperature by matching a target property
  * (enthalpy or entropy) using a bracketed Newton method.
  */
-import type { BasicProperties } from '../types.js';
+import type { BasicProperties } from '@vendor/iapws-if97/types.js';
 /** Property being inverted against pressure at fixed temperature. */
 export type FixedTemperatureProperty = 'enthalpy' | 'entropy';
 /**

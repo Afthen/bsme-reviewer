@@ -10,7 +10,7 @@
  */
 import fs from "node:fs";
 import path from "node:path";
-import { resetContextCache } from "../lib/ctx_cache.js";
+import { resetContextCache } from "@scripts/lib/ctx_cache.js";
 const ROOTS = ["app.js", "src", "scripts", "test"];
 const ARGS = process.argv.slice(2);
 const MODE = ARGS.includes("--full") ? "full" : ARGS.includes("--authoring") ? "authoring" : "slim";

@@ -5,7 +5,7 @@
  * 10th ed., Chapter 8, §8-4 "Tension Joints"; C = k_b/(k_b+k_m),
  * F_b = F_i + C P, and member compression F_m = F_i - (1-C)P.
  */
-import { defineRelation, compileRelations } from "../../../../../core/knowledge/relation_builder.js";
+import { defineRelation, compileRelations } from "@core/knowledge/relation_builder.js";
 
 export const PRELOADED_JOINT_RELATIONS = compileRelations([
   defineRelation({

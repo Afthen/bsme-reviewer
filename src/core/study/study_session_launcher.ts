@@ -2,11 +2,11 @@ import {
   createStudyPlan,
   materializeStudyQueue,
   createStudySessionState
-} from "./study_session.js";
-import { buildStudyActivityRecipe } from "./study_activity_recipe.js";
-import type { StudySessionState } from "./study_session.js";
-import type { StudyActivityType, StudyLaunchMode, StudyMcqQuestionRef } from "./study_types.js";
-import type { McqSet } from "../../mcq/mcq_types.js";
+} from "@core/study/study_session.js";
+import { buildStudyActivityRecipe } from "@core/study/study_activity_recipe.js";
+import type { StudySessionState } from "@core/study/study_session.js";
+import type { StudyActivityType, StudyLaunchMode, StudyMcqQuestionRef } from "@core/study/study_types.js";
+import type { McqSet } from "@mcq/mcq_types.js";
 
 export interface StudySessionLaunchInput {
   readonly activityTypes: readonly StudyActivityType[];

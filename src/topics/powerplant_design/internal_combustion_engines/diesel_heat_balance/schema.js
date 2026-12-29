@@ -2,8 +2,8 @@
  * src/topics/powerplant_design/diesel_heat_balance/schema.js
  * Scoped schema for stationary diesel engine heat balance.
  */
-import { POWERPLANT_BASE_VARS } from "../../common/powerplant_base_schema.js";
-import { DIMENSIONS } from "../../../../core/physics/dimensions.js";
+import { POWERPLANT_BASE_VARS } from "@topics/powerplant_design/common/powerplant_base_schema.js";
+import { DIMENSIONS } from "@core/physics/dimensions.js";
 export const DIESEL_HEAT_BALANCE_VARS_DB = Object.freeze({
     "Q_f": POWERPLANT_BASE_VARS.Q_f,
     "Q_ip": { name: "Heat to Indicated Power", symbol: "Q_{ip}", dimension: DIMENSIONS.POWER, unit: "kW" },

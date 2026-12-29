@@ -1,5 +1,5 @@
-import { createSpatialComposition, resolveSpatialComposition } from "./spatial_composition.js";
-import { createHierarchicalDagStrategy, resolveSpatialLayout } from "./spatial_layout.js";
+import { createSpatialComposition, resolveSpatialComposition } from "@core/spatial/spatial_composition.js";
+import { createHierarchicalDagStrategy, resolveSpatialLayout } from "@core/spatial/spatial_layout.js";
 const FRAME = Object.freeze({
     dimension: 2,
     coordinateSystem: "cartesian",

@@ -4,9 +4,9 @@
  */
 import os from "node:os";
 import { performance } from "node:perf_hooks";
-import { TOPIC_MANIFEST, loadTopics } from "../../src/topics/index.js";
-import { generateProblem } from "../../src/core/problem/problem_gen.js";
-import { buildAlignedDerivation } from "../../src/core/knowledge/derivation.js";
+import { TOPIC_MANIFEST, loadTopics } from "@topics/index.js";
+import { generateProblem } from "@core/problem/problem_gen.js";
+import { buildAlignedDerivation } from "@core/knowledge/derivation.js";
 
 const WARMUP = Number(process.env.BENCH_WARMUP || 3);
 const ITERATIONS = Number(process.env.BENCH_ITERATIONS || 20);

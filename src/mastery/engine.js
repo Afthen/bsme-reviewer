@@ -5,10 +5,10 @@
  * Every attempted concept contributes its intrinsic formula complexity to one
  * cumulative exposure coordinate. Evidence is discounted lazily against it.
  */
-import { configureMasteryMaterialModel, configureMasteryMaterialPool, getFormulaComplexity, getMasteryMaterialScale, resolveMasteryKey, isMasteryEligible } from "./material.js";
-import { betaVariance } from "./statistics.js";
-import { phi } from "./constants.js";
-import { readMasteryStore, writeMasteryStore, readLegacyMasteryStore, hasLegacyMasteryMigrationRun, markLegacyMasteryMigrationRun, readMasteryWorkClock, writeMasteryWorkClock, serializeMasteryPayload, parseMasteryPayload, readMcqMasteryStore, readMasteryReplicas, writeMasteryReplicas, readMasteryWorkVector, writeMasteryWorkVector, getMasteryDeviceId, readMcqMasteryReplicas, writeMcqMasterySnapshot, migrateFlatMcqStore, mergeReplicaSnapshots, mergeWorkVectors, readUnitConversionReplicas, writeUnitConversionReplicas, writeUnitConversionMasteryStore, flattenUnitConversionReplicas, mergeUnitConversionReplicas, readUnitConversionFlags, writeUnitConversionFlags, mergeUnitConversionFlags } from "./storage.js";
+import { configureMasteryMaterialModel, configureMasteryMaterialPool, getFormulaComplexity, getMasteryMaterialScale, resolveMasteryKey, isMasteryEligible } from "@mastery/material.js";
+import { betaVariance } from "@mastery/statistics.js";
+import { phi } from "@mastery/constants.js";
+import { readMasteryStore, writeMasteryStore, readLegacyMasteryStore, hasLegacyMasteryMigrationRun, markLegacyMasteryMigrationRun, readMasteryWorkClock, writeMasteryWorkClock, serializeMasteryPayload, parseMasteryPayload, readMcqMasteryStore, readMasteryReplicas, writeMasteryReplicas, readMasteryWorkVector, writeMasteryWorkVector, getMasteryDeviceId, readMcqMasteryReplicas, writeMcqMasterySnapshot, migrateFlatMcqStore, mergeReplicaSnapshots, mergeWorkVectors, readUnitConversionReplicas, writeUnitConversionReplicas, writeUnitConversionMasteryStore, flattenUnitConversionReplicas, mergeUnitConversionReplicas, readUnitConversionFlags, writeUnitConversionFlags, mergeUnitConversionFlags } from "@mastery/storage.js";
 let masteryState = {};
 let masteryWork = 0;
 let masteryReplicas = {};
