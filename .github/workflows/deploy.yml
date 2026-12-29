@@ -116,10 +116,12 @@ jobs:
               echo "::error::Last successfully deployed SHA is not an ancestor of the candidate; refusing an ambiguous release range."
               exit 1
             fi
-            base_sha="$previous_deploy_sha"
-          else
-            base_sha="$(git -C policy-source rev-parse "$CANDIDATE_SHA^" 2>/dev/null || true)"
           fi
+          # Require workflows for this candidate commit's own changes. A docs-only
+          # commit after a range that touched src/ therefore does not inherit the
+          # src-only workflow requirements from earlier commits; those workflows
+          # already ran on the commits that changed src/.
+          base_sha="$(git -C policy-source rev-parse "$CANDIDATE_SHA^" 2>/dev/null || true)"
 
           changed_paths_file="$RUNNER_TEMP/release-changed-paths"
           if [[ -n "$base_sha" ]]; then
