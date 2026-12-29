@@ -84,6 +84,16 @@ jobs:
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: policy-source/.nvmrc
+          cache: npm
+          cache-dependency-path: policy-source/package-lock.json
+
+      - name: Install locked production dependencies
+        run: npm ci
+        working-directory: policy-source
+
+      - name: Build generated JavaScript from TypeScript
+        run: npm run build
+        working-directory: policy-source
 
       - name: Require every applicable exact-head validation workflow
         id: validate
