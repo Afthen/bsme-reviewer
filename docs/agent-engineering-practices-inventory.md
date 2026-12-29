@@ -80,7 +80,7 @@ Do **not** copy Cursor commands, Cursor runtime assumptions, or Claude-specific 
 
 ## Remaining adoption work
 
-The correction loop has a source-backed recurring failure and fixed-owner regression evidence, but still needs a red-on-historical-bad replay. A human or deterministic/adversarial independent challenge has not yet been piloted, and an agent-evaluation baseline remains outstanding. Core stop/recovery rules already exist in CORE_RULES M-10/M-12 and the workspace contract; what remains is an end-to-end multi-iteration interruption/recovery demonstration. Controller changes remain under #977.
+The correction loop has source-backed recurrence and a controlled historical reader-helper replay; full production write-path replay and independent review remain outstanding. A first agent-evaluation case set and one-session operational baseline now exist, but repeated sessions and human scoring remain outstanding. Core stop/recovery rules already exist in CORE_RULES M-10/M-12 and the workspace contract; what remains is an end-to-end multi-iteration interruption/recovery demonstration. Controller changes remain under #977.
 
 
 ## First correction case — invalid persisted learner state treated as absence

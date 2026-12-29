@@ -68,6 +68,14 @@ test("autonomous execution inventory reflects existing stop and fallback contrac
   assert.ok(autonomous.adoption.some(rule => rule.includes("checkpoint")));
 });
 
+test("inventory narrative reflects the pilot baseline and remaining repeatability gap", () => {
+  const markdown = fs.readFileSync(path.join(root, "docs", "agent-engineering-practices-inventory.md"), "utf8");
+  assert.match(markdown, /one-session operational baseline/);
+  assert.match(markdown, /repeated sessions and human scoring remain outstanding/);
+  assert.doesNotMatch(markdown, /agent-evaluation baseline remains outstanding/);
+  assert.match(markdown, /end-to-end multi-iteration interruption\/recovery demonstration/);
+});
+
 test("the inventory records missing project-local skills and evaluation harnesses explicitly", () => {
   for (const relativePath of [".cursor/skills", ".github/skills", "scripts/agent-evaluation", "tests/agent-evaluation"]) {
     assert.equal(fs.existsSync(path.join(root, relativePath)), false, relativePath + " appeared; update the inventory when added");
