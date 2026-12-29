@@ -10,7 +10,7 @@
 
 ### Immediate critical path
 
-1. Semantically review the 75 candidate links across 107 MESL learning outcomes; resolve the 32 unmapped outcomes and preserve partial/unmapped states.
+1. Semantically review the 83 candidate links across 107 MESL learning outcomes; resolve the 24 unmapped outcomes and preserve partial/unmapped states.
 2. Prioritize the largest correctness and coverage gaps, including professional-practice legal/code sources and the absence of typed MESL models for those areas.
 3. Implement deterministic objective assessment and representative Study journeys from the shared assessment engine; distinguish independent, assisted, and unassessed work.
 4. Confirm the exact institutional BSME Integrative boundary, capstone context, expected artifacts, and team/individual evidence requirements before authoring institution-specific workflows.

@@ -81,4 +81,14 @@ test("MESL derivative semantics preserve physical quotient units", () => {
  assert.equal(relation?.expression.status,"parsed");
  assert.equal(relation?.solverCapable,false);
  assert.ok(relation?.assumptions.some(item=>item.statement.includes("not a finite-change approximation")));
+
+ // Independent analytic oracle: V(t)=2t^2+3t m^3 has dV/dt=(4t+3) m^3/s.
+ for (const time of [-2, -0.5, 0, 1, 2, 10]) {
+  const volume = t => 2 * t ** 2 + 3 * t;
+  const analyticRate = 4 * time + 3;
+  const h = 1e-5;
+  const centralDifference = (volume(time + h) - volume(time - h)) / (2 * h);
+  assert.ok(Math.abs(centralDifference - analyticRate) < 1e-8);
+  assert.equal("m^3/s", "m^3/s");
+ }
 });

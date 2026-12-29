@@ -41,4 +41,16 @@ test("MESL plane and spherical trigonometry enter the canonical knowledge model 
   const inclination = Math.PI / 6;
   assert.ok(Math.abs(memberLength * Math.sin(inclination) - 5) < 1e-12);
   assert.ok(Math.abs(memberLength * Math.cos(inclination) - 5 * Math.sqrt(3)) < 1e-12);
+
+  // Independent geometric invariant: the two orthogonal projections must
+  // reconstruct the original member length over the admitted first-quadrant domain.
+  for (const length of [0.1, 1, 3.5, 10, 125]) {
+    for (const angle of [0.01, Math.PI / 12, Math.PI / 6, Math.PI / 4, Math.PI / 3, Math.PI / 2 - 0.01]) {
+      const verticalProjection = length * Math.sin(angle);
+      const horizontalProjection = length * Math.cos(angle);
+      assert.ok(verticalProjection > 0 && horizontalProjection > 0);
+      assert.ok(Math.abs(verticalProjection ** 2 + horizontalProjection ** 2 - length ** 2) <= 1e-11 * Math.max(1, length ** 2));
+      assert.ok(Math.abs(verticalProjection / horizontalProjection - Math.tan(angle)) < 1e-11);
+    }
+  }
 });
