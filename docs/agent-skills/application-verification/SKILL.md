@@ -120,4 +120,8 @@ The maintained feature index is `docs/agent-skills/application-verification/feat
 
 ## Validation status
 
-This playbook and its initial feature entry are documented but have not yet been driven end-to-end by this agent against the current PR head. They remain a draft until a real browser run proves launch, readiness, one mapped journey, evidence persistence, and cleanup on an exact candidate SHA.
+The initial mapped Study-session journey was driven through the real application on exact candidate SHA `fe0b54de4aaacaefc5ee0d634a9ecfe614414d4f` using the existing read-only `browser-e2e` profile. [Workspace run #52450867071](https://github.com/Afthen/bsme-reviewer/actions/runs/52450867071) ran `npm run browser:e2e` to exit code 0 in 235,782 ms; requested and checked-out SHAs match. The suite covered harness readiness, 29 learner journeys, Study persistence/reload, equation selection, pressure-unit behavior, and desktop/mobile/narrow-mobile interface checks.
+
+The run continued from execution `exec-7e33b860-f76f-4b9e-b0c6-ac4a54526388` using checkpoint digest `f410c327ec5b557f228f872e2bedf54eba61025c192fd32a1ad49b35b66889a7`. All seven entries in the second artifact manifest were independently recomputed without mismatch; its patch was empty. The artifact preserves command output and structured request/result/checkpoint evidence. The profile has no separate success screenshot/trace path, and `node --test test/study_session_test.js` was not run. The scripts' finally-based cleanup path was inspected, but a separate post-run process inventory was not captured.
+
+This verifies the selected generic Study software journey on the recorded revision only; it does not verify all product features or learner competence, retention, transfer, or pedagogical efficacy.
