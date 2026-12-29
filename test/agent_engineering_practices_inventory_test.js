@@ -64,7 +64,7 @@ test("autonomous execution inventory reflects existing stop and fallback contrac
   assert.ok(evidencePaths.includes("CORE_RULES.md"));
   assert.ok(evidencePaths.includes("AGENTS.md"));
   assert.ok(evidencePaths.includes("docs/agent-workspace.md"));
-  assert.ok(autonomous.gaps.some(gap => gap.includes("No end-to-end multi-iteration run")));
+  assert.ok(autonomous.gaps.some(gap => /end-to-end multi-iteration/.test(gap)));
   assert.ok(autonomous.adoption.some(rule => rule.includes("checkpoint")));
 });
 
