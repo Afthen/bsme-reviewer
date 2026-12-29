@@ -1685,7 +1685,8 @@
               ],
               "candidateKnowledgeTopicIds": [
                 "mesl-plane-trig-pythagorean-identity",
-                "mesl-trig-inclined-member-projections"
+                "mesl-trig-inclined-member-vertical-projection",
+                "mesl-trig-inclined-member-horizontal-projection"
               ],
               "knowledgeMappingStatus": "candidate",
               "candidateOutcomeMappings": [
@@ -1703,7 +1704,8 @@
                   "sourceOutcomeIndex": 1,
                   "status": "candidate",
                   "candidateKnowledgeTopicIds": [
-                    "mesl-trig-inclined-member-projections"
+                    "mesl-trig-inclined-member-vertical-projection",
+                    "mesl-trig-inclined-member-horizontal-projection"
                   ],
                   "candidateLegacyTopicIds": []
                 }
