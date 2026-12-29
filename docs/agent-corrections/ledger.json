@@ -104,7 +104,7 @@
         "level": "architecture-and-behavioral-regression",
         "details": "The owner PR distinguishes absent, valid, and invalid persisted snapshots; invalid state blocks lossy writes and is surfaced. Regression tests cover multiple storage domains."
       },
-      "nextAction": "Run the controlled historical readObject replay on the candidate head, then retain the case as partial until broader production behavior and independent review are demonstrated."
+      "nextAction": "The controlled helper replay confirms the historical reader behavior but does not run the full production persistence regression against the pre-fix tree; keep the case partial until broader historical behavior and independent review are demonstrated."
     }
   ]
 }

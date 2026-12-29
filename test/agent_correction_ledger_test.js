@@ -64,7 +64,8 @@ test("controlled replay reproduces the historical malformed-state reader failure
   const match = source.match(/function readObject\(key: string\): Record<string, unknown> \{[\s\S]*?\n\}/);
   assert.ok(match, "historical readObject implementation must be present at the audited pre-fix SHA");
   const raw = "{malformed-learner-evidence";
-  const historicalReadObject = vm.runInNewContext(`(${match[0]})`, {
+  const executableSource = match[0].replace("(key: string): Record<string, unknown>", "(key)");
+  const historicalReadObject = vm.runInNewContext(`(${executableSource})`, {
     getStorage: () => ({ getItem: () => raw }),
     isRecord: value => typeof value === "object" && value !== null && !Array.isArray(value)
   });
