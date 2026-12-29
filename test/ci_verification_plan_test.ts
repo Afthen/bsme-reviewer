@@ -253,3 +253,18 @@ test("problem presenter TypeScript and generated JavaScript route to answer-fram
     "test/strict_answer_frame_test.js"
   ]) assert.ok(source.includes(file), file);
 });
+
+test("a docs-only candidate after a range that touched src/ requires only BSME Reviewer Tests", () => {
+  const plan = createCiVerificationPlan([
+    "docs/learning-ux-evidence.md",
+    "docs/learning-ux-flows.md"
+  ]);
+  assert.deepEqual(plan.requiredWorkflows, ["BSME Reviewer Tests"]);
+});
+
+test("Pages validation scopes required workflows to the candidate commit's own changes", () => {
+  const workflow = fs.readFileSync(new URL("../.github/workflows/deploy.yml", import.meta.url), "utf8");
+  assert.match(workflow, /rev-parse "\$CANDIDATE_SHA\^"/);
+  assert.doesNotMatch(workflow, /base_sha="\$previous_deploy_sha"/);
+  assert.match(workflow, /did not pass for \$CANDIDATE_SHA/);
+});
