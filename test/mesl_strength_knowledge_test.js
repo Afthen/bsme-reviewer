@@ -26,8 +26,8 @@ test("MESL Strength of Materials canonical models parse with known units and ind
  ]);
  assert.equal(thermal?.varsDb?.deltaL?.dimension,DIMENSIONS.LENGTH);
  const alphaT=12e-6,deltaT=50,L=2;
- assert.equal(alphaT*deltaT,0.0006);
- assert.equal(alphaT*deltaT*L,0.0012);
+ assert.ok(Math.abs(alphaT*deltaT-0.0006)<1e-15);
+ assert.ok(Math.abs(alphaT*deltaT*L-0.0012)<1e-15);
 });
 
 test("MESL axial stress is assessment-backed by the shared engine with deterministic misconception grading",()=>{

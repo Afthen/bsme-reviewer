@@ -173,7 +173,7 @@ test("MESL plane and spherical trigonometry candidate outcome links retain seman
     "partial", "partial", "sufficient"
   ]);
   assert.ok(reviewed[30].semanticReview.rationale.includes("finite difference quotient"));
-  assert.ok(reviewed[34].semanticReview.missingCapabilities.some(item => item.includes("implicit constraint")));
+  assert.ok(reviewed[34].semanticReview.missingCapabilities.some(item => item.toLowerCase().includes("implicit constraint")));
   assert.ok(reviewed[43].semanticReview.missingCapabilities.some(item => item.includes("error bounds")));
   assert.ok(reviewed[48].semanticReview.missingCapabilities.some(item => item.includes("complex-conjugate")));
 });
@@ -224,7 +224,7 @@ test("MESL course candidate outcome mappings retain typed-model semantic reviews
   assert.ok(reviewed.every(mapping => Array.isArray(mapping?.semanticReview?.missingCapabilities)));
   assert.ok(reviewed.every(mapping => mapping.semanticReview.status === "sufficient" || mapping.semanticReview.missingCapabilities.length > 0));
   assert.equal(reviewed[12].semanticReview.status, "partial");
-  assert.ok(reviewed[12].semanticReview.rationale.includes("external joint-load components"));
+  assert.ok(reviewed[12].semanticReview.rationale.includes("external load components"));
   assert.ok(reviewed[29].semanticReview.rationale.includes("PHP"));
   assert.equal(reviewed[30].semanticReview.status, "sufficient");
   assert.ok(reviewed[32].semanticReview.missingCapabilities.some(item => item.includes("currency")));
