@@ -231,7 +231,7 @@ function renderMeslCurriculumSection(model: ExplorerModel, options: CurriculumEx
   section.append(
     el("h2", "curriculum-section-title", model.meslScope?.title ?? "MESL curriculum"),
     el("p", "curriculum-scope-note", model.meslScope?.notes ?? "Owner-supplied study scope; not an official CHED or PRC taxonomy."),
-    el("p", "curriculum-scope-note", "Initial authored outline · 10 foundations · 7 course entries · 4 professional-practice areas. Recommended study references are learning resources, not official CHED or PRC requirements. BSME Integrative capstone coverage is a separate later layer.")
+    el("p", "curriculum-scope-note", "Initial authored MESL outline · 10 foundations · 7 course entries · 4 professional-practice areas. Recommended study references are learning resources, not official CHED or PRC requirements. BSME Integrative is a distinct subject being developed in parallel, not a later layer gated on MESL completion. Its complete scope and institution-specific capstone context remain to be confirmed; this MESL outline is not an Integrative syllabus.")
   );
   const grid = el("div", "curriculum-reference-grid");
   const referenceById = new Map(model.meslStudyReferences.map(reference => [reference.id, reference] as const));

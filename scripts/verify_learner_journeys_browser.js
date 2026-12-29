@@ -213,6 +213,17 @@ async function runMeslReferenceJourney() {
     await page.locator('[data-sidebar-nav="curriculum"]').click();
     const section = page.locator("#view-curriculum #curriculum-mesl-scope");
     await section.waitFor({ state: "visible", timeout: 30000 });
+    const scopeText = await section.innerText();
+    assert.match(scopeText, /BSME Integrative is a distinct subject being developed in parallel/i,
+      "the curriculum must present Integrative as a current, distinct subject");
+    assert.match(scopeText, /not a later layer gated on MESL completion/i,
+      "Integrative must not be represented as dependent on completing MESL first");
+    assert.match(scopeText, /complete scope and institution-specific capstone context remain to be confirmed/i,
+      "the learner-facing page must not invent an institution-specific Integrative scope");
+    assert.match(scopeText, /this MESL outline is not an Integrative syllabus/i,
+      "the initial MESL outline must not be presented as a complete Integrative syllabus");
+    assert.doesNotMatch(scopeText, /separate later layer/i,
+      "superseded Integrative sequencing copy must not return");
     const graphSection = page.locator("#view-curriculum #curriculum-knowledge-graph");
     await graphSection.waitFor({ state: "visible", timeout: 30000 });
     const graphPrecedesCurriculum = await page.evaluate(() => {
