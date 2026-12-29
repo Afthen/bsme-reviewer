@@ -3,7 +3,7 @@
   "title": "BSME Reviewer application feature verification map",
   "reviewedAgainst": {
     "repository": "Afthen/bsme-reviewer",
-    "mainSha": "be367347372d83f7cf3e6183a463c47e5f58d6b4",
+    "mainSha": "418a386ac80735c47aaa179e05e5acf14f3860ae",
     "reviewedAt": "2026-12-29"
   },
   "authority": {
@@ -25,7 +25,7 @@
     {
       "id": "study-session-lifecycle-and-recovery",
       "title": "Launch, checkpoint, reload, resume, and finish a Study session",
-      "status": "mapped-not-yet-reverified-on-this-revision",
+      "status": "verified-on-recorded-revision",
       "entryPoints": [
         {
           "label": "Study view and launcher",
@@ -80,7 +80,7 @@
             "pause/checkpoint/restore/resume",
             "completion and persisted-state validation"
           ],
-          "status": "defined-not-executed-in-this-change"
+          "status": "not-run-in-this-browser-session"
         },
         {
           "id": "study-session-browser-persistence",
@@ -94,7 +94,7 @@
             "local persistence and refresh recovery",
             "representative activity-lane behavior"
           ],
-          "status": "defined-not-executed-in-this-change",
+          "status": "passed-via-browser-e2e",
           "runnerNote": "This legacy script starts its own Python static server on loopback port 4175 and launches Playwright directly; it does not use withBrowserCase."
         },
         {
@@ -110,7 +110,7 @@
           "covers": [
             "canonical browser harness and the registered real-app browser journey suite"
           ],
-          "status": "defined-not-executed-in-this-change"
+          "status": "passed-exact-sha"
         },
         {
           "id": "browser-harness-readiness",
@@ -123,7 +123,7 @@
           "covers": [
             "real static app launch and browser readiness"
           ],
-          "status": "defined-not-executed-in-this-change"
+          "status": "passed-exact-sha"
         }
       ],
       "failureEvidence": {
@@ -133,11 +133,31 @@
         "cleanup": "Both runners own their server/browser lifetimes and clean them up in finally blocks; the standalone script sends SIGTERM only to its own spawned Python server."
       },
       "knownGaps": [
-        "The map intentionally covers one generic journey only.",
-        "The standalone persistence runner has a fixed loopback port and separate lifecycle management; assess convergence with the shared harness separately.",
-        "The playbook has not yet been executed end-to-end against the current PR head; it remains a draft.",
-        "A passing browser journey demonstrates only the tested software behavior, not learner competence, retention, transfer, or pedagogical efficacy."
-      ]
+        "Only one generic Study journey is mapped; other learner/admin journeys remain outside this slice.",
+        "The deterministic unit command node --test test/study_session_test.js was not included in browser:e2e and remains unrun.",
+        "The standalone Study persistence runner has a fixed loopback port and separate lifecycle management; assess convergence separately.",
+        "The successful workspace artifact retains command logs and structured results but the profile declares no separate evidencePaths; no persistent success screenshot/trace is claimed.",
+        "The scripts' finally-based cleanup path was inspected, but no separate post-run OS process inventory was captured.",
+        "A passing browser journey demonstrates tested software behavior, not learner competence, retention, transfer, or pedagogical efficacy."
+      ],
+      "verification": {
+        "sourceSha": "fe0b54de4aaacaefc5ee0d634a9ecfe614414d4f",
+        "command": "npm run browser:e2e",
+        "workflowRun": 52450867071,
+        "workflowUrl": "https://github.com/Afthen/bsme-reviewer/actions/runs/52450867071",
+        "workspaceArtifactId": 18116040454,
+        "workspaceArtifactSha256": "47492e41a4d3c74d07a2ece9a818315570300c2d05ed1fd0fce3a77aca5bec1d",
+        "result": "success",
+        "exitCode": 0,
+        "checkedOutSha": "fe0b54de4aaacaefc5ee0d634a9ecfe614414d4f",
+        "commandDurationMs": 235782,
+        "parentExecutionId": "exec-7e33b860-f76f-4b9e-b0c6-ac4a54526388",
+        "parentCheckpointSha256": "f410c327ec5b557f228f872e2bedf54eba61025c192fd32a1ad49b35b66889a7",
+        "checkpointSha256": "2f5ffb24c2f297919de0da4a8d312af6f3877eee279880ad76aadba1cd741528",
+        "manifestEntriesVerified": 7,
+        "changedPaths": 0,
+        "evidence": "Artifact retains command log, request/result/progress/checkpoint JSON, workspace.patch, and SHA256SUMS.json. All seven manifest entries independently recomputed without mismatch; command emitted per-check JSON and exited 0."
+      }
     }
   ],
   "featureIndex": "docs/agent-skills/application-verification/features/README.md"
