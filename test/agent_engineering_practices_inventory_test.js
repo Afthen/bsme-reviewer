@@ -81,6 +81,8 @@ test("inventory markdown preserves the nine-row document structure without bindi
 test("inventory structured evidence records the browser, correction, formal, and evaluation pilots", () => {
   const practice = id => inventory.practices.find(item => item.id === id);
   assert.ok(practice("application-verification-skill-and-feature-map").externalEvidence.some(item => item.runId === 52450867071 && item.result === "success"));
+  assert.ok(practice("application-verification-skill-and-feature-map").externalEvidence.some(item => item.runId === 52458122519 && item.result === "success"));
+  assert.ok(practice("application-verification-skill-and-feature-map").externalEvidence.some(item => item.runId === 52457703676 && item.result === "success"));
   assert.ok(practice("mistake-to-constraint-correction").externalEvidence.some(item => item.runId === 52449369999 && item.result === "success"));
   assert.ok(practice("function-level-formal-verification").externalEvidence.some(item => item.workflowRun === 52320336065 && item.result === "success"));
   assert.ok(practice("agent-evaluation-and-instruction-pruning").externalEvidence.some(item => item.path === "docs/agent-evaluations/baseline-2026-12-29.json"));

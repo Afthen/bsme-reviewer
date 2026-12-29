@@ -33,13 +33,13 @@ The observable proof includes the rendered Study launcher/activity selector, the
 
 ## Verification evidence
 
-- Exact candidate SHA: `fe0b54de4aaacaefc5ee0d634a9ecfe614414d4f`.
+- Exact candidate SHA: `164d41ad877910d069ed25774fd3537a00223a9e`.
 - Command: `npm run browser:e2e` through the existing read-only `browser-e2e` profile.
-- Result: exit code 0 in 235,782 ms; [Actions run #52450867071](https://github.com/Afthen/bsme-reviewer/actions/runs/52450867071).
+- Result: exit code 0 in 214,580 ms; [Actions run #52458122519](https://github.com/Afthen/bsme-reviewer/actions/runs/52458122519).
 - Coverage included harness readiness, 29 learner journeys, Study persistence/reload, equation selection, pressure-unit behavior, and desktop/mobile/narrow-mobile interface checks.
 - All seven manifest entries were independently recomputed; request/result/checkpoint identities match, checked-out SHA equals the requested candidate, and the patch is empty. The run continued from the prior execution/checkpoint.
 - The workspace artifact retains command logs and structured evidence. No separate successful screenshot or trace is claimed because the profile declares no evidence paths.
-- The deterministic command `node --test test/study_session_test.js` remains unrun.
+- The deterministic command `node --test test/study_session_test.js` passed in the full `audit:rest` suite [#52457703676](https://github.com/Afthen/bsme-reviewer/actions/runs/52457703676); it is not included in `browser:e2e`.
 
 ## Gotchas
 

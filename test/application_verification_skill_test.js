@@ -21,8 +21,8 @@ test("feature map identifies one bounded generic Study journey and binds browser
   const [journey] = featureMap.journeys;
   assert.equal(journey.id, "study-session-lifecycle-and-recovery");
   assert.equal(journey.status, "verified-on-recorded-revision");
-  assert.equal(journey.verification.sourceSha, "fe0b54de4aaacaefc5ee0d634a9ecfe614414d4f");
-  assert.equal(journey.verification.workflowRun, 52450867071);
+  assert.equal(journey.verification.sourceSha, "164d41ad877910d069ed25774fd3537a00223a9e");
+  assert.equal(journey.verification.workflowRun, 52458122519);
   assert.equal(journey.verification.result, "success");
   assert.equal(journey.verification.exitCode, 0);
   assert.equal(journey.verification.manifestEntriesVerified, 7);

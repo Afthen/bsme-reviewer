@@ -134,29 +134,28 @@
       },
       "knownGaps": [
         "Only one generic Study journey is mapped; other learner/admin journeys remain outside this slice.",
-        "The deterministic unit command node --test test/study_session_test.js was not included in browser:e2e and remains unrun.",
+        "The deterministic unit command node --test test/study_session_test.js passed within audit:rest on exact candidate 164d41ad877910d069ed25774fd3537a00223a9e (workspace run 52457703676); it is not part of browser:e2e.",
         "The standalone Study persistence runner has a fixed loopback port and separate lifecycle management; assess convergence separately.",
         "The successful workspace artifact retains command logs and structured results but the profile declares no separate evidencePaths; no persistent success screenshot/trace is claimed.",
         "The scripts' finally-based cleanup path was inspected, but no separate post-run OS process inventory was captured.",
         "A passing browser journey demonstrates tested software behavior, not learner competence, retention, transfer, or pedagogical efficacy."
       ],
       "verification": {
-        "sourceSha": "fe0b54de4aaacaefc5ee0d634a9ecfe614414d4f",
+        "sourceSha": "164d41ad877910d069ed25774fd3537a00223a9e",
         "command": "npm run browser:e2e",
-        "workflowRun": 52450867071,
-        "workflowUrl": "https://github.com/Afthen/bsme-reviewer/actions/runs/52450867071",
-        "workspaceArtifactId": 18116040454,
-        "workspaceArtifactSha256": "47492e41a4d3c74d07a2ece9a818315570300c2d05ed1fd0fce3a77aca5bec1d",
+        "workflowRun": 52458122519,
+        "workflowUrl": "https://github.com/Afthen/bsme-reviewer/actions/runs/52458122519",
+        "workspaceArtifactId": 18117074338,
+        "workspaceArtifactSha256": "02d268c833550158a3db47947617cc413032d9bff40e32504c661b4e6ee0b9a8",
         "result": "success",
         "exitCode": 0,
-        "checkedOutSha": "fe0b54de4aaacaefc5ee0d634a9ecfe614414d4f",
-        "commandDurationMs": 235782,
-        "parentExecutionId": "exec-7e33b860-f76f-4b9e-b0c6-ac4a54526388",
-        "parentCheckpointSha256": "f410c327ec5b557f228f872e2bedf54eba61025c192fd32a1ad49b35b66889a7",
-        "checkpointSha256": "2f5ffb24c2f297919de0da4a8d312af6f3877eee279880ad76aadba1cd741528",
+        "checkedOutSha": "164d41ad877910d069ed25774fd3537a00223a9e",
+        "commandDurationMs": 214580,
+        "parentExecutionId": null,
+        "parentCheckpointSha256": null,
         "manifestEntriesVerified": 7,
         "changedPaths": 0,
-        "evidence": "Artifact retains command log, request/result/progress/checkpoint JSON, workspace.patch, and SHA256SUMS.json. All seven manifest entries independently recomputed without mismatch; command emitted per-check JSON and exited 0."
+        "evidence": "Artifact manifest independently recomputed for all seven entries without mismatch; request/result/checkpoint identities match, checked-out SHA equals requested candidate, and workspace.patch is empty. Browser suite covered harness readiness, learner journeys, Study persistence/reload, equation selection, pressure-unit behavior, responsive interface checks, and browser startup metrics."
       }
     }
   ],
