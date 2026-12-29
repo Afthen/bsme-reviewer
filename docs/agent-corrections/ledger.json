@@ -270,6 +270,13 @@
             "conclusion": "failure",
             "url": "https://github.com/Afthen/bsme-reviewer/actions/runs/52462850283",
             "description": "The correction meta-test asserted an exact failed-run count; adding the seventh false-red occurrence made that assertion itself false. Replaced with unique run-ID membership and a minimum count."
+          },
+          {
+            "id": 52463822364,
+            "sourceSha": "f79a6d963c5b22bc70802e362c8cacc7a7e19434",
+            "conclusion": "failure",
+            "url": "https://github.com/Afthen/bsme-reviewer/actions/runs/52463822364",
+            "description": "The new workflow-reporting meta-test applied skip-state assertions to every corroboration entry, including the separate exact-head verification record; corrected to filter by evidence kind before asserting skip semantics."
           }
         ],
         "verificationRun": {

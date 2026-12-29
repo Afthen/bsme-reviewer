@@ -371,6 +371,14 @@
           "sourceSha": "72e6bf19e03c5954a941c96da259d5bd2fb272e2",
           "conclusion": "success",
           "details": "Step-level workflow/audit reporting assertions and all correction ledger evidence passed strict TypeScript and the full audit:rest suite; 2,046 tests, 0 failures, 150 files."
+        },
+        {
+          "kind": "recurring-agent-test-authoring-failure",
+          "runId": 52463822364,
+          "url": "https://github.com/Afthen/bsme-reviewer/actions/runs/52463822364",
+          "sourceSha": "f79a6d963c5b22bc70802e362c8cacc7a7e19434",
+          "conclusion": "failure",
+          "details": "Workflow skip-state assertions were applied to all corroboration entries instead of only workflow-job-skip evidence; corrected to filter by evidence kind."
         }
       ],
       "verification": {
