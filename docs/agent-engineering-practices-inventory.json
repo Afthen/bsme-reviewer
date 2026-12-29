@@ -387,6 +387,14 @@
           "sourceSha": "69c30d35c6bf351230449df942c335b5ef285682",
           "conclusion": "failure",
           "details": "A redundant evidence-ID const was redeclared in the same block during the skip-evidence filtering refactor; removed the redundant declaration."
+        },
+        {
+          "kind": "exact-head-step-level-workflow-reporting-meta-test-pass",
+          "runId": 52464269307,
+          "url": "https://github.com/Afthen/bsme-reviewer/actions/runs/52464269307",
+          "sourceSha": "dd655f86160d4f67c4f112fec59850e2aa89afe3",
+          "conclusion": "success",
+          "details": "The evidence-kind-filtered workflow skip assertions and non-brittle false-red run-ID membership passed strict TypeScript and full audit:rest; 2,046 tests, zero failures across 150 files."
         }
       ],
       "verification": {

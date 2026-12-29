@@ -90,8 +90,8 @@ test("each correction case records negative-regression provenance and honest pro
       assert.equal(regression.status, "step-level-reporting-rule-added-and-verified");
       assert.equal(regression.historicalBadRevisionReplay, "not-applicable-agent-reporting-error");
       assert.equal(regression.verificationStatus, "passed-exact-head");
-      assert.equal(regression.verificationRun.id, 52463048441);
-      assert.equal(regression.verificationRun.sourceSha, "72e6bf19e03c5954a941c96da259d5bd2fb272e2");
+      assert.equal(regression.verificationRun.id, 52464269307);
+      assert.equal(regression.verificationRun.sourceSha, "dd655f86160d4f67c4f112fec59850e2aa89afe3");
       assert.equal(regression.verificationRun.conclusion, "success");
       assert.match(regression.verificationRun.url, /^https:\/\/github\.com\//);
       assert.ok(item.corroboration.length >= 2);

@@ -377,6 +377,14 @@
           "url": "https://github.com/Afthen/bsme-reviewer/actions/runs/52463048441",
           "conclusion": "success",
           "description": "The step-level workflow/audit reporting rule and ledger evidence passed strict TypeScript and the full audit:rest suite on exact candidate SHA."
+        },
+        {
+          "kind": "exact-head-meta-test-pass",
+          "runId": 52464269307,
+          "sourceSha": "dd655f86160d4f67c4f112fec59850e2aa89afe3",
+          "url": "https://github.com/Afthen/bsme-reviewer/actions/runs/52464269307",
+          "conclusion": "success",
+          "description": "Evidence-kind-filtered workflow skip assertions and non-brittle failure-ledger membership passed strict TypeScript and the full audit:rest suite on exact candidate SHA."
         }
       ],
       "ownership": {
@@ -409,10 +417,10 @@
         ],
         "verificationStatus": "passed-exact-head",
         "verificationRun": {
-          "id": 52463048441,
-          "sourceSha": "72e6bf19e03c5954a941c96da259d5bd2fb272e2",
+          "id": 52464269307,
+          "sourceSha": "dd655f86160d4f67c4f112fec59850e2aa89afe3",
           "conclusion": "success",
-          "url": "https://github.com/Afthen/bsme-reviewer/actions/runs/52463048441"
+          "url": "https://github.com/Afthen/bsme-reviewer/actions/runs/52464269307"
         },
         "nextAction": "Preserve step-level reporting and non-brittle run-ID evidence membership; never infer audit success from workflow or preflight success."
       },
