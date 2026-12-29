@@ -20,6 +20,13 @@ export interface CurriculumModule {
     status: "candidate" | "unmapped";
     candidateKnowledgeTopicIds: string[];
     candidateLegacyTopicIds: string[];
+    semanticReview?: {
+      status: "sufficient" | "partial" | "incorrect" | "unsupported";
+      rationale: string;
+      missingCapabilities: string[];
+      reviewedAt: string;
+      reviewBasis: "typed-model-inspection";
+    };
   }>;
 }
 

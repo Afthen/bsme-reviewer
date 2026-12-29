@@ -89,6 +89,31 @@ test("MESL practice actions are limited to the implemented vector and inclined-m
   assert.ok(trigonometry?.candidateKnowledgeTopicIds?.includes("mesl-trig-inclined-member-horizontal-projection"));
 });
 
+
+test("MESL plane and spherical trigonometry candidate outcome links retain semantic-review findings", () => {
+  const find = (groupId, moduleId, outcomeIndex) => model.meslFoundations
+    .find(group => group.id === groupId)?.modules.find(module => module.id === moduleId)
+    ?.candidateOutcomeMappings.find(mapping => mapping.sourceOutcomeIndex === outcomeIndex);
+  const reviewed = [
+    find("plane-trigonometry", "angles-triangles", 0),
+    find("plane-trigonometry", "angles-triangles", 1),
+    find("plane-trigonometry", "identities-applications", 0),
+    find("plane-trigonometry", "identities-applications", 1),
+    find("spherical-trigonometry", "spherical-geometry", 0),
+    find("spherical-trigonometry", "spherical-geometry", 1),
+    find("spherical-trigonometry", "spherical-triangle-relations", 0),
+    find("spherical-trigonometry", "spherical-triangle-relations", 1)
+  ];
+  assert.equal(reviewed.length, 8);
+  assert.ok(reviewed.every(mapping => mapping?.status === "candidate"));
+  assert.ok(reviewed.every(mapping => mapping?.semanticReview?.reviewedAt === "2026-12-29"));
+  assert.ok(reviewed.every(mapping => mapping?.semanticReview?.missingCapabilities.length > 0));
+  assert.deepEqual(reviewed.map(mapping => mapping.semanticReview.status), [
+    "partial", "partial", "partial", "partial", "partial", "partial", "partial", "unsupported"
+  ]);
+  assert.ok(reviewed[7].semanticReview.rationale.includes("approximation error"));
+});
+
 test("PRC weights, MESL scope, and recommended prerequisite labels remain coherent", () => {
   assert.equal(model.prcGroups.reduce((sum, group) => sum + group.weightPercent, 0), 100);
   assert.equal(model.meslFoundations.length, catalog.curriculum.integrativeScopes.find(scope => scope.id === "mesl-bsme-integrative").foundationIds.length);

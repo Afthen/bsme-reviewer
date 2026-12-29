@@ -1649,7 +1649,17 @@
                     "mesl-plane-trig-cosine-ratio",
                     "mesl-plane-trig-tangent-ratio"
                   ],
-                  "candidateLegacyTopicIds": []
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "partial",
+                    "rationale": "The mapped sine, cosine, and tangent models encode acute-angle right-triangle ratios. They do not encode degree/radian conversion or planar vector component resolution, both explicit parts of this outcome.",
+                    "missingCapabilities": [
+                      "Explicit degree-to-radian and radian-to-degree conversion with domain/angle semantics",
+                      "Planar vector resolution into signed orthogonal components"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
                 },
                 {
                   "outcomeId": "angles-triangles:outcome:2",
@@ -1659,7 +1669,17 @@
                     "mesl-plane-trig-law-of-sines",
                     "mesl-plane-trig-law-of-cosines"
                   ],
-                  "candidateLegacyTopicIds": []
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "partial",
+                    "rationale": "The plane law-of-sines and law-of-cosines models cover standard oblique-triangle relations, but the law-of-sines model does not represent the SSA ambiguous-case branch or a decision procedure for detecting zero, one, or two admissible triangles.",
+                    "missingCapabilities": [
+                      "SSA ambiguous-case conditions and branch count",
+                      "Triangle inequality and admissibility checks across candidate solutions"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
                 }
               ]
             },
@@ -1697,7 +1717,18 @@
                   "candidateKnowledgeTopicIds": [
                     "mesl-plane-trig-pythagorean-identity"
                   ],
-                  "candidateLegacyTopicIds": []
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "partial",
+                    "rationale": "The only mapped identity is sin²(θ)+cos²(θ)=1. It supports one equivalence-preserving trigonometric transformation, not the broader selection of fundamental, reciprocal, quotient, and compound-angle identities.",
+                    "missingCapabilities": [
+                      "Reciprocal and quotient identities",
+                      "Compound-angle and other fundamental identities",
+                      "Equivalence-preserving transformation examples with domain restrictions"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
                 },
                 {
                   "outcomeId": "identities-applications:outcome:2",
@@ -1707,7 +1738,18 @@
                     "mesl-trig-inclined-member-vertical-projection",
                     "mesl-trig-inclined-member-horizontal-projection"
                   ],
-                  "candidateLegacyTopicIds": []
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "partial",
+                    "rationale": "The two models recover positive horizontal and vertical projections for a straight planar member whose inclination lies strictly between zero and π/2. Their assumptions explicitly exclude signed direction, offsets, compound mechanisms, and three-dimensional orientation.",
+                    "missingCapabilities": [
+                      "Signed projections and obtuse/negative inclinations",
+                      "Offset and compound-mechanism geometry",
+                      "Three-dimensional direction/orientation recovery and broader engineering-dimension cases"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
                 }
               ]
             }
@@ -1748,7 +1790,17 @@
                   "candidateKnowledgeTopicIds": [
                     "mesl-spherical-trig-excess"
                   ],
-                  "candidateLegacyTopicIds": []
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "partial",
+                    "rationale": "The spherical-excess model provides a spherical-triangle invariant, but it assumes a spherical triangle and does not encode a plane-triangle comparator or an explicit classification procedure.",
+                    "missingCapabilities": [
+                      "Plane-triangle angle-sum comparator",
+                      "Decision procedure using spherical excess and stated geometric assumptions"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
                 },
                 {
                   "outcomeId": "spherical-geometry:outcome:2",
@@ -1757,7 +1809,17 @@
                   "candidateKnowledgeTopicIds": [
                     "mesl-spherical-trig-excess"
                   ],
-                  "candidateLegacyTopicIds": []
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "partial",
+                    "rationale": "The mapped spherical-excess relation uses the three interior angles and excess. It does not model side-arc lengths or the conversion/interpretation of central-angle measures as spherical arcs.",
+                    "missingCapabilities": [
+                      "Spherical side-arc and central-angle measurement semantics",
+                      "Arc-length relation for a specified sphere radius"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
                 }
               ]
             },

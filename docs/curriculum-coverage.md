@@ -303,6 +303,26 @@ The Engineering Economics course now has an initial source-backed canonical fact
 
 
 The candidate inventory is validated structurally by regression tests: typed topic identifiers are unique, every typed identifier is assigned to exactly one candidate module, and modules without typed MESL models remain explicitly unmapped. All 107 authored learning outcomes also have a candidate/unmapped disposition (83 candidate, 24 unmapped), keyed by module and source-outcome ordinal. Candidate links are constrained to the module-level inventory and separately identify legacy topic references. These checks do not establish that each candidate is the correct or sufficient match for an outcome; semantic review, actual assessment paths, independent checks, and learner evidence remain required.
+
+### MESL outcome-mapping semantic review — first tranche
+
+The 83 candidate outcome links are provisional. A separate `semanticReview` record now distinguishes a candidate association from its actual fit to the authored outcome. This review status is not assessment coverage or learner attainment.
+
+The first eight outcomes reviewed against their typed models are all incomplete at the stated outcome scope:
+
+| Module / outcome | Semantic fit | Finding |
+|---|---|---|
+| Plane Trigonometry — convert angle units and resolve planar vectors | Partial | Right-triangle ratios do not provide angle-unit conversion or signed planar vector components. |
+| Plane Trigonometry — solve oblique triangles and detect ambiguous cases | Partial | Law-of-sines/cosines relations exist, but SSA ambiguity branches and admissibility checks are absent. |
+| Plane Trigonometry — select equivalence-preserving transformations | Partial | Only the fundamental sine-squared plus cosine-squared identity is modeled. |
+| Plane Trigonometry — recover engineering dimensions | Partial | Current models cover positive projections of a straight planar member for acute first-quadrant inclination only. |
+| Spherical Trigonometry — distinguish spherical from plane geometry | Partial | Spherical excess is modeled, but no explicit plane comparator/classification procedure exists. |
+| Spherical Trigonometry — interpret angular and arc measures | Partial | Spherical excess uses interior angles; side-arc measurement and radius-based arc length are not modeled. |
+| Spherical Trigonometry — choose a valid spherical relation | Partial | Two relations exist, but known-data selection, admissibility, and solution-branch handling are not modeled. |
+| Spherical Trigonometry — justify planar approximation | Unsupported | No planar-approximation comparison, error metric, or acceptance tolerance exists. |
+
+These findings are intentionally conservative. The eight mappings remain `candidate`; semantic review does not promote them to accepted coverage. The next authoring work should close these exact missing capabilities or narrow the corresponding outcome wording with owner approval. The remaining 75 candidate links have not yet received this semantic review.
+
 ### MESL professional-practice source authority register
 
 `curriculum.meslCurriculum.sourceRegistry` is the canonical source register for the four professional-practice areas. Each practice area resolves a primary source and may cite related governing sources; the Contracts/Laws/Ethics and BSME Code course entries link to the corresponding practice areas rather than duplicating legal text. A sixth record, PRBME Resolution No. 08, s. 2021, is included as supplementary professional-progression context. Its Annex A describes PQF Level 7 Professional Mechanical Engineering outcomes; it is not an undergraduate BSME/MESL outcome set or the PRC MELE Table of Specifications.
