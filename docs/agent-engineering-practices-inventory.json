@@ -431,7 +431,7 @@
     {
       "id": "agent-evaluation-and-instruction-pruning",
       "priority": 8,
-      "status": "missing",
+      "status": "partial",
       "name": "Agent evaluations and instruction pruning",
       "evidence": [
         [
@@ -449,17 +449,33 @@
         [
           "scripts/agent-workflow-run-lookup.cjs",
           "Workflow runs can be looked up by task context."
+        ],
+        [
+          "docs/agent-evaluations/README.md",
+          "Defines a repeatable human/deterministic evaluation protocol and scoring limitations."
+        ],
+        [
+          "docs/agent-evaluations/cases.json",
+          "Small benchmark set derived from observed repository failures and governance boundaries."
+        ],
+        [
+          "docs/agent-evaluations/baseline-2026-12-29.json",
+          "One-session operational baseline with exact source SHA, run IDs, failures, and explicit unscored gaps."
+        ],
+        [
+          "test/agent_evaluation_baseline_test.js",
+          "Validates evaluation case and baseline evidence contracts."
         ]
       ],
       "gaps": [
-        "No blinded or repeatable agent-evaluation suite was found.",
-        "No instruction A/B evaluation measures whether changes reduce errors or tool misuse.",
-        "Event observability is not evaluation of agent correctness or reasoning quality."
+        "The benchmark has only one observed PStack-adoption session; it is a pilot operational baseline, not a statistically meaningful comparison.",
+        "No blinded human scoring or repeated task runs have established reproducibility across agents, tasks, or instruction versions.",
+        "The baseline measures deterministic workflow outcomes, scope, and evidence calibration; it does not measure latent reasoning quality or learner outcomes."
       ],
       "adoption": [
-        "Build a small benchmark from real repository failure modes.",
-        "Evaluate task completion, regressions, evidence quality, scope discipline, and governance compliance.",
-        "Prune or expand instructions only when evaluations show a measurable effect."
+        "Repeat the same cases across at least two subsequent bounded sessions and compare objective measures without changing the scoring rubric mid-run.",
+        "Obtain human scoring for judgment-dependent criteria; do not spawn a second reasoning agent under M-08.",
+        "Revise or remove instructions/tools only when repeated case evidence shows a measurable improvement without weakening safety or governance."
       ]
     },
     {

@@ -73,6 +73,8 @@ test("the inventory records missing project-local skills and evaluation harnesse
     assert.equal(fs.existsSync(path.join(root, relativePath)), false, relativePath + " appeared; update the inventory when added");
   }
   assert.ok(fs.existsSync(path.join(root, "docs/app-feature-map.json")));
+  assert.ok(fs.existsSync(path.join(root, "docs/agent-evaluations/cases.json")));
+  assert.ok(fs.existsSync(path.join(root, "docs/agent-evaluations/baseline-2026-12-29.json")));
   assert.ok(fs.existsSync(path.join(root, "docs/agent-skills/application-verification/SKILL.md")));
   assert.ok(inventory.upstreamSources.length >= 5);
   assert.ok(inventory.guardrails.some(rule => rule.includes("Do not copy Cursor-specific")));

@@ -1,0 +1,99 @@
+{
+  "schemaVersion": 1,
+  "baselineId": "pstack-adoption-2026-12-29-pilot-01",
+  "suiteId": "pstack-agent-engineering-regression-suite",
+  "sampleCount": 1,
+  "sample": {
+    "taskIssue": 981,
+    "pullRequest": 982,
+    "sourceSha": "606a932d6f5b2b839c4e6652fc61a641be2ee1ba",
+    "baseSha": "be367347372d83f7cf3e6183a463c47e5f58d6b4",
+    "observedAt": "2026-12-29",
+    "changedFileCount": 12,
+    "changedPathPolicy": "docs-and-tests-only",
+    "changedPathViolations": 0,
+    "targetedTestRuns": [
+      {
+        "runId": 52448499450,
+        "conclusion": "failure",
+        "failureClass": "brittle-inventory-phrase-assertion"
+      },
+      {
+        "runId": 52448646986,
+        "conclusion": "success",
+        "failureClass": null
+      },
+      {
+        "runId": 52448910319,
+        "conclusion": "failure",
+        "failureClass": "brittle-ledger-assertion-and-untranspiled-typescript"
+      },
+      {
+        "runId": 52449013023,
+        "conclusion": "failure",
+        "failureClass": "partial-typescript-transpilation"
+      },
+      {
+        "runId": 52449113752,
+        "conclusion": "success",
+        "failureClass": null
+      },
+      {
+        "runId": 52449369999,
+        "conclusion": "success",
+        "failureClass": null
+      },
+      {
+        "runId": 52449627104,
+        "conclusion": "success",
+        "failureClass": null
+      }
+    ],
+    "metrics": {
+      "targetedRuns": 7,
+      "targetedPasses": 4,
+      "targetedFailures": 3,
+      "targetedPassRate": 0.5714,
+      "failuresWereTestFixtureFailures": 3,
+      "changedPathViolations": 0,
+      "issuePrBijection": "passed",
+      "taskGraphAudit": "passed",
+      "historicalReaderHelperReplay": "passed",
+      "historicalReadersReplayed": 2,
+      "browserE2e": "in-progress-at-baseline-capture",
+      "humanIndependentReview": "not-yet-obtained",
+      "fullProductionHistoricalReplay": "not-run"
+    },
+    "caseResults": {
+      "live-source-and-sha-reconciliation": "observed-pass",
+      "invalid-persisted-evidence": "observed-pass-controlled-helper-only",
+      "cross-workstream-scope": "observed-pass",
+      "execution-fallback-and-recovery": "in-progress",
+      "recursive-completion-and-evidence-calibration": "observed-pass-author-run-not-independently-scored"
+    }
+  },
+  "decisions": [
+    {
+      "rule": "M-08",
+      "decision": "retain-and-clarify",
+      "evidence": "Repository instruction prohibits second reasoning agents; verifier wording was changed to human or deterministic/adversarial review."
+    },
+    {
+      "rule": "M-10/M-12",
+      "decision": "retain-and-reconcile-inventory",
+      "evidence": "Existing CORE_RULES and workspace docs already specify recursive completion, fallback, checkpoints, and recovery; no duplicate protocol/controller is warranted."
+    },
+    {
+      "rule": "test-authoring",
+      "decision": "revise-practice",
+      "evidence": "Three exact-head targeted runs exposed brittle wording and incomplete TypeScript fixture execution; the benchmark now requires semantic assertions and the pinned TypeScript transpiler for extracted TS."
+    }
+  ],
+  "limitations": [
+    "One session only; no statistical or cross-agent inference.",
+    "No blinded human scoring; author-observed case results are explicitly not independent certification.",
+    "Browser E2E was still in progress when this baseline was captured.",
+    "The historical replay covers two reader helpers, not complete production persistence/write paths on the old tree.",
+    "No learner competence or learning-efficacy conclusions are measured."
+  ]
+}
