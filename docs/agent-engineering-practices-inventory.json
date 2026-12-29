@@ -230,7 +230,7 @@
         "Both historical reader helpers have now been replayed with fail-closed assertions reproduced red inside a passing controlled-replay test; full production persistence/write regressions against the pre-fix tree remain unrun.",
         "Production remediation and preservation regressions remain on open #954 / PR #973; the ledger does not claim the fix has landed on main.",
         "The correction rule is routed through task documentation and a completeness test; no repository-wide AGENTS.md rule table or static prohibition has been approved.",
-        "A second recurring agent mistake—meta-tests encoding incidental prose, section, or checkout-ownership assumptions—has four exact CI failures recorded; the ownership-aware semantic correction is implemented but awaits exact-head verification."
+        "A second recurring agent mistake—meta-tests encoding incidental prose, section, or checkout-ownership assumptions—has five exact CI failures recorded; the structured correction is implemented but awaits exact-head verification."
       ],
       "adoption": [
         "Coordinate with the #954 / PR #973 owner before further production persistence replay; keep full pre-fix write-path replay bounded to a controlled scratch variant.",
@@ -279,11 +279,19 @@
           "sourceSha": "84f794e3ce0e695afde5f8b40d140fa9d0d50bb7",
           "conclusion": "failure",
           "details": "Correction meta-test omitted current-PR ownership metadata for local tests; formal skill meta-test asserted the independent-oracle concept in the wrong semantic section."
+        },
+        {
+          "kind": "recurring-agent-test-authoring-failure",
+          "runId": 52455114374,
+          "url": "https://github.com/Afthen/bsme-reviewer/actions/runs/52455114374",
+          "sourceSha": "181505d3bba4120486689a498b62bca9e3a48c53",
+          "conclusion": "failure",
+          "details": "Correction-ledger test coupled nextAction prose to a regex; formal-skill test checked exact-SHA wording in the wrong semantic section."
         }
       ],
       "verification": {
         "historicalReaderReplay": "passed-controlled-helper-only",
-        "proseCoupledMetaTests": "ownership-and-section-corrected; exact-head-pass-pending",
+        "proseCoupledMetaTests": "structured-ownership-and-section-assertions-pending-exact-head-pass",
         "fullProductionWritePathReplay": "not-run"
       }
     },

@@ -125,8 +125,11 @@
             "sourceSha": "367769154b05c9ce5ccb230f2189df275ca6f2e7",
             "conclusion": "success",
             "testPath": "test/agent_correction_ledger_test.js"
-          }
-        }
+          },
+          "scope": "reader-helper-only",
+          "fullProductionWritePath": "not-run"
+        },
+        "verificationStatus": "partial-production-replay-outstanding"
       },
       "enforcement": {
         "level": "architecture-and-behavioral-regression",
@@ -190,6 +193,13 @@
           "sourceSha": "84f794e3ce0e695afde5f8b40d140fa9d0d50bb7",
           "url": "https://github.com/Afthen/bsme-reviewer/actions/runs/52454913048",
           "description": "The correction-ledger test omitted ownerPR metadata for local #982 test files; the formal-skill test looked for an independent-oracle requirement in the correspondence section instead of the tool-selection section."
+        },
+        {
+          "kind": "workflow-failure",
+          "runId": 52455114374,
+          "sourceSha": "181505d3bba4120486689a498b62bca9e3a48c53",
+          "url": "https://github.com/Afthen/bsme-reviewer/actions/runs/52455114374",
+          "description": "The correction ledger test asserted a prose fragment in nextAction; the formal-skill test checked exact-source-SHA under the correspondence section instead of the run-evidence section."
         }
       ],
       "ownership": {
@@ -201,7 +211,7 @@
       "negativeRegression": {
         "status": "red-reproduced; structural-test-fix-pending-exact-head-verification",
         "pullRequest": 982,
-        "headSha": "84f794e3ce0e695afde5f8b40d140fa9d0d50bb7",
+        "headSha": "181505d3bba4120486689a498b62bca9e3a48c53",
         "failedRuns": [
           {
             "id": 52452520549,
@@ -226,6 +236,12 @@
             "sourceSha": "84f794e3ce0e695afde5f8b40d140fa9d0d50bb7",
             "conclusion": "failure",
             "url": "https://github.com/Afthen/bsme-reviewer/actions/runs/52454913048"
+          },
+          {
+            "id": 52455114374,
+            "sourceSha": "181505d3bba4120486689a498b62bca9e3a48c53",
+            "conclusion": "failure",
+            "url": "https://github.com/Afthen/bsme-reviewer/actions/runs/52455114374"
           }
         ],
         "verificationRun": null,
@@ -251,7 +267,8 @@
           "Removing a required formal boundary or evidence field must fail the tests.",
           "Exact source SHAs, workflow IDs, pinned tool versions, and measured vector/state counts remain exact where they are the subject of the assertion."
         ],
-        "historicalBadRevisionReplay": "not-applicable-agent-test-failure"
+        "historicalBadRevisionReplay": "not-applicable-agent-test-failure",
+        "verificationStatus": "pending-exact-head-pass"
       },
       "enforcement": {
         "level": "behavioral-regression-and-structured-evidence",
