@@ -63,7 +63,7 @@ The workspace artifact retains command logs and structured execution/checkpoint 
 - `AGENTS.md` enforces single-agent execution, exact-head governance, durable issue/PR state, failure-first resumption, and bounded workspace use.
 - `docs/agent-workspace.md` documents the Level 1 GitHub Actions workspace and Level 0 GitHub-native fallback, including checkpoints and recovery.
 - `scripts/agent-workspace/tasks.json` defines named profiles and bounded output scopes; `scripts/ci/ci_verification_plan.mjs` owns changed-path validation routing.
-- `agent-workspace`, `agent-task-graph`, `agent-ready-queue-handoff`, `branch-lifecycle-audit`, `issue-pr-bijection`, `main-checkpoint-controller`, and `sync-generated-outputs` provide distinct execution and governance mechanisms. The integrated risk-based controller remains #977's responsibility.
+- `agent-workspace`, `agent-task-graph`, `agent-ready-queue-handoff`, `branch-lifecycle-audit`, `issue-pr-bijection`, and `sync-generated-outputs` provide distinct execution and governance mechanisms. The integrated risk-based controller remains #977's responsibility.
 
 ### Formal and exploratory assurance
 

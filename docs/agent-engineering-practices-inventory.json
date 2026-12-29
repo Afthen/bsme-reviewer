@@ -792,10 +792,6 @@
           "Governed ready-queue handoff."
         ],
         [
-          ".github/workflows/main-checkpoint-controller.yml",
-          "Governed main checkpoint changes."
-        ],
-        [
           ".github/workflows/sync-generated-outputs.yml",
           "Trusted exact-head generated-output promotion."
         ],
