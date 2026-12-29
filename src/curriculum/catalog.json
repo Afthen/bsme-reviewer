@@ -2305,7 +2305,14 @@
                   "candidateKnowledgeTopicIds": [
                     "mesl-analytic-geometry-line"
                   ],
-                  "candidateLegacyTopicIds": []
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "sufficient",
+                    "rationale": "The slope-intercept model directly encodes y=mx+b with a dimensionless slope and a length-valued vertical intercept, matching the stated interpretation of slope and intercept in a line model.",
+                    "missingCapabilities": [],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
                 }
               ]
             },
