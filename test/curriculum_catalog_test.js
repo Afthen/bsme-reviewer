@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { TOPIC_MANIFEST } from "../src/topics/index.js";
+import { loadCurriculumKnowledgeGraph } from "../src/curriculum/knowledge_graph.js";
 import { MCQ_MANIFEST } from "../src/mcq/index.js";
 import { MESL_STATICS_TOPICS } from "../src/curriculum/mesl/courses/statics.js";
 import { MESL_DYNAMICS_TOPICS } from "../src/curriculum/mesl/courses/dynamics.js";
@@ -537,4 +538,17 @@ test("MESL professional-practice sources resolve to authoritative records", () =
   ]);
   const codeCourse = mesl.courses.find(course => course.id === "mesl-bsme-code");
   assert.deepEqual(codeCourse.relatedProfessionalPracticeTopicIds, ["mechanical-engineering-code"]);
+});
+
+
+test("time-value topic-registry candidate is present in the shared knowledge graph exactly once", async () => {
+  const graph = await loadCurriculumKnowledgeGraph();
+  const models = graph.theory.models.filter(model => model.topicId === "engineering_economics_cash_flow_equivalence");
+  assert.equal(models.length, 1);
+  assert.equal(models[0].subject, "Engineering Economics");
+  const quantities = graph.theory.quantities.filter(quantity => quantity.modelId === models[0].id);
+  const initialCapital = quantities.find(quantity => quantity.localKey === "P");
+  const netPresentWorth = quantities.find(quantity => quantity.localKey === "NPV");
+  assert.equal(initialCapital.unit, "PHP");
+  assert.equal(netPresentWorth.unit, "PHP");
 });
