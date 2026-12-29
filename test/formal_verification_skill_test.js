@@ -34,10 +34,10 @@ test("formal skill selects tools by claim and keeps model results separate from 
     "Property/differential tests",
     "Playwright/Bombadil",
     "does not prove that production TypeScript",
-    "finite state-space pass proves only the configured model",
+    "finite TLA+ state-space pass proves only the configured model",
     "finite vector agreement as a general refinement proof"
   ]) assert.ok(skill.includes(phrase), phrase);
-  assert.match(skill, /preconditions and admissible inputs/);
+  assert.match(skill, /preconditions and admissible inputs/i);
   assert.match(skill, /fairness assumptions/);
   assert.match(skill, /independent oracle/);
   assert.match(skill, /exact source SHA/);
