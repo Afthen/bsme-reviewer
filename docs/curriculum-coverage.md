@@ -159,6 +159,12 @@ The first authored MESL outline contains:
 Each outline has topic modules, observable learning outcomes, and objective assessment patterns. These are curriculum authoring records, not claims that generated question coverage is already validated. The professional-practice references distinguish enacted statutes, a PRC-hosted ethics document, and the 2012 Mechanical Engineering Code; clause-level code questions remain gated on the actual source text and edition.
 
 
+
+**Current owner priority (2026-12-29):** BSME Integrative is the active product track, with MESL as the first focused implementation slice. MELE board-exam preparation is deferred under issue #992. This does not redefine MESL as the complete Integrative subject; the institution-specific subject boundary and capstone context remain to be confirmed.
+
+**Current evidence gap:** the authored outline has 10 foundations, 7 course entries, and 4 professional-practice areas, comprising 42 catalog modules. The typed MESL source directory currently contains 13 modules exposing 145 topic/model identifiers across mathematical foundations, Advanced Mathematics, Statics, Dynamics, Strength of Materials, and Engineering Economics. A complete tested mapping from all 42 catalog modules and their learning outcomes to canonical topic/model/relation IDs, actual assessment paths, independent oracles, and learner evidence has not yet been established. The four professional-practice areas (RA 8495, professional ethics, obligations/contracts, and the Mechanical Engineering Code) have catalog outlines but no corresponding typed module in `src/curriculum/mesl/` at this snapshot. Do not claim full MESL coverage from the presence of the outline or typed model counts.
+
+**Next MESL implementation gate:** establish the requirement-level module-to-knowledge crosswalk with explicit uncovered/partial/knowledge-backed/assessment-backed/validated states, preserve source and edition provenance, and reject unsupported mappings. Then close high-impact gaps using the existing typed theory, assessment, and independent-oracle infrastructure.
 ### MESL canonical knowledge progress — Algebra and Advanced Algebra
 
 The first two mathematical foundations now have an initial typed fact layer in `src/curriculum/mesl/algebra.ts`:

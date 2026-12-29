@@ -1,20 +1,21 @@
 <!-- main-checkpoint:start -->
 ## Current operational checkpoint — 2026-12-29
 
-- **Main baseline:** `c52cffaca62382ab593ad3c18a06518aa10ea150`. The previous checkpoint fast-forwarded main; its final controller verification had one cancelled task-graph run. Independent main issue/PR bijection, agent task graph, post-PR task graph, and Pages deployment all subsequently passed.
-- **Product priorities:** issue #991 / draft PR #989 is BSME Integrative; issue #992 / draft PR #990 is MELE board-exam preparation.
-- **Integrative:** PR #989 head `4f9ccef0c2b4f68a3169ae3925fc1933d15e58c7` documents that Integrative is a distinct cross-domain subject developed alongside MESL and adds the Annex II outcome progression baseline. All 12 CHED outcomes have course mappings but remain coverage-unmapped; outcomes i/j/l lack Demonstrating links and l has two unresolved source marks. Project Study 1/2 map E/D to a,b,c,d,f,g,k. The Curriculum UI still has stale “separate later layer” copy. Confirm exact MESL/Integrative boundary and institutional capstone requirements; do not invent.
-- **MELE blueprint:** PR #990 head `f844b2f25632e385225b2ff97d17759174d19d1e` encodes subject totals, source page ranges, six printed classification columns, published difficulty summaries, raw source sections and item counts, and printed weight values. Power Plant columns 13,34,35,14,1,3 conflict with summary 54/36/10; diagnostic grouping gives 47/35/18. Preserve raw values.
-- **Question inventory:** 67 sets / 2,188 questions. 1,238 PIPE-CNS, 320 Control Engineering, 13 supplemental Algebra, 617 CSE. Bank-level group associations: 1,328 Power Plant, 459 Math/Basic Sciences, zero Machine Design. All 1,238 PIPE-CNS questions lack item-level explanations, source pages, PRC competency mapping, difficulty, and cognitive/classification metadata; six duplicate-stem occurrences across five unique stems were identified.
-- **Exam integrity:** current MCQ Study and Exam both use adaptive `selectBatch` and the same mastery ledger; event schema lacks mode, assistance/reveal, blueprint/form, and independent-exam provenance. Existing Exam scores are not standardized readiness evidence. Reuse the existing typed assessment adapter.
-- **Shared substrate:** #875 and #842/#846/#853. No AI/ML/LLM; local-first learner data; deterministic independent acceptance; performance remains deferred. 29 typed topic entrypoints owned; 37 JS-only remain. PR #973 stale-base draft; #977/#981 assurance continues; #415/#974 deferred.
+- **Main baseline:** `1771edf2b3b9dce8d9ecdbacf50af24e94385c86`; current Integrative draft PR #989 is based on this exact main head.
+- **Active product priority:** BSME Integrative, with **MESL as the first focused implementation slice**. Issue #991 / PR #989 owns the product track. MESL is the immediate scope to audit and improve; it is not assumed to be the entirety of the institution-specific Integrative subject.
+- **Deferred product priority:** MELE board-exam preparation issue #992 / PR #990 is on hold by current owner direction. Preserve its work as backlog. Do not advance board-specific TOS, item-bank, exam-form, or readiness features until reprioritized.
+- **MESL baseline:** the owner-supplied outline contains 10 mathematical foundations, 7 course entries, and 4 professional-practice areas, each with authored modules, outcomes, and assessment patterns. Thirteen typed MESL source modules currently expose 145 topic/model identifiers across mathematical foundations, Advanced Mathematics, Statics, Dynamics, Strength of Materials, and Engineering Economics. The 42 catalog outline modules are not yet joined to those identifiers by a complete, tested requirement-level crosswalk. The four professional-practice areas currently have no corresponding typed MESL source module in `src/curriculum/mesl/`.
+- **Evidence boundary:** catalog presence, references, model counts, and generated questions do not establish full learning-outcome coverage or learner competence. The next increment is an auditable MESL module-to-knowledge/assessment evidence map, then targeted gap closure with independent oracles and real learner journeys.
+- **Shared substrate:** retain the canonical typed engineering-knowledge, physical-quantity, assessment, and learner-evidence architecture; no AI/ML/LLM features, local-first learner data, deterministic independent acceptance. Performance remains deferred.
 
 ### Immediate critical path
 
-1. Reconcile the BSME Integrative UI copy with the new subject priority; confirm MESL/Integrative boundary and institution-specific capstone inputs, then design authentic task families with CHED outcome evidence and clear individual/team evidence semantics.
-2. Complete detailed PRC TOS subtopic/competency allocations and source reconciliation, then audit item-level question validity, provenance, independent oracles, distractors, duplicates, and exact competency mapping. Prioritize the currently unmapped Machine Design MCQ gap.
-3. Separate adaptive Study selection from independent Exam-form assembly; build seeded TOS-weighted subject/full-exam forms with immutable blueprint provenance and truthful evidence semantics.
-4. Continue the unified knowledge/assessment substrate, learner journey alignment, persistence/recovery, and integrated #977/#981 assurance; reconcile stale-base PRs before merge.
+1. Audit all 42 MESL outline modules against canonical topic/model/relation identifiers, source provenance, actual assessment paths, independent checks, and learner evidence; make uncovered and partial states explicit.
+2. Prioritize the largest correctness and coverage gaps, including professional-practice legal/code sources and the absence of typed MESL models for those areas.
+3. Implement deterministic objective assessment and representative Study journeys from the shared assessment engine; distinguish independent, assisted, and unassessed work.
+4. Confirm the exact institutional BSME Integrative boundary, capstone context, expected artifacts, and team/individual evidence requirements before authoring institution-specific workflows.
+5. Only after the MESL evidence baseline is defensible, expand cross-domain Integrative tasks that genuinely depend on multiple validated domains and preserve provenance, constraints, and independent verification.
+
 <!-- main-checkpoint:end -->
 # BSME Reviewer
 
