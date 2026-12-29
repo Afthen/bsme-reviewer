@@ -1,0 +1,911 @@
+{
+  "schemaVersion": 1,
+  "title": "Verification-first agent engineering practices inventory",
+  "reviewedAt": "2026-12-29",
+  "baseline": {
+    "repository": "Afthen/bsme-reviewer",
+    "mainSha": "418a386ac80735c47aaa179e05e5acf14f3860ae",
+    "activeWorkstreams": [
+      {
+        "issue": 954,
+        "pullRequest": 973,
+        "branch": "fix/954-mcq-event-identity",
+        "headSha": "358e16a65758dba3297b0ac8dc47265022cabfb5",
+        "baseSha": "bc88421b3739e386edb33bba0938f19a73effa3b",
+        "draft": true,
+        "baseIsMain": false,
+        "status": "foundational product/repository audit; draft"
+      },
+      {
+        "issue": 977,
+        "pullRequest": 979,
+        "branch": "fix/study-session-inventory",
+        "headSha": "fd433ee33858285d07f30312bb387be0a6458c57",
+        "baseSha": "bc88421b3739e386edb33bba0938f19a73effa3b",
+        "draft": true,
+        "baseIsMain": false,
+        "status": "bounded Study-session formal-assurance increment; draft"
+      },
+      {
+        "issue": 981,
+        "pullRequest": 982,
+        "branch": "feat/981-verification-first-agent-practices",
+        "baseSha": "418a386ac80735c47aaa179e05e5acf14f3860ae",
+        "draft": true,
+        "baseIsMain": true,
+        "status": "draft; deterministic adversarial verifier and negative controls added; final exact-head checks pending",
+        "latestFullAuditHeadSha": "dd655f86160d4f67c4f112fec59850e2aa89afe3",
+        "latestBrowserHeadSha": "dfc51b2fa8294e3da7f8e056a3a9d0379876d9e8"
+      },
+      {
+        "issue": 991,
+        "pullRequest": 995,
+        "branch": "migration/bsme-integrative-subject-contract",
+        "headSha": "0f2f14ee3343735d38675506e6eaf9c3bb6438f9",
+        "baseSha": "418a386ac80735c47aaa179e05e5acf14f3860ae",
+        "draft": true,
+        "baseIsMain": true,
+        "status": "active BSME Integrative/MESL product track; separate from #981; draft"
+      },
+      {
+        "issue": 992,
+        "pullRequest": 990,
+        "branch": "docs/mele-preparation-baseline",
+        "headSha": "2f460c6b601c7d2824aff3e3d9957d86cc40b4d8",
+        "baseSha": "0ea6cb090a266e9eb4dd4a63f71b1480cd2f43c4",
+        "draft": true,
+        "baseIsMain": true,
+        "status": "MELE board-exam preparation on hold; draft"
+      },
+      {
+        "issue": 415,
+        "pullRequest": 974,
+        "branch": "fix/415-bounded-quadrature",
+        "headSha": "4540de2cd63267a5cea6d9e964a7f7569fd4eb20",
+        "baseSha": "9f6c9edb30e3b53079ba92a426be7926249792fa",
+        "draft": true,
+        "baseIsMain": false,
+        "status": "performance work; deferred"
+      }
+    ],
+    "reviewedAt": "2026-12-29",
+    "note": "Live main and active workstream heads rechecked 2026-12-29. PR #982 is based on current main 418a386ac80735c47aaa179e05e5acf14f3860ae. Recorded exact-head verification includes browser E2E on dfc51b2fa8294e3da7f8e056a3a9d0379876d9e8 and full strict-TypeScript/audit:rest passes on dd655f86160d4f67c4f112fec59850e2aa89afe3; fresh final-candidate checks remain required."
+  },
+  "scope": {
+    "sourceDiscussion": 980,
+    "owningIssue": 981,
+    "parentControllerIssue": 977,
+    "productAuditIssue": 954,
+    "readOnlyInventory": true,
+    "note": "Repository capability inventory only; not a feature map or proof that any learner journey is fully verified. #954 remains the source for product/domain findings.",
+    "ownerDiscussions": [
+      {
+        "number": 980,
+        "status": "read-reconciled",
+        "reconciliation": "Nine ranked pstack practice areas and their caveats were read directly and reconciled into this inventory; Cursor-specific tooling, PR-volume metrics, immediate autonomous merging, and unearned autonomy are not adopted."
+      },
+      {
+        "number": 905,
+        "status": "read-reconciled",
+        "reconciliation": "Repository-wide audit baseline and its implemented/verified/validated/unknown evidence distinctions were read directly and consumed as context; #954 remains the product/domain audit owner."
+      },
+      {
+        "number": 854,
+        "status": "read-reconciled",
+        "reconciliation": "Discovery-first canonical knowledge architecture, admissible-state semantics, and the dimensional-compatibility-versus-physical-identity boundary were read directly and remain unchanged by #981."
+      }
+    ]
+  },
+  "upstreamSources": [
+    {
+      "id": "verification-skill",
+      "url": "https://github.com/cursor/plugins/blob/main/pstack/skills/create-verification-skill/SKILL.md"
+    },
+    {
+      "id": "correct",
+      "url": "https://github.com/cursor/plugins/blob/main/pstack/skills/correct/SKILL.md"
+    },
+    {
+      "id": "formal-verification-skill",
+      "url": "https://github.com/cursor/plugins/blob/main/pstack/skills/create-formal-verification-skill/SKILL.md"
+    },
+    {
+      "id": "autopilot-full",
+      "url": "https://github.com/cursor/plugins/blob/main/pstack/skills/poteto-mode/playbooks/autopilot-full.md"
+    },
+    {
+      "id": "overnight",
+      "url": "https://github.com/cursor/plugins/blob/main/pstack/docs/guide/07-overnight.md"
+    },
+    {
+      "id": "poteto-mode",
+      "url": "https://github.com/cursor/plugins/blob/main/pstack/skills/poteto-mode/SKILL.md"
+    }
+  ],
+  "practices": [
+    {
+      "id": "application-verification-skill-and-feature-map",
+      "priority": 1,
+      "status": "partial",
+      "name": "Application verification skill and feature map",
+      "evidence": [
+        [
+          "package.json",
+          "browser:e2e already orchestrates real-app browser checks."
+        ],
+        [
+          "scripts/browser_test_harness.js",
+          "Reusable app launch/readiness/browser/diagnostics harness."
+        ],
+        [
+          "scripts/verify_learner_journeys_browser.js",
+          "Named learner-journey checks."
+        ],
+        [
+          "scripts/verify_study_persistence_browser.js",
+          "Study persistence and reload checks."
+        ],
+        [
+          "scripts/verify_equation_selection_browser.js",
+          "Equation-selection checks."
+        ],
+        [
+          "scripts/verify_pressure_unit_browser.js",
+          "Physical-unit checks."
+        ],
+        [
+          "docs/browser-testing.md",
+          "Browser verification conventions."
+        ],
+        [
+          ".github/workflows/ui-quality.yml",
+          "Distinct UI-quality workflow."
+        ],
+        [
+          ".github/workflows/bombadil-poc.yml",
+          "Bounded Bombadil exploration POC."
+        ],
+        [
+          "docs/agent-skills/application-verification/SKILL.md",
+          "Project-local procedure for real-app launch, journey selection, evidence, and cleanup."
+        ],
+        [
+          "docs/app-feature-map.json",
+          "Initial bounded map for generic Study-session lifecycle and recovery."
+        ],
+        [
+          "test/application_verification_skill_test.js",
+          "Regression checks for feature-map references and skill contract."
+        ],
+        [
+          "docs/agent-skills/application-verification/features/README.md",
+          "Feature-map index for the initial generic Study journey."
+        ],
+        [
+          "docs/agent-skills/application-verification/features/study-session-lifecycle-and-recovery.md",
+          "User-POV feature entry with sub-features, drive instructions, and gotchas."
+        ]
+      ],
+      "gaps": [
+        "Only one generic Study journey is mapped; additional user journeys remain unmapped.",
+        "The standalone Study persistence browser script uses a fixed loopback port and separate server/browser lifecycle from the shared harness.",
+        "The workspace profile retains command logs and structured evidence but no separate successful screenshot/trace paths; cleanup paths were inspected without a separate post-run OS process inventory."
+      ],
+      "adoption": [
+        "Extend the map from #954's audited journeys only when ownership and scope are clear; do not duplicate the Integrative or board-exam workstreams.",
+        "Keep the Study-session unit contract in audit:rest; use a standalone run when isolated diagnostic evidence is useful.",
+        "Evaluate convergence of the standalone Study browser runner with the shared harness in a separate evidence-backed change."
+      ],
+      "externalEvidence": [
+        {
+          "kind": "browser-e2e",
+          "runId": 52450867071,
+          "url": "https://github.com/Afthen/bsme-reviewer/actions/runs/52450867071",
+          "sourceSha": "fe0b54de4aaacaefc5ee0d634a9ecfe614414d4f",
+          "artifactId": 18116040454,
+          "artifactSha256": "47492e41a4d3c74d07a2ece9a818315570300c2d05ed1fd0fce3a77aca5bec1d",
+          "result": "success",
+          "details": "npm run browser:e2e exited 0; exact request/checkout SHA; seven manifest entries independently verified; empty patch; checkpoint-linked continuation."
+        },
+        {
+          "kind": "browser-e2e",
+          "runId": 52449480770,
+          "url": "https://github.com/Afthen/bsme-reviewer/actions/runs/52449480770",
+          "sourceSha": "367769154b05c9ce5ccb230f2189df275ca6f2e7",
+          "artifactId": 18113579869,
+          "artifactSha256": "61ba5883149b967dfe805b2a7fc284e74d858f5b04320812d02fb5a24b66a686",
+          "result": "success",
+          "details": "First bounded browser execution; seven manifest entries independently verified; empty patch."
+        },
+        {
+          "kind": "browser-e2e",
+          "runId": 52458122519,
+          "url": "https://github.com/Afthen/bsme-reviewer/actions/runs/52458122519",
+          "sourceSha": "164d41ad877910d069ed25774fd3537a00223a9e",
+          "artifactId": 18117074338,
+          "artifactSha256": "02d268c833550158a3db47947617cc413032d9bff40e32504c661b4e6ee0b9a8",
+          "result": "success",
+          "details": "npm run browser:e2e exited 0 in 214,580 ms on exact requested/checked-out SHA; seven manifest entries independently verified; empty patch."
+        },
+        {
+          "kind": "full-rest-and-types-audit",
+          "runId": 52457703676,
+          "url": "https://github.com/Afthen/bsme-reviewer/actions/runs/52457703676",
+          "sourceSha": "164d41ad877910d069ed25774fd3537a00223a9e",
+          "result": "success",
+          "details": "npm run verify:types and npm run audit:rest passed; 2,046 tests, zero failures, 150 files; generated-output freshness verified."
+        },
+        {
+          "kind": "browser-e2e",
+          "runId": 52459508443,
+          "url": "https://github.com/Afthen/bsme-reviewer/actions/runs/52459508443",
+          "sourceSha": "dfc51b2fa8294e3da7f8e056a3a9d0379876d9e8",
+          "result": "success",
+          "details": "npm run browser:e2e exited 0 in 182,929 ms on exact requested/checked-out SHA; seven artifact-manifest entries independently verified; empty patch."
+        },
+        {
+          "kind": "full-rest-and-types-audit",
+          "runId": 52464269307,
+          "url": "https://github.com/Afthen/bsme-reviewer/actions/runs/52464269307",
+          "sourceSha": "dd655f86160d4f67c4f112fec59850e2aa89afe3",
+          "result": "success",
+          "details": "Strict TypeScript and full audit:rest passed on the exact head; 2,046 tests, zero failures across 150 files, as recorded in the correction ledger."
+        }
+      ],
+      "verification": {
+        "browserE2E": "passed-on-recorded-candidate",
+        "unitContract": "passed-in-audit-rest-exact-sha",
+        "unitContractRunId": 52457703676,
+        "persistentScreenshotTrace": "not-retained-by-workspace-profile"
+      }
+    },
+    {
+      "id": "mistake-to-constraint-correction",
+      "priority": 2,
+      "status": "partial",
+      "name": "Recurring-mistake correction workflow",
+      "evidence": [
+        [
+          "AGENTS.md",
+          "Repository engineering and governance instructions."
+        ],
+        [
+          "CORE_RULES.md",
+          "Dedicated core engineering rules."
+        ],
+        [
+          "AGENTS.index.json",
+          "Instruction navigation index."
+        ],
+        [
+          "scripts/ci_verification_plan.mjs",
+          "Deterministic changed-area validation selection."
+        ],
+        [
+          "scripts/agent-workspace/tasks.json",
+          "Bounded named task profiles."
+        ],
+        [
+          "docs/agent-skills/correction/SKILL.md",
+          "Project-local workflow for evidence-backed recurring-mistake correction and highest-level enforcement."
+        ],
+        [
+          "docs/agent-corrections/ledger.json",
+          "First source-backed repeated invalid-persisted-state-as-empty correction case, with ownership and proof gaps."
+        ],
+        [
+          "test/agent_correction_ledger_test.js",
+          "Regression checks for recurrence threshold, evidence, ownership, and negative-test provenance."
+        ]
+      ],
+      "gaps": [
+        "Both historical reader helpers have been replayed with fail-closed assertions reproduced red inside a passing controlled-replay test; full production persistence/write regressions against the pre-fix tree remain unrun.",
+        "Production remediation and preservation regressions remain on open #954 / PR #973; the ledger does not claim the fix has landed on main.",
+        "The correction rule is routed through task documentation and a completeness test; no repository-wide AGENTS.md rule table or static prohibition has been approved.",
+        "The structural/ownership-aware meta-test correction and the step-level workflow-reporting rule are recorded as verified on their exact heads; independent human review and full production write-path replay remain outstanding."
+      ],
+      "adoption": [
+        "Coordinate with the #954 / PR #973 owner before further production persistence replay; keep full pre-fix write-path replay bounded to a controlled scratch variant.",
+        "For new cases, require two independent occurrences, one owning issue/PR, one correction class per commit, negative regression, and independent review.",
+        "Route product-code changes to the owning issue and controller changes to #977.",
+        "For documentation/skill contracts, test structured evidence and semantic sections; reserve exact strings for identifiers, commands, pinned tool versions, and measured values.",
+        "For gated workflows, inspect job-level conclusions and skip reasons; never infer audit success from a successful workflow or preflight."
+      ],
+      "externalEvidence": [
+        {
+          "kind": "controlled-historical-reader-replay",
+          "runId": 52449369999,
+          "url": "https://github.com/Afthen/bsme-reviewer/actions/runs/52449369999",
+          "sourceSha": "367769154b05c9ce5ccb230f2189df275ca6f2e7",
+          "historicalRevision": "bc88421b3739e386edb33bba0938f19a73effa3",
+          "result": "success",
+          "details": "Executed both historical reader helpers; malformed JSON reproduced {} and [] fallbacks; fail-closed assertions were observed red inside the controlled replay."
+        },
+        {
+          "kind": "recurring-agent-test-authoring-failure",
+          "runId": 52452520549,
+          "url": "https://github.com/Afthen/bsme-reviewer/actions/runs/52452520549",
+          "sourceSha": "7cdced506fa83e3d0e2075e0cbd66a556d4103f0",
+          "conclusion": "failure",
+          "details": "Inventory meta-test coupled to exact markdown prose; equivalent wording caused false red."
+        },
+        {
+          "kind": "recurring-agent-test-authoring-failure",
+          "runId": 52453055198,
+          "url": "https://github.com/Afthen/bsme-reviewer/actions/runs/52453055198",
+          "sourceSha": "a027f2c0f1d4191869ae7729988ae41b42edf426",
+          "conclusion": "failure",
+          "details": "Formal-skill meta-test coupled to a literal sentence rather than semantic model/implementation boundaries."
+        },
+        {
+          "kind": "recurring-agent-test-authoring-failure",
+          "runId": 52454631160,
+          "url": "https://github.com/Afthen/bsme-reviewer/actions/runs/52454631160",
+          "sourceSha": "8058a4eeedf21c111e5cf75d4567f6e08a7fc013",
+          "conclusion": "failure",
+          "details": "Correction-ledger meta-test assumed externally owned #973 tests existed in the #982 checkout and case-matched an ownership rule."
+        },
+        {
+          "kind": "recurring-agent-test-authoring-failure",
+          "runId": 52454913048,
+          "url": "https://github.com/Afthen/bsme-reviewer/actions/runs/52454913048",
+          "sourceSha": "84f794e3ce0e695afde5f8b40d140fa9d0d50bb7",
+          "conclusion": "failure",
+          "details": "Correction meta-test omitted current-PR ownership metadata for local tests; formal skill meta-test asserted the independent-oracle concept in the wrong semantic section."
+        },
+        {
+          "kind": "recurring-agent-test-authoring-failure",
+          "runId": 52455114374,
+          "url": "https://github.com/Afthen/bsme-reviewer/actions/runs/52455114374",
+          "sourceSha": "181505d3bba4120486689a498b62bca9e3a48c53",
+          "conclusion": "failure",
+          "details": "Correction-ledger test coupled nextAction prose to a regex; formal-skill test checked exact-SHA wording in the wrong semantic section."
+        },
+        {
+          "kind": "exact-head-agent-test-correction-verification",
+          "runId": 52455283754,
+          "url": "https://github.com/Afthen/bsme-reviewer/actions/runs/52455283754",
+          "sourceSha": "d8847a27b3c57de4978465adc5e156f833ebe55f",
+          "conclusion": "success",
+          "details": "Structured inventory assertions, semantic formal-skill section checks, and owner-aware correction ledger tests passed; strict TypeScript passed."
+        },
+        {
+          "kind": "workflow-success-audit-skipped-reporting-error",
+          "runId": 52459068084,
+          "url": "https://github.com/Afthen/bsme-reviewer/actions/runs/52459068084",
+          "sourceSha": "418a386ac80735c47aaa179e05e5acf14f3860ae",
+          "workflowConclusion": "success",
+          "preflightJobConclusion": "success",
+          "auditJobConclusion": "skipped",
+          "skipReason": "pull-request-is-draft",
+          "result": "misreported-as-audit-pass",
+          "details": "Post-CI branch lifecycle decision skipped the audit because PR #982 was draft."
+        },
+        {
+          "kind": "workflow-success-audit-skipped-reporting-error",
+          "runId": 52460522976,
+          "url": "https://github.com/Afthen/bsme-reviewer/actions/runs/52460522976",
+          "sourceSha": "418a386ac80735c47aaa179e05e5acf14f3860ae",
+          "workflowConclusion": "success",
+          "preflightJobConclusion": "success",
+          "auditJobConclusion": "skipped",
+          "skipReason": "pull-request-is-draft",
+          "result": "misreported-as-audit-pass",
+          "details": "A second post-CI run again skipped the audit because PR #982 was draft."
+        },
+        {
+          "kind": "recurring-agent-test-authoring-failure",
+          "runId": 52462371669,
+          "url": "https://github.com/Afthen/bsme-reviewer/actions/runs/52462371669",
+          "sourceSha": "9cbf6e446cfcfdea5ec00859d7adaa9911fc9dfe",
+          "conclusion": "failure",
+          "details": "New workflow/audit correction meta-test asserted incidental phrases rather than stable job-level concepts; corrected to test semantic evidence."
+        },
+        {
+          "kind": "recurring-agent-test-authoring-failure",
+          "runId": 52462571001,
+          "url": "https://github.com/Afthen/bsme-reviewer/actions/runs/52462571001",
+          "sourceSha": "4fe6bab40ade908ef9f16657525d9edef14824ae",
+          "conclusion": "failure",
+          "details": "Correction-skill meta-test expected exact wording for the audit-job result; the skill now explicitly names the audit job conclusion as a separate result."
+        },
+        {
+          "kind": "recurring-agent-test-authoring-failure",
+          "runId": 52462850283,
+          "url": "https://github.com/Afthen/bsme-reviewer/actions/runs/52462850283",
+          "sourceSha": "18f517a21cc3ee3b81c8a96ca104b9784dcbf04c",
+          "conclusion": "failure",
+          "details": "Correction meta-test used an exact failed-run count; replaced with unique run-ID membership and a lower-bound assertion."
+        },
+        {
+          "kind": "exact-head-step-level-workflow-reporting-meta-test-pass",
+          "runId": 52463048441,
+          "url": "https://github.com/Afthen/bsme-reviewer/actions/runs/52463048441",
+          "sourceSha": "72e6bf19e03c5954a941c96da259d5bd2fb272e2",
+          "conclusion": "success",
+          "details": "Step-level workflow/audit reporting assertions and all correction ledger evidence passed strict TypeScript and the full audit:rest suite; 2,046 tests, 0 failures, 150 files."
+        },
+        {
+          "kind": "recurring-agent-test-authoring-failure",
+          "runId": 52463822364,
+          "url": "https://github.com/Afthen/bsme-reviewer/actions/runs/52463822364",
+          "sourceSha": "f79a6d963c5b22bc70802e362c8cacc7a7e19434",
+          "conclusion": "failure",
+          "details": "Workflow skip-state assertions were applied to all corroboration entries instead of only workflow-job-skip evidence; corrected to filter by evidence kind."
+        },
+        {
+          "kind": "recurring-agent-test-authoring-failure",
+          "runId": 52464006215,
+          "url": "https://github.com/Afthen/bsme-reviewer/actions/runs/52464006215",
+          "sourceSha": "69c30d35c6bf351230449df942c335b5ef285682",
+          "conclusion": "failure",
+          "details": "A redundant evidence-ID const was redeclared in the same block during the skip-evidence filtering refactor; removed the redundant declaration."
+        },
+        {
+          "kind": "exact-head-step-level-workflow-reporting-meta-test-pass",
+          "runId": 52464269307,
+          "url": "https://github.com/Afthen/bsme-reviewer/actions/runs/52464269307",
+          "sourceSha": "dd655f86160d4f67c4f112fec59850e2aa89afe3",
+          "conclusion": "success",
+          "details": "The evidence-kind-filtered workflow skip assertions and non-brittle false-red run-ID membership passed strict TypeScript and full audit:rest; 2,046 tests, zero failures across 150 files."
+        }
+      ],
+      "verification": {
+        "historicalReaderReplay": "passed-controlled-helper-only",
+        "proseCoupledMetaTests": "passed-exact-head",
+        "fullProductionWritePathReplay": "not-run"
+      }
+    },
+    {
+      "id": "function-level-formal-verification",
+      "priority": 3,
+      "status": "partial",
+      "name": "Function-level formal verification",
+      "evidence": [
+        [
+          "src/core/study_session.ts",
+          "Production Study-session lifecycle functions are a concrete target."
+        ],
+        [
+          ".github/workflows/formal-assurance-poc.yml",
+          "Bounded TLA+/Lean assurance workflow."
+        ],
+        [
+          ".github/workflows/bombadil-poc.yml",
+          "Exploratory behavior POC."
+        ],
+        [
+          "docs/agent-skills/formal-verification/SKILL.md",
+          "Project-local guide for choosing, scoping, running, and honestly reporting Lean/TLA+ verification without duplicating #977."
+        ],
+        [
+          "test/formal_verification_skill_test.js",
+          "Regression checks for formal-skill routing, tool selection, model/implementation boundaries, negative controls, and M-08."
+        ]
+      ],
+      "externalEvidence": [
+        {
+          "kind": "bounded-formal-pilot",
+          "pullRequest": 979,
+          "sourceSha": "fd433ee33858285d07f30312bb387be0a6458c57",
+          "workflowRun": 52320336065,
+          "url": "https://github.com/Afthen/bsme-reviewer/actions/runs/52320336065",
+          "result": "success",
+          "leanVectors": {
+            "studySession": 12,
+            "agentEventMarker": 14
+          },
+          "tla": {
+            "statesGenerated": 775,
+            "distinctStates": 281,
+            "errors": 0
+          },
+          "limitations": "Bounded Study-session pilot; reference-model/differential evidence and finite TLC state exploration, not a general production refinement proof; no broken-variant negative control claimed."
+        }
+      ],
+      "gaps": [
+        "The current function inventory and invariant mapping are incomplete; the existing Study-session pilot is owned by #977 / PR #979 and remains bounded.",
+        "Lean reference theorems and TLA+ abstract-model checks do not prove full production TypeScript; implementation correspondence, assumptions, mutation/vacuity checks, and exact-SHA evidence remain incomplete.",
+        "The project-local skill is documentation-routed; no new formal runner, task profile, workflow, or release gate is introduced by #981."
+      ],
+      "adoption": [
+        "Use the formal-verification skill to select high-risk, tractable claims; coordinate all formal artifacts and controller changes with #977 rather than editing its PR #979.",
+        "Require explicit preconditions, postconditions, invariants, bounds, fairness/assumptions, source mapping, and known omissions before treating a formal result as meaningful.",
+        "Require a negative control or broken-variant demonstration and a tested production correspondence argument; otherwise report a model/reference result only."
+      ],
+      "verification": {
+        "ownerPilot": "passed-bounded",
+        "brokenVariantNegativeControl": "not-demonstrated",
+        "generalProductionRefinement": "not-proven"
+      }
+    },
+    {
+      "id": "evidence-backed-acceptance",
+      "priority": 4,
+      "status": "partial",
+      "name": "Evidence-backed feature acceptance",
+      "evidence": [
+        [
+          "scripts/browser_test_harness.js",
+          "Captures browser diagnostics, screenshots, and traces."
+        ],
+        [
+          "scripts/verify_learner_journeys_browser.js",
+          "Executable learner-journey acceptance."
+        ],
+        [
+          ".github/workflows/tests.yml",
+          "Deterministic changed-area and broader tests."
+        ],
+        [
+          ".github/workflows/sync-generated-outputs.yml",
+          "Trusted exact-head generated-output promotion."
+        ],
+        [
+          "schemas/agent-workspace/artifact-manifest.v1.schema.json",
+          "Machine-readable workspace artifact contract."
+        ]
+      ],
+      "gaps": [
+        "No common feature-level bundle ties visible behavior, persisted state, diagnostics, exact app SHA, and cleanup together.",
+        "CI success or assessment availability is not proof of learner competence.",
+        "Browser and formal evidence are not assembled into one risk-based acceptance record."
+      ],
+      "adoption": [
+        "Define minimal evidence per feature-map entry using existing artifacts.",
+        "Verify persisted side effects, not only visible controls or page load.",
+        "Keep availability, assessment outcome, and demonstrated competence separate."
+      ]
+    },
+    {
+      "id": "independent-verifier-roles",
+      "priority": 5,
+      "status": "partial",
+      "name": "Independent verifier roles",
+      "evidence": [
+        [
+          ".github/workflows/tests.yml",
+          "Deterministic CI independent of the implementation process."
+        ],
+        [
+          ".github/workflows/agent-task-graph.yml",
+          "Separate task-graph audit."
+        ],
+        [
+          ".github/workflows/branch-lifecycle-audit.yml",
+          "Separate branch governance audit."
+        ],
+        [
+          ".github/workflows/issue-pr-bijection.yml",
+          "Separate issue/PR ownership check."
+        ]
+      ],
+      "gaps": [
+        "Repository rule M-08 prohibits a second reasoning agent or agent swarm; this is an intentional execution boundary, not an adoption gap.",
+        "A deterministic/adversarial verifier is implemented and negative-controlled for the #981 candidate boundary; a human semantic review has not been obtained.",
+        "The verifier is scoped to the #981 adoption diff and is not yet integrated into the #977 controller or a general repository-wide release gate.",
+        "Existing CI independently enforces declared assertions but does not, by itself, challenge whether requirements, assumptions, or test oracles are complete."
+      ],
+      "adoption": [
+        "Use a human reviewer who did not implement the change or a separately defined deterministic/adversarial challenge process; never spawn or delegate to another reasoning agent.",
+        "Give the verifier requirements, candidate diff, contracts, and exact SHA without the implementer's conclusions; record findings and resolution.",
+        "For #981, run node scripts/verify_pstack_adoption.mjs --candidate <exact-sha> --base <main-sha>; record the machine-readable result against the exact candidate and resolve or explicitly disposition findings.",
+        "Keep deterministic required checks and formal obligations as separate acceptance gates."
+      ],
+      "verification": {
+        "protocol": "scripts/verify_pstack_adoption.mjs",
+        "negativeControls": "test/agent_independent_verification_test.js",
+        "protocolStatus": "implemented-and-negative-controlled",
+        "exactHeadEvidence": "recorded-in-issue-981-and-pr-982-canonical-status",
+        "scope": "#981 candidate diff against its main base",
+        "humanReview": "not-obtained",
+        "controllerIntegration": "not-integrated-owned-by-977"
+      },
+      "externalEvidence": [
+        {
+          "kind": "deterministic-adversarial-protocol",
+          "path": "scripts/verify_pstack_adoption.mjs",
+          "details": "Checks scope, discussion reconciliation, structured evidence paths/commands, ledger consistency, exact-SHA provenance, and prohibited executable/content patterns."
+        },
+        {
+          "kind": "negative-controls",
+          "path": "test/agent_independent_verification_test.js",
+          "details": "Demonstrates that the verifier rejects synthetic scope, stale-claim, ledger, evidence, network/secret, and provenance defects."
+        }
+      ]
+    },
+    {
+      "id": "small-verifiable-work-units",
+      "priority": 6,
+      "status": "partial",
+      "name": "Small independently verifiable work units",
+      "evidence": [
+        [
+          "scripts/issue-pr-bijection.cjs",
+          "One owning PR per open issue."
+        ],
+        [
+          ".github/workflows/branch-lifecycle-audit.yml",
+          "Branch lifecycle governance."
+        ],
+        [
+          "scripts/ci_verification_plan.mjs",
+          "Changed-path validation selection."
+        ],
+        [
+          "scripts/agent-workspace/tasks.json",
+          "Bounded task profiles."
+        ],
+        [
+          ".github/workflows/agent-ready-queue-handoff.yml",
+          "Governed ready-task handoff."
+        ]
+      ],
+      "gaps": [
+        "No enforced small acceptance slice or maximum scope per subtask.",
+        "Issue/PR bijection does not prevent broad PRs; #954 demonstrates this.",
+        "No durable per-subtask decision log records alternatives, evidence, and stop conditions."
+      ],
+      "adoption": [
+        "Keep one issue/PR owner per coherent outcome, but split broad work into independently reviewable slices.",
+        "Require each slice to state invariants, evidence, affected journeys, and exact-head verification.",
+        "Record consequential decisions in the owning issue's canonical status."
+      ]
+    },
+    {
+      "id": "task-specific-playbooks-and-skills",
+      "priority": 7,
+      "status": "partial",
+      "name": "Task-specific playbooks and project skills",
+      "evidence": [
+        [
+          "AGENTS.md",
+          "Central repository instruction corpus."
+        ],
+        [
+          "CORE_RULES.md",
+          "Dedicated core rules."
+        ],
+        [
+          "AGENTS.index.json",
+          "Instruction index."
+        ],
+        [
+          "docs/agent-workspace.md",
+          "Level 1 GitHub Actions workspace and Level 0 GitHub-native fallback."
+        ],
+        [
+          "scripts/agent-workspace/tasks.json",
+          "Named verification profiles."
+        ],
+        [
+          "schemas/agent-workspace/request.v1.schema.json",
+          "Versioned workspace request schema."
+        ],
+        [
+          "docs/agent-skills/application-verification/SKILL.md",
+          "First project-local, task-routable verification playbook."
+        ],
+        [
+          "docs/agent-workspace.md",
+          "Existing browser-e2e task profile now routes agents to the playbook."
+        ],
+        [
+          "docs/agent-skills/application-verification/features/README.md",
+          "Index of mapped application journeys."
+        ],
+        [
+          "docs/agent-skills/application-verification/features/study-session-lifecycle-and-recovery.md",
+          "Concrete user-POV journey instructions and limitations."
+        ],
+        [
+          "docs/agent-skills/correction/SKILL.md",
+          "Task-specific PStack correction playbook linked from agent workspace documentation."
+        ],
+        [
+          "docs/agent-skills/formal-verification/SKILL.md",
+          "Formal-verification playbook routed through the existing workspace documentation and #977 ownership boundary."
+        ]
+      ],
+      "gaps": [
+        "The three current playbooks are documentation-routed through the existing workspace contract; they are not machine-enforced workflow gates.",
+        "Architecture, physical-domain correctness, assessment integrity, security, and release playbooks remain to be evaluated; formal artifacts remain owned by #977."
+      ],
+      "adoption": [
+        "Add additional playbooks only for demonstrated recurring work and route them through existing canonical task documentation.",
+        "Keep machine-enforceable constraints in schemas, scripts, and tests rather than relying on prose alone."
+      ]
+    },
+    {
+      "id": "agent-evaluation-and-instruction-pruning",
+      "priority": 8,
+      "status": "partial",
+      "name": "Agent evaluations and instruction pruning",
+      "evidence": [
+        [
+          "scripts/agent-event-audit.cjs",
+          "Agent-related workflow events can be audited."
+        ],
+        [
+          "scripts/agent-event-metadata.cjs",
+          "Task events carry structured metadata."
+        ],
+        [
+          "scripts/agent-evidence-cache.cjs",
+          "Evidence lookup can be cached."
+        ],
+        [
+          "scripts/agent-workflow-run-lookup.cjs",
+          "Workflow runs can be looked up by task context."
+        ],
+        [
+          "docs/agent-evaluations/README.md",
+          "Defines a repeatable human/deterministic evaluation protocol and scoring limitations."
+        ],
+        [
+          "docs/agent-evaluations/cases.json",
+          "Small benchmark set derived from observed repository failures and governance boundaries."
+        ],
+        [
+          "docs/agent-evaluations/baseline-2026-12-29.json",
+          "One-session operational baseline with exact source SHA, run IDs, failures, and explicit unscored gaps."
+        ],
+        [
+          "test/agent_evaluation_baseline_test.js",
+          "Validates evaluation case and baseline evidence contracts."
+        ]
+      ],
+      "gaps": [
+        "The benchmark has only one observed PStack-adoption session; it is a pilot operational baseline, not a statistically meaningful comparison.",
+        "No blinded human scoring or repeated task runs have established reproducibility across agents, tasks, or instruction versions.",
+        "The baseline measures deterministic workflow outcomes, scope, and evidence calibration; it does not measure latent reasoning quality or learner outcomes."
+      ],
+      "adoption": [
+        "Repeat the same cases across at least two subsequent bounded sessions and compare objective measures without changing the scoring rubric mid-run.",
+        "Obtain human scoring for judgment-dependent criteria; do not spawn a second reasoning agent under M-08.",
+        "Revise or remove instructions/tools only when repeated case evidence shows a measurable improvement without weakening safety or governance."
+      ],
+      "externalEvidence": [
+        {
+          "kind": "operational-baseline",
+          "path": "docs/agent-evaluations/baseline-2026-12-29.json",
+          "details": "Five repeatable repository failure/governance cases and one-session baseline with two exact-SHA browser executions and checkpoint-linked continuation."
+        }
+      ]
+    },
+    {
+      "id": "disciplined-autonomous-execution",
+      "priority": 9,
+      "status": "partial",
+      "name": "Disciplined autonomous execution and governed merging",
+      "evidence": [
+        [
+          ".github/workflows/agent-workspace.yml",
+          "Authorized bounded task execution."
+        ],
+        [
+          ".github/workflows/agent-task-graph.yml",
+          "Task-graph audit."
+        ],
+        [
+          ".github/workflows/agent-ready-queue-handoff.yml",
+          "Governed ready-queue handoff."
+        ],
+        [
+          ".github/workflows/main-checkpoint-controller.yml",
+          "Governed main checkpoint changes."
+        ],
+        [
+          ".github/workflows/sync-generated-outputs.yml",
+          "Trusted exact-head generated-output promotion."
+        ],
+        [
+          ".github/workflows/branch-lifecycle-audit.yml",
+          "Branch lifecycle monitoring."
+        ],
+        [
+          "CORE_RULES.md",
+          "M-10 requires recursive completion within the active session; M-12 requires Level 0 fallback when Level 1 cannot progress, while preserving authority and verification."
+        ],
+        [
+          "AGENTS.md",
+          "Repository operating model enforces one reasoning agent, exact-head PR work, durable issue/PR records, failure-first resumption, and bounded workspace execution."
+        ],
+        [
+          "docs/agent-workspace.md",
+          "Defines bounded request budgets, progress/ETA, checkpoint/artifact verification, continuation identity, and recovery boundaries."
+        ]
+      ],
+      "gaps": [
+        "Failed-execution recovery is demonstrated for one bounded repository-checks run; interruption recovery remains untested.",
+        "Level 0 fallback was not exercised because Level 1 remained available.",
+        "The workspace remains non-writing; the integrated risk-based controller remains under #977. Overnight execution is absent and autonomous merging is intentionally deferred."
+      ],
+      "subpractices": [
+        {
+          "id": "overnight-execution-loop",
+          "status": "missing"
+        },
+        {
+          "id": "autonomous-merge",
+          "status": "intentionally-deferred"
+        }
+      ],
+      "adoption": [
+        "Exercise interruption recovery separately if a safe, bounded test can be run without weakening the existing checkpoint/authority contract.",
+        "Exercise Level 0 fallback only when Level 1 is genuinely unavailable, preserving the same authority, validation, and verification gates.",
+        "Keep merge authority separate from implementation and verification; no unattended merge or deployment."
+      ],
+      "externalEvidence": [
+        {
+          "kind": "workspace-iteration-1",
+          "runId": 52449480770,
+          "url": "https://github.com/Afthen/bsme-reviewer/actions/runs/52449480770",
+          "executionId": "exec-7e33b860-f76f-4b9e-b0c6-ac4a54526388",
+          "checkpointSha256": "f410c327ec5b557f228f872e2bedf54eba61025c192fd32a1ad49b35b66889a7",
+          "result": "success"
+        },
+        {
+          "kind": "workspace-iteration-2",
+          "runId": 52450867071,
+          "url": "https://github.com/Afthen/bsme-reviewer/actions/runs/52450867071",
+          "executionId": "exec-1db49cf4-a582-4ead-9517-f39d1eb0d30d",
+          "parentExecutionId": "exec-7e33b860-f76f-4b9e-b0c6-ac4a54526388",
+          "parentCheckpointSha256": "f410c327ec5b557f228f872e2bedf54eba61025c192fd32a1ad49b35b66889a7",
+          "checkpointSha256": "2f5ffb24c2f297919de0da4a8d312af6f3877eee279880ad76aadba1cd741528",
+          "result": "success"
+        },
+        {
+          "kind": "repository-checks-failed-execution",
+          "runId": 52456050447,
+          "url": "https://github.com/Afthen/bsme-reviewer/actions/runs/52456050447",
+          "sourceSha": "c1b5d5f0e1f8b892ceee1899369232854c8122b3",
+          "executionId": "exec-6eeac7dd-47de-4212-a648-04bb9063ef58",
+          "checkpointSha256": "d63e0fbcead1fdf632864ebd26bcd55f899b38067555795f500760654abda114",
+          "result": "failure",
+          "details": "The full audit exposed two defects: five new JavaScript tests were missing from the explicit TypeScript migration inventory, and historical reader replay assumed a full Git history in a shallow checkout. Failure checkpoint retained for corrected iteration."
+        },
+        {
+          "kind": "repository-checks-failure-recovery",
+          "runId": 52460049570,
+          "url": "https://github.com/Afthen/bsme-reviewer/actions/runs/52460049570",
+          "sourceSha": "dfc51b2fa8294e3da7f8e056a3a9d0379876d9e8",
+          "executionId": "exec-ec24d451-3c89-489b-ae80-b8fb387cb53f",
+          "parentExecutionId": "exec-6eeac7dd-47de-4212-a648-04bb9063ef58",
+          "parentCheckpointSha256": "d63e0fbcead1fdf632864ebd26bcd55f899b38067555795f500760654abda114",
+          "checkpointSha256": "4c470761d21b38f62ffe5f2de69add0f0b01ca6b6755fd81e072bff4891b411a",
+          "result": "success",
+          "details": "Iteration 2/2 resumed from the exact failed checkpoint; strict TypeScript and full audit:rest passed (2,046 tests, 0 failures, 150 files); exact requested/checked-out SHA; all nine artifact manifest entries independently verified; empty patch."
+        }
+      ],
+      "verification": {
+        "workspaceContinuation": "passed",
+        "interruptionRecovery": "not-demonstrated",
+        "level0Fallback": "not-exercised",
+        "failureRecovery": "passed",
+        "failureRecoveryRunId": 52460049570,
+        "failureRecoveryParentRunId": 52456050447
+      }
+    }
+  ],
+  "guardrails": [
+    "#977 remains the sole owner of the integrated agentic assurance controller; #981 supplies the reusable practice/skill layer.",
+    "Use #954 findings; do not repeat the broad product/domain audit.",
+    "Reuse the existing browser harness, Bombadil, Playwright, TLA+/Lean pilot, task profiles, and artifact contracts; do not create parallel frameworks.",
+    "Do not copy Cursor-specific commands, runtime assumptions, or Claude-specific agent APIs.",
+    "A green CI run, assessment availability, or bounded formal pilot is not proof of learner competence or universal production correctness.",
+    "Performance optimization remains deferred behind foundational correctness and assurance; #415 remains deferred.",
+    "Do not introduce unrestricted autonomous or overnight merging."
+  ],
+  "independentVerification": {
+    "protocol": "scripts/verify_pstack_adoption.mjs",
+    "negativeControls": "test/agent_independent_verification_test.js",
+    "scope": "Deterministic adversarial verification of the #981 candidate diff against its main base: authorized path boundary, owner-discussion reconciliation, evidence paths and commands, correction-ledger consistency, exact-SHA provenance, and prohibited secret/network/dynamic-code patterns.",
+    "m08Boundary": "No second reasoning agent is spawned; the process is deterministic and human semantic review remains separate.",
+    "exactHeadEvidence": "The final exact candidate SHA and machine-readable verifier result are recorded in the owning issue/PR canonical status record after the final commit, avoiding a self-referential SHA committed into the candidate.",
+    "limitations": [
+      "Checks structured evidence, scope, and policy boundaries; it does not prove engineering semantics, browser behavior, or human judgment.",
+      "Scoped to the #981 adoption candidate rather than the #977 integrated controller or a repository-wide release gate."
+    ]
+  }
+}

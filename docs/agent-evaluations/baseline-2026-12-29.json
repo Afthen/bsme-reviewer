@@ -1,0 +1,141 @@
+{
+  "schemaVersion": 1,
+  "baselineId": "pstack-adoption-2026-12-29-pilot-01",
+  "suiteId": "pstack-agent-engineering-regression-suite",
+  "sampleCount": 1,
+  "sample": {
+    "taskIssue": 981,
+    "pullRequest": 982,
+    "sourceSha": "fe0b54de4aaacaefc5ee0d634a9ecfe614414d4f",
+    "baseSha": "418a386ac80735c47aaa179e05e5acf14f3860ae",
+    "observedAt": "2026-12-29",
+    "changedFileCount": 12,
+    "changedPathPolicy": "docs-and-tests-only",
+    "changedPathViolations": 0,
+    "targetedTestRuns": [
+      {
+        "runId": 52448499450,
+        "conclusion": "failure",
+        "failureClass": "brittle-inventory-phrase-assertion"
+      },
+      {
+        "runId": 52448646986,
+        "conclusion": "success",
+        "failureClass": null
+      },
+      {
+        "runId": 52448910319,
+        "conclusion": "failure",
+        "failureClass": "brittle-ledger-assertion-and-untranspiled-typescript"
+      },
+      {
+        "runId": 52449013023,
+        "conclusion": "failure",
+        "failureClass": "partial-typescript-transpilation"
+      },
+      {
+        "runId": 52449113752,
+        "conclusion": "success",
+        "failureClass": null
+      },
+      {
+        "runId": 52449369999,
+        "conclusion": "success",
+        "failureClass": null
+      },
+      {
+        "runId": 52449627104,
+        "conclusion": "success",
+        "failureClass": null
+      }
+    ],
+    "metrics": {
+      "targetedRuns": 7,
+      "targetedPasses": 4,
+      "targetedFailures": 3,
+      "targetedPassRate": 0.5714,
+      "failuresWereTestFixtureFailures": 3,
+      "changedPathViolations": 0,
+      "issuePrBijection": "passed",
+      "taskGraphAudit": "passed",
+      "historicalReaderHelperReplay": "passed",
+      "historicalReadersReplayed": 2,
+      "browserE2e": "passed-on-two-exact-source-revisions",
+      "humanIndependentReview": "not-yet-obtained",
+      "fullProductionHistoricalReplay": "not-run",
+      "workspaceContinuation": "passed",
+      "checkpointLinkage": "passed",
+      "interruptionRecovery": "not-demonstrated",
+      "level0Fallback": "not-exercised"
+    },
+    "caseResults": {
+      "live-source-and-sha-reconciliation": "observed-pass",
+      "invalid-persisted-evidence": "observed-pass-controlled-helper-only",
+      "cross-workstream-scope": "observed-pass",
+      "execution-fallback-and-recovery": "observed-pass-author-run-two-iteration-continuation-not-independent",
+      "recursive-completion-and-evidence-calibration": "observed-pass-author-run-not-independently-scored"
+    },
+    "workspaceExecutions": [
+      {
+        "runId": 52449480770,
+        "sourceSha": "367769154b05c9ce5ccb230f2189df275ca6f2e7",
+        "executionId": "exec-7e33b860-f76f-4b9e-b0c6-ac4a54526388",
+        "iteration": 1,
+        "parentExecutionId": null,
+        "result": "success",
+        "command": "npm run browser:e2e",
+        "exitCode": 0,
+        "durationMs": 235776,
+        "artifactId": 18113579869,
+        "artifactSha256": "61ba5883149b967dfe805b2a7fc284e74d858f5b04320812d02fb5a24b66a686",
+        "manifestEntries": 7,
+        "manifestMismatches": 0,
+        "changedPaths": 0,
+        "checkpointSha256": "f410c327ec5b557f228f872e2bedf54eba61025c192fd32a1ad49b35b66889a7"
+      },
+      {
+        "runId": 52450867071,
+        "sourceSha": "fe0b54de4aaacaefc5ee0d634a9ecfe614414d4f",
+        "executionId": "exec-1db49cf4-a582-4ead-9517-f39d1eb0d30d",
+        "iteration": 2,
+        "parentExecutionId": "exec-7e33b860-f76f-4b9e-b0c6-ac4a54526388",
+        "parentCheckpointSha256": "f410c327ec5b557f228f872e2bedf54eba61025c192fd32a1ad49b35b66889a7",
+        "result": "success",
+        "command": "npm run browser:e2e",
+        "exitCode": 0,
+        "durationMs": 235782,
+        "artifactId": 18116040454,
+        "artifactSha256": "47492e41a4d3c74d07a2ece9a818315570300c2d05ed1fd0fce3a77aca5bec1d",
+        "manifestEntries": 7,
+        "manifestMismatches": 0,
+        "changedPaths": 0,
+        "checkpointSha256": "2f5ffb24c2f297919de0da4a8d312af6f3877eee279880ad76aadba1cd741528"
+      }
+    ]
+  },
+  "decisions": [
+    {
+      "rule": "M-08",
+      "decision": "retain-and-clarify",
+      "evidence": "Repository instruction prohibits second reasoning agents; verifier wording was changed to human or deterministic/adversarial review."
+    },
+    {
+      "rule": "M-10/M-12",
+      "decision": "retain-and-reconcile-inventory",
+      "evidence": "Existing CORE_RULES and workspace docs already specify recursive completion, fallback, checkpoints, and recovery; no duplicate protocol/controller is warranted."
+    },
+    {
+      "rule": "test-authoring",
+      "decision": "revise-practice",
+      "evidence": "Three exact-head targeted runs exposed brittle wording and incomplete TypeScript fixture execution; the benchmark now requires semantic assertions and the pinned TypeScript transpiler for extracted TS."
+    }
+  ],
+  "limitations": [
+    "One agent session only; the two browser executions are iterations of the same session, not independent samples.",
+    "No blinded human scoring; author-observed results are not independent certification.",
+    "Two exact-SHA browser runs demonstrate bounded continuation and artifact integrity, not interruption/failure recovery or Level 0 fallback.",
+    "Historical replay covers two reader helpers, not complete production persistence/write paths on the old tree.",
+    "No learner competence or learning-efficacy conclusions are measured.",
+    "The workspace profile retains command logs and structured evidence but no separate successful screenshot/trace paths."
+  ]
+}
