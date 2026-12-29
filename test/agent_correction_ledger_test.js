@@ -44,7 +44,7 @@ test("each correction case records negative-regression provenance and honest pro
       assert.ok(entry.path.startsWith("test/"));
       assert.ok(entry.case.length > 0);
     }
-    assert.equal(regression.historicalBadRevisionReplay, "controlled-reader-helper-replay-demonstrated");
+    assert.equal(regression.historicalBadRevisionReplay, "pending-controlled-reader-helper-replay");
     assert.match(item.nextAction, /pre-fix tree/);
     assert.equal(regression.historicalReplay.revision, "bc88421b3739e386edb33bba0938f19a73effa3");
     assert.equal(regression.historicalReplay.sourcePath, "src/mastery/storage.ts");

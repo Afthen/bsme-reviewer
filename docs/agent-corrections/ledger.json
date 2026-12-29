@@ -89,7 +89,7 @@
           "No lossy writes occur while integrity is unresolved.",
           "An actionable integrity failure is surfaced to the caller/UI."
         ],
-        "historicalBadRevisionReplay": "controlled-reader-helper-replay-demonstrated",
+        "historicalBadRevisionReplay": "pending-controlled-reader-helper-replay",
         "historicalReplay": {
           "revision": "bc88421b3739e386edb33bba0938f19a73effa3",
           "sourcePath": "src/mastery/storage.ts",
@@ -104,7 +104,7 @@
         "level": "architecture-and-behavioral-regression",
         "details": "The owner PR distinguishes absent, valid, and invalid persisted snapshots; invalid state blocks lossy writes and is surfaced. Regression tests cover multiple storage domains."
       },
-      "nextAction": "The controlled helper replay confirms the historical reader behavior but does not run the full production persistence regression against the pre-fix tree. Keep the case partial until broader historical behavior is replayed and the correction receives independent review."
+      "nextAction": "Run the controlled historical readObject replay on the candidate head, then retain the case as partial until broader production behavior and independent review are demonstrated."
     }
   ]
 }
