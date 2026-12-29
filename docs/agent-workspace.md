@@ -240,3 +240,5 @@ When an operator correction, review finding, revert, or workaround suggests a re
 Repository code uses stable path aliases instead of deep relative imports. See `AGENTS.md` for the full alias list. The browser resolves them through the import map in `index.html`; Node resolves them through `scripts/ci/alias_loader.mjs`. `scripts/ci/check_relative_imports.js` fails when an import crosses folders with two or more `../` levels.
 
 The Node loader is a two-file JavaScript shim (`scripts/ci/alias_loader.mjs` and `scripts/ci/alias_resolver.mjs`). It must stay JavaScript because Node loads `--import` files before TypeScript compilation or generated JavaScript exists. It contains only alias registration and resolution.
+
+- Use `npm run test:changed` while working; run `npm test` before the PR.
