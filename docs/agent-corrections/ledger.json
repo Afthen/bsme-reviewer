@@ -89,13 +89,22 @@
           "No lossy writes occur while integrity is unresolved.",
           "An actionable integrity failure is surfaced to the caller/UI."
         ],
-        "historicalBadRevisionReplay": "not-yet-executed"
+        "historicalBadRevisionReplay": "controlled-reader-helper-replay-demonstrated",
+        "historicalReplay": {
+          "revision": "bc88421b3739e386edb33bba0938f19a73effa3",
+          "sourcePath": "src/mastery/storage.ts",
+          "symbol": "readObject",
+          "testPath": "test/agent_correction_ledger_test.js",
+          "expectedRedAssertion": "Malformed persisted learner evidence must not be normalized to an empty record.",
+          "observed": "The historical readObject helper returned an empty object for malformed JSON; the fail-closed contract assertion was reproduced as a red assertion inside the controlled replay test.",
+          "limitation": "This isolates and replays the historical reader helper, not the complete production persistence regression against the pre-fix tree. The case remains partial until broader historical behavior and independent review are demonstrated."
+        }
       },
       "enforcement": {
         "level": "architecture-and-behavioral-regression",
         "details": "The owner PR distinguishes absent, valid, and invalid persisted snapshots; invalid state blocks lossy writes and is surfaced. Regression tests cover multiple storage domains."
       },
-      "nextAction": "Replay at least one of the new regression tests against the pre-fix revision or a controlled scratch variant and record the red result; independently review the other persisted-state readers before marking the case fully proven."
+      "nextAction": "The controlled helper replay confirms the historical reader behavior but does not run the full production persistence regression against the pre-fix tree. Keep the case partial until broader historical behavior is replayed and the correction receives independent review."
     }
   ]
 }

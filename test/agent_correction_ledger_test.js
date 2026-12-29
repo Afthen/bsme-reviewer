@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
+import { execFileSync } from "node:child_process";
+import vm from "node:vm";
 
 const root = process.cwd();
 const ledgerPath = path.join(root, "docs", "agent-corrections", "ledger.json");
@@ -42,9 +44,36 @@ test("each correction case records negative-regression provenance and honest pro
       assert.ok(entry.path.startsWith("test/"));
       assert.ok(entry.case.length > 0);
     }
-    assert.equal(regression.historicalBadRevisionReplay, "not-yet-executed");
-    assert.match(item.nextAction, /historical bad revision|pre-fix revision/);
+    assert.equal(regression.historicalBadRevisionReplay, "controlled-reader-helper-replay-demonstrated");
+    assert.match(item.nextAction, /pre-fix tree/);
+    assert.equal(regression.historicalReplay.revision, "bc88421b3739e386edb33bba0938f19a73effa3");
+    assert.equal(regression.historicalReplay.sourcePath, "src/mastery/storage.ts");
+    assert.equal(regression.historicalReplay.symbol, "readObject");
+    assert.equal(regression.historicalReplay.testPath, "test/agent_correction_ledger_test.js");
+    assert.match(regression.historicalReplay.limitation, /complete production persistence regression/);
   }
+});
+
+
+test("controlled replay reproduces the historical malformed-state reader failure", () => {
+  const historicalSha = "bc88421b3739e386edb33bba0938f19a73effa3";
+  const source = execFileSync("git", ["show", `${historicalSha}:src/mastery/storage.ts`], {
+    cwd: root,
+    encoding: "utf8"
+  });
+  const match = source.match(/function readObject\\(key: string\\): Record<string, unknown> \\{[\\s\\S]*?\\n\\}/);
+  assert.ok(match, "historical readObject implementation must be present at the audited pre-fix SHA");
+  const raw = "{malformed-learner-evidence";
+  const historicalReadObject = vm.runInNewContext(`(${match[0]})`, {
+    getStorage: () => ({ getItem: () => raw }),
+    isRecord: value => typeof value === "object" && value !== null && !Array.isArray(value)
+  });
+  const observed = historicalReadObject("learner-evidence");
+  assert.equal(Object.keys(observed).length, 0, "historical helper must reproduce the empty-object fallback");
+  assert.throws(
+    () => assert.ok(Object.keys(observed).length > 0, "malformed persisted evidence must not be normalized to absence"),
+    /malformed persisted evidence must not be normalized to absence/
+  );
 });
 
 test("correction playbook selects the highest effective enforcement level and rejects self-certification", () => {
