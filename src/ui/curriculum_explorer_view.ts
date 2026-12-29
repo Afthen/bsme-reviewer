@@ -10,6 +10,8 @@ export interface CurriculumModule {
   assessmentPatterns: string[];
   referenceIds?: string[];
   knowledgeTopicIds?: string[];
+  candidateKnowledgeTopicIds: string[];
+  knowledgeMappingStatus: "candidate" | "unmapped";
 }
 
 export interface CurriculumCatalog {
