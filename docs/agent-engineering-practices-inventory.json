@@ -20,17 +20,17 @@
         "issue": 977,
         "pullRequest": 979,
         "branch": "fix/study-session-inventory",
-        "headSha": "fc379fe4395c59d8b6f0368b8905a7cca9e6d64d",
+        "headSha": "fd433ee33858285d07f30312bb387be0a6458c57",
         "baseSha": "bc88421b3739e386edb33bba0938f19a73effa3b",
         "draft": true,
         "baseIsMain": false,
-        "status": "bounded formal-assurance pilot; draft"
+        "status": "bounded Study-session formal-assurance increment; draft"
       },
       {
         "issue": 981,
         "pullRequest": 982,
         "branch": "feat/981-verification-first-agent-practices",
-        "headSha": "fc379fe4395c59d8b6f0368b8905a7cca9e6d64d",
+        "headSha": "36d30b7c367142a3ec0c3c242ff3165f8731901a",
         "baseSha": "bc88421b3739e386edb33bba0938f19a73effa3b",
         "draft": true,
         "baseIsMain": false,
@@ -48,7 +48,7 @@
       }
     ],
     "reviewedAt": "2026-12-29",
-    "note": "Live main SHA and open workstream heads checked 2026-12-29. Recheck before every material implementation or integration decision."
+    "note": "Live main SHA and open workstream heads checked 2026-12-29. The #981 head is the pre-reconciliation candidate used for this inventory refresh; recheck before each material integration decision."
   },
   "scope": {
     "sourceDiscussion": 980,
