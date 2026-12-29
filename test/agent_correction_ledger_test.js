@@ -71,13 +71,16 @@ test("each correction case records negative-regression provenance and honest pro
       ]);
       assert.ok(item.nextAction.length > 0);
     } else if (item.id === "documentation-meta-tests-encode-incidental-assumptions") {
-      assert.equal(regression.status, "red-reproduced; structural-test-fix-pending-exact-head-verification");
+      assert.equal(regression.status, "fixed-and-verified-on-exact-head");
       assert.equal(regression.historicalBadRevisionReplay, "not-applicable-agent-test-failure");
       assert.equal(regression.failedRuns.length, 5);
       assert.ok(regression.failedRuns.every(run => run.conclusion === "failure" && run.id > 0 && /^[a-f0-9]{40}$/.test(run.sourceSha)));
       assert.ok(regression.testFiles.some(entry => entry.path === "test/agent_correction_ledger_test.js" && entry.ownerPR === 982));
-      assert.equal(regression.verificationRun, null);
-      assert.equal(regression.verificationStatus, "pending-exact-head-pass");
+      assert.equal(regression.verificationStatus, "passed-exact-head");
+      assert.equal(regression.verificationRun.id, 52455283754);
+      assert.equal(regression.verificationRun.sourceSha, "d8847a27b3c57de4978465adc5e156f833ebe55f");
+      assert.equal(regression.verificationRun.conclusion, "success");
+      assert.match(regression.verificationRun.url, /^https:\/\/github\.com\//);
       assert.ok(item.nextAction.length > 0);
     } else {
       assert.fail("unexpected correction case: " + item.id);

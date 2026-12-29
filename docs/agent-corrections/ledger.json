@@ -200,6 +200,13 @@
           "sourceSha": "181505d3bba4120486689a498b62bca9e3a48c53",
           "url": "https://github.com/Afthen/bsme-reviewer/actions/runs/52455114374",
           "description": "The correction ledger test asserted a prose fragment in nextAction; the formal-skill test checked exact-source-SHA under the correspondence section instead of the run-evidence section."
+        },
+        {
+          "kind": "exact-head-verification",
+          "runId": 52455283754,
+          "sourceSha": "d8847a27b3c57de4978465adc5e156f833ebe55f",
+          "url": "https://github.com/Afthen/bsme-reviewer/actions/runs/52455283754",
+          "description": "Corrected structured-evidence, ownership-aware, and semantic-section tests passed; strict TypeScript also passed."
         }
       ],
       "ownership": {
@@ -209,7 +216,7 @@
         "rule": "Keep the correction in #981/#982; do not edit #977's controller or other product-owner PRs."
       },
       "negativeRegression": {
-        "status": "red-reproduced; structural-test-fix-pending-exact-head-verification",
+        "status": "fixed-and-verified-on-exact-head",
         "pullRequest": 982,
         "headSha": "181505d3bba4120486689a498b62bca9e3a48c53",
         "failedRuns": [
@@ -244,7 +251,12 @@
             "url": "https://github.com/Afthen/bsme-reviewer/actions/runs/52455114374"
           }
         ],
-        "verificationRun": null,
+        "verificationRun": {
+          "id": 52455283754,
+          "sourceSha": "d8847a27b3c57de4978465adc5e156f833ebe55f",
+          "conclusion": "success",
+          "url": "https://github.com/Afthen/bsme-reviewer/actions/runs/52455283754"
+        },
         "testFiles": [
           {
             "path": "test/agent_engineering_practices_inventory_test.js",
@@ -268,7 +280,8 @@
           "Exact source SHAs, workflow IDs, pinned tool versions, and measured vector/state counts remain exact where they are the subject of the assertion."
         ],
         "historicalBadRevisionReplay": "not-applicable-agent-test-failure",
-        "verificationStatus": "pending-exact-head-pass"
+        "verificationStatus": "passed-exact-head",
+        "nextAction": "Keep the structured evidence/semantic-section assertions; do not reintroduce prose-coupled or checkout-assumption tests."
       },
       "enforcement": {
         "level": "behavioral-regression-and-structured-evidence",

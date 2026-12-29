@@ -230,7 +230,7 @@
         "Both historical reader helpers have now been replayed with fail-closed assertions reproduced red inside a passing controlled-replay test; full production persistence/write regressions against the pre-fix tree remain unrun.",
         "Production remediation and preservation regressions remain on open #954 / PR #973; the ledger does not claim the fix has landed on main.",
         "The correction rule is routed through task documentation and a completeness test; no repository-wide AGENTS.md rule table or static prohibition has been approved.",
-        "A second recurring agent mistake—meta-tests encoding incidental prose, section, or checkout-ownership assumptions—has five exact CI failures recorded; the structured correction is implemented but awaits exact-head verification."
+        "The structural and ownership-aware meta-test correction passed on exact head; full production persistence/write-path replay and independent human review remain outstanding."
       ],
       "adoption": [
         "Coordinate with the #954 / PR #973 owner before further production persistence replay; keep full pre-fix write-path replay bounded to a controlled scratch variant.",
@@ -287,11 +287,19 @@
           "sourceSha": "181505d3bba4120486689a498b62bca9e3a48c53",
           "conclusion": "failure",
           "details": "Correction-ledger test coupled nextAction prose to a regex; formal-skill test checked exact-SHA wording in the wrong semantic section."
+        },
+        {
+          "kind": "exact-head-agent-test-correction-verification",
+          "runId": 52455283754,
+          "url": "https://github.com/Afthen/bsme-reviewer/actions/runs/52455283754",
+          "sourceSha": "d8847a27b3c57de4978465adc5e156f833ebe55f",
+          "conclusion": "success",
+          "details": "Structured inventory assertions, semantic formal-skill section checks, and owner-aware correction ledger tests passed; strict TypeScript passed."
         }
       ],
       "verification": {
         "historicalReaderReplay": "passed-controlled-helper-only",
-        "proseCoupledMetaTests": "structured-ownership-and-section-assertions-pending-exact-head-pass",
+        "proseCoupledMetaTests": "passed-exact-head",
         "fullProductionWritePathReplay": "not-run"
       }
     },
