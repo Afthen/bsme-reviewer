@@ -260,6 +260,14 @@
         [
           ".github/workflows/bombadil-poc.yml",
           "Exploratory behavior POC."
+        ],
+        [
+          "docs/agent-skills/formal-verification/SKILL.md",
+          "Project-local guide for choosing, scoping, running, and honestly reporting Lean/TLA+ verification without duplicating #977."
+        ],
+        [
+          "test/formal_verification_skill_test.js",
+          "Regression checks for formal-skill routing, tool selection, model/implementation boundaries, negative controls, and M-08."
         ]
       ],
       "externalEvidence": [
@@ -281,14 +289,14 @@
         }
       ],
       "gaps": [
-        "No reusable formal-verification skill or target-selection playbook.",
-        "The current function inventory and invariant mapping are incomplete; Lean reference theorems do not prove full production TypeScript.",
-        "Production correspondence, invalid-state assumptions, mutation/vacuity checks, and per-artifact exact-SHA provenance need completion."
+        "The current function inventory and invariant mapping are incomplete; the existing Study-session pilot is owned by #977 / PR #979 and remains bounded.",
+        "Lean reference theorems and TLA+ abstract-model checks do not prove full production TypeScript; implementation correspondence, assumptions, mutation/vacuity checks, and exact-SHA evidence remain incomplete.",
+        "The project-local skill is documentation-routed; no new formal runner, task profile, workflow, or release gate is introduced by #981."
       ],
       "adoption": [
-        "Keep #977 as the sole owner of the integrated controller; #981 adds practice/skill layer only.",
-        "Extend TLA+/Lean only where state and function contracts justify it.",
-        "Require explicit correspondence, assumptions, negative tests, and exact source-SHA provenance."
+        "Use the formal-verification skill to select high-risk, tractable claims; coordinate all formal artifacts and controller changes with #977 rather than editing its PR #979.",
+        "Require explicit preconditions, postconditions, invariants, bounds, fairness/assumptions, source mapping, and known omissions before treating a formal result as meaningful.",
+        "Require a negative control or broken-variant demonstration and a tested production correspondence argument; otherwise report a model/reference result only."
       ]
     },
     {
@@ -450,12 +458,15 @@
         [
           "docs/agent-skills/correction/SKILL.md",
           "Task-specific PStack correction playbook linked from agent workspace documentation."
+        ],
+        [
+          "docs/agent-skills/formal-verification/SKILL.md",
+          "Formal-verification playbook routed through the existing workspace documentation and #977 ownership boundary."
         ]
       ],
       "gaps": [
-        "The skill is documentation-routed through the existing browser-e2e task profile; it is not yet a machine-enforced workflow gate.",
-        "Only application-verification and correction playbooks exist; other task domains remain unmapped.",
-        "Only application-verification and correction playbooks have initial coverage; architecture, domain correctness, assessment integrity, persistence/formal methods, security, and release playbooks remain to be evaluated."
+        "The three current playbooks are documentation-routed through the existing workspace contract; they are not machine-enforced workflow gates.",
+        "Architecture, physical-domain correctness, assessment integrity, security, and release playbooks remain to be evaluated; formal artifacts remain owned by #977."
       ],
       "adoption": [
         "Add additional playbooks only for demonstrated recurring work and route them through existing canonical task documentation.",
