@@ -20,6 +20,7 @@ const expectedIds = [
 test("inventory covers all nine requested practice areas exactly once", () => {
   assert.equal(inventory.schemaVersion, 1);
   assert.match(inventory.baseline.mainSha, /^[0-9a-f]{40}$/);
+  assert.equal(inventory.baseline.mainSha, "418a386ac80735c47aaa179e05e5acf14f3860ae");
   assert.deepEqual(inventory.practices.map(item => item.id), expectedIds);
   assert.equal(new Set(inventory.practices.map(item => item.id)).size, expectedIds.length);
 });
@@ -71,9 +72,11 @@ test("autonomous execution inventory reflects existing stop and fallback contrac
 test("inventory narrative reflects the pilot baseline and remaining repeatability gap", () => {
   const markdown = fs.readFileSync(path.join(root, "docs", "agent-engineering-practices-inventory.md"), "utf8");
   assert.match(markdown, /one-session operational baseline/);
+  assert.match(markdown, /passed on exact candidate `fe0b54d`/);
+  assert.match(markdown, /controlled historical reader-helper replay/);
   assert.match(markdown, /repeated sessions and human scoring remain outstanding/);
   assert.doesNotMatch(markdown, /agent-evaluation baseline remains outstanding/);
-  assert.match(markdown, /end-to-end multi-iteration interruption\/recovery demonstration/);
+  assert.match(markdown, /interruption\/failed-run recovery and Level 0 fallback remain unproven/);
 });
 
 test("the inventory records missing project-local skills and evaluation harnesses explicitly", () => {
