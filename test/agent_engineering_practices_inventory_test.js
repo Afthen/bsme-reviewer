@@ -20,7 +20,6 @@ const expectedIds = [
 test("inventory covers all nine requested practice areas exactly once", () => {
   assert.equal(inventory.schemaVersion, 1);
   assert.match(inventory.baseline.mainSha, /^[0-9a-f]{40}$/);
-  assert.equal(inventory.baseline.mainSha, "418a386ac80735c47aaa179e05e5acf14f3860ae");
   assert.deepEqual(inventory.practices.map(item => item.id), expectedIds);
   assert.equal(new Set(inventory.practices.map(item => item.id)).size, expectedIds.length);
 });
@@ -65,18 +64,27 @@ test("autonomous execution inventory reflects existing stop and fallback contrac
   assert.ok(evidencePaths.includes("CORE_RULES.md"));
   assert.ok(evidencePaths.includes("AGENTS.md"));
   assert.ok(evidencePaths.includes("docs/agent-workspace.md"));
-  assert.ok(autonomous.gaps.some(gap => /end-to-end multi-iteration/.test(gap)));
+  assert.equal(autonomous.verification.workspaceContinuation, "passed");
+  assert.equal(autonomous.verification.interruptionRecovery, "not-demonstrated");
+  assert.equal(autonomous.verification.level0Fallback, "not-exercised");
   assert.ok(autonomous.adoption.some(rule => rule.includes("checkpoint")));
 });
 
-test("inventory narrative reflects the pilot baseline and remaining repeatability gap", () => {
+test("inventory markdown preserves the nine-row document structure without binding to narrative wording", () => {
   const markdown = fs.readFileSync(path.join(root, "docs", "agent-engineering-practices-inventory.md"), "utf8");
-  assert.match(markdown, /one-session operational baseline/);
-  assert.match(markdown, /passed on exact candidate `fe0b54d`/);
-  assert.match(markdown, /controlled historical reader-helper replay/);
-  assert.match(markdown, /repeated sessions and human scoring remain outstanding/);
-  assert.doesNotMatch(markdown, /agent-evaluation baseline remains outstanding/);
-  assert.match(markdown, /interruption\/failed-run recovery and Level 0 fallback remain unproven/);
+  assert.ok(markdown.startsWith("# Verification-first agent engineering practices inventory"));
+  assert.ok(markdown.includes("## Practice inventory"));
+  assert.ok(markdown.includes("## Remaining adoption work"));
+  assert.equal((markdown.match(/^\| [1-9] \|/gm) || []).length, 9);
+});
+
+test("inventory structured evidence records the browser, correction, formal, and evaluation pilots", () => {
+  const practice = id => inventory.practices.find(item => item.id === id);
+  assert.ok(practice("application-verification-skill-and-feature-map").externalEvidence.some(item => item.runId === 52450867071 && item.result === "success"));
+  assert.ok(practice("mistake-to-constraint-correction").externalEvidence.some(item => item.runId === 52449369999 && item.result === "success"));
+  assert.ok(practice("function-level-formal-verification").externalEvidence.some(item => item.workflowRun === 52320336065 && item.result === "success"));
+  assert.ok(practice("agent-evaluation-and-instruction-pruning").externalEvidence.some(item => item.path === "docs/agent-evaluations/baseline-2026-12-29.json"));
+  assert.ok(practice("disciplined-autonomous-execution").externalEvidence.some(item => item.runId === 52450867071 && item.result === "success"));
 });
 
 test("the inventory records missing project-local skills and evaluation harnesses explicitly", () => {

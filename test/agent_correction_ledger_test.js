@@ -37,34 +37,43 @@ test("each correction case records negative-regression provenance and honest pro
     const regression = item.negativeRegression;
     assert.ok(regression.pullRequest > 0);
     assert.match(regression.headSha, /^[a-f0-9]{40}$/);
-    assert.ok(regression.run.id > 0);
-    assert.equal(regression.run.conclusion, "success");
-    assert.match(regression.run.url, /^https:\/\/github\.com\//);
     assert.ok(regression.testFiles.length >= 2);
     for (const entry of regression.testFiles) {
       assert.ok(entry.path.startsWith("test/"));
+      assert.ok(fs.existsSync(path.join(root, entry.path)), entry.path);
       assert.ok(entry.case.length > 0);
     }
-    assert.equal(regression.historicalBadRevisionReplay, "controlled-reader-helper-replay-demonstrated");
-    assert.match(item.nextAction, /pre-fix tree/);
-    assert.equal(regression.historicalReplay.revision, "bc88421b3739e386edb33bba0938f19a73effa3");
-    assert.equal(regression.historicalReplay.sourcePath, "src/mastery/storage.ts");
-    assert.equal(regression.historicalReplay.symbol, "readObject");
-    assert.equal(regression.historicalReplay.testPath, "test/agent_correction_ledger_test.js");
-    assert.equal(regression.historicalReplay.run.id, 52449369999);
-    assert.equal(regression.historicalReplay.run.sourceSha, "367769154b05c9ce5ccb230f2189df275ca6f2e7");
-    assert.equal(regression.historicalReplay.run.conclusion, "success");
-    assert.match(regression.historicalReplay.run.url, /^https:\/\/github\.com\//);
-    assert.match(regression.historicalReplay.limitation, /complete production persistence.*pre-fix tree/);
-    assert.equal(regression.historicalReplay.replayedReaders.length, 2);
-    assert.deepEqual(regression.historicalReplay.replayedReaders.map(reader => reader.sourcePath), [
-      "src/mastery/storage.ts",
-      "src/ui/structured_assessment_view.ts"
-    ]);
+    if (item.id === "invalid-persisted-learner-state-treated-as-absence") {
+      assert.ok(regression.run.id > 0);
+      assert.equal(regression.run.conclusion, "success");
+      assert.match(regression.run.url, /^https:\/\/github\.com\//);
+      assert.equal(regression.historicalBadRevisionReplay, "controlled-reader-helper-replay-demonstrated");
+      assert.equal(regression.historicalReplay.revision, "bc88421b3739e386edb33bba0938f19a73effa3");
+      assert.equal(regression.historicalReplay.sourcePath, "src/mastery/storage.ts");
+      assert.equal(regression.historicalReplay.symbol, "readObject");
+      assert.equal(regression.historicalReplay.testPath, "test/agent_correction_ledger_test.js");
+      assert.equal(regression.historicalReplay.run.id, 52449369999);
+      assert.equal(regression.historicalReplay.run.sourceSha, "367769154b05c9ce5ccb230f2189df275ca6f2e7");
+      assert.equal(regression.historicalReplay.run.conclusion, "success");
+      assert.match(regression.historicalReplay.limitation, /complete production persistence.*pre-fix tree/);
+      assert.equal(regression.historicalReplay.replayedReaders.length, 2);
+      assert.deepEqual(regression.historicalReplay.replayedReaders.map(reader => reader.sourcePath), [
+        "src/mastery/storage.ts",
+        "src/ui/structured_assessment_view.ts"
+      ]);
+      assert.match(item.nextAction, /pre-fix tree/);
+    } else if (item.id === "documentation-contract-tests-coupled-to-prose") {
+      assert.equal(regression.status, "red-reproduced; structural-test-fix-pending-exact-head-verification");
+      assert.equal(regression.historicalBadRevisionReplay, "not-applicable-agent-test-failure");
+      assert.equal(regression.failedRuns.length, 2);
+      assert.ok(regression.failedRuns.every(run => run.conclusion === "failure" && run.id > 0));
+      assert.equal(regression.verificationRun, null);
+      assert.match(item.nextAction, /exact-head/);
+    } else {
+      assert.fail("unexpected correction case: " + item.id);
+    }
   }
 });
-
-
 test("controlled replay reproduces both historical malformed-state reader failures", () => {
   const historicalSha = "bc88421b3739e386edb33bba0938f19a73effa3";
   const transpile = source => ts.transpileModule(source, {

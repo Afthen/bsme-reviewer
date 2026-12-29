@@ -48,6 +48,10 @@ For each correction case, record:
 
 A green run on the fixed code is not, by itself, proof that the regression catches the old behavior. When practical, replay the test against the historical bad revision or a controlled scratch variant and record the red result. If that has not been done, explicitly mark the red-on-old proof as outstanding; do not claim the correction fully proven.
 
+### Avoid prose-coupled meta-tests
+
+For documentation and skill contracts, assert structured evidence fields and required semantic concepts rather than entire explanatory sentences. Exact-string checks are appropriate for stable identifiers, schema keys, commands, pinned toolchain versions, and measured evidence values; they are usually inappropriate for narrative wording. When a wording change breaks a meta-test, first determine whether the test protects a real invariant. Correct the test if it is coupled to prose; do not rewrite accurate documentation merely to satisfy a stale sentence assertion.
+
 Run one correction class per commit. After every failed experiment, restore the original code and verify the worktree/branch is back to the intended candidate. Preserve failure logs and decision evidence; do not leave scratch changes in the owning PR.
 
 ## Keep the correction ledger

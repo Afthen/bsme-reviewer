@@ -180,7 +180,12 @@
           "result": "success",
           "details": "First bounded browser execution; seven manifest entries independently verified; empty patch."
         }
-      ]
+      ],
+      "verification": {
+        "browserE2E": "passed-on-recorded-candidate",
+        "unitContract": "not-run-in-this-browser-session",
+        "persistentScreenshotTrace": "not-retained-by-workspace-profile"
+      }
     },
     {
       "id": "mistake-to-constraint-correction",
@@ -224,12 +229,14 @@
       "gaps": [
         "Both historical reader helpers have now been replayed with fail-closed assertions reproduced red inside a passing controlled-replay test; full production persistence/write regressions against the pre-fix tree remain unrun.",
         "Production remediation and preservation regressions remain on open #954 / PR #973; the ledger does not claim the fix has landed on main.",
-        "The correction rule is routed through task documentation and a completeness test; no repository-wide AGENTS.md rule table or static prohibition has been approved."
+        "The correction rule is routed through task documentation and a completeness test; no repository-wide AGENTS.md rule table or static prohibition has been approved.",
+        "A second recurring agent mistake—prose-coupled documentation meta-tests—has two exact CI failures recorded; the structural assertion refactor is now implemented but awaits exact-head verification."
       ],
       "adoption": [
         "Coordinate with the #954 / PR #973 owner before further production persistence replay; keep full pre-fix write-path replay bounded to a controlled scratch variant.",
         "For new cases, require two independent occurrences, one owning issue/PR, one correction class per commit, negative regression, and independent review.",
-        "Route product-code changes to the owning issue and controller changes to #977."
+        "Route product-code changes to the owning issue and controller changes to #977.",
+        "For documentation/skill contracts, test structured evidence and semantic sections; reserve exact strings for identifiers, commands, pinned tool versions, and measured values."
       ],
       "externalEvidence": [
         {
@@ -240,8 +247,29 @@
           "historicalRevision": "bc88421b3739e386edb33bba0938f19a73effa3",
           "result": "success",
           "details": "Executed both historical reader helpers; malformed JSON reproduced {} and [] fallbacks; fail-closed assertions were observed red inside the controlled replay."
+        },
+        {
+          "kind": "recurring-agent-test-authoring-failure",
+          "runId": 52452520549,
+          "url": "https://github.com/Afthen/bsme-reviewer/actions/runs/52452520549",
+          "sourceSha": "7cdced506fa83e3d0e2075e0cbd66a556d4103f0",
+          "conclusion": "failure",
+          "details": "Inventory meta-test coupled to exact markdown prose; equivalent wording caused false red."
+        },
+        {
+          "kind": "recurring-agent-test-authoring-failure",
+          "runId": 52453055198,
+          "url": "https://github.com/Afthen/bsme-reviewer/actions/runs/52453055198",
+          "sourceSha": "a027f2c0f1d4191869ae7729988ae41b42edf426",
+          "conclusion": "failure",
+          "details": "Formal-skill meta-test coupled to a literal sentence rather than semantic model/implementation boundaries."
         }
-      ]
+      ],
+      "verification": {
+        "historicalReaderReplay": "passed-controlled-helper-only",
+        "proseCoupledMetaTests": "structural-fix-pending-exact-head-pass",
+        "fullProductionWritePathReplay": "not-run"
+      }
     },
     {
       "id": "function-level-formal-verification",
@@ -299,7 +327,12 @@
         "Use the formal-verification skill to select high-risk, tractable claims; coordinate all formal artifacts and controller changes with #977 rather than editing its PR #979.",
         "Require explicit preconditions, postconditions, invariants, bounds, fairness/assumptions, source mapping, and known omissions before treating a formal result as meaningful.",
         "Require a negative control or broken-variant demonstration and a tested production correspondence argument; otherwise report a model/reference result only."
-      ]
+      ],
+      "verification": {
+        "ownerPilot": "passed-bounded",
+        "brokenVariantNegativeControl": "not-demonstrated",
+        "generalProductionRefinement": "not-proven"
+      }
     },
     {
       "id": "evidence-backed-acceptance",
@@ -614,7 +647,12 @@
           "checkpointSha256": "2f5ffb24c2f297919de0da4a8d312af6f3877eee279880ad76aadba1cd741528",
           "result": "success"
         }
-      ]
+      ],
+      "verification": {
+        "workspaceContinuation": "passed",
+        "interruptionRecovery": "not-demonstrated",
+        "level0Fallback": "not-exercised"
+      }
     }
   ],
   "guardrails": [

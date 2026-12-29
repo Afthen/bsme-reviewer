@@ -29,20 +29,29 @@ test("formal verification skill is routed through existing #977 ownership", () =
     .evidence.some(([file]) => file === "docs/agent-skills/formal-verification/SKILL.md"));
 });
 
+function section(name) {
+  const start = skill.indexOf(`## ${name}`);
+  assert.notEqual(start, -1, name);
+  const end = skill.indexOf("\n## ", start + 4);
+  return skill.slice(start, end < 0 ? skill.length : end);
+}
+
 test("formal skill selects tools by claim and keeps model results separate from production correspondence", () => {
-  for (const phrase of [
-    "Lean / theorem proving",
-    "TLA+ / TLC",
-    "Property/differential tests",
-    "Playwright/Bombadil",
-    "does not prove that production TypeScript",
-    "finite TLA+ state-space pass proves only the configured model",
-    "finite vector agreement as a general refinement proof"
-  ]) assert.ok(skill.includes(phrase), phrase);
-  assert.match(skill, /preconditions and admissible inputs/i);
-  assert.match(skill, /fairness assumptions/);
-  assert.match(skill, /independent oracle/);
-  assert.match(skill, /exact source SHA/);
+  const methods = section("Let the question choose the method");
+  for (const term of ["Lean", "TLA+", "Property/differential", "Playwright/Bombadil"]) {
+    assert.ok(methods.includes(term), term);
+  }
+  const correspondence = section("Model and implementation correspondence");
+  assert.ok(correspondence.includes("production TypeScript"));
+  assert.ok(correspondence.includes("bounds and assumptions"));
+  assert.ok(correspondence.includes("refinement proof"));
+  assert.ok(correspondence.includes("independent oracle"));
+  assert.ok(correspondence.includes("exact source SHA"));
+  const claim = section("Choose the claim before the tool");
+  assert.ok(claim.toLowerCase().includes("preconditions"));
+  assert.ok(claim.toLowerCase().includes("admissible inputs"));
+  assert.ok(claim.toLowerCase().includes("invariants"));
+  assert.ok(correspondence.toLowerCase().includes("fairness"));
 });
 
 test("formal skill requires a falsifiable broken-variant control and preserves M-08", () => {

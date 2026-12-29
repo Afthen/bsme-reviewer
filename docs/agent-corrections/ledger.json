@@ -124,6 +124,91 @@
         "details": "The owner PR distinguishes absent, valid, and invalid persisted snapshots; invalid state blocks lossy writes and is surfaced. Regression tests cover multiple storage domains."
       },
       "nextAction": "The controlled helper replay confirms the historical reader behavior but does not run the full production persistence regression against the pre-fix tree; keep the case partial until broader historical behavior and independent review are demonstrated."
+    },
+    {
+      "id": "documentation-contract-tests-coupled-to-prose",
+      "status": "partial-awaiting-exact-head-structural-test-pass",
+      "mistakeClass": "Documentation meta-tests assert literal narrative sentences instead of the structured evidence or semantic contract they are meant to protect. Equivalent wording changes then create false CI failures and encourage editing prose to satisfy tests.",
+      "userImpact": "Ordinary documentation refinement can fail CI without a behavior or evidence regression, wasting feedback cycles and rewarding wording preservation over semantic correctness.",
+      "occurrences": [
+        {
+          "sourcePath": "test/agent_engineering_practices_inventory_test.js",
+          "symbols": [
+            "inventory narrative reflects the pilot baseline and remaining repeatability gap"
+          ],
+          "behavior": "The test asserted exact markdown phrases for baseline and gap descriptions. The inventory changed equivalent wording after real browser evidence was added, causing a false red in run #52452520549."
+        },
+        {
+          "sourcePath": "test/formal_verification_skill_test.js",
+          "symbols": [
+            "formal skill selects tools by claim and keeps model results separate from production correspondence"
+          ],
+          "behavior": "The test required the literal phrase 'finite state-space pass proves only the configured model'; the skill's semantically equivalent wording included 'finite TLA+ state-space', causing a false red in run #52453055198."
+        }
+      ],
+      "corroboration": [
+        {
+          "kind": "workflow-failure",
+          "runId": 52452520549,
+          "sourceSha": "7cdced506fa83e3d0e2075e0cbd66a556d4103f0",
+          "url": "https://github.com/Afthen/bsme-reviewer/actions/runs/52452520549",
+          "description": "Inventory narrative assertions expected superseded prose despite structured evidence remaining present."
+        },
+        {
+          "kind": "workflow-failure",
+          "runId": 52453055198,
+          "sourceSha": "a027f2c0f1d4191869ae7729988ae41b42edf426",
+          "url": "https://github.com/Afthen/bsme-reviewer/actions/runs/52453055198",
+          "description": "Formal skill assertion was coupled to a literal phrase rather than the model/implementation boundary."
+        }
+      ],
+      "ownership": {
+        "productionIssue": 981,
+        "productionPullRequest": 982,
+        "assuranceControllerIssue": 977,
+        "rule": "Keep the correction in #981/#982; do not edit #977's controller or other product-owner PRs."
+      },
+      "negativeRegression": {
+        "status": "red-reproduced; structural-test-fix-pending-exact-head-verification",
+        "pullRequest": 982,
+        "headSha": "a027f2c0f1d4191869ae7729988ae41b42edf426",
+        "failedRuns": [
+          {
+            "id": 52452520549,
+            "sourceSha": "7cdced506fa83e3d0e2075e0cbd66a556d4103f0",
+            "conclusion": "failure",
+            "url": "https://github.com/Afthen/bsme-reviewer/actions/runs/52452520549"
+          },
+          {
+            "id": 52453055198,
+            "sourceSha": "a027f2c0f1d4191869ae7729988ae41b42edf426",
+            "conclusion": "failure",
+            "url": "https://github.com/Afthen/bsme-reviewer/actions/runs/52453055198"
+          }
+        ],
+        "verificationRun": null,
+        "testFiles": [
+          {
+            "path": "test/agent_engineering_practices_inventory_test.js",
+            "case": "inventory evidence and unresolved gaps are asserted through structured JSON; markdown checks are limited to stable document structure."
+          },
+          {
+            "path": "test/formal_verification_skill_test.js",
+            "case": "formal tool-selection and model/implementation boundaries are asserted semantically by section, while exact identifiers, toolchain pins, and measured vector/state counts remain exact."
+          }
+        ],
+        "assertions": [
+          "Changing equivalent explanatory prose without changing structured evidence or required concepts must not fail the tests.",
+          "Removing a required formal boundary or evidence field must fail the tests.",
+          "Exact source SHAs, workflow IDs, pinned tool versions, and measured vector/state counts remain exact where they are the subject of the assertion."
+        ],
+        "historicalBadRevisionReplay": "not-applicable-agent-test-failure"
+      },
+      "enforcement": {
+        "level": "behavioral-regression-and-structured-evidence",
+        "details": "Use structured inventory/evidence fields and semantic section-level assertions. Reserve exact-string checks for identifiers, schema keys, commands, toolchain versions, and measured evidence—not explanatory prose."
+      },
+      "nextAction": "Run the corrected structural assertions on the exact candidate head. Only after that run passes should the case receive a verificationRun and be marked fixed."
     }
   ]
 }
