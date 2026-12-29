@@ -22,6 +22,21 @@ function scalar(name, symbol, aliases = []) {
         provenance: OPENSTAX_ALGEBRA
     });
 }
+const OPENSTAX_COMPLEX = Object.freeze({
+    citation: "OpenStax, Algebra and Trigonometry 2e, §2.4: Complex Numbers",
+    url: "https://openstax.org/books/algebra-and-trigonometry-2e/pages/2-4-complex-numbers"
+});
+function complexComponent(name, symbol, semanticRole) {
+    return Object.freeze({
+        name,
+        symbol,
+        dimension: DIMENSIONS.DIMENSIONLESS,
+        unit: "dimless",
+        engineeringConceptId: "mathematics.complex-number-component",
+        semanticRole,
+        provenance: OPENSTAX_COMPLEX
+    });
+}
 function currencyAmount(name, symbol, aliases = []) {
     return Object.freeze({
         name,
@@ -450,5 +465,94 @@ export const MESL_ALGEBRA_TOPICS = Object.freeze([
             { variable: "a", nonzero: true, provenance: OPENSTAX_ALGEBRA },
             { variable: "d", nonNegative: true, provenance: OPENSTAX_ALGEBRA }
         ]
+    }),
+
+    algebraModel({
+        id: "mesl-advanced-algebra-complex-addition-subtraction",
+        title: "MESL — Complex-Number Addition and Subtraction",
+        varsDb: {
+            realA: complexComponent("First complex number real part", "a", "complex-real-component"),
+            imaginaryA: complexComponent("First complex number imaginary coefficient", "b", "complex-imaginary-component"),
+            realB: complexComponent("Second complex number real part", "c", "complex-real-component"),
+            imaginaryB: complexComponent("Second complex number imaginary coefficient", "d", "complex-imaginary-component"),
+            realSum: complexComponent("Sum real part", "sumReal", "complex-real-component"),
+            imaginarySum: complexComponent("Sum imaginary coefficient", "sumImaginary", "complex-imaginary-component"),
+            realDifference: complexComponent("Difference real part", "differenceReal", "complex-real-component"),
+            imaginaryDifference: complexComponent("Difference imaginary coefficient", "differenceImaginary", "complex-imaginary-component")
+        },
+        equations: [
+            { id: "complex-add-real-parts", name: "Add real components", baseFormula: "realSum = realA + realB", kind: "complex-arithmetic", solverCapable: true, provenance: OPENSTAX_COMPLEX },
+            { id: "complex-add-imaginary-parts", name: "Add imaginary components", baseFormula: "imaginarySum = imaginaryA + imaginaryB", kind: "complex-arithmetic", solverCapable: true, provenance: OPENSTAX_COMPLEX },
+            { id: "complex-subtract-real-parts", name: "Subtract real components", baseFormula: "realDifference = realA - realB", kind: "complex-arithmetic", solverCapable: true, provenance: OPENSTAX_COMPLEX },
+            { id: "complex-subtract-imaginary-parts", name: "Subtract imaginary components", baseFormula: "imaginaryDifference = imaginaryA - imaginaryB", kind: "complex-arithmetic", solverCapable: true, provenance: OPENSTAX_COMPLEX }
+        ]
+    }),
+    algebraModel({
+        id: "mesl-advanced-algebra-complex-multiplication",
+        title: "MESL — Complex-Number Multiplication",
+        assumptions: ["Represent each complex number in standard form a + bi; use i² = -1 when collecting real and imaginary components."],
+        varsDb: {
+            realA: complexComponent("First complex number real part", "a", "complex-real-component"),
+            imaginaryA: complexComponent("First complex number imaginary coefficient", "b", "complex-imaginary-component"),
+            realB: complexComponent("Second complex number real part", "c", "complex-real-component"),
+            imaginaryB: complexComponent("Second complex number imaginary coefficient", "d", "complex-imaginary-component"),
+            realProduct: complexComponent("Product real part", "productReal", "complex-real-component"),
+            imaginaryProduct: complexComponent("Product imaginary coefficient", "productImaginary", "complex-imaginary-component")
+        },
+        equations: [
+            { id: "complex-product-real-part", name: "Real component of complex product", baseFormula: "realProduct = realA * realB - imaginaryA * imaginaryB", kind: "complex-arithmetic", solverCapable: true, provenance: OPENSTAX_COMPLEX },
+            { id: "complex-product-imaginary-part", name: "Imaginary component of complex product", baseFormula: "imaginaryProduct = realA * imaginaryB + imaginaryA * realB", kind: "complex-arithmetic", solverCapable: true, provenance: OPENSTAX_COMPLEX }
+        ]
+    }),
+    algebraModel({
+        id: "mesl-advanced-algebra-complex-conjugate-modulus",
+        title: "MESL — Complex Conjugates and Modulus",
+        varsDb: {
+            realPart: complexComponent("Complex number real part", "a", "complex-real-component"),
+            imaginaryPart: complexComponent("Complex number imaginary coefficient", "b", "complex-imaginary-component"),
+            conjugateRealPart: complexComponent("Conjugate real part", "conjugateReal", "complex-real-component"),
+            conjugateImaginaryPart: complexComponent("Conjugate imaginary coefficient", "conjugateImaginary", "complex-imaginary-component"),
+            modulus: complexComponent("Complex modulus", "modulus", "complex-modulus")
+        },
+        equations: [
+            { id: "complex-conjugate-real-part", name: "Real component of complex conjugate", baseFormula: "conjugateRealPart = realPart", kind: "complex-conjugation", solverCapable: true, provenance: OPENSTAX_COMPLEX },
+            { id: "complex-conjugate-imaginary-part", name: "Imaginary component of complex conjugate", baseFormula: "conjugateImaginaryPart = -imaginaryPart", kind: "complex-conjugation", solverCapable: true, provenance: OPENSTAX_COMPLEX },
+            { id: "complex-modulus", name: "Complex modulus", baseFormula: "modulus = sqrt(realPart ^ 2 + imaginaryPart ^ 2)", kind: "complex-modulus", solverCapable: true, provenance: OPENSTAX_COMPLEX }
+        ],
+        constraints: [{ variable: "modulus", nonNegative: true, provenance: OPENSTAX_COMPLEX }]
+    }),
+    algebraModel({
+        id: "mesl-advanced-algebra-complex-division",
+        title: "MESL — Complex-Number Division",
+        assumptions: ["The divisor is nonzero; its squared modulus is therefore strictly positive."],
+        varsDb: {
+            realNumerator: complexComponent("Numerator real part", "a", "complex-real-component"),
+            imaginaryNumerator: complexComponent("Numerator imaginary coefficient", "b", "complex-imaginary-component"),
+            realDenominator: complexComponent("Divisor real part", "c", "complex-real-component"),
+            imaginaryDenominator: complexComponent("Divisor imaginary coefficient", "d", "complex-imaginary-component"),
+            denominatorModulusSquared: complexComponent("Squared modulus of divisor", "denominatorModulusSquared", "complex-modulus-squared"),
+            realQuotient: complexComponent("Quotient real part", "quotientReal", "complex-real-component"),
+            imaginaryQuotient: complexComponent("Quotient imaginary coefficient", "quotientImaginary", "complex-imaginary-component")
+        },
+        equations: [
+            { id: "complex-divisor-modulus-squared", name: "Squared modulus of complex divisor", baseFormula: "denominatorModulusSquared = realDenominator ^ 2 + imaginaryDenominator ^ 2", kind: "complex-modulus-squared", solverCapable: true, provenance: OPENSTAX_COMPLEX },
+            { id: "complex-division-real-part", name: "Real component of complex quotient", baseFormula: "realQuotient = (realNumerator * realDenominator + imaginaryNumerator * imaginaryDenominator) / denominatorModulusSquared", kind: "complex-division", solverCapable: true, provenance: OPENSTAX_COMPLEX },
+            { id: "complex-division-imaginary-part", name: "Imaginary component of complex quotient", baseFormula: "imaginaryQuotient = (imaginaryNumerator * realDenominator - realNumerator * imaginaryDenominator) / denominatorModulusSquared", kind: "complex-division", solverCapable: true, provenance: OPENSTAX_COMPLEX }
+        ],
+        constraints: [{ variable: "denominatorModulusSquared", positive: true, provenance: OPENSTAX_COMPLEX }]
+    }),
+    algebraModel({
+        id: "mesl-advanced-algebra-imaginary-unit-powers",
+        title: "MESL — Cyclic Powers of the Imaginary Unit",
+        varsDb: {
+            squareRealPart: complexComponent("Real component of i squared", "iSquaredReal", "complex-real-component"),
+            cubeImaginaryPart: complexComponent("Imaginary coefficient of i cubed", "iCubedImaginary", "complex-imaginary-component"),
+            fourthRealPart: complexComponent("Real component of i to the fourth power", "iFourthReal", "complex-real-component")
+        },
+        equations: [
+            { id: "imaginary-unit-square", name: "Square of the imaginary unit", baseFormula: "squareRealPart = -1", kind: "complex-identity", solverCapable: true, provenance: OPENSTAX_COMPLEX },
+            { id: "imaginary-unit-cube", name: "Cube of the imaginary unit", baseFormula: "cubeImaginaryPart = -1", kind: "complex-identity", solverCapable: true, provenance: OPENSTAX_COMPLEX },
+            { id: "imaginary-unit-fourth-power", name: "Fourth power of the imaginary unit", baseFormula: "fourthRealPart = 1", kind: "complex-identity", solverCapable: true, provenance: OPENSTAX_COMPLEX }
+        ]
     })
-]);
+
