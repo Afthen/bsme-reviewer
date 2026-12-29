@@ -139,7 +139,7 @@
     },
     {
       "id": "documentation-meta-tests-encode-incidental-assumptions",
-      "status": "partial-awaiting-exact-head-structural-test-pass",
+      "status": "fixed-and-verified-on-exact-head",
       "mistakeClass": "Meta-tests encode incidental narrative, section placement, or checkout ownership assumptions rather than the semantic contracts they are meant to protect. Equivalent wording changes or references to another owner's tests then create false CI failures and encourage edits to prose or ownership boundaries instead of the test.",
       "userImpact": "Ordinary documentation refinement can fail CI without a behavior or evidence regression, wasting feedback cycles and rewarding wording preservation over semantic correctness.",
       "occurrences": [
@@ -205,6 +205,7 @@
           "kind": "exact-head-verification",
           "runId": 52455283754,
           "sourceSha": "d8847a27b3c57de4978465adc5e156f833ebe55f",
+          "conclusion": "success",
           "url": "https://github.com/Afthen/bsme-reviewer/actions/runs/52455283754",
           "description": "Corrected structured-evidence, ownership-aware, and semantic-section tests passed; strict TypeScript also passed."
         }
@@ -218,7 +219,7 @@
       "negativeRegression": {
         "status": "fixed-and-verified-on-exact-head",
         "pullRequest": 982,
-        "headSha": "181505d3bba4120486689a498b62bca9e3a48c53",
+        "headSha": "d8847a27b3c57de4978465adc5e156f833ebe55f",
         "failedRuns": [
           {
             "id": 52452520549,
@@ -322,7 +323,7 @@
         "level": "behavioral-regression-and-structured-evidence",
         "details": "Use structured inventory/evidence fields and semantic section-level assertions. Reserve exact-string checks for identifiers, schema keys, commands, toolchain versions, and measured evidence—not explanatory prose."
       },
-      "nextAction": "Run the corrected ownership-aware and semantic meta-tests on the exact candidate head. Only after that run passes should the case receive a verificationRun and be marked fixed."
+      "nextAction": "Keep the structured evidence and semantic-section assertions; do not reintroduce prose-coupled or checkout-assumption tests."
     },
     {
       "id": "workflow-success-misread-as-audit-success",
@@ -396,7 +397,7 @@
       "negativeRegression": {
         "status": "step-level-reporting-rule-added-and-verified",
         "pullRequest": 982,
-        "headSha": "2d2da44247a040e00c9ab9fa043511a62c775144",
+        "headSha": "dd655f86160d4f67c4f112fec59850e2aa89afe3",
         "historicalBadRevisionReplay": "not-applicable-agent-reporting-error",
         "testFiles": [
           {
@@ -428,7 +429,7 @@
         "level": "documentation-and-behavioral-meta-test",
         "details": "The correction skill requires step-level job inspection; the ledger meta-test requires structured workflowConclusion, preflightJobConclusion, auditJobConclusion, and skipReason evidence."
       },
-      "nextAction": "Run the correction-ledger meta-test and full exact-head checks; then record the verification run without conflating workflow success with audit-job success."
+      "nextAction": "Preserve step-level reporting and non-brittle run-ID evidence membership; never infer audit success from workflow or preflight success."
     }
   ]
 }

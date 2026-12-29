@@ -33,8 +33,29 @@
         "baseSha": "418a386ac80735c47aaa179e05e5acf14f3860ae",
         "draft": true,
         "baseIsMain": true,
-        "status": "draft; exact-head browser E2E, strict TypeScript, generated-output freshness, and full REST/non-matrix regression audit passed; independent review and recovery evidence remain open",
-        "lastVerifiedHeadSha": "164d41ad877910d069ed25774fd3537a00223a9e"
+        "status": "draft; deterministic adversarial verifier and negative controls added; final exact-head checks pending",
+        "latestFullAuditHeadSha": "dd655f86160d4f67c4f112fec59850e2aa89afe3",
+        "latestBrowserHeadSha": "dfc51b2fa8294e3da7f8e056a3a9d0379876d9e8"
+      },
+      {
+        "issue": 991,
+        "pullRequest": 995,
+        "branch": "migration/bsme-integrative-subject-contract",
+        "headSha": "0f2f14ee3343735d38675506e6eaf9c3bb6438f9",
+        "baseSha": "418a386ac80735c47aaa179e05e5acf14f3860ae",
+        "draft": true,
+        "baseIsMain": true,
+        "status": "active BSME Integrative/MESL product track; separate from #981; draft"
+      },
+      {
+        "issue": 992,
+        "pullRequest": 990,
+        "branch": "docs/mele-preparation-baseline",
+        "headSha": "2f460c6b601c7d2824aff3e3d9957d86cc40b4d8",
+        "baseSha": "0ea6cb090a266e9eb4dd4a63f71b1480cd2f43c4",
+        "draft": true,
+        "baseIsMain": true,
+        "status": "MELE board-exam preparation on hold; draft"
       },
       {
         "issue": 415,
@@ -48,7 +69,7 @@
       }
     ],
     "reviewedAt": "2026-12-29",
-    "note": "Live main and active workstream heads rechecked 2026-12-29. PR #982 browser E2E and full non-matrix audit passed on exact candidate 164d41ad877910d069ed25774fd3537a00223a9e; branch is based on current main."
+    "note": "Live main and active workstream heads rechecked 2026-12-29. PR #982 is based on current main 418a386ac80735c47aaa179e05e5acf14f3860ae. Recorded exact-head verification includes browser E2E on dfc51b2fa8294e3da7f8e056a3a9d0379876d9e8 and full strict-TypeScript/audit:rest passes on dd655f86160d4f67c4f112fec59850e2aa89afe3; fresh final-candidate checks remain required."
   },
   "scope": {
     "sourceDiscussion": 980,
@@ -56,7 +77,24 @@
     "parentControllerIssue": 977,
     "productAuditIssue": 954,
     "readOnlyInventory": true,
-    "note": "Repository capability inventory only; not a feature map or proof that any learner journey is fully verified. #954 remains the source for product/domain findings."
+    "note": "Repository capability inventory only; not a feature map or proof that any learner journey is fully verified. #954 remains the source for product/domain findings.",
+    "ownerDiscussions": [
+      {
+        "number": 980,
+        "status": "read-reconciled",
+        "reconciliation": "Nine ranked pstack practice areas and their caveats were read directly and reconciled into this inventory; Cursor-specific tooling, PR-volume metrics, immediate autonomous merging, and unearned autonomy are not adopted."
+      },
+      {
+        "number": 905,
+        "status": "read-reconciled",
+        "reconciliation": "Repository-wide audit baseline and its implemented/verified/validated/unknown evidence distinctions were read directly and consumed as context; #954 remains the product/domain audit owner."
+      },
+      {
+        "number": 854,
+        "status": "read-reconciled",
+        "reconciliation": "Discovery-first canonical knowledge architecture, admissible-state semantics, and the dimensional-compatibility-versus-physical-identity boundary were read directly and remain unchanged by #981."
+      }
+    ]
   },
   "upstreamSources": [
     {
@@ -149,10 +187,9 @@
         ]
       ],
       "gaps": [
-        "The deterministic Study-session unit command passed as part of audit:rest on exact head 164d41ad877910d069ed25774fd3537a00223a9e; it was not part of browser:e2e.",
         "Only one generic Study journey is mapped; additional user journeys remain unmapped.",
-        "The standalone Study persistence browser script has a fixed-port server distinct from the shared harness.",
-        "The successful browser artifact retains logs and structured execution evidence but no separate success screenshot/trace paths."
+        "The standalone Study persistence browser script uses a fixed loopback port and separate server/browser lifecycle from the shared harness.",
+        "The workspace profile retains command logs and structured evidence but no separate successful screenshot/trace paths; cleanup paths were inspected without a separate post-run OS process inventory."
       ],
       "adoption": [
         "Extend the map from #954's audited journeys only when ownership and scope are clear; do not duplicate the Integrative or board-exam workstreams.",
@@ -197,11 +234,28 @@
           "sourceSha": "164d41ad877910d069ed25774fd3537a00223a9e",
           "result": "success",
           "details": "npm run verify:types and npm run audit:rest passed; 2,046 tests, zero failures, 150 files; generated-output freshness verified."
+        },
+        {
+          "kind": "browser-e2e",
+          "runId": 52459508443,
+          "url": "https://github.com/Afthen/bsme-reviewer/actions/runs/52459508443",
+          "sourceSha": "dfc51b2fa8294e3da7f8e056a3a9d0379876d9e8",
+          "result": "success",
+          "details": "npm run browser:e2e exited 0 in 182,929 ms on exact requested/checked-out SHA; seven artifact-manifest entries independently verified; empty patch."
+        },
+        {
+          "kind": "full-rest-and-types-audit",
+          "runId": 52464269307,
+          "url": "https://github.com/Afthen/bsme-reviewer/actions/runs/52464269307",
+          "sourceSha": "dd655f86160d4f67c4f112fec59850e2aa89afe3",
+          "result": "success",
+          "details": "Strict TypeScript and full audit:rest passed on the exact head; 2,046 tests, zero failures across 150 files, as recorded in the correction ledger."
         }
       ],
       "verification": {
         "browserE2E": "passed-on-recorded-candidate",
-        "unitContract": "passed-in-audit-rest-not-browser-session",
+        "unitContract": "passed-in-audit-rest-exact-sha",
+        "unitContractRunId": 52457703676,
         "persistentScreenshotTrace": "not-retained-by-workspace-profile"
       }
     },
@@ -245,11 +299,10 @@
         ]
       ],
       "gaps": [
-        "Both historical reader helpers have now been replayed with fail-closed assertions reproduced red inside a passing controlled-replay test; full production persistence/write regressions against the pre-fix tree remain unrun.",
+        "Both historical reader helpers have been replayed with fail-closed assertions reproduced red inside a passing controlled-replay test; full production persistence/write regressions against the pre-fix tree remain unrun.",
         "Production remediation and preservation regressions remain on open #954 / PR #973; the ledger does not claim the fix has landed on main.",
         "The correction rule is routed through task documentation and a completeness test; no repository-wide AGENTS.md rule table or static prohibition has been approved.",
-        "The structural and ownership-aware meta-test correction passed on exact head; full production persistence/write-path replay and independent human review remain outstanding.",
-        "The workflow-success/audit-skipped reporting correction passed exact-head meta-tests; human review and production write-path replay remain outstanding."
+        "The structural/ownership-aware meta-test correction and the step-level workflow-reporting rule are recorded as verified on their exact heads; independent human review and full production write-path replay remain outstanding."
       ],
       "adoption": [
         "Coordinate with the #954 / PR #973 owner before further production persistence replay; keep full pre-fix write-path replay bounded to a controlled scratch variant.",
@@ -529,13 +582,36 @@
       ],
       "gaps": [
         "Repository rule M-08 prohibits a second reasoning agent or agent swarm; this is an intentional execution boundary, not an adoption gap.",
-        "A human reviewer or independent deterministic/adversarial challenge protocol has not yet been piloted against an exact candidate head.",
+        "A deterministic/adversarial verifier is implemented and negative-controlled for the #981 candidate boundary; a human semantic review has not been obtained.",
+        "The verifier is scoped to the #981 adoption diff and is not yet integrated into the #977 controller or a general repository-wide release gate.",
         "Existing CI independently enforces declared assertions but does not, by itself, challenge whether requirements, assumptions, or test oracles are complete."
       ],
       "adoption": [
         "Use a human reviewer who did not implement the change or a separately defined deterministic/adversarial challenge process; never spawn or delegate to another reasoning agent.",
         "Give the verifier requirements, candidate diff, contracts, and exact SHA without the implementer's conclusions; record findings and resolution.",
+        "For #981, run node scripts/verify_pstack_adoption.mjs --candidate <exact-sha> --base <main-sha>; record the machine-readable result against the exact candidate and resolve or explicitly disposition findings.",
         "Keep deterministic required checks and formal obligations as separate acceptance gates."
+      ],
+      "verification": {
+        "protocol": "scripts/verify_pstack_adoption.mjs",
+        "negativeControls": "test/agent_independent_verification_test.js",
+        "protocolStatus": "implemented-and-negative-controlled",
+        "exactHeadEvidence": "recorded-in-issue-981-and-pr-982-canonical-status",
+        "scope": "#981 candidate diff against its main base",
+        "humanReview": "not-obtained",
+        "controllerIntegration": "not-integrated-owned-by-977"
+      },
+      "externalEvidence": [
+        {
+          "kind": "deterministic-adversarial-protocol",
+          "path": "scripts/verify_pstack_adoption.mjs",
+          "details": "Checks scope, discussion reconciliation, structured evidence paths/commands, ledger consistency, exact-SHA provenance, and prohibited executable/content patterns."
+        },
+        {
+          "kind": "negative-controls",
+          "path": "test/agent_independent_verification_test.js",
+          "details": "Demonstrates that the verifier rejects synthetic scope, stale-claim, ledger, evidence, network/secret, and provenance defects."
+        }
       ]
     },
     {
@@ -741,8 +817,8 @@
         ]
       ],
       "gaps": [
-        "Two bounded browser iterations demonstrate checkpoint-linked continuation; failed-execution recovery is now also demonstrated by a corrected iteration 2 linked to the failed run's exact checkpoint.",
-        "Interruption recovery remains untested; Level 0 fallback was not exercised because Level 1 remained available.",
+        "Failed-execution recovery is demonstrated for one bounded repository-checks run; interruption recovery remains untested.",
+        "Level 0 fallback was not exercised because Level 1 remained available.",
         "The workspace remains non-writing; the integrated risk-based controller remains under #977. Overnight execution is absent and autonomous merging is intentionally deferred."
       ],
       "subpractices": [
@@ -820,5 +896,16 @@
     "A green CI run, assessment availability, or bounded formal pilot is not proof of learner competence or universal production correctness.",
     "Performance optimization remains deferred behind foundational correctness and assurance; #415 remains deferred.",
     "Do not introduce unrestricted autonomous or overnight merging."
-  ]
+  ],
+  "independentVerification": {
+    "protocol": "scripts/verify_pstack_adoption.mjs",
+    "negativeControls": "test/agent_independent_verification_test.js",
+    "scope": "Deterministic adversarial verification of the #981 candidate diff against its main base: authorized path boundary, owner-discussion reconciliation, evidence paths and commands, correction-ledger consistency, exact-SHA provenance, and prohibited secret/network/dynamic-code patterns.",
+    "m08Boundary": "No second reasoning agent is spawned; the process is deterministic and human semantic review remains separate.",
+    "exactHeadEvidence": "The final exact candidate SHA and machine-readable verifier result are recorded in the owning issue/PR canonical status record after the final commit, avoiding a self-referential SHA committed into the candidate.",
+    "limitations": [
+      "Checks structured evidence, scope, and policy boundaries; it does not prove engineering semantics, browser behavior, or human judgment.",
+      "Scoped to the #981 adoption candidate rather than the #977 integrated controller or a repository-wide release gate."
+    ]
+  }
 }

@@ -30,14 +30,17 @@ test("feature map identifies one bounded generic Study journey and binds browser
   assert.ok(featureMap.scope.excluded.some(item => item.includes("Integrative Subject")));
   assert.ok(journey.checks.length >= 3);
   for (const check of journey.checks) {
-    assert.ok(["defined-not-executed-in-this-change","not-run-in-this-browser-session","passed-via-browser-e2e","passed-exact-sha"].includes(check.status), check.id);
+    assert.ok(["defined-not-executed-in-this-change","not-run-in-this-browser-session","passed-via-browser-e2e","passed-exact-sha","passed-in-audit-rest"].includes(check.status), check.id);
     for (const relative of check.sourcePaths) {
       const absolute = path.resolve(root, relative);
       assert.ok(absolute.startsWith(root + path.sep), relative);
       assert.ok(fs.existsSync(absolute), relative);
     }
   }
-  assert.equal(journey.checks.find(check => check.id === "study-session-unit-contracts").status, "not-run-in-this-browser-session");
+  const unitContract = journey.checks.find(check => check.id === "study-session-unit-contracts");
+  assert.equal(unitContract.status, "passed-in-audit-rest");
+  assert.equal(unitContract.evidence.workflowRun, 52457703676);
+  assert.equal(unitContract.evidence.result, "success");
   assert.equal(journey.checks.find(check => check.id === "canonical-browser-journeys").status, "passed-exact-sha");
 });
 

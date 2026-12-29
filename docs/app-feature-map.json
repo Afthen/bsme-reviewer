@@ -80,7 +80,13 @@
             "pause/checkpoint/restore/resume",
             "completion and persisted-state validation"
           ],
-          "status": "not-run-in-this-browser-session"
+          "status": "passed-in-audit-rest",
+          "evidence": {
+            "sourceSha": "164d41ad877910d069ed25774fd3537a00223a9e",
+            "workflowRun": 52457703676,
+            "suite": "audit:rest",
+            "result": "success"
+          }
         },
         {
           "id": "study-session-browser-persistence",
@@ -134,7 +140,7 @@
       },
       "knownGaps": [
         "Only one generic Study journey is mapped; other learner/admin journeys remain outside this slice.",
-        "The deterministic unit command node --test test/study_session_test.js passed within audit:rest on exact candidate 164d41ad877910d069ed25774fd3537a00223a9e (workspace run 52457703676); it is not part of browser:e2e.",
+        "The deterministic unit command node --test test/study_session_test.js passed within audit:rest on exact candidate 164d41ad877910d069ed25774fd3537a00223a9e (workflow run 52457703676); it is not invoked by browser:e2e.",
         "The standalone Study persistence runner has a fixed loopback port and separate lifecycle management; assess convergence separately.",
         "The successful workspace artifact retains command logs and structured results but the profile declares no separate evidencePaths; no persistent success screenshot/trace is claimed.",
         "The scripts' finally-based cleanup path was inspected, but no separate post-run OS process inventory was captured.",
