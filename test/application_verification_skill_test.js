@@ -50,7 +50,7 @@ test("application-verification skill states exact-SHA, real-browser, privacy, an
     "synthetic fixtures",
     "Playwright locator",
     "skipped",
-    "does not waive"
+    "never waives"
   ]) assert.ok(skill.toLowerCase().includes(phrase.toLowerCase()), phrase);
   assert.ok(skill.includes("browser-e2e"));
   assert.ok(skill.includes("#977"));

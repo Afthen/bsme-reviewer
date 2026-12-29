@@ -51,9 +51,11 @@ test("controller, product audit, and deferred performance work retain their owne
 });
 
 test("the inventory records missing project-local skills and evaluation harnesses explicitly", () => {
-  for (const relativePath of [".cursor/skills", ".github/skills", "docs/app-feature-map.json", "scripts/agent-evaluation", "tests/agent-evaluation"]) {
+  for (const relativePath of [".cursor/skills", ".github/skills", "scripts/agent-evaluation", "tests/agent-evaluation"]) {
     assert.equal(fs.existsSync(path.join(root, relativePath)), false, relativePath + " appeared; update the inventory when added");
   }
+  assert.ok(fs.existsSync(path.join(root, "docs/app-feature-map.json")));
+  assert.ok(fs.existsSync(path.join(root, "docs/agent-skills/application-verification/SKILL.md")));
   assert.ok(inventory.upstreamSources.length >= 5);
   assert.ok(inventory.guardrails.some(rule => rule.includes("Do not copy Cursor-specific")));
 });
