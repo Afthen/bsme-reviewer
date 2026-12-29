@@ -331,7 +331,17 @@ The first sixteen outcomes reviewed against their typed models are incomplete at
 | Advanced Algebra — transform exponential and logarithmic forms | Partial | Exponent laws and an exponential model exist; logarithm definitions/laws and inverse transformations are absent. |
 | Advanced Algebra — complex arithmetic and magnitude/phase | Partial | Component arithmetic, conjugate, and modulus exist; argument/phase and polar conversion are absent. |
 
-These findings are intentionally conservative. The eight mappings remain `candidate`; semantic review does not promote them to accepted coverage. The next authoring work should close these exact missing capabilities or narrow the corresponding outcome wording with owner approval. The remaining 67 candidate links have not yet received this semantic review.
+
+| Plane and Solid Geometry — use right-triangle relations with explicit side roles | Partial | Only the Pythagorean relation is mapped; other right-triangle ratios are not included in this module's mapping. |
+| Plane and Solid Geometry — calculate circle area with dimensional consistency | Sufficient (knowledge fit) | The typed circle-area relation has radius in m, area in m², and a positive-radius constraint. |
+| Plane and Solid Geometry — select a solid-volume relation | Partial | Four volume formulas are present, but the shape-selection procedure and supported-shape boundary are not explicit. |
+| Plane and Solid Geometry — preserve cubic units | Sufficient (knowledge fit) | The four represented solid-volume models type geometric inputs as lengths and outputs as m³. |
+| Analytic Geometry — calculate coordinate distance and slope | Sufficient (knowledge fit) | Two-point Cartesian distance and slope relations are modeled, including the distinct-x condition for slope. |
+| Analytic Geometry — interpret slope and intercept | Sufficient (knowledge fit) | The slope-intercept relation directly exposes slope and vertical intercept. |
+| Analytic Geometry — identify standard conic forms | Partial | Circle, parabola, ellipse, and hyperbola forms exist, but orientation/rotation and 3D scope are incomplete. |
+| Analytic Geometry — interpret conic parameters | Partial | Center/radius, focal parameter, and semi-axes exist only within the current restricted canonical forms. |
+
+These findings are intentionally conservative. The eight mappings remain `candidate`; semantic review does not promote them to accepted coverage. The next authoring work should close these exact missing capabilities or narrow the corresponding outcome wording with owner approval. The remaining 59 candidate links have not yet received this semantic review.
 
 ### MESL professional-practice source authority register
 

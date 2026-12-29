@@ -110,17 +110,30 @@ test("MESL plane and spherical trigonometry candidate outcome links retain seman
     find("advanced-algebra", "functions-polynomials", 0),
     find("advanced-algebra", "functions-polynomials", 1),
     find("advanced-algebra", "exponential-complex", 0),
-    find("advanced-algebra", "exponential-complex", 1)
+    find("advanced-algebra", "exponential-complex", 1),
+    find("plane-solid-geometry", "plane-geometry", 0),
+    find("plane-solid-geometry", "plane-geometry", 1),
+    find("plane-solid-geometry", "measurement-spatial", 0),
+    find("plane-solid-geometry", "measurement-spatial", 1),
+    find("analytic-geometry", "coordinates-lines", 0),
+    find("analytic-geometry", "coordinates-lines", 1),
+    find("analytic-geometry", "conics-3d", 0),
+    find("analytic-geometry", "conics-3d", 1)
   ];
-  assert.equal(reviewed.length, 16);
+  assert.equal(reviewed.length, 24);
   assert.ok(reviewed.every(mapping => mapping?.status === "candidate"));
   assert.ok(reviewed.every(mapping => mapping?.semanticReview?.reviewedAt === "2026-12-29"));
   assert.ok(reviewed.every(mapping => mapping?.semanticReview?.missingCapabilities.length > 0));
   assert.ok(reviewed.slice(0, 7).every(mapping => mapping.semanticReview.status === "partial"));
   assert.equal(reviewed[7].semanticReview.status, "unsupported");
   assert.ok(reviewed[7].semanticReview.rationale.includes("approximation error"));
-  assert.ok(reviewed.slice(8).every(mapping => mapping.semanticReview.status === "partial"));
+  assert.ok(reviewed.slice(8, 16).every(mapping => mapping.semanticReview.status === "partial"));
   assert.ok(reviewed[15].semanticReview.missingCapabilities.some(item => item.includes("phase")));
+  assert.deepEqual(reviewed.slice(16).map(mapping => mapping.semanticReview.status), [
+    "partial", "sufficient", "partial", "sufficient", "sufficient", "sufficient", "partial", "partial"
+  ]);
+  assert.ok(reviewed[17].semanticReview.rationale.includes("square metres"));
+  assert.ok(reviewed[23].semanticReview.missingCapabilities.some(item => item.includes("rotated")));
 });
 
 test("PRC weights, MESL scope, and recommended prerequisite labels remain coherent", () => {

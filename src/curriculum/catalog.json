@@ -2012,7 +2012,16 @@
                   "candidateKnowledgeTopicIds": [
                     "mesl-plane-geometry-pythagorean"
                   ],
-                  "candidateLegacyTopicIds": []
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "partial",
+                    "rationale": "The Pythagorean model explicitly identifies two perpendicular legs and a hypotenuse, but it is the only mapped right-triangle relation. It does not cover the broader right-triangle ratio relations already authored in the separate trigonometry foundation.",
+                    "missingCapabilities": [
+                      "Other right-triangle relations and explicit mapping to the corresponding trigonometry models"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
                 },
                 {
                   "outcomeId": "plane-geometry:outcome:2",
@@ -2021,7 +2030,14 @@
                   "candidateKnowledgeTopicIds": [
                     "mesl-plane-geometry-circle-area"
                   ],
-                  "candidateLegacyTopicIds": []
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "sufficient",
+                    "rationale": "The circle-area model directly represents A=πr² with a radius quantity in metres and an area quantity in square metres, plus a positive-radius constraint. This is a sufficient knowledge-model fit for the stated circle-area outcome.",
+                    "missingCapabilities": [],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
                 }
               ]
             },
@@ -2062,7 +2078,17 @@
                     "mesl-solid-geometry-cone",
                     "mesl-solid-geometry-sphere"
                   ],
-                  "candidateLegacyTopicIds": []
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "partial",
+                    "rationale": "The four mapped models cover rectangular-prism, cylinder, cone, and sphere volume formulas with positive dimensions. The authored scope does not yet define a shape-selection procedure or state that these are the exhaustive supported solids.",
+                    "missingCapabilities": [
+                      "Explicit shape-to-relation selection criteria",
+                      "confirm the supported solid-shape boundary or add omitted shapes"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
                 },
                 {
                   "outcomeId": "measurement-spatial:outcome:2",
@@ -2074,7 +2100,14 @@
                     "mesl-solid-geometry-cone",
                     "mesl-solid-geometry-sphere"
                   ],
-                  "candidateLegacyTopicIds": []
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "sufficient",
+                    "rationale": "All four mapped solid-volume models type the output as volume in m³ and the geometric inputs as lengths in m. The formulas preserve cubic dimensional semantics for the represented solids; this is knowledge-model fit, not proof of unit-conversion assessment.",
+                    "missingCapabilities": [],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
                 }
               ]
             }
@@ -2256,7 +2289,14 @@
                     "mesl-analytic-geometry-distance",
                     "mesl-analytic-geometry-slope"
                   ],
-                  "candidateLegacyTopicIds": []
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "sufficient",
+                    "rationale": "The distance and slope models directly encode the two-point Cartesian distance and slope relations. The slope model explicitly excludes coincident x-coordinates, matching the denominator domain condition for the stated coordinate-and-slope outcome.",
+                    "missingCapabilities": [],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
                 },
                 {
                   "outcomeId": "coordinates-lines:outcome:2",
@@ -2305,7 +2345,18 @@
                     "mesl-analytic-geometry-ellipse",
                     "mesl-analytic-geometry-hyperbola"
                   ],
-                  "candidateLegacyTopicIds": []
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "partial",
+                    "rationale": "The mapped circle, parabola, ellipse, and hyperbola models represent standard two-dimensional conic equations, but the parabola and hyperbola are horizontal and the ellipse is axis-aligned. Rotated and alternate-orientation forms, and 3D analytic geometry, are not represented.",
+                    "missingCapabilities": [
+                      "Vertical/alternate conic orientations",
+                      "rotated conics",
+                      "any intended 3D analytic-geometry scope"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
                 },
                 {
                   "outcomeId": "conics-3d:outcome:2",
@@ -2317,7 +2368,16 @@
                     "mesl-analytic-geometry-ellipse",
                     "mesl-analytic-geometry-hyperbola"
                   ],
-                  "candidateLegacyTopicIds": []
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "partial",
+                    "rationale": "The models expose circle center/radius, parabola focal parameter, and ellipse/hyperbola semi-axes, but parameter interpretation is limited to the current axis-aligned and horizontal canonical forms.",
+                    "missingCapabilities": [
+                      "Parameter interpretation across vertical/rotated conics and explicit focal/center semantics for all intended forms"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
                 }
               ]
             }
