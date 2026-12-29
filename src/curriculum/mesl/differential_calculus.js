@@ -1,5 +1,7 @@
 import { DIMENSIONS } from "../../core/dimensions.js";
 const OPENSTAX = Object.freeze({ citation: "OpenStax, Calculus Volume 1, §§3.1–3.9: derivative definition, differentiation rules, rates of change, trigonometric, chain, exponential and logarithmic derivatives", url: "https://openstax.org/details/books/calculus-volume-1" });
+
+const LIMITS = Object.freeze({ citation: "OpenStax, Calculus Volume 1, §3.1: Defining the Derivative", url: "https://openstax.org/books/calculus-volume-1/pages/3-1-defining-the-derivative" });
 const RULES = Object.freeze({ citation: "OpenStax, Calculus Volume 1, §3.3 Differentiation Rules", url: "https://openstax.org/books/calculus-volume-1/pages/3-3-differentiation-rules" });
 const CHAIN = Object.freeze({ citation: "OpenStax, Calculus Volume 1, §3.6 The Chain Rule", url: "https://openstax.org/books/calculus-volume-1/pages/3-6-the-chain-rule" });
 const TRIG = Object.freeze({ citation: "OpenStax, Calculus Volume 1, §3.5 Derivatives of Trigonometric Functions", url: "https://openstax.org/books/calculus-volume-1/pages/3-5-derivatives-of-trigonometric-functions" });
@@ -20,6 +22,28 @@ export const MESL_DIFFERENTIAL_CALCULUS_TOPICS = Object.freeze([
     model({ id: "mesl-calculus-cosine-derivative", title: "MESL — Derivative of Cosine", varsDb: { x: scalar("Angle in radians", "x", "angle"), y: scalar("Derivative of cosine", "y", "derivative") }, equations: [{ id: "cosine-derivative", name: "Derivative of cosine", baseFormula: "y = -sin(x)", kind: "differentiation-rule", assumptions: ["x is measured in radians."], provenance: TRIG }] }),
     model({ id: "mesl-calculus-exponential-derivative", title: "MESL — Derivative of the Natural Exponential", varsDb: { x: scalar("Independent variable", "x", "independent-variable"), y: scalar("Derivative of the natural exponential", "y", "derivative") }, equations: [{ id: "natural-exponential-derivative", name: "Derivative of the natural exponential", baseFormula: "y = exp(x)", kind: "differentiation-rule", provenance: EXPLOG }] }),
     model({ id: "mesl-calculus-logarithmic-derivative", title: "MESL — Derivative of the Natural Logarithm", varsDb: { x: scalar("Positive independent variable", "x", "independent-variable"), y: scalar("Derivative of the natural logarithm", "y", "derivative") }, equations: [{ id: "natural-logarithm-derivative", name: "Derivative of the natural logarithm", baseFormula: "y = 1 / x", kind: "differentiation-rule", assumptions: ["The logarithm's argument is positive."], provenance: EXPLOG }], constraints: [{ variable: "x", positive: true, provenance: EXPLOG }] }),
+
+    model({
+        id: "mesl-calculus-derivative-difference-quotient",
+        title: "MESL — Difference Quotient and Limiting Definition of Derivative",
+        varsDb: {
+            x: scalar("Point at which the derivative is considered", "x", "independent-variable"),
+            h: scalar("Nonzero input increment", "h", "input-increment"),
+            fx: scalar("Function value at x", "fx", "function-value"),
+            fxh: scalar("Function value at x plus h", "fxh", "function-value"),
+            differenceQuotient: scalar("Finite-increment difference quotient", "q", "difference-quotient")
+        },
+        equations: [{
+                id: "finite-difference-quotient",
+                name: "Finite-increment difference quotient",
+                baseFormula: "differenceQuotient = (fxh - fx) / h",
+                kind: "difference-quotient",
+                assumptions: ["h is nonzero; fx denotes f(x), and fxh denotes f(x+h). This relation is the finite-increment quotient, not the derivative at a nonzero h."],
+                provenance: LIMITS
+            }],
+        constraints: [{ variable: "h", nonzero: true, provenance: LIMITS }],
+        assumptions: ["The derivative f'(x), when it exists, is the limit of this quotient as h approaches zero. The limit is the defining concept; the finite-h quotient is not itself asserted to equal the derivative."]
+    }),
     model({ id: "mesl-calculus-position-rate", title: "MESL — Velocity as the Derivative of Position", varsDb: { dx: physical("Differential change in position", "dx", DIMENSIONS.LENGTH, "m", "position-differential"), dt: physical("Differential change in time", "dt", DIMENSIONS.TIME, "s", "time-differential"), v: physical("Instantaneous velocity", "v", DIMENSIONS.VELOCITY, "m/s", "time-derivative-of-position") }, equations: [{ id: "velocity-position-derivative", name: "Velocity as position derivative", baseFormula: "v = dx / dt", kind: "physical-rate-of-change", assumptions: ["dx/dt denotes the instantaneous derivative of position with respect to time; dt is nonzero."], provenance: OPENSTAX }] }),
     model({ id: "mesl-calculus-velocity-rate", title: "MESL — Acceleration as the Derivative of Velocity", varsDb: { dv: physical("Differential change in velocity", "dv", DIMENSIONS.VELOCITY, "m/s", "velocity-differential"), dt: physical("Differential change in time", "dt", DIMENSIONS.TIME, "s", "time-differential"), a: physical("Instantaneous acceleration", "a", DIMENSIONS.ACCELERATION, "m/s^2", "time-derivative-of-velocity") }, equations: [{ id: "acceleration-velocity-derivative", name: "Acceleration as velocity derivative", baseFormula: "a = dv / dt", kind: "physical-rate-of-change", assumptions: ["dv/dt denotes the instantaneous derivative of velocity with respect to time; dt is nonzero."], provenance: OPENSTAX }] })
 ]);

@@ -2192,15 +2192,18 @@
                 "mesl-calculus-sine-derivative",
                 "mesl-calculus-cosine-derivative",
                 "mesl-calculus-exponential-derivative",
-                "mesl-calculus-logarithmic-derivative"
+                "mesl-calculus-logarithmic-derivative",
+                "mesl-calculus-derivative-difference-quotient"
               ],
               "knowledgeMappingStatus": "candidate",
               "candidateOutcomeMappings": [
                 {
                   "outcomeId": "limits-derivatives:outcome:1",
                   "sourceOutcomeIndex": 0,
-                  "status": "unmapped",
-                  "candidateKnowledgeTopicIds": [],
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-calculus-derivative-difference-quotient"
+                  ],
                   "candidateLegacyTopicIds": []
                 },
                 {
@@ -2234,8 +2237,11 @@
                 {
                   "outcomeId": "limits-derivatives:outcome:4",
                   "sourceOutcomeIndex": 3,
-                  "status": "unmapped",
-                  "candidateKnowledgeTopicIds": [],
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-calculus-position-rate",
+                    "mesl-calculus-velocity-rate"
+                  ],
                   "candidateLegacyTopicIds": []
                 }
               ]

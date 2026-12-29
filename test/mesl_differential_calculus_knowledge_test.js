@@ -15,4 +15,13 @@ test("MESL differential calculus enters canonical knowledge with scoped rules an
  assert.equal(q("mesl-calculus-position-rate","v")?.unit,"m/s");
  assert.equal(q("mesl-calculus-velocity-rate","a")?.dimensionLabel,DIMENSIONS.ACCELERATION);
  assert.equal(q("mesl-calculus-velocity-rate","a")?.unit,"m/s^2");
+ const limitModel=theory.models.find(x=>x.topicId==="mesl-calculus-derivative-difference-quotient");
+ assert.ok(limitModel);
+ assert.ok(limitModel.assumptions.some(x=>x.statement.includes("limit of this quotient as h approaches zero")));
+ const quotient=theory.relations.find(x=>x.sourceRelationId==="finite-difference-quotient");
+ assert.equal(quotient?.expression.status,"parsed");
+ assert.equal(quotient?.solverCapable,false);
+ assert.ok(theory.constraints.some(x=>x.modelId===limitModel.id&&x.kind==="variable-domain"&&x.domain.nonzero===true));
+ const q=theory.quantities.find(x=>x.modelId===limitModel.id&&x.localKey==="differenceQuotient");
+ assert.equal(q?.unit,"dimless");
 });
