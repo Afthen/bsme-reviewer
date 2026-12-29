@@ -277,6 +277,13 @@
             "conclusion": "failure",
             "url": "https://github.com/Afthen/bsme-reviewer/actions/runs/52463822364",
             "description": "The new workflow-reporting meta-test applied skip-state assertions to every corroboration entry, including the separate exact-head verification record; corrected to filter by evidence kind before asserting skip semantics."
+          },
+          {
+            "id": 52464006215,
+            "sourceSha": "69c30d35c6bf351230449df942c335b5ef285682",
+            "conclusion": "failure",
+            "url": "https://github.com/Afthen/bsme-reviewer/actions/runs/52464006215",
+            "description": "The workflow-skip assertion refactor redeclared a const identifier in the same block; removed the redundant pre-filter declaration and retained the kind-filtered evidence set."
           }
         ],
         "verificationRun": {

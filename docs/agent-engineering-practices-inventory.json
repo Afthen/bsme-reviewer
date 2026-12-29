@@ -379,6 +379,14 @@
           "sourceSha": "f79a6d963c5b22bc70802e362c8cacc7a7e19434",
           "conclusion": "failure",
           "details": "Workflow skip-state assertions were applied to all corroboration entries instead of only workflow-job-skip evidence; corrected to filter by evidence kind."
+        },
+        {
+          "kind": "recurring-agent-test-authoring-failure",
+          "runId": 52464006215,
+          "url": "https://github.com/Afthen/bsme-reviewer/actions/runs/52464006215",
+          "sourceSha": "69c30d35c6bf351230449df942c335b5ef285682",
+          "conclusion": "failure",
+          "details": "A redundant evidence-ID const was redeclared in the same block during the skip-evidence filtering refactor; removed the redundant declaration."
         }
       ],
       "verification": {

@@ -74,10 +74,10 @@ test("each correction case records negative-regression provenance and honest pro
       assert.equal(regression.status, "fixed-and-verified-on-exact-head");
       assert.equal(regression.historicalBadRevisionReplay, "not-applicable-agent-test-failure");
       const failedRunIds = new Set(regression.failedRuns.map(run => run.id));
-      for (const id of [52452520549, 52453055198, 52454631160, 52454913048, 52455114374, 52462371669, 52462571001, 52462850283, 52463822364]) {
+      for (const id of [52452520549, 52453055198, 52454631160, 52454913048, 52455114374, 52462371669, 52462571001, 52462850283, 52463822364, 52464006215]) {
         assert.ok(failedRunIds.has(id), `missing recorded false-red run ${id}`);
       }
-      assert.ok(regression.failedRuns.length >= 9);
+      assert.ok(regression.failedRuns.length >= 10);
       assert.ok(regression.failedRuns.every(run => run.conclusion === "failure" && run.id > 0 && /^[a-f0-9]{40}$/.test(run.sourceSha)));
       assert.ok(regression.testFiles.some(entry => entry.path === "test/agent_correction_ledger_test.js" && entry.ownerPR === 982));
       assert.equal(regression.verificationStatus, "passed-exact-head");
@@ -95,8 +95,6 @@ test("each correction case records negative-regression provenance and honest pro
       assert.equal(regression.verificationRun.conclusion, "success");
       assert.match(regression.verificationRun.url, /^https:\/\/github\.com\//);
       assert.ok(item.corroboration.length >= 2);
-      const workflowEvidenceIds = new Set(item.corroboration.map(run => run.runId));
-      for (const id of [52459068084, 52460522976]) assert.ok(workflowEvidenceIds.has(id));
       const workflowSkipEvidence = item.corroboration.filter(run => run.kind === "workflow-job-skip");
       assert.ok(workflowSkipEvidence.length >= 2);
       assert.ok(workflowSkipEvidence.every(run =>
