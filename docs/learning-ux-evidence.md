@@ -1,0 +1,43 @@
+# Learning UX evidence
+
+This document records the research used for the learner-facing interface overhaul. It follows [Learning Design](learning-design.md) and [Adaptive Learning Evidence](adaptive-learning-evidence.md). It adds no AI or machine-learning features.
+
+## Scope and limits
+
+The evidence below is general learning research. It is not a claim that any feature improves outcomes in this app. Where evidence is mixed or thin, that is stated. Product invariants in `docs/learning-design.md` remain normative.
+
+## Findings and decisions
+
+| ID | Finding | Citation | Screen or flow decision |
+|---|---|---|---|
+| E1 | Mastery learning improves achievement when learners reach a high criterion before advancing. | Bloom, B. S. (1968). Learning for mastery. *Evaluation Comment*, 1(2), 1-12. | Mastery tree and topic selection show a clear mastery state and next step. A learner should not be forced to advance before meeting the criterion. |
+| E2 | Retrieval practice improves long-term retention more than rereading. | Roediger, H. L., & Karpicke, J. D. (2006). Test-enhanced learning. *Psychological Science*, 17(3), 249-255. | The primary study action is answering a problem, not reading. Review screens ask for an answer before showing support. |
+| E3 | Spaced review improves retention over massed review. | Cepeda, N. J., Pashler, H., Vul, E., Wixted, J. T., & Rohrer, D. (2006). Distributed practice in verbal recall tasks. *Psychological Bulletin*, 132(3), 354-380. | Review queue shows due items first. Session end states when and what comes back. |
+| E4 | Interleaving similar topics aids discrimination. | Rohrer, D., & Taylor, K. (2007). The shuffling of mathematics problems improves learning. *Instructional Science*, 35(6), 481-498. | Mixed-topic sessions are the default for review. Blocked practice remains available for first exposure. |
+| E5 | Worked examples reduce cognitive load for novices. | Sweller, J., & Cooper, G. A. (1985). The use of worked examples as a substitute for problem solving in learning algebra. *Cognition and Instruction*, 2(1), 59-89. | A worked example can be shown before or after a failed attempt. It must not replace the problem. |
+| E6 | Self-explanation improves understanding. | Chi, M. T. H., Bassok, M., Lewis, M. W., Reimann, P., & Glaser, R. (1989). Self-explanations. *Cognitive Science*, 13(2), 145-182. | Structured prediction and selection prompts are used instead of free-form text, per LD-CON-004. |
+| E7 | Formative feedback should be specific and timely. | Hattie, J., & Timperley, H. (2007). The power of feedback. *Review of Educational Research*, 77(1), 81-112. | Wrong-answer feedback names the principle and shows the next action. It does not only show correct or incorrect. |
+| E8 | Concept inventories show stable misconceptions. | Hestenes, D., Wells, M., & Swackhamer, G. (1992). Force Concept Inventory. *The Physics Teacher*, 30(3), 141-158. | MCQ distractors come from documented misconception patterns, not arbitrary errors. |
+| E9 | Cognitive load limits simultaneous demands. | Sweller, J. (1988). Cognitive load during problem solving. *Cognitive Science*, 12(2), 257-285. | One primary task per screen. Secondary detail is collapsible. |
+| E10 | Deliberate practice needs focused repetition with feedback. | Ericsson, K. A., Krampe, R. T., & Tesch-Römer, C. (1993). The role of deliberate practice. *Psychological Review*, 100(3), 363-406. | Sessions have a clear repeat loop: attempt, feedback, retry or next. |
+| E11 | Self-regulated learning needs visible progress and goals. | Zimmerman, B. J. (2002). Becoming a self-regulated learner. *Theory Into Practice*, 41(2), 64-70. | Mastery state and session progress are visible. The learner can pause and resume. |
+| E12 | Accessibility is part of usability. | W3C. (2023). *Web Content Accessibility Guidelines (WCAG) 2.2*. | Keyboard order, contrast, reduced motion, and screen-reader labels are required checks. |
+
+## Mixed or thin evidence
+
+- The size of the spacing benefit depends on the material and delay. The app should let intervals be tuned and evaluated.
+- Interleaving can hurt novices on very new material. First exposure can stay blocked.
+- Worked examples can reduce active problem solving if overused. They are faded as mastery grows.
+- Concept-inventory findings are domain specific. Distractors must be validated per topic.
+
+## Evidence to screen table
+
+| Screen or flow | Driving evidence |
+|---|---|
+| Study session start | E1, E9, E11 |
+| Answering a problem | E2, E6, E9 |
+| Wrong answer handling | E5, E7, E8 |
+| Review later | E3, E4 |
+| Mastery view | E1, E10, E11 |
+| Atlas and spatial views | E9, E12 |
+| Phone layout | E9, E12 |
