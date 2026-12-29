@@ -12,6 +12,8 @@ export interface CurriculumModule {
   knowledgeTopicIds?: string[];
   candidateKnowledgeTopicIds: string[];
   knowledgeMappingStatus: "candidate" | "unmapped";
+  candidateLegacyTopicIds?: string[];
+  legacyKnowledgeMappingStatus?: "candidate" | "unmapped";
 }
 
 export interface CurriculumCatalog {

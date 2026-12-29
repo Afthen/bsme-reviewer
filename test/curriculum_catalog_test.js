@@ -448,3 +448,18 @@ test("MESL module knowledge crosswalk accounts for every typed topic without cla
   assert.equal(candidateIds.length, 145);
   assert.equal(modules.filter(module => module.knowledgeMappingStatus === "unmapped").length, 13);
 });
+
+
+test("legacy MESL topic candidates resolve without being counted as typed coverage", () => {
+  const modules = [
+    ...catalog.curriculum.meslCurriculum.foundations,
+    ...catalog.curriculum.meslCurriculum.courses,
+    ...catalog.curriculum.meslCurriculum.professionalPracticeTopics
+  ].flatMap(item => item.modules);
+  const timeValue = modules.find(module => module.id === "time-value");
+  assert.ok(timeValue);
+  assert.equal(timeValue.knowledgeMappingStatus, "unmapped");
+  assert.deepEqual(timeValue.candidateLegacyTopicIds, ["engineering_economics_cash_flow_equivalence"]);
+  assert.equal(timeValue.legacyKnowledgeMappingStatus, "candidate");
+  assert.ok(TOPIC_MANIFEST.some(topic => topic.id === "engineering_economics_cash_flow_equivalence"));
+});

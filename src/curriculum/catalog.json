@@ -2377,7 +2377,11 @@
                 "Present/future worth problem"
               ],
               "candidateKnowledgeTopicIds": [],
-              "knowledgeMappingStatus": "unmapped"
+              "knowledgeMappingStatus": "unmapped",
+              "candidateLegacyTopicIds": [
+                "engineering_economics_cash_flow_equivalence"
+              ],
+              "legacyKnowledgeMappingStatus": "candidate"
             },
             {
               "id": "alternatives-risk",
