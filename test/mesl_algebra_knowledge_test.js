@@ -31,7 +31,7 @@ test("MESL algebra enters canonical knowledge as scoped, sourced relations", () 
   const nonzeroDomains = theory.constraints.filter(constraint =>
     constraint.kind === "variable-domain" && constraint.domain.nonzero === true
   );
-  assert.equal(nonzeroDomains.length, 6);
+  assert.equal(nonzeroDomains.length, 7);
   const percentageChangeModel = theory.models.find(model =>
     model.topicId === "mesl-algebra-percentage-change"
   );
