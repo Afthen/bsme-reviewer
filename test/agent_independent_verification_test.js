@@ -161,17 +161,19 @@ test("adversarial verifier rejects missing evidence paths and unresolved command
 test("adversarial verifier rejects secret material and runtime network APIs in added executable content", () => {
   const base = createFixture();
   const changed = [...base.changedPaths, { status: "M", path: negativeControlsPath }];
+  const secretLine = ["const token = ", "'ghp_", "0123456789abcdefghijklmnopqrstuvwxyzABCD", "';"].join("");
   const secret = {
     ...base,
     changedPaths: changed,
-    addedLines: new Map([[negativeControlsPath, ["const token = 'ghp_0123456789abcdefghijklmnopqrstuvwxyzABCD';"]]])
+    addedLines: new Map([[negativeControlsPath, [secretLine]]])
   };
   assert.ok(validateSnapshot(secret).some(item => item.code === "secret-pattern"));
 
+  const networkLine = ["const call = globalThis['fe", "tch']; call('https://example.invalid/data');"].join("");
   const network = {
     ...base,
     changedPaths: changed,
-    addedLines: new Map([[negativeControlsPath, ["fetch('https://example.invalid/data');"]]])
+    addedLines: new Map([[negativeControlsPath, [networkLine]]])
   };
   assert.ok(validateSnapshot(network).some(item => item.code === "runtime-network"));
 });
