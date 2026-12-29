@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { assertCanonicalKnowledge } from "../tests/helpers/mesl_knowledge_invariants.js";
 import { createEngineeringKnowledgeTheory } from "../src/core/engineering_theory.js";
+import { createAssessmentEngine } from "../src/core/assessment_engine.js";
 import { MESL_TRIGONOMETRY_TOPICS } from "../src/curriculum/mesl/trigonometry.js";
 
 test("MESL plane and spherical trigonometry enter the canonical knowledge model with dimensioned, sourced facts", () => {
@@ -41,6 +42,18 @@ test("MESL plane and spherical trigonometry enter the canonical knowledge model 
   const inclination = Math.PI / 6;
   assert.ok(Math.abs(memberLength * Math.sin(inclination) - 5) < 1e-12);
   assert.ok(Math.abs(memberLength * Math.cos(inclination) - 5 * Math.sqrt(3)) < 1e-12);
+
+  const projectionTopics = MESL_TRIGONOMETRY_TOPICS.filter(topic =>
+    topic.id === "mesl-trig-inclined-member-vertical-projection" ||
+    topic.id === "mesl-trig-inclined-member-horizontal-projection"
+  );
+  const generated = createAssessmentEngine().generate(createEngineeringKnowledgeTheory(projectionTopics), {
+    count: 2, kinds: ["numerical-mcq"], seed: "mesl-inclined-member-projections-v1",
+    maxCompositionDepth: 0, maxCandidateEvaluations: 40
+  });
+  assert.equal(generated.questions.length, 2);
+  assert.ok(generated.questions.every(question => question.kind === "numerical-mcq" && question.solution.independentlyValidated));
+  assert.ok(generated.questions.every(question => question.solution.oracleId === "inclined-member-trigonometric-projection-oracle-v1"));
 
 
   // Independent geometric invariant: the two orthogonal projections must

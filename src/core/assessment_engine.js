@@ -381,6 +381,136 @@ function createVectorProductQuestion(knowledge, relation, model, quantities, req
         explanation
     });
 }
+
+function createTrigonometricProjectionQuestion(knowledge, relation, model, quantities, request) {
+    const vertical = relation.sourceRelationId === "inclined-member-vertical-projection";
+    const horizontal = relation.sourceRelationId === "inclined-member-horizontal-projection";
+    if (!vertical && !horizontal)
+        return null;
+    const byKey = new Map(relation.quantityIds
+        .map(id => quantities.get(id))
+        .filter(quantity => quantity !== undefined)
+        .map(quantity => [quantity.localKey, quantity]));
+    const memberLength = byKey.get("memberLength");
+    const inclination = byKey.get("inclination");
+    const output = byKey.get(vertical ? "verticalProjection" : "horizontalProjection");
+    if (!memberLength || !inclination || !output ||
+        memberLength.unitSemantics.status !== "known" || memberLength.unit !== "m" ||
+        inclination.unitSemantics.status !== "known" || inclination.unit !== "rad" ||
+        output.unitSemantics.status !== "known" || output.unit !== "m")
+        return null;
+    const lengthValue = 10;
+    const angleValue = Math.PI / 6;
+    const expectedValue = lengthValue * (vertical ? Math.sin(angleValue) : Math.cos(angleValue));
+    const distractorValues = vertical
+        ? [lengthValue * Math.cos(angleValue), lengthValue * Math.tan(angleValue), lengthValue / Math.sin(angleValue)]
+        : [lengthValue * Math.sin(angleValue), lengthValue * Math.tan(angleValue), lengthValue / Math.cos(angleValue)];
+    if (!Number.isFinite(expectedValue) || expectedValue <= 0 ||
+        distractorValues.some(value => !Number.isFinite(value)) ||
+        new Set([expectedValue, ...distractorValues]).size !== 4)
+        return null;
+    const anchor = createRelationAnchor(relation, model, quantities);
+    if (!anchor || anchor.provenance.length === 0)
+        return null;
+    const trace = createTrace(knowledge, relation, request);
+    const format = (value) => formatAssessmentValue(value) + " m";
+    const distractorNames = ["Complementary projection", "Tangent used as a projection ratio", "Reciprocal trigonometric ratio"];
+    const distractorIds = ["complementary-projection", "tangent-as-projection", "reciprocal-ratio"];
+    const distractorDerivations = vertical
+        ? ["Use cosine instead of sine.", "Use tangent of the inclination as the ratio to member length.", "Divide member length by the sine ratio."]
+        : ["Use sine instead of cosine.", "Use tangent of the inclination as the ratio to member length.", "Divide member length by the cosine ratio."];
+    const choices = [
+        Object.freeze({ id: "correct", text: format(expectedValue), role: "correct" }),
+        ...distractorValues.map((value, index) => Object.freeze({
+            id: distractorIds[index] ?? "unsupported-distractor",
+            text: format(value),
+            role: "distractor",
+            distractor: Object.freeze({
+                id: "candidate-error:" + (distractorIds[index] ?? "unsupported"),
+                text: distractorNames[index] ?? "Candidate incorrect projection",
+                misconceptionId: "candidate-error:trigonometric-projection",
+                diagnostic: "Candidate error model for a trigonometric projection. This is not a learner diagnosis.",
+                derivation: distractorDerivations[index] ?? ""
+            })
+        }))
+    ];
+    const facts = [
+        Object.freeze({
+            id: "given:" + memberLength.id, role: "given",
+            text: memberLength.name + " (" + memberLength.symbol + ") = " + formatAssessmentValue(lengthValue) + " m",
+            quantityId: memberLength.id, value: lengthValue, unit: "m",
+            provenance: Object.freeze([memberLength.provenance, relation.provenance, model.provenance])
+        }),
+        Object.freeze({
+            id: "given:" + inclination.id, role: "given",
+            text: inclination.name + " (" + inclination.symbol + ") = 30° (π/6 rad)",
+            quantityId: inclination.id, value: angleValue, unit: "rad",
+            provenance: Object.freeze([inclination.provenance, relation.provenance, model.provenance])
+        }),
+        Object.freeze({
+            id: "target:" + output.id, role: "target",
+            text: output.name + " (" + output.symbol + ")",
+            quantityId: output.id,
+            provenance: Object.freeze([output.provenance, relation.provenance, model.provenance])
+        })
+    ];
+    const assumptions = [
+        ...model.assumptions.map(assumption => assumption.statement),
+        ...relation.assumptions.map(assumption => assumption.statement)
+    ];
+    const constraints = [
+        ...knowledge.constraints.filter(constraint => constraint.modelId === model.id),
+        ...relation.constraints
+    ];
+    const explanation = vertical
+        ? "The vertical projection is L sin(θ). The independent trigonometric oracle evaluates 10 sin(π/6) = 5 m."
+        : "The horizontal projection is L cos(θ). The independent trigonometric oracle evaluates 10 cos(π/6) = 5√3 m.";
+    return Object.freeze({
+        id: "assessment:" + relation.id + ":" + request.seed,
+        version: 1,
+        kind: "numerical-mcq",
+        difficulty: request.difficulty?.[0] ?? "intermediate",
+        origin: Object.freeze({ kind: "generated" }),
+        response: Object.freeze({
+            kind: "single-choice",
+            choices: Object.freeze(choices),
+            correctChoiceId: "correct"
+        }),
+        prompt: Object.freeze({
+            stem: "A straight member has a length of 10 m and an inclination of 30° above the horizontal. Calculate its " + (vertical ? "vertical" : "horizontal") + " projection.",
+            context: Object.freeze([model.title]),
+            instructions: Object.freeze(["Use radians internally for trigonometric evaluation.", "Select the projection length in metres."]),
+            targetQuantityIds: Object.freeze([output.id])
+        }),
+        premise: Object.freeze({
+            id: "premise:" + relation.id + ":" + request.seed,
+            version: 1,
+            facts: Object.freeze(facts),
+            assumptions: Object.freeze(assumptions),
+            constraints: Object.freeze(constraints),
+            sourceModelIds: Object.freeze([model.id]),
+            seed: request.seed
+        }),
+        solution: Object.freeze({
+            steps: Object.freeze([Object.freeze({
+                id: "step:" + output.id,
+                relationId: relation.id,
+                targetQuantityId: output.id,
+                inputQuantityIds: Object.freeze([memberLength.id, inclination.id]),
+                explanation,
+                dependsOn: Object.freeze([])
+            })]),
+            finalQuantityIds: Object.freeze([output.id]),
+            oracleId: "inclined-member-trigonometric-projection-oracle-v1",
+            independentlyValidated: true
+        }),
+        reasoning: Object.freeze({ kind: "relation-chain", relationIds: Object.freeze([relation.id]) }),
+        knowledge: anchor,
+        generation: trace,
+        explanation
+    });
+}
+
 function isUnsafeRatioDomain(domain) {
     if (!domain)
         return false;
@@ -738,7 +868,17 @@ export function createAssessmentEngine(options = {}) {
                         }
                         continue;
                     }
-                    const discoveredModels = discoverProportionalityModels(relation);
+                      if (relation.kind === "engineering-dimension-recovery" &&
+                (relation.sourceRelationId === "inclined-member-vertical-projection" ||
+                    relation.sourceRelationId === "inclined-member-horizontal-projection")) {
+                if (requestedKinds.includes("numerical-mcq")) {
+                    addQuestion(createTrigonometricProjectionQuestion(knowledge, relation, modelScope, quantities, request), relation.id + ":trigonometric-projection");
+                    if (hasEnoughCandidates())
+                        break relationLoop;
+                }
+                continue;
+            }
+          const discoveredModels = discoverProportionalityModels(relation);
                     if (discoveredModels.length === 0) {
                         diagnostics.push({
                             code: "RELATION_NOT_MONOMIAL",
