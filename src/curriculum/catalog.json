@@ -2307,8 +2307,11 @@
                 {
                   "outcomeId": "derivative-applications:outcome:4",
                   "sourceOutcomeIndex": 3,
-                  "status": "unmapped",
-                  "candidateKnowledgeTopicIds": [],
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-calculus-bounded-optimization",
+                    "mesl-calculus-fixed-perimeter-rectangle-optimization"
+                  ],
                   "candidateLegacyTopicIds": []
                 }
               ]

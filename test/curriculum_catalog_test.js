@@ -497,7 +497,14 @@ test("MESL outcome candidate mappings account for all 107 authored outcomes", ()
     assert.equal(seenIndices.size, module.learningOutcomes.length);
   }
   assert.equal(outcomeCount, 107);
-  assert.equal(unmappedCount, 28);
+  const derivativeApplications = modules.find(module => module.id === "derivative-applications");
+  const stationaryPointOutcome = derivativeApplications.candidateOutcomeMappings.find(mapping => mapping.outcomeId === "derivative-applications:outcome:4");
+  assert.equal(stationaryPointOutcome.status, "candidate");
+  assert.deepEqual(stationaryPointOutcome.candidateKnowledgeTopicIds, [
+    "mesl-calculus-bounded-optimization",
+    "mesl-calculus-fixed-perimeter-rectangle-optimization"
+  ]);
+  assert.equal(unmappedCount, 27);
 });
 
 
