@@ -270,7 +270,7 @@ function renderMeslCurriculumSection(model: ExplorerModel, options: CurriculumEx
       if (practiceLabel && module.knowledgeTopicIds?.length && options.onPracticeTopics) {
         const practice = el("button", "btn btn-primary curriculum-practice-module", practiceLabel);
         practice.type = "button";
-        practice.addEventListener("click", () => options.onPracticeTopics?.(module.knowledgeTopicIds ?? []));
+        practice.addEventListener("click", () => options.onPracticeTopics?.(module.knowledgeTopicIds ?? module.candidateKnowledgeTopicIds ?? []));
         container.append(practice);
       }
       const references = (module.referenceIds ?? []).flatMap(id => {

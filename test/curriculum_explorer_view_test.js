@@ -85,8 +85,8 @@ test("MESL practice actions are limited to the implemented vector and inclined-m
     "mesl-statics-vector-dot-product",
     "mesl-statics-vector-cross-product"
   ]);
-  assert.ok(trigonometry?.knowledgeTopicIds?.includes("mesl-trig-inclined-member-vertical-projection"));
-  assert.ok(trigonometry?.knowledgeTopicIds?.includes("mesl-trig-inclined-member-horizontal-projection"));
+  assert.ok(trigonometry?.candidateKnowledgeTopicIds?.includes("mesl-trig-inclined-member-vertical-projection"));
+  assert.ok(trigonometry?.candidateKnowledgeTopicIds?.includes("mesl-trig-inclined-member-horizontal-projection"));
 });
 
 test("PRC weights, MESL scope, and recommended prerequisite labels remain coherent", () => {
