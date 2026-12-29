@@ -659,8 +659,8 @@
         ]
       ],
       "gaps": [
-        "Two bounded browser iterations completed with exact requested/checked-out SHAs, independently verified manifests, and checkpoint-linked continuation; this demonstrates continuation, not interruption or failed-execution recovery.",
-        "No end-to-end multi-iteration interruption or failed-execution recovery has been demonstrated; the two successful iterations prove checkpoint-linked continuation only.",
+        "Two bounded browser iterations demonstrate checkpoint-linked continuation; failed-execution recovery is now also demonstrated by a corrected iteration 2 linked to the failed run's exact checkpoint.",
+        "Interruption recovery remains untested; Level 0 fallback was not exercised because Level 1 remained available.",
         "The workspace remains non-writing; the integrated risk-based controller remains under #977. Overnight execution is absent and autonomous merging is intentionally deferred."
       ],
       "subpractices": [
@@ -674,7 +674,7 @@
         }
       ],
       "adoption": [
-        "Demonstrate interruption or failed execution, preserve exact failure evidence, then continue from the last verified checkpoint without replaying an unchanged failed operation.",
+        "Exercise interruption recovery separately if a safe, bounded test can be run without weakening the existing checkpoint/authority contract.",
         "Exercise Level 0 fallback only when Level 1 is genuinely unavailable, preserving the same authority, validation, and verification gates.",
         "Keep merge authority separate from implementation and verification; no unattended merge or deployment."
       ],
@@ -696,12 +696,37 @@
           "parentCheckpointSha256": "f410c327ec5b557f228f872e2bedf54eba61025c192fd32a1ad49b35b66889a7",
           "checkpointSha256": "2f5ffb24c2f297919de0da4a8d312af6f3877eee279880ad76aadba1cd741528",
           "result": "success"
+        },
+        {
+          "kind": "repository-checks-failed-execution",
+          "runId": 52456050447,
+          "url": "https://github.com/Afthen/bsme-reviewer/actions/runs/52456050447",
+          "sourceSha": "c1b5d5f0e1f8b892ceee1899369232854c8122b3",
+          "executionId": "exec-6eeac7dd-47de-4212-a648-04bb9063ef58",
+          "checkpointSha256": "d63e0fbcead1fdf632864ebd26bcd55f899b38067555795f500760654abda114",
+          "result": "failure",
+          "details": "The full audit exposed two defects: five new JavaScript tests were missing from the explicit TypeScript migration inventory, and historical reader replay assumed a full Git history in a shallow checkout. Failure checkpoint retained for corrected iteration."
+        },
+        {
+          "kind": "repository-checks-failure-recovery",
+          "runId": 52460049570,
+          "url": "https://github.com/Afthen/bsme-reviewer/actions/runs/52460049570",
+          "sourceSha": "dfc51b2fa8294e3da7f8e056a3a9d0379876d9e8",
+          "executionId": "exec-ec24d451-3c89-489b-ae80-b8fb387cb53f",
+          "parentExecutionId": "exec-6eeac7dd-47de-4212-a648-04bb9063ef58",
+          "parentCheckpointSha256": "d63e0fbcead1fdf632864ebd26bcd55f899b38067555795f500760654abda114",
+          "checkpointSha256": "4c470761d21b38f62ffe5f2de69add0f0b01ca6b6755fd81e072bff4891b411a",
+          "result": "success",
+          "details": "Iteration 2/2 resumed from the exact failed checkpoint; strict TypeScript and full audit:rest passed (2,046 tests, 0 failures, 150 files); exact requested/checked-out SHA; all nine artifact manifest entries independently verified; empty patch."
         }
       ],
       "verification": {
         "workspaceContinuation": "passed",
         "interruptionRecovery": "not-demonstrated",
-        "level0Fallback": "not-exercised"
+        "level0Fallback": "not-exercised",
+        "failureRecovery": "passed",
+        "failureRecoveryRunId": 52460049570,
+        "failureRecoveryParentRunId": 52456050447
       }
     }
   ],

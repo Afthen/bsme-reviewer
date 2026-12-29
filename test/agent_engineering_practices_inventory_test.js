@@ -87,6 +87,11 @@ test("inventory structured evidence records the browser, correction, formal, and
   assert.ok(practice("function-level-formal-verification").externalEvidence.some(item => item.workflowRun === 52320336065 && item.result === "success"));
   assert.ok(practice("agent-evaluation-and-instruction-pruning").externalEvidence.some(item => item.path === "docs/agent-evaluations/baseline-2026-12-29.json"));
   assert.ok(practice("disciplined-autonomous-execution").externalEvidence.some(item => item.runId === 52450867071 && item.result === "success"));
+  const autonomous = practice("disciplined-autonomous-execution");
+  assert.equal(autonomous.verification.failureRecovery, "passed");
+  assert.equal(autonomous.verification.failureRecoveryRunId, 52460049570);
+  assert.ok(autonomous.externalEvidence.some(item => item.runId === 52456050447 && item.result === "failure"));
+  assert.ok(autonomous.externalEvidence.some(item => item.runId === 52460049570 && item.parentExecutionId === "exec-6eeac7dd-47de-4212-a648-04bb9063ef58"));
 });
 
 test("the inventory records missing project-local skills and evaluation harnesses explicitly", () => {

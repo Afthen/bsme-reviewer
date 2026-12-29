@@ -29,7 +29,7 @@ The gap is not “there are no tests.” This increment now supplies routed appl
 | 6 | Small independently verifiable work units | **Partial** | One issue/one owning PR, branch lifecycle, exact-head CI, changed-area test selection, bounded task profiles. | No enforced small acceptance slice or durable per-subtask decision trail; issue/PR bijection alone does not prevent broad PRs. |
 | 7 | Task-specific playbooks and project skills | **Partial** | Application-verification, correction, and formal-verification playbooks are routed through existing workspace documentation. | Architecture, physical-domain correctness, assessment integrity, security, and release playbooks remain to be evaluated; current routing is documentation-level, not a machine-enforced workflow gate. |
 | 8 | Agent evaluations and instruction pruning | **Partial** | Five repeatable repository failure/governance cases and a one-session operational baseline, including two exact-SHA browser executions and explicit instruction-retention/revision decisions. | Only one reasoning-agent session; no blinded human scoring or repeated independent sessions; the suite does not measure latent reasoning quality or learner outcomes. |
-| 9 | Disciplined autonomous execution and governed merging | **Partial** | CORE_RULES M-10/M-12 and workspace docs define recursive completion, fallback, bounded runs, checkpoints, and recovery; two exact-SHA browser iterations completed with independently verified artifacts and checkpoint-linked continuation. | Continuation is demonstrated, but interruption/failed-execution recovery and Level 0 fallback are not. Overnight execution is absent; autonomous merging is intentionally deferred. |
+| 9 | Disciplined autonomous execution and governed merging | **Partial** | CORE_RULES M-10/M-12 and workspace docs define recursive completion, fallback, bounded runs, checkpoints, and recovery; two exact-SHA browser iterations completed with independently verified artifacts and checkpoint-linked continuation; a failed repository-checks execution was followed by a corrected iteration 2 using the exact failed checkpoint. | Continuation and failed-execution recovery are demonstrated; interruption recovery remains untested, and Level 0 fallback was not needed because Level 1 remained available. Overnight execution is absent; autonomous merging is intentionally deferred. |
 
 ## Existing capability map
 
@@ -39,7 +39,7 @@ The `browser:e2e` command orchestrates real-app browser checks through `scripts/
 
 ### Agent execution and governance
 
-- `CORE_RULES.md` M-10/M-12 require recursive completion and fallback rather than stopping when a preferred workflow is unavailable; this adoption run demonstrated successful two-iteration continuation but not interruption or Level 0 fallback.
+- `CORE_RULES.md` M-10/M-12 require recursive completion and fallback rather than stopping when a preferred workflow is unavailable; this adoption run demonstrated checkpoint-linked continuation and failed-execution recovery; interruption recovery remains untested, and Level 0 fallback was not needed.
 - `AGENTS.md` enforces single-agent execution, exact-head governance, durable issue/PR state, failure-first resumption, and bounded workspace use.
 - `docs/agent-workspace.md` documents a Level 1 GitHub Actions workspace and Level 0 GitHub-native fallback, including budgets, progress, checkpoint verification, and continuation.
 - `scripts/agent-workspace/tasks.json` defines named profiles and bounded output scopes.
@@ -80,7 +80,7 @@ Do **not** copy Cursor commands, Cursor runtime assumptions, or Claude-specific 
 
 ## Remaining adoption work
 
-The correction loop has source-backed recurrence and a controlled historical reader-helper replay of both historical functions; full production write-path replay and independent review remain outstanding. A five-case evaluation set and one-session baseline now include two exact-SHA browser runs and checkpoint-linked continuation, but repeated sessions and human scoring remain outstanding. Core stop/recovery rules already exist in CORE_RULES M-10/M-12 and the workspace contract; interruption/failed-run recovery and Level 0 fallback remain unproven. Controller changes remain under #977.
+The correction loop has source-backed recurrence and a controlled historical reader-helper replay of both historical functions; full production write-path replay and independent review remain outstanding. A five-case evaluation set and one-session baseline now include two exact-SHA browser runs and checkpoint-linked continuation, but repeated sessions and human scoring remain outstanding. Core stop/recovery rules already exist in CORE_RULES M-10/M-12 and the workspace contract; failed-run recovery is now demonstrated; interruption recovery remains unproven, and Level 0 fallback was not needed because Level 1 remained available. Controller changes remain under #977.
 
 
 ## First correction case — invalid persisted learner state treated as absence

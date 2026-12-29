@@ -212,7 +212,13 @@ Two bounded, read-only `browser-e2e` workspace executions completed successfully
 - Iteration 1: [run #52449480770](https://github.com/Afthen/bsme-reviewer/actions/runs/52449480770), exact SHA `367769154b05c9ce5ccb230f2189df275ca6f2e7`, execution `exec-7e33b860-f76f-4b9e-b0c6-ac4a54526388`, checkpoint digest `f410c327ec5b557f228f872e2bedf54eba61025c192fd32a1ad49b35b66889a7`.
 - Iteration 2: [run #52450867071](https://github.com/Afthen/bsme-reviewer/actions/runs/52450867071), exact SHA `fe0b54de4aaacaefc5ee0d634a9ecfe614414d4f`, execution `exec-1db49cf4-a582-4ead-9517-f39d1eb0d30d`, parent execution/checkpoint matching iteration 1.
 
-Both ran `npm run browser:e2e` to exit code 0 in approximately 236 seconds. The second covered harness readiness, 29 learner journeys, Study persistence/reload, equation selection, pressure-unit behavior, and responsive interface checks. All seven manifest entries in each artifact were independently recomputed; both patches were empty. This proves bounded continuation, not interruption/failure recovery or Level 0 fallback. The profile has no separate success screenshot/trace paths; command logs and structured evidence are retained.
+Both ran `npm run browser:e2e` to exit code 0 in approximately 236 seconds. The second covered harness readiness, 29 learner journeys, Study persistence/reload, equation selection, pressure-unit behavior, and responsive interface checks. All seven manifest entries in each artifact were independently recomputed; both patches were empty. This proves bounded continuation and failure-to-corrected-iteration recovery, not interruption recovery or Level 0 fallback. The profile has no separate success screenshot/trace paths; command logs and structured evidence are retained.
+
+### Failed-execution recovery proof
+
+- Failed iteration 1: [run #52456050447](https://github.com/Afthen/bsme-reviewer/actions/runs/52456050447), execution `exec-6eeac7dd-47de-4212-a648-04bb9063ef58`, exact checkpoint digest `d63e0fbcead1fdf632864ebd26bcd55f899b38067555795f500760654abda114`. The read-only full audit exposed two integration defects and retained its failure checkpoint.
+- Corrected iteration 2: [run #52460049570](https://github.com/Afthen/bsme-reviewer/actions/runs/52460049570), execution `exec-ec24d451-3c89-489b-ae80-b8fb387cb53f`, exact source SHA `dfc51b2fa8294e3da7f8e056a3a9d0379876d9e8`. Its request and checkpoint both bind the parent execution ID and exact parent checkpoint digest. Strict TypeScript and `audit:rest` passed (2,046 tests, 0 failures across 150 files); nine manifest entries were independently verified and the patch was empty.
+- This demonstrates failure-to-corrected-iteration recovery. It does not demonstrate process interruption recovery; Level 0 fallback was not exercised because Level 1 remained available.
 
 ## Task-routable application-verification playbook
 
