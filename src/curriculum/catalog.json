@@ -1415,6 +1415,59 @@
               ],
               "referenceIds": [
                 "openstax-algebra-trigonometry-2e"
+              ],
+              "candidateKnowledgeTopicIds": [
+                "mesl-algebra-addition",
+                "mesl-algebra-order-of-operations",
+                "mesl-algebra-scientific-notation",
+                "mesl-algebra-ratio",
+                "mesl-algebra-percentage",
+                "mesl-algebra-percentage-change",
+                "mesl-algebra-equivalence-preserving-operations"
+              ],
+              "knowledgeMappingStatus": "candidate",
+              "candidateOutcomeMappings": [
+                {
+                  "outcomeId": "algebraic-operations:outcome:1",
+                  "sourceOutcomeIndex": 0,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-algebra-addition",
+                    "mesl-algebra-ratio",
+                    "mesl-algebra-percentage",
+                    "mesl-algebra-percentage-change"
+                  ],
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "partial",
+                    "rationale": "The mapped addition, ratio, percentage, and percentage-change models represent selected algebraic operations and relationships, but they do not encode translation from verbal statements into symbolic expressions or variables.",
+                    "missingCapabilities": [
+                      "Explicit verbal-to-symbolic translation tasks",
+                      "variable/parameter identification and expression construction"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
+                },
+                {
+                  "outcomeId": "algebraic-operations:outcome:2",
+                  "sourceOutcomeIndex": 1,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-algebra-equivalence-preserving-operations"
+                  ],
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "partial",
+                    "rationale": "The equivalence-preserving model encodes adding, multiplying, and dividing both sides of an equality under stated conditions. It does not encode inequality transformations, including reversal when multiplying or dividing by a negative quantity.",
+                    "missingCapabilities": [
+                      "Order-preserving and order-reversing inequality transformations",
+                      "domain and sign conditions for inequality operations"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
+                }
               ]
             },
             {
@@ -1434,6 +1487,56 @@
               ],
               "referenceIds": [
                 "openstax-algebra-trigonometry-2e"
+              ],
+              "candidateKnowledgeTopicIds": [
+                "mesl-algebra-radicals",
+                "mesl-algebra-polynomial-addition",
+                "mesl-algebra-linear-equation",
+                "mesl-algebra-quadratic-equation"
+              ],
+              "knowledgeMappingStatus": "candidate",
+              "candidateOutcomeMappings": [
+                {
+                  "outcomeId": "equations-polynomials:outcome:1",
+                  "sourceOutcomeIndex": 0,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-algebra-linear-equation",
+                    "mesl-algebra-quadratic-equation",
+                    "mesl-algebra-radicals"
+                  ],
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "partial",
+                    "rationale": "The linear, quadratic, and radical models cover selected equation families and principal-radical constraints. The mapped set does not yet establish systematic root substitution/verification or all extraneous-root cases arising from domain-changing operations.",
+                    "missingCapabilities": [
+                      "Substitution-based root verification",
+                      "extraneous-root rejection across radical and other domain-restricted equations",
+                      "broader polynomial families"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
+                },
+                {
+                  "outcomeId": "equations-polynomials:outcome:2",
+                  "sourceOutcomeIndex": 1,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-algebra-linear-equation"
+                  ],
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "partial",
+                    "rationale": "The mapped linear equation model supports isolating one variable in a restricted affine equation. It does not establish general formula rearrangement for multivariable engineering relationships.",
+                    "missingCapabilities": [
+                      "Rearrangement of general multi-variable formulas",
+                      "denominator/nonzero conditions and variable-domain preservation"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
+                }
               ]
             }
           ],
@@ -1460,6 +1563,51 @@
               ],
               "referenceIds": [
                 "openstax-precalculus-2e"
+              ],
+              "candidateKnowledgeTopicIds": [
+                "mesl-algebra-linear-function",
+                "mesl-advanced-algebra-quadratic-formula"
+              ],
+              "knowledgeMappingStatus": "candidate",
+              "candidateOutcomeMappings": [
+                {
+                  "outcomeId": "functions-polynomials:outcome:1",
+                  "sourceOutcomeIndex": 0,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-algebra-linear-function"
+                  ],
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "partial",
+                    "rationale": "The only mapped function model is linear. It does not support general function-domain analysis or behavior across polynomial, rational, radical, exponential, and piecewise families.",
+                    "missingCapabilities": [
+                      "Domain/range restrictions for multiple function families",
+                      "function behavior and qualitative analysis beyond a linear model"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
+                },
+                {
+                  "outcomeId": "functions-polynomials:outcome:2",
+                  "sourceOutcomeIndex": 1,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-advanced-algebra-quadratic-formula"
+                  ],
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "partial",
+                    "rationale": "The mapped quadratic formula model solves real quadratic equations under a nonnegative-discriminant constraint. It does not cover higher-degree polynomial equations or verification of roots introduced by domain-restricting transformations.",
+                    "missingCapabilities": [
+                      "Higher-degree polynomial methods",
+                      "systematic substitution/verification and extraneous-root checks"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
+                }
               ]
             },
             {
@@ -1480,6 +1628,63 @@
               ],
               "referenceIds": [
                 "openstax-precalculus-2e"
+              ],
+              "candidateKnowledgeTopicIds": [
+                "mesl-advanced-algebra-exponent-laws",
+                "mesl-advanced-algebra-exponential-function",
+                "mesl-advanced-algebra-complex-addition-subtraction",
+                "mesl-advanced-algebra-complex-multiplication",
+                "mesl-advanced-algebra-complex-conjugate-modulus",
+                "mesl-advanced-algebra-complex-division",
+                "mesl-advanced-algebra-imaginary-unit-powers"
+              ],
+              "knowledgeMappingStatus": "candidate",
+              "candidateOutcomeMappings": [
+                {
+                  "outcomeId": "exponential-complex:outcome:1",
+                  "sourceOutcomeIndex": 0,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-advanced-algebra-exponent-laws",
+                    "mesl-advanced-algebra-exponential-function"
+                  ],
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "partial",
+                    "rationale": "The mapped exponent-law and exponential-function models cover a product-of-powers identity and a real exponential growth/decay form. No logarithm model or inverse transformation between exponential and logarithmic forms is present.",
+                    "missingCapabilities": [
+                      "Logarithm definition and domain",
+                      "logarithm laws",
+                      "exponential/logarithmic inverse transformations and equation solving"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
+                },
+                {
+                  "outcomeId": "exponential-complex:outcome:2",
+                  "sourceOutcomeIndex": 1,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-advanced-algebra-complex-addition-subtraction",
+                    "mesl-advanced-algebra-complex-multiplication",
+                    "mesl-advanced-algebra-complex-conjugate-modulus",
+                    "mesl-advanced-algebra-complex-division",
+                    "mesl-advanced-algebra-imaginary-unit-powers"
+                  ],
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "partial",
+                    "rationale": "The mapped models cover component-wise arithmetic, conjugation, modulus, division, and selected powers of i. They do not encode the complex argument/phase or conversion between rectangular and polar forms.",
+                    "missingCapabilities": [
+                      "Argument/phase with quadrant handling",
+                      "polar representation and rectangular-polar conversion",
+                      "general integer powers/roots beyond the cyclic powers of i"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
+                }
               ]
             }
           ],
@@ -1508,6 +1713,57 @@
               "referenceIds": [
                 "openstax-algebra-trigonometry-2e",
                 "openstax-precalculus-2e"
+              ],
+              "candidateKnowledgeTopicIds": [
+                "mesl-plane-trig-sine-ratio",
+                "mesl-plane-trig-cosine-ratio",
+                "mesl-plane-trig-tangent-ratio",
+                "mesl-plane-trig-law-of-sines",
+                "mesl-plane-trig-law-of-cosines"
+              ],
+              "knowledgeMappingStatus": "candidate",
+              "candidateOutcomeMappings": [
+                {
+                  "outcomeId": "angles-triangles:outcome:1",
+                  "sourceOutcomeIndex": 0,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-plane-trig-sine-ratio",
+                    "mesl-plane-trig-cosine-ratio",
+                    "mesl-plane-trig-tangent-ratio"
+                  ],
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "partial",
+                    "rationale": "The mapped sine, cosine, and tangent models encode acute-angle right-triangle ratios. They do not encode degree/radian conversion or planar vector component resolution, both explicit parts of this outcome.",
+                    "missingCapabilities": [
+                      "Explicit degree-to-radian and radian-to-degree conversion with domain/angle semantics",
+                      "Planar vector resolution into signed orthogonal components"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
+                },
+                {
+                  "outcomeId": "angles-triangles:outcome:2",
+                  "sourceOutcomeIndex": 1,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-plane-trig-law-of-sines",
+                    "mesl-plane-trig-law-of-cosines"
+                  ],
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "partial",
+                    "rationale": "The plane law-of-sines and law-of-cosines models cover standard oblique-triangle relations, but the law-of-sines model does not represent the SSA ambiguous-case branch or a decision procedure for detecting zero, one, or two admissible triangles.",
+                    "missingCapabilities": [
+                      "SSA ambiguous-case conditions and branch count",
+                      "Triangle inequality and admissibility checks across candidate solutions"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
+                }
               ]
             },
             {
@@ -1529,6 +1785,55 @@
               "referenceIds": [
                 "openstax-algebra-trigonometry-2e",
                 "openstax-precalculus-2e"
+              ],
+              "candidateKnowledgeTopicIds": [
+                "mesl-plane-trig-pythagorean-identity",
+                "mesl-trig-inclined-member-vertical-projection",
+                "mesl-trig-inclined-member-horizontal-projection"
+              ],
+              "knowledgeMappingStatus": "candidate",
+              "candidateOutcomeMappings": [
+                {
+                  "outcomeId": "identities-applications:outcome:1",
+                  "sourceOutcomeIndex": 0,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-plane-trig-pythagorean-identity"
+                  ],
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "partial",
+                    "rationale": "The only mapped identity is sin²(θ)+cos²(θ)=1. It supports one equivalence-preserving trigonometric transformation, not the broader selection of fundamental, reciprocal, quotient, and compound-angle identities.",
+                    "missingCapabilities": [
+                      "Reciprocal and quotient identities",
+                      "Compound-angle and other fundamental identities",
+                      "Equivalence-preserving transformation examples with domain restrictions"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
+                },
+                {
+                  "outcomeId": "identities-applications:outcome:2",
+                  "sourceOutcomeIndex": 1,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-trig-inclined-member-vertical-projection",
+                    "mesl-trig-inclined-member-horizontal-projection"
+                  ],
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "partial",
+                    "rationale": "The two models recover positive horizontal and vertical projections for a straight planar member whose inclination lies strictly between zero and π/2. Their assumptions explicitly exclude signed direction, offsets, compound mechanisms, and three-dimensional orientation.",
+                    "missingCapabilities": [
+                      "Signed projections and obtuse/negative inclinations",
+                      "Offset and compound-mechanism geometry",
+                      "Three-dimensional direction/orientation recovery and broader engineering-dimension cases"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
+                }
               ]
             }
           ],
@@ -1555,6 +1860,50 @@
               ],
               "referenceIds": [
                 "todhunter-spherical-trigonometry"
+              ],
+              "candidateKnowledgeTopicIds": [
+                "mesl-spherical-trig-excess"
+              ],
+              "knowledgeMappingStatus": "candidate",
+              "candidateOutcomeMappings": [
+                {
+                  "outcomeId": "spherical-geometry:outcome:1",
+                  "sourceOutcomeIndex": 0,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-spherical-trig-excess"
+                  ],
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "partial",
+                    "rationale": "The spherical-excess model provides a spherical-triangle invariant, but it assumes a spherical triangle and does not encode a plane-triangle comparator or an explicit classification procedure.",
+                    "missingCapabilities": [
+                      "Plane-triangle angle-sum comparator",
+                      "Decision procedure using spherical excess and stated geometric assumptions"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
+                },
+                {
+                  "outcomeId": "spherical-geometry:outcome:2",
+                  "sourceOutcomeIndex": 1,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-spherical-trig-excess"
+                  ],
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "partial",
+                    "rationale": "The mapped spherical-excess relation uses the three interior angles and excess. It does not model side-arc lengths or the conversion/interpretation of central-angle measures as spherical arcs.",
+                    "missingCapabilities": [
+                      "Spherical side-arc and central-angle measurement semantics",
+                      "Arc-length relation for a specified sphere radius"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
+                }
               ]
             },
             {
@@ -1574,6 +1923,54 @@
               ],
               "referenceIds": [
                 "todhunter-spherical-trigonometry"
+              ],
+              "candidateKnowledgeTopicIds": [
+                "mesl-spherical-trig-law-of-sines",
+                "mesl-spherical-trig-law-of-cosines"
+              ],
+              "knowledgeMappingStatus": "candidate",
+              "candidateOutcomeMappings": [
+                {
+                  "outcomeId": "spherical-relations:outcome:1",
+                  "sourceOutcomeIndex": 0,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-spherical-trig-law-of-sines",
+                    "mesl-spherical-trig-law-of-cosines"
+                  ],
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "partial",
+                    "rationale": "The spherical law-of-sines and law-of-cosines models encode two valid relations with non-degenerate spherical-triangle assumptions. They do not yet provide a selection procedure covering known-data configurations, admissibility, and solution branches.",
+                    "missingCapabilities": [
+                      "Known-data configuration and relation-selection rules",
+                      "Admissibility checks and solution-branch handling",
+                      "Assessment path that tests method selection rather than formula recognition alone"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
+                },
+                {
+                  "outcomeId": "spherical-relations:outcome:2",
+                  "sourceOutcomeIndex": 1,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-spherical-trig-law-of-sines",
+                    "mesl-spherical-trig-law-of-cosines"
+                  ],
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "unsupported",
+                    "rationale": "The mapped spherical sine/cosine relations solve spherical-triangle relationships but do not compare a planar approximation against a spherical result or quantify acceptable approximation error.",
+                    "missingCapabilities": [
+                      "Explicit planar approximation model",
+                      "Error metric/tolerance and conditions under which planar approximation is acceptable"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
+                }
               ]
             }
           ],
@@ -1601,6 +1998,47 @@
               "referenceIds": [
                 "euclid-first-six-books",
                 "openstax-prealgebra-2e"
+              ],
+              "candidateKnowledgeTopicIds": [
+                "mesl-plane-geometry-pythagorean",
+                "mesl-plane-geometry-circle-area"
+              ],
+              "knowledgeMappingStatus": "candidate",
+              "candidateOutcomeMappings": [
+                {
+                  "outcomeId": "plane-geometry:outcome:1",
+                  "sourceOutcomeIndex": 0,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-plane-geometry-pythagorean"
+                  ],
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "partial",
+                    "rationale": "The Pythagorean model explicitly identifies two perpendicular legs and a hypotenuse, but it is the only mapped right-triangle relation. It does not cover the broader right-triangle ratio relations already authored in the separate trigonometry foundation.",
+                    "missingCapabilities": [
+                      "Other right-triangle relations and explicit mapping to the corresponding trigonometry models"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
+                },
+                {
+                  "outcomeId": "plane-geometry:outcome:2",
+                  "sourceOutcomeIndex": 1,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-plane-geometry-circle-area"
+                  ],
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "sufficient",
+                    "rationale": "The circle-area model directly represents A=πr² with a radius quantity in metres and an area quantity in square metres, plus a positive-radius constraint. This is a sufficient knowledge-model fit for the stated circle-area outcome.",
+                    "missingCapabilities": [],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
+                }
               ]
             },
             {
@@ -1621,6 +2059,56 @@
               ],
               "referenceIds": [
                 "openstax-prealgebra-2e"
+              ],
+              "candidateKnowledgeTopicIds": [
+                "mesl-solid-geometry-rectangular-prism",
+                "mesl-solid-geometry-cylinder",
+                "mesl-solid-geometry-cone",
+                "mesl-solid-geometry-sphere"
+              ],
+              "knowledgeMappingStatus": "candidate",
+              "candidateOutcomeMappings": [
+                {
+                  "outcomeId": "measurement-spatial:outcome:1",
+                  "sourceOutcomeIndex": 0,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-solid-geometry-rectangular-prism",
+                    "mesl-solid-geometry-cylinder",
+                    "mesl-solid-geometry-cone",
+                    "mesl-solid-geometry-sphere"
+                  ],
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "partial",
+                    "rationale": "The four mapped models cover rectangular-prism, cylinder, cone, and sphere volume formulas with positive dimensions. The authored scope does not yet define a shape-selection procedure or state that these are the exhaustive supported solids.",
+                    "missingCapabilities": [
+                      "Explicit shape-to-relation selection criteria",
+                      "confirm the supported solid-shape boundary or add omitted shapes"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
+                },
+                {
+                  "outcomeId": "measurement-spatial:outcome:2",
+                  "sourceOutcomeIndex": 1,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-solid-geometry-rectangular-prism",
+                    "mesl-solid-geometry-cylinder",
+                    "mesl-solid-geometry-cone",
+                    "mesl-solid-geometry-sphere"
+                  ],
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "sufficient",
+                    "rationale": "All four mapped solid-volume models type the output as volume in m³ and the geometric inputs as lengths in m. The formulas preserve cubic dimensional semantics for the represented solids; this is knowledge-model fit, not proof of unit-conversion assessment.",
+                    "missingCapabilities": [],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
+                }
               ]
             }
           ],
@@ -1652,6 +2140,75 @@
               ],
               "referenceIds": [
                 "openstax-introductory-statistics-2e"
+              ],
+              "candidateKnowledgeTopicIds": [
+                "mesl-statistics-arithmetic-mean",
+                "mesl-statistics-weighted-mean",
+                "mesl-statistics-sample-variance",
+                "mesl-statistics-standard-deviation",
+                "mesl-statistics-z-score",
+                "mesl-statistics-standard-error",
+                "mesl-statistics-regression-line",
+                "mesl-statistics-regression-slope"
+              ],
+              "knowledgeMappingStatus": "candidate",
+              "candidateOutcomeMappings": [
+                {
+                  "outcomeId": "descriptive-data:outcome:1",
+                  "sourceOutcomeIndex": 0,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-statistics-arithmetic-mean",
+                    "mesl-statistics-weighted-mean",
+                    "mesl-statistics-sample-variance",
+                    "mesl-statistics-standard-deviation"
+                  ],
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "sufficient",
+                    "rationale": "The arithmetic mean, weighted mean, sample variance, and standard-deviation models directly cover the descriptive statistics named by this outcome. The formulas accept already-prepared observations/aggregates; this does not claim to validate the upstream data-cleaning or normalization process.",
+                    "missingCapabilities": [],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
+                },
+                {
+                  "outcomeId": "descriptive-data:outcome:2",
+                  "sourceOutcomeIndex": 1,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-statistics-z-score",
+                    "mesl-statistics-standard-error"
+                  ],
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "partial",
+                    "rationale": "The z-score and standard-error models encode standardized distance and sampling variability formulas, but the model set does not yet represent sampling distributions, uncertainty interpretation, or inference boundaries.",
+                    "missingCapabilities": [
+                      "Sampling-distribution context and interpretation",
+                      "uncertainty/inference limits for the reported standard error"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
+                },
+                {
+                  "outcomeId": "descriptive-data:outcome:3",
+                  "sourceOutcomeIndex": 2,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-statistics-regression-line",
+                    "mesl-statistics-regression-slope"
+                  ],
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "sufficient",
+                    "rationale": "The simple-regression line model directly encodes y=b+mx and the least-squares slope relation, matching the outcome's stated interpretation of slope and intercept for a simple linear regression model.",
+                    "missingCapabilities": [],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
+                }
               ]
             },
             {
@@ -1674,6 +2231,66 @@
               ],
               "referenceIds": [
                 "openstax-introductory-statistics-2e"
+              ],
+              "candidateKnowledgeTopicIds": [
+                "mesl-probability-complement",
+                "mesl-probability-addition-rule",
+                "mesl-probability-conditional",
+                "mesl-probability-independence",
+                "mesl-probability-bayes"
+              ],
+              "knowledgeMappingStatus": "candidate",
+              "candidateOutcomeMappings": [
+                {
+                  "outcomeId": "probability-inference:outcome:1",
+                  "sourceOutcomeIndex": 0,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-probability-complement",
+                    "mesl-probability-addition-rule"
+                  ],
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "sufficient",
+                    "rationale": "The complement and general addition-rule models directly represent complements and unions, with the intersection probability included to avoid double counting.",
+                    "missingCapabilities": [],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
+                },
+                {
+                  "outcomeId": "probability-inference:outcome:2",
+                  "sourceOutcomeIndex": 1,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-probability-conditional",
+                    "mesl-probability-independence"
+                  ],
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "sufficient",
+                    "rationale": "The conditional-probability and independence models encode the conditional ratio with a nonzero conditioning-event condition and the multiplication rule under an explicit independence assumption.",
+                    "missingCapabilities": [],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
+                },
+                {
+                  "outcomeId": "probability-inference:outcome:3",
+                  "sourceOutcomeIndex": 2,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-probability-bayes"
+                  ],
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "sufficient",
+                    "rationale": "The Bayes model directly encodes posterior probability from prior probability, likelihood, and evidence probability, with a nonzero evidence-probability condition.",
+                    "missingCapabilities": [],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
+                }
               ]
             }
           ],
@@ -1701,6 +2318,47 @@
               ],
               "referenceIds": [
                 "openstax-precalculus-2e"
+              ],
+              "candidateKnowledgeTopicIds": [
+                "mesl-analytic-geometry-distance",
+                "mesl-analytic-geometry-slope",
+                "mesl-analytic-geometry-line"
+              ],
+              "knowledgeMappingStatus": "candidate",
+              "candidateOutcomeMappings": [
+                {
+                  "outcomeId": "coordinates-lines:outcome:1",
+                  "sourceOutcomeIndex": 0,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-analytic-geometry-distance",
+                    "mesl-analytic-geometry-slope"
+                  ],
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "sufficient",
+                    "rationale": "The distance and slope models directly encode the two-point Cartesian distance and slope relations. The slope model explicitly excludes coincident x-coordinates, matching the denominator domain condition for the stated coordinate-and-slope outcome.",
+                    "missingCapabilities": [],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
+                },
+                {
+                  "outcomeId": "coordinates-lines:outcome:2",
+                  "sourceOutcomeIndex": 1,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-analytic-geometry-line"
+                  ],
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "sufficient",
+                    "rationale": "The slope-intercept model directly encodes y=mx+b with a dimensionless slope and a length-valued vertical intercept, matching the stated interpretation of slope and intercept in a line model.",
+                    "missingCapabilities": [],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
+                }
               ]
             },
             {
@@ -1720,6 +2378,59 @@
               ],
               "referenceIds": [
                 "openstax-precalculus-2e"
+              ],
+              "candidateKnowledgeTopicIds": [
+                "mesl-analytic-geometry-circle",
+                "mesl-analytic-geometry-parabola",
+                "mesl-analytic-geometry-ellipse",
+                "mesl-analytic-geometry-hyperbola"
+              ],
+              "knowledgeMappingStatus": "candidate",
+              "candidateOutcomeMappings": [
+                {
+                  "outcomeId": "conics-3d:outcome:1",
+                  "sourceOutcomeIndex": 0,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-analytic-geometry-circle",
+                    "mesl-analytic-geometry-parabola",
+                    "mesl-analytic-geometry-ellipse",
+                    "mesl-analytic-geometry-hyperbola"
+                  ],
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "partial",
+                    "rationale": "The mapped circle, parabola, ellipse, and hyperbola models represent standard two-dimensional conic equations, but the parabola and hyperbola are horizontal and the ellipse is axis-aligned. Rotated and alternate-orientation forms, and 3D analytic geometry, are not represented.",
+                    "missingCapabilities": [
+                      "Vertical/alternate conic orientations",
+                      "rotated conics",
+                      "any intended 3D analytic-geometry scope"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
+                },
+                {
+                  "outcomeId": "conics-3d:outcome:2",
+                  "sourceOutcomeIndex": 1,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-analytic-geometry-circle",
+                    "mesl-analytic-geometry-parabola",
+                    "mesl-analytic-geometry-ellipse",
+                    "mesl-analytic-geometry-hyperbola"
+                  ],
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "partial",
+                    "rationale": "The models expose circle center/radius, parabola focal parameter, and ellipse/hyperbola semi-axes, but parameter interpretation is limited to the current axis-aligned and horizontal canonical forms.",
+                    "missingCapabilities": [
+                      "Parameter interpretation across vertical/rotated conics and explicit focal/center semantics for all intended forms"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
+                }
               ]
             }
           ],
@@ -1754,6 +2465,105 @@
               ],
               "referenceIds": [
                 "openstax-calculus-volume-1"
+              ],
+              "candidateKnowledgeTopicIds": [
+                "mesl-calculus-constant-rule",
+                "mesl-calculus-power-rule",
+                "mesl-calculus-constant-multiple-rule",
+                "mesl-calculus-sum-rule",
+                "mesl-calculus-difference-rule",
+                "mesl-calculus-product-rule",
+                "mesl-calculus-quotient-rule",
+                "mesl-calculus-chain-rule",
+                "mesl-calculus-sine-derivative",
+                "mesl-calculus-cosine-derivative",
+                "mesl-calculus-exponential-derivative",
+                "mesl-calculus-logarithmic-derivative",
+                "mesl-calculus-derivative-difference-quotient",
+                "mesl-calculus-physical-derivative-units"
+              ],
+              "knowledgeMappingStatus": "candidate",
+              "candidateOutcomeMappings": [
+                {
+                  "outcomeId": "limits-derivatives:outcome:1",
+                  "sourceOutcomeIndex": 0,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-calculus-derivative-difference-quotient"
+                  ],
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "partial",
+                    "rationale": "The model correctly distinguishes a finite difference quotient from the derivative and states the limiting definition, but the limit itself is prose in the assumptions rather than an explicit relation that can be evaluated or independently checked.",
+                    "missingCapabilities": [
+                      "Explicit limit operator/relation for h approaching zero",
+                      "examples where the limit exists, diverges, or fails to exist"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
+                },
+                {
+                  "outcomeId": "limits-derivatives:outcome:2",
+                  "sourceOutcomeIndex": 1,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-calculus-constant-rule",
+                    "mesl-calculus-power-rule",
+                    "mesl-calculus-constant-multiple-rule",
+                    "mesl-calculus-sum-rule",
+                    "mesl-calculus-difference-rule",
+                    "mesl-calculus-sine-derivative",
+                    "mesl-calculus-cosine-derivative",
+                    "mesl-calculus-exponential-derivative",
+                    "mesl-calculus-logarithmic-derivative"
+                  ],
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "sufficient",
+                    "rationale": "The typed set covers the constant, power, constant-multiple, sum, difference, sine, cosine, natural-exponential, and natural-logarithm rules. It states the relevant positive-domain and radian assumptions. This is sufficient for the authored elementary-rule outcome, not a claim of coverage of every differentiable elementary or special function.",
+                    "missingCapabilities": [],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
+                },
+                {
+                  "outcomeId": "limits-derivatives:outcome:3",
+                  "sourceOutcomeIndex": 2,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-calculus-product-rule",
+                    "mesl-calculus-quotient-rule",
+                    "mesl-calculus-chain-rule"
+                  ],
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "sufficient",
+                    "rationale": "The product, quotient, and chain rules are represented as separate typed relations with differentiability and nonzero-denominator assumptions. Their correspondence is direct for the stated outcome.",
+                    "missingCapabilities": [],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
+                },
+                {
+                  "outcomeId": "limits-derivatives:outcome:4",
+                  "sourceOutcomeIndex": 3,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-calculus-physical-derivative-units"
+                  ],
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "partial",
+                    "rationale": "The model encodes dV/dt with volume and time dimensions and explicitly distinguishes a derivative from a finite-change quotient. It is one volumetric-flow example, not a general rule or set of examples for interpreting physical derivative units across different quantity kinds.",
+                    "missingCapabilities": [
+                      "General derivative quantity-kind/dimension propagation",
+                      "additional physical derivative examples and checks for unit consistency"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
+                }
               ]
             },
             {
@@ -1778,6 +2588,98 @@
               ],
               "referenceIds": [
                 "openstax-calculus-volume-1"
+              ],
+              "candidateKnowledgeTopicIds": [
+                "mesl-calculus-position-rate",
+                "mesl-calculus-velocity-rate",
+                "mesl-calculus-derivative-sign-analysis",
+                "mesl-calculus-bounded-optimization",
+                "mesl-calculus-fixed-perimeter-rectangle-optimization"
+              ],
+              "knowledgeMappingStatus": "candidate",
+              "candidateOutcomeMappings": [
+                {
+                  "outcomeId": "derivative-applications:outcome:1",
+                  "sourceOutcomeIndex": 0,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-calculus-position-rate",
+                    "mesl-calculus-velocity-rate"
+                  ],
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "partial",
+                    "rationale": "The mapped relations identify velocity as the time derivative of position and acceleration as the time derivative of velocity. They do not model related-rates problems in which two or more changing quantities are coupled by a geometric or physical constraint and differentiated implicitly.",
+                    "missingCapabilities": [
+                      "Implicit constraint relations between changing quantities",
+                      "chain-rule-based related-rate derivations and admissible operating domains"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
+                },
+                {
+                  "outcomeId": "derivative-applications:outcome:2",
+                  "sourceOutcomeIndex": 1,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-calculus-derivative-sign-analysis"
+                  ],
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "partial",
+                    "rationale": "The model records derivative-sign classes and states the correct monotonicity, concavity, stationary-point, second-derivative-test, and inconclusive-test conditions. However, only the stationary condition is an explicit equation; sign-to-behavior and concavity-change criteria are not represented as independently checkable relations.",
+                    "missingCapabilities": [
+                      "Explicit sign-to-monotonicity and sign-to-concavity relations",
+                      "a concavity-change condition for inflection points",
+                      "tests for critical points where the derivative does not exist"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
+                },
+                {
+                  "outcomeId": "derivative-applications:outcome:3",
+                  "sourceOutcomeIndex": 2,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-calculus-bounded-optimization",
+                    "mesl-calculus-fixed-perimeter-rectangle-optimization"
+                  ],
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "partial",
+                    "rationale": "The bounded one-variable model provides a closed-interval feasible parameterization and endpoint/interior-candidate comparison; the fixed-perimeter rectangle is a worked physical-dimensioned example. The model explicitly excludes general engineering constraints and multiple design variables.",
+                    "missingCapabilities": [
+                      "Additional engineering objective/constraint examples",
+                      "multiple design variables and non-interval feasible sets",
+                      "domain-specific feasibility and constraint verification"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
+                },
+                {
+                  "outcomeId": "derivative-applications:outcome:4",
+                  "sourceOutcomeIndex": 3,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-calculus-bounded-optimization",
+                    "mesl-calculus-fixed-perimeter-rectangle-optimization"
+                  ],
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "partial",
+                    "rationale": "The generic model correctly warns that a stationary point alone is not an optimum and requires endpoint and feasible critical-candidate comparison. The physical example verifies one rectangle problem, but does not establish a general interpretation workflow for arbitrary physical constraints and objective units.",
+                    "missingCapabilities": [
+                      "General physical objective/constraint semantics",
+                      "feasibility checks for non-interval constraints",
+                      "independent verification across additional physical optimization examples"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
+                }
               ]
             }
           ],
@@ -1809,6 +2711,82 @@
               "referenceIds": [
                 "openstax-calculus-volume-1",
                 "openstax-calculus-volume-2"
+              ],
+              "candidateKnowledgeTopicIds": [
+                "mesl-integral-power-antiderivative",
+                "mesl-integral-constant-antiderivative",
+                "mesl-integral-constant-multiple",
+                "mesl-integral-sum-rule",
+                "mesl-integral-fundamental-theorem-part-one",
+                "mesl-integral-fundamental-theorem-part-two",
+                "mesl-integral-reversal",
+                "mesl-integral-interval-additivity",
+                "mesl-integral-zero-width",
+                "mesl-integral-average-value"
+              ],
+              "knowledgeMappingStatus": "candidate",
+              "candidateOutcomeMappings": [
+                {
+                  "outcomeId": "integral-theory:outcome:1",
+                  "sourceOutcomeIndex": 0,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-integral-fundamental-theorem-part-one",
+                    "mesl-integral-fundamental-theorem-part-two",
+                    "mesl-integral-interval-additivity"
+                  ],
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "partial",
+                    "rationale": "The Fundamental Theorem, interval additivity, and oriented-bound reversal support evaluation and net accumulation, but the models do not explicitly encode signed-area interpretation or distinguish net accumulation from total (unsigned) accumulation.",
+                    "missingCapabilities": [
+                      "Explicit signed/net versus total accumulation distinction",
+                      "signed-area examples with integrand sign changes and interval partitioning"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
+                },
+                {
+                  "outcomeId": "integral-theory:outcome:2",
+                  "sourceOutcomeIndex": 1,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-integral-power-antiderivative",
+                    "mesl-integral-constant-antiderivative",
+                    "mesl-integral-constant-multiple",
+                    "mesl-integral-sum-rule",
+                    "mesl-integral-fundamental-theorem-part-one",
+                    "mesl-integral-fundamental-theorem-part-two"
+                  ],
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "sufficient",
+                    "rationale": "Power and constant antiderivatives, linearity rules, and both parts of the Fundamental Theorem directly support the authored outcome of evaluating definite integrals through antiderivatives and endpoint values. The omitted arbitrary integration constant is explicitly documented for the representative constant antiderivative.",
+                    "missingCapabilities": [],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
+                },
+                {
+                  "outcomeId": "integral-theory:outcome:3",
+                  "sourceOutcomeIndex": 2,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-integral-reversal",
+                    "mesl-integral-interval-additivity",
+                    "mesl-integral-zero-width",
+                    "mesl-integral-average-value"
+                  ],
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "sufficient",
+                    "rationale": "The models cover reversal of bounds, additivity over adjacent intervals, zero-width intervals, and average function value with a positive interval-width assumption. This directly matches the stated properties and average-value outcome.",
+                    "missingCapabilities": [],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
+                }
               ]
             },
             {
@@ -1832,6 +2810,82 @@
               ],
               "referenceIds": [
                 "openstax-calculus-volume-2"
+              ],
+              "candidateKnowledgeTopicIds": [
+                "mesl-integral-integration-by-parts",
+                "mesl-integral-area-between-curves",
+                "mesl-integral-volume-slicing",
+                "mesl-integral-disk-volume",
+                "mesl-integral-work-variable-force",
+                "mesl-integral-arc-length",
+                "mesl-integral-trapezoidal-rule"
+              ],
+              "knowledgeMappingStatus": "candidate",
+              "candidateOutcomeMappings": [
+                {
+                  "outcomeId": "integration-applications:outcome:1",
+                  "sourceOutcomeIndex": 0,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-integral-integration-by-parts"
+                  ],
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "partial",
+                    "rationale": "Integration by parts is represented with the corresponding product terms and consistent-bound assumption. A single technique does not support selecting among methods from integrand structure or explaining when substitution, partial fractions, trigonometric methods, or other techniques are preferable.",
+                    "missingCapabilities": [
+                      "Technique-selection criteria across multiple integration methods",
+                      "substitution/u-substitution",
+                      "partial fractions and relevant trigonometric techniques where in scope"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
+                },
+                {
+                  "outcomeId": "integration-applications:outcome:2",
+                  "sourceOutcomeIndex": 1,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-integral-area-between-curves",
+                    "mesl-integral-volume-slicing",
+                    "mesl-integral-disk-volume",
+                    "mesl-integral-work-variable-force",
+                    "mesl-integral-arc-length"
+                  ],
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "partial",
+                    "rationale": "The models cover area between curves, cross-sectional slicing, disk volumes, variable-force work, and arc length with quantity dimensions and key geometric/mechanical assumptions. They do not yet model a systematic construction of integrands, bounds, orientation, or method selection from a problem statement.",
+                    "missingCapabilities": [
+                      "Integrand and bound construction from geometry/physical descriptions",
+                      "orientation/sign handling",
+                      "method selection and additional mechanical accumulation cases"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
+                },
+                {
+                  "outcomeId": "integration-applications:outcome:3",
+                  "sourceOutcomeIndex": 2,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-integral-trapezoidal-rule"
+                  ],
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "partial",
+                    "rationale": "The trapezoidal relation is dimensionally typed and states that linear force variation makes the rule exact. It does not model the general approximation case or provide an error bound/step-size criterion, so the authored approximation-limits outcome is only partially covered.",
+                    "missingCapabilities": [
+                      "General non-linear numerical-integration approximation",
+                      "error bounds or convergence/step-size criteria",
+                      "comparison against an independent exact or higher-accuracy reference"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
+                }
               ]
             }
           ],
@@ -1862,6 +2916,76 @@
               ],
               "referenceIds": [
                 "openstax-calculus-volume-2"
+              ],
+              "candidateKnowledgeTopicIds": [
+                "mesl-ode-separable-form",
+                "mesl-ode-first-order-linear-form",
+                "mesl-ode-exponential-growth-decay",
+                "mesl-ode-newton-cooling",
+                "mesl-ode-first-order-homogeneous-solution",
+                "mesl-ode-integrating-factor"
+              ],
+              "knowledgeMappingStatus": "candidate",
+              "candidateOutcomeMappings": [
+                {
+                  "outcomeId": "first-order-odes:outcome:1",
+                  "sourceOutcomeIndex": 0,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-ode-separable-form",
+                    "mesl-ode-first-order-linear-form"
+                  ],
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "partial",
+                    "rationale": "The models represent separable and first-order linear standard forms with their coefficient-dependence assumptions. They do not cover other first-order structures or provide a classification procedure that distinguishes the supported classes from nonmatching equations.",
+                    "missingCapabilities": [
+                      "Classification decision criteria and representative non-separable/nonlinear first-order forms",
+                      "explicit limits on the supported classification set"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
+                },
+                {
+                  "outcomeId": "first-order-odes:outcome:2",
+                  "sourceOutcomeIndex": 1,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-ode-separable-form",
+                    "mesl-ode-first-order-linear-form",
+                    "mesl-ode-integrating-factor"
+                  ],
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "partial",
+                    "rationale": "The set includes separable and linear standard forms plus an integrating-factor relation and a special constant-coefficient homogeneous solution. It does not encode the separation/integration steps or the complete integrating-factor solution relation for a general forcing function.",
+                    "missingCapabilities": [
+                      "Separation and integration solution steps including constants/domains",
+                      "complete integrating-factor solution relation for general q(x)",
+                      "initial-condition application and verification"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
+                },
+                {
+                  "outcomeId": "first-order-odes:outcome:3",
+                  "sourceOutcomeIndex": 2,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-ode-exponential-growth-decay",
+                    "mesl-ode-newton-cooling"
+                  ],
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "sufficient",
+                    "rationale": "The exponential growth/decay relation explicitly identifies the sign of the proportionality constant, and Newton cooling models temperature difference relative to constant ambient temperature with positive cooling constant. These models directly support interpretation of the stated normalized growth, decay, and thermal-response forms; they do not claim dimensionalized numerical prediction.",
+                    "missingCapabilities": [],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
+                }
               ]
             },
             {
@@ -1884,6 +3008,81 @@
               ],
               "referenceIds": [
                 "openstax-calculus-volume-3"
+              ],
+              "candidateKnowledgeTopicIds": [
+                "mesl-ode-second-order-homogeneous-form",
+                "mesl-ode-characteristic-equation",
+                "mesl-ode-characteristic-discriminant",
+                "mesl-ode-vieta-characteristic-roots",
+                "mesl-ode-undamped-spring-mass",
+                "mesl-ode-damped-spring-mass",
+                "mesl-ode-forced-spring-mass",
+                "mesl-ode-distinct-root-solution",
+                "mesl-ode-repeated-root-solution"
+              ],
+              "knowledgeMappingStatus": "candidate",
+              "candidateOutcomeMappings": [
+                {
+                  "outcomeId": "higher-order-systems:outcome:1",
+                  "sourceOutcomeIndex": 0,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-ode-second-order-homogeneous-form",
+                    "mesl-ode-characteristic-equation"
+                  ],
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "partial",
+                    "rationale": "The second-order homogeneous constant-coefficient equation and characteristic polynomial directly represent the standard construction for that restricted family. The outcome is broader than second-order homogeneous equations, and the model's positive-leading-coefficient constraint is stricter than the mathematical nonzero-coefficient requirement.",
+                    "missingCapabilities": [
+                      "Explicit scope for supported order/linearity/homogeneity",
+                      "allow any nonzero leading coefficient or document a justified normalized positive-coefficient convention",
+                      "additional constant-coefficient forms if required"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
+                },
+                {
+                  "outcomeId": "higher-order-systems:outcome:2",
+                  "sourceOutcomeIndex": 1,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-ode-characteristic-discriminant",
+                    "mesl-ode-vieta-characteristic-roots",
+                    "mesl-ode-distinct-root-solution",
+                    "mesl-ode-repeated-root-solution"
+                  ],
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "partial",
+                    "rationale": "The discriminant, Vieta relations, and general solutions cover distinct real and repeated real characteristic roots. They omit the complex-conjugate-root case, which is essential to a complete second-order constant-coefficient solution classification.",
+                    "missingCapabilities": [
+                      "Complex-conjugate characteristic roots and corresponding real-valued sine/cosine solution form",
+                      "complete discriminant-to-solution selection logic"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
+                },
+                {
+                  "outcomeId": "higher-order-systems:outcome:3",
+                  "sourceOutcomeIndex": 2,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-ode-undamped-spring-mass",
+                    "mesl-ode-damped-spring-mass",
+                    "mesl-ode-forced-spring-mass"
+                  ],
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "sufficient",
+                    "rationale": "The three normalized equations explicitly distinguish inertial, damping, stiffness, and external-forcing terms for undamped, damped, and forced spring-mass models. This is sufficient for the authored outcome's limited interpretation of normalized equation terms, not for response classification, resonance analysis, or dimensionalized physical prediction.",
+                    "missingCapabilities": [],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
+                }
               ]
             }
           ],
@@ -1918,6 +3117,73 @@
               ],
               "referenceIds": [
                 "mit-18-06sc-linear-algebra"
+              ],
+              "candidateKnowledgeTopicIds": [
+                "mesl-advanced-math-2x2-determinant",
+                "mesl-advanced-math-cramers-rule-2x2",
+                "mesl-advanced-math-triangular-eigenvalues",
+                "mesl-advanced-math-triangular-eigenvectors"
+              ],
+              "knowledgeMappingStatus": "candidate",
+              "candidateOutcomeMappings": [
+                {
+                  "outcomeId": "linear-algebra:outcome:1",
+                  "sourceOutcomeIndex": 0,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-advanced-math-2x2-determinant"
+                  ],
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "partial",
+                    "rationale": "The only mapped matrix model is a 2×2 determinant, which does not represent matrix-vector systems, row/column structure, or general matrix representations of engineering systems.",
+                    "missingCapabilities": [
+                      "Matrix representation of linear systems and coefficient/unknown vectors",
+                      "matrix-vector relation and dimensional compatibility",
+                      "representative engineering-system examples"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
+                },
+                {
+                  "outcomeId": "linear-algebra:outcome:2",
+                  "sourceOutcomeIndex": 1,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-advanced-math-2x2-determinant",
+                    "mesl-advanced-math-cramers-rule-2x2"
+                  ],
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "sufficient",
+                    "rationale": "The determinant and Cramer's-rule models directly solve a nonsingular 2×2 system and state the nonzero determinant condition. The fit is intentionally limited to the authored 2×2 outcome.",
+                    "missingCapabilities": [],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
+                },
+                {
+                  "outcomeId": "linear-algebra:outcome:3",
+                  "sourceOutcomeIndex": 2,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-advanced-math-triangular-eigenvalues",
+                    "mesl-advanced-math-triangular-eigenvectors"
+                  ],
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "partial",
+                    "rationale": "Triangular-matrix diagonal entries and eigenvector components are modeled for a 2×2 triangular matrix with distinct diagonal entries. This does not establish general eigenvalue/eigenvector methods or interpret eigenmodes in a coupled engineering system.",
+                    "missingCapabilities": [
+                      "Repeated-eigenvalue and non-triangular cases",
+                      "eigenmode interpretation in a defined coupled-system example",
+                      "limits of the current triangular structure"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
+                }
               ]
             },
             {
@@ -1944,6 +3210,95 @@
                 "mit-18-02-multivariable-calculus",
                 "mit-18-03sc-differential-equations",
                 "openstax-calculus-volume-3"
+              ],
+              "candidateKnowledgeTopicIds": [
+                "mesl-advanced-math-polynomial-partial-derivatives",
+                "mesl-advanced-math-rectangular-double-integral",
+                "mesl-advanced-math-laplace-unit-step",
+                "mesl-advanced-math-laplace-decaying-exponential"
+              ],
+              "knowledgeMappingStatus": "candidate",
+              "candidateOutcomeMappings": [
+                {
+                  "outcomeId": "advanced-analysis:outcome:1",
+                  "sourceOutcomeIndex": 0,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-advanced-math-polynomial-partial-derivatives"
+                  ],
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "partial",
+                    "rationale": "Both first partial derivatives and equality of mixed partials are modeled for one polynomial scalar field, with the other variable held constant. The mapping does not yet cover a broader class of scalar fields or functions of more independent variables.",
+                    "missingCapabilities": [
+                      "Additional multivariable function families and independent variables",
+                      "explicit domain/regularity checks for partial and mixed derivatives"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
+                },
+                {
+                  "outcomeId": "advanced-analysis:outcome:2",
+                  "sourceOutcomeIndex": 1,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-advanced-math-rectangular-double-integral"
+                  ],
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "partial",
+                    "rationale": "The model evaluates a constant scalar field over a rectangular domain with positive side lengths. It does not represent variable integrands, nonrectangular domains, or setting up limits for a general multiple integral.",
+                    "missingCapabilities": [
+                      "Variable integrands",
+                      "nonrectangular or bounded-by-curves domains",
+                      "explicit integration-limit construction and evaluation"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
+                },
+                {
+                  "outcomeId": "advanced-analysis:outcome:3",
+                  "sourceOutcomeIndex": 2,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-advanced-math-laplace-unit-step",
+                    "mesl-advanced-math-laplace-decaying-exponential"
+                  ],
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "partial",
+                    "rationale": "Two transform pairs are modeled: a causal unit step and a decaying exponential, each with a real convergence condition. The candidate set does not support selecting among a broader set of transform pairs or inverse-transform cases.",
+                    "missingCapabilities": [
+                      "Broader transform-pair families and inverse transforms",
+                      "selection criteria based on signal/function structure",
+                      "complex s-plane convergence regions where in scope"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
+                },
+                {
+                  "outcomeId": "advanced-analysis:outcome:4",
+                  "sourceOutcomeIndex": 3,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-advanced-math-laplace-unit-step",
+                    "mesl-advanced-math-laplace-decaying-exponential"
+                  ],
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "partial",
+                    "rationale": "The two models record distinct real-domain restrictions (s > 0 and s > -a), but they do not explicitly contrast domain validity with algebraic equivalence or demonstrate invalid manipulations outside the region of convergence.",
+                    "missingCapabilities": [
+                      "Explicit transform-domain versus algebraic-equivalence examples",
+                      "fail-closed handling of manipulations that violate the region of convergence"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
+                }
               ]
             }
           ]
@@ -1985,6 +3340,110 @@
               "knowledgeTopicIds": [
                 "mesl-statics-vector-dot-product",
                 "mesl-statics-vector-cross-product"
+              ],
+              "candidateKnowledgeTopicIds": [
+                "mesl-statics-force-components",
+                "mesl-statics-force-resultant",
+                "mesl-statics-planar-equilibrium",
+                "mesl-statics-moment-of-force",
+                "mesl-statics-couple-moment",
+                "mesl-statics-uniform-distributed-load",
+                "mesl-statics-simply-supported-beam-point-load",
+                "mesl-statics-vector-dot-product",
+                "mesl-statics-vector-cross-product"
+              ],
+              "knowledgeMappingStatus": "candidate",
+              "candidateOutcomeMappings": [
+                {
+                  "outcomeId": "force-equilibrium:outcome:1",
+                  "sourceOutcomeIndex": 0,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-statics-force-components",
+                    "mesl-statics-force-resultant"
+                  ],
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "partial",
+                    "rationale": "The force-component equations use an angle measured counterclockwise from positive x and correctly preserve sine/cosine signs for a signed angle, but the model does not state the admissible angle convention/range or explicitly test quadrant/sign cases. The resultant model sums already-resolved components.",
+                    "missingCapabilities": [
+                      "Explicit signed-angle domain/convention and quadrant cases",
+                      "independent sign verification for all Cartesian quadrants"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
+                },
+                {
+                  "outcomeId": "force-equilibrium:outcome:2",
+                  "sourceOutcomeIndex": 1,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-statics-simply-supported-beam-point-load"
+                  ],
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "partial",
+                    "rationale": "A simply supported beam with one vertical point load provides two support-reaction equilibrium equations. It does not model free-body-diagram artifacts or the general support-reaction selection/constraint process needed for complete diagrams.",
+                    "missingCapabilities": [
+                      "Explicit FBD representation and force/moment inventory",
+                      "support-type reaction constraints and additional loading/support configurations"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
+                },
+                {
+                  "outcomeId": "force-equilibrium:outcome:3",
+                  "sourceOutcomeIndex": 2,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-statics-planar-equilibrium",
+                    "mesl-statics-moment-of-force",
+                    "mesl-statics-couple-moment"
+                  ],
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "sufficient",
+                    "rationale": "The model explicitly encodes planar force equilibrium in x/y and moment equilibrium about a consistently selected point and sign convention. This is a direct knowledge-model fit for the stated equilibrium relation, not evidence that a learner can construct a correct FBD.",
+                    "missingCapabilities": [],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
+                },
+                {
+                  "outcomeId": "force-equilibrium:outcome:4",
+                  "sourceOutcomeIndex": 3,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-statics-uniform-distributed-load"
+                  ],
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "sufficient",
+                    "rationale": "The uniform-load model gives the equivalent resultant wL and locates it at the midpoint L/2 under a constant-intensity assumption, with force-per-length and SI quantity semantics.",
+                    "missingCapabilities": [],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
+                },
+                {
+                  "outcomeId": "force-equilibrium:outcome:5",
+                  "sourceOutcomeIndex": 4,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-statics-vector-dot-product",
+                    "mesl-statics-vector-cross-product"
+                  ],
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "sufficient",
+                    "rationale": "The dot-product model computes force-displacement work in a common right-handed Cartesian frame; the cross-product model computes all three components of r×F with metre, newton, and N·m semantics and right-hand-rule assumptions.",
+                    "missingCapabilities": [],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
+                }
               ]
             },
             {
@@ -2012,6 +3471,87 @@
                 "openstax-university-physics-volume-1",
                 "libretexts-geometric-properties",
                 "libretexts-statics-center-of-mass"
+              ],
+              "candidateKnowledgeTopicIds": [
+                "mesl-statics-composite-area-centroid",
+                "mesl-statics-center-of-mass",
+                "mesl-statics-dry-friction",
+                "mesl-statics-truss-joint-two-members",
+                "mesl-statics-rectangular-area-moments"
+              ],
+              "knowledgeMappingStatus": "candidate",
+              "candidateOutcomeMappings": [
+                {
+                  "outcomeId": "structures-friction:outcome:1",
+                  "sourceOutcomeIndex": 0,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-statics-truss-joint-two-members"
+                  ],
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "partial",
+                    "rationale": "The corrected two-member joint model now includes signed known external load components in both equilibrium equations and a non-collinear two-unknown solvability assumption, allowing nontrivial member-force solutions. It remains a two-member special case rather than a general multi-member joint solver.",
+                    "missingCapabilities": [
+                      "General determinate joints with more than two unknown member forces; explicit joint geometry and external-load completeness checks"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
+                },
+                {
+                  "outcomeId": "structures-friction:outcome:2",
+                  "sourceOutcomeIndex": 1,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-statics-dry-friction"
+                  ],
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "sufficient",
+                    "rationale": "The model distinguishes the limiting static-friction magnitude at impending slip from kinetic friction during sliding, and its assumptions correctly state that static friction below the limit adjusts to the applied tangential force.",
+                    "missingCapabilities": [],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
+                },
+                {
+                  "outcomeId": "structures-friction:outcome:3",
+                  "sourceOutcomeIndex": 2,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-statics-composite-area-centroid",
+                    "mesl-statics-center-of-mass"
+                  ],
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "partial",
+                    "rationale": "The area-centroid and particle center-of-mass relations correctly weight two positive components measured from one common origin, but each model covers only one coordinate component and does not handle full planar/spatial coordinates or signed hole areas.",
+                    "missingCapabilities": [
+                      "Full x/y (and where needed z) coordinate relations",
+                      "composite-area treatment of holes using signed areas",
+                      "additional component counts and common-origin checks"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
+                },
+                {
+                  "outcomeId": "structures-friction:outcome:4",
+                  "sourceOutcomeIndex": 3,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-statics-rectangular-area-moments"
+                  ],
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "sufficient",
+                    "rationale": "Both rectangular-section second moments are modeled about the stated centroidal axes with the corresponding width/height orientation and positive geometric dimensions.",
+                    "missingCapabilities": [],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
+                }
               ]
             }
           ]
@@ -2043,6 +3583,73 @@
               ],
               "referenceIds": [
                 "openstax-university-physics-volume-1"
+              ],
+              "candidateKnowledgeTopicIds": [
+                "mesl-dynamics-rectilinear-constant-acceleration",
+                "mesl-dynamics-projectile-motion",
+                "mesl-dynamics-circular-acceleration",
+                "mesl-dynamics-angular-kinematics"
+              ],
+              "knowledgeMappingStatus": "candidate",
+              "candidateOutcomeMappings": [
+                {
+                  "outcomeId": "kinematics:outcome:1",
+                  "sourceOutcomeIndex": 0,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-dynamics-rectilinear-constant-acceleration",
+                    "mesl-dynamics-projectile-motion"
+                  ],
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "partial",
+                    "rationale": "The rectilinear and projectile models provide one-dimensional position/velocity and two-dimensional velocity relations, with an upward-positive vertical convention. They do not make coordinate-frame/sign selection an explicit modeling or assessment step.",
+                    "missingCapabilities": [
+                      "Explicit coordinate-frame and sign-convention selection",
+                      "transform/re-express the same motion under alternate valid axes",
+                      "complete position relations for the projectile case"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
+                },
+                {
+                  "outcomeId": "kinematics:outcome:2",
+                  "sourceOutcomeIndex": 1,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-dynamics-rectilinear-constant-acceleration",
+                    "mesl-dynamics-projectile-motion",
+                    "mesl-dynamics-circular-acceleration"
+                  ],
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "partial",
+                    "rationale": "The projectile model now includes both horizontal and vertical position trajectories as well as velocity components under no-drag constant-gravity assumptions. Coverage remains limited to constant-acceleration rectilinear/projectile motion and does not establish general variable-acceleration kinematics.",
+                    "missingCapabilities": [
+                      "Variable-acceleration kinematic relations and trajectory verification beyond constant gravity",
+                      "Explicit coordinate-frame selection and sign-convention comparison across alternate axes"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
+                },
+                {
+                  "outcomeId": "kinematics:outcome:3",
+                  "sourceOutcomeIndex": 2,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-dynamics-circular-acceleration"
+                  ],
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "sufficient",
+                    "rationale": "The circular-motion model distinguishes tangential speed from inward centripetal acceleration and relates acceleration magnitude to speed/radius and angular speed. This is sufficient for the stated distinction within uniform circular motion.",
+                    "missingCapabilities": [],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
+                }
               ]
             },
             {
@@ -2066,6 +3673,77 @@
               ],
               "referenceIds": [
                 "openstax-university-physics-volume-1"
+              ],
+              "candidateKnowledgeTopicIds": [
+                "mesl-dynamics-newton-second-law",
+                "mesl-dynamics-work-constant-force",
+                "mesl-dynamics-kinetic-energy",
+                "mesl-dynamics-work-energy",
+                "mesl-dynamics-linear-momentum",
+                "mesl-dynamics-impulse-momentum",
+                "mesl-dynamics-rotational-equation",
+                "mesl-dynamics-rotational-kinetic-energy",
+                "mesl-dynamics-rolling-no-slip"
+              ],
+              "knowledgeMappingStatus": "candidate",
+              "candidateOutcomeMappings": [
+                {
+                  "outcomeId": "kinetics-vibration:outcome:1",
+                  "sourceOutcomeIndex": 0,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-dynamics-newton-second-law"
+                  ],
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "partial",
+                    "rationale": "Newton's second-law modeling uses the net external force on a selected system, but the model does not teach or verify how to choose the system boundary or distinguish internal from external interactions.",
+                    "missingCapabilities": [
+                      "Explicit system-boundary representation and external/internal force classification",
+                      "representative particle and rigid-body system-selection cases"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
+                },
+                {
+                  "outcomeId": "kinetics-vibration:outcome:2",
+                  "sourceOutcomeIndex": 1,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-dynamics-newton-second-law",
+                    "mesl-dynamics-work-energy",
+                    "mesl-dynamics-impulse-momentum"
+                  ],
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "partial",
+                    "rationale": "Force-acceleration, work-energy, and impulse-momentum relations are all present with their stated assumptions. No method-selection criteria explain which approach is appropriate for a given system, interval, or known data.",
+                    "missingCapabilities": [
+                      "Method-selection decision criteria and contrasting problems",
+                      "conditions for conservative/nonconservative work and variable-force impulse cases"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
+                },
+                {
+                  "outcomeId": "kinetics-vibration:outcome:3",
+                  "sourceOutcomeIndex": 2,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-dynamics-rotational-equation",
+                    "mesl-dynamics-rotational-kinetic-energy"
+                  ],
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "sufficient",
+                    "rationale": "The fixed-axis rotational equation directly relates net torque, constant mass moment of inertia, and angular acceleration with N·m, kg·m², and rad/s² semantics.",
+                    "missingCapabilities": [],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
+                }
               ]
             }
           ]
@@ -2098,6 +3776,75 @@
               ],
               "referenceIds": [
                 "libretexts-strength-of-materials"
+              ],
+              "candidateKnowledgeTopicIds": [
+                "mesl-som-axial-normal-stress",
+                "mesl-som-axial-normal-strain",
+                "mesl-som-uniaxial-hooke-law",
+                "mesl-som-axial-deformation",
+                "mesl-som-thermal-strain",
+                "mesl-som-shear-hooke-law"
+              ],
+              "knowledgeMappingStatus": "candidate",
+              "candidateOutcomeMappings": [
+                {
+                  "outcomeId": "stress-deformation:outcome:1",
+                  "sourceOutcomeIndex": 0,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-som-axial-normal-stress",
+                    "mesl-som-axial-normal-strain",
+                    "mesl-som-axial-deformation"
+                  ],
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "partial",
+                    "rationale": "Average axial stress, strain, and prismatic-bar deformation are modeled, but the chain from applied external loads through section cuts/internal resultants to the local stress/strain/deformation state is not represented.",
+                    "missingCapabilities": [
+                      "External-load-to-internal-resultant equilibrium/cut relations",
+                      "clear distinction between applied load, internal resultant, stress, strain, and displacement/deformation"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
+                },
+                {
+                  "outcomeId": "stress-deformation:outcome:2",
+                  "sourceOutcomeIndex": 1,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-som-uniaxial-hooke-law",
+                    "mesl-som-shear-hooke-law"
+                  ],
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "sufficient",
+                    "rationale": "Uniaxial normal Hooke's law and elastic shear Hooke's law are separately modeled with positive moduli and explicit linear-elastic assumptions.",
+                    "missingCapabilities": [],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
+                },
+                {
+                  "outcomeId": "stress-deformation:outcome:3",
+                  "sourceOutcomeIndex": 2,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-som-axial-deformation",
+                    "mesl-som-thermal-strain"
+                  ],
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "partial",
+                    "rationale": "The course now models axial deformation of a prismatic bar and free thermal strain plus free thermal length change for a homogeneous member with constant expansion coefficient. Restrained thermal expansion/stress and temperature-dependent material properties remain outside the model.",
+                    "missingCapabilities": [
+                      "Restrained thermal deformation and resulting thermal stress under explicit support conditions",
+                      "Temperature-dependent expansion coefficients and piecewise/nonuniform temperature fields where required"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
+                }
               ]
             },
             {
@@ -2123,6 +3870,85 @@
               ],
               "referenceIds": [
                 "libretexts-strength-of-materials"
+              ],
+              "candidateKnowledgeTopicIds": [
+                "mesl-som-circular-shaft-torsion-stress",
+                "mesl-som-circular-shaft-angle-of-twist",
+                "mesl-som-flexure-formula",
+                "mesl-som-cantilever-end-load-deflection",
+                "mesl-som-thin-wall-cylinder",
+                "mesl-som-factor-of-safety",
+                "mesl-som-euler-column-buckling"
+              ],
+              "knowledgeMappingStatus": "candidate",
+              "candidateOutcomeMappings": [
+                {
+                  "outcomeId": "torsion-bending-failure:outcome:1",
+                  "sourceOutcomeIndex": 0,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-som-circular-shaft-torsion-stress",
+                    "mesl-som-circular-shaft-angle-of-twist"
+                  ],
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "sufficient",
+                    "rationale": "Circular-shaft torsional stress and angle of twist are both modeled with polar second moment of area, torque, geometry, and linear-elastic/Saint-Venant assumptions.",
+                    "missingCapabilities": [],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
+                },
+                {
+                  "outcomeId": "torsion-bending-failure:outcome:2",
+                  "sourceOutcomeIndex": 1,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-som-flexure-formula",
+                    "mesl-som-cantilever-end-load-deflection"
+                  ],
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "sufficient",
+                    "rationale": "The flexure formula and cantilever end-point-load deflection formula are both modeled with their slender/prismatic/linear-elastic and small-deflection assumptions.",
+                    "missingCapabilities": [],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
+                },
+                {
+                  "outcomeId": "torsion-bending-failure:outcome:3",
+                  "sourceOutcomeIndex": 2,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-som-thin-wall-cylinder"
+                  ],
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "sufficient",
+                    "rationale": "The closed-end thin-wall cylinder model separately encodes hoop and longitudinal stress with the thin-wall and radial-stress-neglect assumptions.",
+                    "missingCapabilities": [],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
+                },
+                {
+                  "outcomeId": "torsion-bending-failure:outcome:4",
+                  "sourceOutcomeIndex": 3,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-som-factor-of-safety",
+                    "mesl-som-euler-column-buckling"
+                  ],
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "sufficient",
+                    "rationale": "Yield factor of safety and Euler elastic critical buckling load are separately modeled with explicit positive-property and ideal-column/loading assumptions. This does not extend the claim to inelastic, imperfect, eccentric, or non-Euler column behavior.",
+                    "missingCapabilities": [],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
+                }
               ]
             }
           ]
@@ -2148,6 +3974,49 @@
               "assessmentPatterns": [
                 "Interest-convention MCQ",
                 "Present/future worth problem"
+              ],
+              "candidateKnowledgeTopicIds": [],
+              "knowledgeMappingStatus": "unmapped",
+              "candidateLegacyTopicIds": [
+                "engineering_economics_cash_flow_equivalence"
+              ],
+              "legacyKnowledgeMappingStatus": "candidate",
+              "candidateOutcomeMappings": [
+                {
+                  "outcomeId": "time-value:outcome:1",
+                  "sourceOutcomeIndex": 0,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [],
+                  "candidateLegacyTopicIds": [
+                    "engineering_economics_cash_flow_equivalence"
+                  ],
+                  "semanticReview": {
+                    "status": "partial",
+                    "rationale": "The legacy cash-flow-equivalence topic provides annual periods, future worth, annual capital recovery, straight-line depreciation, book value, and net present worth in PHP. It does not provide an explicit timeline artifact showing dated/period-positioned inflows and outflows or sign/timing conventions for arbitrary cash-flow series.",
+                    "missingCapabilities": [
+                      "Explicit cash-flow timeline representation with period indexing, inflow/outflow signs, and beginning/end-of-period timing",
+                      "multiple nonuniform cash-flow examples"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
+                },
+                {
+                  "outcomeId": "time-value:outcome:2",
+                  "sourceOutcomeIndex": 1,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [],
+                  "candidateLegacyTopicIds": [
+                    "engineering_economics_cash_flow_equivalence"
+                  ],
+                  "semanticReview": {
+                    "status": "sufficient",
+                    "rationale": "The shared cash-flow topic directly models future worth, equivalent uniform annual capital recovery, straight-line depreciation, book value, and net present worth under explicit effective-annual-interest, end-of-year, straight-line, and PHP assumptions. It is sufficient for the stated conventions, not for all depreciation or discounted-cash-flow methods.",
+                    "missingCapabilities": [],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
+                }
               ]
             },
             {
@@ -2164,6 +4033,55 @@
               "assessmentPatterns": [
                 "Alternative-selection MCQ",
                 "Increase/decrease break-even scenario"
+              ],
+              "candidateKnowledgeTopicIds": [
+                "mesl-engineering-economics-break-even",
+                "mesl-engineering-economics-simple-roi"
+              ],
+              "knowledgeMappingStatus": "candidate",
+              "candidateOutcomeMappings": [
+                {
+                  "outcomeId": "alternatives-risk:outcome:1",
+                  "sourceOutcomeIndex": 0,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-engineering-economics-break-even",
+                    "mesl-engineering-economics-simple-roi"
+                  ],
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "partial",
+                    "rationale": "Break-even and simple ROI are modeled as distinct USD decision measures, but they do not compare two or more alternatives on one consistent worth/time basis. Simple ROI is explicitly not IRR or discounted worth.",
+                    "missingCapabilities": [
+                      "Common evaluation basis and comparable alternatives",
+                      "present/future/annual worth or another owner-approved consistent metric",
+                      "preserve currency and evaluation-period semantics"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
+                },
+                {
+                  "outcomeId": "alternatives-risk:outcome:2",
+                  "sourceOutcomeIndex": 1,
+                  "status": "candidate",
+                  "candidateKnowledgeTopicIds": [
+                    "mesl-engineering-economics-break-even",
+                    "mesl-engineering-economics-simple-roi"
+                  ],
+                  "candidateLegacyTopicIds": [],
+                  "semanticReview": {
+                    "status": "partial",
+                    "rationale": "Break-even and simple ROI expose selected input assumptions, but the models do not provide sensitivity analysis, uncertainty/risk distributions, or a decision-change procedure. The two models are limited and use USD, unlike the PHP cash-flow-equivalence topic.",
+                    "missingCapabilities": [
+                      "Sensitivity analysis over defined input ranges",
+                      "uncertainty/risk representation and decision thresholds",
+                      "explicit no-cross-currency comparison without an authorized conversion basis"
+                    ],
+                    "reviewedAt": "2026-12-29",
+                    "reviewBasis": "typed-model-inspection"
+                  }
+                }
               ]
             }
           ]
@@ -2189,6 +4107,24 @@
               "assessmentPatterns": [
                 "Case-based issue-spotting MCQ",
                 "Contract-performance scenario"
+              ],
+              "candidateKnowledgeTopicIds": [],
+              "knowledgeMappingStatus": "unmapped",
+              "candidateOutcomeMappings": [
+                {
+                  "outcomeId": "obligations-contracts:outcome:1",
+                  "sourceOutcomeIndex": 0,
+                  "status": "unmapped",
+                  "candidateKnowledgeTopicIds": [],
+                  "candidateLegacyTopicIds": []
+                },
+                {
+                  "outcomeId": "obligations-contracts:outcome:2",
+                  "sourceOutcomeIndex": 1,
+                  "status": "unmapped",
+                  "candidateKnowledgeTopicIds": [],
+                  "candidateLegacyTopicIds": []
+                }
               ]
             },
             {
@@ -2205,8 +4141,31 @@
               "assessmentPatterns": [
                 "Statute-application scenario",
                 "Ethical dilemma MCQ"
+              ],
+              "candidateKnowledgeTopicIds": [],
+              "knowledgeMappingStatus": "unmapped",
+              "candidateOutcomeMappings": [
+                {
+                  "outcomeId": "professional-law-ethics:outcome:1",
+                  "sourceOutcomeIndex": 0,
+                  "status": "unmapped",
+                  "candidateKnowledgeTopicIds": [],
+                  "candidateLegacyTopicIds": []
+                },
+                {
+                  "outcomeId": "professional-law-ethics:outcome:2",
+                  "sourceOutcomeIndex": 1,
+                  "status": "unmapped",
+                  "candidateKnowledgeTopicIds": [],
+                  "candidateLegacyTopicIds": []
+                }
               ]
             }
+          ],
+          "relatedProfessionalPracticeTopicIds": [
+            "philippine-mechanical-engineering-act",
+            "code-of-ethics-mechanical-engineers",
+            "obligations-and-contracts"
           ]
         },
         {
@@ -2230,6 +4189,24 @@
               "assessmentPatterns": [
                 "Authority hierarchy MCQ",
                 "Code applicability scenario"
+              ],
+              "candidateKnowledgeTopicIds": [],
+              "knowledgeMappingStatus": "unmapped",
+              "candidateOutcomeMappings": [
+                {
+                  "outcomeId": "code-authority:outcome:1",
+                  "sourceOutcomeIndex": 0,
+                  "status": "unmapped",
+                  "candidateKnowledgeTopicIds": [],
+                  "candidateLegacyTopicIds": []
+                },
+                {
+                  "outcomeId": "code-authority:outcome:2",
+                  "sourceOutcomeIndex": 1,
+                  "status": "unmapped",
+                  "candidateKnowledgeTopicIds": [],
+                  "candidateLegacyTopicIds": []
+                }
               ]
             },
             {
@@ -2246,8 +4223,29 @@
               "assessmentPatterns": [
                 "Compliance scenario MCQ",
                 "Evidence-backed structured decision"
+              ],
+              "candidateKnowledgeTopicIds": [],
+              "knowledgeMappingStatus": "unmapped",
+              "candidateOutcomeMappings": [
+                {
+                  "outcomeId": "compliance-practice:outcome:1",
+                  "sourceOutcomeIndex": 0,
+                  "status": "unmapped",
+                  "candidateKnowledgeTopicIds": [],
+                  "candidateLegacyTopicIds": []
+                },
+                {
+                  "outcomeId": "compliance-practice:outcome:2",
+                  "sourceOutcomeIndex": 1,
+                  "status": "unmapped",
+                  "candidateKnowledgeTopicIds": [],
+                  "candidateLegacyTopicIds": []
+                }
               ]
             }
+          ],
+          "relatedProfessionalPracticeTopicIds": [
+            "mechanical-engineering-code"
           ]
         }
       ],
@@ -2270,6 +4268,24 @@
               ],
               "assessmentPatterns": [
                 "Statute interpretation MCQ"
+              ],
+              "candidateKnowledgeTopicIds": [],
+              "knowledgeMappingStatus": "unmapped",
+              "candidateOutcomeMappings": [
+                {
+                  "outcomeId": "ra8495-framework:outcome:1",
+                  "sourceOutcomeIndex": 0,
+                  "status": "unmapped",
+                  "candidateKnowledgeTopicIds": [],
+                  "candidateLegacyTopicIds": []
+                },
+                {
+                  "outcomeId": "ra8495-framework:outcome:2",
+                  "sourceOutcomeIndex": 1,
+                  "status": "unmapped",
+                  "candidateKnowledgeTopicIds": [],
+                  "candidateLegacyTopicIds": []
+                }
               ]
             },
             {
@@ -2284,8 +4300,29 @@
               ],
               "assessmentPatterns": [
                 "Professional-scope scenario"
+              ],
+              "candidateKnowledgeTopicIds": [],
+              "knowledgeMappingStatus": "unmapped",
+              "candidateOutcomeMappings": [
+                {
+                  "outcomeId": "ra8495-practice:outcome:1",
+                  "sourceOutcomeIndex": 0,
+                  "status": "unmapped",
+                  "candidateKnowledgeTopicIds": [],
+                  "candidateLegacyTopicIds": []
+                },
+                {
+                  "outcomeId": "ra8495-practice:outcome:2",
+                  "sourceOutcomeIndex": 1,
+                  "status": "unmapped",
+                  "candidateKnowledgeTopicIds": [],
+                  "candidateLegacyTopicIds": []
+                }
               ]
             }
+          ],
+          "relatedSourceIds": [
+            "prc-ra-8495-irr"
           ]
         },
         {
@@ -2307,6 +4344,24 @@
               ],
               "assessmentPatterns": [
                 "Ethical dilemma MCQ"
+              ],
+              "candidateKnowledgeTopicIds": [],
+              "knowledgeMappingStatus": "unmapped",
+              "candidateOutcomeMappings": [
+                {
+                  "outcomeId": "ethics-principles:outcome:1",
+                  "sourceOutcomeIndex": 0,
+                  "status": "unmapped",
+                  "candidateKnowledgeTopicIds": [],
+                  "candidateLegacyTopicIds": []
+                },
+                {
+                  "outcomeId": "ethics-principles:outcome:2",
+                  "sourceOutcomeIndex": 1,
+                  "status": "unmapped",
+                  "candidateKnowledgeTopicIds": [],
+                  "candidateLegacyTopicIds": []
+                }
               ]
             },
             {
@@ -2321,8 +4376,29 @@
               ],
               "assessmentPatterns": [
                 "Professional conduct scenario"
+              ],
+              "candidateKnowledgeTopicIds": [],
+              "knowledgeMappingStatus": "unmapped",
+              "candidateOutcomeMappings": [
+                {
+                  "outcomeId": "ethics-practice:outcome:1",
+                  "sourceOutcomeIndex": 0,
+                  "status": "unmapped",
+                  "candidateKnowledgeTopicIds": [],
+                  "candidateLegacyTopicIds": []
+                },
+                {
+                  "outcomeId": "ethics-practice:outcome:2",
+                  "sourceOutcomeIndex": 1,
+                  "status": "unmapped",
+                  "candidateKnowledgeTopicIds": [],
+                  "candidateLegacyTopicIds": []
+                }
               ]
             }
+          ],
+          "relatedSourceIds": [
+            "prc-ra-8495"
           ]
         },
         {
@@ -2344,6 +4420,24 @@
               ],
               "assessmentPatterns": [
                 "Obligation classification MCQ"
+              ],
+              "candidateKnowledgeTopicIds": [],
+              "knowledgeMappingStatus": "unmapped",
+              "candidateOutcomeMappings": [
+                {
+                  "outcomeId": "civil-obligations:outcome:1",
+                  "sourceOutcomeIndex": 0,
+                  "status": "unmapped",
+                  "candidateKnowledgeTopicIds": [],
+                  "candidateLegacyTopicIds": []
+                },
+                {
+                  "outcomeId": "civil-obligations:outcome:2",
+                  "sourceOutcomeIndex": 1,
+                  "status": "unmapped",
+                  "candidateKnowledgeTopicIds": [],
+                  "candidateLegacyTopicIds": []
+                }
               ]
             },
             {
@@ -2358,6 +4452,24 @@
               ],
               "assessmentPatterns": [
                 "Contract scenario MCQ"
+              ],
+              "candidateKnowledgeTopicIds": [],
+              "knowledgeMappingStatus": "unmapped",
+              "candidateOutcomeMappings": [
+                {
+                  "outcomeId": "civil-contracts:outcome:1",
+                  "sourceOutcomeIndex": 0,
+                  "status": "unmapped",
+                  "candidateKnowledgeTopicIds": [],
+                  "candidateLegacyTopicIds": []
+                },
+                {
+                  "outcomeId": "civil-contracts:outcome:2",
+                  "sourceOutcomeIndex": 1,
+                  "status": "unmapped",
+                  "candidateKnowledgeTopicIds": [],
+                  "candidateLegacyTopicIds": []
+                }
               ]
             }
           ]
@@ -2381,6 +4493,24 @@
               ],
               "assessmentPatterns": [
                 "Edition/version MCQ"
+              ],
+              "candidateKnowledgeTopicIds": [],
+              "knowledgeMappingStatus": "unmapped",
+              "candidateOutcomeMappings": [
+                {
+                  "outcomeId": "code-use:outcome:1",
+                  "sourceOutcomeIndex": 0,
+                  "status": "unmapped",
+                  "candidateKnowledgeTopicIds": [],
+                  "candidateLegacyTopicIds": []
+                },
+                {
+                  "outcomeId": "code-use:outcome:2",
+                  "sourceOutcomeIndex": 1,
+                  "status": "unmapped",
+                  "candidateKnowledgeTopicIds": [],
+                  "candidateLegacyTopicIds": []
+                }
               ]
             },
             {
@@ -2396,8 +4526,30 @@
               ],
               "assessmentPatterns": [
                 "Compliance scenario MCQ"
+              ],
+              "candidateKnowledgeTopicIds": [],
+              "knowledgeMappingStatus": "unmapped",
+              "candidateOutcomeMappings": [
+                {
+                  "outcomeId": "code-compliance:outcome:1",
+                  "sourceOutcomeIndex": 0,
+                  "status": "unmapped",
+                  "candidateKnowledgeTopicIds": [],
+                  "candidateLegacyTopicIds": []
+                },
+                {
+                  "outcomeId": "code-compliance:outcome:2",
+                  "sourceOutcomeIndex": 1,
+                  "status": "unmapped",
+                  "candidateKnowledgeTopicIds": [],
+                  "candidateLegacyTopicIds": []
+                }
               ]
             }
+          ],
+          "relatedSourceIds": [
+            "prc-ra-8495",
+            "prc-ra-8495-irr"
           ]
         }
       ],
@@ -2600,6 +4752,136 @@
           "url": "https://ocw.mit.edu/courses/18-03sc-differential-equations-fall-2011/",
           "scope": "Linear differential equations and engineering applications, including Laplace transforms, unit-step and impulse response.",
           "authorityStatus": "recommended-study-resource-not-official-requirement"
+        }
+      ],
+      "sourceRegistry": [
+        {
+          "id": "prc-ra-8495",
+          "title": "Republic Act No. 8495 — Philippine Mechanical Engineering Act of 1998",
+          "authorityType": "enacted-law",
+          "issuingBody": "Congress of the Philippines",
+          "approvalDate": "1998-02-12",
+          "sourceUrls": [
+            {
+              "label": "PRC official PDF",
+              "url": "https://www.prc.gov.ph/sites/default/files/RA%208495%20Phil%20Mechanical%20Eng%20Act%20of%201998.PDF",
+              "sourceType": "official-regulator"
+            },
+            {
+              "label": "LawPhil full text",
+              "url": "https://lawphil.net/statutes/repacts/ra1998/ra_8495_1998.html",
+              "sourceType": "legal-reference"
+            }
+          ],
+          "accessStatus": "public",
+          "currentnessStatus": "not-assessed",
+          "notes": "Primary statutory source for licensure categories, scope of practice, Board authority, and regulated activities. Check subsequent amendments and current PRC/Board issuances before building legal scenarios or compliance assessments."
+        },
+        {
+          "id": "prc-ra-8495-irr",
+          "title": "PRC Board of Mechanical Engineering Resolution No. 16, s. 1998 — Rules and Regulations Implementing RA 8495",
+          "authorityType": "implementing-rules",
+          "issuingBody": "Professional Regulation Commission, Board of Mechanical Engineering",
+          "approvalDate": "1998",
+          "sourceUrls": [
+            {
+              "label": "PRC Mechanical Engineering Board page",
+              "url": "https://www.prc.gov.ph/Pages/PRBv4/MechanicalEngineering.htm",
+              "sourceType": "official-regulator"
+            },
+            {
+              "label": "Supreme Court E-Library",
+              "url": "https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/10/46177",
+              "sourceType": "official-government"
+            }
+          ],
+          "accessStatus": "public",
+          "currentnessStatus": "not-assessed",
+          "notes": "Use with RA 8495, not as a substitute for the Act. Verify amendments and later Board/PRC issuances before treating any provision as current."
+        },
+        {
+          "id": "prc-code-me-ethics",
+          "title": "Code of Mechanical Engineering Ethics in the Philippines",
+          "authorityType": "official-board-document",
+          "issuingBody": "Professional Regulation Commission, Board of Mechanical Engineering",
+          "sourceUrls": [
+            {
+              "label": "PRC-hosted Code of Mechanical Engineering Ethics PDF",
+              "url": "https://www.prc.gov.ph/uploaded/documents/Board%20of%20Mechanical%20Engineering-CE.pdf",
+              "sourceType": "official-regulator"
+            },
+            {
+              "label": "PRC Mechanical Engineering Board page",
+              "url": "https://www.prc.gov.ph/Pages/PRBv4/MechanicalEngineering.htm",
+              "sourceType": "official-regulator"
+            }
+          ],
+          "accessStatus": "public",
+          "currentnessStatus": "not-assessed",
+          "notes": "The PRC-hosted document's preamble refers to Commonwealth Act No. 294. Reconcile its adoption basis and currentness with RA 8495 Section 9(h), subsequent Board action, and any superseding ethics/technical-standards issuance before authoring current-law assessments."
+        },
+        {
+          "id": "ra-386-civil-code",
+          "title": "Republic Act No. 386 — Civil Code of the Philippines",
+          "authorityType": "enacted-law",
+          "issuingBody": "Congress of the Philippines",
+          "approvalDate": "1949-06-18",
+          "sourceUrls": [
+            {
+              "label": "Official Gazette",
+              "url": "https://officialgazette.gov.ph/1949/06/18/republic-act-no-386/",
+              "sourceType": "official-government"
+            },
+            {
+              "label": "Supreme Court E-Library",
+              "url": "https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/2/53360",
+              "sourceType": "official-government"
+            }
+          ],
+          "accessStatus": "public",
+          "currentnessStatus": "not-assessed",
+          "notes": "Primary enacted text for obligations and contracts. Review amendments, special statutes, and applicable jurisprudence before treating a clause as a complete current legal rule."
+        },
+        {
+          "id": "psme-me-code-2012",
+          "title": "2012 Philippine Mechanical Engineering Code: The Mechanical Code of the Philippines",
+          "authorityType": "technical-professional-code",
+          "issuingBody": "Philippine Society of Mechanical Engineers; identified by PRC as the 2012 edition",
+          "edition": "2012",
+          "sourceUrls": [
+            {
+              "label": "PSME publisher listing",
+              "url": "https://www.psme.org/product-page/philippine-mechanical-engineering-code-2012-",
+              "sourceType": "publisher"
+            },
+            {
+              "label": "PRC FOI confirmation of 2012 edition",
+              "url": "https://www.foi.gov.ph/en/agencies/prc/mechanical-engineering-code-of-the-philippines/",
+              "sourceType": "official-foi-record"
+            }
+          ],
+          "accessStatus": "publisher-listed-access-not-verified",
+          "currentnessStatus": "edition-confirmed-currentness-unverified",
+          "notes": "PRC's 2025-10-15 FOI response points to the 2012 edition at PSME. This confirms the edition PRC directed the requester to, not that it remains the latest or unamended edition. Obtain/verify an authorized copy, edition, errata, and superseding notices before clause-level modeling or assessment."
+        },
+        {
+          "id": "prc-prbme-resolution-08-2021",
+          "title": "PRB of Mechanical Engineering Resolution No. 08, s. 2021 — Career Progression and Specialization Program Guidelines",
+          "authorityType": "professional-qualification-guideline",
+          "issuingBody": "Professional Regulatory Board of Mechanical Engineering, Professional Regulation Commission",
+          "approvalDate": "2021-05-18",
+          "publicationDate": "2021-08-02",
+          "effectiveDate": "2021-08-17",
+          "sourceUrls": [
+            {
+              "label": "PRC official Resolution No. 08, Series of 2021",
+              "url": "https://prc.gov.ph/sites/default/files/2021-08%20published_Mechanical%20Engineering.pdf",
+              "sourceType": "official-regulator"
+            }
+          ],
+          "accessStatus": "public",
+          "currentnessStatus": "not-assessed",
+          "notes": "Supplementary professional-practice and qualification-progression context. Annex A states PQF Level 7 Professional Mechanical Engineering qualification outcomes, including complex problem analysis, design, investigation, tool selection, legal/ethical/societal responsibility, and professional practice. These are Level 7 PME outcomes, not undergraduate BSME/MESL learning outcomes and not the PRC MELE Table of Specifications; do not map them as direct MESL requirements. Verify subsequent amendments or superseding Board/PRC issuances before treating this resolution as current."
         }
       ]
     }

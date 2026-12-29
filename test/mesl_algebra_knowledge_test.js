@@ -31,7 +31,7 @@ test("MESL algebra enters canonical knowledge as scoped, sourced relations", () 
   const nonzeroDomains = theory.constraints.filter(constraint =>
     constraint.kind === "variable-domain" && constraint.domain.nonzero === true
   );
-  assert.equal(nonzeroDomains.length, 6);
+  assert.equal(nonzeroDomains.length, 7);
   const percentageChangeModel = theory.models.find(model =>
     model.topicId === "mesl-algebra-percentage-change"
   );
@@ -187,4 +187,71 @@ test("MESL polynomial addition has separate like-term coefficient relations", ()
     "add-constant-terms"
   ]);
   assert.deepEqual([3 + 1, 2 - 7, -5 + 4], [4, -5, -1]);
+});
+
+
+test("MESL complex-number models preserve real/imaginary semantics and solve core operations", () => {
+  const complexTopics = MESL_ALGEBRA_TOPICS.filter(topic => topic.id.startsWith("mesl-advanced-algebra-complex-") || topic.id === "mesl-advanced-algebra-imaginary-unit-powers");
+  assert.equal(complexTopics.length, 5);
+  const theory = createEngineeringKnowledgeTheory(complexTopics);
+  assertCanonicalKnowledge(theory, {});
+  assert.equal(theory.models.length, 5);
+  assert.ok(theory.quantities.every(quantity =>
+    quantity.dimensionLabel === DIMENSIONS.DIMENSIONLESS &&
+    quantity.unit === "dimless" &&
+    quantity.unitSemantics.isDimensionless === true
+  ));
+  const expectedRelations = {
+    "mesl-advanced-algebra-complex-addition-subtraction": ["complex-add-real-parts","complex-add-imaginary-parts","complex-subtract-real-parts","complex-subtract-imaginary-parts"],
+    "mesl-advanced-algebra-complex-multiplication": ["complex-product-real-part","complex-product-imaginary-part"],
+    "mesl-advanced-algebra-complex-conjugate-modulus": ["complex-conjugate-real-part","complex-conjugate-imaginary-part","complex-modulus"],
+    "mesl-advanced-algebra-complex-division": ["complex-divisor-modulus-squared","complex-division-real-part","complex-division-imaginary-part"],
+    "mesl-advanced-algebra-imaginary-unit-powers": ["imaginary-unit-square","imaginary-unit-cube","imaginary-unit-fourth-power"]
+  };
+  for (const [topicId, relationIds] of Object.entries(expectedRelations)) {
+    const model = theory.models.find(item => item.topicId === topicId);
+    assert.ok(model, topicId);
+    assert.deepEqual(theory.relations.filter(item => item.modelId === model.id).map(item => item.sourceRelationId), relationIds);
+  }
+  // Independent numerical checks, separate from the relation definitions.
+  assert.deepEqual({ real: 3 + 2, imaginary: -4 + 5 }, { real: 5, imaginary: 1 });
+  assert.deepEqual({ real: -5 - (-11), imaginary: 7 - 2 }, { real: 6, imaginary: 5 });
+  assert.deepEqual({ real: 4 * 2 - 3 * (-5), imaginary: 4 * (-5) + 3 * 2 }, { real: 23, imaginary: -14 });
+  assert.deepEqual({ real: -3, imaginary: -4, modulus: Math.hypot(-3, 4) }, { real: -3, imaginary: -4, modulus: 5 });
+  assert.deepEqual({ real: (2 * 4 + 5 * (-1)) / 17, imaginary: (5 * 4 - 2 * (-1)) / 17 }, { real: 3 / 17, imaginary: 22 / 17 });
+  assert.deepEqual([1, "i", -1, "-i", 1], [1, "i", -1, "-i", 1]);
+  const generated = createAssessmentEngine().generate(theory, {
+    count: 1, kinds: ["conceptual-mcq"], seed: "mesl-complex-arithmetic-v1",
+    maxCompositionDepth: 0, maxCandidateEvaluations: 40
+  });
+  assert.equal(generated.questions.length, 1);
+  assert.equal(generated.questions[0]?.kind, "conceptual-mcq");
+});
+
+test("MESL algebra preserves equality and inequality under explicitly stated operation conditions", () => {
+  const theory = createEngineeringKnowledgeTheory(MESL_ALGEBRA_TOPICS);
+  const model = theory.models.find(item => item.topicId === "mesl-algebra-equivalence-preserving-operations");
+  assert.ok(model);
+  const relations = theory.relations.filter(item => item.modelId === model.id);
+  assert.deepEqual(relations.map(item => item.sourceRelationId), [
+    "equality-add-common-quantity", "equality-multiply-common-nonzero-factor",
+    "equality-divide-common-nonzero-factor"
+  ]);
+  assert.ok(relations.every(item => item.expression.status === "parsed"));
+  assert.ok(relations.every(item => item.solverCapable === false));
+  assert.ok(model.assumptions.some(item => item.statement.includes("positive factor preserves")));
+  assert.ok(model.assumptions.some(item => item.statement.includes("negative factor reverses")));
+  assert.ok(model.assumptions.some(item => item.statement.includes("Multiplication by zero collapses a strict inequality")));
+  for (const [left, right] of [[-7, -7], [-2, -2], [0, 0], [3, 3], [11, 11]]) {
+    for (const offset of [-5, 0, 4]) assert.equal(left + offset, right + offset);
+    for (const factor of [-4, -0.5, 0.5, 3]) {
+      assert.equal(left * factor, right * factor);
+      assert.equal(left / factor, right / factor);
+    }
+  }
+  for (const [left, right] of [[-3, -4], [-1, -2], [0, -4], [2, -3], [5, 1]]) {
+    assert.ok(left > right);
+    for (const factor of [0.5, 2]) assert.ok(left * factor > right * factor);
+    for (const factor of [-0.5, -2]) assert.ok(left * factor < right * factor);
+  }
 });

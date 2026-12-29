@@ -53,6 +53,7 @@ import { renderEquationSelectionView } from "./src/ui/equation_selection_view.js
 import { renderStudyLauncherView, renderStudySessionBar as renderStudySessionBarView, renderStudySummaryView } from "./src/ui/study_launcher_view.js";
 import { renderCurriculumExplorerView } from "./src/ui/curriculum_explorer_view.js";
 import { MESL_STATICS_TOPICS } from "./src/curriculum/mesl/courses/statics.js";
+import { MESL_TRIGONOMETRY_TOPICS } from "./src/curriculum/mesl/trigonometry.js";
 import { CurriculumExplorerController, isCurriculumCatalog } from "./src/ui/curriculum_explorer_controller.js";
 import { configureStudyCommandDispatcher } from "./src/core/study_commands.js";
 import { renderStudyActivitySelector } from "./src/ui/study_activity_selector.js";
@@ -299,7 +300,7 @@ const curriculumExplorerController = new CurriculumExplorerController({
   },
   render: renderCurriculumExplorerView,
   onOpenTopics: openCurriculumSelector,
-  onPracticeTopics: startMeslVectorAssessment,
+  onPracticeTopics: startMeslKnowledgeAssessment,
   logError: error => console.error("Could not load BSME curriculum catalog:", error)
 });
 
@@ -486,9 +487,10 @@ async function openCurriculumExplorer() {
   await curriculumExplorerController.open();
 }
 
-async function startMeslVectorAssessment(topicIds: readonly string[]): Promise<void> {
+async function startMeslKnowledgeAssessment(topicIds: readonly string[]): Promise<void> {
+  const supportedTopics = [...MESL_STATICS_TOPICS, ...MESL_TRIGONOMETRY_TOPICS];
   selectedMeslKnowledgeTopicIds = topicIds.filter(id =>
-    MESL_STATICS_TOPICS.some(topic => topic.id === id)
+    supportedTopics.some(topic => topic.id === id)
   );
   if (selectedMeslKnowledgeTopicIds.length === 0) return;
   const view = document.getElementById("view-mcq");
@@ -1005,7 +1007,7 @@ function renderMcqEmptyPrompt(): void {
 
 const assessmentSessionController = createAssessmentSessionController({
   getTopics: getSelectedTopics,
-  getKnowledgeTopics: async () => MESL_STATICS_TOPICS.filter(topic => selectedMeslKnowledgeTopicIds.includes(topic.id)),
+  getKnowledgeTopics: async () => [...MESL_STATICS_TOPICS, ...MESL_TRIGONOMETRY_TOPICS].filter(topic => selectedMeslKnowledgeTopicIds.includes(topic.id)),
   getMastery: masteryFor(null),
   getTopicMastery: topicMasteryDetailsFor,
   topicManifest: topicSelectionManifest,

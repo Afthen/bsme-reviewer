@@ -200,29 +200,34 @@ export function createAssessmentSessionController<TSnapshot>(
       }
       const runtime = createAssessmentRuntime(createRuntimeSources(dependencies, topics, 0.35, knowledgeTopics));
       const seed = `mcq-${Date.now().toString(36)}-${Math.floor(Math.random() * 0xffffffff).toString(36)}`;
-      const vectorModelIds = knowledgeOnly
+      const selectedModelIds = knowledgeOnly
         ? runtime.knowledge.models
           .filter(model => knowledgeTopics.some(topic => topic.id === model.topicId))
           .map(model => model.id)
         : undefined;
-      const vectorCandidateCount = knowledgeOnly
+      const supportedRelations = knowledgeOnly
         ? runtime.knowledge.relations.filter(relation =>
-            (relation.kind === "vector-dot-product" || relation.kind === "vector-cross-product") &&
-            (!vectorModelIds || vectorModelIds.includes(relation.modelId))
-          ).length
-        : 12;
+            (!selectedModelIds || selectedModelIds.includes(relation.modelId)) &&
+            (
+              relation.kind === "vector-dot-product" ||
+              relation.kind === "vector-cross-product" ||
+              relation.sourceRelationId === "inclined-member-vertical-projection" ||
+              relation.sourceRelationId === "inclined-member-horizontal-projection"
+            )
+          )
+        : [];
+      const supportedRelationCount = knowledgeOnly ? supportedRelations.length : 12;
       const vectorMethodCandidateCount = knowledgeOnly
-        ? new Set(runtime.knowledge.relations.filter(relation =>
-            (relation.kind === "vector-dot-product" || relation.kind === "vector-cross-product") &&
-            (!vectorModelIds || vectorModelIds.includes(relation.modelId))
-          ).map(relation => relation.modelId)).size
+        ? new Set(supportedRelations
+          .filter(relation => relation.kind === "vector-dot-product" || relation.kind === "vector-cross-product")
+          .map(relation => relation.modelId)).size
         : 0;
       const request: AssessmentGenerationRequest = {
-        count: knowledgeOnly ? vectorCandidateCount + vectorMethodCandidateCount : 12,
+        count: knowledgeOnly ? supportedRelationCount + vectorMethodCandidateCount : 12,
         kinds: knowledgeOnly ? ["conceptual-mcq", "numerical-mcq"] : ["conceptual-mcq", "scenario-mcq", "numerical-mcq", "multi-step-mcq"],
         difficulty: ["intermediate"],
         seed,
-        ...(vectorModelIds ? { modelIds: vectorModelIds } : {}),
+        ...(selectedModelIds ? { modelIds: selectedModelIds } : {}),
         maxCompositionDepth: knowledgeOnly ? 0 : 2,
         maxCandidateEvaluations: Math.max(1, Math.min(500, runtime.knowledge.relations.length))
       };

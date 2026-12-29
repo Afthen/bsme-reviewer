@@ -2,9 +2,22 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { TOPIC_MANIFEST } from "../src/topics/index.js";
+import { loadCurriculumKnowledgeGraph } from "../src/curriculum/knowledge_graph.js";
 import { MCQ_MANIFEST } from "../src/mcq/index.js";
 import { MESL_STATICS_TOPICS } from "../src/curriculum/mesl/courses/statics.js";
 import { MESL_DYNAMICS_TOPICS } from "../src/curriculum/mesl/courses/dynamics.js";
+import { MESL_ALGEBRA_TOPICS } from "../src/curriculum/mesl/algebra.js";
+import { MESL_TRIGONOMETRY_TOPICS } from "../src/curriculum/mesl/trigonometry.js";
+import { MESL_GEOMETRY_TOPICS } from "../src/curriculum/mesl/geometry.js";
+import { MESL_STATISTICS_TOPICS } from "../src/curriculum/mesl/statistics.js";
+import { MESL_DIFFERENTIAL_CALCULUS_TOPICS } from "../src/curriculum/mesl/differential_calculus.js";
+import { MESL_INTEGRAL_CALCULUS_TOPICS } from "../src/curriculum/mesl/integral_calculus.js";
+import { MESL_DIFFERENTIAL_EQUATIONS_TOPICS } from "../src/curriculum/mesl/differential_equations.js";
+import { MESL_ADVANCED_LINEAR_ALGEBRA_TOPICS } from "../src/curriculum/mesl/courses/linear_algebra.js";
+import { MESL_ADVANCED_ANALYSIS_TOPICS } from "../src/curriculum/mesl/courses/multivariable_calculus.js";
+import { MESL_STRENGTH_TOPICS } from "../src/curriculum/mesl/courses/strength_of_materials.js";
+import { MESL_ENGINEERING_ECONOMICS_TOPICS } from "../src/curriculum/mesl/courses/engineering_economics.js";
+
 
 const catalog = JSON.parse(readFileSync(
   new URL("../src/curriculum/catalog.json", import.meta.url),
@@ -300,6 +313,39 @@ test("CHED Annex II maps every sample course to stable program outcomes without 
 });
 
 
+test("CHED Annex II outcome progression retains the source-level distribution and Integrative evidence gaps", () => {
+  const register = catalog.programOutcomes;
+  const expected = {
+    a: [39, 12, 22, 5, 0], b: [10, 5, 4, 1, 0], c: [12, 1, 5, 6, 0],
+    d: [19, 15, 3, 1, 0], e: [21, 3, 13, 5, 0], f: [8, 4, 3, 1, 0],
+    g: [13, 6, 5, 2, 0], h: [12, 7, 3, 2, 0], i: [8, 8, 0, 0, 0],
+    j: [14, 10, 4, 0, 0], k: [13, 9, 3, 1, 0], l: [5, 2, 1, 0, 2]
+  };
+  const actual = Object.fromEntries(register.items.map(item => [item.code, [0, 0, 0, 0, 0]]));
+  for (const mapping of register.courseMappings) {
+    for (const link of mapping.outcomeLinks) {
+      const counts = actual[link.outcomeId.slice(-1)];
+      counts[0] += 1;
+      if (link.sourceCode === "I") counts[1] += 1;
+      else if (link.sourceCode === "E") counts[2] += 1;
+      else if (link.sourceCode === "D") counts[3] += 1;
+      else if (link.sourceCode === "L" && link.relationshipStatus === "unresolved-source-anomaly") counts[4] += 1;
+      else assert.fail(`Unexpected Annex II source code for ${link.outcomeId}: ${link.sourceCode}`);
+    }
+  }
+  assert.deepEqual(actual, expected);
+  for (const code of ["i", "j", "l"]) assert.equal(actual[code][3], 0);
+  for (const item of register.items) assert.equal(item.coverageStatus, "unmapped");
+
+  const project1 = register.courseMappings.find(mapping => mapping.id === "ched-annex-ii-me-project-study-1");
+  const project2 = register.courseMappings.find(mapping => mapping.id === "ched-annex-ii-me-project-study-2");
+  const projectOutcomeCodes = ["a", "b", "c", "d", "f", "g", "k"];
+  assert.deepEqual(project1.outcomeLinks.map(link => link.outcomeId.slice(-1)), projectOutcomeCodes);
+  assert.ok(project1.outcomeLinks.every(link => link.sourceCode === "E"));
+  assert.deepEqual(project2.outcomeLinks.map(link => link.outcomeId.slice(-1)), projectOutcomeCodes);
+  assert.ok(project2.outcomeLinks.every(link => link.sourceCode === "D"));
+});
+
 test("CHED Statics course outcomes retain partial knowledge mappings and explicit evidence gaps", () => {
   const course = catalog.curriculum.courses.find(item => item.id === "statics-rigid-bodies");
   assert.ok(course);
@@ -375,4 +421,148 @@ test("CHED Statics course outcomes retain partial knowledge mappings and explici
   assert.ok(clo5.knowledgeMapping.relatedOutOfCourseTopicIds.every(id => dynamicsTopicIds.has(id)));
   assert.ok(clo5.knowledgeMapping.relatedOutOfCourseTopicIds.every(id => !staticsTopicIds.has(id)));
   assert.ok(clo5.knowledgeMapping.gapNotes.some(note => /not counted as Statics course coverage/i.test(note)));
+});
+
+
+test("MESL module knowledge crosswalk accounts for every typed topic without claiming validated coverage", () => {
+  const mesl = catalog.curriculum.meslCurriculum;
+  const modules = [...mesl.foundations, ...mesl.courses, ...mesl.professionalPracticeTopics].flatMap(item => item.modules);
+  const typedTopics = [
+    ...MESL_ALGEBRA_TOPICS, ...MESL_TRIGONOMETRY_TOPICS, ...MESL_GEOMETRY_TOPICS,
+    ...MESL_STATISTICS_TOPICS, ...MESL_DIFFERENTIAL_CALCULUS_TOPICS, ...MESL_INTEGRAL_CALCULUS_TOPICS,
+    ...MESL_DIFFERENTIAL_EQUATIONS_TOPICS, ...MESL_ADVANCED_LINEAR_ALGEBRA_TOPICS,
+    ...MESL_ADVANCED_ANALYSIS_TOPICS, ...MESL_STATICS_TOPICS, ...MESL_DYNAMICS_TOPICS,
+    ...MESL_STRENGTH_TOPICS, ...MESL_ENGINEERING_ECONOMICS_TOPICS
+  ];
+  const typedIds = typedTopics.map(topic => topic.id);
+  assert.equal(modules.length, 42);
+  assert.equal(new Set(typedIds).size, typedIds.length, "typed MESL topic IDs must be unique");
+  const candidateIds = modules.flatMap(module => {
+    assert.ok(Array.isArray(module.candidateKnowledgeTopicIds), module.id + " needs an explicit candidate mapping disposition");
+    assert.ok(["candidate", "unmapped"].includes(module.knowledgeMappingStatus), module.id + " has an unsupported mapping status");
+    assert.equal(module.knowledgeMappingStatus, module.candidateKnowledgeTopicIds.length ? "candidate" : "unmapped");
+    assert.equal(new Set(module.candidateKnowledgeTopicIds).size, module.candidateKnowledgeTopicIds.length);
+    return module.candidateKnowledgeTopicIds;
+  });
+  assert.equal(new Set(candidateIds).size, candidateIds.length, "a typed topic must not be assigned to multiple MESL outline modules");
+  assert.deepEqual([...candidateIds].sort(), [...typedIds].sort(), "every typed MESL topic must have one explicit candidate module mapping");
+  assert.equal(candidateIds.length, 158);
+  assert.equal(modules.filter(module => module.knowledgeMappingStatus === "unmapped").length, 13);
+});
+
+
+test("legacy MESL topic candidates resolve without being counted as typed coverage", () => {
+  const modules = [
+    ...catalog.curriculum.meslCurriculum.foundations,
+    ...catalog.curriculum.meslCurriculum.courses,
+    ...catalog.curriculum.meslCurriculum.professionalPracticeTopics
+  ].flatMap(item => item.modules);
+  const timeValue = modules.find(module => module.id === "time-value");
+  assert.ok(timeValue);
+  assert.equal(timeValue.knowledgeMappingStatus, "unmapped");
+  assert.deepEqual(timeValue.candidateLegacyTopicIds, ["engineering_economics_cash_flow_equivalence"]);
+  assert.equal(timeValue.legacyKnowledgeMappingStatus, "candidate");
+  assert.ok(TOPIC_MANIFEST.some(topic => topic.id === "engineering_economics_cash_flow_equivalence"));
+});
+
+
+test("MESL outcome candidate mappings account for all 107 authored outcomes", () => {
+  const modules = [...catalog.curriculum.meslCurriculum.foundations, ...catalog.curriculum.meslCurriculum.courses, ...catalog.curriculum.meslCurriculum.professionalPracticeTopics].flatMap(item => item.modules);
+  const typedIds = new Set([
+    ...MESL_ALGEBRA_TOPICS, ...MESL_TRIGONOMETRY_TOPICS, ...MESL_GEOMETRY_TOPICS,
+    ...MESL_STATISTICS_TOPICS, ...MESL_DIFFERENTIAL_CALCULUS_TOPICS, ...MESL_INTEGRAL_CALCULUS_TOPICS,
+    ...MESL_DIFFERENTIAL_EQUATIONS_TOPICS, ...MESL_ADVANCED_LINEAR_ALGEBRA_TOPICS,
+    ...MESL_ADVANCED_ANALYSIS_TOPICS, ...MESL_STATICS_TOPICS, ...MESL_DYNAMICS_TOPICS,
+    ...MESL_STRENGTH_TOPICS, ...MESL_ENGINEERING_ECONOMICS_TOPICS
+  ].map(topic => topic.id));
+  const legacyIds = new Set(TOPIC_MANIFEST.map(topic => topic.id));
+  let outcomeCount = 0, unmappedCount = 0;
+  for (const module of modules) {
+    assert.equal(module.candidateOutcomeMappings.length, module.learningOutcomes.length, module.id + " needs one mapping disposition per outcome");
+    const seenIndices = new Set();
+    for (const mapping of module.candidateOutcomeMappings) {
+      outcomeCount += 1;
+      assert.equal(mapping.outcomeId, module.id + ":outcome:" + (mapping.sourceOutcomeIndex + 1));
+      assert.ok(mapping.sourceOutcomeIndex >= 0 && mapping.sourceOutcomeIndex < module.learningOutcomes.length);
+      assert.equal(seenIndices.has(mapping.sourceOutcomeIndex), false, module.id + " has a duplicate outcome index");
+      seenIndices.add(mapping.sourceOutcomeIndex);
+      assert.ok(["candidate", "unmapped"].includes(mapping.status));
+      assert.ok(mapping.candidateKnowledgeTopicIds.every(id => typedIds.has(id)));
+      assert.ok(mapping.candidateLegacyTopicIds.every(id => legacyIds.has(id)));
+      assert.ok(mapping.candidateKnowledgeTopicIds.every(id => module.candidateKnowledgeTopicIds.includes(id)));
+      assert.ok(mapping.candidateLegacyTopicIds.every(id => (module.candidateLegacyTopicIds ?? []).includes(id)));
+      assert.equal(mapping.status, mapping.candidateKnowledgeTopicIds.length || mapping.candidateLegacyTopicIds.length ? "candidate" : "unmapped");
+      if (mapping.status === "unmapped") unmappedCount += 1;
+    }
+    assert.equal(seenIndices.size, module.learningOutcomes.length);
+  }
+  assert.equal(outcomeCount, 107);
+  const derivativeApplications = modules.find(module => module.id === "derivative-applications");
+  const stationaryPointOutcome = derivativeApplications.candidateOutcomeMappings.find(mapping => mapping.outcomeId === "derivative-applications:outcome:4");
+  assert.equal(stationaryPointOutcome.status, "candidate");
+  assert.deepEqual(stationaryPointOutcome.candidateKnowledgeTopicIds, [
+    "mesl-calculus-bounded-optimization",
+    "mesl-calculus-fixed-perimeter-rectangle-optimization"
+  ]);
+  const identities = modules.find(module => module.id === "identities-applications");
+  const dimensionRecoveryOutcome = identities.candidateOutcomeMappings.find(mapping => mapping.outcomeId === "identities-applications:outcome:2");
+  assert.equal(dimensionRecoveryOutcome.status, "candidate");
+  assert.deepEqual(dimensionRecoveryOutcome.candidateKnowledgeTopicIds, [
+    "mesl-trig-inclined-member-vertical-projection",
+    "mesl-trig-inclined-member-horizontal-projection"
+  ]);
+  assert.equal(unmappedCount, 24);
+});
+
+
+test("MESL professional-practice sources resolve to authoritative records", () => {
+  const mesl = catalog.curriculum.meslCurriculum;
+  const registry = mesl.sourceRegistry;
+  const sourceIds = uniqueIds(registry, "MESL source registry");
+  assert.equal(registry.length, 6);
+  for (const source of registry) {
+    assert.ok(source.title.trim());
+    assert.ok(source.issuingBody.trim());
+    assert.ok(source.sourceUrls.length > 0);
+    assert.ok(source.sourceUrls.every(item => item.url.startsWith("https://")));
+    assert.ok(source.notes.trim());
+  }
+  for (const topic of mesl.professionalPracticeTopics) {
+    assert.ok(sourceIds.has(topic.sourceId), topic.id + " has an unresolved primary source");
+    assert.ok((topic.relatedSourceIds ?? []).every(id => sourceIds.has(id)), topic.id + " has an unresolved related source");
+  }
+  const ra8495 = registry.find(source => source.id === "prc-ra-8495");
+  assert.ok(ra8495.sourceUrls.some(item => item.url.includes("prc.gov.ph")));
+  const irr = registry.find(source => source.id === "prc-ra-8495-irr");
+  assert.ok(irr.sourceUrls.some(item => item.url.includes("elibrary.judiciary.gov.ph")));
+  const ethics = registry.find(source => source.id === "prc-code-me-ethics");
+  assert.equal(ethics.currentnessStatus, "not-assessed");
+  const civilCode = registry.find(source => source.id === "ra-386-civil-code");
+  assert.ok(civilCode.sourceUrls.some(item => item.url.includes("officialgazette.gov.ph")));
+  const progression = registry.find(source => source.id === "prc-prbme-resolution-08-2021");
+  assert.equal(progression.effectiveDate, "2021-08-17");
+  assert.equal(progression.currentnessStatus, "not-assessed");
+  assert.match(progression.notes, /Level 7 PME outcomes, not undergraduate BSME\/MESL learning outcomes/);
+  const mechanicalCode = registry.find(source => source.id === "psme-me-code-2012");
+  assert.equal(mechanicalCode.edition, "2012");
+  assert.equal(mechanicalCode.currentnessStatus, "edition-confirmed-currentness-unverified");
+  assert.equal(mechanicalCode.accessStatus, "publisher-listed-access-not-verified");
+  assert.ok(mechanicalCode.sourceUrls.some(item => item.url.includes("foi.gov.ph")));
+  const contracts = mesl.courses.find(course => course.id === "mesl-contracts-laws-ethics");
+  assert.deepEqual(contracts.relatedProfessionalPracticeTopicIds, [
+    "philippine-mechanical-engineering-act",
+    "code-of-ethics-mechanical-engineers",
+    "obligations-and-contracts"
+  ]);
+  const codeCourse = mesl.courses.find(course => course.id === "mesl-bsme-code");
+  assert.deepEqual(codeCourse.relatedProfessionalPracticeTopicIds, ["mechanical-engineering-code"]);
+});
+
+
+test("time-value topic-registry candidate is present in the shared knowledge graph exactly once", async () => {
+  const graph = await loadCurriculumKnowledgeGraph();
+  const topicNodes = graph.views.topic.nodes.filter(node => node.id === "topic:engineering_economics_cash_flow_equivalence");
+  const modelNodes = graph.views.model.nodes.filter(node => node.label === "Engineering Economics: Cash-Flow Equivalence");
+  assert.equal(topicNodes.length, 1);
+  assert.equal(modelNodes.length, 1);
 });

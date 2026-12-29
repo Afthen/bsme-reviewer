@@ -134,7 +134,7 @@ function list(container, items, empty = "No entries.") {
 function renderMeslCurriculumSection(model, options) {
     const section = el("section", "curriculum-reference-section");
     section.id = "curriculum-mesl-scope";
-    section.append(el("h2", "curriculum-section-title", model.meslScope?.title ?? "MESL curriculum"), el("p", "curriculum-scope-note", model.meslScope?.notes ?? "Owner-supplied study scope; not an official CHED or PRC taxonomy."), el("p", "curriculum-scope-note", "Initial authored outline · 10 foundations · 7 course entries · 4 professional-practice areas. Recommended study references are learning resources, not official CHED or PRC requirements. BSME Integrative capstone coverage is a separate later layer."));
+    section.append(el("h2", "curriculum-section-title", model.meslScope?.title ?? "MESL curriculum"), el("p", "curriculum-scope-note", model.meslScope?.notes ?? "Owner-supplied study scope; not an official CHED or PRC taxonomy."), el("p", "curriculum-scope-note", "Initial authored MESL outline · 10 foundations · 7 course entries · 4 professional-practice areas. Recommended study references are learning resources, not official CHED or PRC requirements. Current development focus: BSME Integrative, beginning with the MESL study scope. MESL is the first focused slice, not the full Integrative syllabus; the complete scope and institution-specific capstone context remain to be confirmed. This MESL outline is not an Integrative syllabus."));
     const grid = el("div", "curriculum-reference-grid");
     const referenceById = new Map(model.meslStudyReferences.map(reference => [reference.id, reference]));
     const renderModules = (container, modules, includeAssessment) => {
@@ -147,10 +147,15 @@ function renderMeslCurriculumSection(model, options) {
                 container.append(el("p", "curriculum-detail-heading", "Assessment patterns"));
                 list(container, module.assessmentPatterns);
             }
-            if (module.knowledgeTopicIds?.length && options.onPracticeTopics) {
-                const practice = el("button", "btn btn-primary curriculum-practice-module", "Practice vector operations");
+            const practiceLabel = module.id === "force-equilibrium"
+                ? "Practice vector operations"
+                : module.id === "identities-applications"
+                    ? "Practice inclined-member projections"
+                    : null;
+            if (practiceLabel && (module.knowledgeTopicIds?.length || module.candidateKnowledgeTopicIds?.length) && options.onPracticeTopics) {
+                const practice = el("button", "btn btn-primary curriculum-practice-module", practiceLabel);
                 practice.type = "button";
-                practice.addEventListener("click", () => options.onPracticeTopics?.(module.knowledgeTopicIds ?? []));
+                practice.addEventListener("click", () => options.onPracticeTopics?.(module.knowledgeTopicIds ?? module.candidateKnowledgeTopicIds ?? []));
                 container.append(practice);
             }
             const references = (module.referenceIds ?? []).flatMap(id => {

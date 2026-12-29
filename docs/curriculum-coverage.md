@@ -64,6 +64,30 @@ The source levels are preserved exactly:
 
 These levels describe the curriculum map, not an assessment result or learner-evidence status. A `D` link does not make an outcome assessment-backed or validated. `programOutcomes.items[].courseMappingStatus` records the Annex II curriculum relationship; `coverageStatus` remains `unmapped` pending independent knowledge, assessment, and learner-evidence traceability.
 
+#### Outcome progression profile in the current Annex II map
+
+The following counts are Annex II **mapping-row links** by outcome and source level, computed from `catalog.programOutcomes.courseMappings`. They are not counts of unique courses, assessment items, or demonstrated learner competence.
+
+| Outcome | Mapping-row links | I | E | D | Unresolved source marks |
+|---|---:|---:|---:|---:|---:|
+| a — Mathematics/science application | 39 | 12 | 22 | 5 | 0 |
+| b — Experiment design and data interpretation | 10 | 5 | 4 | 1 | 0 |
+| c — Constrained system/component/process design | 12 | 1 | 5 | 6 | 0 |
+| d — Multidisciplinary/multicultural teamwork | 19 | 15 | 3 | 1 | 0 |
+| e — Complex ME problem solving | 21 | 3 | 13 | 5 | 0 |
+| f — Professional and ethical responsibility | 8 | 4 | 3 | 1 | 0 |
+| g — Effective communication | 13 | 6 | 5 | 2 | 0 |
+| h — Global/economic/environmental/societal impact | 12 | 7 | 3 | 2 | 0 |
+| i — Lifelong learning | 8 | 8 | 0 | 0 | 0 |
+| j — Contemporary issues | 14 | 10 | 4 | 0 | 0 |
+| k — Engineering techniques, skills, and tools | 13 | 9 | 3 | 1 | 0 |
+| l — Engineering/management, leadership, and project management | 5 | 2 | 1 | 0 | 2 |
+
+Outcomes **i, j, and l have no Demonstrating (D) course-map link** in the current Annex II record; outcome l also retains two unresolved source `L` marks. This is a curriculum-map gap, not proof that graduates lack these abilities. It identifies areas where an Integrative subject/task portfolio may need explicit, institution-approved evidence design rather than assuming that course completion demonstrates attainment.
+
+Annex II maps `ME Project Study 1` as Enabling and `ME Project Study 2` as Demonstrating for outcomes a, b, c, d, f, g, and k. These are source-backed project-study contexts that may inform Integrative design, but they are not assumed to be identical to the institution's BSME Integrative Subject or its capstone requirements.
+
+
 Source reconciliation is explicit:
 
 - Annex II places Technopreneurship under Allied Courses, while Article V, Section 11.1 places Technopreneurship 101 under Basic Engineering Sciences. The catalog follows Section 11.1 and retains the Annex II source group on the mapping row.
@@ -80,9 +104,10 @@ The sample curriculum has 172 credit units: 122 technical and 50 non-technical. 
 
 ## MESL and BSME Integrative scope
 
-- **BSME Integrative:** evaluate through cross-domain design and decision tasks tied to the CHED program outcomes and the institution's chosen capstone context. Do not treat this as a fourth PRC MELE examination subject.
-- **MESL:** the owner-supplied scope is now explicitly recorded as a local study curriculum: 10 mathematical foundations, 7 course entries, and 4 professional-practice areas. Its detailed initial module outlines and objective assessment patterns are authored in `src/curriculum/catalog.json`. This is not an official CHED curriculum group or PRC examination subject. Do not infer completeness beyond the owner-supplied scope or conflate it with the PRC MELE TOS.
-- **BSME Integrative:** remains a separate later authoring layer. Its capstone/design and program-outcome evidence will be developed after the MESL curriculum is completed; it is not included in the current MESL completion claim.
+- **BSME Integrative:** a distinct owner-supplied subject experience centered on cross-domain engineering design, analysis, synthesis, and decision tasks tied to CHED program outcomes and the institution's chosen capstone context. It is not a fourth PRC MELE examination subject. Its development is not contingent on completing every MESL module first; it should reuse the canonical knowledge and assessment foundations while maintaining its own subject-level outcomes, task contexts, and evidence requirements.
+- **MESL:** the owner-supplied scope is recorded as a local study curriculum: 10 mathematical foundations, 7 course entries, and 4 professional-practice areas. Its detailed initial module outlines and objective assessment patterns are authored in `src/curriculum/catalog.json`. This is not an official CHED curriculum group or PRC examination subject. Do not infer completeness beyond the owner-supplied scope or conflate it with the PRC MELE TOS.
+- **Scope distinction:** the catalog currently records the 10 foundations, 7 course entries, and 4 professional-practice areas under the owner-supplied `mesl-bsme-integrative` grouping. That preserved input must not be silently treated as a complete Integrative syllabus, an official CHED taxonomy, or a substitute for institution-specific capstone requirements. Confirm the authoritative meaning and boundaries of MESL versus BSME Integrative before expanding either subject.
+- **Evidence boundary:** a CHED Annex II course-to-outcome mapping, a multi-topic generated problem, or completion of an Integrative task does not by itself demonstrate program-outcome attainment. Integrative tasks require explicit outcome-to-task-to-knowledge-to-assessment/evidence traceability, independently verified engineering claims, and clear limits on what individual or team evidence establishes.
 
 ## Evidence and status rules
 
@@ -134,14 +159,21 @@ The first authored MESL outline contains:
 Each outline has topic modules, observable learning outcomes, and objective assessment patterns. These are curriculum authoring records, not claims that generated question coverage is already validated. The professional-practice references distinguish enacted statutes, a PRC-hosted ethics document, and the 2012 Mechanical Engineering Code; clause-level code questions remain gated on the actual source text and edition.
 
 
+
+**Current owner priority (2026-12-29):** BSME Integrative is the active product track, with MESL as the first focused implementation slice. MELE board-exam preparation is deferred under issue #992. This does not redefine MESL as the complete Integrative subject; the institution-specific subject boundary and capstone context remain to be confirmed.
+
+**Current evidence gap:** the authored outline has 10 foundations, 7 course entries, and 4 professional-practice areas, comprising 42 catalog modules. The typed MESL source directory currently contains 13 modules exposing 158 topic/model identifiers across mathematical foundations, Advanced Mathematics, Statics, Dynamics, Strength of Materials, and Engineering Economics. A tested module-level candidate inventory links 29 of the 42 catalog modules to all 158 typed topic/model identifiers; 13 modules remain unmapped at the typed layer. A separate first-pass outcome inventory gives all 107 authored learning outcomes a candidate/unmapped disposition: 83 candidate links and 24 unmapped outcomes. These are provisional candidate links, not accepted coverage. Actual assessment paths, independent oracles, and learner evidence remain to be mapped and verified. The four professional-practice areas (RA 8495, professional ethics, obligations/contracts, and the Mechanical Engineering Code), plus the Contracts/Laws/Ethics and BSME Code course modules, have catalog outlines but no corresponding typed module in `src/curriculum/mesl/` at this snapshot. The Engineering Economics `time-value` module is unmapped in the native MESL course-module list, but it has a candidate topic-registry model, `engineering_economics_cash_flow_equivalence`, which is already ingested into the shared engineering-knowledge graph exactly once. Its source is TypeScript (`TopicDescriptor`), with future-worth, annual-equivalent, straight-line depreciation, book-value, and net-present-worth relations plus direct numerical regression checks. It uses PHP; the native MESL break-even/ROI models use USD. Preserve these currency contexts and never imply conversion or cross-currency equivalence. The remaining gap is the explicit outcome-to-model mapping and reconciliation of the two curriculum representations, not absence from the shared graph. Do not claim full MESL coverage from the presence of the outline or typed model counts.
+
+**Next MESL implementation gate:** establish the requirement-level module-to-knowledge crosswalk with explicit uncovered/partial/knowledge-backed/assessment-backed/validated states, preserve source and edition provenance, and reject unsupported mappings. Then close high-impact gaps using the existing typed theory, assessment, and independent-oracle infrastructure.
 ### MESL canonical knowledge progress — Algebra and Advanced Algebra
 
 The first two mathematical foundations now have an initial typed fact layer in `src/curriculum/mesl/algebra.ts`:
 
 - **Algebra:** additive composition, ratios/division, linear functions, quadratic equations, percentages/fractions, and linear-equation solving.
 - **Advanced Algebra:** laws of exponents, exponential growth/decay, the quadratic discriminant, and both real-root branches of the quadratic formula.
-- The models contain **33 scoped quantity occurrences, 11 parsed relations, and 11 machine-readable constraints**. Reused symbols are scoped to independent models rather than merged by name.
-- The ratio and percentage laws are solver-admitted monomial relations. The assessment regression verifies a deterministic conceptual MCQ generated from the sourced ratio relation.
+- Five additional typed models cover complex-number addition/subtraction, multiplication, conjugates and modulus, division, and cyclic powers of the imaginary unit. Real and imaginary components are explicitly dimensionless and carry OpenStax provenance.
+- The complex-number models enter the canonical engineering-knowledge graph as separate model scopes; reused symbols are not merged across operations. Tests verify parsed relation structure, dimensionless quantity semantics, constraints, and sample numerical results.
+- The ratio and percentage laws remain solver-admitted monomial relations. The assessment regression verifies a deterministic conceptual MCQ generated from the sourced ratio relation; complex-number learner assessment quality and independent numeric oracles remain to be established.
 - OpenStax *Algebra and Trigonometry 2e* is attached as study provenance. This is initial fact/assessment coverage, not complete chapter/outcome coverage; further equation families, examples, misconceptions, independent numerical oracles, and learner journeys remain to be authored and validated.
 
 ### MESL plane and spherical trigonometry knowledge status
@@ -151,8 +183,9 @@ The typed fact layer now also covers the Plane Trigonometry and Spherical Trigon
 - Plane trigonometry: right-triangle sine/cosine/tangent ratios, the fundamental Pythagorean identity, and the plane laws of sines and cosines.
 - Spherical trigonometry: spherical laws of sines and cosines, plus spherical excess.
 - The models distinguish side lengths in metres, plane angles in radians, spherical angular distances in radians, and dimensionless trigonometric ratios. Domain constraints and assumptions are explicit.
+- The inclined-member extension recovers vertical and horizontal projections from a positive member length and a first-quadrant radian inclination. Tests check dimensional semantics, domain assumptions, and the independent geometric invariant that the squared orthogonal projections sum to the squared member length.
+- The two inclined-member projection relations now generate deterministic numerical MCQs through the shared assessment engine and launch through the existing MESL Study/Test session path. A dedicated trigonometric oracle checks the sine/cosine projection values, unit admission, unique distractors, and premise constraints. This is bounded assessment-generation and learner-delivery coverage for these two relations only; the rest of the plane/spherical trigonometry models remain knowledge-backed, not assessment-backed. Browser journey/accessibility checks and learner-evidence semantics remain unverified.
 - The plane models cite OpenStax *Precalculus 2e*; spherical models cite Todhunter's public-domain *Spherical Trigonometry*.
-- These are **knowledge-backed**, not yet assessment-backed: the current shared assessment strategy does not yet generate trigonometric relation questions. Do not count them as validated question coverage until deterministic assessment/oracle strategies and learner journeys exist.
 
 ### MESL plane/solid geometry and analytic geometry knowledge status
 
@@ -193,12 +226,16 @@ Integral Calculus now has 17 scoped canonical models covering power and constant
 
 ### MESL Differential Calculus knowledge status
 
-Differential Calculus now has 14 scoped canonical models covering the constant, power, constant-multiple, sum, difference, product, quotient, and chain rules; sine, cosine, exponential, and logarithmic derivatives; and velocity/acceleration as time derivatives.
+Differential Calculus now has 19 scoped canonical models covering the constant, power, constant-multiple, sum, difference, product, quotient, and chain rules; sine, cosine, exponential, and logarithmic derivatives; velocity/acceleration as time derivatives; the finite-difference quotient used in the limiting definition of a derivative; and first-/second-derivative sign analysis.
 
-- The module contains **41 quantity occurrences, 14 parsed relations, and 2 machine-readable domain constraints**. Provenance links to OpenStax *Calculus Volume 1*, especially §§3.3, 3.5, 3.6, and 3.9.
-- Kinematics preserves dimensions: position differential in m, time differential in s, velocity in m/s, and acceleration in m/s².
-- Strict build/output inventory and regression checks cover parsing, unit semantics, constraints, provenance, and discovery diagnostics.
-- This is foundational rule coverage, not complete limit theory, implicit differentiation, higher derivatives, related rates, linearization, curve analysis, optimization, or numerical-oracle coverage.
+- The difference-quotient relation is deliberately **not solver-admitted** as a derivative formula: its finite-increment quotient is kept distinct from the derivative, which is defined as the limit as the increment approaches zero. The limit itself remains conceptual rather than encoded as a supported solver relation.
+- The sign-analysis model records interval sign interpretation for monotonicity and concavity, the stationary-point condition, and the limitations of the second-derivative test (in particular, a zero second derivative is inconclusive). These assumptions are sourced to OpenStax *Calculus Volume 1*, §4.5.
+- A bounded one-variable method model parameterizes a closed feasible interval, requires checking endpoints and interior critical candidates, and explicitly excludes unmodeled engineering constraints and Lagrange/KKT conditions.
+- The fixed-perimeter rectangle example uses length (m), area (m²), and the area derivatives with respect to a dimensionless allocation parameter (m²). Its fixed expected-value regression checks a 12 m perimeter: 3 m by 3 m, 9 m² maximum area, zero first derivative at the optimum, and negative second derivative. The shared assessment engine also generates a numerical MCQ from this model. This is an objective mathematical example, not a complete mechanical design assessment.
+- Kinematics preserves dimensions: position differential in m, time differential in s, velocity in m/s, and acceleration in m/s². Existing rate models remain owned by their related-rates module rather than being duplicated to force cross-module mappings.
+- A separate volumetric-flow example types differential volume (m³), differential time (s), and instantaneous volumetric flow rate (m³/s). Its source relation is intentionally not solver-admitted; tests compare the derivative of a stated volume-time function against an independent analytic derivative and explicitly distinguish dV/dt from a finite-change quotient.
+- Strict build/output inventory and regression checks cover parsing, unit semantics, constraints, provenance, and discovery diagnostics for these models.
+- This is foundational rule/definition/sign-analysis and bounded one-variable optimization coverage. A fixed-perimeter rectangle example adds a unit-aware numerical optimization regression case; arbitrary engineering constraints, multivariable optimization, and broader numerical-oracle coverage remain incomplete.
 
 ### MESL Statistics and Probability knowledge status
 
@@ -262,3 +299,131 @@ The Engineering Economics course now has an initial source-backed canonical fact
 - **Simple return on investment:** net gain divided by initial investment cost, expressed as a percentage for the stated evaluation period. This is deliberately not presented as IRR, MARR, NPV, or a discounted-cash-flow result.
 - Provenance maps to Johnson County Community College / Engineering LibreTexts, *Engineering Economics*, Chapter 12 §§12.5–12.6 and end-of-chapter problem 3 (§12.8), CC BY-NC 4.0. The source's USD problem data independently check a 600-unit break-even threshold and an $80,000 profit at 800 units; the ROI example checks 5% for $50,000 net gain on a $1,000,000 investment. No currency conversion is implied.
 - These two models are **knowledge-backed only**. They are not yet generated-assessment-backed or validated learner journeys. Cash-flow equivalence remains a separate existing model; depreciation, present-worth/annual-worth coverage, replacement analysis, rate-of-return methods, sensitivity, risk, and uncertainty are not claimed complete by this batch.
+
+
+
+The candidate inventory is validated structurally by regression tests: typed topic identifiers are unique, every typed identifier is assigned to exactly one candidate module, and modules without typed MESL models remain explicitly unmapped. All 107 authored learning outcomes also have a candidate/unmapped disposition (83 candidate, 24 unmapped), keyed by module and source-outcome ordinal. Candidate links are constrained to the module-level inventory and separately identify legacy topic references. These checks do not establish that each candidate is the correct or sufficient match for an outcome; semantic review, actual assessment paths, independent checks, and learner evidence remain required.
+
+### MESL mathematical-foundation outcome-mapping semantic review
+
+The 83 candidate outcome links are provisional. A separate `semanticReview` record now distinguishes a candidate association from its actual fit to the authored outcome. This review status is not assessment coverage or learner attainment.
+
+The first fifty outcomes reviewed against their typed models have explicit semantic-fit dispositions:
+
+| Module / outcome | Semantic fit | Finding |
+|---|---|---|
+| Plane Trigonometry — convert angle units and resolve planar vectors | Partial | Right-triangle ratios do not provide angle-unit conversion or signed planar vector components. |
+| Plane Trigonometry — solve oblique triangles and detect ambiguous cases | Partial | Law-of-sines/cosines relations exist, but SSA ambiguity branches and admissibility checks are absent. |
+| Plane Trigonometry — select equivalence-preserving transformations | Partial | Only the fundamental sine-squared plus cosine-squared identity is modeled. |
+| Plane Trigonometry — recover engineering dimensions | Partial | Current models cover positive projections of a straight planar member for acute first-quadrant inclination only. |
+| Spherical Trigonometry — distinguish spherical from plane geometry | Partial | Spherical excess is modeled, but no explicit plane comparator/classification procedure exists. |
+| Spherical Trigonometry — interpret angular and arc measures | Partial | Spherical excess uses interior angles; side-arc measurement and radius-based arc length are not modeled. |
+| Spherical Trigonometry — choose a valid spherical relation | Partial | Two relations exist, but known-data selection, admissibility, and solution-branch handling are not modeled. |
+| Spherical Trigonometry — justify planar approximation | Unsupported | No planar-approximation comparison, error metric, or acceptance tolerance exists. |
+
+
+| Algebra — translate verbal conditions into algebraic expressions | Partial | Current models represent selected operations and ratios but do not encode verbal-to-symbolic translation. |
+| Algebra — preserve equality and inequality under valid operations | Partial | Equality transformations are modeled; inequality sign-reversal and order-preservation rules are absent. |
+| Algebra — solve and verify equations with domain restrictions | Partial | Selected linear/quadratic/radical forms exist, but systematic root verification and extraneous-root rejection are incomplete. |
+| Algebra — rearrange engineering formulas | Partial | Only a restricted affine equation is mapped; general multi-variable formula rearrangement is absent. |
+| Advanced Algebra — analyze function domains and behavior | Partial | The mapped function model is linear only. |
+| Advanced Algebra — solve polynomial equations and check extraneous roots | Partial | The quadratic formula covers real quadratics, not higher-degree polynomials or systematic root verification. |
+| Advanced Algebra — transform exponential and logarithmic forms | Partial | Exponent laws and an exponential model exist; logarithm definitions/laws and inverse transformations are absent. |
+| Advanced Algebra — complex arithmetic and magnitude/phase | Partial | Component arithmetic, conjugate, and modulus exist; argument/phase and polar conversion are absent. |
+
+
+| Plane and Solid Geometry — use right-triangle relations with explicit side roles | Partial | Only the Pythagorean relation is mapped; other right-triangle ratios are not included in this module's mapping. |
+| Plane and Solid Geometry — calculate circle area with dimensional consistency | Sufficient (knowledge fit) | The typed circle-area relation has radius in m, area in m², and a positive-radius constraint. |
+| Plane and Solid Geometry — select a solid-volume relation | Partial | Four volume formulas are present, but the shape-selection procedure and supported-shape boundary are not explicit. |
+| Plane and Solid Geometry — preserve cubic units | Sufficient (knowledge fit) | The four represented solid-volume models type geometric inputs as lengths and outputs as m³. |
+| Analytic Geometry — calculate coordinate distance and slope | Sufficient (knowledge fit) | Two-point Cartesian distance and slope relations are modeled, including the distinct-x condition for slope. |
+| Analytic Geometry — interpret slope and intercept | Sufficient (knowledge fit) | The slope-intercept relation directly exposes slope and vertical intercept. |
+| Analytic Geometry — identify standard conic forms | Partial | Circle, parabola, ellipse, and hyperbola forms exist, but orientation/rotation and 3D scope are incomplete. |
+| Analytic Geometry — interpret conic parameters | Partial | Center/radius, focal parameter, and semi-axes exist only within the current restricted canonical forms. |
+
+
+| Statistics — calculate descriptive statistics from normalized observations | Sufficient (knowledge fit) | Mean, weighted mean, sample variance, and standard deviation are directly modeled; upstream data normalization is assumed, not validated. |
+| Statistics — interpret standardized values and sampling variability | Partial | Z-score and standard-error formulas exist, but sampling-distribution and uncertainty interpretation are absent. |
+| Statistics — interpret simple-regression slope and intercept | Sufficient (knowledge fit) | Simple linear regression and its slope relation are modeled. |
+| Probability — unions, complements, and intersections | Sufficient (knowledge fit) | Complement and general addition rules encode the required event relationships. |
+| Probability — conditional probability versus independence | Sufficient (knowledge fit) | Conditional probability and the independence multiplication rule are separately modeled with assumptions. |
+| Probability — Bayes' theorem | Sufficient (knowledge fit) | Bayes' relation is modeled with a nonzero evidence-probability condition. |
+
+
+| Differential Calculus — explain derivative as a limiting instantaneous rate | Partial | The finite difference quotient is explicit and distinguished from the derivative, but the limit operator is only described in prose. |
+| Differential Calculus — differentiate elementary functions | Sufficient (knowledge fit) | Constant, power, linearity, trigonometric, natural-exponential, and natural-logarithmic rules are represented with relevant assumptions. |
+| Differential Calculus — apply product, quotient, and chain rules | Sufficient (knowledge fit) | All three rules are separate typed relations with differentiability and denominator conditions. |
+| Differential Calculus — preserve physical derivative units | Partial | A dimensioned volumetric-flow derivative is modeled; general quantity-kind propagation and multiple physical examples are absent. |
+| Differential Calculus — translate changing quantities into related-rate models | Partial | Position, velocity, and acceleration derivatives exist, but coupled implicit-constraint related-rate models do not. |
+| Differential Calculus — analyze monotonicity, concavity, and local behavior | Partial | Sign semantics and test caveats are documented, but the sign-to-behavior criteria are not explicit checkable relations. |
+| Differential Calculus — construct and solve constrained optimization models | Partial | A closed one-variable method and rectangle example exist; arbitrary engineering constraints and multivariable feasible sets are excluded. |
+| Differential Calculus — interpret stationary points under physical/domain constraints | Partial | Endpoint and critical-candidate comparison is modeled, but the physical example is limited to a fixed-perimeter rectangle. |
+| Integral Calculus — interpret definite integrals as signed/net accumulation | Partial | FTC and oriented-bound properties exist, but signed versus total accumulation and sign-changing examples are not explicit. |
+| Integral Calculus — evaluate definite integrals with antiderivatives and FTC | Sufficient (knowledge fit) | Basic antiderivatives, linearity, and both FTC parts directly support the authored evaluation outcome. |
+| Integral Calculus — apply integral properties and average values | Sufficient (knowledge fit) | Reversal, additivity, zero-width, and average-value relations are represented. |
+| Integral Calculus — select integration techniques from integrand structure | Partial | Integration by parts is modeled, but method-selection criteria and other techniques are absent. |
+| Integral Calculus — translate geometric/mechanical accumulation into integrals | Partial | Area, volumes, variable-force work, and arc length are represented; general integrand/bound construction and method selection are not. |
+| Integral Calculus — apply numerical integration with approximation limits | Partial | The trapezoidal rule is exact for linear force variation; general error bounds and step-size criteria are absent. |
+| Differential Equations — classify first-order ODEs by structure | Partial | Separable and linear forms are represented, but broader classification criteria and other structures are absent. |
+| Differential Equations — solve separable and first-order linear equations | Partial | Forms and an integrating factor are present, but full separation/integration and general integrating-factor solution steps are not. |
+| Differential Equations — interpret growth, decay, and thermal response | Sufficient (knowledge fit) | Normalized growth/decay and Newton-cooling models encode the stated coefficient and ambient-temperature assumptions. |
+| Differential Equations — construct characteristic equations | Partial | The second-order homogeneous constant-coefficient case is modeled, not the broader constant-coefficient ODE family. |
+| Differential Equations — select solution forms from characteristic roots | Partial | Distinct-real and repeated-real cases exist; complex-conjugate roots and selection logic are missing. |
+| Differential Equations — interpret normalized vibration and damping/forcing terms | Sufficient (knowledge fit) | Undamped, damped, and forced normalized spring-mass equations explicitly distinguish the modeled terms. |
+
+These findings are intentionally conservative. All 50 mathematical-foundation mappings remain `candidate`; semantic review does not promote them to accepted coverage. Together with the 33 course mappings reviewed below, all 83 candidate links now have explicit semantic-fit dispositions: 29 sufficient, 53 partial, and one unsupported. The next authoring work should close the recorded missing capabilities or narrow the corresponding outcome wording with owner approval. The remaining 24 authored outcomes are explicitly unmapped: eight in the Contracts/Laws/Ethics and BSME Code course entries, and sixteen across the four professional-practice areas.
+
+
+### MESL course outcome-mapping semantic review — first tranche
+
+All **33 candidate links** across Advanced Mathematics, Statics, Dynamics, Strength of Materials, and Engineering Economics have now been inspected against their referenced typed models. Candidate status is preserved; semantic sufficiency is not assessment coverage or learner attainment.
+
+| Course / outcome | Semantic fit | Finding |
+|---|---|---|
+| Advanced Mathematics — interpret matrix representations of linear engineering systems | Partial | A 2×2 determinant is modeled, but not a general matrix/system representation. |
+| Advanced Mathematics — solve nonsingular 2×2 systems and explain determinant condition | Sufficient (knowledge fit) | Determinant and Cramer's rule include the nonzero determinant condition. |
+| Advanced Mathematics — determine eigenvalues and interpret coupled-system role | Partial | Only a 2×2 triangular matrix with distinct diagonal entries is represented; coupled-system interpretation is not. |
+| Advanced Mathematics — compute partial derivatives | Partial | Both partials and mixed-partial equality are shown for one polynomial field only. |
+| Advanced Mathematics — set up/evaluate a multiple integral | Partial | Only a constant field over a rectangle is modeled. |
+| Advanced Mathematics — select/apply Laplace transform pairs | Partial | Only unit-step and decaying-exponential pairs are represented. |
+| Advanced Mathematics — distinguish transform restrictions from algebraic manipulation | Partial | Convergence restrictions exist, but invalid algebraic manipulation is not explicitly distinguished. |
+| Statics — resolve planar forces into signed components | Partial | Sine/cosine components exist, but quadrant/sign conventions are not explicitly verified. |
+| Statics — construct complete free-body diagrams and support reactions | Partial | One simply supported beam case exists; no FBD or general support-reaction model exists. |
+| Statics — apply force and moment equilibrium | Sufficient (knowledge fit) | Planar force and moment equilibrium relations use a consistent selected reference/sign convention. |
+| Statics — reduce uniform distributed loads | Sufficient (knowledge fit) | Uniform resultant and midpoint location are modeled. |
+| Statics — apply dot/cross products in a common Cartesian frame | Sufficient (knowledge fit) | Work dot product and right-handed position-force cross product have explicit SI semantics. |
+| Statics — solve a determinate truss joint | Partial | The two-member model now includes known signed external load components and a non-collinear solvability condition; general multi-member joints remain unsupported. |
+| Statics — distinguish static and kinetic friction | Sufficient (knowledge fit) | Limiting static friction and sliding kinetic friction are separately modeled. |
+| Statics — calculate composite centroid and center of mass | Partial | Two-component one-coordinate models exist; full coordinate and signed-hole treatment are absent. |
+| Statics — determine rectangular-section second moments | Sufficient (knowledge fit) | Both centroidal-axis formulas are represented with correct orientation assumptions. |
+| Dynamics — choose coordinates and sign conventions | Partial | Some conventions are stated, but selecting and checking coordinate frames is not modeled. |
+| Dynamics — relate position, velocity, and acceleration | Partial | Rectilinear and projectile position/velocity relations now exist under constant-acceleration assumptions; variable-acceleration kinematics remain absent. |
+| Dynamics — distinguish tangential speed and centripetal acceleration | Sufficient (knowledge fit) | Uniform circular-motion relations explicitly distinguish speed and inward acceleration. |
+| Dynamics — choose system boundary and apply Newton's second law | Partial | Net external force is modeled, but system-boundary selection/internal-external classification is not. |
+| Dynamics — select force, energy, or impulse-momentum method | Partial | All three relation families exist; method-selection criteria are absent. |
+| Dynamics — relate angular acceleration, torque, and inertia | Sufficient (knowledge fit) | Fixed-axis rotational dynamics relation is explicitly dimensioned. |
+| Strength — distinguish applied load, internal resultant, stress, strain, and deformation | Partial | Stress/strain/deformation relations exist, but external-load-to-internal-resultant reasoning is absent. |
+| Strength — apply linear-elastic constitutive relations | Sufficient (knowledge fit) | Normal and shear Hooke relations include linear-elastic assumptions. |
+| Strength — calculate axial and thermal deformation | Partial | Axial deformation and free thermal length change are modeled; restrained thermal stress/deformation remains absent. |
+| Strength — calculate circular-shaft torsional stress and twist | Sufficient (knowledge fit) | Both relations and elastic shaft assumptions are modeled. |
+| Strength — apply flexure and cantilever deflection | Sufficient (knowledge fit) | Flexure and end-load cantilever relations include beam assumptions. |
+| Strength — distinguish thin-wall hoop and longitudinal stress | Sufficient (knowledge fit) | Closed-end cylinder hoop and longitudinal stresses are separately modeled. |
+| Strength — evaluate yield safety factor and Euler buckling | Sufficient (knowledge fit) | Both relations include stated idealizations and constraints. |
+| Engineering Economics — place cash flows on a consistent timeline | Partial | The shared PHP topic has time-value relations but no explicit period-indexed cash-flow timeline/sign convention. |
+| Engineering Economics — compute worth and depreciation | Sufficient (knowledge fit) | Future worth, annual capital recovery, straight-line depreciation, book value, and NPV are modeled under stated conventions. |
+| Engineering Economics — compare alternatives on a consistent basis | Partial | Break-even and simple ROI are separate USD measures, not a common-basis alternative comparison. |
+| Engineering Economics — evaluate decision sensitivity to changed assumptions | Partial | Selected inputs exist, but sensitivity/risk analysis and decision thresholds are absent; PHP and USD remain distinct. |
+
+The truss finding exposed a concrete model defect, not just missing breadth. The current increment adds the external joint-load vector to both equilibrium components and an independent nonzero two-member solution check. The mapping remains partial because general multi-member joints are not represented. The 16 professional-practice outcomes remain explicitly unmapped; legal/code clause-level assessment is gated on verified authoritative text and human review.
+
+### MESL professional-practice source authority register
+
+`curriculum.meslCurriculum.sourceRegistry` is the canonical source register for the four professional-practice areas. Each practice area resolves a primary source and may cite related governing sources; the Contracts/Laws/Ethics and BSME Code course entries link to the corresponding practice areas rather than duplicating legal text. A sixth record, PRBME Resolution No. 08, s. 2021, is included as supplementary professional-progression context. Its Annex A describes PQF Level 7 Professional Mechanical Engineering outcomes; it is not an undergraduate BSME/MESL outcome set or the PRC MELE Table of Specifications.
+
+- **RA 8495:** use the PRC-hosted Act together with its implementing rules. Verify subsequent amendments and Board/PRC issuances before creating current-law scenarios.
+- **Code of Ethics:** the PRC-hosted ethics document is an official Board source, but its preamble cites Commonwealth Act No. 294. Its adoption/currentness must be reconciled with RA 8495 §9(h) and later Board action before being presented as the current code.
+- **Obligations and Contracts:** RA 386 is the primary enacted text. Amendments, special statutes, and applicable jurisprudence must be reviewed before a clause is treated as a complete current rule.
+- **Mechanical Engineering Code:** PRC's 2025 FOI response points to the 2012 PSME edition. This confirms the edition PRC directed the requester to, not that it is the latest or unamended edition. Authorized-copy access, errata, and superseding notices are not yet verified.
+- **Professional progression:** PRBME Resolution No. 08, s. 2021 took effect on 2021-08-17 and publishes PQF Level 7 Professional Mechanical Engineering qualification outcomes. Use it only as a progression/context reference; do not downgrade Level 7 PME outcomes into undergraduate BSME/MESL requirements or conflate them with the MELE TOS. Currentness and subsequent Board action remain to be checked.
+
+**Authoring gate:** no clause-level question, compliance decision, or legal/ethics claim is marked validated until the exact authoritative text, applicable edition, clause/rule, amendment status, and human review are recorded. Do not reproduce proprietary code text; cite clause identifiers and use only authorized source access.

@@ -244,5 +244,58 @@ export const MESL_TRIGONOMETRY_TOPICS: readonly KnowledgeTopicInput[] = Object.f
       { variable: "B", positive: true, provenance: TODHUNTER_SPHERICAL },
       { variable: "C", positive: true, provenance: TODHUNTER_SPHERICAL }
     ]
+  }),
+
+  trigonometryModel({
+    id: "mesl-trig-inclined-member-vertical-projection",
+    title: "MESL — Inclined Member Vertical Projection",
+    varsDb: {
+      memberLength: length("Inclined member length", "L"),
+      inclination: planeAngle("Inclination from the horizontal", "θ"),
+      verticalProjection: length("Vertical projection", "h")
+    },
+    equations: [{
+      id: "inclined-member-vertical-projection",
+      name: "Vertical projection from member length and inclination",
+      baseFormula: "verticalProjection = memberLength * sin(inclination)",
+      kind: "engineering-dimension-recovery",
+      solverCapable: true,
+      provenance: OPENSTAX_PRECALCULUS
+    }],
+    constraints: [
+      { variable: "memberLength", positive: true, provenance: OPENSTAX_PRECALCULUS },
+      { variable: "inclination", min: 0, minInclusive: false, max: Math.PI / 2, maxInclusive: false, provenance: OPENSTAX_PRECALCULUS }
+    ],
+    assumptions: [
+      "The member is a straight planar segment with known positive length. Inclination is measured from the positive horizontal axis in radians and lies strictly between zero and pi/2.",
+      "The vertical projection is a positive length. The model does not represent signed direction, offsets, compound mechanisms, or three-dimensional orientation."
+    ]
+  }),
+  trigonometryModel({
+    id: "mesl-trig-inclined-member-horizontal-projection",
+    title: "MESL — Inclined Member Horizontal Projection",
+    varsDb: {
+      memberLength: length("Inclined member length", "L"),
+      inclination: planeAngle("Inclination from the horizontal", "θ"),
+      horizontalProjection: length("Horizontal projection", "r")
+    },
+    equations: [{
+      id: "inclined-member-horizontal-projection",
+      name: "Horizontal projection from member length and inclination",
+      baseFormula: "horizontalProjection = memberLength * cos(inclination)",
+      kind: "engineering-dimension-recovery",
+      solverCapable: true,
+      provenance: OPENSTAX_PRECALCULUS
+    }],
+    constraints: [
+      { variable: "memberLength", positive: true, provenance: OPENSTAX_PRECALCULUS },
+      { variable: "inclination", min: 0, minInclusive: false, max: Math.PI / 2, maxInclusive: false, provenance: OPENSTAX_PRECALCULUS }
+    ],
+    assumptions: [
+      "The member is a straight planar segment with known positive length. Inclination is measured from the positive horizontal axis in radians and lies strictly between zero and pi/2.",
+      "The horizontal projection is a positive length. The model does not represent signed direction, offsets, compound mechanisms, or three-dimensional orientation."
+    ]
   })
+
+
 ]);

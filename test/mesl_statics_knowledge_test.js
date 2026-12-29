@@ -56,6 +56,29 @@ test("MESL moment of force is assessment-backed by the shared engine with miscon
  assert.equal(evaluateAssessmentResponse(question,{kind:"single-choice",choiceId:distractors[0].id}).status,"incorrect");
 });
 
+
+test("two-member truss joint includes known external load and admits an independent nonzero equilibrium solution",()=>{
+ const topic=MESL_STATICS_TOPICS.find(item=>item.id==="mesl-statics-truss-joint-two-members");
+ assert.ok(topic);
+ assert.deepEqual(topic.equations?.map(equation=>equation.baseFormula),[
+  "F1 * cos(theta1) + F2 * cos(theta2) + Px = 0",
+  "F1 * sin(theta1) + F2 * sin(theta2) + Py = 0"
+ ]);
+ assert.equal(topic.varsDb?.Px?.dimension,DIMENSIONS.FORCE);
+ assert.equal(topic.varsDb?.Py?.unit,"N");
+ const theta1=0,theta2=Math.PI/2,Px=-300,Py=-400;
+ const a=Math.cos(theta1),b=Math.cos(theta2),c=Math.sin(theta1),d=Math.sin(theta2);
+ const determinant=a*d-b*c;
+ assert.notEqual(determinant,0);
+ const rhsX=-Px,rhsY=-Py;
+ const F1=(rhsX*d-b*rhsY)/determinant;
+ const F2=(a*rhsY-rhsX*c)/determinant;
+ assert.ok(Math.abs(F1-300)<1e-10);
+ assert.ok(Math.abs(F2-400)<1e-10);
+ assert.ok(Math.abs(F1*a+F2*b+Px)<1e-10);
+ assert.ok(Math.abs(F1*c+F2*d+Py)<1e-10);
+});
+
 test("3D vector dot/cross primitives satisfy independent numerical and algebraic oracles",()=>{
  const a={x:1,y:2,z:3};const b={x:4,y:-5,z:6};
  assert.equal(dotProduct3(a,b),12);
