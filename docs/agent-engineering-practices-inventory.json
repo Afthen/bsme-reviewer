@@ -4,7 +4,7 @@
   "reviewedAt": "2026-12-29",
   "baseline": {
     "repository": "Afthen/bsme-reviewer",
-    "mainSha": "be367347372d83f7cf3e6183a463c47e5f58d6b4",
+    "mainSha": "418a386ac80735c47aaa179e05e5acf14f3860ae",
     "activeWorkstreams": [
       {
         "issue": 954,
@@ -30,11 +30,11 @@
         "issue": 981,
         "pullRequest": 982,
         "branch": "feat/981-verification-first-agent-practices",
-        "headSha": "0116476e34ad1766ab7546a9c9ec6916f534a47a",
-        "baseSha": "be367347372d83f7cf3e6183a463c47e5f58d6b4",
+        "baseSha": "418a386ac80735c47aaa179e05e5acf14f3860ae",
         "draft": true,
-        "baseIsMain": false,
-        "status": "verification-first skills and practices; application-verification and correction playbooks; draft"
+        "baseIsMain": true,
+        "status": "draft; browser suite passed on last verified candidate; metadata reconciliation and final exact-head rerun in progress",
+        "lastVerifiedHeadSha": "fe0b54de4aaacaefc5ee0d634a9ecfe614414d4f"
       },
       {
         "issue": 415,
@@ -48,7 +48,7 @@
       }
     ],
     "reviewedAt": "2026-12-29",
-    "note": "Live main SHA and open workstream heads checked 2026-12-29. The #981 head is refreshed to the current candidate at this inventory update; recheck before each material integration decision."
+    "note": "Live main and active workstream heads rechecked 2026-12-29. PR #982 browser evidence is exact-head; its branch is being reconciled with current main."
   },
   "scope": {
     "sourceDiscussion": 980,
@@ -149,14 +149,37 @@
         ]
       ],
       "gaps": [
-        "Journey evidence is linked to existing commands but has not yet been freshly executed and recorded against this PR's exact head.",
-        "The standalone Study persistence browser script uses its own fixed-port server rather than the shared browser harness; this is a known integration boundary, not proof of a failure.",
-        "The feature map still covers only one generic Study journey; the playbook and journey have not yet been run end-to-end on the current PR head."
+        "The deterministic unit command node --test test/study_session_test.js remains unrun in this adoption slice.",
+        "Only one generic Study journey is mapped; additional user journeys remain unmapped.",
+        "The standalone Study persistence browser script has a fixed-port server distinct from the shared harness.",
+        "The successful browser artifact retains logs and structured execution evidence but no separate success screenshot/trace paths."
       ],
       "adoption": [
-        "Extend the map from #954's audited journeys only when ownership and scope are clear; do not duplicate the Integrative or board-exam product workstreams.",
-        "Run mapped checks on the exact candidate SHA and record actual outcomes, skipped checks, and artifacts.",
-        "Evaluate whether the standalone Study browser runner should converge on the shared harness in a separate evidence-backed change."
+        "Extend the map from #954's audited journeys only when ownership and scope are clear; do not duplicate the Integrative or board-exam workstreams.",
+        "Run the Study-session unit contract separately and retain its exact-head result.",
+        "Evaluate convergence of the standalone Study browser runner with the shared harness in a separate evidence-backed change."
+      ],
+      "externalEvidence": [
+        {
+          "kind": "browser-e2e",
+          "runId": 52450867071,
+          "url": "https://github.com/Afthen/bsme-reviewer/actions/runs/52450867071",
+          "sourceSha": "fe0b54de4aaacaefc5ee0d634a9ecfe614414d4f",
+          "artifactId": 18116040454,
+          "artifactSha256": "47492e41a4d3c74d07a2ece9a818315570300c2d05ed1fd0fce3a77aca5bec1d",
+          "result": "success",
+          "details": "npm run browser:e2e exited 0; exact request/checkout SHA; seven manifest entries independently verified; empty patch; checkpoint-linked continuation."
+        },
+        {
+          "kind": "browser-e2e",
+          "runId": 52449480770,
+          "url": "https://github.com/Afthen/bsme-reviewer/actions/runs/52449480770",
+          "sourceSha": "367769154b05c9ce5ccb230f2189df275ca6f2e7",
+          "artifactId": 18113579869,
+          "artifactSha256": "61ba5883149b967dfe805b2a7fc284e74d858f5b04320812d02fb5a24b66a686",
+          "result": "success",
+          "details": "First bounded browser execution; seven manifest entries independently verified; empty patch."
+        }
       ]
     },
     {
@@ -199,14 +222,25 @@
         ]
       ],
       "gaps": [
-        "The first case is recorded from two independent persisted-state reader boundaries, but the historical bad revision has not yet been replayed to demonstrate the new regression failing red.",
-        "Production remediation and regression tests remain on the open #954 / PR #973 owner branch; the ledger does not claim the fix has landed on main.",
+        "Both historical reader helpers have now been replayed with fail-closed assertions reproduced red inside a passing controlled-replay test; full production persistence/write regressions against the pre-fix tree remain unrun.",
+        "Production remediation and preservation regressions remain on open #954 / PR #973; the ledger does not claim the fix has landed on main.",
         "The correction rule is routed through task documentation and a completeness test; no repository-wide AGENTS.md rule table or static prohibition has been approved."
       ],
       "adoption": [
-        "Before declaring a correction fully proven, run a negative replay against the historical bad revision or a controlled scratch variant and preserve the red evidence.",
-        "For new cases, require two independent occurrences, one owning issue/PR, one correction class per commit, a negative regression, and independent review.",
-        "Route product-code changes to their owning issue and controller integration to #977; do not duplicate or take over those workstreams."
+        "Coordinate with the #954 / PR #973 owner before further production persistence replay; keep full pre-fix write-path replay bounded to a controlled scratch variant.",
+        "For new cases, require two independent occurrences, one owning issue/PR, one correction class per commit, negative regression, and independent review.",
+        "Route product-code changes to the owning issue and controller changes to #977."
+      ],
+      "externalEvidence": [
+        {
+          "kind": "controlled-historical-reader-replay",
+          "runId": 52449369999,
+          "url": "https://github.com/Afthen/bsme-reviewer/actions/runs/52449369999",
+          "sourceSha": "367769154b05c9ce5ccb230f2189df275ca6f2e7",
+          "historicalRevision": "bc88421b3739e386edb33bba0938f19a73effa3",
+          "result": "success",
+          "details": "Executed both historical reader helpers; malformed JSON reproduced {} and [] fallbacks; fail-closed assertions were observed red inside the controlled replay."
+        }
       ]
     },
     {
@@ -476,6 +510,13 @@
         "Repeat the same cases across at least two subsequent bounded sessions and compare objective measures without changing the scoring rubric mid-run.",
         "Obtain human scoring for judgment-dependent criteria; do not spawn a second reasoning agent under M-08.",
         "Revise or remove instructions/tools only when repeated case evidence shows a measurable improvement without weakening safety or governance."
+      ],
+      "externalEvidence": [
+        {
+          "kind": "operational-baseline",
+          "path": "docs/agent-evaluations/baseline-2026-12-29.json",
+          "details": "Five repeatable repository failure/governance cases and one-session baseline with two exact-SHA browser executions and checkpoint-linked continuation."
+        }
       ]
     },
     {
@@ -522,9 +563,9 @@
         ]
       ],
       "gaps": [
-        "Core rules already define recursive completion, execution-tier fallback, stop conditions, durable task records, and failure-first resumption; the gap is not absence of written stop/recovery rules.",
-        "No end-to-end multi-iteration autonomous session has yet demonstrated interruption, checkpoint-based continuation, failure recovery, and final exact-head acceptance as one bounded lifecycle.",
-        "The workspace is bounded and non-writing; the integrated risk-based controller remains under #977. Overnight execution is absent and autonomous merging is intentionally deferred."
+        "Two bounded browser iterations completed with exact requested/checked-out SHAs, independently verified manifests, and checkpoint-linked continuation; this demonstrates continuation, not interruption or failed-execution recovery.",
+        "No controlled interruption/cancellation followed by recovery has been demonstrated; no Level 0 fallback was exercised.",
+        "The workspace remains non-writing; the integrated risk-based controller remains under #977. Overnight execution is absent and autonomous merging is intentionally deferred."
       ],
       "subpractices": [
         {
@@ -537,9 +578,29 @@
         }
       ],
       "adoption": [
-        "Demonstrate a bounded multi-iteration session through the existing authorized workspace, using exact source SHAs, task/execution/event identity, durable issue/PR decisions, and checkpoint integrity.",
-        "Test interruption, failed execution, fallback, continuation, and stop behavior without adding a parallel controller.",
+        "Demonstrate interruption or failed execution, preserve exact failure evidence, then continue from the last verified checkpoint without replaying an unchanged failed operation.",
+        "Exercise Level 0 fallback only when Level 1 is genuinely unavailable, preserving the same authority, validation, and verification gates.",
         "Keep merge authority separate from implementation and verification; no unattended merge or deployment."
+      ],
+      "externalEvidence": [
+        {
+          "kind": "workspace-iteration-1",
+          "runId": 52449480770,
+          "url": "https://github.com/Afthen/bsme-reviewer/actions/runs/52449480770",
+          "executionId": "exec-7e33b860-f76f-4b9e-b0c6-ac4a54526388",
+          "checkpointSha256": "f410c327ec5b557f228f872e2bedf54eba61025c192fd32a1ad49b35b66889a7",
+          "result": "success"
+        },
+        {
+          "kind": "workspace-iteration-2",
+          "runId": 52450867071,
+          "url": "https://github.com/Afthen/bsme-reviewer/actions/runs/52450867071",
+          "executionId": "exec-1db49cf4-a582-4ead-9517-f39d1eb0d30d",
+          "parentExecutionId": "exec-7e33b860-f76f-4b9e-b0c6-ac4a54526388",
+          "parentCheckpointSha256": "f410c327ec5b557f228f872e2bedf54eba61025c192fd32a1ad49b35b66889a7",
+          "checkpointSha256": "2f5ffb24c2f297919de0da4a8d312af6f3877eee279880ad76aadba1cd741528",
+          "result": "success"
+        }
       ]
     }
   ],
