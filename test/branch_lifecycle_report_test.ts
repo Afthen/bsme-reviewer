@@ -20,48 +20,6 @@ test("classifies merged, active, superseded, and untracked branches from explici
   assert.equal(report.branches.find(item => item.name === "feature/superseded").status, "superseded-closed-pr");
   assert.equal(report.branches.find(item => item.name === "feature/orphan").status, "untracked-with-unique-commits");
 });
-test("main-checkpoint candidate branches remain traceable to their owning task issue", () => {
-  const snapshot = fixture();
-  snapshot.validIssueNumbers.push(954);
-  snapshot.issues.push({
-    number: 954,
-    state: "open",
-    title: "Main checkpoint controller task",
-    taskMetadata: {
-      schemaVersion: 1,
-      issue: 954,
-      parent: null,
-      children: [],
-      dependencies: [],
-      writeSet: ["README.md"],
-      sharedResources: [],
-      readiness: "active",
-      blockers: [],
-      checkpoint: {
-        state: "started",
-        branch: "docs/954-architecture-follow-up",
-        base: "mainsha",
-        nextAction: "finish audit"
-      }
-    }
-  });
-  const branch = "main-checkpoint/954-0123456789ab";
-  snapshot.branches.push({ name: branch, sha: "candidate-sha" });
-  snapshot.comparisons.push({
-    branch,
-    status: "ahead",
-    aheadBy: 1,
-    behindBy: 0,
-    changedPathCount: 1,
-    sensitivePathWarning: false
-  });
-  const report = buildBranchLifecycleReport(snapshot);
-  const item = report.branches.find(entry => entry.name === branch);
-  assert.equal(report.ok, true);
-  assert.equal(item.traceabilityGap, false);
-  assert.deepEqual(item.issueNumbers, [954]);
-  assert.equal(item.status, "untracked-with-unique-commits");
-});
 
 test("only branches with exact integration evidence become cleanup candidates", () => {
   const report = buildBranchLifecycleReport(fixture());

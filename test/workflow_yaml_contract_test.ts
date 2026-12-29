@@ -109,74 +109,11 @@ test("only generated-output promotion receives Actions write permission", () => 
       ...Object.values(document.jobs ?? {}).map(job => job.permissions)
     ].filter(value => value && typeof value === "object");
     const hasActionsWrite = permissionMaps.some(permissions => permissions.actions === "write");
-    assert.equal(hasActionsWrite, ["sync-generated-outputs.yml", "main-checkpoint-controller.yml"].includes(filename),
+    assert.equal(hasActionsWrite, ["sync-generated-outputs.yml"].includes(filename),
       filename + " Actions permission scope");
   }
 });
 
-test("main checkpoint controller is owner-only, serialized, exact-head, and bounded", () => {
-  const document = workflow("main-checkpoint-controller.yml");
-  assert.deepEqual(document.on.issues.types, ["edited"]);
-  assert.equal(document.on.workflow_dispatch, undefined);
-  assert.equal(document.concurrency["cancel-in-progress"], false);
-  assert.ok(document.concurrency.group.includes("main-checkpoint-controller"));
-  assert.equal(document.permissions.contents, "read");
-  assert.ok(document.jobs.validate.if.includes("github.actor == github.repository_owner"));
-  assert.ok(document.jobs.validate.if.includes("github.event.issue.user.login == github.repository_owner"));
-  assert.ok(document.jobs.validate.if.includes("startsWith(github.event.issue.title, '[MAIN CHECKPOINT]')"));
-  assert.ok(document.jobs.validate.if.includes("main-checkpoint-integration:v1"));
-  assert.equal(document.jobs.validate.permissions.contents, "read");
-  assert.equal(document.jobs.publish_candidate.permissions.contents, "read");
-  assert.equal(document.jobs.verify_candidate.permissions.actions, "write");
-  assert.equal(document.jobs.integrate.permissions.contents, "read");
-
-  assert.ok(!JSON.stringify(document.jobs.validate).includes("secrets.BSME_AUTOMATION_TOKEN"));
-  assert.ok(!JSON.stringify(document.jobs.verify_candidate).includes("secrets.BSME_AUTOMATION_TOKEN"));
-  assert.ok(JSON.stringify(document.jobs.publish_candidate).includes("secrets.BSME_AUTOMATION_TOKEN"));
-  assert.ok(JSON.stringify(document.jobs.integrate).includes("secrets.BSME_AUTOMATION_TOKEN"));
-
-  const validate = stepsFor(document, "validate").map(step => step.run || "").join("\n");
-  assert.ok(validate.includes("main_checkpoint_controller.cjs validate"));
-  assert.ok(validate.includes("main_checkpoint_controller.cjs render"));
-  assert.ok(validate.includes("exactly one open owning PR"));
-  assert.ok(validate.includes("README.md"));
-  assert.ok(validate.includes("git diff --name-only"));
-  assert.ok(validate.includes("main-checkpoint/"));
-
-  const verify = stepsFor(document, "verify_candidate").map(step => step.run || "").join("\n");
-  for (const workflowName of ["tests.yml", "ui-quality.yml", "browser-performance.yml", "spatial-visual.yml", "statement-review-corpus.yml"]) {
-    assert.ok(verify.includes(workflowName), "candidate must run " + workflowName);
-  }
-  assert.ok(verify.includes("CANDIDATE_SHA"));
-  assert.ok(verify.includes("workflow_dispatch"));
-  assert.ok(verify.includes("gh run watch"));
-  assert.ok(verify.includes('--commit "$expected_sha"'));
-  assert.ok(!verify.includes("--arg sha"));
-
-  const integrate = stepsFor(document, "integrate").map(step => step.run || "").join("\n");
-  assert.ok(integrate.includes("branches/main"));
-  assert.ok(integrate.includes("EXPECTED_MAIN_SHA"));
-  assert.ok(integrate.includes('git push origin --delete "$CANDIDATE_BRANCH"'));
-  assert.ok(integrate.includes('git push origin "$CANDIDATE_SHA:refs/heads/main"'));
-  assert.ok(integrate.includes("git ls-remote origin refs/heads/main"));
-  assert.ok(integrate.includes("issue-pr-bijection.yml"));
-  assert.ok(integrate.includes('wait_for_run issue-pr-bijection.yml issues "$EXPECTED_MAIN_SHA"'));
-  assert.ok(integrate.includes('--commit "$expected_sha"'));
-  assert.ok(!integrate.includes("--arg sha"));
-  assert.ok(integrate.includes('"$result" == "$expected_sha|success"'));
-  assert.ok(integrate.includes("branch-lifecycle-audit.yml"));
-  assert.ok(integrate.includes("agent-task-graph.yml"));
-  assert.ok(!integrate.includes("agent-task-graph-workflow-run.yml"));
-  const controllerSource = workflows.get("main-checkpoint-controller.yml").source;
-  const watchLines = controllerSource.split(/\r?\n/).filter(line => line.includes('gh run watch "$run_id"'));
-  assert.equal(watchLines.length, 2, "candidate and post-write verification must each watch exactly one run");
-  assert.ok(watchLines.every(line => line.trimEnd().endsWith(">&2")),
-    "every gh run watch invocation must redirect progress to stderr so captured run IDs remain numeric");
-  assert.ok(integrate.includes("deploy.yml"));
-  assert.ok(integrate.includes(' .conclusion == "skipped"') || integrate.includes('.conclusion == "skipped"'));
-  assert.ok(!integrate.includes("--force"));
-  assert.ok(!integrate.includes("--admin"));
-});
 
 test("agent workspace dispatch uses owner-authored issue requests and remains read-only", () => {
   const document = workflow("agent-workspace.yml");
