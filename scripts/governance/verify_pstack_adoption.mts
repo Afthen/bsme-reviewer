@@ -196,11 +196,12 @@ function collectShaFields(value, path, findings, snapshot, ignored = new Set()) 
     return;
   }
   if (Array.isArray(value)) {
-    value.forEach((item, index) => collectShaFields(item, `${path}[${index}]`, findings, snapshot));
-    return;
-  }
+        value.forEach((item, index) => collectShaFields(item, `${path}[${index}]`, findings, snapshot, ignored));
+        return;
+    }
   if (!value || typeof value !== "object") return;
-  for (const [key, child] of Object.entries(value)) collectShaFields(child, `${path}.${key}`, findings, snapshot);
+  for (const [key, child] of Object.entries(value))
+        collectShaFields(child, `${path}.${key}`, findings, snapshot, ignored);
 }
 
 function checkRunUrlPairs(value, path, findings) {
