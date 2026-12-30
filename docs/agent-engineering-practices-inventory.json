@@ -282,10 +282,6 @@
           "Deterministic changed-area validation selection."
         ],
         [
-          "scripts/agent-workspace/tasks.json",
-          "Bounded named task profiles."
-        ],
-        [
           "docs/agent-skills/correction/SKILL.md",
           "Project-local workflow for evidence-backed recurring-mistake correction and highest-level enforcement."
         ],
@@ -536,10 +532,6 @@
         [
           ".github/workflows/tests.yml",
           "Deterministic changed-area and broader tests."
-        ],
-        [
-          "schemas/agent-workspace/artifact-manifest.v1.schema.json",
-          "Machine-readable workspace artifact contract."
         ]
       ],
       "gaps": [
@@ -623,10 +615,6 @@
         [
           "scripts/ci/ci_verification_plan.mjs",
           "Changed-path validation selection."
-        ],
-        [
-          "scripts/agent-workspace/tasks.json",
-          "Bounded task profiles."
         ]
       ],
       "gaps": [
@@ -659,24 +647,8 @@
           "Instruction index."
         ],
         [
-          "docs/agent-workspace.md",
-          "Level 1 GitHub Actions workspace and Level 0 GitHub-native fallback."
-        ],
-        [
-          "scripts/agent-workspace/tasks.json",
-          "Named verification profiles."
-        ],
-        [
-          "schemas/agent-workspace/request.v1.schema.json",
-          "Versioned workspace request schema."
-        ],
-        [
           "docs/agent-skills/application-verification/SKILL.md",
           "First project-local, task-routable verification playbook."
-        ],
-        [
-          "docs/agent-workspace.md",
-          "Existing browser-e2e task profile now routes agents to the playbook."
         ],
         [
           "docs/agent-skills/application-verification/features/README.md",
@@ -764,29 +736,21 @@
       "name": "Disciplined autonomous execution and governed merging",
       "evidence": [
         [
-          ".github/workflows/agent-workspace.yml",
-          "Authorized bounded task execution."
-        ],
-        [
           ".github/workflows/branch-lifecycle-audit.yml",
           "Branch lifecycle monitoring."
         ],
         [
           "CORE_RULES.md",
-          "M-10 requires recursive completion within the active session; M-12 requires Level 0 fallback when Level 1 cannot progress, while preserving authority and verification."
+          "M-10 requires recursive completion within the active session."
         ],
         [
           "AGENTS.md",
           "Repository operating model enforces one reasoning agent, exact-head PR work, durable issue/PR records, failure-first resumption, and bounded workspace execution."
-        ],
-        [
-          "docs/agent-workspace.md",
-          "Defines bounded request budgets, progress/ETA, checkpoint/artifact verification, continuation identity, and recovery boundaries."
         ]
       ],
       "gaps": [
         "Failed-execution recovery is demonstrated for one bounded repository-checks run; interruption recovery remains untested.",
-        "Level 0 fallback was not exercised because Level 1 remained available.",
+        "Fallback execution is no longer applicable.",
         "The workspace remains non-writing; the integrated risk-based controller remains under #977. Overnight execution is absent and autonomous merging is intentionally deferred."
       ],
       "subpractices": [
@@ -801,7 +765,6 @@
       ],
       "adoption": [
         "Exercise interruption recovery separately if a safe, bounded test can be run without weakening the existing checkpoint/authority contract.",
-        "Exercise Level 0 fallback only when Level 1 is genuinely unavailable, preserving the same authority, validation, and verification gates.",
         "Keep merge authority separate from implementation and verification; no unattended merge or deployment."
       ],
       "externalEvidence": [

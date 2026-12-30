@@ -246,16 +246,6 @@ Operational lessons for future sessions:
 This supplements the measured throughput findings above; it does not replace exact-SHA verification, least privilege, or any required security gate.
 
 
-## Exact-SHA TypeScript output generation via Level 1 workspace (2026-12-25)
-
-- Trusted Agent Workspace run [51747218256](https://github.com/Afthen/bsme-reviewer/actions/runs/51747218256) executed `typescript-focused` against exact feature SHA `5dbb48e482ceaac175fb898e8472468b3a5d7e7a`, using controller SHA `c7c60828f8286b91aff628421c12403e79b0a85b`.
-- End-to-end task duration was **30.46 seconds**: TypeScript runtime build **17.05s**, registry generation **0.56s**, and strict type verification **12.71s**. The strict verification suite passed **44 tests, 0 failures**.
-- The artifact's SHA-256 manifest and checkpoint were verified. The patch was **30,694 bytes** and contained exactly three changed paths: `src/core/assessment/assessment_authored_algebra.js`, `src/core/assessment/assessment_authoring.js`, and `src/mcq/index.js`. Patch SHA-256: `e6fa38b7478fda707512630731e2cc46ee679cb212ea03b791071e948a522fd5`.
-- Two earlier iterations exposed a real collector defect: the trusted output allowlist included four paths absent from the feature tree, and `git add` rejected those untracked missing pathspecs. The defect was fixed and merged in [PR #893](https://github.com/Afthen/bsme-reviewer/pull/893); the feature-branch copy is kept aligned here. Do not use or promote the disposable sentinels from the diagnostic iteration.
-- At this historical checkpoint the three generated files had not yet been committed. They were subsequently promoted in commit [`439f7ac`](https://github.com/Afthen/bsme-reviewer/commit/439f7ac7c0b4c51bed1d4aa841c3dbc79cb3826d); later exact-head checks are recorded in the canonical #875 status comment.
-
-
-
 ## Current anti-pattern audit and remediation (2026-12-25)
 
 ### Exact live state
@@ -275,7 +265,7 @@ This supplements the measured throughput findings above; it does not replace exa
 ### Exact-head verification and failures
 
 - Exact-head PR run [51762495834](https://github.com/Afthen/bsme-reviewer/actions/runs/51762495834) passed TypeScript and targeted regression at `20360bef`: **1,710 tests passed, 0 failed across 103 files**. Matrix, REST, and full aggregate jobs were skipped under draft policy; this is not full acceptance. UI/accessibility, browser journeys/performance, spatial visual, statement corpus, and deployment verification remain outstanding. The earlier [51762000564](https://github.com/Afthen/bsme-reviewer/actions/runs/51762000564) run had 1,709 passed / 1 failed because the YAML contract test still required the retired dedicated-issue title trigger; the contract test was corrected, not weakened. The documentation-only successor at `8871959` also passed the same TypeScript and targeted suite in [51762837002](https://github.com/Afthen/bsme-reviewer/actions/runs/51762837002): **1,710 passed / 0 failed across 103 files**. The final documentation-only head `34a2b8d` also passed exact-head TypeScript and targeted regression in [51763111171](https://github.com/Afthen/bsme-reviewer/actions/runs/51763111171): **1,710 passed / 0 failed across 103 files**.
-- Trusted generated-output promotion run [51758322314](https://github.com/Afthen/bsme-reviewer/actions/runs/51758322314) failed before generation because the feature branch's `package-lock.json` differs from trusted main. This is the existing fail-closed dependency-lock contract, not a compiler failure. No guard was weakened and this request must not be replayed unchanged. The output artifact was instead generated in the isolated workspace and promoted through the bounded Level 0 path.
+- Trusted generated-output promotion run [51758322314](https://github.com/Afthen/bsme-reviewer/actions/runs/51758322314) failed before generation because the feature branch's `package-lock.json` differs from trusted main. This is the existing fail-closed dependency-lock contract, not a compiler failure. No guard was weakened and this request must not be replayed unchanged. The output artifact was instead generated in the isolated workspace and promoted through the bounded path.
 - The first manual artifact transfer produced one malformed array delimiter; exact-head CI [51758038687](https://github.com/Afthen/bsme-reviewer/actions/runs/51758038687) caught the syntax error. It was corrected, and the emitted blob SHA was checked against the locally reconstructed artifact output before the successful TypeScript run.
 - Targeted run [51758497512](https://github.com/Afthen/bsme-reviewer/actions/runs/51758497512) then exposed one incorrect test assertion (model count versus all model-view nodes). The assertion was corrected in `6a334d0`; the succeeding exact-head run is [51758722153](https://github.com/Afthen/bsme-reviewer/actions/runs/51758722153).
 - The generated-output request was initially posted as a separate issue comment instead of updating the existing canonical status comment. Its marker was removed after the trusted workflow rejected it. Both protected workflows now accept requests from the existing canonical-status comment, and unchanged comment edits are suppressed. Generated-output consumption now uses immutable claim/result tags, not an issue-comment receipt ledger; exact-head contract tests cover the tag protocol. The event path becomes active only after the workflow changes reach default branch.
@@ -288,12 +278,6 @@ This supplements the measured throughput findings above; it does not replace exa
 4. Batch the full write set before committing. This audit pass required separate documentation, generated-output/inventory, generated-output correction, and test-semantic commits; the extra correction was a preventable transfer error, not a desired workflow.
 5. Preserve the single canonical engineering-knowledge model and treat the graph as a derived projection. Do not add parallel topic registries, assessment engines, manually duplicated topic maps, or generic evidence abstractions that erase response-mode semantics.
 6. Keep learning-policy intervals, weights, thresholds, and mastery classifications as testable hypotheses, not permanent truths. Retain provenance and separate observed learner evidence from inferred diagnoses.
-
-### Protected automation boundary
-
-The Level 1 workspace transport consumes the existing owning issue's canonical-status comment through `issue_comment` created/edited events. It requires an owner-authored open task issue, owner-authored comment, canonical-status first-line marker, and exactly one bounded request marker; it suppresses status-only edits whose request payload is unchanged.
-
-The generated-output branch-push credential prerequisite is resolved: PR [#889](https://github.com/Afthen/bsme-reviewer/pull/889) is merged, issue [#888](https://github.com/Afthen/bsme-reviewer/issues/888) is closed, and the owner-configured `BSME_AUTOMATION_TOKEN` was used successfully in promotions [#52066987805](https://github.com/Afthen/bsme-reviewer/actions/runs/52066987805) and [#52067335117](https://github.com/Afthen/bsme-reviewer/actions/runs/52067335117), which automatically started PR checks. Do not describe this token as unconfigured. The legacy #875 status comment is malformed and the issue is closed; current dispatches must use an active task issue with the canonical-status first line. No new token permissions or repository settings were broadened.
 
 ## 2026-12-25 continuation — mixed-unit contracts and migration enablement
 
@@ -334,7 +318,7 @@ Commit [dfa281c](https://github.com/Afthen/bsme-reviewer/commit/dfa281c6ec1e9790
 - Exact-head BSME run [51786886600](https://github.com/Afthen/bsme-reviewer/actions/runs/51786886600) passed **1,726 tests / 0 failures across 104 files**. Strict TypeScript build, generated-output parity, and type-contract checks passed.
 - Exact-head workspace diagnostic [51787131292](https://github.com/Afthen/bsme-reviewer/actions/runs/51787131292), checked out at `dfa281c6ec1e979033b58804ad43ef7cc7a26cb5), passed `build:types`, `gen:registry`, and `verify:types`; the latter ran **75 tests / 0 failures**, including the four REST-contract areas that had failed on main: agent-ready-queue audit triggering, workflow coalescing for browser performance/branch lifecycle, and Pages preview browser-performance registry-output verification. Temporary diagnostic imports were not committed.
 - Workspace request `req-c362a35e531f612c061af75315389ce1`, execution `exec-0a3ae891-5bf9-496e-b6ce-03b50a1958f2`, event `evt-0b3ea7e9-2e9c-4475-a73e-0f77b312912b`, run [51783898394](https://github.com/Afthen/bsme-reviewer/actions/runs/51783898394), checked out `d5e94aad4eb92514774b8852949b8e7a6b6af399). `build:types`, `gen:registry`, and `verify:types` exited 0. The inner `SHA256SUMS.json` manifest was independently checked against all eight artifact payloads. Patch SHA-256: `2ab59c330462cc0476c134cee055129571cf11c790db45bc339b8efdd4032637`. The relation source/output patch was integrated in commit [5c9cd5d](https://github.com/Afthen/bsme-reviewer/commit/5c9cd5de1c7d577013284f3a160f0e90eb4c9137); current-head TypeScript parity passed.
-- The first Level 1 verification-only `repository-checks` round trip against exact current main is running as [51787593475](https://github.com/Afthen/bsme-reviewer/actions/runs/51787593475). Do not declare Level 1 the default until its result is inspected and the full request → checkpoint → artifact integrity → evidence round trip is recorded.
+
 - The four mainline REST-contract tests pass on the PR branch in run 51787131292, but main remains unintegrated and still needs a fresh green post-integration run.
 
 ### Remaining constraints
@@ -347,7 +331,7 @@ Commit [dfa281c](https://github.com/Afthen/bsme-reviewer/commit/dfa281c6ec1e9790
 
 ### Next executable increment
 
-Inspect the exact result and artifact for verification-only run 51787593475. If its checkpoint and artifact manifest validate, record the first Level 1 adoption round trip. Then continue the app/presenter TypeScript migration only through the now-bounded task profile after that profile is active on the trusted default branch; keep the migration as one source/generated-output/inventory/test/docs batch.
+
 
 ## 2026-12-25 continuation — complete PR-head repository verification
 
@@ -360,7 +344,7 @@ The first verification-only `repository-checks` execution against current `main`
 3. `test/audit_workflow_coalescing_test.js`: branch-lifecycle audit did not wait for path-required UI, browser-performance, and spatial workflows.
 4. `test/pages_preview_build_test.js`: Pages preview validation did not require browser-performance registry-output verification.
 
-The result was correctly marked failed; no files were written or promoted. The checkpoint and artifact manifest were successfully generated and independently verified. This run does **not** satisfy the Level 1 green-main adoption gate.
+The result was correctly marked failed; no files were written or promoted. The checkpoint and artifact manifest were successfully generated and independently verified. This run does not satisfy the green-main adoption gate.
 
 The same verification-only `repository-checks` task then ran against the exact PR head `1b48fd0156f6dcb449adf739095367a00496c59b` as [51788306238](https://github.com/Afthen/bsme-reviewer/actions/runs/51788306238). It checked out the requested SHA and completed both commands successfully:
 
@@ -377,7 +361,7 @@ The artifact's inner manifest was checked against the actual extracted payload s
 ### Updated acceptance status
 
 - The full Node regression and static audit is now green on the exact PR head. This supersedes the earlier targeted-only evidence for those tests.
-- Main remains red on the four workflow-contract cases above. Do not report main as green and do not declare Level 1 the default based on the PR-head result.
+- Main remains red on the four workflow-contract cases above. Do not report main as green based on the PR-head result.
 - The ordinary PR test workflow [51788077047](https://github.com/Afthen/bsme-reviewer/actions/runs/51788077047) also succeeded at the same head, but its matrix, REST, and aggregate jobs were skipped under draft policy. UI Quality [51788077039](https://github.com/Afthen/bsme-reviewer/actions/runs/51788077039), Browser Performance [51788077077](https://github.com/Afthen/bsme-reviewer/actions/runs/51788077077), Spatial Verification [51788076982](https://github.com/Afthen/bsme-reviewer/actions/runs/51788076982), and Statement Corpus Review [51788076958](https://github.com/Afthen/bsme-reviewer/actions/runs/51788076958) were also skipped. These are outstanding, not passes.
 - The branch head for this evidence is `1b48fd0156f6dcb449adf739095367a00496c59b`. PR #879 remains open and draft; issue #875 remains open. No merge or deployment is claimed.
 - The verification-only PR-head run proves the hosted runner can execute the full read-only audit with the pinned toolchain and return a verifiable artifact. It does not activate the branch's new dispatch/receipt workflows on trusted main, satisfy the dedicated automation-token requirement, or resolve CORE_RULES I-10 protected-change approval.
@@ -436,7 +420,6 @@ This is the first concrete stale output found by the repository-wide check. Earl
 - Exact staging repository-checks run [51916297694](https://github.com/Afthen/bsme-reviewer/actions/runs/51916297694) on `7a5b28fc2eda17c8471a19de37547a18a288a3fc` completed with strict TypeScript/generated-output verification passing and 1,965 passed / 1 failed across 144 files. The sole failure was the YAML-parsed branch-lifecycle `run-name`: the unquoted `#` at workflow line 3 began a YAML comment and discarded the PR-number expression. The assertion was preserved; the complete scalar was quoted in PR commit `31e732ead1de813c413cd41bcedcab9d3e0de90f`. That correction still needs exact-head verification.
 - The stale `run_hygiene_test.js` assertion was corrected from `git diff --exit-code -- src/` to the workflow's equivalent `git diff --exit-code -- src`; the exact-head run confirms that failure is gone.
 - The same repository-checks run took 289.587 seconds. `test/derivation_matrix_test.js` took 224.63 seconds and reported 44,281 unit levels skipped outside the significant-figure display range. This is the largest measured single-test cost. The greedy pairwise covering-array implementation in `test/matrix_helpers.js` constructs uncovered pairs and samples 24 candidates per greedy row, with a 2,000-row guard; profile this before changing it.
-- The trusted agent-workspace `repository-checks` profile runs `npm run audit` without `BSME_EXCLUDE_TEST_FILES`, so it executes the full derivation matrix unsharded. The canonical `tests.yml` REST job explicitly excludes that matrix because it runs in a separate 16-shard job. This creates avoidable CI amplification in workspace verification. Consider a dedicated rest-audit task/profile that preserves the 16-shard gate rather than repeating the matrix serially.
 - The public Pages `release.json` reports deployed source `7f79f430eb423283fc5bb20962be3f823cd70f0d`, nine commits behind main `f9de505...`. Main CI failed, so the deployment workflow correctly did not publish the failing head. The site and manifest are reachable, but the deployed product is stale relative to main.
 - The 19 inspected workflows use full-SHA-pinned third-party actions. The repository has no `.github/dependabot.yml`, CodeQL workflow, or dependency-security workflow in the inspected tree; alert/secret-scanning settings were not accessible, so do not claim a clean supply-chain audit.
 - PR #898 merged the BSME-owned authority and cadence correction to `main`. The current #879 branch retains its richer BSME-specific operating contract and no longer contains an external-project authority or cadence reference. Exact-head acceptance and main-base reconciliation remain outstanding.

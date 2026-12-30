@@ -44,10 +44,10 @@ Required fields per entry: Date, Area, Symptom, Cause, Prevention, Status.
 - Prevention: report a one-line status when resuming after a runner restart, keep turns short, start long checks in the background (process rule).
 - Status: open
 
-## Stale task profile after deleting sync workflow
+## Removed Level 1 agent workspace and Level 0 fallback
 - Date: 2026-12-30
-- Area: agent workspace
-- Symptom: PR #1041 CI failed on `rest` because `test/agent_workspace_test.js` found the `governance-checks` profile still referencing the deleted generated-output sync flow.
-- Cause: `scripts/agent-workspace/tasks.json` kept a stale command and description after the sync workflow and its profile script were removed.
-- Prevention: when deleting a workflow or profile, update `scripts/agent-workspace/tasks.json` and run `test/agent_workspace_test.js` before pushing.
+- Area: repository governance
+- Symptom: The Level 1 agent workspace and Level 0 fallback became dead weight after work moved to one Code chat per task.
+- Cause: The workspace layer, its task profiles, and fallback rule no longer matched the operating model.
+- Prevention: Remove the whole layer in one batch and update all tests, baselines, and docs that referenced it.
 - Status: closed

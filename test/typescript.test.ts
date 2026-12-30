@@ -106,44 +106,6 @@ test("all emitting application TypeScript projects reject explicit any and compi
   assert.deepEqual(violations, [], violations.join("\n"));
 });
 
-test("every emitted application TypeScript module is covered by trusted output-promotion profiles", () => {
-  const projectPaths = [
-    "tsconfig.physical-domain.json",
-    "tsconfig.study.json",
-    "tsconfig.derivation.json",
-    "tsconfig.mcq.json"
-  ];
-  const emittedOutputs = new Set();
-  for (const relativeConfig of projectPaths) {
-    const configPath = path.join(root, relativeConfig);
-    const config = ts.readConfigFile(configPath, ts.sys.readFile);
-    assert.equal(config.error, undefined, relativeConfig + " must be readable");
-    const parsed = ts.parseJsonConfigFileContent(config.config, ts.sys, root, undefined, configPath);
-    assert.equal(parsed.errors.length, 0, relativeConfig + " must parse without diagnostics");
-    if (parsed.options.noEmit) continue;
-    for (const fileName of parsed.fileNames) {
-      const sourcePath = path.relative(root, fileName).split(path.sep).join("/");
-      const isRootEntrypoint = sourcePath === "app.ts";
-      if (!isRootEntrypoint && (!sourcePath.startsWith("src/") || !sourcePath.endsWith(".ts") || sourcePath.endsWith(".d.ts"))) continue;
-      for (const outputFile of ts.getOutputFileNames(parsed, fileName, false)) {
-        const outputPath = path.relative(root, outputFile).split(path.sep).join("/");
-        if (outputPath === "app.js" || (outputPath.startsWith("src/") && outputPath.endsWith(".js"))) emittedOutputs.add(outputPath);
-      }
-    }
-  }
-
-  const tasks = JSON.parse(readFileSync(path.join(root, "scripts/agent-workspace/tasks.json"), "utf8"));
-  assert.ok(emittedOutputs.size > 0, "emitting TypeScript projects must produce application JavaScript outputs");
-  for (const profileName of ["typescript-focused", "full-verification"]) {
-    const profile = tasks.tasks[profileName];
-    assert.ok(profile, profileName + " trusted promotion profile must exist");
-    const allowlisted = new Set(profile.outputPaths);
-    const missing = [...emittedOutputs].filter(outputPath => !allowlisted.has(outputPath)).sort();
-    assert.deepEqual(missing, [], profileName + " must allowlist every emitted TypeScript output");
-    assert.equal(allowlisted.size, profile.outputPaths.length, profileName + " output allowlist must not contain duplicates");
-  }
-});
-
 test("compile-time test contracts are typechecked but never emitted by application builds", () => {
   const rootConfigPath = path.join(root, "tsconfig.json");
   const rootConfig = ts.readConfigFile(rootConfigPath, ts.sys.readFile);

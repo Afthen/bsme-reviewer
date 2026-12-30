@@ -8,8 +8,7 @@
 |---|---|---|---|
 | Intent and planning | Interpret the owner's objective, define coherent outcomes, dependencies, and acceptance scenarios. | Preserve issues as the sole planning authority; keep the dependency graph acyclic and task ownership explicit. | GitHub Issues; `CORE_RULES.md` M-05; `AGENTS.md` E-21. |
 | Authorization | Never infer approval from task IDs, issue markers, or prior agent output. | Enforce GitHub token permissions and protected-change boundaries. | `CORE_RULES.md` I-09/I-10; workflow permissions. |
-| Workspace request | Select a registered profile and propose bounded changes. | Validate request schema, exact source SHA, safe paths, fixed task profiles, budgets, and request identity. | `schemas/agent-workspace/`; `scripts/agent-workspace/request.cjs`. |
-| Execution | Inspect results, diagnose failures, revise the implementation, and choose the next iteration. | Run on an ephemeral exact-SHA checkout; execute only committed profiles; collect logs, patch, checkpoint, and manifest. | `.github/workflows/agent-workspace.yml`; `scripts/agent-workspace/*.cjs`. |
+| Execution | Inspect results, diagnose failures, revise the implementation, and choose the next iteration. | Run deterministic checks on exact-SHA checkouts; collect logs and artifacts. | `.github/workflows/tests.yml`; associated validators. |
 | TypeScript and generated output | Author typed source and preserve domain semantics. | Compile with strict options and verify generated JavaScript against TypeScript. | `tsconfig*.json`; `npm run verify:types`; generated-output workflow. |
 | Regression and browser verification | Design complete acceptance scenarios and investigate counterexamples. | Run deterministic Node tests, static audits, Playwright learner journeys, UI quality, and browser-performance checks on exact heads. | `.github/workflows/tests.yml`, `ui-quality.yml`, `browser-performance.yml`. |
 | Branch lifecycle | Maintain accurate issue/PR ownership and checkpoints. | Capture read-only issue/PR/branch snapshots, validate branch relationships, and cache immutable evidence. | `branch-lifecycle-core.yml`; associated `.cjs` validators. |
@@ -20,7 +19,6 @@
 ## Non-negotiable ownership rules
 
 1. GitHub is authoritative for issue, PR, branch, commit, workflow-run, and deployment state.
-2. Task profiles are committed repository configuration; requests cannot provide arbitrary shell commands.
 3. The workspace runner has no repository write token, secrets, OIDC, commit, push, PR mutation, or deployment authority.
 4. TypeScript is authoritative for migrated modules; generated browser JavaScript is not independently hand-edited.
 5. Learner records, imported question banks, browser profiles, and personal data remain local and are never included in CI artifacts or fixtures.
@@ -32,7 +30,7 @@
 
 The BSME repository already has a strict TypeScript build, generated-output synchronization, a GitHub-hosted workspace workflow, regression/matrix/REST checks, browser performance, UI quality, and Pages deployment workflows. PR #739 introduced the repository's task-graph and branch-lifecycle audit system, rate-aware snapshots, evidence caching, event metadata diagnostics, and handoff reporting. Its first exact-main execution exposed a duplicate GraphQL variable declaration, a pushed-SHA checkout assumption, and an insufficient Actions cache permission. PR #740 corrects those defects and establishes the final event-audit activation boundary.
 
-The governance system is not considered fully adopted merely because these files merge. The exact-main task-graph audit, branch-lifecycle report, workspace request-to-artifact round trip, post-CI coalescing behavior for all four BSME CI workflows, and Pages provenance path must be demonstrated. Historical task-graph links and active event-audit scope are separate populations. No atomic lease service, custom merge queue, auto-merge enrollment, or additional credentials are claimed or introduced. The Level 1 workspace remains a disposable read-only executor; accepted changes integrate through ordinary PRs.
+The governance system is not considered fully adopted merely because these files merge. The exact-main task-graph audit, branch-lifecycle report, workspace request-to-artifact round trip, post-CI coalescing behavior for all four BSME CI workflows, and Pages provenance path must be demonstrated. Historical task-graph links and active event-audit scope are separate populations. No atomic lease service, custom merge queue, auto-merge enrollment, or additional credentials are claimed or introduced. Accepted changes integrate through ordinary PRs.
 
 ## Change discipline
 

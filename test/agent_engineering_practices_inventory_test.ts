@@ -63,10 +63,8 @@ test("autonomous execution inventory reflects existing stop and fallback contrac
   const evidencePaths = autonomous.evidence.map(([repoPath]) => repoPath);
   assert.ok(evidencePaths.includes("CORE_RULES.md"));
   assert.ok(evidencePaths.includes("AGENTS.md"));
-  assert.ok(evidencePaths.includes("docs/agent-workspace.md"));
   assert.equal(autonomous.verification.workspaceContinuation, "passed");
   assert.equal(autonomous.verification.interruptionRecovery, "not-demonstrated");
-  assert.equal(autonomous.verification.level0Fallback, "not-exercised");
   assert.ok(autonomous.adoption.some(rule => rule.includes("checkpoint")));
 });
 

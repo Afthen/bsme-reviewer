@@ -26,7 +26,7 @@ The reasoning agent is outside the learner-facing application. This does not add
 2. Select the highest-impact executable root-cause outcome; keep scope and acceptance in the owning GitHub issue.
 3. Trace the complete affected path and declare intended changed paths.
 4. Derive validation from `scripts/ci/ci_verification_plan.mjs`; do not create a second path classifier. Keep the 16-shard derivation matrix and specialized gates as independent acceptance where required.
-5. Execute focused checks during iteration through available Actions events or a verified workspace transport. Do not invent a dispatch capability. If an operation is unavailable, use the authorized Level 0 GitHub-native path and state the limitation.
+5. Execute focused checks during iteration through available Actions events. Do not invent a dispatch capability. If an operation is unavailable, state the limitation.
 6. Inspect every failure and relevant logs. Group failures by root cause, consult the failure ledger, and change the hypothesis before retrying a known failed approach.
 7. Apply a coherent patch on a short-lived branch. Keep TypeScript and generated JavaScript together where required. The task runner must not push, commit, merge, or deploy.
 8. Run full applicable acceptance on the final exact PR head; re-run affected gates after any later commit.
@@ -41,32 +41,11 @@ The repository contains 15 workflow files:
 
 - Application validation: `tests.yml`, `ui-quality.yml`, `browser-performance.yml`, `spatial-visual.yml`, `statement-review-corpus.yml`, `performance-baselines.yml`.
 - Task and branch governance: `branch-lifecycle-audit.yml`, `branch-lifecycle-core.yml`, `branch-lifecycle-workflow-run.yml`, `issue-pr-bijection.yml`.
-- Workspace: `agent-workspace.yml`.
 - Release and lifecycle: `deploy.yml`, `branch-prune.yml`, `merged-branch-cleanup.yml`.
 
-`scripts/ci/ci_verification_plan.mjs` centralizes changed-path test selection and specialized workflow requirements. The derivation matrix remains a separate required 16-shard gate. Registered workspace profiles are `repository-checks`, `browser-e2e`, `full-verification`, `ui-quality`, `typescript-focused`, `derivation-focused`, `governance-checks`, and `registry-focused`.
-
+`scripts/ci/ci_verification_plan.mjs` centralizes changed-path test selection and specialized workflow requirements. The derivation matrix remains a separate required 16-shard gate. 
 Workflow count is not evidence of duplication. Any consolidation must be justified by measured fan-out, duplicate runner-seconds, queue/setup/execution latency, reruns, diagnosis cost, and preserved acceptance coverage.
 
-## Level 1 workspace: round-trip transport demonstrated
-
-The workspace remains a deterministic disposable task executor, not a reasoning agent. Its safety properties are exact-SHA checkout, fixed registered commands, bounded write paths and budgets, no repository write token or secrets, no push/commit/merge/deploy authority, machine-readable results, checkpoints, and artifact digest verification.
-
-PR #949 was merged to main at `95f9cc1a8272dbf06c1f81fbf5f559c8fbb8ae10`. It repaired the owner-authored issue-body transport: the workflow's missing `shouldExecuteIssueEdit` export, undefined `extractIssueRequestText`, and rejected `issues` event were corrected; owner/title checks, exact request extraction, payload-change deduplication, and regression tests were added. The old documentation conflict between issue-body dispatch and generated-output sync's canonical-status-comment transport was removed.
-
-The transport gate has now been exercised through the existing owning issue #946:
-
-| Mode | Run | Exact source SHA | Result |
-|---|---:|---|---|
-| Verification-only | [#52129769286](https://github.com/Afthen/bsme-reviewer/actions/runs/52129769286) | `b7c75511f800ec52e8f4e217b7a8d29f0a880931` | `repository-checks` passed strict types and regression/static audits; all artifact digests and request/result/checkpoint identities matched; patch empty |
-| Write-bearing | [#52129371276](https://github.com/Afthen/bsme-reviewer/actions/runs/52129371276) | `d2f0c36088e3ff0e18f82ccb2782c99f8a858faa` | `typescript-focused` passed type contracts, build, and registry checks; generated MCQ renderer patch independently verified and applied |
-| Write-bearing | [#52131109907](https://github.com/Afthen/bsme-reviewer/actions/runs/52131109907) | `78199ebd4033e2abf44e2ebadd40cdbef8feb8bd` | `typescript-focused` passed; three shared Study UI runtime outputs independently verified and applied |
-
-The artifact SHA-256 manifests, controller/source SHAs, request/result/checkpoint identities, execution ancestry, and generated Git blob identities were independently checked. The bounded patches were applied to PR #947 through ordinary GitHub commits with expected-head leases. The runner did not receive write credentials and did not push, commit, merge, or deploy. The agent—not the runner—made the decisions and applied the reviewed patches.
-
-This proves the Level 1 transport for bounded read-only and write-bearing repository tasks. It does not mean the broader agentic CI/CD migration is complete, nor that a successful task substitutes for final PR acceptance. Repeat read-only verification against the final learner-journey PR head after code changes stop. Do not create temporary dispatch issues that violate issue/PR bijection.
-
-The output allowlist is intentionally explicit. Both `typescript-focused` and `full-verification` include the feature-only shared activity definitions runtime output; `test/typescript_output_allowlist_test.js` temporarily recognizes that future output until the source lands on main. Remove that exemption after merge. Every new generated TypeScript module must be added to the appropriate bounded output profiles and covered by a registry/allowlist test.
 ## Security and authority
 
 - The reasoning agent operates through explicitly connected repository capabilities and current owner authority.
@@ -91,7 +70,7 @@ Use the canonical verification planner to drive fewer deterministic validation e
 
 ### Stage 3 — Verified disposable execution
 
-The bounded verification-only and write-bearing round trips have passed, so Level 1 transport is proven for controlled task profiles. Continue using the workspace as an executor and evidence collector; the reasoning agent interprets results, diagnoses failures, selects retries, reviews patches, and applies them through normal PR governance. Revalidate the final exact PR head and keep the controller's output allowlists synchronized as new TypeScript modules are added.
+Continue using deterministic GitHub Actions as the execution substrate; the reasoning agent interprets results, diagnoses failures, selects retries, reviews patches, and applies them through normal PR governance. Revalidate the final exact PR head.
 ### Stage 4 — Retire superseded orchestration
 
 Remove a workflow/job only when its responsibility is demonstrably covered elsewhere, exact-SHA evidence is preserved, least privilege is not weakened, and measured cost or reliability improves. Preserve historical run evidence and rollback paths.

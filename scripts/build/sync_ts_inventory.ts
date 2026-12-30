@@ -112,18 +112,6 @@ for (const relativeConfig of projectPaths) {
     }
   }
 }
-const tasksPath = path.join(ROOT, "scripts/agent-workspace/tasks.json");
-const tasks = JSON.parse(fs.readFileSync(tasksPath, "utf8"));
-const sortedOutputs = [...new Set([
-  ...emittedOutputs,
-  "app.js",
-  ...srcTs.filter(file => !file.endsWith(".d.ts")).map(file => file.slice(0, -3) + ".js"),
-  "src/mcq/index.js",
-  "src/topics/index.js"
-])].sort();
-for (const profileName of ["typescript-focused", "full-verification"]) {
-  tasks.tasks[profileName].outputPaths = [...sortedOutputs];
-}
-fs.writeFileSync(tasksPath, JSON.stringify(tasks, null, 2) + "\n");
+
 console.log("counts", actualCounts);
-console.log("legacy src", srcLegacy.length, "legacy outside", outsideLegacy.length, "emitted outputs", sortedOutputs.length);
+console.log("legacy src", srcLegacy.length, "legacy outside", outsideLegacy.length, "emitted outputs", emittedOutputs.size);

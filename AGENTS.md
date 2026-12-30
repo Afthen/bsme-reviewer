@@ -13,7 +13,7 @@
 | Pull requests | Review, changed-path ownership, and exact-head verification evidence. |
 | Commits & Actions runs | Immutable source and execution evidence. |
 | `README.md` & `docs/` | Product behavior and stable subsystem contracts (not plans or status diaries). |
-| `scripts/agent-workspace/`, `schemas/agent-workspace/`, `.github/workflows/` | Level 1 contracts, trusted CI, governance audits, deployment, and cleanup automation. |
+| `.github/workflows/` | Trusted CI, governance audits, deployment, and cleanup automation. |
 
 ## Bounded nested-contract discovery
 
@@ -66,7 +66,7 @@ Before changing equation reasoning, cross-subject discovery, generated problems,
 - **Single agent:** Use one reasoning/execution agent; do not spawn sub-agents or parallel autonomous agents. Deterministic CI jobs and read-only inspections may run concurrently.
 - **Branches & integration:** `main` is the sole product line. Use short-lived feature branches and reviewable PRs; stack only for genuine technical dependencies. Reconcile exact base/head before mutations; never force-push or blind-reset. Prefer GitHub-native issues/PRs/Actions/branch protection over custom coordination databases.
 - **E-21 strict issue <-> PR <-> branch bijection (no exemptions except owner-action):** Every open implementation issue has exactly one open owning PR, and every open PR has exactly one open implementation issue with exactly one `Closes #N` and exactly one dedicated feature branch. One issue/PR/branch owns one coherent, independently verifiable outcome (including its TS source, generated JS, tests, schemas, and docs). Stale or merged feature branches must be promptly cleaned up post-merge (using branch lifecycle and cleanup automation) so that abandoned branches do not accumulate. Issues carrying the exact `<!-- external-prerequisite: owner-action -->` marker are owner-managed prerequisites excluded from bijection and must never be closed by implementation PRs. Reconcile live open inventory after every issue/PR/branch transition.
-- **Coherent batching & root-cause fixes:** Trace the full affected path and group failures by root cause before editing. Commit related source, strict TS, emitted JS, tests, schemas, docs, and workflow changes as one batch (no per-file/per-assertion/micro-fix commits). Under Level 0, use Git Data API blobs + one tree + one commit + expected-head ref update.
+- **Coherent batching & root-cause fixes:** Trace the full affected path and group failures by root cause before editing. Commit related source, strict TS, emitted JS, tests, schemas, docs, and workflow changes as one batch (no per-file/per-assertion/micro-fix commits).
 - **Canonical status & failure ledger (M-07):** On active issues/PRs with recurring state or consequential failed/abandoned attempts, maintain exactly one top-level comment starting with `<!-- authored-by:assistant | canonical-status -->`. Paginate all comments to find it, diff before writing (no-op refreshes make no mutation), and keep one cumulative `## Failure ledger` (approach, observed failure + evidence, cause, corrective action/why not to retry, links). Never scatter separate failure or per-commit comments.
 - **Automation triggers:** Never close/reopen an active issue or PR solely to trigger a workflow; prefer `workflow_dispatch` or validated body-edit triggers.
 - **Generated output:** Do not commit generated JavaScript. Build it with `npm run build`; CI builds and verifies it. There is no generated-output sync workflow.
@@ -76,10 +76,6 @@ Before changing equation reasoning, cross-subject discovery, generated problems,
 
 ## Execution environments & governance bootstrap
 
-Read [docs/agent-workspace.md](docs/agent-workspace.md) before dispatching or waiting on Level 1 workspace tasks (including the progress/ETA protocol and task profiles).
-
-- **Level 1 (Actions workspace):** Disposable, secret-free, read-only runner using fixed allowlisted profiles (`scripts/agent-workspace/tasks.json`). Dispatch acceptance is not execution success; execution success is not patch acceptance—verify artifact integrity independently. Do not treat Level 1 as the default until its full round trip is demonstrated.
-- **Level 0 (GitHub-native fallback):** **Write-capable** via connected GitHub REST and Git Data APIs (branches, blobs/trees/commits with expected-head checks, issues/PRs). It provides no local shell, browser, or secret management and remains subject to all safety, privacy, E-21, and exact-head gates. Never claim unperformed tests or execution.
 - **Governance bootstrap mode:** When explicitly implementing, repairing, migrating, or simplifying repository governance itself, incomplete governance rules/audits under construction are implementation targets—not blockers. Use the direct branch/PR path and working application CI while keeping `CORE_RULES.md` invariants, least privilege, privacy, and exact-head verification intact.
 
 ## Strict TypeScript migration

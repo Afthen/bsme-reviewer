@@ -220,5 +220,4 @@ Before acting, agents must refresh:
 - [Learning Design](learning-design.md)
 - [Adaptive Learning Evidence and Decision Record](adaptive-learning-evidence.md)
 - [Curriculum and licensure coverage](curriculum-coverage.md)
-- [Agent workspace contract](agent-workspace.md)
 - [Agent responsibility matrix](agentic-responsibility-matrix.md)

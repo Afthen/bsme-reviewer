@@ -5,7 +5,6 @@ import test from "node:test";
 
 const root = process.cwd();
 const skill = fs.readFileSync(path.join(root, "docs/agent-skills/formal-verification/SKILL.md"), "utf8");
-const workspace = fs.readFileSync(path.join(root, "docs/agent-workspace.md"), "utf8");
 const inventory = JSON.parse(fs.readFileSync(path.join(root, "docs/agent-engineering-practices-inventory.json"), "utf8"));
 
 test("formal verification skill is routed through existing #977 ownership", () => {
@@ -24,7 +23,6 @@ test("formal verification skill is routed through existing #977 ownership", () =
   assert.ok(skill.includes("#979"));
   assert.ok(skill.includes("52320336065"));
   assert.ok(skill.includes("fd433ee33858285d07f30312bb387be0a6458c57"));
-  assert.ok(workspace.includes("agent-skills/formal-verification/SKILL.md"));
   assert.ok(inventory.practices.find(item => item.id === "function-level-formal-verification")
     .evidence.some(([file]) => file === "docs/agent-skills/formal-verification/SKILL.md"));
 });

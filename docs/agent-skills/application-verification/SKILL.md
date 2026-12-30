@@ -93,7 +93,6 @@ No new helper is required for this first slice. Reuse:
 - `scripts/browser/browser_test_harness.js` and `withBrowserCase`.
 - `scripts/browser/verify_browser_harness.js`.
 - `scripts/browser/verify_study_persistence_browser.js`.
-- The registered `browser-e2e` task profile in `scripts/agent-workspace/tasks.json`.
 
 Do not add a second browser harness or task profile to make this playbook appear more complete.
 

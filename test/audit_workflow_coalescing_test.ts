@@ -145,10 +145,6 @@ test("browser-performance is required for runtime-affecting paths and must pass 
 const branchLifecyclePostCiWorkflow = parseYaml(fs.readFileSync(
   path.resolve(__dirname, "../.github/workflows/branch-lifecycle-workflow-run.yml"), "utf8"
 ));
-const taskProfiles = JSON.parse(fs.readFileSync(
-  path.resolve(__dirname, "../scripts/agent-workspace/tasks.json"), "utf8"
-)).tasks;
-
 test("branch-lifecycle post-CI audit waits for every applicable exact-head check", () => {
   const workflowNames = branchLifecyclePostCiWorkflow.on.workflow_run.workflows;
   for (const workflowName of ["BSME Reviewer Tests", "UI Quality", "Browser Performance Baseline", "Spatial Diagram Visual Verification", "Statement Corpus Review"]) {
