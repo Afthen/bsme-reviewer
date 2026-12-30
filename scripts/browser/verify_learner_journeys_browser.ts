@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import type { Page } from "playwright-core";
 import { withBrowserCase } from "./browser_test_harness.js";
 import { FLOW_SKIP_STREAK_LIMIT } from "@core/study/flow_state.js";
 
@@ -2459,6 +2460,118 @@ async function runMcqStoredContentSecurityJourney() {
   });
 }
 
+interface ReviewLaterJourneyOptions {
+  readonly name: string;
+  readonly viewport: { readonly width: number; readonly height: number };
+  readonly seeded?: boolean;
+}
+
+async function runReviewLaterJourney({ name, viewport, seeded = false }: ReviewLaterJourneyOptions) {
+  const masteryIds = [
+    "eq_base_shaft_solid_i",
+    "eq_base_shaft_solid_z",
+    "eq_base_flexure_z",
+    "eq_shaft_rdef_span",
+    "eq_shaft_rdef_force_res",
+    "eq_shaft_rdef_dv"
+  ];
+  const storageSeedForCase = seeded
+    ? {
+        "bsme.selectedTopicIds": JSON.stringify([topicId]),
+        "bsme.selectedMcqIds": "[]",
+        "bsme.studyActivityTypes.v1": JSON.stringify(["problem"]),
+        "bsme.studyLaunchMode.v1": "study",
+        "bsme.studySessionSettings.v1": JSON.stringify({ questionCount: 1, testTimerSeconds: 0 })
+      }
+    : storageSeed;
+  return withBrowserCase({
+    name,
+    viewport,
+    storageSeed: storageSeedForCase,
+    seed: seeded ? 32091 : 32090
+  }, async ({ page }: { page: Page }) => {
+    await waitForApp(page);
+    if (seeded) {
+      await page.evaluate(async (ids: string[]) => {
+        const { recordAttempt } = await import(new URL("/src/mastery/engine.js", location.origin).href);
+        for (const id of ids) recordAttempt(id, false);
+      }, masteryIds);
+    }
+    await page.getByRole("button", { name: "Review later", exact: true }).click();
+    await page.locator(".review-later").waitFor({ state: "visible", timeout: 15000 });
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
+    assert.equal(overflow, false, "Review later must not overflow horizontally");
+    if (!seeded) {
+      const text = (await page.locator(".review-later").innerText()).trim();
+      assert.match(text, /No items are due for review\./);
+      const back = page.locator(".review-later-back");
+      await back.waitFor({ state: "visible", timeout: 10000 });
+      await back.click();
+      await page.locator("#view-study .study-launcher-start").waitFor({ state: "visible", timeout: 15000 });
+      return { text };
+    }
+
+    // Seeded case: list is non-empty, shows topic/label/reason/timing, capped.
+    const items = page.locator(".review-later-item");
+    const count = await items.count();
+    assert.ok(count > 0, "seeded mastery must produce due review items");
+    assert.ok(count <= 3, "review list must respect FLOW_REVIEW_LIMIT");
+    for (let i = 0; i < count; i++) {
+      const item = items.nth(i);
+      const topic = (await item.locator(".review-later-item-topic").innerText()).trim();
+      const label = (await item.locator(".review-later-item-label").innerText()).trim();
+      const reason = (await item.locator(".review-later-item-reason").innerText()).trim();
+      const timing = (await item.locator(".review-later-item-timing").innerText()).trim();
+      assert.ok(topic.length > 0, "each due item must show its topic");
+      assert.ok(label.length > 0, "each due item must show its label");
+      assert.match(reason, /Mastery is below the 80% mastery criterion|due for review after/, "each due item must show a plain reason");
+      assert.ok(timing.length > 0, "each due item must show due timing");
+    }
+
+    // Order matches buildSpacedReviewQueue.
+    const expectedLabels = await page.evaluate(async () => {
+      const { TOPIC_EQUATION_MANIFEST } = await import(new URL("/src/topics/index.js", location.origin).href);
+      const { getMasteryDetails } = await import(new URL("/src/mastery/engine.js", location.origin).href);
+      const { buildSpacedReviewQueue } = await import(new URL("/src/core/study/flow_state.js", location.origin).href);
+      const topicEntry = TOPIC_EQUATION_MANIFEST.find((entry: { id: string }) => entry.id === "shafting_rigidity_deflection");
+      const reviewItems: Array<{ id: string; title: string; topicId: string; mastery: number; hasAttempts: boolean }> = [];
+      for (const equation of topicEntry?.equations ?? []) {
+        if (equation.mastery === false) continue;
+        const key = typeof equation.masteryId === "string" && equation.masteryId ? equation.masteryId : equation.id;
+        const details = getMasteryDetails(key);
+        if (!details.hasAttempts) continue;
+        reviewItems.push({
+          id: `shafting_rigidity_deflection:${key}`,
+          title: typeof equation.name === "string" && equation.name ? equation.name : key,
+          topicId: "shafting_rigidity_deflection",
+          mastery: details.selectionMastery,
+          hasAttempts: details.hasAttempts
+        });
+      }
+      const queue = buildSpacedReviewQueue(reviewItems, 3);
+      return queue.items.map((item: { title: string }) => item.title);
+    });
+    const actualLabels: string[] = [];
+    for (let i = 0; i < count; i++) {
+      actualLabels.push((await items.nth(i).locator(".review-later-item-label").innerText()).trim());
+    }
+    assert.deepEqual(actualLabels, expectedLabels.slice(0, count), "review order must match buildSpacedReviewQueue");
+
+    // Start review session.
+    const start = page.getByRole("button", { name: "Start review session", exact: true });
+    await start.click();
+    await page.waitForFunction(() =>
+      (document.querySelector("#p-title")?.textContent ?? "").trim().length > 0,
+      null,
+      { timeout: 60000 }
+    );
+
+    const back = page.getByRole("button", { name: "Back to study activities", exact: true });
+    // Back may not exist after start; ignore.
+    return { count, actualLabels };
+  });
+}
+
 const results = [];
 results.push(await runMeslReferenceJourney());
 results.push(await runMeslVectorAssessmentJourney());
@@ -2477,6 +2590,9 @@ results.push(await runActivityStartCollapsesSidebarJourney());
 results.push(await runEmptyStudyLauncherActivitySelectionJourney());
 results.push(await runTestModeEligibilityJourney());
 results.push(await runUntouchedSkipJourney());
+results.push(await runReviewLaterJourney({ name: "journey-review-later-desktop", viewport: { width: 1365, height: 900 } }));
+results.push(await runReviewLaterJourney({ name: "journey-review-later-narrow-phone", viewport: { width: 320, height: 740 } }));
+results.push(await runReviewLaterJourney({ name: "journey-review-later-seeded-desktop", viewport: { width: 1365, height: 900 }, seeded: true }));
 results.push(await runProblemSkipJourney({
   name: "journey-problem-skip-narrow-phone-keyboard-shortcut",
   viewport: { width: 320, height: 740 },

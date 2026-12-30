@@ -46,6 +46,13 @@ Skip is always available. Skip records no mastery credit and moves to the next i
 
 Due items appear in a review list with the reason they are due. Spacing and interleaving guide the order.
 
+- A Review later surface is reachable from the study screen and lists due items from `buildSpacedReviewQueue` in deterministic order, capped at `FLOW_REVIEW_LIMIT`.
+- Each item shows its topic, item label, a plain reason ("due for review after N days" or "below the 80% mastery criterion"), and the due timing.
+- One primary control starts a review session from the due items; mixed topics stay the default order and first-exposure blocked practice stays available.
+- An empty list says so in one calm line and offers the normal study action; no dead end.
+- Secondary detail stays collapsible so one primary task stays on screen (E9).
+- Review currently lists only below-criterion items because no last-review timestamp is stored yet; adding spaced-interval scheduling is the next follow-up.
+
 ## Mastery
 
 Mastery is shown as state and trend, not as a score alone. The learner can see what to do next.

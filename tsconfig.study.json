@@ -60,6 +60,7 @@
     "src/ui/study/study_activity_selector.ts",
     "src/ui/study/study_activity_definitions.ts",
     "src/ui/study/study_launcher_view.ts",
+    "src/ui/study/review_later_view.ts",
     "src/ui/study/study_mcq_activity.ts",
     "src/ui/study/study_problem_activity.ts",
     "src/ui/study/study_topic_tags.ts",

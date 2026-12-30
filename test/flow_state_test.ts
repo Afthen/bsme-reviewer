@@ -389,7 +389,7 @@ test("spaced review uses expanding day intervals and ranks due items determinist
   assert.equal(all.items[3]?.reason, "below-mastery-criterion");
   assert.equal(all.items[3]?.intervalDays, 3);
   assert.equal(all.items[3]?.daysSinceLastReview, null);
-  assert.match(all.items[2]?.dueReason ?? "", /30-day review interval is due/);
+  assert.match(all.items[2]?.dueReason ?? "", /due for review after 30 days/);
   assert.match(all.items[3]?.dueReason ?? "", /below the 80% mastery criterion/);
 
   const ties = buildSpacedReviewQueue([
