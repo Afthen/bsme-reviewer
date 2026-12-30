@@ -21,7 +21,7 @@ BSME Reviewer helps a learner understand engineering, choose and apply appropria
 - Tests: `test/`
 - CI and governance scripts: `scripts/`
 - Documentation index: [docs/documentation-index.md](docs/documentation-index.md)
-- Key docs: [Architecture](docs/architecture.md), [Learning Design](docs/learning-design.md), [Agent Instructions](AGENTS.md), [Agent Workspace](docs/agent-workspace.md)
+- Key docs: [Architecture](docs/architecture.md), [Learning Design](docs/learning-design.md), [Agent Instructions](AGENTS.md)
 
 ## Local static run
 

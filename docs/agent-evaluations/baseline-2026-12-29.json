@@ -120,9 +120,9 @@
       "evidence": "Repository instruction prohibits second reasoning agents; verifier wording was changed to human or deterministic/adversarial review."
     },
     {
-      "rule": "M-10/M-12",
+      "rule": "M-10",
       "decision": "retain-and-reconcile-inventory",
-      "evidence": "Existing CORE_RULES and workspace docs already specify recursive completion, fallback, checkpoints, and recovery; no duplicate protocol/controller is warranted."
+      "evidence": "Existing CORE_RULES specifies recursive completion, checkpoints, and recovery; no duplicate protocol/controller is warranted."
     },
     {
       "rule": "test-authoring",
@@ -133,7 +133,7 @@
   "limitations": [
     "One agent session only; the two browser executions are iterations of the same session, not independent samples.",
     "No blinded human scoring; author-observed results are not independent certification.",
-    "Two exact-SHA browser runs demonstrate bounded continuation and artifact integrity, not interruption/failure recovery or Level 0 fallback.",
+    "Two exact-SHA browser runs demonstrate bounded continuation and artifact integrity, not interruption/failure recovery.",
     "Historical replay covers two reader helpers, not complete production persistence/write paths on the old tree.",
     "No learner competence or learning-efficacy conclusions are measured.",
     "The workspace profile retains command logs and structured evidence but no separate successful screenshot/trace paths."

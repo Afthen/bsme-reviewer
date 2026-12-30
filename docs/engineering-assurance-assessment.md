@@ -14,7 +14,7 @@ The current gap is not simply a lack of tools. It is that the repository has not
 
 ## 1. Audit method and limits
 
-Inspected the exact `main` tree and commit above; root `AGENTS.md`, derived `CORE_RULES.md`, `README.md`, `docs/architecture.md`, `docs/units-and-formulas.md`, `docs/learning-design.md`, `docs/adaptive-learning-evidence.md`, `docs/curriculum-coverage.md`, `docs/browser-testing.md`, `docs/agent-workspace.md`, `docs/agentic-engineering.md`, the package manifest, TypeScript migration baseline, and the active PR/issue/check inventory. Reviewed primary project documentation for Bombadil, TLA+ tools/TLC, and Lean 4.
+Inspected the exact `main` tree and commit above; root `AGENTS.md`, derived `CORE_RULES.md`, `README.md`, `docs/architecture.md`, `docs/units-and-formulas.md`, `docs/learning-design.md`, `docs/adaptive-learning-evidence.md`, `docs/curriculum-coverage.md`, `docs/browser-testing.md`, `docs/agentic-engineering.md`, the package manifest, TypeScript migration baseline, and the active PR/issue/check inventory. Reviewed primary project documentation for Bombadil, TLA+ tools/TLC, and Lean 4.
 
 This is a repository-structure and contract audit, not a local execution of the test suite. The connected GitHub path does not provide an interactive shell or arbitrary command execution. Existing Actions evidence is identified by exact run and SHA where available. No Bombadil, TLC, or Lean proof-of-concept was executed. No claim is made that this report completes every acceptance item in #952.
 
@@ -174,7 +174,6 @@ No new dependency or release gate is introduced by this assessment. No proof of 
 - [Adaptive Learning Evidence](adaptive-learning-evidence.md)
 - [Curriculum and Licensure Coverage Evidence](curriculum-coverage.md)
 - [Browser Testing](browser-testing.md)
-- [Agent Workspace](agent-workspace.md)
 - [Agent-led Engineering and CI/CD](agentic-engineering.md)
 - [package.json](../package.json)
 - [TypeScript migration baseline](../scripts/typescript-migration-baseline.json)

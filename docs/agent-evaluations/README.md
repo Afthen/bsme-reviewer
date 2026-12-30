@@ -21,4 +21,4 @@ This is a small, repeatable evaluation set for repository-agent engineering work
 
 This baseline is not a statistically meaningful benchmark and is not an independent evaluation of reasoning quality. It measures observable repository execution, scope, test outcomes, and evidence calibration. Human judgment remains necessary for semantic correctness. It says nothing about learner competence or learning efficacy.
 
-The initial evidence-backed decisions were to retain M-08 and M-10/M-12, clarify verifier wording to human/deterministic methods, and avoid duplicating the existing stop/recovery protocol. The three test-fixture failures also motivate semantic assertions and compiler-based TypeScript fixture execution rather than literal prose matching or partial manual transpilation.
+The initial evidence-backed decisions were to retain M-08 and M-10, clarify verifier wording to human/deterministic methods, and avoid duplicating the existing stop/recovery protocol. The three test-fixture failures also motivate semantic assertions and compiler-based TypeScript fixture execution rather than literal prose matching or partial manual transpilation.

@@ -35,7 +35,7 @@ Live heads were rechecked on 2026-12-29. Workstreams other than this PR remain o
 
 | # | Practice | Status | What exists | What is missing |
 |---:|---|---|---|---|
-| 1 | Application verification skill and feature map | **Partial** | One routed playbook and one generic Study-session journey map tie real Playwright paths, persisted effects, unit contracts, and exact browser evidence together. Recorded browser evidence includes runs #52458122519 on `164d41a` and #52459508443 on `dfc51b2`; the Study unit contract passed in `audit:rest` #52457703676. | Only one generic journey is mapped; the standalone Study persistence script keeps a fixed-port server separate from the shared harness; successful workspace runs do not retain screenshot/trace paths. |
+| 1 | Application verification skill and feature map | **Partial** | One routed playbook and one generic Study-session journey map tie real Playwright paths, persisted effects, unit contracts, and exact browser evidence together. Recorded browser evidence includes runs #52458122519 on `164d41a` and #52459508443 on `dfc51b2`; the Study unit contract passed in `audit:rest` #52457703676. | Only one generic journey is mapped; the standalone Study persistence script keeps a fixed-port server separate from the shared harness. |
 | 2 | Recurring-mistake correction workflow | **Partial** | Correction playbook and three source-backed cases: invalid persisted-state readers (controlled two-reader historical replay #52449369999), prose/ownership-coupled meta-tests (corrected and exact-head verified in #52455283754), and workflow-success misread as audit-success (step-level reporting rule verified in #52464269307). | Full production persistence/write regression replay against the pre-fix tree remains with #954 / PR #973; no repository-wide rule table is approved; human review of classifications remains outstanding. |
 | 3 | Function-level formal verification | **Partial** | Formal-verification playbook routes work to #977 / PR #979; the owner's bounded pilot #52320336065 passed Lean and TLC checks on its exact head. | Function/invariant mapping remains incomplete; finite model/reference results do not prove production TypeScript; no broken-variant negative control or general refinement proof is claimed by #981. |
 | 4 | Evidence-backed feature acceptance | **Partial** | Browser diagnostics, screenshots/traces on failure, exact-SHA workflow/workspace evidence, structured checkpoints, and machine-readable feature map/evidence fields. | No common feature-level evidence bundle proves visible behavior, persisted effects, exact app SHA, diagnostics, and cleanup together. |
@@ -43,7 +43,7 @@ Live heads were rechecked on 2026-12-29. Workstreams other than this PR remain o
 | 6 | Small independently verifiable work units | **Partial** | One issue/one owning PR, branch lifecycle, exact-head CI, changed-area test selection, bounded task profiles, and coherent-batch rules. | No enforced small acceptance slice or maximum scope per subtask; issue/PR bijection alone does not prevent broad PRs; durable per-subtask decision logs are not enforced. |
 | 7 | Task-specific playbooks and skills | **Partial** | Application-verification, correction, and formal-verification playbooks are routed from canonical workspace instructions. | Routing is documentation-level rather than a machine-enforced workflow gate; architecture, physical-domain, assessment-integrity, security, and release playbooks remain to be evaluated. |
 | 8 | Agent evaluations and instruction pruning | **Partial** | Five repeatable repository failure/governance cases and a one-session operational baseline with explicit limitations and retain/revise decisions. | Only one observed adoption session; no blinded human scoring or repeated independent sessions; the suite does not measure latent reasoning quality or learner outcomes. |
-| 9 | Disciplined autonomous execution and governed merging | **Partial** | CORE_RULES M-10/M-12 and workspace docs define recursive completion, fallback, bounded runs, checkpoints, and recovery. Two browser iterations and a failed repository-checks execution followed by a checkpoint-linked corrected iteration are demonstrated. | Interruption recovery remains untested; Level 0 fallback was not exercised because Level 1 remained available; overnight execution is absent and autonomous merging remains intentionally deferred. |
+| 9 | Disciplined autonomous execution and governed merging | **Partial** | CORE_RULES M-10 defines recursive completion, bounded runs, checkpoints, and recovery. Two browser iterations and a failed repository-checks execution followed by a checkpoint-linked corrected iteration are demonstrated. | Interruption recovery remains untested; overnight execution is absent and autonomous merging remains intentionally deferred. |
 
 ## Existing capability map
 
@@ -59,11 +59,10 @@ The workspace artifact retains command logs and structured execution/checkpoint 
 
 ### Agent execution and governance
 
-- `CORE_RULES.md` M-10/M-12 require recursive completion and fallback rather than stopping when a preferred workflow is unavailable; checkpoint-linked continuation and failed-execution recovery are demonstrated, while interruption recovery remains untested.
-- `AGENTS.md` enforces single-agent execution, exact-head governance, durable issue/PR state, failure-first resumption, and bounded workspace use.
-- `docs/agent-workspace.md` documents the Level 1 GitHub Actions workspace and Level 0 GitHub-native fallback, including checkpoints and recovery.
-- `scripts/agent-workspace/tasks.json` defines named profiles and bounded output scopes; `scripts/ci/ci_verification_plan.mjs` owns changed-path validation routing.
-- `agent-workspace`, `branch-lifecycle-audit`, and `issue-pr-bijection` provide distinct execution and governance mechanisms. The integrated risk-based controller remains #977's responsibility.
+- `CORE_RULES.md` M-10 requires recursive completion; checkpoint-linked continuation and failed-execution recovery are demonstrated, while interruption recovery remains untested.
+- `AGENTS.md` enforces single-agent execution, exact-head governance, durable issue/PR state, and failure-first resumption.
+- `scripts/ci/ci_verification_plan.mjs` owns changed-path validation routing.
+- `branch-lifecycle-audit`, and `issue-pr-bijection` provide distinct execution and governance mechanisms. The integrated risk-based controller remains #977's responsibility.
 
 ### Formal and exploratory assurance
 
@@ -91,7 +90,7 @@ Do **not** copy Cursor commands, Cursor runtime assumptions, or Claude-specific 
 
 - `docs/agent-skills/application-verification/SKILL.md` defines exact-SHA selection, real-app browser driving, persisted-effect inspection, failure evidence, cleanup, and truthful reporting.
 - `docs/app-feature-map.json` and `docs/agent-skills/application-verification/features/` map one generic Study-session lifecycle/recovery journey to unit and browser commands, entry points, persisted effects, evidence, and gotchas. They exclude subject-specific curriculum and Integrative Subject work.
-- `docs/agent-workspace.md` routes the existing `browser-e2e` task profile to the playbook without adding a runner, workflow, task profile, or controller.
+
 - The standalone Study persistence script keeps its own fixed-port server; convergence with the shared harness remains a documented future change rather than an unverified refactor.
 
 ## Independent verification pilot
@@ -130,20 +129,20 @@ The owning product/audit PR is #954 / [PR #973](https://github.com/Afthen/bsme-r
 
 ## Evaluation and bounded-execution evidence
 
-`docs/agent-evaluations/` contains five repeatable repository failure/governance cases and a one-session operational baseline. The baseline records exact runs, three test-fixture failures, zero scope violations, governance passes, controlled historical replay, browser iterations, and checkpoint-linked continuation. It is not a statistically meaningful benchmark, independent reasoning evaluation, or learner-outcome measure. Decisions to retain M-08 and M-10/M-12, clarify verifier wording, and revise test-authoring practice are recorded rather than claimed as generalizable proof.
+`docs/agent-evaluations/` contains five repeatable repository failure/governance cases and a one-session operational baseline. The baseline records exact runs, three test-fixture failures, zero scope violations, governance passes, controlled historical replay, browser iterations, and checkpoint-linked continuation. It is not a statistically meaningful benchmark, independent reasoning evaluation, or learner-outcome measure. Decisions to retain M-08 and M-10, clarify verifier wording, and revise test-authoring practice are recorded rather than claimed as generalizable proof.
 
 Bounded execution evidence includes:
 
 - Two browser iterations (#52449480770 and #52450867071) with verified artifact manifests and checkpoint linkage.
 - Failed repository-checks run #52456050447, which exposed missing migration-inventory entries and shallow-checkout replay assumptions and retained its failure checkpoint.
 - Corrected iteration #52460049570 resuming from that exact execution/checkpoint, passing strict TypeScript and full `audit:rest` on `dfc51b2fa8294e3da7f8e056a3a9d0379876d9e8` with nine verified manifest entries and an empty patch.
-- Interruption recovery remains untested; Level 0 fallback was not exercised because Level 1 remained available.
+- Interruption recovery remains untested.
 
 ## Remaining adoption work
 
 1. Run final exact-head strict TypeScript, targeted/full regression, browser, and review-ready governance checks after the coherent documentation/tooling batch; record exact candidate results in the owning issue/PR.
 2. Obtain human semantic review where judgment matters; the deterministic verifier is scoped to the #981 candidate and does not replace it.
 3. Coordinate full production persistence/write-path historical replay with #954 / PR #973; do not take over that PR's production files.
-4. Demonstrate interruption recovery if a safe bounded test becomes available; exercise Level 0 fallback only if Level 1 is genuinely unavailable.
+4. Demonstrate interruption recovery if a safe bounded test becomes available.
 5. Repeat evaluation cases in later independent sessions and obtain human scoring for judgment-dependent criteria.
 6. Integrate any general verification/controller contract changes through #977 rather than duplicating its controller here.

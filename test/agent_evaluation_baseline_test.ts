@@ -56,7 +56,7 @@ test("baseline records exact workflow evidence and honest sample limitations", (
   assert.ok(baseline.limitations.some(item => item.includes("not interruption/failure recovery")));
   assert.ok(baseline.limitations.some(item => item.includes("No blinded human scoring")));
   assert.ok(baseline.decisions.some(item => item.rule === "M-08" && item.decision === "retain-and-clarify"));
-  assert.ok(baseline.decisions.some(item => item.rule === "M-10/M-12" && item.decision === "retain-and-reconcile-inventory"));
+  assert.ok(baseline.decisions.some(item => item.rule === "M-10" && item.decision === "retain-and-reconcile-inventory"));
 });
 
 test("baseline results are grounded in the recorded run IDs and case statuses", () => {

@@ -51,13 +51,6 @@ function issueNumberFromBranchName(branchName) {
     }
     return digits ? Number(digits) : null;
   }
-  if (namespace === "agent-workspace") {
-    const parts = (leaf || "").split("-");
-    const candidate = parts[parts.length - 1];
-    if (candidate && [...candidate].every(character => character >= "0" && character <= "9")) {
-      return Number(candidate);
-    }
-  }
   return null;
 }
 

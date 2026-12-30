@@ -52,9 +52,6 @@ const isPinnedReference = reference => {
     "0123456789abcdef".includes(character)
   );
 };
-const taskRegistry = JSON.parse(fs.readFileSync(
-  path.join(ROOT, "scripts/agent-workspace/tasks.json"), "utf8"
-));
 
 test("all GitHub Actions workflow documents parse and expose string run scalars", () => {
   assert.ok(WORKFLOW_FILES.length > 0);
@@ -114,64 +111,6 @@ test("only generated-output promotion receives Actions write permission", () => 
   }
 });
 
-
-test("agent workspace dispatch uses owner-authored issue requests and remains read-only", () => {
-  const document = workflow("agent-workspace.yml");
-  const job = document.jobs.execute;
-  assert.deepEqual(document.permissions, { contents: "read", issues: "read" });
-  assert.deepEqual(job.permissions, { contents: "read", issues: "read" });
-  assert.deepEqual(document.on.issues.types, ["opened", "edited"]);
-  assert.equal(document.on.issue_comment, undefined);
-  assert.ok(job.if.includes("github.actor == github.repository_owner"));
-  assert.ok(job.if.includes("github.event.issue.user.login == github.repository_owner"));
-  assert.ok(job.if.includes("startsWith(github.event.issue.title, '[AGENT WORKSPACE]')"));
-  assert.ok(job.if.includes("contains(github.event.issue.body, '<!-- agent-workspace:dispatch:v1 -->')"));
-  assert.equal(hasKey(document, "GITHUB_TOKEN"), false);
-  assert.ok(!JSON.stringify(document).includes("secrets.BSME_AUTOMATION_TOKEN"));
-
-  const steps = stepsFor(document, "execute");
-  const dispatchKey = steps.find(step => step.id === "dispatch_key");
-  assert.ok(dispatchKey.run.includes("dispatchPayload"));
-  assert.ok(dispatchKey.run.includes("shouldExecuteIssueEdit"));
-  assert.equal(dispatchKey.env.ISSUE_BODY, "${{ github.event.issue.body }}");
-  assert.equal(dispatchKey.env.PREVIOUS_ISSUE_BODY, "${{ github.event.changes.body.from }}");
-  const request = steps.find(step => step.id === "request");
-  assert.equal(request.env.ISSUE_BODY, "${{ github.event.issue.body }}");
-  const controlCheckout = steps.find(step => step.id === "control_checkout");
-  const targetCheckout = steps.find(step => step.id === "target_checkout");
-  assert.equal(controlCheckout.with.ref, "${{ github.sha }}");
-  assert.equal(controlCheckout.with["persist-credentials"], false);
-  assert.equal(targetCheckout.with.ref, "${{ steps.request.outputs.commit_sha }}");
-  assert.equal(targetCheckout.with["persist-credentials"], false);
-
-  for (const task of Object.values(taskRegistry.tasks)) {
-    for (const command of task.commands) {
-      assert.ok(!["git", "gh"].includes(command.argv[0]),
-        "registered workspace commands must not directly invoke Git or GitHub write tools");
-    }
-  }
-});
-
-test("agent workspace task options and read-only caches match the trusted registry", () => {
-  const document = workflow("agent-workspace.yml");
-  const options = document.on.workflow_dispatch.inputs.task_id.options;
-  assert.deepEqual(options, Object.keys(taskRegistry.tasks));
-
-  const steps = stepsFor(document, "execute");
-  const npmCache = steps.find(step => step.id === "npm_cache");
-  const browserCache = steps.find(step => step.id === "browser_cache");
-  assert.equal(npmCache.with["lookup-only"], true);
-  assert.equal(browserCache.with["lookup-only"], true);
-  assert.ok(npmCache.with.key.includes("hashFiles('workspace/package-lock.json')"));
-  assert.ok(browserCache.with.key.includes("hashFiles('workspace/package-lock.json')"));
-  assert.deepEqual(npmCache.with["restore-keys"].trim().split("\n"), [
-    "agent-workspace-npm-${{ runner.os }}-node22-"
-  ]);
-  assert.deepEqual(browserCache.with["restore-keys"].trim().split("\n"), [
-    "agent-workspace-playwright-${{ runner.os }}-playwright-core-"
-  ]);
-  assert.equal(document.jobs.execute["runs-on"], "ubuntu-24.04");
-});
 
 test("Pages publishing requires an explicit repository-owner release authorization", () => {
   const document = workflow("deploy.yml");
