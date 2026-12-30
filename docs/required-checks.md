@@ -11,7 +11,9 @@
 - `ui-quality`
 - `typescript`
 
-`matrix` and `enforce` will be added back after this PR merges. `matrix` is now a single summary check (one job named exactly `matrix`) that fails if any of its 16 shards fails or is cancelled; the shards themselves run as `matrix-shards`.
+`matrix` will be added back as a required check after this PR merges: it is now a single summary check (one job named exactly `matrix`) that fails if any of its 16 shards fails or is cancelled, and it reports once per run. The shards themselves run as `matrix-shards`.
+
+`enforce` is deliberately not a required check. It runs only on pull-request `opened`, `edited`, `reopened`, and `closed` events, so it cannot report on every push and stays a reporting check.
 
 These names are the check names produced by `.github/workflows/tests.yml`, `.github/workflows/ui-quality.yml`, `.github/workflows/browser-performance.yml`, `.github/workflows/spatial-visual.yml`, and `.github/workflows/statement-review-corpus.yml`.
 

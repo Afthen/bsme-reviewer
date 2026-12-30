@@ -203,7 +203,9 @@ test("performance baselines and issue/PR bijection retain separate trigger scope
 
   const bijection = workflow("issue-pr-bijection.yml");
   assert.deepEqual(bijection.on.issues.types, ["opened", "edited", "closed", "reopened"]);
-  assert.deepEqual(bijection.on.pull_request.types, ["opened", "edited", "closed", "reopened", "synchronize"]);
+  assert.deepEqual(bijection.on.pull_request.types, ["opened", "edited", "closed", "reopened"]);
+  assert.ok(!bijection.on.pull_request.types.includes("synchronize"),
+    "issue-PR bijection must not rerun on code-only synchronize events");
 });
 
 test("PR and standalone verification events have distinct concurrency groups", () => {
