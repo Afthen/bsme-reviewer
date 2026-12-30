@@ -51,3 +51,12 @@ The evidence below is general learning research. It is not a claim that any feat
 - Session progress stays in one small place in the session bar: E11.
 - Labels, focus, contrast, and a live feedback region: E12.
 - Mixed or thin: hint timing and worked-example frequency are tunable (E5).
+
+## Home and topic screen decisions
+
+- Home shows one next action and why: E1, E9, E11.
+- Home shows mastery state per topic: E1, E11.
+- Topic list shows progress and mastery on each item: E1, E10.
+- A tap opens the topic detail with coverage and one start control: E9.
+- Every screen has a way back: E12.
+- Shared spacing, button shapes, and focus ring with the study screen: E12.
