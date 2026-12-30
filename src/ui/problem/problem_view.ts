@@ -45,6 +45,7 @@ import {
   getLearnerVisibleEquationDerivation,
   projectLearnerKnowledge
 } from "@core/study/learner_knowledge.js";
+import { renderWrongAnswerPanel } from "@ui/study/wrong_answer_view.js";
 
 
 type ProblemVariableMetadata = VariableMetadata & {
@@ -64,6 +65,7 @@ interface ProblemViewStep extends ProblemStep {
   draftValue?: string;
   draftStatus?: "partial" | "wrong";
   draftFeedback?: string;
+  wrongAttempts?: number;
   partialAttempts?: number;
   partialCredit?: number;
   systemEqIds?: readonly string[];
@@ -1132,16 +1134,47 @@ function checkStepAnswer(idx: number, inputEl: HTMLInputElement, activeProblem: 
     step.draftValue = raw;
     step.draftStatus = "wrong";
     delete step.draftFeedback;
+    step.wrongAttempts = (step.wrongAttempts ?? 0) + 1;
     inputEl.classList.add("state-wrong", "shake-trigger");
     inputEl.parentElement?.querySelector(".answer-feedback")?.remove();
-    const wrongFeedback = document.createElement("span");
-    wrongFeedback.className = "answer-feedback answer-feedback-wrong";
+    const quantityName = meta.name || step.targetVar;
+    const principle = typeof step.principle === "string" && step.principle.trim()
+      ? step.principle.trim()
+      : `the governing relation for ${quantityName}`;
+    const explanation = `Your value for ${quantityName} does not match ${principle}. Check the given values, the calculation, and the units.`;
+    let panel: ReturnType<typeof renderWrongAnswerPanel> | null = null;
+    panel = renderWrongAnswerPanel({
+      document,
+      feedback: {
+        fieldId: null,
+        principle: `Governing relation for ${quantityName}`,
+        explanation
+      },
+      context: { wrongAttemptCount: step.wrongAttempts },
+      onRetry: () => {
+        inputEl.classList.remove("state-wrong", "shake-trigger");
+        panel?.element.remove();
+        inputEl.removeAttribute("aria-describedby");
+        inputEl.focus();
+      },
+      onWorkedExample: () => {
+        document.getElementById("btn-worked-example")?.click();
+      },
+      onMoveOn: () => {
+        const activityId = document.querySelector<HTMLButtonElement>("#btn-generate-next")?.dataset.studyActivityId;
+        const moved = new CustomEvent("bsme:study-move-on", {
+          bubbles: true,
+          detail: activityId ? { activityId } : {}
+        });
+        document.dispatchEvent(moved);
+      }
+    });
+    const wrongFeedback = panel.element;
     wrongFeedback.id = `answer-feedback-${idx}`;
-    wrongFeedback.setAttribute("role", "status");
-    wrongFeedback.setAttribute("aria-live", "polite");
-    wrongFeedback.textContent = "Incorrect: the value does not match. Check the calculation and units.";
+    wrongFeedback.classList.add("answer-feedback", "answer-feedback-wrong");
     inputEl.insertAdjacentElement("afterend", wrongFeedback);
     inputEl.setAttribute("aria-describedby", wrongFeedback.id);
+    wrongFeedback.focus();
 
     const diagnostics = [{ code: "unknown" }];
     recordProblemMeasurement(activeProblem, step, idx, {

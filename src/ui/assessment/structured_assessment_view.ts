@@ -10,6 +10,11 @@ import type {
   AssessmentResponseSubmission,
   AssessmentStructuredFieldSubmission
 } from "@core/assessment/assessment_validation.js";
+import { buildWrongAnswerFeedback } from "@core/study/wrong_answer_feedback.js";
+import {
+  renderWrongAnswerPanel,
+  type WrongAnswerWorkedExample
+} from "@ui/study/wrong_answer_view.js";
 
 const EVIDENCE_STORAGE_KEY = "bsme.assessmentEvidence.v1";
 const DRAFT_STORAGE_KEY = "bsme.assessmentDraft.v1";
@@ -269,11 +274,37 @@ function savedFieldSubmission(
   return value ?? null;
 }
 
+interface EvaluationRenderOptions {
+  readonly submission: AssessmentResponseSubmission | null;
+  readonly wrongAttemptCount: number;
+  readonly workedExampleShown: boolean;
+  readonly showWorkedExample: boolean;
+  readonly focusFeedback: boolean;
+  readonly onRetry: () => void;
+  readonly onWorkedExample: () => void;
+  readonly onMoveOn: () => void;
+}
+
+function workedExampleFor(
+  question: AssessmentQuestion,
+  show: boolean
+): WrongAnswerWorkedExample | null {
+  if (!show) return null;
+  return {
+    assumptions: question.premise.assumptions.filter(value => typeof value === "string" && value.trim().length > 0),
+    steps: question.solution.steps.map((step, index) => ({
+      label: `Step ${index + 1}`,
+      explanation: step.explanation
+    }))
+  };
+}
+
 function renderEvaluation(
   target: HTMLElement,
   question: AssessmentQuestion,
   evaluation: AssessmentResponseEvaluation,
-  saved: boolean
+  saved: boolean,
+  options: EvaluationRenderOptions
 ): void {
   target.replaceChildren();
   const summary = element("p", "structured-assessment-summary");
@@ -304,6 +335,24 @@ function renderEvaluation(
       list.append(item);
     }
     target.append(list);
+  }
+
+  const wrongAnswer = buildWrongAnswerFeedback(question, evaluation, options.submission);
+  if (wrongAnswer) {
+    const panel = renderWrongAnswerPanel({
+      document: target.ownerDocument,
+      feedback: wrongAnswer,
+      context: {
+        wrongAttemptCount: options.wrongAttemptCount,
+        workedExampleShown: options.workedExampleShown
+      },
+      workedExample: workedExampleFor(question, options.showWorkedExample),
+      onRetry: options.onRetry,
+      onWorkedExample: options.onWorkedExample,
+      onMoveOn: options.onMoveOn
+    });
+    target.append(panel.element);
+    if (options.focusFeedback) panel.element.focus();
   }
 
   const persistence = element(
@@ -488,7 +537,57 @@ export function renderStructuredAssessmentView(
   const feedback = element("section", "structured-assessment-feedback");
   feedback.setAttribute("aria-live", "polite");
   feedback.setAttribute("aria-atomic", "true");
+  feedback.tabIndex = -1;
   form.append(feedback);
+
+  let wrongAttemptCount = 0;
+  let workedExampleShown = false;
+  let showWorkedExample = false;
+  let latestEvaluation: AssessmentResponseEvaluation | null = null;
+  let latestSubmission: AssessmentResponseSubmission | null = null;
+  let latestSaved = false;
+
+  const applyEvaluationState = (evaluation: AssessmentResponseEvaluation): void => {
+    for (const control of controls) {
+      const result = evaluation.fieldResults?.find(item => item.fieldId === control.fieldId);
+      control.valueInput.classList.toggle("state-correct", result?.status === "correct");
+      control.valueInput.classList.toggle("state-wrong", result?.status === "incorrect");
+      control.valueInput.classList.toggle("state-partial", result?.status === "invalid");
+    }
+  };
+
+  function renderLatestEvaluation(focusFeedback: boolean): void {
+    if (!latestEvaluation) return;
+    renderEvaluation(feedback, question, latestEvaluation, latestSaved, {
+      submission: latestSubmission,
+      wrongAttemptCount,
+      workedExampleShown,
+      showWorkedExample,
+      focusFeedback,
+      onRetry: () => {
+        showWorkedExample = false;
+        feedback.replaceChildren();
+        for (const control of controls) {
+          control.valueInput.classList.remove("state-correct", "state-wrong", "state-partial");
+        }
+        controls[0]?.valueInput.focus();
+      },
+      onWorkedExample: () => {
+        workedExampleShown = true;
+        showWorkedExample = true;
+        const selfExplanation = document.querySelector<HTMLDetailsElement>(".study-self-explanation");
+        if (selfExplanation) selfExplanation.open = true;
+        renderLatestEvaluation(true);
+      },
+      onMoveOn: () => {
+        view.dispatchEvent(new CustomEvent("bsme:study-move-on", {
+          bubbles: true,
+          detail: { activityId: draftActivityId }
+        }));
+      }
+    });
+  }
+
   form.addEventListener("submit", event => {
     event.preventDefault();
     const submission = collectSubmission();
@@ -502,13 +601,21 @@ export function renderStructuredAssessmentView(
     };
     const saved = persistAssessmentAttempt(attempt);
     if (saved) clearDraft(question.id, draftActivityId);
-    renderEvaluation(feedback, question, evaluation, saved);
-    for (const control of controls) {
-      const result = evaluation.fieldResults?.find(item => item.fieldId === control.fieldId);
-      control.valueInput.classList.toggle("state-correct", result?.status === "correct");
-      control.valueInput.classList.toggle("state-wrong", result?.status === "incorrect");
-      control.valueInput.classList.toggle("state-partial", result?.status === "invalid");
+    latestEvaluation = evaluation;
+    latestSubmission = submission;
+    latestSaved = saved;
+    const isWrong = evaluation.status === "incorrect" || evaluation.status === "partial" ||
+      Boolean(evaluation.fieldResults?.some(result => result.status === "incorrect"));
+    if (isWrong) {
+      wrongAttemptCount += 1;
+      showWorkedExample = false;
+    } else {
+      wrongAttemptCount = 0;
+      workedExampleShown = false;
+      showWorkedExample = false;
     }
+    renderLatestEvaluation(isWrong);
+    applyEvaluationState(evaluation);
     view.dispatchEvent(new CustomEvent("bsme:assessment-evidence-changed", {
       bubbles: true,
       detail: { questionId: question.id, evaluation, saved }
@@ -516,13 +623,14 @@ export function renderStructuredAssessmentView(
   });
 
   if (previous && !useDraft) {
-    renderEvaluation(feedback, question, previous.evaluation, true);
-    for (const control of controls) {
-      const result = previous.evaluation.fieldResults?.find(item => item.fieldId === control.fieldId);
-      control.valueInput.classList.toggle("state-correct", result?.status === "correct");
-      control.valueInput.classList.toggle("state-wrong", result?.status === "incorrect");
-      control.valueInput.classList.toggle("state-partial", result?.status === "invalid");
-    }
+    latestEvaluation = previous.evaluation;
+    latestSubmission = previous.submission;
+    latestSaved = true;
+    const isWrong = previous.evaluation.status === "incorrect" || previous.evaluation.status === "partial" ||
+      Boolean(previous.evaluation.fieldResults?.some(result => result.status === "incorrect"));
+    wrongAttemptCount = isWrong ? 1 : 0;
+    renderLatestEvaluation(false);
+    applyEvaluationState(previous.evaluation);
   }
   flow.append(form);
   renderMath(statement);

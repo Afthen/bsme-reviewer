@@ -1330,6 +1330,16 @@ function setupHeaderActions(): void {
     const selfExplanation = document.querySelector<HTMLDetailsElement>(".study-self-explanation");
     if (selfExplanation) selfExplanation.open = true;
   });
+  document.addEventListener("bsme:study-move-on", rawEvent => {
+    const detail = rawEvent instanceof CustomEvent && isRecord(rawEvent.detail) ? rawEvent.detail : {};
+    const activityId = typeof detail.activityId === "string" ? detail.activityId : "";
+    if (appMode === "study" && studyState?.status === "active" && studyCurrentActivity &&
+        studyCurrentActivity.activityId === activityId) {
+      studyCommands.dispatch("complete", { activityId, status: "skipped" });
+      return;
+    }
+    document.querySelector<HTMLButtonElement>("#btn-generate-next")?.click();
+  });
 
 async function restoreOrGenerateProblem(): Promise<void> {
   if (selectedTopicIds.length === 0) {
