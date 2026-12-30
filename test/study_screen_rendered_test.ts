@@ -1,4 +1,6 @@
 import test from "node:test";
+const browserAvailable = fs.existsSync(chromium.executablePath());
+const it = browserAvailable ? test : test.skip;
 import assert from "node:assert/strict";
 import { chromium } from "playwright-core";
 import http from "node:http";
@@ -46,7 +48,7 @@ async function startProblemSession() {
   return { browser, page };
 }
 
-test("study screen shows formative feedback after an incorrect answer", async () => {
+it("study screen shows formative feedback after an incorrect answer", async () => {
   const { browser, page } = await startProblemSession();
   try {
     const input = page.locator("#view-problem .structured-assessment-value").first();
@@ -61,7 +63,7 @@ test("study screen shows formative feedback after an incorrect answer", async ()
   }
 });
 
-test("study screen shows a hint only after the learner asks for one", async () => {
+it("study screen shows a hint only after the learner asks for one", async () => {
   const { browser, page } = await startProblemSession();
   try {
     const feedback = page.locator("#study-feedback");
@@ -74,7 +76,7 @@ test("study screen shows a hint only after the learner asks for one", async () =
   }
 });
 
-test("study screen shows a worked example and self-explanation on request", async () => {
+it("study screen shows a worked example and self-explanation on request", async () => {
   const { browser, page } = await startProblemSession();
   try {
     await page.locator("#btn-worked-example").click();
