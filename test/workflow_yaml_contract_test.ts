@@ -145,7 +145,7 @@ test("Pages release validation pins every GitHub CLI query to the explicit repos
 test("draft CI remains targeted while strict TypeScript stays in the full verification tier", () => {
   const document = workflow("tests.yml");
   assert.ok(document.jobs.targeted.if.includes("github.event_name == 'pull_request'"));
-  assert.ok(document.jobs.matrix.if.includes("!github.event.pull_request.draft"));
+  assert.ok(document.jobs["matrix-shards"].if.includes("!github.event.pull_request.draft"));
   assert.ok(document.jobs.rest.if.includes("!github.event.pull_request.draft"));
   assert.ok(document.jobs.full.if.includes("always()"));
   assert.ok(!document.jobs.typescript.if);
@@ -203,7 +203,7 @@ test("performance baselines and issue/PR bijection retain separate trigger scope
 
   const bijection = workflow("issue-pr-bijection.yml");
   assert.deepEqual(bijection.on.issues.types, ["opened", "edited", "closed", "reopened"]);
-  assert.deepEqual(bijection.on.pull_request.types, ["opened", "edited", "closed", "reopened"]);
+  assert.deepEqual(bijection.on.pull_request.types, ["opened", "edited", "closed", "reopened", "synchronize"]);
 });
 
 test("PR and standalone verification events have distinct concurrency groups", () => {

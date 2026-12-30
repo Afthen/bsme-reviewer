@@ -433,7 +433,7 @@ describe("CI targeted source-to-test mappings", () => {
   });
 
   test("the explicit matrix shard list contains every shard exactly once", () => {
-    const shards = workflow.jobs.matrix.strategy.matrix.shard;
+    const shards = workflow.jobs["matrix-shards"].strategy.matrix.shard;
     assert.deepEqual(shards, Array.from({ length: 16 }, (_, index) => index));
   });
 });
