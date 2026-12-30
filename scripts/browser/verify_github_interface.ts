@@ -361,18 +361,18 @@ async function verifyControlEngineeringDiagramPresentation(viewport) {
   try {
     await closeSidebar(page);
     await page.evaluate(async () => {
-      const bank = await fetch("/src/mcq/control_engineering/block_diagrams/set.json").then(response => {
+      const bank = await fetch("src/mcq/control_engineering/block_diagrams/set.json").then(response => {
         if (!response.ok) throw new Error("Could not load the Control Engineering block-diagram bank");
         return response.json();
       });
       const question = bank.questions.find(item => item.diagramId === "activity-5-block-diagram");
       if (!question) throw new Error("Activity 5 diagram question is missing");
       const entry = bank.source.diagramPages.find(item => item.id === question.diagramId);
-      const model = await fetch(`/src/mcq/control_engineering/block_diagrams/${entry.model}`).then(response => {
+      const model = await fetch(`src/mcq/control_engineering/block_diagrams/${entry.model}`).then(response => {
         if (!response.ok) throw new Error("Could not load the recursive block-diagram model");
         return response.json();
       });
-      const mediaModuleUrl = new URL("/src/ui/mcq/mcq_question_media.js", window.location.origin);
+      const mediaModuleUrl = new URL("src/ui/mcq/mcq_question_media.js", window.location.href);
       const { renderMcqQuestionMedia } = await import(mediaModuleUrl.href);
       const previousStage = document.getElementById("mcq-stage");
       if (previousStage) previousStage.id = "mcq-stage-original";
@@ -477,12 +477,12 @@ async function verifyPrincipleApplicationInstance(viewport) {
     await closeSidebar(page);
     const setup = await page.evaluate(async () => {
       const topicModuleUrl = new URL(
-        "/src/topics/powerplant_design/gas_turbine_power_plants/brayton_ideal/index.js",
-        window.location.origin
+        "src/topics/powerplant_design/gas_turbine_power_plants/brayton_ideal/index.js",
+        window.location.href
       ).href;
       const problemViewModuleUrl = new URL(
-        "/src/ui/problem/problem_view.js",
-        window.location.origin
+        "src/ui/problem/problem_view.js",
+        window.location.href
       ).href;
       const { idealBraytonTopic } = await import(topicModuleUrl);
       const { renderProblemView } = await import(problemViewModuleUrl);

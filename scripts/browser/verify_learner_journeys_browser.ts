@@ -325,7 +325,7 @@ async function runMeslReferenceJourney() {
     ).innerText();
     assert.match(geometryNote, /solid-geometry reference remains unassigned/i);
 
-    const graphLoaderPath = "/src/curriculum/knowledge_graph.js";
+    const graphLoaderPath = "src/curriculum/knowledge_graph.js";
     const graphLoaderLoadedBefore = await page.evaluate(path =>
       performance.getEntriesByType("resource").some(entry =>
         new URL(entry.name, location.href).pathname.endsWith(path)
@@ -1014,7 +1014,7 @@ async function runStructuredDecisionSubmissionJourney() {
       premise: { assumptions: ["The member is prismatic and linearly elastic."] }
     };
     const mount = () => page.evaluate(async question => {
-      const { renderStructuredAssessmentView } = await import(new URL("/src/ui/assessment/structured_assessment_view.js", location.origin).href);
+      const { renderStructuredAssessmentView } = await import(new URL("src/ui/assessment/structured_assessment_view.js", location.href).href);
       const root = document.querySelector("#view-problem");
       if (!(root instanceof HTMLElement)) throw new Error("Problem view root is missing.");
       renderStructuredAssessmentView(root, question);
@@ -1072,7 +1072,7 @@ async function runStructuredDecisionSubmissionJourney() {
     assert.equal(evidence.evaluation.status, "invalid", "dimensionally mismatched units must be rejected");
 
     const mismatch = await page.evaluate(async question => {
-      const { evaluateAssessmentResponse } = await import(new URL("/src/core/assessment/assessment_validation.js", location.origin).href);
+      const { evaluateAssessmentResponse } = await import(new URL("src/core/assessment/assessment_validation.js", location.href).href);
       return evaluateAssessmentResponse(question, {
         kind: "structured",
         fields: {
