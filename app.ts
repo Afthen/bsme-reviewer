@@ -1159,6 +1159,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     activateWorkspacePanel("mcq", "view-mcq");
     void refreshMcqMode();
   }
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("./sw.js").catch(() => undefined);
+  }
   markAppPerformance("app-ready");
   document.dispatchEvent(new Event("bsme:app-ready"));
 });

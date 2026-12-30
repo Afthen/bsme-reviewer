@@ -78,6 +78,11 @@ try {
   const appReady = await page.evaluate(() => performance.getEntriesByName("bsme:app-ready").length);
   if (appReady < 1) throw new Error("App did not initialize in subfolder.");
 
+  const manifestHref = await page.evaluate(() => document.querySelector('link[rel="manifest"]')?.getAttribute("href") ?? null);
+  if (!manifestHref || !manifestHref.includes("manifest.webmanifest")) {
+    throw new Error("Manifest link is missing in subfolder app.");
+  }
+
   await context.close();
   console.log("Subfolder boot check passed.");
 } finally {
