@@ -30,6 +30,14 @@ test("service worker references relative scope and versioned cache", () => {
   assert.match(sw, /self\.location\.origin/);
 });
 
+test("service worker uses network-first freshness for navigations and app.js", () => {
+  const sw = fs.readFileSync(path.join(root, "sw.js"), "utf8");
+  assert.match(sw, /isNavigation \|\| isAppEntry/);
+  assert.match(sw, /fetch\(request, \{ cache: "no-store" \}\)/);
+  // The navigation/app entry path must try the network before cache.
+  assert.doesNotMatch(sw, /if \(cached\) return cached;\s*\n\s*try \{\s*\n\s*const network = await fetch\(request/);
+});
+
 test("index.html links the manifest and theme color", () => {
   const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
   assert.match(html, /<link[^>]+rel="manifest"[^>]+href="\.\/manifest\.webmanifest"/);

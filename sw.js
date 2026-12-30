@@ -74,17 +74,22 @@ self.addEventListener("fetch", (event) => {
   }
   if (url.origin !== self.location.origin) return;
 
-  if (request.mode === "navigate") {
+  const isNavigation = request.mode === "navigate";
+  const isAppEntry = url.pathname.endsWith("/app.js") || url.pathname === "app.js";
+
+  if (isNavigation || isAppEntry) {
     event.respondWith((async () => {
       const cacheName = await getCacheName();
       const cache = await caches.open(cacheName);
-      const cached = await cache.match("./index.html");
+      const cacheKey = isNavigation ? "./index.html" : "./app.js";
+      const cached = await cache.match(cacheKey);
       try {
-        const network = await fetch(request);
-        if (network && network.ok) cache.put("./index.html", network.clone());
+        const network = await fetch(request, { cache: "no-store" });
+        if (network && network.ok) cache.put(cacheKey, network.clone());
         return network;
       } catch (error) {
-        return cached || fetch("./index.html");
+        if (cached) return cached;
+        throw error;
       }
     })());
     return;
@@ -100,7 +105,8 @@ self.addEventListener("fetch", (event) => {
       if (network && network.ok) cache.put(request, network.clone());
       return network;
     } catch (error) {
-      return cached;
+      if (cached) return cached;
+      throw error;
     }
   })());
 });
