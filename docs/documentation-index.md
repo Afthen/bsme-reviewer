@@ -10,7 +10,6 @@
 | [Agent Instructions](AGENTS.md) | Repository-specific development workflow, runtime, verification, and delivery conventions. Product behavior belongs in the README and subsystem documentation. |
 | [Agent Workspace](docs/agent-workspace.md) | Exact-SHA ephemeral execution, registered task profiles, bounded requests, checkpoints, artifacts, and Level 0 fallback. |
 | [Agent-led Engineering](docs/agentic-engineering.md) | External reasoning-agent orchestration, deterministic CI/CD boundaries, workspace adoption gates, migration stages, and measurable simplification. |
-| [Agent Events](docs/agent-events.md) | Source-native event identity, versioned metadata, commit correlation, and audit boundaries. |
 | [Agent Lessons](docs/agent-lessons.md) | Durable log of slowdowns, dead ends, and failures with prevention checks. |
 | [Agent Responsibility Matrix](docs/agentic-responsibility-matrix.md) | Agent/system responsibility boundaries, enforcement paths, and verified adoption status. |
 | [Repository Audit (2026-12-25)](docs/repository-audit-2026-12-25.md) | Durable audit findings, unresolved risks, historical work to re-intake, and continuation priorities. |

@@ -37,10 +37,10 @@ The reasoning agent is outside the learner-facing application. This does not add
 
 Audited source snapshot: `709600431b91879ab723efe0876b3df1b96d4b52` on `main` (workflow inventory unchanged at 19 files; workspace controller and output profiles updated since the original audit).
 
-The repository contains 19 workflow files:
+The repository contains 15 workflow files:
 
 - Application validation: `tests.yml`, `ui-quality.yml`, `browser-performance.yml`, `spatial-visual.yml`, `statement-review-corpus.yml`, `performance-baselines.yml`.
-- Task and branch governance: `agent-task-graph.yml`, `agent-task-graph-core.yml`, `agent-task-graph-workflow-run.yml`, `agent-ready-queue-handoff.yml`, `branch-lifecycle-audit.yml`, `branch-lifecycle-core.yml`, `branch-lifecycle-workflow-run.yml`, `issue-pr-bijection.yml`.
+- Task and branch governance: `branch-lifecycle-audit.yml`, `branch-lifecycle-core.yml`, `branch-lifecycle-workflow-run.yml`, `issue-pr-bijection.yml`.
 - Workspace and generated outputs: `agent-workspace.yml`, `sync-generated-outputs.yml`.
 - Release and lifecycle: `deploy.yml`, `branch-prune.yml`, `merged-branch-cleanup.yml`.
 

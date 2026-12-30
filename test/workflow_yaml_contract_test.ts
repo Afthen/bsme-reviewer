@@ -293,19 +293,7 @@ test("UI, browser, spatial, and statement workflows use exact-head path-scoped P
   }
 });
 
-test("post-CI task graph and branch lifecycle audits remain exact-head and non-cancelling", () => {
-  const graph = workflow("agent-task-graph-workflow-run.yml");
-  assert.deepEqual(graph.on.workflow_run.types, ["completed"]);
-  for (const name of [
-    "BSME Reviewer Tests",
-    "UI Quality",
-    "Browser Performance Baseline",
-    "Spatial Diagram Visual Verification",
-    "Statement Corpus Review"
-  ]) assert.ok(graph.on.workflow_run.workflows.includes(name));
-  assert.equal(graph.jobs.audit.uses, "./.github/workflows/agent-task-graph-core.yml");
-  assert.equal(graph.concurrency["cancel-in-progress"], false);
-
+test("post-CI branch lifecycle audit remains exact-head and non-cancelling", () => {
   const lifecycle = workflow("branch-lifecycle-audit.yml");
   assert.deepEqual(lifecycle.on.push.branches, ["main"]);
   assert.ok(lifecycle.on.schedule.some(schedule => schedule.cron === "17 */6 * * *"));
