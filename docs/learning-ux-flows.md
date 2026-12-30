@@ -57,6 +57,14 @@ Due items appear in a review list with the reason they are due. Spacing and inte
 
 Mastery is shown as state and trend, not as a score alone. The learner can see what to do next.
 
+- A dedicated Mastery screen is reachable from the Study screen and returns to Study activities; it reuses the persisted mastery data (`me_` keys and existing mastery modules) for per-topic state and trend, and never invents a score or placeholder trend (E1, E10, E11).
+- "Mastered" is defined by the real 80% mastery criterion from code (`MASTERY_CRITERION` / `FLOW_MASTERY_CRITERION`), stated in one plain sentence (E1).
+- Weak spots are listed worst first, capped to the review limit, each with a plain reason (E1, E10, E11).
+- One clear next action is derived from the state (practice the weakest topic, review a due item, refresh mastered topics, or start a short session), alongside the existing Study entry (E9, E10, E11).
+- No chart is shown without a text summary beside it; charts are omitted where they do not earn their place (E11).
+- On phone widths (320px and 390px) the screen stacks in one column, controls are full width and at least 44px tall, and there is no horizontal overflow (E12).
+- Keyboard and screen-reader users get DOM order matching visual order, labeled controls, a live region for state changes, and semantic foreground/background tokens meeting WCAG 2.2 AA in light and dark themes; reduced motion is respected (E12).
+
 ## Atlas and spatial views
 
 The atlas supports navigation and orientation. Spatial views stay readable on narrow screens and support keyboard navigation.

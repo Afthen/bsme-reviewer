@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import type { Page } from "playwright-core";
 import { withBrowserCase } from "./browser_test_harness.js";
-import { FLOW_SKIP_STREAK_LIMIT } from "@core/study/flow_state.js";
+import { FLOW_SKIP_STREAK_LIMIT, FLOW_MASTERY_CRITERION, FLOW_REVIEW_LIMIT } from "@core/study/flow_state.js";
 
 const topicId = "shafting_rigidity_deflection";
 const bankId = "mcq_pipe_cns_01_psychrometrics";
@@ -2572,6 +2572,70 @@ async function runReviewLaterJourney({ name, viewport, seeded = false }: ReviewL
   });
 }
 
+interface MasteryJourneyOptions {
+  readonly name: string;
+  readonly viewport: { readonly width: number; readonly height: number };
+  readonly seeded?: boolean;
+}
+
+async function runMasteryJourney({ name, viewport, seeded = false }: MasteryJourneyOptions) {
+  const masteryIds = [
+    "eq_base_shaft_solid_i",
+    "eq_base_shaft_solid_z",
+    "eq_base_flexure_z",
+    "eq_shaft_rdef_span",
+    "eq_shaft_rdef_force_res",
+    "eq_shaft_rdef_dv"
+  ];
+  const storageSeedForCase = seeded
+    ? {
+        "bsme.selectedTopicIds": JSON.stringify([topicId]),
+        "bsme.selectedMcqIds": "[]",
+        "bsme.studyActivityTypes.v1": JSON.stringify(["problem"]),
+        "bsme.studyLaunchMode.v1": "study",
+        "bsme.studySessionSettings.v1": JSON.stringify({ questionCount: 1, testTimerSeconds: 0 })
+      }
+    : storageSeed;
+  return withBrowserCase({
+    name,
+    viewport,
+    storageSeed: storageSeedForCase,
+    seed: seeded ? 32093 : 32092
+  }, async ({ page }: { page: Page }) => {
+    await waitForApp(page);
+    if (seeded) {
+      await page.evaluate(async (ids: string[]) => {
+        const { recordAttempt } = await import(new URL("/src/mastery/engine.js", location.origin).href);
+        for (const id of ids) recordAttempt(id, false);
+      }, masteryIds);
+    }
+    await page.getByRole("button", { name: "Mastery", exact: true }).click();
+    await page.locator(".mastery-view").waitFor({ state: "visible", timeout: 15000 });
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
+    assert.equal(overflow, false, "Mastery must not overflow horizontally");
+    const criterionPercent = Math.round(FLOW_MASTERY_CRITERION * 100);
+    const text = (await page.locator(".mastery-view").innerText()).trim();
+    assert.match(text, new RegExp(`${criterionPercent}%`), "mastery meaning line must use the real criterion");
+    if (!seeded) {
+      assert.match(text, /0\/1 topics assessed/);
+      assert.match(text, /No weak spots identified\./);
+      const back = page.locator("#mastery-back");
+      await back.waitFor({ state: "visible", timeout: 10000 });
+      await back.click();
+      await page.locator("#view-study .study-launcher-start").waitFor({ state: "visible", timeout: 15000 });
+      return { empty: true };
+    }
+    const weakCount = await page.locator(".mastery-weak-spot").count();
+    assert.ok(weakCount > 0, "seeded mastery must produce weak spots");
+    assert.ok(weakCount <= FLOW_REVIEW_LIMIT, "weak spots must respect the cap");
+    const next = page.locator("#mastery-next-action");
+    await next.waitFor({ state: "visible", timeout: 10000 });
+    const back = page.locator("#mastery-back");
+    await back.waitFor({ state: "visible", timeout: 10000 });
+    return { weakCount, criterionPercent };
+  });
+}
+
 const results = [];
 results.push(await runMeslReferenceJourney());
 results.push(await runMeslVectorAssessmentJourney());
@@ -2593,6 +2657,10 @@ results.push(await runUntouchedSkipJourney());
 results.push(await runReviewLaterJourney({ name: "journey-review-later-desktop", viewport: { width: 1365, height: 900 } }));
 results.push(await runReviewLaterJourney({ name: "journey-review-later-narrow-phone", viewport: { width: 320, height: 740 } }));
 results.push(await runReviewLaterJourney({ name: "journey-review-later-seeded-desktop", viewport: { width: 1365, height: 900 }, seeded: true }));
+results.push(await runMasteryJourney({ name: "journey-mastery-desktop", viewport: { width: 1365, height: 900 } }));
+results.push(await runMasteryJourney({ name: "journey-mastery-narrow-phone", viewport: { width: 320, height: 740 } }));
+results.push(await runMasteryJourney({ name: "journey-mastery-seeded-desktop", viewport: { width: 1365, height: 900 }, seeded: true }));
+results.push(await runMasteryJourney({ name: "journey-mastery-seeded-narrow-phone", viewport: { width: 320, height: 740 }, seeded: true }));
 results.push(await runProblemSkipJourney({
   name: "journey-problem-skip-narrow-phone-keyboard-shortcut",
   viewport: { width: 320, height: 740 },
