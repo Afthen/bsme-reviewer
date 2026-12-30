@@ -538,10 +538,6 @@
           "Deterministic changed-area and broader tests."
         ],
         [
-          ".github/workflows/sync-generated-outputs.yml",
-          "Trusted exact-head generated-output promotion."
-        ],
-        [
           "schemas/agent-workspace/artifact-manifest.v1.schema.json",
           "Machine-readable workspace artifact contract."
         ]
@@ -770,10 +766,6 @@
         [
           ".github/workflows/agent-workspace.yml",
           "Authorized bounded task execution."
-        ],
-        [
-          ".github/workflows/sync-generated-outputs.yml",
-          "Trusted exact-head generated-output promotion."
         ],
         [
           ".github/workflows/branch-lifecycle-audit.yml",

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "label": "strict Node TypeScript ratchet baseline (burn down to zero)",
-  "totalErrors": 9057,
+  "totalErrors": 8975,
   "files": {
     "app.ts": 1,
     "scripts/agent-workspace/artifact-manifest.cts": 21,
@@ -57,7 +57,6 @@
     "scripts/governance/issue-pr-bijection.cts": 16,
     "scripts/governance/merged_branch_cleanup.ts": 45,
     "scripts/governance/structured-text.cts": 66,
-    "scripts/governance/validate-generated-output-request.cts": 57,
     "scripts/governance/verify_pstack_adoption.mts": 61,
     "scripts/governance/verify_study_session_formal_conformance.mts": 19,
     "scripts/governance/write_set_conflicts.ts": 36,
@@ -85,7 +84,6 @@
     "test/agent_evaluation_baseline_test.ts": 8,
     "test/agent_independent_verification_test.ts": 16,
     "test/agent_workspace_test.ts": 17,
-    "test/agent-workspace/generated-output-sync-request.test.ts": 21,
     "test/algebra_migration_fixture_test.ts": 22,
     "test/application_verification_skill_test.ts": 5,
     "test/architecture_invariants_test.ts": 48,
@@ -226,7 +224,7 @@
     "test/unit_frame_coherence_test.ts": 21,
     "test/validator_contract_test.ts": 19,
     "test/validator.ts": 39,
-    "test/workflow_yaml_contract_test.ts": 41,
+    "test/workflow_yaml_contract_test.ts": 37,
     "test/workspace_navigation_test.ts": 46,
     "test/xmb_model_test.ts": 8
   }

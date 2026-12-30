@@ -173,50 +173,6 @@ test("agent workspace task options and read-only caches match the trusted regist
   assert.equal(document.jobs.execute["runs-on"], "ubuntu-24.04");
 });
 
-test("generated-output promotion is owner-only, repository-serialized, and edit-safe", () => {
-  const document = workflow("sync-generated-outputs.yml");
-  assert.deepEqual(document.on.issue_comment.types, ["created", "edited"]);
-  assert.equal(document.concurrency.group, "generated-output-sync-${{ github.event.issue.number }}");
-  assert.equal(document.concurrency["cancel-in-progress"], false);
-  assert.deepEqual(document.permissions, {
-    actions: "write",
-    contents: "write",
-    "pull-requests": "read"
-  });
-
-  const job = document.jobs.sync;
-  assert.ok(job.if.includes("github.actor == github.repository_owner"));
-  assert.ok(job.if.includes("github.event.comment.user.login == github.repository_owner"));
-  assert.ok(job.if.includes("github.event.issue.pull_request == null"));
-  assert.ok(job.if.includes("contains(github.event.comment.body, '<!-- generated-output-sync:v1 -->')"));
-  const request = stepsFor(document, "sync").find(step => step.id === "request");
-  assert.ok(request.run.includes("parseGeneratedOutputRequest"));
-  assert.equal(request.name, "Validate promotion request");
-  assert.equal(request.env.ISSUE_BODY, "${{ github.event.comment.body }}");
-  assert.ok(request.run.includes("parseGeneratedOutputRequest"));
-  assert.ok(request.run.includes("trustedTasks"));
-});
-
-test("generated-output promotion validates the exact head and limits commits to generated outputs", () => {
-  const steps = stepsFor(workflow("sync-generated-outputs.yml"), "sync");
-  const validate = steps.find(step => step.id === "validate_outputs");
-  const commit = steps.find(step => step.id === "commit_outputs");
-  const handoff = steps.find(step => step.name === "Reuse or dispatch exact-head CI");
-
-  assert.ok(validate.run.includes('git rev-parse HEAD'));
-  assert.ok(validate.run.includes("validateGeneratedWriteSet"));
-  assert.ok(validate.run.includes("EXPECTED_HEAD_SHA"));
-  assert.ok(validate.run.includes("tmp/generated-output-sync-paths.txt"));
-  assert.equal(commit.env.GH_TOKEN, "${{ secrets.BSME_AUTOMATION_TOKEN }}");
-  assert.ok(commit.run.includes('if [[ -z "${GH_TOKEN:-}" ]]'));
-  assert.ok(commit.run.includes('git add -- "${changed[@]}"'));
-  assert.ok(commit.run.includes('git push origin "HEAD:$TARGET_BRANCH"'));
-  assert.ok(!commit.run.includes("secrets.GITHUB_TOKEN"));
-  assert.ok(handoff.env.PROMOTED_HEAD_SHA.includes("steps.commit_outputs.outputs.head_sha"));
-  assert.ok(handoff.run.includes("gh run list"));
-  assert.ok(handoff.run.includes("PROMOTED_HEAD_SHA"));
-});
-
 test("Pages publishing requires an explicit repository-owner release authorization", () => {
   const document = workflow("deploy.yml");
   assert.deepEqual(Object.keys(document.on.workflow_dispatch.inputs).sort(), [

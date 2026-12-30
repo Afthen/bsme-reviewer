@@ -36,7 +36,7 @@
     "build:derivation": "tsc -p tsconfig.derivation.json --pretty false",
     "build:mcq": "tsc -p tsconfig.mcq.json --pretty false",
     "validate:branch-lifecycle": "node scripts/governance/branch-lifecycle-report.cjs test/fixtures/branch-lifecycle/representative.json",
-    "test:governance": "node --import ./scripts/ci/alias_loader.mjs --test test/branch_lifecycle_report_test.js test/audit_workflow_coalescing_test.js test/github_api_budget_test.js test/github_task_snapshot_test.js test/agent-workspace/generated-output-sync-request.test.js test/issue_pr_bijection_test.js",
+    "test:governance": "node --import ./scripts/ci/alias_loader.mjs --test test/branch_lifecycle_report_test.js test/audit_workflow_coalescing_test.js test/github_api_budget_test.js test/github_task_snapshot_test.js test/issue_pr_bijection_test.js",
     "bench:mastery-history": "node --import ./scripts/ci/alias_loader.mjs scripts/benchmarks/benchmark_mastery_history.js",
     "verify:registry": "node --import ./scripts/ci/alias_loader.mjs scripts/build/gen_registry.js --check",
     "verify:generated": "node --import ./scripts/ci/alias_loader.mjs scripts/build/verify_generated_output_freshness.cjs",

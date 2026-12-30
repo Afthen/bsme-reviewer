@@ -41,7 +41,7 @@ The repository contains 15 workflow files:
 
 - Application validation: `tests.yml`, `ui-quality.yml`, `browser-performance.yml`, `spatial-visual.yml`, `statement-review-corpus.yml`, `performance-baselines.yml`.
 - Task and branch governance: `branch-lifecycle-audit.yml`, `branch-lifecycle-core.yml`, `branch-lifecycle-workflow-run.yml`, `issue-pr-bijection.yml`.
-- Workspace and generated outputs: `agent-workspace.yml`, `sync-generated-outputs.yml`.
+- Workspace: `agent-workspace.yml`.
 - Release and lifecycle: `deploy.yml`, `branch-prune.yml`, `merged-branch-cleanup.yml`.
 
 `scripts/ci/ci_verification_plan.mjs` centralizes changed-path test selection and specialized workflow requirements. The derivation matrix remains a separate required 16-shard gate. Registered workspace profiles are `repository-checks`, `browser-e2e`, `full-verification`, `ui-quality`, `typescript-focused`, `derivation-focused`, `governance-checks`, and `registry-focused`.

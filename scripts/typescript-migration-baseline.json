@@ -12,34 +12,34 @@
     "generatedManifestOutputs": 2,
     "rootJavaScriptSources": 1,
     "rootTypeScriptSources": 1,
-    "githubScriptJavaScriptSources": 2,
+    "githubScriptJavaScriptSources": 1,
     "githubScriptTypeScriptSources": 0,
-    "scriptJavaScriptSources": 100,
-    "scriptTypeScriptSources": 98,
+    "scriptJavaScriptSources": 99,
+    "scriptTypeScriptSources": 97,
     "bombadilJavaScriptSources": 0,
     "bombadilTypeScriptSources": 1,
-    "testJavaScriptSources": 183,
-    "testTypeScriptSources": 238,
+    "testJavaScriptSources": 182,
+    "testTypeScriptSources": 237,
     "typeSupportTypeScriptSources": 2,
-    "outsideSrcJavaScriptSources": 286,
-    "outsideSrcTypeScriptSources": 340,
-    "wholeRepositoryJavaScriptSources": 797,
-    "wholeRepositoryTypeScriptSources": 862,
-    "firstPartyJavaScriptSources": 745,
-    "firstPartyUnpairedJavaScriptSources": 4,
+    "outsideSrcJavaScriptSources": 283,
+    "outsideSrcTypeScriptSources": 338,
+    "wholeRepositoryJavaScriptSources": 794,
+    "wholeRepositoryTypeScriptSources": 860,
+    "firstPartyJavaScriptSources": 742,
+    "firstPartyUnpairedJavaScriptSources": 3,
     "outsideSrcJavaScriptByExtension": {
-      ".js": 252,
-      ".cjs": 25,
-      ".mjs": 9
+      ".js": 251,
+      ".cjs": 24,
+      ".mjs": 8
     },
     "wholeRepositoryJavaScriptByExtension": {
-      ".js": 763,
-      ".cjs": 25,
-      ".mjs": 9
+      ".js": 762,
+      ".cjs": 24,
+      ".mjs": 8
     },
     "scriptJavaScriptByExtension": {
       ".js": 68,
-      ".cjs": 25,
+      ".cjs": 24,
       ".mjs": 7
     }
   },
@@ -58,7 +58,6 @@
   "baselineCommit": "2f78f24cc3c420c1e21121d5babedb02b5f4d811",
   "legacyUnpairedOutsideSrcSources": [
     ".github/scripts/generated-output-profile-commands.mjs",
-    ".github/scripts/run-generated-output-profile.mjs",
     "scripts/ci/alias_loader.mjs",
     "scripts/ci/alias_resolver.mjs"
   ],
@@ -138,7 +137,6 @@
     "scripts/governance/issue-pr-bijection.cts",
     "scripts/governance/merged_branch_cleanup.ts",
     "scripts/governance/structured-text.cts",
-    "scripts/governance/validate-generated-output-request.cts",
     "scripts/governance/verify_pstack_adoption.mts",
     "scripts/governance/verify_study_session_formal_conformance.mts",
     "scripts/governance/write_set_conflicts.ts",
@@ -164,7 +162,6 @@
     "scripts/lib/trace_parse.ts",
     "scripts/lib/validator_rng.ts",
     "test/accessibility_audit_script_test.ts",
-    "test/agent-workspace/generated-output-sync-request.test.ts",
     "test/agent_correction_ledger_test.ts",
     "test/agent_engineering_practices_inventory_test.ts",
     "test/agent_evaluation_baseline_test.ts",

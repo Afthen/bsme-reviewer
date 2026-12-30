@@ -47,17 +47,11 @@ Example request block:
 
 The workflow's issue-event condition requires the owner as actor and issue author, the title prefix, and the dispatch marker. The request parser independently checks the owner identity, title prefix, marker uniqueness, fenced JSON, request schema, exact SHA, and registered task profile before checkout. The workflow compares the extracted request JSON payload with the previous issue-body revision; ordinary status edits that leave the request bytes unchanged do not rerun the task. Removing the marker disables dispatch.
 
-Do not use an issue-comment canonical-status block for this workflow. Its transport is the issue body. The generated-output synchronization workflow below is a separate issue-comment transport.
+Do not use an issue-comment canonical-status block for this workflow. Its transport is the issue body.
 
 ### Manual workflow dispatch
 
 The owner may also dispatch the workflow manually. Select a registered task profile and provide an exact 40- or 64-character commit SHA. A complete `request_json` can carry bounded file operations; without it, the workflow performs verification only. The connected agent must not claim to have dispatched manually unless an actual run is observed.
-
-### Generated-output synchronization comment dispatch
-
-Generated-output promotion uses the existing canonical-status comment on the owning issue, with one `<!-- generated-output-sync:v1 -->` marker followed immediately by one fenced JSON request. This is handled by `.github/workflows/sync-generated-outputs.yml`, not the agent-workspace workflow. Its validator rejects comments without the canonical first-line marker, duplicate request markers, oversized comments, and request blocks not immediately following the marker.
-
-Generated-output consumption uses an immutable claim tag and completion uses an immutable result tag under `generated-output-sync/v1/{claim,result}/<requestId>`. Each annotated tag records request identity, expected and actual/output SHAs, source paths, workflow run, status, and failure stage. The canonical status comment remains the agent-maintained task ledger; the workflow does not mutate issue comments and therefore needs no `issues: write` permission. The workflow file must exist on the default branch for its `issue_comment` event to trigger.
 
 ## Registered task profiles
 
@@ -151,30 +145,6 @@ The first end-to-end request must be a verification-only `repository-checks` dis
 The workspace has no Actions write permission. npm and Playwright caches are therefore restore-only lookups (`lookup-only: true`); a cache miss falls through to the ordinary locked install. The workspace must not request broader workflow permissions merely to save a performance cache. Any cache-writing workflow must be a separate trusted control-plane job with a narrowly scoped permission and an independently justified key.
 
 
-## Generated-output synchronization for new TypeScript sources
-
-The owner-triggered `[SYNC GENERATED OUTPUTS]` workflow supports two request forms:
-
-- **Legacy profile-only:** provide `targetBranch`, `expectedHeadSha`, and a trusted `profile`. The workflow uses that profile's pre-registered `outputPaths`.
-- **Source-derived:** use any trusted profile that runs `npm run build:types` and provide `sourcePaths` instead of `outputPaths`. Each path must be a regular `src/**/*.ts` implementation file or the one explicit root entrypoint `app.ts`, included in an emitting TypeScript build project. Root `app.ts` derives only to root `app.js`; no other root TypeScript path is accepted. The workflow combines each derived sibling `.js` output with that profile's fixed, trusted `outputPaths`; request data cannot replace or widen the profile allowlist.
-
-Example request:
-
-```json
-{
-  "targetBranch": "migration/example-typescript-slice",
-  "expectedHeadSha": "0123456789abcdef0123456789abcdef01234567",
-  "profile": "full-verification",
-  "sourcePaths": [
-    "src/topics/example/index.ts",
-    "src/topics/example/system.ts"
-  ]
-}
-```
-
-The emitting `tsconfig.study.json` project explicitly includes root `app.ts` and `src/ui/problem/problem_view.ts` for the application migration. The trusted output profiles explicitly allow root `app.js` and `src/ui/problem/problem_view.js`. The root entrypoint is a narrow exception, not permission for arbitrary root TypeScript sources. The physical-domain project includes all topic modules under `src/topics/**/*.ts`; reusable core modules outside that tree must be explicitly included in an emitting project and covered by generated-output contract tests before source-derived promotion. The workflow still checks out the exact requested branch head, validates sources against emitting TypeScript projects, runs the trusted compiler profile, requires the changed JavaScript set to equal the combined trusted-and-derived output set exactly, and commits only compiler-produced siblings. Existing profile-only requests remain compatible.
-
-
 ## Exact-SHA generated-output patch collection (2026-12-25)
 
 - `typescript-focused` runs the trusted `build:types`, `gen:registry`, and `verify:types` commands against the exact requested source commit. `registry-focused` runs only registry generation and its deterministic `--check` verification.
@@ -192,8 +162,6 @@ The `repository-checks` and `full-verification` profiles use `npm run audit:rest
 ## Current dispatch caveat
 
 The default-branch `.github/workflows/agent-workspace.yml` uses owner-authored issue-body edits and manual `workflow_dispatch`; the issue-body request parser and payload-change guard are covered by `test/agent_workspace_test.js`. The issue-body workspace transport is adopted: the read-only and write-bearing round trips passed in [run #52133956270](https://github.com/Afthen/bsme-reviewer/actions/runs/52133956270) and [run #52135153796](https://github.com/Afthen/bsme-reviewer/actions/runs/52135153796). Their request/result/checkpoint identities and artifact manifests were independently correlated; the bounded runner returns patches and does not receive repository write credentials. The reasoning agent remains the patch applier.
-
-The separate generated-output sync workflow is active on `main` and requires an owner-authored canonical-status comment with exactly one `generated-output-sync:v1` request. The `BSME_AUTOMATION_TOKEN` prerequisite was configured by the repository owner and verified by successful promotions [#52066987805](https://github.com/Afthen/bsme-reviewer/actions/runs/52066987805) and [#52067335117](https://github.com/Afthen/bsme-reviewer/actions/runs/52067335117); PR #889 is merged and issue #888 is closed. The old #875 status comment is not a valid dispatch surface: #875 is closed and its historical marker is malformed. Use an active owning issue with a canonical-status first-line comment, such as #946 or #950. Six generated-output sync workflow runs in the latest 100-run sample were skipped because no qualifying request marker was supplied; this is not evidence of a missing token.
 
 
 ## 2026-12-27 CI and task-profile correction
