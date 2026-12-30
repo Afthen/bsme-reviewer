@@ -10,6 +10,7 @@ import type {
   FlowReviewItemInput,
   FlowTopicMasteryInput
 } from "@core/study/flow_state.js";
+import { isStudyActivityType } from "@core/study/study_types.js";
 
 function percent(value: number): string {
   if (!Number.isFinite(value)) return "0%";
@@ -49,7 +50,7 @@ export interface BuildMasteryViewModelOptions {
   readonly selectedActivityTypes?: readonly string[];
 }
 
-function normalizeTopics(input: any): {
+function normalizeTopics(input: unknown): {
   topics: readonly FlowTopicMasteryInput[];
   reviewItems: readonly FlowReviewItemInput[];
   selectedActivityTypes: readonly string[];
@@ -76,7 +77,7 @@ export function buildMasteryViewModel(
   const flowState = computeLearnerFlowState({
     topicMastery: topics,
     reviewItems,
-    selectedActivityTypes: selectedActivityTypes as any
+    selectedActivityTypes: selectedActivityTypes.filter(isStudyActivityType)
   });
 
   const weakEntries = tracking.entries
@@ -162,9 +163,9 @@ export function renderMasteryView(
   if (!root) throw new TypeError("A Mastery root element is required.");
   const model = viewModel ?? buildMasteryViewModel({
     topics: (topics ?? topicMastery ?? []) as readonly FlowTopicMasteryInput[],
-    reviewItems: reviewItems as readonly FlowReviewItemInput[] | undefined,
-    selectedActivityTypes
-  } as any);
+    reviewItems: (reviewItems ?? []) as readonly FlowReviewItemInput[],
+    ...(selectedActivityTypes !== undefined ? { selectedActivityTypes } : {})
+  });
 
   root.replaceChildren();
   root.classList.remove("study-launcher", "study-summary", "study-activity-error", "review-later");
@@ -250,8 +251,6 @@ export function renderMasteryView(
   nextButton.id = "mastery-next-action";
   nextButton.setAttribute("aria-label", nextActionLabel ?? model.nextAction.label);
   nextButton.setAttribute("aria-describedby", "mastery-next-action-detail");
-  nextButton.style.minHeight = "44px";
-  nextButton.style.width = "100%";
   const nextDetail = element("p", "mastery-next-action-detail", model.nextAction.detail);
   nextDetail.id = "mastery-next-action-detail";
   nextButton.addEventListener("click", onNextAction);
@@ -262,8 +261,6 @@ export function renderMasteryView(
   back.type = "button";
   back.id = "mastery-back";
   back.setAttribute("aria-label", emptyActionLabel);
-  back.style.minHeight = "44px";
-  back.style.width = "100%";
   back.addEventListener("click", () => {
     if (onEmptyAction) onEmptyAction();
     else onBack();

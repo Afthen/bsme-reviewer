@@ -329,7 +329,6 @@ export function renderStudyLauncherView(
   masteryButton.type = "button";
   masteryButton.id = "study-open-mastery";
   masteryButton.setAttribute("aria-label", "Mastery");
-  masteryButton.style.minHeight = "44px";
   masteryButton.addEventListener("click", onOpenMastery);
   target.appendChild(masteryButton);
   home.appendChild(target);

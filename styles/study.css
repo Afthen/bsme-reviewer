@@ -650,3 +650,8 @@
     flex: 1 1 7rem;
   }
 }
+
+/* Learner UX slice 5: Mastery screen controls (ID-scoped, no inline styles). */
+#study-open-mastery { min-height: 44px; }
+#mastery-next-action,
+#mastery-back { min-height: 44px; width: 100%; }
