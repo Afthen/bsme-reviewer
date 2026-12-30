@@ -584,6 +584,70 @@ test("Test explains excluded Study-only activities and preserves their selection
   assert.match(emptyCopy, /remain selected for your next Study session/);
 });
 
+test("first view shows target, mastery state, one next action, and collapsed secondary panels", t => {
+  installDom(t);
+  const root = new FakeElement();
+  let openedTopics = false;
+  let settingsPatch = null;
+  renderStudyLauncherView(root as unknown as HTMLElement, {
+    topicCount: 1,
+    mcqBankCount: 1,
+    mcqQuestionCountMax: 12,
+    selectedActivityTypes: ["problem"],
+    sessionSettings: { questionCount: 10, testTimerSeconds: 0 },
+    topicMastery: [
+      { id: "shafts", title: "Shafts", mastery: 0.5, previousMastery: 0.4, hasEvidence: true, attempts: 3 }
+    ],
+    progress: { done: 0, left: 1, recentSessions: [] },
+    onSessionSettingsChange: patch => { settingsPatch = patch; },
+    onOpenTopics: () => { openedTopics = true; }
+  });
+  assert.match(find(root, "study-home-target-title").textContent, /Shafts/);
+  assert.match(find(root, "study-home-next-action").textContent, /^Next: /);
+  assert.match(find(root, "study-home-mastery-state").textContent, /1\/1 topics assessed/);
+  assert.match(find(root, "study-home-mastery").children[0].textContent, /Shafts: 50% \(Developing, improving\)/);
+  const flowDetails = find(root, "study-flow-details");
+  assert.equal(flowDetails.tagName, "details");
+  assert.equal(flowDetails.getAttribute("open"), null);
+  assert.ok(flowDetails.children.some((child: { tagName: string }) => child.tagName === "summary"));
+  const sessionsDetails = find(root, "study-home-sessions-details");
+  assert.equal(sessionsDetails.tagName, "details");
+  assert.equal(sessionsDetails.getAttribute("open"), null);
+  assert.match(find(root, "study-launcher-goal").textContent, /Study goal: Practice Shafts\./);
+  assert.match(find(root, "study-launcher-goal").textContent, /Expected length: 10 questions\./);
+  assert.match(find(root, "study-launcher-scope-summary").textContent, /Topic scope: Shafts · 1 question bank selected\./);
+  const changeScope = find(root, "study-launcher-change-scope");
+  assert.equal(changeScope.textContent, "Change topic scope");
+  assert.equal(changeScope.getAttribute("aria-label"), "Change topic scope");
+  assert.equal(changeScope.getAttribute("aria-describedby"), "study-launcher-scope-summary");
+  changeScope.click();
+  assert.equal(openedTopics, true);
+  const count = find(root, "study-launcher-question-setting").children[1];
+  count.value = "14";
+  count.change();
+  assert.deepEqual(settingsPatch, { questionCount: 14 });
+  assert.match(find(root, "study-launcher-goal").textContent, /Expected length: 14 questions\./);
+
+  const defaultRoot = new FakeElement();
+  renderStudyLauncherView(defaultRoot as unknown as HTMLElement, { selectedActivityTypes: [] });
+  assert.match(find(defaultRoot, "study-launcher-goal").textContent, /Expected length: 10 questions\./);
+  assert.match(find(defaultRoot, "study-home-target-title").textContent, /No study target selected/);
+  assert.equal(find(defaultRoot, "study-flow-next-action-button").textContent, "Choose at least one activity");
+  assert.equal(find(defaultRoot, "study-launcher-start").disabled, true);
+
+  const missingTopicRoot = new FakeElement();
+  let openedTopicsAgain = false;
+  renderStudyLauncherView(missingTopicRoot as unknown as HTMLElement, {
+    selectedActivityTypes: ["problem"],
+    topicCount: 0,
+    onOpenTopics: () => { openedTopicsAgain = true; }
+  });
+  const scopeAction = find(missingTopicRoot, "study-flow-next-action-button");
+  assert.equal(scopeAction.textContent, "Select a curriculum topic");
+  scopeAction.click();
+  assert.equal(openedTopicsAgain, true);
+});
+
 test("mixed Test selections disclose excluded Study-only activities without changing preferences", t => {
   installDom(t);
   const root = new FakeElement();

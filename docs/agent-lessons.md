@@ -83,3 +83,19 @@ Required fields per entry: Date, Area, Order or process issue, Repetition, Fix, 
 - Repetition: Any change that alters fetch or caching.
 - Fix: When a change alters fetch or caching, update the harness and run the affected browser check in the same push.
 - Status: open
+
+## Browser scripts need python3 on Windows
+- Date: 2026-12-30
+- Area: browser tests
+- Order or process issue: verify_github_interface and verify_study_persistence spawn python3, which resolves to the Microsoft Store stub and exits 9009 on Windows.
+- Repetition: Any browser script that spawns python3 on a Windows host.
+- Fix: Put a working python3 executable first on PATH for local browser checks (the py launcher copied as python3.exe), or use a Node static server.
+- Status: open
+
+## Changed test TypeScript not selected by test:changed
+- Date: 2026-12-30
+- Area: test selection
+- Order or process issue: test:changed maps changed src/*.ts paths to generated .js but does not map test/*.ts, so modified browser test files are skipped and only run_hygiene is selected.
+- Repetition: Any change to a test/*.ts file when running test:changed before commit.
+- Fix: Run the modified test file directly until canonicalGeneratedSourcePath maps test/*.ts to *.js.
+- Status: open

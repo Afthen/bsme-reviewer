@@ -34,7 +34,8 @@ The evidence below is general learning research. It is not a claim that any feat
 
 | Screen or flow | Driving evidence |
 |---|---|
-| Study session start | E1, E9, E11 |
+| First view | E1, E9, E11, E12 |
+| Study session start | E1, E9, E10, E11, E12 |
 | Answering a problem | E2, E6, E9 |
 | Wrong answer handling | E5, E7, E8 |
 | Review later | E3, E4 |
@@ -60,6 +61,15 @@ The evidence below is general learning research. It is not a claim that any feat
 - A tap opens the topic detail with coverage and one start control: E9.
 - Every screen has a way back: E12.
 - Shared spacing, button shapes, and focus ring with the study screen: E12.
+
+## First view and session start decisions
+
+- First view shows the current study target, mastery state (summary plus per-topic state and trend), and one clear next action: E1, E9, E11, E12.
+- Session flow policy details and recent sessions stay in collapsed `<details>` panels so one primary task stays on screen: E9.
+- Session start states the goal and expected length; the 10-question default is a plain default with no direct citation: E10, E11.
+- A labeled Change topic scope control is available before starting, so the learner can adjust the target scope: E1, E11.
+- Primary actions are full-width, at least 44px tall, and placed with one-handed phone reach; first-view panels stack vertically: E9, E12.
+- Focus order follows visual order, controls have labels, reduced motion is respected, and new surfaces use contrast-checked semantic tokens: E12.
 
 ## Progress, mastery, and spatial view decisions
 
