@@ -1,5 +1,7 @@
 # Documentation index
 
+| [Screenshot gallery](../gallery.html) | Learner flow screenshots in order: home, topic, study, feedback, hint, worked example, progress, mastery, map. |
+
 | Guide | What it covers |
 |---|---|
 | [Interface System](docs/interface-system.md) | GitHub Primer Product UI patterns, semantic tokens, component behavior, responsive and accessibility rules. |
