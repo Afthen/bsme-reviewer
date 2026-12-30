@@ -1123,6 +1123,12 @@ async function runProblemPreparationRecoveryJourney() {
     seed: 32041
   }, async ({ page }) => {
     await waitForApp(page);
+    await page.evaluate(async () => {
+      const registrations = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(registrations.map(registration => registration.unregister()));
+    });
+    await page.reload({ waitUntil: "load", timeout: 60000 });
+    await waitForApp(page);
     await page.route("**/open_feedwater_heater/index.js", route => route.abort());
     await chooseActivity(page, "problem");
     const errorView = page.locator("#view-study.study-activity-error");
