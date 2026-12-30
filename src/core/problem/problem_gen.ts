@@ -436,7 +436,9 @@ export function generateAutonomousProblem(
 
       const problem = buildGraphPath(targetNode, goalVar, sourceRelations, S, mastery, varsDb, requestedMinimumSteps);
       if (problem) {
-        if (problem.hopDistance + 1 >= requestedMinimumSteps && problem.hopDistance >= desiredHops) return problem;
+        if (problem.hopDistance + 1 >= requestedMinimumSteps && problem.hopDistance >= desiredHops) {
+          return withDistractors(problem, sourceRelations, S, varsDb);
+        }
         bestCandidates.push(problem);
       }
     }
@@ -445,7 +447,9 @@ export function generateAutonomousProblem(
   if (bestCandidates.length > 0) {
     bestCandidates.sort((a, b) => b.hopDistance - a.hopDistance);
     const bestCandidate = bestCandidates[0];
-    if (bestCandidate && bestCandidate.hopDistance + 1 >= requestedMinimumSteps) return bestCandidate;
+    if (bestCandidate && bestCandidate.hopDistance + 1 >= requestedMinimumSteps) {
+      return withDistractors(bestCandidate, sourceRelations, S, varsDb);
+    }
   }
   if (requestedMinimumSteps > 1) return null;
 
@@ -558,27 +562,43 @@ function buildSingleGraphPath(targetNode: RelationRecord, goalVar: string, relat
 
   const finalSteps = solveDAG(minimalGivens, S, relations as EquationEntityLike[], varsDb, () => 0) as MutableStep[];
   const finalRequired = pruneSolutionPath(finalSteps, goalVar);
-  const finalUsedVars = new Set(finalRequired.flatMap(s => s.nodes || [s.targetVar]));
-  minimalGivens.forEach(g => finalUsedVars.add(g));
-
-  let distractors: string[] = [];
-  const candidateDistractors = Object.keys(S).filter(k => {
-    if (k.startsWith("_") || finalUsedVars.has(k) || typeof S[k] !== "number" || isNaN(S[k])) return false;
-    const isAlternative = minimalGivens.length === 0
-      ? canSolveTarget([k], goalVar, relations, S, varsDb)
-      : minimalGivens.some(g => canSolveTarget(minimalGivens.filter(v => v !== g).concat(k), goalVar, relations, S, varsDb));
-    return !isAlternative;
-  }).sort();
-  if (candidateDistractors.length > 0) {
-    distractors = candidateDistractors.slice(0, DISTRACTOR_INCLUSION_CAP);
-  }
 
   return {
     goalVar,
-    givens: Array.from(new Set([...minimalGivens, ...distractors])).sort(),
-    distractors,
+    givens: minimalGivens,
+    distractors: [],
     targetEqId: targetNode.id,
     hopDistance: Math.max(0, finalRequired.length - 1)
+  };
+}
+
+/**
+ * Choose deterministic distractors only for the selected candidate path.
+ * Each eligibility probe runs the solver, so computing them for discarded
+ * trial paths is prohibitively slow on topics with many sampled variables.
+ */
+function withDistractors(path: GraphPath, relations: readonly RelationRecord[], S: MutableSystem, varsDb: VariableDatabase): GraphPath {
+  const minimalGivens = path.givens;
+  const steps = solveDAG(minimalGivens, S, relations as EquationEntityLike[], varsDb, () => 0) as MutableStep[];
+  const required = pruneSolutionPath(steps, path.goalVar);
+  const finalUsedVars = new Set(required.flatMap(s => s.nodes || [s.targetVar]));
+  minimalGivens.forEach(g => finalUsedVars.add(g));
+
+  const distractors: string[] = [];
+  for (const candidate of Object.keys(S).sort()) {
+    if (distractors.length >= DISTRACTOR_INCLUSION_CAP) break;
+    if (candidate.startsWith("_") || finalUsedVars.has(candidate) ||
+        typeof S[candidate] !== "number" || isNaN(S[candidate] as number)) continue;
+    const isAlternative = minimalGivens.length === 0
+      ? canSolveTarget([candidate], path.goalVar, relations, S, varsDb)
+      : minimalGivens.some(g => canSolveTarget(minimalGivens.filter(v => v !== g).concat(candidate), path.goalVar, relations, S, varsDb));
+    if (!isAlternative) distractors.push(candidate);
+  }
+  if (distractors.length === 0) return path;
+  return {
+    ...path,
+    givens: Array.from(new Set([...minimalGivens, ...distractors])).sort(),
+    distractors
   };
 }
 
