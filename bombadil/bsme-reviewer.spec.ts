@@ -80,15 +80,7 @@ export const topicScreenTextAlternativeHasEntries = always(() =>
   !topicTextAlternativeVisible.current || topicTextAlternativeItemCount.current > 0
 );
 
-export const studyFeedbackHasTextWhenVisible = always(() =>
-  !studyFeedbackVisible.current || studyFeedbackText.current.trim().length > 0
-);
-
-export const answerFeedbackHasTextWhenVisible = always(() =>
-  !answerFeedbackVisible.current || answerFeedbackText.current.trim().length > 0
-);
-
-export const workedExampleRevealsSelfExplanation = always(() =>
+  export const workedExampleRevealsSelfExplanation = always(() =>
   !(workedExampleButtonVisible.current && /Worked example/i.test(studyFeedbackText.current)) ||
   (selfExplanationOpen.current && selfExplanationInputVisible.current)
 );
