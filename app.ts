@@ -52,6 +52,8 @@ import { buildEquationSelectionExercise } from "./src/core/knowledge/equation_pa
 import { renderEquationSelectionView } from "./src/ui/equations/equation_selection_view.js";
 import { renderStudyLauncherView, renderStudySessionBar as renderStudySessionBarView, renderStudySummaryView } from "./src/ui/study/study_launcher_view.js";
 import { renderReviewLaterView } from "./src/ui/study/review_later_view.js";
+import { renderMasteryView } from "./src/ui/mastery/mastery_view.js";
+import { buildMasteryViewModel } from "./src/ui/mastery/mastery_view.js";
 import { buildSkipFlow, computeLearnerFlowState, countConsecutiveSkips } from "./src/core/study/flow_state.js";
 import type { SkipFlow } from "./src/core/study/flow_state.js";
 import { bindProblemSkipControl, hideSkipNotice, showSkipNotice, SKIP_PROBLEM_BUTTON_ID, SKIP_PROBLEM_STATUS_ID } from "./src/ui/study/study_skip_control.js";
@@ -376,6 +378,7 @@ const studySessionTimer = new StudySessionTimer({
 let studyCurrentActivity: StudyQueueItem | null = null;
 let studyActivePanel: "view-study" | "view-problem" | "view-mcq" | null = null;
 let reviewLaterOpen = false;
+let masteryOpen = false;
 let lastSkippedProblemKey: string | null = null;
 
 export { TOPIC_MANIFEST, loadTopic };
@@ -626,6 +629,29 @@ function renderReviewLaterSurface(flowState: LearnerFlowState, topicMastery: rea
   studyActivePanel = "view-study";
 }
 
+function renderMasterySurface(flowState: LearnerFlowState, topicMastery: readonly FlowTopicMasteryInput[], reviewItems: readonly FlowReviewItemInput[]): void {
+  renderMasteryView(document.getElementById("view-study"), {
+    topics: topicMastery,
+    reviewItems,
+    selectedActivityTypes: selectedStudyActivityTypes,
+    viewModel: buildMasteryViewModel({ topics: topicMastery, reviewItems, selectedActivityTypes: selectedStudyActivityTypes }),
+    onNextAction: () => {
+      masteryOpen = false;
+      void studyCommands.dispatch("start", {
+        activityTypes: (selectedStudyActivityTypes.filter(type => type === "problem" || type === "mcq" || type === "equation-selection" || type === "unit-conversion").length > 0
+          ? selectedStudyActivityTypes.filter(type => type === "problem" || type === "mcq" || type === "equation-selection" || type === "unit-conversion")
+          : ["problem"]),
+        questionQuota: studySessionSettings.questionCount
+      });
+    },
+    onBack: () => { masteryOpen = false; renderStudyHome(); },
+    onEmptyAction: () => { masteryOpen = false; renderStudyHome(); },
+    emptyActionLabel: "Back to study activities"
+  });
+  setActivePanel("view-study");
+  studyActivePanel = "view-study";
+}
+
 function skipStatusElement(): HTMLElement | null {
   return document.getElementById(SKIP_PROBLEM_STATUS_ID);
 }
@@ -649,6 +675,10 @@ function renderStudyHome(): void {
     reviewItems
   });
   const masteredCount = flowState.mastery.masteredCount;
+  if (masteryOpen) {
+    renderMasterySurface(flowState, topicMastery, reviewItems);
+    return;
+  }
   if (reviewLaterOpen) {
     renderReviewLaterSurface(flowState, topicMastery);
     return;
@@ -680,6 +710,7 @@ function renderStudyHome(): void {
     onOpenActivities: openStudyActivitiesSelector,
     onOpenTopics: openCurriculumSelector,
     onOpenReviewLater: () => { reviewLaterOpen = true; renderStudyHome(); },
+    onOpenMastery: () => { masteryOpen = true; renderStudyHome(); },
     setSidebarNavSelection,
     setActivePanel
   });

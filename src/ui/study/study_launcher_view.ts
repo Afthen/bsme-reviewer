@@ -10,6 +10,7 @@ import { formatStudySessionTime, formatStudySessionPlanSummary, getStudySessionA
 import {
   FLOW_SHORT_SESSION_QUESTION_COUNT,
   FLOW_TARGET_SUCCESS_RATE,
+  FLOW_MASTERY_CRITERION,
   computeLearnerFlowState,
   recommendSessionShape
 } from "@core/study/flow_state.js";
@@ -47,6 +48,7 @@ export interface StudyLauncherOptions {
   onOpenActivities?: () => void;
   onOpenTopics?: () => void;
   onOpenReviewLater?: () => void;
+  onOpenMastery?: () => void;
 }
 
 export interface StudyLauncherSummary {
@@ -246,7 +248,8 @@ export function renderStudyLauncherView(
     onStart = () => {},
     onOpenActivities = () => {},
     onOpenTopics = () => {},
-    onOpenReviewLater = () => {}
+    onOpenReviewLater = () => {},
+    onOpenMastery = () => {}
   }: StudyLauncherOptions = {}
 ): StudyLauncherSummary {
   if (!root) throw new TypeError("A Study activity launcher root element is required.");
@@ -321,6 +324,14 @@ export function renderStudyLauncherView(
   reviewLaterButton.setAttribute("aria-label", "Review later");
   reviewLaterButton.addEventListener("click", onOpenReviewLater);
   target.appendChild(reviewLaterButton);
+
+  const masteryButton = element("button", "btn mastery-open", "Mastery");
+  masteryButton.type = "button";
+  masteryButton.id = "study-open-mastery";
+  masteryButton.setAttribute("aria-label", "Mastery");
+  masteryButton.style.minHeight = "44px";
+  masteryButton.addEventListener("click", onOpenMastery);
+  target.appendChild(masteryButton);
   home.appendChild(target);
 
   const masterySection = element("section", "study-home-mastery-section");
@@ -347,7 +358,7 @@ export function renderStudyLauncherView(
 
   const progressSummary = element("p", "study-progress-summary", "Progress: " + progress.done + " done, " + progress.left + " left.");
   masterySection.append(progressSummary);
-  masterySection.append(element("p", "study-mastery-definition", "Mastered means 3 correct answers in a row."));
+  masterySection.append(element("p", "study-mastery-definition", `Mastered means reaching at least ${Math.round(FLOW_MASTERY_CRITERION * 100)}% mastery.`));
   const weakSpotList = element("ul", "study-mastery-weak-spots");
   weakSpotList.setAttribute("aria-label", "Weak spots");
   if (weakSpots.length === 0) {
