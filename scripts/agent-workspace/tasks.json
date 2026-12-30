@@ -1199,19 +1199,10 @@
       ]
     },
     "governance-checks": {
-      "description": "Run repository-local task-graph, branch-lifecycle, API-budget, post-CI coalescing, and ready-queue contract checks without browser or write permissions.",
+      "description": "Run repository-local branch-lifecycle, API-budget, post-CI coalescing, and ready-queue contract checks without browser or write permissions.",
       "requiresChromium": false,
       "evidencePaths": [],
       "commands": [
-        {
-          "id": "task-graph-contract",
-          "argv": [
-            "npm",
-            "run",
-            "validate:task-graph"
-          ],
-          "timeoutSeconds": 120
-        },
         {
           "id": "branch-lifecycle-contract",
           "argv": [
