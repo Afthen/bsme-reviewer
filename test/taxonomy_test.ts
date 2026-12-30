@@ -37,7 +37,7 @@ import {
   buildEquationMaterialProjection,
   formulaComplexity
 } from "@mastery/material.js";
-import { phi } from "@mastery/constants.js";
+import { ANCESTOR_FADE_DECAY_PER_DEPTH, EQUATION_SELECTION_WEIGHT } from "@mastery/constants.js";
 import { generateAutonomousProblem } from "@core/problem/problem_gen.js";
 import { recordQuestionAttempt, getQuestionRecord } from "@mcq/engine.js";
 import {
@@ -451,11 +451,11 @@ test("explicit prerequisite penalties and reinforcement affect only named eviden
   recordAttempt(prerequisite, true, topic.id);
   const beforePenalty = getMasteryDetails(prerequisite, topic).score;
   const workBeforePenalty = getMasteryWorkClock();
-  penalizeAncestors([{ id: prerequisite.id, depth: 2, weight: phi(-2) }], topic);
+  penalizeAncestors([{ id: prerequisite.id, depth: 2, weight: EQUATION_SELECTION_WEIGHT }], topic);
   const afterPenalty = getMasteryDetails(prerequisite, topic);
   assert.ok(afterPenalty.score < beforePenalty);
-  assert.ok(Math.abs(afterPenalty.failures - phi(-2)) < 1e-12,
-    "a two-edge prerequisite receives phi^-2 failure evidence");
+  assert.ok(Math.abs(afterPenalty.failures - EQUATION_SELECTION_WEIGHT) < 1e-12,
+    "a two-edge prerequisite receives the explicit depth-2 fade weight as failure evidence");
   assert.equal(getMasteryWorkClock(), workBeforePenalty,
     "prerequisite transfer must not count as another practice-work event");
   assert.equal(getMasteryDetails(unrelated, topic).hasAttempts, false);
@@ -463,8 +463,8 @@ test("explicit prerequisite penalties and reinforcement affect only named eviden
   const beforeReinforcement = afterPenalty.score;
   const workBeforeReinforcement = getMasteryWorkClock();
   reinforceAncestors([
-    { id: prerequisite.id, depth: 1, weight: phi(-1) },
-    { id: unrelated.id, depth: 1, weight: phi(-1) }
+    { id: prerequisite.id, depth: 1, weight: ANCESTOR_FADE_DECAY_PER_DEPTH },
+    { id: unrelated.id, depth: 1, weight: ANCESTOR_FADE_DECAY_PER_DEPTH }
   ], topic);
   assert.ok(getMasteryDetails(prerequisite, topic).score > beforeReinforcement);
   assert.equal(getMasteryWorkClock(), workBeforeReinforcement);
@@ -675,7 +675,7 @@ test("partial-attempt classification survives mastery export and import", () => 
 });
 
 
-test("equation-selection evidence and material-work exposure both use phi(-2)", () => {
+test("equation-selection evidence and material-work exposure both use EQUATION_SELECTION_WEIGHT", () => {
   const topic = { id: "equation_selection_weight_topic", equations: [easy, hard] };
   configureMasteryModel([topic]);
   const scale = configureMasteryPool([topic]);
@@ -689,19 +689,19 @@ test("equation-selection evidence and material-work exposure both use phi(-2)", 
 
   const details = getMasteryDetails(easy, topic);
   assert.equal(details.attempts, 1);
-  assert.equal(details.successes, phi(-2));
+  assert.equal(details.successes, EQUATION_SELECTION_WEIGHT);
   assert.equal(details.failures, 0);
   assert.equal(details.equationSelectionAttempts, 1);
   assert.equal(details.equationSelectionSuccesses, 1);
   assert.equal(details.equationSelectionFailures, 0);
-  assert.ok(Math.abs(getMasteryWorkClock() - before - expectedFullExposure * phi(-2)) < 1e-12);
+  assert.ok(Math.abs(getMasteryWorkClock() - before - expectedFullExposure * EQUATION_SELECTION_WEIGHT) < 1e-12);
 
   const afterFirst = getMasteryWorkClock();
   assert.equal(recordEquationSelectionAttempt(easy, true, { eventId: "study:s1:a1:attempt1:eq_easy" }), false);
   assert.equal(getMasteryWorkClock(), afterFirst, "replayed evidence must not advance work a second time");
   assert.equal(getMasteryDetails(easy, topic).attempts, 1);
 
-  penalizeAncestors([{ id: easy.id, weight: phi(-2) }], topic);
+  penalizeAncestors([{ id: easy.id, weight: EQUATION_SELECTION_WEIGHT }], topic);
   const afterRelatedEvidence = getMasteryDetails(easy, topic);
   assert.equal(afterRelatedEvidence.equationSelectionAttempts, 1,
     "unrelated prerequisite evidence must preserve equation-selection source counters");
@@ -709,7 +709,7 @@ test("equation-selection evidence and material-work exposure both use phi(-2)", 
     "other evidence writes must preserve the processed-event ledger");
 });
 
-test("equation-selection failures add phi(-2) failure mass and source attribution", () => {
+test("equation-selection failures add EQUATION_SELECTION_WEIGHT failure mass and source attribution", () => {
   const topic = { id: "equation_selection_failure_topic", equations: [easy, hard] };
   reset([topic]);
 
@@ -717,7 +717,7 @@ test("equation-selection failures add phi(-2) failure mass and source attributio
   const details = getMasteryDetails(easy, topic);
   assert.equal(details.attempts, 1);
   assert.equal(details.successes, 0);
-  assert.equal(details.failures, phi(-2));
+  assert.equal(details.failures, EQUATION_SELECTION_WEIGHT);
   assert.equal(details.equationSelectionAttempts, 1);
   assert.equal(details.equationSelectionSuccesses, 0);
   assert.equal(details.equationSelectionFailures, 1);

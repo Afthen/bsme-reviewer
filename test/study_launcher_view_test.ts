@@ -57,9 +57,20 @@ test("one session-level question quota controls all selected activities", t => {
     mcqQuestionCountMax: 120,
     selectedActivityTypes: ["problem", "mcq", "unit-conversion"],
     sessionSettings: { questionCount: 18, testTimerSeconds: 0 },
+    topicMastery: [
+      { id: "shafts", title: "Shafts", mastery: 0.5, hasEvidence: true, attempts: 3 }
+    ],
     onStart: config => { started = config; },
     onSessionSettingsChange: patch => { settingsPatch = patch; }
   });
+  const flow = find(root, "study-flow-summary");
+  assert.equal(flow.dataset.flowPolicyVersion, "flow-state-policy-2026-12-30-r2");
+  assert.match(find(root, "study-home-next-action").textContent, /^Next: Practice Shafts\./);
+  assert.match(find(root, "study-flow-challenge").textContent, /Guided/);
+  assert.match(find(root, "study-flow-success-target").textContent, /80%.*plain default/i);
+  assert.match(find(root, "study-flow-session-shape").textContent, /Session has 18 questions/);
+  assert.match(find(root, "study-flow-mastery-tracking").textContent, /1\/1 topics assessed/);
+  assert.equal(find(root, "study-launcher-start").disabled, false);
   assert.deepEqual(view.availableActivityTypes, ["problem", "mcq", "unit-conversion"]);
   assert.equal(view.sessionSettings.questionCount, 18);
   assert.equal(all(root, "study-launcher-start").length, 1);
@@ -110,6 +121,7 @@ test("launcher omits unavailable lanes and redistributes mixed quota across elig
     mcqBankCount: 1,
     mcqQuestionCountMax: 20,
     selectedActivityTypes: ["problem", "mcq"],
+    sessionSettings: { questionCount: 25, testTimerSeconds: 0 },
     onStart: config => { topicFallback = config; }
   });
   assert.deepEqual(topicView.eligibleActivityTypes, ["mcq"]);

@@ -386,10 +386,21 @@ test("unit sampler preserves the random draw budget of each selection primitive"
 });
 
 
-test("mastery primitives preserve Fibonacci schedules, posterior bounds, and categorical selection", () => {
-  assert.equal(masteryConstants.fib(8), 21);
-  assert.equal(masteryConstants.phi(0), 1);
-  assert.equal(masteryConstants.snapToFibonacci(4), 3);
+test("mastery primitives preserve explicit policy rules, posterior bounds, and categorical selection", () => {
+  assert.equal(masteryConstants.MASTERY_POLICY_VERSION, "mastery-policy-2026-12-30-r2");
+  assert.equal(masteryConstants.MASTERY_CRITERION, 0.8);
+  assert.equal(masteryConstants.GRAPH_DISTANCE_MAX_HOPS, 7);
+  assert.equal(masteryConstants.EQUATION_SELECTION_WEIGHT, 0.5);
+  assert.equal(masteryConstants.MCQ_RECENCY_WINDOW, 5);
+  assert.deepEqual([0, 1, 2, 3, 4].map(masteryConstants.mcqRecencyWeight), [1, 2, 3, 4, 5]);
+  assert.equal(masteryConstants.MCQ_WEAK_MASTERY_THRESHOLD, 0.6);
+  assert.equal(masteryConstants.DISTRACTOR_INCLUSION_CAP, 3);
+  assert.equal(masteryConstants.NUMERIC_TOLERANCE_RELATIVE_MULTIPLIER, 0.01);
+  assert.equal(masteryConstants.NUMERIC_TOLERANCE_ABSOLUTE_FLOOR, 1e-4);
+  assert.equal(masteryConstants.WRONG_VARIABLE_CORRECT_UNIT_CREDIT, 0.5);
+  assert.equal(masteryConstants.WRONG_VARIABLE_WRONG_UNIT_CREDIT, 0.25);
+  assert.equal(masteryConstants.EQUIVALENT_UNIT_PARTIAL_CREDIT, 0.5);
+  assert.ok(Math.abs(masteryConstants.retentionDecayMultiplier(2, 3) - Math.exp(-6)) < 1e-12);
   assert.ok(Math.abs(betaVariance(2, 3) - 0.04) < 1e-12);
   assert.deepEqual(normalizeSelectionMasses([1, 2, 3]), [1 / 6, 2 / 6, 3 / 6]);
   assert.equal(sampleCategoricalIndex([0.25, 0.75], () => 0.1), 0);

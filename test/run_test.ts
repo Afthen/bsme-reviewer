@@ -37,7 +37,7 @@ import "./mesl_strength_knowledge_test.js";
 import "./curriculum_explorer_view_test.js";
 import "./knowledge_graph_projection_test.js";
 import {
-  configureMasteryModel, recordAttempt, getDecayedMastery, getMasteryDetails, FADING_THRESHOLD
+  configureMasteryModel, recordAttempt, getDecayedMastery, getMasteryDetails, COGNITIVE_FADING_THRESHOLD
 } from "@mastery/index.js";
 import { pruneSolutionPath, solveDAG, canSolveTarget } from "@core/knowledge/graph_solver.js";
 import { formatGivenValue, formatScientific, targetLabel, fmtSigFig, displayFloorOk, MIN_DISPLAY_FLOOR } from "@core/physics/dimensions.js";
@@ -332,13 +332,13 @@ describe("Whole-Cycle Problem Synthesis & Natural Step Fading", () => {
     const d93 = determineGraphDistance(0.93, 10);
     const d100 = determineGraphDistance(1.0, 10);
 
-    assert.equal(d0, 1, "0% mastery -> 1 hop baseline floor (Option A scaffolded integration)");
-    assert.equal(d40, 2, "40% mastery -> 2 hops");
-    assert.equal(d70, 3, "70% mastery -> 3 hops (fib(4))");
-    assert.equal(d80, 5, "80% mastery -> 5 hops (fib(5))");
-    assert.equal(d88, 5, "88% mastery -> 5 hops (fib(5))");
-    assert.equal(d93, 8, "93% mastery -> 8 hops (fib(6))");
-    assert.equal(d100, 10, "100% mastery -> maxDepth hops");
+    assert.equal(d0, 1, "0% mastery -> 1 hop baseline floor (building band)");
+    assert.equal(d40, 2, "40% mastery -> 2 hops (developing band)");
+    assert.equal(d70, 3, "70% mastery -> 3 hops (proficient band)");
+    assert.equal(d80, 4, "80% mastery -> 4 hops (mastered band)");
+    assert.equal(d88, 4, "88% mastery -> 4 hops (mastered band)");
+    assert.equal(d93, 5, "93% mastery -> 5 hops (higher mastery band)");
+    assert.equal(d100, 7, "100% mastery -> 7 hops (full mastery max)");
     assert.ok(d0 <= d40 && d40 <= d70 && d70 <= d80 && d80 <= d88 && d88 <= d93 && d93 <= d100);
   });
 
@@ -361,7 +361,7 @@ describe("Whole-Cycle Problem Synthesis & Natural Step Fading", () => {
       recordAttempt(knownEq, true, topic.id);
     }
 
-    assert.ok(getDecayedMastery(knownEq, topic) > FADING_THRESHOLD);
+    assert.ok(getDecayedMastery(knownEq, topic) > COGNITIVE_FADING_THRESHOLD);
     assert.equal(getDecayedMastery(unseenEq, topic), 0);
     assert.equal(getMasteryDetails(unseenEq, topic).score, 0.5,
       "Bayesian posterior remains neutral for unseen material");
@@ -722,7 +722,7 @@ describe("Topic Mix Tournament Suite", () => {
 // 10. REGRESSION: REAL MASTERY FADING & RECALL MODE CONTRACTS
 // ============================================================================
 describe("Regression: Cognitive Fading & Recall Mode Real Mastery Contract", () => {
-  test("pruneSolutionPath activates isFaded when intermediate relation mastery >= FADING_THRESHOLD", () => {
+  test("pruneSolutionPath activates isFaded when intermediate relation mastery >= COGNITIVE_FADING_THRESHOLD", () => {
     const topic = TOPICS.spur_gears;
     const S = topic.createSystem({ sys: "SI" });
     const intermediateEqId = "eq_addendum";
@@ -732,7 +732,7 @@ describe("Regression: Cognitive Fading & Recall Mode Real Mastery Contract", () 
     }
 
     const mastery = getDecayedMastery({ id: intermediateEqId, baseFormula: "a = 1 / P_d" }, topic);
-    assert.ok(mastery >= FADING_THRESHOLD);
+    assert.ok(mastery >= COGNITIVE_FADING_THRESHOLD);
 
     const givens = ["D_P1", "P_d"];
     const allSteps = solveDAG(givens, S, topic.solverRelations, topic.varsDb, () => 0);
@@ -756,7 +756,7 @@ describe("Regression: Cognitive Fading & Recall Mode Real Mastery Contract", () 
     }
 
     const constMastery = getDecayedMastery({ id: "const_c_pa" }, topic);
-    assert.ok(constMastery >= FADING_THRESHOLD);
+    assert.ok(constMastery >= COGNITIVE_FADING_THRESHOLD);
 
     const getMastery = eq => getDecayedMastery(eq, topic);
     const problem = generateProblem(topic, getMastery);

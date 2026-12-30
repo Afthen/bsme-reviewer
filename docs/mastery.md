@@ -91,14 +91,14 @@ Parent summaries preserve all three counts independently. Their selection percen
 ## Selection and scaffolding
 
 - Problem selection uses mastery and formula complexity to prioritize weak material.
-- Cognitive fading changes scaffolding as mastery grows.
-- Prerequisite transfer follows explicit ancestors in the solution graph.
+- Cognitive fading changes scaffolding as mastery grows. Fading starts at the 0.80 mastery criterion (Bloom, 1968, *Learning for Mastery*) and uses explicit mastery bands with graph hops 1/2/3/4/5/7; see [Flow-state decisions](flow-state-decisions.md).
+- Prerequisite transfer follows explicit ancestors in the solution graph, with plain-default half-weight fade per depth.
 
 ## What counts as practice
 
 Mastery exposure advances through learner activity, not elapsed wall-clock time. Generating, refreshing, restoring, or skipping an untouched problem must not create practice evidence.
 
-Equation identification is a separate evidence source for canonical formulas: successful and failed equation-path choices, plus work exposure, use the approved `phi(-2)` weight relative to direct numerical problem solving (weight 1). This lets recognition practice inform formula mastery without equating it to full numerical problem-solving evidence.
+Equation identification is a separate evidence source for canonical formulas: successful and failed equation-path choices, plus work exposure, use the explicit `EQUATION_SELECTION_WEIGHT` (`0.5`, a plain-default 0.5/0.5 evidence-work blend) relative to direct numerical problem solving (weight 1). The policy is versioned through `MASTERY_POLICY_VERSION`; see [Flow-state decisions](flow-state-decisions.md). This lets recognition practice inform formula mastery without equating it to full numerical problem-solving evidence.
 
 Unit-conversion practice has its own ledger keyed by physical dimension and quantity kind. It records idempotent, source-attributed success/failure events and derives a neutral-prior Beta estimate `(successes + 1) / (attempts + 2)`. It does not advance formula work exposure or alter formula evidence.
 

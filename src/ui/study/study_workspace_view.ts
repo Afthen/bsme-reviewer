@@ -1,7 +1,8 @@
 import type { StudyActivityType, StudyLaunchMode } from "@core/study/study_types.js";
 import type { StudySessionSettings } from "@core/study/study_preferences.js";
 import type { StudySessionState } from "@core/study/study_session.js";
-import type { StudyLauncherOptions } from "./study_launcher_view.js";
+import type { LearnerFlowState } from "@core/study/flow_state.js";
+import type { StudyLauncherOptions, StudyLauncherProgress, StudyLauncherTopicMastery } from "./study_launcher_view.js";
 
 export interface StudyHomeViewServices {
   readonly root: HTMLElement | null;
@@ -13,6 +14,10 @@ export interface StudyHomeViewServices {
   readonly selectedActivityTypes: readonly StudyActivityType[];
   readonly launchMode: StudyLaunchMode;
   readonly sessionSettings: StudySessionSettings;
+  readonly topicMastery?: readonly StudyLauncherTopicMastery[];
+  readonly progress?: StudyLauncherProgress;
+  readonly weakSpots?: readonly string[];
+  readonly flowState?: LearnerFlowState;
   readonly onRestore: () => void;
   readonly onRenderSummary: () => void;
   readonly onLaunchModeChange: (mode: StudyLaunchMode) => void;
@@ -51,6 +56,10 @@ export function renderStudyHomeView(services: StudyHomeViewServices): void {
     selectedActivityTypes: [...services.selectedActivityTypes],
     launchMode: services.launchMode,
     sessionSettings: services.sessionSettings,
+    ...(services.topicMastery ? { topicMastery: services.topicMastery } : {}),
+    ...(services.progress ? { progress: services.progress } : {}),
+    ...(services.weakSpots ? { weakSpots: services.weakSpots } : {}),
+    ...(services.flowState ? { flowState: services.flowState } : {}),
     onLaunchModeChange: services.onLaunchModeChange,
     onSessionSettingsChange: services.onSessionSettingsChange,
     onStart: services.onStart,

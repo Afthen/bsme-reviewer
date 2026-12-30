@@ -5,7 +5,7 @@
  */
 import { isolateVariable } from "@cas/algebra.js";
 import { getSolverRelations } from "./equation.js";
-import { FADING_THRESHOLD, phi } from "@mastery/constants.js";
+import { COGNITIVE_FADING_THRESHOLD, ancestorFadeWeight } from "@mastery/constants.js";
 import type { VariableDatabase } from "@cas/algebra.js";
 import type { EquationEntityLike, EquationVariantLike } from "./equation.js";
 import type { DerivationDefinition } from "./relation_builder.js";
@@ -162,9 +162,10 @@ export function canSolveTarget(
 }
 
 /**
- * Prunes solution steps to the goal(s) and activates Golden Ratio cognitive fading.
+ * Prunes solution steps to the goal(s) and activates explicit cognitive fading.
  * Supports a single goalVar, an array of goals, or topic terminalGoals.
- * Intermediate cycle state points fade when equation mastery >= FADING_THRESHOLD.
+ * Plain-default rule: intermediate cycle state points fade when equation mastery
+ * reaches COGNITIVE_FADING_THRESHOLD (the 0.80 mastery criterion, Bloom 1968).
  */
 export function pruneSolutionPath(
   steps: SolutionStep[] = [],
@@ -221,11 +222,12 @@ export function pruneSolutionPath(
       principle: step.principle,
       application: step.application
     };
-    step.isFaded = !isTerminal && getMastery(eqObj) >= FADING_THRESHOLD;
+    step.isFaded = !isTerminal && getMastery(eqObj) >= COGNITIVE_FADING_THRESHOLD;
   }
 
   // A prerequisite contributes only to a descendant that actually depends on
-  // it in this solution DAG. The nearest graph distance determines phi^-d.
+  // it in this solution DAG. The nearest graph distance determines the named
+  // per-edge fade weight raised to that depth.
   for (const step of solution) {
     const bestDepthByIndex = new Map<number, number>();
     const stack: Array<{ index: number; depth: number }> = (step.parentIndices || []).map(index => ({ index, depth: 1 }));
@@ -258,7 +260,7 @@ export function pruneSolutionPath(
     }
 
     step.fadedAncestorFeedback = [...depthByMasteryId.entries()]
-      .map(([id, depth]) => ({ id, depth, weight: phi(-depth) }))
+      .map(([id, depth]) => ({ id, depth, weight: ancestorFadeWeight(depth) }))
       .sort((left, right) =>
         left.depth - right.depth || left.id.localeCompare(right.id)
       );
