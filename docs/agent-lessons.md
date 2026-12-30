@@ -51,3 +51,11 @@ Required fields per entry: Date, Area, Symptom, Cause, Prevention, Status.
 - Cause: The workspace layer, its task profiles, and fallback rule no longer matched the operating model.
 - Prevention: Remove the whole layer in one batch and update all tests, baselines, and docs that referenced it.
 - Status: closed
+
+## Workflow required compiled governance output that is no longer committed
+- Date: 2026-12-30
+- Area: CI governance
+- Symptom: The branch-lifecycle audit failed because it required `scripts/governance/structured-text.cjs`, which is generated and no longer committed.
+- Cause: The reusable core workflow called `require()` on generated CommonJS files before building them.
+- Prevention: Build governance scripts with `npm run build:tooling` before any workflow step that requires them, or avoid requiring generated output.
+- Status: closed
