@@ -1,4 +1,4 @@
-name: Bombadil browser property-testing proof of concept
+name: Bombadil browser property tests
 
 on:
   pull_request:
@@ -8,6 +8,11 @@ on:
       - "bombadil/**"
       - "scripts/bombadil/**"
       - ".github/workflows/bombadil-poc.yml"
+      - "src/ui/study/**"
+      - "src/ui/curriculum/**"
+      - "src/ui/problem/**"
+      - "app.ts"
+      - "index.html"
   workflow_dispatch:
 
 concurrency:
