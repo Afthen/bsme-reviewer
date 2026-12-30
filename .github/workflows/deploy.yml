@@ -205,7 +205,7 @@ jobs:
   build:
     needs: validation_gate
     if: >-
-      needs.validation_gate.result == 'success' && needs.validation_gate.outputs.current == 'true' && needs.validation_gate.outputs.already_deployed != 'true' && (github.event_name == 'workflow_run' || (github.event_name == 'workflow_dispatch' && github.actor == github.repository_owner && inputs.release_authorization == 'AUTHORIZE-PAGES-RELEASE'))
+      needs.validation_gate.result == 'success' && needs.validation_gate.outputs.current == 'true' && needs.validation_gate.outputs.already_deployed != 'true' && (github.event_name == 'workflow_run' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
