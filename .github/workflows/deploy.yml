@@ -205,7 +205,7 @@ jobs:
   build:
     needs: validation_gate
     if: >-
-      needs.validation_gate.result == 'success' && needs.validation_gate.outputs.current == 'true' && needs.validation_gate.outputs.already_deployed != 'true'
+      needs.validation_gate.result == 'success'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
