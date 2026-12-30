@@ -660,3 +660,15 @@
 #study-open-atlas { min-height: 44px; }
 #atlas-next-action,
 #atlas-back { min-height: 44px; width: 100%; }
+
+/* Learner UX slice 7: phone and keyboard/screen-reader gaps. */
+#study-open-review-later { min-height: 44px; }
+#review-later-start,
+#review-later-back,
+#review-later-empty-action { min-height: 44px; width: 100%; }
+.study-summary-change-topic { min-height: 44px; }
+
+@media (max-width: 600px) {
+  .study-summary .btn-generate-next,
+  .study-summary-change-topic { width: 100%; min-height: 44px; }
+}

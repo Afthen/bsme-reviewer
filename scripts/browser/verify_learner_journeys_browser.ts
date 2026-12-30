@@ -2689,6 +2689,63 @@ async function runAtlasJourney({ name, viewport, seeded = false }: { name: strin
   });
 }
 
+async function runPhoneKeyboardA11yJourney() {
+  return withBrowserCase({
+    name: "journey-phone-keyboard-a11y-first-view-start-wrong-skip-back",
+    viewport: { width: 320, height: 740 },
+    mobile: true,
+    storageSeed: {
+      "bsme.selectedTopicIds": JSON.stringify([topicId]),
+      "bsme.selectedMcqIds": JSON.stringify([]),
+      "bsme.studyActivityTypes.v1": JSON.stringify(["problem"]),
+      "bsme.studyLaunchMode.v1": "study",
+      "bsme.studySessionSettings.v1": JSON.stringify({ questionCount: 2, testTimerSeconds: 0 })
+    },
+    seed: 32099
+  }, async ({ page }: { page: Page }) => {
+    await waitForApp(page);
+    // First view: no horizontal overflow on phone.
+    const firstOverflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
+    assert.equal(firstOverflow, false, "first view must not overflow horizontally on phone");
+
+    // Start the session using keyboard only.
+    const start = page.getByRole("button", { name: "Start Study session", exact: true });
+    await start.waitFor({ state: "visible", timeout: 15000 });
+    await start.focus();
+    await page.keyboard.press("Enter");
+    await page.waitForSelector("#view-problem #p-title", { timeout: 60000 });
+    await page.waitForTimeout(2000);
+
+    // Wrong answer using keyboard: type a wrong value, submit with Enter.
+    const valueInput = page.locator(".structured-assessment-value").first();
+    await valueInput.waitFor({ state: "visible", timeout: 15000 });
+    await valueInput.focus();
+    await valueInput.fill("999999");
+    await page.keyboard.press("Enter");
+    await page.waitForSelector(".wrong-answer-feedback", { timeout: 15000 });
+    const feedbackFocused = await page.evaluate(() => document.activeElement?.classList?.contains("wrong-answer-feedback"));
+    assert.equal(feedbackFocused, true, "wrong-answer feedback must receive focus after a wrong submission");
+
+    // Skip via keyboard shortcut Alt+S.
+    await page.keyboard.press("Alt+s");
+    await page.waitForTimeout(1500);
+    const skipStatus = await page.locator("#study-skip-status").innerText().catch(() => "");
+    // Back to Study: end session via keyboard, then Back to study activities.
+    const endSession = page.getByRole("button", { name: "End session", exact: true });
+    if (await endSession.count()) {
+      await endSession.focus();
+      await page.keyboard.press("Enter");
+    }
+    await page.waitForSelector("#view-study.study-summary", { timeout: 30000 }).catch(() => null);
+    const back = page.getByRole("button", { name: "Back to study activities", exact: true });
+    await back.waitFor({ state: "visible", timeout: 30000 });
+    await back.focus();
+    await page.keyboard.press("Enter");
+    await page.locator("#view-study .study-launcher-start").waitFor({ state: "visible", timeout: 30000 });
+    return { firstOverflow, feedbackFocused, skipStatus: skipStatus.trim() };
+  });
+}
+
 const results = [];
 results.push(await runMeslReferenceJourney());
 results.push(await runMeslVectorAssessmentJourney());
@@ -2730,6 +2787,7 @@ results.push(await runProblemSkipJourney({
   mobile: false,
   useShortcut: false
 }));
+results.push(await runPhoneKeyboardA11yJourney());
 results.push(await runEarlyEndJourney());
 results.push(await runProblemPreparationRecoveryJourney());
 results.push(await runProblemJourney());
