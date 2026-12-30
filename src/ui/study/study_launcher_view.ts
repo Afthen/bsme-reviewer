@@ -595,6 +595,7 @@ export function renderStudySessionBar(
 
 export interface StudySummaryViewActions {
   readonly onBackToActivities: () => void;
+  readonly onChangeTopic?: () => void;
 }
 
 /** Renders the deterministic outcome summary for one completed Study/Test session. */
@@ -674,6 +675,8 @@ export function renderStudySummaryView(
     ? unpresented > 0
       ? `The session stopped with ${unpresented} planned ${unpresented === 1 ? "activity" : "activities"} not yet presented. Return to activity setup to continue the remaining plan or adjust it.`
       : "The session ended before the presented work was fully completed. Review the outcomes above, then choose what to do next."
+    : state.endReason === "skip-limit"
+      ? "Skipped items gave no mastery credit. Change the topic or start a new session when ready."
     : state.endReason === "test-timeout"
       ? "The time limit ended this Test. Review completed answers separately from unanswered items before setting up another Test."
       : "You reached the end of the planned session. Review the outcomes above, then choose what to practice next.";
@@ -686,4 +689,10 @@ export function renderStudySummaryView(
   back.type = "button";
   back.addEventListener("click", actions.onBackToActivities);
   root.appendChild(back);
+  if (actions.onChangeTopic) {
+    const changeTopic = element("button", "btn study-summary-change-topic", "Change topic scope");
+    changeTopic.type = "button";
+    changeTopic.addEventListener("click", actions.onChangeTopic);
+    root.appendChild(changeTopic);
+  }
 }

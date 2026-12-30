@@ -3,6 +3,7 @@ import {
   finishStudySession,
   getCurrentStudyActivity
 } from "./study_session.js";
+import { countConsecutiveSkips, FLOW_SKIP_STREAK_LIMIT } from "./flow_state.js";
 import type {
   StudyActivityOutcomeStatus,
   StudySessionState,
@@ -50,16 +51,29 @@ export function completeStudyActivityLifecycle(
   });
   if (!transition.success) return transition;
 
-  services.setState(transition.state);
-  services.setCurrentActivity(null);
-  if (transition.state.status === "ended") {
-    services.stopTimer();
-    services.clearProblemSessions(transition.state);
+  let finalState = transition.state;
+  let finalResult: StudyTransitionResult = transition;
+  if (status === "skipped" && finalState.status === "active" &&
+      countConsecutiveSkips(finalState.outcomes) >= FLOW_SKIP_STREAK_LIMIT) {
+    const ended = finishStudySession(finalState, services.now(), "skip-limit");
+    if (ended.success) {
+      finalState = ended.state;
+      finalResult = ended;
+    }
   }
-  services.persist();
-  if (transition.state.status === "ended") services.renderSummary();
-  else void services.renderNextActivity();
-  return transition;
+
+  services.setState(finalState);
+  services.setCurrentActivity(null);
+  if (finalState.status === "ended") {
+    services.stopTimer();
+    if (finalState.endReason === "completed") services.clearProblemSessions(finalState);
+    services.persist();
+    services.renderSummary();
+  } else {
+    services.persist();
+    void services.renderNextActivity();
+  }
+  return finalResult;
 }
 
 /** End the active Study session without discarding its resumable problem evidence. */

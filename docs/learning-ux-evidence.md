@@ -42,13 +42,16 @@ The evidence below is general learning research. It is not a claim that any feat
 | Mastery view | E1, E10, E11 |
 | Atlas and spatial views | E9, E12 |
 | Phone layout | E9, E12 |
+| Skip | E7, E10, E11, E12 |
 ## Study screen decisions
 
 - Problem first, answer input primary: E2, E9.
 - Formative feedback names the principle and next action: E7.
 - Hints are on request, one at a time: E5, E9.
 - Worked example after a wrong answer plus a short self-explanation prompt: E5, E6.
-- Skip / Next is always available: E10.
+- Skip is always available on the problem screen, with a keyboard shortcut and on-screen hint: E10, E12.
+- Skip records no mastery credit and shows one calm line naming what happened and what is next: E7, E10, E11.
+- Repeated skips pause the session with a short summary and a change-topic action: E11, E12.
 - Session progress stays in one small place in the session bar: E11.
 - Labels, focus, contrast, and a live feedback region: E12.
 - Mixed or thin: hint timing and worked-example frequency are tunable (E5).

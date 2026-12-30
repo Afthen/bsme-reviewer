@@ -64,7 +64,7 @@ test("one session-level question quota controls all selected activities", t => {
     onSessionSettingsChange: patch => { settingsPatch = patch; }
   });
   const flow = find(root, "study-flow-summary");
-  assert.equal(flow.dataset.flowPolicyVersion, "flow-state-policy-2026-12-30-r3");
+  assert.equal(flow.dataset.flowPolicyVersion, "flow-state-policy-2026-12-30-r4");
   assert.match(find(root, "study-home-next-action").textContent, /^Next: Practice Shafts\./);
   assert.match(find(root, "study-flow-challenge").textContent, /Guided/);
   assert.match(find(root, "study-flow-success-target").textContent, /80%.*plain default/i);

@@ -93,6 +93,7 @@
 
     <main>
       <div id="study-session-bar" class="study-session-bar" hidden role="region" aria-label="Study session progress and controls" aria-live="polite"></div>
+      <div id="study-skip-status" class="study-skip-status" role="status" aria-live="polite" aria-atomic="true" hidden></div>
       <section id="view-study" class="panel-view active"></section>
       <section id="view-curriculum" class="panel-view" aria-label="BSME curriculum catalog"></section>
       <section id="view-problem" class="panel-view active">
@@ -130,8 +131,13 @@
             </details>
           </div>
 
+          <div class="problem-skip-bar" id="problem-skip-bar">
+            <button class="btn problem-skip-button" id="btn-skip-problem" type="button" aria-label="Skip this problem without credit and move to the next" aria-keyshortcuts="Alt+S" aria-describedby="problem-skip-hint">Skip problem</button>
+            <p class="problem-skip-hint" id="problem-skip-hint">No credit for skipping. Shortcut: Alt+S.</p>
+          </div>
+
           <div class="problem-footer-actions">
-            <button class="btn-generate-next" id="btn-generate-next" data-octicon="arrow-right">Skip / Next problem</button>
+            <button class="btn-generate-next" id="btn-generate-next" aria-label="Continue to the next problem" data-octicon="arrow-right">Next problem</button>
           </div>
         </div>
       </section>
