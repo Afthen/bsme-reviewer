@@ -7,10 +7,10 @@
  * evidence in the evidence record are explicit plain defaults and are labeled
  * as such here. No AI or ML is involved.
  */
-import { graphDistanceHops } from "@mastery/constants.js";
+import { graphDistanceHops, MASTERY_CRITERION } from "@mastery/constants.js";
 import type { StudyActivityType, StudyLaunchMode } from "./study_types.js";
 
-export const FLOW_POLICY_VERSION = "flow-state-policy-2026-12-30";
+export const FLOW_POLICY_VERSION = "flow-state-policy-2026-12-30-r2";
 
 /** Plain default: target recent success rate and the bounded "around 80%" band. */
 export const FLOW_TARGET_SUCCESS_RATE = 0.8;
@@ -20,12 +20,19 @@ export const FLOW_SUCCESS_RATE_MAX = 0.9;
 /** Plain default: short Study session length. */
 export const FLOW_SHORT_SESSION_QUESTION_COUNT = 10;
 
-/** Plain default: display bands for retained mastery and review priority. */
-export const FLOW_MASTERY_CRITERION = 0.75;
+/** Mastery criterion 0.80 (Bloom, 1968; evidence E1), shared with the mastery policy. */
+export const FLOW_MASTERY_CRITERION = MASTERY_CRITERION;
+/** Plain-default mastery band boundaries: developing 0.40, proficient 0.60, higher 0.90. */
 export const FLOW_DEVELOPING_CRITERION = 0.4;
+export const FLOW_PROFICIENT_CRITERION = 0.6;
+export const FLOW_HIGHER_MASTERY_CRITERION = 0.9;
+/** Plain default: trend delta for display labels. */
 export const FLOW_MASTERY_TREND_DELTA = 0.02;
-export const FLOW_REVIEW_MASTERY_THRESHOLD = 0.6;
-export const FLOW_REVIEW_DECAY_THRESHOLD = 0.95;
+/**
+ * Expanding review intervals in days. The expanding-spacing principle is from
+ * Cepeda et al. (2006; evidence E3); these exact day values are plain defaults.
+ */
+export const FLOW_REVIEW_INTERVAL_DAYS = Object.freeze([1, 3, 7, 14, 30] as const);
 export const FLOW_REVIEW_LIMIT = 3;
 
 export const LEARNING_UX_FLOWS = Object.freeze([
@@ -70,7 +77,7 @@ export const FLOW_RULES: readonly FlowRule[] = Object.freeze([
   Object.freeze({
     id: "challenge-matched-to-mastery",
     title: "Match challenge to current mastery",
-    summary: "Use the explicit mastery graph-distance ladder to select a problem challenge band and fade support as mastery grows.",
+    summary: "Use the explicit mastery bands and graph-hop ladder (0.80 mastery criterion, Bloom 1968) to select a problem challenge band and fade support as mastery grows.",
     evidenceIds: Object.freeze(["E1", "E5", "E10"]),
     citations: Object.freeze([
       "Bloom (1968), Learning for mastery",
@@ -79,7 +86,7 @@ export const FLOW_RULES: readonly FlowRule[] = Object.freeze([
     ]),
     evidenceStatus: "cited-with-plain-default",
     plainDefaultNotes: Object.freeze([
-      "Exact mastery cutoffs reuse the explicit mastery graph-distance policy bands; those cutoffs are unvalidated policy hypotheses."
+      "The 0.80 mastery criterion is anchored in Bloom (1968); band boundaries 0.40, 0.60, 0.90, the 1/2/3/4/5/7 hop ladder, and band-to-challenge labels are plain defaults."
     ]),
     flows: Object.freeze(["First view", "Session start", "During a problem", "Mastery"] as const),
     screens: Object.freeze(["Study home summary", "Study session start", "Problem solving", "Mastery view"])
@@ -132,7 +139,7 @@ export const FLOW_RULES: readonly FlowRule[] = Object.freeze([
   Object.freeze({
     id: "spaced-review",
     title: "Spaced review with a reason",
-    summary: "Surface decayed or weak items first in a deterministic review queue and state why each item is due; mix topics where practice is interleaved.",
+    summary: "Schedule review with expanding day intervals (1, 3, 7, 14, 30 days; Cepeda et al. 2006), surface due or below-criterion items first in a deterministic queue, and state why each item is due; mix topics where practice is interleaved.",
     evidenceIds: Object.freeze(["E3", "E4"]),
     citations: Object.freeze([
       "Cepeda et al. (2006), distributed practice",
@@ -140,7 +147,7 @@ export const FLOW_RULES: readonly FlowRule[] = Object.freeze([
     ]),
     evidenceStatus: "cited-with-plain-default",
     plainDefaultNotes: Object.freeze([
-      "Review mastery and decay cutoffs are plain policy thresholds; docs/learning-ux-evidence.md does not specify numeric cutoffs."
+      "The expanding-spacing principle is cited in Cepeda et al. (2006); the exact day intervals 1, 3, 7, 14, 30 and the mastery-band-to-stage mapping are plain defaults. Review uses the 0.80 mastery criterion (Bloom 1968) and due intervals, not decay cutoffs."
     ]),
     flows: Object.freeze(["Review later", "Mastery", "Session start"] as const),
     screens: Object.freeze(["Study home weak spots", "Study session start"])
@@ -157,7 +164,7 @@ export const FLOW_RULES: readonly FlowRule[] = Object.freeze([
     ]),
     evidenceStatus: "cited-with-plain-default",
     plainDefaultNotes: Object.freeze([
-      "Mastered, developing, and building cutoffs plus the trend delta are plain display defaults; docs/learning-ux-evidence.md does not specify numeric thresholds."
+      "The 0.80 mastery criterion is anchored in Bloom (1968); the building, developing, proficient, mastered, and higher-mastery band cutoffs plus the 0.02 trend delta are plain display defaults."
     ]),
     flows: Object.freeze(["First view", "Session start", "Mastery"] as const),
     screens: Object.freeze(["Study home mastery", "Home screen mastery state"])
@@ -202,9 +209,9 @@ const CHALLENGE_GUIDANCE: Readonly<Record<ChallengeBand, string>> = Object.freez
 function bandForHops(hops: number): ChallengeBand {
   if (hops <= 1) return "foundation";
   if (hops === 2) return "guided";
-  if (hops <= 3) return "independent";
-  if (hops <= 5) return "advanced";
-  if (hops <= 8) return "expert";
+  if (hops === 3) return "independent";
+  if (hops === 4) return "advanced";
+  if (hops <= 5) return "expert";
   return "transfer";
 }
 
@@ -377,7 +384,7 @@ export interface FlowTopicMasteryInput {
   readonly attempts?: number;
 }
 
-export type FlowMasteryState = "not-assessed" | "building" | "developing" | "mastered";
+export type FlowMasteryState = "not-assessed" | "building" | "developing" | "proficient" | "mastered" | "higher";
 export type FlowMasteryTrend = "improving" | "stable" | "declining" | "unknown";
 
 export interface FlowMasteryEntry {
@@ -403,12 +410,17 @@ const MASTERY_STATE_LABELS: Readonly<Record<FlowMasteryState, string>> = Object.
   "not-assessed": "Not assessed",
   building: "Building",
   developing: "Developing",
-  mastered: "Mastered"
+  proficient: "Proficient",
+  mastered: "Mastered",
+  higher: "Higher mastery"
 });
 
+/** Plain-default bands: building 0.00-0.39, developing 0.40-0.59, proficient 0.60-0.79, mastered 0.80-0.89, higher 0.90+. */
 function masteryStateFor(mastery: number, hasEvidence: boolean): FlowMasteryState {
   if (!hasEvidence) return "not-assessed";
+  if (mastery >= FLOW_HIGHER_MASTERY_CRITERION) return "higher";
   if (mastery >= FLOW_MASTERY_CRITERION) return "mastered";
+  if (mastery >= FLOW_PROFICIENT_CRITERION) return "proficient";
   if (mastery >= FLOW_DEVELOPING_CRITERION) return "developing";
   return "building";
 }
@@ -450,9 +462,9 @@ export function buildMasteryTracking(topics: readonly FlowTopicMasteryInput[] = 
   const averageMastery = assessed.length > 0
     ? assessed.reduce((sum, entry) => sum + entry.mastery, 0) / assessed.length
     : 0;
-  const masteredCount = entries.filter(entry => entry.state === "mastered").length;
+  const masteredCount = entries.filter(entry => entry.mastery >= FLOW_MASTERY_CRITERION).length;
   const weakSpots = assessed
-    .filter(entry => entry.state !== "mastered")
+    .filter(entry => entry.mastery < FLOW_MASTERY_CRITERION)
     .slice()
     .sort((left, right) => left.mastery - right.mastery || left.id.localeCompare(right.id))
     .map(entry => `${entry.title}: ${percent(entry.mastery)} mastery (${entry.label})`);
@@ -467,19 +479,21 @@ export interface FlowReviewItemInput {
   readonly title: string;
   readonly topicId?: string;
   readonly mastery: number;
-  readonly decayMultiplier?: number;
   readonly hasAttempts?: boolean;
   readonly hasEvidence?: boolean;
+  readonly daysSinceLastReview?: number;
+  readonly reviewStage?: number;
 }
 
-export type FlowReviewReason = "decayed" | "weak" | "decayed-and-weak";
+export type FlowReviewReason = "due-by-interval" | "below-mastery-criterion" | "due-and-below-mastery-criterion";
 
 export interface FlowReviewQueueEntry {
   readonly id: string;
   readonly title: string;
   readonly topicId?: string;
   readonly mastery: number;
-  readonly decayMultiplier: number;
+  readonly intervalDays: number;
+  readonly daysSinceLastReview: number | null;
   readonly reason: FlowReviewReason;
   readonly dueReason: string;
   readonly priority: number;
@@ -490,6 +504,24 @@ export interface SpacedReviewQueue {
   readonly totalDue: number;
   readonly limit: number;
   readonly summary: string;
+}
+
+/** Plain default: map each mastery band to one review stage (1/3/7/14/30 days). */
+export function reviewStageForMastery(mastery: number): number {
+  const normalized = clamp01(mastery);
+  if (normalized < FLOW_DEVELOPING_CRITERION) return 0;
+  if (normalized < FLOW_PROFICIENT_CRITERION) return 1;
+  if (normalized < FLOW_MASTERY_CRITERION) return 2;
+  if (normalized < FLOW_HIGHER_MASTERY_CRITERION) return 3;
+  return 4;
+}
+
+/** Return the plain-default review interval in days for a review stage. */
+export function reviewIntervalDays(stage: number): number {
+  const index = typeof stage === "number" && Number.isFinite(stage)
+    ? Math.max(0, Math.min(FLOW_REVIEW_INTERVAL_DAYS.length - 1, Math.trunc(stage)))
+    : 0;
+  return FLOW_REVIEW_INTERVAL_DAYS[index] as number;
 }
 
 /** Build a deterministic due-first spaced review queue with an explicit reason per item. */
@@ -507,30 +539,39 @@ export function buildSpacedReviewQueue(
     seen.add(item.id);
     if (item.hasAttempts !== true) continue;
     const mastery = clamp01(item.mastery);
-    const decayMultiplier = typeof item.decayMultiplier === "number" && Number.isFinite(item.decayMultiplier)
-      ? clamp01(item.decayMultiplier)
-      : 1;
-    const weak = mastery < FLOW_REVIEW_MASTERY_THRESHOLD;
-    const decayed = decayMultiplier < FLOW_REVIEW_DECAY_THRESHOLD;
-    if (!weak && !decayed) continue;
-    const reason: FlowReviewReason = weak && decayed ? "decayed-and-weak" : decayed ? "decayed" : "weak";
-    const dueReason = reason === "decayed-and-weak"
-      ? "Retention decayed and mastery is below the review threshold."
-      : reason === "decayed"
-        ? "Retention decayed since last practice."
-        : "Mastery is below the review threshold.";
-    const weaknessPriority = weak ? 1 + (FLOW_REVIEW_MASTERY_THRESHOLD - mastery) : 0;
-    const decayPriority = decayed ? 1 + (FLOW_REVIEW_DECAY_THRESHOLD - decayMultiplier) : 0;
+    const stage = typeof item.reviewStage === "number" && Number.isFinite(item.reviewStage)
+      ? Math.max(0, Math.trunc(item.reviewStage))
+      : reviewStageForMastery(mastery);
+    const intervalDays = reviewIntervalDays(stage);
+    const daysSinceLastReview = typeof item.daysSinceLastReview === "number" &&
+      Number.isFinite(item.daysSinceLastReview) && item.daysSinceLastReview >= 0
+      ? item.daysSinceLastReview
+      : null;
+    const belowCriterion = mastery < FLOW_MASTERY_CRITERION;
+    const dueByInterval = daysSinceLastReview !== null && daysSinceLastReview >= intervalDays;
+    if (!belowCriterion && !dueByInterval) continue;
+    const reason: FlowReviewReason = belowCriterion && dueByInterval
+      ? "due-and-below-mastery-criterion"
+      : dueByInterval ? "due-by-interval" : "below-mastery-criterion";
+    const dueReason = reason === "due-and-below-mastery-criterion"
+      ? `The ${intervalDays}-day review interval is due and mastery is below the ${percent(FLOW_MASTERY_CRITERION)} mastery criterion.`
+      : reason === "due-by-interval"
+        ? `The ${intervalDays}-day review interval is due.`
+        : `Mastery is below the ${percent(FLOW_MASTERY_CRITERION)} mastery criterion; review at the ${intervalDays}-day interval.`;
+    const masteryPriority = 1 - mastery;
+    const intervalPriority = 1 / intervalDays;
+    const elapsedPriority = daysSinceLastReview !== null ? Math.min(daysSinceLastReview / intervalDays, 5) : 0;
     const title = typeof item.title === "string" && item.title ? item.title : item.id;
     due.push({
       id: item.id,
       title,
       ...(typeof item.topicId === "string" && item.topicId ? { topicId: item.topicId } : {}),
       mastery,
-      decayMultiplier,
+      intervalDays,
+      daysSinceLastReview,
       reason,
       dueReason,
-      priority: weaknessPriority + decayPriority
+      priority: masteryPriority + intervalPriority + elapsedPriority
     });
   }
   due.sort((left, right) => right.priority - left.priority || left.id.localeCompare(right.id));
@@ -711,7 +752,7 @@ function resolveNextAction(
     };
   }
   const weakest = mastery.entries
-    .filter(entry => entry.state !== "not-assessed" && entry.state !== "mastered")
+    .filter(entry => entry.state !== "not-assessed" && entry.mastery < FLOW_MASTERY_CRITERION)
     .slice()
     .sort((left, right) => left.mastery - right.mastery || left.id.localeCompare(right.id))[0];
   if (weakest) {

@@ -332,13 +332,13 @@ describe("Whole-Cycle Problem Synthesis & Natural Step Fading", () => {
     const d93 = determineGraphDistance(0.93, 10);
     const d100 = determineGraphDistance(1.0, 10);
 
-    assert.equal(d0, 1, "0% mastery -> 1 hop baseline floor (Option A scaffolded integration)");
-    assert.equal(d40, 2, "40% mastery -> 2 hops");
-    assert.equal(d70, 3, "70% mastery -> 3 hops (guided band)");
-    assert.equal(d80, 5, "80% mastery -> 5 hops (independent band)");
-    assert.equal(d88, 5, "88% mastery -> 5 hops (advanced band)");
-    assert.equal(d93, 8, "93% mastery -> 8 hops (expert band)");
-    assert.equal(d100, 10, "100% mastery -> maxDepth hops");
+    assert.equal(d0, 1, "0% mastery -> 1 hop baseline floor (building band)");
+    assert.equal(d40, 2, "40% mastery -> 2 hops (developing band)");
+    assert.equal(d70, 3, "70% mastery -> 3 hops (proficient band)");
+    assert.equal(d80, 4, "80% mastery -> 4 hops (mastered band)");
+    assert.equal(d88, 4, "88% mastery -> 4 hops (mastered band)");
+    assert.equal(d93, 5, "93% mastery -> 5 hops (higher mastery band)");
+    assert.equal(d100, 7, "100% mastery -> 7 hops (full mastery max)");
     assert.ok(d0 <= d40 && d40 <= d70 && d70 <= d80 && d80 <= d88 && d88 <= d93 && d93 <= d100);
   });
 

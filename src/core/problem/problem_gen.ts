@@ -13,7 +13,7 @@ import { isolateVariable, resolveCanonicalKey } from "@cas/algebra.js";
 import { evaluatePhysicalAST } from "@cas/units/index.js";
 import {
   COGNITIVE_FADING_THRESHOLD,
-  DISTRACTOR_INCLUSION_PROBABILITY,
+  DISTRACTOR_INCLUSION_CAP,
   GRAPH_CANDIDATE_SET_CAP,
   GRAPH_PATH_TRIALS,
   GRAPH_PATH_TRIALS_HIGH_MASTERY,
@@ -562,18 +562,15 @@ function buildSingleGraphPath(targetNode: RelationRecord, goalVar: string, relat
   minimalGivens.forEach(g => finalUsedVars.add(g));
 
   let distractors: string[] = [];
-  if (Math.random() < DISTRACTOR_INCLUSION_PROBABILITY) {
-    const candidateDistractors = Object.keys(S).filter(k => {
-      if (k.startsWith("_") || finalUsedVars.has(k) || typeof S[k] !== "number" || isNaN(S[k])) return false;
-      const isAlternative = minimalGivens.length === 0
-        ? canSolveTarget([k], goalVar, relations, S, varsDb)
-        : minimalGivens.some(g => canSolveTarget(minimalGivens.filter(v => v !== g).concat(k), goalVar, relations, S, varsDb));
-      return !isAlternative;
-    });
-    if (candidateDistractors.length > 0) {
-      const distractor = candidateDistractors[Math.floor(Math.random() * candidateDistractors.length)];
-      if (distractor) distractors = [distractor];
-    }
+  const candidateDistractors = Object.keys(S).filter(k => {
+    if (k.startsWith("_") || finalUsedVars.has(k) || typeof S[k] !== "number" || isNaN(S[k])) return false;
+    const isAlternative = minimalGivens.length === 0
+      ? canSolveTarget([k], goalVar, relations, S, varsDb)
+      : minimalGivens.some(g => canSolveTarget(minimalGivens.filter(v => v !== g).concat(k), goalVar, relations, S, varsDb));
+    return !isAlternative;
+  }).sort();
+  if (candidateDistractors.length > 0) {
+    distractors = candidateDistractors.slice(0, DISTRACTOR_INCLUSION_CAP);
   }
 
   return {
@@ -694,7 +691,7 @@ function recomputeSolutionState(S_input: MutableSystem, path: GraphPath, allStep
 
   const S_display = cloneSystemState(S_truth);
   const displayUnits = S_display._u ?? (S_display._u = {});
-  path.givens.forEach(g => {
+  [...path.givens, ...(path.distractors || [])].forEach(g => {
     const val = S_truth[g];
     if (typeof val !== "number") return;
     const constants = CONSTANTS_DB as unknown as VariableDatabase;
@@ -1055,17 +1052,21 @@ function buildProblemOnce(topic: TopicRecord, getMastery: MasteryResolver = () =
     ...(targetRelationIds !== undefined ? { targetRelationIds } : {})
   });
   if (!path || path.hopDistance + 1 < minimumSteps) return null;
-  // Snap only the independent givens first. Derived state still contains the
-  // pre-snap values, so validate givens now and rebuild every dependent value
-  // before checking full-state linear geometry constraints.
-  S_truth = snapProblemGivens(S_truth, path.givens, varsDb, topic, relations, path);
-  validatePhysicalState(S_truth, varsDb, path.givens);
+  // Snap only the independent solution givens first. Distractors stay on the
+  // statement givens list but do not drive snapping or the solution state, so
+  // a derived distractor is recomputed from the snapped solution givens and
+  // stays physically consistent.
+  const distractorSet = new Set(path.distractors);
+  const solutionGivens = path.givens.filter(key => !distractorSet.has(key));
+  const solutionPath: GraphPath = { ...path, givens: solutionGivens };
+  S_truth = snapProblemGivens(S_truth, solutionGivens, varsDb, topic, relations, solutionPath);
+  validatePhysicalState(S_truth, varsDb, solutionGivens);
   const targetRel = relations.find(r => r.id === path.targetEqId) || relations[relations.length - 1];
   const problemTitle = targetRel?.name || `${title || topic.id} Problem`;
 
-  const initialSteps = solveDAG(path.givens, S_truth, relations, varsDb, () => 0);
+  const initialSteps = solveDAG(solutionGivens, S_truth, relations, varsDb, () => 0);
   const fadingMastery = generationProfile.disableFading === true ? () => 0 : getMastery;
-  const initialState = recomputeSolutionState(S_truth, path, initialSteps, relations, varsDb, fadingMastery);
+  const initialState = recomputeSolutionState(S_truth, solutionPath, initialSteps, relations, varsDb, fadingMastery);
   if (!initialState.ok) throw new Error(initialState.invalidReason || `Non-finite evaluation in ${topic.id}`);
   S_truth = initialState.S_truth;
   validatePhysicalState(S_truth, varsDb);

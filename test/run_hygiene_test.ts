@@ -153,8 +153,11 @@ describe("Hygiene: Legacy Sibling Shadows & Deprecated Paths", () => {
 // ============================================================================
 describe("Hygiene: Explicit Mastery Policy Rules", () => {
   test("graph-hop ladder encodes explicit mastery bands without magic constructors", () => {
-    assert.equal(MASTERY_POLICY_VERSION, "mastery-policy-2026-12-30");
-    assert.equal(GRAPH_DISTANCE_BANDS.length, 6);
+    assert.equal(MASTERY_POLICY_VERSION, "mastery-policy-2026-12-30-r2");
+    assert.equal(GRAPH_DISTANCE_BANDS.length, 5);
+    assert.deepEqual(GRAPH_DISTANCE_BANDS.map(band => band.belowMastery), [0.4, 0.6, 0.8, 0.9, 1]);
+    assert.deepEqual(GRAPH_DISTANCE_BANDS.map(band => band.hops), [1, 2, 3, 4, 5]);
+    assert.equal(GRAPH_DISTANCE_MAX_HOPS, 7);
     for (let index = 1; index < GRAPH_DISTANCE_BANDS.length; index++) {
       const prior = GRAPH_DISTANCE_BANDS[index - 1];
       const current = GRAPH_DISTANCE_BANDS[index];
@@ -164,19 +167,19 @@ describe("Hygiene: Explicit Mastery Policy Rules", () => {
     assert.equal(graphDistanceHops(0), 1);
     assert.equal(graphDistanceHops(0.4), 2);
     assert.equal(graphDistanceHops(0.7), 3);
-    assert.equal(graphDistanceHops(0.8), 5);
-    assert.equal(graphDistanceHops(0.88), 5);
-    assert.equal(graphDistanceHops(0.93), 8);
+    assert.equal(graphDistanceHops(0.8), 4);
+    assert.equal(graphDistanceHops(0.88), 4);
+    assert.equal(graphDistanceHops(0.93), 5);
     assert.equal(graphDistanceHops(1), GRAPH_DISTANCE_MAX_HOPS);
   });
 
-  test("named retention and ancestor-fade rules preserve policy decay behavior", () => {
+  test("named retention and ancestor-fade rules use plain documented values", () => {
     assert.equal(retentionDecayMultiplier(2, 0), 1);
     assert.ok(Math.abs(retentionDecayMultiplier(2, 3) - Math.exp(-6)) < 1e-12);
-    assert.ok(Math.abs(ancestorFadeWeight(1) - 0.6180339887498948) < 1e-15);
-    assert.ok(Math.abs(ancestorFadeWeight(2) - 0.3819660112501051) < 1e-15);
+    assert.equal(ancestorFadeWeight(1), 0.5);
+    assert.equal(ancestorFadeWeight(2), 0.25);
     assert.equal(ancestorFadeWeight(0), 0);
-    assert.equal(COGNITIVE_FADING_THRESHOLD, 0.7639320225002103);
+    assert.equal(COGNITIVE_FADING_THRESHOLD, 0.8);
   });
 });
 

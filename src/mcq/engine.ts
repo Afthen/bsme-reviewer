@@ -4,7 +4,7 @@
  */
 
 import {
-  MCQ_RECENCY_WINDOW, MCQ_RECENCY_WEIGHT_DECAY, MCQ_WEAK_MASTERY_THRESHOLD,
+  MCQ_RECENCY_WINDOW, mcqRecencyWeight, MCQ_WEAK_MASTERY_THRESHOLD,
   MASTERY_PRIOR_MEAN, MASTERY_PRIOR_STRENGTH
 } from "@mastery/constants.js";
 import { readMcqMasteryStore, appendMcqMasteryAttempt } from "@mastery/storage.js";
@@ -253,7 +253,7 @@ function questionMasteryFromRecord(record: Partial<McqMasteryRecord> | null | un
   let weightSum = 0;
   let successWeight = 0;
   for (let i = 0; i < attempts.length; i++) {
-    const weight = Math.pow(MCQ_RECENCY_WEIGHT_DECAY, attempts.length - 1 - i);
+    const weight = mcqRecencyWeight(i);
     weightSum += weight;
     if (attempts[i]) successWeight += weight;
   }

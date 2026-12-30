@@ -575,7 +575,6 @@ function buildStudyHomeFlowData(): {
           title: readManifestEquationName(equation),
           topicId,
           mastery: details.selectionMastery,
-          decayMultiplier: details.decayMultiplier,
           hasAttempts: details.hasAttempts,
           hasEvidence: details.hasEvidence
         });

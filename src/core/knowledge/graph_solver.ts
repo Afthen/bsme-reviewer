@@ -164,7 +164,8 @@ export function canSolveTarget(
 /**
  * Prunes solution steps to the goal(s) and activates explicit cognitive fading.
  * Supports a single goalVar, an array of goals, or topic terminalGoals.
- * Intermediate cycle state points fade when equation mastery >= COGNITIVE_FADING_THRESHOLD.
+ * Plain-default rule: intermediate cycle state points fade when equation mastery
+ * reaches COGNITIVE_FADING_THRESHOLD (the 0.80 mastery criterion, Bloom 1968).
  */
 export function pruneSolutionPath(
   steps: SolutionStep[] = [],

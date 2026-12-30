@@ -2,7 +2,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
+  FLOW_MASTERY_CRITERION,
   FLOW_POLICY_VERSION,
+  FLOW_REVIEW_INTERVAL_DAYS,
   FLOW_RULES,
   FLOW_SHORT_SESSION_QUESTION_COUNT,
   FLOW_TARGET_SUCCESS_RATE,
@@ -17,6 +19,8 @@ import {
   recommendChallengeForMastery,
   recommendFlowChallenge,
   recommendSessionShape,
+  reviewIntervalDays,
+  reviewStageForMastery,
   type FlowRuleId
 } from "@core/study/flow_state.js";
 import {
@@ -37,7 +41,8 @@ test("flow rules cite evidence docs and map to documented learner flows", () => 
   const evidenceDoc = readFileSync("docs/learning-ux-evidence.md", "utf8");
   const flowsDoc = readFileSync("docs/learning-ux-flows.md", "utf8");
   const decisionDoc = readFileSync("docs/flow-state-decisions.md", "utf8");
-  assert.equal(FLOW_POLICY_VERSION, "flow-state-policy-2026-12-30");
+  assert.equal(FLOW_POLICY_VERSION, "flow-state-policy-2026-12-30-r2");
+  assert.equal(FLOW_MASTERY_CRITERION, 0.8);
   assert.deepEqual(FLOW_RULES.map(rule => rule.id), expectedRuleIds);
   assert.deepEqual(LEARNING_UX_FLOWS, [
     "First view",
@@ -94,7 +99,8 @@ test("flow rules cite evidence docs and map to documented learner flows", () => 
     assert.ok(decisionDoc.includes(field), `decision doc must record ${field}`);
   }
   assert.ok(decisionDoc.includes(FLOW_POLICY_VERSION));
-  assert.ok(decisionDoc.includes("mastery-policy-2026-12-30"));
+  assert.ok(decisionDoc.includes("mastery-policy-2026-12-30-r2"));
+  assert.match(decisionDoc, /plain default/i);
   assert.throws(() => getFlowRule("missing" as FlowRuleId), RangeError);
 });
 
@@ -103,9 +109,9 @@ test("challenge matched to mastery follows explicit ladder and success-rate adju
     [0, 1, "foundation"],
     [0.4, 2, "guided"],
     [0.7, 3, "independent"],
-    [0.8, 5, "advanced"],
-    [0.93, 8, "expert"],
-    [1, 21, "transfer"]
+    [0.8, 4, "advanced"],
+    [0.93, 5, "expert"],
+    [1, 7, "transfer"]
   ] as const;
   let priorHops = 0;
   for (const [mastery, expectedHops, expectedBand] of cases) {
@@ -232,11 +238,11 @@ test("short sessions and clear next actions use the default length and never lea
   const due = computeLearnerFlowState({
     selectedActivityTypes: ["problem"],
     topicCount: 1,
-    reviewItems: [{ id: "r1", title: "Torsion", mastery: 0.4, decayMultiplier: 0.8, hasAttempts: true }]
+    reviewItems: [{ id: "r1", title: "Torsion", mastery: 0.4, hasAttempts: true }]
   });
   assert.equal(due.nextAction.kind, "review-due");
   assert.match(due.nextAction.label, /Review: Torsion/);
-  assert.match(due.nextAction.detail, /Retention decayed/);
+  assert.match(due.nextAction.detail, /80% mastery criterion/);
 
   const mastered = computeLearnerFlowState({
     selectedActivityTypes: ["problem"],
@@ -293,32 +299,53 @@ test("no-dead-ends keeps retry, worked example, and skip/next available after a 
   assert.ok(rule.flows.includes("Skip"));
 });
 
-test("spaced review ranks due decayed or weak items deterministically with a stated reason", () => {
+test("spaced review uses expanding day intervals and ranks due items deterministically with a stated reason", () => {
+  assert.deepEqual(FLOW_REVIEW_INTERVAL_DAYS, [1, 3, 7, 14, 30]);
+  assert.equal(reviewIntervalDays(0), 1);
+  assert.equal(reviewIntervalDays(1), 3);
+  assert.equal(reviewIntervalDays(2), 7);
+  assert.equal(reviewIntervalDays(3), 14);
+  assert.equal(reviewIntervalDays(4), 30);
+  assert.equal(reviewIntervalDays(99), 30);
+  assert.equal(reviewIntervalDays(-1), 1);
+  assert.equal(reviewStageForMastery(0.3), 0);
+  assert.equal(reviewStageForMastery(0.5), 1);
+  assert.equal(reviewStageForMastery(0.7), 2);
+  assert.equal(reviewStageForMastery(0.85), 3);
+  assert.equal(reviewStageForMastery(0.95), 4);
+
   const items = [
-    { id: "a", title: "Fresh", mastery: 0.9, decayMultiplier: 1, hasAttempts: true },
-    { id: "b", title: "Weak", mastery: 0.5, decayMultiplier: 1, hasAttempts: true },
-    { id: "c", title: "Decayed", mastery: 0.9, decayMultiplier: 0.5, hasAttempts: true },
-    { id: "d", title: "Both", mastery: 0.4, decayMultiplier: 0.8, hasAttempts: true },
+    { id: "a", title: "Fresh", mastery: 0.9, daysSinceLastReview: 3, hasAttempts: true },
+    { id: "b", title: "Weak", mastery: 0.5, hasAttempts: true },
+    { id: "c", title: "Due interval", mastery: 0.85, daysSinceLastReview: 14, hasAttempts: true },
+    { id: "d", title: "Both", mastery: 0.4, daysSinceLastReview: 5, hasAttempts: true },
     { id: "e", title: "Unseen", mastery: 0.1, hasAttempts: false },
-    { id: "f", title: "No attempt flag", mastery: 0.1 }
+    { id: "f", title: "No attempt flag", mastery: 0.1 },
+    { id: "g", title: "Higher mastery due", mastery: 1, daysSinceLastReview: 30, hasAttempts: true }
   ];
   const queue = buildSpacedReviewQueue(items, 2);
-  assert.equal(queue.totalDue, 3);
+  assert.equal(queue.totalDue, 4);
   assert.equal(queue.limit, 2);
   assert.deepEqual(queue.items.map(item => item.id), ["d", "c"]);
-  assert.equal(queue.items[0]?.reason, "decayed-and-weak");
-  assert.equal(queue.items[1]?.reason, "decayed");
+  assert.equal(queue.items[0]?.reason, "due-and-below-mastery-criterion");
+  assert.equal(queue.items[0]?.intervalDays, 3);
+  assert.equal(queue.items[1]?.reason, "due-by-interval");
+  assert.equal(queue.items[1]?.intervalDays, 14);
   assert.ok(queue.items.every(item => item.dueReason.length > 0));
-  assert.match(queue.summary, /3 spaced review items due/);
+  assert.match(queue.summary, /4 spaced review items due/);
   assert.match(queue.summary, /Both/);
 
   const all = buildSpacedReviewQueue(items, 10);
-  assert.deepEqual(all.items.map(item => item.id), ["d", "c", "b"]);
-  assert.equal(all.items[2]?.reason, "weak");
+  assert.deepEqual(all.items.map(item => item.id), ["d", "c", "g", "b"]);
+  assert.equal(all.items[3]?.reason, "below-mastery-criterion");
+  assert.equal(all.items[3]?.intervalDays, 3);
+  assert.equal(all.items[3]?.daysSinceLastReview, null);
+  assert.match(all.items[2]?.dueReason ?? "", /30-day review interval is due/);
+  assert.match(all.items[3]?.dueReason ?? "", /below the 80% mastery criterion/);
 
   const ties = buildSpacedReviewQueue([
-    { id: "z", title: "Z", mastery: 0.5, decayMultiplier: 1, hasAttempts: true },
-    { id: "y", title: "Y", mastery: 0.5, decayMultiplier: 1, hasAttempts: true }
+    { id: "z", title: "Z", mastery: 0.5, hasAttempts: true },
+    { id: "y", title: "Y", mastery: 0.5, hasAttempts: true }
   ]);
   assert.deepEqual(ties.items.map(item => item.id), ["y", "z"]);
 
@@ -330,7 +357,8 @@ test("spaced review ranks due decayed or weak items deterministically with a sta
   assert.ok(rule.evidenceIds.includes("E3"));
   assert.ok(rule.evidenceIds.includes("E4"));
   assert.ok(rule.flows.includes("Review later"));
-  assert.match(rule.plainDefaultNotes.join(" "), /plain policy thresholds/i);
+  assert.match(rule.plainDefaultNotes.join(" "), /plain defaults/i);
+  assert.match(rule.plainDefaultNotes.join(" "), /Cepeda/);
 });
 
 test("mastery tracking reports state, trend, weak spots, and an honest summary", () => {
@@ -340,12 +368,14 @@ test("mastery tracking reports state, trend, weak spots, and an honest summary",
     { id: "developing", title: "Shafts", mastery: 0.5, previousMastery: 0.4, hasEvidence: true, attempts: 3 },
     { id: "mastered", title: "Bearings", mastery: 0.8, previousMastery: 0.79, hasEvidence: true, attempts: 4 },
     { id: "declining", title: "Gears", mastery: 0.5, previousMastery: 0.6, hasEvidence: true, attempts: 2 },
+    { id: "proficient", title: "Seals", mastery: 0.7, hasEvidence: true, attempts: 3 },
+    { id: "higher", title: "Linkages", mastery: 0.95, hasEvidence: true, attempts: 5 },
     { id: "building", title: "Duplicate", mastery: 1, hasEvidence: true }
   ]);
-  assert.equal(tracking.entries.length, 5);
-  assert.equal(tracking.assessedCount, 4);
-  assert.equal(tracking.masteredCount, 1);
-  assert.ok(Math.abs(tracking.averageMastery - ((0.3 + 0.5 + 0.8 + 0.5) / 4)) < 1e-12);
+  assert.equal(tracking.entries.length, 7);
+  assert.equal(tracking.assessedCount, 6);
+  assert.equal(tracking.masteredCount, 2);
+  assert.ok(Math.abs(tracking.averageMastery - ((0.3 + 0.5 + 0.8 + 0.5 + 0.7 + 0.95) / 6)) < 1e-12);
   assert.equal(tracking.entries[0]?.state, "not-assessed");
   assert.equal(tracking.entries[0]?.label, "Not assessed");
   assert.equal(tracking.entries[0]?.trend, "unknown");
@@ -355,14 +385,19 @@ test("mastery tracking reports state, trend, weak spots, and an honest summary",
   assert.equal(tracking.entries[3]?.state, "mastered");
   assert.equal(tracking.entries[3]?.trend, "stable");
   assert.equal(tracking.entries[4]?.trend, "declining");
+  assert.equal(tracking.entries[5]?.state, "proficient");
+  assert.equal(tracking.entries[5]?.label, "Proficient");
+  assert.equal(tracking.entries[6]?.state, "higher");
+  assert.equal(tracking.entries[6]?.label, "Higher mastery");
   assert.deepEqual(tracking.weakSpots, [
     "Statics: 30% mastery (Building)",
     "Gears: 50% mastery (Developing)",
-    "Shafts: 50% mastery (Developing)"
+    "Shafts: 50% mastery (Developing)",
+    "Seals: 70% mastery (Proficient)"
   ]);
-  assert.match(tracking.summary, /4\/5 topics assessed/);
-  assert.match(tracking.summary, /1 mastered/);
-  assert.match(tracking.summary, /average 53%/);
+  assert.match(tracking.summary, /6\/7 topics assessed/);
+  assert.match(tracking.summary, /2 mastered/);
+  assert.match(tracking.summary, /average 63%/);
   const empty = buildMasteryTracking([]);
   assert.equal(empty.entries.length, 0);
   assert.match(empty.summary, /no selected topics/i);
@@ -380,7 +415,7 @@ test("computeLearnerFlowState returns the complete versioned policy state", () =
     mcqQuestionCountMax: 10,
     sessionSettings: { questionCount: 10 },
     topicMastery: [{ id: "t1", title: "Shafts", mastery: 0.5, hasEvidence: true, attempts: 3 }],
-    reviewItems: [{ id: "r1", title: "Torsion", mastery: 0.5, decayMultiplier: 0.9, hasAttempts: true }],
+    reviewItems: [{ id: "r1", title: "Torsion", mastery: 0.5, hasAttempts: true }],
     recentCorrect: 8,
     recentAttempted: 10
   });
