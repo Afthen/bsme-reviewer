@@ -4,7 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const REQUIRED_FIELDS = ["Date", "Area", "Symptom", "Cause", "Prevention", "Status"];
+const REQUIRED_FIELDS = ["Date", "Area", "Order or process issue", "Repetition", "Fix", "Status"];
 
 test("agent lessons log keeps required fields and stays one canonical file", () => {
   const docsDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "docs");

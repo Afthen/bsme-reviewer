@@ -407,7 +407,7 @@ export function validateAgentGuidance(snapshot: any) {
   const add = (code: any, file: any, message: any) => findings.push({ code, path: file, message });
   const addCodes = (codes: any, file: any, message: any) => codes.forEach((code: any) => findings.push({ code, path: file, message }));
 
-  const REQUIRED_LESSON_FIELDS = ["Date", "Area", "Symptom", "Cause", "Prevention", "Status"];
+  const REQUIRED_LESSON_FIELDS = ["Date", "Area", "Order or process issue", "Repetition", "Fix", "Status"];
   const lessonsPath = "docs/agent-lessons.md";
   const lessons = snapshot.readFile(lessonsPath);
   if (lessons === null) {

@@ -2,68 +2,84 @@
 
 Canonical lessons log. One file. Update entries in place; do not append receipts or changelogs.
 
-Required fields per entry: Date, Area, Symptom, Cause, Prevention, Status.
+Required fields per entry: Date, Area, Order or process issue, Repetition, Fix, Status.
 
 ## Deploy gate
 - Date: 2026-12-30
 - Area: deploy
-- Symptom: Pages deploy only ran on manual dispatch; six merges did not publish; noticed only on live check.
-- Cause: workflow_dispatch-only condition in deploy.yml.
-- Prevention: after any merge, compare release.json sourceSha with main (machine check in CI).
+- Order or process issue: Pages deploy was configured as workflow_dispatch-only, so merges did not publish until a manual check.
+- Repetition: Any workflow whose trigger is narrower than the event it should guard.
+- Fix: After any merge, compare release.json sourceSha with main; make the machine check part of CI.
 - Status: closed
 
 ## Alias paths on a subpath
 - Date: 2026-12-30
 - Area: pages subpath
-- Symptom: import map aliases mapped to root-absolute values like /src/core/, which 404 on GitHub Pages under /bsme-reviewer/.
-- Cause: root-relative import map values.
-- Prevention: test/site_base_paths_test.ts and the subfolder boot check.
+- Order or process issue: Import map aliases were written root-absolute before verifying subpath deployment.
+- Repetition: Any new alias or asset path added without a subpath boot check.
+- Fix: Keep aliases relative to the site base; enforce with test/site_base_paths_test.ts and the subfolder boot check.
 - Status: closed
 
 ## Windows path handling
 - Date: 2026-12-30
 - Area: Windows paths
-- Symptom: scripts/browser/verify_subfolder_boot.ts needed several tries: path.resolve treated a leading / as absolute, and the generated .cjs server file had backslash escaping problems.
-- Cause: URL paths passed to path.resolve; backslash escaping in generated .cjs.
-- Prevention: do not pass URL paths to path.resolve; test on both path separators.
+- Order or process issue: URL paths were passed to path.resolve and generated .cjs used backslash escaping.
+- Repetition: Any script that mixes URL paths with filesystem path helpers or generated CommonJS.
+- Fix: Do not pass URL paths to path.resolve; test on both path separators.
 - Status: closed
 
 ## Local full test hang
 - Date: 2026-12-30
 - Area: browser tests
-- Symptom: npm test hung on engineering_economics_problem_test.js and derivation_matrix_test.js under Playwright on Windows.
-- Cause: full matrix run on Windows is slow and unstable.
-- Prevention: run only affected tests first with npm run test:changed, then use CI for the full matrix (process rule).
+- Order or process issue: The full derivation matrix was run locally on Windows before the affected tests.
+- Repetition: Any broad browser or matrix run on Windows.
+- Fix: Run only affected tests first with npm run test:changed, then use CI for the full matrix.
 - Status: open
 
 ## Silent long turn
 - Date: 2026-12-30
 - Area: agent runs
-- Symptom: a cloud Code turn ran about an hour with no visible output and had to be stopped and nudged; a cloud runner restart interrupted it without a status line.
-- Cause: long-running turn with no progress reporting.
-- Prevention: report a one-line status when resuming after a runner restart, keep turns short, start long checks in the background (process rule).
+- Order or process issue: A long turn produced no progress output and was interrupted by a runner restart.
+- Repetition: Any long-running check or migration left in the foreground.
+- Fix: Report a one-line status when resuming after a runner restart, keep turns short, start long checks in the background.
 - Status: open
 
-## Removed Level 1 agent workspace and Level 0 fallback
-- Date: 2026-12-30
-- Area: repository governance
-- Symptom: The Level 1 agent workspace and Level 0 fallback became dead weight after work moved to one Code chat per task.
-- Cause: The workspace layer, its task profiles, and fallback rule no longer matched the operating model.
-- Prevention: Remove the whole layer in one batch and update all tests, baselines, and docs that referenced it.
-- Status: closed
-
-## Workflow required compiled governance output that is no longer committed
+## Workflow required compiled governance output
 - Date: 2026-12-30
 - Area: CI governance
-- Symptom: The branch-lifecycle audit failed because it required `scripts/governance/structured-text.cjs`, which is generated and no longer committed.
-- Cause: The reusable core workflow called `require()` on generated CommonJS files before building them.
-- Prevention: Build governance scripts with `npm run build:tooling` before any workflow step that requires them, or avoid requiring generated output.
+- Order or process issue: A workflow required generated CommonJS before building it.
+- Repetition: Any step that loads generated output before the build step.
+- Fix: Build governance scripts with npm run build:tooling before any step that requires them, or avoid requiring generated output.
 - Status: closed
 
 ## Agent guidance verifier generalisation
 - Date: 2026-12-30
 - Area: agent guidance
-- Symptom: Reusable guidance checks were mixed into the candidate-specific pstack verifier; moving them required care to avoid duplicate function declarations.
-- Cause: The verifier combined candidate diff checks with reusable file checks; splitting them exposed hoisting and duplicate-declaration errors.
-- Prevention: Keep reusable checks in validateAgentGuidance and call it from validateSnapshot; run typecheck:node after refactoring.
+- Order or process issue: Reusable checks were mixed into a candidate-specific verifier before splitting.
+- Repetition: Any refactor of a verifier that combines candidate and reusable checks.
+- Fix: Keep reusable checks in validateAgentGuidance and call it from validateSnapshot; run typecheck:node after refactoring.
 - Status: closed
+
+## Required CI check names
+- Date: 2026-12-30
+- Area: CI required checks
+- Order or process issue: Required check names were chosen from a list before confirming each check reports on every PR.
+- Repetition: Any change to required checks or branch protection.
+- Fix: Before a check becomes required, confirm on a real pull request that it has reported on the current head; prefer checks from a workflow that always runs.
+- Status: open
+
+## Governance and inventory before first push
+- Date: 2026-12-30
+- Area: strict TypeScript migration
+- Order or process issue: Governance or inventory work ran after the first push, so CI failed on a baseline that should have been refreshed first.
+- Repetition: Any migration that regenerates inventory or governance output.
+- Fix: Run build, the relevant inventory sync, and the affected test file before the first push, not after CI reports.
+- Status: open
+
+## Service worker change without harness update
+- Date: 2026-12-30
+- Area: browser harness
+- Order or process issue: A network behaviour change landed without first updating the browser harness that depends on it.
+- Repetition: Any change that alters fetch or caching.
+- Fix: When a change alters fetch or caching, update the harness and run the affected browser check in the same push.
+- Status: open

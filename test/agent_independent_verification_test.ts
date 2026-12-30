@@ -207,7 +207,7 @@ test("adversarial verifier rejects inconsistent correction-ledger evidence", () 
 test("agent guidance verifier rejects lesson entries missing required fields", () => {
     const base = createFixture();
     const lessons = readRepoFile("docs/agent-lessons.md");
-    const broken = lessons.replace(/^- Cause:.*$/m, "");
+    const broken = lessons.replace(/^- Fix:.*$/m, "");
     const snapshot = withFiles(base, { "docs/agent-lessons.md": broken });
     assert.ok(validateAgentGuidance(snapshot).some(item => item.code === "lesson-required-field"));
 });
