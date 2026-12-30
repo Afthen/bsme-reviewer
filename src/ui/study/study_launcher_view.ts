@@ -14,8 +14,16 @@ export interface StudyLauncherTopicMastery {
   mastery: number;
 }
 
+export interface StudyLauncherProgress {
+  done: number;
+  left: number;
+  recentSessions: readonly string[];
+}
+
 export interface StudyLauncherOptions {
   topicMastery?: readonly StudyLauncherTopicMastery[];
+  progress?: StudyLauncherProgress;
+  weakSpots?: readonly string[];
   topicCount?: number;
   mcqBankCount?: number;
   mcqQuestionCountMax?: number;
@@ -175,6 +183,8 @@ export function renderStudyLauncherView(
   root: HTMLElement | null,
   {
     topicMastery = [],
+    progress = { done: 0, left: 0, recentSessions: [] },
+    weakSpots = [],
     topicCount = 0,
     mcqBankCount = 0,
     mcqQuestionCountMax = 10000,
@@ -227,6 +237,28 @@ export function renderStudyLauncherView(
     }
   }
   home.append(masteryList);
+
+  const progressSummary = element("p", "study-progress-summary", "Progress: " + progress.done + " done, " + progress.left + " left.");
+  home.append(progressSummary);
+  const sessions = element("ul", "study-progress-sessions");
+  sessions.setAttribute("aria-label", "Recent sessions");
+  if (progress.recentSessions.length === 0) {
+    sessions.append(element("li", "study-progress-session", "No recent sessions."));
+  } else {
+    for (const session of progress.recentSessions) sessions.append(element("li", "study-progress-session", session));
+  }
+  home.append(sessions);
+
+  home.append(element("p", "study-mastery-definition", "Mastered means 3 correct answers in a row."));
+  const weakSpotList = element("ul", "study-mastery-weak-spots");
+  weakSpotList.setAttribute("aria-label", "Weak spots");
+  if (weakSpots.length === 0) {
+    weakSpotList.append(element("li", "study-mastery-weak-spot", "No weak spots identified."));
+  } else {
+    for (const spot of weakSpots) weakSpotList.append(element("li", "study-mastery-weak-spot", spot));
+  }
+  home.append(weakSpotList);
+
   root.appendChild(home);
 
   renderLaunchModeSelector(root, launchMode, onLaunchModeChange);
