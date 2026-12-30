@@ -135,9 +135,40 @@ jobs:
             cd policy-source
             CHANGED_PATHS_FILE="$changed_paths_file" REQUIRED_WORKFLOWS_FILE="$required_workflows_file" node --import ./scripts/ci/alias_loader.mjs --input-type=module <<'NODE'
           import fs from "node:fs";
+          import path from "node:path";
+          import { createRequire } from "node:module";
+          import { parse } from "yaml";
           import { createCiVerificationPlan } from "./scripts/ci/ci_verification_plan.mjs";
+          const coalescingPath = path.resolve("scripts/governance/audit-workflow-coalescing.cjs");
+          const { REQUIRED_WORKFLOW_POLICIES, matchesPathFilters } = createRequire(coalescingPath)(coalescingPath);
           const changedPaths = fs.readFileSync(process.env.CHANGED_PATHS_FILE, "utf8").split("\0").filter(Boolean);
           const plan = createCiVerificationPlan(changedPaths, { fileExists: file => fs.existsSync(file) });
+          const policyByName = new Map(REQUIRED_WORKFLOW_POLICIES.map(policy => [policy.name, policy]));
+          const preflightFailures = [];
+          for (const workflowName of plan.requiredWorkflows) {
+            const policy = policyByName.get(workflowName);
+            if (!policy) {
+              preflightFailures.push(`Required workflow "${workflowName}" has no path policy.`);
+              continue;
+            }
+            const workflowFile = path.join(".github/workflows", policy.workflow);
+            if (!fs.existsSync(workflowFile)) {
+              preflightFailures.push(`Required workflow "${workflowName}" is missing ${workflowFile}.`);
+              continue;
+            }
+            const workflowDocument = parse(fs.readFileSync(workflowFile, "utf8"));
+            const triggers = workflowDocument?.on ?? {};
+            const pushPaths = Array.isArray(triggers.push?.paths) ? triggers.push.paths : null;
+            const canRunOnPush = "push" in triggers &&
+              (pushPaths === null || changedPaths.some(changedPath => matchesPathFilters(pushPaths, changedPath)));
+            if (!canRunOnPush) {
+              preflightFailures.push(`Required workflow "${workflowName}" path filter does not match the change set for ${process.env.CANDIDATE_SHA}, so no push run will start.`);
+            }
+          }
+          if (preflightFailures.length > 0) {
+            for (const failure of preflightFailures) console.error(`::error::${failure}`);
+            process.exit(1);
+          }
           fs.writeFileSync(process.env.REQUIRED_WORKFLOWS_FILE, JSON.stringify(plan.requiredWorkflows));
           console.log("Release range changed paths:", changedPaths.length);
           console.log("Required exact-head workflows:", plan.requiredWorkflows.join(", "));

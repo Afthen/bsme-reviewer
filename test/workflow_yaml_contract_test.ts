@@ -1,4 +1,5 @@
 import { selectTestsForChangedPaths } from "@scripts/ci/test_file_selection.js";
+import { createRequire } from "node:module";
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -8,6 +9,7 @@ import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { parseDocument } from "yaml";
 
+const require = createRequire(import.meta.url);
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const WORKFLOW_DIRECTORY = path.join(ROOT, ".github/workflows");
 const WORKFLOW_FILES = fs.readdirSync(WORKFLOW_DIRECTORY)
@@ -165,6 +167,38 @@ test("Pages deployment policy changes trigger every specialized release validato
       filename + " must rerun on main when Pages release policy changes");
     assert.ok(document.on.pull_request.paths.includes(".github/workflows/deploy.yml"),
       filename + " must rerun on PRs when Pages release policy changes");
+  }
+});
+
+test("required workflow path filters and plan path policies agree in both directions", () => {
+  interface WorkflowPolicy {
+    readonly name: string;
+    readonly workflow: string;
+    readonly pathFilters: readonly string[] | null;
+  }
+  const { REQUIRED_WORKFLOW_POLICIES }: {
+    REQUIRED_WORKFLOW_POLICIES: readonly WorkflowPolicy[];
+  } = require("@scripts/governance/audit-workflow-coalescing.cjs");
+  for (const policy of REQUIRED_WORKFLOW_POLICIES) {
+    const document = workflow(policy.workflow);
+    for (const trigger of ["push", "pull_request"]) {
+      const workflowPaths: unknown = document.on?.[trigger]?.paths;
+      if (policy.pathFilters === null) {
+        assert.equal(workflowPaths, undefined,
+          policy.workflow + " must stay unfiltered because the plan always requires " + policy.name);
+        continue;
+      }
+      assert.ok(Array.isArray(workflowPaths),
+        policy.workflow + ".on." + trigger + ".paths must list the planned path filters");
+      const workflowSet = new Set(workflowPaths);
+      const policySet = new Set(policy.pathFilters);
+      const missingFromWorkflow = [...policySet].filter(pattern => !workflowSet.has(pattern));
+      const missingFromPolicy = [...workflowSet].filter(pattern => !policySet.has(pattern));
+      assert.deepEqual(missingFromWorkflow, [],
+        policy.workflow + ".on." + trigger + ".paths is missing plan paths");
+      assert.deepEqual(missingFromPolicy, [],
+        policy.name + " plan is missing " + policy.workflow + ".on." + trigger + ".paths entries");
+    }
   }
 });
 

@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "app.js"
+      - "app.ts"
       - "src/core/problem/problem_statement.js"
       - "src/core/problem/problem_statement.ts"
       - "src/core/problem/problem_gen.js"
@@ -28,6 +29,7 @@ on:
     types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - "app.js"
+      - "app.ts"
       - "src/core/problem/problem_statement.js"
       - "src/core/problem/problem_statement.ts"
       - "src/core/problem/problem_gen.js"

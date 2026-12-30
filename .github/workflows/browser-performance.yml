@@ -7,6 +7,7 @@ on:
       - "perf/browser-*"
     paths:
       - "app.js"
+      - "app.ts"
       - "package.json"
       - "package-lock.json"
       - ".nvmrc"
@@ -28,6 +29,7 @@ on:
     types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - "app.js"
+      - "app.ts"
       - "package.json"
       - "package-lock.json"
       - ".nvmrc"
