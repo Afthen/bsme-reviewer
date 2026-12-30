@@ -1118,7 +1118,8 @@ async function runProblemPreparationRecoveryJourney() {
     storageSeed: {
       ...storageSeed,
       "bsme.selectedTopicIds": JSON.stringify(["powerplant_design_open_feedwater_heater"]),
-      "bsme.selectedMcqIds": "[]"
+      "bsme.selectedMcqIds": "[]",
+      "bsme.disableServiceWorker": "1"
     },
     seed: 32041
   }, async ({ page }) => {

@@ -72,7 +72,8 @@ const srcLegacy = srcJavaScript.filter(file =>
   !vendoredPrefixes.some(prefix => file.startsWith(prefix))
 ).sort();
 
-const rootJavaScript = rootFiles().filter(isJavaScript);
+const ROOT_STATIC_EXCEPTIONS = new Set(["sw.js"]);
+const rootJavaScript = rootFiles().filter(isJavaScript).filter(file => !ROOT_STATIC_EXCEPTIONS.has(file));
 const rootTypeScript = rootFiles().filter(isTypeScript);
 const githubScripts = walk(".github/scripts");
 const scripts = walk("scripts");

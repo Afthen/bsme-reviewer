@@ -43,7 +43,7 @@ const srcLegacy = srcJs.filter(file => !srcTsSet.has(sibling(file) ?? "") &&
   !generatedManifestOutputs.has(file) && !vendoredPrefixes.some(prefix => file.startsWith(prefix))).sort();
 
 const rootFiles = fs.readdirSync(ROOT, { withFileTypes: true }).filter(e => e.isFile()).map(e => e.name).sort();
-const rootJs = rootFiles.filter(isJs);
+const rootJs = rootFiles.filter(isJs).filter(file => file !== "sw.js");
 const rootTs = rootFiles.filter(isTs);
 const githubScripts = walk(".github/scripts");
 const scripts = walk("scripts");
