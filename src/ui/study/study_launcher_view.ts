@@ -46,6 +46,7 @@ export interface StudyLauncherOptions {
   onStart?: (request: { activityTypes: StudyActivityType[]; questionQuota: number }) => void;
   onOpenActivities?: () => void;
   onOpenTopics?: () => void;
+  onOpenReviewLater?: () => void;
 }
 
 export interface StudyLauncherSummary {
@@ -244,7 +245,8 @@ export function renderStudyLauncherView(
     onSessionSettingsChange = () => {},
     onStart = () => {},
     onOpenActivities = () => {},
-    onOpenTopics = () => {}
+    onOpenTopics = () => {},
+    onOpenReviewLater = () => {}
   }: StudyLauncherOptions = {}
 ): StudyLauncherSummary {
   if (!root) throw new TypeError("A Study activity launcher root element is required.");
@@ -314,6 +316,11 @@ export function renderStudyLauncherView(
     flowAction.addEventListener("click", nextAction.target === "curriculum" ? onOpenTopics : onOpenActivities);
     target.appendChild(flowAction);
   }
+  const reviewLaterButton = element("button", "btn review-later-open", "Review later");
+  reviewLaterButton.type = "button";
+  reviewLaterButton.setAttribute("aria-label", "Review later");
+  reviewLaterButton.addEventListener("click", onOpenReviewLater);
+  target.appendChild(reviewLaterButton);
   home.appendChild(target);
 
   const masterySection = element("section", "study-home-mastery-section");

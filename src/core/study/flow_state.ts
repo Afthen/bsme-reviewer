@@ -581,9 +581,9 @@ export function buildSpacedReviewQueue(
       ? "due-and-below-mastery-criterion"
       : dueByInterval ? "due-by-interval" : "below-mastery-criterion";
     const dueReason = reason === "due-and-below-mastery-criterion"
-      ? `The ${intervalDays}-day review interval is due and mastery is below the ${percent(FLOW_MASTERY_CRITERION)} mastery criterion.`
+      ? `Item is due for review after ${intervalDays} days and mastery is below the ${percent(FLOW_MASTERY_CRITERION)} mastery criterion.`
       : reason === "due-by-interval"
-        ? `The ${intervalDays}-day review interval is due.`
+        ? `Item is due for review after ${intervalDays} days.`
         : `Mastery is below the ${percent(FLOW_MASTERY_CRITERION)} mastery criterion; review at the ${intervalDays}-day interval.`;
     const masteryPriority = 1 - mastery;
     const intervalPriority = 1 / intervalDays;

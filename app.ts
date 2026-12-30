@@ -51,10 +51,11 @@ import {
 import { buildEquationSelectionExercise } from "./src/core/knowledge/equation_path.js";
 import { renderEquationSelectionView } from "./src/ui/equations/equation_selection_view.js";
 import { renderStudyLauncherView, renderStudySessionBar as renderStudySessionBarView, renderStudySummaryView } from "./src/ui/study/study_launcher_view.js";
+import { renderReviewLaterView } from "./src/ui/study/review_later_view.js";
 import { buildSkipFlow, computeLearnerFlowState, countConsecutiveSkips } from "./src/core/study/flow_state.js";
 import type { SkipFlow } from "./src/core/study/flow_state.js";
 import { bindProblemSkipControl, hideSkipNotice, showSkipNotice, SKIP_PROBLEM_BUTTON_ID, SKIP_PROBLEM_STATUS_ID } from "./src/ui/study/study_skip_control.js";
-import type { FlowReviewItemInput, FlowTopicMasteryInput } from "./src/core/study/flow_state.js";
+import type { FlowReviewItemInput, FlowTopicMasteryInput, LearnerFlowState } from "./src/core/study/flow_state.js";
 import { renderCurriculumExplorerView } from "./src/ui/curriculum/curriculum_explorer_view.js";
 import { MESL_STATICS_TOPICS } from "./src/curriculum/mesl/courses/statics.js";
 import { MESL_TRIGONOMETRY_TOPICS } from "./src/curriculum/mesl/trigonometry.js";
@@ -374,6 +375,7 @@ const studySessionTimer = new StudySessionTimer({
 });
 let studyCurrentActivity: StudyQueueItem | null = null;
 let studyActivePanel: "view-study" | "view-problem" | "view-mcq" | null = null;
+let reviewLaterOpen = false;
 let lastSkippedProblemKey: string | null = null;
 
 export { TOPIC_MANIFEST, loadTopic };
@@ -594,6 +596,36 @@ function buildStudyHomeFlowData(): {
   return { topicMastery, reviewItems };
 }
 
+function renderReviewLaterSurface(flowState: LearnerFlowState, topicMastery: readonly FlowTopicMasteryInput[]): void {
+  const topicTitleById = new Map(topicMastery.map(topic => [topic.id, topic.title]));
+  const items = flowState.review.items.map(item => ({
+    id: item.id,
+    topic: (item.topicId ? topicTitleById.get(item.topicId) : undefined) ?? item.topicId ?? "Topic",
+    label: item.title,
+    reason: item.dueReason,
+    dueTiming: item.daysSinceLastReview === null
+      ? "Not reviewed yet"
+      : `Last reviewed ${item.daysSinceLastReview} day${item.daysSinceLastReview === 1 ? "" : "s"} ago`
+  }));
+  renderReviewLaterView(document.getElementById("view-study"), {
+    items,
+    onStartReview: () => {
+      reviewLaterOpen = false;
+      void studyCommands.dispatch("start", {
+        activityTypes: (selectedStudyActivityTypes.filter(type => type === "problem" || type === "mcq" || type === "equation-selection" || type === "unit-conversion").length > 0
+        ? selectedStudyActivityTypes.filter(type => type === "problem" || type === "mcq" || type === "equation-selection" || type === "unit-conversion")
+        : ["problem"]),
+        questionQuota: studySessionSettings.questionCount
+      });
+    },
+    onBack: () => { reviewLaterOpen = false; renderStudyHome(); },
+    onEmptyAction: () => { reviewLaterOpen = false; renderStudyHome(); },
+    emptyActionLabel: "Back to study activities"
+  });
+  setActivePanel("view-study");
+  studyActivePanel = "view-study";
+}
+
 function skipStatusElement(): HTMLElement | null {
   return document.getElementById(SKIP_PROBLEM_STATUS_ID);
 }
@@ -617,6 +649,10 @@ function renderStudyHome(): void {
     reviewItems
   });
   const masteredCount = flowState.mastery.masteredCount;
+  if (reviewLaterOpen) {
+    renderReviewLaterSurface(flowState, topicMastery);
+    return;
+  }
   renderStudyHomeView({
     root: document.getElementById("view-study"),
     sessionBar: document.getElementById("study-session-bar"),
@@ -643,6 +679,7 @@ function renderStudyHome(): void {
     onStart: config => studyCommands.dispatch("start", config),
     onOpenActivities: openStudyActivitiesSelector,
     onOpenTopics: openCurriculumSelector,
+    onOpenReviewLater: () => { reviewLaterOpen = true; renderStudyHome(); },
     setSidebarNavSelection,
     setActivePanel
   });

@@ -2459,6 +2459,28 @@ async function runMcqStoredContentSecurityJourney() {
   });
 }
 
+async function runReviewLaterJourney({ name, viewport }: { name: string; viewport: { width: number; height: number } }) {
+  return withBrowserCase({
+    name,
+    viewport,
+    storageSeed,
+    seed: 32090
+  }, async ({ page }) => {
+    await waitForApp(page);
+    await page.getByRole("button", { name: "Review later", exact: true }).click();
+    await page.locator(".review-later").waitFor({ state: "visible", timeout: 15000 });
+    const text = (await page.locator(".review-later").innerText()).trim();
+    assert.match(text, /No items are due for review\./);
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
+    assert.equal(overflow, false, "Review later must not overflow horizontally");
+    const back = page.getByRole("button", { name: "Back to study activities", exact: true });
+    await back.waitFor({ state: "visible", timeout: 10000 });
+    await back.click();
+    await page.locator("#view-study .study-launcher").waitFor({ state: "visible", timeout: 15000 });
+    return { text };
+  });
+}
+
 const results = [];
 results.push(await runMeslReferenceJourney());
 results.push(await runMeslVectorAssessmentJourney());
@@ -2477,6 +2499,8 @@ results.push(await runActivityStartCollapsesSidebarJourney());
 results.push(await runEmptyStudyLauncherActivitySelectionJourney());
 results.push(await runTestModeEligibilityJourney());
 results.push(await runUntouchedSkipJourney());
+results.push(await runReviewLaterJourney({ name: "journey-review-later-desktop", viewport: { width: 1365, height: 900 } }));
+results.push(await runReviewLaterJourney({ name: "journey-review-later-narrow-phone", viewport: { width: 320, height: 740 } }));
 results.push(await runProblemSkipJourney({
   name: "journey-problem-skip-narrow-phone-keyboard-shortcut",
   viewport: { width: 320, height: 740 },

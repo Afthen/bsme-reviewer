@@ -25,6 +25,7 @@ export interface StudyHomeViewServices {
   readonly onStart: NonNullable<StudyLauncherOptions["onStart"]>;
   readonly onOpenActivities: () => void;
   readonly onOpenTopics: () => void;
+  readonly onOpenReviewLater?: () => void;
   readonly renderLauncher: (root: HTMLElement, options: StudyLauncherOptions) => void;
   readonly setSidebarNavSelection: (selection: "study") => void;
   readonly setActivePanel: (panel: string) => void;
@@ -65,7 +66,8 @@ export function renderStudyHomeView(services: StudyHomeViewServices): void {
     onSessionSettingsChange: services.onSessionSettingsChange,
     onStart: services.onStart,
     onOpenActivities: services.onOpenActivities,
-    onOpenTopics: services.onOpenTopics
+    onOpenTopics: services.onOpenTopics,
+    ...(services.onOpenReviewLater ? { onOpenReviewLater: services.onOpenReviewLater } : {})
   });
   if (services.sessionBar) {
     services.sessionBar.hidden = true;
