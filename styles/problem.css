@@ -803,6 +803,85 @@ input[type="number"]::-webkit-inner-spin-button {
   gap: 0.75rem;
   margin-top: 1rem;
 }
+
+/* Wrong-answer feedback: principle, plain reason, and three explicit next actions. */
+.wrong-answer-feedback {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+  padding: 0.85rem 0.95rem;
+  border: 1px solid var(--border-subtle);
+  border-left: 3px solid var(--danger);
+  border-radius: 0.6rem;
+  background: var(--panel);
+  color: var(--text);
+  font-size: 0.88rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.wrong-answer-feedback:focus-visible {
+  outline: 2px solid var(--focus-outlineColor, var(--accent-math));
+  outline-offset: 2px;
+}
+.wrong-answer-heading { margin: 0; color: var(--text); font-size: 0.95rem; font-weight: 650; }
+.wrong-answer-principle,
+.wrong-answer-why,
+.wrong-answer-next { margin: 0; color: var(--text); }
+.wrong-answer-principle strong,
+.wrong-answer-next strong { font-weight: 650; }
+.wrong-answer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+}
+.wrong-answer-actions .wrong-answer-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px 14px;
+  white-space: normal;
+  text-align: center;
+}
+.wrong-answer-actions .wrong-answer-primary { font-weight: 650; }
+.wrong-answer-worked-example {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  min-width: 0;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: 0.5rem;
+  background: var(--card);
+  color: var(--text);
+}
+.wrong-answer-worked-example-title { margin: 0; color: var(--text); font-size: 0.9rem; font-weight: 650; }
+.wrong-answer-worked-example-label { margin: 0; color: var(--text); font-weight: 600; }
+.wrong-answer-worked-example-assumptions,
+.wrong-answer-worked-example-steps {
+  margin: 0;
+  padding-left: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  color: var(--text);
+}
+.wrong-answer-worked-example-steps li { display: flex; flex-direction: column; gap: 0.15rem; }
+.wrong-answer-worked-example-steps span { color: var(--text); }
+@media (max-width: 480px) {
+  .wrong-answer-feedback { padding: 0.7rem 0.75rem; }
+  .wrong-answer-actions { flex-direction: column; }
+  .wrong-answer-actions .wrong-answer-action { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wrong-answer-feedback,
+  .wrong-answer-action {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
 .study-feedback {
   min-height: 1.25rem;
 }

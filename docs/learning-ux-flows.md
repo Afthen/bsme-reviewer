@@ -24,7 +24,13 @@ One problem is on screen. The answer field is the primary control. Hints and wor
 
 ## Wrong answer
 
-Feedback names the principle or assumption. The learner can retry, see a worked example, or move on. The next action is explicit.
+Feedback names the principle or assumption the answer got wrong and says in plain words why it is wrong. The learner can retry, see a worked example, or move on. The next action is explicit.
+
+- Wrong-answer feedback names the governing principle or assumption and the selected choice, and explains in plain words why it does not match the stated conditions or required result (E7, E8).
+- The feedback offers three labeled controls: retry the same problem, show a worked example, and move on to the next problem. Exactly one is the primary control, chosen from the deterministic flow state: retry on the first wrong answer, worked example on a repeated wrong answer, and move on after a worked example was shown (E5, E7, E10).
+- The primary-action order is a plain default. The cited evidence supports a repeat loop with feedback and worked examples after a failed attempt, not this exact order (E5, E10).
+- Showing the worked example reveals the assumptions and solution steps and opens the self-explanation prompt; the learner can retry or move on afterward (E5, E6).
+- Focus moves to the wrong-answer feedback after submit, and the live region announces it (E12).
 
 ## Skip
 
@@ -48,6 +54,7 @@ Primary actions are reachable with one hand. Text remains readable. Panels stack
 
 - First-view panels and session-start controls stack in one column; primary controls span the width with a touch target of at least 44px and the start control sits at the end of the session-start area (E9, E12).
 - Body and control text stays at readable sizes with wrapping labels and no horizontal overflow at 320px and 390px (E12).
+- Wrong-answer feedback and its three action controls stack in one column at 320px and 390px, with full-width controls at least 44px tall (E9, E12).
 
 ## Keyboard and screen reader
 
@@ -56,3 +63,4 @@ Focus order follows the visual order. All controls have labels. Reduced motion i
 - First-view and session-start DOM order matches the visual stacking order, and native `<details>`/`<summary>` values keep collapsed panels keyboard-operable with visible focus rings (E12).
 - Every first-view and session-start control has an accessible name; new surfaces use semantic foreground and background tokens that meet WCAG 2.2 AA in light and dark themes (E12).
 - Reduced motion suppresses panel and transition animation through the shared media query (E12).
+- Wrong-answer feedback receives focus after a wrong submission, has an accessible name and live status region, and uses semantic foreground and background tokens that meet WCAG 2.2 AA in light and dark themes (E12).

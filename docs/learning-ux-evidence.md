@@ -37,7 +37,7 @@ The evidence below is general learning research. It is not a claim that any feat
 | First view | E1, E9, E11, E12 |
 | Study session start | E1, E9, E10, E11, E12 |
 | Answering a problem | E2, E6, E9 |
-| Wrong answer handling | E5, E7, E8 |
+| Wrong answer handling | E5, E7, E8, E10, E12 |
 | Review later | E3, E4 |
 | Mastery view | E1, E10, E11 |
 | Atlas and spatial views | E9, E12 |
@@ -52,6 +52,10 @@ The evidence below is general learning research. It is not a claim that any feat
 - Session progress stays in one small place in the session bar: E11.
 - Labels, focus, contrast, and a live feedback region: E12.
 - Mixed or thin: hint timing and worked-example frequency are tunable (E5).
+- Wrong-answer feedback names the principle or assumption and the plain reason the answer is wrong, not only the correct result: E7, E8.
+- Wrong-answer feedback offers retry, worked example, and move on, with the primary control chosen deterministically from attempt count and worked-example state: E5, E7, E10. The exact primary order is a plain default.
+- Showing a worked example after a wrong answer reveals assumptions and steps and opens the self-explanation prompt: E5, E6.
+- Focus moves to the wrong-answer feedback, a live status region announces it, every control is labeled, and phone actions stack at 320px and 390px with 44px touch targets: E12.
 
 ## Home and topic screen decisions
 

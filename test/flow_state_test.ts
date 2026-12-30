@@ -41,7 +41,7 @@ test("flow rules cite evidence docs and map to documented learner flows", () => 
   const evidenceDoc = readFileSync("docs/learning-ux-evidence.md", "utf8");
   const flowsDoc = readFileSync("docs/learning-ux-flows.md", "utf8");
   const decisionDoc = readFileSync("docs/flow-state-decisions.md", "utf8");
-  assert.equal(FLOW_POLICY_VERSION, "flow-state-policy-2026-12-30-r2");
+  assert.equal(FLOW_POLICY_VERSION, "flow-state-policy-2026-12-30-r3");
   assert.equal(FLOW_MASTERY_CRITERION, 0.8);
   assert.deepEqual(FLOW_RULES.map(rule => rule.id), expectedRuleIds);
   assert.deepEqual(LEARNING_UX_FLOWS, [
@@ -287,12 +287,27 @@ test("no-dead-ends keeps retry, worked example, and skip/next available after a 
   assert.equal(flow.actions, WRONG_ANSWER_ACTIONS);
   assert.deepEqual(flow.actions.map(action => action.kind), ["retry", "worked-example", "skip-next"]);
   assert.ok(flow.nextAction.label.length > 0);
+  assert.equal(flow.nextAction.kind, "retry");
   assert.ok(flow.actions.some(action => action.kind === "skip-next"));
   assert.equal(buildWrongAnswerFlow().feedback.length > 0, true);
   assert.equal(buildWrongAnswerFlow("   ").feedback.length > 0, true);
+  assert.equal(buildWrongAnswerFlow("Check the units.", { wrongAttemptCount: 1 }).nextAction.kind, "retry");
+  assert.equal(buildWrongAnswerFlow("Check the units.", { wrongAttemptCount: 2 }).nextAction.kind, "worked-example");
+  assert.equal(buildWrongAnswerFlow("Check the units.", {
+    wrongAttemptCount: 2,
+    workedExampleShown: true
+  }).nextAction.kind, "skip-next");
+  assert.equal(buildWrongAnswerFlow("Check the units.", { wrongAttemptCount: Number.NaN }).nextAction.kind, "retry");
+  for (const context of [{}, { wrongAttemptCount: 2 }, { workedExampleShown: true }]) {
+    const selected = buildWrongAnswerFlow("Check the units.", context);
+    assert.equal(selected.actions.filter(action => action.kind === selected.nextAction.kind).length, 1);
+    assert.ok(selected.actions.includes(selected.nextAction));
+  }
   const rule = getFlowRule("no-dead-ends");
-  assert.equal(rule.evidenceStatus, "cited");
+  assert.equal(rule.evidenceStatus, "cited-with-plain-default");
+  assert.ok(rule.evidenceIds.includes("E5"));
   assert.ok(rule.evidenceIds.includes("E7"));
+  assert.ok(rule.evidenceIds.includes("E8"));
   assert.ok(rule.evidenceIds.includes("E10"));
   assert.ok(rule.evidenceIds.includes("E12"));
   assert.ok(rule.flows.includes("Wrong answer"));

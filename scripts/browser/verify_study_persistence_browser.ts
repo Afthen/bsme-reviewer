@@ -1182,17 +1182,23 @@ try {
       null,
       { timeout: 30000 }
     );
-    const submittedAndFocused = await answer.evaluate(input =>
-      document.activeElement === input &&
-      (input.classList.contains("state-wrong") || input.classList.contains("state-partial"))
-    );
-    if (!submittedAndFocused || errors.length) {
-      throw new Error(`Mobile Enter did not commit the structured answer in place: ${JSON.stringify({ submittedAndFocused, errors })}`);
+    const submittedAndFocused = await page.evaluate(() => {
+      const input = document.querySelector(".structured-assessment-form .structured-assessment-value");
+      const feedback = document.querySelector(".wrong-answer-feedback");
+      return {
+        stateWrong: Boolean(input?.classList.contains("state-wrong") || input?.classList.contains("state-partial")),
+        feedbackFocused: feedback !== null && document.activeElement === feedback,
+        feedbackAnnounced: feedback?.getAttribute("role") === "status" && feedback?.getAttribute("aria-live") === "polite"
+      };
+    });
+    if (!submittedAndFocused.stateWrong || !submittedAndFocused.feedbackFocused ||
+        !submittedAndFocused.feedbackAnnounced || errors.length) {
+      throw new Error(`Mobile Enter did not commit the structured answer and focus the wrong-answer feedback: ${JSON.stringify({ submittedAndFocused, errors })}`);
     }
-    await answer.press("Tab");
-    const tabMovedFocus = await answer.evaluate(input => document.activeElement !== input);
+    await page.keyboard.press("Tab");
+    const tabMovedFocus = await page.evaluate(() => !document.activeElement?.classList.contains("wrong-answer-feedback"));
     if (!tabMovedFocus) throw new Error("Tab must retain its normal focus-navigation behavior after Enter submission.");
-    console.log(JSON.stringify({ check: "mobile-structured-assessment-enter-submit", enterHint, tabMovedFocus }));
+    console.log(JSON.stringify({ check: "mobile-structured-assessment-enter-submit", enterHint, submittedAndFocused, tabMovedFocus }));
     await context.close();
   }
 
