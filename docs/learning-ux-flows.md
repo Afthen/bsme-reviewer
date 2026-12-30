@@ -69,6 +69,13 @@ Mastery is shown as state and trend, not as a score alone. The learner can see w
 
 The atlas supports navigation and orientation. Spatial views stay readable on narrow screens and support keyboard navigation.
 
+- A dedicated Atlas screen is reachable from the Study screen and returns to Study activities; it is built only from the curriculum topic structure and persisted mastery data, with no invented score, trend, topic, coordinate, or placeholder geometry (E9, E12).
+- The screen shows where the learner is now (current study target and topic), where other topics sit relative to it as a grouped outline by area or family, each topic's state in plain words, and one clear next action that starts study on the chosen topic (E9, E12).
+- Every visual has a text summary beside it; where no honest spatial data exists, a grouped outline or list is used instead of a map (E9, E11).
+- Labels are plain English with no shaming words; an empty state says so in one calm line and offers the normal study action, so there is no dead end (E11, E12).
+- The Atlas screen and existing spatial views stay readable at 320px and 390px: one column, full-width controls at least 44px tall, no horizontal overflow, and wrapping text (E12).
+- Keyboard and screen-reader users get DOM order matching visual order, labeled controls, visible focus rings, a live region for state changes, semantic foreground and background tokens meeting WCAG 2.2 AA in light and dark themes, and reduced motion through the shared media query (E12).
+
 ## Phone
 
 Primary actions are reachable with one hand. Text remains readable. Panels stack vertically.

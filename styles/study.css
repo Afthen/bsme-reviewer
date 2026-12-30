@@ -655,3 +655,8 @@
 #study-open-mastery { min-height: 44px; }
 #mastery-next-action,
 #mastery-back { min-height: 44px; width: 100%; }
+
+/* Learner UX slice 6: Atlas screen controls (ID-scoped, no inline styles). */
+#study-open-atlas { min-height: 44px; }
+#atlas-next-action,
+#atlas-back { min-height: 44px; width: 100%; }

@@ -54,6 +54,8 @@ import { renderStudyLauncherView, renderStudySessionBar as renderStudySessionBar
 import { renderReviewLaterView } from "./src/ui/study/review_later_view.js";
 import { renderMasteryView } from "./src/ui/mastery/mastery_view.js";
 import { buildMasteryViewModel } from "./src/ui/mastery/mastery_view.js";
+import { renderAtlasView } from "./src/ui/atlas/atlas_view.js";
+import { buildAtlasViewModel } from "./src/ui/atlas/atlas_view.js";
 import { buildSkipFlow, computeLearnerFlowState, countConsecutiveSkips } from "./src/core/study/flow_state.js";
 import type { SkipFlow } from "./src/core/study/flow_state.js";
 import { bindProblemSkipControl, hideSkipNotice, showSkipNotice, SKIP_PROBLEM_BUTTON_ID, SKIP_PROBLEM_STATUS_ID } from "./src/ui/study/study_skip_control.js";
@@ -379,6 +381,7 @@ let studyCurrentActivity: StudyQueueItem | null = null;
 let studyActivePanel: "view-study" | "view-problem" | "view-mcq" | null = null;
 let reviewLaterOpen = false;
 let masteryOpen = false;
+let atlasOpen = false;
 let lastSkippedProblemKey: string | null = null;
 
 export { TOPIC_MANIFEST, loadTopic };
@@ -652,6 +655,74 @@ function renderMasterySurface(flowState: LearnerFlowState, topicMastery: readonl
   studyActivePanel = "view-study";
 }
 
+function renderAtlasSurface(flowState: LearnerFlowState, topicMastery: readonly FlowTopicMasteryInput[], reviewItems: readonly FlowReviewItemInput[]): void {
+  const manifestById = new Map(TOPIC_MANIFEST.map(entry => [entry.id, entry]));
+  const equationTopicsById = new Map(equationManifest.map(topic => [topic.id, topic]));
+  const atlasTopics = TOPIC_MANIFEST.map(entry => {
+    const equations = equationTopicsById.get(entry.id)?.equations ?? [];
+    let masterySum = 0;
+    let masteryCount = 0;
+    let assessed = false;
+    let attemptsTotal = 0;
+    for (const equation of equations) {
+      if (equation.mastery === false) continue;
+      const key = typeof equation.masteryId === "string" && equation.masteryId
+        ? equation.masteryId
+        : typeof equation.id === "string" && equation.id ? equation.id : "";
+      if (!key) continue;
+      const details = getMasteryDetails(key);
+      masterySum += details.selectionMastery;
+      masteryCount += 1;
+      if (details.hasAttempts || details.hasEvidence) assessed = true;
+      attemptsTotal += details.attempts;
+    }
+    return {
+      id: entry.id,
+      title: entry.title,
+      subject: entry.subject,
+      category: entry.category,
+      categoryPath: entry.categoryPath,
+      mastery: masteryCount > 0 ? masterySum / masteryCount : 0,
+      hasEvidence: assessed,
+      attempts: attemptsTotal
+    };
+  });
+  const firstSelectedTopicId = selectedTopicIds[0];
+  const currentTopicTitle = selectedTopicIds.length > 0 && firstSelectedTopicId
+    ? (manifestById.get(firstSelectedTopicId)?.title ?? firstSelectedTopicId)
+    : null;
+  renderAtlasView(document.getElementById("view-study"), {
+    topics: atlasTopics,
+    flowState,
+    currentTarget: flowState.nextAction.label,
+    currentTopic: currentTopicTitle,
+    nextAction: flowState.nextAction,
+    selectedActivityTypes: selectedStudyActivityTypes,
+    viewModel: buildAtlasViewModel({
+      topics: atlasTopics,
+      flowState,
+      currentTarget: flowState.nextAction.label,
+      currentTopic: currentTopicTitle,
+      nextAction: flowState.nextAction,
+      selectedActivityTypes: selectedStudyActivityTypes
+    }),
+    onNextAction: () => {
+      atlasOpen = false;
+      void studyCommands.dispatch("start", {
+        activityTypes: (selectedStudyActivityTypes.filter(type => type === "problem" || type === "mcq" || type === "equation-selection" || type === "unit-conversion").length > 0
+          ? selectedStudyActivityTypes.filter(type => type === "problem" || type === "mcq" || type === "equation-selection" || type === "unit-conversion")
+          : ["problem"]),
+        questionQuota: studySessionSettings.questionCount
+      });
+    },
+    onBack: () => { atlasOpen = false; renderStudyHome(); },
+    onEmptyAction: () => { atlasOpen = false; renderStudyHome(); },
+    emptyActionLabel: "Back to study activities"
+  });
+  setActivePanel("view-study");
+  studyActivePanel = "view-study";
+}
+
 function skipStatusElement(): HTMLElement | null {
   return document.getElementById(SKIP_PROBLEM_STATUS_ID);
 }
@@ -677,6 +748,10 @@ function renderStudyHome(): void {
   const masteredCount = flowState.mastery.masteredCount;
   if (masteryOpen) {
     renderMasterySurface(flowState, topicMastery, reviewItems);
+    return;
+  }
+  if (atlasOpen) {
+    renderAtlasSurface(flowState, topicMastery, reviewItems);
     return;
   }
   if (reviewLaterOpen) {
@@ -711,6 +786,7 @@ function renderStudyHome(): void {
     onOpenTopics: openCurriculumSelector,
     onOpenReviewLater: () => { reviewLaterOpen = true; renderStudyHome(); },
     onOpenMastery: () => { masteryOpen = true; renderStudyHome(); },
+    onOpenAtlas: () => { atlasOpen = true; renderStudyHome(); },
     setSidebarNavSelection,
     setActivePanel
   });
