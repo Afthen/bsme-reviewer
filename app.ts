@@ -1240,6 +1240,17 @@ function setupHeaderActions(): void {
   }
 }
 
+  const studyFeedback = document.getElementById("study-feedback");
+  document.getElementById("btn-hint")?.addEventListener("click", () => {
+    if (studyFeedback) studyFeedback.textContent = "Hint: check the given values and units, then solve for the requested quantity.";
+  });
+  document.getElementById("btn-worked-example")?.addEventListener("click", () => {
+    if (studyFeedback) studyFeedback.textContent = "Worked example: follow the solution steps below, then explain why the first step is valid.";
+    document.getElementById("btn-toggle-all")?.click();
+    const selfExplanation = document.querySelector<HTMLDetailsElement>(".study-self-explanation");
+    if (selfExplanation) selfExplanation.open = true;
+  });
+
 async function restoreOrGenerateProblem(): Promise<void> {
   if (selectedTopicIds.length === 0) {
     await generateNewProblem();

@@ -1005,6 +1005,15 @@ function checkStepAnswer(idx: number, inputEl: HTMLInputElement, activeProblem: 
   if (isCorrect) {
     inputEl.classList.add("state-correct");
     inputEl.disabled = true;
+    const correctFeedback = document.createElement("span");
+    correctFeedback.className = "answer-feedback answer-feedback-correct";
+    correctFeedback.id = `answer-feedback-${idx}`;
+    correctFeedback.setAttribute("role", "status");
+    correctFeedback.setAttribute("aria-live", "polite");
+    correctFeedback.textContent = "Correct: your value and unit match the required answer.";
+    inputEl.parentElement?.querySelector(".answer-feedback")?.remove();
+    inputEl.insertAdjacentElement("afterend", correctFeedback);
+    inputEl.setAttribute("aria-describedby", correctFeedback.id);
     step.isAnswered = true;
     step.userVal = val;
     delete step.draftValue;
@@ -1115,6 +1124,15 @@ function checkStepAnswer(idx: number, inputEl: HTMLInputElement, activeProblem: 
     step.draftStatus = "wrong";
     delete step.draftFeedback;
     inputEl.classList.add("state-wrong", "shake-trigger");
+    inputEl.parentElement?.querySelector(".answer-feedback")?.remove();
+    const wrongFeedback = document.createElement("span");
+    wrongFeedback.className = "answer-feedback answer-feedback-wrong";
+    wrongFeedback.id = `answer-feedback-${idx}`;
+    wrongFeedback.setAttribute("role", "status");
+    wrongFeedback.setAttribute("aria-live", "polite");
+    wrongFeedback.textContent = "Incorrect: the value does not match. Check the calculation and units.";
+    inputEl.insertAdjacentElement("afterend", wrongFeedback);
+    inputEl.setAttribute("aria-describedby", wrongFeedback.id);
 
     const diagnostics = [{ code: "unknown" }];
     recordProblemMeasurement(activeProblem, step, idx, {
