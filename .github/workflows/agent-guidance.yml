@@ -1,0 +1,70 @@
+name: Agent Guidance
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "AGENTS.md"
+      - "CORE_RULES.md"
+      - ".agents/skills/**"
+      - "docs/agent-skills/**"
+      - "docs/agent-lessons.md"
+      - "docs/agent-corrections/**"
+      - "docs/agent-evaluations/**"
+      - "docs/app-feature-map.json"
+      - "scripts/governance/verify_pstack_adoption.mjs"
+      - "scripts/governance/verify_pstack_adoption.mts"
+      - ".github/workflows/agent-guidance.yml"
+  pull_request:
+    branches: ["**"]
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - "AGENTS.md"
+      - "CORE_RULES.md"
+      - ".agents/skills/**"
+      - "docs/agent-skills/**"
+      - "docs/agent-lessons.md"
+      - "docs/agent-corrections/**"
+      - "docs/agent-evaluations/**"
+      - "docs/app-feature-map.json"
+      - "scripts/governance/verify_pstack_adoption.mjs"
+      - "scripts/governance/verify_pstack_adoption.mts"
+      - ".github/workflows/agent-guidance.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: agent-guidance-${{ github.workflow }}-${{ github.head_ref || github.ref_name }}-${{ github.event_name }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  agent-guidance:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout exact verification head
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Verify checked-out SHA
+        env:
+          EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          actual_sha="$(git rev-parse HEAD)"
+          echo "Expected verification SHA: $EXPECTED_SHA"
+          echo "Checked out SHA: $actual_sha"
+          test "$actual_sha" = "$EXPECTED_SHA"
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Build generated JavaScript from TypeScript
+        run: npm run build
+      - name: Verify agent guidance
+        run: node scripts/governance/verify_pstack_adoption.mjs --agent-guidance

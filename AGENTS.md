@@ -117,4 +117,5 @@ Use these stable aliases instead of deep relative imports. Leave imports inside 
 
 The Node loader is a two-file JavaScript shim (`scripts/ci/alias_loader.mjs` and `scripts/ci/alias_resolver.mjs`). It must stay JavaScript because Node loads `--import` files before TypeScript compilation or generated JavaScript exists. It contains only alias registration and resolution; it is not a general script and is the only new hand-written JavaScript exception in this change.
 
+- Agent guidance check: `.github/workflows/agent-guidance.yml` job `agent-guidance` runs `node scripts/governance/verify_pstack_adoption.mjs --agent-guidance` on agent-guidance changes.
 - Use `npm run test:changed` while working; run `npm test` before the PR.

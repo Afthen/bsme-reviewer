@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
-import { createMemorySnapshot, validateSnapshot } from "@scripts/governance/verify_pstack_adoption.mjs";
+import { createMemorySnapshot, validateSnapshot, validateAgentGuidance } from "@scripts/governance/verify_pstack_adoption.mjs";
 
 const root = process.cwd();
 const BASE_SHA = "1".repeat(40);
@@ -15,13 +15,16 @@ const verifierPath = "scripts/governance/verify_pstack_adoption.mjs";
 const negativeControlsPath = "test/agent_independent_verification_test.js";
 
 const fixedPaths = [
-  inventoryPath,
-  markdownPath,
-  featureMapPath,
-  ledgerPath,
-  "package.json",
-  verifierPath,
-  negativeControlsPath
+    inventoryPath,
+    markdownPath,
+    featureMapPath,
+    ledgerPath,
+    "package.json",
+    verifierPath,
+    negativeControlsPath,
+    "AGENTS.md",
+    "CORE_RULES.md",
+    "docs/agent-lessons.md"
 ];
 
 function readRepoFile(relative) {
@@ -71,8 +74,25 @@ function createFixture() {
     if (item.negativeRegression?.historicalReplay?.testPath) referenced.add(item.negativeRegression.historicalReplay.testPath);
   }
   for (const relative of referenced) {
-    if (!files[relative] && fs.existsSync(path.join(root, relative))) files[relative] = readRepoFile(relative);
-  }
+        if (!files[relative] && fs.existsSync(path.join(root, relative)))
+            files[relative] = readRepoFile(relative);
+    }
+    let changed = true;
+    while (changed) {
+        changed = false;
+        for (const content of Object.values(files) as string[]) {
+            if (typeof content !== "string") continue;
+            for (const match of content.matchAll(/`([^`]+)`/g)) {
+                const token = (match[1] ?? "").trim().replace(/[),.;:]+$/, "");
+                if (/^(?:\.agents|docs)\//.test(token) && !(files as any)[token] && fs.existsSync(path.join(root, token))) {
+                    try {
+                        files[token] = readRepoFile(token);
+                        changed = true;
+                    } catch {}
+                }
+            }
+        }
+    }
 
   const commits = new Set([BASE_SHA, CANDIDATE_SHA]);
   for (const content of Object.values(files)) collectShas(content, commits);
@@ -89,7 +109,7 @@ function createFixture() {
   });
 }
 
-function withFiles(snapshot, overrides) {
+function withFiles(snapshot: any, overrides: any) {
   return {
     ...snapshot,
     files: new Map([...snapshot.files, ...Object.entries(overrides)]),
@@ -178,9 +198,46 @@ test("adversarial verifier rejects inconsistent correction-ledger evidence", () 
   ledger.cases[1].status = "partial-awaiting-exact-head-structural-test-pass";
   const contradiction = withFiles(base, { [ledgerPath]: JSON.stringify(ledger, null, 2) });
   assert.ok(validateSnapshot(contradiction).some(item => item.code === "ledger-status-contradiction"));
+    const missingRunLedger = JSON.parse(readRepoFile(ledgerPath));
+    delete missingRunLedger.cases[1].negativeRegression.verificationRun;
+    const missingRun = withFiles(base, { [ledgerPath]: JSON.stringify(missingRunLedger, null, 2) });
+    assert.ok(validateSnapshot(missingRun).some(item => item.code === "ledger-verification"));
+});
 
-  const missingRunLedger = JSON.parse(readRepoFile(ledgerPath));
-  delete missingRunLedger.cases[1].negativeRegression.verificationRun;
-  const missingRun = withFiles(base, { [ledgerPath]: JSON.stringify(missingRunLedger, null, 2) });
-  assert.ok(validateSnapshot(missingRun).some(item => item.code === "ledger-verification"));
+test("agent guidance verifier rejects lesson entries missing required fields", () => {
+    const base = createFixture();
+    const lessons = readRepoFile("docs/agent-lessons.md");
+    const broken = lessons.replace(/^- Cause:.*$/m, "");
+    const snapshot = withFiles(base, { "docs/agent-lessons.md": broken });
+    assert.ok(validateAgentGuidance(snapshot).some(item => item.code === "lesson-required-field"));
+});
+
+test("agent guidance verifier rejects an unparseable correction ledger", () => {
+    const base = createFixture();
+    const snapshot = withFiles(base, { "docs/agent-corrections/ledger.json": "{not json" });
+    assert.ok(validateAgentGuidance(snapshot).some(item => item.code === "invalid-json"));
+});
+
+test("agent guidance verifier rejects a correction ledger that loses provenance", () => {
+    const base = createFixture();
+    const ledger = JSON.parse(readRepoFile(ledgerPath));
+    ledger.cases[0].occurrences[0].sourcePath = "docs/does-not-exist.md";
+    const snapshot = withFiles(base, { [ledgerPath]: JSON.stringify(ledger, null, 2) });
+    assert.ok(validateAgentGuidance(snapshot).some(item => item.code === "ledger-occurrence-path"));
+});
+
+test("agent guidance verifier rejects a removed skill still routed by docs", () => {
+    const base = createFixture();
+    const agents = readRepoFile("AGENTS.md");
+    const broken = `${agents}\n\`docs/agent-skills/removed-skill/SKILL.md\`\n`;
+    const snapshot = withFiles(base, { "AGENTS.md": broken });
+    assert.ok(validateAgentGuidance(snapshot).some(item => item.code === "missing-routed-skill"));
+});
+
+test("agent guidance verifier rejects a missing linked playbook", () => {
+    const base = createFixture();
+    const agents = readRepoFile("AGENTS.md");
+    const broken = `${agents}\n\`.agents/skills/poteto-mode/playbooks/does-not-exist.md\`\n`;
+    const snapshot = withFiles(base, { "AGENTS.md": broken });
+    assert.ok(validateAgentGuidance(snapshot).some(item => item.code === "missing-linked-playbook"));
 });

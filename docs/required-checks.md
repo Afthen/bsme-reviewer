@@ -12,6 +12,7 @@
 - `browser-baseline`
 - `rendered-visuals`
 - `review-corpus`
+- `agent-guidance`
 
 These names are the check names produced by `.github/workflows/tests.yml`, `.github/workflows/ui-quality.yml`, `.github/workflows/browser-performance.yml`, `.github/workflows/spatial-visual.yml`, and `.github/workflows/statement-review-corpus.yml`.
 
