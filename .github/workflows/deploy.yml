@@ -208,9 +208,14 @@ jobs:
       needs.validation_gate.result == 'success' &&
       needs.validation_gate.outputs.current == 'true' &&
       needs.validation_gate.outputs.already_deployed != 'true' &&
-      github.event_name == 'workflow_dispatch' &&
-      github.actor == github.repository_owner &&
-      inputs.release_authorization == 'AUTHORIZE-PAGES-RELEASE'
+      (
+        github.event_name == 'workflow_run' ||
+        (
+          github.event_name == 'workflow_dispatch' &&
+          github.actor == github.repository_owner &&
+          inputs.release_authorization == 'AUTHORIZE-PAGES-RELEASE'
+        )
+      )
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
@@ -452,3 +457,30 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
           exit 1
 
+
+  publish_status:
+    needs: [validation_gate, build, deploy]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Report publication result
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "${{ needs.deploy.result }}" == "success" ]]; then
+            echo "Published GitHub Pages from ${{ needs.validation_gate.outputs.candidate_sha }}."
+            {
+              echo "### GitHub Pages publication"
+              echo "- Status: published"
+              echo "- Source SHA: ${{ needs.validation_gate.outputs.candidate_sha }}"
+            } >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::warning::No GitHub Pages deployment was published (deploy result: ${{ needs.deploy.result }})."
+            {
+              echo "### GitHub Pages publication"
+              echo "- Status: not published"
+              echo "- Deploy result: ${{ needs.deploy.result }}"
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
