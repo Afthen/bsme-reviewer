@@ -8,11 +8,16 @@ import {
   FLOW_RULES,
   FLOW_SHORT_SESSION_QUESTION_COUNT,
   FLOW_TARGET_SUCCESS_RATE,
+  FLOW_SKIP_LIMIT_NOTICE,
+  FLOW_SKIP_NOTICE,
+  FLOW_SKIP_STREAK_LIMIT,
   LEARNING_UX_FLOWS,
   WRONG_ANSWER_ACTIONS,
   buildMasteryTracking,
+  buildSkipFlow,
   buildSpacedReviewQueue,
   buildWrongAnswerFlow,
+  countConsecutiveSkips,
   computeLearnerFlowState,
   evaluateSuccessRate,
   getFlowRule,
@@ -33,6 +38,7 @@ const expectedRuleIds: readonly FlowRuleId[] = [
   "target-success-rate",
   "short-sessions-clear-next-action",
   "no-dead-ends",
+  "skip-no-credit",
   "spaced-review",
   "mastery-tracking"
 ];
@@ -41,7 +47,7 @@ test("flow rules cite evidence docs and map to documented learner flows", () => 
   const evidenceDoc = readFileSync("docs/learning-ux-evidence.md", "utf8");
   const flowsDoc = readFileSync("docs/learning-ux-flows.md", "utf8");
   const decisionDoc = readFileSync("docs/flow-state-decisions.md", "utf8");
-  assert.equal(FLOW_POLICY_VERSION, "flow-state-policy-2026-12-30-r3");
+  assert.equal(FLOW_POLICY_VERSION, "flow-state-policy-2026-12-30-r4");
   assert.equal(FLOW_MASTERY_CRITERION, 0.8);
   assert.deepEqual(FLOW_RULES.map(rule => rule.id), expectedRuleIds);
   assert.deepEqual(LEARNING_UX_FLOWS, [
@@ -312,6 +318,34 @@ test("no-dead-ends keeps retry, worked example, and skip/next available after a 
   assert.ok(rule.evidenceIds.includes("E12"));
   assert.ok(rule.flows.includes("Wrong answer"));
   assert.ok(rule.flows.includes("Skip"));
+});
+
+test("skip records no credit, states a calm next line, and pauses after repeated skips", () => {
+  assert.equal(FLOW_SKIP_STREAK_LIMIT, 4);
+  assert.equal(countConsecutiveSkips([{ status: "completed" }, { status: "skipped" }, { status: "skipped" }]), 2);
+  assert.equal(countConsecutiveSkips([{ status: "skipped" }, { status: "completed" }]), 0);
+  assert.equal(countConsecutiveSkips([]), 0);
+  assert.equal(countConsecutiveSkips(undefined), 0);
+  const first = buildSkipFlow({ consecutiveSkips: 1 });
+  assert.equal(first.notice, FLOW_SKIP_NOTICE);
+  assert.match(first.notice, /no credit/i);
+  assert.match(first.notice, /next problem is ready/i);
+  assert.doesNotMatch(first.notice, /penalty|fail|punish|lose|lost/i);
+  assert.equal(first.limitReached, false);
+  const limit = buildSkipFlow({ consecutiveSkips: 4 });
+  assert.equal(limit.notice, FLOW_SKIP_LIMIT_NOTICE);
+  assert.equal(limit.limitReached, true);
+  assert.equal(buildSkipFlow({ consecutiveSkips: Number.NaN }).consecutiveSkips, 0);
+  const rule = getFlowRule("skip-no-credit");
+  assert.equal(rule.evidenceStatus, "cited-with-plain-default");
+  for (const evidenceId of ["E7", "E10", "E11", "E12"]) {
+    assert.ok(rule.evidenceIds.includes(evidenceId));
+  }
+  for (const flow of ["During a problem", "Skip", "Phone", "Keyboard and screen reader"]) {
+    assert.ok(rule.flows.includes(flow as never));
+  }
+  assert.match(rule.plainDefaultNotes.join(" "), /plain default/i);
+  assert.ok(getFlowRule("no-dead-ends").flows.includes("Skip"));
 });
 
 test("spaced review uses expanding day intervals and ranks due items deterministically with a stated reason", () => {

@@ -10,7 +10,7 @@
 import { graphDistanceHops, MASTERY_CRITERION } from "@mastery/constants.js";
 import type { StudyActivityType, StudyLaunchMode } from "./study_types.js";
 
-export const FLOW_POLICY_VERSION = "flow-state-policy-2026-12-30-r3";
+export const FLOW_POLICY_VERSION = "flow-state-policy-2026-12-30-r4";
 
 /** Plain default: target recent success rate and the bounded "around 80%" band. */
 export const FLOW_TARGET_SUCCESS_RATE = 0.8;
@@ -19,6 +19,10 @@ export const FLOW_SUCCESS_RATE_MAX = 0.9;
 
 /** Plain default: short Study session length. */
 export const FLOW_SHORT_SESSION_QUESTION_COUNT = 10;
+/** Plain default: consecutive skips before a session pauses with a summary. */
+export const FLOW_SKIP_STREAK_LIMIT = 4;
+export const FLOW_SKIP_NOTICE = "Skipped. No credit was given. Next problem is ready.";
+export const FLOW_SKIP_LIMIT_NOTICE = "Skipped items gave no credit. Choose a topic or start a new session when ready.";
 
 /** Mastery criterion 0.80 (Bloom, 1968; evidence E1), shared with the mastery policy. */
 export const FLOW_MASTERY_CRITERION = MASTERY_CRITERION;
@@ -55,6 +59,7 @@ export type FlowRuleId =
   | "target-success-rate"
   | "short-sessions-clear-next-action"
   | "no-dead-ends"
+  | "skip-no-credit"
   | "spaced-review"
   | "mastery-tracking";
 
@@ -139,6 +144,24 @@ export const FLOW_RULES: readonly FlowRule[] = Object.freeze([
     ]),
     flows: Object.freeze(["First view", "Wrong answer", "Skip", "Mastery", "Keyboard and screen reader"] as const),
     screens: Object.freeze(["Study home summary", "Wrong answer handling", "Session summary"])
+  }),
+  Object.freeze({
+    id: "skip-no-credit",
+    title: "Skip gives no credit and keeps moving",
+    summary: "Keep a labeled Skip control on the problem screen with a keyboard shortcut on the problem screen. Skipping records no mastery credit, states what happened and what comes next in one calm line, and moves to the next item. Repeated skips pause the session with a summary and a next action instead of repeating the same item.",
+    evidenceIds: Object.freeze(["E7", "E10", "E11", "E12"]),
+    citations: Object.freeze([
+      "Hattie & Timperley (2007), formative feedback",
+      "Ericsson et al. (1993), deliberate practice",
+      "Zimmerman (2002), self-regulated learning",
+      "W3C (2023), WCAG 2.2"
+    ]),
+    evidenceStatus: "cited-with-plain-default",
+    plainDefaultNotes: Object.freeze([
+      "The consecutive-skip limit of 4 and the exact calm notice text are plain defaults; the evidence record cites the repeat loop, clear next action, neutral actionable feedback, and keyboard access, not a specific skip count. The limit is 4 (not 3) so a mixed-mode session that skips one problem, one MCQ, and one equation in one round-robin does not pause before returning to a problem."
+    ]),
+    flows: Object.freeze(["During a problem", "Skip", "Phone", "Keyboard and screen reader"] as const),
+    screens: Object.freeze(["Problem solving", "Session summary"])
   }),
   Object.freeze({
     id: "spaced-review",
@@ -661,6 +684,40 @@ export function buildWrongAnswerFlow(
     feedback: hint,
     nextAction: selectWrongAnswerPrimaryAction(context),
     actions: WRONG_ANSWER_ACTIONS
+  };
+}
+
+export interface SkipFlow {
+  readonly notice: string;
+  readonly consecutiveSkips: number;
+  readonly limit: number;
+  readonly limitReached: boolean;
+}
+
+/** Count the trailing run of skipped outcomes without treating other outcomes as skips. */
+export function countConsecutiveSkips(
+  outcomes: readonly { readonly status?: unknown }[] | undefined
+): number {
+  if (!Array.isArray(outcomes)) return 0;
+  let count = 0;
+  for (let index = outcomes.length - 1; index >= 0; index--) {
+    if (outcomes[index]?.status !== "skipped") break;
+    count += 1;
+  }
+  return count;
+}
+
+/** Return the neutral post-skip notice and whether the repeated-skip guard fired. */
+export function buildSkipFlow(context: { readonly consecutiveSkips?: number } = {}): SkipFlow {
+  const consecutiveSkips = typeof context.consecutiveSkips === "number" && Number.isFinite(context.consecutiveSkips)
+    ? Math.max(0, Math.trunc(context.consecutiveSkips))
+    : 0;
+  const limitReached = consecutiveSkips >= FLOW_SKIP_STREAK_LIMIT;
+  return {
+    notice: limitReached ? FLOW_SKIP_LIMIT_NOTICE : FLOW_SKIP_NOTICE,
+    consecutiveSkips,
+    limit: FLOW_SKIP_STREAK_LIMIT,
+    limitReached
   };
 }
 

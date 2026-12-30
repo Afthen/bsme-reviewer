@@ -51,7 +51,9 @@ import {
 import { buildEquationSelectionExercise } from "./src/core/knowledge/equation_path.js";
 import { renderEquationSelectionView } from "./src/ui/equations/equation_selection_view.js";
 import { renderStudyLauncherView, renderStudySessionBar as renderStudySessionBarView, renderStudySummaryView } from "./src/ui/study/study_launcher_view.js";
-import { computeLearnerFlowState } from "./src/core/study/flow_state.js";
+import { buildSkipFlow, computeLearnerFlowState, countConsecutiveSkips } from "./src/core/study/flow_state.js";
+import type { SkipFlow } from "./src/core/study/flow_state.js";
+import { bindProblemSkipControl, hideSkipNotice, showSkipNotice, SKIP_PROBLEM_BUTTON_ID, SKIP_PROBLEM_STATUS_ID } from "./src/ui/study/study_skip_control.js";
 import type { FlowReviewItemInput, FlowTopicMasteryInput } from "./src/core/study/flow_state.js";
 import { renderCurriculumExplorerView } from "./src/ui/curriculum/curriculum_explorer_view.js";
 import { MESL_STATICS_TOPICS } from "./src/curriculum/mesl/courses/statics.js";
@@ -372,6 +374,7 @@ const studySessionTimer = new StudySessionTimer({
 });
 let studyCurrentActivity: StudyQueueItem | null = null;
 let studyActivePanel: "view-study" | "view-problem" | "view-mcq" | null = null;
+let lastSkippedProblemKey: string | null = null;
 
 export { TOPIC_MANIFEST, loadTopic };
 
@@ -591,7 +594,16 @@ function buildStudyHomeFlowData(): {
   return { topicMastery, reviewItems };
 }
 
+function skipStatusElement(): HTMLElement | null {
+  return document.getElementById(SKIP_PROBLEM_STATUS_ID);
+}
+
+function problemSignature(topic: CurrentTopic | null, problem: CurrentProblem | null): string {
+  return [topic?.id ?? "", problem?.title ?? "", problem?.statement ?? ""].join("|");
+}
+
 function renderStudyHome(): void {
+  hideSkipNotice(skipStatusElement());
   const { topicMastery, reviewItems } = buildStudyHomeFlowData();
   const mcqQuestionCountMax = getSelectedMcqQuestionCountMax();
   const flowState = computeLearnerFlowState({
@@ -636,9 +648,18 @@ function renderStudyHome(): void {
   });
 }
 
+function dispatchSkipActivity(activityId: string): SkipFlow | null {
+  const result = studyCommands.dispatch("skip", { activityId });
+  if (!isStudyTransitionResult(result) || !result.success || !result.state) return null;
+  return buildSkipFlow({ consecutiveSkips: countConsecutiveSkips(result.state.outcomes) });
+}
+
 function renderStudySessionBar(): void {
   renderStudySessionBarView(document.getElementById("study-session-bar"), studyState, {
-    onSkip: activityId => studyCommands.dispatch("skip", { activityId }),
+    onSkip: activityId => {
+      const flow = dispatchSkipActivity(activityId);
+      if (flow) showSkipNotice(skipStatusElement(), flow.notice);
+    },
     onEnd: () => studyCommands.dispatch("finish")
   });
 }
@@ -764,6 +785,20 @@ function skipCurrentStudyActivity(activityId: string) {
   return studyCommands.dispatch("complete", { activityId, status: "skipped", details });
 }
 
+function skipCurrentProblem(): SkipFlow | null {
+  const current = appMode === "study" && studyState?.status === "active"
+    ? getCurrentStudyActivity(studyState)
+    : null;
+  if (current && current.type === "problem" && studyCurrentActivity?.activityId === current.activityId) {
+    return dispatchSkipActivity(current.activityId);
+  }
+  lastSkippedProblemKey = currentTopic && currentProblem
+    ? problemSignature(currentTopic, currentProblem)
+    : null;
+  void generateNewProblem();
+  return buildSkipFlow();
+}
+
 const studySessionCompletionServices = {
   getState: () => studyState,
   setState: state => { studyState = state; },
@@ -790,14 +825,18 @@ function renderStudySummary(): void {
   // The sidebar contains next-session controls and dense curriculum navigation;
   // collapse it so the learner can focus on the just-finished session summary.
   closeSidebar();
+  const returnToStudyActivities = (openTopics: boolean): void => {
+    studyState = null;
+    studyCurrentActivity = null;
+    const bar = document.getElementById("study-session-bar");
+    if (bar) { bar.hidden = true; bar.replaceChildren(); }
+    hideSkipNotice(skipStatusElement());
+    renderStudyHome();
+    if (openTopics) openCurriculumSelector();
+  };
   renderStudySummaryView(document.getElementById("view-study"), studyState, {
-    onBackToActivities: () => {
-      studyState = null;
-      studyCurrentActivity = null;
-      const bar = document.getElementById("study-session-bar");
-      if (bar) { bar.hidden = true; bar.replaceChildren(); }
-      renderStudyHome();
-    }
+    onBackToActivities: () => returnToStudyActivities(false),
+    onChangeTopic: () => returnToStudyActivities(true)
   });
   stopStudySessionTimer();
   setActivePanel("view-study");
@@ -1318,6 +1357,14 @@ function setupHeaderActions(): void {
       }
     });
   }
+  const skipButton = document.querySelector<HTMLButtonElement>(`#${SKIP_PROBLEM_BUTTON_ID}`);
+  const skipStatus = skipStatusElement();
+  bindProblemSkipControl({
+    button: skipButton,
+    status: skipStatus,
+    isAvailable: () => Boolean(skipButton && document.getElementById("view-problem")?.classList.contains("active")),
+    onSkip: () => skipCurrentProblem()
+  });
 }
 
   const studyFeedback = document.getElementById("study-feedback");
@@ -1396,28 +1443,34 @@ async function generateNewProblem(): Promise<void> {
   }
 
   clearSelectionPrompt();
-  const seed = `problem-${Date.now().toString(36)}-${Math.floor(Math.random() * 0xffffffff).toString(36)}`;
-  const artifact = assessmentSessionController.generateStructuredProblem(pool, seed, 2)
-    ?? assessmentSessionController.generateProblem(pool, seed, 2);
-  if (!artifact) {
-    console.warn("Unified assessment engine rejected all generated problem candidates.");
-    currentTopic = null;
-    currentProblem = null;
-    clearProblemSession(undefined);
-    renderSelectionPrompt();
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const seed = `problem-${Date.now().toString(36)}-${attempt}-${Math.floor(Math.random() * 0xffffffff).toString(36)}`;
+    const artifact = assessmentSessionController.generateStructuredProblem(pool, seed, 2)
+      ?? assessmentSessionController.generateProblem(pool, seed, 2);
+    if (!artifact) {
+      console.warn("Unified assessment engine rejected all generated problem candidates.");
+      currentTopic = null;
+      currentProblem = null;
+      clearProblemSession(undefined);
+      renderSelectionPrompt();
+      return;
+    }
+    const normalizedTopic = normalizeCurrentTopic(artifact.topic);
+    const normalizedProblem = normalizedTopic ? normalizeCurrentProblem(artifact.problem, normalizedTopic, artifact.question) : null;
+    if (!normalizedTopic || !normalizedProblem) {
+      console.warn("Generated problem did not satisfy the typed presenter contract.");
+      currentTopic = null;
+      currentProblem = null;
+      renderSelectionPrompt();
+      return;
+    }
+    const signature = problemSignature(normalizedTopic, normalizedProblem);
+    if (lastSkippedProblemKey && signature === lastSkippedProblemKey && attempt < 2) continue;
+    lastSkippedProblemKey = null;
+    currentTopic = normalizedTopic;
+    currentProblem = normalizedProblem;
+    saveProblemSession(normalizedTopic.id, normalizedProblem);
+    renderCurrentProblem();
     return;
   }
-  const normalizedTopic = normalizeCurrentTopic(artifact.topic);
-  const normalizedProblem = normalizedTopic ? normalizeCurrentProblem(artifact.problem, normalizedTopic, artifact.question) : null;
-  if (!normalizedTopic || !normalizedProblem) {
-    console.warn("Generated problem did not satisfy the typed presenter contract.");
-    currentTopic = null;
-    currentProblem = null;
-    renderSelectionPrompt();
-    return;
-  }
-  currentTopic = normalizedTopic;
-  currentProblem = normalizedProblem;
-  saveProblemSession(normalizedTopic.id, normalizedProblem);
-  renderCurrentProblem();
 }

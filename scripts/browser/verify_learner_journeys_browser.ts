@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { withBrowserCase } from "./browser_test_harness.js";
+import { FLOW_SKIP_STREAK_LIMIT } from "@core/study/flow_state.js";
 
 const topicId = "shafting_rigidity_deflection";
 const bankId = "mcq_pipe_cns_01_psychrometrics";
@@ -1757,6 +1758,184 @@ async function runUntouchedSkipJourney() {
   });
 }
 
+interface SkipPageLocator {
+  waitFor(options: { state?: string; timeout?: number }): Promise<void>;
+  isEnabled(): Promise<boolean>;
+  getAttribute(name: string): Promise<string | null>;
+  innerText(): Promise<string>;
+  focus(): Promise<void>;
+}
+
+interface SkipPage {
+  locator(selector: string): SkipPageLocator;
+  readonly keyboard: { press(key: string): Promise<void> };
+  evaluate<T>(fn: () => T | Promise<T>): Promise<T>;
+  waitForFunction<T>(fn: (arg: T) => boolean, arg?: T, options?: { timeout?: number }): Promise<void>;
+}
+
+interface ProblemSkipJourneyOptions {
+  readonly name: string;
+  readonly viewport: { readonly width: number; readonly height: number };
+  readonly mobile: boolean;
+  readonly useShortcut: boolean;
+}
+
+async function runProblemSkipJourney({ name, viewport, mobile, useShortcut }: ProblemSkipJourneyOptions) {
+  return withBrowserCase({
+    name,
+    viewport,
+    mobile,
+    storageSeed: {
+      ...storageSeed,
+      "bsme.studySessionSettings.v1": JSON.stringify({ questionCount: FLOW_SKIP_STREAK_LIMIT + 1, testTimerSeconds: 0 })
+    },
+    seed: 32051
+  }, async ({ page }: { page: SkipPage }) => {
+    await chooseActivity(page, "problem");
+    await page.locator("#view-problem #p-title").waitFor({ state: "visible", timeout: 60000 });
+    await page.locator("#p-solution-flow .structured-assessment-form").waitFor({ state: "visible", timeout: 60000 });
+    const skip = page.locator("#btn-skip-problem");
+    await skip.waitFor({ state: "visible", timeout: 10000 });
+    assert.equal(await skip.isEnabled(), true);
+    assert.equal(await skip.getAttribute("aria-label"), "Skip this problem without credit and move to the next");
+    assert.equal(await skip.getAttribute("aria-keyshortcuts"), "Alt+S");
+    const hint = await page.locator("#problem-skip-hint").innerText();
+    assert.match(hint, /Alt\+S/);
+    assert.match(hint, /No credit/i);
+    const layout = await page.evaluate(() => {
+      const button = document.querySelector("#btn-skip-problem");
+      const rect = button?.getBoundingClientRect();
+      return {
+        height: rect?.height ?? 0,
+        bottom: rect?.bottom ?? 0,
+        viewportHeight: window.innerHeight,
+        overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth,
+        visible: Boolean(button && rect && rect.width > 0 && rect.height > 0)
+      };
+    });
+    assert.equal(layout.visible, true, "skip control must be visible on the problem screen");
+    assert.equal(layout.overflow, false, "skip control must not cause horizontal overflow");
+    assert.ok(layout.height >= 44, "skip touch target must be at least 44px high");
+    if (viewport.width <= 390) {
+      assert.ok(layout.bottom <= layout.viewportHeight + 1 && layout.bottom >= layout.viewportHeight - 100,
+        "skip control must sit in one-hand reach at the bottom of the narrow phone viewport");
+    }
+    const before = await page.evaluate(() => {
+      const session = JSON.parse(localStorage.getItem("bsme.studySession.v1") || "null");
+      const mastery = Object.fromEntries(Object.keys(localStorage).filter(key => key.startsWith("me_")).sort()
+        .map(key => [key, localStorage.getItem(key)]));
+      return {
+        activityId: session.queue[session.cursor].activityId,
+        nextActivityId: session.queue[session.cursor + 1]?.activityId ?? null,
+        cursor: session.cursor,
+        mastery
+      };
+    });
+    if (useShortcut) {
+      await page.keyboard.press("Alt+s");
+    } else {
+      await skip.focus();
+      assert.equal(await page.evaluate(() => document.activeElement?.id), "btn-skip-problem");
+      await page.keyboard.press("Enter");
+    }
+    await page.waitForFunction((previousId: string) => {
+      const session = JSON.parse(localStorage.getItem("bsme.studySession.v1") || "null");
+      return Boolean(session && session.cursor === 1 && session.outcomes?.length === 1 &&
+        session.queue[session.cursor]?.activityId !== previousId);
+    }, before.activityId, { timeout: 60000 });
+    await page.waitForFunction((expectedId: string | null) => {
+      const next = document.getElementById("btn-generate-next");
+      return next !== null && next.dataset.studyActivityId === expectedId &&
+        !document.getElementById("view-problem")?.hasAttribute("hidden");
+    }, before.nextActivityId, { timeout: 60000 });
+    const after = await page.evaluate(() => {
+      const session = JSON.parse(localStorage.getItem("bsme.studySession.v1") || "null");
+      const outcome = session.outcomes[0];
+      const notice = document.getElementById("study-skip-status");
+      const mastery = Object.fromEntries(Object.keys(localStorage).filter(key => key.startsWith("me_")).sort()
+        .map(key => [key, localStorage.getItem(key)]));
+      return {
+        cursor: session.cursor,
+        nextActivityId: session.queue[session.cursor].activityId,
+        outcome: {
+          status: outcome.status,
+          skipEvent: outcome.skipEvent,
+          hasSuccess: "success" in outcome,
+          hasCorrect: "correct" in outcome,
+          hasStreak: "streak" in outcome
+        },
+        noticeText: notice?.textContent ?? "",
+        noticeVisible: Boolean(notice && !notice.hidden),
+        mastery
+      };
+    });
+    assert.equal(after.cursor, 1);
+    assert.notEqual(after.nextActivityId, before.activityId,
+      "skip must move to another problem, not repeat the same item immediately");
+    assert.equal(after.outcome.status, "skipped");
+    assert.equal(after.outcome.skipEvent.kind, "skip");
+    assert.equal(after.outcome.skipEvent.activityId, before.activityId);
+    assert.equal(after.outcome.skipEvent.activityType, "problem");
+    assert.equal(after.outcome.skipEvent.nextActivityId, after.nextActivityId);
+    assert.equal(after.outcome.skipEvent.credit, "none");
+    assert.equal(after.outcome.hasSuccess, false, "skip must not record a success count");
+    assert.equal(after.outcome.hasCorrect, false, "skip must not record a correct result");
+    assert.equal(after.outcome.hasStreak, false, "skip must not record a streak gain");
+    assert.deepEqual(after.mastery, before.mastery, "skip must not change persisted mastery state");
+    assert.equal(after.noticeVisible, true);
+    assert.equal(after.noticeText, "Skipped. No credit was given. Next problem is ready.");
+    assert.doesNotMatch(after.noticeText, /penalty|punish|fail|lazy|shame/i);
+    if (useShortcut) {
+      const additionalSkips = FLOW_SKIP_STREAK_LIMIT - 1;
+      for (let index = 0; index < additionalSkips; index++) {
+        const skipNumber = index + 2;
+        await page.keyboard.press("Alt+s");
+        const isLastSkip = skipNumber === FLOW_SKIP_STREAK_LIMIT;
+        if (!isLastSkip) {
+          await page.waitForFunction((expectedCursor: number) => {
+            const session = JSON.parse(localStorage.getItem("bsme.studySession.v1") || "null");
+            return Boolean(session && session.cursor === expectedCursor && session.outcomes?.length === expectedCursor);
+          }, skipNumber, { timeout: 60000 });
+          await page.waitForFunction(() => {
+            const next = document.getElementById("btn-generate-next");
+            return Boolean(next?.dataset.studyActivityId);
+          }, null, { timeout: 60000 });
+        }
+      }
+      await page.locator("#view-study.study-summary h1").waitFor({ state: "visible", timeout: 60000 });
+      const summary = await page.evaluate(() => {
+        const session = JSON.parse(localStorage.getItem("bsme.studySession.v1") || "null");
+        const root = document.getElementById("view-study");
+        return {
+          status: session?.status,
+          endReason: session?.endReason,
+          outcomes: session?.outcomes?.length,
+          text: root?.innerText ?? "",
+          buttons: [...(root?.querySelectorAll("button") ?? [])].map(button => button.textContent?.trim() ?? ""),
+          skipEventCount: session?.outcomes?.filter((outcome: { skipEvent?: { kind?: string } }) => outcome.skipEvent?.kind === "skip").length ?? 0,
+          hasRepeat: (session?.outcomes ?? []).some((outcome: { activityId?: string; skipEvent?: { nextActivityId?: string | null } }) =>
+            outcome.skipEvent?.nextActivityId && outcome.skipEvent.nextActivityId === outcome.activityId)
+        };
+      });
+      assert.equal(summary.status, "ended");
+      assert.equal(summary.endReason, "skip-limit");
+      assert.equal(summary.outcomes, FLOW_SKIP_STREAK_LIMIT);
+      assert.equal(summary.skipEventCount, FLOW_SKIP_STREAK_LIMIT);
+      assert.equal(summary.hasRepeat, false, "repeated skips must not loop on the same item");
+      assert.match(summary.text, /Study session ended after repeated skips/);
+      assert.match(summary.text, /no mastery credit/i);
+      assert.doesNotMatch(summary.text, /penalty|punish|lazy|shame/i);
+      assert.ok(summary.buttons.includes("Change topic scope"));
+      assert.ok(summary.buttons.includes("Back to study activities"));
+    }
+    return {
+      before: { activityId: before.activityId, cursor: before.cursor },
+      after: { cursor: after.cursor, nextActivityId: after.nextActivityId, noticeText: after.noticeText },
+      layout
+    };
+  });
+}
+
 async function runRatioPercentagePartialFeedbackJourney(theme) {
   return withBrowserCase({
     name: "journey-ratio-percentage-partial-warning-" + theme,
@@ -2298,6 +2477,18 @@ results.push(await runActivityStartCollapsesSidebarJourney());
 results.push(await runEmptyStudyLauncherActivitySelectionJourney());
 results.push(await runTestModeEligibilityJourney());
 results.push(await runUntouchedSkipJourney());
+results.push(await runProblemSkipJourney({
+  name: "journey-problem-skip-narrow-phone-keyboard-shortcut",
+  viewport: { width: 320, height: 740 },
+  mobile: true,
+  useShortcut: true
+}));
+results.push(await runProblemSkipJourney({
+  name: "journey-problem-skip-desktop-keyboard-button",
+  viewport: { width: 1365, height: 900 },
+  mobile: false,
+  useShortcut: false
+}));
 results.push(await runEarlyEndJourney());
 results.push(await runProblemPreparationRecoveryJourney());
 results.push(await runProblemJourney());

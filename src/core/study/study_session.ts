@@ -106,7 +106,7 @@ export interface StudySessionState {
   preparationFailures: Record<string, number>;
   outcomes: StudyActivityOutcome[];
   status: "active" | "paused" | "ended";
-  endReason: "completed" | "finished-early" | "test-timeout" | null;
+  endReason: "completed" | "finished-early" | "test-timeout" | "skip-limit" | null;
   testDeadlineAt: number | null;
   timedOutActivityId: string | null;
   createdAt: number;
@@ -792,6 +792,20 @@ export function completeStudyActivity(state: StudySessionState, result: StudyAct
   };
   const cursor = state.cursor + 1;
   const finished = cursor >= state.queue.length;
+  const nextActivity = state.queue[cursor] ?? null;
+  const recordedOutcome = result.status === "skipped"
+    ? {
+        ...normalized,
+        skipEvent: {
+          kind: "skip" as const,
+          activityId: current.activityId,
+          activityType: current.type,
+          topicId: current.topicId,
+          nextActivityId: nextActivity?.activityId ?? null,
+          credit: "none" as const
+        }
+      }
+    : normalized;
   return {
     success: true,
     duplicate: false,
@@ -800,7 +814,7 @@ export function completeStudyActivity(state: StudySessionState, result: StudyAct
       cursor,
       currentActivityState: null,
       presentedActivityId: null,
-      outcomes: [...state.outcomes, normalized],
+      outcomes: [...state.outcomes, recordedOutcome],
       status: finished ? "ended" : state.status,
       endReason: finished ? "completed" : state.endReason,
       endedAt: finished ? now : null,
@@ -809,9 +823,9 @@ export function completeStudyActivity(state: StudySessionState, result: StudyAct
   };
 }
 
-export function finishStudySession(state: StudySessionState, now = Date.now(), reason: "finished-early" | "test-timeout" = "finished-early"): StudyTransitionResult {
+export function finishStudySession(state: StudySessionState, now = Date.now(), reason: "finished-early" | "test-timeout" | "skip-limit" = "finished-early"): StudyTransitionResult {
   if (!state || state.status === "ended") return { success: false, reason: "session_already_ended", state };
-  if (!["finished-early", "test-timeout"].includes(reason)) return { success: false, reason: "invalid_end_reason", state };
+  if (!["finished-early", "test-timeout", "skip-limit"].includes(reason)) return { success: false, reason: "invalid_end_reason", state };
   if (reason === "test-timeout" &&
       (typeof state.testDeadlineAt !== "number" || !Number.isFinite(state.testDeadlineAt) || now < state.testDeadlineAt)) {
     return { success: false, reason: "test_deadline_not_reached", state };
@@ -970,7 +984,7 @@ export function validateStudySessionState(state: unknown): state is StudySession
 
   if (candidate.status === "active" && candidate.cursor >= candidate.queue.length) return false;
   if (candidate.status === "ended" &&
-      (candidate.endReason === null || !["completed", "finished-early", "test-timeout"].includes(candidate.endReason))) return false;
+      (candidate.endReason === null || !["completed", "finished-early", "test-timeout", "skip-limit"].includes(candidate.endReason))) return false;
   if (candidate.status !== "ended" && candidate.endReason !== null) return false;
   if (!Number.isFinite(candidate.createdAt) || !Number.isFinite(candidate.updatedAt)) return false;
   if (candidate.testDeadlineAt !== undefined && candidate.testDeadlineAt !== null && !Number.isFinite(candidate.testDeadlineAt)) return false;
