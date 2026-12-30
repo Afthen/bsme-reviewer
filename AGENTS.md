@@ -32,6 +32,7 @@
 ## Durable memory and handoffs
 
 - Treat `docs/` (long-lived architecture/decisions) and GitHub Issues/PRs (active workstream state) as the only cross-session memory—never rely on chat history.
+- Agent lessons log: `docs/agent-lessons.md` (slowdowns, dead ends, failures; update entries in place).
 - Lazy-load only the specific doc or issue needed for the current task (using `read` slices or `gh ... --jq`), never bulk-read unrelated history.
 - Before stopping or handing off mid-task, post a short checkpoint (branch/SHA, what passed/failed, next step) to the active issue/PR.
 
