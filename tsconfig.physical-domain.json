@@ -159,6 +159,8 @@
     "src/topics/powerplant_design/internal_combustion_engines/diesel_heat_balance/system.ts",
     "src/ui/assessment/assessment_sessions.ts",
     "src/ui/assessment/structured_assessment_view.ts",
+    "src/core/study/wrong_answer_feedback.ts",
+    "src/ui/study/wrong_answer_view.ts",
     "src/core/assessment/assessment_authoring.ts",
     "src/core/assessment/assessment_authored_algebra.ts"
   ]

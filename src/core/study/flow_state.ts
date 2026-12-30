@@ -10,7 +10,7 @@
 import { graphDistanceHops, MASTERY_CRITERION } from "@mastery/constants.js";
 import type { StudyActivityType, StudyLaunchMode } from "./study_types.js";
 
-export const FLOW_POLICY_VERSION = "flow-state-policy-2026-12-30-r2";
+export const FLOW_POLICY_VERSION = "flow-state-policy-2026-12-30-r3";
 
 /** Plain default: target recent success rate and the bounded "around 80%" band. */
 export const FLOW_TARGET_SUCCESS_RATE = 0.8;
@@ -124,15 +124,19 @@ export const FLOW_RULES: readonly FlowRule[] = Object.freeze([
   Object.freeze({
     id: "no-dead-ends",
     title: "No dead ends",
-    summary: "Every screen and answer state keeps an explicit recovery or continuation action, including retry, worked example, and skip/next after a wrong answer.",
-    evidenceIds: Object.freeze(["E7", "E10", "E12"]),
+    summary: "Every screen and answer state keeps an explicit recovery or continuation action, including retry, worked example, and move on after a wrong answer. One primary wrong-answer action is selected deterministically from the attempt count and worked-example state.",
+    evidenceIds: Object.freeze(["E5", "E7", "E8", "E10", "E12"]),
     citations: Object.freeze([
+      "Sweller & Cooper (1985), worked examples",
       "Hattie & Timperley (2007), formative feedback",
+      "Hestenes et al. (1992), Force Concept Inventory",
       "Ericsson et al. (1993), deliberate practice",
       "W3C (2023), WCAG 2.2"
     ]),
-    evidenceStatus: "cited",
-    plainDefaultNotes: Object.freeze([]),
+    evidenceStatus: "cited-with-plain-default",
+    plainDefaultNotes: Object.freeze([
+      "The primary-action order is a plain default: retry on the first wrong answer, worked example on the second wrong answer, and move on after a worked example was shown."
+    ]),
     flows: Object.freeze(["First view", "Wrong answer", "Skip", "Mastery", "Keyboard and screen reader"] as const),
     screens: Object.freeze(["Study home summary", "Wrong answer handling", "Session summary"])
   }),
@@ -607,7 +611,7 @@ export const WRONG_ANSWER_ACTIONS: readonly FlowNextAction[] = Object.freeze([
   Object.freeze({
     kind: "retry",
     label: "Retry problem",
-    detail: "Use the feedback to correct the approach and submit again.",
+    detail: "Use the feedback to correct the approach and submit the same problem again.",
     target: "problem"
   }),
   Object.freeze({
@@ -618,11 +622,16 @@ export const WRONG_ANSWER_ACTIONS: readonly FlowNextAction[] = Object.freeze([
   }),
   Object.freeze({
     kind: "skip-next",
-    label: "Skip / Next problem",
+    label: "Move on to next problem",
     detail: "Move on without mastery credit for this attempt.",
     target: "problem"
   })
 ]);
+
+export interface WrongAnswerContext {
+  readonly wrongAttemptCount?: number;
+  readonly workedExampleShown?: boolean;
+}
 
 export interface WrongAnswerFlow {
   readonly feedback: string;
@@ -630,14 +639,27 @@ export interface WrongAnswerFlow {
   readonly actions: readonly FlowNextAction[];
 }
 
-/** Return an actionable wrong-answer flow with explicit continue and recovery options. */
-export function buildWrongAnswerFlow(principleHint?: string): WrongAnswerFlow {
+/** Plain-default primary order: retry, then worked example, then move on after support. */
+export function selectWrongAnswerPrimaryAction(context: WrongAnswerContext = {}): FlowNextAction {
+  const attempts = typeof context.wrongAttemptCount === "number" && Number.isFinite(context.wrongAttemptCount)
+    ? Math.max(0, Math.trunc(context.wrongAttemptCount))
+    : 0;
+  if (context.workedExampleShown === true) return WRONG_ANSWER_ACTIONS[2] as FlowNextAction;
+  if (attempts >= 2) return WRONG_ANSWER_ACTIONS[1] as FlowNextAction;
+  return WRONG_ANSWER_ACTIONS[0] as FlowNextAction;
+}
+
+/** Return an actionable wrong-answer flow with explicit recovery options and one primary action. */
+export function buildWrongAnswerFlow(
+  principleHint?: string,
+  context: WrongAnswerContext = {}
+): WrongAnswerFlow {
   const hint = typeof principleHint === "string" && principleHint.trim()
     ? principleHint.trim()
     : "Check the governing principle and units, then choose a next action.";
   return {
     feedback: hint,
-    nextAction: WRONG_ANSWER_ACTIONS[0] as FlowNextAction,
+    nextAction: selectWrongAnswerPrimaryAction(context),
     actions: WRONG_ANSWER_ACTIONS
   };
 }

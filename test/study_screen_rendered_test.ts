@@ -23,13 +23,13 @@ const server = http.createServer((req,res) => {
 server.listen(0);
 server.unref();
 
-async function startProblemSession() {
+async function startProblemSession(viewport: { width: number; height: number } = { width: 1365, height: 900 }) {
   let browser: any;
   for (let attempt = 0; attempt < 3; attempt++) {
     try { browser = await chromium.launch(); break; }
     catch (error) { if (attempt === 2) throw error; await new Promise(resolve => setTimeout(resolve, 1000)); }
   }
-  const page = await browser.newPage({ viewport: { width: 1365, height: 900 } });
+  const page = await browser.newPage({ viewport });
   await page.addInitScript(() => {
     localStorage.setItem("bsme.selectedTopicIds", JSON.stringify(["shafting_rigidity_deflection"]));
     localStorage.setItem("bsme.selectedMcqIds", JSON.stringify(["mcq_pipe_cns_01_psychrometrics"]));
@@ -87,6 +87,96 @@ it("study screen shows a worked example and self-explanation on request", async 
     const details = page.locator(".study-self-explanation");
     assert.equal(await details.evaluate((element: HTMLDetailsElement) => element.open), true);
     await page.locator("#self-explanation-input").waitFor({ state: "visible", timeout: 10000 });
+  } finally {
+    await browser.close();
+  }
+});
+
+async function submitWrongNumbers(page: any) {
+  const values = page.locator(".structured-assessment-form .structured-assessment-value");
+  const count = await values.count();
+  for (let index = 0; index < count; index += 1) {
+    await values.nth(index).fill("123456");
+  }
+  await page.locator(".structured-assessment-submit").click();
+  const panel = page.locator(".wrong-answer-feedback");
+  await panel.waitFor({ state: "visible", timeout: 10000 });
+  return panel;
+}
+
+it("wrong-answer feedback names the principle, offers three controls with one primary, and has no dead end", async () => {
+  const { browser, page } = await startProblemSession();
+  try {
+    await page.setViewportSize({ width: 390, height: 844 });
+    const panel = await submitWrongNumbers(page);
+    const text = await panel.textContent();
+    assert.match(text ?? "", /Principle or assumption:/i);
+    assert.match(text ?? "", /does not match/i);
+    assert.equal(await panel.getAttribute("role"), "status");
+    assert.equal(await panel.getAttribute("aria-live"), "polite");
+    assert.equal(await panel.evaluate((node: Element) => node === document.activeElement), true,
+      "focus must move to the wrong-answer feedback");
+    const buttons = page.locator(".wrong-answer-feedback .wrong-answer-action");
+    assert.equal(await buttons.count(), 3);
+    assert.deepEqual(await buttons.allTextContents(), [
+      "Retry problem",
+      "Show a worked example",
+      "Move on to next problem"
+    ]);
+    const primaries = page.locator(".wrong-answer-feedback .wrong-answer-primary");
+    assert.equal(await primaries.count(), 1);
+    assert.equal(await primaries.textContent(), "Retry problem");
+
+    for (const width of [390, 320]) {
+      await page.setViewportSize({ width, height: 844 });
+      const layout = await page.evaluate(() => {
+        const actions = [...document.querySelectorAll<HTMLElement>(".wrong-answer-feedback .wrong-answer-action")];
+        const rects = actions.map(action => action.getBoundingClientRect());
+        return {
+          heights: rects.map(rect => rect.height),
+          lefts: rects.map(rect => rect.left),
+          tops: rects.map(rect => rect.top),
+          overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth,
+          labels: actions.map(action => action.getAttribute("aria-label") ?? action.textContent?.trim() ?? "")
+        };
+      });
+      assert.equal(layout.overflow, false, `no horizontal overflow at ${width}px`);
+      assert.ok(layout.heights.every((height: number) => height >= 44), `touch targets stay at least 44px at ${width}px`);
+      assert.ok(layout.lefts.every((left: number) => Math.abs(left - (layout.lefts[0] ?? 0)) < 1), `actions stack in one column at ${width}px`);
+      assert.ok((layout.tops[1] ?? 0) > (layout.tops[0] ?? 0) && (layout.tops[2] ?? 0) > (layout.tops[1] ?? 0),
+        `actions follow visual order at ${width}px`);
+      assert.ok(layout.labels.every((label: string) => label.length > 0));
+    }
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const motion = await page.locator(".wrong-answer-feedback .wrong-answer-action").first().evaluate((node: Element) => {
+      const style = getComputedStyle(node);
+      return { transition: style.transitionDuration, animation: style.animationDuration };
+    });
+    assert.ok(parseFloat(motion.transition) <= 0.01, "reduced motion suppresses action transitions");
+    assert.ok(parseFloat(motion.animation) <= 0.01, "reduced motion suppresses feedback animation");
+
+    await page.getByRole("button", { name: "Retry problem", exact: true }).click();
+    await page.waitForFunction(() => !document.querySelector(".wrong-answer-feedback"), null, { timeout: 10000 });
+    assert.equal(await page.evaluate(() => document.activeElement?.classList.contains("structured-assessment-value") ||
+      document.activeElement?.classList.contains("structured-assessment-selection")), true,
+      "retry returns focus to the same problem");
+
+    await page.locator(".structured-assessment-submit").click();
+    await page.waitForFunction(() => Boolean(document.querySelector(".wrong-answer-feedback")), null, { timeout: 10000 });
+    assert.equal(await page.locator(".wrong-answer-feedback .wrong-answer-primary").textContent(), "Show a worked example",
+      "a repeated wrong answer promotes the worked example");
+
+    await page.getByRole("button", { name: "Show a worked example", exact: true }).click();
+    await page.locator(".wrong-answer-worked-example").waitFor({ state: "visible", timeout: 10000 });
+    assert.equal(await page.locator(".wrong-answer-feedback .wrong-answer-primary").textContent(), "Move on to next problem",
+      "after the worked example, move on is the primary action");
+    assert.equal(await page.locator(".study-self-explanation").evaluate((element: HTMLDetailsElement) => element.open), true);
+
+    await page.getByRole("button", { name: "Move on to next problem", exact: true }).click();
+    await page.waitForFunction(() => {
+      const session = JSON.parse(localStorage.getItem("bsme.studySession.v1") || "null");
+      return Array.isArray(session?.outcomes) && session.outcomes.some((outcome: { status?: string }) => outcome.status === "skipped");
+    }, null, { timeout: 15000 });
   } finally {
     await browser.close();
   }
