@@ -1118,16 +1118,11 @@ async function runProblemPreparationRecoveryJourney() {
     storageSeed: {
       ...storageSeed,
       "bsme.selectedTopicIds": JSON.stringify(["powerplant_design_open_feedwater_heater"]),
-      "bsme.selectedMcqIds": "[]"
+      "bsme.selectedMcqIds": "[]",
+      "bsme.disableServiceWorker": "1"
     },
     seed: 32041
   }, async ({ page }) => {
-    await waitForApp(page);
-    await page.evaluate(async () => {
-      const registrations = await navigator.serviceWorker.getRegistrations();
-      await Promise.all(registrations.map(registration => registration.unregister()));
-    });
-    await page.reload({ waitUntil: "load", timeout: 60000 });
     await waitForApp(page);
     await page.route("**/open_feedwater_heater/index.js", route => route.abort());
     await chooseActivity(page, "problem");
