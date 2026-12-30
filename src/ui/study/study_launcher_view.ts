@@ -8,7 +8,14 @@ import { getCurrentStudyActivity } from "@core/study/study_session.js";
 import type { StudyActivityOutcome, StudySessionState } from "@core/study/study_session.js";
 import { formatStudySessionTime, formatStudySessionPlanSummary, getStudySessionActivityLabels, getStudySessionEndExplanation, getStudySessionSummaryHeading } from "@core/study/study_session_format.js";
 
+export interface StudyLauncherTopicMastery {
+  id: string;
+  title: string;
+  mastery: number;
+}
+
 export interface StudyLauncherOptions {
+  topicMastery?: readonly StudyLauncherTopicMastery[];
   topicCount?: number;
   mcqBankCount?: number;
   mcqQuestionCountMax?: number;
@@ -167,6 +174,7 @@ function buildSessionSummaryText(
 export function renderStudyLauncherView(
   root: HTMLElement | null,
   {
+    topicMastery = [],
     topicCount = 0,
     mcqBankCount = 0,
     mcqQuestionCountMax = 10000,
@@ -205,6 +213,21 @@ export function renderStudyLauncherView(
   );
   header.append(breadcrumbs, heading);
   root.appendChild(header);
+
+  const home = element("section", "study-home-summary");
+  home.setAttribute("aria-label", "Home");
+  home.append(element("p", "study-home-next-action", "Next: start a study session. Answering problems builds mastery."));
+  const masteryList = element("ul", "study-home-mastery");
+  masteryList.setAttribute("aria-label", "Topic mastery");
+  if (topicMastery.length === 0) {
+    masteryList.append(element("li", "study-home-mastery-item", "No topic mastery recorded yet."));
+  } else {
+    for (const topic of topicMastery) {
+      masteryList.append(element("li", "study-home-mastery-item", topic.title + ": " + Math.round(Math.max(0, Math.min(1, topic.mastery)) * 100) + "%"));
+    }
+  }
+  home.append(masteryList);
+  root.appendChild(home);
 
   renderLaunchModeSelector(root, launchMode, onLaunchModeChange);
 

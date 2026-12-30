@@ -546,6 +546,7 @@ function renderKnowledgeGraphSection(): HTMLElement {
 }
 
 export interface CurriculumExplorerOptions {
+  onBack?: () => void;
   onOpenTopics?: () => void;
   onPracticeTopics?: (topicIds: readonly string[]) => void;
 }
@@ -559,6 +560,10 @@ export function renderCurriculumExplorerView(root: HTMLElement, catalog: Curricu
   const heading = el("div", "curriculum-explorer-heading");
   heading.append(el("p", "curriculum-eyebrow", "BSME · PHILIPPINES"), el("h1", "curriculum-page-title", "Curriculum"), el("p", "curriculum-page-description", "Discover engineering concepts, quantities, equations, and topic connections, then explore curriculum and professional requirements."));
   header.append(heading);
+  const backButton = el("a", "btn curriculum-back", "Back to study");
+  backButton.setAttribute("href", "#view-study");
+  if (options.onBack) backButton.addEventListener("click", event => { event.preventDefault(); options.onBack?.(); });
+  header.append(backButton);
   if (options.onOpenTopics) {
     const button = el("button", "btn btn-primary curriculum-open-topics", "Select topics");
     button.type = "button";
