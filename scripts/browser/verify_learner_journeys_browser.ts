@@ -2636,6 +2636,59 @@ async function runMasteryJourney({ name, viewport, seeded = false }: MasteryJour
   });
 }
 
+async function runAtlasJourney({ name, viewport, seeded = false }: { name: string; viewport: { width: number; height: number }; seeded?: boolean }) {
+  const storageSeedForCase = seeded
+    ? {
+        "bsme.selectedTopicIds": JSON.stringify([topicId]),
+        "bsme.selectedMcqIds": "[]",
+        "bsme.studyActivityTypes.v1": JSON.stringify(["problem"]),
+        "bsme.studyLaunchMode.v1": "study",
+        "bsme.studySessionSettings.v1": JSON.stringify({ questionCount: 1, testTimerSeconds: 0 })
+      }
+    : storageSeed;
+  const masteryIds = [
+    "eq_base_shaft_solid_i",
+    "eq_base_shaft_solid_z",
+    "eq_base_flexure_z",
+    "eq_shaft_rdef_span",
+    "eq_shaft_rdef_force_res",
+    "eq_shaft_rdef_dv"
+  ];
+  return withBrowserCase({
+    name,
+    viewport,
+    storageSeed: storageSeedForCase,
+    seed: seeded ? 32095 : 32094
+  }, async ({ page }: { page: Page }) => {
+    await waitForApp(page);
+    if (seeded) {
+      await page.evaluate(async (ids: string[]) => {
+        const { recordAttempt } = await import(new URL("/src/mastery/engine.js", location.origin).href);
+        for (const id of ids) recordAttempt(id, false);
+      }, masteryIds);
+    }
+    await page.getByRole("button", { name: "Atlas", exact: true }).click();
+    await page.locator(".atlas-view").waitFor({ state: "visible", timeout: 15000 });
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
+    assert.equal(overflow, false, "Atlas must not overflow horizontally");
+    const text = (await page.locator(".atlas-view").innerText()).trim();
+    assert.match(text, /Atlas/);
+    assert.match(text, /Where you are now/);
+    if (!seeded) {
+      const back = page.locator("#atlas-back");
+      await back.waitFor({ state: "visible", timeout: 10000 });
+      await back.click();
+      await page.locator("#view-study .study-launcher-start").waitFor({ state: "visible", timeout: 15000 });
+      return { empty: true };
+    }
+    const next = page.locator("#atlas-next-action");
+    await next.waitFor({ state: "visible", timeout: 10000 });
+    const back = page.locator("#atlas-back");
+    await back.waitFor({ state: "visible", timeout: 10000 });
+    return { seeded: true };
+  });
+}
+
 const results = [];
 results.push(await runMeslReferenceJourney());
 results.push(await runMeslVectorAssessmentJourney());
@@ -2661,6 +2714,10 @@ results.push(await runMasteryJourney({ name: "journey-mastery-desktop", viewport
 results.push(await runMasteryJourney({ name: "journey-mastery-narrow-phone", viewport: { width: 320, height: 740 } }));
 results.push(await runMasteryJourney({ name: "journey-mastery-seeded-desktop", viewport: { width: 1365, height: 900 }, seeded: true }));
 results.push(await runMasteryJourney({ name: "journey-mastery-seeded-narrow-phone", viewport: { width: 320, height: 740 }, seeded: true }));
+results.push(await runAtlasJourney({ name: "journey-atlas-desktop", viewport: { width: 1365, height: 900 } }));
+results.push(await runAtlasJourney({ name: "journey-atlas-narrow-phone", viewport: { width: 320, height: 740 } }));
+results.push(await runAtlasJourney({ name: "journey-atlas-seeded-desktop", viewport: { width: 1365, height: 900 }, seeded: true }));
+results.push(await runAtlasJourney({ name: "journey-atlas-seeded-narrow-phone", viewport: { width: 320, height: 740 }, seeded: true }));
 results.push(await runProblemSkipJourney({
   name: "journey-problem-skip-narrow-phone-keyboard-shortcut",
   viewport: { width: 320, height: 740 },

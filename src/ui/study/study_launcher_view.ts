@@ -49,6 +49,7 @@ export interface StudyLauncherOptions {
   onOpenTopics?: () => void;
   onOpenReviewLater?: () => void;
   onOpenMastery?: () => void;
+  onOpenAtlas?: () => void;
 }
 
 export interface StudyLauncherSummary {
@@ -249,7 +250,8 @@ export function renderStudyLauncherView(
     onOpenActivities = () => {},
     onOpenTopics = () => {},
     onOpenReviewLater = () => {},
-    onOpenMastery = () => {}
+    onOpenMastery = () => {},
+    onOpenAtlas = () => {}
   }: StudyLauncherOptions = {}
 ): StudyLauncherSummary {
   if (!root) throw new TypeError("A Study activity launcher root element is required.");
@@ -331,6 +333,13 @@ export function renderStudyLauncherView(
   masteryButton.setAttribute("aria-label", "Mastery");
   masteryButton.addEventListener("click", onOpenMastery);
   target.appendChild(masteryButton);
+
+  const atlasButton = element("button", "btn atlas-open", "Atlas");
+  atlasButton.type = "button";
+  atlasButton.id = "study-open-atlas";
+  atlasButton.setAttribute("aria-label", "Atlas");
+  atlasButton.addEventListener("click", onOpenAtlas);
+  target.appendChild(atlasButton);
   home.appendChild(target);
 
   const masterySection = element("section", "study-home-mastery-section");
