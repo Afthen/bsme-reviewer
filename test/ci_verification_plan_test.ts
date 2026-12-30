@@ -120,9 +120,9 @@ test("selected paths are unique and stable regardless of input order", () => {
 test("changed test files under the canonical test root run themselves and the inventory", () => {
   const selected = selectTestsForChangedPaths([
     "test/typescript.test.js",
-    "test/agent-workspace/generated-output-sync-request.test.js"
+    "test/issue_pr_bijection_test.js"
   ]);
-  assert.ok(selected.includes("test/agent-workspace/generated-output-sync-request.test.js"));
+  assert.ok(selected.includes("test/issue_pr_bijection_test.js"));
   assert.ok(selected.includes("test/typescript.test.js"));
   assert.ok(selected.includes("test/typescript_migration_inventory_test.js"));
 });
