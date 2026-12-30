@@ -245,7 +245,7 @@ jobs:
           path: tmp/test_out.txt
           if-no-files-found: ignore
 
-  matrix:
+  matrix-shards:
     if: >-
       github.event_name == 'push' ||
       (github.event_name == 'pull_request' && !github.event.pull_request.draft) ||
@@ -293,6 +293,23 @@ jobs:
           name: matrix-test-output-${{ matrix.shard }}
           path: tmp/test_out.txt
           if-no-files-found: ignore
+
+  matrix:
+    if: >-
+      always() &&
+      (github.event_name == 'push' ||
+      (github.event_name == 'pull_request' && !github.event.pull_request.draft) ||
+      (github.event_name == 'workflow_dispatch' && inputs.test_files == ''))
+    needs: [matrix-shards]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Require every matrix shard to pass
+        env:
+          MATRIX_SHARDS_RESULT: ${{ needs.matrix-shards.result }}
+        run: |
+          echo "Derivation matrix shard result: $MATRIX_SHARDS_RESULT"
+          test "$MATRIX_SHARDS_RESULT" = "success"
 
   rest:
     if: >-
