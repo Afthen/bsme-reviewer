@@ -60,3 +60,12 @@ The evidence below is general learning research. It is not a claim that any feat
 - A tap opens the topic detail with coverage and one start control: E9.
 - Every screen has a way back: E12.
 - Shared spacing, button shapes, and focus ring with the study screen: E12.
+
+## Progress, mastery, and spatial view decisions
+
+- Progress view shows done and left in plain words and numbers: E1, E11.
+- No chart without a text summary beside it: E11.
+- Mastery view shows per-topic and per-skill mastery and the meaning of mastered: E1, E11.
+- Mastery view includes an honest weak-spot list: E1.
+- Spatial view is keyboard-reachable with a text list alternative: E12.
+- The text alternative carries the same facts as the graphic: E12.

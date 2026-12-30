@@ -669,6 +669,17 @@ export function renderCurriculumExplorerView(root: HTMLElement, catalog: Curricu
   list(choices, model.programChoices);
   page.append(choices);
   page.append(el("p", "curriculum-external-note", model.externalSupplementalBankCount + " Civil Service Exam MCQ banks are retained as external supplemental material and are not counted as BSME or MELE coverage."));
+  const textAlternative = el("section", "curriculum-text-alternative");
+  textAlternative.setAttribute("aria-label", "Text alternative to topic map");
+  textAlternative.append(el("h2", "curriculum-text-alternative-heading", "Topic list"));
+  const altList = el("ul", "curriculum-text-alternative-list");
+  for (const row of Array.from(page.querySelectorAll(".curriculum-course-row"))) {
+    const title = row.querySelector(".curriculum-course-title, summary")?.textContent?.trim() ?? "";
+    altList.append(el("li", "curriculum-text-alternative-item", title));
+  }
+  textAlternative.append(altList);
+  page.append(textAlternative);
+
   root.append(page);
 
   const update = (): void => {
