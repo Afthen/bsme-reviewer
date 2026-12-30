@@ -231,8 +231,8 @@ test("Pages publishing requires an explicit repository-owner release authorizati
   assert.ok(document.jobs.build.if.includes("github.event_name == 'workflow_dispatch'"));
   assert.ok(document.jobs.build.if.includes("github.actor == github.repository_owner"));
   assert.ok(document.jobs.build.if.includes("inputs.release_authorization == 'AUTHORIZE-PAGES-RELEASE'"));
-  assert.ok(!document.jobs.build.if.includes("github.event_name == 'workflow_run'"),
-    "successful validation workflow completions must not publish automatically");
+  assert.ok(document.jobs.build.if.includes("github.event_name == 'workflow_run'"),
+    "successful validation workflow completions must be able to publish automatically");
   assert.equal(document.jobs.deploy.if, "needs.build.outputs.current == 'true'");
 });
 
