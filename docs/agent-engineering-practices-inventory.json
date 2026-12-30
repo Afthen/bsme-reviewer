@@ -568,10 +568,6 @@
           "Deterministic CI independent of the implementation process."
         ],
         [
-          ".github/workflows/agent-task-graph.yml",
-          "Separate task-graph audit."
-        ],
-        [
           ".github/workflows/branch-lifecycle-audit.yml",
           "Separate branch governance audit."
         ],
@@ -635,10 +631,6 @@
         [
           "scripts/agent-workspace/tasks.json",
           "Bounded task profiles."
-        ],
-        [
-          ".github/workflows/agent-ready-queue-handoff.yml",
-          "Governed ready-task handoff."
         ]
       ],
       "gaps": [
@@ -723,10 +715,6 @@
       "name": "Agent evaluations and instruction pruning",
       "evidence": [
         [
-          "scripts/governance/agent-event-audit.cjs",
-          "Agent-related workflow events can be audited."
-        ],
-        [
           "scripts/governance/agent-event-metadata.cjs",
           "Task events carry structured metadata."
         ],
@@ -782,14 +770,6 @@
         [
           ".github/workflows/agent-workspace.yml",
           "Authorized bounded task execution."
-        ],
-        [
-          ".github/workflows/agent-task-graph.yml",
-          "Task-graph audit."
-        ],
-        [
-          ".github/workflows/agent-ready-queue-handoff.yml",
-          "Governed ready-queue handoff."
         ],
         [
           ".github/workflows/sync-generated-outputs.yml",
