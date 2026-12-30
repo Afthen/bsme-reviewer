@@ -184,9 +184,9 @@ function commandResolves(snapshot, command, packageJson) {
   return false;
 }
 
-function collectShaFields(value, path, findings, snapshot) {
+function collectShaFields(value, path, findings, snapshot, ignored = new Set()) {
   if (typeof value === "string") {
-    if (isFullSha(value) && !snapshot.hasCommit(value)) {
+    if (isFullSha(value) && !snapshot.hasCommit(value) && !ignored.has(value)) {
       findings.push({
         code: "sha-provenance",
         path,
@@ -491,7 +491,31 @@ export function validateAgentGuidance(snapshot: any) {
         }
       }
     }
-    collectShaFields(ledger, LEDGER_PATH, findings, snapshot);
+    const casesForJustification = Array.isArray(ledger.cases) ? ledger.cases : [];
+    const ignoredShas = new Set();
+    const topLevelJustifications = Array.isArray(ledger.shaProvenanceJustifications) ? ledger.shaProvenanceJustifications : [];
+    const allJustifications = [...topLevelJustifications, ...casesForJustification.flatMap((caseItem) => Array.isArray(caseItem?.shaProvenanceJustifications) ? caseItem.shaProvenanceJustifications : [])];
+    // validate justifications with case context not needed; attribute to ledger
+    for (const justification of allJustifications) {
+      if (!justification || typeof justification !== "object") {
+        add("ledger-sha-justification", LEDGER_PATH, "Ledger has an invalid SHA provenance justification.");
+        continue;
+      }
+      if (typeof justification.sha !== "string" || !isFullSha(justification.sha)) {
+        add("ledger-sha-justification", LEDGER_PATH, "SHA provenance justification is missing a valid sha.");
+        continue;
+      }
+      if (typeof justification.reason !== "string" || !justification.reason.trim()) {
+        add("ledger-sha-justification", LEDGER_PATH, "SHA provenance justification is missing a reason.");
+        continue;
+      }
+      if (typeof justification.reachableMergeCommit !== "string" || !snapshot.hasCommit(justification.reachableMergeCommit)) {
+        add("ledger-sha-justification", LEDGER_PATH, "SHA provenance justification is missing a reachable merge commit.");
+        continue;
+      }
+      ignoredShas.add(justification.sha);
+    }
+    collectShaFields(ledger, LEDGER_PATH, findings, snapshot, ignoredShas);
     checkRunUrlPairs(ledger, LEDGER_PATH, findings);
   }
 

@@ -431,5 +431,82 @@
       },
       "nextAction": "Preserve step-level reporting and non-brittle run-ID evidence membership; never infer audit success from workflow or preflight success."
     }
+  ],
+  "shaProvenanceJustifications": [
+    {
+      "sha": "358e16a65758dba3297b0ac8dc47265022cabfb5",
+      "reason": "squashed into merge commit on main",
+      "reachableMergeCommit": "b8361b6183af1d77326d3f6486463c982e58e133"
+    },
+    {
+      "sha": "367769154b05c9ce5ccb230f2189df275ca6f2e7",
+      "reason": "squashed into merge commit on main",
+      "reachableMergeCommit": "b8361b6183af1d77326d3f6486463c982e58e133"
+    },
+    {
+      "sha": "7cdced506fa83e3d0e2075e0cbd66a556d4103f0",
+      "reason": "squashed into merge commit on main",
+      "reachableMergeCommit": "b8361b6183af1d77326d3f6486463c982e58e133"
+    },
+    {
+      "sha": "a027f2c0f1d4191869ae7729988ae41b42edf426",
+      "reason": "squashed into merge commit on main",
+      "reachableMergeCommit": "b8361b6183af1d77326d3f6486463c982e58e133"
+    },
+    {
+      "sha": "8058a4eeedf21c111e5cf75d4567f6e08a7fc013",
+      "reason": "squashed into merge commit on main",
+      "reachableMergeCommit": "b8361b6183af1d77326d3f6486463c982e58e133"
+    },
+    {
+      "sha": "84f794e3ce0e695afde5f8b40d140fa9d0d50bb7",
+      "reason": "squashed into merge commit on main",
+      "reachableMergeCommit": "b8361b6183af1d77326d3f6486463c982e58e133"
+    },
+    {
+      "sha": "181505d3bba4120486689a498b62bca9e3a48c53",
+      "reason": "squashed into merge commit on main",
+      "reachableMergeCommit": "b8361b6183af1d77326d3f6486463c982e58e133"
+    },
+    {
+      "sha": "d8847a27b3c57de4978465adc5e156f833ebe55f",
+      "reason": "squashed into merge commit on main",
+      "reachableMergeCommit": "b8361b6183af1d77326d3f6486463c982e58e133"
+    },
+    {
+      "sha": "9cbf6e446cfcfdea5ec00859d7adaa9911fc9dfe",
+      "reason": "squashed into merge commit on main",
+      "reachableMergeCommit": "b8361b6183af1d77326d3f6486463c982e58e133"
+    },
+    {
+      "sha": "4fe6bab40ade908ef9f16657525d9edef14824ae",
+      "reason": "squashed into merge commit on main",
+      "reachableMergeCommit": "b8361b6183af1d77326d3f6486463c982e58e133"
+    },
+    {
+      "sha": "18f517a21cc3ee3b81c8a96ca104b9784dcbf04c",
+      "reason": "squashed into merge commit on main",
+      "reachableMergeCommit": "b8361b6183af1d77326d3f6486463c982e58e133"
+    },
+    {
+      "sha": "f79a6d963c5b22bc70802e362c8cacc7a7e19434",
+      "reason": "squashed into merge commit on main",
+      "reachableMergeCommit": "b8361b6183af1d77326d3f6486463c982e58e133"
+    },
+    {
+      "sha": "69c30d35c6bf351230449df942c335b5ef285682",
+      "reason": "squashed into merge commit on main",
+      "reachableMergeCommit": "b8361b6183af1d77326d3f6486463c982e58e133"
+    },
+    {
+      "sha": "72e6bf19e03c5954a941c96da259d5bd2fb272e2",
+      "reason": "squashed into merge commit on main",
+      "reachableMergeCommit": "b8361b6183af1d77326d3f6486463c982e58e133"
+    },
+    {
+      "sha": "dd655f86160d4f67c4f112fec59850e2aa89afe3",
+      "reason": "squashed into merge commit on main",
+      "reachableMergeCommit": "b8361b6183af1d77326d3f6486463c982e58e133"
+    }
   ]
 }

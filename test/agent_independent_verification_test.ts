@@ -241,3 +241,22 @@ test("agent guidance verifier rejects a missing linked playbook", () => {
     const snapshot = withFiles(base, { "AGENTS.md": broken });
     assert.ok(validateAgentGuidance(snapshot).some(item => item.code === "missing-linked-playbook"));
 });
+
+test("agent guidance verifier requires justification for unreachable SHAs", () => {
+    const base = createFixture();
+    const ledger = JSON.parse(readRepoFile(ledgerPath));
+    delete ledger.shaProvenanceJustifications;
+    const unknownSha = "f".repeat(40);
+    ledger.cases[0].negativeRegression.historicalReplay.run.sourceSha = unknownSha;
+    const commits = new Set(base.files instanceof Map ? [] : []);
+    const snapshot = withFiles(base, { [ledgerPath]: JSON.stringify(ledger, null, 2) });
+    assert.ok(validateAgentGuidance(snapshot).some(item => item.code === "sha-provenance"));
+});
+
+test("agent guidance verifier validates SHA provenance justification structure", () => {
+    const base = createFixture();
+    const ledger = JSON.parse(readRepoFile(ledgerPath));
+    ledger.shaProvenanceJustifications[0].reachableMergeCommit = "f".repeat(40);
+    const snapshot = withFiles(base, { [ledgerPath]: JSON.stringify(ledger, null, 2) });
+    assert.ok(validateAgentGuidance(snapshot).some(item => item.code === "ledger-sha-justification"));
+});
