@@ -7,11 +7,21 @@ import type { StudyActivityDefinition } from "./study_activity_definitions.js";
 import { getCurrentStudyActivity } from "@core/study/study_session.js";
 import type { StudyActivityOutcome, StudySessionState } from "@core/study/study_session.js";
 import { formatStudySessionTime, formatStudySessionPlanSummary, getStudySessionActivityLabels, getStudySessionEndExplanation, getStudySessionSummaryHeading } from "@core/study/study_session_format.js";
+import {
+  FLOW_SHORT_SESSION_QUESTION_COUNT,
+  FLOW_TARGET_SUCCESS_RATE,
+  computeLearnerFlowState,
+  recommendSessionShape
+} from "@core/study/flow_state.js";
+import type { LearnerFlowState } from "@core/study/flow_state.js";
 
 export interface StudyLauncherTopicMastery {
   id: string;
   title: string;
   mastery: number;
+  hasEvidence?: boolean;
+  attempts?: number;
+  previousMastery?: number;
 }
 
 export interface StudyLauncherProgress {
@@ -24,6 +34,7 @@ export interface StudyLauncherOptions {
   topicMastery?: readonly StudyLauncherTopicMastery[];
   progress?: StudyLauncherProgress;
   weakSpots?: readonly string[];
+  flowState?: LearnerFlowState;
   topicCount?: number;
   mcqBankCount?: number;
   mcqQuestionCountMax?: number;
@@ -185,12 +196,13 @@ export function renderStudyLauncherView(
     topicMastery = [],
     progress = { done: 0, left: 0, recentSessions: [] },
     weakSpots = [],
+    flowState,
     topicCount = 0,
     mcqBankCount = 0,
     mcqQuestionCountMax = 10000,
     selectedActivityTypes = [],
     launchMode = "study",
-    sessionSettings = { questionCount: 25, testTimerSeconds: 0 },
+    sessionSettings = { questionCount: FLOW_SHORT_SESSION_QUESTION_COUNT, testTimerSeconds: 0 },
     onLaunchModeChange = () => {},
     onSessionSettingsChange = () => {},
     onStart = () => {},
@@ -203,6 +215,25 @@ export function renderStudyLauncherView(
   }
   root.replaceChildren();
   root.classList.add("study-launcher");
+
+  const effectiveFlowState: LearnerFlowState = flowState
+    ? { ...flowState, sessionShape: recommendSessionShape(sessionSettings.questionCount) }
+    : computeLearnerFlowState({
+      selectedActivityTypes,
+      topicCount,
+      mcqBankCount,
+      mcqQuestionCountMax,
+      sessionSettings,
+      launchMode,
+      topicMastery: topicMastery.map(topic => ({
+        id: topic.id,
+        title: topic.title,
+        mastery: topic.mastery,
+        ...(topic.hasEvidence !== undefined ? { hasEvidence: topic.hasEvidence } : {}),
+        ...(topic.attempts !== undefined ? { attempts: topic.attempts } : {}),
+        ...(topic.previousMastery !== undefined ? { previousMastery: topic.previousMastery } : {})
+      }))
+    });
 
   const header = element("header", "study-launcher-header primer-page-header");
   const breadcrumbs = element("nav", "primer-breadcrumbs");
@@ -226,14 +257,69 @@ export function renderStudyLauncherView(
 
   const home = element("section", "study-home-summary");
   home.setAttribute("aria-label", "Home");
-  home.append(element("p", "study-home-next-action", "Next: start a study session. Answering problems builds mastery."));
+  const nextAction = effectiveFlowState.nextAction;
+  home.append(element(
+    "p",
+    "study-home-next-action",
+    `Next: ${nextAction.label}. ${nextAction.detail}`
+  ));
+
+  const flowSummary = element("section", "study-flow-summary");
+  flowSummary.setAttribute("aria-label", "Session flow");
+  flowSummary.dataset.flowPolicyVersion = effectiveFlowState.policyVersion;
+  flowSummary.dataset.flowRules = effectiveFlowState.rules.map(rule => rule.id).join(",");
+  flowSummary.setAttribute("data-flow-policy-version", effectiveFlowState.policyVersion);
+  const flowSessionShapeNode = element("p", "study-flow-session-shape", `Session shape: ${effectiveFlowState.sessionShape.guidance}`);
+  flowSummary.append(
+    element("p", "study-flow-policy", `Flow policy ${effectiveFlowState.policyVersion}.`),
+    element("p", "study-flow-next-action", `Next action: ${nextAction.label}. ${nextAction.detail}`),
+    element(
+      "p",
+      "study-flow-challenge",
+      `Challenge: ${effectiveFlowState.challenge.base.label}. ${effectiveFlowState.challenge.guidance}`
+    ),
+    element(
+      "p",
+      "study-flow-success-target",
+      `Target success rate: about ${Math.round(FLOW_TARGET_SUCCESS_RATE * 100)}% (plain default; no direct citation in docs/learning-ux-evidence.md).`
+    ),
+    flowSessionShapeNode,
+    element("p", "study-flow-mastery-tracking", effectiveFlowState.mastery.summary),
+    element("p", "study-flow-review-summary", effectiveFlowState.review.summary)
+  );
+  const reviewList = element("ul", "study-flow-review-items");
+  reviewList.setAttribute("aria-label", "Spaced review due");
+  if (effectiveFlowState.review.items.length === 0) {
+    reviewList.append(element("li", "study-flow-review-item", "No spaced review due."));
+  } else {
+    for (const item of effectiveFlowState.review.items) {
+      reviewList.append(element(
+        "li",
+        "study-flow-review-item",
+        `${item.title}: ${item.dueReason}`
+      ));
+    }
+  }
+  flowSummary.append(reviewList);
+  if (nextAction.kind === "choose-activities" || nextAction.kind === "select-scope") {
+    const flowAction = element("button", "study-flow-next-action-button btn", nextAction.label);
+    flowAction.type = "button";
+    flowAction.addEventListener("click", onOpenActivities);
+    flowSummary.append(flowAction);
+  }
+  home.append(flowSummary);
+
   const masteryList = element("ul", "study-home-mastery");
   masteryList.setAttribute("aria-label", "Topic mastery");
-  if (topicMastery.length === 0) {
+  if (effectiveFlowState.mastery.entries.length === 0) {
     masteryList.append(element("li", "study-home-mastery-item", "No topic mastery recorded yet."));
   } else {
-    for (const topic of topicMastery) {
-      masteryList.append(element("li", "study-home-mastery-item", topic.title + ": " + Math.round(Math.max(0, Math.min(1, topic.mastery)) * 100) + "%"));
+    for (const entry of effectiveFlowState.mastery.entries) {
+      masteryList.append(element(
+        "li",
+        "study-home-mastery-item",
+        `${entry.title}: ${Math.round(entry.mastery * 100)}% (${entry.label})`
+      ));
     }
   }
   home.append(masteryList);
@@ -339,6 +425,7 @@ export function renderStudyLauncherView(
     const saved = onSessionSettingsChange(patch);
     if (saved?.success !== false) Object.assign(sessionSettings, patch);
     if (summary) summary.textContent = buildSessionSummaryText(available, eligible, mcqQuestionCountMax, sessionSettings.questionCount);
+    flowSessionShapeNode.textContent = `Session shape: ${recommendSessionShape(sessionSettings.questionCount).guidance}`;
     return saved;
   };
   sessionControls.appendChild(renderSessionSettings(launchMode, sessionSettings, onSettingsChange));

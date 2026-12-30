@@ -386,10 +386,12 @@ test("unit sampler preserves the random draw budget of each selection primitive"
 });
 
 
-test("mastery primitives preserve Fibonacci schedules, posterior bounds, and categorical selection", () => {
-  assert.equal(masteryConstants.fib(8), 21);
-  assert.equal(masteryConstants.phi(0), 1);
-  assert.equal(masteryConstants.snapToFibonacci(4), 3);
+test("mastery primitives preserve explicit policy rules, posterior bounds, and categorical selection", () => {
+  assert.equal(masteryConstants.MASTERY_POLICY_VERSION, "mastery-policy-2026-12-30");
+  assert.equal(masteryConstants.GRAPH_DISTANCE_MAX_HOPS, 21);
+  assert.equal(masteryConstants.EQUATION_SELECTION_WEIGHT, 0.3819660112501051);
+  assert.equal(masteryConstants.MCQ_RECENCY_WINDOW, 5);
+  assert.ok(Math.abs(masteryConstants.retentionDecayMultiplier(2, 3) - Math.exp(-6)) < 1e-12);
   assert.ok(Math.abs(betaVariance(2, 3) - 0.04) < 1e-12);
   assert.deepEqual(normalizeSelectionMasses([1, 2, 3]), [1 / 6, 2 / 6, 3 / 6]);
   assert.equal(sampleCategoricalIndex([0.25, 0.75], () => 0.1), 0);

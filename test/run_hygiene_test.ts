@@ -13,7 +13,15 @@ import fs from "node:fs";
 import path from "node:path";
 import { loadAllTopics } from "@topics/index.js";
 import { GEN_SEEDS } from "./matrix_helpers.js";
-import { phi, fib } from "@mastery/constants.js";
+import {
+  COGNITIVE_FADING_THRESHOLD,
+  GRAPH_DISTANCE_BANDS,
+  GRAPH_DISTANCE_MAX_HOPS,
+  MASTERY_POLICY_VERSION,
+  ancestorFadeWeight,
+  graphDistanceHops,
+  retentionDecayMultiplier
+} from "@mastery/constants.js";
 import { CONSTANTS_DB } from "@core/physics/constants_registry.js";
 import { DIMENSIONS } from "@core/physics/dimensions.js";
 import { getUnitAtomBag, hasPointTempInCompound } from "@cas/units/index.js";
@@ -141,26 +149,34 @@ describe("Hygiene: Legacy Sibling Shadows & Deprecated Paths", () => {
 });
 
 // ============================================================================
-// 2. DYNAMIC PHI(N) & FIB(N) MATHEMATICAL FOUNDATION TESTS
+// 2. EXPLICIT MASTERY POLICY RULE TESTS
 // ============================================================================
-describe("Hygiene: Dynamic Mathematical Invariants", () => {
-  test("Dynamic phi(n) must satisfy Golden Ratio exponential invariants", () => {
-    assert.equal(phi(0), 1, "phi(0) must equal 1");
-    assert.ok(Math.abs(phi(1) * phi(-1) - 1) < 1e-9, "phi(1) * phi(-1) must equal 1");
-    assert.ok(Math.abs(phi(2) - Math.pow(phi(1), 2)) < 1e-9, "phi(2) must equal phi(1)^2");
-    assert.ok(phi(1) > 1.618 && phi(1) < 1.6181, "phi(1) must equal ~1.618033");
+describe("Hygiene: Explicit Mastery Policy Rules", () => {
+  test("graph-hop ladder encodes explicit mastery bands without magic constructors", () => {
+    assert.equal(MASTERY_POLICY_VERSION, "mastery-policy-2026-12-30");
+    assert.equal(GRAPH_DISTANCE_BANDS.length, 6);
+    for (let index = 1; index < GRAPH_DISTANCE_BANDS.length; index++) {
+      const prior = GRAPH_DISTANCE_BANDS[index - 1];
+      const current = GRAPH_DISTANCE_BANDS[index];
+      assert.ok(prior && current && prior.belowMastery < current.belowMastery,
+        "graph-distance bands must be strictly increasing");
+    }
+    assert.equal(graphDistanceHops(0), 1);
+    assert.equal(graphDistanceHops(0.4), 2);
+    assert.equal(graphDistanceHops(0.7), 3);
+    assert.equal(graphDistanceHops(0.8), 5);
+    assert.equal(graphDistanceHops(0.88), 5);
+    assert.equal(graphDistanceHops(0.93), 8);
+    assert.equal(graphDistanceHops(1), GRAPH_DISTANCE_MAX_HOPS);
   });
 
-  test("Dynamic fib(n) must satisfy standard Fibonacci progression", () => {
-    assert.equal(fib(0), 0);
-    assert.equal(fib(1), 1);
-    assert.equal(fib(2), 1);
-    assert.equal(fib(3), 2);
-    assert.equal(fib(4), 3);
-    assert.equal(fib(5), 5);
-    assert.equal(fib(6), 8);
-    assert.equal(fib(7), 13);
-    assert.equal(fib(8), 21);
+  test("named retention and ancestor-fade rules preserve policy decay behavior", () => {
+    assert.equal(retentionDecayMultiplier(2, 0), 1);
+    assert.ok(Math.abs(retentionDecayMultiplier(2, 3) - Math.exp(-6)) < 1e-12);
+    assert.ok(Math.abs(ancestorFadeWeight(1) - 0.6180339887498948) < 1e-15);
+    assert.ok(Math.abs(ancestorFadeWeight(2) - 0.3819660112501051) < 1e-15);
+    assert.equal(ancestorFadeWeight(0), 0);
+    assert.equal(COGNITIVE_FADING_THRESHOLD, 0.7639320225002103);
   });
 });
 

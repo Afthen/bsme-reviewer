@@ -1,4 +1,11 @@
-import { fib, phi, snapToFibonacci } from "@mastery/constants.js";
+import {
+  COGNITIVE_FADING_THRESHOLD,
+  EQUATION_SELECTION_WEIGHT,
+  GRAPH_DISTANCE_MAX_HOPS,
+  MASTERY_POLICY_VERSION,
+  MCQ_RECENCY_WINDOW,
+  retentionDecayMultiplier
+} from "@mastery/constants.js";
 import {
   betaVariance,
   normalizeSelectionMasses,
@@ -17,9 +24,12 @@ import {
 } from "@mastery/material.js";
 import type { TopicSelectionRandomSource } from "@core/knowledge/topic_mix.js";
 
-const fibonacciValue: number = fib(8);
-const goldenRatio: number = phi(1);
-const snappedWindow: number = snapToFibonacci(4);
+const policyVersion: string = MASTERY_POLICY_VERSION;
+const maxHops: number = GRAPH_DISTANCE_MAX_HOPS;
+const selectionWeight: number = EQUATION_SELECTION_WEIGHT;
+const recencyWindow: number = MCQ_RECENCY_WINDOW;
+const fadingThreshold: number = COGNITIVE_FADING_THRESHOLD;
+const retainedMultiplier: number = retentionDecayMultiplier(2, 3);
 const variance: number = betaVariance(2, 3);
 const posterior: number = sampleBetaPosterior(2, 3, () => 0.5);
 const observation: MasteryObservation = { posteriorAlpha: 4, posteriorBeta: 2 };
@@ -32,7 +42,10 @@ const projection = buildEquationMaterialProjection(topics);
 const complexity: number = formulaComplexity("x = a + b");
 const scale: MaterialScale = getMasteryMaterialScale(complexity);
 const topicSelectionRandomSource: TopicSelectionRandomSource = () => 0.5;
-void [fibonacciValue, goldenRatio, snappedWindow, variance, mastery, posterior, selectedIndex, order, projection, scale, topicSelectionRandomSource];
+void [
+  policyVersion, maxHops, selectionWeight, recencyWindow, fadingThreshold, retainedMultiplier,
+  variance, mastery, posterior, selectedIndex, order, projection, scale, topicSelectionRandomSource
+];
 
 import type { MasteryDetails, MasterySummary, MasteryState, UnitConversionFlags } from "@mastery/types.js";
 import { getMasteryDetails, recordAttempt, exportMasteryJSON, importMasteryJSON } from "@mastery/engine.js";

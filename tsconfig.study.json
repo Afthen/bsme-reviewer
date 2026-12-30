@@ -7,6 +7,7 @@
   "include": [
     "src/core/knowledge/knowledge_graph.ts",
     "src/core/assessment/numeric_answer_input.ts",
+    "src/core/study/flow_state.ts",
     "src/core/study/selection_storage.ts",
     "src/core/spatial/spatial_composition.ts",
     "src/core/spatial/spatial_component_view.ts",

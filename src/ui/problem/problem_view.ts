@@ -26,7 +26,11 @@ import { createProblemMeasurementEventId } from "@core/problem/problem_session.j
 import { parseAnswerInput } from "@core/assessment/numeric_answer_input.js";
 export { parseAnswerInput };
 import {
-  recordAttempt, penalizeAncestors, reinforceAncestors, phi,
+  recordAttempt, penalizeAncestors, reinforceAncestors,
+  NUMERIC_TOLERANCE_RELATIVE_MULTIPLIER, NUMERIC_TOLERANCE_ABSOLUTE_FLOOR,
+  WRONG_VARIABLE_CORRECT_UNIT_CREDIT, WRONG_VARIABLE_WRONG_UNIT_CREDIT,
+  WRONG_VARIABLE_ROLE_SCALE_ANOTHER_REQUIRED, WRONG_VARIABLE_ROLE_SCALE_GIVEN,
+  WRONG_VARIABLE_ROLE_SCALE_DAG_CONNECTED, EQUIVALENT_UNIT_PARTIAL_CREDIT,
   getUnitConversionFactorFlags, setUnitConversionFactorFlag
 } from "@mastery/index.js";
 import { attachTooltips } from "@ui/carousel_view.js";
@@ -885,8 +889,8 @@ export function classifyVariableAnswer(parsed: ParsedAnswerInput, step: ProblemV
     : typeof meta.tolerance === "number"
       ? meta.tolerance
       : expectedValue !== 0 && !displayFloorOk(expectedValue)
-        ? phi(-10) * Math.abs(expectedValue)
-        : Math.max(phi(-10) * Math.abs(expectedValue), 1e-4);
+        ? NUMERIC_TOLERANCE_RELATIVE_MULTIPLIER * Math.abs(expectedValue)
+        : Math.max(NUMERIC_TOLERANCE_RELATIVE_MULTIPLIER * Math.abs(expectedValue), NUMERIC_TOLERANCE_ABSOLUTE_FLOOR);
   const unitClass = classifyAnswer(
     parsed.value, expectedValue, variableTolerance,
     variableUnit || "dimless", meta.dimension, parsed.unit || ""
@@ -897,9 +901,14 @@ export function classifyVariableAnswer(parsed: ParsedAnswerInput, step: ProblemV
   const given = new Set<string>(problem.givens || []);
   const role = required.has(variable) ? "another-required"
     : given.has(variable) ? "given" : "dag-connected";
-  const base = unitClass === "correct" ? phi(-2) : phi(-3);
-  const roleScale = role === "another-required" ? 1
-    : role === "given" ? phi(-1) : phi(-2);
+  const base = unitClass === "correct"
+    ? WRONG_VARIABLE_CORRECT_UNIT_CREDIT
+    : WRONG_VARIABLE_WRONG_UNIT_CREDIT;
+  const roleScale = role === "another-required"
+    ? WRONG_VARIABLE_ROLE_SCALE_ANOTHER_REQUIRED
+    : role === "given"
+      ? WRONG_VARIABLE_ROLE_SCALE_GIVEN
+      : WRONG_VARIABLE_ROLE_SCALE_DAG_CONNECTED;
   return { status: "wrong-variable", variable, role, unitClass, credit: base * roleScale };
 }
 
@@ -990,9 +999,9 @@ function checkStepAnswer(idx: number, inputEl: HTMLInputElement, activeProblem: 
   } else if (typeof meta.tolerance === "number") {
     tol = meta.tolerance;
   } else if (expected !== 0 && !displayFloorOk(expected)) {
-    tol = phi(-10) * Math.abs(expected);
+    tol = NUMERIC_TOLERANCE_RELATIVE_MULTIPLIER * Math.abs(expected);
   } else {
-    tol = Math.max(phi(-10) * Math.abs(expected), 1e-4);
+    tol = Math.max(NUMERIC_TOLERANCE_RELATIVE_MULTIPLIER * Math.abs(expected), NUMERIC_TOLERANCE_ABSOLUTE_FLOOR);
   }
 
   const targetUnit = activeProblem.system._u?.[step.targetVar] || meta.unit || "";
@@ -1087,14 +1096,14 @@ function checkStepAnswer(idx: number, inputEl: HTMLInputElement, activeProblem: 
       inputEl.insertAdjacentElement("afterend", feedback);
       inputEl.setAttribute("aria-describedby", feedback.id);
     } else {
-      step.partialCredit = phi(-1);
+      step.partialCredit = EQUIVALENT_UNIT_PARTIAL_CREDIT;
       inputEl.parentElement?.querySelector(".answer-feedback")?.remove();
       const feedback = document.createElement("span");
       feedback.className = "answer-feedback answer-feedback-partial";
       feedback.id = `answer-feedback-${idx}`;
       feedback.setAttribute("role", "status");
       feedback.setAttribute("aria-live", "polite");
-      feedback.textContent = `The value is correct after unit conversion, but the submitted unit scale differs from the requested unit. Partial credit: ${(phi(-1) * 100).toFixed(1)}%.`;
+      feedback.textContent = `The value is correct after unit conversion, but the submitted unit scale differs from the requested unit. Partial credit: ${(EQUIVALENT_UNIT_PARTIAL_CREDIT * 100).toFixed(1)}%.`;
       step.draftFeedback = feedback.textContent;
       inputEl.insertAdjacentElement("afterend", feedback);
       inputEl.setAttribute("aria-describedby", feedback.id);

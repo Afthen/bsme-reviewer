@@ -51,6 +51,8 @@ import {
 import { buildEquationSelectionExercise } from "./src/core/knowledge/equation_path.js";
 import { renderEquationSelectionView } from "./src/ui/equations/equation_selection_view.js";
 import { renderStudyLauncherView, renderStudySessionBar as renderStudySessionBarView, renderStudySummaryView } from "./src/ui/study/study_launcher_view.js";
+import { computeLearnerFlowState } from "./src/core/study/flow_state.js";
+import type { FlowReviewItemInput, FlowTopicMasteryInput } from "./src/core/study/flow_state.js";
 import { renderCurriculumExplorerView } from "./src/ui/curriculum/curriculum_explorer_view.js";
 import { MESL_STATICS_TOPICS } from "./src/curriculum/mesl/courses/statics.js";
 import { MESL_TRIGONOMETRY_TOPICS } from "./src/curriculum/mesl/trigonometry.js";
@@ -536,17 +538,92 @@ function updateStudySessionSettings(patch: unknown) {
   return saved;
 }
 
+function readManifestEquationName(equation: Readonly<Record<string, unknown>>): string {
+  if (typeof equation.name === "string" && equation.name) return equation.name;
+  return typeof equation.id === "string" && equation.id ? equation.id : "Unnamed formula";
+}
+
+function buildStudyHomeFlowData(): {
+  readonly topicMastery: readonly FlowTopicMasteryInput[];
+  readonly reviewItems: readonly FlowReviewItemInput[];
+} {
+  const manifestById = new Map(TOPIC_MANIFEST.map(entry => [entry.id, entry]));
+  const equationTopicsById = new Map(equationManifest.map(topic => [topic.id, topic]));
+  const topicMastery: FlowTopicMasteryInput[] = [];
+  const reviewItems: FlowReviewItemInput[] = [];
+  for (const topicId of selectedTopicIds) {
+    const title = manifestById.get(topicId)?.title || topicId;
+    const equations = equationTopicsById.get(topicId)?.equations ?? [];
+    let masterySum = 0;
+    let masteryCount = 0;
+    let assessed = false;
+    let attemptsTotal = 0;
+    for (const equation of equations) {
+      if (equation.mastery === false) continue;
+      const key = typeof equation.masteryId === "string" && equation.masteryId
+        ? equation.masteryId
+        : typeof equation.id === "string" && equation.id ? equation.id : "";
+      if (!key) continue;
+      const details = getMasteryDetails(key);
+      masterySum += details.selectionMastery;
+      masteryCount += 1;
+      if (details.hasAttempts || details.hasEvidence) assessed = true;
+      attemptsTotal += details.attempts;
+      if (details.hasAttempts) {
+        reviewItems.push({
+          id: `${topicId}:${key}`,
+          title: readManifestEquationName(equation),
+          topicId,
+          mastery: details.selectionMastery,
+          decayMultiplier: details.decayMultiplier,
+          hasAttempts: details.hasAttempts,
+          hasEvidence: details.hasEvidence
+        });
+      }
+    }
+    topicMastery.push({
+      id: topicId,
+      title,
+      mastery: masteryCount > 0 ? masterySum / masteryCount : 0,
+      hasEvidence: assessed,
+      attempts: attemptsTotal
+    });
+  }
+  return { topicMastery, reviewItems };
+}
+
 function renderStudyHome(): void {
+  const { topicMastery, reviewItems } = buildStudyHomeFlowData();
+  const mcqQuestionCountMax = getSelectedMcqQuestionCountMax();
+  const flowState = computeLearnerFlowState({
+    selectedActivityTypes: selectedStudyActivityTypes,
+    topicCount: selectedTopicIds.length,
+    mcqBankCount: selectedMcqIds.length,
+    mcqQuestionCountMax,
+    sessionSettings: studySessionSettings,
+    launchMode: studyLaunchMode,
+    topicMastery,
+    reviewItems
+  });
+  const masteredCount = flowState.mastery.masteredCount;
   renderStudyHomeView({
     root: document.getElementById("view-study"),
     sessionBar: document.getElementById("study-session-bar"),
     studyState,
     topicCount: selectedTopicIds.length,
     mcqBankCount: selectedMcqIds.length,
-    mcqQuestionCountMax: getSelectedMcqQuestionCountMax(),
+    mcqQuestionCountMax,
     selectedActivityTypes: selectedStudyActivityTypes,
     launchMode: studyLaunchMode,
     sessionSettings: studySessionSettings,
+    topicMastery,
+    progress: {
+      done: masteredCount,
+      left: Math.max(0, topicMastery.length - masteredCount),
+      recentSessions: []
+    },
+    weakSpots: flowState.mastery.weakSpots,
+    flowState,
     renderLauncher: renderStudyLauncherView,
     onRestore: () => studyCommands.dispatch("restore"),
     onRenderSummary: renderStudySummary,

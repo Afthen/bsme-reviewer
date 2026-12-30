@@ -1,10 +1,11 @@
 /**
  * src/mcq/engine.js
- * MCQ session builder, adaptive choice layout classifier, and phi-based mastery tracking.
+ * MCQ session builder, adaptive choice layout classifier, and explicit-window mastery tracking.
  */
 
 import {
-  phi, fib, MASTERY_PRIOR_MEAN, MASTERY_PRIOR_STRENGTH
+  MCQ_RECENCY_WINDOW, MCQ_RECENCY_WEIGHT_DECAY, MCQ_WEAK_MASTERY_THRESHOLD,
+  MASTERY_PRIOR_MEAN, MASTERY_PRIOR_STRENGTH
 } from "@mastery/constants.js";
 import { readMcqMasteryStore, appendMcqMasteryAttempt } from "@mastery/storage.js";
 import type {
@@ -34,7 +35,6 @@ interface McqManifestSummaryAccumulator extends McqManifestReviewSummary {
 
 
 const LETTERS = ["A", "B", "C", "D", "E", "F"];
-const MCQ_WINDOW = fib(5); // 5-attempt window
 
 export function normalizeText(str: unknown): string {
   return String(str ?? "").trim().toLowerCase().replace(/\s+/g, " ");
@@ -249,11 +249,11 @@ function questionMasteryFromRecord(record: Partial<McqMasteryRecord> | null | un
   const history = Array.isArray(record?.attempts) ? record.attempts : [];
   if (history.length === 0) return 0;
 
-  const attempts = history.slice(-MCQ_WINDOW);
+  const attempts = history.slice(-MCQ_RECENCY_WINDOW);
   let weightSum = 0;
   let successWeight = 0;
   for (let i = 0; i < attempts.length; i++) {
-    const weight = phi(-(attempts.length - 1 - i));
+    const weight = Math.pow(MCQ_RECENCY_WEIGHT_DECAY, attempts.length - 1 - i);
     weightSum += weight;
     if (attempts[i]) successWeight += weight;
   }
@@ -291,7 +291,7 @@ export function getSetsReviewSummary(setObjects: readonly McqSet[] = []): McqSet
 
       if (record && record.seen > 0) {
         seen++;
-        if (mastery < phi(-1)) weak++;
+        if (mastery < MCQ_WEAK_MASTERY_THRESHOLD) weak++;
       }
       if (Array.isArray(record?.attempts) && record.attempts.length > 0) {
         practiced++;
@@ -345,7 +345,7 @@ export function getMcqManifestReviewSummary(manifests: readonly McqManifestEntry
     if (Array.isArray(record?.attempts) && record.attempts.length > 0) {
       summary._practiced++;
       summary._masterySum += mastery;
-      if (mastery < phi(-1)) summary.weak++;
+      if (mastery < MCQ_WEAK_MASTERY_THRESHOLD) summary.weak++;
     }
   }
 

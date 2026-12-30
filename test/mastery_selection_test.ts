@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import { normalizeSelectionMasses, sampleBetaPosterior, sampleCategoricalIndex, weightedSampleOrder } from "@mastery/statistics.js";
 import { buildEquationMaterialProjection } from "@mastery/material.js";
 import { getTopicSelectionDistribution } from "@core/knowledge/topic_mix.js";
-import { FADING_THRESHOLD, phi } from "@mastery/constants.js";
+import { ANCESTOR_FADE_DECAY_PER_DEPTH, COGNITIVE_FADING_THRESHOLD } from "@mastery/constants.js";
 import { pruneSolutionPath } from "@core/knowledge/graph_solver.js";
 
 function close(left, right, epsilon = 1e-10) {
@@ -120,7 +120,7 @@ test("an all-mastered branch falls back to conserved material proportions", () =
   }
 });
 
-test("faded prerequisite transfer uses actual DAG ancestry and phi to the graph distance", () => {
+test("faded prerequisite transfer uses actual DAG ancestry and explicit depth fade weights", () => {
   const steps = [
     { stepIdx: 0, targetVar: "a", id: "eq_a", masteryId: "eq_a", parentIndices: [], ancestorIndices: [] },
     { stepIdx: 1, targetVar: "b", id: "eq_b", masteryId: "eq_b", parentIndices: [0], ancestorIndices: [0] },
@@ -128,8 +128,8 @@ test("faded prerequisite transfer uses actual DAG ancestry and phi to the graph 
     { stepIdx: 3, targetVar: "d", id: "eq_d", masteryId: "eq_d", parentIndices: [1, 2], ancestorIndices: [0, 1, 2] }
   ];
   const mastery = new Map([
-    ["eq_a", FADING_THRESHOLD + 0.1],
-    ["eq_b", FADING_THRESHOLD + 0.1],
+    ["eq_a", COGNITIVE_FADING_THRESHOLD + 0.1],
+    ["eq_b", COGNITIVE_FADING_THRESHOLD + 0.1],
     ["eq_c", 0.2],
     ["eq_d", 0.2]
   ]);
@@ -141,12 +141,12 @@ test("faded prerequisite transfer uses actual DAG ancestry and phi to the graph 
   );
   const finalStep = solution.find(step => step.targetVar === "d");
   assert.deepEqual(finalStep.fadedAncestorFeedback, [
-    { id: "eq_b", depth: 1, weight: phi(-1) },
-    { id: "eq_a", depth: 2, weight: phi(-2) }
+    { id: "eq_b", depth: 1, weight: ANCESTOR_FADE_DECAY_PER_DEPTH },
+    { id: "eq_a", depth: 2, weight: ANCESTOR_FADE_DECAY_PER_DEPTH ** 2 }
   ]);
   const branchStep = solution.find(step => step.targetVar === "b");
   assert.deepEqual(branchStep.fadedAncestorFeedback, [
-    { id: "eq_a", depth: 1, weight: phi(-1) }
+    { id: "eq_a", depth: 1, weight: ANCESTOR_FADE_DECAY_PER_DEPTH }
   ]);
 });
 

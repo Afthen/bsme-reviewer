@@ -22,7 +22,7 @@ import {
   isMasteryEligible
 } from "./material.js";
 import { betaVariance } from "./statistics.js";
-import { phi } from "./constants.js";
+import { EQUATION_SELECTION_WEIGHT, retentionDecayMultiplier } from "./constants.js";
 import {
   readMasteryStore,
   writeMasteryStore,
@@ -233,7 +233,7 @@ function evidenceAt(record: MasteryEvidenceRecord | AggregateMasteryRecord | nul
     const lastWork = record.lastWork;
     elapsedExposure = Math.max(0, workNow - (typeof lastWork === "number" && Number.isFinite(lastWork) ? lastWork : workNow));
   }
-  const retention = Math.exp(-complexity * elapsedExposure);
+  const retention = retentionDecayMultiplier(complexity, elapsedExposure);
   return {
     successes: Math.max(0, Number(record.successes) || 0) * retention,
     failures: Math.max(0, Number(record.failures) || 0) * retention,
@@ -309,7 +309,7 @@ function migrateLegacyMasteryEvidence(): number {
     if (!key) continue;
     const complexity = getFormulaComplexity({ id: legacyKey, masteryId: key }, key);
     const old = evidenceAt(shard.records[key], complexity, masteryWork, masteryWorkVector);
-    const retention = Math.exp(-complexity * masteryWork);
+    const retention = retentionDecayMultiplier(complexity, masteryWork);
     const successes = history.filter(Boolean).length * retention;
     shard.records[key] = {
       ...preservedEquationSelectionMetadata(shard.records[key]),
@@ -414,8 +414,8 @@ function decayAndRecord(key: string, target: MasteryTarget, success: boolean, on
   const complexity = getFormulaComplexity(target, key);
   const scale = getMasteryMaterialScale(complexity);
   const isEquationSelection = source === "equation-selection";
-  const evidenceWeight = isEquationSelection ? phi(-2) : 1;
-  const workWeight = isEquationSelection ? phi(-2) : 1;
+  const evidenceWeight = isEquationSelection ? EQUATION_SELECTION_WEIGHT : 1;
+  const workWeight = isEquationSelection ? EQUATION_SELECTION_WEIGHT : 1;
   const workDelta = complexity / (scale.materialMass * scale.meanComplexity) * workWeight;
   const old = evidenceAt(priorRecord, complexity, masteryWork, masteryWorkVector);
   masteryWorkVector[masteryDeviceId] = (masteryWorkVector[masteryDeviceId] || 0) + workDelta;
@@ -510,8 +510,9 @@ export function recordAttempt(target: MasteryTarget, success: boolean, _topic: M
 
 /**
  * Equation recognition is a lighter evidence source than numerical solving.
- * Its policy is intentionally fixed here: phi(-2) evidence and phi(-2)
- * material-work exposure. A stable event ID is required for crash-safe replay.
+ * Its policy is intentionally fixed here: EQUATION_SELECTION_WEIGHT evidence
+ * and EQUATION_SELECTION_WEIGHT material-work exposure. A stable event ID is
+ * required for crash-safe replay.
  */
 export function recordEquationSelectionAttempt(target: MasteryTarget, success: boolean, { eventId, diagnostic }: EquationSelectionOptions = {}): boolean {
   const key = masteryKey(target);

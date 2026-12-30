@@ -11,7 +11,14 @@ import { getMaterialWeight } from "@mastery/material.js";
 import { parseMathAST } from "@cas/ast.js";
 import { isolateVariable, resolveCanonicalKey } from "@cas/algebra.js";
 import { evaluatePhysicalAST } from "@cas/units/index.js";
-import { phi, fib, FADING_THRESHOLD } from "@mastery/index.js";
+import {
+  COGNITIVE_FADING_THRESHOLD,
+  DISTRACTOR_INCLUSION_PROBABILITY,
+  GRAPH_CANDIDATE_SET_CAP,
+  GRAPH_PATH_TRIALS,
+  GRAPH_PATH_TRIALS_HIGH_MASTERY,
+  graphDistanceHops
+} from "@mastery/index.js";
 import { buildProblemStatement } from "./problem_statement.js";
 export { buildProblemStatement };
 import {
@@ -328,13 +335,7 @@ export function snapProblemGivens(system: MutableSystem, givens: string[] = [], 
 
 export function determineGraphDistance(mastery: number, maxDepth: number = Infinity): number {
   // Baseline floor of 1 hop ensures beginners encounter scaffolded multi-step problems (Option A)
-  if (mastery < phi(-2)) return Math.min(1, maxDepth);
-  if (mastery < phi(-1)) return Math.min(2, maxDepth);
-  if (mastery < FADING_THRESHOLD) return Math.min(fib(4), maxDepth);
-  if (mastery < 1 - phi(-4)) return Math.min(fib(5), maxDepth);
-  if (mastery < 1 - phi(-5)) return Math.min(fib(5), maxDepth);
-  if (mastery < 1 - phi(-6)) return Math.min(fib(6), maxDepth);
-  return Math.min(fib(8), maxDepth);
+  return Math.min(graphDistanceHops(mastery), maxDepth);
 }
 
 /**
@@ -483,7 +484,7 @@ function buildSingleGraphPath(targetNode: RelationRecord, goalVar: string, relat
         const newInputs = rawNewInputs.filter(inp => !currentProduced.has(inp));
         const candidateSet = Array.from(new Set([...bestGivens.filter(x => x !== g), ...newInputs]));
 
-        if (candidateSet.length <= fib(8) && canSolveTarget(candidateSet, goalVar, relations, S, varsDb)) {
+        if (candidateSet.length <= GRAPH_CANDIDATE_SET_CAP && canSolveTarget(candidateSet, goalVar, relations, S, varsDb)) {
           const testSteps = solveDAG(candidateSet, S, relations as EquationEntityLike[], varsDb, () => 0) as MutableStep[];
           const testRequired = pruneSolutionPath(testSteps, goalVar);
 
@@ -561,7 +562,7 @@ function buildSingleGraphPath(targetNode: RelationRecord, goalVar: string, relat
   minimalGivens.forEach(g => finalUsedVars.add(g));
 
   let distractors: string[] = [];
-  if (Math.random() < phi(-4)) {
+  if (Math.random() < DISTRACTOR_INCLUSION_PROBABILITY) {
     const candidateDistractors = Object.keys(S).filter(k => {
       if (k.startsWith("_") || finalUsedVars.has(k) || typeof S[k] !== "number" || isNaN(S[k])) return false;
       const isAlternative = minimalGivens.length === 0
@@ -586,7 +587,7 @@ function buildSingleGraphPath(targetNode: RelationRecord, goalVar: string, relat
 
 function buildGraphPath(targetNode: RelationRecord, goalVar: string, relations: readonly RelationRecord[], S: MutableSystem, targetMastery: number, varsDb: VariableDatabase = {}, minimumSteps = 1): GraphPath | null {
   // Always explore multiple candidate expansion paths rather than settling for dead-end 0-hop relations
-  const TRIALS = Math.max(fib(4), targetMastery >= FADING_THRESHOLD ? fib(5) : fib(4));
+  const TRIALS = targetMastery >= COGNITIVE_FADING_THRESHOLD ? GRAPH_PATH_TRIALS_HIGH_MASTERY : GRAPH_PATH_TRIALS;
   let bestOfAll = null;
   for (let t = 0; t < TRIALS; t++) {
     const prob = buildSingleGraphPath(targetNode, goalVar, relations, S, targetMastery, varsDb, minimumSteps);
@@ -1087,7 +1088,7 @@ function buildProblemOnce(topic: TopicRecord, getMastery: MasteryResolver = () =
   const statementGivens = path.givens.filter(g => {
     const constants = CONSTANTS_DB as unknown as VariableDatabase;
   const meta = varsDb[g] || constants[g] || {};
-    if (meta.isConstant && fadingMastery({ id: `const_${g}` }) >= FADING_THRESHOLD) return false;
+    if (meta.isConstant && fadingMastery({ id: `const_${g}` }) >= COGNITIVE_FADING_THRESHOLD) return false;
     return true;
   });
 

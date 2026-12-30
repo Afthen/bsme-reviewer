@@ -163,7 +163,7 @@ const PREFIX_TEST_RULES = Object.freeze([
   { prefix: "src/mastery/", tests: TEST_GROUPS.mastery },
   { prefix: "src/core/physics/steam_properties/", tests: ["test/steam_properties_test.js", "test/powerplant_design_topics_test.js"] },
   { prefix: "src/core/assessment/", tests: ["test/assessment_generation_test.js", "test/run_test.js"] },
-  { prefix: "src/core/study/", tests: ["test/study_preferences_test.js", "test/study_activity_recipe_test.js", "test/study_session_test.js", "test/study_session_completion_test.js", "test/study_session_launcher_test.js", "test/study_session_timer_test.js"] },
+  { prefix: "src/core/study/", tests: ["test/flow_state_test.js", "test/study_preferences_test.js", "test/study_activity_recipe_test.js", "test/study_session_test.js", "test/study_session_completion_test.js", "test/study_session_launcher_test.js", "test/study_session_timer_test.js"] },
   { prefix: "src/core/", tests: TEST_GROUPS.core },
   { prefix: "src/ui/mcq/", tests: TEST_GROUPS.mcq },
   { prefix: "src/ui/study/", tests: ["test/study_preferences_test.js", "test/study_launcher_view_test.js", "test/study_activity_selector_test.js", "test/study_activity_recipe_test.js", "test/study_session_test.js", "test/study_session_completion_test.js", "test/study_session_launcher_test.js", "test/study_session_timer_test.js", "test/study_workspace_view_test.js"] },

@@ -1,5 +1,6 @@
 import { STUDY_ACTIVITY_TYPES, isStudyActivityType } from "./study_types.js";
 import type { StudyActivityType, StudyLaunchMode } from "./study_types.js";
+import { FLOW_SHORT_SESSION_QUESTION_COUNT } from "./flow_state.js";
 
 type AppMode = (typeof APP_MODES)[number];
 export interface StudySessionSettings {
@@ -29,7 +30,7 @@ export const DEFAULT_STUDY_ACTIVITY_TYPES = Object.freeze([...STUDY_ACTIVITY_TYP
 export const STUDY_LAUNCH_MODES = Object.freeze(["study", "test"] as const);
 export const DEFAULT_STUDY_LAUNCH_MODE: StudyLaunchMode = "study";
 export const DEFAULT_STUDY_MCQ_SETTINGS: Readonly<StudyMcqSettings> = Object.freeze({
-  questionCount: 25,
+  questionCount: FLOW_SHORT_SESSION_QUESTION_COUNT,
   testTimerSeconds: 0
 });
 export const APP_MODES = Object.freeze(["study", "problems", "mcq"] as const);
@@ -148,7 +149,7 @@ export function saveStudyMcqSettings(settings: unknown, storage?: StudyPreferenc
 
 export const STUDY_SESSION_SETTINGS_STORAGE_KEY = "bsme.studySessionSettings.v1";
 export const DEFAULT_STUDY_SESSION_SETTINGS: Readonly<StudySessionSettings> = Object.freeze({
-  questionCount: 25,
+  questionCount: FLOW_SHORT_SESSION_QUESTION_COUNT,
   testTimerSeconds: 0
 });
 

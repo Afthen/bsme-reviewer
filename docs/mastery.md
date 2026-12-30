@@ -98,7 +98,7 @@ Parent summaries preserve all three counts independently. Their selection percen
 
 Mastery exposure advances through learner activity, not elapsed wall-clock time. Generating, refreshing, restoring, or skipping an untouched problem must not create practice evidence.
 
-Equation identification is a separate evidence source for canonical formulas: successful and failed equation-path choices, plus work exposure, use the approved `phi(-2)` weight relative to direct numerical problem solving (weight 1). This lets recognition practice inform formula mastery without equating it to full numerical problem-solving evidence.
+Equation identification is a separate evidence source for canonical formulas: successful and failed equation-path choices, plus work exposure, use the explicit `EQUATION_SELECTION_WEIGHT` (`0.3819660112501051`) relative to direct numerical problem solving (weight 1). The numeric policy is unchanged and versioned through `MASTERY_POLICY_VERSION`; see [Flow-state decisions](flow-state-decisions.md). This lets recognition practice inform formula mastery without equating it to full numerical problem-solving evidence.
 
 Unit-conversion practice has its own ledger keyed by physical dimension and quantity kind. It records idempotent, source-attributed success/failure events and derives a neutral-prior Beta estimate `(successes + 1) / (attempts + 2)`. It does not advance formula work exposure or alter formula evidence.
 

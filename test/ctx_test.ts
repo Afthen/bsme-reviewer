@@ -83,7 +83,7 @@ describe("symbols.extractSymbols", () => {
       }
     }
     const names = extractSymbols(fs.readFileSync("src/mastery/constants.js", "utf8")).map((s) => s.name);
-    assert.ok(names.includes("phi") && names.includes("fib"));
+    assert.ok(names.includes("MASTERY_POLICY_VERSION") && names.includes("COGNITIVE_FADING_THRESHOLD"));
   });
 });
 
