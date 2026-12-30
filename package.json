@@ -24,6 +24,7 @@
     "typecheck": "tsc --noEmit --pretty false && npm run typecheck:node",
     "typecheck:node": "node --import ./scripts/ci/alias_loader.mjs scripts/ci/check_node_typecheck_baseline.js",
     "typecheck:node:update": "node --import ./scripts/ci/alias_loader.mjs scripts/ci/check_node_typecheck_baseline.js --update",
+    "verify:agent-guidance": "node scripts/governance/verify_pstack_adoption.mjs --agent-guidance",
     "verify:types": "npm run verify:types:contracts && npm run verify:generated && npm run verify:imports",
     "verify:types:contracts": "npm run typecheck && node --import ./scripts/ci/alias_loader.mjs --test test/typescript.test.js test/pages-release-manifest.test.js",
     "verify:imports": "node --import ./scripts/ci/alias_loader.mjs scripts/ci/check_relative_imports.js",

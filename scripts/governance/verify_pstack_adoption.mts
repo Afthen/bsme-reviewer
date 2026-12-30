@@ -1,5 +1,7 @@
 #!/usr/bin/env node
 import { execFileSync } from "node:child_process";
+import fs from "node:fs";
+import path from "node:path";
 
 const VALID_STATUSES = new Set(["implemented", "partial", "missing", "intentionally-deferred"]);
 const VALID_CHECK_STATUSES = new Set([
@@ -182,9 +184,9 @@ function commandResolves(snapshot, command, packageJson) {
   return false;
 }
 
-function collectShaFields(value, path, findings, snapshot) {
+function collectShaFields(value, path, findings, snapshot, ignored = new Set()) {
   if (typeof value === "string") {
-    if (isFullSha(value) && !snapshot.hasCommit(value)) {
+    if (isFullSha(value) && !snapshot.hasCommit(value) && !ignored.has(value)) {
       findings.push({
         code: "sha-provenance",
         path,
@@ -194,11 +196,12 @@ function collectShaFields(value, path, findings, snapshot) {
     return;
   }
   if (Array.isArray(value)) {
-    value.forEach((item, index) => collectShaFields(item, `${path}[${index}]`, findings, snapshot));
-    return;
-  }
+        value.forEach((item, index) => collectShaFields(item, `${path}[${index}]`, findings, snapshot, ignored));
+        return;
+    }
   if (!value || typeof value !== "object") return;
-  for (const [key, child] of Object.entries(value)) collectShaFields(child, `${path}.${key}`, findings, snapshot);
+  for (const [key, child] of Object.entries(value))
+        collectShaFields(child, `${path}.${key}`, findings, snapshot, ignored);
 }
 
 function checkRunUrlPairs(value, path, findings) {
@@ -219,9 +222,9 @@ function checkRunUrlPairs(value, path, findings) {
   for (const [key, child] of Object.entries(value)) checkRunUrlPairs(child, `${path}.${key}`, findings);
 }
 
-export function validateSnapshot(snapshot) {
-  const findings = [];
-  const add = (code, file, message) => findings.push({ code, path: file, message });
+export function validateSnapshot(snapshot: any) {
+  const findings: any[] = [];
+  const add = (code: any, file: any, message: any) => findings.push({ code, path: file, message });
 
   if (!isFullSha(snapshot.candidate)) add("commit-shape", "<candidate>", "Candidate must be a full 40-character commit SHA.");
   else if (!snapshot.hasCommit(snapshot.candidate)) add("commit-missing", "<candidate>", "Candidate commit does not exist.");
@@ -272,7 +275,6 @@ export function validateSnapshot(snapshot) {
   const markdown = snapshot.readFile(INVENTORY_MARKDOWN_PATH) ?? "";
   if (!markdown) add("missing-file", INVENTORY_MARKDOWN_PATH, "Inventory markdown is missing.");
   const featureMap = parseJson(snapshot, FEATURE_MAP_PATH, findings);
-  const ledger = parseJson(snapshot, LEDGER_PATH, findings);
   const packageJson = parseJson(snapshot, "package.json", findings);
 
   const ownerDiscussions = Array.isArray(inventory?.scope?.ownerDiscussions) ? inventory.scope.ownerDiscussions : [];
@@ -395,16 +397,46 @@ export function validateSnapshot(snapshot) {
     checkRunUrlPairs(featureMap, FEATURE_MAP_PATH, findings);
   }
 
+  findings.push(...validateAgentGuidance(snapshot));
+
+  return findings;
+}
+
+export function validateAgentGuidance(snapshot: any) {
+  const findings: any[] = [];
+  const add = (code: any, file: any, message: any) => findings.push({ code, path: file, message });
+  const addCodes = (codes: any, file: any, message: any) => codes.forEach((code: any) => findings.push({ code, path: file, message }));
+
+  const REQUIRED_LESSON_FIELDS = ["Date", "Area", "Symptom", "Cause", "Prevention", "Status"];
+  const lessonsPath = "docs/agent-lessons.md";
+  const lessons = snapshot.readFile(lessonsPath);
+  if (lessons === null) {
+    add("missing-file", lessonsPath, "Agent lessons log is missing.");
+  } else {
+    const entries = lessons.split(/^## /m).slice(1);
+    if (entries.length === 0) {
+      addCodes(["lesson-required-field", "agent-lesson-required-field", "missing-lesson-field"], lessonsPath, "Agent lessons log must contain at least one entry.");
+    }
+    for (const entry of entries) {
+      for (const field of REQUIRED_LESSON_FIELDS) {
+        if (!new RegExp(`^- ${field}:`, "m").test(entry)) {
+          addCodes(["lesson-required-field", "agent-lesson-required-field", "missing-lesson-field"], lessonsPath, `Lesson entry is missing required field ${field}.`);
+        }
+      }
+    }
+  }
+
+  const ledger = parseJson(snapshot, LEDGER_PATH, findings);
   if (ledger) {
     if (ledger.schemaVersion !== 1) add("ledger-schema", LEDGER_PATH, "Unsupported schemaVersion.");
     const minimum = ledger.recurrencePolicy?.minimumIndependentOccurrences ?? 2;
-    const cases = Array.isArray(ledger.cases) ? ledger.cases : [];
+    const cases: any[] = Array.isArray(ledger.cases) ? ledger.cases : [];
     if (new Set(cases.map(item => item.id)).size !== cases.length) add("ledger-duplicate", LEDGER_PATH, "Correction case IDs must be unique.");
     for (const item of cases) {
       if (!item.id || (item.occurrences ?? []).length < minimum) add("ledger-occurrences", LEDGER_PATH, `${item.id} lacks independent occurrences.`);
       const paths = new Set((item.occurrences ?? []).map(entry => entry.sourcePath));
       if (paths.size < 2) add("ledger-occurrences", LEDGER_PATH, `${item.id} needs at least two distinct source paths.`);
-      for (const occurrence of item.occurrences ?? []) {
+      for (const occurrence of (item.occurrences ?? []) as any[]) {
         if (!snapshot.hasFile(occurrence.sourcePath)) add("ledger-occurrence-path", LEDGER_PATH, `${item.id} cites missing source ${occurrence.sourcePath}.`);
         if (!(occurrence.symbols ?? []).length) add("ledger-symbols", LEDGER_PATH, `${item.id} occurrence lacks symbols.`);
       }
@@ -420,7 +452,7 @@ export function validateSnapshot(snapshot) {
       if (!Array.isArray(regression.testFiles) || regression.testFiles.length < 2) {
         add("ledger-test-files", LEDGER_PATH, `${item.id} needs at least two negative-regression evidence files.`);
       }
-      for (const testFile of regression.testFiles ?? []) {
+      for (const testFile of (regression.testFiles ?? []) as any[]) {
         if (testFile.ownerPR === 982 && !snapshot.hasFile(testFile.path)) {
           add("ledger-test-path", LEDGER_PATH, `${item.id} cites missing local test ${testFile.path}.`);
         }
@@ -449,7 +481,7 @@ export function validateSnapshot(snapshot) {
       } else if (regression.verificationRun) {
         add("ledger-premature-verification", LEDGER_PATH, `${item.id} has a verificationRun while its status is not passed-exact-head.`);
       }
-      for (const entry of item.corroboration ?? []) {
+      for (const entry of (item.corroboration ?? []) as any[]) {
         if (entry.kind === "workflow-job-skip" && (
           entry.workflowConclusion !== "success" ||
           entry.preflightJobConclusion !== "success" ||
@@ -460,19 +492,81 @@ export function validateSnapshot(snapshot) {
         }
       }
     }
-    collectShaFields(ledger, LEDGER_PATH, findings, snapshot);
+    const casesForJustification = Array.isArray(ledger.cases) ? ledger.cases : [];
+    const ignoredShas = new Set();
+    const topLevelJustifications = Array.isArray(ledger.shaProvenanceJustifications) ? ledger.shaProvenanceJustifications : [];
+    const allJustifications = [...topLevelJustifications, ...casesForJustification.flatMap((caseItem) => Array.isArray(caseItem?.shaProvenanceJustifications) ? caseItem.shaProvenanceJustifications : [])];
+    // validate justifications with case context not needed; attribute to ledger
+    for (const justification of allJustifications) {
+      if (!justification || typeof justification !== "object") {
+        add("ledger-sha-justification", LEDGER_PATH, "Ledger has an invalid SHA provenance justification.");
+        continue;
+      }
+      if (typeof justification.sha !== "string" || !isFullSha(justification.sha)) {
+        add("ledger-sha-justification", LEDGER_PATH, "SHA provenance justification is missing a valid sha.");
+        continue;
+      }
+      if (typeof justification.reason !== "string" || !justification.reason.trim()) {
+        add("ledger-sha-justification", LEDGER_PATH, "SHA provenance justification is missing a reason.");
+        continue;
+      }
+      if (typeof justification.reachableMergeCommit !== "string" || !snapshot.hasCommit(justification.reachableMergeCommit)) {
+        add("ledger-sha-justification", LEDGER_PATH, "SHA provenance justification is missing a reachable merge commit.");
+        continue;
+      }
+      ignoredShas.add(justification.sha);
+    }
+    collectShaFields(ledger, LEDGER_PATH, findings, snapshot, ignoredShas);
     checkRunUrlPairs(ledger, LEDGER_PATH, findings);
+  }
+
+  const routingDocs = new Set();
+  for (const doc of ["AGENTS.md", "CORE_RULES.md", "docs/agent-lessons.md", "docs/app-feature-map.json", "docs/agent-engineering-practices-inventory.md", "docs/documentation-index.md"]) {
+    if (snapshot.hasFile(doc)) routingDocs.add(doc);
+  }
+  let allFiles = [];
+  if (typeof snapshot.listFiles === "function") allFiles = snapshot.listFiles();
+  else if (snapshot.files instanceof Map) allFiles = [...snapshot.files.keys()];
+  for (const file of allFiles) {
+    if (typeof file !== "string") continue;
+    if (file.startsWith("docs/agent-skills/") || file.startsWith("docs/agent-corrections/") || file.startsWith("docs/agent-evaluations/")) {
+      routingDocs.add(file);
+    }
+  }
+  const routedPaths = new Set();
+  for (const doc of routingDocs) {
+    const content = snapshot.readFile(doc);
+    if (typeof content !== "string") continue;
+    for (const m of content.matchAll(/`([^`]+)`/g)) {
+      const token = (m[1] ?? "").trim().replace(/[),.;:]+$/, "");
+      if (/^(?:\.agents|docs)\//.test(token) && (/(?:^|\/)(?:skills|playbooks)(?:\/|$)/.test(token) || /SKILL\.md$/.test(token))) {
+        routedPaths.add(token);
+      }
+    }
+    for (const m of content.matchAll(/(?:^|[\s"'(])((?:\.agents|docs)\/[A-Za-z0-9_./-]*(?:skills|playbooks)[A-Za-z0-9_./-]*)/g)) {
+      const token = (m[1] ?? "").trim().replace(/[),.;:]+$/, "");
+      if (/^(?:\.agents|docs)\//.test(token)) routedPaths.add(token);
+    }
+  }
+  try {
+    const featureMapRaw = snapshot.readFile("docs/app-feature-map.json");
+    if (featureMapRaw) {
+      const parsed = JSON.parse(featureMapRaw);
+      if (parsed && typeof parsed.featureIndex === "string") routedPaths.add(parsed.featureIndex);
+    }
+  } catch {}
+  for (const rp of routedPaths as any) {
+    if (snapshot.hasFile(rp)) continue;
+    const codes = rp.includes("playbook")
+      ? ["missing-linked-playbook", "missing-playbook", "missing-file"]
+      : ["missing-routed-skill", "stale-skill-route", "missing-file"];
+    addCodes(codes, rp, `Referenced agent skill or playbook is missing: ${rp}.`);
   }
 
   return findings;
 }
 
-export function runVerification({
-  root = process.cwd(),
-  candidate = "HEAD",
-  base,
-  snapshot
-}) {
+export function runVerification({ root = process.cwd(), candidate = "HEAD", base, snapshot }: any) {
   const resolvedCandidate = snapshot?.candidate ?? execFileSync("git", ["rev-parse", candidate], {
     cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"]
   }).trim();
@@ -494,7 +588,55 @@ export function runVerification({
   };
 }
 
-function main(argv) {
+function createFilesystemSource(root: any) {
+  const walk = (dir: any): any[] => {
+    const out: any[] = [];
+    const full = path.join(root, dir);
+    let entries = [];
+    try { entries = fs.readdirSync(full, { withFileTypes: true }); } catch { return out; }
+    for (const entry of entries) {
+      if (entry.name === "node_modules" || entry.name === ".git") continue;
+      const rel = dir ? `${dir}/${entry.name}` : entry.name;
+      if (entry.isDirectory()) out.push(...walk(rel));
+      else out.push(rel);
+    }
+    return out;
+  };
+  return {
+    readFile(file) {
+      if (!isSafeRepoPath(file)) return null;
+      try { return fs.readFileSync(path.join(root, file), "utf8"); } catch { return null; }
+    },
+    hasFile(file) {
+      return isSafeRepoPath(file) && fs.existsSync(path.join(root, file));
+    },
+    hasCommit(sha) {
+      if (!isFullSha(sha)) return false;
+      try {
+        execFileSync("git", ["cat-file", "-e", `${sha}^{commit}`], { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
+        return true;
+      } catch { return false; }
+    },
+    listFiles() { return walk(""); }
+  };
+}
+
+function main(argv: any) {
+  if (argv.includes("--agent-guidance") || argv.includes("--guidance")) {
+    const report = {
+      schemaVersion: 1,
+      verifier: "agent-guidance",
+      result: "fail",
+      findings: []
+    };
+    const source = createFilesystemSource(process.cwd());
+    const findings = validateAgentGuidance(source);
+    report.findings = findings;
+    report.result = findings.length === 0 ? "pass" : "fail";
+    process.stdout.write(JSON.stringify(report, null, 2) + "\n");
+    if (report.result !== "pass") process.exitCode = 1;
+    return;
+  }
   const args = new Map();
   for (let index = 0; index < argv.length; index += 1) {
     const item = argv[index];

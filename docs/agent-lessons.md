@@ -59,3 +59,11 @@ Required fields per entry: Date, Area, Symptom, Cause, Prevention, Status.
 - Cause: The reusable core workflow called `require()` on generated CommonJS files before building them.
 - Prevention: Build governance scripts with `npm run build:tooling` before any workflow step that requires them, or avoid requiring generated output.
 - Status: closed
+
+## Agent guidance verifier generalisation
+- Date: 2026-12-30
+- Area: agent guidance
+- Symptom: Reusable guidance checks were mixed into the candidate-specific pstack verifier; moving them required care to avoid duplicate function declarations.
+- Cause: The verifier combined candidate diff checks with reusable file checks; splitting them exposed hoisting and duplicate-declaration errors.
+- Prevention: Keep reusable checks in validateAgentGuidance and call it from validateSnapshot; run typecheck:node after refactoring.
+- Status: closed
