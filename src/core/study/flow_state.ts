@@ -158,7 +158,7 @@ export const FLOW_RULES: readonly FlowRule[] = Object.freeze([
     ]),
     evidenceStatus: "cited-with-plain-default",
     plainDefaultNotes: Object.freeze([
-      "The consecutive-skip limit of 3 and the exact calm notice text are plain defaults; the evidence record cites the repeat loop, clear next action, neutral actionable feedback, and keyboard access, not a specific skip count."
+      "The consecutive-skip limit of 4 and the exact calm notice text are plain defaults; the evidence record cites the repeat loop, clear next action, neutral actionable feedback, and keyboard access, not a specific skip count. The limit is 4 (not 3) so a mixed-mode session that skips one problem, one MCQ, and one equation in one round-robin does not pause before returning to a problem."
     ]),
     flows: Object.freeze(["During a problem", "Skip", "Phone", "Keyboard and screen reader"] as const),
     screens: Object.freeze(["Problem solving", "Session summary"])

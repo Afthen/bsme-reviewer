@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { withBrowserCase } from "./browser_test_harness.js";
+import { FLOW_SKIP_STREAK_LIMIT } from "@core/study/flow_state.js";
 
 const topicId = "shafting_rigidity_deflection";
 const bankId = "mcq_pipe_cns_01_psychrometrics";
@@ -1786,7 +1787,7 @@ async function runProblemSkipJourney({ name, viewport, mobile, useShortcut }: Pr
     mobile,
     storageSeed: {
       ...storageSeed,
-      "bsme.studySessionSettings.v1": JSON.stringify({ questionCount: 4, testTimerSeconds: 0 })
+      "bsme.studySessionSettings.v1": JSON.stringify({ questionCount: FLOW_SKIP_STREAK_LIMIT + 1, testTimerSeconds: 0 })
     },
     seed: 32051
   }, async ({ page }: { page: SkipPage }) => {
@@ -1885,13 +1886,16 @@ async function runProblemSkipJourney({ name, viewport, mobile, useShortcut }: Pr
     assert.equal(after.noticeText, "Skipped. No credit was given. Next problem is ready.");
     assert.doesNotMatch(after.noticeText, /penalty|punish|fail|lazy|shame/i);
     if (useShortcut) {
-      for (let skipCount = 1; skipCount < 3; skipCount++) {
+      const additionalSkips = FLOW_SKIP_STREAK_LIMIT - 1;
+      for (let index = 0; index < additionalSkips; index++) {
+        const skipNumber = index + 2;
         await page.keyboard.press("Alt+s");
-        if (skipCount < 2) {
+        const isLastSkip = skipNumber === FLOW_SKIP_STREAK_LIMIT;
+        if (!isLastSkip) {
           await page.waitForFunction((expectedCursor: number) => {
             const session = JSON.parse(localStorage.getItem("bsme.studySession.v1") || "null");
             return Boolean(session && session.cursor === expectedCursor && session.outcomes?.length === expectedCursor);
-          }, skipCount + 1, { timeout: 60000 });
+          }, skipNumber, { timeout: 60000 });
           await page.waitForFunction(() => {
             const next = document.getElementById("btn-generate-next");
             return Boolean(next?.dataset.studyActivityId);
@@ -1915,8 +1919,8 @@ async function runProblemSkipJourney({ name, viewport, mobile, useShortcut }: Pr
       });
       assert.equal(summary.status, "ended");
       assert.equal(summary.endReason, "skip-limit");
-      assert.equal(summary.outcomes, 3);
-      assert.equal(summary.skipEventCount, 3);
+      assert.equal(summary.outcomes, FLOW_SKIP_STREAK_LIMIT);
+      assert.equal(summary.skipEventCount, FLOW_SKIP_STREAK_LIMIT);
       assert.equal(summary.hasRepeat, false, "repeated skips must not loop on the same item");
       assert.match(summary.text, /Study session ended after repeated skips/);
       assert.match(summary.text, /no mastery credit/i);
