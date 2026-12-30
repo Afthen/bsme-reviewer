@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "src/**/spatial_*"
+      - "src/**/spatial/**"
       - "src/spatial_extensions/**"
       - "src/core/problem/problem_gen.js"
       - "src/core/problem/problem_gen.ts"
@@ -35,6 +36,7 @@ on:
     types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - "src/**/spatial_*"
+      - "src/**/spatial/**"
       - "src/spatial_extensions/**"
       - "src/core/problem/problem_gen.js"
       - "src/core/problem/problem_gen.ts"

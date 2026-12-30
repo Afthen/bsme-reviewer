@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "app.js"
+      - "app.ts"
       - "index.html"
       - "src/**"
       - "styles/**"
@@ -25,6 +26,7 @@ on:
     types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - "app.js"
+      - "app.ts"
       - "index.html"
       - "src/**"
       - "styles/**"
