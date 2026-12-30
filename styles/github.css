@@ -844,6 +844,105 @@ dialog {
 
 
 
+/* First view: current target, mastery state, one next action, secondary details collapsed. */
+.study-home-summary {
+  display: grid;
+  gap: 16px;
+  margin: 0 auto 20px;
+  max-width: 1000px;
+}
+.study-home-target,
+.study-home-mastery-section {
+  display: grid;
+  gap: 8px;
+  padding: 16px;
+  border: 1px solid var(--borderColor-default);
+  border-radius: 6px;
+  background: var(--bgColor-default);
+}
+.study-home-eyebrow {
+  margin: 0;
+  color: var(--fgColor-muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .02em;
+}
+.study-home-target-title {
+  margin: 0;
+  color: var(--fgColor-default);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.study-home-next-action {
+  margin: 0;
+  color: var(--fgColor-default);
+  font-size: 15px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.study-home-section-title {
+  margin: 0;
+  color: var(--fgColor-default);
+  font-size: 16px;
+  font-weight: 600;
+}
+.study-home-mastery-state {
+  margin: 0;
+  color: var(--fgColor-muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.study-home-mastery,
+.study-mastery-weak-spots,
+.study-progress-sessions {
+  margin: 0;
+  padding-left: 1.25rem;
+  color: var(--fgColor-default);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.study-progress-summary,
+.study-mastery-definition {
+  margin: 0;
+  color: var(--fgColor-default);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.study-home-secondary {
+  border: 1px solid var(--borderColor-default);
+  border-radius: 6px;
+  background: var(--bgColor-default);
+}
+.study-home-secondary > summary {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  padding: 10px 16px;
+  color: var(--fgColor-default);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.study-home-secondary > summary:focus-visible {
+  outline: 2px solid var(--focus-outlineColor);
+  outline-offset: 2px;
+}
+.study-flow-details > .study-flow-summary {
+  display: grid;
+  gap: 6px;
+  padding: 0 16px 14px;
+  color: var(--fgColor-muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.study-flow-summary p { margin: 0; }
+.study-flow-review-items { margin: 0; padding-left: 1.25rem; }
+.study-home-sessions-details > .study-progress-sessions {
+  padding: 0 16px 14px 2.25rem;
+}
+
 /* Direct activity launcher: grouped GitHub list rows, not a session-builder card. */
 .study-launcher {
   width: min(100%, 860px);
@@ -948,20 +1047,52 @@ dialog {
 .study-launcher-session-controls {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "goal goal"
+    "scope scope"
+    "settings settings"
+    "summary start"
+    "requirement requirement";
   align-items: center;
-  gap: 12px;
+  gap: 12px 16px;
   margin-top: 16px;
   padding: 14px 16px;
   border: 1px solid var(--borderColor-default);
   border-radius: 6px;
   background: var(--bgColor-default);
 }
+.study-launcher-goal {
+  grid-area: goal;
+  margin: 0;
+  color: var(--fgColor-default);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.study-launcher-scope {
+  grid-area: scope;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.study-launcher-scope-summary {
+  margin: 0;
+  color: var(--fgColor-muted);
+  font-size: 13px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.study-launcher-change-scope {
+  min-height: 36px;
+}
 .study-launcher-session-settings {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 12px 18px;
-  grid-column: 1 / -1;
+  grid-area: settings;
 }
 .study-launcher-setting {
   display: flex;
@@ -983,13 +1114,18 @@ dialog {
 }
 .study-launcher-timer-setting .mcq-timer-field-wrap { margin: 0; }
 .study-launcher-session-summary {
+  grid-area: summary;
   margin: 0;
   color: var(--fgColor-muted);
   font-size: 13px;
   line-height: 1.45;
 }
 .study-launcher-session-controls .study-launcher-requirement {
-  grid-column: 1 / -1;
+  grid-area: requirement;
+}
+.study-launcher-session-controls .study-launcher-start {
+  grid-area: start;
+  justify-self: end;
 }
 #view-problem .problem-header > #p-title {
   grid-area: title;
@@ -1009,9 +1145,19 @@ dialog {
   .study-launcher { padding-top: 4px; }
   .study-launcher-item { grid-template-columns: minmax(0, 1fr); padding: 14px; }
   .study-launcher-item-title { font-size: 16px; }
-  .study-launcher-session-controls { grid-template-columns: 1fr; align-items: stretch; }
-  .study-launcher-session-summary { grid-row: 2; }
-  .study-launcher-session-controls .study-launcher-start { width: 100%; }
+  .study-launcher-session-controls {
+    grid-template-columns: 1fr;
+    grid-template-areas: "goal" "scope" "settings" "summary" "requirement" "start";
+    align-items: stretch;
+  }
+  .study-launcher-session-summary { grid-row: auto; }
+  .study-launcher-change-scope { min-height: 44px; }
+  .study-launcher-session-controls .study-launcher-start {
+    width: 100%;
+    min-height: 48px;
+    justify-self: stretch;
+  }
+  .study-home-secondary > summary { min-height: 48px; }
 }
 
 /* MCQ, equation-identification, and conversion surfaces share the same card language. */

@@ -630,6 +630,7 @@ function renderStudyHome(): void {
     onSessionSettingsChange: patch => studyCommands.dispatch("settings", patch),
     onStart: config => studyCommands.dispatch("start", config),
     onOpenActivities: openStudyActivitiesSelector,
+    onOpenTopics: openCurriculumSelector,
     setSidebarNavSelection,
     setActivePanel
   });
