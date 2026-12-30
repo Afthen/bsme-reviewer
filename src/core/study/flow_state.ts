@@ -20,7 +20,7 @@ export const FLOW_SUCCESS_RATE_MAX = 0.9;
 /** Plain default: short Study session length. */
 export const FLOW_SHORT_SESSION_QUESTION_COUNT = 10;
 /** Plain default: consecutive skips before a session pauses with a summary. */
-export const FLOW_SKIP_STREAK_LIMIT = 3;
+export const FLOW_SKIP_STREAK_LIMIT = 4;
 export const FLOW_SKIP_NOTICE = "Skipped. No credit was given. Next problem is ready.";
 export const FLOW_SKIP_LIMIT_NOTICE = "Skipped items gave no credit. Choose a topic or start a new session when ready.";
 

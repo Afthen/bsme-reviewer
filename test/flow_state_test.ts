@@ -321,7 +321,7 @@ test("no-dead-ends keeps retry, worked example, and skip/next available after a 
 });
 
 test("skip records no credit, states a calm next line, and pauses after repeated skips", () => {
-  assert.equal(FLOW_SKIP_STREAK_LIMIT, 3);
+  assert.equal(FLOW_SKIP_STREAK_LIMIT, 4);
   assert.equal(countConsecutiveSkips([{ status: "completed" }, { status: "skipped" }, { status: "skipped" }]), 2);
   assert.equal(countConsecutiveSkips([{ status: "skipped" }, { status: "completed" }]), 0);
   assert.equal(countConsecutiveSkips([]), 0);
@@ -332,7 +332,7 @@ test("skip records no credit, states a calm next line, and pauses after repeated
   assert.match(first.notice, /next problem is ready/i);
   assert.doesNotMatch(first.notice, /penalty|fail|punish|lose|lost/i);
   assert.equal(first.limitReached, false);
-  const limit = buildSkipFlow({ consecutiveSkips: 3 });
+  const limit = buildSkipFlow({ consecutiveSkips: 4 });
   assert.equal(limit.notice, FLOW_SKIP_LIMIT_NOTICE);
   assert.equal(limit.limitReached, true);
   assert.equal(buildSkipFlow({ consecutiveSkips: Number.NaN }).consecutiveSkips, 0);

@@ -40,7 +40,7 @@ Skip is always available. Skip records no mastery credit and moves to the next i
 - The Skip problem control has the keyboard shortcut Alt+S, shown in a short on-screen hint, and buttons and the shortcut both skip from anywhere on the problem (E12).
 - Skipping records a skip event with no credit and changes no mastery, success count, or streak state, then moves to the next item from the existing queue or selection logic without repeating the skipped item immediately (E10, E11).
 - One calm live-region line names what happened and what is next: Skipped. No credit was given. Next problem is ready. It uses no penalty or shaming words (E7, E11).
-- Repeated consecutive skips pause the session after the plain-default limit of 3 with a short summary that says skipped items gave no mastery credit and offers Change topic scope and Back to study activities (E11, E12).
+- Repeated consecutive skips pause the session after the plain-default limit of 4 with a short summary that says skipped items gave no mastery credit and offers Change topic scope and Back to study activities (E11, E12).
 
 ## Review later
 
