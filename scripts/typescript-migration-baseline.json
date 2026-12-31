@@ -18,22 +18,22 @@
     "scriptTypeScriptSources": 86,
     "bombadilJavaScriptSources": 0,
     "bombadilTypeScriptSources": 1,
-    "testJavaScriptSources": 186,
-    "testTypeScriptSources": 241,
+    "testJavaScriptSources": 187,
+    "testTypeScriptSources": 242,
     "typeSupportTypeScriptSources": 2,
-    "outsideSrcJavaScriptSources": 276,
-    "outsideSrcTypeScriptSources": 331,
-    "wholeRepositoryJavaScriptSources": 801,
-    "wholeRepositoryTypeScriptSources": 867,
-    "firstPartyJavaScriptSources": 749,
+    "outsideSrcJavaScriptSources": 277,
+    "outsideSrcTypeScriptSources": 332,
+    "wholeRepositoryJavaScriptSources": 802,
+    "wholeRepositoryTypeScriptSources": 868,
+    "firstPartyJavaScriptSources": 750,
     "firstPartyUnpairedJavaScriptSources": 3,
     "outsideSrcJavaScriptByExtension": {
-      ".js": 255,
+      ".js": 256,
       ".cjs": 13,
       ".mjs": 8
     },
     "wholeRepositoryJavaScriptByExtension": {
-      ".js": 780,
+      ".js": 781,
       ".cjs": 13,
       ".mjs": 8
     },
@@ -53,7 +53,8 @@
     ],
     "nonEmittingTypeSources": []
   },
-  "legacyUnpairedSources": [],
+  "legacyUnpairedSources": [
+  ],
   "baselineLabel": "TypeScript-only sources across src/, scripts/, and test/ with generated JavaScript outputs",
   "baselineCommit": "2f78f24cc3c420c1e21121d5babedb02b5f4d811",
   "legacyUnpairedOutsideSrcSources": [
@@ -278,6 +279,7 @@
     "test/skeleton_test.ts",
     "test/solution_derivation_test.ts",
     "test/solver_admission_test.ts",
+    "test/spaced_review_timestamps_test.ts",
     "test/spatial_composition_test.ts",
     "test/spatial_extension_proof_test.ts",
     "test/spatial_geometry_test.ts",

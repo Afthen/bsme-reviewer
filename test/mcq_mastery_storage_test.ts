@@ -177,7 +177,7 @@ test("mastery import explicitly persists merged MCQ replicas and projection", ()
 test("synthetic mastery history benchmark reports growth while preserving projection semantics", () => {
   const result = spawnSync(
     process.execPath,
-    ["scripts/benchmarks/benchmark_mastery_history.js"],
+    ["--import", "./scripts/ci/alias_loader.mjs", "scripts/benchmarks/benchmark_mastery_history.js"],
     {
       encoding: "utf8",
       env: {

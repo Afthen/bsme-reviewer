@@ -71,6 +71,7 @@
     "src/ui/study/review_later_view.ts",
     "src/ui/study/study_mcq_activity.ts",
     "src/ui/study/study_problem_activity.ts",
+    "src/ui/study/study_secondary_surfaces.ts",
     "src/ui/study/study_topic_tags.ts",
     "src/ui/study/study_unit_conversion_activity.ts",
     "src/ui/study/study_workspace_view.ts",
