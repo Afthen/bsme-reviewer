@@ -18,22 +18,22 @@
     "scriptTypeScriptSources": 86,
     "bombadilJavaScriptSources": 0,
     "bombadilTypeScriptSources": 1,
-    "testJavaScriptSources": 187,
-    "testTypeScriptSources": 242,
+    "testJavaScriptSources": 188,
+    "testTypeScriptSources": 243,
     "typeSupportTypeScriptSources": 2,
-    "outsideSrcJavaScriptSources": 277,
-    "outsideSrcTypeScriptSources": 332,
-    "wholeRepositoryJavaScriptSources": 802,
-    "wholeRepositoryTypeScriptSources": 868,
-    "firstPartyJavaScriptSources": 750,
+    "outsideSrcJavaScriptSources": 278,
+    "outsideSrcTypeScriptSources": 333,
+    "wholeRepositoryJavaScriptSources": 803,
+    "wholeRepositoryTypeScriptSources": 869,
+    "firstPartyJavaScriptSources": 751,
     "firstPartyUnpairedJavaScriptSources": 3,
     "outsideSrcJavaScriptByExtension": {
-      ".js": 256,
+      ".js": 257,
       ".cjs": 13,
       ".mjs": 8
     },
     "wholeRepositoryJavaScriptByExtension": {
-      ".js": 781,
+      ".js": 782,
       ".cjs": 13,
       ".mjs": 8
     },
@@ -53,8 +53,7 @@
     ],
     "nonEmittingTypeSources": []
   },
-  "legacyUnpairedSources": [
-  ],
+  "legacyUnpairedSources": [],
   "baselineLabel": "TypeScript-only sources across src/, scripts/, and test/ with generated JavaScript outputs",
   "baselineCommit": "2f78f24cc3c420c1e21121d5babedb02b5f4d811",
   "legacyUnpairedOutsideSrcSources": [
@@ -182,6 +181,7 @@
     "test/equation_model_test.ts",
     "test/equation_path_test.ts",
     "test/equation_selection_view_test.ts",
+    "test/feature_map_links_test.ts",
     "test/fixtures/powerplant_board_demand_hierarchy.ts",
     "test/flow_state_test.ts",
     "test/folder_direction_check_test.ts",

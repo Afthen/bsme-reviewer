@@ -6,6 +6,7 @@
 |---|---|
 | [Interface System](docs/interface-system.md) | GitHub Primer Product UI patterns, semantic tokens, component behavior, responsive and accessibility rules. |
 | [Learner Journey](docs/learner-journey.md) | End-to-end learner goals, activity/session transitions, evidence semantics, and interface audit method. |
+| [Feature map](docs/feature-map.md) | Map of every primary learner journey to browser script/case, UI controls, persisted localStorage keys, and unit-test evidence, with coverage status per journey. |
 | [Browser Testing](docs/browser-testing.md) | Canonical Playwright harness, isolated browser cases, local setup, interaction rules, and failure artifacts. |
 | [Agent Instructions](AGENTS.md) | Repository-specific development workflow, runtime, verification, and delivery conventions. Product behavior belongs in the README and subsystem documentation. |
 | [Agent-led Engineering](docs/agentic-engineering.md) | External reasoning-agent orchestration, deterministic CI/CD boundaries, workspace adoption gates, migration stages, and measurable simplification. |
