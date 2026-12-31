@@ -118,10 +118,415 @@
   outline-offset: 2px;
 }
 
+/* Material 3 Expressive tokens applied to the Problem screen. */
+
+#view-problem {
+  background: var(--md-sys-color-surface);
+  color: var(--md-sys-color-on-surface);
+  font-family: "Nunito", "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+#view-problem .problem-header {
+  border-bottom-color: var(--md-sys-color-outline-variant);
+}
+
+#view-problem .problem-statement {
+  color: var(--md-sys-color-on-surface);
+}
+
+#view-problem .solution-section {
+  border-top-color: var(--md-sys-color-outline-variant);
+}
+
+#view-problem .solution-item {
+  border-color: var(--md-sys-color-outline-variant);
+  background: var(--md-sys-color-surface-container);
+  border-radius: var(--md-sys-shape-medium);
+}
+
+#view-problem .solution-summary {
+  color: var(--md-sys-color-on-surface);
+}
+
+#view-problem .solution-summary:hover {
+  background: var(--md-sys-color-surface-container-high);
+}
+
+#view-problem .solution-body {
+  border-top-color: var(--md-sys-color-outline-variant);
+  background: var(--md-sys-color-surface-container);
+  color: var(--md-sys-color-on-surface);
+}
+
+#view-problem .step-ans-input {
+  background: var(--md-sys-color-surface-container);
+  border-color: var(--md-sys-color-outline-variant);
+  color: var(--md-sys-color-on-surface);
+}
+
+#view-problem .step-ans-input:focus {
+  border-color: var(--md-sys-color-primary);
+}
+
+#view-problem .step-ans-input.state-correct {
+  border-color: var(--md-sys-color-success) !important;
+  color: var(--md-sys-color-success) !important;
+  background: var(--md-sys-color-success-container) !important;
+}
+
+#view-problem .step-ans-input.state-wrong {
+  border-color: var(--md-sys-color-error) !important;
+  color: var(--md-sys-color-error) !important;
+  background: var(--md-sys-color-error-container) !important;
+}
+
+#view-problem .step-ans-input.state-partial {
+  border-color: var(--md-sys-color-success) !important;
+  color: var(--md-sys-color-success) !important;
+  background: var(--md-sys-color-success-container) !important;
+}
+
+#view-problem .step-ans-input.state-revealed {
+  border-color: var(--md-sys-color-outline) !important;
+  color: var(--md-sys-color-on-surface-variant) !important;
+}
+
+#view-problem .chevron {
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+#view-problem .solution-item.open .chevron {
+  color: var(--md-sys-color-on-surface);
+}
+
+#view-problem .distractor-banner {
+  background: color-mix(in srgb, var(--md-sys-color-success) 8%, transparent);
+  border-color: var(--md-sys-color-success);
+  color: var(--md-sys-color-success);
+}
+
+#view-problem .problem-skip-bar {
+  border-color: var(--md-sys-color-outline-variant);
+  background: var(--md-sys-color-surface-container);
+}
+
+#view-problem .study-skip-status {
+  border-color: var(--md-sys-color-outline-variant);
+  background: var(--md-sys-color-surface-container);
+  color: var(--md-sys-color-on-surface);
+}
+
+#view-problem .problem-skip-hint {
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+#view-problem .btn-generate-next {
+  background: var(--md-sys-color-primary);
+  border-color: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+  border-radius: var(--md-sys-shape-full);
+}
+
+#view-problem .btn-generate-next:hover {
+  background: var(--md-sys-color-primary-container);
+  border-color: var(--md-sys-color-outline);
+  color: var(--md-sys-color-on-primary-container);
+}
+
+#view-problem .interactive-var {
+  color: var(--md-sys-color-on-surface);
+  border-bottom-color: var(--md-sys-color-on-surface-variant);
+}
+
+#view-problem .interactive-var:hover {
+  color: var(--md-sys-color-primary) !important;
+  border-bottom-color: var(--md-sys-color-primary);
+}
+
+#view-problem .formula-derivation {
+  border-color: var(--md-sys-color-outline-variant);
+  border-left-color: var(--md-sys-color-primary);
+  background: color-mix(in srgb, var(--md-sys-color-primary) 3%, var(--md-sys-color-surface-container));
+  color: var(--md-sys-color-on-surface);
+}
+
+#view-problem .formula-derivation-title {
+  color: var(--md-sys-color-on-surface);
+}
+
+#view-problem .formula-derivation-introduction,
+#view-problem .formula-derivation-assumption,
+#view-problem .formula-derivation-step-explanation,
+#view-problem .formula-derivation-references {
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+#view-problem .formula-derivation-step-label {
+  color: var(--md-sys-color-on-surface);
+}
+
+#view-problem .formula-derivation-equation {
+  background: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent);
+  color: var(--md-sys-color-on-surface);
+}
+
+#view-problem .answer-feedback {
+  border-color: var(--md-sys-color-outline-variant);
+  border-left-color: var(--md-sys-color-success);
+  background: color-mix(in srgb, var(--md-sys-color-success) 8%, var(--md-sys-color-surface-container));
+  color: var(--md-sys-color-on-surface);
+}
+
+#view-problem .answer-feedback-partial {
+  border-left-color: var(--md-sys-color-success);
+}
+
+#view-problem .answer-feedback-inferred {
+  border-left-color: var(--md-sys-color-success);
+  color: var(--md-sys-color-success);
+  background: color-mix(in srgb, var(--md-sys-color-success) 8%, var(--md-sys-color-surface-container));
+}
+
+#view-problem .wrong-answer-feedback {
+  border-color: var(--md-sys-color-outline-variant);
+  border-left-color: var(--md-sys-color-error);
+  background: var(--md-sys-color-surface-container);
+  color: var(--md-sys-color-on-surface);
+}
+
+#view-problem .wrong-answer-feedback:focus-visible {
+  outline-color: var(--md-sys-color-primary);
+}
+
+#view-problem .wrong-answer-heading,
+#view-problem .wrong-answer-principle,
+#view-problem .wrong-answer-why,
+#view-problem .wrong-answer-next {
+  color: var(--md-sys-color-on-surface);
+}
+
+#view-problem .wrong-answer-worked-example {
+  border-color: var(--md-sys-color-outline-variant);
+  background: var(--md-sys-color-surface-container-high);
+  color: var(--md-sys-color-on-surface);
+}
+
+#view-problem .wrong-answer-worked-example-title,
+#view-problem .wrong-answer-worked-example-label {
+  color: var(--md-sys-color-on-surface);
+}
+
+#view-problem .study-support-panel {
+  gap: var(--md-sys-spacing-3);
+}
+
+#view-problem .study-feedback {
+  min-height: var(--md-sys-typescale-body-large);
+}
+
+#view-problem .topic-reference-panel {
+  border-color: var(--md-sys-color-outline-variant);
+  background: var(--md-sys-color-surface-container);
+  color: var(--md-sys-color-on-surface);
+}
+
+#view-problem .topic-reference-summary {
+  color: var(--md-sys-color-on-surface);
+}
+
+#view-problem .topic-reference-current,
+#view-problem .topic-reference-note,
+#view-problem .topic-reference-selection {
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+#view-problem .topic-reference-note {
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+#view-problem .topic-reference-table th {
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+#view-problem .topic-reference-table td,
+#view-problem .topic-reference-table th {
+  border-bottom-color: var(--md-sys-color-outline-variant);
+}
+
+#view-problem .topic-reference-table tbody tr.is-selected {
+  background: color-mix(in srgb, var(--md-sys-color-primary) 9%, var(--md-sys-color-surface-container));
+}
+
+#view-problem .topic-reference-description {
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+#view-problem .problem-statement-table {
+  border-color: var(--md-sys-color-outline-variant);
+  background: var(--md-sys-color-surface-container);
+  color: var(--md-sys-color-on-surface);
+}
+
+#view-problem .problem-statement-table caption {
+  color: var(--md-sys-color-on-surface);
+}
+
+#view-problem .problem-statement-table th {
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+#view-problem .structured-assessment-field {
+  border-color: var(--md-sys-color-outline-variant);
+  background: var(--md-sys-color-surface-container);
+}
+
+#view-problem .structured-assessment-field legend {
+  color: var(--md-sys-color-on-surface);
+}
+
+#view-problem .structured-assessment-value,
+#view-problem .structured-assessment-unit,
+#view-problem .structured-assessment-selection {
+  border-color: var(--md-sys-color-outline-variant);
+  background: var(--md-sys-color-surface-container);
+  color: var(--md-sys-color-on-surface);
+}
+
+#view-problem .structured-assessment-value:focus,
+#view-problem .structured-assessment-unit:focus,
+#view-problem .structured-assessment-selection:focus {
+  outline-color: var(--md-sys-color-primary);
+}
+
+#view-problem .structured-assessment-value.state-correct,
+#view-problem .structured-assessment-unit.state-correct {
+  border-color: var(--md-sys-color-success);
+}
+
+#view-problem .structured-assessment-value.state-wrong,
+#view-problem .structured-assessment-unit.state-wrong {
+  border-color: var(--md-sys-color-error);
+}
+
+#view-problem .structured-assessment-value.state-partial,
+#view-problem .structured-assessment-unit.state-partial {
+  border-color: var(--md-sys-color-success);
+}
+
+#view-problem .structured-assessment-result {
+  border-color: var(--md-sys-color-outline-variant);
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+#view-problem .structured-assessment-result[data-status="correct"] {
+  border-left-color: var(--md-sys-color-success);
+}
+
+#view-problem .structured-assessment-result[data-status="incorrect"] {
+  border-left-color: var(--md-sys-color-error);
+}
+
+#view-problem .structured-assessment-result[data-status="invalid"] {
+  border-left-color: var(--md-sys-color-success);
+}
+
+#view-problem .structured-assessment-result strong {
+  color: var(--md-sys-color-on-surface);
+}
+
+#view-problem .solution-derivation-layers {
+  border-color: var(--md-sys-color-outline-variant);
+  border-left-color: var(--md-sys-color-primary);
+  background: color-mix(in srgb, var(--md-sys-color-primary) 3%, var(--md-sys-color-surface-container));
+}
+
+#view-problem .solution-derivation-layer + .solution-derivation-layer {
+  border-top-color: var(--md-sys-color-outline-variant);
+}
+
+#view-problem .solution-derivation-layer-label,
+#view-problem .solution-derivation-instance-label {
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+#view-problem .solution-derivation-layer-description {
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+#view-problem .solution-derivation-layer-equation {
+  color: var(--md-sys-color-on-surface);
+}
+
+#view-problem .spatial-figure,
+#view-problem .spatial-svg-figure {
+  border-color: var(--md-sys-color-outline-variant);
+  background: var(--md-sys-color-surface-container);
+}
+
+#view-problem .spatial-scene,
+#view-problem .spatial-svg-scene {
+  color: var(--md-sys-color-on-surface);
+}
+
+#view-problem .spatial-caption,
+#view-problem .spatial-svg-caption {
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+#view-problem .conversion-factor-feedback {
+  border-color: var(--md-sys-color-outline-variant);
+  background: var(--md-sys-color-surface-container);
+  color: var(--md-sys-color-on-surface);
+}
+
+#view-problem .conversion-factor-heading {
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+#view-problem .conversion-factor-action,
+#view-problem .conversion-factor-find,
+#view-problem .conversion-factor-restore {
+  border-color: var(--md-sys-color-outline-variant);
+  background: var(--md-sys-color-surface-container);
+  color: var(--md-sys-color-on-surface);
+}
+
+#view-problem .conversion-factor-action:hover,
+#view-problem .conversion-factor-find:hover,
+#view-problem .conversion-factor-restore:hover {
+  border-color: var(--md-sys-color-primary);
+}
+
+#view-problem .conversion-factor-note,
+#view-problem .conversion-factor-status {
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+#view-problem .topic-badge {
+  border-color: var(--md-sys-color-outline-variant);
+  background: var(--md-sys-color-surface-container-high);
+  color: var(--md-sys-color-primary);
+}
+
+#view-problem .btn {
+  border-color: var(--md-sys-color-outline-variant);
+}
+
+#view-problem .btn:hover {
+  background: var(--md-sys-color-surface-container-high);
+}
+
 @media (prefers-reduced-motion: reduce) {
   #view-study *,
   #view-study *::before,
   #view-study *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  #view-problem *,
+  #view-problem *::before,
+  #view-problem *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
