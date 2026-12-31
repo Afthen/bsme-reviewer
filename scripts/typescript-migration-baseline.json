@@ -1,13 +1,13 @@
 {
   "schemaVersion": 2,
   "counts": {
-    "applicationJavaScript": 531,
+    "applicationJavaScript": 528,
     "typescriptFiles": 539,
     "runtimeTypeScriptImplementations": 476,
     "typeOnlySourceModules": 0,
     "declarationFiles": 63,
     "pairedJavaScript": 476,
-    "legacyUnpairedJavaScript": 3,
+    "legacyUnpairedJavaScript": 0,
     "vendoredJavaScript": 50,
     "generatedManifestOutputs": 2,
     "rootJavaScriptSources": 1,
@@ -18,22 +18,22 @@
     "scriptTypeScriptSources": 91,
     "bombadilJavaScriptSources": 0,
     "bombadilTypeScriptSources": 1,
-    "testJavaScriptSources": 248,
+    "testJavaScriptSources": 192,
     "testTypeScriptSources": 247,
     "typeSupportTypeScriptSources": 2,
-    "outsideSrcJavaScriptSources": 343,
+    "outsideSrcJavaScriptSources": 287,
     "outsideSrcTypeScriptSources": 342,
-    "wholeRepositoryJavaScriptSources": 874,
+    "wholeRepositoryJavaScriptSources": 815,
     "wholeRepositoryTypeScriptSources": 881,
-    "firstPartyJavaScriptSources": 822,
-    "firstPartyUnpairedJavaScriptSources": 7,
+    "firstPartyJavaScriptSources": 763,
+    "firstPartyUnpairedJavaScriptSources": 3,
     "outsideSrcJavaScriptByExtension": {
-      ".js": 322,
+      ".js": 266,
       ".cjs": 13,
       ".mjs": 8
     },
     "wholeRepositoryJavaScriptByExtension": {
-      ".js": 853,
+      ".js": 794,
       ".cjs": 13,
       ".mjs": 8
     },
@@ -53,18 +53,13 @@
     ],
     "nonEmittingTypeSources": []
   },
-  "legacyUnpairedSources": [
-    "src/core/study/lesson_gate.js",
-    "src/core/study/lesson_storage.js",
-    "src/ui/study/study_lesson_view.js"
-  ],
+  "legacyUnpairedSources": [],
   "baselineLabel": "TypeScript-only sources across src/, scripts/, and test/ with generated JavaScript outputs",
   "baselineCommit": "2f78f24cc3c420c1e21121d5babedb02b5f4d811",
   "legacyUnpairedOutsideSrcSources": [
     ".github/scripts/generated-output-profile-commands.mjs",
     "scripts/ci/alias_loader.mjs",
-    "scripts/ci/alias_resolver.mjs",
-    "test/study_lesson_gate_test.js"
+    "scripts/ci/alias_resolver.mjs"
   ],
   "outsideTypeScriptSources": [
     "app.ts",
