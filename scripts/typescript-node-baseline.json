@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "label": "strict Node TypeScript ratchet baseline (burn down to zero)",
-  "totalErrors": 8731,
+  "totalErrors": 8728,
   "files": {
     "app.ts": 1,
     "scripts/benchmarks/benchmark_app_hotspots.ts": 23,
@@ -201,7 +201,7 @@
     "test/topic_system_contract_test.ts": 64,
     "test/torsion_system_test.ts": 2,
     "test/trace_test.ts": 8,
-    "test/typescript_migration_inventory_test.ts": 24,
+    "test/typescript_migration_inventory_test.ts": 21,
     "test/typescript.test.ts": 189,
     "test/unit_catalog_test.ts": 88,
     "test/unit_conversion_activity_test.ts": 3,
