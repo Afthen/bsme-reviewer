@@ -11,6 +11,19 @@ import { buildEquationMaterialProjection } from "@mastery/material.js";
 import { applyDimensionalSolverAdmission } from "@core/knowledge/equation.js";
 import { writeOrCheckGeneratedOutput } from "./generated_output.js";
 import { resolveTopicCategoryPath } from "./topic_taxonomy.js";
+import { MESL_ALGEBRA_TOPICS } from "@curriculum/mesl/algebra.js";
+import { MESL_DIFFERENTIAL_CALCULUS_TOPICS } from "@curriculum/mesl/differential_calculus.js";
+import { MESL_INTEGRAL_CALCULUS_TOPICS } from "@curriculum/mesl/integral_calculus.js";
+import { MESL_DIFFERENTIAL_EQUATIONS_TOPICS } from "@curriculum/mesl/differential_equations.js";
+import { MESL_GEOMETRY_TOPICS } from "@curriculum/mesl/geometry.js";
+import { MESL_STATISTICS_TOPICS } from "@curriculum/mesl/statistics.js";
+import { MESL_TRIGONOMETRY_TOPICS } from "@curriculum/mesl/trigonometry.js";
+import { MESL_ADVANCED_LINEAR_ALGEBRA_TOPICS } from "@curriculum/mesl/courses/linear_algebra.js";
+import { MESL_ADVANCED_ANALYSIS_TOPICS } from "@curriculum/mesl/courses/multivariable_calculus.js";
+import { MESL_STATICS_TOPICS } from "@curriculum/mesl/courses/statics.js";
+import { MESL_DYNAMICS_TOPICS } from "@curriculum/mesl/courses/dynamics.js";
+import { MESL_STRENGTH_TOPICS } from "@curriculum/mesl/courses/strength_of_materials.js";
+import { MESL_ENGINEERING_ECONOMICS_TOPICS } from "@curriculum/mesl/courses/engineering_economics.js";
 
 const TOPICS_ROOT = path.resolve("src/topics");
 const OUT_FILE = path.join(TOPICS_ROOT, "index.js");
@@ -75,6 +88,38 @@ const entries = [];
 const seenIds = new Set();
 const equationDefinitions = new Map();
 
+const TYPED_CURRICULUM_TOPIC_SOURCES: ReadonlyArray<readonly [string, readonly { readonly id: string }[]]> = [
+  ["@curriculum/mesl/algebra", MESL_ALGEBRA_TOPICS],
+  ["@curriculum/mesl/differential_calculus", MESL_DIFFERENTIAL_CALCULUS_TOPICS],
+  ["@curriculum/mesl/integral_calculus", MESL_INTEGRAL_CALCULUS_TOPICS],
+  ["@curriculum/mesl/differential_equations", MESL_DIFFERENTIAL_EQUATIONS_TOPICS],
+  ["@curriculum/mesl/geometry", MESL_GEOMETRY_TOPICS],
+  ["@curriculum/mesl/statistics", MESL_STATISTICS_TOPICS],
+  ["@curriculum/mesl/trigonometry", MESL_TRIGONOMETRY_TOPICS],
+  ["@curriculum/mesl/courses/linear_algebra", MESL_ADVANCED_LINEAR_ALGEBRA_TOPICS],
+  ["@curriculum/mesl/courses/multivariable_calculus", MESL_ADVANCED_ANALYSIS_TOPICS],
+  ["@curriculum/mesl/courses/statics", MESL_STATICS_TOPICS],
+  ["@curriculum/mesl/courses/dynamics", MESL_DYNAMICS_TOPICS],
+  ["@curriculum/mesl/courses/strength_of_materials", MESL_STRENGTH_TOPICS],
+  ["@curriculum/mesl/courses/engineering_economics", MESL_ENGINEERING_ECONOMICS_TOPICS]
+];
+
+const typedTopicOwners = new Map<string, string>();
+for (const [source, topics] of TYPED_CURRICULUM_TOPIC_SOURCES) {
+  for (const topic of topics) {
+    if (typeof topic.id !== "string" || topic.id.length === 0) {
+      throw new Error(`Typed curriculum topic in ${source} is missing a string id.`);
+    }
+    const existingSource = typedTopicOwners.get(topic.id);
+    if (existingSource) {
+      throw new Error(
+        `Duplicate typed topic id "${topic.id}" found in ${source} and ${existingSource}.`
+      );
+    }
+    typedTopicOwners.set(topic.id, source);
+  }
+}
+
 for (const file of findLeafIndexes(TOPICS_ROOT).sort()) {
   const mod = await import(pathToFileURL(file).href);
   const found = Object.entries(mod).find(([, v]) => isTopicManifest(v));
@@ -134,6 +179,15 @@ for (const file of findLeafIndexes(TOPICS_ROOT).sort()) {
     sourceEquations: topicEquations,
     equationAdmissions
   });
+}
+
+for (const entry of entries) {
+  const typedOwner = typedTopicOwners.get(entry.id);
+  if (typedOwner) {
+    throw new Error(
+      `Topic id "${entry.id}" in ${entry.relImport} duplicates typed curriculum topic in ${typedOwner}.`
+    );
+  }
 }
 
 entries.sort((a, b) => a.id.localeCompare(b.id));
