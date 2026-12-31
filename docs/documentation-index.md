@@ -19,6 +19,7 @@
 | [PR Size Budget](docs/pr-size-budget.md) | Size budget for pull requests, measured data, and the override and outcome lines. |
 | [Playbooks](docs/playbooks/) | Assessment integrity, security, physical domain, and release playbooks. |
 | [Learning Check](docs/learning-check.md) | Design contract for delayed independent retrieval measurement. |
+| [MESL Integration Pilot](docs/mesl-integration-pilot.md) | Plan for the second lesson pilot: cantilever beam deflection on the MESL Strength of Materials topic. |
 | [Verification-first Agent Engineering Practices Inventory](docs/agent-engineering-practices-inventory.md) | Implemented, partial, missing, and deferred repository engineering practices with bounded evidence. |
 | [Architecture](docs/architecture.md) | Unified engineering knowledge and question generation, runtime discovery, assessment modes, TypeScript compilation, and persistence boundaries. |
 | [Topic Authoring](docs/topic-authoring.md) | Topic structure, knowledge and assessment authoring, physical-domain constraints, and validation. |
