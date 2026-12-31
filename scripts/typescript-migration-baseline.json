@@ -14,31 +14,31 @@
     "rootTypeScriptSources": 1,
     "githubScriptJavaScriptSources": 1,
     "githubScriptTypeScriptSources": 0,
-    "scriptJavaScriptSources": 88,
-    "scriptTypeScriptSources": 86,
+    "scriptJavaScriptSources": 91,
+    "scriptTypeScriptSources": 87,
     "bombadilJavaScriptSources": 0,
     "bombadilTypeScriptSources": 1,
-    "testJavaScriptSources": 187,
-    "testTypeScriptSources": 242,
+    "testJavaScriptSources": 189,
+    "testTypeScriptSources": 243,
     "typeSupportTypeScriptSources": 2,
-    "outsideSrcJavaScriptSources": 277,
-    "outsideSrcTypeScriptSources": 332,
-    "wholeRepositoryJavaScriptSources": 802,
-    "wholeRepositoryTypeScriptSources": 868,
-    "firstPartyJavaScriptSources": 750,
-    "firstPartyUnpairedJavaScriptSources": 3,
+    "outsideSrcJavaScriptSources": 282,
+    "outsideSrcTypeScriptSources": 334,
+    "wholeRepositoryJavaScriptSources": 807,
+    "wholeRepositoryTypeScriptSources": 870,
+    "firstPartyJavaScriptSources": 755,
+    "firstPartyUnpairedJavaScriptSources": 6,
     "outsideSrcJavaScriptByExtension": {
-      ".js": 256,
+      ".js": 261,
       ".cjs": 13,
       ".mjs": 8
     },
     "wholeRepositoryJavaScriptByExtension": {
-      ".js": 781,
+      ".js": 786,
       ".cjs": 13,
       ".mjs": 8
     },
     "scriptJavaScriptByExtension": {
-      ".js": 68,
+      ".js": 71,
       ".cjs": 13,
       ".mjs": 7
     }
@@ -53,14 +53,16 @@
     ],
     "nonEmittingTypeSources": []
   },
-  "legacyUnpairedSources": [
-  ],
+  "legacyUnpairedSources": [],
   "baselineLabel": "TypeScript-only sources across src/, scripts/, and test/ with generated JavaScript outputs",
   "baselineCommit": "2f78f24cc3c420c1e21121d5babedb02b5f4d811",
   "legacyUnpairedOutsideSrcSources": [
     ".github/scripts/generated-output-profile-commands.mjs",
     "scripts/ci/alias_loader.mjs",
-    "scripts/ci/alias_resolver.mjs"
+    "scripts/ci/alias_resolver.mjs",
+    "scripts/ci/check_material3_tokens.js",
+    "scripts/ci/check_pr_size.js",
+    "test/pr_size_check_test.js"
   ],
   "outsideTypeScriptSources": [
     "app.ts",
@@ -116,6 +118,7 @@
     "scripts/dev/fulfill_ctx.ts",
     "scripts/dev/repo_skeleton.ts",
     "scripts/dev/trace_case.ts",
+    "scripts/evaluations/run_agent_evaluations.ts",
     "scripts/governance/agent-event-metadata.cts",
     "scripts/governance/agent-event-metadata.v2.cts",
     "scripts/governance/agent-evidence-cache.cts",
@@ -155,6 +158,7 @@
     "test/agent_correction_ledger_test.ts",
     "test/agent_engineering_practices_inventory_test.ts",
     "test/agent_evaluation_baseline_test.ts",
+    "test/agent_evaluation_run_test.ts",
     "test/agent_independent_verification_test.ts",
     "test/agent_lessons_test.ts",
     "test/algebra_migration_fixture_test.ts",

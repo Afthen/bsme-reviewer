@@ -15,6 +15,7 @@
 | [Repository Architecture Assessment](docs/repository-architecture-assessment.md) | Preliminary evidence on language ownership, typed domain boundaries, curriculum coverage, UI, and CI/CD organization. |
 | [Engineering Assurance Assessment](docs/engineering-assurance-assessment.md) | Evidence-backed engineering assurance findings and limits. |
 | [Development Throughput](docs/development-throughput.md) | Measured CI and test costs, fan-out observations, and verification design principles. |
+| [Agent Evaluation Results](docs/agent-evaluation-results.md) | Three runs of the agent evaluation case set, per-rule verdicts, and proposed removals. |
 | [Verification-first Agent Engineering Practices Inventory](docs/agent-engineering-practices-inventory.md) | Implemented, partial, missing, and deferred repository engineering practices with bounded evidence. |
 | [Architecture](docs/architecture.md) | Unified engineering knowledge and question generation, runtime discovery, assessment modes, TypeScript compilation, and persistence boundaries. |
 | [Topic Authoring](docs/topic-authoring.md) | Topic structure, knowledge and assessment authoring, physical-domain constraints, and validation. |
