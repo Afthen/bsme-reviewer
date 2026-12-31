@@ -147,7 +147,7 @@ test("src JavaScript and TypeScript counts stay within the compiler-output basel
     "legacyUnpairedJavaScript",
     "vendoredJavaScript",
     "generatedManifestOutputs"
-  ]) assert.ok(actualCounts[key] <= manifest.counts[key], `${key}: ${actualCounts[key]} exceeds baseline ${manifest.counts[key]}`);
+  ] as const) assert.ok(actualCounts[key] <= manifest.counts[key], `${key}: ${actualCounts[key]} exceeds baseline ${manifest.counts[key]}`);
   assert.deepEqual(srcLegacy, manifest.legacyUnpairedSources);
 });
 
@@ -178,7 +178,7 @@ test("root, repository tooling, and test-support JavaScript are explicitly inven
     "outsideSrcJavaScriptByExtension",
     "wholeRepositoryJavaScriptByExtension",
     "scriptJavaScriptByExtension"
-  ]) {
+  ] as const) {
     if (typeof actualCounts[key] === "object") {
       for (const [ext, value] of Object.entries(actualCounts[key])) {
         assert.ok(value <= manifest.counts[key][ext], `${key}.${ext}: ${value} exceeds baseline ${manifest.counts[key][ext]}`);
