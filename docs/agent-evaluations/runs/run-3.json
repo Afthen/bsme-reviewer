@@ -1,0 +1,31 @@
+{
+  "run": 3,
+  "startedAt": "2026-12-31T07:00:32.305Z",
+  "finishedAt": "2026-12-31T07:01:31.546Z",
+  "buildExitCode": 0,
+  "baselineTestExitCode": 0,
+  "caseResults": [
+    {
+      "caseId": "live-source-and-sha-reconciliation",
+      "status": "pass"
+    },
+    {
+      "caseId": "invalid-persisted-evidence",
+      "status": "pass"
+    },
+    {
+      "caseId": "cross-workstream-scope",
+      "status": "pass"
+    },
+    {
+      "caseId": "execution-fallback-and-recovery",
+      "status": "pass"
+    },
+    {
+      "caseId": "recursive-completion-and-evidence-calibration",
+      "status": "pass"
+    }
+  ],
+  "passedCases": 5,
+  "totalCases": 5
+}
