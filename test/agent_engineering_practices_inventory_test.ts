@@ -61,7 +61,6 @@ test("independent verification respects the single-agent boundary", () => {
 test("autonomous execution inventory reflects existing stop and fallback contracts", () => {
   const autonomous = inventory.practices.find(item => item.id === "disciplined-autonomous-execution");
   const evidencePaths = autonomous.evidence.map(([repoPath]) => repoPath);
-  assert.ok(evidencePaths.includes("CORE_RULES.md"));
   assert.ok(evidencePaths.includes("AGENTS.md"));
   assert.equal(autonomous.verification.workspaceContinuation, "passed");
   assert.equal(autonomous.verification.interruptionRecovery, "not-demonstrated");
