@@ -1050,9 +1050,9 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
-  #view-review-later *,
-  #view-review-later *::before,
-  #view-review-later *::after {
+  #view-study.review-later *,
+  #view-study.review-later *::before,
+  #view-study.review-later *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
@@ -1061,78 +1061,78 @@
 
 /* Material 3 Expressive tokens applied to the Review later screen. */
 
-#view-review-later {
+#view-study.review-later {
   background: var(--md-sys-color-surface);
   color: var(--md-sys-color-on-surface);
   font-family: "Nunito", "Segoe UI", system-ui, -apple-system, sans-serif;
 }
 
-#view-review-later .primer-page-header {
+#view-study.review-later .primer-page-header {
   border-bottom-color: var(--md-sys-color-outline-variant);
 }
 
-#view-review-later .review-later-title {
+#view-study.review-later .review-later-title {
   color: var(--md-sys-color-on-surface);
 }
 
-#view-review-later .review-later-description {
+#view-study.review-later .review-later-description {
   color: var(--md-sys-color-on-surface-variant);
 }
 
-#view-review-later .review-later-list {
+#view-study.review-later .review-later-list {
   border-color: var(--md-sys-color-outline-variant);
 }
 
-#view-review-later .review-later-empty {
+#view-study.review-later .review-later-empty {
   color: var(--md-sys-color-on-surface-variant);
 }
 
-#view-review-later .review-later-item {
+#view-study.review-later .review-later-item {
   background: var(--md-sys-color-surface-container);
   border: 1px solid var(--md-sys-color-outline-variant);
   border-radius: var(--md-sys-shape-medium);
 }
 
-#view-review-later .review-later-item-topic {
+#view-study.review-later .review-later-item-topic {
   color: var(--md-sys-color-on-surface-variant);
 }
 
-#view-review-later .review-later-item-label {
+#view-study.review-later .review-later-item-label {
   color: var(--md-sys-color-on-surface);
 }
 
-#view-review-later .review-later-item-reason {
+#view-study.review-later .review-later-item-reason {
   color: var(--md-sys-color-on-surface-variant);
 }
 
-#view-review-later .review-later-item-timing {
+#view-study.review-later .review-later-item-timing {
   color: var(--md-sys-color-on-surface-variant);
   font-size: var(--md-sys-typescale-label-small);
 }
 
-#view-review-later .btn-primary {
+#view-study.review-later .btn-primary {
   background: var(--md-sys-color-primary);
   color: var(--md-sys-color-on-primary);
   border: 0;
   border-radius: var(--md-sys-shape-full);
 }
 
-#view-review-later .btn-primary:hover {
+#view-study.review-later .btn-primary:hover {
   background: var(--md-sys-color-primary-container);
   color: var(--md-sys-color-on-primary-container);
 }
 
-#view-review-later .btn {
+#view-study.review-later .btn {
   border-radius: var(--md-sys-shape-medium);
   border-color: var(--md-sys-color-outline-variant);
   color: var(--md-sys-color-on-surface);
 }
 
-#view-review-later .btn:hover {
+#view-study.review-later .btn:hover {
   background: var(--md-sys-color-surface-container-high);
 }
 
-#view-review-later .review-later-start {
+#view-study.review-later .review-later-start {
   width: 100%;
 }
 
@@ -1378,4 +1378,24 @@
 .spatial-circle {
   fill: var(--md-sys-color-surface-container-high);
   stroke: var(--md-sys-color-outline-variant);
+}
+
+.spatial-svg-figure {
+  background: var(--md-sys-color-surface-container);
+  border-color: var(--md-sys-color-outline-variant);
+  border-radius: var(--md-sys-shape-medium);
+}
+
+.spatial-svg-scene {
+  color: var(--md-sys-color-on-surface);
+}
+
+.spatial-svg-label {
+  fill: var(--md-sys-color-on-surface-variant);
+  font-family: "Nunito", "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+.spatial-svg-caption {
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: var(--md-sys-typescale-label-small);
 }

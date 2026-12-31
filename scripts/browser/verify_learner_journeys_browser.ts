@@ -2501,6 +2501,33 @@ async function runReviewLaterJourney({ name, viewport, seeded = false }: ReviewL
     await page.locator(".review-later").waitFor({ state: "visible", timeout: 15000 });
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
     assert.equal(overflow, false, "Review later must not overflow horizontally");
+    const reviewPrimaryButton = seeded ? ".review-later-start" : ".review-later-empty-action";
+    await page.locator(".review-later-title").waitFor({ state: "visible", timeout: 10000 });
+    assert.equal((await page.locator(".review-later-title").innerText()).trim(), "Review later");
+    assert.ok((await page.locator(".review-later-description").innerText()).trim().length > 0,
+      "Review later must show its description");
+    await page.locator(".review-later-list").waitFor({ state: "visible", timeout: 10000 });
+    await page.locator(reviewPrimaryButton).waitFor({ state: "visible", timeout: 10000 });
+    await page.locator(".review-later-back").waitFor({ state: "visible", timeout: 10000 });
+    const reviewTokenChecks: Material3TokenCheck[] = [
+      { selector: "#view-study", property: "background-color", token: "--md-sys-color-surface" },
+      { selector: ".review-later-title", property: "color", token: "--md-sys-color-on-surface" },
+      { selector: ".review-later-description", property: "color", token: "--md-sys-color-on-surface-variant" },
+      { selector: reviewPrimaryButton, property: "background-color", token: "--md-sys-color-primary" },
+      { selector: reviewPrimaryButton, property: "color", token: "--md-sys-color-on-primary" }
+    ];
+    if (seeded) {
+      reviewTokenChecks.push({ selector: ".review-later-item", property: "background-color", token: "--md-sys-color-surface-container" });
+    }
+    const reviewMaterial3 = await verifyMaterial3Screen(page, {
+      label: "Review later",
+      root: "#view-study",
+      primaryText: ".review-later-title",
+      primaryButton: reviewPrimaryButton,
+      focusContainer: "#view-study",
+      tokenChecks: reviewTokenChecks,
+      reducedMotionSelectors: ["#view-study", reviewPrimaryButton, ".review-later-back"]
+    });
     if (!seeded) {
       const text = (await page.locator(".review-later").innerText()).trim();
       assert.match(text, /No items are due for review\./);
@@ -2508,7 +2535,7 @@ async function runReviewLaterJourney({ name, viewport, seeded = false }: ReviewL
       await back.waitFor({ state: "visible", timeout: 10000 });
       await back.click();
       await page.locator("#view-study .study-launcher-start").waitFor({ state: "visible", timeout: 15000 });
-      return { text };
+      return { text, material3: reviewMaterial3 };
     }
 
     // Seeded case: list is non-empty, shows topic/label/reason/timing, capped.
@@ -2573,7 +2600,7 @@ async function runReviewLaterJourney({ name, viewport, seeded = false }: ReviewL
 
     const back = page.getByRole("button", { name: "Back to study activities", exact: true });
     // Back may not exist after start; ignore.
-    return { count, actualLabels };
+    return { count, actualLabels, material3: reviewMaterial3 };
   });
 }
 
@@ -2618,6 +2645,29 @@ async function runMasteryJourney({ name, viewport, seeded = false }: MasteryJour
     await page.locator(".mastery-view").waitFor({ state: "visible", timeout: 15000 });
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
     assert.equal(overflow, false, "Mastery must not overflow horizontally");
+    await page.locator(".mastery-title").waitFor({ state: "visible", timeout: 10000 });
+    assert.equal((await page.locator(".mastery-title").innerText()).trim(), "Mastery");
+    await page.locator("#mastery-meaning").waitFor({ state: "visible", timeout: 10000 });
+    await page.locator(".mastery-state-section").waitFor({ state: "visible", timeout: 10000 });
+    await page.locator(".mastery-weak-spots-section").waitFor({ state: "visible", timeout: 10000 });
+    await page.locator(".mastery-next-action-section").waitFor({ state: "visible", timeout: 10000 });
+    await page.locator("#mastery-next-action").waitFor({ state: "visible", timeout: 10000 });
+    await page.locator("#mastery-back").waitFor({ state: "visible", timeout: 10000 });
+    const masteryMaterial3 = await verifyMaterial3Screen(page, {
+      label: "Mastery",
+      root: "#view-study",
+      primaryText: ".mastery-title",
+      primaryButton: "#mastery-next-action",
+      focusContainer: "#view-study",
+      tokenChecks: [
+        { selector: "#view-study", property: "background-color", token: "--md-sys-color-surface" },
+        { selector: ".mastery-title", property: "color", token: "--md-sys-color-on-surface" },
+        { selector: "#mastery-meaning", property: "color", token: "--md-sys-color-on-surface-variant" },
+        { selector: "#mastery-next-action", property: "background-color", token: "--md-sys-color-primary" },
+        { selector: "#mastery-next-action", property: "color", token: "--md-sys-color-on-primary" }
+      ],
+      reducedMotionSelectors: ["#view-study", "#mastery-next-action", "#mastery-back"]
+    });
     const criterionPercent = Math.round(FLOW_MASTERY_CRITERION * 100);
     const text = (await page.locator(".mastery-view").innerText()).trim();
     assert.match(text, new RegExp(`${criterionPercent}%`), "mastery meaning line must use the real criterion");
@@ -2628,7 +2678,7 @@ async function runMasteryJourney({ name, viewport, seeded = false }: MasteryJour
       await back.waitFor({ state: "visible", timeout: 10000 });
       await back.click();
       await page.locator("#view-study .study-launcher-start").waitFor({ state: "visible", timeout: 15000 });
-      return { empty: true };
+      return { empty: true, material3: masteryMaterial3 };
     }
     const weakCount = await page.locator(".mastery-weak-spot").count();
     assert.ok(weakCount > 0, "seeded mastery must produce weak spots");
@@ -2637,7 +2687,7 @@ async function runMasteryJourney({ name, viewport, seeded = false }: MasteryJour
     await next.waitFor({ state: "visible", timeout: 10000 });
     const back = page.locator("#mastery-back");
     await back.waitFor({ state: "visible", timeout: 10000 });
-    return { weakCount, criterionPercent };
+    return { weakCount, criterionPercent, material3: masteryMaterial3 };
   });
 }
 
@@ -2676,6 +2726,30 @@ async function runAtlasJourney({ name, viewport, seeded = false }: { name: strin
     await page.locator(".atlas-view").waitFor({ state: "visible", timeout: 15000 });
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
     assert.equal(overflow, false, "Atlas must not overflow horizontally");
+    await page.locator(".atlas-title").waitFor({ state: "visible", timeout: 10000 });
+    assert.equal((await page.locator(".atlas-title").innerText()).trim(), "Atlas");
+    await page.locator(".atlas-description").waitFor({ state: "visible", timeout: 10000 });
+    await page.locator("#atlas-summary").waitFor({ state: "visible", timeout: 10000 });
+    await page.locator(".atlas-current-section").waitFor({ state: "visible", timeout: 10000 });
+    await page.locator(".atlas-outline-section").waitFor({ state: "visible", timeout: 10000 });
+    await page.locator(".atlas-next-action-section").waitFor({ state: "visible", timeout: 10000 });
+    await page.locator("#atlas-next-action").waitFor({ state: "visible", timeout: 10000 });
+    await page.locator("#atlas-back").waitFor({ state: "visible", timeout: 10000 });
+    const atlasMaterial3 = await verifyMaterial3Screen(page, {
+      label: "Atlas",
+      root: "#view-study",
+      primaryText: ".atlas-title",
+      primaryButton: "#atlas-next-action",
+      focusContainer: "#view-study",
+      tokenChecks: [
+        { selector: "#view-study", property: "background-color", token: "--md-sys-color-surface" },
+        { selector: ".atlas-title", property: "color", token: "--md-sys-color-on-surface" },
+        { selector: "#atlas-summary", property: "color", token: "--md-sys-color-on-surface-variant" },
+        { selector: "#atlas-next-action", property: "background-color", token: "--md-sys-color-primary" },
+        { selector: "#atlas-next-action", property: "color", token: "--md-sys-color-on-primary" }
+      ],
+      reducedMotionSelectors: ["#view-study", "#atlas-next-action", "#atlas-back"]
+    });
     const text = (await page.locator(".atlas-view").innerText()).trim();
     assert.match(text, /Atlas/);
     assert.match(text, /Where you are now/);
@@ -2684,13 +2758,13 @@ async function runAtlasJourney({ name, viewport, seeded = false }: { name: strin
       await back.waitFor({ state: "visible", timeout: 10000 });
       await back.click();
       await page.locator("#view-study .study-launcher-start").waitFor({ state: "visible", timeout: 15000 });
-      return { empty: true };
+      return { empty: true, material3: atlasMaterial3 };
     }
     const next = page.locator("#atlas-next-action");
     await next.waitFor({ state: "visible", timeout: 10000 });
     const back = page.locator("#atlas-back");
     await back.waitFor({ state: "visible", timeout: 10000 });
-    return { seeded: true };
+    return { seeded: true, material3: atlasMaterial3 };
   });
 }
 
@@ -2812,6 +2886,367 @@ async function runPhoneKeyboardA11yJourney() {
   });
 }
 
+interface Material3TokenCheck {
+  readonly selector: string;
+  readonly property: "color" | "background-color" | "fill";
+  readonly token: string;
+}
+
+interface Material3ScreenEvidence {
+  readonly label: string;
+  readonly root: string;
+  readonly primaryText: string;
+  readonly primaryButton: string;
+  readonly focusContainer: string;
+  readonly tokenChecks: readonly Material3TokenCheck[];
+  readonly reducedMotionSelectors: readonly string[];
+}
+
+type ContrastMeasurement =
+  | { readonly ok: true; readonly ratio: number; readonly foreground: string; readonly background: string }
+  | { readonly ok: false; readonly reason: string };
+
+function maxCssDurationMs(value: string): number {
+  return Math.max(0, ...value.split(",").map(part => {
+    const text = part.trim();
+    if (text.endsWith("ms")) return Number.parseFloat(text);
+    if (text.endsWith("s")) return Number.parseFloat(text) * 1000;
+    return 0;
+  }));
+}
+
+async function expectMaterial3Token(page: Page, { selector, property, token }: Material3TokenCheck): Promise<void> {
+  const result = await page.evaluate(({ selector, property, token }) => {
+    const normalizeColor = (value: string): string | null => {
+      const text = String(value || "").trim();
+      const hex = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(text);
+      if (hex) {
+        const source = hex[1]!.length === 3
+          ? [...hex[1]!].map(character => character + character).join("")
+          : hex[1]!;
+        return [0, 2, 4].map(index => Number.parseInt(source.slice(index, index + 2), 16)).join(",");
+      }
+      const rgb = /^rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)/i.exec(text);
+      if (!rgb) return null;
+      return [rgb[1], rgb[2], rgb[3]].map(channel => Math.round(Number(channel))).join(",");
+    };
+    const tokenValue = getComputedStyle(document.documentElement).getPropertyValue(token).trim();
+    const expected = normalizeColor(tokenValue);
+    if (!expected) return { ok: false, expected: tokenValue, actual: null };
+    const element = document.querySelector(selector);
+    if (!element) return { ok: false, expected, actual: "missing element" };
+    const actual = normalizeColor(getComputedStyle(element).getPropertyValue(property));
+    return { ok: actual === expected, expected, actual };
+  }, { selector, property, token });
+  assert.equal(result.ok, true,
+    `${selector} ${property} must use ${token}: expected rgb(${result.expected}), got ${result.actual == null ? "unresolved" : `rgb(${result.actual})`}`);
+}
+
+async function measureContrast(page: Page, selector: string, property: "color" | "fill" = "color"): Promise<ContrastMeasurement> {
+  return page.evaluate(({ selector, property }) => {
+    type Rgba = [number, number, number, number];
+    type Rgb = [number, number, number];
+    const parseColor = (value: string): Rgba | null => {
+      const text = String(value || "").trim();
+      const hex = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(text);
+      if (hex) {
+        const raw = hex[1]!.length === 3 ? [...hex[1]!].map(character => character + character).join("") : hex[1]!;
+        return [Number.parseInt(raw.slice(0, 2), 16), Number.parseInt(raw.slice(2, 4), 16), Number.parseInt(raw.slice(4, 6), 16), 1];
+      }
+      const rgb = /^rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:\s*[,/]\s*([\d.]+%?))?\s*\)$/i.exec(text);
+      if (!rgb) return null;
+      const alphaText = rgb[4];
+      const alpha = alphaText === undefined ? 1 : alphaText.endsWith("%") ? Number.parseFloat(alphaText) / 100 : Number.parseFloat(alphaText);
+      return [Number(rgb[1]), Number(rgb[2]), Number(rgb[3]), alpha];
+    };
+    const blend = (top: Rgba, bottom: Rgb): Rgb => [
+      top[0] * top[3] + bottom[0] * (1 - top[3]),
+      top[1] * top[3] + bottom[1] * (1 - top[3]),
+      top[2] * top[3] + bottom[2] * (1 - top[3])
+    ];
+    const luminance = (rgb: Rgb): number => {
+      const linear = rgb.map(channel => {
+        const value = channel / 255;
+        return value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * linear[0]! + 0.7152 * linear[1]! + 0.0722 * linear[2]!;
+    };
+    const element = document.querySelector(selector);
+    if (!element) return { ok: false as const, reason: `missing element ${selector}` };
+    const own = getComputedStyle(element);
+    const rawForeground = property === "fill" ? own.getPropertyValue("fill") : own.color;
+    const foreground = parseColor(rawForeground);
+    if (!foreground) return { ok: false as const, reason: `unresolved foreground color for ${selector}` };
+    const layers: Rgba[] = [];
+    for (let node: Element | null = element; node; node = node.parentElement) {
+      const style = getComputedStyle(node);
+      if (style.backgroundImage && style.backgroundImage !== "none") {
+        return { ok: false as const, reason: `background image behind ${selector}` };
+      }
+      const color = parseColor(style.backgroundColor);
+      if (color && color[3] > 0) layers.push(color);
+    }
+    let background: Rgb = [255, 255, 255];
+    for (let index = layers.length - 1; index >= 0; index--) background = blend(layers[index]!, background);
+    const foregroundOnBackground = blend(foreground, background);
+    const lf = luminance(foregroundOnBackground);
+    const lb = luminance(background);
+    const ratio = (Math.max(lf, lb) + 0.05) / (Math.min(lf, lb) + 0.05);
+    return {
+      ok: true as const,
+      ratio,
+      foreground: rawForeground,
+      background: `rgb(${background.map(value => Math.round(value)).join(", ")})`
+    };
+  }, { selector, property });
+}
+
+async function checkKeyboardFocusOrder(page: Page, containerSelector: string): Promise<number> {
+  const targets = await page.evaluate((containerSelector) => {
+    const container = document.querySelector(containerSelector);
+    if (!container) return null;
+    const radioGroups = new Set<string>();
+    const focusable = [...container.querySelectorAll<HTMLElement>("a[href], button, input, select, textarea, summary, [tabindex]")]
+      .filter(element => {
+        if (element.tabIndex < 0) return false;
+        if (element instanceof HTMLButtonElement && element.disabled) return false;
+        if (element instanceof HTMLInputElement && element.disabled) return false;
+        if (element instanceof HTMLSelectElement && element.disabled) return false;
+        if (element instanceof HTMLTextAreaElement && element.disabled) return false;
+        if (element.closest("[inert]")) return false;
+        if (element.closest("[hidden]")) return false;
+        const style = getComputedStyle(element);
+        if (style.display === "none" || style.visibility === "hidden") return false;
+        const rect = element.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return false;
+        if (element instanceof HTMLInputElement && element.type === "radio" && element.name) {
+          if (radioGroups.has(element.name)) return false;
+          radioGroups.add(element.name);
+        }
+        return true;
+      });
+    (window as unknown as { __focusOrderTargets?: Element[] }).__focusOrderTargets = focusable;
+    return focusable.map(element => {
+      const labelledBy = (element.getAttribute("aria-labelledby") || "").split(/\s+/).filter(Boolean)
+        .map(id => document.getElementById(id)?.textContent || "").join(" ");
+      const labels = element instanceof HTMLInputElement || element instanceof HTMLSelectElement || element instanceof HTMLTextAreaElement
+        ? [...(element.labels ?? [])].map(label => label.textContent || "").join(" ")
+        : "";
+      const name = element.getAttribute("aria-label") || labelledBy || element.getAttribute("title") || labels || element.textContent || "";
+      return { name: name.trim().slice(0, 80), tag: element.tagName.toLowerCase() };
+    });
+  }, containerSelector);
+  assert.ok(targets && targets.length > 0, `expected focusable controls in ${containerSelector}`);
+  for (const target of targets) {
+    assert.ok(target.name.length > 0, `focusable ${target.tag} in ${containerSelector} must have an accessible name`);
+  }
+  await page.evaluate(() => {
+    const first = (window as unknown as { __focusOrderTargets?: Element[] }).__focusOrderTargets?.[0];
+    if (first instanceof HTMLElement) first.focus();
+  });
+  for (let index = 0; index < targets.length; index++) {
+    if (index > 0) await page.keyboard.press("Tab");
+    const state = await page.evaluate((expectedIndex) => {
+      const order = (window as unknown as { __focusOrderTargets?: Element[] }).__focusOrderTargets || [];
+      const active = document.activeElement;
+      const activeIndex = active ? order.indexOf(active) : -1;
+      const style = active ? getComputedStyle(active) : null;
+      const visibleIndicator = Boolean(style && (
+        style.boxShadow !== "none" ||
+        (style.outlineStyle !== "none" && Number.parseFloat(style.outlineWidth || "0") > 0)
+      ));
+      return { activeIndex, visibleIndicator, expectedTag: order[expectedIndex]?.tagName.toLowerCase() ?? null };
+    }, index);
+    assert.equal(state.activeIndex, index,
+      `keyboard Tab order in ${containerSelector} must follow the visible control order: stop ${index} reached ${state.activeIndex}`);
+    if (index > 0) {
+      assert.equal(state.visibleIndicator, true,
+        `focused ${state.expectedTag} in ${containerSelector} must show a visible focus indicator`);
+    }
+  }
+  return targets.length;
+}
+
+async function checkReducedMotionPath(page: Page, rootSelector: string, selectors: readonly string[]): Promise<void> {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  const normalRootAnimation = await page.evaluate(selector => {
+    const element = document.querySelector(selector);
+    return element ? getComputedStyle(element).animationDuration : null;
+  }, rootSelector);
+  assert.ok(normalRootAnimation != null && maxCssDurationMs(normalRootAnimation) > 0.02,
+    `${rootSelector} must have an active entry animation before the reduced-motion path is checked`);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const selector of selectors) {
+    const durations = await page.evaluate(selector => {
+      const element = document.querySelector(selector);
+      if (!element) return null;
+      const style = getComputedStyle(element);
+      return { animationDuration: style.animationDuration, transitionDuration: style.transitionDuration };
+    }, selector);
+    assert.ok(durations, `reduced-motion check could not find ${selector}`);
+    assert.ok(maxCssDurationMs(durations.animationDuration) <= 0.02 && maxCssDurationMs(durations.transitionDuration) <= 0.02,
+      `reduced motion must disable animation and transition on ${selector}: animation ${durations.animationDuration}, transition ${durations.transitionDuration}`);
+  }
+}
+
+async function verifyMaterial3Screen(page: Page, evidence: Material3ScreenEvidence): Promise<{ contrast: readonly number[]; focusStops: number }> {
+  for (const check of evidence.tokenChecks) {
+    await expectMaterial3Token(page, check);
+  }
+  const textContrast = await measureContrast(page, evidence.primaryText);
+  const textRatio = textContrast.ok ? textContrast.ratio : 0;
+  assert.ok(textContrast.ok && textContrast.ratio >= 4.5,
+    `${evidence.label}: primary text contrast must be at least 4.5:1, got ${textContrast.ok ? textContrast.ratio.toFixed(2) : textContrast.reason}`);
+  const buttonContrast = await measureContrast(page, evidence.primaryButton);
+  const buttonRatio = buttonContrast.ok ? buttonContrast.ratio : 0;
+  assert.ok(buttonContrast.ok && buttonContrast.ratio >= 4.5,
+    `${evidence.label}: primary button contrast must be at least 4.5:1, got ${buttonContrast.ok ? buttonContrast.ratio.toFixed(2) : buttonContrast.reason}`);
+  const focusStops = await checkKeyboardFocusOrder(page, evidence.focusContainer);
+  await checkReducedMotionPath(page, evidence.root, evidence.reducedMotionSelectors);
+  return { contrast: [textRatio, buttonRatio], focusStops };
+}
+
+async function runHomeAndTopicJourney({ name, viewport, mobile = false }: { name: string; viewport: { width: number; height: number }; mobile?: boolean }) {
+  return withBrowserCase({
+    name,
+    viewport,
+    mobile,
+    storageSeed: { ...storageSeed, "bsme.themeMode": mobile ? "dark" : "light" },
+    seed: 32120
+  }, async ({ page }: { page: Page }) => {
+    await waitForApp(page);
+
+    await page.locator("#view-study .study-launcher-title").waitFor({ state: "visible", timeout: 15000 });
+    assert.equal((await page.locator("#view-study .study-launcher-title").innerText()).trim(), "Study");
+    await page.locator("#view-study .study-home-target").waitFor({ state: "visible", timeout: 15000 });
+    await page.locator("#view-study .study-home-target-title").waitFor({ state: "visible", timeout: 15000 });
+    assert.ok((await page.locator("#view-study .study-home-target-title").innerText()).trim().length > 0,
+      "home must name the current study target");
+    await page.locator("#view-study .study-home-mastery-section").waitFor({ state: "visible", timeout: 15000 });
+    await page.locator("#view-study .study-home-mastery").waitFor({ state: "visible", timeout: 15000 });
+    await page.locator("#view-study .study-launcher-session-controls").waitFor({ state: "visible", timeout: 15000 });
+    const start = page.locator("#view-study .study-launcher-start");
+    await start.waitFor({ state: "visible", timeout: 15000 });
+    assert.equal(await start.isEnabled(), true, "home primary study action must be usable");
+    await page.locator("#view-study .study-secondary-surfaces").waitFor({ state: "visible", timeout: 15000 });
+    assert.equal(await page.locator("#view-study .study-secondary-surfaces button").count(), 4,
+      "home must expose its secondary surface controls");
+    const home = await verifyMaterial3Screen(page, {
+      label: "Study home",
+      root: "#view-study",
+      primaryText: "#view-study .study-home-target-title",
+      primaryButton: "#view-study .study-launcher-start",
+      focusContainer: "#view-study",
+      tokenChecks: [
+        { selector: "#view-study", property: "background-color", token: "--md-sys-color-surface" },
+        { selector: "#view-study .study-home-target", property: "background-color", token: "--md-sys-color-surface-container" },
+        { selector: "#view-study .study-home-target-title", property: "color", token: "--md-sys-color-on-surface" },
+        { selector: "#view-study .study-launcher-start", property: "background-color", token: "--md-sys-color-primary" },
+        { selector: "#view-study .study-launcher-start", property: "color", token: "--md-sys-color-on-primary" }
+      ],
+      reducedMotionSelectors: ["#view-study", "#view-study .study-launcher-start", "#view-study .study-home-secondary summary"]
+    });
+
+    await openCurriculumOnMobile(page);
+    await page.locator("#view-curriculum .curriculum-page-title").waitFor({ state: "visible", timeout: 30000 });
+    assert.equal((await page.locator("#view-curriculum .curriculum-page-title").innerText()).trim(), "Curriculum");
+    await page.locator("#view-curriculum .curriculum-page-description").waitFor({ state: "visible", timeout: 15000 });
+    await page.locator("#view-curriculum .curriculum-back").waitFor({ state: "visible", timeout: 15000 });
+    await page.locator("#view-curriculum .curriculum-open-topics").waitFor({ state: "visible", timeout: 15000 });
+    await page.locator("#view-curriculum .curriculum-metrics").waitFor({ state: "visible", timeout: 15000 });
+    await page.locator("#view-curriculum .curriculum-filters").waitFor({ state: "visible", timeout: 15000 });
+    await page.locator("#view-curriculum #curriculum-search").waitFor({ state: "visible", timeout: 15000 });
+    await page.locator("#view-curriculum #curriculum-filter").waitFor({ state: "visible", timeout: 15000 });
+    await page.locator("#view-curriculum .curriculum-course-groups .curriculum-course-group").first()
+      .waitFor({ state: "visible", timeout: 15000 });
+    const topic = await verifyMaterial3Screen(page, {
+      label: "Curriculum topic",
+      root: "#view-curriculum",
+      primaryText: "#view-curriculum .curriculum-page-title",
+      primaryButton: "#view-curriculum .curriculum-open-topics",
+      focusContainer: "#view-curriculum",
+      tokenChecks: [
+        { selector: "#view-curriculum", property: "background-color", token: "--md-sys-color-surface" },
+        { selector: "#view-curriculum .curriculum-page-title", property: "color", token: "--md-sys-color-on-surface" },
+        { selector: "#view-curriculum .curriculum-open-topics", property: "background-color", token: "--md-sys-color-primary" },
+        { selector: "#view-curriculum .curriculum-open-topics", property: "color", token: "--md-sys-color-on-primary" },
+        { selector: "#view-curriculum #curriculum-search", property: "background-color", token: "--md-sys-color-surface-container" }
+      ],
+      reducedMotionSelectors: ["#view-curriculum", "#view-curriculum .curriculum-open-topics", "#view-curriculum .curriculum-back"]
+    });
+
+    await page.locator("#view-curriculum .curriculum-back").click();
+    await page.locator("#view-study .study-launcher-start").waitFor({ state: "visible", timeout: 15000 });
+    return { theme: mobile ? "dark" : "light", home, topic };
+  });
+}
+
+async function runSpatialViewsJourney({ name, viewport, mobile = false }: { name: string; viewport: { width: number; height: number }; mobile?: boolean }) {
+  return withBrowserCase({
+    name,
+    viewport,
+    mobile,
+    storageSeed: {
+      ...storageSeed,
+      "bsme.themeMode": mobile ? "dark" : "light",
+      "bsme.selectedTopicIds": JSON.stringify(["powerplant_design_open_feedwater_heater"]),
+      "bsme.selectedMcqIds": "[]",
+      "bsme.studyActivityTypes.v1": JSON.stringify(["problem"]),
+      "bsme.studyLaunchMode.v1": "study",
+      "bsme.studySessionSettings.v1": JSON.stringify({ questionCount: 1, testTimerSeconds: 0 })
+    },
+    seed: mobile ? 32123 : 32122
+  }, async ({ page }: { page: Page }) => {
+    await waitForApp(page);
+    await chooseActivity(page, "problem");
+    await page.locator("#view-problem #p-title").waitFor({ state: "visible", timeout: 60000 });
+    const figure = page.locator("#p-spatial-diagram .spatial-svg-figure").first();
+    await figure.waitFor({ state: "visible", timeout: 60000 });
+    const scene = figure.locator(".spatial-svg-scene");
+    await scene.waitFor({ state: "visible", timeout: 15000 });
+    assert.equal(await scene.getAttribute("role"), "img", "spatial view must expose the diagram as an image");
+    const sceneLabel = await scene.getAttribute("aria-label");
+    const sceneLabelledBy = await scene.getAttribute("aria-labelledby");
+    assert.ok((sceneLabel && sceneLabel.trim().length > 0) || (sceneLabelledBy && sceneLabelledBy.trim().length > 0),
+      "spatial view must have an accessible name");
+    const labels = figure.locator(".spatial-svg-label");
+    assert.ok(await labels.count() > 0, "spatial view must render its labels");
+    assert.ok(((await labels.first().textContent()) ?? "").trim().length > 0, "spatial labels must not be empty");
+    const caption = figure.locator(".spatial-svg-caption");
+    const captionCount = await caption.count();
+    if (captionCount > 0) {
+      await caption.first().waitFor({ state: "visible", timeout: 15000 });
+      assert.ok(((await caption.first().textContent()) ?? "").trim().length > 0, "spatial caption must not be empty");
+    }
+    await page.locator("#p-solution-flow .structured-assessment-submit").waitFor({ state: "visible", timeout: 30000 });
+    const spatialTokenChecks: Material3TokenCheck[] = [
+      { selector: "#p-spatial-diagram .spatial-svg-figure", property: "background-color", token: "--md-sys-color-surface-container" },
+      { selector: "#p-spatial-diagram .spatial-svg-scene", property: "color", token: "--md-sys-color-on-surface" },
+      { selector: "#p-spatial-diagram .spatial-svg-label", property: "fill", token: "--md-sys-color-on-surface-variant" }
+    ];
+    if (captionCount > 0) {
+      spatialTokenChecks.push({ selector: "#p-spatial-diagram .spatial-svg-caption", property: "color", token: "--md-sys-color-on-surface-variant" });
+    }
+    const material3 = await verifyMaterial3Screen(page, {
+      label: "Spatial view",
+      root: "#view-problem",
+      primaryText: "#view-problem #p-title",
+      primaryButton: "#p-solution-flow .structured-assessment-submit",
+      focusContainer: "#view-problem",
+      tokenChecks: spatialTokenChecks,
+      reducedMotionSelectors: ["#view-problem", "#p-spatial-diagram .spatial-svg-figure", "#p-solution-flow .structured-assessment-submit"]
+    });
+    const labelContrast = await measureContrast(page, "#p-spatial-diagram .spatial-svg-label", "fill");
+    assert.ok(labelContrast.ok && labelContrast.ratio >= 4.5,
+      `spatial diagram label contrast must be at least 4.5:1, got ${labelContrast.ok ? labelContrast.ratio.toFixed(2) : labelContrast.reason}`);
+    const firstValue = page.locator("#p-solution-flow .structured-assessment-value").first();
+    await firstValue.waitFor({ state: "visible", timeout: 15000 });
+    await firstValue.fill("1");
+    assert.equal(await firstValue.inputValue(), "1");
+    return { theme: mobile ? "dark" : "light", caption: captionCount > 0, material3 };
+  });
+}
+
 const results = [];
 results.push(await runMeslReferenceJourney());
 results.push(await runMeslVectorAssessmentJourney());
@@ -2841,6 +3276,10 @@ results.push(await runAtlasJourney({ name: "journey-atlas-desktop", viewport: { 
 results.push(await runAtlasJourney({ name: "journey-atlas-narrow-phone", viewport: { width: 320, height: 740 } }));
 results.push(await runAtlasJourney({ name: "journey-atlas-seeded-desktop", viewport: { width: 1365, height: 900 }, seeded: true }));
 results.push(await runAtlasJourney({ name: "journey-atlas-seeded-narrow-phone", viewport: { width: 320, height: 740 }, seeded: true }));
+results.push(await runHomeAndTopicJourney({ name: "journey-material3-home-and-topic-desktop", viewport: { width: 1365, height: 900 } }));
+results.push(await runHomeAndTopicJourney({ name: "journey-material3-home-and-topic-phone", viewport: { width: 320, height: 740 }, mobile: true }));
+results.push(await runSpatialViewsJourney({ name: "journey-material3-spatial-views-desktop", viewport: { width: 1365, height: 900 } }));
+results.push(await runSpatialViewsJourney({ name: "journey-material3-spatial-views-phone", viewport: { width: 320, height: 740 }, mobile: true }));
 results.push(await runProblemSkipJourney({
   name: "journey-problem-skip-narrow-phone-keyboard-shortcut",
   viewport: { width: 320, height: 740 },
