@@ -14,31 +14,31 @@
     "rootTypeScriptSources": 1,
     "githubScriptJavaScriptSources": 1,
     "githubScriptTypeScriptSources": 0,
-    "scriptJavaScriptSources": 91,
-    "scriptTypeScriptSources": 89,
+    "scriptJavaScriptSources": 92,
+    "scriptTypeScriptSources": 90,
     "bombadilJavaScriptSources": 0,
     "bombadilTypeScriptSources": 1,
-    "testJavaScriptSources": 189,
-    "testTypeScriptSources": 244,
+    "testJavaScriptSources": 190,
+    "testTypeScriptSources": 245,
     "typeSupportTypeScriptSources": 2,
-    "outsideSrcJavaScriptSources": 282,
-    "outsideSrcTypeScriptSources": 337,
-    "wholeRepositoryJavaScriptSources": 807,
-    "wholeRepositoryTypeScriptSources": 873,
-    "firstPartyJavaScriptSources": 755,
+    "outsideSrcJavaScriptSources": 284,
+    "outsideSrcTypeScriptSources": 339,
+    "wholeRepositoryJavaScriptSources": 809,
+    "wholeRepositoryTypeScriptSources": 875,
+    "firstPartyJavaScriptSources": 757,
     "firstPartyUnpairedJavaScriptSources": 3,
     "outsideSrcJavaScriptByExtension": {
-      ".js": 261,
+      ".js": 263,
       ".cjs": 13,
       ".mjs": 8
     },
     "wholeRepositoryJavaScriptByExtension": {
-      ".js": 786,
+      ".js": 788,
       ".cjs": 13,
       ".mjs": 8
     },
     "scriptJavaScriptByExtension": {
-      ".js": 71,
+      ".js": 72,
       ".cjs": 13,
       ".mjs": 7
     }
