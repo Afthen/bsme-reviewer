@@ -3,8 +3,10 @@ import assert from "node:assert/strict";
 import { lessonTopicPending, isLessonSeen, type Lesson } from "@core/study/lesson_gate.js";
 import { loadLessonSeen, markLessonSeen } from "@core/study/lesson_storage.js";
 import { dieselCycleLesson } from "@topics/powerplant_design/internal_combustion_engines/diesel_cycle/lesson.js";
+import { measurementUncertaintyLesson } from "@topics/mathematics/engineering_data_analysis/measurement_uncertainty/lesson.js";
 
 const DIESEL_TOPIC_ID = "powerplant_design_diesel_cycle";
+const MATH_TOPIC_ID = "mathematics_measurement_uncertainty";
 const OTHER_TOPIC_ID = "powerplant_design_boiler";
 
 function mockStorage(): Storage {
@@ -87,4 +89,38 @@ test("Lesson type is a discriminated shape with required fields", () => {
 	};
 	assert.equal(lesson.topicId, DIESEL_TOPIC_ID);
 	assert.equal(lesson.parts.length, 1);
+});
+
+test("measurementUncertaintyLesson carries the math topic id and four parts", () => {
+	assert.equal(measurementUncertaintyLesson.topicId, MATH_TOPIC_ID);
+	assert.equal(measurementUncertaintyLesson.parts.length, 4);
+	assert.equal(measurementUncertaintyLesson.parts[0]!.kind, "key-idea");
+	assert.equal(measurementUncertaintyLesson.parts[1]!.kind, "relations");
+	assert.equal(measurementUncertaintyLesson.parts[2]!.kind, "worked-example");
+	assert.equal(measurementUncertaintyLesson.parts[3]!.kind, "check-question");
+});
+
+test("lessonTopicPending returns the math topic when its lesson is not seen", () => {
+	assert.equal(
+		lessonTopicPending([MATH_TOPIC_ID], new Set<string>(), [MATH_TOPIC_ID]),
+		MATH_TOPIC_ID
+	);
+});
+
+test("lessonTopicPending returns null when the math lesson is already seen", () => {
+	assert.equal(
+		lessonTopicPending([MATH_TOPIC_ID], new Set<string>([MATH_TOPIC_ID]), [MATH_TOPIC_ID]),
+		null
+	);
+});
+
+test("lessonTopicPending checks math and diesel lesson topics independently", () => {
+	assert.equal(
+		lessonTopicPending([MATH_TOPIC_ID], new Set<string>(), [MATH_TOPIC_ID, DIESEL_TOPIC_ID]),
+		MATH_TOPIC_ID
+	);
+	assert.equal(
+		lessonTopicPending([DIESEL_TOPIC_ID], new Set<string>([MATH_TOPIC_ID]), [MATH_TOPIC_ID, DIESEL_TOPIC_ID]),
+		DIESEL_TOPIC_ID
+	);
 });
