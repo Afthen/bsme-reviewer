@@ -21,19 +21,19 @@
     "testJavaScriptSources": 188,
     "testTypeScriptSources": 243,
     "typeSupportTypeScriptSources": 2,
-    "outsideSrcJavaScriptSources": 278,
-    "outsideSrcTypeScriptSources": 333,
-    "wholeRepositoryJavaScriptSources": 803,
-    "wholeRepositoryTypeScriptSources": 869,
-    "firstPartyJavaScriptSources": 751,
+    "outsideSrcJavaScriptSources": 279,
+    "outsideSrcTypeScriptSources": 334,
+    "wholeRepositoryJavaScriptSources": 804,
+    "wholeRepositoryTypeScriptSources": 870,
+    "firstPartyJavaScriptSources": 752,
     "firstPartyUnpairedJavaScriptSources": 3,
     "outsideSrcJavaScriptByExtension": {
-      ".js": 257,
+      ".js": 258,
       ".cjs": 13,
       ".mjs": 8
     },
     "wholeRepositoryJavaScriptByExtension": {
-      ".js": 782,
+      ".js": 783,
       ".cjs": 13,
       ".mjs": 8
     },
