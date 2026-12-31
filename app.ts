@@ -631,9 +631,9 @@ function renderReviewLaterSurface(flowState: LearnerFlowState, topicMastery: rea
   });
   renderStudySecondarySurfaces(document.getElementById("view-study"), {
     current: "review-later",
-    onOpenReviewLater: () => { reviewLaterOpen = true; renderStudyHome(); },
-    onOpenMastery: () => { masteryOpen = true; renderStudyHome(); },
-    onOpenAtlas: () => { atlasOpen = true; renderStudyHome(); },
+    onOpenReviewLater: () => { reviewLaterOpen = true; masteryOpen = false; atlasOpen = false; renderStudyHome(); },
+    onOpenMastery: () => { reviewLaterOpen = false; masteryOpen = true; atlasOpen = false; renderStudyHome(); },
+    onOpenAtlas: () => { reviewLaterOpen = false; masteryOpen = false; atlasOpen = true; renderStudyHome(); },
     onChangeTopicScope: openCurriculumSelector
   });
   setActivePanel("view-study");
@@ -661,9 +661,9 @@ function renderMasterySurface(flowState: LearnerFlowState, topicMastery: readonl
   });
   renderStudySecondarySurfaces(document.getElementById("view-study"), {
     current: "mastery",
-    onOpenReviewLater: () => { reviewLaterOpen = true; renderStudyHome(); },
-    onOpenMastery: () => { masteryOpen = true; renderStudyHome(); },
-    onOpenAtlas: () => { atlasOpen = true; renderStudyHome(); },
+    onOpenReviewLater: () => { reviewLaterOpen = true; masteryOpen = false; atlasOpen = false; renderStudyHome(); },
+    onOpenMastery: () => { reviewLaterOpen = false; masteryOpen = true; atlasOpen = false; renderStudyHome(); },
+    onOpenAtlas: () => { reviewLaterOpen = false; masteryOpen = false; atlasOpen = true; renderStudyHome(); },
     onChangeTopicScope: openCurriculumSelector
   });
   setActivePanel("view-study");
@@ -736,9 +736,9 @@ function renderAtlasSurface(flowState: LearnerFlowState, topicMastery: readonly 
   });
   renderStudySecondarySurfaces(document.getElementById("view-study"), {
     current: "atlas",
-    onOpenReviewLater: () => { reviewLaterOpen = true; renderStudyHome(); },
-    onOpenMastery: () => { masteryOpen = true; renderStudyHome(); },
-    onOpenAtlas: () => { atlasOpen = true; renderStudyHome(); },
+    onOpenReviewLater: () => { reviewLaterOpen = true; masteryOpen = false; atlasOpen = false; renderStudyHome(); },
+    onOpenMastery: () => { reviewLaterOpen = false; masteryOpen = true; atlasOpen = false; renderStudyHome(); },
+    onOpenAtlas: () => { reviewLaterOpen = false; masteryOpen = false; atlasOpen = true; renderStudyHome(); },
     onChangeTopicScope: openCurriculumSelector
   });
   setActivePanel("view-study");
@@ -806,9 +806,9 @@ function renderStudyHome(): void {
     onStart: config => studyCommands.dispatch("start", config),
     onOpenActivities: openStudyActivitiesSelector,
     onOpenTopics: openCurriculumSelector,
-    onOpenReviewLater: () => { reviewLaterOpen = true; renderStudyHome(); },
-    onOpenMastery: () => { masteryOpen = true; renderStudyHome(); },
-    onOpenAtlas: () => { atlasOpen = true; renderStudyHome(); },
+    onOpenReviewLater: () => { reviewLaterOpen = true; masteryOpen = false; atlasOpen = false; renderStudyHome(); },
+    onOpenMastery: () => { reviewLaterOpen = false; masteryOpen = true; atlasOpen = false; renderStudyHome(); },
+    onOpenAtlas: () => { reviewLaterOpen = false; masteryOpen = false; atlasOpen = true; renderStudyHome(); },
     setSidebarNavSelection,
     setActivePanel
   });
@@ -1005,9 +1005,9 @@ function renderStudySummary(): void {
     onChangeTopic: () => returnToStudyActivities(true)
   });
   renderStudySecondarySurfaces(document.getElementById("view-study"), {
-    onOpenReviewLater: () => { reviewLaterOpen = true; renderStudyHome(); },
-    onOpenMastery: () => { masteryOpen = true; renderStudyHome(); },
-    onOpenAtlas: () => { atlasOpen = true; renderStudyHome(); },
+    onOpenReviewLater: () => { reviewLaterOpen = true; masteryOpen = false; atlasOpen = false; renderStudyHome(); },
+    onOpenMastery: () => { reviewLaterOpen = false; masteryOpen = true; atlasOpen = false; renderStudyHome(); },
+    onOpenAtlas: () => { reviewLaterOpen = false; masteryOpen = false; atlasOpen = true; renderStudyHome(); },
     onChangeTopicScope: () => returnToStudyActivities(true)
   });
   stopStudySessionTimer();
