@@ -672,3 +672,97 @@
   .study-summary .btn-generate-next,
   .study-summary-change-topic { width: 100%; min-height: 44px; }
 }
+
+/* Lessons-before-practice pilot: lesson view (one part per screen). */
+.study-lesson {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  max-width: 48rem;
+  margin: 0 auto;
+}
+
+.study-lesson-header { margin-bottom: 0.5rem; }
+
+.study-lesson-part-heading {
+  margin: 0 0 0.5rem;
+  font-size: 1.15rem;
+}
+
+.study-lesson-body {
+  margin: 0 0 0.5rem;
+  line-height: 1.55;
+  color: inherit;
+}
+
+.study-lesson-rel-heading,
+.study-lesson-step-heading {
+  margin: 1rem 0 0.5rem;
+  font-size: 0.95rem;
+  color: var(--text-muted, #777);
+  font-weight: 700;
+  letter-spacing: 0.09em;
+}
+
+.study-lesson-relations,
+.study-lesson-steps {
+  margin: 0 0 0.75rem;
+  padding-left: 1.25rem;
+  line-height: 1.55;
+}
+
+.study-lesson-relation {
+  margin: 0 0 0.4rem;
+}
+
+.study-lesson-symbol {
+  font-family: ui-monospace, monospace;
+  color: var(--accent-math, #0969da);
+}
+
+.study-lesson-meaning {
+  margin: 0.15rem 0 0;
+}
+
+.study-lesson-step {
+  margin: 0 0 0.4rem;
+}
+
+.study-lesson-step-label {
+  font-weight: 650;
+}
+
+.study-lesson-progress {
+  margin: 0.5rem 0 0;
+  color: var(--text-muted, #777);
+  font-size: 0.82rem;
+}
+
+.study-lesson-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+  margin-top: 0.5rem;
+}
+
+.study-lesson-skip-notice {
+  margin: 0.5rem 0 0;
+  min-height: 1.4em;
+  color: var(--fgColor-muted, #656d76);
+  font-size: 0.86rem;
+}
+
+@media (max-width: 600px) {
+  .study-lesson {
+    margin: 0 0.5rem;
+  }
+  .study-lesson-controls {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.5rem;
+  }
+  .study-lesson-controls button {
+    width: 100%;
+  }
+}
