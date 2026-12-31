@@ -508,8 +508,8 @@ export interface FlowReviewItemInput {
   readonly mastery: number;
   readonly hasAttempts?: boolean;
   readonly hasEvidence?: boolean;
-  readonly daysSinceLastReview?: number;
-  readonly reviewStage?: number;
+  readonly daysSinceLastReview?: number | undefined;
+  readonly reviewStage?: number | undefined;
 }
 
 export type FlowReviewReason = "due-by-interval" | "below-mastery-criterion" | "due-and-below-mastery-criterion";

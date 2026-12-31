@@ -1,4 +1,5 @@
 import { createOcticon } from "@ui/octicons.js";
+import { renderStudySecondarySurfaces } from "./study_secondary_surfaces.js";
 import { renderMcqLauncherTimerControl } from "@ui/mcq/mcq_setup_view.js";
 import type { StudyActivityType, StudyLaunchMode } from "@core/study/study_types.js";
 import type { StudyPreferenceResult, StudySessionSettings } from "@core/study/study_preferences.js";
@@ -293,10 +294,7 @@ export function renderStudyLauncherView(
   breadcrumbList.append(homeCrumb, currentCrumb);
   breadcrumbs.appendChild(breadcrumbList);
   const heading = element("div", "primer-page-header-content");
-  heading.append(
-    element("h1", "study-launcher-title", "Study"),
-    element("p", "study-launcher-description", "Choose the activities and curriculum for one finite session. Each activity contributes learner-facing questions to the same session quota.")
-  );
+  heading.append(element("h1", "study-launcher-title", "Study"));
   header.append(breadcrumbs, heading);
   root.appendChild(header);
 
@@ -321,26 +319,6 @@ export function renderStudyLauncherView(
     flowAction.addEventListener("click", nextAction.target === "curriculum" ? onOpenTopics : onOpenActivities);
     target.appendChild(flowAction);
   }
-  const reviewLaterButton = element("button", "btn review-later-open", "Review later");
-  reviewLaterButton.type = "button";
-  reviewLaterButton.id = "study-open-review-later";
-  reviewLaterButton.setAttribute("aria-label", "Review later");
-  reviewLaterButton.addEventListener("click", onOpenReviewLater);
-  target.appendChild(reviewLaterButton);
-
-  const masteryButton = element("button", "btn mastery-open", "Mastery");
-  masteryButton.type = "button";
-  masteryButton.id = "study-open-mastery";
-  masteryButton.setAttribute("aria-label", "Mastery");
-  masteryButton.addEventListener("click", onOpenMastery);
-  target.appendChild(masteryButton);
-
-  const atlasButton = element("button", "btn atlas-open", "Atlas");
-  atlasButton.type = "button";
-  atlasButton.id = "study-open-atlas";
-  atlasButton.setAttribute("aria-label", "Atlas");
-  atlasButton.addEventListener("click", onOpenAtlas);
-  target.appendChild(atlasButton);
   home.appendChild(target);
 
   const masterySection = element("section", "study-home-mastery-section");
@@ -387,7 +365,6 @@ export function renderStudyLauncherView(
   flowSummary.setAttribute("data-flow-policy-version", effectiveFlowState.policyVersion);
   const flowSessionShapeNode = element("p", "study-flow-session-shape", `Session shape: ${effectiveFlowState.sessionShape.guidance}`);
   flowSummary.append(
-    element("p", "study-flow-policy", `Flow policy ${effectiveFlowState.policyVersion}.`),
     element("p", "study-flow-next-action", `Next action: ${nextAction.label}. ${nextAction.detail}`),
     element(
       "p",
@@ -400,7 +377,6 @@ export function renderStudyLauncherView(
       `Target success rate: about ${Math.round(FLOW_TARGET_SUCCESS_RATE * 100)}% (plain default; no direct citation in docs/learning-ux-evidence.md).`
     ),
     flowSessionShapeNode,
-    element("p", "study-flow-mastery-tracking", effectiveFlowState.mastery.summary),
     element("p", "study-flow-review-summary", effectiveFlowState.review.summary)
   );
   const reviewList = element("ul", "study-flow-review-items");
@@ -515,14 +491,7 @@ export function renderStudyLauncherView(
     buildTopicScopeText(topicCount, effectiveFlowState.mastery.entries.map(entry => entry.title), mcqBankCount)
   );
   scopeSummary.id = "study-launcher-scope-summary";
-  const scopeWrap = element("div", "study-launcher-scope");
-  const changeScope = element("button", "study-launcher-change-scope btn", "Change topic scope");
-  changeScope.type = "button";
-  changeScope.setAttribute("aria-label", "Change topic scope");
-  changeScope.setAttribute("aria-describedby", scopeSummary.id);
-  changeScope.addEventListener("click", onOpenTopics);
-  scopeWrap.append(scopeSummary, changeScope);
-  sessionControls.appendChild(scopeWrap);
+  sessionControls.appendChild(scopeSummary);
   let summary: HTMLParagraphElement | null = null;
   const onSettingsChange = (patch: Partial<StudySessionSettings>): StudyPreferenceResult<StudySessionSettings> | void => {
     const saved = onSessionSettingsChange(patch);
@@ -556,6 +525,14 @@ export function renderStudyLauncherView(
   }));
   sessionControls.appendChild(start);
   root.appendChild(sessionControls);
+
+  renderStudySecondarySurfaces(root, {
+    onOpenReviewLater,
+    onOpenMastery,
+    onOpenAtlas,
+    onChangeTopicScope: onOpenTopics,
+    scopeSummaryId: "study-launcher-scope-summary"
+  });
 
   return {
     launchMode,

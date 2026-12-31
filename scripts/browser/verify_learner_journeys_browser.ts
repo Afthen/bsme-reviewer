@@ -2534,18 +2534,23 @@ async function runReviewLaterJourney({ name, viewport, seeded = false }: ReviewL
       const { getMasteryDetails } = await import(new URL("/src/mastery/engine.js", location.origin).href);
       const { buildSpacedReviewQueue } = await import(new URL("/src/core/study/flow_state.js", location.origin).href);
       const topicEntry = TOPIC_EQUATION_MANIFEST.find((entry: { id: string }) => entry.id === "shafting_rigidity_deflection");
-      const reviewItems: Array<{ id: string; title: string; topicId: string; mastery: number; hasAttempts: boolean }> = [];
+      const reviewItems: any[] = [];
       for (const equation of topicEntry?.equations ?? []) {
         if (equation.mastery === false) continue;
         const key = typeof equation.masteryId === "string" && equation.masteryId ? equation.masteryId : equation.id;
         const details = getMasteryDetails(key);
         if (!details.hasAttempts) continue;
+        const lastReviewedAt = details.lastReviewedAt;
         reviewItems.push({
           id: `shafting_rigidity_deflection:${key}`,
           title: typeof equation.name === "string" && equation.name ? equation.name : key,
           topicId: "shafting_rigidity_deflection",
           mastery: details.selectionMastery,
-          hasAttempts: details.hasAttempts
+          hasAttempts: details.hasAttempts,
+          daysSinceLastReview: typeof lastReviewedAt === "number"
+            ? Math.max(0, Math.floor((Date.now() - lastReviewedAt) / 86400000))
+            : undefined,
+          reviewStage: details.reviewStage
         });
       }
       const queue = buildSpacedReviewQueue(reviewItems, 3);
@@ -2689,6 +2694,31 @@ async function runAtlasJourney({ name, viewport, seeded = false }: { name: strin
   });
 }
 
+async function runSecondarySurfacesJourney() {
+  return withBrowserCase({
+    name: "journey-secondary-surfaces-single-place",
+    viewport: { width: 1365, height: 900 },
+    storageSeed,
+    seed: 32099
+  }, async ({ page }: { page: Page }) => {
+    await waitForApp(page);
+    const nav = page.locator(".study-secondary-surfaces");
+    await nav.waitFor({ state: "visible", timeout: 15000 });
+    await page.getByRole("button", { name: "Review later", exact: true }).click();
+    await page.locator(".review-later").waitFor({ state: "visible", timeout: 15000 });
+
+    await page.getByRole("button", { name: "Mastery", exact: true }).click();
+    await page.locator(".mastery-view").waitFor({ state: "visible", timeout: 15000 });
+
+    await page.getByRole("button", { name: "Atlas", exact: true }).click();
+    await page.locator(".atlas-view").waitFor({ state: "visible", timeout: 15000 });
+
+    await page.getByRole("button", { name: "Change topic scope", exact: true }).click();
+    await page.waitForFunction(() => document.getElementById("btn-hamburger")?.getAttribute("aria-expanded") === "true", null, { timeout: 10000 });
+    return { walked: ["Review later", "Mastery", "Atlas", "Change topic scope"] };
+  });
+}
+
 async function runPhoneKeyboardA11yJourney() {
   return withBrowserCase({
     name: "journey-phone-keyboard-a11y-first-view-start-wrong-skip-back",
@@ -2828,6 +2858,8 @@ results.push(await runMcqJourney({
 results.push(await runGeneratedMcqJourney());
 results.push(await runMcqMasterySelectionJourney());
 results.push(await runMcqStoredContentSecurityJourney());
+
+results.push(await runSecondarySurfacesJourney());
 
 console.log(JSON.stringify({ check: "real-learner-journeys", cases: results.length, results }));
 

@@ -51,6 +51,7 @@ import {
 import { buildEquationSelectionExercise } from "./src/core/knowledge/equation_path.js";
 import { renderEquationSelectionView } from "./src/ui/equations/equation_selection_view.js";
 import { renderStudyLauncherView, renderStudySessionBar as renderStudySessionBarView, renderStudySummaryView } from "./src/ui/study/study_launcher_view.js";
+import { renderStudySecondarySurfaces } from "./src/ui/study/study_secondary_surfaces.js";
 import { renderReviewLaterView } from "./src/ui/study/review_later_view.js";
 import { renderMasteryView } from "./src/ui/mastery/mastery_view.js";
 import { buildMasteryViewModel } from "./src/ui/mastery/mastery_view.js";
@@ -581,13 +582,18 @@ function buildStudyHomeFlowData(): {
       if (details.hasAttempts || details.hasEvidence) assessed = true;
       attemptsTotal += details.attempts;
       if (details.hasAttempts) {
+        const lastReviewedAt = details.lastReviewedAt;
         reviewItems.push({
           id: `${topicId}:${key}`,
           title: readManifestEquationName(equation),
           topicId,
           mastery: details.selectionMastery,
           hasAttempts: details.hasAttempts,
-          hasEvidence: details.hasEvidence
+          hasEvidence: details.hasEvidence,
+          daysSinceLastReview: typeof lastReviewedAt === "number"
+            ? Math.max(0, Math.floor((Date.now() - lastReviewedAt) / 86400000))
+            : undefined,
+          reviewStage: details.reviewStage
         });
       }
     }
@@ -628,6 +634,13 @@ function renderReviewLaterSurface(flowState: LearnerFlowState, topicMastery: rea
     onEmptyAction: () => { reviewLaterOpen = false; renderStudyHome(); },
     emptyActionLabel: "Back to study activities"
   });
+  renderStudySecondarySurfaces(document.getElementById("view-study"), {
+    current: "review-later",
+    onOpenReviewLater: () => { reviewLaterOpen = true; masteryOpen = false; atlasOpen = false; renderStudyHome(); },
+    onOpenMastery: () => { reviewLaterOpen = false; masteryOpen = true; atlasOpen = false; renderStudyHome(); },
+    onOpenAtlas: () => { reviewLaterOpen = false; masteryOpen = false; atlasOpen = true; renderStudyHome(); },
+    onChangeTopicScope: openCurriculumSelector
+  });
   setActivePanel("view-study");
   studyActivePanel = "view-study";
 }
@@ -650,6 +663,13 @@ function renderMasterySurface(flowState: LearnerFlowState, topicMastery: readonl
     onBack: () => { masteryOpen = false; renderStudyHome(); },
     onEmptyAction: () => { masteryOpen = false; renderStudyHome(); },
     emptyActionLabel: "Back to study activities"
+  });
+  renderStudySecondarySurfaces(document.getElementById("view-study"), {
+    current: "mastery",
+    onOpenReviewLater: () => { reviewLaterOpen = true; masteryOpen = false; atlasOpen = false; renderStudyHome(); },
+    onOpenMastery: () => { reviewLaterOpen = false; masteryOpen = true; atlasOpen = false; renderStudyHome(); },
+    onOpenAtlas: () => { reviewLaterOpen = false; masteryOpen = false; atlasOpen = true; renderStudyHome(); },
+    onChangeTopicScope: openCurriculumSelector
   });
   setActivePanel("view-study");
   studyActivePanel = "view-study";
@@ -719,6 +739,13 @@ function renderAtlasSurface(flowState: LearnerFlowState, topicMastery: readonly 
     onEmptyAction: () => { atlasOpen = false; renderStudyHome(); },
     emptyActionLabel: "Back to study activities"
   });
+  renderStudySecondarySurfaces(document.getElementById("view-study"), {
+    current: "atlas",
+    onOpenReviewLater: () => { reviewLaterOpen = true; masteryOpen = false; atlasOpen = false; renderStudyHome(); },
+    onOpenMastery: () => { reviewLaterOpen = false; masteryOpen = true; atlasOpen = false; renderStudyHome(); },
+    onOpenAtlas: () => { reviewLaterOpen = false; masteryOpen = false; atlasOpen = true; renderStudyHome(); },
+    onChangeTopicScope: openCurriculumSelector
+  });
   setActivePanel("view-study");
   studyActivePanel = "view-study";
 }
@@ -784,9 +811,9 @@ function renderStudyHome(): void {
     onStart: config => studyCommands.dispatch("start", config),
     onOpenActivities: openStudyActivitiesSelector,
     onOpenTopics: openCurriculumSelector,
-    onOpenReviewLater: () => { reviewLaterOpen = true; renderStudyHome(); },
-    onOpenMastery: () => { masteryOpen = true; renderStudyHome(); },
-    onOpenAtlas: () => { atlasOpen = true; renderStudyHome(); },
+    onOpenReviewLater: () => { reviewLaterOpen = true; masteryOpen = false; atlasOpen = false; renderStudyHome(); },
+    onOpenMastery: () => { reviewLaterOpen = false; masteryOpen = true; atlasOpen = false; renderStudyHome(); },
+    onOpenAtlas: () => { reviewLaterOpen = false; masteryOpen = false; atlasOpen = true; renderStudyHome(); },
     setSidebarNavSelection,
     setActivePanel
   });
@@ -981,6 +1008,12 @@ function renderStudySummary(): void {
   renderStudySummaryView(document.getElementById("view-study"), studyState, {
     onBackToActivities: () => returnToStudyActivities(false),
     onChangeTopic: () => returnToStudyActivities(true)
+  });
+  renderStudySecondarySurfaces(document.getElementById("view-study"), {
+    onOpenReviewLater: () => { reviewLaterOpen = true; masteryOpen = false; atlasOpen = false; renderStudyHome(); },
+    onOpenMastery: () => { reviewLaterOpen = false; masteryOpen = true; atlasOpen = false; renderStudyHome(); },
+    onOpenAtlas: () => { reviewLaterOpen = false; masteryOpen = false; atlasOpen = true; renderStudyHome(); },
+    onChangeTopicScope: () => returnToStudyActivities(true)
   });
   stopStudySessionTimer();
   setActivePanel("view-study");

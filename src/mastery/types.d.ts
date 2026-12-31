@@ -60,6 +60,11 @@ export interface MasteryEvidenceRecord {
   measurement?: MeasurementMetadata;
   lastWorkVector: WorkVector;
   lastWork?: number;
+  lastReviewedAt?: number | undefined;
+  lastReviewAt?: number | undefined;
+  lastReviewTimestamp?: number | undefined;
+  reviewStage?: number | undefined;
+  spacedReviewStage?: number | undefined;
 }
 
 export interface MasteryShard {
@@ -133,6 +138,8 @@ export interface MasteryStateRecord {
   attempts: number;
   partialAttempts: number;
   lastWork: number;
+  lastReviewedAt?: number | undefined;
+  reviewStage?: number | undefined;
 }
 
 export type MasteryState = Record<string, MasteryStateRecord>;
@@ -234,6 +241,8 @@ export interface EvidenceSnapshot {
 export interface AggregateMasteryRecord extends EvidenceSnapshot {
   measurement: MeasurementMetadata;
   lastWork: number;
+  lastReviewedAt?: number | undefined;
+  reviewStage?: number | undefined;
 }
 
 export interface MasteryDetails extends Omit<EvidenceSnapshot, "retention"> {
@@ -246,6 +255,11 @@ export interface MasteryDetails extends Omit<EvidenceSnapshot, "retention"> {
   readonly selectionWeakness: number;
   readonly selectionEvidenceCoverage: number;
   readonly retainedEvidenceMass: number;
+  readonly lastReviewedAt?: number | undefined;
+  readonly lastReviewAt?: number | undefined;
+  readonly lastReviewTimestamp?: number | undefined;
+  readonly reviewStage?: number | undefined;
+  readonly spacedReviewStage?: number | undefined;
   readonly measurement: MeasurementMetadata;
   readonly observedMastery: number | null;
   readonly confidence: number;
