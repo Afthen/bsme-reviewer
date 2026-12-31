@@ -293,6 +293,16 @@ export function validateMasteryReplicas(replicas: unknown): replicas is MasteryR
       if (processed !== undefined && (!Array.isArray(processed) ||
           !processed.every((id): id is string => typeof id === "string" && id.length > 0) ||
           new Set(processed).size !== processed.length)) return false;
+      if (record.lastReviewedAt !== undefined &&
+          (typeof record.lastReviewedAt !== "number" || !Number.isFinite(record.lastReviewedAt) || record.lastReviewedAt < 0)) return false;
+      if (record.lastReviewAt !== undefined &&
+          (typeof record.lastReviewAt !== "number" || !Number.isFinite(record.lastReviewAt) || record.lastReviewAt < 0)) return false;
+      if (record.lastReviewTimestamp !== undefined &&
+          (typeof record.lastReviewTimestamp !== "number" || !Number.isFinite(record.lastReviewTimestamp) || record.lastReviewTimestamp < 0)) return false;
+      if (record.reviewStage !== undefined &&
+          (typeof record.reviewStage !== "number" || !Number.isSafeInteger(record.reviewStage) || record.reviewStage < 0 || record.reviewStage > 4)) return false;
+      if (record.spacedReviewStage !== undefined &&
+          (typeof record.spacedReviewStage !== "number" || !Number.isSafeInteger(record.spacedReviewStage) || record.spacedReviewStage < 0 || record.spacedReviewStage > 4)) return false;
       return record.measurement === undefined || validMeasurementMetadata(record.measurement);
     });
   });

@@ -250,6 +250,8 @@ function aggregateRecord(key: string, complexity: number): AggregateMasteryRecor
   let equationSelectionAttempts = 0, equationSelectionSuccesses = 0, equationSelectionFailures = 0;
   let weightedRetention = 0, mass = 0;
   const measurement = emptyMeasurement();
+  let lastReviewedAt: number | undefined;
+  let reviewStage: number | undefined;
   for (const shard of Object.values(masteryReplicas)) {
     const record = shard.records?.[key];
     if (!record) continue;
@@ -260,13 +262,29 @@ function aggregateRecord(key: string, complexity: number): AggregateMasteryRecor
     equationSelectionSuccesses += evidence.equationSelectionSuccesses;
     equationSelectionFailures += evidence.equationSelectionFailures;
     mergeMeasurementTotals(measurement, copyMeasurement(record.measurement));
+    if (typeof record.lastReviewedAt === "number") {
+      lastReviewedAt = lastReviewedAt === undefined ? record.lastReviewedAt : Math.max(lastReviewedAt, record.lastReviewedAt);
+    }
+    if (typeof record.lastReviewAt === "number") {
+      lastReviewedAt = lastReviewedAt === undefined ? record.lastReviewAt : Math.max(lastReviewedAt, record.lastReviewAt);
+    }
+    if (typeof record.lastReviewTimestamp === "number") {
+      lastReviewedAt = lastReviewedAt === undefined ? record.lastReviewTimestamp : Math.max(lastReviewedAt, record.lastReviewTimestamp);
+    }
+    const stageCandidate = typeof record.reviewStage === "number"
+      ? record.reviewStage
+      : (typeof record.spacedReviewStage === "number" ? record.spacedReviewStage : undefined);
+    if (typeof stageCandidate === "number") {
+      reviewStage = reviewStage === undefined ? stageCandidate : Math.max(reviewStage, stageCandidate);
+    }
     const evidenceMass = evidence.successes + evidence.failures;
     weightedRetention += evidence.retention * evidenceMass; mass += evidenceMass;
   }
   if (!attempts && !successes && !failures) return null;
   return { successes, failures, attempts, partialAttempts,
     equationSelectionAttempts, equationSelectionSuccesses, equationSelectionFailures,
-    measurement, lastWork: masteryWork, retention: mass ? weightedRetention / mass : 1 };
+    measurement, lastWork: masteryWork, retention: mass ? weightedRetention / mass : 1,
+    lastReviewedAt, reviewStage };
 }
 function refreshAggregateState(): void {
   const keys = new Set<string>();
@@ -284,7 +302,9 @@ function refreshAggregateState(): void {
         failures: record.failures,
         attempts: record.attempts,
         partialAttempts: record.partialAttempts,
-        lastWork: record.lastWork
+        lastWork: record.lastWork,
+        lastReviewedAt: record.lastReviewedAt,
+        reviewStage: record.reviewStage
       };
     }
   }
@@ -375,6 +395,11 @@ export function getMasteryDetails(equation: MasteryTarget, _topic: MasteryTopic 
     equationSelectionSuccesses: evidence.equationSelectionSuccesses,
     equationSelectionFailures: evidence.equationSelectionFailures,
     measurement: copyMeasurement(record?.measurement),
+    lastReviewedAt: record?.lastReviewedAt,
+    lastReviewAt: record?.lastReviewedAt,
+    lastReviewTimestamp: record?.lastReviewedAt,
+    reviewStage: record?.reviewStage,
+    spacedReviewStage: record?.reviewStage,
     successes: evidence.successes,
     failures: evidence.failures,
     observedMastery: evidenceMass > 0
@@ -418,6 +443,10 @@ function decayAndRecord(key: string, target: MasteryTarget, success: boolean, on
   const workWeight = isEquationSelection ? EQUATION_SELECTION_WEIGHT : 1;
   const workDelta = complexity / (scale.materialMass * scale.meanComplexity) * workWeight;
   const old = evidenceAt(priorRecord, complexity, masteryWork, masteryWorkVector);
+  const priorStage = typeof priorRecord?.reviewStage === "number"
+    ? priorRecord.reviewStage
+    : (typeof priorRecord?.spacedReviewStage === "number" ? priorRecord.spacedReviewStage : 0);
+  const nextStage = success ? Math.min(4, priorStage + 1) : priorStage;
   masteryWorkVector[masteryDeviceId] = (masteryWorkVector[masteryDeviceId] || 0) + workDelta;
   masteryWork = totalWork();
   const partial = !success && evidenceOptions.partial === true;
@@ -438,7 +467,12 @@ function decayAndRecord(key: string, target: MasteryTarget, success: boolean, on
       partial,
       isEquationSelection ? "equation-selection" : "direct-numerical"
     ),
-    lastWorkVector: { ...masteryWorkVector }
+    lastWorkVector: { ...masteryWorkVector },
+    lastReviewedAt: success ? Date.now() : priorRecord?.lastReviewedAt,
+    lastReviewAt: success ? Date.now() : (priorRecord?.lastReviewAt ?? priorRecord?.lastReviewedAt),
+    lastReviewTimestamp: success ? Date.now() : (priorRecord?.lastReviewTimestamp ?? priorRecord?.lastReviewedAt),
+    reviewStage: success ? nextStage : priorRecord?.reviewStage,
+    spacedReviewStage: success ? nextStage : priorRecord?.spacedReviewStage
   };
   touchLocalShard(); refreshAggregateState();
   return true;
