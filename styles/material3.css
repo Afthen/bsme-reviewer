@@ -127,3 +127,117 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Material 3 Expressive tokens applied to the Curriculum screen. */
+#view-curriculum {
+  background: var(--md-sys-color-surface);
+  color: var(--md-sys-color-on-surface);
+  font-family: "Nunito", "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+#view-curriculum .curriculum-eyebrow,
+#view-curriculum .curriculum-page-description,
+#view-curriculum .curriculum-filter-label,
+#view-curriculum .curriculum-result-count,
+#view-curriculum .curriculum-metric-label,
+#view-curriculum .curriculum-metric-detail,
+#view-curriculum .curriculum-scope-note,
+#view-curriculum .curriculum-empty-note,
+#view-curriculum .curriculum-knowledge-graph-status {
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+#view-curriculum .curriculum-page-title,
+#view-curriculum .curriculum-section-title,
+#view-curriculum .curriculum-metric-value,
+#view-curriculum .curriculum-course-title,
+#view-curriculum .curriculum-reference-card h3 {
+  color: var(--md-sys-color-on-surface);
+}
+
+#view-curriculum .curriculum-page-title {
+  font-size: var(--md-sys-typescale-title-large);
+  font-weight: 800;
+}
+
+#view-curriculum .curriculum-metric-card,
+#view-curriculum .curriculum-course-group,
+#view-curriculum .curriculum-reference-card,
+#view-curriculum .curriculum-prc-card,
+#view-curriculum .curriculum-elective-card,
+#view-curriculum .curriculum-knowledge-graph-column {
+  background: var(--md-sys-color-surface-container);
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: var(--md-sys-shape-large);
+  box-shadow: none;
+}
+
+#view-curriculum .curriculum-course-row + .curriculum-course-row {
+  border-top-color: var(--md-sys-color-outline-variant);
+}
+
+#view-curriculum .curriculum-search-input,
+#view-curriculum .curriculum-filter-select {
+  background: var(--md-sys-color-surface-container-high);
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: var(--md-sys-shape-full);
+  color: var(--md-sys-color-on-surface);
+}
+
+#view-curriculum .curriculum-search-input::placeholder {
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+#view-curriculum .curriculum-back,
+#view-curriculum .btn {
+  background: var(--md-sys-color-surface-container-high);
+  color: var(--md-sys-color-on-surface);
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: var(--md-sys-shape-full);
+}
+
+#view-curriculum .btn-primary,
+#view-curriculum .curriculum-open-topics {
+  background: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+  border: 0;
+  border-radius: var(--md-sys-shape-full);
+}
+
+#view-curriculum .btn-primary:hover,
+#view-curriculum .curriculum-open-topics:hover {
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+}
+
+#view-curriculum .curriculum-tag {
+  background: var(--md-sys-color-surface-container-highest);
+  color: var(--md-sys-color-on-surface-variant);
+  border-radius: var(--md-sys-shape-full);
+}
+
+#view-curriculum .curriculum-tag-available,
+#view-curriculum .curriculum-tag-mesl {
+  background: var(--md-sys-color-success-container);
+  color: var(--md-sys-color-success);
+}
+
+#view-curriculum .curriculum-tag-direct {
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+}
+
+#view-curriculum :focus-visible {
+  outline: 2px solid var(--md-sys-color-primary);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #view-curriculum *,
+  #view-curriculum *::before,
+  #view-curriculum *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
