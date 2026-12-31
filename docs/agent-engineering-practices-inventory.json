@@ -270,8 +270,8 @@
           "Repository engineering and governance instructions."
         ],
         [
-          "CORE_RULES.md",
-          "Dedicated core engineering rules."
+          "AGENTS.md",
+          "Folded universal invariants (CORE_RULES rules) and correction governance."
         ],
         [
           "AGENTS.index.json",
@@ -639,8 +639,8 @@
           "Central repository instruction corpus."
         ],
         [
-          "CORE_RULES.md",
-          "Dedicated core rules."
+          "AGENTS.md",
+          "Folded universal invariants (CORE_RULES rules)."
         ],
         [
           "AGENTS.index.json",
@@ -740,8 +740,8 @@
           "Branch lifecycle monitoring."
         ],
         [
-          "CORE_RULES.md",
-          "M-10 requires recursive completion within the active session."
+          "AGENTS.md",
+          "M-10 recursive completion and governed merging (folded from CORE_RULES)."
         ],
         [
           "AGENTS.md",

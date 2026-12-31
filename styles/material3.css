@@ -118,6 +118,249 @@
   outline-offset: 2px;
 }
 
+/* Material 3 Expressive tokens applied to the MCQ Review screen. */
+
+#view-mcq {
+  background: var(--md-sys-color-surface);
+  color: var(--md-sys-color-on-surface);
+  font-family: "Nunito", "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+/* Toolbar and segmented controls */
+#view-mcq .mcq-toolbar {
+  border-bottom-color: var(--md-sys-color-outline-variant);
+}
+
+#view-mcq .mcq-segmented {
+  background: var(--md-sys-color-surface-container-high);
+  border-color: var(--md-sys-color-outline-variant);
+}
+
+#view-mcq .mcq-seg-btn {
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+#view-mcq .mcq-seg-btn.active {
+  background: var(--md-sys-color-surface-container);
+  color: var(--md-sys-color-on-surface);
+}
+
+#view-mcq .mcq-mode-badge {
+  color: var(--md-sys-color-primary);
+  background: var(--md-sys-color-primary-container);
+  border-color: var(--md-sys-color-outline-variant);
+}
+
+/* Timer pill */
+#view-mcq .mcq-timer-pill {
+  color: var(--md-sys-color-on-surface);
+  background: var(--md-sys-color-surface-container-high);
+  border-color: var(--md-sys-color-outline-variant);
+}
+
+#view-mcq .mcq-timer-pill.is-low {
+  color: var(--md-sys-color-error);
+  border-color: var(--md-sys-color-error);
+  background: var(--md-sys-color-error-container);
+}
+
+#view-mcq .mcq-timer-pill.is-locked {
+  color: var(--md-sys-color-on-error);
+  border-color: var(--md-sys-color-error);
+  background: var(--md-sys-color-error);
+}
+
+/* Setup cards */
+#view-mcq .mcq-setup-card,
+#view-mcq .mcq-summary-card {
+  background: var(--md-sys-color-surface-container);
+  border-color: var(--md-sys-color-outline-variant);
+}
+
+#view-mcq .mcq-setup-title,
+#view-mcq .mcq-summary-title {
+  color: var(--md-sys-color-on-surface);
+}
+
+#view-mcq .mcq-setup-subtitle,
+#view-mcq .mcq-summary-stats {
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+/* Mode cards */
+#view-mcq .mcq-mode-card {
+  background: var(--md-sys-color-surface);
+  border-color: var(--md-sys-color-outline-variant);
+}
+
+#view-mcq .mcq-mode-card:hover {
+  border-color: var(--md-sys-color-outline);
+  background: var(--md-sys-color-surface-container-high);
+}
+
+#view-mcq .mcq-mode-card.active {
+  border-color: var(--md-sys-color-primary);
+  background: var(--md-sys-color-primary-container);
+}
+
+#view-mcq .mcq-mode-card-title {
+  color: var(--md-sys-color-on-surface);
+}
+
+#view-mcq .mcq-mode-card.active .mcq-mode-card-title {
+  color: var(--md-sys-color-on-primary-container);
+}
+
+#view-mcq .mcq-mode-card-desc {
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+/* Count pills */
+#view-mcq .mcq-count-pill {
+  background: var(--md-sys-color-surface);
+  border-color: var(--md-sys-color-outline-variant);
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+#view-mcq .mcq-count-pill:hover {
+  border-color: var(--md-sys-color-outline);
+  color: var(--md-sys-color-on-surface);
+}
+
+#view-mcq .mcq-count-pill.active {
+  background: var(--md-sys-color-surface-container);
+  border-color: var(--md-sys-color-primary);
+  color: var(--md-sys-color-primary);
+  font-weight: 700;
+}
+
+/* Timer input */
+#view-mcq .mcq-timer-input {
+  background: var(--md-sys-color-surface);
+  border-color: var(--md-sys-color-outline-variant);
+  color: var(--md-sys-color-on-surface);
+}
+
+#view-mcq .mcq-timer-input.is-off {
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+/* Score pill */
+#view-mcq .mcq-score-pill {
+  color: var(--md-sys-color-success);
+  background: var(--md-sys-color-success-container);
+  border-color: var(--md-sys-color-success);
+}
+
+/* Question text */
+#view-mcq .mcq-question-text {
+  color: var(--md-sys-color-on-surface);
+  font-size: var(--md-sys-typescale-body-medium);
+}
+
+/* Image wrap */
+#view-mcq .mcq-image-wrap {
+  background: var(--md-sys-color-surface-container-high);
+  border-color: var(--md-sys-color-outline-variant);
+}
+
+/* Option buttons */
+#view-mcq .mcq-option-btn {
+  background: var(--md-sys-color-surface-container);
+  border-color: var(--md-sys-color-outline-variant);
+  color: var(--md-sys-color-on-surface);
+}
+
+#view-mcq .mcq-option-btn:hover:not(:disabled) {
+  background: var(--md-sys-color-surface-container-high);
+  border-color: var(--md-sys-color-outline);
+}
+
+#view-mcq .mcq-option-btn.selected {
+  border-color: var(--md-sys-color-primary);
+  background: var(--md-sys-color-primary-container);
+}
+
+#view-mcq .mcq-option-btn.correct {
+  border-color: var(--md-sys-color-success) !important;
+  background: var(--md-sys-color-success-container) !important;
+  color: var(--md-sys-color-success) !important;
+}
+
+#view-mcq .mcq-option-btn.wrong {
+  border-color: var(--md-sys-color-error) !important;
+  background: var(--md-sys-color-error-container) !important;
+  color: var(--md-sys-color-error) !important;
+}
+
+/* Option keys */
+#view-mcq .mcq-option-key {
+  background: var(--md-sys-color-surface-container-high);
+  border-color: var(--md-sys-color-outline-variant);
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+#view-mcq .mcq-option-btn.selected .mcq-option-key {
+  border-color: var(--md-sys-color-primary);
+  color: var(--md-sys-color-primary);
+}
+
+#view-mcq .mcq-option-btn.correct .mcq-option-key {
+  background: var(--md-sys-color-success);
+  border-color: var(--md-sys-color-success);
+  color: var(--md-sys-color-on-primary);
+}
+
+#view-mcq .mcq-option-btn.wrong .mcq-option-key {
+  background: var(--md-sys-color-error);
+  border-color: var(--md-sys-color-error);
+  color: var(--md-sys-color-on-error);
+}
+
+/* Nav row */
+#view-mcq .mcq-nav-row {
+  border-top-color: var(--md-sys-color-outline-variant);
+}
+
+/* Unanswered bar */
+#view-mcq .mcq-unanswered-bar {
+  background: var(--md-sys-color-error-container);
+  border-color: var(--md-sys-color-error);
+}
+
+#view-mcq .mcq-unanswered-msg {
+  color: var(--md-sys-color-error);
+}
+
+/* Exam mode overrides */
+#view-mcq .mcq-exam-list .mcq-option-btn.correct {
+  color: var(--md-sys-color-success);
+}
+
+#view-mcq .mcq-exam-list .mcq-option-btn.wrong {
+  color: var(--md-sys-color-error);
+}
+
+/* Focus states */
+#view-mcq .mcq-diagram-toggle:focus-visible {
+  outline-color: var(--md-sys-color-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #view-study *,
+  #view-study *::before,
+  #view-study *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  #view-mcq *,
+  #view-mcq *::before,
+  #view-mcq *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 /* Material 3 Expressive tokens applied to the Problem screen. */
 
 #view-problem {
@@ -531,4 +774,3 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
-}
