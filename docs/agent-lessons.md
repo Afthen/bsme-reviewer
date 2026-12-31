@@ -243,3 +243,46 @@ Required fields per entry: Date, Area, Order or process issue, Repetition, Fix, 
 - Repetition: Any task that reports a bug or failure on main.
 - Fix: Check the claimed bug on newest origin/main before you write a fix, and record where it really lives.
 - Status: open
+
+## Batch 5 — 2027-01-01
+- Date: 2027-01-01
+- Area: agent guidance
+- Order or process issue: Briefs naming `.agents/skills/principles` send agents to a non-existent path; the real skills are 24 separate files at `.agents/skills/principle-*/SKILL.md`. Agents lose a step finding out.
+- Repetition: Any brief or skill reference that assumes a single aggregated file rather than checking the principle-* directory structure.
+- Fix: Always verify the real path exists at `.agents/skills/principle-*/SKILL.md` before relying on a skill reference; list the 24 concrete paths when referencing agent skills.
+- Status: open
+
+- Date: 2027-01-01
+- Area: worktrees
+- Order or process issue: A shared checkout with a dirty worktree makes parallel work collide. Two turns lost edits or worked from the wrong branch. Use a fresh `git worktree` per task and link `node_modules`.
+- Repetition: Any task that edits a branch in a worktree shared with other chats or reused from an earlier run.
+- Fix: Create one clean worktree per branch from origin/<branch> before edits, start it from newest origin/main, and remove it after merge. Link node_modules in each worktree to avoid hoisting conflicts.
+- Status: open
+
+- Date: 2027-01-01
+- Area: agent reporting
+- Order or process issue: An agent can report a pushed head SHA that never reached the remote. Check `git ls-remote origin <branch>` against the claimed SHA before you report done.
+- Repetition: Any push or handoff report where the claimed HEAD SHA is not verified against the remote.
+- Fix: Run `git rev-parse HEAD` on the branch after the push and run `git ls-remote origin <branch>` to confirm the SHA was actually pushed before reporting.
+- Status: open
+
+- Date: 2027-01-01
+- Area: test hygiene
+- Order or process issue: `test/run_hygiene_test.ts` needed a repo-level `tmp/` directory that only some CI jobs create. Tests that need a scratch directory must make their own with `fs.mkdtempSync(os.tmpdir())`.
+- Repetition: Any test that relies on a scratch directory that CI may or may not provide.
+- Fix: Tests that need a scratch directory must create their own with `fs.mkdtempSync(os.tmpdir())` rather than relying on a repo-level `tmp/` directory.
+- Status: open
+
+- Date: 2027-01-01
+- Area: browser workflows
+- Order or process issue: A learner-screen change can break browser workflows on `main` and then block the deploy, because the release gate needs every required workflow green on the exact head. Run the browser journey checks for the changed flow before the PR, or expect a red main.
+- Repetition: Any UI or screen change merged into main without first running the browser journey checks.
+- Fix: Run the browser journey checks for the changed flow before the PR, or expect a red main. Guard the release gate to fail closed when browser checks are skipped.
+- Status: open
+
+- Date: 2027-01-01
+- Area: git workflow
+- Order or process issue: A squash merge of a stacked branch leaves the upper branch carrying the old commits. Rebase the upper branch with `git rebase --onto origin/main <old-head>`, not a merge.
+- Repetition: Any stacked branch merge where the upper branch retains old commits after a squash merge.
+- Fix: Rebase the upper branch with `git rebase --onto origin/main <old-head>` instead of a merge, ensuring the upper branch starts fresh from origin/main.
+- Status: open
