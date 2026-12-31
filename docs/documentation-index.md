@@ -16,9 +16,11 @@
 | [Repository Architecture Assessment](docs/repository-architecture-assessment.md) | Preliminary evidence on language ownership, typed domain boundaries, curriculum coverage, UI, and CI/CD organization. |
 | [Engineering Assurance Assessment](docs/engineering-assurance-assessment.md) | Evidence-backed engineering assurance findings and limits. |
 | [Development Throughput](docs/development-throughput.md) | Measured CI and test costs, fan-out observations, and verification design principles. |
+| [Agent Evaluation Results](docs/agent-evaluation-results.md) | Three runs of the agent evaluation case set, per-rule verdicts, and proposed removals. |
 | [PR Size Budget](docs/pr-size-budget.md) | Size budget for pull requests, measured data, and the override and outcome lines. |
 | [Playbooks](docs/playbooks/) | Assessment integrity, security, physical domain, and release playbooks. |
 | [Learning Check](docs/learning-check.md) | Design contract for delayed independent retrieval measurement. |
+| [MESL Integration Pilot](docs/mesl-integration-pilot.md) | Plan for the second lesson pilot: cantilever beam deflection on the MESL Strength of Materials topic. |
 | [Verification-first Agent Engineering Practices Inventory](docs/agent-engineering-practices-inventory.md) | Implemented, partial, missing, and deferred repository engineering practices with bounded evidence. |
 | [Architecture](docs/architecture.md) | Unified engineering knowledge and question generation, runtime discovery, assessment modes, TypeScript compilation, and persistence boundaries. |
 | [Topic Authoring](docs/topic-authoring.md) | Topic structure, knowledge and assessment authoring, physical-domain constraints, and validation. |
@@ -43,4 +45,5 @@
 | [Mastery](docs/mastery.md) | Formula evidence, material-weighted aggregation, problem selection, and practice exposure. |
 | [Adaptive Learning Evidence](docs/adaptive-learning-evidence.md) | Durable research synthesis, deterministic personalization loop, heuristic decisions, and validation protocol. |
 | [Learning Design](docs/learning-design.md) | Normative pedagogical requirements: outcomes, retrieval, diagnosis, scaffolding, interleaving, conceptual learning, cross-domain knowledge, notation, analytics, validation, and accessibility. |
+| [Pedagogy screen map](docs/pedagogy-screen-map.md) | Maps each learner screen to the evidence-backed principles it applies, the citation in docs/learning-ux-evidence.md, and the exact control or rule in code; marks gaps honestly with a next step. |
 | [Constant Classification](docs/constant-classification.md) | Scientific parameter classes, goal eligibility, and sampled physical values. |

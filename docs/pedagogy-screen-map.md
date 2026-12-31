@@ -1,0 +1,198 @@
+# Pedagogy screen map
+
+Maps each learner screen to the evidence-backed principles it applies, the citation in `docs/learning-ux-evidence.md`, and the exact control or rule in code that applies it. Gaps are marked honestly, each with one plain next step.
+
+All citations (E1-E12) come from `docs/learning-ux-evidence.md`. This map adds no new research, no new claims, and no new evidence outside that document.
+
+## Screen list
+
+| Screen | Code surface | Driving evidence |
+|---|---|---|
+| Study | `src/ui/study/study_launcher_view.ts`, `src/ui/study/study_workspace_view.ts` | E1, E2, E5, E6, E7, E9, E10, E11, E12 |
+| Problem | `src/ui/problem/problem_view.ts`, `src/ui/study/study_problem_activity.ts` | E2, E5, E6, E7, E9, E10, E12 |
+| MCQ Review | `src/ui/mcq/mcq_view.ts`, `src/ui/study/study_mcq_activity.ts` | E2, E3, E4, E8 |
+| Mastery | `src/ui/mastery/mastery_view.ts` | E1, E10, E11, E12 |
+| Review later | `src/ui/study/review_later_view.ts` | E3, E4 |
+| Atlas | `src/ui/atlas/atlas_view.ts` | E9, E12 |
+| Spatial views | `src/ui/spatial/spatial_scene_view.ts`, `src/ui/spatial/spatial_svg_renderer.ts` | E9, E12 |
+| Learn (first view / home) | `src/ui/study/study_launcher_view.ts` | E1, E9, E11, E12 |
+
+"Learn" is not a separate code screen. It maps to the first view / Study home landing, which `docs/learning-ux-evidence.md` covers under "First view" and "Home and topic screen decisions".
+
+## Study
+
+### Principles applied
+
+| Evidence | Citation | Principle | Control or rule in code |
+|---|---|---|---|
+| E1 | Bloom (1968), mastery criterion | Learner should not advance before meeting the criterion | `buildMasteryTracking` in `src/core/study/flow_state.ts` gates state by `FLOW_MASTERY_CRITERION` (0.80); `renderStudyLauncherView` shows mastery state per topic |
+| E2 | Roediger & Karpicke (2006), retrieval practice | Primary study action is answering a problem, not reading | Study launcher presents activities where the learner answers before seeing support; answer input is primary |
+| E5 | Sweller & Cooper (1985), worked examples | Worked example shown after a failed attempt, never replacing the problem | Wrong-answer actions offer "Show a worked example" after attempts; problem view keeps the problem as the primary task |
+| E6 | Chi et al. (1989), self-explanation | Structured prediction and selection prompts instead of free-form text | `step-ans-input` and structured assessment fields use typed, bounded inputs per `LD-CON-004` |
+| E7 | Hattie & Timperley (2007), formative feedback | Feedback names the principle and shows the next action | Wrong-answer feedback renders principle, reason, and next actions (`wrong-answer-feedback`, `wrong-answer-next`) |
+| E9 | Sweller (1988), cognitive load | One primary task per screen; secondary detail collapsible | `solution-item`/`solution-body` are collapsible; session bar holds progress in one place |
+| E10 | Ericsson et al. (1993), deliberate practice | Repeat loop: attempt, feedback, retry or next | `wrong-answer-actions` offers retry / worked example / move on; skip records no credit |
+| E11 | Zimmerman (2002), self-regulated learning | Visible progress and goals; pause and resume | `study-session-bar` shows progress; `flowState.nextAction` states one clear next action and why |
+| E12 | W3C (2023), WCAG 2.2 | Keyboard order, contrast, reduced motion, screen-reader labels | `aria-describedby`, `:focus-visible`, reduced-motion block in `styles/material3.css`, 44px touch targets (`#study-open-review-later`, etc.) |
+
+### Gap
+
+E5's "mixed or thin" note says hint timing and worked-example frequency are tunable, but no learner-visible setting controls them.
+
+### Next step
+
+Add a settings entry or toggle for hint timing and worked-example frequency so the tunable behavior is exposed to the learner rather than fixed in code.
+
+---
+
+## Problem
+
+### Principles applied
+
+| Evidence | Citation | Principle | Control or rule in code |
+|---|---|---|---|
+| E2 | Roediger & Karpicke (2006), retrieval practice | Primary study action is answering a problem, not reading | Solution steps render before the answer input (`step-ans-input`); the problem is the primary task |
+| E5 | Sweller & Cooper (1985), worked examples | Worked example after a wrong answer, never replacing the problem | Wrong-answer actions include "Show a worked example"; the problem statement and steps stay visible |
+| E6 | Chi et al. (1989), self-explanation | Structured prediction and selection prompts instead of free-form text | Structured assessment fields (`structured-assessment-field`) use typed value/unit/selection inputs |
+| E7 | Hattie & Timperley (2007), formative feedback | Feedback names the principle and shows the next action | `wrong-answer-feedback` renders principle, plain reason why, and next actions; `wrong-answer-principle` / `wrong-answer-why` / `wrong-answer-next` |
+| E9 | Sweller (1988), cognitive load | One primary task per screen; secondary detail collapsible | `solution-item` / `solution-body` collapse by default; `formula-derivation` and `spatial-figure` are secondary, collapsible detail |
+| E10 | Ericsson et al. (1993), deliberate practice | Repeat loop: attempt, feedback, retry or next | `wrong-answer-actions` offers retry / worked example / move on; skip (`#btn-skip-problem`, Alt+S) records no credit |
+| E12 | W3C (2023), WCAG 2.2 | Keyboard order, contrast, reduced motion, screen-reader labels | `:focus-visible` outlines, reduced-motion block, labelled controls, phone actions stack at 320px/390px with 44px targets |
+
+### Gap
+
+E8 (concept inventories show stable misconceptions) applies to MCQ distractors, not to numeric problem answers. The problem screen does not claim E8.
+
+### Next step
+
+Document that E8 misconception patterns apply to MCQ distractors authored in `src/mcq/*`, so the problem screen does not imply E8 coverage for numeric answers.
+
+---
+
+## MCQ Review
+
+### Principles applied
+
+| Evidence | Citation | Principle | Control or rule in code |
+|---|---|---|---|
+| E2 | Roediger & Karpicke (2006), retrieval practice | Review asks for an answer before showing support | MCQ options require a selected answer before feedback is revealed |
+| E3 | Cepeda et al. (2006), spaced review | Review queue shows due items first; session end states when and what comes back | Spaced review queue (`buildSpacedReviewQueue`) orders due items first; review later shows `dueTiming` per item |
+| E4 | Rohrer & Taylor (2007), interleaving | Mixed-topic sessions are the default for review | Mixed-topic MCQ sessions are the default; blocked practice remains for first exposure |
+| E8 | Hestenes et al. (1992), concept inventories | MCQ distractors come from documented misconception patterns | MCQ bank distractors (`src/mcq/*/set.json`) are authored from documented misconception patterns, not arbitrary errors |
+
+### Gap
+
+`docs/learning-ux-evidence.md`'s "Evidence to screen table" does not list an MCQ Review row, so the screen-level citation mapping is not yet in the evidence doc.
+
+### Next step
+
+Add an MCQ Review row to the evidence-to-screen table in `docs/learning-ux-evidence.md` citing E2, E3, E4, E8, or note there that MCQ Review inherits from "Review later" (E3, E4) plus E8.
+
+---
+
+## Mastery
+
+### Principles applied
+
+| Evidence | Citation | Principle | Control or rule in code |
+|---|---|---|---|
+| E1 | Bloom (1968), mastery criterion | Mastery tree shows clear mastery state and meaning of mastered | `buildMasteryViewModel` in `src/ui/mastery/mastery_view.ts` sets `meaningLine` ("Mastered means reaching at least 80% mastery") and entries with state/label |
+| E1 | Bloom (1968), mastery criterion | Honest weak-spot list | `weakSpots` section lists below-criterion topics worst first with reason |
+| E10 | Ericsson et al. (1993), deliberate practice | Focused repetition with feedback | `nextAction` button offers a contextually justified next step |
+| E11 | Zimmerman (2002), self-regulated learning | Visible progress and goals | `averageMastery`, `assessedCount`, `masteredCount`, and `summary` show done and left in plain words |
+| E12 | W3C (2023), WCAG 2.2 | Keyboard order, labels, live regions | `mastery-live-region` (`aria-live="polite"`), labelled entries and buttons |
+
+### Gap
+
+None. The mastery view fully covers its mapped evidence (E1, E10, E11) plus E12 for accessibility.
+
+### Next step
+
+None.
+
+---
+
+## Review later
+
+### Principles applied
+
+| Evidence | Citation | Principle | Control or rule in code |
+|---|---|---|---|
+| E3 | Cepeda et al. (2006), spaced review | Review queue shows due items first; session end states when and what comes back | `renderReviewLaterView` lists due items with `reason` and `dueTiming` ("Last reviewed N days ago"); "Start review session" is the primary control |
+| E4 | Rohrer & Taylor (2007), interleaving | Mixed-topic sessions are the default for review | Description text: "Due items, in review order. Mixed topics stay interleaved." |
+
+### Gap
+
+None. The review later screen fully covers its mapped evidence (E3, E4).
+
+### Next step
+
+None.
+
+---
+
+## Atlas
+
+### Principles applied
+
+| Evidence | Citation | Principle | Control or rule in code |
+|---|---|---|---|
+| E9 | Sweller (1988), cognitive load | One primary task per screen | Atlas is navigation/orientation ("Navigation and orientation across curriculum topics"), not a practice task |
+| E12 | W3C (2023), WCAG 2.2 | Keyboard order, labels, contrast | `atlas-live-region` (`aria-live="polite"`), labelled groups/buttons, grouped topic outline |
+
+### Gap
+
+None. The atlas screen fully covers its mapped evidence (E9, E12).
+
+### Next step
+
+None.
+
+---
+
+## Spatial views
+
+### Principles applied
+
+| Evidence | Citation | Principle | Control or rule in code |
+|---|---|---|---|
+| E9 | Sweller (1988), cognitive load | One primary task per screen | Spatial diagram is secondary detail attached to the problem/assessment task (`#p-spatial-diagram`), not a separate primary screen |
+| E12 | W3C (2023), WCAG 2.2 | Keyboard-reachable with a text list alternative; text alternative carries the same facts as the graphic | SVG uses `role="img"` with `aria-label`, `aria-labelledby` (title + description), `figcaption` (`spatial-caption`), and `spatial-label` elements |
+
+### Gap
+
+None. The spatial views fully cover their mapped evidence (E9, E12).
+
+### Next step
+
+None.
+
+---
+
+## Learn (first view / home)
+
+### Principles applied
+
+| Evidence | Citation | Principle | Control or rule in code |
+|---|---|---|---|
+| E1 | Bloom (1968), mastery criterion | First view shows mastery state and one clear next action | Study launcher renders `topicMastery` (per-topic mastery) and `flowState.nextAction` (one clear next action and why) |
+| E9 | Sweller (1988), cognitive load | Session flow policy details stay collapsed; one primary task | Session flow policy and recent sessions stay in collapsed `<details>` panels |
+| E11 | Zimmerman (2002), self-regulated learning | Visible progress and goals; learner can pause/resume | Mastery state summary plus per-topic state and trend; session start states goal and expected length |
+| E12 | W3C (2023), WCAG 2.2 | Focus order, labels, reduced motion, contrast tokens | Focus order follows visual order; controls labelled; reduced-motion respected; `md-sys-` contrast-checked tokens |
+
+### Gap
+
+None. The first view fully covers its mapped evidence (E1, E9, E11, E12).
+
+### Next step
+
+None.
+
+---
+
+## How to read this map
+
+- "Evidence" is the ID from `docs/learning-ux-evidence.md` (E1-E12). The "Citation" column names the source already listed in that document.
+- "Control or rule in code" names the file, function, class, ID, or rule that applies the principle. It is drawn from the current source; it is not a guarantee of learner outcomes.
+- "Gap" marks where a cited principle's mixed/thin note is not yet reflected in the screen, or where the evidence doc has no screen-level row. Each gap has exactly one plain next step.
+- "Learn" is not a separate code screen; it maps to the first view / Study home landing.

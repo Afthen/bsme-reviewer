@@ -94,6 +94,11 @@ test("flow rules cite evidence docs and map to documented learner flows", () => 
     assert.ok(decisionDoc.includes(rule.id), `decision doc must list ${rule.id}`);
   }
 
+  assert.ok(
+    evidenceDoc.includes('| MCQ Review |'),
+    'evidence-to-screen table lists MCQ Review'
+  );
+
   for (const field of [
     "Target outcome",
     "Learner/context assumptions",

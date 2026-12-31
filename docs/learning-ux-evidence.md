@@ -39,6 +39,7 @@ The evidence below is general learning research. It is not a claim that any feat
 | Answering a problem | E2, E6, E9 |
 | Wrong answer handling | E5, E7, E8, E10, E12 |
 | Review later | E3, E4 |
+| MCQ Review | E2, E3, E4, E8 |
 | Mastery view | E1, E10, E11 |
 | Atlas and spatial views | E9, E12 |
 | Phone layout | E9, E12 |
