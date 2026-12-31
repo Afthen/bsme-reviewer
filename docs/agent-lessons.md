@@ -247,9 +247,9 @@ Required fields per entry: Date, Area, Order or process issue, Repetition, Fix, 
 ## Batch 5 — 2027-01-01
 - Date: 2027-01-01
 - Area: agent guidance
-- Order or process issue: Briefs naming `.agents/skills/principles` send agents to a non-existent path; the real skills are 24 separate files at `.agents/skills/principle-*/SKILL.md`. Agents lose a step finding out.
-- Repetition: Any brief or skill reference that assumes a single aggregated file rather than checking the principle-* directory structure.
-- Fix: Always verify the real path exists at `.agents/skills/principle-*/SKILL.md` before relying on a skill reference; list the 24 concrete paths when referencing agent skills.
+- Order or process issue: Briefs naming a single aggregated skill folder send agents to a non-existent path; the real skills are 24 separate skill folders under **.agents/skills**, each with its own SKILL.md file. Agents lose a step finding out.
+- Repetition: Any brief or skill reference that assumes a single aggregated file rather than checking the **.agents/skills** directory structure.
+- Fix: Always verify the real path exists under **.agents/skills** before relying on a skill reference; list the 24 concrete skill folders when referencing agent skills.
 - Status: open
 
 - Date: 2027-01-01
