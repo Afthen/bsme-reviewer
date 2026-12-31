@@ -54,7 +54,8 @@ import { renderStudyLauncherView, renderStudySessionBar as renderStudySessionBar
 import { renderStudySecondarySurfaces } from "./src/ui/study/study_secondary_surfaces.js";
 import { renderStudyLessonView } from "./src/ui/study/study_lesson_view.js";
 import { dieselCycleLesson } from "./src/topics/powerplant_design/internal_combustion_engines/diesel_cycle/lesson.js";
-import { lessonTopicPending } from "./src/core/study/lesson_gate.js";
+import { cantileverEndLoadDeflectionLesson } from "./src/topics/machine_design/beams/cantilever_end_load_deflection/lesson.js";
+import { lessonTopicPending, type Lesson } from "./src/core/study/lesson_gate.js";
 import { loadLessonSeen, markLessonSeen } from "./src/core/study/lesson_storage.js";
 import { renderReviewLaterView } from "./src/ui/study/review_later_view.js";
 import { renderMasteryView } from "./src/ui/mastery/mastery_view.js";
@@ -813,7 +814,10 @@ function renderStudyHome(): void {
     onLaunchModeChange: mode => studyCommands.dispatch("launch-mode", { mode }),
     onSessionSettingsChange: patch => studyCommands.dispatch("settings", patch),
     ...(selectedTopicIds.includes(dieselCycleLesson.topicId)
-      ? { onOpenLesson: () => openLesson(dieselCycleLesson.topicId) }
+      ? { onOpenLesson: () => openLesson(dieselCycleLesson) }
+      : {}),
+    ...(selectedTopicIds.includes(cantileverEndLoadDeflectionLesson.topicId)
+      ? { onOpenLesson: () => openLesson(cantileverEndLoadDeflectionLesson) }
       : {}),
     onStart: config => studyCommands.dispatch("start", config),
     onOpenActivities: openStudyActivitiesSelector,
@@ -936,10 +940,10 @@ const studySessionLauncherServices = {
 } satisfies StudySessionLauncherServices;
 
 function renderLessonGate({
-  topicId,
+  lesson,
   launchInput
 }: {
-  readonly topicId: string;
+  readonly lesson: Lesson;
   readonly launchInput: {
     readonly activityTypes: readonly StudyActivityType[];
     readonly selectedActivityTypes: readonly StudyActivityType[];
@@ -958,15 +962,15 @@ function renderLessonGate({
     void launchStudySession(launchInput, studySessionLauncherServices);
   };
   renderStudyLessonView(view, {
-    topicId,
-    title: dieselCycleLesson.title,
-    parts: dieselCycleLesson.parts,
+    topicId: lesson.topicId,
+    title: lesson.title,
+    parts: lesson.parts,
     onComplete: () => {
-      markLessonSeen(localStorage, topicId);
+      markLessonSeen(localStorage, lesson.topicId);
       go();
     },
     onSkip: () => {
-      markLessonSeen(localStorage, topicId);
+      markLessonSeen(localStorage, lesson.topicId);
       go();
     },
     onBack: () => {
@@ -977,21 +981,21 @@ function renderLessonGate({
   studyActivePanel = "view-study";
 }
 
-function openLesson(topicId: string): void {
+function openLesson(lesson: Lesson): void {
   const view = document.getElementById("view-study");
   if (!view) return;
   view.replaceChildren();
   view.classList.remove("study-launcher", "study-summary", "study-activity-error");
   renderStudyLessonView(view, {
-    topicId: dieselCycleLesson.topicId,
-    title: dieselCycleLesson.title,
-    parts: dieselCycleLesson.parts,
+    topicId: lesson.topicId,
+    title: lesson.title,
+    parts: lesson.parts,
     onComplete: () => {
-      markLessonSeen(localStorage, dieselCycleLesson.topicId);
+      markLessonSeen(localStorage, lesson.topicId);
       renderStudyHome();
     },
     onSkip: () => {
-      markLessonSeen(localStorage, dieselCycleLesson.topicId);
+      markLessonSeen(localStorage, lesson.topicId);
       renderStudyHome();
     },
     onBack: () => {
@@ -1020,9 +1024,16 @@ async function startStudySession(input: unknown = {}): Promise<unknown> {
   // Lesson soft gate: the first session on a new topic opens with the lesson.
   // Skip is always visible and records no credit. Completion marks it seen.
   const seen = loadLessonSeen(localStorage);
-  const pending = lessonTopicPending(selectedTopicIds, seen, [dieselCycleLesson.topicId]);
+  const pending = lessonTopicPending(selectedTopicIds, seen, [
+    dieselCycleLesson.topicId,
+    cantileverEndLoadDeflectionLesson.topicId
+  ]);
   if (pending) {
-    renderLessonGate({ topicId: pending, launchInput });
+    const lesson =
+      pending === dieselCycleLesson.topicId
+        ? dieselCycleLesson
+        : cantileverEndLoadDeflectionLesson;
+    renderLessonGate({ lesson, launchInput });
     return;
   }
   return launchStudySession(launchInput, studySessionLauncherServices);

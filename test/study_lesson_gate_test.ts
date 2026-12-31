@@ -3,8 +3,10 @@ import assert from "node:assert/strict";
 import { lessonTopicPending, isLessonSeen, type Lesson } from "@core/study/lesson_gate.js";
 import { loadLessonSeen, markLessonSeen } from "@core/study/lesson_storage.js";
 import { dieselCycleLesson } from "@topics/powerplant_design/internal_combustion_engines/diesel_cycle/lesson.js";
+import { cantileverEndLoadDeflectionLesson } from "@topics/machine_design/beams/cantilever_end_load_deflection/lesson.js";
 
 const DIESEL_TOPIC_ID = "powerplant_design_diesel_cycle";
+const CANTILEVER_TOPIC_ID = "mesl-som-cantilever-end-load-deflection";
 const OTHER_TOPIC_ID = "powerplant_design_boiler";
 
 function mockStorage(): Storage {
@@ -36,6 +38,29 @@ test("dieselCycleLesson carries the diesel topic id and four parts", () => {
 	assert.equal(dieselCycleLesson.parts[1]!.kind, "relations");
 	assert.equal(dieselCycleLesson.parts[2]!.kind, "worked-example");
 	assert.equal(dieselCycleLesson.parts[3]!.kind, "when-to-use");
+});
+
+test("cantileverEndLoadDeflectionLesson carries the cantilever topic id and four parts", () => {
+	assert.equal(cantileverEndLoadDeflectionLesson.topicId, CANTILEVER_TOPIC_ID);
+	assert.equal(cantileverEndLoadDeflectionLesson.parts.length, 4);
+	assert.equal(cantileverEndLoadDeflectionLesson.parts[0]!.kind, "key-idea");
+	assert.equal(cantileverEndLoadDeflectionLesson.parts[1]!.kind, "relations");
+	assert.equal(cantileverEndLoadDeflectionLesson.parts[2]!.kind, "worked-example");
+	assert.equal(cantileverEndLoadDeflectionLesson.parts[3]!.kind, "check-question");
+});
+
+test("lessonTopicPending returns the cantilever topic when its lesson is not seen", () => {
+	assert.equal(
+		lessonTopicPending([CANTILEVER_TOPIC_ID], new Set<string>(), [CANTILEVER_TOPIC_ID]),
+		CANTILEVER_TOPIC_ID
+	);
+});
+
+test("lessonTopicPending returns null when the cantilever lesson is already seen", () => {
+	assert.equal(
+		lessonTopicPending([CANTILEVER_TOPIC_ID], new Set<string>([CANTILEVER_TOPIC_ID]), [CANTILEVER_TOPIC_ID]),
+		null
+	);
 });
 
 test("lessonTopicPending returns the first selected topic whose lesson is not seen", () => {
