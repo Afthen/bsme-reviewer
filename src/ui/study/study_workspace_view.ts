@@ -23,6 +23,7 @@ export interface StudyHomeViewServices {
   readonly onLaunchModeChange: (mode: StudyLaunchMode) => void;
   readonly onSessionSettingsChange: (patch: Partial<StudySessionSettings>) => void;
   readonly onStart: NonNullable<StudyLauncherOptions["onStart"]>;
+  readonly onOpenLesson?: () => void;
   readonly onOpenActivities: () => void;
   readonly onOpenTopics: () => void;
   readonly onOpenReviewLater?: () => void;
@@ -50,6 +51,7 @@ export function renderStudyHomeView(services: StudyHomeViewServices): void {
     "study-summary",
     "study-activity-error",
     "study-launcher",
+    "study-lesson",
     "equation-selection-activity",
     "unit-conversion-activity"
   );
@@ -67,6 +69,7 @@ export function renderStudyHomeView(services: StudyHomeViewServices): void {
     onLaunchModeChange: services.onLaunchModeChange,
     onSessionSettingsChange: services.onSessionSettingsChange,
     onStart: services.onStart,
+    ...(services.onOpenLesson ? { onOpenLesson: services.onOpenLesson } : {}),
     onOpenActivities: services.onOpenActivities,
     onOpenTopics: services.onOpenTopics,
     ...(services.onOpenReviewLater ? { onOpenReviewLater: services.onOpenReviewLater } : {}),
