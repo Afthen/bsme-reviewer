@@ -1135,3 +1135,97 @@
 #view-review-later .review-later-start {
   width: 100%;
 }
+
+/* Material 3 Expressive tokens applied to the Mastery screen. */
+
+#view-study.mastery-view {
+  background: var(--md-sys-color-surface);
+  color: var(--md-sys-color-on-surface);
+  font-family: "Nunito", "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+#view-study.mastery-view .primer-page-header {
+  border-bottom-color: var(--md-sys-color-outline-variant);
+}
+
+#view-study.mastery-view .mastery-title {
+  color: var(--md-sys-color-on-surface);
+}
+
+#view-study.mastery-view .mastery-description {
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+#view-study.mastery-view .mastery-meaning {
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+#view-study.mastery-view .mastery-state-section {
+  border-color: var(--md-sys-color-outline-variant);
+}
+
+#view-study.mastery-view .mastery-section-title {
+  color: var(--md-sys-color-on-surface);
+}
+
+#view-study.mastery-view .mastery-summary {
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+#view-study.mastery-view .mastery-entries {
+  border-color: var(--md-sys-color-outline-variant);
+}
+
+#view-study.mastery-view .mastery-entry {
+  background: var(--md-sys-color-surface-container);
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: var(--md-sys-shape-medium);
+}
+
+#view-study.mastery-view .mastery-weak-spots-section {
+  border-color: var(--md-sys-color-outline-variant);
+}
+
+#view-study.mastery-view .mastery-weak-spot {
+  background: var(--md-sys-color-surface-container-high);
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: var(--md-sys-shape-medium);
+}
+
+#view-study.mastery-view .mastery-weak-spot-title {
+  color: var(--md-sys-color-on-surface);
+}
+
+#view-study.mastery-view .mastery-weak-spot-reason {
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+#view-study.mastery-view .mastery-next-action-section {
+  border-color: var(--md-sys-color-outline-variant);
+}
+
+#view-study.mastery-view .mastery-next-action {
+  background: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+  border: 0;
+  border-radius: var(--md-sys-shape-full);
+}
+
+#view-study.mastery-view .mastery-next-action:hover {
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+}
+
+#view-study.mastery-view .mastery-next-action-detail {
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+#view-study.mastery-view .mastery-back {
+  border-radius: var(--md-sys-shape-medium);
+  border-color: var(--md-sys-color-outline-variant);
+  color: var(--md-sys-color-on-surface);
+}
+
+#view-study.mastery-view .mastery-back:hover {
+  background: var(--md-sys-color-surface-container-high);
+}
