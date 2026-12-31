@@ -99,3 +99,26 @@ Required fields per entry: Date, Area, Order or process issue, Repetition, Fix, 
 - Repetition: Any change to a test/*.ts file when running test:changed before commit.
 - Fix: Run the modified test file directly until canonicalGeneratedSourcePath maps test/*.ts to *.js.
 - Status: open
+## Baseline drift on shared working trees
+- Date: 2026-12-31
+- Area: strict TypeScript migration
+- Order or process issue: The TypeScript migration baseline is regenerated with leftover build files from other branches, so typescript_migration_inventory_test.js fails in CI.
+- Repetition: Any baseline regeneration on a working tree that contains build output from other branches.
+- Fix: Regenerate the baseline in a clean git worktree built from origin/<branch>.
+- Status: open
+
+## PRs left behind main
+- Date: 2026-12-31
+- Area: pull request readiness
+- Order or process issue: A green PR cannot merge while its base is old, and the API only says required checks are expected.
+- Repetition: Any PR whose base is not the newest main.
+- Fix: Compare the PR base with newest main before calling a PR ready, and update or merge main first.
+- Status: open
+
+## Branches touching the same baseline JSON
+- Date: 2026-12-31
+- Area: strict TypeScript migration
+- Order or process issue: Branches that edit the same baseline JSON conflict with each other in series.
+- Repetition: Any branch that changes scripts/typescript-migration-baseline.json alongside other work.
+- Fix: Keep the baseline file change alone in a small commit so the conflict is trivial.
+- Status: open
