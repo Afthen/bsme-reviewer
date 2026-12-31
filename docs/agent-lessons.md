@@ -163,3 +163,27 @@ Required fields per entry: Date, Area, Order or process issue, Repetition, Fix, 
 - Repetition: Any gap-selection task that relies on a map or index document.
 - Fix: Read the map before choosing a gap.
 - Status: closed
+
+## Shared and stale git worktrees
+- Date: 2026-12-31
+- Area: worktrees
+- Order or process issue: Another process switched branches in the same worktree while a chat worked, and a stale worktree held a branch at an old main commit so the branch had to be reset before a stashed change could be reapplied.
+- Repetition: Any task that edits a branch in a worktree shared with another chat or reused from an earlier run.
+- Fix: Create one clean worktree per branch from origin/<branch> before edits, start it from newest origin/main, and remove it after merge.
+- Status: open
+
+## Build output changes the migration baseline
+- Date: 2026-12-31
+- Area: strict TypeScript migration
+- Order or process issue: The migration baseline was regenerated after npm run build emitted gitignored JS into src/, so the baseline changed again and had to be regenerated in the right order.
+- Repetition: Any baseline regeneration that runs before the build step.
+- Fix: Run npm run build first, then regenerate scripts/typescript-migration-baseline.json, then commit only the regenerated file.
+- Status: open
+
+## Chromium launched once per browser case
+- Date: 2026-12-31
+- Area: browser tests
+- Order or process issue: Browser scripts launch Chromium once per case, so a 45-case evidence run is slow.
+- Repetition: Any local run of the full browser evidence case set.
+- Fix: Run only the affected browser case locally and let CI run the full case set.
+- Status: open

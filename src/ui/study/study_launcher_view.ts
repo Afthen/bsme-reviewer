@@ -255,7 +255,8 @@ export function renderStudyLauncherView(
     onOpenReviewLater = () => {},
     onOpenMastery = () => {},
     onOpenAtlas = () => {}
-  }: StudyLauncherOptions = {}): StudyLauncherSummary {
+  }: StudyLauncherOptions = {}
+): StudyLauncherSummary {
   if (!root) throw new TypeError("A Study activity launcher root element is required.");
   if (launchMode !== "study" && launchMode !== "test") {
     throw new TypeError("Study launcher mode must be study or test.");
