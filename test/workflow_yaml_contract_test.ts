@@ -16,37 +16,37 @@ const WORKFLOW_FILES = fs.readdirSync(WORKFLOW_DIRECTORY)
   .filter(file => file.endsWith(".yml") || file.endsWith(".yaml"))
   .sort();
 
-function readWorkflow(filename) {
+function readWorkflow(filename: string) {
   const source = fs.readFileSync(path.join(WORKFLOW_DIRECTORY, filename), "utf8");
   const document = parseDocument(source, { uniqueKeys: true });
   assert.equal(document.errors.length, 0, filename + " must parse as valid YAML");
   return { source, value: document.toJS() };
 }
 
-const workflows = new Map(WORKFLOW_FILES.map(filename => [filename, readWorkflow(filename)]));
-const workflow = filename => {
+const workflows = new Map<string, { source: string; value: unknown }>(WORKFLOW_FILES.map(filename => [filename, readWorkflow(filename)]));
+const workflow = (filename: string): any => {
   const result = workflows.get(filename);
   assert.ok(result, "missing workflow " + filename);
   return result.value;
 };
-const stepsFor = (document, jobId) => {
+const stepsFor = (document: any, jobId: string) => {
   const job = document.jobs?.[jobId];
   assert.ok(job, "missing job " + jobId);
   return job.steps ?? [];
 };
-const allSteps = document => Object.values(document.jobs ?? {}).flatMap(job => job.steps ?? []);
-const allActionReferences = document => Object.values(document.jobs ?? {}).flatMap(job => [
+const allSteps = (document: any) => Object.values(document.jobs ?? {}).flatMap(job => job.steps ?? []);
+const allActionReferences = (document: any) => Object.values(document.jobs ?? {}).flatMap(job => [
   ...(job.uses ? [job.uses] : []),
   ...(job.steps ?? []).flatMap(step => step.uses ? [step.uses] : [])
 ]);
-const hasKey = (value, key) => {
+const hasKey = (value: unknown, key: string): boolean => {
   if (Array.isArray(value)) return value.some(item => hasKey(item, key));
   if (value === null || typeof value !== "object") return false;
   return Object.entries(value).some(([entryKey, entryValue]) =>
     entryKey === key || hasKey(entryValue, key)
   );
 };
-const isPinnedReference = reference => {
+const isPinnedReference = (reference: string): boolean => {
   const separator = reference.lastIndexOf("@");
   if (separator <= 0) return false;
   const digest = reference.slice(separator + 1);
@@ -271,10 +271,10 @@ test("deeply nested YAML collections produce a bounded parse diagnostic", () => 
 const COMMITTED_WORKFLOW_FILES = new Set(
   execFileSync("git", ["ls-files"], { cwd: ROOT }).toString().split("\n").filter(Boolean)
 );
-function isCommitted(relativePath) {
+function isCommitted(relativePath: string): boolean {
   return COMMITTED_WORKFLOW_FILES.has(relativePath.replace(/\\/g, "/"));
 }
-function generatedSource(relativePath) {
+function generatedSource(relativePath: string): string | null {
   const match = relativePath.match(/\.(js|cjs|mjs)$/);
   if (!match) return null;
   const extension = match[0];
@@ -293,7 +293,9 @@ test("workflow github-script steps build or commit every required local path bef
         }
         const script = step.with?.script ?? step.script;
         if (typeof script !== "string") continue;
-        const requires = [...script.matchAll(/require\(\s*["']([^"']+)["']\s*\)/g)].map(match => match[1]);
+        const requires = [...script.matchAll(/require\(\s*["']([^"']+)["']\s*\)/g)]
+          .map(match => match[1])
+          .filter((requiredPath): requiredPath is string => !!requiredPath);
         for (const requiredPath of requires) {
           if (!requiredPath.startsWith(".") && !requiredPath.startsWith("scripts/") && !requiredPath.startsWith("test/") && !requiredPath.startsWith(".github/")) {
             continue;
