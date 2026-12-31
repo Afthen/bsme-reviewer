@@ -267,3 +267,52 @@ test("deeply nested YAML collections produce a bounded parse diagnostic", () => 
     "deep nesting must produce YAMLParseError diagnostics, not a stack-overflow RangeError"
   );
 });
+
+const COMMITTED_WORKFLOW_FILES = new Set(
+  execFileSync("git", ["ls-files"], { cwd: ROOT }).toString().split("\n").filter(Boolean)
+);
+function isCommitted(relativePath) {
+  return COMMITTED_WORKFLOW_FILES.has(relativePath.replace(/\\/g, "/"));
+}
+function generatedSource(relativePath) {
+  const match = relativePath.match(/\.(js|cjs|mjs)$/);
+  if (!match) return null;
+  const extension = match[0];
+  const sourceExtension = extension === ".cjs" ? ".cts" : extension === ".mjs" ? ".mts" : ".ts";
+  return relativePath.slice(0, -extension.length) + sourceExtension;
+}
+
+test("workflow github-script steps build or commit every required local path before use", () => {
+  for (const filename of WORKFLOW_FILES) {
+    const document = workflow(filename);
+    for (const [jobId, job] of Object.entries(document.jobs ?? {})) {
+      let builtTooling = false;
+      for (const step of job.steps ?? []) {
+        if (typeof step.run === "string" && /build:tooling|npm run build\b/.test(step.run)) {
+          builtTooling = true;
+        }
+        const script = step.with?.script ?? step.script;
+        if (typeof script !== "string") continue;
+        const requires = [...script.matchAll(/require\(\s*["']([^"']+)["']\s*\)/g)].map(match => match[1]);
+        for (const requiredPath of requires) {
+          if (!requiredPath.startsWith(".") && !requiredPath.startsWith("scripts/") && !requiredPath.startsWith("test/") && !requiredPath.startsWith(".github/")) {
+            continue;
+          }
+          const normalized = requiredPath.replace(/^\.\//, "");
+          const localPath = path.resolve(ROOT, normalized);
+          const relativePath = path.relative(ROOT, localPath).replace(/\\/g, "/");
+          if (isCommitted(relativePath)) continue;
+          const source = generatedSource(relativePath);
+          if (source && isCommitted(source)) {
+            assert.ok(
+              builtTooling,
+              filename + ":" + jobId + " requires " + requiredPath + " before building governance scripts"
+            );
+          } else {
+            assert.fail(filename + ":" + jobId + " requires a path that does not exist: " + requiredPath);
+          }
+        }
+      }
+    }
+  }
+});
