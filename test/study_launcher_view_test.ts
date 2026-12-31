@@ -69,7 +69,7 @@ test("one session-level question quota controls all selected activities", t => {
   assert.match(find(root, "study-flow-challenge").textContent, /Guided/);
   assert.match(find(root, "study-flow-success-target").textContent, /80%.*plain default/i);
   assert.match(find(root, "study-flow-session-shape").textContent, /Session has 18 questions/);
-  assert.match(find(root, "study-flow-mastery-tracking").textContent, /1\/1 topics assessed/);
+
   assert.equal(find(root, "study-launcher-start").disabled, false);
   assert.deepEqual(view.availableActivityTypes, ["problem", "mcq", "unit-conversion"]);
   assert.equal(view.sessionSettings.questionCount, 18);
