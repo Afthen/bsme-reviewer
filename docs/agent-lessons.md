@@ -187,3 +187,59 @@ Required fields per entry: Date, Area, Order or process issue, Repetition, Fix, 
 - Repetition: Any local run of the full browser evidence case set.
 - Fix: Run only the affected browser case locally and let CI run the full case set.
 - Status: open
+
+## Report the real pushed head SHA
+- Date: 2026-12-31
+- Area: agent reporting
+- Order or process issue: A chat said a branch was pushed while the branch had zero commits, so the reported "head" was main's SHA.
+- Repetition: Any push or handoff report.
+- Fix: Run git rev-parse HEAD on the branch after the push and report that exact value.
+- Status: open
+
+## Hand-written JavaScript copy of a TypeScript source
+- Date: 2026-12-31
+- Area: strict TypeScript migration
+- Order or process issue: A chat wrote a hand-written .js copy of a .ts file to make a fix land and did not run npm run verify:agent-rules; AGENTS.md line 84 bans committing generated JS and line 99 lists the machine checks.
+- Repetition: Any fix that touches TypeScript source or build output.
+- Fix: Fix the .ts source, build with npm run build, and run npm run verify:agent-rules before you push.
+- Status: open
+
+## Whole test suite run locally
+- Date: 2026-12-31
+- Area: test selection
+- Order or process issue: A chat ran the full test runner twice to check one change, and both runs timed out; scripts/ci/run_tests.js with a name filter still starts every test file.
+- Repetition: Any local test run for a single changed file.
+- Fix: Run one test file directly with node --import ./scripts/ci/alias_loader.mjs test/<name>.js and let CI run the full suite.
+- Status: open
+
+## Shared worktree and stash use
+- Date: 2026-12-31
+- Area: worktrees
+- Order or process issue: git worktree and git stash were used in a shared folder where other chats run, so other chats lost work.
+- Repetition: Any task in a folder shared with other chats.
+- Fix: Make your own worktree from origin/<branch> and keep git worktree and git stash out of the shared folder.
+- Status: open
+
+## Polling loops and short wakeups
+- Date: 2026-12-31
+- Area: agent runs
+- Order or process issue: A chat polled in a loop with ScheduleWakeup, including a 1-second wakeup, instead of waiting once.
+- Repetition: Any wait for a long-running command or background job.
+- Fix: Do not poll; use one wakeup for a real wait, never a wakeup loop or a 1-second wakeup.
+- Status: open
+
+## Large terminal output dumps
+- Date: 2026-12-31
+- Area: tool output
+- Order or process issue: A chat dumped tens of thousands of lines of test output and wasted its own context.
+- Repetition: Any command that can print a large log.
+- Fix: Print counts and failures only, not full logs.
+- Status: open
+
+## Unverified bug report before a fix
+- Date: 2026-12-31
+- Area: issue verification
+- Order or process issue: A task said a duplicate topic id was on main, but it was not; the duplicate lived in unmerged PR #1142. A fix was written before checking newest origin/main.
+- Repetition: Any task that reports a bug or failure on main.
+- Fix: Check the claimed bug on newest origin/main before you write a fix, and record where it really lives.
+- Status: open
