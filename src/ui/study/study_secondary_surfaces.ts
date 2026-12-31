@@ -1,0 +1,53 @@
+export interface StudySecondarySurfacesOptions {
+  readonly onOpenReviewLater?: () => void;
+  readonly onOpenMastery?: () => void;
+  readonly onOpenAtlas?: () => void;
+  readonly onChangeTopicScope?: () => void;
+  readonly scopeSummaryId?: string;
+  readonly current?: "study" | "review-later" | "mastery" | "atlas";
+}
+
+function button(
+  label: string,
+  id: string,
+  className: string,
+  onClick: (() => void) | undefined,
+  current: boolean
+): HTMLButtonElement {
+  const node = document.createElement("button");
+  node.type = "button";
+  node.id = id;
+  node.className = `btn study-secondary-surface ${className}`.trim();
+  node.textContent = label;
+  node.setAttribute("aria-label", label);
+  if (current) {
+    node.disabled = true;
+    node.setAttribute("aria-current", "page");
+  }
+  if (onClick) node.addEventListener("click", onClick);
+  return node;
+}
+
+export function renderStudySecondarySurfaces(
+  root: HTMLElement | null,
+  {
+    onOpenReviewLater,
+    onOpenMastery,
+    onOpenAtlas,
+    onChangeTopicScope,
+    scopeSummaryId,
+    current
+  }: StudySecondarySurfacesOptions = {}
+): void {
+  if (!root) return;
+  const nav = document.createElement("nav");
+  nav.className = "study-secondary-surfaces";
+  nav.setAttribute("aria-label", "Secondary surfaces");
+  nav.appendChild(button("Review later", "study-open-review-later", "review-later-open", onOpenReviewLater, current === "review-later"));
+  nav.appendChild(button("Mastery", "study-open-mastery", "mastery-open", onOpenMastery, current === "mastery"));
+  nav.appendChild(button("Atlas", "study-open-atlas", "atlas-open", onOpenAtlas, current === "atlas"));
+  const change = button("Change topic scope", "study-change-topic-scope", "study-launcher-change-scope", onChangeTopicScope, false);
+  if (scopeSummaryId) change.setAttribute("aria-describedby", scopeSummaryId);
+  nav.appendChild(change);
+  root.appendChild(nav);
+}
