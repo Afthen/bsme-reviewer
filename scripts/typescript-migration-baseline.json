@@ -14,8 +14,8 @@
     "rootTypeScriptSources": 1,
     "githubScriptJavaScriptSources": 1,
     "githubScriptTypeScriptSources": 0,
-    "scriptJavaScriptSources": 88,
-    "scriptTypeScriptSources": 86,
+    "scriptJavaScriptSources": 89,
+    "scriptTypeScriptSources": 87,
     "bombadilJavaScriptSources": 0,
     "bombadilTypeScriptSources": 1,
     "testJavaScriptSources": 188,
@@ -38,7 +38,7 @@
       ".mjs": 8
     },
     "scriptJavaScriptByExtension": {
-      ".js": 68,
+      ".js": 69,
       ".cjs": 13,
       ".mjs": 7
     }
@@ -97,6 +97,7 @@
     "scripts/ci/check_committed_generated_output.ts",
     "scripts/ci/check_contrast.ts",
     "scripts/ci/check_folder_direction.ts",
+    "scripts/ci/check_material3_tokens.ts",
     "scripts/ci/check_no_handwritten_js.ts",
     "scripts/ci/check_node_typecheck_baseline.ts",
     "scripts/ci/check_relative_imports.ts",

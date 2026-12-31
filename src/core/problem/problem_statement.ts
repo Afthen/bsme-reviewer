@@ -320,36 +320,38 @@ function paragraphBlock(content: StatementInlineSegment[], sourceFactIds: string
 
 function renderSystemFact(fact: StatementSystemFact, layout: StatementLayout, hasGivens: boolean): StatementBlock {
     const noun = fact.payload.noun || fact.payload.title || "system";
+    const assumption = "Assume the stated values are exact.";
     if (!hasGivens) {
         return paragraphBlock([{
             type: "text",
-            text: "This problem concerns " + noun + "."
+            text: "A " + noun + " is the system under study. " + assumption
         }], [fact.id], "system");
     }
     const article = "aeiou".includes((noun[0] || "").toLowerCase()) ? "An" : "A";
-    const text = layout === "specification"
+    const supplied = layout === "specification"
         ? "The supplied quantities for " + article.toLowerCase() + " " + noun + " are:"
         : "The supplied specifications for " + article.toLowerCase() + " " + noun + " are:";
+    const text = "A " + noun + " is the system under study. " + assumption + " " + supplied;
     return paragraphBlock([{ type: "text", text }], [fact.id], "system");
 }
 
 function renderGoalsParagraph(goalFacts: StatementGoalFact[], systemFact: StatementSystemFact, layout: StatementLayout): StatementBlock {
     const goalGroups = goalFacts.map(formatGoalFactContent);
+    const noun = systemFact.payload.noun || systemFact.payload.title || "system";
     const content = [];
     if (layout === "question-first") {
-        const noun = systemFact.payload.noun || systemFact.payload.title || "system";
         const article = "aeiou".includes((noun[0] || "").toLowerCase()) ? "an" : "a";
         content.push({ type: "text", text: "Determine " });
         content.push(...joinGoalGroups(goalGroups));
         content.push({
             type: "text",
-            text: " for " + article + " " + noun + "."
+            text: " for " + article + " " + noun + ". This result governs the " + noun + "."
         });
         return paragraphBlock(content, [systemFact.id, ...goalFacts.map(fact => fact.id)], "goals");
     }
     content.push({ type: "text", text: "Determine: " });
     content.push(...joinGoalGroups(goalGroups));
-    content.push({ type: "text", text: "." });
+    content.push({ type: "text", text: ". This result governs the " + noun + "." });
     return paragraphBlock(content, goalFacts.map(fact => fact.id), "goals");
 }
 
