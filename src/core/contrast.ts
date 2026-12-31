@@ -46,7 +46,18 @@ const CONTRAST_PAIRS: readonly ContrastPair[] = Object.freeze([
   ["--accent-math", "--accent-surface", 4.5],
   ["--success", "--success-surface", 4.5],
   ["--danger", "--danger-surface", 4.5],
-  ["--warning", "--warning-surface", 4.5]
+  ["--warning", "--warning-surface", 4.5],
+  ["--md-sys-color-on-surface", "--md-sys-color-surface", 4.5],
+  ["--md-sys-color-on-surface", "--md-sys-color-surface-container", 4.5],
+  ["--md-sys-color-on-surface", "--md-sys-color-surface-container-high", 4.5],
+  ["--md-sys-color-on-surface", "--md-sys-color-surface-container-highest", 4.5],
+  ["--md-sys-color-on-surface-variant", "--md-sys-color-surface", 4.5],
+  ["--md-sys-color-on-surface-variant", "--md-sys-color-surface-container", 4.5],
+  ["--md-sys-color-on-primary", "--md-sys-color-primary", 4.5],
+  ["--md-sys-color-on-primary-container", "--md-sys-color-primary-container", 4.5],
+  ["--md-sys-color-on-error", "--md-sys-color-error", 4.5],
+  ["--md-sys-color-on-error-container", "--md-sys-color-error-container", 4.5],
+  ["--md-sys-color-success", "--md-sys-color-success-container", 4.5]
 ] as const);
 
 export function parseHexColor(value: unknown): readonly [number, number, number] | null {

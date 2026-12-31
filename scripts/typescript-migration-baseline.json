@@ -97,6 +97,7 @@
     "scripts/ci/check_committed_generated_output.ts",
     "scripts/ci/check_contrast.ts",
     "scripts/ci/check_folder_direction.ts",
+    "scripts/ci/check_material3_tokens.ts",
     "scripts/ci/check_no_handwritten_js.ts",
     "scripts/ci/check_node_typecheck_baseline.ts",
     "scripts/ci/check_relative_imports.ts",
