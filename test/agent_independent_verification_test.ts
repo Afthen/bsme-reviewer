@@ -23,7 +23,6 @@ const fixedPaths = [
     verifierPath,
     negativeControlsPath,
     "AGENTS.md",
-    "CORE_RULES.md",
     "docs/agent-lessons.md"
 ];
 

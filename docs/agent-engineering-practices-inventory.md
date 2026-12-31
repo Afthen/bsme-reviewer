@@ -43,7 +43,7 @@ Live heads were rechecked on 2026-12-29. Workstreams other than this PR remain o
 | 6 | Small independently verifiable work units | **Partial** | One issue/one owning PR, branch lifecycle, exact-head CI, changed-area test selection, bounded task profiles, and coherent-batch rules. | No enforced small acceptance slice or maximum scope per subtask; issue/PR bijection alone does not prevent broad PRs; durable per-subtask decision logs are not enforced. |
 | 7 | Task-specific playbooks and skills | **Partial** | Application-verification, correction, and formal-verification playbooks are routed from canonical workspace instructions. | Routing is documentation-level rather than a machine-enforced workflow gate; architecture, physical-domain, assessment-integrity, security, and release playbooks remain to be evaluated. |
 | 8 | Agent evaluations and instruction pruning | **Partial** | Five repeatable repository failure/governance cases and a one-session operational baseline with explicit limitations and retain/revise decisions. | Only one observed adoption session; no blinded human scoring or repeated independent sessions; the suite does not measure latent reasoning quality or learner outcomes. |
-| 9 | Disciplined autonomous execution and governed merging | **Partial** | CORE_RULES M-10 defines recursive completion, bounded runs, checkpoints, and recovery. Two browser iterations and a failed repository-checks execution followed by a checkpoint-linked corrected iteration are demonstrated. | Interruption recovery remains untested; overnight execution is absent and autonomous merging remains intentionally deferred. |
+| 9 | Disciplined autonomous execution and governed merging | **Partial** | AGENTS.md M-10 defines recursive completion, bounded runs, checkpoints, and recovery. Two browser iterations and a failed repository-checks execution followed by a checkpoint-linked corrected iteration are demonstrated. | Interruption recovery remains untested; overnight execution is absent and autonomous merging remains intentionally deferred. |
 
 ## Existing capability map
 
@@ -59,7 +59,7 @@ The workspace artifact retains command logs and structured execution/checkpoint 
 
 ### Agent execution and governance
 
-- `CORE_RULES.md` M-10 requires recursive completion; checkpoint-linked continuation and failed-execution recovery are demonstrated, while interruption recovery remains untested.
+- `AGENTS.md` M-10 requires recursive completion; checkpoint-linked continuation and failed-execution recovery are demonstrated, while interruption recovery remains untested.
 - `AGENTS.md` enforces single-agent execution, exact-head governance, durable issue/PR state, and failure-first resumption.
 - `scripts/ci/ci_verification_plan.mjs` owns changed-path validation routing.
 - `branch-lifecycle-audit`, and `issue-pr-bijection` provide distinct execution and governance mechanisms. The integrated risk-based controller remains #977's responsibility.
