@@ -72,6 +72,25 @@ test("last-reviewed day count is identical in UTC and Asia/Manila", () => {
   }
 });
 
+test("a failed attempt still records a last-review timestamp", () => {
+  const originalNow = Date.now;
+  Date.now = () => FIXED_REVIEW_NOW;
+  try {
+    reset();
+    loadMastery();
+    const target = "eq_review_timestamp_fail";
+    const before = getMasteryDetails(target);
+    assert.equal(before.lastReviewedAt, undefined);
+    const changed = recordAttempt(target, false);
+    assert.equal(changed, true);
+    const after = getMasteryDetails(target);
+    assert.equal(after.lastReviewedAt, FIXED_REVIEW_NOW);
+    saveMastery();
+  } finally {
+    Date.now = originalNow;
+  }
+});
+
 test("records without a timestamp stay valid and do not become due by interval", () => {
   reset();
   const replicas = {
