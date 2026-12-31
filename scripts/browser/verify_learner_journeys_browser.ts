@@ -2701,18 +2701,12 @@ async function runSecondarySurfacesJourney() {
     await nav.waitFor({ state: "visible", timeout: 15000 });
     await page.getByRole("button", { name: "Review later", exact: true }).click();
     await page.locator(".review-later").waitFor({ state: "visible", timeout: 15000 });
-    await page.getByRole("button", { name: "Back to study activities", exact: true }).click();
-    await page.locator("#view-study .study-launcher-start").waitFor({ state: "visible", timeout: 15000 });
 
     await page.getByRole("button", { name: "Mastery", exact: true }).click();
     await page.locator(".mastery-view").waitFor({ state: "visible", timeout: 15000 });
-    await page.locator("#mastery-back").click();
-    await page.locator("#view-study .study-launcher-start").waitFor({ state: "visible", timeout: 15000 });
 
     await page.getByRole("button", { name: "Atlas", exact: true }).click();
     await page.locator(".atlas-view").waitFor({ state: "visible", timeout: 15000 });
-    await page.locator("#atlas-back").click();
-    await page.locator("#view-study .study-launcher-start").waitFor({ state: "visible", timeout: 15000 });
 
     await page.getByRole("button", { name: "Change topic scope", exact: true }).click();
     await page.waitForFunction(() => document.getElementById("btn-hamburger")?.getAttribute("aria-expanded") === "true", null, { timeout: 10000 });

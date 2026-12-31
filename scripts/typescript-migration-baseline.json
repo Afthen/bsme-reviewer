@@ -18,22 +18,22 @@
     "scriptTypeScriptSources": 86,
     "bombadilJavaScriptSources": 0,
     "bombadilTypeScriptSources": 1,
-    "testJavaScriptSources": 187,
+    "testJavaScriptSources": 186,
     "testTypeScriptSources": 241,
     "typeSupportTypeScriptSources": 2,
-    "outsideSrcJavaScriptSources": 277,
+    "outsideSrcJavaScriptSources": 276,
     "outsideSrcTypeScriptSources": 331,
-    "wholeRepositoryJavaScriptSources": 802,
+    "wholeRepositoryJavaScriptSources": 801,
     "wholeRepositoryTypeScriptSources": 867,
-    "firstPartyJavaScriptSources": 750,
-    "firstPartyUnpairedJavaScriptSources": 4,
+    "firstPartyJavaScriptSources": 749,
+    "firstPartyUnpairedJavaScriptSources": 3,
     "outsideSrcJavaScriptByExtension": {
-      ".js": 256,
+      ".js": 255,
       ".cjs": 13,
       ".mjs": 8
     },
     "wholeRepositoryJavaScriptByExtension": {
-      ".js": 781,
+      ".js": 780,
       ".cjs": 13,
       ".mjs": 8
     },
@@ -59,8 +59,7 @@
   "legacyUnpairedOutsideSrcSources": [
     ".github/scripts/generated-output-profile-commands.mjs",
     "scripts/ci/alias_loader.mjs",
-    "scripts/ci/alias_resolver.mjs",
-    "test/spaced_review_timestamps_test.js"
+    "scripts/ci/alias_resolver.mjs"
   ],
   "outsideTypeScriptSources": [
     "app.ts",
