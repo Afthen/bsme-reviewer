@@ -103,7 +103,7 @@
           "revision": "bc88421b3739e386edb33bba0938f19a73effa3",
           "sourcePath": "src/mastery/storage.ts",
           "symbol": "readObject",
-          "testPath": "test/agent_correction_ledger_test.js",
+          "testPath": "test/agent_correction_ledger_test.ts",
           "expectedRedAssertion": "Malformed persisted learner evidence must not be normalized to an empty record.",
           "observed": "The historical readObject helper returned an empty object for malformed JSON; the fail-closed contract assertion was reproduced as a red assertion inside the controlled replay test.",
           "limitation": "This isolates and replays the two historical reader helpers, not the complete production persistence/write regressions against the pre-fix tree. The case remains partial until broader historical behavior and independent review are demonstrated.",
@@ -124,12 +124,13 @@
             "url": "https://github.com/Afthen/bsme-reviewer/actions/runs/52449369999",
             "sourceSha": "367769154b05c9ce5ccb230f2189df275ca6f2e7",
             "conclusion": "success",
-            "testPath": "test/agent_correction_ledger_test.js"
+            "testPath": "test/agent_correction_ledger_test.ts"
           },
           "scope": "reader-helper-only",
           "fullProductionWritePath": "not-run"
         },
-        "verificationStatus": "partial-production-replay-outstanding"
+        "verificationStatus": "partial-production-replay-outstanding",
+        "regressionTestNote": "No passing regression test yet: readObject still normalizes malformed bytes to an empty record and appendMcqMasteryAttempt writes invalid state blindly, so the lossy-write behaviour is not yet fixed; full production write-path replay remains outstanding."
       },
       "enforcement": {
         "level": "architecture-and-behavioral-regression",
@@ -144,21 +145,21 @@
       "userImpact": "Ordinary documentation refinement can fail CI without a behavior or evidence regression, wasting feedback cycles and rewarding wording preservation over semantic correctness.",
       "occurrences": [
         {
-          "sourcePath": "test/agent_engineering_practices_inventory_test.js",
+          "sourcePath": "test/agent_engineering_practices_inventory_test.ts",
           "symbols": [
             "inventory narrative reflects the pilot baseline and remaining repeatability gap"
           ],
           "behavior": "The test asserted exact markdown phrases for baseline and gap descriptions. The inventory changed equivalent wording after real browser evidence was added, causing a false red in run #52452520549."
         },
         {
-          "sourcePath": "test/formal_verification_skill_test.js",
+          "sourcePath": "test/formal_verification_skill_test.ts",
           "symbols": [
             "formal skill selects tools by claim and keeps model results separate from production correspondence"
           ],
           "behavior": "The test required the literal phrase 'finite state-space pass proves only the configured model'; the skill's semantically equivalent wording included 'finite TLA+ state-space', causing a false red in run #52453055198."
         },
         {
-          "sourcePath": "test/agent_correction_ledger_test.js",
+          "sourcePath": "test/agent_correction_ledger_test.ts",
           "symbols": [
             "each correction case records negative-regression provenance and honest proof gaps"
           ],
@@ -295,17 +296,17 @@
         },
         "testFiles": [
           {
-            "path": "test/agent_engineering_practices_inventory_test.js",
+            "path": "test/agent_engineering_practices_inventory_test.ts",
             "case": "inventory evidence and unresolved gaps are asserted through structured JSON; markdown checks are limited to stable document structure.",
             "ownerPR": 982
           },
           {
-            "path": "test/formal_verification_skill_test.js",
+            "path": "test/formal_verification_skill_test.ts",
             "case": "formal tool-selection and model/implementation boundaries are asserted semantically by section, while exact identifiers, toolchain pins, and measured vector/state counts remain exact.",
             "ownerPR": 982
           },
           {
-            "path": "test/agent_correction_ledger_test.js",
+            "path": "test/agent_correction_ledger_test.ts",
             "ownerPR": 982,
             "case": "external test-file ownership is represented explicitly; only files owned by the current PR are required in its checkout."
           }
@@ -401,12 +402,12 @@
         "historicalBadRevisionReplay": "not-applicable-agent-reporting-error",
         "testFiles": [
           {
-            "path": "test/agent_correction_ledger_test.js",
+            "path": "test/agent_correction_ledger_test.ts",
             "ownerPR": 982,
             "case": "correction ledger verifies both independently observed workflow-success/audit-skipped cases and the step-level reporting rule."
           },
           {
-            "path": "test/agent_engineering_practices_inventory_test.js",
+            "path": "test/agent_engineering_practices_inventory_test.ts",
             "ownerPR": 982,
             "case": "inventory records the exact workflow and audit-job conclusions separately."
           }
