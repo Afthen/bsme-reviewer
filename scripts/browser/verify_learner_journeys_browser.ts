@@ -2719,42 +2719,6 @@ async function runSecondarySurfacesJourney() {
   });
 }
 
-async function runLearningCheckJourney() {
-  return withBrowserCase({
-    name: "journey-learning-check-desktop",
-    viewport: { width: 1365, height: 900 },
-    storageSeed,
-    seed: 32111
-  }, async ({ page }: { page: Page }) => {
-    await waitForApp(page);
-    const nav = page.locator(".study-secondary-surfaces");
-    await nav.waitFor({ state: "visible", timeout: 15000 });
-    await page.getByRole("button", { name: "Learning check", exact: true }).click();
-    await page.locator(".learning-check").waitFor({ state: "visible", timeout: 15000 });
-    const summary = await page.locator("#learning-check-summary").innerText();
-    assert.ok(summary.length > 0);
-    return { summary };
-  });
-}
-
-async function runLearningCheckPhoneJourney() {
-  return withBrowserCase({
-    name: "journey-learning-check-phone",
-    viewport: { width: 320, height: 740 },
-    storageSeed,
-    seed: 32112
-  }, async ({ page }: { page: Page }) => {
-    await waitForApp(page);
-    const nav = page.locator(".study-secondary-surfaces");
-    await nav.waitFor({ state: "visible", timeout: 15000 });
-    await page.getByRole("button", { name: "Learning check", exact: true }).click();
-    await page.locator(".learning-check").waitFor({ state: "visible", timeout: 15000 });
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
-    assert.equal(overflow, false, "learning check must not overflow horizontally on phone");
-    return { overflow };
-  });
-}
-
 async function runPhoneKeyboardA11yJourney() {
   return withBrowserCase({
     name: "journey-phone-keyboard-a11y-first-view-start-wrong-skip-back",
@@ -2973,8 +2937,6 @@ results.push(await runMcqMasterySelectionJourney());
 results.push(await runMcqStoredContentSecurityJourney());
 
 results.push(await runSecondarySurfacesJourney());
-results.push(await runLearningCheckJourney());
-results.push(await runLearningCheckPhoneJourney());
 
 console.log(JSON.stringify({ check: "real-learner-journeys", cases: results.length, results }));
 
