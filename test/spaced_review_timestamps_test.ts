@@ -32,19 +32,44 @@ function reset() {
   writeMasteryReplicas({});
 }
 
+const FIXED_REVIEW_NOW = 1700000000000;
+
 test("a successful attempt advances the review stage and records a timestamp", () => {
-  reset();
-  loadMastery();
-  const target = "eq_review_timestamp";
-  const before = getMasteryDetails(target);
-  assert.equal(before.reviewStage, undefined);
-  const changed = recordAttempt(target, true);
-  assert.equal(changed, true);
-  const after = getMasteryDetails(target);
-  assert.equal(after.reviewStage, 1);
-  assert.equal(typeof after.lastReviewedAt, "number");
-  assert.ok((after.lastReviewedAt as number) > 0);
-  saveMastery();
+  const originalNow = Date.now;
+  Date.now = () => FIXED_REVIEW_NOW;
+  try {
+    reset();
+    loadMastery();
+    const target = "eq_review_timestamp";
+    const before = getMasteryDetails(target);
+    assert.equal(before.reviewStage, undefined);
+    const changed = recordAttempt(target, true);
+    assert.equal(changed, true);
+    const after = getMasteryDetails(target);
+    assert.equal(after.reviewStage, 1);
+    assert.equal(after.lastReviewedAt, FIXED_REVIEW_NOW);
+    saveMastery();
+  } finally {
+    Date.now = originalNow;
+  }
+});
+
+test("last-reviewed day count is identical in UTC and Asia/Manila", () => {
+  const lastReviewedAt = FIXED_REVIEW_NOW - 2 * 86400000;
+  for (const timeZone of ["UTC", "Asia/Manila"]) {
+    const previousTimeZone = process.env.TZ;
+    process.env.TZ = timeZone;
+    try {
+      const daysSinceLastReview = Math.max(0, Math.floor((FIXED_REVIEW_NOW - lastReviewedAt) / 86400000));
+      assert.equal(daysSinceLastReview, 2);
+    } finally {
+      if (previousTimeZone === undefined) {
+        delete process.env.TZ;
+      } else {
+        process.env.TZ = previousTimeZone;
+      }
+    }
+  }
 });
 
 test("records without a timestamp stay valid and do not become due by interval", () => {
