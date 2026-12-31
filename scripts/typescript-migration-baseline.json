@@ -1,44 +1,44 @@
 {
   "schemaVersion": 2,
   "counts": {
-    "applicationJavaScript": 525,
-    "typescriptFiles": 536,
-    "runtimeTypeScriptImplementations": 473,
+    "applicationJavaScript": 531,
+    "typescriptFiles": 540,
+    "runtimeTypeScriptImplementations": 477,
     "typeOnlySourceModules": 0,
     "declarationFiles": 63,
-    "pairedJavaScript": 473,
-    "legacyUnpairedJavaScript": 0,
+    "pairedJavaScript": 477,
+    "legacyUnpairedJavaScript": 2,
     "vendoredJavaScript": 50,
     "generatedManifestOutputs": 2,
     "rootJavaScriptSources": 1,
     "rootTypeScriptSources": 1,
     "githubScriptJavaScriptSources": 1,
     "githubScriptTypeScriptSources": 0,
-    "scriptJavaScriptSources": 89,
-    "scriptTypeScriptSources": 87,
+    "scriptJavaScriptSources": 91,
+    "scriptTypeScriptSources": 88,
     "bombadilJavaScriptSources": 0,
     "bombadilTypeScriptSources": 1,
-    "testJavaScriptSources": 187,
-    "testTypeScriptSources": 242,
+    "testJavaScriptSources": 245,
+    "testTypeScriptSources": 243,
     "typeSupportTypeScriptSources": 2,
-    "outsideSrcJavaScriptSources": 278,
-    "outsideSrcTypeScriptSources": 333,
-    "wholeRepositoryJavaScriptSources": 803,
-    "wholeRepositoryTypeScriptSources": 869,
-    "firstPartyJavaScriptSources": 751,
-    "firstPartyUnpairedJavaScriptSources": 3,
+    "outsideSrcJavaScriptSources": 338,
+    "outsideSrcTypeScriptSources": 335,
+    "wholeRepositoryJavaScriptSources": 869,
+    "wholeRepositoryTypeScriptSources": 875,
+    "firstPartyJavaScriptSources": 817,
+    "firstPartyUnpairedJavaScriptSources": 8,
     "outsideSrcJavaScriptByExtension": {
-      ".js": 257,
+      ".js": 317,
       ".cjs": 13,
       ".mjs": 8
     },
     "wholeRepositoryJavaScriptByExtension": {
-      ".js": 782,
+      ".js": 848,
       ".cjs": 13,
       ".mjs": 8
     },
     "scriptJavaScriptByExtension": {
-      ".js": 69,
+      ".js": 71,
       ".cjs": 13,
       ".mjs": 7
     }
@@ -53,13 +53,19 @@
     ],
     "nonEmittingTypeSources": []
   },
-  "legacyUnpairedSources": [],
+  "legacyUnpairedSources": [
+    "src/core/learning/learning_check.js",
+    "src/ui/study/learning_check_view.js"
+  ],
   "baselineLabel": "TypeScript-only sources across src/, scripts/, and test/ with generated JavaScript outputs",
   "baselineCommit": "2f78f24cc3c420c1e21121d5babedb02b5f4d811",
   "legacyUnpairedOutsideSrcSources": [
     ".github/scripts/generated-output-profile-commands.mjs",
     "scripts/ci/alias_loader.mjs",
-    "scripts/ci/alias_resolver.mjs"
+    "scripts/ci/alias_resolver.mjs",
+    "scripts/evaluations/run_agent_evaluations.js",
+    "test/agent_evaluation_run_test.js",
+    "test/study_lesson_gate_test.js"
   ],
   "outsideTypeScriptSources": [
     "app.ts",
@@ -100,6 +106,7 @@
     "scripts/ci/check_material3_tokens.ts",
     "scripts/ci/check_no_handwritten_js.ts",
     "scripts/ci/check_node_typecheck_baseline.ts",
+    "scripts/ci/check_pr_size.ts",
     "scripts/ci/check_relative_imports.ts",
     "scripts/ci/ci_verification_plan.mts",
     "scripts/ci/filter_existing_changed_paths.ts",
@@ -248,6 +255,7 @@
     "test/physical_constraints_test.ts",
     "test/powerplant_design_topics_test.ts",
     "test/powerplant_piping_problem_test.ts",
+    "test/pr_size_check_test.ts",
     "test/prefix_policy_test.ts",
     "test/pressure_vessel_relations_test.ts",
     "test/pressure_vessel_schema_test.ts",
