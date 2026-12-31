@@ -1,44 +1,44 @@
 {
   "schemaVersion": 2,
   "counts": {
-    "applicationJavaScript": 531,
-    "typescriptFiles": 540,
-    "runtimeTypeScriptImplementations": 477,
+    "applicationJavaScript": 525,
+    "typescriptFiles": 536,
+    "runtimeTypeScriptImplementations": 473,
     "typeOnlySourceModules": 0,
     "declarationFiles": 63,
-    "pairedJavaScript": 477,
-    "legacyUnpairedJavaScript": 2,
+    "pairedJavaScript": 473,
+    "legacyUnpairedJavaScript": 0,
     "vendoredJavaScript": 50,
     "generatedManifestOutputs": 2,
     "rootJavaScriptSources": 1,
     "rootTypeScriptSources": 1,
     "githubScriptJavaScriptSources": 1,
     "githubScriptTypeScriptSources": 0,
-    "scriptJavaScriptSources": 91,
+    "scriptJavaScriptSources": 90,
     "scriptTypeScriptSources": 88,
     "bombadilJavaScriptSources": 0,
     "bombadilTypeScriptSources": 1,
-    "testJavaScriptSources": 245,
+    "testJavaScriptSources": 188,
     "testTypeScriptSources": 243,
     "typeSupportTypeScriptSources": 2,
-    "outsideSrcJavaScriptSources": 338,
+    "outsideSrcJavaScriptSources": 280,
     "outsideSrcTypeScriptSources": 335,
-    "wholeRepositoryJavaScriptSources": 869,
-    "wholeRepositoryTypeScriptSources": 875,
-    "firstPartyJavaScriptSources": 817,
-    "firstPartyUnpairedJavaScriptSources": 8,
+    "wholeRepositoryJavaScriptSources": 805,
+    "wholeRepositoryTypeScriptSources": 871,
+    "firstPartyJavaScriptSources": 753,
+    "firstPartyUnpairedJavaScriptSources": 3,
     "outsideSrcJavaScriptByExtension": {
-      ".js": 317,
+      ".js": 259,
       ".cjs": 13,
       ".mjs": 8
     },
     "wholeRepositoryJavaScriptByExtension": {
-      ".js": 848,
+      ".js": 784,
       ".cjs": 13,
       ".mjs": 8
     },
     "scriptJavaScriptByExtension": {
-      ".js": 71,
+      ".js": 70,
       ".cjs": 13,
       ".mjs": 7
     }
@@ -53,19 +53,13 @@
     ],
     "nonEmittingTypeSources": []
   },
-  "legacyUnpairedSources": [
-    "src/core/learning/learning_check.js",
-    "src/ui/study/learning_check_view.js"
-  ],
+  "legacyUnpairedSources": [],
   "baselineLabel": "TypeScript-only sources across src/, scripts/, and test/ with generated JavaScript outputs",
   "baselineCommit": "2f78f24cc3c420c1e21121d5babedb02b5f4d811",
   "legacyUnpairedOutsideSrcSources": [
     ".github/scripts/generated-output-profile-commands.mjs",
     "scripts/ci/alias_loader.mjs",
-    "scripts/ci/alias_resolver.mjs",
-    "scripts/evaluations/run_agent_evaluations.js",
-    "test/agent_evaluation_run_test.js",
-    "test/study_lesson_gate_test.js"
+    "scripts/ci/alias_resolver.mjs"
   ],
   "outsideTypeScriptSources": [
     "app.ts",
