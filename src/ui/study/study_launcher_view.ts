@@ -249,6 +249,7 @@ export function renderStudyLauncherView(
     onLaunchModeChange = () => {},
     onSessionSettingsChange = () => {},
     onStart = () => {},
+    onOpenLesson = () => {},
     onOpenActivities = () => {},
     onOpenTopics = () => {},
     onOpenReviewLater = () => {},

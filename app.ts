@@ -52,6 +52,10 @@ import { buildEquationSelectionExercise } from "./src/core/knowledge/equation_pa
 import { renderEquationSelectionView } from "./src/ui/equations/equation_selection_view.js";
 import { renderStudyLauncherView, renderStudySessionBar as renderStudySessionBarView, renderStudySummaryView } from "./src/ui/study/study_launcher_view.js";
 import { renderStudySecondarySurfaces } from "./src/ui/study/study_secondary_surfaces.js";
+import { renderStudyLessonView } from "./src/ui/study/study_lesson_view.js";
+import { dieselCycleLesson } from "./src/topics/powerplant_design/internal_combustion_engines/diesel_cycle/lesson.js";
+import { lessonTopicPending } from "./src/core/study/lesson_gate.js";
+import { loadLessonSeen, markLessonSeen } from "./src/core/study/lesson_storage.js";
 import { renderReviewLaterView } from "./src/ui/study/review_later_view.js";
 import { renderMasteryView } from "./src/ui/mastery/mastery_view.js";
 import { buildMasteryViewModel } from "./src/ui/mastery/mastery_view.js";
@@ -808,6 +812,9 @@ function renderStudyHome(): void {
     onRenderSummary: renderStudySummary,
     onLaunchModeChange: mode => studyCommands.dispatch("launch-mode", { mode }),
     onSessionSettingsChange: patch => studyCommands.dispatch("settings", patch),
+    ...(selectedTopicIds.includes(dieselCycleLesson.topicId)
+      ? { onOpenLesson: () => openLesson(dieselCycleLesson.topicId) }
+      : {}),
     onStart: config => studyCommands.dispatch("start", config),
     onOpenActivities: openStudyActivitiesSelector,
     onOpenTopics: openCurriculumSelector,
@@ -928,6 +935,73 @@ const studySessionLauncherServices = {
   random: () => Math.random()
 } satisfies StudySessionLauncherServices;
 
+function renderLessonGate({
+  topicId,
+  launchInput
+}: {
+  readonly topicId: string;
+  readonly launchInput: {
+    readonly activityTypes: readonly StudyActivityType[];
+    readonly selectedActivityTypes: readonly StudyActivityType[];
+    readonly topicIds: readonly string[];
+    readonly selectedMcqIds: readonly string[];
+    readonly launchMode: StudyLaunchMode;
+    readonly questionQuota: number;
+    readonly testTimerSeconds: number;
+  };
+}): void {
+  const view = document.getElementById("view-study");
+  if (!view) return;
+  view.replaceChildren();
+  view.classList.remove("study-launcher", "study-summary", "study-activity-error");
+  const go = (): void => {
+    void launchStudySession(launchInput, studySessionLauncherServices);
+  };
+  renderStudyLessonView(view, {
+    topicId,
+    title: dieselCycleLesson.title,
+    parts: dieselCycleLesson.parts,
+    onComplete: () => {
+      markLessonSeen(localStorage, topicId);
+      go();
+    },
+    onSkip: () => {
+      markLessonSeen(localStorage, topicId);
+      go();
+    },
+    onBack: () => {
+      renderStudyHome();
+    }
+  });
+  setActivePanel("view-study");
+  studyActivePanel = "view-study";
+}
+
+function openLesson(topicId: string): void {
+  const view = document.getElementById("view-study");
+  if (!view) return;
+  view.replaceChildren();
+  view.classList.remove("study-launcher", "study-summary", "study-activity-error");
+  renderStudyLessonView(view, {
+    topicId: dieselCycleLesson.topicId,
+    title: dieselCycleLesson.title,
+    parts: dieselCycleLesson.parts,
+    onComplete: () => {
+      markLessonSeen(localStorage, dieselCycleLesson.topicId);
+      renderStudyHome();
+    },
+    onSkip: () => {
+      markLessonSeen(localStorage, dieselCycleLesson.topicId);
+      renderStudyHome();
+    },
+    onBack: () => {
+      renderStudyHome();
+    }
+  });
+  setActivePanel("view-study");
+  studyActivePanel = "view-study";
+}
+
 async function startStudySession(input: unknown = {}): Promise<unknown> {
   const config = isRecord(input) ? input : {};
   const activityTypes = Array.isArray(config.activityTypes) ? config.activityTypes.filter((item): item is StudyActivityType => item === "problem" || item === "mcq" || item === "equation-selection" || item === "unit-conversion") : [];
@@ -943,6 +1017,14 @@ async function startStudySession(input: unknown = {}): Promise<unknown> {
     questionQuota,
     testTimerSeconds: studySessionSettings.testTimerSeconds
   };
+  // Lesson soft gate: the first session on a new topic opens with the lesson.
+  // Skip is always visible and records no credit. Completion marks it seen.
+  const seen = loadLessonSeen(localStorage);
+  const pending = lessonTopicPending(selectedTopicIds, seen, [dieselCycleLesson.topicId]);
+  if (pending) {
+    renderLessonGate({ topicId: pending, launchInput });
+    return;
+  }
   return launchStudySession(launchInput, studySessionLauncherServices);
 }
 function skipCurrentStudyActivity(activityId: string) {

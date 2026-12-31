@@ -1,0 +1,131 @@
+import { createOcticon } from "@ui/octicons.js";
+import type { Lesson, LessonPart } from "@core/study/lesson_gate.js";
+function element<K extends keyof HTMLElementTagNameMap>(tag: K, className?: string, text?: string): HTMLElementTagNameMap[K] {
+	const node = document.createElement(tag);
+	if (className) node.className = className;
+	if (text !== undefined) node.textContent = text;
+	return node;
+}
+export interface StudyLessonViewOptions {
+	readonly topicId: string;
+	readonly title: string;
+	readonly parts: readonly LessonPart[];
+	readonly onComplete: () => void;
+	readonly onSkip: () => void;
+	readonly onBack: () => void;
+}
+export function renderStudyLessonView(root: HTMLElement | null, { topicId, title, parts, onComplete, onSkip, onBack }: StudyLessonViewOptions): void {
+	if (!root) return;
+	if (!Array.isArray(parts) || parts.length === 0) return;
+	root.replaceChildren();
+	root.classList.add("study-lesson");
+	let partIndex = 0;
+	const header = element("header", "study-lesson-header primer-page-header");
+	const breadcrumbs = element("nav", "primer-breadcrumbs");
+	breadcrumbs.setAttribute("aria-label", "Breadcrumb");
+	const breadcrumbList = element("ol");
+	const homeCrumb = element("li");
+	const homeLink = element("a", "", "BSME Reviewer");
+	homeLink.href = "#view-study";
+	homeCrumb.appendChild(homeLink);
+	const currentCrumb = element("li", "", "Learn");
+	currentCrumb.setAttribute("aria-current", "page");
+	breadcrumbList.append(homeCrumb, currentCrumb);
+	breadcrumbs.appendChild(breadcrumbList);
+	const heading = element("div", "primer-page-header-content");
+	heading.append(element("h1", "study-lesson-title", "Learn"));
+	header.append(breadcrumbs, heading);
+	root.appendChild(header);
+	const content = element("div", "study-lesson-content");
+	content.setAttribute("aria-label", title);
+	root.appendChild(content);
+	const controls = element("div", "study-lesson-controls");
+	controls.setAttribute("aria-label", "Lesson controls");
+	root.appendChild(controls);
+	const skipNotice = element("p", "study-lesson-skip-notice");
+	skipNotice.setAttribute("aria-live", "polite");
+	skipNotice.setAttribute("aria-atomic", "true");
+	function renderPart(): void {
+		content.replaceChildren();
+		const part = parts[partIndex]!;
+		skipNotice.textContent = "";
+		content.appendChild(skipNotice);
+		const titleEl = element("h2", "study-lesson-part-heading", part.heading);
+		content.appendChild(titleEl);
+		for (const line of part.body) {
+			const p = element("p", "study-lesson-body", line);
+			content.appendChild(p);
+		}
+		if (part.relations && part.relations.length > 0) {
+			const relHeading = element("h3", "study-lesson-rel-heading", "Relations");
+			content.appendChild(relHeading);
+			const list = element("ul", "study-lesson-relations");
+			for (const relation of part.relations) {
+				const item = element("li", "study-lesson-relation");
+				const symbol = element("code", "study-lesson-symbol", relation.symbol);
+				const meaning = element("p", "study-lesson-meaning", relation.meaning);
+				item.append(symbol, meaning);
+				list.appendChild(item);
+			}
+			content.appendChild(list);
+		}
+		if (part.steps && part.steps.length > 0) {
+			const stepHeading = element("h3", "study-lesson-step-heading", "Worked example");
+			content.appendChild(stepHeading);
+			const list = element("ol", "study-lesson-steps");
+			for (const step of part.steps) {
+				const item = element("li", "study-lesson-step");
+				const stepLabel = element("span", "study-lesson-step-label", step.step + ".");
+				const stepContent = element("span", "study-lesson-step-content", step.content);
+				item.append(stepLabel, stepContent);
+				list.appendChild(item);
+			}
+			content.appendChild(list);
+		}
+		const progress = element("p", "study-lesson-progress");
+		progress.textContent = `Part ${partIndex + 1} of ${parts.length}`;
+		content.appendChild(progress);
+	}
+	function updateControls(): void {
+		controls.replaceChildren();
+		const isLast = partIndex === parts.length - 1;
+		const isFirst = partIndex === 0;
+		if (!isFirst) {
+			const back = element("button", "btn", "Back to topic");
+			back.type = "button";
+			back.setAttribute("aria-label", "Return to the topic screen without marking the lesson as seen");
+			back.addEventListener("click", onBack);
+			controls.appendChild(back);
+		}
+		const skip = element("button", "btn", "Skip lesson");
+		skip.type = "button";
+		skip.setAttribute("aria-label", "Skip the lesson without credit and start with problems");
+		skip.addEventListener("click", () => {
+			skipNotice.textContent = "Lesson skipped. No credit. Starting with problems.";
+			onSkip();
+		});
+		controls.appendChild(skip);
+		if (isLast) {
+			const finish = element("button", "btn btn-primary", "Finish lesson");
+			finish.type = "button";
+			finish.setAttribute("aria-label", "Finish the lesson and mark it as seen");
+			finish.addEventListener("click", () => {
+				skipNotice.textContent = "Lesson seen. Starting with problems.";
+				onComplete();
+			});
+			controls.appendChild(finish);
+		} else {
+			const next = element("button", "btn btn-primary", "Next part");
+			next.type = "button";
+			next.setAttribute("aria-label", "Go to the next part of the lesson");
+			next.addEventListener("click", () => {
+				partIndex += 1;
+				renderPart();
+				updateControls();
+			});
+			controls.appendChild(next);
+		}
+	}
+	renderPart();
+	updateControls();
+}
