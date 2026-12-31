@@ -1,4 +1,12 @@
 /* Material 3 Expressive tokens applied to the Study screen. */
+@font-face {
+  font-family: "Nunito";
+  font-style: normal;
+  font-weight: 200 1000;
+  font-display: swap;
+  src: url(fonts/nunito-latin.woff2) format("woff2");
+}
+
 #view-study {
   background: var(--md-sys-color-surface);
   color: var(--md-sys-color-on-surface);
