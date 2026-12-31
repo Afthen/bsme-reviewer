@@ -2,6 +2,8 @@
 
 MCQ Review is a first-class assessment and response mode within the unified engineering-question system. It is not intended to remain an independent knowledge or content engine. Existing bank files and workflows are migration inputs. The target system generates conceptual, scenario-based, word/scenario, proportionality, and numerical MCQs from the same typed knowledge, premise, validation, and provenance pipeline used for generated numerical and structured multi-step problems. MCQ-specific presentation, option selection, grading, exam behavior, and mastery evidence remain explicit adapters/policies where their semantics differ. See architectural migration issue [#875](https://github.com/Afthen/bsme-reviewer/issues/875).
 
+E8 (concept inventories show stable misconceptions) applies to MCQ distractors authored in `src/mcq/*` and to generated misconception-backed MCQ models. Numeric answers on the Problem screen do not claim E8 coverage.
+
 ## Canonical authored-content migration status
 
 - The PR #759 Algebra source bank (96 questions across 12 sections) is preserved at `test/fixtures/migration_inputs/algebra_pr759_source.json` as a test-only migration input. It is not loaded as a legacy runtime bank.
