@@ -93,13 +93,13 @@ export function renderStudyLessonView(root: HTMLElement | null, { topicId, title
 		if (!isFirst) {
 			const back = element("button", "btn", "Back to topic");
 			back.type = "button";
-			back.setAttribute("aria-label", "Return to the topic screen without marking the lesson as seen");
+			back.setAttribute("aria-label", "Back to topic");
 			back.addEventListener("click", onBack);
 			controls.appendChild(back);
 		}
 		const skip = element("button", "btn", "Skip lesson");
 		skip.type = "button";
-		skip.setAttribute("aria-label", "Skip the lesson without credit and start with problems");
+		skip.setAttribute("aria-label", "Skip lesson");
 		skip.addEventListener("click", () => {
 			skipNotice.textContent = "Lesson skipped. No credit. Starting with problems.";
 			onSkip();
@@ -108,7 +108,7 @@ export function renderStudyLessonView(root: HTMLElement | null, { topicId, title
 		if (isLast) {
 			const finish = element("button", "btn btn-primary", "Finish lesson");
 			finish.type = "button";
-			finish.setAttribute("aria-label", "Finish the lesson and mark it as seen");
+			finish.setAttribute("aria-label", "Finish lesson");
 			finish.addEventListener("click", () => {
 				skipNotice.textContent = "Lesson seen. Starting with problems.";
 				onComplete();
@@ -117,7 +117,7 @@ export function renderStudyLessonView(root: HTMLElement | null, { topicId, title
 		} else {
 			const next = element("button", "btn btn-primary", "Next part");
 			next.type = "button";
-			next.setAttribute("aria-label", "Go to the next part of the lesson");
+			next.setAttribute("aria-label", "Next part");
 			next.addEventListener("click", () => {
 				partIndex += 1;
 				renderPart();

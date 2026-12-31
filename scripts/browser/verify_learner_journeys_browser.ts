@@ -2866,6 +2866,12 @@ async function runLessonPilotJourney() {
 
     await page.reload({ waitUntil: "load", timeout: 60000 });
     await waitForApp(page);
+    await page.locator("#view-problem #p-title").waitFor({ state: "visible", timeout: 60000 });
+    assert.equal(await page.locator(".study-lesson").count(), 0,
+      "a seen lesson must not re-open while the first session is active");
+    await page.getByRole("button", { name: "End session", exact: true }).click();
+    await page.locator("#view-study.study-summary h1").waitFor({ state: "visible", timeout: 30000 });
+    await page.getByRole("button", { name: "Back to study activities", exact: true }).click();
     const startAgain = page.getByRole("button", { name: "Start Study session", exact: true });
     await startAgain.waitFor({ state: "visible", timeout: 15000 });
     await startAgain.click();
