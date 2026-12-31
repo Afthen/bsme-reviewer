@@ -200,7 +200,52 @@ export function saveStudySessionSettings(settings: unknown, storage?: StudyPrefe
     if (!target || typeof target.setItem !== "function") return { success: false, reason: "storage_unavailable" };
     target.setItem(STUDY_SESSION_SETTINGS_STORAGE_KEY, JSON.stringify(normalized));
     return { success: true, value: normalized };
-  } catch (error) {
-    return { success: false, reason: "storage_write_failed", error };
+  } catch (error) { return { success: false, reason: "storage_write_failed", error }; }
+}
+
+export const STUDY_HINT_TIMINGS = Object.freeze(["on-request", "after-wrong-answer"] as const);
+export type StudyHintTiming = (typeof STUDY_HINT_TIMINGS)[number];
+export const STUDY_WORKED_EXAMPLE_FREQUENCIES = Object.freeze(["repeated-wrong-answer", "every-wrong-answer"] as const);
+export type StudyWorkedExampleFrequency = (typeof STUDY_WORKED_EXAMPLE_FREQUENCIES)[number];
+export interface StudySupportSettings {
+  hintTiming: StudyHintTiming;
+  workedExampleFrequency: StudyWorkedExampleFrequency;
+}
+export const STUDY_SUPPORT_SETTINGS_STORAGE_KEY = "bsme.studySupportSettings.v1";
+export const DEFAULT_STUDY_SUPPORT_SETTINGS: Readonly<StudySupportSettings> = Object.freeze({
+  hintTiming: "on-request",
+  workedExampleFrequency: "repeated-wrong-answer"
+});
+
+export function normalizeStudySupportSettings(value: unknown): StudySupportSettings | null {
+  if (!isRecord(value)) return null;
+  const hintTiming = value.hintTiming;
+  const workedExampleFrequency = value.workedExampleFrequency;
+  if (typeof hintTiming !== "string" || !(STUDY_HINT_TIMINGS as readonly string[]).includes(hintTiming)) return null;
+  if (typeof workedExampleFrequency !== "string" || !(STUDY_WORKED_EXAMPLE_FREQUENCIES as readonly string[]).includes(workedExampleFrequency)) return null;
+  return {
+    hintTiming: hintTiming as StudyHintTiming,
+    workedExampleFrequency: workedExampleFrequency as StudyWorkedExampleFrequency
+  };
+}
+
+export function loadStudySupportSettings(storage?: StudyPreferenceStorage | null): StudySupportSettings {
+  try {
+    const raw = storageOrDefault(storage)?.getItem(STUDY_SUPPORT_SETTINGS_STORAGE_KEY);
+    if (raw === null || raw === undefined) return { ...DEFAULT_STUDY_SUPPORT_SETTINGS };
+    return normalizeStudySupportSettings(JSON.parse(raw)) ?? { ...DEFAULT_STUDY_SUPPORT_SETTINGS };
+  } catch (_) {
+    return { ...DEFAULT_STUDY_SUPPORT_SETTINGS };
   }
+}
+
+export function saveStudySupportSettings(settings: unknown, storage?: StudyPreferenceStorage | null): StudyPreferenceResult<StudySupportSettings> {
+  const normalized = normalizeStudySupportSettings(settings);
+  if (!normalized) return { success: false, reason: "invalid_support_settings" };
+  try {
+    const target = storageOrDefault(storage);
+    if (!target || typeof target.setItem !== "function") return { success: false, reason: "storage_unavailable" };
+    target.setItem(STUDY_SUPPORT_SETTINGS_STORAGE_KEY, JSON.stringify(normalized));
+    return { success: true, value: normalized };
+  } catch (error) { return { success: false, reason: "storage_write_failed", error }; }
 }

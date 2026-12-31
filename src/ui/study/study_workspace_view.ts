@@ -1,5 +1,5 @@
 import type { StudyActivityType, StudyLaunchMode } from "@core/study/study_types.js";
-import type { StudySessionSettings } from "@core/study/study_preferences.js";
+import type { StudySessionSettings, StudySupportSettings } from "@core/study/study_preferences.js";
 import type { StudySessionState } from "@core/study/study_session.js";
 import type { LearnerFlowState } from "@core/study/flow_state.js";
 import type { StudyLauncherOptions, StudyLauncherProgress, StudyLauncherTopicMastery } from "./study_launcher_view.js";
@@ -14,6 +14,7 @@ export interface StudyHomeViewServices {
   readonly selectedActivityTypes: readonly StudyActivityType[];
   readonly launchMode: StudyLaunchMode;
   readonly sessionSettings: StudySessionSettings;
+  readonly supportSettings?: StudySupportSettings;
   readonly topicMastery?: readonly StudyLauncherTopicMastery[];
   readonly progress?: StudyLauncherProgress;
   readonly weakSpots?: readonly string[];
@@ -22,6 +23,7 @@ export interface StudyHomeViewServices {
   readonly onRenderSummary: () => void;
   readonly onLaunchModeChange: (mode: StudyLaunchMode) => void;
   readonly onSessionSettingsChange: (patch: Partial<StudySessionSettings>) => void;
+  readonly onSupportSettingsChange?: (patch: Partial<StudySupportSettings>) => void;
   readonly onStart: NonNullable<StudyLauncherOptions["onStart"]>;
   readonly onOpenLesson?: () => void;
   readonly onOpenActivities: () => void;
@@ -62,12 +64,14 @@ export function renderStudyHomeView(services: StudyHomeViewServices): void {
     selectedActivityTypes: [...services.selectedActivityTypes],
     launchMode: services.launchMode,
     sessionSettings: services.sessionSettings,
+    ...(services.supportSettings ? { supportSettings: services.supportSettings } : {}),
     ...(services.topicMastery ? { topicMastery: services.topicMastery } : {}),
     ...(services.progress ? { progress: services.progress } : {}),
     ...(services.weakSpots ? { weakSpots: services.weakSpots } : {}),
     ...(services.flowState ? { flowState: services.flowState } : {}),
     onLaunchModeChange: services.onLaunchModeChange,
     onSessionSettingsChange: services.onSessionSettingsChange,
+    ...(services.onSupportSettingsChange ? { onSupportSettingsChange: services.onSupportSettingsChange } : {}),
     onStart: services.onStart,
     ...(services.onOpenLesson ? { onOpenLesson: services.onOpenLesson } : {}),
     onOpenActivities: services.onOpenActivities,

@@ -27,7 +27,7 @@ All citations (E1-E12) come from `docs/learning-ux-evidence.md`. This map adds n
 |---|---|---|---|
 | E1 | Bloom (1968), mastery criterion | Learner should not advance before meeting the criterion | `buildMasteryTracking` in `src/core/study/flow_state.ts` gates state by `FLOW_MASTERY_CRITERION` (0.80); `renderStudyLauncherView` shows mastery state per topic |
 | E2 | Roediger & Karpicke (2006), retrieval practice | Primary study action is answering a problem, not reading | Study launcher presents activities where the learner answers before seeing support; answer input is primary |
-| E5 | Sweller & Cooper (1985), worked examples | Worked example shown after a failed attempt, never replacing the problem | Wrong-answer actions offer "Show a worked example" after attempts; problem view keeps the problem as the primary task |
+| E5 | Sweller & Cooper (1985), worked examples | Worked example shown after a failed attempt, never replacing the problem | Wrong-answer actions offer "Show a worked example" after attempts; problem view keeps the problem as the primary task; the Study launcher exposes learner-visible Hint timing and Worked example frequency settings (`renderSupportSettings` in `src/ui/study/study_launcher_view.ts`, persisted by `loadStudySupportSettings` / `saveStudySupportSettings` in `src/core/study/study_preferences.ts`) |
 | E6 | Chi et al. (1989), self-explanation | Structured prediction and selection prompts instead of free-form text | `step-ans-input` and structured assessment fields use typed, bounded inputs per `LD-CON-004` |
 | E7 | Hattie & Timperley (2007), formative feedback | Feedback names the principle and shows the next action | Wrong-answer feedback renders principle, reason, and next actions (`wrong-answer-feedback`, `wrong-answer-next`) |
 | E9 | Sweller (1988), cognitive load | One primary task per screen; secondary detail collapsible | `solution-item`/`solution-body` are collapsible; session bar holds progress in one place |
@@ -37,11 +37,11 @@ All citations (E1-E12) come from `docs/learning-ux-evidence.md`. This map adds n
 
 ### Gap
 
-E5's "mixed or thin" note says hint timing and worked-example frequency are tunable, but no learner-visible setting controls them.
+None. E5's "mixed or thin" note says hint timing and worked-example frequency are tunable. Both are now learner-visible settings in the Study launcher (`renderSupportSettings` in `src/ui/study/study_launcher_view.ts`). Hint timing (`on-request` default, `after-wrong-answer`) controls the Hint control through `applyHintTimingAvailability` in `src/ui/study/study_support_controls.ts`. Worked example frequency (`repeated-wrong-answer` default, `every-wrong-answer`) controls the wrong-answer primary action through `selectWrongAnswerPrimaryAction` in `src/core/study/flow_state.ts`. Settings persist locally under `bsme.studySupportSettings.v1`.
 
 ### Next step
 
-Add a settings entry or toggle for hint timing and worked-example frequency so the tunable behavior is exposed to the learner rather than fixed in code.
+None.
 
 ---
 

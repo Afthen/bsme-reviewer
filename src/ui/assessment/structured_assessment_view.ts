@@ -15,6 +15,8 @@ import {
   renderWrongAnswerPanel,
   type WrongAnswerWorkedExample
 } from "@ui/study/wrong_answer_view.js";
+import { applyHintTimingAvailability } from "@ui/study/study_support_controls.js";
+import { loadStudySupportSettings } from "@core/study/study_preferences.js";
 
 const EVIDENCE_STORAGE_KEY = "bsme.assessmentEvidence.v1";
 const DRAFT_STORAGE_KEY = "bsme.assessmentDraft.v1";
@@ -344,7 +346,8 @@ function renderEvaluation(
       feedback: wrongAnswer,
       context: {
         wrongAttemptCount: options.wrongAttemptCount,
-        workedExampleShown: options.workedExampleShown
+        workedExampleShown: options.workedExampleShown,
+        workedExampleFrequency: loadStudySupportSettings().workedExampleFrequency
       },
       workedExample: workedExampleFor(question, options.showWorkedExample),
       onRetry: options.onRetry,
@@ -374,6 +377,7 @@ export function renderStructuredAssessmentView(
   if (question.kind !== "structured-multi-step" || question.response.kind !== "structured") {
     throw new TypeError("The structured assessment view requires a structured multi-step question.");
   }
+  applyHintTimingAvailability(document, false);
 
   const response: StructuredResponseSpec = question.response;
   const previous = restoreLatestPersistedAssessmentAttempt(question);
@@ -614,6 +618,7 @@ export function renderStructuredAssessmentView(
       workedExampleShown = false;
       showWorkedExample = false;
     }
+    applyHintTimingAvailability(document, isWrong || wrongAttemptCount > 0);
     renderLatestEvaluation(isWrong);
     applyEvaluationState(evaluation);
     view.dispatchEvent(new CustomEvent("bsme:assessment-evidence-changed", {
@@ -629,6 +634,7 @@ export function renderStructuredAssessmentView(
     const isWrong = previous.evaluation.status === "incorrect" || previous.evaluation.status === "partial" ||
       Boolean(previous.evaluation.fieldResults?.some(result => result.status === "incorrect"));
     wrongAttemptCount = isWrong ? 1 : 0;
+    applyHintTimingAvailability(document, isWrong);
     renderLatestEvaluation(false);
     applyEvaluationState(previous.evaluation);
   }

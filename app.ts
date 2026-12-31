@@ -71,7 +71,8 @@ import {
   loadStudyActivityTypes, saveStudyActivityTypes,
   loadStudyLaunchMode, saveStudyLaunchMode,
   loadStudyMcqSettings,
-  loadStudySessionSettings, saveStudySessionSettings
+  loadStudySessionSettings, saveStudySessionSettings,
+  loadStudySupportSettings, saveStudySupportSettings
 } from "./src/core/study/study_preferences.js";
 import { generateUnitConversionExercise } from "./src/core/physics/unit_conversion_activity.js";
 import { renderUnitConversionView } from "./src/ui/unit/unit_conversion_view.js";
@@ -87,7 +88,7 @@ import type { GeneratedProblem, PersistedProblem, ProblemStep, ProblemTopic, Pro
 import type { AssessmentQuestion } from "./src/core/assessment/assessment_types.js";
 import type { StudySessionState, StudyQueueItem, StudyActivityOutcomeStatus, StudyTransitionResult } from "./src/core/study/study_session.js";
 import type { StudyActivityType, StudyLaunchMode } from "./src/core/study/study_types.js";
-import type { StudySessionSettings, StudyMcqSettings } from "./src/core/study/study_preferences.js";
+import type { StudySessionSettings, StudyMcqSettings, StudySupportSettings } from "./src/core/study/study_preferences.js";
 import type { TopicMasteryTreeOptions } from "./src/ui/topic/topic_mastery_tree.js";
 import type { EquationEntityLike } from "./src/core/knowledge/equation.js";
 import type { VariableMetadata } from "./src/cas/algebra.js";
@@ -321,6 +322,7 @@ let selectedStudyActivityTypes: StudyActivityType[] = loadStudyActivityTypes();
 let studyLaunchMode: StudyLaunchMode = loadStudyLaunchMode();
 let studyMcqSettings: StudyMcqSettings = loadStudyMcqSettings();
 let studySessionSettings: StudySessionSettings = loadStudySessionSettings();
+let studySupportSettings: StudySupportSettings = loadStudySupportSettings();
 let studyLaunchPending = false;
 const studyCommands = configureStudyCommandDispatcher({
   "activity-selection": (payload: unknown) => {
@@ -547,6 +549,18 @@ function updateStudySessionSettings(patch: unknown) {
     return saved;
   }
   Object.assign(studySessionSettings, saved.value);
+  return saved;
+}
+
+function updateStudySupportSettings(patch: unknown) {
+  const patchRecord = isRecord(patch) ? patch : {};
+  const next = { ...studySupportSettings, ...patchRecord };
+  const saved = saveStudySupportSettings(next);
+  if (!saved.success) {
+    console.warn("Study support settings could not be persisted:", saved.reason);
+    return saved;
+  }
+  Object.assign(studySupportSettings, saved.value);
   return saved;
 }
 
@@ -795,6 +809,7 @@ function renderStudyHome(): void {
     selectedActivityTypes: selectedStudyActivityTypes,
     launchMode: studyLaunchMode,
     sessionSettings: studySessionSettings,
+    supportSettings: studySupportSettings,
     topicMastery,
     progress: {
       done: masteredCount,
@@ -808,6 +823,7 @@ function renderStudyHome(): void {
     onRenderSummary: renderStudySummary,
     onLaunchModeChange: mode => studyCommands.dispatch("launch-mode", { mode }),
     onSessionSettingsChange: patch => studyCommands.dispatch("settings", patch),
+    onSupportSettingsChange: patch => updateStudySupportSettings(patch),
     onStart: config => studyCommands.dispatch("start", config),
     onOpenActivities: openStudyActivitiesSelector,
     onOpenTopics: openCurriculumSelector,
