@@ -2534,18 +2534,23 @@ async function runReviewLaterJourney({ name, viewport, seeded = false }: ReviewL
       const { getMasteryDetails } = await import(new URL("/src/mastery/engine.js", location.origin).href);
       const { buildSpacedReviewQueue } = await import(new URL("/src/core/study/flow_state.js", location.origin).href);
       const topicEntry = TOPIC_EQUATION_MANIFEST.find((entry: { id: string }) => entry.id === "shafting_rigidity_deflection");
-      const reviewItems: Array<{ id: string; title: string; topicId: string; mastery: number; hasAttempts: boolean }> = [];
+      const reviewItems: any[] = [];
       for (const equation of topicEntry?.equations ?? []) {
         if (equation.mastery === false) continue;
         const key = typeof equation.masteryId === "string" && equation.masteryId ? equation.masteryId : equation.id;
         const details = getMasteryDetails(key);
         if (!details.hasAttempts) continue;
+        const lastReviewedAt = details.lastReviewedAt;
         reviewItems.push({
           id: `shafting_rigidity_deflection:${key}`,
           title: typeof equation.name === "string" && equation.name ? equation.name : key,
           topicId: "shafting_rigidity_deflection",
           mastery: details.selectionMastery,
-          hasAttempts: details.hasAttempts
+          hasAttempts: details.hasAttempts,
+          daysSinceLastReview: typeof lastReviewedAt === "number"
+            ? Math.max(0, Math.floor((Date.now() - lastReviewedAt) / 86400000))
+            : undefined,
+          reviewStage: details.reviewStage
         });
       }
       const queue = buildSpacedReviewQueue(reviewItems, 3);

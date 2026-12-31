@@ -410,6 +410,21 @@ test("spaced review uses expanding day intervals and ranks due items determinist
   assert.match(rule.plainDefaultNotes.join(" "), /Cepeda/);
 });
 
+test("spaced review advances through several stages and day counts", () => {
+  const items = [
+    { id: "s0", title: "Stage0", mastery: 0.3, hasAttempts: true, reviewStage: 0, daysSinceLastReview: 0 },
+    { id: "s1", title: "Stage1", mastery: 0.5, hasAttempts: true, reviewStage: 1, daysSinceLastReview: 2 },
+    { id: "s2", title: "Stage2", mastery: 0.7, hasAttempts: true, reviewStage: 2, daysSinceLastReview: 6 },
+    { id: "s3", title: "Stage3", mastery: 0.85, hasAttempts: true, reviewStage: 3, daysSinceLastReview: 13 },
+    { id: "s4", title: "Stage4", mastery: 0.95, hasAttempts: true, reviewStage: 4, daysSinceLastReview: 29 }
+  ];
+  const queue = buildSpacedReviewQueue(items, 10);
+  assert.equal(queue.items.length, 5);
+  for (const item of queue.items) {
+    assert.ok(item.intervalDays > 0);
+  }
+});
+
 test("mastery tracking reports state, trend, weak spots, and an honest summary", () => {
   const tracking = buildMasteryTracking([
     { id: "unassessed", title: "Fluids", mastery: 0 },

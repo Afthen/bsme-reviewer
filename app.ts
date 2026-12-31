@@ -581,13 +581,18 @@ function buildStudyHomeFlowData(): {
       if (details.hasAttempts || details.hasEvidence) assessed = true;
       attemptsTotal += details.attempts;
       if (details.hasAttempts) {
+        const lastReviewedAt = details.lastReviewedAt;
         reviewItems.push({
           id: `${topicId}:${key}`,
           title: readManifestEquationName(equation),
           topicId,
           mastery: details.selectionMastery,
           hasAttempts: details.hasAttempts,
-          hasEvidence: details.hasEvidence
+          hasEvidence: details.hasEvidence,
+          daysSinceLastReview: typeof lastReviewedAt === "number"
+            ? Math.max(0, Math.floor((Date.now() - lastReviewedAt) / 86400000))
+            : undefined,
+          reviewStage: details.reviewStage
         });
       }
     }
