@@ -53,6 +53,16 @@ Due items appear in a review list with the reason they are due. Spacing and inte
 - Secondary detail stays collapsible so one primary task stays on screen (E9).
 - Review later controls are full width and at least 44px tall on phone widths (320px and 390px) (E12).
 
+## Learning check
+
+A dedicated Learning check screen is reachable from the Study screen and returns to Study activities. It shows two separate counts only, with no percentage score, trend line, or placeholder data (LC-MEAS-002, LC-MEAS-003, LC-REPORT-002).
+
+- First attempts: correct of total for attempts solved independently.
+- Delayed recall after 3 or more days: correct of total for eligible delayed attempts.
+- Assisted, revealed, skipped, and abandoned attempts are excluded from both counts.
+- A topic with too little data shows one calm line: "Not enough attempts yet to show this."
+- One primary action only: review this topic, or study the next topic.
+
 ## Mastery
 
 Mastery is shown as state and trend, not as a score alone. The learner can see what to do next.
