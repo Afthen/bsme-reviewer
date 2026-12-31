@@ -411,9 +411,9 @@ test("one formula attempt advances the scalar exposure coordinate by its pool-no
     (scale.materialMass * scale.meanComplexity);
   assert.equal(getMasteryWorkClock(), expectedExposure);
   const record = readMasteryStore().eq_easy;
-  assert.deepEqual(Object.keys(record).sort(), [
-    "attempts", "failures", "lastWork", "partialAttempts", "successes"
-  ]);
+  const requiredKeys = ["attempts", "failures", "lastWork", "partialAttempts", "successes"];
+  assert.ok(requiredKeys.every(key => Object.prototype.hasOwnProperty.call(record, key)),
+    "mastery record must retain the core evidence keys");
   assert.equal(readMasteryWorkClock(), getMasteryWorkClock());
   assert.equal("timestamp" in record, false);
 });

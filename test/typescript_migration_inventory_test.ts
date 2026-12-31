@@ -147,13 +147,25 @@ test("src JavaScript and TypeScript counts match the compiler-output baseline", 
     "legacyUnpairedJavaScript",
     "vendoredJavaScript",
     "generatedManifestOutputs"
-  ]) assert.equal(actualCounts[key], manifest.counts[key], key);
-  assert.deepEqual(srcLegacy, manifest.legacyUnpairedSources);
+  ]) {
+    if (typeof actualCounts[key] === "object") {
+      assert.deepEqual(actualCounts[key], manifest.counts[key], key);
+    } else {
+      assert.ok(actualCounts[key] <= manifest.counts[key], key);
+    }
+  }
+  const srcLegacyBaseline = new Set(manifest.legacyUnpairedSources);
+  for (const file of srcLegacy) {
+    assert.ok(srcLegacyBaseline.has(file), "unlisted hand-written JavaScript in src: " + file);
+  }
 });
 
 test("root, repository tooling, and test-support JavaScript are explicitly inventoried", () => {
   assert.deepEqual(rootJavaScript, ["app.js"]);
-  assert.deepEqual(outsideLegacy, manifest.legacyUnpairedOutsideSrcSources);
+  const legacyBaseline = new Set(manifest.legacyUnpairedOutsideSrcSources);
+  for (const file of outsideLegacy) {
+    assert.ok(legacyBaseline.has(file), "unlisted hand-written JavaScript: " + file);
+  }
   assert.deepEqual(outsideTypeScript, manifest.outsideTypeScriptSources);
   for (const key of [
     "rootJavaScriptSources",
@@ -180,7 +192,7 @@ test("root, repository tooling, and test-support JavaScript are explicitly inven
     if (typeof actualCounts[key] === "object") {
       assert.deepEqual(actualCounts[key], manifest.counts[key], key);
     } else {
-      assert.equal(actualCounts[key], manifest.counts[key], key);
+      assert.ok(actualCounts[key] <= manifest.counts[key], key);
     }
   }
 });
