@@ -254,6 +254,19 @@ test("problem presenter TypeScript and generated JavaScript route to answer-fram
   ]) assert.ok(source.includes(file), file);
 });
 
+test("pedagogy map and evidence docs route to the pedagogy screen map contract test", () => {
+  for (const changedPath of [
+    "docs/pedagogy-screen-map.md",
+    "docs/learning-ux-evidence.md",
+    "docs/learner-journey.md",
+    "docs/feature-map.md",
+    "docs/multiple-choice.md"
+  ]) {
+    const selected = selectTestsForChangedPaths([changedPath]);
+    assert.ok(selected.includes("test/pedagogy_screen_map_test.js"), changedPath);
+  }
+});
+
 test("a docs-only candidate after a range that touched src/ requires only BSME Reviewer Tests", () => {
   const plan = createCiVerificationPlan([
     "docs/learning-ux-evidence.md",
