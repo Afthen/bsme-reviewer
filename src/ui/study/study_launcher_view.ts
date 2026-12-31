@@ -249,12 +249,12 @@ export function renderStudyLauncherView(
     onLaunchModeChange = () => {},
     onSessionSettingsChange = () => {},
     onStart = () => {},
+    onOpenLesson = () => {},
     onOpenActivities = () => {},
     onOpenTopics = () => {},
     onOpenReviewLater = () => {},
     onOpenMastery = () => {},
-    onOpenAtlas = () => {},
-    onOpenLesson = () => {}
+    onOpenAtlas = () => {}
   }: StudyLauncherOptions = {}
 ): StudyLauncherSummary {
   if (!root) throw new TypeError("A Study activity launcher root element is required.");
