@@ -46,6 +46,7 @@ export interface StudyLauncherOptions {
   onLaunchModeChange?: (mode: StudyLaunchMode) => void;
   onSessionSettingsChange?: (patch: Partial<StudySessionSettings>) => StudyPreferenceResult<StudySessionSettings> | void;
   onStart?: (request: { activityTypes: StudyActivityType[]; questionQuota: number }) => void;
+  onOpenLesson?: () => void;
   onOpenActivities?: () => void;
   onOpenTopics?: () => void;
   onOpenReviewLater?: () => void;
@@ -524,6 +525,15 @@ export function renderStudyLauncherView(
     questionQuota: sessionSettings.questionCount
   }));
   sessionControls.appendChild(start);
+
+  if (typeof onOpenLesson === "function") {
+    const learn = element("button", "study-launcher-learn btn", "Learn");
+    learn.type = "button";
+    learn.setAttribute("aria-label", "Open the lesson for this topic");
+    learn.addEventListener("click", onOpenLesson);
+    sessionControls.appendChild(learn);
+  }
+
   root.appendChild(sessionControls);
 
   renderStudySecondarySurfaces(root, {
