@@ -18,22 +18,22 @@
     "scriptTypeScriptSources": 87,
     "bombadilJavaScriptSources": 0,
     "bombadilTypeScriptSources": 1,
-    "testJavaScriptSources": 188,
+    "testJavaScriptSources": 187,
     "testTypeScriptSources": 242,
     "typeSupportTypeScriptSources": 2,
-    "outsideSrcJavaScriptSources": 279,
+    "outsideSrcJavaScriptSources": 278,
     "outsideSrcTypeScriptSources": 333,
-    "wholeRepositoryJavaScriptSources": 804,
+    "wholeRepositoryJavaScriptSources": 803,
     "wholeRepositoryTypeScriptSources": 869,
-    "firstPartyJavaScriptSources": 752,
-    "firstPartyUnpairedJavaScriptSources": 4,
+    "firstPartyJavaScriptSources": 751,
+    "firstPartyUnpairedJavaScriptSources": 3,
     "outsideSrcJavaScriptByExtension": {
-      ".js": 258,
+      ".js": 257,
       ".cjs": 13,
       ".mjs": 8
     },
     "wholeRepositoryJavaScriptByExtension": {
-      ".js": 783,
+      ".js": 782,
       ".cjs": 13,
       ".mjs": 8
     },
@@ -59,8 +59,7 @@
   "legacyUnpairedOutsideSrcSources": [
     ".github/scripts/generated-output-profile-commands.mjs",
     "scripts/ci/alias_loader.mjs",
-    "scripts/ci/alias_resolver.mjs",
-    "test/study_lesson_gate_test.js"
+    "scripts/ci/alias_resolver.mjs"
   ],
   "outsideTypeScriptSources": [
     "app.ts",
