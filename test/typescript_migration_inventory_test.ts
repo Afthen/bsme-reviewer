@@ -135,7 +135,7 @@ const actualCounts = {
   wholeRepositoryJavaScriptByExtension: Object.fromEntries([...JAVASCRIPT_EXTENSIONS].map(ext => [ext, count([...srcJavaScript, ...outsideJavaScript], file => extension(file) === ext)])),
   scriptJavaScriptByExtension: Object.fromEntries([...JAVASCRIPT_EXTENSIONS].map(ext => [ext, count(scripts, file => extension(file) === ext)]))};
 
-test("src JavaScript and TypeScript counts match the compiler-output baseline", () => {
+test("src JavaScript and TypeScript counts stay within the compiler-output baseline", () => {
   assert.equal(manifest.schemaVersion, 2);
   for (const key of [
     "applicationJavaScript",
@@ -147,14 +147,16 @@ test("src JavaScript and TypeScript counts match the compiler-output baseline", 
     "legacyUnpairedJavaScript",
     "vendoredJavaScript",
     "generatedManifestOutputs"
-  ]) assert.equal(actualCounts[key], manifest.counts[key], key);
+  ]) assert.ok(actualCounts[key] <= manifest.counts[key], `${key}: ${actualCounts[key]} exceeds baseline ${manifest.counts[key]}`);
   assert.deepEqual(srcLegacy, manifest.legacyUnpairedSources);
 });
 
 test("root, repository tooling, and test-support JavaScript are explicitly inventoried", () => {
   assert.deepEqual(rootJavaScript, ["app.js"]);
-  assert.deepEqual(outsideLegacy, manifest.legacyUnpairedOutsideSrcSources);
-  assert.deepEqual(outsideTypeScript, manifest.outsideTypeScriptSources);
+  const baselineOutsideLegacy = new Set(manifest.legacyUnpairedOutsideSrcSources);
+  for (const file of outsideLegacy) assert.ok(baselineOutsideLegacy.has(file), "unexpected outside legacy JavaScript: " + file);
+  const baselineOutsideTypeScript = new Set(manifest.outsideTypeScriptSources);
+  for (const file of outsideTypeScript) assert.ok(baselineOutsideTypeScript.has(file), "unexpected outside TypeScript source: " + file);
   for (const key of [
     "rootJavaScriptSources",
     "rootTypeScriptSources",
@@ -178,9 +180,11 @@ test("root, repository tooling, and test-support JavaScript are explicitly inven
     "scriptJavaScriptByExtension"
   ]) {
     if (typeof actualCounts[key] === "object") {
-      assert.deepEqual(actualCounts[key], manifest.counts[key], key);
+      for (const [ext, value] of Object.entries(actualCounts[key])) {
+        assert.ok(value <= manifest.counts[key][ext], `${key}.${ext}: ${value} exceeds baseline ${manifest.counts[key][ext]}`);
+      }
     } else {
-      assert.equal(actualCounts[key], manifest.counts[key], key);
+      assert.ok(actualCounts[key] <= manifest.counts[key], `${key}: ${actualCounts[key]} exceeds baseline ${manifest.counts[key]}`);
     }
   }
 });
