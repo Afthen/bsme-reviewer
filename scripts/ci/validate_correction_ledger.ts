@@ -74,7 +74,7 @@ const requiredNegativeRegressionFields = [
 
 function checkLedger(rootDir: string): Check {
   const errors: string[] = [];
-  const push = (message: string): void => errors.push(message);
+  const push = (message: string): void => { errors.push(message); };
 
   let ledger: Json;
   try {
@@ -188,13 +188,13 @@ function checkLedger(rootDir: string): Check {
           if (hasProvenance) {
             // Historical test reference (owned by an earlier PR): provenance,
             // not local existence, is the contract.
-            if (!sha(tf.sourceSha)) push(`${tprefix}.sourceSha must be a 40-char lowercase hex SHA`);
+            if (!sha(tf.sourceSha as string)) push(`${tprefix}.sourceSha must be a 40-char lowercase hex SHA`);
             if (!isString(tf.url) || !tf.url.startsWith("https://github.com/Afthen/bsme-reviewer/pull/")) {
               push(`${tprefix}.url must point at the owning pull request`);
             }
           } else {
             // Local test reference: the cited file must exist in the repo.
-            if (!existsSync(join(rootDir, tf.path))) {
+            if (!existsSync(join(rootDir, tf.path as string))) {
               push(`${tprefix}.path "${tf.path}" does not exist in the repo`);
             }
           }

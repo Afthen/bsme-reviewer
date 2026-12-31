@@ -31,8 +31,7 @@ if (fs.existsSync(genReg)) {
 const ledgerCheck = checkLedger(ROOT);
 if (!ledgerCheck.ok) {
   for (const error of ledgerCheck.errors) process.stderr.write(`[correction ledger] ${error}\n`);
-  process.exitCode = 1;
-  return;
+  process.exit(1);
 }
 
 // 3. Build test file suite
