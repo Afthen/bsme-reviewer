@@ -1,7 +1,11 @@
 {
   "schemaVersion": 1,
   "label": "strict Node TypeScript ratchet baseline (burn down to zero)",
+<<<<<<< HEAD
   "totalErrors": 8728,
+=======
+  "totalErrors": 8728,
+>>>>>>> 8c5b92ee (Regenerate Node TypeScript migration baseline after main merge)
   "files": {
     "app.ts": 1,
     "scripts/benchmarks/benchmark_app_hotspots.ts": 23,
