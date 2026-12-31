@@ -1,34 +1,34 @@
 {
   "schemaVersion": 2,
   "counts": {
-    "applicationJavaScript": 525,
+    "applicationJavaScript": 527,
     "typescriptFiles": 536,
     "runtimeTypeScriptImplementations": 473,
     "typeOnlySourceModules": 0,
     "declarationFiles": 63,
     "pairedJavaScript": 473,
-    "legacyUnpairedJavaScript": 0,
+    "legacyUnpairedJavaScript": 2,
     "vendoredJavaScript": 50,
     "generatedManifestOutputs": 2,
     "rootJavaScriptSources": 1,
     "rootTypeScriptSources": 1,
     "githubScriptJavaScriptSources": 1,
     "githubScriptTypeScriptSources": 0,
-    "scriptJavaScriptSources": 91,
+    "scriptJavaScriptSources": 89,
     "scriptTypeScriptSources": 87,
     "bombadilJavaScriptSources": 0,
     "bombadilTypeScriptSources": 1,
     "testJavaScriptSources": 189,
-    "testTypeScriptSources": 243,
+    "testTypeScriptSources": 244,
     "typeSupportTypeScriptSources": 2,
-    "outsideSrcJavaScriptSources": 282,
-    "outsideSrcTypeScriptSources": 334,
+    "outsideSrcJavaScriptSources": 280,
+    "outsideSrcTypeScriptSources": 335,
     "wholeRepositoryJavaScriptSources": 807,
-    "wholeRepositoryTypeScriptSources": 870,
+    "wholeRepositoryTypeScriptSources": 871,
     "firstPartyJavaScriptSources": 755,
-    "firstPartyUnpairedJavaScriptSources": 6,
+    "firstPartyUnpairedJavaScriptSources": 5,
     "outsideSrcJavaScriptByExtension": {
-      ".js": 261,
+      ".js": 259,
       ".cjs": 13,
       ".mjs": 8
     },
@@ -38,7 +38,7 @@
       ".mjs": 8
     },
     "scriptJavaScriptByExtension": {
-      ".js": 71,
+      ".js": 69,
       ".cjs": 13,
       ".mjs": 7
     }
@@ -53,16 +53,16 @@
     ],
     "nonEmittingTypeSources": []
   },
-  "legacyUnpairedSources": [],
+  "legacyUnpairedSources": [
+    "src/core/learning/learning_check.js",
+    "src/ui/study/learning_check_view.js"
+  ],
   "baselineLabel": "TypeScript-only sources across src/, scripts/, and test/ with generated JavaScript outputs",
   "baselineCommit": "2f78f24cc3c420c1e21121d5babedb02b5f4d811",
   "legacyUnpairedOutsideSrcSources": [
     ".github/scripts/generated-output-profile-commands.mjs",
     "scripts/ci/alias_loader.mjs",
-    "scripts/ci/alias_resolver.mjs",
-    "scripts/ci/check_material3_tokens.js",
-    "scripts/ci/check_pr_size.js",
-    "test/pr_size_check_test.js"
+    "scripts/ci/alias_resolver.mjs"
   ],
   "outsideTypeScriptSources": [
     "app.ts",
@@ -300,6 +300,7 @@
     "test/study_activity_recipe_test.ts",
     "test/study_activity_selector_test.ts",
     "test/study_launcher_view_test.ts",
+    "test/study_lesson_gate_test.ts",
     "test/study_mcq_activity_test.ts",
     "test/study_preferences_test.ts",
     "test/study_problem_activity_test.ts",
