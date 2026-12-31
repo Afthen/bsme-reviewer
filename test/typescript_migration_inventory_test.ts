@@ -11,13 +11,13 @@ const manifest = JSON.parse(fs.readFileSync(
 ));
 const JAVASCRIPT_EXTENSIONS = new Set([".js", ".cjs", ".mjs"]);
 const TYPESCRIPT_EXTENSIONS = new Set([".ts", ".cts", ".mts"]);
-const TYPESCRIPT_SIBLING_EXTENSIONS = {
+const TYPESCRIPT_SIBLING_EXTENSIONS: Record<string, string> = {
   ".js": ".ts",
   ".cjs": ".cts",
   ".mjs": ".mts"
 };
 
-function walk(directory) {
+function walk(directory: string): string[] {
   const absolute = path.join(ROOT, directory);
   if (!fs.existsSync(absolute)) return [];
   return fs.readdirSync(absolute, { withFileTypes: true }).flatMap(entry => {
@@ -26,26 +26,26 @@ function walk(directory) {
   }).sort();
 }
 
-function rootFiles() {
+function rootFiles(): string[] {
   return fs.readdirSync(ROOT, { withFileTypes: true })
     .filter(entry => entry.isFile())
     .map(entry => entry.name)
     .sort();
 }
 
-function extension(file) {
+function extension(file: string): string {
   return path.posix.extname(file);
 }
 
-function isJavaScript(file) {
+function isJavaScript(file: string): boolean {
   return JAVASCRIPT_EXTENSIONS.has(extension(file));
 }
 
-function isTypeScript(file) {
+function isTypeScript(file: string): boolean {
   return TYPESCRIPT_EXTENSIONS.has(extension(file));
 }
 
-function typescriptSibling(file) {
+function typescriptSibling(file: string): string | null {
   const sourceExtension = extension(file);
   const targetExtension = TYPESCRIPT_SIBLING_EXTENSIONS[sourceExtension];
   return targetExtension
@@ -53,7 +53,7 @@ function typescriptSibling(file) {
     : null;
 }
 
-function count(files, predicate) {
+function count<T>(files: T[], predicate: (file: T) => boolean): number {
   return files.filter(predicate).length;
 }
 
@@ -62,15 +62,16 @@ const srcJavaScript = srcFiles.filter(isJavaScript);
 const srcTypeScript = srcFiles.filter(isTypeScript);
 const srcTypeScriptSet = new Set(srcTypeScript);
 const generatedManifestOutputs = new Set(manifest.excluded.generatedManifestOutputs);
-const vendoredPrefixes = manifest.excluded.vendoredPrefixes;
+const vendoredPrefixes: string[] = manifest.excluded.vendoredPrefixes;
 const srcVendored = srcJavaScript.filter(file =>
   vendoredPrefixes.some(prefix => file.startsWith(prefix))
 );
-const srcLegacy = srcJavaScript.filter(file =>
-  !srcTypeScriptSet.has(typescriptSibling(file)) &&
-  !generatedManifestOutputs.has(file) &&
-  !vendoredPrefixes.some(prefix => file.startsWith(prefix))
-).sort();
+const srcLegacy = srcJavaScript.filter(file => {
+  const sibling = typescriptSibling(file);
+  return (sibling === null || !srcTypeScriptSet.has(sibling))
+    && !generatedManifestOutputs.has(file)
+    && !vendoredPrefixes.some(prefix => file.startsWith(prefix));
+}).sort();
 
 const ROOT_STATIC_EXCEPTIONS = new Set(["sw.js"]);
 const rootJavaScript = rootFiles().filter(isJavaScript).filter(file => !ROOT_STATIC_EXCEPTIONS.has(file));
@@ -96,9 +97,10 @@ const outsideTypeScript = [
   ...typeFiles.filter(isTypeScript)
 ].sort();
 const outsideTypeScriptSet = new Set(outsideTypeScript);
-const outsideLegacy = outsideJavaScript.filter(file =>
-  !outsideTypeScriptSet.has(typescriptSibling(file))
-).sort();
+const outsideLegacy = outsideJavaScript.filter(file => {
+  const sibling = typescriptSibling(file);
+  return sibling === null || !outsideTypeScriptSet.has(sibling);
+}).sort();
 
 const actualCounts = {
   applicationJavaScript: srcJavaScript.length,
@@ -137,7 +139,7 @@ const actualCounts = {
 
 test("src JavaScript and TypeScript counts match the compiler-output baseline", () => {
   assert.equal(manifest.schemaVersion, 2);
-  for (const key of [
+  const countedKeys: (keyof typeof actualCounts)[] = [
     "applicationJavaScript",
     "typescriptFiles",
     "runtimeTypeScriptImplementations",
@@ -147,7 +149,8 @@ test("src JavaScript and TypeScript counts match the compiler-output baseline", 
     "legacyUnpairedJavaScript",
     "vendoredJavaScript",
     "generatedManifestOutputs"
-  ]) {
+  ];
+  for (const key of countedKeys) {
     if (typeof actualCounts[key] === "object") {
       assert.deepEqual(actualCounts[key], manifest.counts[key], key);
     } else {
@@ -167,7 +170,7 @@ test("root, repository tooling, and test-support JavaScript are explicitly inven
     assert.ok(legacyBaseline.has(file), "unlisted hand-written JavaScript: " + file);
   }
   assert.deepEqual(outsideTypeScript, manifest.outsideTypeScriptSources);
-  for (const key of [
+  const countedKeys: (keyof typeof actualCounts)[] = [
     "rootJavaScriptSources",
     "rootTypeScriptSources",
     "githubScriptJavaScriptSources",
@@ -188,7 +191,8 @@ test("root, repository tooling, and test-support JavaScript are explicitly inven
     "outsideSrcJavaScriptByExtension",
     "wholeRepositoryJavaScriptByExtension",
     "scriptJavaScriptByExtension"
-  ]) {
+  ];
+  for (const key of countedKeys) {
     if (typeof actualCounts[key] === "object") {
       assert.deepEqual(actualCounts[key], manifest.counts[key], key);
     } else {
