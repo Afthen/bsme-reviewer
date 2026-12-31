@@ -1333,3 +1333,49 @@
 #view-study.atlas-view .atlas-back:hover {
   background: var(--md-sys-color-surface-container-high);
 }
+
+/* Material 3 Expressive tokens applied to spatial views. */
+
+.spatial-figure {
+  background: var(--md-sys-color-surface-container);
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: var(--md-sys-shape-medium);
+}
+
+.spatial-scene {
+  overflow: visible;
+}
+
+.spatial-label {
+  fill: var(--md-sys-color-on-surface-variant);
+  font-family: "Nunito", "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+.spatial-caption {
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: var(--md-sys-typescale-label-small);
+}
+
+.spatial-label-leader {
+  stroke: var(--md-sys-color-outline-variant);
+}
+
+.spatial-dimension,
+.spatial-extension,
+.spatial-line {
+  stroke: var(--md-sys-color-outline-variant);
+}
+
+.spatial-arrowhead {
+  fill: var(--md-sys-color-primary);
+}
+
+.spatial-load {
+  stroke: var(--md-sys-color-primary);
+}
+
+.spatial-polygon,
+.spatial-circle {
+  fill: var(--md-sys-color-surface-container-high);
+  stroke: var(--md-sys-color-outline-variant);
+}
