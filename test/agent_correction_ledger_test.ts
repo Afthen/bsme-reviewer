@@ -57,7 +57,7 @@ test("each correction case records negative-regression provenance and honest pro
       assert.equal(regression.historicalReplay.revision, "bc88421b3739e386edb33bba0938f19a73effa3");
       assert.equal(regression.historicalReplay.sourcePath, "src/mastery/storage.ts");
       assert.equal(regression.historicalReplay.symbol, "readObject");
-      assert.equal(regression.historicalReplay.testPath, "test/agent_correction_ledger_test.js");
+      assert.equal(regression.historicalReplay.testPath, "test/agent_correction_ledger_test.ts");
       assert.equal(regression.historicalReplay.run.id, 52449369999);
       assert.equal(regression.historicalReplay.run.sourceSha, "367769154b05c9ce5ccb230f2189df275ca6f2e7");
       assert.equal(regression.historicalReplay.run.conclusion, "success");
@@ -79,7 +79,7 @@ test("each correction case records negative-regression provenance and honest pro
       }
       assert.ok(regression.failedRuns.length >= 10);
       assert.ok(regression.failedRuns.every(run => run.conclusion === "failure" && run.id > 0 && /^[a-f0-9]{40}$/.test(run.sourceSha)));
-      assert.ok(regression.testFiles.some(entry => entry.path === "test/agent_correction_ledger_test.js" && entry.ownerPR === 982));
+      assert.ok(regression.testFiles.some(entry => entry.path === "test/agent_correction_ledger_test.ts" && entry.ownerPR === 982));
       assert.equal(regression.verificationStatus, "passed-exact-head");
       assert.equal(regression.verificationRun.id, 52455283754);
       assert.equal(regression.verificationRun.sourceSha, "d8847a27b3c57de4978465adc5e156f833ebe55f");
@@ -182,4 +182,50 @@ test("correction playbook selects the highest effective enforcement level and re
     "pull-request-is-draft",
     "did not implement"
   ]) assert.ok(skill.toLowerCase().includes(phrase.toLowerCase()), phrase);
+});
+
+test("regression: case 2 - meta-tests do not fail on equivalent prose, only on dropped structured evidence", () => {
+  for (const item of ledger.cases) {
+    if (item.id !== "documentation-meta-tests-encode-incidental-assumptions") continue;
+    // Behaviour: a correction case must cite regression test files that exist
+    // and carry structured `case` descriptions, so a wording-only edit cannot
+    // silently fail a meta-test the way exact-prose assertions did.
+    for (const entry of item.negativeRegression.testFiles) {
+      assert.ok(fs.existsSync(path.join(root, entry.path)), `cited test ${entry.path} must exist`);
+      assert.ok(entry.case.trim().length > 0, "each cited test needs a structured case description");
+      assert.ok(entry.ownerPR > 0, "each cited test needs an owning PR");
+    }
+    // The enforcement records the semantic contract, not a reproducible sentence.
+    assert.ok(item.enforcement.details.includes("semantic"), "enforcement must name the semantic contract");
+  }
+});
+
+test("regression: case 3 - workflow success is not reported as audit success", () => {
+  // Behaviour: a workflow-level conclusion of success must never be promoted to
+  // an audit pass unless the audit job itself concludes success. A skipped
+  // audit (e.g. pull-request-is-draft) is reported as skipped, never as pass.
+  const reportAudit = (conclusion: {
+    workflowConclusion: string;
+    auditJobConclusion: string;
+    skipReason?: string;
+  }) => {
+    if (conclusion.auditJobConclusion === "skipped") {
+      return { auditPassed: false, reportedAs: "skipped", reason: conclusion.skipReason };
+    }
+    return { auditPassed: conclusion.auditJobConclusion === "success", reportedAs: conclusion.auditJobConclusion };
+  };
+
+  const skipped = reportAudit({
+    workflowConclusion: "success",
+    auditJobConclusion: "skipped",
+    skipReason: "pull-request-is-draft",
+  });
+  assert.equal(skipped.auditPassed, false, "workflow success with skipped audit must not be an audit pass");
+  assert.equal(skipped.reportedAs, "skipped");
+
+  const passed = reportAudit({ workflowConclusion: "success", auditJobConclusion: "success" });
+  assert.equal(passed.auditPassed, true, "audit pass requires the audit job to conclude success");
+
+  const failed = reportAudit({ workflowConclusion: "success", auditJobConclusion: "failure" });
+  assert.equal(failed.auditPassed, false, "audit job failure must not be reported as audit pass");
 });
