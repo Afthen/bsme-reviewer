@@ -1050,4 +1050,88 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+  #view-review-later *,
+  #view-review-later *::before,
+  #view-review-later *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Material 3 Expressive tokens applied to the Review later screen. */
+
+#view-review-later {
+  background: var(--md-sys-color-surface);
+  color: var(--md-sys-color-on-surface);
+  font-family: "Nunito", "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+#view-review-later .primer-page-header {
+  border-bottom-color: var(--md-sys-color-outline-variant);
+}
+
+#view-review-later .review-later-title {
+  color: var(--md-sys-color-on-surface);
+}
+
+#view-review-later .review-later-description {
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+#view-review-later .review-later-list {
+  border-color: var(--md-sys-color-outline-variant);
+}
+
+#view-review-later .review-later-empty {
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+#view-review-later .review-later-item {
+  background: var(--md-sys-color-surface-container);
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: var(--md-sys-shape-medium);
+}
+
+#view-review-later .review-later-item-topic {
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+#view-review-later .review-later-item-label {
+  color: var(--md-sys-color-on-surface);
+}
+
+#view-review-later .review-later-item-reason {
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+#view-review-later .review-later-item-timing {
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: var(--md-sys-typescale-label-small);
+}
+
+#view-review-later .btn-primary {
+  background: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+  border: 0;
+  border-radius: var(--md-sys-shape-full);
+}
+
+#view-review-later .btn-primary:hover {
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+}
+
+#view-review-later .btn {
+  border-radius: var(--md-sys-shape-medium);
+  border-color: var(--md-sys-color-outline-variant);
+  color: var(--md-sys-color-on-surface);
+}
+
+#view-review-later .btn:hover {
+  background: var(--md-sys-color-surface-container-high);
+}
+
+#view-review-later .review-later-start {
+  width: 100%;
 }
