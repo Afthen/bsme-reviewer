@@ -1056,7 +1056,7 @@ async function renderCurrentStudyActivityUnsafe(): Promise<void> {
     setCurrentActivity: current => { studyCurrentActivity = current; },
     renderSummary: renderStudySummary,
     resetStudyView: () => document.getElementById("view-study")?.classList.remove(
-      "study-launcher", "study-summary", "study-activity-error"
+      "study-launcher", "study-summary", "study-activity-error", "study-lesson"
     ),
     renderSessionBar: renderStudySessionBar,
     renderUnitConversion: current => renderUnitConversionStudyActivity(current, {
