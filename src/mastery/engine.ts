@@ -468,9 +468,9 @@ function decayAndRecord(key: string, target: MasteryTarget, success: boolean, on
       isEquationSelection ? "equation-selection" : "direct-numerical"
     ),
     lastWorkVector: { ...masteryWorkVector },
-    lastReviewedAt: success ? Date.now() : priorRecord?.lastReviewedAt,
-    lastReviewAt: success ? Date.now() : (priorRecord?.lastReviewAt ?? priorRecord?.lastReviewedAt),
-    lastReviewTimestamp: success ? Date.now() : (priorRecord?.lastReviewTimestamp ?? priorRecord?.lastReviewedAt),
+    lastReviewedAt: Date.now(),
+    lastReviewAt: Date.now(),
+    lastReviewTimestamp: Date.now(),
     reviewStage: success ? nextStage : priorRecord?.reviewStage,
     spacedReviewStage: success ? nextStage : priorRecord?.spacedReviewStage
   };
