@@ -1,0 +1,121 @@
+/* Material 3 Expressive tokens applied to the Study screen. */
+#view-study {
+  background: var(--md-sys-color-surface);
+  color: var(--md-sys-color-on-surface);
+  font-family: "Nunito", "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+#view-study .study-home-target,
+#view-study .study-home-mastery-section,
+#view-study .study-home-secondary,
+#view-study .study-launcher-list,
+#view-study .study-launcher-session-controls {
+  background: var(--md-sys-color-surface-container);
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: var(--md-sys-shape-large);
+  box-shadow: none;
+}
+
+#view-study .study-home-eyebrow,
+#view-study .study-home-mastery-state,
+#view-study .study-launcher-description,
+#view-study .study-launcher-item-detail,
+#view-study .study-launcher-scope-summary,
+#view-study .study-launcher-session-summary,
+#view-study .study-launcher-requirement {
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+#view-study .study-home-target-title,
+#view-study .study-home-section-title,
+#view-study .study-launcher-title,
+#view-study .study-launcher-item-title,
+#view-study .study-launcher-goal {
+  color: var(--md-sys-color-on-surface);
+}
+
+#view-study .study-launcher-start,
+#view-study .study-flow-next-action-button {
+  background: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+  border: 0;
+  border-radius: var(--md-sys-shape-full);
+}
+
+#view-study .study-launcher-start:hover,
+#view-study .study-flow-next-action-button:hover {
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+}
+
+#view-study .study-launcher-change-scope,
+#view-study .tonal-button {
+  background: var(--md-sys-color-surface-container-high);
+  color: var(--md-sys-color-on-surface);
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: var(--md-sys-shape-full);
+}
+
+#view-study .study-launcher-change-scope:hover,
+#view-study .tonal-button:hover {
+  background: var(--md-sys-color-surface-container-highest);
+}
+
+#view-study .study-home-mastery,
+#view-study .study-home-mastery li {
+  color: var(--md-sys-color-on-surface);
+}
+
+#view-study .pill,
+#view-study .pill.quiet {
+  border-radius: var(--md-sys-shape-medium);
+}
+
+#view-study .pill {
+  background: var(--md-sys-color-success-container);
+  color: var(--md-sys-color-success);
+}
+
+#view-study .pill.quiet {
+  background: var(--md-sys-color-surface-container-highest);
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+#view-study .bar {
+  background: var(--md-sys-color-surface-container-highest);
+  border-radius: var(--md-sys-shape-full);
+}
+
+#view-study .bar > span {
+  background: var(--md-sys-color-primary);
+  border-radius: var(--md-sys-shape-full);
+}
+
+#view-study .nav {
+  background: var(--md-sys-color-surface-container-high);
+  border-radius: var(--md-sys-shape-full);
+}
+
+#view-study .nav button.active {
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+}
+
+#view-study .study-home-secondary > summary {
+  color: var(--md-sys-color-on-surface);
+}
+
+#view-study .study-home-secondary > summary:focus-visible {
+  outline: 2px solid var(--md-sys-color-primary);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #view-study *,
+  #view-study *::before,
+  #view-study *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
