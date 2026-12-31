@@ -1,0 +1,8 @@
+ts	phase	decision	why	evidence	result
+2026-12-31T07:00:00Z	start	Begin correction-enforcement work on feat/correction-enforcement from origin/main d5082ba6	user request Q5	repo state clean	setup
+2026-12-31T07:10:00Z	ledger-analysis	Listed 3 ledger cases; case 1 partial (no passing regression test yet), cases 2-3 fixed	docs/agent-corrections/ledger.json	3 cases identified	decision recorded
+2026-12-31T07:20:00Z	schema-check	Added scripts/ci/validate_correction_ledger.ts enforcing required fields, source-path existence, test-file existence; wired into scripts/ci/run_tests.ts	scripts/ci/validate_correction_ledger.ts, scripts/ci/run_tests.ts	schema check ok	done
+2026-12-31T07:30:00Z	regression-tests	Added 2 regression tests (case 2 meta-test, case 3 audit-reporting) to test/agent_correction_ledger_test.ts; case 1 got one-line ledger reason
+test/agent_correction_ledger_test.ts, docs/agent-corrections/ledger.json	6 pass	done
+2026-12-31T07:40:00Z	baseline	Regenerated scripts/typescript-migration-baseline.json after build via sync_ts_inventory; new TS file included	scripts/typescript-migration-baseline.json	4 pass	done
+2026-12-31T07:50:00Z	docs	Updated SKILL.md and inventory.md to record schema check and case 1 partial status	docs/agent-skills/correction/SKILL.md, docs/agent-engineering-practices-inventory.md	n/a	done
