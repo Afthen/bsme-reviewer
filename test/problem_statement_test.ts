@@ -895,6 +895,38 @@ test("one and many givens/goals preserve exact fact counts and keep goal answers
 });
 
 
+test("problem statement reads as a prose engineering situation", () => {
+  const varsDb = {
+    x: { name: "Length", symbol: "L", unit: "m", dimension: "Length" },
+    y: { name: "Area", symbol: "A", unit: "m^2", dimension: "Area" }
+  };
+  const html = buildProblemStatement(
+    ["x"],
+    ["y"],
+    { x: 3, y: 9, _u: { x: "m", y: "m^2" } },
+    varsDb,
+    { noun: "test system" },
+    { seed: "prose-shape" }
+  );
+  assert.match(html, /test system is the system under study/);
+  assert.match(html, /Assume the stated values are exact/);
+  assert.match(html, /Length.*=.*3/);
+  assert.match(html, /m/);
+  assert.match(html, /Determine/);
+  assert.match(html, /governs the test system/);
+});
+
+test("problem statement rendering is deterministic for identical input", () => {
+  const varsDb = {
+    x: { name: "Length", symbol: "L", unit: "m", dimension: "Length" },
+    y: { name: "Area", symbol: "A", unit: "m^2", dimension: "Area" }
+  };
+  const system = { x: 3, y: 9, _u: { x: "m", y: "m^2" } };
+  const first = buildProblemStatement(["x"], ["y"], system, varsDb, { noun: "test system" }, { seed: "determinism" });
+  const second = buildProblemStatement(["x"], ["y"], system, varsDb, { noun: "test system" }, { seed: "determinism" });
+  assert.equal(first, second);
+});
+
 test("system introductions avoid repeating process verbs and prepositions from topic nouns", () => {
   const varsDb = {
     p_ac: { name: "Delivered AC Power", symbol: "P_{AC}", unit: "kW", dimension: "Power" }
