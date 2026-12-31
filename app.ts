@@ -934,7 +934,7 @@ async function startStudySession(input: unknown = {}): Promise<unknown> {
   const questionQuota = typeof config.questionQuota === "number" ? config.questionQuota : studySessionSettings.questionCount;
   // The activity workspace is the primary learning surface; hide next-session controls.
   closeSidebar();
-  const launchInput = {
+  return launchStudySession({
     activityTypes,
     selectedActivityTypes: selectedStudyActivityTypes,
     topicIds: selectedTopicIds,
@@ -942,8 +942,7 @@ async function startStudySession(input: unknown = {}): Promise<unknown> {
     launchMode: studyLaunchMode,
     questionQuota,
     testTimerSeconds: studySessionSettings.testTimerSeconds
-  };
-  return launchStudySession(launchInput, studySessionLauncherServices);
+  }, studySessionLauncherServices);
 }
 function skipCurrentStudyActivity(activityId: string) {
   if (!studyState) return { success: false, reason: "no_session" };
