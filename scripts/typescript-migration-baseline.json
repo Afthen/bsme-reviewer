@@ -14,31 +14,31 @@
     "rootTypeScriptSources": 1,
     "githubScriptJavaScriptSources": 1,
     "githubScriptTypeScriptSources": 0,
-    "scriptJavaScriptSources": 88,
-    "scriptTypeScriptSources": 86,
+    "scriptJavaScriptSources": 89,
+    "scriptTypeScriptSources": 87,
     "bombadilJavaScriptSources": 0,
     "bombadilTypeScriptSources": 1,
-    "testJavaScriptSources": 187,
+    "testJavaScriptSources": 188,
     "testTypeScriptSources": 242,
     "typeSupportTypeScriptSources": 2,
-    "outsideSrcJavaScriptSources": 277,
-    "outsideSrcTypeScriptSources": 332,
-    "wholeRepositoryJavaScriptSources": 802,
-    "wholeRepositoryTypeScriptSources": 868,
-    "firstPartyJavaScriptSources": 750,
-    "firstPartyUnpairedJavaScriptSources": 3,
+    "outsideSrcJavaScriptSources": 279,
+    "outsideSrcTypeScriptSources": 333,
+    "wholeRepositoryJavaScriptSources": 804,
+    "wholeRepositoryTypeScriptSources": 869,
+    "firstPartyJavaScriptSources": 752,
+    "firstPartyUnpairedJavaScriptSources": 4,
     "outsideSrcJavaScriptByExtension": {
-      ".js": 256,
+      ".js": 258,
       ".cjs": 13,
       ".mjs": 8
     },
     "wholeRepositoryJavaScriptByExtension": {
-      ".js": 781,
+      ".js": 783,
       ".cjs": 13,
       ".mjs": 8
     },
     "scriptJavaScriptByExtension": {
-      ".js": 68,
+      ".js": 69,
       ".cjs": 13,
       ".mjs": 7
     }
@@ -53,14 +53,14 @@
     ],
     "nonEmittingTypeSources": []
   },
-  "legacyUnpairedSources": [
-  ],
+  "legacyUnpairedSources": [],
   "baselineLabel": "TypeScript-only sources across src/, scripts/, and test/ with generated JavaScript outputs",
   "baselineCommit": "2f78f24cc3c420c1e21121d5babedb02b5f4d811",
   "legacyUnpairedOutsideSrcSources": [
     ".github/scripts/generated-output-profile-commands.mjs",
     "scripts/ci/alias_loader.mjs",
-    "scripts/ci/alias_resolver.mjs"
+    "scripts/ci/alias_resolver.mjs",
+    "test/study_lesson_gate_test.js"
   ],
   "outsideTypeScriptSources": [
     "app.ts",
@@ -98,6 +98,7 @@
     "scripts/ci/check_committed_generated_output.ts",
     "scripts/ci/check_contrast.ts",
     "scripts/ci/check_folder_direction.ts",
+    "scripts/ci/check_material3_tokens.ts",
     "scripts/ci/check_no_handwritten_js.ts",
     "scripts/ci/check_node_typecheck_baseline.ts",
     "scripts/ci/check_relative_imports.ts",
