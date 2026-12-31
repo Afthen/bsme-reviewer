@@ -16,6 +16,7 @@
 | [Repository Architecture Assessment](docs/repository-architecture-assessment.md) | Preliminary evidence on language ownership, typed domain boundaries, curriculum coverage, UI, and CI/CD organization. |
 | [Engineering Assurance Assessment](docs/engineering-assurance-assessment.md) | Evidence-backed engineering assurance findings and limits. |
 | [Development Throughput](docs/development-throughput.md) | Measured CI and test costs, fan-out observations, and verification design principles. |
+| [PR Size Budget](docs/pr-size-budget.md) | Size budget for pull requests, measured data, and the override and outcome lines. |
 | [Playbooks](docs/playbooks/) | Assessment integrity, security, physical domain, and release playbooks. |
 | [Learning Check](docs/learning-check.md) | Design contract for delayed independent retrieval measurement. |
 | [Verification-first Agent Engineering Practices Inventory](docs/agent-engineering-practices-inventory.md) | Implemented, partial, missing, and deferred repository engineering practices with bounded evidence. |
