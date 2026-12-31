@@ -6,6 +6,7 @@
 |---|---|
 | [Interface System](docs/interface-system.md) | GitHub Primer Product UI patterns, semantic tokens, component behavior, responsive and accessibility rules. |
 | [Learner Journey](docs/learner-journey.md) | End-to-end learner goals, activity/session transitions, evidence semantics, and interface audit method. |
+| [Feature map](docs/feature-map.md) | Map of every primary learner journey to browser script/case, UI controls, persisted localStorage keys, and unit-test evidence, with coverage status per journey. |
 | [Browser Testing](docs/browser-testing.md) | Canonical Playwright harness, isolated browser cases, local setup, interaction rules, and failure artifacts. |
 | [Agent Instructions](AGENTS.md) | Repository-specific development workflow, runtime, verification, and delivery conventions. Product behavior belongs in the README and subsystem documentation. |
 | [Agent-led Engineering](docs/agentic-engineering.md) | External reasoning-agent orchestration, deterministic CI/CD boundaries, workspace adoption gates, migration stages, and measurable simplification. |
@@ -16,6 +17,7 @@
 | [Engineering Assurance Assessment](docs/engineering-assurance-assessment.md) | Evidence-backed engineering assurance findings and limits. |
 | [Development Throughput](docs/development-throughput.md) | Measured CI and test costs, fan-out observations, and verification design principles. |
 | [Agent Evaluation Results](docs/agent-evaluation-results.md) | Three runs of the agent evaluation case set, per-rule verdicts, and proposed removals. |
+| [PR Size Budget](docs/pr-size-budget.md) | Size budget for pull requests, measured data, and the override and outcome lines. |
 | [Playbooks](docs/playbooks/) | Assessment integrity, security, physical domain, and release playbooks. |
 | [Learning Check](docs/learning-check.md) | Design contract for delayed independent retrieval measurement. |
 | [Verification-first Agent Engineering Practices Inventory](docs/agent-engineering-practices-inventory.md) | Implemented, partial, missing, and deferred repository engineering practices with bounded evidence. |
