@@ -14,31 +14,31 @@
     "rootTypeScriptSources": 1,
     "githubScriptJavaScriptSources": 1,
     "githubScriptTypeScriptSources": 0,
-    "scriptJavaScriptSources": 88,
-    "scriptTypeScriptSources": 86,
+    "scriptJavaScriptSources": 89,
+    "scriptTypeScriptSources": 87,
     "bombadilJavaScriptSources": 0,
     "bombadilTypeScriptSources": 1,
     "testJavaScriptSources": 187,
     "testTypeScriptSources": 242,
     "typeSupportTypeScriptSources": 2,
-    "outsideSrcJavaScriptSources": 277,
-    "outsideSrcTypeScriptSources": 332,
-    "wholeRepositoryJavaScriptSources": 802,
-    "wholeRepositoryTypeScriptSources": 868,
-    "firstPartyJavaScriptSources": 750,
+    "outsideSrcJavaScriptSources": 278,
+    "outsideSrcTypeScriptSources": 333,
+    "wholeRepositoryJavaScriptSources": 803,
+    "wholeRepositoryTypeScriptSources": 869,
+    "firstPartyJavaScriptSources": 751,
     "firstPartyUnpairedJavaScriptSources": 3,
     "outsideSrcJavaScriptByExtension": {
-      ".js": 256,
+      ".js": 257,
       ".cjs": 13,
       ".mjs": 8
     },
     "wholeRepositoryJavaScriptByExtension": {
-      ".js": 781,
+      ".js": 782,
       ".cjs": 13,
       ".mjs": 8
     },
     "scriptJavaScriptByExtension": {
-      ".js": 68,
+      ".js": 69,
       ".cjs": 13,
       ".mjs": 7
     }
@@ -53,8 +53,7 @@
     ],
     "nonEmittingTypeSources": []
   },
-  "legacyUnpairedSources": [
-  ],
+  "legacyUnpairedSources": [],
   "baselineLabel": "TypeScript-only sources across src/, scripts/, and test/ with generated JavaScript outputs",
   "baselineCommit": "2f78f24cc3c420c1e21121d5babedb02b5f4d811",
   "legacyUnpairedOutsideSrcSources": [
@@ -110,6 +109,7 @@
     "scripts/ci/test_file_selection.ts",
     "scripts/ci/test_inventory.ts",
     "scripts/ci/test_matrix_sharding.ts",
+    "scripts/ci/validate_correction_ledger.ts",
     "scripts/ci/verify_read_only_audit.ts",
     "scripts/dev/apply_patch.ts",
     "scripts/dev/clean_mcqs.ts",

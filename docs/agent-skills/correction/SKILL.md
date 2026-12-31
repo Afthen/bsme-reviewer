@@ -65,7 +65,9 @@ The machine-readable ledger is `docs/agent-corrections/ledger.json`. Each case m
 - Whether the historical bad revision was actually replayed.
 - The next action needed to close remaining proof gaps.
 
-The ledger completeness test is `test/agent_correction_ledger_test.js`. It validates record structure and source-path existence; it does not substitute for running the underlying behavioral regressions.
+The ledger completeness test is `test/agent_correction_ledger_test.ts`. It validates record structure and source-path existence; it does not substitute for running the underlying behavioral regressions.
+
+A CI schema check (`scripts/ci/validate_correction_ledger.ts`, wired into `scripts/ci/run_tests.ts`) enforces the same contract on every test run: required fields present, cited source paths present, and each negative-regression test file present in the repo.
 
 ### Distinguish workflow, preflight, and audit results
 

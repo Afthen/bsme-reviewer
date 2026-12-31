@@ -11,6 +11,7 @@ import { pathToFileURL } from "node:url";
 import { spawn, execFileSync } from "node:child_process";
 import { selectTestFiles } from "./test_file_selection.js";
 import { discoverTestFiles, validateHelperImports, validateTestInventory } from "./test_inventory.js";
+import { checkLedger } from "./validate_correction_ledger.js";
 
 const ROOT = process.cwd();
 const TMP_DIR = path.join(ROOT, "tmp");
@@ -26,7 +27,15 @@ if (fs.existsSync(genReg)) {
   execFileSync(process.execPath, ["--import", ALIAS_LOADER, genReg, "--check"], { cwd: ROOT, stdio: "inherit" });
 }
 
-// 2. Build test file suite
+// 2. Validate the correction ledger schema before running tests.
+const ledgerCheck = checkLedger(ROOT);
+if (!ledgerCheck.ok) {
+  for (const error of ledgerCheck.errors) process.stderr.write(`[correction ledger] ${error}\n`);
+  process.exitCode = 1;
+  return;
+}
+
+// 3. Build test file suite
 const helperTestFiles = {
   "test/mcq_test.js": "test/run_test.js",
   "test/topic_mix_test.js": "test/run_test.js",
