@@ -52,7 +52,6 @@ Due items appear in a review list with the reason they are due. Spacing and inte
 - An empty list says so in one calm line and offers the normal study action; no dead end.
 - Secondary detail stays collapsible so one primary task stays on screen (E9).
 - Review later controls are full width and at least 44px tall on phone widths (320px and 390px) (E12).
-- Review currently lists only below-criterion items because no last-review timestamp is stored yet; adding spaced-interval scheduling is the next follow-up.
 
 ## Mastery
 
