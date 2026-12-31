@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "title": "Verification-first agent engineering practices inventory",
-  "reviewedAt": "2026-12-29",
+  "reviewedAt": "2026-12-31",
   "baseline": {
     "repository": "Afthen/bsme-reviewer",
-    "mainSha": "418a386ac80735c47aaa179e05e5acf14f3860ae",
+    "mainSha": "821317284ec160bc5161ebd46dc0b4597e4687f6",
     "activeWorkstreams": [
       {
         "issue": 954,
@@ -68,8 +68,8 @@
         "status": "performance work; deferred"
       }
     ],
-    "reviewedAt": "2026-12-29",
-    "note": "Live main and active workstream heads rechecked 2026-12-29. PR #982 is based on current main 418a386ac80735c47aaa179e05e5acf14f3860ae. Recorded exact-head verification includes browser E2E on dfc51b2fa8294e3da7f8e056a3a9d0379876d9e8 and full strict-TypeScript/audit:rest passes on dd655f86160d4f67c4f112fec59850e2aa89afe3; fresh final-candidate checks remain required."
+    "reviewedAt": "2026-12-31",
+    "note": "Live main and active workstream heads rechecked 2026-12-31. PR #982 is based on current main 418a386ac80735c47aaa179e05e5acf14f3860ae. Recorded exact-head verification includes browser E2E on dfc51b2fa8294e3da7f8e056a3a9d0379876d9e8 and full strict-TypeScript/audit:rest passes on dd655f86160d4f67c4f112fec59850e2aa89afe3; fresh final-candidate checks remain required."
   },
   "scope": {
     "sourceDiscussion": 980,
@@ -134,23 +134,23 @@
           "browser:e2e already orchestrates real-app browser checks."
         ],
         [
-          "scripts/browser/browser_test_harness.js",
+          "scripts/browser/browser_test_harness.ts",
           "Reusable app launch/readiness/browser/diagnostics harness."
         ],
         [
-          "scripts/browser/verify_learner_journeys_browser.js",
+          "scripts/browser/verify_learner_journeys_browser.ts",
           "Named learner-journey checks."
         ],
         [
-          "scripts/browser/verify_study_persistence_browser.js",
+          "scripts/browser/verify_study_persistence_browser.ts",
           "Study persistence and reload checks."
         ],
         [
-          "scripts/browser/verify_equation_selection_browser.js",
+          "scripts/browser/verify_equation_selection_browser.ts",
           "Equation-selection checks."
         ],
         [
-          "scripts/browser/verify_pressure_unit_browser.js",
+          "scripts/browser/verify_pressure_unit_browser.ts",
           "Physical-unit checks."
         ],
         [
@@ -174,7 +174,7 @@
           "Initial bounded map for generic Study-session lifecycle and recovery."
         ],
         [
-          "test/application_verification_skill_test.js",
+          "test/application_verification_skill_test.ts",
           "Regression checks for feature-map references and skill contract."
         ],
         [
@@ -278,7 +278,7 @@
           "Instruction navigation index."
         ],
         [
-          "scripts/ci/ci_verification_plan.mjs",
+          "scripts/ci/ci_verification_plan.mts",
           "Deterministic changed-area validation selection."
         ],
         [
@@ -290,7 +290,7 @@
           "First source-backed repeated invalid-persisted-state-as-empty correction case, with ownership and proof gaps."
         ],
         [
-          "test/agent_correction_ledger_test.js",
+          "test/agent_correction_ledger_test.ts",
           "Regression checks for recurrence threshold, evidence, ownership, and negative-test provenance."
         ]
       ],
@@ -475,7 +475,7 @@
           "Project-local guide for choosing, scoping, running, and honestly reporting Lean/TLA+ verification without duplicating #977."
         ],
         [
-          "test/formal_verification_skill_test.js",
+          "test/formal_verification_skill_test.ts",
           "Regression checks for formal-skill routing, tool selection, model/implementation boundaries, negative controls, and M-08."
         ]
       ],
@@ -522,11 +522,11 @@
       "name": "Evidence-backed feature acceptance",
       "evidence": [
         [
-          "scripts/browser/browser_test_harness.js",
+          "scripts/browser/browser_test_harness.ts",
           "Captures browser diagnostics, screenshots, and traces."
         ],
         [
-          "scripts/browser/verify_learner_journeys_browser.js",
+          "scripts/browser/verify_learner_journeys_browser.ts",
           "Executable learner-journey acceptance."
         ],
         [
@@ -573,12 +573,12 @@
       "adoption": [
         "Use a human reviewer who did not implement the change or a separately defined deterministic/adversarial challenge process; never spawn or delegate to another reasoning agent.",
         "Give the verifier requirements, candidate diff, contracts, and exact SHA without the implementer's conclusions; record findings and resolution.",
-        "For #981, run node scripts/governance/verify_pstack_adoption.mjs --candidate <exact-sha> --base <main-sha>; record the machine-readable result against the exact candidate and resolve or explicitly disposition findings.",
+        "For #981, run node scripts/governance/verify_pstack_adoption.mts --candidate <exact-sha> --base <main-sha>; record the machine-readable result against the exact candidate and resolve or explicitly disposition findings.",
         "Keep deterministic required checks and formal obligations as separate acceptance gates."
       ],
       "verification": {
-        "protocol": "scripts/governance/verify_pstack_adoption.mjs",
-        "negativeControls": "test/agent_independent_verification_test.js",
+        "protocol": "scripts/governance/verify_pstack_adoption.mts",
+        "negativeControls": "test/agent_independent_verification_test.ts",
         "protocolStatus": "implemented-and-negative-controlled",
         "exactHeadEvidence": "recorded-in-issue-981-and-pr-982-canonical-status",
         "scope": "#981 candidate diff against its main base",
@@ -588,12 +588,12 @@
       "externalEvidence": [
         {
           "kind": "deterministic-adversarial-protocol",
-          "path": "scripts/governance/verify_pstack_adoption.mjs",
+          "path": "scripts/governance/verify_pstack_adoption.mts",
           "details": "Checks scope, discussion reconciliation, structured evidence paths/commands, ledger consistency, exact-SHA provenance, and prohibited executable/content patterns."
         },
         {
           "kind": "negative-controls",
-          "path": "test/agent_independent_verification_test.js",
+          "path": "test/agent_independent_verification_test.ts",
           "details": "Demonstrates that the verifier rejects synthetic scope, stale-claim, ledger, evidence, network/secret, and provenance defects."
         }
       ]
@@ -605,7 +605,7 @@
       "name": "Small independently verifiable work units",
       "evidence": [
         [
-          "scripts/governance/issue-pr-bijection.cjs",
+          "scripts/governance/issue-pr-bijection.cts",
           "One owning PR per open issue."
         ],
         [
@@ -613,7 +613,7 @@
           "Branch lifecycle governance."
         ],
         [
-          "scripts/ci/ci_verification_plan.mjs",
+          "scripts/ci/ci_verification_plan.mts",
           "Changed-path validation selection."
         ]
       ],
@@ -683,15 +683,15 @@
       "name": "Agent evaluations and instruction pruning",
       "evidence": [
         [
-          "scripts/governance/agent-event-metadata.cjs",
+          "scripts/governance/agent-event-metadata.cts",
           "Task events carry structured metadata."
         ],
         [
-          "scripts/governance/agent-evidence-cache.cjs",
+          "scripts/governance/agent-evidence-cache.cts",
           "Evidence lookup can be cached."
         ],
         [
-          "scripts/governance/agent-workflow-run-lookup.cjs",
+          "scripts/governance/agent-workflow-run-lookup.cts",
           "Workflow runs can be looked up by task context."
         ],
         [
@@ -707,7 +707,7 @@
           "One-session operational baseline with exact source SHA, run IDs, failures, and explicit unscored gaps."
         ],
         [
-          "test/agent_evaluation_baseline_test.js",
+          "test/agent_evaluation_baseline_test.ts",
           "Validates evaluation case and baseline evidence contracts."
         ]
       ],
@@ -829,8 +829,8 @@
     "Do not introduce unrestricted autonomous or overnight merging."
   ],
   "independentVerification": {
-    "protocol": "scripts/governance/verify_pstack_adoption.mjs",
-    "negativeControls": "test/agent_independent_verification_test.js",
+    "protocol": "scripts/governance/verify_pstack_adoption.mts",
+    "negativeControls": "test/agent_independent_verification_test.ts",
     "scope": "Deterministic adversarial verification of the #981 candidate diff against its main base: authorized path boundary, owner-discussion reconciliation, evidence paths and commands, correction-ledger consistency, exact-SHA provenance, and prohibited secret/network/dynamic-code patterns.",
     "m08Boundary": "No second reasoning agent is spawned; the process is deterministic and human semantic review remains separate.",
     "exactHeadEvidence": "The final exact candidate SHA and machine-readable verifier result are recorded in the owning issue/PR canonical status record after the final commit, avoiding a self-referential SHA committed into the candidate.",
