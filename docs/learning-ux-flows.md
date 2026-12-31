@@ -40,7 +40,7 @@ Skip is always available. Skip records no mastery credit and moves to the next i
 - The Skip problem control has the keyboard shortcut Alt+S, shown in a short on-screen hint, and buttons and the shortcut both skip from anywhere on the problem (E12).
 - Skipping records a skip event with no credit and changes no mastery, success count, or streak state, then moves to the next item from the existing queue or selection logic without repeating the skipped item immediately (E10, E11).
 - One calm live-region line names what happened and what is next: Skipped. No credit was given. Next problem is ready. It uses no penalty or shaming words (E7, E11).
-- Repeated consecutive skips pause the session after the plain-default limit of 4 with a short summary that says skipped items gave no mastery credit and offers Change topic scope and Back to study activities (E11, E12).
+- Repeated consecutive skips pause the session after the plain-default limit of 4 with a short summary that says skipped items gave no mastery credit and offers Change topic scope and Back to study activities, with both controls full width and at least 44px tall on phone widths (E11, E12).
 
 ## Review later
 
@@ -51,6 +51,7 @@ Due items appear in a review list with the reason they are due. Spacing and inte
 - One primary control starts a review session from the due items; mixed topics stay the default order and first-exposure blocked practice stays available.
 - An empty list says so in one calm line and offers the normal study action; no dead end.
 - Secondary detail stays collapsible so one primary task stays on screen (E9).
+- Review later controls are full width and at least 44px tall on phone widths (320px and 390px) (E12).
 - Review currently lists only below-criterion items because no last-review timestamp is stored yet; adding spaced-interval scheduling is the next follow-up.
 
 ## Mastery
@@ -83,6 +84,7 @@ Primary actions are reachable with one hand. Text remains readable. Panels stack
 - First-view panels and session-start controls stack in one column; primary controls span the width with a touch target of at least 44px and the start control sits at the end of the session-start area (E9, E12).
 - Body and control text stays at readable sizes with wrapping labels and no horizontal overflow at 320px and 390px (E12).
 - Wrong-answer feedback and its three action controls stack in one column at 320px and 390px, with full-width controls at least 44px tall (E9, E12).
+- The Review later control on the first view has a touch target of at least 44px (E12).
 
 ## Keyboard and screen reader
 

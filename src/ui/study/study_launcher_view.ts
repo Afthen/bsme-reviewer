@@ -323,6 +323,7 @@ export function renderStudyLauncherView(
   }
   const reviewLaterButton = element("button", "btn review-later-open", "Review later");
   reviewLaterButton.type = "button";
+  reviewLaterButton.id = "study-open-review-later";
   reviewLaterButton.setAttribute("aria-label", "Review later");
   reviewLaterButton.addEventListener("click", onOpenReviewLater);
   target.appendChild(reviewLaterButton);

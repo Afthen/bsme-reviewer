@@ -71,6 +71,7 @@ export function renderReviewLaterView(
     list.appendChild(empty);
     const emptyAction = element("button", "btn btn-primary review-later-empty-action", emptyActionLabel);
     emptyAction.type = "button";
+    emptyAction.id = "review-later-empty-action";
     emptyAction.setAttribute("aria-label", emptyActionLabel);
     emptyAction.addEventListener("click", () => {
       if (onEmptyAction) onEmptyAction();
@@ -94,6 +95,7 @@ export function renderReviewLaterView(
 
     const start = element("button", "btn btn-primary review-later-start", "Start review session");
     start.type = "button";
+    start.id = "review-later-start";
     start.setAttribute("aria-label", "Start review session");
     start.addEventListener("click", onStartReview);
     list.appendChild(start);
@@ -101,6 +103,7 @@ export function renderReviewLaterView(
 
   const back = element("button", "btn review-later-back", "Back to study activities");
   back.type = "button";
+  back.id = "review-later-back";
   back.setAttribute("aria-label", "Back to study activities");
   back.addEventListener("click", onBack);
   list.appendChild(back);
