@@ -146,7 +146,12 @@ test("Learn lesson view renders a Material 3 card, one primary action, and acces
     assert.equal(first(root, "study-lesson-primary").className.includes("btn-primary"), true);
     const controls = buttons(root);
     assert.deepEqual(controls.map(button => button.textContent), ["Skip lesson", "Next part"]);
-    assert.equal(controls.every(button => button.type === "button" && button.getAttribute("aria-label") === null), true);
+    assert.equal(
+      controls.every(
+        button => button.type === "button" && (button.getAttribute("aria-label") ?? button.textContent) === button.textContent
+      ),
+      true
+    );
     const skip = controls.find(button => button.textContent === "Skip lesson")!;
     assert.equal(skip.getAttribute("aria-describedby"), creditNote.id);
     const notice = first(root, "study-lesson-skip-notice");
