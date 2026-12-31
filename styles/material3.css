@@ -361,6 +361,282 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+  #view-curriculum *,
+  #view-curriculum *::before,
+  #view-curriculum *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Material 3 Expressive tokens applied to the Study home screen (launcher). */
+
+#view-study .study-launcher-mode-switch {
+  border: 1px solid var(--md-sys-color-outline-variant);
+  background: var(--md-sys-color-surface-container-high);
+  border-radius: var(--md-sys-shape-medium);
+}
+
+#view-study .study-launcher-mode-choice {
+  color: var(--md-sys-color-on-surface-variant);
+  background: transparent;
+  border-radius: var(--md-sys-shape-medium);
+}
+
+#view-study .study-launcher-mode-choice.active,
+#view-study .study-launcher-mode-choice[aria-pressed="true"] {
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+}
+
+#view-study .study-launcher-number-input {
+  border: 1px solid var(--md-sys-color-outline-variant);
+  background: var(--md-sys-color-surface-container);
+  border-radius: var(--md-sys-shape-medium);
+  color: var(--md-sys-color-on-surface);
+}
+
+#view-study .study-session-bar {
+  border: 1px solid var(--md-sys-color-outline-variant);
+  background: var(--md-sys-color-surface-container);
+  border-radius: var(--md-sys-shape-medium);
+}
+
+/* Material 3 Expressive tokens applied to the Curriculum / Topic screen. */
+
+#view-curriculum {
+  background: var(--md-sys-color-surface);
+  color: var(--md-sys-color-on-surface);
+  font-family: "Nunito", "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+#view-curriculum .curriculum-explorer-header {
+  border-bottom-color: var(--md-sys-color-outline-variant);
+}
+
+#view-curriculum .curriculum-page-title {
+  color: var(--md-sys-color-on-surface);
+}
+
+#view-curriculum .curriculum-page-description,
+#view-curriculum .curriculum-eyebrow {
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+#view-curriculum .curriculum-back {
+  border: 1px solid var(--md-sys-color-outline-variant);
+  color: var(--md-sys-color-on-surface-variant);
+  border-radius: var(--md-sys-shape-medium);
+}
+
+#view-curriculum .curriculum-back:hover {
+  background: var(--md-sys-color-surface-container-high);
+}
+
+#view-curriculum .curriculum-open-topics {
+  background: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+  border: 0;
+  border-radius: var(--md-sys-shape-full);
+}
+
+#view-curriculum .curriculum-open-topics:hover {
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+}
+
+#view-curriculum .curriculum-metrics {
+  border-color: var(--md-sys-color-outline-variant);
+}
+
+#view-curriculum .curriculum-metric-card {
+  background: var(--md-sys-color-surface-container);
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: var(--md-sys-shape-medium);
+}
+
+#view-curriculum .curriculum-metric-label,
+#view-curriculum .curriculum-metric-detail {
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+#view-curriculum .curriculum-metric-value {
+  color: var(--md-sys-color-on-surface);
+}
+
+#view-curriculum .curriculum-filters {
+  border-color: var(--md-sys-color-outline-variant);
+}
+
+#view-curriculum .curriculum-filter-label {
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+#view-curriculum .curriculum-search-input,
+#view-curriculum .curriculum-filter-select {
+  background: var(--md-sys-color-surface-container);
+  border: 1px solid var(--md-sys-color-outline-variant);
+  color: var(--md-sys-color-on-surface);
+  border-radius: var(--md-sys-shape-medium);
+}
+
+#view-curriculum .curriculum-result-count {
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+#view-curriculum .curriculum-course-group {
+  border-color: var(--md-sys-color-outline-variant);
+}
+
+#view-curriculum .curriculum-group-header {
+  border-color: var(--md-sys-color-outline-variant);
+}
+
+#view-curriculum .curriculum-group-title {
+  color: var(--md-sys-color-on-surface);
+}
+
+#view-curriculum .curriculum-group-units {
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+#view-curriculum .curriculum-course-row {
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: var(--md-sys-shape-medium);
+}
+
+#view-curriculum .curriculum-course-summary {
+  color: var(--md-sys-color-on-surface);
+}
+
+#view-curriculum .curriculum-course-title {
+  color: var(--md-sys-color-on-surface);
+}
+
+#view-curriculum .curriculum-course-units {
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+#view-curriculum .curriculum-course-tags {
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+#view-curriculum .curriculum-tag {
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: var(--md-sys-shape-medium);
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: var(--md-sys-typescale-label-large);
+}
+
+#view-curriculum .curriculum-tag-available {
+  background: var(--md-sys-color-success-container);
+  color: var(--md-sys-color-success);
+  border-color: var(--md-sys-color-success);
+}
+
+#view-curriculum .curriculum-tag-planned {
+  background: var(--md-sys-color-surface-container-highest);
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+#view-curriculum .curriculum-tag-direct {
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+  border-color: var(--md-sys-color-primary);
+}
+
+#view-curriculum .curriculum-tag-mesl {
+  background: var(--md-sys-color-surface-container-high);
+  color: var(--md-sys-color-on-surface);
+}
+
+#view-curriculum .curriculum-course-details {
+  background: var(--md-sys-color-surface-container-high);
+  border-color: var(--md-sys-color-outline-variant);
+}
+
+#view-curriculum .curriculum-course-content-count,
+#view-curriculum .curriculum-course-prc-note,
+#view-curriculum .curriculum-course-prerequisites {
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+#view-curriculum .curriculum-detail-heading {
+  color: var(--md-sys-color-on-surface);
+}
+
+#view-curriculum .curriculum-reference-section {
+  border-color: var(--md-sys-color-outline-variant);
+}
+
+#view-curriculum .curriculum-section-title {
+  color: var(--md-sys-color-on-surface);
+}
+
+#view-curriculum .curriculum-scope-note {
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+#view-curriculum .curriculum-reference-card {
+  background: var(--md-sys-color-surface-container);
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: var(--md-sys-shape-medium);
+}
+
+#view-curriculum .curriculum-practice-module {
+  background: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+  border: 0;
+  border-radius: var(--md-sys-shape-full);
+}
+
+#view-curriculum .curriculum-practice-module:hover {
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+}
+
+#view-curriculum .curriculum-reference-link {
+  color: var(--md-sys-color-primary);
+}
+
+#view-curriculum .curriculum-prc-card {
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: var(--md-sys-shape-medium);
+  background: var(--md-sys-color-surface-container);
+}
+
+#view-curriculum .curriculum-prc-summary {
+  color: var(--md-sys-color-on-surface);
+}
+
+#view-curriculum .curriculum-prc-title {
+  color: var(--md-sys-color-on-surface);
+}
+
+#view-curriculum .curriculum-prc-weight {
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+#view-curriculum .curriculum-prc-details {
+  background: var(--md-sys-color-surface-container-high);
+  border-color: var(--md-sys-color-outline-variant);
+}
+
+#view-curriculum .curriculum-elective-card {
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: var(--md-sys-shape-medium);
+  background: var(--md-sys-color-surface-container);
+}
+
+#view-curriculum .curriculum-text-alternative {
+  border-color: var(--md-sys-color-outline-variant);
+}
+
+#view-curriculum .curriculum-text-alternative-heading {
+  color: var(--md-sys-color-on-surface);
+}
+
 /* Material 3 Expressive tokens applied to the Problem screen. */
 
 #view-problem {
