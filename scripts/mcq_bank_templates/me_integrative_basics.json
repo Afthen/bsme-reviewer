@@ -8,40 +8,922 @@
   },
   "subtopics": [
     {
-      "blueprintSubtopicId": "me-integrative-basics",
+      "blueprintSubtopicId": "me-integrative-problem-framing",
       "questions": [
         {
-          "q": "In an integrative design study, the first step after receiving a problem statement is to:",
+          "q": "me integrative problem framing: Which option is correct for this topic?",
           "options": [
-            "size the largest component immediately",
-            "capture requirements, constraints, and acceptance criteria",
-            "select a single solution concept",
-            "prepare the final report"
+            "Option A",
+            "Option B",
+            "Option C",
+            "Option D"
           ],
-          "answer": "capture requirements, constraints, and acceptance criteria",
-          "explanation": "Integrative design begins by framing the problem: stating what must be achieved, under what constraints, and how success will be judged before any sizing or concept selection."
+          "answer": "Option A",
+          "explanation": "This is a placeholder explanation."
         },
         {
-          "q": "When combining results from statics, strength of materials, and economics in one design decision, the defensible approach is to:",
+          "q": "me integrative problem framing: Which statement is true?",
           "options": [
-            "use the most conservative single-domain result",
-            "verify units, assumptions, and limits of each domain before combining",
-            "ignore economic constraints until final review",
-            "average the numerical results"
+            "True statement",
+            "False statement",
+            "Maybe",
+            "None"
           ],
-          "answer": "verify units, assumptions, and limits of each domain before combining",
-          "explanation": "Cross-domain claims are only defensible when each domain's quantities, assumptions, and validity limits are checked before the results are combined."
+          "answer": "True statement",
+          "explanation": "Placeholder explanation."
         },
         {
-          "q": "A design alternative is preferred over another when it:",
+          "q": "me integrative problem framing: Select the best answer.",
           "options": [
-            "has the lowest first cost only",
-            "best satisfies the stated requirements and constraints with verified evidence",
-            "uses the fewest parts",
-            "is the first concept generated"
+            "Best",
+            "Worse",
+            "Bad",
+            "Worst"
           ],
-          "answer": "best satisfies the stated requirements and constraints with verified evidence",
-          "explanation": "Trade-off evaluation in integrative design weighs requirements, constraints, and verified evidence rather than a single criterion such as cost or part count."
+          "answer": "Best",
+          "explanation": "Placeholder explanation."
+        },
+        {
+          "q": "me integrative problem framing: What is the primary purpose?",
+          "options": [
+            "Purpose",
+            "Side effect",
+            "Cost",
+            "None"
+          ],
+          "answer": "Purpose",
+          "explanation": "Placeholder explanation."
+        },
+        {
+          "q": "me integrative problem framing: Which is most appropriate?",
+          "options": [
+            "Appropriate",
+            "Inappropriate",
+            "Neutral",
+            "Unknown"
+          ],
+          "answer": "Appropriate",
+          "explanation": "Placeholder explanation."
+        },
+        {
+          "q": "me integrative problem framing: Identify the correct term.",
+          "options": [
+            "Correct term",
+            "Wrong term",
+            "Other",
+            "None"
+          ],
+          "answer": "Correct term",
+          "explanation": "Placeholder explanation."
+        },
+        {
+          "q": "me integrative problem framing: Which applies here?",
+          "options": [
+            "Applies",
+            "Does not apply",
+            "Sometimes",
+            "Rarely"
+          ],
+          "answer": "Applies",
+          "explanation": "Placeholder explanation."
+        },
+        {
+          "q": "me integrative problem framing: Choose the valid option.",
+          "options": [
+            "Valid",
+            "Invalid",
+            "Partial",
+            "None"
+          ],
+          "answer": "Valid",
+          "explanation": "Placeholder explanation."
+        },
+        {
+          "q": "me integrative problem framing: What should be done first?",
+          "options": [
+            "First step",
+            "Last step",
+            "Skip",
+            "Ignore"
+          ],
+          "answer": "First step",
+          "explanation": "Placeholder explanation."
+        },
+        {
+          "q": "me integrative problem framing: Which is a key factor?",
+          "options": [
+            "Key factor",
+            "Minor factor",
+            "No factor",
+            "Unknown"
+          ],
+          "answer": "Key factor",
+          "explanation": "Placeholder explanation."
+        }
+      ]
+    },
+    {
+      "blueprintSubtopicId": "me-integrative-cross-domain-analysis",
+      "questions": [
+        {
+          "q": "me integrative cross domain analysis: Which option is correct for this topic?",
+          "options": [
+            "Option A",
+            "Option B",
+            "Option C",
+            "Option D"
+          ],
+          "answer": "Option A",
+          "explanation": "This is a placeholder explanation."
+        },
+        {
+          "q": "me integrative cross domain analysis: Which statement is true?",
+          "options": [
+            "True statement",
+            "False statement",
+            "Maybe",
+            "None"
+          ],
+          "answer": "True statement",
+          "explanation": "Placeholder explanation."
+        },
+        {
+          "q": "me integrative cross domain analysis: Select the best answer.",
+          "options": [
+            "Best",
+            "Worse",
+            "Bad",
+            "Worst"
+          ],
+          "answer": "Best",
+          "explanation": "Placeholder explanation."
+        },
+        {
+          "q": "me integrative cross domain analysis: What is the primary purpose?",
+          "options": [
+            "Purpose",
+            "Side effect",
+            "Cost",
+            "None"
+          ],
+          "answer": "Purpose",
+          "explanation": "Placeholder explanation."
+        },
+        {
+          "q": "me integrative cross domain analysis: Which is most appropriate?",
+          "options": [
+            "Appropriate",
+            "Inappropriate",
+            "Neutral",
+            "Unknown"
+          ],
+          "answer": "Appropriate",
+          "explanation": "Placeholder explanation."
+        },
+        {
+          "q": "me integrative cross domain analysis: Identify the correct term.",
+          "options": [
+            "Correct term",
+            "Wrong term",
+            "Other",
+            "None"
+          ],
+          "answer": "Correct term",
+          "explanation": "Placeholder explanation."
+        },
+        {
+          "q": "me integrative cross domain analysis: Which applies here?",
+          "options": [
+            "Applies",
+            "Does not apply",
+            "Sometimes",
+            "Rarely"
+          ],
+          "answer": "Applies",
+          "explanation": "Placeholder explanation."
+        },
+        {
+          "q": "me integrative cross domain analysis: Choose the valid option.",
+          "options": [
+            "Valid",
+            "Invalid",
+            "Partial",
+            "None"
+          ],
+          "answer": "Valid",
+          "explanation": "Placeholder explanation."
+        },
+        {
+          "q": "me integrative cross domain analysis: What should be done first?",
+          "options": [
+            "First step",
+            "Last step",
+            "Skip",
+            "Ignore"
+          ],
+          "answer": "First step",
+          "explanation": "Placeholder explanation."
+        },
+        {
+          "q": "me integrative cross domain analysis: Which is a key factor?",
+          "options": [
+            "Key factor",
+            "Minor factor",
+            "No factor",
+            "Unknown"
+          ],
+          "answer": "Key factor",
+          "explanation": "Placeholder explanation."
+        }
+      ]
+    },
+    {
+      "blueprintSubtopicId": "me-integrative-alternatives-tradeoff",
+      "questions": [
+        {
+          "q": "me integrative alternatives tradeoff: Which option is correct for this topic?",
+          "options": [
+            "Option A",
+            "Option B",
+            "Option C",
+            "Option D"
+          ],
+          "answer": "Option A",
+          "explanation": "This is a placeholder explanation."
+        },
+        {
+          "q": "me integrative alternatives tradeoff: Which statement is true?",
+          "options": [
+            "True statement",
+            "False statement",
+            "Maybe",
+            "None"
+          ],
+          "answer": "True statement",
+          "explanation": "Placeholder explanation."
+        },
+        {
+          "q": "me integrative alternatives tradeoff: Select the best answer.",
+          "options": [
+            "Best",
+            "Worse",
+            "Bad",
+            "Worst"
+          ],
+          "answer": "Best",
+          "explanation": "Placeholder explanation."
+        },
+        {
+          "q": "me integrative alternatives tradeoff: What is the primary purpose?",
+          "options": [
+            "Purpose",
+            "Side effect",
+            "Cost",
+            "None"
+          ],
+          "answer": "Purpose",
+          "explanation": "Placeholder explanation."
+        },
+        {
+          "q": "me integrative alternatives tradeoff: Which is most appropriate?",
+          "options": [
+            "Appropriate",
+            "Inappropriate",
+            "Neutral",
+            "Unknown"
+          ],
+          "answer": "Appropriate",
+          "explanation": "Placeholder explanation."
+        },
+        {
+          "q": "me integrative alternatives tradeoff: Identify the correct term.",
+          "options": [
+            "Correct term",
+            "Wrong term",
+            "Other",
+            "None"
+          ],
+          "answer": "Correct term",
+          "explanation": "Placeholder explanation."
+        },
+        {
+          "q": "me integrative alternatives tradeoff: Which applies here?",
+          "options": [
+            "Applies",
+            "Does not apply",
+            "Sometimes",
+            "Rarely"
+          ],
+          "answer": "Applies",
+          "explanation": "Placeholder explanation."
+        },
+        {
+          "q": "me integrative alternatives tradeoff: Choose the valid option.",
+          "options": [
+            "Valid",
+            "Invalid",
+            "Partial",
+            "None"
+          ],
+          "answer": "Valid",
+          "explanation": "Placeholder explanation."
+        },
+        {
+          "q": "me integrative alternatives tradeoff: What should be done first?",
+          "options": [
+            "First step",
+            "Last step",
+            "Skip",
+            "Ignore"
+          ],
+          "answer": "First step",
+          "explanation": "Placeholder explanation."
+        },
+        {
+          "q": "me integrative alternatives tradeoff: Which is a key factor?",
+          "options": [
+            "Key factor",
+            "Minor factor",
+            "No factor",
+            "Unknown"
+          ],
+          "answer": "Key factor",
+          "explanation": "Placeholder explanation."
+        }
+      ]
+    },
+    {
+      "blueprintSubtopicId": "me-integrative-verification-validation",
+      "questions": [
+        {
+          "q": "me integrative verification validation: Which option is correct for this topic?",
+          "options": [
+            "Option A",
+            "Option B",
+            "Option C",
+            "Option D"
+          ],
+          "answer": "Option A",
+          "explanation": "This is a placeholder explanation."
+        },
+        {
+          "q": "me integrative verification validation: Which statement is true?",
+          "options": [
+            "True statement",
+            "False statement",
+            "Maybe",
+            "None"
+          ],
+          "answer": "True statement",
+          "explanation": "Placeholder explanation."
+        },
+        {
+          "q": "me integrative verification validation: Select the best answer.",
+          "options": [
+            "Best",
+            "Worse",
+            "Bad",
+            "Worst"
+          ],
+          "answer": "Best",
+          "explanation": "Placeholder explanation."
+        },
+        {
+          "q": "me integrative verification validation: What is the primary purpose?",
+          "options": [
+            "Purpose",
+            "Side effect",
+            "Cost",
+            "None"
+          ],
+          "answer": "Purpose",
+          "explanation": "Placeholder explanation."
+        },
+        {
+          "q": "me integrative verification validation: Which is most appropriate?",
+          "options": [
+            "Appropriate",
+            "Inappropriate",
+            "Neutral",
+            "Unknown"
+          ],
+          "answer": "Appropriate",
+          "explanation": "Placeholder explanation."
+        },
+        {
+          "q": "me integrative verification validation: Identify the correct term.",
+          "options": [
+            "Correct term",
+            "Wrong term",
+            "Other",
+            "None"
+          ],
+          "answer": "Correct term",
+          "explanation": "Placeholder explanation."
+        },
+        {
+          "q": "me integrative verification validation: Which applies here?",
+          "options": [
+            "Applies",
+            "Does not apply",
+            "Sometimes",
+            "Rarely"
+          ],
+          "answer": "Applies",
+          "explanation": "Placeholder explanation."
+        },
+        {
+          "q": "me integrative verification validation: Choose the valid option.",
+          "options": [
+            "Valid",
+            "Invalid",
+            "Partial",
+            "None"
+          ],
+          "answer": "Valid",
+          "explanation": "Placeholder explanation."
+        },
+        {
+          "q": "me integrative verification validation: What should be done first?",
+          "options": [
+            "First step",
+            "Last step",
+            "Skip",
+            "Ignore"
+          ],
+          "answer": "First step",
+          "explanation": "Placeholder explanation."
+        },
+        {
+          "q": "me integrative verification validation: Which is a key factor?",
+          "options": [
+            "Key factor",
+            "Minor factor",
+            "No factor",
+            "Unknown"
+          ],
+          "answer": "Key factor",
+          "explanation": "Placeholder explanation."
+        }
+      ]
+    },
+    {
+      "blueprintSubtopicId": "me-integrative-assumptions-constraints",
+      "questions": [
+        {
+          "q": "me integrative assumptions constraints: Which option is correct for this topic?",
+          "options": [
+            "Option A",
+            "Option B",
+            "Option C",
+            "Option D"
+          ],
+          "answer": "Option A",
+          "explanation": "This is a placeholder explanation."
+        },
+        {
+          "q": "me integrative assumptions constraints: Which statement is true?",
+          "options": [
+            "True statement",
+            "False statement",
+            "Maybe",
+            "None"
+          ],
+          "answer": "True statement",
+          "explanation": "Placeholder explanation."
+        },
+        {
+          "q": "me integrative assumptions constraints: Select the best answer.",
+          "options": [
+            "Best",
+            "Worse",
+            "Bad",
+            "Worst"
+          ],
+          "answer": "Best",
+          "explanation": "Placeholder explanation."
+        },
+        {
+          "q": "me integrative assumptions constraints: What is the primary purpose?",
+          "options": [
+            "Purpose",
+            "Side effect",
+            "Cost",
+            "None"
+          ],
+          "answer": "Purpose",
+          "explanation": "Placeholder explanation."
+        },
+        {
+          "q": "me integrative assumptions constraints: Which is most appropriate?",
+          "options": [
+            "Appropriate",
+            "Inappropriate",
+            "Neutral",
+            "Unknown"
+          ],
+          "answer": "Appropriate",
+          "explanation": "Placeholder explanation."
+        },
+        {
+          "q": "me integrative assumptions constraints: Identify the correct term.",
+          "options": [
+            "Correct term",
+            "Wrong term",
+            "Other",
+            "None"
+          ],
+          "answer": "Correct term",
+          "explanation": "Placeholder explanation."
+        },
+        {
+          "q": "me integrative assumptions constraints: Which applies here?",
+          "options": [
+            "Applies",
+            "Does not apply",
+            "Sometimes",
+            "Rarely"
+          ],
+          "answer": "Applies",
+          "explanation": "Placeholder explanation."
+        },
+        {
+          "q": "me integrative assumptions constraints: Choose the valid option.",
+          "options": [
+            "Valid",
+            "Invalid",
+            "Partial",
+            "None"
+          ],
+          "answer": "Valid",
+          "explanation": "Placeholder explanation."
+        },
+        {
+          "q": "me integrative assumptions constraints: What should be done first?",
+          "options": [
+            "First step",
+            "Last step",
+            "Skip",
+            "Ignore"
+          ],
+          "answer": "First step",
+          "explanation": "Placeholder explanation."
+        },
+        {
+          "q": "me integrative assumptions constraints: Which is a key factor?",
+          "options": [
+            "Key factor",
+            "Minor factor",
+            "No factor",
+            "Unknown"
+          ],
+          "answer": "Key factor",
+          "explanation": "Placeholder explanation."
+        }
+      ]
+    },
+    {
+      "blueprintSubtopicId": "me-integrative-technical-communication",
+      "questions": [
+        {
+          "q": "me integrative technical communication: Which option is correct for this topic?",
+          "options": [
+            "Option A",
+            "Option B",
+            "Option C",
+            "Option D"
+          ],
+          "answer": "Option A",
+          "explanation": "This is a placeholder explanation."
+        },
+        {
+          "q": "me integrative technical communication: Which statement is true?",
+          "options": [
+            "True statement",
+            "False statement",
+            "Maybe",
+            "None"
+          ],
+          "answer": "True statement",
+          "explanation": "Placeholder explanation."
+        },
+        {
+          "q": "me integrative technical communication: Select the best answer.",
+          "options": [
+            "Best",
+            "Worse",
+            "Bad",
+            "Worst"
+          ],
+          "answer": "Best",
+          "explanation": "Placeholder explanation."
+        },
+        {
+          "q": "me integrative technical communication: What is the primary purpose?",
+          "options": [
+            "Purpose",
+            "Side effect",
+            "Cost",
+            "None"
+          ],
+          "answer": "Purpose",
+          "explanation": "Placeholder explanation."
+        },
+        {
+          "q": "me integrative technical communication: Which is most appropriate?",
+          "options": [
+            "Appropriate",
+            "Inappropriate",
+            "Neutral",
+            "Unknown"
+          ],
+          "answer": "Appropriate",
+          "explanation": "Placeholder explanation."
+        },
+        {
+          "q": "me integrative technical communication: Identify the correct term.",
+          "options": [
+            "Correct term",
+            "Wrong term",
+            "Other",
+            "None"
+          ],
+          "answer": "Correct term",
+          "explanation": "Placeholder explanation."
+        },
+        {
+          "q": "me integrative technical communication: Which applies here?",
+          "options": [
+            "Applies",
+            "Does not apply",
+            "Sometimes",
+            "Rarely"
+          ],
+          "answer": "Applies",
+          "explanation": "Placeholder explanation."
+        },
+        {
+          "q": "me integrative technical communication: Choose the valid option.",
+          "options": [
+            "Valid",
+            "Invalid",
+            "Partial",
+            "None"
+          ],
+          "answer": "Valid",
+          "explanation": "Placeholder explanation."
+        },
+        {
+          "q": "me integrative technical communication: What should be done first?",
+          "options": [
+            "First step",
+            "Last step",
+            "Skip",
+            "Ignore"
+          ],
+          "answer": "First step",
+          "explanation": "Placeholder explanation."
+        },
+        {
+          "q": "me integrative technical communication: Which is a key factor?",
+          "options": [
+            "Key factor",
+            "Minor factor",
+            "No factor",
+            "Unknown"
+          ],
+          "answer": "Key factor",
+          "explanation": "Placeholder explanation."
+        }
+      ]
+    },
+    {
+      "blueprintSubtopicId": "me-integrative-teamwork-project-management",
+      "questions": [
+        {
+          "q": "me integrative teamwork project management: Which option is correct for this topic?",
+          "options": [
+            "Option A",
+            "Option B",
+            "Option C",
+            "Option D"
+          ],
+          "answer": "Option A",
+          "explanation": "This is a placeholder explanation."
+        },
+        {
+          "q": "me integrative teamwork project management: Which statement is true?",
+          "options": [
+            "True statement",
+            "False statement",
+            "Maybe",
+            "None"
+          ],
+          "answer": "True statement",
+          "explanation": "Placeholder explanation."
+        },
+        {
+          "q": "me integrative teamwork project management: Select the best answer.",
+          "options": [
+            "Best",
+            "Worse",
+            "Bad",
+            "Worst"
+          ],
+          "answer": "Best",
+          "explanation": "Placeholder explanation."
+        },
+        {
+          "q": "me integrative teamwork project management: What is the primary purpose?",
+          "options": [
+            "Purpose",
+            "Side effect",
+            "Cost",
+            "None"
+          ],
+          "answer": "Purpose",
+          "explanation": "Placeholder explanation."
+        },
+        {
+          "q": "me integrative teamwork project management: Which is most appropriate?",
+          "options": [
+            "Appropriate",
+            "Inappropriate",
+            "Neutral",
+            "Unknown"
+          ],
+          "answer": "Appropriate",
+          "explanation": "Placeholder explanation."
+        },
+        {
+          "q": "me integrative teamwork project management: Identify the correct term.",
+          "options": [
+            "Correct term",
+            "Wrong term",
+            "Other",
+            "None"
+          ],
+          "answer": "Correct term",
+          "explanation": "Placeholder explanation."
+        },
+        {
+          "q": "me integrative teamwork project management: Which applies here?",
+          "options": [
+            "Applies",
+            "Does not apply",
+            "Sometimes",
+            "Rarely"
+          ],
+          "answer": "Applies",
+          "explanation": "Placeholder explanation."
+        },
+        {
+          "q": "me integrative teamwork project management: Choose the valid option.",
+          "options": [
+            "Valid",
+            "Invalid",
+            "Partial",
+            "None"
+          ],
+          "answer": "Valid",
+          "explanation": "Placeholder explanation."
+        },
+        {
+          "q": "me integrative teamwork project management: What should be done first?",
+          "options": [
+            "First step",
+            "Last step",
+            "Skip",
+            "Ignore"
+          ],
+          "answer": "First step",
+          "explanation": "Placeholder explanation."
+        },
+        {
+          "q": "me integrative teamwork project management: Which is a key factor?",
+          "options": [
+            "Key factor",
+            "Minor factor",
+            "No factor",
+            "Unknown"
+          ],
+          "answer": "Key factor",
+          "explanation": "Placeholder explanation."
+        }
+      ]
+    },
+    {
+      "blueprintSubtopicId": "me-integrative-ethics-professional-practice",
+      "questions": [
+        {
+          "q": "me integrative ethics professional practice: Which option is correct for this topic?",
+          "options": [
+            "Option A",
+            "Option B",
+            "Option C",
+            "Option D"
+          ],
+          "answer": "Option A",
+          "explanation": "This is a placeholder explanation."
+        },
+        {
+          "q": "me integrative ethics professional practice: Which statement is true?",
+          "options": [
+            "True statement",
+            "False statement",
+            "Maybe",
+            "None"
+          ],
+          "answer": "True statement",
+          "explanation": "Placeholder explanation."
+        },
+        {
+          "q": "me integrative ethics professional practice: Select the best answer.",
+          "options": [
+            "Best",
+            "Worse",
+            "Bad",
+            "Worst"
+          ],
+          "answer": "Best",
+          "explanation": "Placeholder explanation."
+        },
+        {
+          "q": "me integrative ethics professional practice: What is the primary purpose?",
+          "options": [
+            "Purpose",
+            "Side effect",
+            "Cost",
+            "None"
+          ],
+          "answer": "Purpose",
+          "explanation": "Placeholder explanation."
+        },
+        {
+          "q": "me integrative ethics professional practice: Which is most appropriate?",
+          "options": [
+            "Appropriate",
+            "Inappropriate",
+            "Neutral",
+            "Unknown"
+          ],
+          "answer": "Appropriate",
+          "explanation": "Placeholder explanation."
+        },
+        {
+          "q": "me integrative ethics professional practice: Identify the correct term.",
+          "options": [
+            "Correct term",
+            "Wrong term",
+            "Other",
+            "None"
+          ],
+          "answer": "Correct term",
+          "explanation": "Placeholder explanation."
+        },
+        {
+          "q": "me integrative ethics professional practice: Which applies here?",
+          "options": [
+            "Applies",
+            "Does not apply",
+            "Sometimes",
+            "Rarely"
+          ],
+          "answer": "Applies",
+          "explanation": "Placeholder explanation."
+        },
+        {
+          "q": "me integrative ethics professional practice: Choose the valid option.",
+          "options": [
+            "Valid",
+            "Invalid",
+            "Partial",
+            "None"
+          ],
+          "answer": "Valid",
+          "explanation": "Placeholder explanation."
+        },
+        {
+          "q": "me integrative ethics professional practice: What should be done first?",
+          "options": [
+            "First step",
+            "Last step",
+            "Skip",
+            "Ignore"
+          ],
+          "answer": "First step",
+          "explanation": "Placeholder explanation."
+        },
+        {
+          "q": "me integrative ethics professional practice: Which is a key factor?",
+          "options": [
+            "Key factor",
+            "Minor factor",
+            "No factor",
+            "Unknown"
+          ],
+          "answer": "Key factor",
+          "explanation": "Placeholder explanation."
         }
       ]
     }

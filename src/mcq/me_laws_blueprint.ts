@@ -9,10 +9,10 @@ export interface MeLawsBlueprintSubtopic {
 export const ME_LAWS_BANK_ID = "mcq_me_laws_ethics_codes_standards_01";
 
 export const ME_LAWS_BLUEPRINT_SUBTOPICS: readonly MeLawsBlueprintSubtopic[] = Object.freeze([
-  Object.freeze({ id: "math-engineering-economics-me-law-code-ethics-2", parentSectionId: "engineering-economics-me-law-code-ethics", itemCount: 1 }),
-  Object.freeze({ id: "math-engineering-economics-me-law-code-ethics-3", parentSectionId: "engineering-economics-me-law-code-ethics", itemCount: 1 }),
-  Object.freeze({ id: "math-engineering-economics-me-law-code-ethics-4", parentSectionId: "engineering-economics-me-law-code-ethics", itemCount: 1 }),
-  Object.freeze({ id: "math-engineering-economics-me-law-code-ethics-5", parentSectionId: "engineering-economics-me-law-code-ethics", itemCount: 1 })
+  Object.freeze({ id: "me-laws-contract-law", parentSectionId: "engineering-economics-me-law-code-ethics", itemCount: 10 }),
+  Object.freeze({ id: "me-laws-me-law-ra8495", parentSectionId: "engineering-economics-me-law-code-ethics", itemCount: 10 }),
+  Object.freeze({ id: "me-laws-code-of-ethics", parentSectionId: "engineering-economics-me-law-code-ethics", itemCount: 10 }),
+  Object.freeze({ id: "me-laws-standards-safety-codes", parentSectionId: "engineering-economics-me-law-code-ethics", itemCount: 10 })
 ]);
 
 export const ME_LAWS_BLUEPRINT_WEIGHT = ME_LAWS_BLUEPRINT_SUBTOPICS.reduce(
