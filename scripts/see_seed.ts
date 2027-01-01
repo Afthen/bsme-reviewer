@@ -27,7 +27,7 @@ import { MELE_MCQ_SUBJECT_TAGS } from "@mcq/mele_mcq_subject_tags.js";
 import { TOPIC_EQUATION_MANIFEST } from "@topics/index.js";
 
 export const DEMO_DEVICE_ID = "device-see-demo-01";
-export const DEMO_SCREENS = ["study", "mastery", "atlas", "mock-exam"] as const;
+export const DEMO_SCREENS = ["home", "study", "curriculum", "topic", "problem", "mcq", "session-end", "lessons", "atlas", "mastery", "mock-exam", "data"] as const;
 
 const DAY_MS = 86400000;
 const DEMO_WORK_CLOCK = 500;

@@ -59,3 +59,7 @@ pnpm-debug.log*
 !/scripts/ci/alias_resolver.mjs
 /test/**/*.js
 /build-manifest.json
+
+# See screenshots and browser artifacts
+/screenshots/
+/browser-artifacts/
