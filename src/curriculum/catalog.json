@@ -8471,6 +8471,26 @@
         "classification": "repository-mcq-bank"
       },
       {
+        "contentId": "mcq_industrial_plant_engineering",
+        "title": "Industrial Plant Engineering",
+        "primaryCourseId": "industrial-plant-engineering",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-mcq-bank"
+      },
+      {
+        "contentId": "mcq_basic_occupational_safety_health",
+        "title": "Basic Occupational Safety and Health (BOSH)",
+        "primaryCourseId": "basic-occupational-safety-health",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-mcq-bank"
+      },
+      {
         "contentId": "mcq_me_integrative_basics",
         "title": "ME Integrative Course: Design Decisions",
         "primaryCourseId": "industrial-plant-engineering",

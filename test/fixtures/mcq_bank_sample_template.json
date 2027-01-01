@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "bank": {
+    "id": "mcq_sample_bank",
+    "title": "Sample Bank",
+    "subject": "Sample Subject",
+    "category": "Sample Category",
+    "blueprintName": "SampleBank",
+    "blueprintSectionId": "sample-section"
+  },
+  "subtopics": [
+    {
+      "blueprintSubtopicId": "sample-subtopic-one",
+      "parentSectionId": "sample-section",
+      "questions": [
+        {"q": "What is 2 + 2?", "options": ["3", "4", "5"], "answer": "4", "explanation": "2+2=4."},
+        {"q": "What is 3 + 3?", "options": ["5", "6", "7"], "answer": "6", "explanation": "3+3=6."}
+      ]
+    },
+    {
+      "blueprintSubtopicId": "sample-subtopic-two",
+      "parentSectionId": "sample-section",
+      "questions": [
+        {"q": "What is 1 + 1?", "options": ["1", "2", "3"], "answer": "2", "explanation": "1+1=2."}
+      ]
+    }
+  ]
+}
