@@ -366,6 +366,13 @@ function mergeSnapshotRecord(prior: Record<string, unknown>, incoming: Record<st
     const incomingSeen = typeof incoming.seenBase === "number" ? incoming.seenBase : 0;
     merged.seenBase = Math.max(priorSeen, incomingSeen);
   }
+  for (const field of ["successes", "failures", "attempts", "partialAttempts", "lastReviewTimestamp", "earnedAt"] as const) {
+    const pv = prior[field];
+    const iv = incoming[field];
+    if (typeof pv === "number" || typeof iv === "number") {
+      merged[field] = Math.max(typeof pv === "number" ? pv : 0, typeof iv === "number" ? iv : 0);
+    }
+  }
   return merged;
 }
 
@@ -373,7 +380,7 @@ function mergeReplicaShard<T extends { revision: number }>(prior: T, incoming: T
   const priorShard = prior as unknown as Record<string, unknown>;
   const incomingShard = incoming as unknown as Record<string, unknown>;
   const revision = Math.max(prior.revision, incoming.revision);
-  for (const field of ["questions", "skills"] as const) {
+  for (const field of ["questions", "skills", "records"] as const) {
     const priorRecords = priorShard[field];
     const incomingRecords = incomingShard[field];
     if (!isRecord(priorRecords) || !isRecord(incomingRecords)) continue;
