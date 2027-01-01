@@ -520,13 +520,13 @@ export function validateAgentGuidance(snapshot: any) {
     if (typeof content !== "string") continue;
     for (const m of content.matchAll(/`([^`]+)`/g)) {
       const token = (m[1] ?? "").trim().replace(/[),.;:]+$/, "");
-      if (/^(?:\.agents|docs)\//.test(token) && (/(?:^|\/)(?:skills|playbooks)(?:\/|$)/.test(token) || /SKILL\.md$/.test(token))) {
+      if (/^(?:\.agents|docs)\//.test(token) && (/(?:^|\/)(?:skills|playbooks)(?:\/|$)/.test(token) || /SKILL\.md$/.test(token)) && (/\.[A-Za-z0-9]+$/.test(token) || /SKILL\.md$/.test(token))) {
         routedPaths.add(token);
       }
     }
     for (const m of content.matchAll(/(?:^|[\s"'(])((?:\.agents|docs)\/[A-Za-z0-9_./-]*(?:skills|playbooks)[A-Za-z0-9_./-]*)/g)) {
       const token = (m[1] ?? "").trim().replace(/[),.;:]+$/, "");
-      if (/^(?:\.agents|docs)\//.test(token)) routedPaths.add(token);
+      if (/^(?:\.agents|docs)\//.test(token) && (/\.[A-Za-z0-9]+$/.test(token) || /SKILL\.md$/.test(token))) routedPaths.add(token);
     }
   }
   try {
