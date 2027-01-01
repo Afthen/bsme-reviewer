@@ -193,6 +193,78 @@ test("CHED courses and PRC examination groups remain distinct and correctly weig
   );
 });
 
+test("PRC TOS subject totals preserve six-column values and difficulty-summary discrepancies", () => {
+  const expected = {
+    "prc-mathematics-economics-basic-sciences": {
+      columns: { knowledge: 28, comprehension: 22, application: 31, analysis: 19, synthesis: 0, evaluation: 0 },
+      difficulty: { easy: 50, moderate: 31, difficult: 19 },
+      sections: [["mathematics", 32, 24], ["analytic-geometry", 12, 8], ["engineering-economics-me-law-code-ethics", 15, 14], ["chemistry", 12, 8], ["physics", 10, 10], ["strength-of-materials", 9, 14], ["thermodynamics", 6, 12], ["fluid-mechanics", 4, 10]],
+      weightTotal: 100,
+      status: "matches-diagnostic-grouping"
+    },
+    "prc-machine-design-materials-shop-practice": {
+      columns: { knowledge: 32, comprehension: 31, application: 19, analysis: 18, synthesis: 0, evaluation: 0 },
+      difficulty: { easy: 63, moderate: 19, difficult: 18 },
+      sections: [["kinematics", 12, 2.38], ["machine-design", 81, 25], ["shop-machinery", 3, 0.96], ["shop-practice", 4, 0.96]],
+      weightTotal: 30,
+      status: "matches-diagnostic-grouping"
+    },
+    "prc-power-plant-engineering": {
+      columns: { knowledge: 13, comprehension: 34, application: 35, analysis: 14, synthesis: 1, evaluation: 3 },
+      difficulty: { easy: 54, moderate: 36, difficult: 10 },
+      derived: { easy: 47, moderate: 35, difficult: 18 },
+      difference: { easy: -7, moderate: -1, difficult: 8 },
+      sections: [["power-plant-elements", 11, 3.8], ["power-plant-design", 24, 7.6], ["industrial-plant-engineering", 13, 4.56], ["industrial-plant-design", 24, 9.12], ["refrigeration-engineering-application", 10, 3.8], ["air-conditioning", 18, 6.12]],
+      weightTotal: 35,
+      status: "source-discrepancy"
+    }
+  };
+  assert.equal(catalog.licensure.examinationGroups.length, 3);
+  for (const group of catalog.licensure.examinationGroups) {
+    const source = group.tosSourceTotals;
+    const expectedGroup = expected[group.id];
+    assert.ok(source, `missing source TOS totals for ${group.id}`);
+    assert.ok(expectedGroup, `unexpected PRC group ${group.id}`);
+    assert.equal(source.itemCount, 100);
+    assert.equal(source.classificationColumnTotals && Object.values(source.classificationColumnTotals)
+      .reduce((sum, count) => sum + count, 0), 100);
+    assert.equal(Object.values(source.difficultySummary).reduce((sum, count) => sum + count, 0), 100);
+    assert.deepEqual(
+      source.sourceSections.map(section => [section.id, section.itemCount, section.sourceWeightPercent]),
+      expectedGroup.sections,
+      `raw TOS section item and weight allocations must be preserved for ${group.id}`
+    );
+    assert.equal(source.sourceWeightColumnTotal, expectedGroup.weightTotal);
+    assert.equal(source.sourceWeightNote.length > 0, true);
+    assert.equal(new Set(source.sourceSections.map(section => section.id)).size, source.sourceSections.length);
+    assert.equal(source.sourceSections.reduce((sum, section) => sum + section.itemCount, 0), source.itemCount);
+    assert.deepEqual(source.classificationColumnTotals, expectedGroup.columns);
+    assert.deepEqual(source.difficultySummary, expectedGroup.difficulty);
+    assert.equal(source.difficultyReconciliation.status, expectedGroup.status);
+    assert.equal(source.difficultyReconciliation.rule.length > 0, true);
+    const derived = {
+      easy: source.classificationColumnTotals.knowledge + source.classificationColumnTotals.comprehension,
+      moderate: source.classificationColumnTotals.application,
+      difficult: source.classificationColumnTotals.analysis + source.classificationColumnTotals.synthesis + source.classificationColumnTotals.evaluation
+    };
+    assert.deepEqual(source.difficultyReconciliation.derivedFromColumns, expectedGroup.derived ?? expectedGroup.difficulty);
+    const difference = {
+      easy: derived.easy - source.difficultySummary.easy,
+      moderate: derived.moderate - source.difficultySummary.moderate,
+      difficult: derived.difficult - source.difficultySummary.difficult
+    };
+    assert.deepEqual(source.difficultyReconciliation.differenceDerivedMinusPublished, expectedGroup.difference ?? { easy: 0, moderate: 0, difficult: 0 });
+    assert.deepEqual(difference, source.difficultyReconciliation.differenceDerivedMinusPublished);
+    if (source.difficultyReconciliation.status === "source-discrepancy") {
+      assert.ok(source.difficultyReconciliation.note?.length > 0);
+      assert.notDeepEqual(derived, source.difficultySummary);
+    } else {
+      assert.deepEqual(derived, source.difficultySummary);
+    }
+    assert.ok(source.sourcePageRange.length === 2 && source.sourcePageRange[0] <= source.sourcePageRange[1]);
+  }
+});
+
 test("every generated-problem topic and MCQ bank has exactly one primary classification", () => {
   const courseIds = new Set(catalog.curriculum.courses.map(course => course.id));
   const prcIds = new Set(catalog.licensure.examinationGroups.map(group => group.id));
