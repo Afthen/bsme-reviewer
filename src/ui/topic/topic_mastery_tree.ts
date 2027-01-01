@@ -332,7 +332,7 @@ export function renderTopicMasteryTree(container: HTMLElement | null, options: T
   footer.appendChild(count);
   const actions = document.createElement("div");
   actions.className = "topic-mastery-actions";
-  const actionItems: readonly (readonly [string, boolean])[] = [["Select all", true], ["Clear", false]];
+  const actionItems: readonly (readonly [string, boolean])[] = [["Select all topics", true], ["Clear selection", false]];
   for (const [labelText, checked] of actionItems) {
     const button = document.createElement("button");
     button.type = "button";

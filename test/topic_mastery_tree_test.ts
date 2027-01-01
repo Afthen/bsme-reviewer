@@ -558,10 +558,10 @@ test("Select all and Clear act on the same tree selection model", () => {
       }
     });
     const buttons = host.querySelectorAll(".menu-mini-btn");
-    buttons.find(button => button.textContent === "Select all").click();
+    buttons.find(button => button.textContent === "Select all topics").click();
     assert.deepEqual(emitted.topicIds, manifest.map(entry => entry.id));
     assert.deepEqual(emitted.mcqIds, []);
-    buttons.find(button => button.textContent === "Clear").click();
+    buttons.find(button => button.textContent === "Clear selection").click();
     assert.deepEqual(emitted.topicIds, []);
     assert.deepEqual(emitted.mcqIds, []);
   });

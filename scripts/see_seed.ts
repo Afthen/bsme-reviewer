@@ -258,3 +258,66 @@ export function filterVisibleTapTargets<T extends SeeTapTarget>(targets: readonl
     (target.height ?? 0) > 0
   );
 }
+
+
+export interface SeeControl {
+  readonly label: string;
+  readonly enabled?: boolean;
+  readonly hasHandler?: boolean;
+  readonly navigationTarget?: string | null;
+  readonly clickable?: boolean;
+}
+
+export interface SeeControlProblem {
+  readonly kind: "duplicate" | "inert";
+  readonly label: string;
+}
+
+export function findControlProblems(controls: readonly SeeControl[]): SeeControlProblem[] {
+  const problems: SeeControlProblem[] = [];
+  const seen = new Set<string>();
+
+  const addProblem = (kind: SeeControlProblem["kind"], label: string) => {
+    const key = kind + ":" + label;
+    if (seen.has(key)) return;
+    seen.add(key);
+    problems.push({ kind, label });
+  };
+
+  for (const control of controls) {
+    if (control.enabled === false || control.clickable === false) continue;
+    const clickable = control.clickable !== false;
+    const label = (control.label ?? "").trim();
+    if (clickable && control.hasHandler !== true && !control.navigationTarget) {
+      addProblem("inert", label || "(unlabeled)");
+    }
+  }
+
+  const byLabel = new Map<string, number>();
+  for (const control of controls) {
+    if (control.enabled === false || control.clickable === false) continue;
+    const label = (control.label ?? "").trim();
+    if (!label) continue;
+    byLabel.set(label, (byLabel.get(label) ?? 0) + 1);
+  }
+  for (const [label, count] of byLabel) {
+    if (count > 1) addProblem("duplicate", label);
+  }
+
+  const byTarget = new Map<string, string[]>();
+  for (const control of controls) {
+    if (control.enabled === false || control.clickable === false) continue;
+    const target = control.navigationTarget?.trim();
+    if (!target) continue;
+    const labels = byTarget.get(target) ?? [];
+    labels.push((control.label ?? "").trim() || "(unlabeled)");
+    byTarget.set(target, labels);
+  }
+  for (const labels of byTarget.values()) {
+    if (labels.length > 1) {
+      addProblem("duplicate", labels.join(", "));
+    }
+  }
+
+  return problems;
+}

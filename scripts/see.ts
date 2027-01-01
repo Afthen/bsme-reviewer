@@ -2,7 +2,7 @@ import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
 import { chromium } from "playwright-core";
-import { buildDemoSeed, DEMO_SCREENS, filterVisibleTapTargets } from "./see_seed.js";
+import { buildDemoSeed, DEMO_SCREENS, filterVisibleTapTargets, findControlProblems } from "./see_seed.js";
 import { STUDY_ACTIVITY_STORAGE_KEY } from "@core/study/study_preferences.js";
 import { SELECTED_TOPICS_KEY } from "@core/study/selection_storage.js";
 import { LESSON_SEEN_STORAGE_KEY } from "@core/study/lesson_storage.js";
@@ -53,6 +53,13 @@ try {
 await context.addInitScript(({ storage }: { storage: Record<string, string> }) => {
   for (const [key, value] of Object.entries(storage)) localStorage.setItem(key, value);
 }, { storage: seed });
+await context.addInitScript(() => {
+  const original = EventTarget.prototype.addEventListener;
+  EventTarget.prototype.addEventListener = function (type: string, listener: any, options?: any) {
+    if (type === "click" && this instanceof Element) (this as Element).setAttribute("data-bsme-click", "1");
+    return original.call(this, type, listener, options);
+  };
+});
 
 const pageErrors: string[] = [];
 const runOne = async (screen: string): Promise<void> => {
@@ -62,6 +69,13 @@ const runOne = async (screen: string): Promise<void> => {
   await runContext.addInitScript(({ storage }: { storage: Record<string, string> }) => {
     for (const [key, value] of Object.entries(storage)) localStorage.setItem(key, value);
   }, { storage: runSeed });
+  await runContext.addInitScript(() => {
+    const original = EventTarget.prototype.addEventListener;
+    EventTarget.prototype.addEventListener = function (type: string, listener: any, options?: any) {
+      if (type === "click" && this instanceof Element) (this as Element).setAttribute("data-bsme-click", "1");
+      return original.call(this, type, listener, options);
+    };
+  });
   const pageForRun = await runContext.newPage();
   const localErrors: string[] = [];
   pageForRun.on("pageerror", error => localErrors.push(error.message));
@@ -150,6 +164,43 @@ const runOne = async (screen: string): Promise<void> => {
   }));
   const visibleTapTargets = filterVisibleTapTargets(tapTargetCandidates);
   console.log(`${screen}: ${visibleTapTargets.length} visible tap targets`);
+
+  const controlCandidates = await pageForRun.evaluate(() => [...document.querySelectorAll("button, a, input, select, textarea, [role=\"button\"]")].map(element => {
+    const style = getComputedStyle(element);
+    const rect = element.getBoundingClientRect();
+    const hidden = (element as HTMLElement).hidden || style.display === "none" || style.visibility === "hidden" || rect.width === 0 || rect.height === 0;
+    const label = ((element.textContent ?? "").trim() || element.getAttribute("aria-label") || element.getAttribute("title") || (element as HTMLInputElement).value || element.getAttribute("placeholder") || "").trim();
+    const enabled = !(element as HTMLButtonElement).disabled && element.getAttribute("aria-disabled") !== "true";
+    const hasHandler = element.hasAttribute("data-bsme-click") || typeof (element as any).onclick === "function" || element.getAttribute("onclick") !== null || element.getAttribute("type") === "submit" || !!element.closest("form");
+    const navigationTarget = element.getAttribute("href") || element.getAttribute("data-sidebar-nav") || element.getAttribute("data-nav") || element.getAttribute("data-view") || element.getAttribute("data-route") || null;
+    const clickable = element.matches("button, [role=\"button\"]");
+    return {
+      hidden,
+      display: style.display,
+      visibility: style.visibility,
+      width: rect.width,
+      height: rect.height,
+      label,
+      enabled,
+      hasHandler,
+      navigationTarget,
+      clickable
+    };
+  }));
+  const visibleControls = filterVisibleTapTargets(controlCandidates).map(control => ({
+    label: control.label,
+    enabled: control.enabled,
+    hasHandler: control.hasHandler,
+    navigationTarget: control.navigationTarget,
+    clickable: control.clickable
+  }));
+  const controlProblems = findControlProblems(visibleControls);
+  for (const problem of controlProblems) {
+    console.error(`${screen}: ${problem.kind} control: ${problem.label}`);
+  }
+  if (controlProblems.length > 0) {
+    throw new Error(`${screen}: control problems: ${controlProblems.map(problem => problem.kind + " \"" + problem.label + "\"").join(", ")}`);
+  }
 
   const outDir = path.join(ROOT, "screenshots");
   fs.mkdirSync(outDir, { recursive: true });

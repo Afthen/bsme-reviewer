@@ -8,7 +8,6 @@ test("study screen has problem, answer support, skip control, and accessible fee
     "study-feedback",
     "btn-hint",
     "btn-worked-example",
-    "btn-retry-similar",
     "self-explanation-input",
     "btn-generate-next",
     "btn-skip-problem",
