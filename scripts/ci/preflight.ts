@@ -96,13 +96,6 @@ export function runPreflight(input: PreflightStep[] | { steps?: PreflightStep[] 
   };
 }
 
-export const runPreflightSteps = runPreflight;
-export const executePreflight = runPreflight;
-export const preflight = runPreflight;
-export const runSteps = runPreflight;
-export const runPreflightPlan = runPreflight;
-export default runPreflight;
-
 function runCommand(command: string, args: readonly string[]): PreflightStepResult {
   const result = spawnSync(command, args, {
     cwd: ROOT,

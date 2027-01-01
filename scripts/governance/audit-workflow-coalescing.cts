@@ -25,10 +25,14 @@ const REQUIRED_WORKFLOW_POLICIES = Object.freeze([
     pathFilters: Object.freeze([
       "app.js", "app.ts", "package.json", "package-lock.json", ".nvmrc", "tsconfig*.json",
       "index.html", "src/**", "styles/**", "scripts/benchmarks/benchmark_browser_startup.js",
-      "scripts/browser/browser_test_harness.js", "scripts/browser/verify_browser_harness.js",
-      "scripts/browser/verify_learner_journeys_browser.js", "scripts/browser/verify_equation_selection_browser.js",
-      "scripts/browser/verify_study_persistence_browser.js", "scripts/browser/verify_pressure_unit_browser.js",
-      ".github/workflows/browser-performance.yml", ".github/workflows/deploy.yml"
+      "scripts/benchmarks/benchmark_browser_startup.ts", "scripts/browser/browser_test_harness.js",
+      "scripts/browser/browser_test_harness.ts", "scripts/browser/verify_browser_harness.js",
+      "scripts/browser/verify_browser_harness.ts", "scripts/browser/verify_learner_journeys_browser.js",
+      "scripts/browser/verify_learner_journeys_browser.ts", "scripts/browser/verify_equation_selection_browser.js",
+      "scripts/browser/verify_equation_selection_browser.ts", "scripts/browser/verify_study_persistence_browser.js",
+      "scripts/browser/verify_study_persistence_browser.ts", "scripts/browser/verify_pressure_unit_browser.js",
+      "scripts/browser/verify_pressure_unit_browser.ts", ".github/workflows/browser-performance.yml",
+      ".github/workflows/deploy.yml"
     ])
   }),
   Object.freeze({

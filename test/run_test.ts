@@ -410,7 +410,7 @@ describe("Whole-Cycle Problem Synthesis & Natural Step Fading", () => {
 
   test("Master learner (100% mastery) naturally receives multi-hop air handling chain in Bypass Air", () => {
     const topic = TOPICS.hvac_bypass_air;
-    const problem = generateProblem(topic, () => 1.0);
+    const problem = withSeededRandom(1, () => generateProblem(topic, () => 1.0));
 
     assert.ok(problem.solution.length >= 4, "Bypass air must present multi-hop air handling cycle");
     const targetVars = problem.solution.map(s => s.targetVar);
