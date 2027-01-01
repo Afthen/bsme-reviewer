@@ -13,7 +13,6 @@ import { createStudySeededRandom } from "@core/study/study_session.js";
 import type { AssessmentEngine, AssessmentGenerationRequest } from "./assessment_types.js";
 
 export const QUICK_ANSWER_ATTEMPT_LIMIT = 5;
-export const QUICK_GENERATION_ATTEMPTS = QUICK_ANSWER_ATTEMPT_LIMIT;
 
 type SelectionArguments = Parameters<typeof generateSelectedProblem>;
 
@@ -144,25 +143,16 @@ function createProblemProvider(sources: AssessmentRuntimeSources): AssessmentPro
         } : {}),
         statementSeed: seed
       };
-      const quickAnswerOnly = sources.options?.generationProfile?.quickAnswerOnly === true;
-      let selected = null;
-      for (let quickAttempt = 0; quickAttempt < (quickAnswerOnly ? QUICK_ANSWER_ATTEMPT_LIMIT : 1); quickAttempt++) {
-        const attemptSeed = quickAttempt === 0 ? seed : seed + ":quick:" + quickAttempt;
-        const attemptRandom = createStudySeededRandom(attemptSeed);
-        const candidate = withSeededRandom(attemptRandom, () => generateSelectedProblem(
-          sources.topics,
-          sources.getMastery,
-          sources.getTopicMastery,
-          sources.topicManifest,
-          attemptRandom,
-          sources.materialManifest,
-          { ...options, statementSeed: attemptSeed }
-        ));
-        if (!candidate) continue;
-        if (quickAnswerOnly && !candidate.problem?.quickAnswer) continue;
-        selected = candidate;
-        break;
-      }
+      const attemptRandom = createStudySeededRandom(seed);
+      let selected = withSeededRandom(attemptRandom, () => generateSelectedProblem(
+        sources.topics,
+        sources.getMastery,
+        sources.getTopicMastery,
+        sources.topicManifest,
+        attemptRandom,
+        sources.materialManifest,
+        { ...options, statementSeed: seed }
+      ));
       if (!selected) return null;
 
       let crossSubject = selected.generationMode === "cross-subject";
@@ -209,9 +199,34 @@ function createProblemProvider(sources: AssessmentRuntimeSources): AssessmentPro
   };
 }
 
+export function createQuickAnswerFilteringProvider(
+  inner: AssessmentProblemProvider,
+  limit: number
+): AssessmentProblemProvider {
+  return {
+    generate(knowledge, model, request) {
+      for (let attempt = 0; attempt < limit; attempt += 1) {
+        const attemptRequest = attempt === 0
+          ? request
+          : { ...request, seed: `${request.seed}:quick:${attempt}` };
+        const candidate = inner.generate(knowledge, model, attemptRequest);
+        if (!candidate) continue;
+        if (!candidate.problem?.quickAnswer) continue;
+        return candidate;
+      }
+      return null;
+    }
+  };
+}
+
 export function createAssessmentRuntime(sources: AssessmentRuntimeSources): AssessmentRuntime {
   const knowledge = createEngineeringKnowledgeTheory([...sources.topics, ...(sources.knowledgeTopics ?? [])]);
-  const engine = createAssessmentEngine({ problemProvider: createProblemProvider(sources) });
+  const baseProvider = createProblemProvider(sources);
+  const quickAnswerOnly = sources.options?.generationProfile?.quickAnswerOnly === true;
+  const problemProvider = quickAnswerOnly
+    ? createQuickAnswerFilteringProvider(baseProvider, QUICK_ANSWER_ATTEMPT_LIMIT)
+    : baseProvider;
+  const engine = createAssessmentEngine({ problemProvider });
   return Object.freeze({ knowledge, engine });
 }
 

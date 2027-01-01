@@ -1,5 +1,5 @@
 import type { AssessmentQuestion } from "@core/assessment/assessment_types.js";
-import { QUICK_GENERATION_ATTEMPTS as SHARED_QUICK_GENERATION_ATTEMPTS } from "@core/assessment/assessment_runtime.js";
+import { QUICK_ANSWER_ATTEMPT_LIMIT } from "@core/assessment/assessment_runtime.js";
 import {
   renderStructuredAssessmentSpatialContext,
   type StructuredAssessmentSpatialView
@@ -127,7 +127,6 @@ export async function prepareStudyProblemActivity<
     activity.type
   ].join(":");
   const isQuickMode = (state.plan as { launchMode?: string } | null)?.launchMode === "quick";
-  const QUICK_GENERATION_ATTEMPTS = SHARED_QUICK_GENERATION_ATTEMPTS;
   let artifact = restored
     ? null
     : activity.type === "problem"
@@ -137,7 +136,7 @@ export async function prepareStudyProblemActivity<
         : null;
   if (!restored && isQuickMode && activity.type === "problem") {
     let attempts = 0;
-    while (attempts < QUICK_GENERATION_ATTEMPTS && !(artifact?.problem as { quickAnswer?: boolean } | undefined)?.quickAnswer) {
+    while (attempts < QUICK_ANSWER_ATTEMPT_LIMIT && !(artifact?.problem as { quickAnswer?: boolean } | undefined)?.quickAnswer) {
       attempts += 1;
       const retrySeed = generationSeed + ":quick:" + attempts;
       artifact = services.generateStructuredProblem(topic, retrySeed, { quickAnswerOnly: true }) ??
