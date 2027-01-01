@@ -44,6 +44,7 @@ export function renderStudySecondarySurfaces(
   }: StudySecondarySurfacesOptions = {}
 ): void {
   if (!root) return;
+  root.replaceChildren();
   const nav = document.createElement("nav");
   nav.className = "study-secondary-surfaces";
   nav.setAttribute("aria-label", "Secondary surfaces");

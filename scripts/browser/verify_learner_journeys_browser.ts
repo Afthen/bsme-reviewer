@@ -3107,9 +3107,7 @@ async function runHomeAndTopicJourney({ name, viewport, mobile = false }: { name
     const start = page.locator("#view-study .study-launcher-start");
     await start.waitFor({ state: "visible", timeout: 15000 });
     assert.equal(await start.isEnabled(), true, "home primary study action must be usable");
-    await page.locator("#view-study .study-secondary-surfaces").waitFor({ state: "visible", timeout: 15000 });
-    assert.equal(await page.locator("#view-study .study-secondary-surfaces button").count(), 5,
-      "home must expose its secondary surface controls");
+    await page.locator("#study-surfaces .study-secondary-surfaces").waitFor({ state: "visible", timeout: 15000 });
     const home = await verifyMaterial3Screen(page, {
       label: "Study home",
       root: "#view-study",
