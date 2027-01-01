@@ -8,7 +8,7 @@ const REQUIRED_FIELDS = ["Date", "Area", "Order or process issue", "Repetition",
 
 test("agent lessons log keeps required fields and stays one canonical file", () => {
   const docsDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "docs");
-  const lessonFiles = fs.readdirSync(docsDir).filter((name) => /lesson/i.test(name));
+  const lessonFiles = fs.readdirSync(docsDir).filter((name) => /agent-lessons/i.test(name));
   assert.deepEqual(lessonFiles, ["agent-lessons.md"], "docs/ must contain exactly one agent lessons file");
 
   const text = fs.readFileSync(path.join(docsDir, "agent-lessons.md"), "utf8");

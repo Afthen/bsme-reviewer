@@ -831,6 +831,11 @@
 #view-curriculum .curriculum-tag {
   background: var(--md-sys-color-surface-container-highest);
   color: var(--md-sys-color-on-surface-variant);
+/* Material 3 Expressive tokens applied to study lesson screen (from origin/main) */
+#view-study.study-lesson .study-lesson-secondary {
+  background: var(--md-sys-color-surface-container-high);
+  color: var(--md-sys-color-on-surface);
+  border: 1px solid var(--md-sys-color-outline-variant);
   border-radius: var(--md-sys-shape-full);
 }
 
@@ -877,5 +882,60 @@
   #view-curriculum .curriculum-back,
   #view-curriculum .btn {
     width: 100%;
+  }
+}
+
+/* Original problem screen styles from origin/main */
+#view-problem .conversion-factor-heading {
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+#view-problem .conversion-factor-action,
+#view-problem .conversion-factor-find,
+#view-problem .conversion-factor-restore {
+  border-color: var(--md-sys-color-outline-variant);
+  background: var(--md-sys-color-surface-container);
+  color: var(--md-sys-color-on-surface);
+}
+
+#view-problem .conversion-factor-action:hover,
+#view-problem .conversion-factor-find:hover,
+#view-problem .conversion-factor-restore:hover {
+  border-color: var(--md-sys-color-primary);
+}
+
+#view-problem .conversion-factor-note,
+#view-problem .conversion-factor-status {
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+#view-problem .topic-badge {
+  border-color: var(--md-sys-color-outline-variant);
+  background: var(--md-sys-color-surface-container-high);
+  color: var(--md-sys-color-primary);
+}
+
+#view-problem .btn {
+  border-color: var(--md-sys-color-outline-variant);
+}
+
+#view-problem .btn:hover {
+  background: var(--md-sys-color-surface-container-high);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #view-study *,
+  #view-study *::before,
+  #view-study *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  #view-problem *,
+  #view-problem *::before,
+  #view-problem *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

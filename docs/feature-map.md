@@ -21,11 +21,11 @@ study target, mastery state, and one clear next action.
 
 | Field | Value |
 |---|---|
-| Browser script | `scripts/browser/verify_browser_harness.js` |
+| Browser script | `scripts/browser/verify_browser_harness.ts` |
 | Browser case | `harness-desktop-app-ready`, `harness-mobile-isolated-context` |
 | UI controls | Document title (`/Engineering Reviewer/i`), `body`, `bsme:app-ready` performance mark |
 | localStorage keys written | `__bsme_browser_harness_isolation` |
-| Unit test | none directly (app-boot contract); `test/typescript.test.js` typechecks the root entrypoint |
+| Unit test | none directly (app-boot contract); `test/typescript.test.ts` typechecks the root entrypoint |
 | Status | covered |
 
 ## 2. Session start
@@ -62,7 +62,7 @@ correct independent-oracle calculation earns full credit.
 | Browser case | structured problem solving draft/evidence section (preserves draft separately from submitted evidence) |
 | UI controls | `.structured-assessment-form .structured-assessment-value`, `.structured-assessment-submit` |
 | localStorage keys written | `bsme.assessmentDraft.v1`, `bsme.assessmentEvidence.v1`, `bsme.studySession.v1` |
-| Unit test | `test/typescript.test.js` (`loadSelectedTopicIds`, `loadSelectedMcqIds`, problem-session storage keys) |
+| Unit test | `test/typescript.test.ts` (`loadSelectedTopicIds`, `loadSelectedMcqIds`, problem-session storage keys) |
 | Status | covered |
 
 ## 4. Wrong answer
@@ -162,7 +162,7 @@ secondary surfaces (Review later / Mastery / Atlas).
 | Browser case | `shaft-application-reference-panel` (change inspected application reference without mutating the problem) |
 | UI controls | `#p-topic-reference .topic-reference-panel`, `.topic-reference-select[data-application-id="line"]` |
 | localStorage keys written | `bsme.studyProblemSession:*` |
-| Unit test | `test/typescript.test.js` (`loadSelectedTopicIds`, `loadSelectedMcqIds`, `normalizeCurriculumSelection`) |
+| Unit test | `test/typescript.test.ts` (`loadSelectedTopicIds`, `loadSelectedMcqIds`, `normalizeCurriculumSelection`) |
 | Status | covered |
 
 ## 10. Lessons — not built yet
@@ -182,15 +182,15 @@ Lessons are not built yet.
 
 | Journey | Status | Browser evidence | Unit-test evidence |
 |---|---|---|---|
-| First open / first view | covered | `verify_browser_harness.js` | — |
+| First open / first view | covered | `verify_browser_harness.ts` | — |
 | Session start | covered | `verify_learner_journeys_browser.ts`, `verify_study_persistence_browser.ts` | `test/flow_state_test.ts` |
-| Solve a problem right | covered | `verify_learner_journeys_browser.ts`, `verify_study_persistence_browser.ts` | `test/typescript.test.js` |
+| Solve a problem right | covered | `verify_learner_journeys_browser.ts`, `verify_study_persistence_browser.ts` | `test/typescript.test.ts` |
 | Wrong answer | covered | `verify_learner_journeys_browser.ts` | `test/flow_state_test.ts` |
 | Skip | covered | `verify_learner_journeys_browser.ts`, `verify_study_persistence_browser.ts` | `test/flow_state_test.ts` |
 | Review later | covered | `verify_learner_journeys_browser.ts` | `test/flow_state_test.ts` |
 | Mastery screen | covered | `verify_learner_journeys_browser.ts` | `test/flow_state_test.ts`, `test/mastery_view_model_test.ts` |
 | Atlas and spatial views | covered | `verify_learner_journeys_browser.ts`, `verify_spatial_visual.ts` | `test/spatial_*_test.ts` |
-| Change topic scope | covered | `verify_learner_journeys_browser.ts`, `verify_study_persistence_browser.ts` | `test/typescript.test.js` |
+| Change topic scope | covered | `verify_learner_journeys_browser.ts`, `verify_study_persistence_browser.ts` | `test/typescript.test.ts` |
 | Lessons | gap | none | none |
 
 Covered: 9 · Partial: 0 · Gap: 1 (Lessons — not built yet)
