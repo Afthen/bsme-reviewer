@@ -82,11 +82,11 @@ None.
 
 ### Gap
 
-`docs/learning-ux-evidence.md`'s "Evidence to screen table" does not list an MCQ Review row, so the screen-level citation mapping is not yet in the evidence doc.
+None. The evidence-to-screen table in `docs/learning-ux-evidence.md` now lists an MCQ Review row (E2, E3, E4, E8), added by #1113.
 
 ### Next step
 
-Add an MCQ Review row to the evidence-to-screen table in `docs/learning-ux-evidence.md` citing E2, E3, E4, E8, or note there that MCQ Review inherits from "Review later" (E3, E4) plus E8.
+None.
 
 ---
 
