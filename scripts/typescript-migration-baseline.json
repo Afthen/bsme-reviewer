@@ -2,8 +2,8 @@
   "schemaVersion": 2,
   "counts": {
     "applicationJavaScript": 556,
-    "typescriptFiles": 567,
-    "runtimeTypeScriptImplementations": 502,
+    "typescriptFiles": 569,
+    "runtimeTypeScriptImplementations": 504,
     "typeOnlySourceModules": 0,
     "declarationFiles": 65,
     "pairedJavaScript": 502,
@@ -24,7 +24,7 @@
     "outsideSrcJavaScriptSources": 312,
     "outsideSrcTypeScriptSources": 367,
     "wholeRepositoryJavaScriptSources": 868,
-    "wholeRepositoryTypeScriptSources": 934,
+    "wholeRepositoryTypeScriptSources": 936,
     "firstPartyJavaScriptSources": 814,
     "firstPartyUnpairedJavaScriptSources": 3,
     "outsideSrcJavaScriptByExtension": {
