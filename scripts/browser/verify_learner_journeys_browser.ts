@@ -3341,6 +3341,24 @@ async function runLessonsJourney() {
 }
 
 results.push(await runLessonsJourney());
+async function runMeleReadinessJourney() {
+  return withBrowserCase({
+    name: "journey-mele-readiness",
+    viewport: { width: 1365, height: 900 },
+    storageSeed,
+    seed: 32099
+  }, async ({ page }) => {
+    await waitForApp(page);
+    await page.getByRole("button", { name: "Mastery", exact: true }).click();
+    await page.locator(".mastery-view").waitFor({ state: "visible", timeout: 15000 });
+    await page.locator(".mastery-mele-readiness-section").waitFor({ state: "visible", timeout: 15000 });
+    const text = (await page.locator(".mastery-mele-readiness-section").innerText()).trim();
+    assert.match(text, /Readiness:/);
+    return { readinessShown: true };
+  });
+}
+
+results.push(await runMeleReadinessJourney());
 results.push(await runSecondarySurfacesJourney());
 
 console.log(JSON.stringify({ check: "real-learner-journeys", cases: results.length, results }));

@@ -11,6 +11,8 @@ import type {
   FlowTopicMasteryInput
 } from "@core/study/flow_state.js";
 import { isStudyActivityType } from "@core/study/study_types.js";
+import { MELE_TOPIC_SUBJECTS } from "@curriculum/mesl/mele_topic_subject_map.js";
+import { computeMeleReadiness } from "@core/mastery/mele_readiness.js";
 
 function percent(value: number): string {
   if (!Number.isFinite(value)) return "0%";
@@ -256,6 +258,30 @@ export function renderMasteryView(
   nextButton.addEventListener("click", onNextAction);
   nextSection.append(nextButton, nextDetail);
   root.appendChild(nextSection);
+
+  const readiness = computeMeleReadiness(model.entries.map(entry => ({
+    id: entry.id,
+    title: entry.title,
+    mastery: entry.mastery,
+    hasEvidence: entry.state !== "not-assessed"
+  })));
+  const readinessSection = element("section", "mastery-mele-readiness-section");
+  readinessSection.setAttribute("aria-label", "MELE readiness");
+  readinessSection.append(element("h2", "mastery-section-title", "MELE readiness"));
+  readinessSection.append(element("p", "mastery-summary", `Readiness: ${percent(readiness.readiness)}`));
+  const subjectList = element("ul", "mastery-mele-subjects");
+  for (const subject of readiness.subjects) {
+    subjectList.append(element(
+      "li",
+      "mastery-mele-subject",
+      `${subject.id}: ${percent(subject.averageMastery * subject.coverage)} coverage ${Math.round(subject.coverage * 100)}%`
+    ));
+  }
+  readinessSection.appendChild(subjectList);
+  if (readiness.nextTopics.length > 0) {
+    readinessSection.append(element("p", "mastery-mele-next", `Next: ${readiness.nextTopics.join(", ")}`));
+  }
+  root.appendChild(readinessSection);
 
   const back = element("button", "btn mastery-back", emptyActionLabel);
   back.type = "button";
