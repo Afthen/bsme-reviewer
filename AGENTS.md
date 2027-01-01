@@ -44,7 +44,7 @@
 ## Durable memory and handoffs
 
 - Treat `docs/` (long-lived architecture/decisions) and GitHub Issues/PRs (active workstream state) as the only cross-session memory—never rely on chat history.
-- Agent lessons log: `docs/agent-lessons.md` (slowdowns, dead ends, failures; update entries in place).
+- Agent rules: `AGENTS.md#Working-rules-learned-from-real-turns` (slowdowns, dead ends, failures; updated as rules).
 - Lazy-load only the specific doc or issue needed for the current task (using `read` slices or `gh ... --jq`), never bulk-read unrelated history.
 - Before stopping or handing off mid-task, post a short checkpoint (branch/SHA, what passed/failed, next step) to the active issue/PR.
 
@@ -118,6 +118,21 @@ Machine-enforced (see `npm run verify:agent-rules`): no hand-written JS outside 
 - On a BYOK route, commit and push work in progress before a long run, so a restart continues from `git log` and `git status`.
 - Use your own `git worktree` for your branch. Never run `git stash`, `git checkout`, or `git commit` in a folder that another agent shares.
 - Run `npm run verify:agent-rules` after you edit source. It fails on hand-written JS and committed generated output before you push.
+
+## Working rules learned from real turns
+
+- One clean worktree per branch from `origin/<branch>` on newest main; link `node_modules`; no `git stash` or `git checkout` in a shared folder.
+- Build first (`npm run build`), then regenerate the TypeScript baselines, then commit only the regenerated file; keep that change alone in one commit; do this before the first push.
+- Run the changed test file directly; CI runs the full suite. `scripts/ci/run_tests.js` with a filter still starts every file, and `test:changed` does not map `test/*.ts`.
+- Report the head only after `git ls-remote origin <branch>` returns that exact SHA.
+- Check a bug and a PR base against newest `origin/main` before you act.
+- Run the browser journey checks for a changed flow before the PR; update the harness in the same push when fetch or caching changes.
+- Wait once, never poll; print counts and failures only; start long checks in the background.
+- Commit as you go so an interrupted turn costs nothing.
+- Fix the `.ts` source, never a hand-written `.js`; run `npm run verify:agent-rules` before the push.
+- Rebase a stacked branch with `git rebase --onto origin/main <old-head>` after its lower PR was squash merged.
+- Name real skill folders from `.agents/skills`; there is no aggregated skill file.
+- Tests create their own scratch directory with `fs.mkdtempSync`.
 
 ## Path aliases
 

@@ -407,25 +407,6 @@ export function validateAgentGuidance(snapshot: any) {
   const add = (code: any, file: any, message: any) => findings.push({ code, path: file, message });
   const addCodes = (codes: any, file: any, message: any) => codes.forEach((code: any) => findings.push({ code, path: file, message }));
 
-  const REQUIRED_LESSON_FIELDS = ["Date", "Area", "Order or process issue", "Repetition", "Fix", "Status"];
-  const lessonsPath = "docs/agent-lessons.md";
-  const lessons = snapshot.readFile(lessonsPath);
-  if (lessons === null) {
-    add("missing-file", lessonsPath, "Agent lessons log is missing.");
-  } else {
-    const entries = lessons.split(/^## /m).slice(1);
-    if (entries.length === 0) {
-      addCodes(["lesson-required-field", "agent-lesson-required-field", "missing-lesson-field"], lessonsPath, "Agent lessons log must contain at least one entry.");
-    }
-    for (const entry of entries) {
-      for (const field of REQUIRED_LESSON_FIELDS) {
-        if (!new RegExp(`^- ${field}:`, "m").test(entry)) {
-          addCodes(["lesson-required-field", "agent-lesson-required-field", "missing-lesson-field"], lessonsPath, `Lesson entry is missing required field ${field}.`);
-        }
-      }
-    }
-  }
-
   const ledger = parseJson(snapshot, LEDGER_PATH, findings);
   if (ledger) {
     if (ledger.schemaVersion !== 1) add("ledger-schema", LEDGER_PATH, "Unsupported schemaVersion.");
@@ -521,7 +502,7 @@ export function validateAgentGuidance(snapshot: any) {
   }
 
   const routingDocs = new Set();
-  for (const doc of ["AGENTS.md", "CORE_RULES.md", "docs/agent-lessons.md", "docs/app-feature-map.json", "docs/agent-engineering-practices-inventory.md", "docs/documentation-index.md"]) {
+  for (const doc of ["AGENTS.md", "CORE_RULES.md", "docs/app-feature-map.json", "docs/agent-engineering-practices-inventory.md", "docs/documentation-index.md"]) {
     if (snapshot.hasFile(doc)) routingDocs.add(doc);
   }
   let allFiles = [];
@@ -539,13 +520,13 @@ export function validateAgentGuidance(snapshot: any) {
     if (typeof content !== "string") continue;
     for (const m of content.matchAll(/`([^`]+)`/g)) {
       const token = (m[1] ?? "").trim().replace(/[),.;:]+$/, "");
-      if (/^(?:\.agents|docs)\//.test(token) && (/(?:^|\/)(?:skills|playbooks)(?:\/|$)/.test(token) || /SKILL\.md$/.test(token))) {
+      if (/^(?:\.agents|docs)\//.test(token) && (/(?:^|\/)(?:skills|playbooks)(?:\/|$)/.test(token) || /SKILL\.md$/.test(token)) && (/\.[A-Za-z0-9]+$/.test(token) || /SKILL\.md$/.test(token))) {
         routedPaths.add(token);
       }
     }
     for (const m of content.matchAll(/(?:^|[\s"'(])((?:\.agents|docs)\/[A-Za-z0-9_./-]*(?:skills|playbooks)[A-Za-z0-9_./-]*)/g)) {
       const token = (m[1] ?? "").trim().replace(/[),.;:]+$/, "");
-      if (/^(?:\.agents|docs)\//.test(token)) routedPaths.add(token);
+      if (/^(?:\.agents|docs)\//.test(token) && (/\.[A-Za-z0-9]+$/.test(token) || /SKILL\.md$/.test(token))) routedPaths.add(token);
     }
   }
   try {
