@@ -56,6 +56,7 @@ export interface StudyLauncherOptions {
   onOpenLearningCheck?: () => void;
   onOpenMastery?: () => void;
   onOpenAtlas?: () => void;
+  onOpenMockExam?: () => void;
 }
 
 export interface StudyLauncherSummary {
@@ -324,7 +325,8 @@ export function renderStudyLauncherView(
     onOpenReviewLater = () => {},
     onOpenLearningCheck = () => {},
     onOpenMastery = () => {},
-    onOpenAtlas = () => {}
+    onOpenAtlas = () => {},
+    onOpenMockExam = () => {}
   }: StudyLauncherOptions = {}
 ): StudyLauncherSummary {
   if (!root) throw new TypeError("A Study activity launcher root element is required.");
@@ -612,6 +614,7 @@ export function renderStudyLauncherView(
     onOpenLearningCheck,
     onOpenMastery,
     onOpenAtlas,
+    onOpenMockExam,
     onChangeTopicScope: onOpenTopics,
     scopeSummaryId: "study-launcher-scope-summary"
   });

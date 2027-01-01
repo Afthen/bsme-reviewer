@@ -908,6 +908,7 @@ function renderStudyHome(): void {
     onOpenLearningCheck: () => setStudySurface("learning-check"),
     onOpenMastery: () => setStudySurface("mastery"),
     onOpenAtlas: () => setStudySurface("atlas"),
+    onOpenMockExam: () => setStudySurface("mock-exam"),
     setSidebarNavSelection,
     setActivePanel
   });
