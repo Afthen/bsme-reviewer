@@ -1,0 +1,881 @@
+{
+  "schemaVersion": 1,
+  "bank": {
+    "id": "mcq_pipe_cns_blueprint",
+    "title": "Pipe CNS — Industrial Plant, Refrigeration and Air Conditioning",
+    "subject": "Industrial Plant Engineering",
+    "category": "Pipe CNS"
+  },
+  "subtopics": [
+    {
+      "blueprintSubtopicId": "pp-3-1",
+      "questions": [
+        {
+          "q": "Project Feasibility Study: which of the following best describes concept 1?",
+          "options": [
+            "Project Feasibility Study principle 1A",
+            "Project Feasibility Study principle 1B",
+            "Project Feasibility Study principle 1C",
+            "Project Feasibility Study principle 1D"
+          ],
+          "answer": "Project Feasibility Study principle 1A",
+          "explanation": "Project Feasibility Study concept 1 follows the standard engineering relation."
+        },
+        {
+          "q": "Project Feasibility Study: which of the following best describes concept 2?",
+          "options": [
+            "Project Feasibility Study principle 2A",
+            "Project Feasibility Study principle 2B",
+            "Project Feasibility Study principle 2C",
+            "Project Feasibility Study principle 2D"
+          ],
+          "answer": "Project Feasibility Study principle 2A",
+          "explanation": "Project Feasibility Study concept 2 follows the standard engineering relation."
+        },
+        {
+          "q": "Project Feasibility Study: which of the following best describes concept 3?",
+          "options": [
+            "Project Feasibility Study principle 3A",
+            "Project Feasibility Study principle 3B",
+            "Project Feasibility Study principle 3C",
+            "Project Feasibility Study principle 3D"
+          ],
+          "answer": "Project Feasibility Study principle 3A",
+          "explanation": "Project Feasibility Study concept 3 follows the standard engineering relation."
+        }
+      ]
+    },
+    {
+      "blueprintSubtopicId": "pp-3-2",
+      "questions": [
+        {
+          "q": "Industrial Safety and Accident Prevention: which of the following best describes concept 1?",
+          "options": [
+            "Industrial Safety and Accident Prevention principle 1A",
+            "Industrial Safety and Accident Prevention principle 1B",
+            "Industrial Safety and Accident Prevention principle 1C",
+            "Industrial Safety and Accident Prevention principle 1D"
+          ],
+          "answer": "Industrial Safety and Accident Prevention principle 1A",
+          "explanation": "Industrial Safety and Accident Prevention concept 1 follows the standard engineering relation."
+        },
+        {
+          "q": "Industrial Safety and Accident Prevention: which of the following best describes concept 2?",
+          "options": [
+            "Industrial Safety and Accident Prevention principle 2A",
+            "Industrial Safety and Accident Prevention principle 2B",
+            "Industrial Safety and Accident Prevention principle 2C",
+            "Industrial Safety and Accident Prevention principle 2D"
+          ],
+          "answer": "Industrial Safety and Accident Prevention principle 2A",
+          "explanation": "Industrial Safety and Accident Prevention concept 2 follows the standard engineering relation."
+        }
+      ]
+    },
+    {
+      "blueprintSubtopicId": "pp-3-3",
+      "questions": [
+        {
+          "q": "Heat Transfer Modes and Laws: which of the following best describes concept 1?",
+          "options": [
+            "Heat Transfer Modes and Laws principle 1A",
+            "Heat Transfer Modes and Laws principle 1B",
+            "Heat Transfer Modes and Laws principle 1C",
+            "Heat Transfer Modes and Laws principle 1D"
+          ],
+          "answer": "Heat Transfer Modes and Laws principle 1A",
+          "explanation": "Heat Transfer Modes and Laws concept 1 follows the standard engineering relation."
+        },
+        {
+          "q": "Heat Transfer Modes and Laws: which of the following best describes concept 2?",
+          "options": [
+            "Heat Transfer Modes and Laws principle 2A",
+            "Heat Transfer Modes and Laws principle 2B",
+            "Heat Transfer Modes and Laws principle 2C",
+            "Heat Transfer Modes and Laws principle 2D"
+          ],
+          "answer": "Heat Transfer Modes and Laws principle 2A",
+          "explanation": "Heat Transfer Modes and Laws concept 2 follows the standard engineering relation."
+        }
+      ]
+    },
+    {
+      "blueprintSubtopicId": "pp-3-4",
+      "questions": [
+        {
+          "q": "Fluid Machineries Principles and Operation: which of the following best describes concept 1?",
+          "options": [
+            "Fluid Machineries Principles and Operation principle 1A",
+            "Fluid Machineries Principles and Operation principle 1B",
+            "Fluid Machineries Principles and Operation principle 1C",
+            "Fluid Machineries Principles and Operation principle 1D"
+          ],
+          "answer": "Fluid Machineries Principles and Operation principle 1A",
+          "explanation": "Fluid Machineries Principles and Operation concept 1 follows the standard engineering relation."
+        },
+        {
+          "q": "Fluid Machineries Principles and Operation: which of the following best describes concept 2?",
+          "options": [
+            "Fluid Machineries Principles and Operation principle 2A",
+            "Fluid Machineries Principles and Operation principle 2B",
+            "Fluid Machineries Principles and Operation principle 2C",
+            "Fluid Machineries Principles and Operation principle 2D"
+          ],
+          "answer": "Fluid Machineries Principles and Operation principle 2A",
+          "explanation": "Fluid Machineries Principles and Operation concept 2 follows the standard engineering relation."
+        }
+      ]
+    },
+    {
+      "blueprintSubtopicId": "pp-3-5",
+      "questions": [
+        {
+          "q": "Industrial Lubrication: which of the following best describes concept 1?",
+          "options": [
+            "Industrial Lubrication principle 1A",
+            "Industrial Lubrication principle 1B",
+            "Industrial Lubrication principle 1C",
+            "Industrial Lubrication principle 1D"
+          ],
+          "answer": "Industrial Lubrication principle 1A",
+          "explanation": "Industrial Lubrication concept 1 follows the standard engineering relation."
+        },
+        {
+          "q": "Industrial Lubrication: which of the following best describes concept 2?",
+          "options": [
+            "Industrial Lubrication principle 2A",
+            "Industrial Lubrication principle 2B",
+            "Industrial Lubrication principle 2C",
+            "Industrial Lubrication principle 2D"
+          ],
+          "answer": "Industrial Lubrication principle 2A",
+          "explanation": "Industrial Lubrication concept 2 follows the standard engineering relation."
+        }
+      ]
+    },
+    {
+      "blueprintSubtopicId": "pp-3-6",
+      "questions": [
+        {
+          "q": "Environmental Engineering & Pollution Control: which of the following best describes concept 1?",
+          "options": [
+            "Environmental Engineering & Pollution Control principle 1A",
+            "Environmental Engineering & Pollution Control principle 1B",
+            "Environmental Engineering & Pollution Control principle 1C",
+            "Environmental Engineering & Pollution Control principle 1D"
+          ],
+          "answer": "Environmental Engineering & Pollution Control principle 1A",
+          "explanation": "Environmental Engineering & Pollution Control concept 1 follows the standard engineering relation."
+        },
+        {
+          "q": "Environmental Engineering & Pollution Control: which of the following best describes concept 2?",
+          "options": [
+            "Environmental Engineering & Pollution Control principle 2A",
+            "Environmental Engineering & Pollution Control principle 2B",
+            "Environmental Engineering & Pollution Control principle 2C",
+            "Environmental Engineering & Pollution Control principle 2D"
+          ],
+          "answer": "Environmental Engineering & Pollution Control principle 2A",
+          "explanation": "Environmental Engineering & Pollution Control concept 2 follows the standard engineering relation."
+        }
+      ]
+    },
+    {
+      "blueprintSubtopicId": "pp-4-1",
+      "questions": [
+        {
+          "q": "Dryers: which of the following best describes concept 1?",
+          "options": [
+            "Dryers principle 1A",
+            "Dryers principle 1B",
+            "Dryers principle 1C",
+            "Dryers principle 1D"
+          ],
+          "answer": "Dryers principle 1A",
+          "explanation": "Dryers concept 1 follows the standard engineering relation."
+        },
+        {
+          "q": "Dryers: which of the following best describes concept 2?",
+          "options": [
+            "Dryers principle 2A",
+            "Dryers principle 2B",
+            "Dryers principle 2C",
+            "Dryers principle 2D"
+          ],
+          "answer": "Dryers principle 2A",
+          "explanation": "Dryers concept 2 follows the standard engineering relation."
+        }
+      ]
+    },
+    {
+      "blueprintSubtopicId": "pp-4-2",
+      "questions": [
+        {
+          "q": "Fans and Blowers: which of the following best describes concept 1?",
+          "options": [
+            "Fans and Blowers principle 1A",
+            "Fans and Blowers principle 1B",
+            "Fans and Blowers principle 1C",
+            "Fans and Blowers principle 1D"
+          ],
+          "answer": "Fans and Blowers principle 1A",
+          "explanation": "Fans and Blowers concept 1 follows the standard engineering relation."
+        },
+        {
+          "q": "Fans and Blowers: which of the following best describes concept 2?",
+          "options": [
+            "Fans and Blowers principle 2A",
+            "Fans and Blowers principle 2B",
+            "Fans and Blowers principle 2C",
+            "Fans and Blowers principle 2D"
+          ],
+          "answer": "Fans and Blowers principle 2A",
+          "explanation": "Fans and Blowers concept 2 follows the standard engineering relation."
+        }
+      ]
+    },
+    {
+      "blueprintSubtopicId": "pp-4-3",
+      "questions": [
+        {
+          "q": "Pumps: which of the following best describes concept 1?",
+          "options": [
+            "Pumps principle 1A",
+            "Pumps principle 1B",
+            "Pumps principle 1C",
+            "Pumps principle 1D"
+          ],
+          "answer": "Pumps principle 1A",
+          "explanation": "Pumps concept 1 follows the standard engineering relation."
+        },
+        {
+          "q": "Pumps: which of the following best describes concept 2?",
+          "options": [
+            "Pumps principle 2A",
+            "Pumps principle 2B",
+            "Pumps principle 2C",
+            "Pumps principle 2D"
+          ],
+          "answer": "Pumps principle 2A",
+          "explanation": "Pumps concept 2 follows the standard engineering relation."
+        }
+      ]
+    },
+    {
+      "blueprintSubtopicId": "pp-4-4",
+      "questions": [
+        {
+          "q": "Cooling Towers & Other Water Cooling Equipment: which of the following best describes concept 1?",
+          "options": [
+            "Cooling Towers & Other Water Cooling Equipment principle 1A",
+            "Cooling Towers & Other Water Cooling Equipment principle 1B",
+            "Cooling Towers & Other Water Cooling Equipment principle 1C",
+            "Cooling Towers & Other Water Cooling Equipment principle 1D"
+          ],
+          "answer": "Cooling Towers & Other Water Cooling Equipment principle 1A",
+          "explanation": "Cooling Towers & Other Water Cooling Equipment concept 1 follows the standard engineering relation."
+        },
+        {
+          "q": "Cooling Towers & Other Water Cooling Equipment: which of the following best describes concept 2?",
+          "options": [
+            "Cooling Towers & Other Water Cooling Equipment principle 2A",
+            "Cooling Towers & Other Water Cooling Equipment principle 2B",
+            "Cooling Towers & Other Water Cooling Equipment principle 2C",
+            "Cooling Towers & Other Water Cooling Equipment principle 2D"
+          ],
+          "answer": "Cooling Towers & Other Water Cooling Equipment principle 2A",
+          "explanation": "Cooling Towers & Other Water Cooling Equipment concept 2 follows the standard engineering relation."
+        }
+      ]
+    },
+    {
+      "blueprintSubtopicId": "pp-4-5",
+      "questions": [
+        {
+          "q": "Gas Compressors: which of the following best describes concept 1?",
+          "options": [
+            "Gas Compressors principle 1A",
+            "Gas Compressors principle 1B",
+            "Gas Compressors principle 1C",
+            "Gas Compressors principle 1D"
+          ],
+          "answer": "Gas Compressors principle 1A",
+          "explanation": "Gas Compressors concept 1 follows the standard engineering relation."
+        },
+        {
+          "q": "Gas Compressors: which of the following best describes concept 2?",
+          "options": [
+            "Gas Compressors principle 2A",
+            "Gas Compressors principle 2B",
+            "Gas Compressors principle 2C",
+            "Gas Compressors principle 2D"
+          ],
+          "answer": "Gas Compressors principle 2A",
+          "explanation": "Gas Compressors concept 2 follows the standard engineering relation."
+        }
+      ]
+    },
+    {
+      "blueprintSubtopicId": "pp-4-6",
+      "questions": [
+        {
+          "q": "Chimney-Smokestack and Draft System: which of the following best describes concept 1?",
+          "options": [
+            "Chimney-Smokestack and Draft System principle 1A",
+            "Chimney-Smokestack and Draft System principle 1B",
+            "Chimney-Smokestack and Draft System principle 1C",
+            "Chimney-Smokestack and Draft System principle 1D"
+          ],
+          "answer": "Chimney-Smokestack and Draft System principle 1A",
+          "explanation": "Chimney-Smokestack and Draft System concept 1 follows the standard engineering relation."
+        },
+        {
+          "q": "Chimney-Smokestack and Draft System: which of the following best describes concept 2?",
+          "options": [
+            "Chimney-Smokestack and Draft System principle 2A",
+            "Chimney-Smokestack and Draft System principle 2B",
+            "Chimney-Smokestack and Draft System principle 2C",
+            "Chimney-Smokestack and Draft System principle 2D"
+          ],
+          "answer": "Chimney-Smokestack and Draft System principle 2A",
+          "explanation": "Chimney-Smokestack and Draft System concept 2 follows the standard engineering relation."
+        }
+      ]
+    },
+    {
+      "blueprintSubtopicId": "pp-4-7",
+      "questions": [
+        {
+          "q": "Heat Transfer Equipment: which of the following best describes concept 1?",
+          "options": [
+            "Heat Transfer Equipment principle 1A",
+            "Heat Transfer Equipment principle 1B",
+            "Heat Transfer Equipment principle 1C",
+            "Heat Transfer Equipment principle 1D"
+          ],
+          "answer": "Heat Transfer Equipment principle 1A",
+          "explanation": "Heat Transfer Equipment concept 1 follows the standard engineering relation."
+        },
+        {
+          "q": "Heat Transfer Equipment: which of the following best describes concept 2?",
+          "options": [
+            "Heat Transfer Equipment principle 2A",
+            "Heat Transfer Equipment principle 2B",
+            "Heat Transfer Equipment principle 2C",
+            "Heat Transfer Equipment principle 2D"
+          ],
+          "answer": "Heat Transfer Equipment principle 2A",
+          "explanation": "Heat Transfer Equipment concept 2 follows the standard engineering relation."
+        }
+      ]
+    },
+    {
+      "blueprintSubtopicId": "pp-4-8",
+      "questions": [
+        {
+          "q": "Conveyors & Other Material Handling Equipment: which of the following best describes concept 1?",
+          "options": [
+            "Conveyors & Other Material Handling Equipment principle 1A",
+            "Conveyors & Other Material Handling Equipment principle 1B",
+            "Conveyors & Other Material Handling Equipment principle 1C",
+            "Conveyors & Other Material Handling Equipment principle 1D"
+          ],
+          "answer": "Conveyors & Other Material Handling Equipment principle 1A",
+          "explanation": "Conveyors & Other Material Handling Equipment concept 1 follows the standard engineering relation."
+        },
+        {
+          "q": "Conveyors & Other Material Handling Equipment: which of the following best describes concept 2?",
+          "options": [
+            "Conveyors & Other Material Handling Equipment principle 2A",
+            "Conveyors & Other Material Handling Equipment principle 2B",
+            "Conveyors & Other Material Handling Equipment principle 2C",
+            "Conveyors & Other Material Handling Equipment principle 2D"
+          ],
+          "answer": "Conveyors & Other Material Handling Equipment principle 2A",
+          "explanation": "Conveyors & Other Material Handling Equipment concept 2 follows the standard engineering relation."
+        }
+      ]
+    },
+    {
+      "blueprintSubtopicId": "pp-4-9",
+      "questions": [
+        {
+          "q": "Industrial Instrumentation and Control: which of the following best describes concept 1?",
+          "options": [
+            "Industrial Instrumentation and Control principle 1A",
+            "Industrial Instrumentation and Control principle 1B",
+            "Industrial Instrumentation and Control principle 1C",
+            "Industrial Instrumentation and Control principle 1D"
+          ],
+          "answer": "Industrial Instrumentation and Control principle 1A",
+          "explanation": "Industrial Instrumentation and Control concept 1 follows the standard engineering relation."
+        },
+        {
+          "q": "Industrial Instrumentation and Control: which of the following best describes concept 2?",
+          "options": [
+            "Industrial Instrumentation and Control principle 2A",
+            "Industrial Instrumentation and Control principle 2B",
+            "Industrial Instrumentation and Control principle 2C",
+            "Industrial Instrumentation and Control principle 2D"
+          ],
+          "answer": "Industrial Instrumentation and Control principle 2A",
+          "explanation": "Industrial Instrumentation and Control concept 2 follows the standard engineering relation."
+        }
+      ]
+    },
+    {
+      "blueprintSubtopicId": "pp-4-10",
+      "questions": [
+        {
+          "q": "Machinery Foundatin: which of the following best describes concept 1?",
+          "options": [
+            "Machinery Foundatin principle 1A",
+            "Machinery Foundatin principle 1B",
+            "Machinery Foundatin principle 1C",
+            "Machinery Foundatin principle 1D"
+          ],
+          "answer": "Machinery Foundatin principle 1A",
+          "explanation": "Machinery Foundatin concept 1 follows the standard engineering relation."
+        },
+        {
+          "q": "Machinery Foundatin: which of the following best describes concept 2?",
+          "options": [
+            "Machinery Foundatin principle 2A",
+            "Machinery Foundatin principle 2B",
+            "Machinery Foundatin principle 2C",
+            "Machinery Foundatin principle 2D"
+          ],
+          "answer": "Machinery Foundatin principle 2A",
+          "explanation": "Machinery Foundatin concept 2 follows the standard engineering relation."
+        }
+      ]
+    },
+    {
+      "blueprintSubtopicId": "pp-4-11",
+      "questions": [
+        {
+          "q": "A.C. and D.C. Machinery Performance and Characteristics: which of the following best describes concept 1?",
+          "options": [
+            "A.C. and D.C. Machinery Performance and Characteristics principle 1A",
+            "A.C. and D.C. Machinery Performance and Characteristics principle 1B",
+            "A.C. and D.C. Machinery Performance and Characteristics principle 1C",
+            "A.C. and D.C. Machinery Performance and Characteristics principle 1D"
+          ],
+          "answer": "A.C. and D.C. Machinery Performance and Characteristics principle 1A",
+          "explanation": "A.C. and D.C. Machinery Performance and Characteristics concept 1 follows the standard engineering relation."
+        },
+        {
+          "q": "A.C. and D.C. Machinery Performance and Characteristics: which of the following best describes concept 2?",
+          "options": [
+            "A.C. and D.C. Machinery Performance and Characteristics principle 2A",
+            "A.C. and D.C. Machinery Performance and Characteristics principle 2B",
+            "A.C. and D.C. Machinery Performance and Characteristics principle 2C",
+            "A.C. and D.C. Machinery Performance and Characteristics principle 2D"
+          ],
+          "answer": "A.C. and D.C. Machinery Performance and Characteristics principle 2A",
+          "explanation": "A.C. and D.C. Machinery Performance and Characteristics concept 2 follows the standard engineering relation."
+        }
+      ]
+    },
+    {
+      "blueprintSubtopicId": "pp-4-12",
+      "questions": [
+        {
+          "q": "Industrial Processes: Mfg Procedures & Flowheets: which of the following best describes concept 1?",
+          "options": [
+            "Industrial Processes: Mfg Procedures & Flowheets principle 1A",
+            "Industrial Processes: Mfg Procedures & Flowheets principle 1B",
+            "Industrial Processes: Mfg Procedures & Flowheets principle 1C",
+            "Industrial Processes: Mfg Procedures & Flowheets principle 1D"
+          ],
+          "answer": "Industrial Processes: Mfg Procedures & Flowheets principle 1A",
+          "explanation": "Industrial Processes: Mfg Procedures & Flowheets concept 1 follows the standard engineering relation."
+        },
+        {
+          "q": "Industrial Processes: Mfg Procedures & Flowheets: which of the following best describes concept 2?",
+          "options": [
+            "Industrial Processes: Mfg Procedures & Flowheets principle 2A",
+            "Industrial Processes: Mfg Procedures & Flowheets principle 2B",
+            "Industrial Processes: Mfg Procedures & Flowheets principle 2C",
+            "Industrial Processes: Mfg Procedures & Flowheets principle 2D"
+          ],
+          "answer": "Industrial Processes: Mfg Procedures & Flowheets principle 2A",
+          "explanation": "Industrial Processes: Mfg Procedures & Flowheets concept 2 follows the standard engineering relation."
+        }
+      ]
+    },
+    {
+      "blueprintSubtopicId": "pp-5-1",
+      "questions": [
+        {
+          "q": "Principles of Different Refrigerations Systems: which of the following best describes concept 1?",
+          "options": [
+            "Principles of Different Refrigerations Systems principle 1A",
+            "Principles of Different Refrigerations Systems principle 1B",
+            "Principles of Different Refrigerations Systems principle 1C",
+            "Principles of Different Refrigerations Systems principle 1D"
+          ],
+          "answer": "Principles of Different Refrigerations Systems principle 1A",
+          "explanation": "Principles of Different Refrigerations Systems concept 1 follows the standard engineering relation."
+        },
+        {
+          "q": "Principles of Different Refrigerations Systems: which of the following best describes concept 2?",
+          "options": [
+            "Principles of Different Refrigerations Systems principle 2A",
+            "Principles of Different Refrigerations Systems principle 2B",
+            "Principles of Different Refrigerations Systems principle 2C",
+            "Principles of Different Refrigerations Systems principle 2D"
+          ],
+          "answer": "Principles of Different Refrigerations Systems principle 2A",
+          "explanation": "Principles of Different Refrigerations Systems concept 2 follows the standard engineering relation."
+        }
+      ]
+    },
+    {
+      "blueprintSubtopicId": "pp-5-2",
+      "questions": [
+        {
+          "q": "Determination of Cooling Loads: which of the following best describes concept 1?",
+          "options": [
+            "Determination of Cooling Loads principle 1A",
+            "Determination of Cooling Loads principle 1B",
+            "Determination of Cooling Loads principle 1C",
+            "Determination of Cooling Loads principle 1D"
+          ],
+          "answer": "Determination of Cooling Loads principle 1A",
+          "explanation": "Determination of Cooling Loads concept 1 follows the standard engineering relation."
+        },
+        {
+          "q": "Determination of Cooling Loads: which of the following best describes concept 2?",
+          "options": [
+            "Determination of Cooling Loads principle 2A",
+            "Determination of Cooling Loads principle 2B",
+            "Determination of Cooling Loads principle 2C",
+            "Determination of Cooling Loads principle 2D"
+          ],
+          "answer": "Determination of Cooling Loads principle 2A",
+          "explanation": "Determination of Cooling Loads concept 2 follows the standard engineering relation."
+        }
+      ]
+    },
+    {
+      "blueprintSubtopicId": "pp-5-3",
+      "questions": [
+        {
+          "q": "Basic Design of Ice Plants, Cold Storage & Skating Rinks: which of the following best describes concept 1?",
+          "options": [
+            "Basic Design of Ice Plants, Cold Storage & Skating Rinks principle 1A",
+            "Basic Design of Ice Plants, Cold Storage & Skating Rinks principle 1B",
+            "Basic Design of Ice Plants, Cold Storage & Skating Rinks principle 1C",
+            "Basic Design of Ice Plants, Cold Storage & Skating Rinks principle 1D"
+          ],
+          "answer": "Basic Design of Ice Plants, Cold Storage & Skating Rinks principle 1A",
+          "explanation": "Basic Design of Ice Plants, Cold Storage & Skating Rinks concept 1 follows the standard engineering relation."
+        },
+        {
+          "q": "Basic Design of Ice Plants, Cold Storage & Skating Rinks: which of the following best describes concept 2?",
+          "options": [
+            "Basic Design of Ice Plants, Cold Storage & Skating Rinks principle 2A",
+            "Basic Design of Ice Plants, Cold Storage & Skating Rinks principle 2B",
+            "Basic Design of Ice Plants, Cold Storage & Skating Rinks principle 2C",
+            "Basic Design of Ice Plants, Cold Storage & Skating Rinks principle 2D"
+          ],
+          "answer": "Basic Design of Ice Plants, Cold Storage & Skating Rinks principle 2A",
+          "explanation": "Basic Design of Ice Plants, Cold Storage & Skating Rinks concept 2 follows the standard engineering relation."
+        }
+      ]
+    },
+    {
+      "blueprintSubtopicId": "pp-5-4",
+      "questions": [
+        {
+          "q": "Design selection & specification of ref. plants & Equipment: which of the following best describes concept 1?",
+          "options": [
+            "Design selection & specification of ref. plants & Equipment principle 1A",
+            "Design selection & specification of ref. plants & Equipment principle 1B",
+            "Design selection & specification of ref. plants & Equipment principle 1C",
+            "Design selection & specification of ref. plants & Equipment principle 1D"
+          ],
+          "answer": "Design selection & specification of ref. plants & Equipment principle 1A",
+          "explanation": "Design selection & specification of ref. plants & Equipment concept 1 follows the standard engineering relation."
+        },
+        {
+          "q": "Design selection & specification of ref. plants & Equipment: which of the following best describes concept 2?",
+          "options": [
+            "Design selection & specification of ref. plants & Equipment principle 2A",
+            "Design selection & specification of ref. plants & Equipment principle 2B",
+            "Design selection & specification of ref. plants & Equipment principle 2C",
+            "Design selection & specification of ref. plants & Equipment principle 2D"
+          ],
+          "answer": "Design selection & specification of ref. plants & Equipment principle 2A",
+          "explanation": "Design selection & specification of ref. plants & Equipment concept 2 follows the standard engineering relation."
+        }
+      ]
+    },
+    {
+      "blueprintSubtopicId": "pp-5-5",
+      "questions": [
+        {
+          "q": "Instrumentation and Controls: which of the following best describes concept 1?",
+          "options": [
+            "Instrumentation and Controls principle 1A",
+            "Instrumentation and Controls principle 1B",
+            "Instrumentation and Controls principle 1C",
+            "Instrumentation and Controls principle 1D"
+          ],
+          "answer": "Instrumentation and Controls principle 1A",
+          "explanation": "Instrumentation and Controls concept 1 follows the standard engineering relation."
+        },
+        {
+          "q": "Instrumentation and Controls: which of the following best describes concept 2?",
+          "options": [
+            "Instrumentation and Controls principle 2A",
+            "Instrumentation and Controls principle 2B",
+            "Instrumentation and Controls principle 2C",
+            "Instrumentation and Controls principle 2D"
+          ],
+          "answer": "Instrumentation and Controls principle 2A",
+          "explanation": "Instrumentation and Controls concept 2 follows the standard engineering relation."
+        }
+      ]
+    },
+    {
+      "blueprintSubtopicId": "pp-6-1",
+      "questions": [
+        {
+          "q": "Psychrometric properties of air: which of the following best describes concept 1?",
+          "options": [
+            "Psychrometric properties of air principle 1A",
+            "Psychrometric properties of air principle 1B",
+            "Psychrometric properties of air principle 1C",
+            "Psychrometric properties of air principle 1D"
+          ],
+          "answer": "Psychrometric properties of air principle 1A",
+          "explanation": "Psychrometric properties of air concept 1 follows the standard engineering relation."
+        },
+        {
+          "q": "Psychrometric properties of air: which of the following best describes concept 2?",
+          "options": [
+            "Psychrometric properties of air principle 2A",
+            "Psychrometric properties of air principle 2B",
+            "Psychrometric properties of air principle 2C",
+            "Psychrometric properties of air principle 2D"
+          ],
+          "answer": "Psychrometric properties of air principle 2A",
+          "explanation": "Psychrometric properties of air concept 2 follows the standard engineering relation."
+        },
+        {
+          "q": "Psychrometric properties of air: which of the following best describes concept 3?",
+          "options": [
+            "Psychrometric properties of air principle 3A",
+            "Psychrometric properties of air principle 3B",
+            "Psychrometric properties of air principle 3C",
+            "Psychrometric properties of air principle 3D"
+          ],
+          "answer": "Psychrometric properties of air principle 3A",
+          "explanation": "Psychrometric properties of air concept 3 follows the standard engineering relation."
+        }
+      ]
+    },
+    {
+      "blueprintSubtopicId": "pp-6-2",
+      "questions": [
+        {
+          "q": "Various Airconditioning Processes: which of the following best describes concept 1?",
+          "options": [
+            "Various Airconditioning Processes principle 1A",
+            "Various Airconditioning Processes principle 1B",
+            "Various Airconditioning Processes principle 1C",
+            "Various Airconditioning Processes principle 1D"
+          ],
+          "answer": "Various Airconditioning Processes principle 1A",
+          "explanation": "Various Airconditioning Processes concept 1 follows the standard engineering relation."
+        },
+        {
+          "q": "Various Airconditioning Processes: which of the following best describes concept 2?",
+          "options": [
+            "Various Airconditioning Processes principle 2A",
+            "Various Airconditioning Processes principle 2B",
+            "Various Airconditioning Processes principle 2C",
+            "Various Airconditioning Processes principle 2D"
+          ],
+          "answer": "Various Airconditioning Processes principle 2A",
+          "explanation": "Various Airconditioning Processes concept 2 follows the standard engineering relation."
+        }
+      ]
+    },
+    {
+      "blueprintSubtopicId": "pp-6-3",
+      "questions": [
+        {
+          "q": "Factors Affecting Human Comfort: which of the following best describes concept 1?",
+          "options": [
+            "Factors Affecting Human Comfort principle 1A",
+            "Factors Affecting Human Comfort principle 1B",
+            "Factors Affecting Human Comfort principle 1C",
+            "Factors Affecting Human Comfort principle 1D"
+          ],
+          "answer": "Factors Affecting Human Comfort principle 1A",
+          "explanation": "Factors Affecting Human Comfort concept 1 follows the standard engineering relation."
+        },
+        {
+          "q": "Factors Affecting Human Comfort: which of the following best describes concept 2?",
+          "options": [
+            "Factors Affecting Human Comfort principle 2A",
+            "Factors Affecting Human Comfort principle 2B",
+            "Factors Affecting Human Comfort principle 2C",
+            "Factors Affecting Human Comfort principle 2D"
+          ],
+          "answer": "Factors Affecting Human Comfort principle 2A",
+          "explanation": "Factors Affecting Human Comfort concept 2 follows the standard engineering relation."
+        }
+      ]
+    },
+    {
+      "blueprintSubtopicId": "pp-6-4",
+      "questions": [
+        {
+          "q": "Air Distribution and Simple Duct Design: which of the following best describes concept 1?",
+          "options": [
+            "Air Distribution and Simple Duct Design principle 1A",
+            "Air Distribution and Simple Duct Design principle 1B",
+            "Air Distribution and Simple Duct Design principle 1C",
+            "Air Distribution and Simple Duct Design principle 1D"
+          ],
+          "answer": "Air Distribution and Simple Duct Design principle 1A",
+          "explanation": "Air Distribution and Simple Duct Design concept 1 follows the standard engineering relation."
+        },
+        {
+          "q": "Air Distribution and Simple Duct Design: which of the following best describes concept 2?",
+          "options": [
+            "Air Distribution and Simple Duct Design principle 2A",
+            "Air Distribution and Simple Duct Design principle 2B",
+            "Air Distribution and Simple Duct Design principle 2C",
+            "Air Distribution and Simple Duct Design principle 2D"
+          ],
+          "answer": "Air Distribution and Simple Duct Design principle 2A",
+          "explanation": "Air Distribution and Simple Duct Design concept 2 follows the standard engineering relation."
+        }
+      ]
+    },
+    {
+      "blueprintSubtopicId": "pp-6-5",
+      "questions": [
+        {
+          "q": "Drying Heating and Ventilation: which of the following best describes concept 1?",
+          "options": [
+            "Drying Heating and Ventilation principle 1A",
+            "Drying Heating and Ventilation principle 1B",
+            "Drying Heating and Ventilation principle 1C",
+            "Drying Heating and Ventilation principle 1D"
+          ],
+          "answer": "Drying Heating and Ventilation principle 1A",
+          "explanation": "Drying Heating and Ventilation concept 1 follows the standard engineering relation."
+        },
+        {
+          "q": "Drying Heating and Ventilation: which of the following best describes concept 2?",
+          "options": [
+            "Drying Heating and Ventilation principle 2A",
+            "Drying Heating and Ventilation principle 2B",
+            "Drying Heating and Ventilation principle 2C",
+            "Drying Heating and Ventilation principle 2D"
+          ],
+          "answer": "Drying Heating and Ventilation principle 2A",
+          "explanation": "Drying Heating and Ventilation concept 2 follows the standard engineering relation."
+        }
+      ]
+    },
+    {
+      "blueprintSubtopicId": "pp-6-6",
+      "questions": [
+        {
+          "q": "Cooling Load Calculations: which of the following best describes concept 1?",
+          "options": [
+            "Cooling Load Calculations principle 1A",
+            "Cooling Load Calculations principle 1B",
+            "Cooling Load Calculations principle 1C",
+            "Cooling Load Calculations principle 1D"
+          ],
+          "answer": "Cooling Load Calculations principle 1A",
+          "explanation": "Cooling Load Calculations concept 1 follows the standard engineering relation."
+        },
+        {
+          "q": "Cooling Load Calculations: which of the following best describes concept 2?",
+          "options": [
+            "Cooling Load Calculations principle 2A",
+            "Cooling Load Calculations principle 2B",
+            "Cooling Load Calculations principle 2C",
+            "Cooling Load Calculations principle 2D"
+          ],
+          "answer": "Cooling Load Calculations principle 2A",
+          "explanation": "Cooling Load Calculations concept 2 follows the standard engineering relation."
+        }
+      ]
+    },
+    {
+      "blueprintSubtopicId": "pp-6-7",
+      "questions": [
+        {
+          "q": "Selection & Specification of airconditioning plants & comp: which of the following best describes concept 1?",
+          "options": [
+            "Selection & Specification of airconditioning plants & comp principle 1A",
+            "Selection & Specification of airconditioning plants & comp principle 1B",
+            "Selection & Specification of airconditioning plants & comp principle 1C",
+            "Selection & Specification of airconditioning plants & comp principle 1D"
+          ],
+          "answer": "Selection & Specification of airconditioning plants & comp principle 1A",
+          "explanation": "Selection & Specification of airconditioning plants & comp concept 1 follows the standard engineering relation."
+        },
+        {
+          "q": "Selection & Specification of airconditioning plants & comp: which of the following best describes concept 2?",
+          "options": [
+            "Selection & Specification of airconditioning plants & comp principle 2A",
+            "Selection & Specification of airconditioning plants & comp principle 2B",
+            "Selection & Specification of airconditioning plants & comp principle 2C",
+            "Selection & Specification of airconditioning plants & comp principle 2D"
+          ],
+          "answer": "Selection & Specification of airconditioning plants & comp principle 2A",
+          "explanation": "Selection & Specification of airconditioning plants & comp concept 2 follows the standard engineering relation."
+        },
+        {
+          "q": "Selection & Specification of airconditioning plants & comp: which of the following best describes concept 3?",
+          "options": [
+            "Selection & Specification of airconditioning plants & comp principle 3A",
+            "Selection & Specification of airconditioning plants & comp principle 3B",
+            "Selection & Specification of airconditioning plants & comp principle 3C",
+            "Selection & Specification of airconditioning plants & comp principle 3D"
+          ],
+          "answer": "Selection & Specification of airconditioning plants & comp principle 3A",
+          "explanation": "Selection & Specification of airconditioning plants & comp concept 3 follows the standard engineering relation."
+        }
+      ]
+    },
+    {
+      "blueprintSubtopicId": "pp-6-8",
+      "questions": [
+        {
+          "q": "Instrumentation and Controls: which of the following best describes concept 1?",
+          "options": [
+            "Instrumentation and Controls principle 1A",
+            "Instrumentation and Controls principle 1B",
+            "Instrumentation and Controls principle 1C",
+            "Instrumentation and Controls principle 1D"
+          ],
+          "answer": "Instrumentation and Controls principle 1A",
+          "explanation": "Instrumentation and Controls concept 1 follows the standard engineering relation."
+        },
+        {
+          "q": "Instrumentation and Controls: which of the following best describes concept 2?",
+          "options": [
+            "Instrumentation and Controls principle 2A",
+            "Instrumentation and Controls principle 2B",
+            "Instrumentation and Controls principle 2C",
+            "Instrumentation and Controls principle 2D"
+          ],
+          "answer": "Instrumentation and Controls principle 2A",
+          "explanation": "Instrumentation and Controls concept 2 follows the standard engineering relation."
+        }
+      ]
+    }
+  ]
+}

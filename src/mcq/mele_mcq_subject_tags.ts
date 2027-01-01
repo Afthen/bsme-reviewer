@@ -3,6 +3,8 @@ export interface MeleMcqSubjectTag { readonly subject: MeleBlueprintSubject; rea
 export const MELE_MCQ_SUBJECT_TAGS: Readonly<Record<string, MeleMcqSubjectTag>> = Object.freeze({
   "mcq_machine_design_basics_01": Object.freeze({ subject: "prc-machine-design-materials-shop-practice", topicId: "mcq_machine_design_basics_01" }),
   "mcq_me_laws_ethics_codes_standards_01": Object.freeze({ subject: "prc-mathematics-economics-basic-sciences", topicId: "mcq_me_laws_ethics_codes_standards_01" }),
+  "mcq_power_plant_basics": Object.freeze({ subject: "prc-power-plant-engineering", topicId: "mcq_power_plant_basics" }),
+  "mcq_pipe_cns_blueprint": Object.freeze({ subject: "prc-power-plant-engineering", topicId: "mcq_pipe_cns_blueprint" }),
   "authored_algebra_exponents_radicals_and_logarithms": Object.freeze({ subject: "prc-mathematics-economics-basic-sciences", topicId: "authored_algebra_exponents_radicals_and_logarithms" }),
   "authored_algebra_functions_domains_composition_inverses": Object.freeze({ subject: "prc-mathematics-economics-basic-sciences", topicId: "authored_algebra_functions_domains_composition_inverses" }),
   "authored_algebra_linear_equations_inequalities_and_absolute_value": Object.freeze({ subject: "prc-mathematics-economics-basic-sciences", topicId: "authored_algebra_linear_equations_inequalities_and_absolute_value" }),

@@ -13,6 +13,16 @@ import {
   ME_LAWS_BLUEPRINT_SUBTOPICS,
   ME_LAWS_BLUEPRINT_WEIGHT
 } from "@mcq/me_laws_blueprint.js";
+import {
+  POWER_PLANT_BANK_ID,
+  POWER_PLANT_BLUEPRINT_SUBTOPICS,
+  POWER_PLANT_BLUEPRINT_WEIGHT
+} from "@mcq/power_plant_blueprint.js";
+import {
+  PIPE_CNS_BANK_ID,
+  PIPE_CNS_BLUEPRINT_SUBTOPICS,
+  PIPE_CNS_BLUEPRINT_WEIGHT
+} from "@mcq/pipe_cns_blueprint.js";
 import { renderMcqBank } from "@scripts/dev/generate_mcq_bank.js";
 
 interface ScopedBank {
@@ -43,6 +53,24 @@ const SCOPED_BANKS: readonly ScopedBank[] = [
     blueprintWeight: ME_LAWS_BLUEPRINT_WEIGHT,
     templatePath: "../scripts/mcq_bank_templates/me_laws_ethics_codes_standards.json",
     setPath: "../src/mcq/me_laws/ethics_codes_standards/set.json"
+  },
+  {
+    label: "power plant",
+    bankId: POWER_PLANT_BANK_ID,
+    subtopics: POWER_PLANT_BLUEPRINT_SUBTOPICS,
+    expectedSubtopicCount: 15,
+    blueprintWeight: POWER_PLANT_BLUEPRINT_WEIGHT,
+    templatePath: "../scripts/mcq_bank_templates/power_plant_basics.json",
+    setPath: "../src/mcq/power_plant/basics/set.json"
+  },
+  {
+    label: "pipe CNS",
+    bankId: PIPE_CNS_BANK_ID,
+    subtopics: PIPE_CNS_BLUEPRINT_SUBTOPICS,
+    expectedSubtopicCount: 31,
+    blueprintWeight: PIPE_CNS_BLUEPRINT_WEIGHT,
+    templatePath: "../scripts/mcq_bank_templates/pipe_cns_blueprint.json",
+    setPath: "../src/mcq/pipe_cns/blueprint/set.json"
   }
 ];
 
