@@ -10,22 +10,38 @@ export interface MeleExamSessionState {
   readonly flagged: readonly string[];
   readonly remainingSeconds: number;
   readonly startedAt?: number;
+  readonly predictedReadiness?: number;
 }
 
-export function createMeleExamSession(form: MeleExamForm, durationSeconds: number): MeleExamSessionState {
+export function createMeleExamSession(
+  form: MeleExamForm,
+  durationSeconds: number,
+  predictedReadiness?: number
+): MeleExamSessionState {
   return {
     form,
     status: "not-started",
     answers: {},
     markedForReview: [],
     flagged: [],
-    remainingSeconds: durationSeconds
+    remainingSeconds: durationSeconds,
+    ...(predictedReadiness !== undefined ? { predictedReadiness } : {})
   };
 }
 
-export function startMeleExam(session: MeleExamSessionState, now = Date.now()): MeleExamSessionState {
+export function startMeleExam(
+  session: MeleExamSessionState,
+  now = Date.now(),
+  predictedReadiness?: number
+): MeleExamSessionState {
   if (session.status !== "not-started") return session;
-  return { ...session, status: "running", startedAt: now };
+  const nextPredicted = predictedReadiness !== undefined ? predictedReadiness : session.predictedReadiness;
+  return {
+    ...session,
+    status: "running",
+    startedAt: now,
+    ...(nextPredicted !== undefined ? { predictedReadiness: nextPredicted } : {})
+  };
 }
 
 export function answerMeleExamItem(session: MeleExamSessionState, itemId: string, choiceIndex: number): MeleExamSessionState {

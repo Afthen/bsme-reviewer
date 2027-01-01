@@ -68,6 +68,8 @@ import { renderReviewLaterView } from "./src/ui/study/review_later_view.js";
 import { renderMasteryView } from "./src/ui/mastery/mastery_view.js";
 import { buildMasteryViewModel } from "./src/ui/mastery/mastery_view.js";
 import { renderMeleExamView } from "./src/ui/mastery/mele_exam_view.js";
+import { computeMeleReadiness } from "./src/core/mastery/mele_readiness.js";
+import { MELE_TOPIC_SUBJECTS } from "./src/curriculum/mesl/mele_topic_subject_map.js";
 import { renderAtlasView } from "./src/ui/atlas/atlas_view.js";
 import { buildAtlasViewModel } from "./src/ui/atlas/atlas_view.js";
 import { buildSkipFlow, computeLearnerFlowState, countConsecutiveSkips } from "./src/core/study/flow_state.js";
@@ -868,7 +870,34 @@ function renderStudyHome(): void {
     return;
   }
   if (mockExamOpen) {
-    renderMeleExamView(document.getElementById("view-study"));
+    const manifestById = new Map(TOPIC_MANIFEST.map(entry => [entry.id, entry]));
+    const equationTopicsById = new Map(equationManifest.map(topic => [topic.id, topic]));
+    const readinessTopics = Object.keys(MELE_TOPIC_SUBJECTS).map(topicId => {
+      const title = manifestById.get(topicId)?.title || topicId;
+      const equations = equationTopicsById.get(topicId)?.equations ?? [];
+      let masterySum = 0;
+      let masteryCount = 0;
+      let assessed = false;
+      for (const equation of equations) {
+        if (equation.mastery === false) continue;
+        const key = typeof equation.masteryId === "string" && equation.masteryId
+          ? equation.masteryId
+          : (typeof equation.id === "string" && equation.id ? equation.id : "");
+        if (!key) continue;
+        const details = getMasteryDetails(key);
+        masterySum += details.selectionMastery;
+        masteryCount += 1;
+        if (details.hasAttempts || details.hasEvidence) assessed = true;
+      }
+      return {
+        id: topicId,
+        title,
+        mastery: masteryCount > 0 ? masterySum / masteryCount : 0,
+        hasEvidence: assessed
+      };
+    });
+    const predictedReadiness = computeMeleReadiness(readinessTopics).readiness;
+    renderMeleExamView(document.getElementById("view-study"), { predictedReadiness });
     return;
   }
   renderStudyHomeView({

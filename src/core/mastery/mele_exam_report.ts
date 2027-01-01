@@ -16,6 +16,8 @@ export interface MeleExamReport {
   readonly percent: number;
   readonly weightedScore: number;
   readonly weakestTopics: readonly string[];
+  readonly predictedReadiness?: number;
+  readonly readinessDelta?: number;
 }
 
 const WEIGHTS: Record<MeleSubjectId, number> = {
@@ -71,12 +73,16 @@ export function scoreMeleExam(session: MeleExamSessionState): MeleExamReport {
     .slice(0, 3)
     .map(item => item.topicId);
 
+  const predictedReadiness = session.predictedReadiness;
   return {
     subjects,
     totalCorrect,
     totalItems: session.form.items.length,
     percent: session.form.items.length === 0 ? 0 : totalCorrect / session.form.items.length,
     weightedScore,
-    weakestTopics
+    weakestTopics,
+    ...(predictedReadiness !== undefined
+      ? { predictedReadiness, readinessDelta: weightedScore - predictedReadiness }
+      : {})
   };
 }
