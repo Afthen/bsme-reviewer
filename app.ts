@@ -57,6 +57,7 @@ import { renderLearningCheckView } from "./src/ui/study/learning_check_view.js";
 import { computeLearningCheck, buildLearningCheckViewModel } from "./src/core/learning/learning_check.js";
 import { dieselCycleLesson } from "./src/topics/powerplant_design/internal_combustion_engines/diesel_cycle/lesson.js";
 import { measurementUncertaintyLesson } from "./src/topics/mathematics/engineering_data_analysis/measurement_uncertainty/lesson.js";
+import { cantileverEndLoadDeflectionLesson } from "./src/topics/machine_design/beams/cantilever_end_load_deflection/lesson.js";
 import { lessonTopicPending, type Lesson } from "./src/core/study/lesson_gate.js";
 import { loadLessonSeen, markLessonSeen } from "./src/core/study/lesson_storage.js";
 import { renderReviewLaterView } from "./src/ui/study/review_later_view.js";
@@ -886,6 +887,9 @@ function renderStudyHome(): void {
     ...(selectedTopicIds.includes(measurementUncertaintyLesson.topicId)
       ? { onOpenLesson: () => openLesson(measurementUncertaintyLesson.topicId) }
       : {}),
+    ...(selectedTopicIds.includes(cantileverEndLoadDeflectionLesson.topicId)
+      ? { onOpenLesson: () => openLesson(cantileverEndLoadDeflectionLesson.topicId) }
+      : {}),
     onStart: config => studyCommands.dispatch("start", config),
     onOpenActivities: openStudyActivitiesSelector,
     onOpenTopics: openCurriculumSelector,
@@ -1010,6 +1014,7 @@ const studySessionLauncherServices = {
 function lessonForTopic(topicId: string): Lesson | null {
   if (topicId === dieselCycleLesson.topicId) return dieselCycleLesson;
   if (topicId === measurementUncertaintyLesson.topicId) return measurementUncertaintyLesson;
+  if (topicId === cantileverEndLoadDeflectionLesson.topicId) return cantileverEndLoadDeflectionLesson;
   return null;
 }
 
@@ -1104,7 +1109,8 @@ async function startStudySession(input: unknown = {}): Promise<unknown> {
   const seen = loadLessonSeen(localStorage);
   const pending = lessonTopicPending(selectedTopicIds, seen, [
     dieselCycleLesson.topicId,
-    measurementUncertaintyLesson.topicId
+    measurementUncertaintyLesson.topicId,
+    cantileverEndLoadDeflectionLesson.topicId
   ]);
   if (pending) {
     renderLessonGate({ topicId: pending, launchInput });
