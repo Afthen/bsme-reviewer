@@ -299,3 +299,30 @@ test("structured assessment spatial context dispatches projection and legacy vie
     /Unsupported structured-assessment spatial view kind/
   );
 });
+
+test("quick on-the-go mode accepts a tagged quick problem on the first try", async () => {
+  const activity = {
+    activityId: "problem-1", type: "problem", round: 2, recipeIndex: 3,
+    topicId: "topic-a", bundleId: null
+  };
+  const { topic, services } = createServices();
+  services.getState = () => ({
+    status: "active",
+    plan: { seed: "session-seed", launchMode: "quick" },
+    queue: [{ bundleId: "bundle-a" }],
+    cursor: 1,
+    currentActivityState: { activityId: "problem-1", selectedEquationIds: ["eq-1"] }
+  });
+  let calls = 0;
+  services.generateStructuredProblem = (value, seed, options) => {
+    calls += 1;
+    return { topic: value, problem: { id: "quick-problem", quickAnswer: true } };
+  };
+  services.generateProblem = (value, seed, options) => {
+    calls += 1;
+    return { topic: value, problem: { id: "fallback", quickAnswer: true } };
+  };
+  const result = await prepareStudyProblemActivity(activity as any, services as any);
+  assert.equal(result.problem.id, "quick-problem");
+  assert.equal(calls, 1);
+});

@@ -50,11 +50,13 @@ export interface StudyProblemActivityServices<Topic extends { readonly id: strin
   readonly saveProblemSession: (topicId: string, problem: Problem, storageKey: string) => void;
   readonly generateStructuredProblem: (
     topic: Topic,
-    seed: string
+    seed: string,
+    options?: { readonly quickAnswerOnly?: boolean }
   ) => StudyProblemArtifact<Topic, Problem> | null;
   readonly generateProblem: (
     topic: Topic,
-    seed: string
+    seed: string,
+    options?: { readonly quickAnswerOnly?: boolean }
   ) => StudyProblemArtifact<Topic, Problem> | null;
   readonly generateEquationProblem: (
     topic: Topic,
@@ -123,13 +125,27 @@ export async function prepareStudyProblemActivity<
     activity.topicId,
     activity.type
   ].join(":");
-  const artifact = restored
+  const isQuickMode = (state.plan as { launchMode?: string } | null)?.launchMode === "quick";
+  const QUICK_GENERATION_ATTEMPTS = 5;
+  let artifact = restored
     ? null
     : activity.type === "problem"
       ? services.generateStructuredProblem(topic, generationSeed) ?? services.generateProblem(topic, generationSeed)
       : activity.type === "equation-selection"
         ? services.generateEquationProblem(topic, generationSeed)
         : null;
+  if (!restored && isQuickMode && activity.type === "problem") {
+    let attempts = 0;
+    while (attempts < QUICK_GENERATION_ATTEMPTS && !(artifact?.problem as { quickAnswer?: boolean } | undefined)?.quickAnswer) {
+      attempts += 1;
+      const retrySeed = generationSeed + ":quick:" + attempts;
+      artifact = services.generateStructuredProblem(topic, retrySeed, { quickAnswerOnly: true }) ??
+        services.generateProblem(topic, retrySeed, { quickAnswerOnly: true });
+    }
+    if (!(artifact?.problem as { quickAnswer?: boolean } | undefined)?.quickAnswer) {
+      throw new Error("No quick-answer problem could be generated for this on-the-go session.");
+    }
+  }
 
   let resolvedTopic: Topic;
   let problem: Problem;

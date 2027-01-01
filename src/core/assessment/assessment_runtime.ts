@@ -141,15 +141,25 @@ function createProblemProvider(sources: AssessmentRuntimeSources): AssessmentPro
         } : {}),
         statementSeed: seed
       };
-      let selected = withSeededRandom(random, () => generateSelectedProblem(
-        sources.topics,
-        sources.getMastery,
-        sources.getTopicMastery,
-        sources.topicManifest,
-        random,
-        sources.materialManifest,
-        options
-      ));
+      const quickAnswerOnly = sources.options?.generationProfile?.quickAnswerOnly === true;
+      let selected = null;
+      for (let quickAttempt = 0; quickAttempt < (quickAnswerOnly ? 5 : 1); quickAttempt++) {
+        const attemptSeed = quickAttempt === 0 ? seed : seed + ":quick:" + quickAttempt;
+        const attemptRandom = createStudySeededRandom(attemptSeed);
+        const candidate = withSeededRandom(attemptRandom, () => generateSelectedProblem(
+          sources.topics,
+          sources.getMastery,
+          sources.getTopicMastery,
+          sources.topicManifest,
+          attemptRandom,
+          sources.materialManifest,
+          { ...options, statementSeed: attemptSeed }
+        ));
+        if (!candidate) continue;
+        if (quickAnswerOnly && !candidate.problem?.quickAnswer) continue;
+        selected = candidate;
+        break;
+      }
       if (!selected) return null;
 
       let crossSubject = selected.generationMode === "cross-subject";
