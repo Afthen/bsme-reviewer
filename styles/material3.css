@@ -113,6 +113,10 @@
   color: var(--md-sys-color-on-surface);
 }
 
+#view-study .review-later-description {
+  color: var(--md-sys-color-on-surface-variant);
+}
+
 #view-study .study-home-secondary > summary:focus-visible {
   outline: 2px solid var(--md-sys-color-primary);
   outline-offset: 2px;
