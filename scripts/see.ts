@@ -186,4 +186,3 @@ if (failed > 0) {
 }
 console.log(`\nAll ${targets.length} see targets passed.`);
 
-export { filterVisibleTapTargets, type SeeTapTarget } from "./see_seed.js";
