@@ -1098,3 +1098,8 @@
 #view-study .review-later-item {
   background: var(--md-sys-color-surface-container);
 }
+
+/* Mastery title color (Material 3 token) */
+#view-study .mastery-title {
+  color: var(--md-sys-color-on-surface);
+}
