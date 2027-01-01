@@ -254,9 +254,11 @@ it("topic opens and returns to home", async () => {
     await page.locator(".curriculum-course-details").first().waitFor({ state: "visible", timeout: 10000 });
     const back = page.locator(".curriculum-back").first();
     await back.click();
-    await page.waitForTimeout(500);
-    const hash = await page.evaluate(() => window.location.hash);
-    assert.equal(hash, "#view-study");
+    await page.locator("#view-study .study-launcher-start").waitFor({ state: "visible", timeout: 15000 });
+    const activePanel = await page.evaluate(() =>
+      document.getElementById("view-study")?.classList.contains("active")
+    );
+    assert.equal(activePanel, true, "Back to study must return to the Study panel");
   } finally {
     await browser.close();
   }

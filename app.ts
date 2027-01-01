@@ -316,6 +316,10 @@ const curriculumExplorerController = new CurriculumExplorerController({
     return payload;
   },
   render: renderCurriculumExplorerView,
+  onBack: () => {
+    setSidebarNavSelection("study");
+    applyAppMode();
+  },
   onOpenTopics: openCurriculumSelector,
   onPracticeTopics: startMeslKnowledgeAssessment,
   logError: error => console.error("Could not load BSME curriculum catalog:", error)

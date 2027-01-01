@@ -15,6 +15,7 @@ export interface CurriculumExplorerControllerServices {
   ) => unknown;
   readonly onOpenTopics: () => void;
   readonly onPracticeTopics: (topicIds: readonly string[]) => void;
+  readonly onBack?: () => void;
   readonly logError: (error: unknown) => void;
 }
 
@@ -79,6 +80,7 @@ export class CurriculumExplorerController {
       }
       const catalog = await this.catalogPromise;
       this.services.render(root, catalog, {
+        ...(this.services.onBack ? { onBack: this.services.onBack } : {}),
         onOpenTopics: this.services.onOpenTopics,
         onPracticeTopics: this.services.onPracticeTopics
       });
