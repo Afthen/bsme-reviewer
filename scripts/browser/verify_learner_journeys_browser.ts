@@ -2834,10 +2834,14 @@ async function runLessonPilotJourney() {
     await learn.waitFor({ state: "visible", timeout: 15000 });
 
     await start.click();
-    const lesson = page.locator(".study-lesson");
+    const lesson = page.locator("#view-study.study-lesson");
     await lesson.waitFor({ state: "visible", timeout: 30000 });
     assert.equal(await page.locator("#view-study .study-launcher-start").isVisible(), false,
       "the launcher must be replaced by the lesson on the first session");
+    await lesson.locator(".study-lesson-content").waitFor({ state: "visible", timeout: 15000 });
+    assert.equal(await lesson.locator(".study-lesson-primary").count(), 1,
+      "the lesson screen must show exactly one primary action");
+    assert.match(await lesson.locator(".study-lesson-credit-note").textContent(), /no mastery credit/i);
 
     const skip = page.getByRole("button", { name: "Skip lesson", exact: true });
     await skip.waitFor({ state: "visible", timeout: 15000 });
@@ -2846,6 +2850,12 @@ async function runLessonPilotJourney() {
       const next = page.getByRole("button", { name: "Next part", exact: true });
       await next.waitFor({ state: "visible", timeout: 15000 });
       await next.click();
+      assert.equal(await lesson.locator(".study-lesson-primary").count(), 1,
+        "each lesson part must show exactly one primary action");
+      assert.equal(await skip.isVisible(), true,
+        "Skip lesson must stay visible on every lesson part");
+      assert.equal(await page.evaluate(() => document.activeElement?.classList.contains("study-lesson-part-heading") ?? false), true,
+        "moving to the next part must focus the new part heading");
     }
     const finish = page.getByRole("button", { name: "Finish lesson", exact: true });
     await finish.waitFor({ state: "visible", timeout: 15000 });
