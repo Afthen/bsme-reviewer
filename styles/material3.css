@@ -1151,3 +1151,84 @@
 #p-spatial-diagram .spatial-svg-scene {
   color: var(--md-sys-color-on-surface);
 }
+
+/* Material 3 Expressive tokens applied to the Mastery screen. */
+#view-study .mastery-state-section,
+#view-study .mastery-weak-spots-section,
+#view-study .mastery-next-action-section,
+#view-study .mastery-mele-readiness-section {
+  background: var(--md-sys-color-surface-container);
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: var(--md-sys-shape-large);
+  padding: var(--md-sys-spacing-4);
+  box-shadow: none;
+}
+
+#view-study .mastery-section-title {
+  color: var(--md-sys-color-on-surface);
+  font-size: var(--md-sys-typescale-title-medium);
+}
+
+#view-study .mastery-summary {
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+#view-study .mastery-entries,
+#view-study .mastery-weak-spots,
+#view-study .mastery-mele-subjects {
+  list-style: none;
+  padding: 0;
+  margin: var(--md-sys-spacing-2) 0 0;
+  display: grid;
+  gap: var(--md-sys-spacing-2);
+}
+
+#view-study .mastery-entry,
+#view-study .mastery-weak-spot,
+#view-study .mastery-mele-subject {
+  background: var(--md-sys-color-surface-container-high);
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: var(--md-sys-shape-medium);
+  padding: var(--md-sys-spacing-3);
+  color: var(--md-sys-color-on-surface);
+}
+
+#view-study .mastery-weak-spot-title {
+  color: var(--md-sys-color-on-surface);
+  font-weight: 600;
+}
+
+#view-study .mastery-weak-spot-reason {
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: var(--md-sys-typescale-body-medium);
+}
+
+#view-study .mastery-mele-next {
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: var(--md-sys-typescale-body-medium);
+}
+
+#view-study .mastery-next-action {
+  background: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+  border: 0;
+  border-radius: var(--md-sys-shape-full);
+}
+
+#view-study .mastery-back {
+  background: var(--md-sys-color-surface-container-high);
+  color: var(--md-sys-color-on-surface);
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: var(--md-sys-shape-full);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #view-study .mastery-state-section *,
+  #view-study .mastery-weak-spots-section *,
+  #view-study .mastery-next-action-section *,
+  #view-study .mastery-mele-readiness-section * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
