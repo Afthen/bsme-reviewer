@@ -19,6 +19,19 @@ function percent(value: number): string {
   return `${Math.round(Math.max(0, Math.min(1, value)) * 100)}%`;
 }
 
+function meleSubjectLabel(id: string): string {
+  switch (id) {
+    case "prc-mathematics-economics-basic-sciences":
+      return "Math, economics & basic sciences";
+    case "prc-machine-design-materials-shop-practice":
+      return "Machine design & shop practice";
+    case "prc-power-plant-engineering":
+      return "Power plant engineering";
+    default:
+      return id;
+  }
+}
+
 export interface MasteryTopicInput extends FlowTopicMasteryInput {}
 
 export interface MasteryWeakSpot {
@@ -274,7 +287,7 @@ export function renderMasteryView(
     subjectList.append(element(
       "li",
       "mastery-mele-subject",
-      `${subject.id}: ${percent(subject.averageMastery * subject.coverage)} coverage ${Math.round(subject.coverage * 100)}%`
+      `${meleSubjectLabel(subject.id)}: ${percent(subject.averageMastery * subject.coverage)} coverage ${Math.round(subject.coverage * 100)}%`
     ));
   }
   readinessSection.appendChild(subjectList);

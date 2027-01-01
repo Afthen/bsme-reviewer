@@ -275,7 +275,7 @@ function renderMeslCurriculumSection(model: ExplorerModel, options: CurriculumEx
           ? "Practice inclined-member projections"
           : null;
       if (practiceLabel && (module.knowledgeTopicIds?.length || module.candidateKnowledgeTopicIds?.length) && options.onPracticeTopics) {
-        const practice = el("button", "btn btn-primary curriculum-practice-module", practiceLabel);
+        const practice = el("button", "btn curriculum-practice-module", practiceLabel);
         practice.type = "button";
         practice.addEventListener("click", () => options.onPracticeTopics?.(module.knowledgeTopicIds ?? module.candidateKnowledgeTopicIds ?? []));
         container.append(practice);
@@ -438,7 +438,7 @@ function renderKnowledgeGraphSection(): HTMLElement {
     el("p", "curriculum-knowledge-graph-description", "Explore relationships derived from the topic corpus and typed MESL course knowledge, with provenance preserved. The graph is loaded only when requested.")
   );
 
-  const loadButton = el("button", "btn btn-primary curriculum-knowledge-graph-load", "Discover relationships");
+  const loadButton = el("button", "btn curriculum-knowledge-graph-load", "Discover relationships");
   loadButton.type = "button";
   const status = el("p", "curriculum-knowledge-graph-status", "Not loaded");
   status.setAttribute("role", "status");

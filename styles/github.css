@@ -1820,7 +1820,7 @@ button[data-octicon] > .octicon { margin-right: 6px; }
 }
 .primer-navlist-item {
   display: flex;
-  min-height: 32px;
+  min-height: 44px;
   align-items: center;
   gap: 8px;
   padding: 6px 8px;
