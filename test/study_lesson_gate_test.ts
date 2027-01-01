@@ -5,6 +5,10 @@ import { loadLessonSeen, markLessonSeen } from "@core/study/lesson_storage.js";
 import { dieselCycleLesson } from "@topics/powerplant_design/internal_combustion_engines/diesel_cycle/lesson.js";
 import { measurementUncertaintyLesson } from "@topics/mathematics/engineering_data_analysis/measurement_uncertainty/lesson.js";
 import { cantileverEndLoadDeflectionLesson } from "@topics/machine_design/beams/cantilever_end_load_deflection/lesson.js";
+import { axialMembersLesson } from "@topics/machine_design/stress/axial_members/lesson.js";
+import { torsionLesson } from "@topics/machine_design/stress/torsion/lesson.js";
+import { beamBendingShearLesson } from "@topics/machine_design/stress/beam_bending_shear/lesson.js";
+import { combinedLoadingLesson } from "@topics/machine_design/stress/combined_loading/lesson.js";
 
 const DIESEL_TOPIC_ID = "powerplant_design_diesel_cycle";
 const MATH_TOPIC_ID = "mathematics_measurement_uncertainty";
@@ -164,4 +168,40 @@ test("lessonTopicPending treats cantilever independently of diesel and math", ()
 		]),
 		null
 	);
+});
+
+test("axialMembersLesson carries the axial stress topic id and four parts", () => {
+	assert.equal(axialMembersLesson.topicId, "stress_axial_members");
+	assert.equal(axialMembersLesson.parts.length, 4);
+	assert.equal(axialMembersLesson.parts[0]!.kind, "key-idea");
+	assert.equal(axialMembersLesson.parts[1]!.kind, "relations");
+	assert.equal(axialMembersLesson.parts[2]!.kind, "worked-example");
+	assert.equal(axialMembersLesson.parts[3]!.kind, "check-question");
+});
+
+test("torsionLesson carries the torsion topic id and four parts", () => {
+	assert.equal(torsionLesson.topicId, "stress_torsion");
+	assert.equal(torsionLesson.parts.length, 4);
+	assert.equal(torsionLesson.parts[0]!.kind, "key-idea");
+	assert.equal(torsionLesson.parts[1]!.kind, "relations");
+	assert.equal(torsionLesson.parts[2]!.kind, "worked-example");
+	assert.equal(torsionLesson.parts[3]!.kind, "check-question");
+});
+
+test("beamBendingShearLesson carries the beam bending topic id and four parts", () => {
+	assert.equal(beamBendingShearLesson.topicId, "stress_beam_bending_shear");
+	assert.equal(beamBendingShearLesson.parts.length, 4);
+	assert.equal(beamBendingShearLesson.parts[0]!.kind, "key-idea");
+	assert.equal(beamBendingShearLesson.parts[1]!.kind, "relations");
+	assert.equal(beamBendingShearLesson.parts[2]!.kind, "worked-example");
+	assert.equal(beamBendingShearLesson.parts[3]!.kind, "check-question");
+});
+
+test("combinedLoadingLesson carries the combined loading topic id and four parts", () => {
+	assert.equal(combinedLoadingLesson.topicId, "stress_combined_loading");
+	assert.equal(combinedLoadingLesson.parts.length, 4);
+	assert.equal(combinedLoadingLesson.parts[0]!.kind, "key-idea");
+	assert.equal(combinedLoadingLesson.parts[1]!.kind, "relations");
+	assert.equal(combinedLoadingLesson.parts[2]!.kind, "worked-example");
+	assert.equal(combinedLoadingLesson.parts[3]!.kind, "check-question");
 });
