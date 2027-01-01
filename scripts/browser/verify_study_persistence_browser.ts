@@ -150,10 +150,16 @@ try {
     await page.reload({ waitUntil: "load", timeout: 60000 });
     await waitForApp(page);
     await openStudySidebar(page);
-    for (let depth = 0; depth < 1000; depth++) {
+    const MAX_DISCLOSURE_EXPANSIONS = 10000;
+    let disclosureExpansions = 0;
+    while (true) {
       const collapsed = page.locator('#weight-bars-el .topic-mastery-disclosure[aria-expanded="false"]');
       if (!(await collapsed.count())) break;
+      if (disclosureExpansions >= MAX_DISCLOSURE_EXPANSIONS) {
+        throw new Error(`Disclosure expansion did not converge: ${await collapsed.count()} collapsed disclosures remain after ${disclosureExpansions} expansions.`);
+      }
       await collapsed.first().click();
+      disclosureExpansions += 1;
     }
     const curriculumLeaves = await page.evaluate(({ topic, bank }) => {
       const tree = document.getElementById("weight-bars-el");
