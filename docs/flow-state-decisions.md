@@ -34,7 +34,7 @@
 - `COGNITIVE_FADING_THRESHOLD` = `0.80` (the mastery criterion). Plain-default fading rule: intermediate solution steps fade once mastery reaches the mastered band, one fade step per mastery band. The app has no worked-example counter, so fading uses mastery alone.
 - `EQUATION_SELECTION_WEIGHT` = `0.5` — plain-default 0.5/0.5 evidence and material-work blend for equation-identification practice, relative to direct numerical solving weight 1.
 - `MCQ_RECENCY_WINDOW` = `5`, `mcqRecencyWeight(positionIndex)` = linear weights `1, 2, 3, 4, 5` from oldest to newest retained attempt, and `MCQ_WEAK_MASTERY_THRESHOLD` = `0.60` — plain defaults replacing exponential recency decay.
-- `FLOW_SKIP_STREAK_LIMIT` = `2` and the calm notice strings — plain defaults. Skipped outcomes record a `skip` event with `credit: "none"`; no mastery, success count, or streak changes. The value is 4 (not 3) so the mixed-mode persistence journey's three consecutive round-robin skips (problem, MCQ, equation selection) do not end the session before it returns to a problem.
+- `FLOW_SKIP_STREAK_LIMIT` = `2` and the calm notice strings — plain defaults. Skipped outcomes record a `skip` event with `credit: "none"`; no mastery, success count, or streak changes. The mixed-mode persistence journey skips the problem, completes the MCQ, and then skips the equation selection, so it stays under the two-skip limit while it checks skip advance and round-robin allocation.
 - `FLOW_REVIEW_INTERVAL_DAYS` = `[1, 3, 7, 14, 30]` days (Cepeda et al., 2006 expanding-spacing principle; exact day values are plain defaults), `reviewStageForMastery` maps bands building/developing/proficient/mastered/higher to stages 0–4, and `reviewIntervalDays(stage)` returns the interval. Review removes the old 0.60 mastery and 0.95 decay cutoffs.
 - `DISTRACTOR_INCLUSION_CAP` = `3` — plain default. Generated-problem distractors have no misconception metadata, so every eligible non-alternative candidate is included deterministically in sorted order up to the cap.
 - `GRAPH_CANDIDATE_SET_CAP` = `20`, `GRAPH_PATH_TRIALS` / `GRAPH_PATH_TRIALS_HIGH_MASTERY` = `3` / `5`, and `ANCESTOR_FADE_DECAY_PER_DEPTH` / `ancestorFadeWeight(depth)` = halve per DAG edge — plain defaults.
@@ -56,6 +56,7 @@
 - `src/core/study/study_session_completion.ts:57` — ends the active session with reason `skip-limit` when consecutive skips reach the limit.
 - `test/flow_state_test.ts:324` — `assert.equal(FLOW_SKIP_STREAK_LIMIT, 2)`.
 - `scripts/browser/verify_learner_journeys_browser.ts:1791` — `questionCount: FLOW_SKIP_STREAK_LIMIT + 1`.
+- `scripts/browser/verify_study_persistence_browser.ts` — the mixed-mode journey completes the MCQ between skips to stay below the two-skip limit.
 - `scripts/browser/verify_learner_journeys_browser.ts:1890` — `const additionalSkips = FLOW_SKIP_STREAK_LIMIT - 1`.
 - `scripts/browser/verify_learner_journeys_browser.ts:1894` — `const isLastSkip = skipNumber === FLOW_SKIP_STREAK_LIMIT`.
 - `scripts/browser/verify_learner_journeys_browser.ts:1923` — `assert.equal(summary.outcomes, FLOW_SKIP_STREAK_LIMIT)`.
