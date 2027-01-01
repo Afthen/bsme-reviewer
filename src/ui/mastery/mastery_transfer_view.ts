@@ -38,6 +38,15 @@ function isButton(element: HTMLElement | null): element is HTMLButtonElement {
   return element?.tagName === "BUTTON";
 }
 
+function isImage(element: HTMLElement | null): element is HTMLImageElement {
+  return element?.tagName === "IMG";
+}
+function isCanvas(element: HTMLElement | null): element is HTMLCanvasElement {
+  return element?.tagName === "CANVAS";
+}
+function isVideo(element: HTMLElement | null): element is HTMLVideoElement {
+  return element?.tagName === "VIDEO";
+}
 function isInput(element: HTMLElement | null): element is HTMLInputElement {
   return element?.tagName === "INPUT";
 }
@@ -59,7 +68,11 @@ export function initMasteryTransfer(services: MasteryTransferServices): void {
   const mergeButton = document.getElementById("btn-confirm-mastery-merge");
   const cancelButton = document.getElementById("btn-cancel-mastery-merge");
   const status = document.getElementById("mastery-transfer-status");
-  const copyCodeButton = document.getElementById("btn-copy-code");
+  const showQrButton = document.getElementById("btn-show-qr");
+  const scanQrButton = document.getElementById("btn-scan-qr");
+  const qrImage = document.getElementById("qr-image");
+  const qrVideo = document.getElementById("qr-video");
+  const qrCanvas = document.getElementById("qr-canvas");
   const codeInput = document.getElementById("transfer-code-input");
   const importCodeButton = document.getElementById("btn-import-code");
   if (
@@ -172,35 +185,26 @@ export function initMasteryTransfer(services: MasteryTransferServices): void {
     }
   });
 
-  // Optional device-to-device transfer without a file manager: copy a compact
-  // code on one device and paste it on the other. Both steps are offline.
-  if (isButton(copyCodeButton)) {
-    copyCodeButton.addEventListener("click", async () => {
-      try {
-        const code = btoa(services.exportMasteryJSON());
-        if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
-          await navigator.clipboard.writeText(code);
-          announce(status, "Transfer code copied. Paste it on the other device, then import.", "success");
-        } else {
-          announce(status, `Transfer code (copy it): ${code}`, "success");
-        }
-      } catch (error) {
-        announce(status, `Copy failed: ${error instanceof Error ? error.message : String(error)}`, "error");
-      }
-    });
-  }
-
+  // Optional device-to-device transfer without a file manager: show a QR code
+  // on the source device and scan it with the camera on the destination.
+  // Falls back to the paste field / file import if the camera is unavailable.
   const runCodeImport = (code: string): void => {
     if (!code.trim()) {
       announce(status, "Paste a transfer code first.", "error");
       return;
     }
     let payload: string;
-    try {
-      payload = atob(code.trim());
-    } catch {
-      announce(status, "This transfer code could not be read.", "error");
-      return;
+    const trimmed = code.trim();
+    // Accept either a raw JSON payload (e.g. from a QR scan) or a base64 code.
+    if (trimmed.startsWith("{")) {
+      payload = trimmed;
+    } else {
+      try {
+        payload = atob(trimmed);
+      } catch {
+        announce(status, "This transfer code could not be read.", "error");
+        return;
+      }
     }
     try {
       const parsed = services.parseMasteryPayload(payload);
@@ -240,6 +244,57 @@ export function initMasteryTransfer(services: MasteryTransferServices): void {
       if (event.key === "Enter") {
         event.preventDefault();
         runCodeImport(codeInput.value);
+      }
+    });
+  }
+
+  // Show QR on source device.
+  if (isButton(showQrButton)) {
+    showQrButton.addEventListener("click", async () => {
+      try {
+        const { renderQrDataUrl } = await import("@ui/mastery/qr_transfer.js");
+        const { dataUrl } = renderQrDataUrl(services.exportMasteryJSON());
+        if (isImage(qrImage)) {
+          qrImage.src = dataUrl;
+          qrImage.style.display = "block";
+        }
+        if (isVideo(qrVideo)) qrVideo.style.display = "none";
+        announce(status, "QR code shown. Scan it with the other device's camera.", "success");
+      } catch (error) {
+        announce(status, `QR failed: ${error instanceof Error ? error.message : String(error)}`, "error");
+      }
+    });
+  }
+
+  // Scan QR with camera on destination device.
+  if (isButton(scanQrButton)) {
+    scanQrButton.addEventListener("click", async () => {
+      if (!isVideo(qrVideo) || !isCanvas(qrCanvas)) return;
+      if (typeof navigator === "undefined" || !navigator.mediaDevices?.getUserMedia) {
+        announce(status, "Camera not available. Use file import or paste a code.", "error");
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+        qrVideo.srcObject = stream;
+        qrVideo.style.display = "block";
+        if (isImage(qrImage)) qrImage.style.display = "none";
+        const { scanQrFromCamera } = await import("@ui/mastery/qr_transfer.js");
+        const tick = async (): Promise<void> => {
+          const code = await scanQrFromCamera(qrVideo, qrCanvas);
+          if (code) {
+            stream.getTracks().forEach(track => track.stop());
+            qrVideo.style.display = "none";
+            runCodeImport(code);
+            return;
+          }
+          if (qrVideo.style.display !== "none") {
+            window.setTimeout(() => { void tick(); }, 250);
+          }
+        };
+        void tick();
+      } catch (error) {
+        announce(status, "Camera access denied. Use file import or paste a code.", "error");
       }
     });
   }

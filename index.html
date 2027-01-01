@@ -84,14 +84,18 @@
       <section id="curriculum-section" class="sidebar-section" style="flex: 1;" aria-label="Curriculum scope and mastery evidence">
         <div class="weight-bars" id="weight-bars-el"></div>
       </section>
-      <div class="mastery-transfer-help">Your progress stays on this device. Export a JSON backup to carry it elsewhere, then merge it with progress on another device. Merging keeps the newest record for each item, keeps anything only one device has, and importing the same data twice changes nothing.</div>
+      <div class="mastery-transfer-help">Your progress stays on this device. Export a JSON backup to carry it elsewhere, then merge it with progress on another device. Merging keeps the newest record for each item, keeps anything only one device has, and importing the same data twice changes nothing. To move progress to another device by QR, tap Show QR code here and scan it with the other device's camera.</div>
       <div class="sidebar-footer-actions" id="sidebar-footer-actions">
         <button class="btn" id="btn-export" type="button" data-octicon="download">Export data</button>
         <button class="btn" id="btn-import" type="button" data-octicon="upload">Import data</button>
-        <button class="btn" id="btn-copy-code" type="button" data-octicon="copy">Copy transfer code</button>
+        <button class="btn" id="btn-show-qr" type="button" data-octicon="device-camera">Show QR code</button>
+        <button class="btn" id="btn-scan-qr" type="button" data-octicon="scan">Scan QR code</button>
       </div>
       <div class="mastery-transfer-code">
-        <input id="transfer-code-input" type="text" placeholder="Paste transfer code here" aria-label="Transfer code" />
+        <img id="qr-image" alt="Progress transfer QR code" style="display:none;max-width:240px;" />
+        <video id="qr-video" autoplay playsinline style="display:none;max-width:240px;"></video>
+        <canvas id="qr-canvas" style="display:none;"></canvas>
+        <input id="transfer-code-input" type="text" placeholder="Or paste a transfer code" aria-label="Transfer code" />
         <button class="btn" id="btn-import-code" type="button">Import code</button>
       </div>
       <p id="mastery-transfer-status" class="mastery-transfer-status" role="status" aria-live="polite"></p>
