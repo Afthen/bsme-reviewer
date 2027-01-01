@@ -8471,6 +8471,16 @@
         "classification": "repository-mcq-bank"
       },
       {
+        "contentId": "mcq_me_integrative_basics",
+        "title": "ME Integrative Course: Design Decisions",
+        "primaryCourseId": "industrial-plant-engineering",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-machine-design-materials-shop-practice"
+        ],
+        "classification": "repository-mcq-bank"
+      },
+      {
         "contentId": "mcq_me_laws_ethics_codes_standards_01",
         "title": "ME Laws, Ethics, Contracts, Codes and Standards",
         "primaryCourseId": "me-laws-ethics-codes-standards",
