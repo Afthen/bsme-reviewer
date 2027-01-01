@@ -1316,14 +1316,16 @@ async function renderCurrentStudyActivityUnsafe(): Promise<void> {
       },
       saveProblemSession: (topicId, problem, storageKey) =>
         saveProblemSession(topicId, problem, undefined, storageKey),
-      generateStructuredProblem: (topic, seed) => {
-        const artifact = assessmentSessionController.generateStructuredProblem([topic], seed, 2);
+      generateStructuredProblem: (topic, seed, options) => {
+        const quick = studyState?.plan?.launchMode === "quick" || options?.quickAnswerOnly === true;
+        const artifact = assessmentSessionController.generateStructuredProblem([topic], seed, 2, quick ? { quickAnswerOnly: true } : undefined);
         const normalizedTopic = normalizeCurrentTopic(topic);
         const problem = normalizedTopic && artifact ? normalizeCurrentProblem(artifact.problem, normalizedTopic, artifact.question) : null;
         return normalizedTopic && problem ? { topic, problem } : null;
       },
-      generateProblem: (topic, seed) => {
-        const artifact = assessmentSessionController.generateProblem([topic], seed, 2);
+      generateProblem: (topic, seed, options) => {
+        const quick = studyState?.plan?.launchMode === "quick" || options?.quickAnswerOnly === true;
+        const artifact = assessmentSessionController.generateProblem([topic], seed, 2, quick ? { quickAnswerOnly: true } : undefined);
         const normalizedTopic = normalizeCurrentTopic(topic);
         const problem = normalizedTopic && artifact ? normalizeCurrentProblem(artifact.problem, normalizedTopic, artifact.question) : null;
         return normalizedTopic && problem ? { topic, problem } : null;

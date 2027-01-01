@@ -87,3 +87,63 @@ Reduced motion: when `prefers-reduced-motion: reduce` is set, all animations and
 ## 5. First application
 
 The Study screen is the first screen that uses these tokens. Other screens keep their current look. The rollout to other screens is a later task.
+## 6. Elevation
+
+| Level | Shadow | Use |
+|---|---|---|
+| 0 | none | Page surface. |
+| 1 | 0 1px 3px rgba(0,0,0,0.14) | Button and card. |
+| 2 | 0 3px 6px rgba(0,0,0,0.16) | Raised card. |
+| 3 | 0 6px 10px rgba(0,0,0,0.18) | Modal sheet. |
+| 4 | 0 8px 12px rgba(0,0,0,0.20) | Drawer. |
+| 5 | 0 12px 16px rgba(0,0,0,0.22) | Full-screen sheet. |
+
+Light theme uses black shadows at low opacity. Dark theme uses black shadows at higher opacity so depth remains visible.
+
+## 7. State layers
+
+A state layer is an overlay tint on a pressed, hovered, or focused surface.
+
+| State | Light overlay | Dark overlay | Use |
+|---|---|---|---|
+| Hover | on-surface at 8% | on-surface at 12% | Hovered button or row. |
+| Focus | on-surface at 12% | on-surface at 16% | Keyboard focus ring. |
+| Pressed | on-surface at 18% | on-surface at 24% | Tapped button. |
+| Dragged | on-surface at 24% | on-surface at 32% | Dragged item. |
+
+Focus also draws a 2px outline in `md-sys-color-primary` with a 2px offset, matching the existing focus contract.
+
+## 8. Raw values that map to tokens
+
+| Existing raw value | File:line | New token |
+|---|---|---|
+| `--bg` (dark `#0d0d0d` / light `#f6f7f9`) | `styles/base.css:2`, `:32` | `md-sys-color-surface` |
+| `--panel` (dark `#141414` / light `#ffffff`) | `styles/base.css:3`, `:33` | `md-sys-color-surface-container-highest` |
+| `--card` (dark `#1b1b1b` / light `#eef1f5`) | `styles/base.css:4`, `:34` | `md-sys-color-surface-container-high` |
+| `--border` (dark `#2d2d2d` / light `#cfd5de`) | `styles/base.css:6`, `:36` | `md-sys-color-outline-variant` |
+| `--text` (dark `#ececec` / light `#20242a`) | `styles/base.css:8`, `:38` | `md-sys-color-on-surface` |
+| `--text-muted` (dark `#b4b4b4` / light `#475467`) | `styles/base.css:9`, `:39` | `md-sys-color-on-surface-variant` |
+| `--accent-math` (dark `#a7c7ff` / light `#2456a6`) | `styles/base.css:11`, `:41` | seed-derived `md-sys-color-primary` |
+| `--success` (dark `#62b58a` / light `#157347`) | `styles/base.css:12`, `:42` | semantic success, unchanged |
+| `--danger` (dark `#f47777` / light `#b42318`) | `styles/base.css:13`, `:43` | `md-sys-color-error` |
+| `--warning` (dark `#e5a94f` / light `#8a4b00`) | `styles/base.css:14`, `:44` | semantic warning, unchanged |
+| `--button-primary-bg` | `styles/base.css:25`, `:55` | `md-sys-color-primary-container` |
+| `--button-primary-text` | `styles/base.css:26`, `:56` | `md-sys-color-on-primary-container` |
+| `--bgColor-default` | `styles/github.css:5`, `:73` | `md-sys-color-surface` |
+| `--fgColor-default` | `styles/github.css:8`, `:75` | `md-sys-color-on-surface` |
+| `--borderColor-default` | `styles/github.css:12`, `:78` | `md-sys-color-outline` |
+| `--primer-radius-md` / `--primer-radius-lg` | `styles/github.css:23`, `:24` | `md-sys-shape-medium` / `md-sys-shape-large` |
+
+Line numbers refer to `styles/base.css` and `styles/github.css` on the current `main`.
+
+## 9. Study screen token application
+
+The Study screen keeps its layout. The page background becomes `md-sys-color-surface`. Cards such as the session bar, mastery section, and activity rows use `md-sys-color-surface-container` with `md-sys-color-outline` borders. Body text uses `md-sys-color-on-surface`; muted captions use `md-sys-color-on-surface-variant`. Buttons use `md-sys-color-primary-container` with `md-sys-color-on-primary-container` text and a `md-sys-shape-medium` radius. The start CTA is a filled primary button. Toggle rows fold into Material buttons with state layers. The mastery chip and progress bar use `md-sys-color-primary` for fill and `md-sys-color-outline` for track. Dialogs use `md-sys-color-surface-container-highest`. Focus rings use `md-sys-color-primary` at 2px.
+
+## 10. Constraints (rollout)
+
+- Keep the existing theme control and its storage key `bsme.themeMode` in `src/ui/theme_controller.ts`. Modes remain `system`, `light`, `dark`.
+- Keep `--mastery-accent` sourced at runtime from `getOklabMasteryColor(1)`. Do not duplicate its colour in CSS or JavaScript.
+- Keep WCAG AA contrast: 4.5:1 for normal text, 3:1 for large text, on light and dark.
+- Do not add a bundler, framework, or icon font. Keep native ES modules and the Octicons subset.
+- Do not touch `.github/workflows` or test files.

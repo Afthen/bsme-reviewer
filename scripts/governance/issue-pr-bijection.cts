@@ -4,19 +4,66 @@ const OWNER = "Afthen";
 const REPO = "bsme-reviewer";
 const API = "https://api.github.com";
 
+// Grace window for a newly opened issue before it must have an owning PR.
+// Today's pattern is "open the issue, then open its PR in the same turn", so
+// the check would otherwise fail during that gap. 15 minutes covers a normal
+// turn (including slow CI/event delivery) while an older orphan still fails.
+const ISSUE_PR_GRACE_WINDOW_MS = 15 * 60 * 1000;
+const GRACE_WINDOW_MS = ISSUE_PR_GRACE_WINDOW_MS;
+
 function closingReferences(body) {
   const matches = [...String(body || "").matchAll(/\b(close[sd]?|fix(?:es|ed)?|resolve[sd]?)\s+#(\d+)\b/gi)];
   return matches.map(match => ({ keyword: match[1].toLowerCase(), issueNumber: Number(match[2]) }));
 }
 
-function validateIssuePrBijection({ issues, pullRequests }) {
+function issueCreatedAtMs(issue) {
+  const raw = issue && (issue.created_at || issue.createdAt || issue.created);
+  if (!raw) return null;
+  const parsed = Date.parse(String(raw));
+  return Number.isNaN(parsed) ? null : parsed;
+}
+
+function validateIssuePrBijection(input) {
+  const issues = (input && input.issues) || [];
+  const pullRequests = (input && input.pullRequests) || [];
+  const now = (input && (input.now ?? input.nowMs ?? input.currentTime ?? input.asOf)) != null
+    ? Number(input.now ?? input.nowMs ?? input.currentTime ?? input.asOf)
+    : Date.now();
+  const graceWindowMs = (input && (input.graceWindowMs ?? input.graceMs ?? input.gracePeriodMs ?? input.graceWindow)) != null
+    ? Number(input.graceWindowMs ?? input.graceMs ?? input.gracePeriodMs ?? input.graceWindow)
+    : ISSUE_PR_GRACE_WINDOW_MS;
+
   const errors = [];
   const openIssueCandidates = (issues || []).filter(item => item.state === "open" && !item.pull_request);
   const externalPrerequisiteIssues = openIssueCandidates.filter(item =>
     /<!--\s*external-prerequisite:\s*owner-action\s*-->/.test(String(item.body || ""))
   );
   const externalPrerequisiteNumbers = new Set(externalPrerequisiteIssues.map(item => item.number));
-  const openIssues = openIssueCandidates.filter(item => !externalPrerequisiteNumbers.has(item.number));
+  const nonExternalCandidates = openIssueCandidates.filter(item => !externalPrerequisiteNumbers.has(item.number));
+
+  const referencedByPr = new Set();
+  for (const pr of (pullRequests || []).filter(item => item.state === "open")) {
+    for (const reference of closingReferences(pr.body)) {
+      referencedByPr.add(reference.issueNumber);
+    }
+  }
+
+  const gracedIssues = [];
+  const openIssues = [];
+  for (const issue of nonExternalCandidates) {
+    if (referencedByPr.has(issue.number)) {
+      openIssues.push(issue);
+      continue;
+    }
+    const created = issueCreatedAtMs(issue);
+    const age = created == null ? Infinity : now - created;
+    if (age < graceWindowMs) {
+      gracedIssues.push(issue.number);
+      continue;
+    }
+    openIssues.push(issue);
+  }
+
   const openPrs = (pullRequests || []).filter(item => item.state === "open");
   const issueByNumber = new Map(openIssues.map(item => [item.number, item]));
   const prByIssue = new Map();
@@ -66,6 +113,9 @@ function validateIssuePrBijection({ issues, pullRequests }) {
     openImplementationIssueCount: openIssues.length,
     externalPrerequisiteIssueCount: externalPrerequisiteIssues.length,
     externalPrerequisiteIssues: externalPrerequisiteIssues.map(item => item.number),
+    gracedIssueCount: gracedIssues.length,
+    gracedIssues: gracedIssues,
+    graceWindowMs: graceWindowMs,
     openPullRequestCount: openPrs.length,
     errors
   };
@@ -94,4 +144,4 @@ async function main() {
 }
 
 if (require.main === module) main().catch(error => { process.stderr.write(error.stack + "\n"); process.exitCode = 2; });
-module.exports = { closingReferences, validateIssuePrBijection };
+module.exports = { closingReferences, validateIssuePrBijection, ISSUE_PR_GRACE_WINDOW_MS, GRACE_WINDOW_MS };

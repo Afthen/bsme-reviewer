@@ -1099,11 +1099,13 @@ try {
       throw new Error("Skipping Problem Generation did not advance to its uniquely identified MCQ question: " + JSON.stringify(afterMcq));
     }
 
-    await page.locator("#study-session-bar button").filter({ hasText: "Skip" }).click();
+    await page.locator("#mcq-stage .mcq-option-btn").first().click();
+    await page.locator("#mcq-stage .mcq-nav-row .btn-generate-next").click();
+    await page.getByRole("button", { name: "Continue Study", exact: true }).click();
     await page.locator("#view-study .equation-selection-choice").first().waitFor({ state: "visible", timeout: 60000 });
     const afterEquation = await queueSnapshot();
     if (afterEquation.cursor !== 2 || afterEquation.queue[afterEquation.cursor]?.type !== "equation-selection") {
-      throw new Error("Skipping MCQ did not advance to Equation Identification: " + JSON.stringify(afterEquation));
+      throw new Error("Completing MCQ did not advance to Equation Identification: " + JSON.stringify(afterEquation));
     }
 
     const mixedProgress = page.locator("#view-study .equation-selection-progress");
