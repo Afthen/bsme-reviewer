@@ -248,25 +248,44 @@ export function initMasteryTransfer(services: MasteryTransferServices): void {
     });
   }
 
-  // Show QR on source device.
+  // Show QR on source device (possibly a numbered sequence for large payloads).
+  const nextQrButton = document.getElementById("btn-next-qr");
   if (isButton(showQrButton)) {
     showQrButton.addEventListener("click", async () => {
       try {
-        const { renderQrDataUrl } = await import("@ui/mastery/qr_transfer.js");
-        const { dataUrl } = renderQrDataUrl(services.exportMasteryJSON());
-        if (isImage(qrImage)) {
-          qrImage.src = dataUrl;
-          qrImage.style.display = "block";
+        const mod = await import("@ui/mastery/qr_transfer.js");
+        const encoded = await mod.encodePayloadFrames(services.exportMasteryJSON());
+        if (!encoded.ok) {
+          announce(status, `${encoded.reason} Use JSON file export instead.`, "error");
+          return;
         }
-        if (isVideo(qrVideo)) qrVideo.style.display = "none";
-        announce(status, "QR code shown. Scan it with the other device's camera.", "success");
+        const frames = encoded.frames;
+        let current = 0;
+        const show = (): void => {
+          const { renderQrDataUrl } = mod;
+          const { dataUrl } = renderQrDataUrl(frames[current]!);
+          if (isImage(qrImage)) {
+            qrImage.src = dataUrl;
+            qrImage.style.display = "block";
+          }
+          if (isVideo(qrVideo)) qrVideo.style.display = "none";
+          announce(status, `QR code ${current + 1} of ${frames.length}. Scan all of them on the other device.`, "success");
+        };
+        show();
+        if (isButton(nextQrButton) && frames.length > 1) {
+          nextQrButton.style.display = "inline-block";
+          nextQrButton.onclick = () => {
+            current = (current + 1) % frames.length;
+            show();
+          };
+        }
       } catch (error) {
         announce(status, `QR failed: ${error instanceof Error ? error.message : String(error)}`, "error");
       }
     });
   }
 
-  // Scan QR with camera on destination device.
+  // Scan QR with camera on destination device, collecting a numbered sequence.
   if (isButton(scanQrButton)) {
     scanQrButton.addEventListener("click", async () => {
       if (!isVideo(qrVideo) || !isCanvas(qrCanvas)) return;
@@ -274,19 +293,34 @@ export function initMasteryTransfer(services: MasteryTransferServices): void {
         announce(status, "Camera not available. Use file import or paste a code.", "error");
         return;
       }
+      const collected: string[] = [];
+      let expectedTotal = 0;
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
         qrVideo.srcObject = stream;
         qrVideo.style.display = "block";
         if (isImage(qrImage)) qrImage.style.display = "none";
-        const { scanQrFromCamera } = await import("@ui/mastery/qr_transfer.js");
+        const mod = await import("@ui/mastery/qr_transfer.js");
         const tick = async (): Promise<void> => {
-          const code = await scanQrFromCamera(qrVideo, qrCanvas);
+          const code = await mod.scanQrFromCamera(qrVideo, qrCanvas);
           if (code) {
-            stream.getTracks().forEach(track => track.stop());
-            qrVideo.style.display = "none";
-            runCodeImport(code);
-            return;
+            const frame = mod.parseFrame(code);
+            if (frame && !collected.some(f => mod.parseFrame(f)?.index === frame.index)) {
+              collected.push(code);
+              expectedTotal = frame.total;
+              announce(status, `Scanned ${collected.length} of ${expectedTotal} code(s).`, "success");
+              if (collected.length >= expectedTotal && expectedTotal > 0) {
+                stream.getTracks().forEach(track => track.stop());
+                qrVideo.style.display = "none";
+                const decoded = await mod.decodeFrames(collected);
+                if (!decoded.ok) {
+                  announce(status, `QR import failed: ${decoded.reason}`, "error");
+                  return;
+                }
+                runCodeImport(decoded.json);
+                return;
+              }
+            }
           }
           if (qrVideo.style.display !== "none") {
             window.setTimeout(() => { void tick(); }, 250);
