@@ -19,6 +19,11 @@ import {
   ME_LAWS_BLUEPRINT_WEIGHT
 } from "@mcq/me_laws_blueprint.js";
 import {
+  MANUFACTURING_BANK_ID,
+  MANUFACTURING_BLUEPRINT_SUBTOPICS,
+  MANUFACTURING_BLUEPRINT_WEIGHT
+} from "@mcq/manufacturing_blueprint.js";
+import {
   POWER_PLANT_BANK_ID,
   POWER_PLANT_BLUEPRINT_SUBTOPICS,
   POWER_PLANT_BLUEPRINT_WEIGHT
@@ -67,6 +72,15 @@ const SCOPED_BANKS: readonly ScopedBank[] = [
     blueprintWeight: ME_LAWS_BLUEPRINT_WEIGHT,
     templatePath: "../scripts/mcq_bank_templates/me_laws_ethics_codes_standards.json",
     setPath: "../src/mcq/me_laws/ethics_codes_standards/set.json"
+  },
+  {
+    label: "manufacturing",
+    bankId: MANUFACTURING_BANK_ID,
+    subtopics: MANUFACTURING_BLUEPRINT_SUBTOPICS,
+    expectedSubtopicCount: 1,
+    blueprintWeight: MANUFACTURING_BLUEPRINT_WEIGHT,
+    templatePath: "../scripts/mcq_bank_templates/manufacturing_machining_parameters.json",
+    setPath: "../src/mcq/manufacturing/machining_parameters/set.json"
   },
   {
     label: "power plant",
