@@ -46,6 +46,32 @@ function all(root, className) {
 }
 function find(root, className) { return all(root, className)[0] || null; }
 
+test("launcher exposes learner-visible hint timing and worked-example frequency settings", t => {
+  installDom(t);
+  const root = new FakeElement();
+  const patches: unknown[] = [];
+  const view = renderStudyLauncherView(root as unknown as HTMLElement, {
+    topicCount: 1,
+    selectedActivityTypes: ["problem"],
+    sessionSettings: { questionCount: 10, testTimerSeconds: 0 },
+    supportSettings: { hintTiming: "on-request", workedExampleFrequency: "repeated-wrong-answer" },
+    onSupportSettingsChange: patch => { patches.push(patch); }
+  });
+  assert.deepEqual(view.supportSettings, { hintTiming: "on-request", workedExampleFrequency: "repeated-wrong-answer" });
+  const hintSelect = find(root, "study-launcher-hint-timing-setting").children[1];
+  assert.equal(hintSelect.value, "on-request");
+  hintSelect.value = "after-wrong-answer";
+  hintSelect.change();
+  const workedSelect = find(root, "study-launcher-worked-example-setting").children[1];
+  assert.equal(workedSelect.value, "repeated-wrong-answer");
+  workedSelect.value = "every-wrong-answer";
+  workedSelect.change();
+  assert.deepEqual(patches, [
+    { hintTiming: "after-wrong-answer" },
+    { workedExampleFrequency: "every-wrong-answer" }
+  ]);
+});
+
 test("one session-level question quota controls all selected activities", t => {
   installDom(t);
   const root = new FakeElement();
