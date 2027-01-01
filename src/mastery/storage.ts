@@ -324,17 +324,78 @@ export function validateMcqReplicas(replicas: unknown): replicas is McqReplicaMa
   });
 }
 
-/** Merge source snapshots by revision, never by adding their aggregate counters. */
+function compareSnapshotEvents(a: Record<string, unknown>, b: Record<string, unknown>): number {
+  const aRevision = typeof a.revision === "number" ? a.revision : 0;
+  const bRevision = typeof b.revision === "number" ? b.revision : 0;
+  if (aRevision !== bRevision) return aRevision - bRevision;
+  const aTimestamp = typeof a.timestamp === "number" ? a.timestamp : 0;
+  const bTimestamp = typeof b.timestamp === "number" ? b.timestamp : 0;
+  if (aTimestamp !== bTimestamp) return aTimestamp - bTimestamp;
+  return JSON.stringify(a).localeCompare(JSON.stringify(b));
+}
+
+function mergeSnapshotEvents(prior: readonly unknown[], incoming: readonly unknown[]): unknown[] {
+  const byId = new Map<string, Record<string, unknown>>();
+  const order: string[] = [];
+  const add = (value: unknown): void => {
+    if (!isRecord(value) || typeof value.id !== "string") return;
+    const existing = byId.get(value.id);
+    if (!existing) {
+      byId.set(value.id, value);
+      order.push(value.id);
+      return;
+    }
+    if (compareSnapshotEvents(value, existing) > 0) byId.set(value.id, value);
+  };
+  for (const event of prior) add(event);
+  for (const event of incoming) add(event);
+  return order
+    .map(id => byId.get(id))
+    .filter((event): event is Record<string, unknown> => event !== undefined);
+}
+
+function mergeSnapshotRecord(prior: Record<string, unknown>, incoming: Record<string, unknown>): Record<string, unknown> {
+  const merged: Record<string, unknown> = { ...prior, ...incoming };
+  if (Array.isArray(prior.events) || Array.isArray(incoming.events)) {
+    const priorEvents = Array.isArray(prior.events) ? prior.events : [];
+    const incomingEvents = Array.isArray(incoming.events) ? incoming.events : [];
+    merged.events = mergeSnapshotEvents(priorEvents, incomingEvents);
+  }
+  if (typeof prior.seenBase === "number" || typeof incoming.seenBase === "number") {
+    const priorSeen = typeof prior.seenBase === "number" ? prior.seenBase : 0;
+    const incomingSeen = typeof incoming.seenBase === "number" ? incoming.seenBase : 0;
+    merged.seenBase = Math.max(priorSeen, incomingSeen);
+  }
+  return merged;
+}
+
+function mergeReplicaShard<T extends { revision: number }>(prior: T, incoming: T): T {
+  const priorShard = prior as unknown as Record<string, unknown>;
+  const incomingShard = incoming as unknown as Record<string, unknown>;
+  const revision = Math.max(prior.revision, incoming.revision);
+  for (const field of ["questions", "skills"] as const) {
+    const priorRecords = priorShard[field];
+    const incomingRecords = incomingShard[field];
+    if (!isRecord(priorRecords) || !isRecord(incomingRecords)) continue;
+    const records: Record<string, unknown> = { ...priorRecords };
+    for (const [key, value] of Object.entries(incomingRecords)) {
+      const previous = records[key];
+      records[key] = isRecord(previous) && isRecord(value)
+        ? mergeSnapshotRecord(previous, value)
+        : value;
+    }
+    return { ...incomingShard, revision, [field]: records } as unknown as T;
+  }
+  return incoming.revision >= prior.revision ? incoming : prior;
+}
+
+/** Merge source snapshots per record inside each device shard, never by adding
+ *  their aggregate counters or dropping records from either side. */
 export function mergeReplicaSnapshots<T extends { revision: number }>(current: Record<string, T> = {}, incoming: Record<string, T> = {}): MergeResult<Record<string, T>> {
   const merged = { ...current };
   for (const [deviceId, shard] of Object.entries(incoming)) {
     const prior = merged[deviceId];
-    if (!prior || shard.revision > prior.revision) {
-      merged[deviceId] = shard;
-    } else if (shard.revision === prior.revision &&
-        JSON.stringify(shard) !== JSON.stringify(prior)) {
-      return { success: false, reason: `Conflicting snapshots for device ${deviceId}` };
-    }
+    merged[deviceId] = prior ? mergeReplicaShard(prior, shard) : shard;
   }
   return { success: true, value: merged };
 }
@@ -386,7 +447,7 @@ export function flattenUnitConversionReplicas(replicas: UnitConversionReplicaMap
       successes,
       failures,
       mastery: (successes + 1) / (events.length + 2),
-      lastAttemptAt: events.at(-1)?.timestamp ?? 0
+      lastAttemptAt: events.at(-1)?.timestamp ?? null
     };
   }
   return result;
@@ -733,14 +794,17 @@ export function parseMasteryPayload(jsonStr: string): MasteryImportResult {
     const unitConversionFlags: unknown = data.version >= 7
       ? data.unitConversionFlags
       : { version: 1, flags: {} };
-    // Stamp legacy records that predate per-record timestamps so old backups
-    // remain importable; the merge reads lastReviewTimestamp directly.
+    // Legacy records without a timestamp cannot be ordered against real evidence.
+    // Reject them explicitly instead of silently stamping 0.
     if (isRecord(data.masteryReplicas)) {
-      for (const shard of Object.values(data.masteryReplicas)) {
+      for (const [deviceId, shard] of Object.entries(data.masteryReplicas)) {
         if (!isRecord(shard) || !isRecord(shard.records)) continue;
-        for (const record of Object.values(shard.records)) {
+        for (const [key, record] of Object.entries(shard.records)) {
           if (isRecord(record) && record.lastReviewTimestamp === undefined) {
-            record.lastReviewTimestamp = 0;
+            return {
+              success: false,
+              reason: `Mastery record "${key}" on device "${deviceId}" is missing lastReviewTimestamp`
+            };
           }
         }
       }

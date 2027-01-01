@@ -33,7 +33,7 @@ export function getUnitConversionMastery(skillId: string): UnitConversionMastery
     successes: 0,
     failures: 0,
     mastery: 0.5,
-    lastAttemptAt: 0
+    lastAttemptAt: null
   };
 }
 

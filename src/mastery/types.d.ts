@@ -122,7 +122,7 @@ export interface UnitConversionMasteryRecord {
   successes: number;
   failures: number;
   mastery: number;
-  lastAttemptAt: number;
+  lastAttemptAt: number | null;
 }
 
 export interface McqMasteryRecord {
