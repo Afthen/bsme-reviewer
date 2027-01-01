@@ -166,7 +166,7 @@ const PREFIX_TEST_RULES = Object.freeze([
   { prefix: "src/core/study/", tests: ["test/flow_state_test.js", "test/study_preferences_test.js", "test/study_activity_recipe_test.js", "test/study_session_test.js", "test/study_session_completion_test.js", "test/study_session_launcher_test.js", "test/study_session_timer_test.js"] },
   { prefix: "src/core/", tests: TEST_GROUPS.core },
   { prefix: "src/ui/mcq/", tests: TEST_GROUPS.mcq },
-  { prefix: "src/ui/study/", tests: ["test/study_preferences_test.js", "test/study_launcher_view_test.js", "test/study_activity_selector_test.js", "test/study_activity_recipe_test.js", "test/study_session_test.js", "test/study_session_completion_test.js", "test/study_session_launcher_test.js", "test/study_session_timer_test.js", "test/study_workspace_view_test.js"] },
+  { prefix: "src/ui/study/", tests: ["test/study_preferences_test.js", "test/study_launcher_view_test.js", "test/study_activity_selector_test.js", "test/study_activity_recipe_test.js", "test/study_session_test.js", "test/study_session_completion_test.js", "test/study_session_launcher_test.js", "test/study_session_timer_test.js", "test/study_workspace_view_test.js", "test/review_later_view_test.js"] },
   { prefix: "src/ui/", tests: TEST_GROUPS.ui },
   { prefix: "src/cas/units/", tests: ["test/unit_catalog_test.js", "test/unit_frame_coherence_test.js", "test/prefix_policy_test.js"] },
   { prefix: "src/cas/", tests: ["test/run_test.js", "test/unit_catalog_test.js"] },
@@ -207,6 +207,17 @@ export function selectTestsForChangedPaths(
   for (const rawPath of changedPaths) {
     if (typeof rawPath !== "string" || rawPath.length === 0) continue;
     const file = canonicalGeneratedSourcePath(rawPath);
+
+    if (
+      file === "docs/pedagogy-screen-map.md" ||
+      file === "docs/learning-ux-evidence.md" ||
+      file === "docs/learner-journey.md" ||
+      file === "docs/feature-map.md" ||
+      file === "docs/multiple-choice.md"
+    ) {
+      add(["test/pedagogy_screen_map_test.js"]);
+      continue;
+    }
 
     if (file === "README.md" || file.startsWith("docs/")) continue;
 

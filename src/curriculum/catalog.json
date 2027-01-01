@@ -5279,6 +5279,16 @@
         "classification": "repository-topic"
       },
       {
+        "contentId": "mathematics_circle_general",
+        "title": "Circle General Form",
+        "primaryCourseId": "advanced-mathematics-me",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-mathematics-economics-basic-sciences"
+        ],
+        "classification": "repository-topic"
+      },
+      {
         "contentId": "powerplant_design_actual_brayton",
         "title": "Actual Brayton Cycle",
         "primaryCourseId": "thermodynamics-2",
