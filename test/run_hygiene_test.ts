@@ -10,6 +10,7 @@ import { parse as parseYaml } from "yaml";
 import { analyzeWriteSetConflicts, collectTargetBranchChanges, normalizeRepoPath, parseWriteSetDeclaration } from "@scripts/governance/write_set_conflicts.js";
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { loadAllTopics } from "@topics/index.js";
 import { GEN_SEEDS } from "./matrix_helpers.js";
@@ -490,7 +491,7 @@ describe("CI test inventory integrity", () => {
   const helpers = { "test/helper_test.js": "test/run_test.js" };
 
   test("discovers nested test suites under the canonical test root in stable order", () => {
-    const fixtureRoot = fs.mkdtempSync(path.join(process.cwd(), "tmp", "test-discovery-"));
+    const fixtureRoot = fs.mkdtempSync(path.join(os.tmpdir(), "test-discovery-"));
     try {
       fs.mkdirSync(path.join(fixtureRoot, "test", "nested"), { recursive: true });
       fs.mkdirSync(path.join(fixtureRoot, "test", "agent-workspace"), { recursive: true });
@@ -556,7 +557,7 @@ describe("CI test inventory integrity", () => {
   });
 
   test("requires every helper to be imported exactly once by its declared owner", () => {
-    const fixtureRoot = fs.mkdtempSync(path.join(process.cwd(), "tmp", "helper-owner-"));
+    const fixtureRoot = fs.mkdtempSync(path.join(os.tmpdir(), "helper-owner-"));
     fs.mkdirSync(path.join(fixtureRoot, "test"), { recursive: true });
     const owner = path.join(fixtureRoot, "test/run_test.js");
     try {
@@ -574,7 +575,7 @@ describe("CI test inventory integrity", () => {
 
 describe("CI changed-path existence semantics", () => {
   test("retains added, modified, and rename-destination paths while excluding deleted and old rename paths", () => {
-    const fixtureRoot = fs.mkdtempSync(path.join(process.cwd(), "tmp", "changed-paths-"));
+    const fixtureRoot = fs.mkdtempSync(path.join(os.tmpdir(), "changed-paths-"));
     try {
       fs.mkdirSync(path.join(fixtureRoot, "renamed"), { recursive: true });
       for (const file of ["added.js", "modified.js", "renamed/new.js"]) {

@@ -654,6 +654,7 @@ export const WRONG_ANSWER_ACTIONS: readonly FlowNextAction[] = Object.freeze([
 export interface WrongAnswerContext {
   readonly wrongAttemptCount?: number;
   readonly workedExampleShown?: boolean;
+  readonly workedExampleFrequency?: "repeated-wrong-answer" | "every-wrong-answer";
 }
 
 export interface WrongAnswerFlow {
@@ -668,7 +669,11 @@ export function selectWrongAnswerPrimaryAction(context: WrongAnswerContext = {})
     ? Math.max(0, Math.trunc(context.wrongAttemptCount))
     : 0;
   if (context.workedExampleShown === true) return WRONG_ANSWER_ACTIONS[2] as FlowNextAction;
-  if (attempts >= 2) return WRONG_ANSWER_ACTIONS[1] as FlowNextAction;
+  if (context.workedExampleFrequency === "every-wrong-answer") {
+    if (attempts >= 1) return WRONG_ANSWER_ACTIONS[1] as FlowNextAction;
+  } else if (attempts >= 2) {
+    return WRONG_ANSWER_ACTIONS[1] as FlowNextAction;
+  }
   return WRONG_ANSWER_ACTIONS[0] as FlowNextAction;
 }
 

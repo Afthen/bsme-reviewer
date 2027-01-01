@@ -5,10 +5,8 @@ on:
     branches: [main]
     paths:
       - "AGENTS.md"
-      - "CORE_RULES.md"
       - ".agents/skills/**"
       - "docs/agent-skills/**"
-      - "docs/agent-lessons.md"
       - "docs/agent-corrections/**"
       - "docs/agent-evaluations/**"
       - "docs/app-feature-map.json"
@@ -20,10 +18,8 @@ on:
     types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - "AGENTS.md"
-      - "CORE_RULES.md"
       - ".agents/skills/**"
       - "docs/agent-skills/**"
-      - "docs/agent-lessons.md"
       - "docs/agent-corrections/**"
       - "docs/agent-evaluations/**"
       - "docs/app-feature-map.json"

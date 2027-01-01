@@ -76,6 +76,7 @@
     "src/ui/study/review_later_view.ts",
     "src/ui/study/study_mcq_activity.ts",
     "src/ui/study/study_problem_activity.ts",
+    "src/ui/study/study_support_controls.ts",
     "src/ui/study/study_secondary_surfaces.ts",
     "src/ui/study/learning_check_view.ts",
     "src/core/learning/learning_check.ts",

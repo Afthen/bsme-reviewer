@@ -22,16 +22,22 @@ import {
   loadStudyMcqSettings,
   saveStudyMcqSettings,
   normalizeStudyMcqSettings,
+  STUDY_SUPPORT_SETTINGS_STORAGE_KEY,
+  DEFAULT_STUDY_SUPPORT_SETTINGS,
+  loadStudySupportSettings,
+  saveStudySupportSettings,
+  normalizeStudySupportSettings,
 } from "@core/study/study_preferences.js";
+import type { StudyPreferenceStorage } from "@core/study/study_preferences.js";
 import { STUDY_ACTIVITY_TYPES } from "@core/study/study_session.js";
 
-function createStorage(initial = {}) {
-  const values = new Map(Object.entries(initial));
+function createStorage(initial: Record<string, string> = {}): StudyPreferenceStorage & { values: Map<string, string> } {
+  const values = new Map<string, string>(Object.entries(initial));
   return {
     values,
-    getItem: key => values.has(key) ? values.get(key) : null,
-    setItem: (key, value) => values.set(key, String(value)),
-    removeItem: key => values.delete(key)
+    getItem: (key: string) => values.get(key) ?? null,
+    setItem: (key: string, value: string) => { values.set(key, String(value)); },
+    removeItem: (key: string) => values.delete(key)
   };
 }
 
@@ -188,4 +194,22 @@ test("session settings fail safely when storage is unavailable", () => {
   assert.deepEqual(loadStudySessionSettings(failingStorage), DEFAULT_STUDY_SESSION_SETTINGS);
   assert.equal(saveStudySessionSettings(DEFAULT_STUDY_SESSION_SETTINGS, failingStorage).success, false);
   assert.equal(saveStudySessionSettings(DEFAULT_STUDY_SESSION_SETTINGS, null).reason, "storage_unavailable");
+});
+
+test("support settings round-trip hint timing and worked-example frequency with safe defaults", () => {
+  const storage = createStorage();
+  assert.deepEqual(loadStudySupportSettings(storage), DEFAULT_STUDY_SUPPORT_SETTINGS);
+  assert.equal(saveStudySupportSettings({
+    hintTiming: "after-wrong-answer",
+    workedExampleFrequency: "every-wrong-answer"
+  }, storage).success, true);
+  assert.deepEqual(loadStudySupportSettings(storage), {
+    hintTiming: "after-wrong-answer",
+    workedExampleFrequency: "every-wrong-answer"
+  });
+  assert.deepEqual(normalizeStudySupportSettings({ hintTiming: "sometimes", workedExampleFrequency: "every-wrong-answer" }), null);
+  assert.deepEqual(normalizeStudySupportSettings({ hintTiming: "on-request", workedExampleFrequency: "never" }), null);
+  storage.setItem(STUDY_SUPPORT_SETTINGS_STORAGE_KEY, "{broken");
+  assert.deepEqual(loadStudySupportSettings(storage), DEFAULT_STUDY_SUPPORT_SETTINGS);
+  assert.equal(saveStudySupportSettings(DEFAULT_STUDY_SUPPORT_SETTINGS, null).reason, "storage_unavailable");
 });

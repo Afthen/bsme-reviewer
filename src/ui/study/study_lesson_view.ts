@@ -1,11 +1,11 @@
-import { createOcticon } from "@ui/octicons.js";
-import type { Lesson, LessonPart } from "@core/study/lesson_gate.js";
+import type { LessonPart } from "@core/study/lesson_gate.js";
 function element<K extends keyof HTMLElementTagNameMap>(tag: K, className?: string, text?: string): HTMLElementTagNameMap[K] {
 	const node = document.createElement(tag);
 	if (className) node.className = className;
 	if (text !== undefined) node.textContent = text;
 	return node;
 }
+const CREDIT_NOTE_ID = "study-lesson-credit-note";
 export interface StudyLessonViewOptions {
 	readonly topicId: string;
 	readonly title: string;
@@ -14,7 +14,7 @@ export interface StudyLessonViewOptions {
 	readonly onSkip: () => void;
 	readonly onBack: () => void;
 }
-export function renderStudyLessonView(root: HTMLElement | null, { topicId, title, parts, onComplete, onSkip, onBack }: StudyLessonViewOptions): void {
+export function renderStudyLessonView(root: HTMLElement | null, { title, parts, onComplete, onSkip, onBack }: StudyLessonViewOptions): void {
 	if (!root) return;
 	if (!Array.isArray(parts) || parts.length === 0) return;
 	root.replaceChildren();
@@ -33,25 +33,36 @@ export function renderStudyLessonView(root: HTMLElement | null, { topicId, title
 	breadcrumbList.append(homeCrumb, currentCrumb);
 	breadcrumbs.appendChild(breadcrumbList);
 	const heading = element("div", "primer-page-header-content");
-	heading.append(element("h1", "study-lesson-title", "Learn"));
+	heading.append(element("h1", "study-lesson-title", "Learn"), element("p", "study-lesson-topic-title", title));
 	header.append(breadcrumbs, heading);
 	root.appendChild(header);
-	const content = element("div", "study-lesson-content");
+	const content = element("article", "study-lesson-content");
 	content.setAttribute("aria-label", title);
 	root.appendChild(content);
+	const creditNote = element(
+		"p",
+		"study-lesson-credit-note",
+		"Reading or skipping this lesson gives no mastery credit. Practice problems are where mastery is measured."
+	);
+	creditNote.id = CREDIT_NOTE_ID;
+	root.appendChild(creditNote);
 	const controls = element("div", "study-lesson-controls");
+	controls.setAttribute("role", "group");
 	controls.setAttribute("aria-label", "Lesson controls");
 	root.appendChild(controls);
 	const skipNotice = element("p", "study-lesson-skip-notice");
 	skipNotice.setAttribute("aria-live", "polite");
 	skipNotice.setAttribute("aria-atomic", "true");
+	let partHeading: HTMLElement | null = null;
 	function renderPart(): void {
 		content.replaceChildren();
 		const part = parts[partIndex]!;
 		skipNotice.textContent = "";
-		content.appendChild(skipNotice);
+		const progress = element("p", "study-lesson-progress", `Part ${partIndex + 1} of ${parts.length}`);
 		const titleEl = element("h2", "study-lesson-part-heading", part.heading);
-		content.appendChild(titleEl);
+		titleEl.tabIndex = -1;
+		partHeading = titleEl;
+		content.append(skipNotice, progress, titleEl);
 		for (const line of part.body) {
 			const p = element("p", "study-lesson-body", line);
 			content.appendChild(p);
@@ -82,46 +93,45 @@ export function renderStudyLessonView(root: HTMLElement | null, { topicId, title
 			}
 			content.appendChild(list);
 		}
-		const progress = element("p", "study-lesson-progress");
-		progress.textContent = `Part ${partIndex + 1} of ${parts.length}`;
-		content.appendChild(progress);
 	}
 	function updateControls(): void {
 		controls.replaceChildren();
 		const isLast = partIndex === parts.length - 1;
 		const isFirst = partIndex === 0;
 		if (!isFirst) {
-			const back = element("button", "btn", "Back to topic");
+			const back = element("button", "btn study-lesson-secondary study-lesson-back", "Back to topic");
 			back.type = "button";
-			back.setAttribute("aria-label", "Return to the topic screen without marking the lesson as seen");
+			back.setAttribute("aria-label", "Back to topic");
 			back.addEventListener("click", onBack);
 			controls.appendChild(back);
 		}
-		const skip = element("button", "btn", "Skip lesson");
+		const skip = element("button", "btn study-lesson-secondary study-lesson-skip", "Skip lesson");
 		skip.type = "button";
-		skip.setAttribute("aria-label", "Skip the lesson without credit and start with problems");
+		skip.setAttribute("aria-label", "Skip lesson");
+		skip.setAttribute("aria-describedby", CREDIT_NOTE_ID);
 		skip.addEventListener("click", () => {
 			skipNotice.textContent = "Lesson skipped. No credit. Starting with problems.";
 			onSkip();
 		});
 		controls.appendChild(skip);
 		if (isLast) {
-			const finish = element("button", "btn btn-primary", "Finish lesson");
+			const finish = element("button", "btn btn-primary study-lesson-primary", "Finish lesson");
 			finish.type = "button";
-			finish.setAttribute("aria-label", "Finish the lesson and mark it as seen");
+			finish.setAttribute("aria-label", "Finish lesson");
 			finish.addEventListener("click", () => {
 				skipNotice.textContent = "Lesson seen. Starting with problems.";
 				onComplete();
 			});
 			controls.appendChild(finish);
 		} else {
-			const next = element("button", "btn btn-primary", "Next part");
+			const next = element("button", "btn btn-primary study-lesson-primary", "Next part");
 			next.type = "button";
-			next.setAttribute("aria-label", "Go to the next part of the lesson");
+			next.setAttribute("aria-label", "Next part");
 			next.addEventListener("click", () => {
 				partIndex += 1;
 				renderPart();
 				updateControls();
+				partHeading?.focus();
 			});
 			controls.appendChild(next);
 		}

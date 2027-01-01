@@ -27,7 +27,7 @@ All citations (E1-E12) come from `docs/learning-ux-evidence.md`. This map adds n
 |---|---|---|---|
 | E1 | Bloom (1968), mastery criterion | Learner should not advance before meeting the criterion | `buildMasteryTracking` in `src/core/study/flow_state.ts` gates state by `FLOW_MASTERY_CRITERION` (0.80); `renderStudyLauncherView` shows mastery state per topic |
 | E2 | Roediger & Karpicke (2006), retrieval practice | Primary study action is answering a problem, not reading | Study launcher presents activities where the learner answers before seeing support; answer input is primary |
-| E5 | Sweller & Cooper (1985), worked examples | Worked example shown after a failed attempt, never replacing the problem | Wrong-answer actions offer "Show a worked example" after attempts; problem view keeps the problem as the primary task |
+| E5 | Sweller & Cooper (1985), worked examples | Worked example shown after a failed attempt, never replacing the problem | Wrong-answer actions offer "Show a worked example" after attempts; problem view keeps the problem as the primary task; the Study launcher exposes learner-visible Hint timing and Worked example frequency settings (`renderSupportSettings` in `src/ui/study/study_launcher_view.ts`, persisted by `loadStudySupportSettings` / `saveStudySupportSettings` in `src/core/study/study_preferences.ts`) |
 | E6 | Chi et al. (1989), self-explanation | Structured prediction and selection prompts instead of free-form text | `step-ans-input` and structured assessment fields use typed, bounded inputs per `LD-CON-004` |
 | E7 | Hattie & Timperley (2007), formative feedback | Feedback names the principle and shows the next action | Wrong-answer feedback renders principle, reason, and next actions (`wrong-answer-feedback`, `wrong-answer-next`) |
 | E9 | Sweller (1988), cognitive load | One primary task per screen; secondary detail collapsible | `solution-item`/`solution-body` are collapsible; session bar holds progress in one place |
@@ -37,11 +37,11 @@ All citations (E1-E12) come from `docs/learning-ux-evidence.md`. This map adds n
 
 ### Gap
 
-E5's "mixed or thin" note says hint timing and worked-example frequency are tunable, but no learner-visible setting controls them.
+None. E5's "mixed or thin" note says hint timing and worked-example frequency are tunable. Both are now learner-visible settings in the Study launcher (`renderSupportSettings` in `src/ui/study/study_launcher_view.ts`). Hint timing (`on-request` default, `after-wrong-answer`) controls the Hint control through `applyHintTimingAvailability` in `src/ui/study/study_support_controls.ts`. Worked example frequency (`repeated-wrong-answer` default, `every-wrong-answer`) controls the wrong-answer primary action through `selectWrongAnswerPrimaryAction` in `src/core/study/flow_state.ts`. Settings persist locally under `bsme.studySupportSettings.v1`.
 
 ### Next step
 
-Add a settings entry or toggle for hint timing and worked-example frequency so the tunable behavior is exposed to the learner rather than fixed in code.
+None.
 
 ---
 
@@ -61,11 +61,11 @@ Add a settings entry or toggle for hint timing and worked-example frequency so t
 
 ### Gap
 
-E8 (concept inventories show stable misconceptions) applies to MCQ distractors, not to numeric problem answers. The problem screen does not claim E8.
+None. E8 (concept inventories show stable misconceptions) applies to MCQ distractors authored in `src/mcq/*`, not to numeric problem answers. The problem screen does not claim E8. This scope note is documented in [Multiple-choice review](multiple-choice.md).
 
 ### Next step
 
-Document that E8 misconception patterns apply to MCQ distractors authored in `src/mcq/*`, so the problem screen does not imply E8 coverage for numeric answers.
+None.
 
 ---
 
@@ -78,15 +78,15 @@ Document that E8 misconception patterns apply to MCQ distractors authored in `sr
 | E2 | Roediger & Karpicke (2006), retrieval practice | Review asks for an answer before showing support | MCQ options require a selected answer before feedback is revealed |
 | E3 | Cepeda et al. (2006), spaced review | Review queue shows due items first; session end states when and what comes back | Spaced review queue (`buildSpacedReviewQueue`) orders due items first; review later shows `dueTiming` per item |
 | E4 | Rohrer & Taylor (2007), interleaving | Mixed-topic sessions are the default for review | Mixed-topic MCQ sessions are the default; blocked practice remains for first exposure |
-| E8 | Hestenes et al. (1992), concept inventories | MCQ distractors come from documented misconception patterns | MCQ bank distractors (`src/mcq/*/set.json`) are authored from documented misconception patterns, not arbitrary errors |
+| E8 | Hestenes et al. (1992), concept inventories | MCQ distractors come from documented misconception patterns | MCQ bank distractors (`src/mcq/**/set.json`) are authored from documented misconception patterns, not arbitrary errors |
 
 ### Gap
 
-`docs/learning-ux-evidence.md`'s "Evidence to screen table" does not list an MCQ Review row, so the screen-level citation mapping is not yet in the evidence doc.
+None. The evidence-to-screen table in `docs/learning-ux-evidence.md` now lists an MCQ Review row (E2, E3, E4, E8), added by #1113.
 
 ### Next step
 
-Add an MCQ Review row to the evidence-to-screen table in `docs/learning-ux-evidence.md` citing E2, E3, E4, E8, or note there that MCQ Review inherits from "Review later" (E3, E4) plus E8.
+None.
 
 ---
 
@@ -104,7 +104,7 @@ Add an MCQ Review row to the evidence-to-screen table in `docs/learning-ux-evide
 
 ### Gap
 
-None. The mastery view fully covers its mapped evidence (E1, E10, E11) plus E12 for accessibility.
+None. The mastery view fully covers its mapped evidence (E1, E10, E11) plus E12 for accessibility. Evidence: `test/mastery_view_model_test.ts`, `test/flow_state_test.ts`, and `scripts/browser/verify_learner_journeys_browser.ts`.
 
 ### Next step
 
@@ -123,7 +123,7 @@ None.
 
 ### Gap
 
-None. The review later screen fully covers its mapped evidence (E3, E4).
+None. The review later screen fully covers its mapped evidence (E3, E4). Evidence: `test/review_later_view_test.ts`, `test/flow_state_test.ts`, and `scripts/browser/verify_learner_journeys_browser.ts`.
 
 ### Next step
 
@@ -142,7 +142,7 @@ None.
 
 ### Gap
 
-None. The atlas screen fully covers its mapped evidence (E9, E12).
+None. The atlas screen fully covers its mapped evidence (E9, E12). Evidence: `test/atlas_view_model_test.ts` and `scripts/browser/verify_learner_journeys_browser.ts`.
 
 ### Next step
 
@@ -161,7 +161,7 @@ None.
 
 ### Gap
 
-None. The spatial views fully cover their mapped evidence (E9, E12).
+None. The spatial views fully cover their mapped evidence (E9, E12). Evidence: `test/spatial_svg_renderer_test.ts` and `scripts/browser/verify_spatial_visual.ts`.
 
 ### Next step
 
@@ -182,13 +182,28 @@ None.
 
 ### Gap
 
-None. The first view fully covers its mapped evidence (E1, E9, E11, E12).
+None. The first view fully covers its mapped evidence (E1, E9, E11, E12). Evidence: `test/study_launcher_view_test.ts` and `test/home_topic_screen_rendered_test.ts`.
 
 ### Next step
 
 None.
 
 ---
+
+## Learner journey and evidence coverage
+
+Each screen in the screen list must have one row here. The learner-journey entry names a real file and heading or row text in that file. The evidence files are concrete tests, docs, or scripts that exist in the repository. A closed gap ("None") is valid only when this row lists at least one existing test, doc, or script.
+
+| Screen | Learner journey entry | Evidence files |
+|---|---|---|
+| Study | `docs/feature-map.md`: `2. Session start` | `test/study_launcher_view_test.ts`, `test/study_workspace_view_test.ts`, `test/flow_state_test.ts` |
+| Problem | `docs/feature-map.md`: `3. Solve a problem right` | `test/study_problem_activity_test.ts`, `test/flow_state_test.ts` |
+| MCQ Review | `docs/learner-journey.md`: `MCQ activity and standalone review` | `test/study_mcq_activity_test.ts`, `test/mcq_test.ts` |
+| Mastery | `docs/feature-map.md`: `7. Mastery screen` | `test/mastery_view_model_test.ts`, `test/flow_state_test.ts` |
+| Review later | `docs/feature-map.md`: `6. Review later` | `test/review_later_view_test.ts`, `test/flow_state_test.ts` |
+| Atlas | `docs/feature-map.md`: `8. Atlas and spatial views` | `test/atlas_view_model_test.ts` |
+| Spatial views | `docs/feature-map.md`: `8. Atlas and spatial views` | `test/spatial_svg_renderer_test.ts`, `scripts/browser/verify_spatial_visual.ts` |
+| Learn (first view / home) | `docs/feature-map.md`: `1. First open / first view` | `test/study_launcher_view_test.ts`, `test/home_topic_screen_rendered_test.ts` |
 
 ## How to read this map
 

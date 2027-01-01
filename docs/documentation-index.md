@@ -10,14 +10,12 @@
 | [Browser Testing](docs/browser-testing.md) | Canonical Playwright harness, isolated browser cases, local setup, interaction rules, and failure artifacts. |
 | [Agent Instructions](AGENTS.md) | Repository-specific development workflow, runtime, verification, and delivery conventions. Product behavior belongs in the README and subsystem documentation. |
 | [Agent-led Engineering](docs/agentic-engineering.md) | External reasoning-agent orchestration, deterministic CI/CD boundaries, workspace adoption gates, migration stages, and measurable simplification. |
-| [Agent Lessons](docs/agent-lessons.md) | Durable log of slowdowns, dead ends, and failures with prevention checks. |
 | [Agent Responsibility Matrix](docs/agentic-responsibility-matrix.md) | Agent/system responsibility boundaries, enforcement paths, and verified adoption status. |
 | [Repository Audit (2026-12-25)](docs/repository-audit-2026-12-25.md) | Durable audit findings, unresolved risks, historical work to re-intake, and continuation priorities. |
 | [Repository Architecture Assessment](docs/repository-architecture-assessment.md) | Preliminary evidence on language ownership, typed domain boundaries, curriculum coverage, UI, and CI/CD organization. |
 | [Engineering Assurance Assessment](docs/engineering-assurance-assessment.md) | Evidence-backed engineering assurance findings and limits. |
 | [Development Throughput](docs/development-throughput.md) | Measured CI and test costs, fan-out observations, and verification design principles. |
 | [Agent Evaluation Results](docs/agent-evaluation-results.md) | Three runs of the agent evaluation case set, per-rule verdicts, and proposed removals. |
-| [PR Size Budget](docs/pr-size-budget.md) | Size budget for pull requests, measured data, and the override and outcome lines. |
 | [Playbooks](docs/playbooks/) | Assessment integrity, security, physical domain, and release playbooks. |
 | [Learning Check](docs/learning-check.md) | Design contract for delayed independent retrieval measurement. |
 | [MESL Integration Pilot](docs/mesl-integration-pilot.md) | Plan for the second lesson pilot: cantilever beam deflection on the MESL Strength of Materials topic. |

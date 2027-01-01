@@ -52,8 +52,9 @@ test("active Study home renders the shared launcher and clears the hidden sessio
   assert.deepEqual(launcher[2].selectedActivityTypes, ["problem", "mcq"]);
   assert.equal(launcher[2].launchMode, "study");
   assert.deepEqual(root.removedClasses, [
-    "study-summary", "study-activity-error", "study-launcher",
-    "study-lesson", "equation-selection-activity", "unit-conversion-activity"
+    "study-summary", "study-activity-error", "study-launcher", "study-lesson",
+    "learning-check", "learning-check-screen",
+    "equation-selection-activity", "unit-conversion-activity"
   ]);
   assert.equal(sessionBar.hidden, true);
   assert.deepEqual(sessionBar.children, []);
