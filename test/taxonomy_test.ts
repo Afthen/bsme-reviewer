@@ -898,6 +898,7 @@ test("formula replica validation rejects malformed measurement counters", () => 
     attempts: 1,
     partialAttempts: 0,
     lastWorkVector: { device: 1 },
+    lastReviewTimestamp: 0,
     measurement: {
       sources: {
         "direct-numerical": { attempts: 1, correct: 1, incorrect: 0, partial: 0 },

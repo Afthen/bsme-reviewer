@@ -13,6 +13,7 @@
   "ignoreExportsUsedInFile": true,
   "ignore": [
     "src/vendor/iapws-if97/**",
+    "src/vendor/qr/**",
     ".agents/**"
   ],
   "ignoreBinaries": [

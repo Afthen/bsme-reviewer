@@ -62,7 +62,7 @@ export interface MasteryEvidenceRecord {
   lastWork?: number;
   lastReviewedAt?: number | undefined;
   lastReviewAt?: number | undefined;
-  lastReviewTimestamp?: number | undefined;
+  lastReviewTimestamp: number;
   reviewStage?: number | undefined;
   spacedReviewStage?: number | undefined;
 }

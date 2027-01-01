@@ -36,7 +36,7 @@ import {
   readMcqMasteryStore, readMasteryReplicas, writeMasteryReplicas,
   readMasteryWorkVector, writeMasteryWorkVector, getMasteryDeviceId,
   readMcqMasteryReplicas, writeMcqMasterySnapshot,
-  migrateFlatMcqStore, mergeReplicaSnapshots, mergeWorkVectors,
+  migrateFlatMcqStore, mergeReplicaSnapshots, mergeMasteryReplicasByTimestamp, mergeWorkVectors,
   readUnitConversionReplicas, writeUnitConversionReplicas,
   writeUnitConversionMasteryStore, flattenUnitConversionReplicas,
   mergeUnitConversionReplicas,
@@ -337,7 +337,8 @@ function migrateLegacyMasteryEvidence(): number {
       failures: old.failures + history.length * retention - successes,
       attempts: old.attempts + history.length,
       partialAttempts: old.partialAttempts,
-      lastWorkVector: { ...masteryWorkVector }
+      lastWorkVector: { ...masteryWorkVector },
+      lastReviewTimestamp: Date.now()
     };
     migratedRecords++;
   }
@@ -496,7 +497,8 @@ function recordRelatedEvidence(key: string, target: MasteryTarget, success: bool
     failures: old.failures + (success ? 0 : amount),
     attempts: old.attempts + 1,
     partialAttempts: old.partialAttempts,
-    lastWorkVector: { ...masteryWorkVector }
+    lastWorkVector: { ...masteryWorkVector },
+    lastReviewTimestamp: Date.now()
   };
   touchLocalShard(); refreshAggregateState();
   return true;
@@ -587,7 +589,8 @@ export function loadMastery(): MasteryState {
         successes: record.successes, failures: record.failures,
         attempts: Math.max(0, Math.trunc(Number(record.attempts) || 0)),
         partialAttempts: Math.max(0, Math.trunc(Number(record.partialAttempts) || 0)),
-        lastWorkVector: { "legacy-v4-local": Math.max(0, Math.min(oldWork, Number(record.lastWork) || 0)) }
+        lastWorkVector: { "legacy-v4-local": Math.max(0, Math.min(oldWork, Number(record.lastWork) || 0)) },
+        lastReviewTimestamp: Date.now()
       };
     }
     if (Object.keys(records).length) {
@@ -616,6 +619,8 @@ export function saveMastery(): void {
   writeMasteryWorkVector(masteryWorkVector);
 }
 
+export { mergeProgressRecords, mergeStudyData, unionStudyData, mergeProgress, mergeStudyProgress, validateProgressRecords } from "./progress_merge.js";
+
 export function exportMasteryJSON(): string {
   mcqReplicas = readMcqMasteryReplicas();
   return serializeMasteryPayload(masteryState, masteryWork, {
@@ -640,11 +645,13 @@ function mergeLegacyV4Payload(result: LegacyV4Import): void {
       failures: Math.max(prior.failures, record.failures),
       attempts: Math.max(prior.attempts, record.attempts),
       partialAttempts: Math.max(prior.partialAttempts, record.partialAttempts),
-      lastWorkVector: { [sourceId]: Math.max(prior.lastWorkVector?.[sourceId] || 0, record.lastWork) }
+      lastWorkVector: { [sourceId]: Math.max(prior.lastWorkVector?.[sourceId] || 0, record.lastWork) },
+      lastReviewTimestamp: Math.max(prior.lastReviewTimestamp, record.lastWork || 0)
     } : {
       successes: record.successes, failures: record.failures,
       attempts: record.attempts, partialAttempts: record.partialAttempts,
-      lastWorkVector: { [sourceId]: record.lastWork }
+      lastWorkVector: { [sourceId]: record.lastWork },
+      lastReviewTimestamp: Date.now()
     };
     if (JSON.stringify(next) !== JSON.stringify(prior)) {
       records[key] = next;
@@ -682,7 +689,7 @@ export function importMasteryJSON(jsonStr: string): { success: true } | { succes
   if (result.version === 4) {
     mergeLegacyV4Payload(result);
   } else {
-    const masteryMerge = mergeReplicaSnapshots(masteryReplicas, result.masteryReplicas);
+    const masteryMerge = mergeMasteryReplicasByTimestamp(masteryReplicas, result.masteryReplicas);
     if (!masteryMerge.success) return masteryMerge;
     const mcqMerge = mergeReplicaSnapshots(mcqReplicas, result.mcqReplicas);
     if (!mcqMerge.success) return mcqMerge;

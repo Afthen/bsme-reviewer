@@ -215,6 +215,9 @@ export function setUnitConversionFactorFlag(flag: unknown, active = true): boole
   return writeUnitConversionFlags(store);
 }
 
+// Re-export timestamped progress merge so callers importing from storage get it.
+export { mergeProgressRecords, mergeStudyData, unionStudyData, mergeProgress, mergeStudyProgress, validateProgressRecords } from "./progress_merge.js";
+
 export function getUnitConversionFactorFlags(context: UnitConversionContext | null = null): UnitConversionFlag[] {
   const flags = Object.values(readUnitConversionFlags().flags).filter(record => record.active);
   if (!context) return flags;
@@ -297,8 +300,7 @@ export function validateMasteryReplicas(replicas: unknown): replicas is MasteryR
           (typeof record.lastReviewedAt !== "number" || !Number.isFinite(record.lastReviewedAt) || record.lastReviewedAt < 0)) return false;
       if (record.lastReviewAt !== undefined &&
           (typeof record.lastReviewAt !== "number" || !Number.isFinite(record.lastReviewAt) || record.lastReviewAt < 0)) return false;
-      if (record.lastReviewTimestamp !== undefined &&
-          (typeof record.lastReviewTimestamp !== "number" || !Number.isFinite(record.lastReviewTimestamp) || record.lastReviewTimestamp < 0)) return false;
+      if (typeof record.lastReviewTimestamp !== "number" || !Number.isFinite(record.lastReviewTimestamp) || record.lastReviewTimestamp < 0) return false;
       if (record.reviewStage !== undefined &&
           (typeof record.reviewStage !== "number" || !Number.isSafeInteger(record.reviewStage) || record.reviewStage < 0 || record.reviewStage > 4)) return false;
       if (record.spacedReviewStage !== undefined &&
@@ -731,6 +733,18 @@ export function parseMasteryPayload(jsonStr: string): MasteryImportResult {
     const unitConversionFlags: unknown = data.version >= 7
       ? data.unitConversionFlags
       : { version: 1, flags: {} };
+    // Stamp legacy records that predate per-record timestamps so old backups
+    // remain importable; the merge reads lastReviewTimestamp directly.
+    if (isRecord(data.masteryReplicas)) {
+      for (const shard of Object.values(data.masteryReplicas)) {
+        if (!isRecord(shard) || !isRecord(shard.records)) continue;
+        for (const record of Object.values(shard.records)) {
+          if (isRecord(record) && record.lastReviewTimestamp === undefined) {
+            record.lastReviewTimestamp = 0;
+          }
+        }
+      }
+    }
     if (!validateMasteryReplicas(data.masteryReplicas) ||
         !validateMcqReplicas(data.mcqReplicas) ||
         !validateWorkVector(data.masteryWorkVector) ||
@@ -765,4 +779,38 @@ export function parseMasteryPayload(jsonStr: string): MasteryImportResult {
   } catch (error) {
     return { success: false, reason: error instanceof Error ? error.message : String(error) };
   }
+}
+
+/** Merge two mastery replica maps by per-record timestamp (latest wins per key),
+ *  never dropping a device shard or a record present on only one side. */
+export function mergeMasteryReplicasByTimestamp(
+  current: MasteryReplicaMap = {},
+  incoming: MasteryReplicaMap = {}
+): MergeResult<MasteryReplicaMap> {
+  if (!validateMasteryReplicas(current) || !validateMasteryReplicas(incoming)) {
+    return { success: false, reason: "Invalid mastery replica data" };
+  }
+  const merged: MasteryReplicaMap = { ...current };
+  for (const [deviceId, shard] of Object.entries(incoming)) {
+    const prior = merged[deviceId];
+    if (!prior) {
+      merged[deviceId] = { revision: shard.revision, records: { ...shard.records } };
+      continue;
+    }
+    const records = { ...prior.records };
+    for (const [key, record] of Object.entries(shard.records)) {
+      const priorRecord = records[key];
+      const incomingTs = record.lastReviewTimestamp;
+      const priorTs = priorRecord ? priorRecord.lastReviewTimestamp : -1;
+      if (!priorRecord || incomingTs > priorTs) {
+        records[key] = record;
+      }
+      // tie or older: keep prior (stable, idempotent)
+    }
+    merged[deviceId] = {
+      revision: Math.max(prior.revision, shard.revision),
+      records
+    };
+  }
+  return { success: true, value: merged };
 }

@@ -91,27 +91,28 @@ test("a failed attempt still records a last-review timestamp", () => {
   }
 });
 
-test("records without a timestamp stay valid and do not become due by interval", () => {
+test("legacy records stamped with timestamp zero stay valid and do not become due by interval", () => {
   reset();
   const replicas = {
     "device-1": {
       revision: 1,
       records: {
-        "eq_no_timestamp": {
+        "eq_legacy_zero_timestamp": {
           successes: 1,
           failures: 0,
           attempts: 1,
           partialAttempts: 0,
-          lastWorkVector: { "device-1": 1 }
+          lastWorkVector: { "device-1": 1 },
+          lastReviewTimestamp: 0
         }
       }
     }
   };
   writeMasteryReplicas(replicas);
   loadMastery();
-  const details = getMasteryDetails("eq_no_timestamp");
-  assert.equal(details.lastReviewedAt, undefined);
+  const details = getMasteryDetails("eq_legacy_zero_timestamp");
+  assert.equal(details.lastReviewedAt, 0);
   assert.equal(details.reviewStage, undefined);
   const stored = readMasteryReplicas();
-  assert.ok(stored["device-1"]?.records?.["eq_no_timestamp"]);
+  assert.ok(stored["device-1"]?.records?.["eq_legacy_zero_timestamp"]);
 });
