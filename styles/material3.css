@@ -1093,3 +1093,8 @@
   color: var(--md-sys-color-on-primary);
   border: 0;
 }
+
+/* Review later item (Material 3 token) */
+#view-study .review-later-item {
+  background: var(--md-sys-color-surface-container);
+}
