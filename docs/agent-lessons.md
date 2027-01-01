@@ -187,3 +187,102 @@ Required fields per entry: Date, Area, Order or process issue, Repetition, Fix, 
 - Repetition: Any local run of the full browser evidence case set.
 - Fix: Run only the affected browser case locally and let CI run the full case set.
 - Status: open
+
+## Report the real pushed head SHA
+- Date: 2026-12-31
+- Area: agent reporting
+- Order or process issue: A chat said a branch was pushed while the branch had zero commits, so the reported "head" was main's SHA.
+- Repetition: Any push or handoff report.
+- Fix: Run git rev-parse HEAD on the branch after the push and report that exact value.
+- Status: open
+
+## Hand-written JavaScript copy of a TypeScript source
+- Date: 2026-12-31
+- Area: strict TypeScript migration
+- Order or process issue: A chat wrote a hand-written .js copy of a .ts file to make a fix land and did not run npm run verify:agent-rules; AGENTS.md line 84 bans committing generated JS and line 99 lists the machine checks.
+- Repetition: Any fix that touches TypeScript source or build output.
+- Fix: Fix the .ts source, build with npm run build, and run npm run verify:agent-rules before you push.
+- Status: open
+
+## Whole test suite run locally
+- Date: 2026-12-31
+- Area: test selection
+- Order or process issue: A chat ran the full test runner twice to check one change, and both runs timed out; scripts/ci/run_tests.js with a name filter still starts every test file.
+- Repetition: Any local test run for a single changed file.
+- Fix: Run one test file directly with node --import ./scripts/ci/alias_loader.mjs test/<name>.js and let CI run the full suite.
+- Status: open
+
+## Shared worktree and stash use
+- Date: 2026-12-31
+- Area: worktrees
+- Order or process issue: git worktree and git stash were used in a shared folder where other chats run, so other chats lost work.
+- Repetition: Any task in a folder shared with other chats.
+- Fix: Make your own worktree from origin/<branch> and keep git worktree and git stash out of the shared folder.
+- Status: open
+
+## Polling loops and short wakeups
+- Date: 2026-12-31
+- Area: agent runs
+- Order or process issue: A chat polled in a loop with ScheduleWakeup, including a 1-second wakeup, instead of waiting once.
+- Repetition: Any wait for a long-running command or background job.
+- Fix: Do not poll; use one wakeup for a real wait, never a wakeup loop or a 1-second wakeup.
+- Status: open
+
+## Large terminal output dumps
+- Date: 2026-12-31
+- Area: tool output
+- Order or process issue: A chat dumped tens of thousands of lines of test output and wasted its own context.
+- Repetition: Any command that can print a large log.
+- Fix: Print counts and failures only, not full logs.
+- Status: open
+
+## Unverified bug report before a fix
+- Date: 2026-12-31
+- Area: issue verification
+- Order or process issue: A task said a duplicate topic id was on main, but it was not; the duplicate lived in unmerged PR #1142. A fix was written before checking newest origin/main.
+- Repetition: Any task that reports a bug or failure on main.
+- Fix: Check the claimed bug on newest origin/main before you write a fix, and record where it really lives.
+- Status: open
+
+## Batch 5 — 2027-01-01
+- Date: 2027-01-01
+- Area: agent guidance
+- Order or process issue: Briefs naming a single aggregated skill folder send agents to a non-existent path; the real skills are 24 separate skill folders under **.agents/skills**, each with its own SKILL.md file. Agents lose a step finding out.
+- Repetition: Any brief or skill reference that assumes a single aggregated file rather than checking the **.agents/skills** directory structure.
+- Fix: Always verify the real path exists under **.agents/skills** before relying on a skill reference; list the 24 concrete skill folders when referencing agent skills.
+- Status: open
+
+- Date: 2027-01-01
+- Area: worktrees
+- Order or process issue: A shared checkout with a dirty worktree makes parallel work collide. Two turns lost edits or worked from the wrong branch. Use a fresh `git worktree` per task and link `node_modules`.
+- Repetition: Any task that edits a branch in a worktree shared with other chats or reused from an earlier run.
+- Fix: Create one clean worktree per branch from origin/<branch> before edits, start it from newest origin/main, and remove it after merge. Link node_modules in each worktree to avoid hoisting conflicts.
+- Status: open
+
+- Date: 2027-01-01
+- Area: agent reporting
+- Order or process issue: An agent can report a pushed head SHA that never reached the remote. Check `git ls-remote origin <branch>` against the claimed SHA before you report done.
+- Repetition: Any push or handoff report where the claimed HEAD SHA is not verified against the remote.
+- Fix: Run `git rev-parse HEAD` on the branch after the push and run `git ls-remote origin <branch>` to confirm the SHA was actually pushed before reporting.
+- Status: open
+
+- Date: 2027-01-01
+- Area: test hygiene
+- Order or process issue: `test/run_hygiene_test.ts` needed a repo-level `tmp/` directory that only some CI jobs create. Tests that need a scratch directory must make their own with `fs.mkdtempSync(os.tmpdir())`.
+- Repetition: Any test that relies on a scratch directory that CI may or may not provide.
+- Fix: Tests that need a scratch directory must create their own with `fs.mkdtempSync(os.tmpdir())` rather than relying on a repo-level `tmp/` directory.
+- Status: open
+
+- Date: 2027-01-01
+- Area: browser workflows
+- Order or process issue: A learner-screen change can break browser workflows on `main` and then block the deploy, because the release gate needs every required workflow green on the exact head. Run the browser journey checks for the changed flow before the PR, or expect a red main.
+- Repetition: Any UI or screen change merged into main without first running the browser journey checks.
+- Fix: Run the browser journey checks for the changed flow before the PR, or expect a red main. Guard the release gate to fail closed when browser checks are skipped.
+- Status: open
+
+- Date: 2027-01-01
+- Area: git workflow
+- Order or process issue: A squash merge of a stacked branch leaves the upper branch carrying the old commits. Rebase the upper branch with `git rebase --onto origin/main <old-head>`, not a merge.
+- Repetition: Any stacked branch merge where the upper branch retains old commits after a squash merge.
+- Fix: Rebase the upper branch with `git rebase --onto origin/main <old-head>` instead of a merge, ensuring the upper branch starts fresh from origin/main.
+- Status: open

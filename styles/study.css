@@ -766,3 +766,34 @@
     width: 100%;
   }
 }
+
+.study-secondary-surfaces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.study-secondary-surface,
+#study-open-learning-check {
+  min-height: 44px;
+}
+
+.learning-check {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  max-width: 48rem;
+  margin: 0 auto;
+}
+
+#learning-check-next-action,
+#learning-check-back {
+  min-height: 44px;
+}
+
+@media (max-width: 600px) {
+  #learning-check-next-action,
+  #learning-check-back {
+    width: 100%;
+  }
+}
