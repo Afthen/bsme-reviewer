@@ -17,7 +17,48 @@ The PRC TOS has three examination subjects, each with 100 questions:
 | Power Plant Engineering | 35% | 100 | 54 easy, 36 moderate, 10 difficult |
 | Mathematics, Engineering Economics and Basic Engineering Sciences | 35% | 100 | 50 easy, 31 moderate, 19 difficult |
 
-The six cognitive columns in the PRC TOS distinguish knowledge, comprehension/understanding, application, analysis, synthesis and evaluation. These are not interchangeable with difficulty labels; both distributions must be represented independently when generating assessments.
+The PRC TOS tables show six classification columns (knowledge, comprehension, application, analysis, synthesis, evaluation) under a 'Level of Difficulty' heading, alongside a separate subject-level Easy/Moderate/Difficult summary. The Resolution narrative also describes difficulty using cognitive labels. Preserve both the raw six-column allocations and the published difficulty summary as source facts; do not assume they are independent or derive one from the other without reconciling the official table.
+
+## Current MELE preparation inventory and evidence gaps
+
+The following inventory is derived from the canonical `catalog.contentCrosswalk` at main commit `0ea6cb090a266e9eb4dd4a63f71b1480cd2f43c4`. Counts describe catalog entries and PRC-group associations only; they are **not** counts of individual questions, validated competencies, or learner readiness.
+
+| Content inventory | Count / PRC association | Interpretation |
+|---|---:|---|
+| Generated-problem topic entries | 66 total | Canonical crosswalk entries; one topic may associate with more than one PRC group. |
+| Generated-problem topics mapped to Machine Design, Materials and Shop Practice | 41 | Topic classification only; not item-level assessment coverage. |
+| Generated-problem topics mapped to Mathematics, Engineering Economics and Basic Engineering Sciences | 19 | Topic classification only. |
+| Generated-problem topics mapped to Power Plant Engineering | 23 | Topic classification only. |
+| MCQ-bank entries | 67 total | Includes MELE, supplemental foundation, and external Civil Service Exam banks. |
+| MCQ-bank associations to Power Plant Engineering | 41 | Includes the three Control Engineering banks currently crosswalked to this PRC group; that classification itself requires competency-level review. |
+| MCQ-bank associations to Mathematics, Engineering Economics and Basic Engineering Sciences | 17 | Bank-level associations, not proof that the group's full TOS is assessed. |
+| MCQ-bank associations to Machine Design, Materials and Shop Practice | **0** | The catalog currently has no MCQ-bank association for the 30%-weighted Machine Design group. |
+
+The 67 MCQ-bank entries comprise 46 PIPE-CNS banks, three Control Engineering banks, eight supplemental Algebra/Advanced Algebra banks, and ten Civil Service Exam banks. Supplemental foundations and Civil Service Exam content must not be counted as MELE coverage. A bank's presence or a broad title does not establish that its questions directly assess a PRC competency.
+
+The earlier standalone MCQ-bank proposals for Mathematics/Basic Sciences and Machine Design (#833/#834) were closed unmerged because their implementation boundary was superseded by the unified knowledge/assessment architecture (#875). They are migration sources, not delivered content. Reuse only question assets, provenance, tests, and independent oracles that pass review against the canonical typed contracts.
+
+**Blueprint representation gap:** this document records the three 100-item subject blueprints, subject weights, competency item counts, and subject-level difficulty distributions. The TOS's six cognitive levels are also identified here, but the canonical catalog does not yet expose the complete competency-level item allocations and independent cognitive/difficulty distributions as a validated machine-readable assessment blueprint. Do not generate a representative full examination from bank counts or arbitrary sampling until that contract is complete.
+
+**Readiness evidence gap:** no catalog count or mock-exam total is a validated pass predictor. Before reporting readiness, the product must establish item validity, blueprint fidelity, sufficient evidence per competency/cognitive/difficulty stratum, deterministic scoring, and transparent uncertainty. Official exam duration and current examination logistics must be checked against current PRC sources before they are represented as official product settings.
+
+### PRC source reconciliation: cognitive columns versus difficulty summary
+
+The official PRC TOS PDF contains an internal discrepancy that must remain explicit:
+
+| Subject | Six-column totals as printed (K, C, application, analysis, synthesis, evaluation) | Difficulty summary as printed (Easy, Moderate, Difficult) | Reconciliation |
+|---|---:|---:|---|
+| Machine Design, Materials and Shop Practice | 32, 31, 19, 18, 0, 0 | 63, 19, 18 | Matches the diagnostic grouping (K+C), application, (analysis+synthesis+evaluation). |
+| Mathematics, Engineering Economics and Basic Engineering Sciences | 28, 22, 31, 19, 0, 0 | 50, 31, 19 | Matches using the same diagnostic grouping. |
+| Power Plant Engineering | 13, 34, 35, 14, 1, 3 | 54, 36, 10 | Does not reconcile: the same grouping yields 47, 35, 18. |
+
+The resolution narrative describes Easy as K (knowledge), Moderate as U/C (understanding/comprehension), and Difficult as A/S/E (analysis/synthesis/evaluation); the tables separately label the six columns as knowledge, comprehension, application, analysis, synthesis, and evaluation. The Power Plant subject totals therefore cannot be normalized confidently from the current source. Preserve the printed six-column allocations and the printed difficulty summary as separate raw source fields, without asserting that they are independent dimensions or deriving one from the other. Record the discrepancy and do not use either as a normalized quota until PRC clarification or a verified authoritative correction is obtained. This is not a license to silently choose the values that appear more plausible.
+
+The TOS also prints a separate `Weight` column alongside `No. of Items`. The printed subject-level totals are 100 for Mathematics, 30 for Machine Design, and 35 for Power Plant. Preserve raw section and topic row weights separately from these printed subject totals; do not infer item counts from weights or assume a common normalization basis across all three subject tables.
+
+The Machine Design table contains an additional source-weight inconsistency. Its section rows print Kinematics 2.38, Machine Design 25.00, Shop Machinery 0.96, and Shop Practice 0.96; these sum to **29.30**, not the printed 30.00 subject total. Its detailed topic rows print 0.96 for each of 1.1–1.3 and 2.1–2.27, plus 0.96 for 3.0 and 4.0; these sum to **30.72**. Preserve the section values, topic values, and printed subject total as separate source facts. Do not replace the printed 2.38 with the 2.88 child sum, inflate Shop Practice to force a 30.00 total, or normalize the 30.72 topic sum.
+
+The source also prints `Journal and Plane-Surface Bearings` at both topic codes 2.8 and 2.14. Preserve both source rows and their distinct identifiers until PRC clarifies whether this is an intentional repetition or a source error; do not silently deduplicate them.
 
 ### Machine Design, Materials and Shop Practice (30%)
 
@@ -428,3 +469,19 @@ The truss finding exposed a concrete model defect, not just missing breadth. The
 - **Professional progression:** PRBME Resolution No. 08, s. 2021 took effect on 2021-08-17 and publishes PQF Level 7 Professional Mechanical Engineering qualification outcomes. Use it only as a progression/context reference; do not downgrade Level 7 PME outcomes into undergraduate BSME/MESL requirements or conflate them with the MELE TOS. Currentness and subsequent Board action remain to be checked.
 
 **Authoring gate:** no clause-level question, compliance decision, or legal/ethics claim is marked validated until the exact authoritative text, applicable edition, clause/rule, amendment status, and human review are recorded. Do not reproduce proprietary code text; cite clause identifiers and use only authorized source access.
+
+### PRC MELE TOS — complete topic-row source inventory and reconciliation
+
+The catalog now records **121 numbered topic rows** from the official PRC Resolution No. 57, s. 2013 Annex A-3: 43 Mathematics rows, 32 Machine Design rows, and 46 Power Plant rows. Each row preserves its source code/title, parent section, printed Weight value, item count, and six cognitive allocations. Each subject's topic-row item counts total 100. These are source blueprint rows, not counts of validated questions or demonstrated learner competence.
+
+The source has material parent/topic/grand-total inconsistencies that must remain explicit:
+
+- **Machine Design:** parent section weights print 2.38, 25.00, 0.96, and 0.96 (sum **29.30**) while the subject total prints **30.00**. The detailed topic rows sum **30.72**. The source prints “Journal and Plane-Surface Bearings” twice, at 2.8 and 2.14; both rows remain distinct.
+- **Mathematics:** section weights and topic weights both total **100.00**. Parent-section and printed subject cognitive totals are 28/22/31/19/0/0, while detailed topic rows total 27/22/31/20/0/0. The discrepancy is localized to Analytic Geometry: its parent row prints K=3 and Analysis=3, while its four topic rows sum K=2 and Analysis=4.
+- **Power Plant:** parent-section weights total **35.00**, but the 46 topic rows sum **34.96**. Parent-section cognitive totals are 13/34/36/13/1/2 (99 items); topic rows sum 13/34/37/12/1/3 (100); the printed grand-total row is 13/34/35/14/1/3 (100). Power Plant Design's parent row and topic rows differ by one Application and one Analysis item. Air Conditioning's parent row reports 18 items but its six cognitive columns sum to 17; its topic rows sum to 18 and contain two Evaluation items. The PDF also places 9.12 in the Weight cell on an outcome continuation row under 4.12, while the 4.0 parent section separately prints 9.12; this continuation cell is not counted as an additional topic weight.
+- **Power Plant difficulty summary:** the published summary remains Easy 54 / Moderate 36 / Difficult 10. The diagnostic grouping of the printed six-column grand total (Easy=K+C; Moderate=Application; Difficult=Analysis+Synthesis+Evaluation) yields 47/35/18. This grouping is diagnostic only, not an asserted universal PRC conversion.
+
+Source: [PRC Resolution No. 57, s. 2013 — official Annex A-3 TOS PDF](https://www.prc.gov.ph/sites/default/files/TOS%20mechanical%20eng%20Reso%2057%20s%202013.pdf), source page ranges Machine Design 3–4, Power Plant 5–8, Mathematics 9. The PRC Board page currently lists this resolution under MELE TOS; its 3 Dec 2024 FOI response described it as the ongoing TOS.
+
+**Blueprint rule:** do not silently normalize parent/topic differences, deduplicate source titles, move cognitive counts between columns, or sample by a fabricated normalized weight. A fully faithful exam-form generator must retain the source layers and surface unresolved discrepancies until PRC clarification or an authoritative correction is obtained.
+
