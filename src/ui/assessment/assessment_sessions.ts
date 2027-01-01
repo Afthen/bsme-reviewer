@@ -50,7 +50,7 @@ export interface AssessmentSessionController {
   mountMcqLauncher(staticSets: McqSet[]): void;
   restoreMcqSession(staticSets: McqSet[]): boolean;
   generateMcqReview(staticSets: McqSet[], button?: HTMLButtonElement | null): Promise<void>;
-  generateKnowledgeMcqReview(staticSets: McqSet[], mode: "study" | "test"): Promise<void>;
+  generateKnowledgeMcqReview(staticSets: McqSet[], mode: "study" | "test" | "quick"): Promise<void>;
   generateProblem(
     topics: AssessmentRuntimeSources["topics"],
     seed: string,
@@ -186,7 +186,7 @@ export function createAssessmentSessionController<TSnapshot>(
     staticSets: McqSet[],
     button: HTMLButtonElement | null = null,
     knowledgeOnly = false,
-    mode: "study" | "test" = "study"
+    mode: "study" | "test" | "quick" = "study"
   ): Promise<void> => {
     if (button) button.disabled = true;
     try {
@@ -335,7 +335,7 @@ export function createAssessmentSessionController<TSnapshot>(
     mountMcqLauncher,
     restoreMcqSession,
     generateMcqReview,
-    generateKnowledgeMcqReview: (staticSets: McqSet[], mode: "study" | "test") => generateMcqReview(staticSets, null, true, mode),
+    generateKnowledgeMcqReview: (staticSets: McqSet[], mode: "study" | "test" | "quick") => generateMcqReview(staticSets, null, true, mode),
     generateProblem,
     generateStructuredProblem,
     evaluateResponse: evaluateAssessmentResponse
