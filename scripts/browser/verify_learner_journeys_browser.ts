@@ -3001,6 +3001,7 @@ async function checkKeyboardFocusOrder(page: Page, containerSelector: string): P
     });
   }, containerSelector);
   assert.ok(targets && targets.length > 0, `expected focusable controls in ${containerSelector}`);
+  console.log("DEBUG focusable targets", containerSelector, JSON.stringify(targets));
   for (const target of targets) {
     assert.ok(target.name.length > 0, `focusable ${target.tag} in ${containerSelector} must have an accessible name`);
   }
@@ -3021,6 +3022,7 @@ async function checkKeyboardFocusOrder(page: Page, containerSelector: string): P
       ));
       return { activeIndex, visibleIndicator, expectedTag: order[expectedIndex]?.tagName.toLowerCase() ?? null };
     }, index);
+    console.log("DEBUG tab state", containerSelector, "index", index, "activeIndex", state.activeIndex, "visible", state.visibleIndicator);
     assert.equal(state.activeIndex, index,
       `keyboard Tab order in ${containerSelector} must follow the visible control order: stop ${index} reached ${state.activeIndex}`);
     if (index > 0) {
