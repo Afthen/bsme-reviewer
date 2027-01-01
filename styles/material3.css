@@ -944,7 +944,7 @@
 #view-curriculum #curriculum-search,
 #view-curriculum #curriculum-filter {
   appearance: none;
-  background: var(--md-sys-color-surface-container);
+  background: var(--md-sys-color-surface-container) !important;
   color: var(--md-sys-color-on-surface);
   border: 1px solid var(--md-sys-color-outline-variant);
   border-radius: var(--md-sys-shape-large);
