@@ -383,7 +383,7 @@ const studySessionTimer = new StudySessionTimer({
   },
   onTimeout: () => studyCommands.dispatch("timeout"),
   now: () => Date.now(),
-  setInterval: (callback, intervalMs) => globalThis.setInterval(callback, intervalMs),
+  setInterval: (callback, intervalMs) => globalThis.setInterval(callback, intervalMs) as unknown as number,
   clearInterval: handle => globalThis.clearInterval(handle)
 });
 let studyCurrentActivity: StudyQueueItem | null = null;
