@@ -52,7 +52,8 @@
     "check:no-stray-gitlinks": "node --import ./scripts/ci/alias_loader.mjs scripts/ci/check_no_stray_gitlinks.js",
     "check:ast-engine": "node --import ./scripts/ci/alias_loader.mjs scripts/ci/check_ast_engine.js",
     "verify:agent-rules": "npm run check:no-handwritten-js && npm run check:committed-generated && npm run check:committed-generated-matches-ts && npm run check:folder-direction && npm run check:no-stray-gitlinks && npm run check:ast-engine && npm run verify:imports && npm run typecheck:node",
-    "test:changed": "npm run build && node --import ./scripts/ci/alias_loader.mjs scripts/ci/run_changed_tests.js"
+    "test:changed": "npm run build && node --import ./scripts/ci/alias_loader.mjs scripts/ci/run_changed_tests.js",
+    "preflight": "npm run build && node --import ./scripts/ci/alias_loader.mjs scripts/ci/preflight.js"
   },
   "devDependencies": {
     "@types/node": "^22.20.8",
