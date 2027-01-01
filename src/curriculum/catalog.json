@@ -8459,6 +8459,16 @@
         "classification": "repository-mcq-bank"
       },
       {
+        "contentId": "mcq_me_laws_ethics_codes_standards_01",
+        "title": "ME Laws, Ethics, Contracts, Codes and Standards",
+        "primaryCourseId": "me-laws-ethics-codes-standards",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-mathematics-economics-basic-sciences"
+        ],
+        "classification": "repository-mcq-bank"
+      },
+      {
         "contentId": "mcq_pipe_cns_01_hydropower",
         "title": "Hydropower & Hydraulic Turbines",
         "primaryCourseId": "fluid-mechanics",
