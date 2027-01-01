@@ -6,18 +6,12 @@ import { createSolarPvRelations } from "./relations.js";
 import { createSolarPvSystem } from "./system.js";
 import type { SolarPvSystemOptions } from "./system.js";
 import {
-  commonQuadratureIntervalMultiple,
   DEFAULT_QUADRATURE_METHOD,
-  QUADRATURE_METHODS
+  QUADRATURE_METHODS,
+  sampleBoundedQuadratureIntervalCount
 } from "@core/physics/numerical_quadrature.js";
 import type { QuadratureMethod } from "@core/physics/numerical_quadrature.js";
 import type { ProjectedTopicSystem } from "@core/knowledge/topic_system_projection.js";
-
-function sampleIntervalCount(rng: () => number = Math.random): number {
-  const u = rng();
-  const blocks = 1 + Math.floor(Math.log1p(-u) / Math.log(0.5));
-  return commonQuadratureIntervalMultiple() * blocks;
-}
 
 function sampleMethod(rng: () => number = Math.random): QuadratureMethod {
   const methods = QUADRATURE_METHODS;
@@ -40,7 +34,7 @@ export const solarPvTopic = Object.freeze({
   varsDb: createSolarPvVarsDb(),
   equations: createSolarPvRelations(),
   createSystem: createFactory(12, DEFAULT_QUADRATURE_METHOD),
-  countRange: sampleIntervalCount,
+  countRange: sampleBoundedQuadratureIntervalCount,
   instantiate: (count: number, method: QuadratureMethod = sampleMethod()) => ({
     intervalCount: count,
     quadratureMethod: method,
