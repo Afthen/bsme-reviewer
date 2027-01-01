@@ -105,3 +105,25 @@ test("an implementation PR cannot close an external prerequisite issue", () => {
   assert.equal(report.ok, false);
   assert.ok(report.errors.some(error => error.includes("not an open issue")));
 });
+
+test("a freshly created issue without a PR is inside the grace window", () => {
+  const now = Date.parse("2026-01-01T00:00:00.000Z");
+  const report = validateIssuePrBijection({
+    now,
+    issues: [{ number: 10, state: "open", created_at: new Date(now - 60 * 1000).toISOString() }],
+    pullRequests: []
+  });
+  assert.equal(report.ok, true);
+  assert.equal(report.gracedIssueCount, 1);
+});
+
+test("an issue older than the grace window without a PR still fails", () => {
+  const now = Date.parse("2026-01-01T00:00:00.000Z");
+  const report = validateIssuePrBijection({
+    now,
+    issues: [{ number: 10, state: "open", created_at: new Date(now - 20 * 60 * 1000).toISOString() }],
+    pullRequests: []
+  });
+  assert.equal(report.ok, false);
+  assert.ok(report.errors.some(error => error.includes("no unique owning PR")));
+});
