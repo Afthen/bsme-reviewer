@@ -398,3 +398,5 @@ jobs:
         run: npm run verify:types
       - name: Enforce machine-checked agent rules
         run: npm run verify:agent-rules
+      - name: Enforce performance budgets
+        run: npx tsc scripts/ci/check_generation_budget.ts --module esnext --target es2022 --moduleResolution bundler --skipLibCheck --esModuleInterop --outDir scripts/ci && node --import ./scripts/ci/alias_loader.mjs scripts/ci/check_generation_budget.js

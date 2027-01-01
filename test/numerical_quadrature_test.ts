@@ -9,7 +9,9 @@ import {
   QUADRATURE_RULES,
   DEFAULT_QUADRATURE_METHOD,
   commonQuadratureIntervalMultiple,
-  uniformQuadratureFormula
+  uniformQuadratureFormula,
+  MAX_PROBLEM_GENERATION_INTERVAL_BLOCKS,
+  sampleBoundedQuadratureIntervalCount
 } from "@core/physics/numerical_quadrature.js";
 
 const polynomialSamples = (degree, intervalCount, step = 1) =>
@@ -89,4 +91,22 @@ test("authored quadrature formulas use the same registered coefficients as numer
     "E_gen = dt * (0.5 * P_1 + 0.5 * P_2)"
   );
   assert.throws(() => uniformQuadratureFormula(["bad-name", "P_2"], "dt", "trapezoidal", "E"), TypeError);
+});
+
+test("sampled quadrature interval counts have a deterministic complexity ceiling", () => {
+  const commonMultiple = commonQuadratureIntervalMultiple();
+  assert.equal(MAX_PROBLEM_GENERATION_INTERVAL_BLOCKS, 2);
+  assert.equal(sampleBoundedQuadratureIntervalCount(() => 0), commonMultiple);
+  assert.equal(sampleBoundedQuadratureIntervalCount(() => 0.5), commonMultiple * 2);
+  assert.equal(sampleBoundedQuadratureIntervalCount(() => 0.999999999), commonMultiple * 2);
+  for (const invalid of [Number.NaN, Number.POSITIVE_INFINITY, -0.01, 1]) {
+    assert.throws(
+      () => sampleBoundedQuadratureIntervalCount(() => invalid),
+      RangeError
+    );
+  }
+  assert.throws(
+    () => sampleBoundedQuadratureIntervalCount(null as unknown as () => number),
+    TypeError
+  );
 });

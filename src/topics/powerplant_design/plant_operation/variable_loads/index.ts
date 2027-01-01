@@ -4,7 +4,8 @@
 import {
   commonQuadratureIntervalMultiple,
   DEFAULT_QUADRATURE_METHOD,
-  QUADRATURE_METHODS
+  QUADRATURE_METHODS,
+  sampleBoundedQuadratureIntervalCount
 } from "@core/physics/numerical_quadrature.js";
 import type { QuadratureMethod } from "@core/physics/numerical_quadrature.js";
 import type { ProjectedTopicSystem, TopicSystem } from "@core/knowledge/topic_system_projection.js";
@@ -28,11 +29,6 @@ interface VariableLoadsSystemOverrides {
   readonly rng?: () => number;
 }
 
-function sampleUnboundedIntervalCount(rng: () => number = Math.random): number {
-  const u = rng();
-  const positiveBlockCount = 1 + Math.floor(Math.log1p(-u) / Math.log(0.5));
-  return commonQuadratureIntervalMultiple() * positiveBlockCount;
-}
 
 function sampleQuadratureMethod(rng: () => number = Math.random): QuadratureMethod {
   const methods = QUADRATURE_METHODS;
@@ -67,7 +63,7 @@ export const variableLoadsTopic = Object.freeze({
     method: DEFAULT_QUADRATURE_METHOD,
     hierarchy: DEFAULT_DEMAND_HIERARCHY
   }),
-  countRange: sampleUnboundedIntervalCount,
+  countRange: sampleBoundedQuadratureIntervalCount,
   instantiate: (
     count: number,
     method: QuadratureMethod | "all" = sampleQuadratureMethod(),
