@@ -106,6 +106,57 @@ test("an implementation PR cannot close an external prerequisite issue", () => {
   assert.ok(report.errors.some(error => error.includes("not an open issue")));
 });
 
+test("classifies a parked (labeled) issue outside the implementation bijection", () => {
+  const report = validateIssuePrBijection({
+    issues: [
+      { number: 10, state: "open" },
+      { number: 11, state: "open", labels: [{ name: "parked" }] }
+    ],
+    pullRequests: [{ number: 20, state: "open", body: "Implements the outcome. Closes #10" }]
+  });
+  assert.equal(report.ok, true);
+  assert.equal(report.openIssueCount, 2);
+  assert.equal(report.openImplementationIssueCount, 1);
+  assert.equal(report.parkedIssueCount, 1);
+  assert.deepEqual(report.parkedIssues, [11]);
+  assert.equal(report.openPullRequestCount, 1);
+});
+
+test("classifies a queue-labeled issue outside the implementation bijection", () => {
+  const report = validateIssuePrBijection({
+    issues: [
+      { number: 10, state: "open" },
+      { number: 11, state: "open", labels: ["queue"] }
+    ],
+    pullRequests: [{ number: 20, state: "open", body: "Implements the outcome. Closes #10" }]
+  });
+  assert.equal(report.ok, true);
+  assert.equal(report.parkedIssueCount, 1);
+  assert.deepEqual(report.parkedIssues, [11]);
+});
+
+test("does not exempt an unlabeled waiting issue from the implementation bijection", () => {
+  const report = validateIssuePrBijection({
+    issues: [
+      { number: 10, state: "open" },
+      { number: 11, state: "open", body: "Waiting for a PR, but no parked label." }
+    ],
+    pullRequests: [{ number: 20, state: "open", body: "Implements the outcome. Closes #10" }]
+  });
+  assert.equal(report.ok, false);
+  assert.equal(report.parkedIssueCount, 0);
+  assert.ok(report.errors.some(error => error.includes("open issue #11 has no unique owning PR")));
+});
+
+test("an implementation PR cannot close a parked issue", () => {
+  const report = validateIssuePrBijection({
+    issues: [{ number: 11, state: "open", labels: [{ name: "parked" }] }],
+    pullRequests: [{ number: 20, state: "open", body: "Closes #11" }]
+  });
+  assert.equal(report.ok, false);
+  assert.ok(report.errors.some(error => error.includes("not an open issue")));
+});
+
 test("a freshly created issue without a PR is inside the grace window", () => {
   const now = Date.parse("2026-01-01T00:00:00.000Z");
   const report = validateIssuePrBijection({
