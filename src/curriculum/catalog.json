@@ -8936,6 +8936,26 @@
           "prc-mathematics-economics-basic-sciences"
         ],
         "classification": "repository-mcq-bank"
+      },
+      {
+        "contentId": "mcq_power_plant_basics",
+        "title": "Power Plant — Elements and Design",
+        "primaryCourseId": "power-plant-design-renewable-energy",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-mcq-bank"
+      },
+      {
+        "contentId": "mcq_pipe_cns_blueprint",
+        "title": "Pipe CNS — Industrial Plant, Refrigeration and Air Conditioning",
+        "primaryCourseId": "industrial-plant-engineering",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-mcq-bank"
       }
     ]
   },
