@@ -2,6 +2,7 @@ import type { AssessmentQuestion } from "@core/assessment/assessment_types.js";
 
 export interface McqQuestion {
   id: string | number;
+  blueprintSubtopicId?: string;
   q: string;
   options: string[];
   answer?: string | number;
