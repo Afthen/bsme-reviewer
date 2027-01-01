@@ -1156,6 +1156,7 @@ function buildProblemOnce(topic: TopicRecord, getMastery: MasteryResolver = () =
     topicId: topic.id,
     hopDistance: path.hopDistance,
     goalVar: path.goalVar,
-    targets: [path.goalVar]
+    targets: [path.goalVar],
+    quickAnswer: (path.hopDistance ?? 0) <= 1
   };
 }

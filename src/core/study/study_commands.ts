@@ -24,7 +24,7 @@ function validPayload(command: StudyCommand, payload: unknown): boolean {
   if (command === "activity-selection") return isRecord(payload) &&
     validActivityTypes(payload.activityTypes, { allowEmpty: true });
   if (command === "launch-mode") return isRecord(payload) &&
-    (payload.mode === "study" || payload.mode === "test");
+    (payload.mode === "study" || payload.mode === "test" || payload.mode === "quick");
   if (command === "settings") return isRecord(payload) &&
     Object.keys(payload).length > 0 &&
     Object.entries(payload).every(([key, value]) =>

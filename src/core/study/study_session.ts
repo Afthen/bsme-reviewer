@@ -343,7 +343,7 @@ export function createStudyPlan({
   if (new Set(mcqQuestionKeys).size !== mcqQuestionKeys.length) {
     throw new TypeError("MCQ question references must be unique within their bank-scoped identity.");
   }
-  if (!["study", "test"].includes(launchMode)) {
+  if (!["study", "test", "quick"].includes(launchMode)) {
     throw new TypeError("Study session launchMode must be study or test.");
   }
   if (!Number.isSafeInteger(testTimeLimitSeconds) || testTimeLimitSeconds < 0 || testTimeLimitSeconds > 359999) {
@@ -475,7 +475,7 @@ export function validateStudyPlan(plan: unknown): plan is StudyPlan {
       new Set(candidate.mcqQuestions.map(ref => ref.bankId + "::" + ref.questionId)).size === candidate.mcqQuestions.length
     )) &&
     Number.isSafeInteger(candidate.testTimeLimitSeconds ?? 0) && (candidate.testTimeLimitSeconds ?? 0) >= 0 && (candidate.testTimeLimitSeconds ?? 0) <= 359999 &&
-    ["study", "test"].includes(candidate.launchMode ?? (candidate.testTimeLimitSeconds > 0 ? "test" : "study")) &&
+    ["study", "test", "quick"].includes(candidate.launchMode ?? (candidate.testTimeLimitSeconds > 0 ? "test" : "study")) &&
     ((candidate.launchMode ?? (candidate.testTimeLimitSeconds > 0 ? "test" : "study")) === "test" || (candidate.testTimeLimitSeconds ?? 0) === 0) &&
     ["fixed", "adaptive"].includes(candidate.strategy) &&
     typeof candidate.seed === "string" &&

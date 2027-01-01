@@ -216,7 +216,7 @@ test("Test mode preserves hidden Study-only selections and exposes one whole-ses
   assert.deepEqual(view.availableActivityTypes, ["problem", "mcq"]);
   assert.deepEqual(view.selectedActivityTypes, selected);
   const modeChoices = find(root, "study-launcher-mode-switch").children;
-  assert.deepEqual(modeChoices.map(button => button.attributes["aria-pressed"]), ["false", "true"]);
+  assert.deepEqual(modeChoices.map(button => button.attributes["aria-pressed"]), ["false", "true", "false"]);
   assert.match(find(root, "study-launcher-mode-description").textContent, /Test mode includes Problem solving and MCQ Review only/);
   modeChoices[0].click();
   assert.equal(nextMode, "study");

@@ -16,10 +16,10 @@ export function formatStudySessionTime(seconds: number): string {
  * An early exit is not successful completion, and timeout is not ordinary completion.
  */
 export function getStudySessionSummaryHeading(
-  launchMode: "study" | "test",
+  launchMode: "study" | "test" | "quick",
   endReason: "completed" | "finished-early" | "test-timeout" | "skip-limit" | null
 ): string {
-  const sessionLabel = launchMode === "test" ? "Test" : "Study";
+  const sessionLabel = launchMode === "test" ? "Test" : launchMode === "quick" ? "Quick" : "Study";
   if (endReason === "finished-early") return `${sessionLabel} session ended early`;
   if (endReason === "skip-limit") return `${sessionLabel} session ended after repeated skips`;
   if (endReason === "test-timeout") return "Test session ended — time expired";
@@ -40,13 +40,13 @@ export function formatStudySessionPlanSummary(
 /** Explains why a session ended without conflating lifecycle state and outcomes. */
 export function getStudySessionEndExplanation(
   endReason: "completed" | "finished-early" | "test-timeout" | "skip-limit" | null,
-  launchMode: "study" | "test"
+  launchMode: "study" | "test" | "quick"
 ): string {
   if (endReason === "completed") return "You reached the end of the planned session.";
   if (endReason === "finished-early") return "You ended this session before the planned queue was finished.";
   if (endReason === "skip-limit") return "You skipped several items in a row. Skipped items gave no mastery credit.";
   if (endReason === "test-timeout") return "The Test time limit expired. Unanswered work was not graded as incorrect.";
-  return "The " + (launchMode === "test" ? "Test" : "Study") + " session ended before its outcome was confirmed.";
+  return "The " + (launchMode === "test" ? "Test" : launchMode === "quick" ? "Quick" : "Study") + " session ended before its outcome was confirmed.";
 }
 
 import type { StudyActivityType } from "./study_types.js";
