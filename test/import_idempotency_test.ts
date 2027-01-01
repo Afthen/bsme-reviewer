@@ -28,4 +28,3 @@ test("importing the same payload twice does not double-count progress", () => {
   // Second import must not change the replica state (no double counting).
   assert.equal(afterSecond, afterFirst);
 });
-EOF
