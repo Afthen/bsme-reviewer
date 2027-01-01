@@ -1076,7 +1076,6 @@ function openLesson(topicId: string): void {
       markLessonSeen(localStorage, lesson.topicId);
       renderStudyHome();
     },
-    },
     onBack: () => {
       renderStudyHome();
     }
