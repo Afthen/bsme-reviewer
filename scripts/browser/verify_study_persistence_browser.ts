@@ -1100,6 +1100,7 @@ try {
     }
 
     await page.locator("#study-session-bar button").filter({ hasText: "Skip" }).click();
+    await page.waitForFunction(() => { const s = JSON.parse(localStorage.getItem("bsme.studySession.v1") || "null"); return !!s && !!s.queue && !!s.queue[s.cursor] && s.queue[s.cursor].type === "equation-selection"; }, { timeout: 60000 });
     await page.locator("#view-study .equation-selection-choice").first().waitFor({ state: "visible", timeout: 60000 });
     const afterEquation = await queueSnapshot();
     if (afterEquation.cursor !== 2 || afterEquation.queue[afterEquation.cursor]?.type !== "equation-selection") {
