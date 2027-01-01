@@ -227,17 +227,6 @@
           ],
           "answer": "Brinell",
           "explanation": "The Brinell test uses a ball indenter."
-        },
-        {
-          "q": "Ductile materials are characterized by:",
-          "options": [
-            "fracture with little plastic deformation",
-            "large plastic deformation before fracture",
-            "high hardness only",
-            "no yielding"
-          ],
-          "answer": "large plastic deformation before fracture",
-          "explanation": "Ductile materials undergo significant plastic deformation before rupture."
         }
       ]
     },
@@ -732,17 +721,6 @@
           ],
           "answer": "both N2/N1 and D1/D2",
           "explanation": "i = N2/N1 = D1/D2 (driven/driver)."
-        },
-        {
-          "q": "Lewis form factor for gear teeth is used to compute:",
-          "options": [
-            "bending stress",
-            "contact stress",
-            "wear",
-            "deflection"
-          ],
-          "answer": "bending stress",
-          "explanation": "Lewis equation gives bending stress in gear teeth."
         }
       ]
     },

@@ -10,6 +10,8 @@
     "src/mcq/engine.ts",
     "src/mcq/custom_store.ts",
     "src/mcq/zip_reader.ts",
+    "src/mcq/machine_design_blueprint.ts",
+    "src/mcq/mele_mcq_subject_tags.ts",
     "src/mcq/control_engineering/spatial_diagram.ts"
   ]
 }
