@@ -3313,6 +3313,33 @@ results.push(await runGeneratedMcqJourney());
 results.push(await runMcqMasterySelectionJourney());
 results.push(await runMcqStoredContentSecurityJourney());
 
+async function runLessonsJourney() {
+  return withBrowserCase({
+    name: "journey-lessons-cantilever-deflection",
+    viewport: { width: 1365, height: 900 },
+    storageSeed: {
+      "bsme.selectedTopicIds": JSON.stringify(["mesl-som-cantilever-end-load-deflection"]),
+      "bsme.selectedMcqIds": "[]",
+      "bsme.studyActivityTypes.v1": JSON.stringify(["problem"]),
+      "bsme.studyLaunchMode.v1": "study",
+      "bsme.studySessionSettings.v1": JSON.stringify({ questionCount: 1, testTimerSeconds: 0 })
+    },
+    seed: 32099
+  }, async ({ page }) => {
+    await waitForApp(page);
+    await page.locator("#view-study .study-launcher-start").waitFor({ state: "visible", timeout: 30000 });
+    await page.locator("#view-study .study-launcher-start").click();
+    await page.locator("#view-study.study-lesson").waitFor({ state: "visible", timeout: 30000 });
+    await page.getByRole("button", { name: "Next part", exact: true }).click();
+    await page.getByRole("button", { name: "Next part", exact: true }).click();
+    await page.getByRole("button", { name: "Next part", exact: true }).click();
+    await page.getByRole("button", { name: "Finish lesson", exact: true }).click();
+    await page.locator("#view-problem.active").waitFor({ state: "visible", timeout: 60000 });
+    return { lessonOpened: true, practiceOpened: true };
+  });
+}
+
+results.push(await runLessonsJourney());
 results.push(await runSecondarySurfacesJourney());
 
 console.log(JSON.stringify({ check: "real-learner-journeys", cases: results.length, results }));

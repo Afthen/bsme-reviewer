@@ -165,18 +165,18 @@ secondary surfaces (Review later / Mastery / Atlas).
 | Unit test | `test/typescript.test.ts` (`loadSelectedTopicIds`, `loadSelectedMcqIds`, `normalizeCurriculumSelection`) |
 | Status | covered |
 
-## 10. Lessons — not built yet
+## 10. Lessons
 
-Lessons are not built yet.
+A learner opens a lesson for a topic, reads the taught idea, worked example, and check question, then continues to practice problems. The cantilever deflection pilot covers MESL Strength of Materials.
 
 | Field | Value |
 |---|---|
-| Browser script | none |
-| Browser case | none |
-| UI controls | none |
-| localStorage keys written | none |
-| Unit test | none |
-| Status | gap — missing part: no lesson content, lesson browser script, or lesson unit test exists in the repo |
+| Browser script | `scripts/browser/verify_learner_journeys_browser.ts` |
+| Browser case | `journey-lessons-cantilever-deflection` |
+| UI controls | `.study-lesson`, button `Next part`, button `Finish lesson`, button `Skip lesson` |
+| localStorage keys written | `bsme.lessonSeen` |
+| Unit test | `test/study_lesson_gate_test.ts` |
+| Status | covered |
 
 ## Evidence summary
 
@@ -191,6 +191,6 @@ Lessons are not built yet.
 | Mastery screen | covered | `verify_learner_journeys_browser.ts` | `test/flow_state_test.ts`, `test/mastery_view_model_test.ts` |
 | Atlas and spatial views | covered | `verify_learner_journeys_browser.ts`, `verify_spatial_visual.ts` | `test/spatial_*_test.ts` |
 | Change topic scope | covered | `verify_learner_journeys_browser.ts`, `verify_study_persistence_browser.ts` | `test/typescript.test.ts` |
-| Lessons | gap | none | none |
+| Lessons | covered | `verify_learner_journeys_browser.ts` | `test/study_lesson_gate_test.ts` |
 
-Covered: 9 · Partial: 0 · Gap: 1 (Lessons — not built yet)
+Covered: 10 · Partial: 0 · Gap: 0
