@@ -54,12 +54,14 @@ export interface AssessmentSessionController {
   generateProblem(
     topics: AssessmentRuntimeSources["topics"],
     seed: string,
-    maxCompositionDepth: number
+    maxCompositionDepth: number,
+    generationOptions?: { readonly quickAnswerOnly?: boolean }
   ): AssessmentGeneratedProblemArtifact | null;
   generateStructuredProblem(
     topics: AssessmentRuntimeSources["topics"],
     seed: string,
-    maxCompositionDepth: number
+    maxCompositionDepth: number,
+    generationOptions?: { readonly quickAnswerOnly?: boolean }
   ): AssessmentGeneratedProblemArtifact | null;
   evaluateResponse(question: AssessmentQuestion, submission: AssessmentResponseSubmission): AssessmentResponseEvaluation;
 }
@@ -272,10 +274,14 @@ export function createAssessmentSessionController<TSnapshot>(
   const generateStructuredProblem = (
     topics: AssessmentRuntimeSources["topics"],
     seed: string,
-    maxCompositionDepth: number
+    maxCompositionDepth: number,
+    generationOptions?: { readonly quickAnswerOnly?: boolean }
   ): AssessmentGeneratedProblemArtifact | null => {
+    const mergedDependencies = generationOptions
+      ? { ...dependencies, options: { ...(dependencies.options ?? {}), generationProfile: { ...(dependencies.options?.generationProfile ?? {}), ...(generationOptions.quickAnswerOnly === true ? { quickAnswerOnly: true } : {}) } } }
+      : dependencies;
     const runtime = createAssessmentRuntime(createRuntimeSources(
-      dependencies,
+      mergedDependencies,
       topics,
       maxCompositionDepth > 1 ? 0.35 : 0
     ));
@@ -300,10 +306,14 @@ export function createAssessmentSessionController<TSnapshot>(
   const generateProblem = (
     topics: AssessmentRuntimeSources["topics"],
     seed: string,
-    maxCompositionDepth: number
+    maxCompositionDepth: number,
+    generationOptions?: { readonly quickAnswerOnly?: boolean }
   ): AssessmentGeneratedProblemArtifact | null => {
+    const mergedDependencies = generationOptions
+      ? { ...dependencies, options: { ...(dependencies.options ?? {}), generationProfile: { ...(dependencies.options?.generationProfile ?? {}), ...(generationOptions.quickAnswerOnly === true ? { quickAnswerOnly: true } : {}) } } }
+      : dependencies;
     const runtime = createAssessmentRuntime(createRuntimeSources(
-      dependencies,
+      mergedDependencies,
       topics,
       maxCompositionDepth > 1 ? 0.35 : 0
     ));
