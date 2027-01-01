@@ -2,6 +2,7 @@
  * Canonical variable-load topic. Sample count, quadrature method, and demand topology are composable.
  */
 import {
+  commonQuadratureIntervalMultiple,
   DEFAULT_QUADRATURE_METHOD,
   QUADRATURE_METHODS,
   sampleBoundedQuadratureIntervalCount
@@ -58,7 +59,7 @@ export const variableLoadsTopic = Object.freeze({
   varsDb: VARIABLE_LOADS_VARS_DB,
   equations: VARIABLE_LOADS_RELATIONS,
   createSystem: createSystemFactory({
-    count: sampleBoundedQuadratureIntervalCount(),
+    count: commonQuadratureIntervalMultiple(),
     method: DEFAULT_QUADRATURE_METHOD,
     hierarchy: DEFAULT_DEMAND_HIERARCHY
   }),

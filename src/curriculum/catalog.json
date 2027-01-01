@@ -4936,7 +4936,915 @@
             "weightPercentWithinGroup": 10
           }
         ],
-        "sourceTableTitle": "Mathematics, Engineering Economics and Basic Economics"
+        "sourceTableTitle": "Mathematics, Engineering Economics and Basic Economics",
+        "tosSourceTotals": {
+          "itemCount": 100,
+          "sourcePageRange": [
+            9,
+            9
+          ],
+          "classificationColumnTotals": {
+            "knowledge": 28,
+            "comprehension": 22,
+            "application": 31,
+            "analysis": 19,
+            "synthesis": 0,
+            "evaluation": 0
+          },
+          "difficultySummary": {
+            "easy": 50,
+            "moderate": 31,
+            "difficult": 19
+          },
+          "difficultyReconciliation": {
+            "status": "matches-diagnostic-grouping",
+            "derivedFromColumns": {
+              "easy": 50,
+              "moderate": 31,
+              "difficult": 19
+            },
+            "differenceDerivedMinusPublished": {
+              "easy": 0,
+              "moderate": 0,
+              "difficult": 0
+            },
+            "rule": "Diagnostic grouping only: easy = knowledge + comprehension; moderate = application; difficult = analysis + synthesis + evaluation. This grouping reconciles the printed summaries for Machine Design and Mathematics; it is not asserted as a universal PRC normalization because Power Plant does not reconcile."
+          },
+          "sourceSections": [
+            {
+              "id": "mathematics",
+              "title": "Mathematics",
+              "itemCount": 32,
+              "sourceWeightPercent": 24,
+              "classificationCounts": {
+                "knowledge": 6,
+                "comprehension": 13,
+                "application": 7,
+                "analysis": 6,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "analytic-geometry",
+              "title": "Analytic Geometry",
+              "itemCount": 12,
+              "sourceWeightPercent": 8,
+              "classificationCounts": {
+                "knowledge": 3,
+                "comprehension": 2,
+                "application": 4,
+                "analysis": 3,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "engineering-economics-me-law-code-ethics",
+              "title": "Engineering Economics, ME Law and Code of Ethics",
+              "itemCount": 15,
+              "sourceWeightPercent": 14,
+              "classificationCounts": {
+                "knowledge": 8,
+                "comprehension": 2,
+                "application": 3,
+                "analysis": 2,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "chemistry",
+              "title": "Chemistry",
+              "itemCount": 12,
+              "sourceWeightPercent": 8,
+              "classificationCounts": {
+                "knowledge": 4,
+                "comprehension": 2,
+                "application": 4,
+                "analysis": 2,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "physics",
+              "title": "Physics",
+              "itemCount": 10,
+              "sourceWeightPercent": 10,
+              "classificationCounts": {
+                "knowledge": 4,
+                "comprehension": 0,
+                "application": 6,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "strength-of-materials",
+              "title": "Strength of Materials",
+              "itemCount": 9,
+              "sourceWeightPercent": 14,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 0,
+                "application": 4,
+                "analysis": 4,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "thermodynamics",
+              "title": "Thermodynamics",
+              "itemCount": 6,
+              "sourceWeightPercent": 12,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 2,
+                "application": 2,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "fluid-mechanics",
+              "title": "Fluid Mechanics",
+              "itemCount": 4,
+              "sourceWeightPercent": 10,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 1,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            }
+          ],
+          "sourceWeightColumnTotal": 100,
+          "sourceWeightNote": "Raw values from the PRC TOS 'Weight' column. Preserve as printed; do not infer identical normalization semantics across subject tables.",
+          "sourceTopicRows": [
+            {
+              "id": "math-mathematics-1-1",
+              "sourceCode": "1.1",
+              "sourceTitle": "Fundamental Algebraic Laws",
+              "parentSectionId": "mathematics",
+              "weightPercent": 3,
+              "itemCount": 4,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 1,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "math-mathematics-1-2",
+              "sourceCode": "1.2",
+              "sourceTitle": "Polynomials",
+              "parentSectionId": "mathematics",
+              "weightPercent": 3,
+              "itemCount": 4,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 1,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "math-mathematics-1-3",
+              "sourceCode": "1.3",
+              "sourceTitle": "Roots of quadratic equations",
+              "parentSectionId": "mathematics",
+              "weightPercent": 3,
+              "itemCount": 5,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 2,
+                "application": 1,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "math-mathematics-1-4",
+              "sourceCode": "1.4",
+              "sourceTitle": "Rules for Exponents and Radicals",
+              "parentSectionId": "mathematics",
+              "weightPercent": 3,
+              "itemCount": 3,
+              "classificationCounts": {
+                "knowledge": 0,
+                "comprehension": 2,
+                "application": 0,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "math-mathematics-1-5",
+              "sourceCode": "1.5",
+              "sourceTitle": "Logarithms and Logarithm Identities",
+              "parentSectionId": "mathematics",
+              "weightPercent": 3,
+              "itemCount": 4,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 2,
+                "application": 0,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "math-mathematics-1-6",
+              "sourceCode": "1.6",
+              "sourceTitle": "Simultaneous Linear Equations",
+              "parentSectionId": "mathematics",
+              "weightPercent": 3,
+              "itemCount": 2,
+              "classificationCounts": {
+                "knowledge": 0,
+                "comprehension": 1,
+                "application": 0,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "math-mathematics-1-7",
+              "sourceCode": "1.7",
+              "sourceTitle": "Degrees, Radians and Plane Angles",
+              "parentSectionId": "mathematics",
+              "weightPercent": 2,
+              "itemCount": 3,
+              "classificationCounts": {
+                "knowledge": 0,
+                "comprehension": 1,
+                "application": 2,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "math-mathematics-1-8",
+              "sourceCode": "1.8",
+              "sourceTitle": "Triangles, Right Triangles and Circular Transcendental Functions",
+              "parentSectionId": "mathematics",
+              "weightPercent": 2,
+              "itemCount": 4,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 2,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "math-mathematics-1-9",
+              "sourceCode": "1.9",
+              "sourceTitle": "Trigonometric Identities",
+              "parentSectionId": "mathematics",
+              "weightPercent": 2,
+              "itemCount": 3,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 2,
+                "application": 0,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "math-analytic-geometry-1",
+              "sourceCode": "1",
+              "sourceTitle": "Mensuration of regular shapes",
+              "parentSectionId": "analytic-geometry",
+              "weightPercent": 2,
+              "itemCount": 4,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 0,
+                "analysis": 2,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "math-analytic-geometry-2",
+              "sourceCode": "2",
+              "sourceTitle": "Straight Lines",
+              "parentSectionId": "analytic-geometry",
+              "weightPercent": 2,
+              "itemCount": 2,
+              "classificationCounts": {
+                "knowledge": 0,
+                "comprehension": 0,
+                "application": 1,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "math-analytic-geometry-3",
+              "sourceCode": "3",
+              "sourceTitle": "Planes and Conic Sections",
+              "parentSectionId": "analytic-geometry",
+              "weightPercent": 2,
+              "itemCount": 2,
+              "classificationCounts": {
+                "knowledge": 0,
+                "comprehension": 0,
+                "application": 1,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "math-analytic-geometry-4",
+              "sourceCode": "4",
+              "sourceTitle": "Distances and Angles between geometric figures",
+              "parentSectionId": "analytic-geometry",
+              "weightPercent": 2,
+              "itemCount": 4,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 2,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "math-engineering-economics-me-law-code-ethics-1-1",
+              "sourceCode": "1.1",
+              "sourceTitle": "Interest, Annuities, Depreciation",
+              "parentSectionId": "engineering-economics-me-law-code-ethics",
+              "weightPercent": 2,
+              "itemCount": 3,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 0,
+                "application": 1,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "math-engineering-economics-me-law-code-ethics-1-2",
+              "sourceCode": "1.2",
+              "sourceTitle": "Principles of Engineering Accounting",
+              "parentSectionId": "engineering-economics-me-law-code-ethics",
+              "weightPercent": 2,
+              "itemCount": 1,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 0,
+                "application": 0,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "math-engineering-economics-me-law-code-ethics-1-3",
+              "sourceCode": "1.3",
+              "sourceTitle": "Alternative Investments",
+              "parentSectionId": "engineering-economics-me-law-code-ethics",
+              "weightPercent": 2,
+              "itemCount": 3,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 0,
+                "application": 1,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "math-engineering-economics-me-law-code-ethics-1-4",
+              "sourceCode": "1.4",
+              "sourceTitle": "Replacement Analysis",
+              "parentSectionId": "engineering-economics-me-law-code-ethics",
+              "weightPercent": 2,
+              "itemCount": 2,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 0,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "math-engineering-economics-me-law-code-ethics-1-5",
+              "sourceCode": "1.5",
+              "sourceTitle": "Break Even Analysis",
+              "parentSectionId": "engineering-economics-me-law-code-ethics",
+              "weightPercent": 2,
+              "itemCount": 2,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 0,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "math-engineering-economics-me-law-code-ethics-2",
+              "sourceCode": "2",
+              "sourceTitle": "Mechanical Engineering Law",
+              "parentSectionId": "engineering-economics-me-law-code-ethics",
+              "weightPercent": 1,
+              "itemCount": 1,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 0,
+                "application": 0,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "math-engineering-economics-me-law-code-ethics-3",
+              "sourceCode": "3",
+              "sourceTitle": "Mechanical Engineering Code",
+              "parentSectionId": "engineering-economics-me-law-code-ethics",
+              "weightPercent": 1,
+              "itemCount": 1,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 0,
+                "application": 0,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "math-engineering-economics-me-law-code-ethics-4",
+              "sourceCode": "4",
+              "sourceTitle": "Code of Ethics for Mechanical Engineers",
+              "parentSectionId": "engineering-economics-me-law-code-ethics",
+              "weightPercent": 1,
+              "itemCount": 1,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 0,
+                "application": 0,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "math-engineering-economics-me-law-code-ethics-5",
+              "sourceCode": "5",
+              "sourceTitle": "Obligations and Contracts",
+              "parentSectionId": "engineering-economics-me-law-code-ethics",
+              "weightPercent": 1,
+              "itemCount": 1,
+              "classificationCounts": {
+                "knowledge": 0,
+                "comprehension": 0,
+                "application": 1,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "math-chemistry-1",
+              "sourceCode": "1",
+              "sourceTitle": "Theory of atoms and molecules",
+              "parentSectionId": "chemistry",
+              "weightPercent": 2,
+              "itemCount": 6,
+              "classificationCounts": {
+                "knowledge": 2,
+                "comprehension": 1,
+                "application": 2,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "math-chemistry-2",
+              "sourceCode": "2",
+              "sourceTitle": "Calculation of chemical changes and energy",
+              "parentSectionId": "chemistry",
+              "weightPercent": 2,
+              "itemCount": 1,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 0,
+                "application": 0,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "math-chemistry-3",
+              "sourceCode": "3",
+              "sourceTitle": "Chemical bonding",
+              "parentSectionId": "chemistry",
+              "weightPercent": 2,
+              "itemCount": 2,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 0,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "math-chemistry-4",
+              "sourceCode": "4",
+              "sourceTitle": "Nuclear Chemistry",
+              "parentSectionId": "chemistry",
+              "weightPercent": 2,
+              "itemCount": 3,
+              "classificationCounts": {
+                "knowledge": 0,
+                "comprehension": 0,
+                "application": 2,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "math-physics-1",
+              "sourceCode": "1",
+              "sourceTitle": "Waves",
+              "parentSectionId": "physics",
+              "weightPercent": 2,
+              "itemCount": 2,
+              "classificationCounts": {
+                "knowledge": 2,
+                "comprehension": 0,
+                "application": 0,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "math-physics-2",
+              "sourceCode": "2",
+              "sourceTitle": "Sound",
+              "parentSectionId": "physics",
+              "weightPercent": 2,
+              "itemCount": 2,
+              "classificationCounts": {
+                "knowledge": 2,
+                "comprehension": 0,
+                "application": 0,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "math-physics-3",
+              "sourceCode": "3",
+              "sourceTitle": "Heat",
+              "parentSectionId": "physics",
+              "weightPercent": 2,
+              "itemCount": 2,
+              "classificationCounts": {
+                "knowledge": 0,
+                "comprehension": 0,
+                "application": 2,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "math-physics-4",
+              "sourceCode": "4",
+              "sourceTitle": "Light",
+              "parentSectionId": "physics",
+              "weightPercent": 2,
+              "itemCount": 2,
+              "classificationCounts": {
+                "knowledge": 0,
+                "comprehension": 0,
+                "application": 2,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "math-physics-5",
+              "sourceCode": "5",
+              "sourceTitle": "Electricity and Magnetism",
+              "parentSectionId": "physics",
+              "weightPercent": 2,
+              "itemCount": 2,
+              "classificationCounts": {
+                "knowledge": 0,
+                "comprehension": 0,
+                "application": 2,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "math-strength-of-materials-1",
+              "sourceCode": "1",
+              "sourceTitle": "Stress and Strain",
+              "parentSectionId": "strength-of-materials",
+              "weightPercent": 4,
+              "itemCount": 3,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 0,
+                "application": 1,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "math-strength-of-materials-2",
+              "sourceCode": "2",
+              "sourceTitle": "Torsion and Bending",
+              "parentSectionId": "strength-of-materials",
+              "weightPercent": 4,
+              "itemCount": 2,
+              "classificationCounts": {
+                "knowledge": 0,
+                "comprehension": 0,
+                "application": 1,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "math-strength-of-materials-3",
+              "sourceCode": "3",
+              "sourceTitle": "Tensile and Compressive Stresses",
+              "parentSectionId": "strength-of-materials",
+              "weightPercent": 4,
+              "itemCount": 2,
+              "classificationCounts": {
+                "knowledge": 0,
+                "comprehension": 0,
+                "application": 1,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "math-strength-of-materials-4",
+              "sourceCode": "4",
+              "sourceTitle": "Combine Stresses",
+              "parentSectionId": "strength-of-materials",
+              "weightPercent": 2,
+              "itemCount": 2,
+              "classificationCounts": {
+                "knowledge": 0,
+                "comprehension": 0,
+                "application": 1,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "math-thermodynamics-1",
+              "sourceCode": "1",
+              "sourceTitle": "Define/describe basic knowledge of concepts/principles",
+              "parentSectionId": "thermodynamics",
+              "weightPercent": 2,
+              "itemCount": 1,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 0,
+                "application": 0,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "math-thermodynamics-2",
+              "sourceCode": "2",
+              "sourceTitle": "Explain basic methods/theories",
+              "parentSectionId": "thermodynamics",
+              "weightPercent": 4,
+              "itemCount": 2,
+              "classificationCounts": {
+                "knowledge": 0,
+                "comprehension": 2,
+                "application": 0,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "math-thermodynamics-3",
+              "sourceCode": "3",
+              "sourceTitle": "Apply the concepts/compute using applicable formulas",
+              "parentSectionId": "thermodynamics",
+              "weightPercent": 4,
+              "itemCount": 2,
+              "classificationCounts": {
+                "knowledge": 0,
+                "comprehension": 0,
+                "application": 2,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "math-thermodynamics-4",
+              "sourceCode": "4",
+              "sourceTitle": "Analyze - e.g. the cause or effect (Problem Solving)",
+              "parentSectionId": "thermodynamics",
+              "weightPercent": 2,
+              "itemCount": 1,
+              "classificationCounts": {
+                "knowledge": 0,
+                "comprehension": 0,
+                "application": 0,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "math-fluid-mechanics-1",
+              "sourceCode": "1",
+              "sourceTitle": "Define/describe basic knowledge of concepts/principles",
+              "parentSectionId": "fluid-mechanics",
+              "weightPercent": 3,
+              "itemCount": 1,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 0,
+                "application": 0,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "math-fluid-mechanics-2",
+              "sourceCode": "2",
+              "sourceTitle": "Explain basic methods/theories",
+              "parentSectionId": "fluid-mechanics",
+              "weightPercent": 3,
+              "itemCount": 1,
+              "classificationCounts": {
+                "knowledge": 0,
+                "comprehension": 1,
+                "application": 0,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "math-fluid-mechanics-3",
+              "sourceCode": "3",
+              "sourceTitle": "Apply the concepts/compute using applicable formulas",
+              "parentSectionId": "fluid-mechanics",
+              "weightPercent": 2,
+              "itemCount": 1,
+              "classificationCounts": {
+                "knowledge": 0,
+                "comprehension": 0,
+                "application": 1,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "math-fluid-mechanics-4",
+              "sourceCode": "4",
+              "sourceTitle": "Analyze - e.g. the cause or effect (Problem Solving)",
+              "parentSectionId": "fluid-mechanics",
+              "weightPercent": 2,
+              "itemCount": 1,
+              "classificationCounts": {
+                "knowledge": 0,
+                "comprehension": 0,
+                "application": 0,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            }
+          ],
+          "sourceWeightReconciliation": {
+            "status": "matches",
+            "subjectWeightPercent": 100,
+            "sectionRowsTotalPercent": 100,
+            "sectionRowsDifferenceFromSubjectPercent": 0,
+            "topicRowsTotalPercent": 100,
+            "topicRowsDifferenceFromSubjectPercent": 0,
+            "note": "The printed section rows and detailed topic rows both reconcile to the 100% subject weight."
+          },
+          "sourceClassificationReconciliation": {
+            "status": "source-discrepancy",
+            "sectionRowsTotals": {
+              "knowledge": 28,
+              "comprehension": 22,
+              "application": 31,
+              "analysis": 19,
+              "synthesis": 0,
+              "evaluation": 0
+            },
+            "topicRowsTotals": {
+              "knowledge": 27,
+              "comprehension": 22,
+              "application": 31,
+              "analysis": 20,
+              "synthesis": 0,
+              "evaluation": 0
+            },
+            "printedSubjectTotals": {
+              "knowledge": 28,
+              "comprehension": 22,
+              "application": 31,
+              "analysis": 19,
+              "synthesis": 0,
+              "evaluation": 0
+            },
+            "differenceTopicMinusPrinted": {
+              "knowledge": -1,
+              "comprehension": 0,
+              "application": 0,
+              "analysis": 1,
+              "synthesis": 0,
+              "evaluation": 0
+            },
+            "note": "The Analytic Geometry parent row prints K=3 and Analysis=3, while its four detailed topic rows sum to K=2 and Analysis=4. Other section rows reconcile. Preserve parent and topic allocations separately; do not force the detailed rows to match the printed subject totals."
+          },
+          "sourceAnomalies": [
+            {
+              "type": "topic-parent-classification-mismatch",
+              "sourceSectionId": "analytic-geometry",
+              "sectionRowTotals": {
+                "knowledge": 3,
+                "comprehension": 2,
+                "application": 4,
+                "analysis": 3,
+                "synthesis": 0,
+                "evaluation": 0
+              },
+              "topicRowTotals": {
+                "knowledge": 2,
+                "comprehension": 2,
+                "application": 4,
+                "analysis": 4,
+                "synthesis": 0,
+                "evaluation": 0
+              },
+              "note": "The Analytic Geometry parent row prints K=3 and Analysis=3, while its detailed topic rows sum to K=2 and Analysis=4. Preserve both source layers."
+            }
+          ]
+        }
       },
       {
         "id": "prc-machine-design-materials-shop-practice",
@@ -4968,7 +5876,604 @@
             "id": "shop-practice",
             "title": "Shop Practice"
           }
-        ]
+        ],
+        "tosSourceTotals": {
+          "itemCount": 100,
+          "sourcePageRange": [
+            3,
+            4
+          ],
+          "classificationColumnTotals": {
+            "knowledge": 32,
+            "comprehension": 31,
+            "application": 19,
+            "analysis": 18,
+            "synthesis": 0,
+            "evaluation": 0
+          },
+          "difficultySummary": {
+            "easy": 63,
+            "moderate": 19,
+            "difficult": 18
+          },
+          "difficultyReconciliation": {
+            "status": "matches-diagnostic-grouping",
+            "derivedFromColumns": {
+              "easy": 63,
+              "moderate": 19,
+              "difficult": 18
+            },
+            "differenceDerivedMinusPublished": {
+              "easy": 0,
+              "moderate": 0,
+              "difficult": 0
+            },
+            "rule": "Diagnostic grouping only: easy = knowledge + comprehension; moderate = application; difficult = analysis + synthesis + evaluation. This grouping reconciles the printed summaries for Machine Design and Mathematics; it is not asserted as a universal PRC normalization because Power Plant does not reconcile."
+          },
+          "sourceSections": [
+            {
+              "id": "kinematics",
+              "title": "Kinematics",
+              "itemCount": 12,
+              "sourceWeightPercent": 2.38
+            },
+            {
+              "id": "machine-design",
+              "title": "Machine Design",
+              "itemCount": 81,
+              "sourceWeightPercent": 25
+            },
+            {
+              "id": "shop-machinery",
+              "title": "Shop Machinery",
+              "itemCount": 3,
+              "sourceWeightPercent": 0.96
+            },
+            {
+              "id": "shop-practice",
+              "title": "Shop Practice",
+              "itemCount": 4,
+              "sourceWeightPercent": 0.96
+            }
+          ],
+          "sourceTopicRows": [
+            {
+              "id": "md-1-1",
+              "sourceCode": "1.1",
+              "sourceTitle": "Displacement velocity and acceleration analysis",
+              "parentSectionId": "kinematics",
+              "weightPercent": 0.96,
+              "itemCount": 4,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 1,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "md-1-2",
+              "sourceCode": "1.2",
+              "sourceTitle": "Analysis of mechanism",
+              "parentSectionId": "kinematics",
+              "weightPercent": 0.96,
+              "itemCount": 4,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 1,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "md-1-3",
+              "sourceCode": "1.3",
+              "sourceTitle": "Cam mechanism and gear train",
+              "parentSectionId": "kinematics",
+              "weightPercent": 0.96,
+              "itemCount": 4,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 1,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "md-2-1",
+              "sourceCode": "2.1",
+              "sourceTitle": "Stress Analysis-Simple Stresses",
+              "parentSectionId": "machine-design",
+              "weightPercent": 0.96,
+              "itemCount": 3,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 1,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "md-2-2",
+              "sourceCode": "2.2",
+              "sourceTitle": "Materials and their Properties",
+              "parentSectionId": "machine-design",
+              "weightPercent": 0.96,
+              "itemCount": 3,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 1,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "md-2-3",
+              "sourceCode": "2.3",
+              "sourceTitle": "Tolerances and Allowances",
+              "parentSectionId": "machine-design",
+              "weightPercent": 0.96,
+              "itemCount": 3,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 0,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "md-2-4",
+              "sourceCode": "2.4",
+              "sourceTitle": "Variable Loads & Stress Concentration",
+              "parentSectionId": "machine-design",
+              "weightPercent": 0.96,
+              "itemCount": 3,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 0,
+                "application": 1,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "md-2-5",
+              "sourceCode": "2.5",
+              "sourceTitle": "Colums and Central Loads",
+              "parentSectionId": "machine-design",
+              "weightPercent": 0.96,
+              "itemCount": 3,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 0,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "md-2-6",
+              "sourceCode": "2.6",
+              "sourceTitle": "Combined Stresses",
+              "parentSectionId": "machine-design",
+              "weightPercent": 0.96,
+              "itemCount": 3,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 1,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "md-2-7",
+              "sourceCode": "2.7",
+              "sourceTitle": "Ball and Roller Bearings",
+              "parentSectionId": "machine-design",
+              "weightPercent": 0.96,
+              "itemCount": 3,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 1,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "md-2-8",
+              "sourceCode": "2.8",
+              "sourceTitle": "Journal and Plane-Surface Bearings",
+              "parentSectionId": "machine-design",
+              "weightPercent": 0.96,
+              "itemCount": 3,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 0,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "md-2-9",
+              "sourceCode": "2.9",
+              "sourceTitle": "Flexible transmission, flat belts, v-belts, and chains",
+              "parentSectionId": "machine-design",
+              "weightPercent": 0.96,
+              "itemCount": 3,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 0,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "md-2-10",
+              "sourceCode": "2.10",
+              "sourceTitle": "Screw Fastening and Rivets",
+              "parentSectionId": "machine-design",
+              "weightPercent": 0.96,
+              "itemCount": 3,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 1,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "md-2-11",
+              "sourceCode": "2.11",
+              "sourceTitle": "Springs",
+              "parentSectionId": "machine-design",
+              "weightPercent": 0.96,
+              "itemCount": 3,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 1,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "md-2-12",
+              "sourceCode": "2.12",
+              "sourceTitle": "Shafts",
+              "parentSectionId": "machine-design",
+              "weightPercent": 0.96,
+              "itemCount": 3,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 0,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "md-2-13",
+              "sourceCode": "2.13",
+              "sourceTitle": "Keys and Couplings",
+              "parentSectionId": "machine-design",
+              "weightPercent": 0.96,
+              "itemCount": 3,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 0,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "md-2-14",
+              "sourceCode": "2.14",
+              "sourceTitle": "Journal and Plane-Surface Bearings",
+              "parentSectionId": "machine-design",
+              "weightPercent": 0.96,
+              "itemCount": 3,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 0,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "md-2-15",
+              "sourceCode": "2.15",
+              "sourceTitle": "Spur Gears",
+              "parentSectionId": "machine-design",
+              "weightPercent": 0.96,
+              "itemCount": 3,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 0,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "md-2-16",
+              "sourceCode": "2.16",
+              "sourceTitle": "Helical Gears",
+              "parentSectionId": "machine-design",
+              "weightPercent": 0.96,
+              "itemCount": 3,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 0,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "md-2-17",
+              "sourceCode": "2.17",
+              "sourceTitle": "Bevel Gears",
+              "parentSectionId": "machine-design",
+              "weightPercent": 0.96,
+              "itemCount": 3,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 0,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "md-2-18",
+              "sourceCode": "2.18",
+              "sourceTitle": "Worm Gearing",
+              "parentSectionId": "machine-design",
+              "weightPercent": 0.96,
+              "itemCount": 3,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 0,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "md-2-19",
+              "sourceCode": "2.19",
+              "sourceTitle": "Brakes & Clutches",
+              "parentSectionId": "machine-design",
+              "weightPercent": 0.96,
+              "itemCount": 3,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 0,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "md-2-20",
+              "sourceCode": "2.20",
+              "sourceTitle": "Welding",
+              "parentSectionId": "machine-design",
+              "weightPercent": 0.96,
+              "itemCount": 3,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 0,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "md-2-21",
+              "sourceCode": "2.21",
+              "sourceTitle": "Thin Cylinders & Cylindrical Cylinders",
+              "parentSectionId": "machine-design",
+              "weightPercent": 0.96,
+              "itemCount": 3,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 1,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "md-2-22",
+              "sourceCode": "2.22",
+              "sourceTitle": "Steel Tubes",
+              "parentSectionId": "machine-design",
+              "weightPercent": 0.96,
+              "itemCount": 3,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 1,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "md-2-23",
+              "sourceCode": "2.23",
+              "sourceTitle": "Flat Plates",
+              "parentSectionId": "machine-design",
+              "weightPercent": 0.96,
+              "itemCount": 3,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 1,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "md-2-24",
+              "sourceCode": "2.24",
+              "sourceTitle": "Flywheels",
+              "parentSectionId": "machine-design",
+              "weightPercent": 0.96,
+              "itemCount": 3,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 1,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "md-2-25",
+              "sourceCode": "2.25",
+              "sourceTitle": "Punch Press",
+              "parentSectionId": "machine-design",
+              "weightPercent": 0.96,
+              "itemCount": 3,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 1,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "md-2-26",
+              "sourceCode": "2.26",
+              "sourceTitle": "Pipe and Fittings",
+              "parentSectionId": "machine-design",
+              "weightPercent": 0.96,
+              "itemCount": 3,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 1,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "md-2-27",
+              "sourceCode": "2.27",
+              "sourceTitle": "Engineering Drawing Practices",
+              "parentSectionId": "machine-design",
+              "weightPercent": 0.96,
+              "itemCount": 3,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 1,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "md-3-0",
+              "sourceCode": "3.0",
+              "sourceTitle": "Shop Machinery",
+              "parentSectionId": "shop-machinery",
+              "weightPercent": 0.96,
+              "itemCount": 3,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 1,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "md-4-0",
+              "sourceCode": "4.0",
+              "sourceTitle": "Shop Practice",
+              "parentSectionId": "shop-practice",
+              "weightPercent": 0.96,
+              "itemCount": 4,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 1,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            }
+          ],
+          "sourceWeightColumnTotal": 30,
+          "sourceWeightReconciliation": {
+            "status": "source-discrepancy",
+            "subjectWeightPercent": 30,
+            "sectionRowsTotalPercent": 29.3,
+            "sectionRowsDifferenceFromSubjectPercent": -0.7,
+            "topicRowsTotalPercent": 30.72,
+            "topicRowsDifferenceFromSubjectPercent": 0.72,
+            "topicRowScope": "1.1-1.3 Kinematics; 2.1-2.27 Machine Design; 3.0 Shop Machinery; 4.0 Shop Practice",
+            "note": "The PRC Annex A-3 prints 2.38 for the 1.0 Kinematics section row and 0.96 for the 4.0 Shop Practice section row. The section-row values (2.38 + 25.00 + 0.96 + 0.96) sum to 29.30, not the printed 30% subject total. The detailed topic rows print 0.96 for each of 1.1-1.3 and 2.1-2.27, plus 0.96 for 3.0 and 4.0, summing to 30.72. Preserve the printed section and topic row values separately; do not normalize or silently substitute child sums for parent values."
+          },
+          "sourceAnomalies": [
+            {
+              "type": "duplicate-source-title",
+              "sourceCodes": [
+                "2.8",
+                "2.14"
+              ],
+              "sourceTitle": "Journal and Plane-Surface Bearings",
+              "note": "The official Annex A-3 prints this title at both 2.8 and 2.14. Preserve both source rows as distinct entries; do not silently deduplicate."
+            }
+          ],
+          "sourceWeightNote": "Raw values from the PRC TOS 'Weight' column. Preserve as printed; do not infer identical normalization semantics across subject tables."
+        }
       },
       {
         "id": "prc-power-plant-engineering",
@@ -5028,7 +6533,975 @@
             "id": "air-conditioning",
             "title": "Air Conditioning"
           }
-        ]
+        ],
+        "tosSourceTotals": {
+          "itemCount": 100,
+          "sourcePageRange": [
+            5,
+            8
+          ],
+          "classificationColumnTotals": {
+            "knowledge": 13,
+            "comprehension": 34,
+            "application": 35,
+            "analysis": 14,
+            "synthesis": 1,
+            "evaluation": 3
+          },
+          "difficultySummary": {
+            "easy": 54,
+            "moderate": 36,
+            "difficult": 10
+          },
+          "difficultyReconciliation": {
+            "status": "source-discrepancy",
+            "derivedFromColumns": {
+              "easy": 47,
+              "moderate": 35,
+              "difficult": 18
+            },
+            "differenceDerivedMinusPublished": {
+              "easy": -7,
+              "moderate": -1,
+              "difficult": 8
+            },
+            "note": "The six printed classification-column totals do not reconcile with the published Easy/Moderate/Difficult summary under the grouping that reconciles the other two subject tables. Preserve both source representations; do not normalize without PRC clarification.",
+            "rule": "Diagnostic grouping only: easy = knowledge + comprehension; moderate = application; difficult = analysis + synthesis + evaluation. This grouping reconciles the printed summaries for Machine Design and Mathematics; it is not asserted as a universal PRC normalization because Power Plant does not reconcile."
+          },
+          "sourceSections": [
+            {
+              "id": "power-plant-elements",
+              "title": "Power Plant Elements",
+              "itemCount": 11,
+              "sourceWeightPercent": 3.8,
+              "classificationCounts": {
+                "knowledge": 5,
+                "comprehension": 5,
+                "application": 1,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "power-plant-design",
+              "title": "Power Plant Design",
+              "itemCount": 24,
+              "sourceWeightPercent": 7.6,
+              "classificationCounts": {
+                "knowledge": 2,
+                "comprehension": 3,
+                "application": 10,
+                "analysis": 7,
+                "synthesis": 1,
+                "evaluation": 1
+              }
+            },
+            {
+              "id": "industrial-plant-engineering",
+              "title": "Industrial Plant Engineering",
+              "itemCount": 13,
+              "sourceWeightPercent": 4.56,
+              "classificationCounts": {
+                "knowledge": 4,
+                "comprehension": 6,
+                "application": 2,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "industrial-plant-design",
+              "title": "Industrial Plant Design",
+              "itemCount": 24,
+              "sourceWeightPercent": 9.12,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 10,
+                "application": 11,
+                "analysis": 2,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "refrigeration-engineering-application",
+              "title": "Refrigeration Engineering and Its Application",
+              "itemCount": 10,
+              "sourceWeightPercent": 3.8,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 4,
+                "application": 4,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "air-conditioning",
+              "title": "Air Conditioning",
+              "itemCount": 18,
+              "sourceWeightPercent": 6.12,
+              "classificationCounts": {
+                "knowledge": 0,
+                "comprehension": 6,
+                "application": 8,
+                "analysis": 2,
+                "synthesis": 0,
+                "evaluation": 1
+              }
+            }
+          ],
+          "sourceWeightColumnTotal": 35,
+          "sourceWeightNote": "Raw values from the PRC TOS 'Weight' column. Preserve as printed; do not infer identical normalization semantics across subject tables.",
+          "sourceTopicRows": [
+            {
+              "id": "pp-1-1",
+              "sourceCode": "1.1",
+              "sourceTitle": "Fuels and Combustion",
+              "parentSectionId": "power-plant-elements",
+              "weightPercent": 0.76,
+              "itemCount": 3,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 1,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "pp-1-2",
+              "sourceCode": "1.2",
+              "sourceTitle": "Variable Load Problems",
+              "parentSectionId": "power-plant-elements",
+              "weightPercent": 0.76,
+              "itemCount": 2,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 0,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "pp-1-3",
+              "sourceCode": "1.3",
+              "sourceTitle": "Thermodynamics",
+              "parentSectionId": "power-plant-elements",
+              "weightPercent": 0.76,
+              "itemCount": 2,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 0,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "pp-1-4",
+              "sourceCode": "1.4",
+              "sourceTitle": "Internal Combustion Engines",
+              "parentSectionId": "power-plant-elements",
+              "weightPercent": 0.76,
+              "itemCount": 2,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 0,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "pp-1-5",
+              "sourceCode": "1.5",
+              "sourceTitle": "Heat Transfer",
+              "parentSectionId": "power-plant-elements",
+              "weightPercent": 0.76,
+              "itemCount": 2,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 0,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "pp-2-1",
+              "sourceCode": "2.1",
+              "sourceTitle": "Diesel Engine Power Plant",
+              "parentSectionId": "power-plant-design",
+              "weightPercent": 0.76,
+              "itemCount": 3,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 0,
+                "application": 2,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "pp-2-2",
+              "sourceCode": "2.2",
+              "sourceTitle": "Gas Turbine Power Plant",
+              "parentSectionId": "power-plant-design",
+              "weightPercent": 0.76,
+              "itemCount": 3,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 1,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "pp-2-3",
+              "sourceCode": "2.3",
+              "sourceTitle": "Combined Cycle Power Plant",
+              "parentSectionId": "power-plant-design",
+              "weightPercent": 0.76,
+              "itemCount": 2,
+              "classificationCounts": {
+                "knowledge": 0,
+                "comprehension": 0,
+                "application": 1,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "pp-2-4",
+              "sourceCode": "2.4",
+              "sourceTitle": "Steam Power Plant",
+              "parentSectionId": "power-plant-design",
+              "weightPercent": 0.76,
+              "itemCount": 3,
+              "classificationCounts": {
+                "knowledge": 0,
+                "comprehension": 1,
+                "application": 1,
+                "analysis": 0,
+                "synthesis": 1,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "pp-2-5",
+              "sourceCode": "2.5",
+              "sourceTitle": "Hydro-electric Power Plant",
+              "parentSectionId": "power-plant-design",
+              "weightPercent": 0.76,
+              "itemCount": 2,
+              "classificationCounts": {
+                "knowledge": 0,
+                "comprehension": 0,
+                "application": 1,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "pp-2-6",
+              "sourceCode": "2.6",
+              "sourceTitle": "Geothermal Power Plant",
+              "parentSectionId": "power-plant-design",
+              "weightPercent": 0.76,
+              "itemCount": 3,
+              "classificationCounts": {
+                "knowledge": 0,
+                "comprehension": 1,
+                "application": 1,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "pp-2-7",
+              "sourceCode": "2.7",
+              "sourceTitle": "Nuclear Power Plant",
+              "parentSectionId": "power-plant-design",
+              "weightPercent": 0.76,
+              "itemCount": 2,
+              "classificationCounts": {
+                "knowledge": 0,
+                "comprehension": 0,
+                "application": 1,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "pp-2-8",
+              "sourceCode": "2.8",
+              "sourceTitle": "Non-conventional Sources of Energy",
+              "parentSectionId": "power-plant-design",
+              "weightPercent": 0.76,
+              "itemCount": 2,
+              "classificationCounts": {
+                "knowledge": 0,
+                "comprehension": 0,
+                "application": 1,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "pp-2-9",
+              "sourceCode": "2.9",
+              "sourceTitle": "Piping System and Insulation",
+              "parentSectionId": "power-plant-design",
+              "weightPercent": 0.76,
+              "itemCount": 2,
+              "classificationCounts": {
+                "knowledge": 0,
+                "comprehension": 0,
+                "application": 1,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "pp-2-10",
+              "sourceCode": "2.10",
+              "sourceTitle": "Instrumentation and Control",
+              "parentSectionId": "power-plant-design",
+              "weightPercent": 0.76,
+              "itemCount": 2,
+              "classificationCounts": {
+                "knowledge": 0,
+                "comprehension": 0,
+                "application": 1,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 1
+              }
+            },
+            {
+              "id": "pp-3-1",
+              "sourceCode": "3.1",
+              "sourceTitle": "Project Feasibility Study",
+              "parentSectionId": "industrial-plant-engineering",
+              "weightPercent": 0.76,
+              "itemCount": 3,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 0,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "pp-3-2",
+              "sourceCode": "3.2",
+              "sourceTitle": "Industrial Safety and Accident Prevention",
+              "parentSectionId": "industrial-plant-engineering",
+              "weightPercent": 0.76,
+              "itemCount": 2,
+              "classificationCounts": {
+                "knowledge": 0,
+                "comprehension": 1,
+                "application": 1,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "pp-3-3",
+              "sourceCode": "3.3",
+              "sourceTitle": "Heat Transfer Modes and Laws",
+              "parentSectionId": "industrial-plant-engineering",
+              "weightPercent": 0.76,
+              "itemCount": 2,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 0,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "pp-3-4",
+              "sourceCode": "3.4",
+              "sourceTitle": "Fluid Machineries Principles and Operation",
+              "parentSectionId": "industrial-plant-engineering",
+              "weightPercent": 0.76,
+              "itemCount": 2,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 0,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "pp-3-5",
+              "sourceCode": "3.5",
+              "sourceTitle": "Industrial Lubrication",
+              "parentSectionId": "industrial-plant-engineering",
+              "weightPercent": 0.76,
+              "itemCount": 2,
+              "classificationCounts": {
+                "knowledge": 0,
+                "comprehension": 1,
+                "application": 1,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "pp-3-6",
+              "sourceCode": "3.6",
+              "sourceTitle": "Environmental Engineering & Pollution Control",
+              "parentSectionId": "industrial-plant-engineering",
+              "weightPercent": 0.76,
+              "itemCount": 2,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 0,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "pp-4-1",
+              "sourceCode": "4.1",
+              "sourceTitle": "Dryers",
+              "parentSectionId": "industrial-plant-design",
+              "weightPercent": 0.76,
+              "itemCount": 2,
+              "classificationCounts": {
+                "knowledge": 0,
+                "comprehension": 0,
+                "application": 1,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "pp-4-2",
+              "sourceCode": "4.2",
+              "sourceTitle": "Fans and Blowers",
+              "parentSectionId": "industrial-plant-design",
+              "weightPercent": 0.76,
+              "itemCount": 2,
+              "classificationCounts": {
+                "knowledge": 0,
+                "comprehension": 0,
+                "application": 1,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "pp-4-3",
+              "sourceCode": "4.3",
+              "sourceTitle": "Pumps",
+              "parentSectionId": "industrial-plant-design",
+              "weightPercent": 0.76,
+              "itemCount": 2,
+              "classificationCounts": {
+                "knowledge": 0,
+                "comprehension": 1,
+                "application": 1,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "pp-4-4",
+              "sourceCode": "4.4",
+              "sourceTitle": "Cooling Towers & Other Water Cooling Equipment",
+              "parentSectionId": "industrial-plant-design",
+              "weightPercent": 0.76,
+              "itemCount": 2,
+              "classificationCounts": {
+                "knowledge": 0,
+                "comprehension": 1,
+                "application": 1,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "pp-4-5",
+              "sourceCode": "4.5",
+              "sourceTitle": "Gas Compressors",
+              "parentSectionId": "industrial-plant-design",
+              "weightPercent": 0.76,
+              "itemCount": 2,
+              "classificationCounts": {
+                "knowledge": 0,
+                "comprehension": 1,
+                "application": 1,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "pp-4-6",
+              "sourceCode": "4.6",
+              "sourceTitle": "Chimney-Smokestack and Draft System",
+              "parentSectionId": "industrial-plant-design",
+              "weightPercent": 0.76,
+              "itemCount": 2,
+              "classificationCounts": {
+                "knowledge": 0,
+                "comprehension": 1,
+                "application": 1,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "pp-4-7",
+              "sourceCode": "4.7",
+              "sourceTitle": "Heat Transfer Equipment",
+              "parentSectionId": "industrial-plant-design",
+              "weightPercent": 0.76,
+              "itemCount": 2,
+              "classificationCounts": {
+                "knowledge": 0,
+                "comprehension": 1,
+                "application": 1,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "pp-4-8",
+              "sourceCode": "4.8",
+              "sourceTitle": "Conveyors & Other Material Handling Equipment",
+              "parentSectionId": "industrial-plant-design",
+              "weightPercent": 0.76,
+              "itemCount": 2,
+              "classificationCounts": {
+                "knowledge": 0,
+                "comprehension": 1,
+                "application": 1,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "pp-4-9",
+              "sourceCode": "4.9",
+              "sourceTitle": "Industrial Instrumentation and Control",
+              "parentSectionId": "industrial-plant-design",
+              "weightPercent": 0.76,
+              "itemCount": 2,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 1,
+                "application": 0,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "pp-4-10",
+              "sourceCode": "4.10",
+              "sourceTitle": "Machinery Foundatin",
+              "parentSectionId": "industrial-plant-design",
+              "weightPercent": 0.76,
+              "itemCount": 2,
+              "classificationCounts": {
+                "knowledge": 0,
+                "comprehension": 1,
+                "application": 1,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "pp-4-11",
+              "sourceCode": "4.11",
+              "sourceTitle": "A.C. and D.C. Machinery Performance and Characteristics",
+              "parentSectionId": "industrial-plant-design",
+              "weightPercent": 0.76,
+              "itemCount": 2,
+              "classificationCounts": {
+                "knowledge": 0,
+                "comprehension": 1,
+                "application": 1,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "pp-4-12",
+              "sourceCode": "4.12",
+              "sourceTitle": "Industrial Processes: Mfg Procedures & Flowheets",
+              "parentSectionId": "industrial-plant-design",
+              "weightPercent": 0.76,
+              "itemCount": 2,
+              "classificationCounts": {
+                "knowledge": 0,
+                "comprehension": 1,
+                "application": 1,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "pp-5-1",
+              "sourceCode": "5.1",
+              "sourceTitle": "Principles of Different Refrigerations Systems",
+              "parentSectionId": "refrigeration-engineering-application",
+              "weightPercent": 0.76,
+              "itemCount": 2,
+              "classificationCounts": {
+                "knowledge": 0,
+                "comprehension": 1,
+                "application": 0,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "pp-5-2",
+              "sourceCode": "5.2",
+              "sourceTitle": "Determination of Cooling Loads",
+              "parentSectionId": "refrigeration-engineering-application",
+              "weightPercent": 0.76,
+              "itemCount": 2,
+              "classificationCounts": {
+                "knowledge": 0,
+                "comprehension": 1,
+                "application": 1,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "pp-5-3",
+              "sourceCode": "5.3",
+              "sourceTitle": "Basic Design of Ice Plants, Cold Storage & Skating Rinks",
+              "parentSectionId": "refrigeration-engineering-application",
+              "weightPercent": 0.76,
+              "itemCount": 2,
+              "classificationCounts": {
+                "knowledge": 0,
+                "comprehension": 1,
+                "application": 1,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "pp-5-4",
+              "sourceCode": "5.4",
+              "sourceTitle": "Design selection & specification of ref. plants & Equipment",
+              "parentSectionId": "refrigeration-engineering-application",
+              "weightPercent": 0.76,
+              "itemCount": 2,
+              "classificationCounts": {
+                "knowledge": 0,
+                "comprehension": 1,
+                "application": 1,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "pp-5-5",
+              "sourceCode": "5.5",
+              "sourceTitle": "Instrumentation and Controls",
+              "parentSectionId": "refrigeration-engineering-application",
+              "weightPercent": 0.76,
+              "itemCount": 2,
+              "classificationCounts": {
+                "knowledge": 1,
+                "comprehension": 0,
+                "application": 1,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "pp-6-1",
+              "sourceCode": "6.1",
+              "sourceTitle": "Psychrometric properties of air",
+              "parentSectionId": "air-conditioning",
+              "weightPercent": 0.76,
+              "itemCount": 3,
+              "classificationCounts": {
+                "knowledge": 0,
+                "comprehension": 0,
+                "application": 1,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 1
+              }
+            },
+            {
+              "id": "pp-6-2",
+              "sourceCode": "6.2",
+              "sourceTitle": "Various Airconditioning Processes",
+              "parentSectionId": "air-conditioning",
+              "weightPercent": 0.76,
+              "itemCount": 2,
+              "classificationCounts": {
+                "knowledge": 0,
+                "comprehension": 0,
+                "application": 1,
+                "analysis": 1,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "pp-6-3",
+              "sourceCode": "6.3",
+              "sourceTitle": "Factors Affecting Human Comfort",
+              "parentSectionId": "air-conditioning",
+              "weightPercent": 0.76,
+              "itemCount": 2,
+              "classificationCounts": {
+                "knowledge": 0,
+                "comprehension": 1,
+                "application": 1,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "pp-6-4",
+              "sourceCode": "6.4",
+              "sourceTitle": "Air Distribution and Simple Duct Design",
+              "parentSectionId": "air-conditioning",
+              "weightPercent": 0.76,
+              "itemCount": 2,
+              "classificationCounts": {
+                "knowledge": 0,
+                "comprehension": 1,
+                "application": 1,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "pp-6-5",
+              "sourceCode": "6.5",
+              "sourceTitle": "Drying Heating and Ventilation",
+              "parentSectionId": "air-conditioning",
+              "weightPercent": 0.76,
+              "itemCount": 2,
+              "classificationCounts": {
+                "knowledge": 0,
+                "comprehension": 1,
+                "application": 1,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "pp-6-6",
+              "sourceCode": "6.6",
+              "sourceTitle": "Cooling Load Calculations",
+              "parentSectionId": "air-conditioning",
+              "weightPercent": 0.76,
+              "itemCount": 2,
+              "classificationCounts": {
+                "knowledge": 0,
+                "comprehension": 1,
+                "application": 1,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            },
+            {
+              "id": "pp-6-7",
+              "sourceCode": "6.7",
+              "sourceTitle": "Selection & Specification of airconditioning plants & comp",
+              "parentSectionId": "air-conditioning",
+              "weightPercent": 0.76,
+              "itemCount": 3,
+              "classificationCounts": {
+                "knowledge": 0,
+                "comprehension": 1,
+                "application": 1,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 1
+              }
+            },
+            {
+              "id": "pp-6-8",
+              "sourceCode": "6.8",
+              "sourceTitle": "Instrumentation and Controls",
+              "parentSectionId": "air-conditioning",
+              "weightPercent": 0.76,
+              "itemCount": 2,
+              "classificationCounts": {
+                "knowledge": 0,
+                "comprehension": 1,
+                "application": 1,
+                "analysis": 0,
+                "synthesis": 0,
+                "evaluation": 0
+              }
+            }
+          ],
+          "sourceWeightReconciliation": {
+            "status": "source-discrepancy",
+            "subjectWeightPercent": 35,
+            "sectionRowsTotalPercent": 35,
+            "sectionRowsDifferenceFromSubjectPercent": 0,
+            "topicRowsTotalPercent": 34.96,
+            "topicRowsDifferenceFromSubjectPercent": -0.04,
+            "note": "The six parent-section weights sum to the printed 35% subject weight. The 46 detailed topic rows each print 0.76, summing to 34.96. Preserve both source layers; do not adjust a topic row to force a 35.00 sum."
+          },
+          "sourceClassificationReconciliation": {
+            "status": "source-discrepancy",
+            "sectionRowsTotals": {
+              "knowledge": 13,
+              "comprehension": 34,
+              "application": 36,
+              "analysis": 13,
+              "synthesis": 1,
+              "evaluation": 2
+            },
+            "topicRowsTotals": {
+              "knowledge": 13,
+              "comprehension": 34,
+              "application": 37,
+              "analysis": 12,
+              "synthesis": 1,
+              "evaluation": 3
+            },
+            "printedSubjectTotals": {
+              "knowledge": 13,
+              "comprehension": 34,
+              "application": 35,
+              "analysis": 14,
+              "synthesis": 1,
+              "evaluation": 3
+            },
+            "differenceTopicMinusPrinted": {
+              "knowledge": 0,
+              "comprehension": 0,
+              "application": 2,
+              "analysis": -2,
+              "synthesis": 0,
+              "evaluation": 0
+            },
+            "note": "Parent-section cognitive totals sum to 99 items (13/34/36/13/1/2); detailed topic rows sum to 100 (13/34/37/12/1/3); the printed grand-total row is 13/34/35/14/1/3. Preserve all three source layers. The Air Conditioning parent row reports 18 items but its six cognitive columns sum to 17."
+          },
+          "sourceAnomalies": [
+            {
+              "type": "section-topic-weight-mismatch",
+              "sourceSectionId": "air-conditioning",
+              "sectionWeightPercent": 6.12,
+              "topicRowsWeightPercent": 6.08,
+              "differencePercent": -0.04,
+              "note": "The Air Conditioning section row prints 6.12 while its eight topic rows each print 0.76 and sum to 6.08."
+            },
+            {
+              "type": "section-topic-classification-mismatch",
+              "sourceSectionId": "air-conditioning",
+              "sectionItemCount": 18,
+              "sectionClassificationCounts": {
+                "knowledge": 0,
+                "comprehension": 6,
+                "application": 8,
+                "analysis": 2,
+                "synthesis": 0,
+                "evaluation": 1
+              },
+              "topicRowsClassificationCounts": {
+                "knowledge": 0,
+                "comprehension": 6,
+                "application": 8,
+                "analysis": 2,
+                "synthesis": 0,
+                "evaluation": 2
+              },
+              "note": "The Air Conditioning parent row's six columns sum to 17 despite an item count of 18; the eight topic rows sum to 18 and have two Evaluation items."
+            },
+            {
+              "type": "parent-topic-classification-mismatch",
+              "sourceSectionId": "power-plant-design",
+              "sectionRowTotals": {
+                "knowledge": 2,
+                "comprehension": 3,
+                "application": 10,
+                "analysis": 7,
+                "synthesis": 1,
+                "evaluation": 1
+              },
+              "topicRowsTotals": {
+                "knowledge": 2,
+                "comprehension": 3,
+                "application": 11,
+                "analysis": 6,
+                "synthesis": 1,
+                "evaluation": 1
+              },
+              "note": "The Power Plant Design parent row and its ten topic rows differ by one Application and one Analysis item. Preserve both."
+            },
+            {
+              "type": "misplaced-weight-cell",
+              "sourceCode": "4.12",
+              "sourceTitle": "Industrial Processes: Mfg Procedures & Flowheets",
+              "sourceOutcomeTitle": "3. Apply the basic methods and concepts",
+              "column": "Weight",
+              "rawValue": 9.12,
+              "note": "The 4.0 Industrial Plant Design parent row separately prints 9.12. The value 9.12 also appears in the Weight column on the 4.12 outcome continuation row; do not count it as an additional topic weight."
+            }
+          ]
+        }
       }
     ],
     "professionalPracticeTopics": [
