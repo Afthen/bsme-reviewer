@@ -44,6 +44,12 @@ jobs:
         with:
           node-version-file: .nvmrc
 
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Build generated JavaScript from TypeScript
+        run: npm run build
+
       - name: Preview or delete verified merged branches
         env:
           GITHUB_TOKEN: ${{ github.token }}
