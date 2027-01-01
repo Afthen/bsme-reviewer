@@ -1,0 +1,90 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { lessonTopicPending, isLessonSeen, type Lesson } from "@core/study/lesson_gate.js";
+import { loadLessonSeen, markLessonSeen } from "@core/study/lesson_storage.js";
+import { dieselCycleLesson } from "@topics/powerplant_design/internal_combustion_engines/diesel_cycle/lesson.js";
+
+const DIESEL_TOPIC_ID = "powerplant_design_diesel_cycle";
+const OTHER_TOPIC_ID = "powerplant_design_boiler";
+
+function mockStorage(): Storage {
+	const store = new Map<string, string>();
+	return {
+		getItem: (key: string): string | null => store.get(key) ?? null,
+		setItem: (key: string, value: string): void => {
+			store.set(key, value);
+		},
+		removeItem: (key: string): void => {
+			store.delete(key);
+		},
+		clear(): void {
+			store.clear();
+		},
+		get length(): number {
+			return store.size;
+		},
+		key(index: number): string | null {
+			return [...store.keys()][index] ?? null;
+		}
+	} as Storage;
+}
+
+test("dieselCycleLesson carries the diesel topic id and four parts", () => {
+	assert.equal(dieselCycleLesson.topicId, DIESEL_TOPIC_ID);
+	assert.equal(dieselCycleLesson.parts.length, 4);
+	assert.equal(dieselCycleLesson.parts[0]!.kind, "key-idea");
+	assert.equal(dieselCycleLesson.parts[1]!.kind, "relations");
+	assert.equal(dieselCycleLesson.parts[2]!.kind, "worked-example");
+	assert.equal(dieselCycleLesson.parts[3]!.kind, "when-to-use");
+});
+
+test("lessonTopicPending returns the first selected topic whose lesson is not seen", () => {
+	assert.equal(lessonTopicPending([DIESEL_TOPIC_ID], new Set<string>(), [DIESEL_TOPIC_ID]), DIESEL_TOPIC_ID);
+});
+
+test("lessonTopicPending returns null when the lesson is already seen", () => {
+	assert.equal(lessonTopicPending([DIESEL_TOPIC_ID], new Set<string>([DIESEL_TOPIC_ID]), [DIESEL_TOPIC_ID]), null);
+});
+
+test("lessonTopicPending returns null when the selected topic has no lesson", () => {
+	assert.equal(lessonTopicPending([OTHER_TOPIC_ID], new Set<string>(), [DIESEL_TOPIC_ID]), null);
+});
+
+test("isLessonSeen reports membership in the seen set", () => {
+	assert.equal(isLessonSeen(new Set<string>([DIESEL_TOPIC_ID]), DIESEL_TOPIC_ID), true);
+	assert.equal(isLessonSeen(new Set<string>(), DIESEL_TOPIC_ID), false);
+});
+
+test("markLessonSeen writes and loadLessonSeen reads the seen topic", () => {
+	const storage = mockStorage();
+	markLessonSeen(storage, DIESEL_TOPIC_ID);
+	const seen = loadLessonSeen(storage);
+	assert.equal(seen.has(DIESEL_TOPIC_ID), true);
+	assert.equal(seen.has(OTHER_TOPIC_ID), false);
+});
+
+test("markLessonSeen preserves previously seen topics", () => {
+	const storage = mockStorage();
+	markLessonSeen(storage, OTHER_TOPIC_ID);
+	markLessonSeen(storage, DIESEL_TOPIC_ID);
+	const seen = loadLessonSeen(storage);
+	assert.equal(seen.has(DIESEL_TOPIC_ID), true);
+	assert.equal(seen.has(OTHER_TOPIC_ID), true);
+});
+
+test("loadLessonSeen returns an empty set for empty or invalid storage", () => {
+	const empty = mockStorage();
+	assert.equal(loadLessonSeen(empty).size, 0);
+	const broken = { getItem: () => { throw new Error("storage failure"); } } as Pick<Storage, "getItem">;
+	assert.equal(loadLessonSeen(broken).size, 0);
+});
+
+test("Lesson type is a discriminated shape with required fields", () => {
+	const lesson: Lesson = {
+		topicId: DIESEL_TOPIC_ID,
+		title: "T",
+		parts: Object.freeze([Object.freeze({ kind: "key-idea", heading: "H", body: Object.freeze(["b"]) })])
+	};
+	assert.equal(lesson.topicId, DIESEL_TOPIC_ID);
+	assert.equal(lesson.parts.length, 1);
+});
