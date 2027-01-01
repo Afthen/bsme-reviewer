@@ -75,12 +75,20 @@ function fromBase64(b64: string): Uint8Array {
   return out;
 }
 
-export async function deflateString(input: string): Promise<string> {
+export async function deflateString(
+  input: string,
+  onProgress?: (completed: number, total: number) => void
+): Promise<string> {
   const data = new TextEncoder().encode(input);
+  const total = data.length;
   const cs = new CompressionStream("deflate");
   const writer = cs.writable.getWriter();
-  writer.write(data as unknown as BufferSource);
-  writer.close();
+  const chunkSize = 16384;
+  for (let i = 0; i < data.length; i += chunkSize) {
+    await writer.write(data.subarray(i, i + chunkSize) as unknown as BufferSource);
+    onProgress?.(Math.min(i + chunkSize, total), total);
+  }
+  await writer.close();
   const reader = cs.readable.getReader();
   const chunks: Uint8Array[] = [];
   while (true) {
@@ -88,10 +96,11 @@ export async function deflateString(input: string): Promise<string> {
     if (done) break;
     if (value) chunks.push(value);
   }
-  const total = chunks.reduce((n, c) => n + c.length, 0);
-  const out = new Uint8Array(total);
+  const outTotal = chunks.reduce((n, c) => n + c.length, 0);
+  const out = new Uint8Array(outTotal);
   let off = 0;
   for (const c of chunks) { out.set(c, off); off += c.length; }
+  onProgress?.(total, total);
   return toBase64(out);
 }
 
@@ -124,10 +133,13 @@ export interface EncodeFailure {
   reason: string;
 }
 
-export async function encodePayloadFrames(json: string): Promise<EncodedPayload | EncodeFailure> {
+export async function encodePayloadFrames(
+  json: string,
+  onProgress?: (completed: number, total: number) => void
+): Promise<EncodedPayload | EncodeFailure> {
   let b64: string;
   try {
-    b64 = await deflateString(json);
+    b64 = await deflateString(json, onProgress);
   } catch (e) {
     return { ok: false, reason: e instanceof Error ? e.message : String(e) };
   }

@@ -260,25 +260,35 @@ export function initMasteryTransfer(services: MasteryTransferServices): void {
           return;
         }
         const frames = encoded.frames;
-        let current = 0;
-        const show = (): void => {
-          const { renderQrDataUrl } = mod;
-          const { dataUrl } = renderQrDataUrl(frames[current]!);
-          if (isImage(qrImage)) {
-            qrImage.src = dataUrl;
-            qrImage.style.display = "block";
-          }
-          if (isVideo(qrVideo)) qrVideo.style.display = "none";
-          announce(status, `QR code ${current + 1} of ${frames.length}. Scan all of them on the other device.`, "success");
-        };
-        show();
-        if (isButton(nextQrButton) && frames.length > 1) {
-          nextQrButton.style.display = "inline-block";
-          nextQrButton.onclick = () => {
-            current = (current + 1) % frames.length;
-            show();
-          };
+        if (isVideo(qrVideo)) qrVideo.style.display = "none";
+        if (isImage(qrImage)) qrImage.style.display = "none";
+        let list = document.getElementById("qr-code-list");
+        if (!list) {
+          list = document.createElement("div");
+          list.id = "qr-code-list";
+          list.style.maxHeight = "320px";
+          list.style.overflow = "auto";
+          list.style.display = "flex";
+          list.style.flexDirection = "column";
+          list.style.gap = "8px";
+          if (isImage(qrImage) && qrImage.parentNode) qrImage.parentNode.insertBefore(list, qrImage.nextSibling);
+          else if (qrImage?.parentNode) qrImage.parentNode.appendChild(list);
         }
+        list.textContent = "";
+        for (let i = 0; i < frames.length; i++) {
+          const item = document.createElement("div");
+          const label = document.createElement("p");
+          label.textContent = `QR code ${i + 1} of ${frames.length}`;
+          const img = document.createElement("img");
+          const { renderQrDataUrl } = mod;
+          img.src = renderQrDataUrl(frames[i]!).dataUrl;
+          img.alt = `Transfer QR code ${i + 1} of ${frames.length}`;
+          item.appendChild(label);
+          item.appendChild(img);
+          list.appendChild(item);
+        }
+        if (isButton(nextQrButton)) nextQrButton.style.display = "none";
+        announce(status, `${frames.length} QR code(s) ready. Scan them in any order.`, "success");
       } catch (error) {
         announce(status, `QR failed: ${error instanceof Error ? error.message : String(error)}`, "error");
       }
