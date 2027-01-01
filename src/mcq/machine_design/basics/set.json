@@ -1,0 +1,78 @@
+{
+  "id": "mcq_machine_design_basics_01",
+  "title": "Machine Design — Stress, Strain and Shafts",
+  "subject": "Machine Design",
+  "category": "Stress, Strain and Shafts",
+  "questions": [
+    {
+      "id": 1,
+      "q": "A steel bar of cross-sectional area 500 mm² carries an axial load of 25 kN. What is the axial stress?",
+      "options": ["25 MPa", "50 MPa", "100 MPa", "125 MPa"],
+      "answer": "50 MPa",
+      "explanation": "Stress = F/A = 25000 N / 500 mm² = 50 N/mm² = 50 MPa."
+    },
+    {
+      "id": 2,
+      "q": "A shaft transmits 10 kW at 500 rpm. The torque is approximately:",
+      "options": ["95.5 N·m", "191 N·m", "318 N·m", "628 N·m"],
+      "answer": "191 N·m",
+      "explanation": "T = P*60/(2πN) = 10000*60/(2π*500) ≈ 191 N·m."
+    },
+    {
+      "id": 3,
+      "q": "For a solid circular shaft in torsion, the maximum shear stress is:",
+      "options": ["T*r/J", "T/J", "T*c/J", "T*L/(G*J)"],
+      "answer": "T*c/J",
+      "explanation": "τ_max = T*c/J where c is the outer radius and J is the polar moment of inertia."
+    },
+    {
+      "id": 4,
+      "q": "A helical spring has wire diameter d, mean coil diameter D, and n active coils. Its spring rate is:",
+      "options": ["G*d^4/(8*D^3*n)", "E*d^4/(8*D^3*n)", "G*D^4/(8*d^3*n)", "G*d^3/(8*D^4*n)"],
+      "answer": "G*d^4/(8*D^3*n)",
+      "explanation": "k = G d^4 / (8 D^3 n) for a helical compression spring."
+    },
+    {
+      "id": 5,
+      "q": "For a thin-walled cylindrical pressure vessel, hoop stress is:",
+      "options": ["p*r/(2*t)", "p*r/t", "p*t/r", "p*r*t"],
+      "answer": "p*r/t",
+      "explanation": "Hoop stress σ_h = p r / t for a thin-walled cylinder."
+    },
+    {
+      "id": 6,
+      "q": "The factor of safety against yielding for a ductile material under static load is commonly:",
+      "options": ["Sy/σ", "σ/Sy", "E/σ", "σ/E"],
+      "answer": "Sy/σ",
+      "explanation": "N = S_y / σ for static yielding."
+    },
+    {
+      "id": 7,
+      "q": "Euler buckling load for a pinned-pinned column is:",
+      "options": ["π²*E*I/L²", "π²*E*I/(4*L²)", "π²*E*I/(2*L²)", "E*I/L²"],
+      "answer": "π²*E*I/L²",
+      "explanation": "P_cr = π² E I / L² for pinned-pinned (K=1)."
+    },
+    {
+      "id": 8,
+      "q": "A key in a shaft keyway primarily transmits torque by:",
+      "options": ["Shear and bearing", "Tension", "Bending", "Compression only"],
+      "answer": "Shear and bearing",
+      "explanation": "Keys transmit torque through shear and bearing stresses."
+    },
+    {
+      "id": 9,
+      "q": "For a belt drive, the velocity ratio is:",
+      "options": ["D1/D2", "D2/D1", "N1/N2", "both D2/D1 and N1/N2"],
+      "answer": "both D2/D1 and N1/N2",
+      "explanation": "Velocity ratio = D2/D1 = N1/N2."
+    },
+    {
+      "id": 10,
+      "q": "The Lewis form factor for gear teeth is used to compute:",
+      "options": ["Bending stress", "Contact stress", "Wear", "Deflection"],
+      "answer": "Bending stress",
+      "explanation": "Lewis equation gives bending stress in gear teeth."
+    }
+  ]
+}
