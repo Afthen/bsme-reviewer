@@ -1086,3 +1086,10 @@
   color: var(--md-sys-color-on-primary);
   border: 0;
 }
+
+/* Review later start button (Material 3 token) */
+#view-study .review-later-start {
+  background: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+  border: 0;
+}
