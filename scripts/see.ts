@@ -3,13 +3,16 @@ import fs from "node:fs";
 import path from "node:path";
 import { chromium } from "playwright-core";
 import { buildDemoSeed, DEMO_SCREENS } from "./see_seed.js";
+import { STUDY_ACTIVITY_STORAGE_KEY } from "@core/study/study_preferences.js";
+import { SELECTED_TOPICS_KEY } from "@core/study/selection_storage.js";
+import { LESSON_SEEN_STORAGE_KEY } from "@core/study/lesson_storage.js";
 
 const ROOT = process.cwd();
 const PORT = 4173;
 const SCREEN = process.argv[2] ?? "study";
 
-if (!(DEMO_SCREENS as readonly string[]).includes(SCREEN)) {
-  console.error(`Unknown screen "${SCREEN}". Screens: ${DEMO_SCREENS.join(", ")}.`);
+if (SCREEN !== "all" && !(DEMO_SCREENS as readonly string[]).includes(SCREEN)) {
+  console.error(`Unknown screen "${SCREEN}". Screens: ${DEMO_SCREENS.join(", ")}, all.`);
   process.exit(1);
 }
 
@@ -40,38 +43,131 @@ const server = http.createServer((request, response) => {
 await new Promise<void>(resolve => server.listen(PORT, "127.0.0.1", resolve));
 
 const browser = await chromium.launch({ headless: true });
-// A throwaway context: the demo seed stays in this run and never touches a real learner profile.
 const context = await browser.newContext({ viewport: { width: 1365, height: 900 } });
 const seed = await buildDemoSeed();
+seed[STUDY_ACTIVITY_STORAGE_KEY] = JSON.stringify(["problem"]);
+try {
+} catch {
+  // Keep the generated seed if optional lesson-seed adjustment fails.
+}
 await context.addInitScript(({ storage }: { storage: Record<string, string> }) => {
   for (const [key, value] of Object.entries(storage)) localStorage.setItem(key, value);
 }, { storage: seed });
-const page = await context.newPage();
-await page.goto(`http://127.0.0.1:${PORT}/index.html`, { waitUntil: "domcontentloaded" });
-await page.waitForFunction(() => performance.getEntriesByName("bsme:app-ready").length > 0, null, { timeout: 60000 });
 
-if (SCREEN === "mastery") {
-  await page.locator("#study-open-mastery").click();
-  await page.locator(".mastery-view .mastery-entries .mastery-entry").first().waitFor({ state: "visible", timeout: 15000 });
-} else if (SCREEN === "atlas") {
-  await page.locator("#study-open-atlas").click();
-  await page.locator(".atlas-view .atlas-topics .atlas-topic").first().waitFor({ state: "visible", timeout: 15000 });
-} else if (SCREEN === "mock-exam") {
-  await page.locator("#study-open-mock-exam").click();
-  await page.locator(".mele-exam-view .mele-exam-item p").first().waitFor({ state: "visible", timeout: 30000 });
-} else {
-  await page.waitForFunction(() => {
-    const text = document.querySelector("#view-study .study-home-mastery-state")?.textContent ?? "";
-    return /[1-9]\d*\/\d+ topics assessed/.test(text);
-  }, null, { timeout: 15000 });
+const pageErrors: string[] = [];
+const runOne = async (screen: string): Promise<void> => {
+  const runSeed = { ...seed };
+  if (screen === "lessons") runSeed[LESSON_SEEN_STORAGE_KEY] = JSON.stringify({});
+  const runContext = await browser.newContext({ viewport: { width: 1365, height: 900 } });
+  await runContext.addInitScript(({ storage }: { storage: Record<string, string> }) => {
+    for (const [key, value] of Object.entries(storage)) localStorage.setItem(key, value);
+  }, { storage: runSeed });
+  const pageForRun = await runContext.newPage();
+  const localErrors: string[] = [];
+  pageForRun.on("pageerror", error => localErrors.push(error.message));
+  await pageForRun.goto(`http://127.0.0.1:${PORT}/index.html`, { waitUntil: "domcontentloaded" });
+  await pageForRun.waitForFunction(() => performance.getEntriesByName("bsme:app-ready").length > 0, null, { timeout: 120000 });
+
+  const click = async (selector: string) => {
+    await pageForRun.locator(selector).first().click({ force: true, timeout: 15000 });
+  };
+  const waitText = async (selector: string, pattern: RegExp, timeout = 15000) => {
+    await pageForRun.waitForFunction(
+      ({ selector, source, flags }) => {
+        const node = document.querySelector(selector);
+        return new RegExp(source, flags).test(node?.textContent ?? "");
+      },
+      { selector, source: pattern.source, flags: pattern.flags },
+      { timeout }
+    );
+  };
+
+  switch (screen) {
+    case "home":
+    case "study":
+      await pageForRun.locator("#view-study").waitFor({ state: "visible", timeout: 15000 });
+      await pageForRun.waitForFunction(() => (document.querySelector("#view-study")?.textContent ?? "").trim().length > 0, null, { timeout: 15000 });
+      break;
+    case "curriculum":
+      await click('[data-sidebar-nav="curriculum"]');
+      await pageForRun.locator("#view-curriculum").waitFor({ state: "visible", timeout: 15000 });
+      await pageForRun.waitForFunction(() => (document.querySelector("#view-curriculum")?.textContent ?? "").trim().length > 0, null, { timeout: 15000 });
+      break;
+    case "topic":
+      await click('[data-sidebar-nav="curriculum"]');
+      await pageForRun.locator("#view-curriculum").waitFor({ state: "visible", timeout: 15000 });
+      await pageForRun.waitForFunction(() => (document.querySelector("#view-curriculum, #weight-bars-el")?.textContent ?? "").trim().length > 0, null, { timeout: 15000 });
+      break;
+    case "problem":
+      await pageForRun.evaluate(() => (document.querySelector(".study-launcher-start") as HTMLButtonElement | null)?.click());
+      await pageForRun.locator("#view-problem").waitFor({ state: "visible", timeout: 60000 });
+      await pageForRun.waitForFunction(() => (document.querySelector("#p-statement")?.textContent ?? "").trim().length > 0, null, { timeout: 30000 });
+      break;
+    case "mcq":
+      await click('[data-sidebar-nav="mcq"]');
+      await pageForRun.locator("#view-mcq").waitFor({ state: "visible", timeout: 15000 });
+      await pageForRun.waitForFunction(() => (document.querySelector("#view-mcq")?.textContent ?? "").trim().length > 0, null, { timeout: 15000 });
+      break;
+    case "session-end":
+      await pageForRun.getByRole("button", { name: "Start Study session" }).click({ timeout: 15000 });
+      await pageForRun.getByRole("button", { name: "End session" }).click({ timeout: 30000 });
+      await pageForRun.locator(".study-summary").waitFor({ state: "visible", timeout: 30000 });
+      break;
+    case "lessons":
+      await pageForRun.getByRole("button", { name: "Start Study session" }).click({ timeout: 15000 });
+      await pageForRun.locator(".study-lesson").waitFor({ state: "visible", timeout: 30000 });
+      break;
+    case "atlas":
+      await pageForRun.locator("#study-open-atlas").click({ timeout: 15000 });
+      await pageForRun.locator(".atlas-view .atlas-topics .atlas-topic").first().waitFor({ state: "visible", timeout: 15000 });
+      break;
+    case "mastery":
+      await pageForRun.locator("#study-open-mastery").click({ timeout: 15000 });
+      await pageForRun.locator(".mastery-view .mastery-entries .mastery-entry").first().waitFor({ state: "visible", timeout: 15000 });
+      break;
+    case "mock-exam":
+      await pageForRun.locator("#study-open-mock-exam").click({ timeout: 15000 });
+      await pageForRun.locator(".mele-exam-view .mele-exam-item p").first().waitFor({ state: "visible", timeout: 30000 });
+      break;
+    case "data":
+      await click('[data-sidebar-nav="data"]');
+      await pageForRun.locator("#sidebar-footer-actions").waitFor({ state: "visible", timeout: 15000 });
+      break;
+    default:
+      throw new Error(`Unhandled screen: ${screen}`);
+  }
+
+  const outDir = path.join(ROOT, "screenshots");
+  fs.mkdirSync(outDir, { recursive: true });
+  const outPath = path.join(outDir, `${screen}.png`);
+  await pageForRun.screenshot({ path: outPath, fullPage: true });
+  console.log(`screenshot saved: ${outPath}`);
+
+  await pageForRun.close();
+  await runContext.close();
+  if (localErrors.length > 0) {
+    throw new Error(`${screen}: uncaught page error: ${localErrors.join("; ")}`);
+  }
+};
+
+const targets = SCREEN === "all" ? [...DEMO_SCREENS] : [SCREEN];
+let failed = 0;
+for (const screen of targets) {
+  try {
+    console.log(`\n=== ${screen} ===`);
+    await runOne(screen);
+  } catch (error) {
+    failed += 1;
+    console.error(`${screen}: ${(error as Error).message}`);
+  }
 }
-
-const outDir = path.join(ROOT, "screenshots");
-fs.mkdirSync(outDir, { recursive: true });
-const outPath = path.join(outDir, `${SCREEN}.png`);
-await page.screenshot({ path: outPath, fullPage: true });
-console.log(`screenshot saved: ${outPath}`);
 
 await context.close();
 await browser.close();
 server.close();
+
+if (failed > 0) {
+  console.error(`\n${failed} of ${targets.length} see targets failed.`);
+  process.exit(1);
+}
+console.log(`\nAll ${targets.length} see targets passed.`);

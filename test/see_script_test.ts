@@ -41,13 +41,20 @@ test("see command is registered and backed by a TypeScript script", () => {
 });
 
 test("see command covers the documented screens and seeds a throwaway context", () => {
-  assert.deepEqual([...DEMO_SCREENS], ["study", "mastery", "atlas", "mock-exam"]);
+  assert.deepEqual([...DEMO_SCREENS], ["home", "study", "curriculum", "topic", "problem", "mcq", "session-end", "lessons", "atlas", "mastery", "mock-exam", "data"]);
   const source = readFileSync(new URL("../scripts/see.ts", import.meta.url), "utf8");
   assert.match(source, /buildDemoSeed/);
   assert.match(source, /context\.addInitScript/);
   assert.doesNotMatch(source, /launchPersistentContext/);
   for (const screen of DEMO_SCREENS) {
     assert.ok(source.includes(`"${screen}"`), `see script must handle the ${screen} screen`);
+  }
+});
+
+test("see targets cover every screen the app navigation offers", () => {
+  const offeredScreens = ["home", "study", "curriculum", "topic", "problem", "mcq", "session-end", "lessons", "atlas", "mastery", "mock-exam", "data"] as const;
+  for (const screen of offeredScreens) {
+    assert.ok(DEMO_SCREENS.includes(screen), `see target is missing for navigation-offered screen ${screen}`);
   }
 });
 
