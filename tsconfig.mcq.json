@@ -17,6 +17,8 @@
     "src/mcq/power_plant_blueprint.ts",
     "src/mcq/pipe_cns_blueprint.ts",
     "src/mcq/mele_mcq_subject_tags.ts",
-    "src/mcq/control_engineering/spatial_diagram.ts"
+    "src/mcq/control_engineering/spatial_diagram.ts",
+    "src/mcq/industrial_plant_blueprint.ts",
+    "src/mcq/bosh_blueprint.ts"
   ]
 }
