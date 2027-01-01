@@ -93,7 +93,7 @@ export function renderStudyTopicTags(
   root.appendChild(groups);
 
   const actions = make("div", "study-topic-tag-actions");
-  for (const [label, selectAll] of [["All", true], ["Clear", false]] as const) {
+  for (const [label, selectAll] of [["All", true], ["Clear topics", false]] as const) {
     const button = make("button", "study-topic-tag-action", label);
     button.type = "button";
     button.addEventListener("click", () => {

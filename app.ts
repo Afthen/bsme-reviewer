@@ -1254,7 +1254,7 @@ function renderStudySummary(): void {
     onOpenLearningCheck: () => setStudySurface("learning-check"),
     onOpenMastery: () => setStudySurface("mastery"),
     onOpenAtlas: () => setStudySurface("atlas"),
-    onChangeTopicScope: () => returnToStudyActivities(true)
+    onOpenMockExam: () => setStudySurface("mock-exam")
   });
   stopStudySessionTimer();
   setActivePanel("view-study");

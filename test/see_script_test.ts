@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
-import { buildDemoSeed, DEMO_DEVICE_ID, DEMO_SCREENS, filterVisibleTapTargets } from "../scripts/see_seed.js";
+import { buildDemoSeed, DEMO_DEVICE_ID, DEMO_SCREENS, filterVisibleTapTargets, findControlProblems } from "../scripts/see_seed.js";
 import {
   STORAGE_KEY_MASTERY_DEVICE,
   STORAGE_KEY_MASTERY_REPLICAS,
@@ -144,4 +144,24 @@ test("see tap-target filter leaves hidden controls out", () => {
     { hidden: false, display: "block", visibility: "visible", width: 44, height: 44 }
   ]);
   assert.equal(visible.length, 1);
+});
+
+
+test("control problem check reports clean, duplicate, and inert controls", () => {
+  const clean = findControlProblems([
+    { label: "Save", enabled: true, hasHandler: true, navigationTarget: null, clickable: true },
+    { label: "Cancel", enabled: true, hasHandler: true, navigationTarget: null, clickable: true }
+  ]);
+  assert.deepEqual(clean, []);
+
+  const duplicate = findControlProblems([
+    { label: "Save", enabled: true, hasHandler: true, navigationTarget: null, clickable: true },
+    { label: "Save", enabled: true, hasHandler: true, navigationTarget: null, clickable: true }
+  ]);
+  assert.deepEqual(duplicate, [{ kind: "duplicate", label: "Save" }]);
+
+  const inert = findControlProblems([
+    { label: "Help", enabled: true, hasHandler: false, navigationTarget: null, clickable: true }
+  ]);
+  assert.deepEqual(inert, [{ kind: "inert", label: "Help" }]);
 });
