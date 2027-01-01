@@ -68,6 +68,7 @@ import { renderReviewLaterView } from "./src/ui/study/review_later_view.js";
 import { renderMasteryView } from "./src/ui/mastery/mastery_view.js";
 import { buildMasteryViewModel } from "./src/ui/mastery/mastery_view.js";
 import { renderMeleExamView } from "./src/ui/mastery/mele_exam_view.js";
+import { computeMeleReadiness } from "./src/core/mastery/mele_readiness.js";
 import { renderAtlasView } from "./src/ui/atlas/atlas_view.js";
 import { buildAtlasViewModel } from "./src/ui/atlas/atlas_view.js";
 import { buildSkipFlow, computeLearnerFlowState, countConsecutiveSkips } from "./src/core/study/flow_state.js";
@@ -868,7 +869,13 @@ function renderStudyHome(): void {
     return;
   }
   if (mockExamOpen) {
-    renderMeleExamView(document.getElementById("view-study"));
+    const predictedReadiness = computeMeleReadiness(topicMastery.map(topic => ({
+      id: topic.id,
+      title: topic.title,
+      mastery: topic.mastery,
+      hasEvidence: topic.hasEvidence === true
+    }))).readiness;
+    renderMeleExamView(document.getElementById("view-study"), { predictedReadiness });
     return;
   }
   renderStudyHomeView({

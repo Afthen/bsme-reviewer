@@ -2,8 +2,17 @@ import { buildMeleExam } from "@core/mastery/mele_exam.js";
 import { createMeleExamSession, answerMeleExamItem, submitMeleExam } from "@core/mastery/mele_exam_session.js";
 import { scoreMeleExam } from "@core/mastery/mele_exam_report.js";
 import { loadMeleExamBank } from "@core/mastery/mele_exam_bank.js";
+import { computeMeleReadiness } from "@core/mastery/mele_readiness.js";
 
-export async function renderMeleExamView(root: HTMLElement | null): Promise<void> {
+export interface RenderMeleExamViewOptions {
+  readonly predictedReadiness?: number;
+  readonly topics?: readonly { readonly id: string; readonly title: string; readonly mastery: number; readonly hasEvidence?: boolean }[];
+}
+
+export async function renderMeleExamView(
+  root: HTMLElement | null,
+  options: RenderMeleExamViewOptions = {}
+): Promise<void> {
   if (!root) return;
   root.replaceChildren();
   root.classList.add("mele-exam-view");
@@ -13,9 +22,20 @@ export async function renderMeleExamView(root: HTMLElement | null): Promise<void
   status.textContent = "Loading real item bank...";
   root.append(title, status);
 
+  const predictedReadiness = options.predictedReadiness !== undefined
+    ? options.predictedReadiness
+    : options.topics
+      ? computeMeleReadiness(options.topics.map(topic => ({
+          id: topic.id,
+          title: topic.title,
+          mastery: topic.mastery,
+          hasEvidence: topic.hasEvidence === true
+        }))).readiness
+      : undefined;
+
   const bank = await loadMeleExamBank();
   const form = buildMeleExam(bank, { totalItems: 30, seed: "mele-real-exam" });
-  let session = createMeleExamSession(form, 30 * 60);
+  let session = createMeleExamSession(form, 30 * 60, predictedReadiness);
   session = { ...session, status: "running" };
 
   root.replaceChildren();
@@ -70,6 +90,12 @@ export async function renderMeleExamView(root: HTMLElement | null): Promise<void
     session = submitMeleExam(session);
     const scored = scoreMeleExam(session);
     const gaps = scored.subjects.filter(subject => subject.total === 0).map(subject => subject.subject);
-    report.textContent = `Score ${scored.totalCorrect}/${scored.totalItems} (${Math.round(scored.percent * 100)}%). Weighted ${Math.round(scored.weightedScore * 100)}%.${gaps.length ? ` Gaps: ${gaps.join(", ")}` : ""}`;
+    let text = `Score ${scored.totalCorrect}/${scored.totalItems} (${Math.round(scored.percent * 100)}%). Weighted ${Math.round(scored.weightedScore * 100)}%.${gaps.length ? ` Gaps: ${gaps.join(", ")}` : ""}`;
+    if (scored.predictedReadiness !== undefined) {
+      const delta = scored.readinessDelta ?? 0;
+      const sign = delta >= 0 ? "+" : "";
+      text += ` Readiness predicted ${Math.round(scored.predictedReadiness * 100)}%, exam scored ${Math.round(scored.weightedScore * 100)}% (delta ${sign}${Math.round(delta * 100)} pts).`;
+    }
+    report.textContent = text;
   });
 }
