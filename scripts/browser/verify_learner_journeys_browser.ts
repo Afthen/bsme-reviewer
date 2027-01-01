@@ -3330,6 +3330,7 @@ async function runLessonsJourney() {
     await page.locator("#view-study .study-launcher-start").waitFor({ state: "visible", timeout: 30000 });
     await page.locator("#view-study .study-launcher-start").click();
     await page.locator("#view-study.study-lesson").waitFor({ state: "visible", timeout: 30000 });
+    await page.getByRole("button", { name: "Skip lesson", exact: true }).waitFor({ state: "visible", timeout: 30000 });
     await page.getByRole("button", { name: "Next part", exact: true }).click();
     await page.getByRole("button", { name: "Next part", exact: true }).click();
     await page.getByRole("button", { name: "Next part", exact: true }).click();
