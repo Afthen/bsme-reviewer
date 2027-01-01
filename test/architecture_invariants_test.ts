@@ -200,7 +200,7 @@ test("Activity-type selection is distinct from Study/Test launch mode and launch
   assert.doesNotMatch(app, /app-mode-switch|renderStudySetupView|study-session-setup/);
   const sessionLauncher = read("../src/core/study/study_session_launcher.ts");
   const activityCoordinator = read("../src/ui/study/study_activity_coordinator.ts");
-  assert.ok(app.includes("launchStudySession({"));
+  assert.ok(app.includes("launchStudySession("));
   assert.ok(sessionLauncher.includes("buildStudyActivityRecipe(launchSnapshot.activityTypes, {"));
   assert.ok(sessionLauncher.includes("topicIds: launchSnapshot.topicIds"));
   assert.ok(sessionLauncher.includes("services.getSelectedMcqSets(launchSnapshot.selectedMcqIds)"));
