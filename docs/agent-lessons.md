@@ -2,7 +2,117 @@
 
 Canonical lessons log. One file. Update entries in place; do not append receipts or changelogs.
 
-Required fields per entry: Date, Area, Order or process issue, Repetition, Fix, Status.
+One entry per pattern. When a chat hits a pattern already in this file, add its report to that entry and raise `Seen` instead of adding a new entry.
+
+Required fields per entry: Date, Area, Order or process issue, Repetition, Fix, Status. Optional field: Seen (how many chats hit this pattern).
+
+## Clean worktree per task
+- Date: 2026-12-31, merged 2027-01-01
+- Area: worktrees
+- Order or process issue: Chats shared one checkout, reused stale worktrees, or ran git worktree and git stash there. Edits collided, edits were lost, and one chat worked from the wrong branch. A stale worktree also held a branch at an old main commit.
+- Repetition: Any task that edits a branch in a worktree shared with another chat or reused from an earlier run.
+- Fix: Make one clean worktree per branch from origin/<branch> started from newest origin/main, link node_modules from the main checkout, and keep git worktree and git stash out of the shared folder. Remove the worktree after merge.
+- Seen: 3 chats
+- Status: open
+
+## Baseline regeneration order
+- Date: 2026-12-30, merged 2027-01-01
+- Area: strict TypeScript migration
+- Order or process issue: The migration baseline was regenerated before npm run build, in a tree that held build output from other branches, or in the same commit as other edits. Governance and inventory work also ran after the first push, so CI failed on a stale baseline. Branches then conflicted on scripts/typescript-migration-baseline.json and on docs/documentation-index.md.
+- Repetition: Any change that regenerates scripts/typescript-migration-baseline.json or other inventory output.
+- Fix: In a clean worktree from origin/<branch> on newest main: npm run build, then node --import ./scripts/ci/alias_loader.mjs scripts/build/sync_ts_inventory.js, then commit only the regenerated file, all before the first push. Keep the baseline change alone in one commit.
+- Seen: 5 chats
+- Status: open
+
+## Run one test file locally and let CI run the full suite
+- Date: 2026-12-30, merged 2027-01-01
+- Area: test selection
+- Order or process issue: The full suite or full derivation matrix run locally on Windows hung or timed out. scripts/ci/run_tests.js with a filter still starts every test file. test:changed maps src/*.ts to built .js but not test/*.ts, so an edited browser test was skipped.
+- Repetition: Any local test run for one changed test file.
+- Fix: Run the changed test directly with node --import ./scripts/ci/alias_loader.mjs test/<name>.js; a .ts test runs as its built .js path. Let CI run the full suite.
+- Seen: 3 chats
+- Status: open
+
+## Report the real pushed head
+- Date: 2026-12-31, merged 2027-01-01
+- Area: agent reporting
+- Order or process issue: One chat reported a branch as pushed when the branch had zero commits, so the reported head was main's SHA. Another reported a head SHA that never reached the remote.
+- Repetition: Any push or handoff report.
+- Fix: After the push, run git ls-remote origin <branch> and report the exact SHA it returns. If the SHA is not there, the push did not happen.
+- Seen: 2 chats
+- Status: open
+
+## Verify against newest origin/main before you act
+- Date: 2026-12-31, merged 2027-01-01
+- Area: pull request readiness
+- Order or process issue: A fix was written for a duplicate topic id said to be on main, but the duplicate lived only in unmerged PR #1142. A green PR could not merge while its base was behind main. The merge call reported missing required checks while all checks were green and the base equaled main.
+- Repetition: Any bug report about main, any PR called ready, and any merge that reports missing checks with green checks.
+- Fix: Check the claimed bug on newest origin/main before writing a fix. Compare the PR base with newest main before calling the PR ready, and merge main in first. When the merge call reports missing checks while all are green and the branch is current, update the branch once, then merge again.
+- Seen: 3 chats
+- Status: open
+
+## Browser checks before a UI change lands
+- Date: 2026-12-30, merged 2027-01-01
+- Area: browser tests
+- Order or process issue: A learner-screen change broke browser journeys on main and blocked the deploy, because the release gate needs every required workflow green on the exact head. A fetch or cache change landed without updating the browser harness that depends on it. Local browser scripts launch Chromium once per case, and they spawn python3, which is a Microsoft Store stub on Windows (exit 9009).
+- Repetition: Any UI, fetch, or caching change, and any local browser check on Windows.
+- Fix: Run the browser journey checks for the changed flow before the PR. When a change alters fetch or caching, update the harness in the same push. Locally, run only the affected case and put a real python3 first on PATH.
+- Seen: 4 chats
+- Status: open
+
+## Keep a turn cheap and visible
+- Date: 2026-12-30, merged 2027-01-01
+- Area: agent runs
+- Order or process issue: A chat polled in a loop with ScheduleWakeup, including a 1-second wakeup. A chat dumped tens of thousands of lines of test output. A long turn printed no progress and was cut by a runner restart.
+- Repetition: Any wait for a long command, any command that can print a large log, and any long-running check.
+- Fix: Wait once for a real wait, never a wakeup loop or a 1-second wakeup. Print counts and failures only. Start long checks in the background and report a one-line status when you resume.
+- Seen: 3 chats
+- Status: open
+
+## Commit work as you go
+- Date: 2026-12-31
+- Area: agent runs
+- Order or process issue: A provider error cut a response mid-stream before the chat had committed, so the chat had to re-verify its own working state.
+- Repetition: Any long turn or network-dependent step that can be interrupted.
+- Fix: Commit setup and each finished file as you go, so an interrupted turn costs no rework.
+- Seen: 1 chat
+- Status: open
+
+## Fix the TypeScript source and verify agent rules
+- Date: 2026-12-31
+- Area: strict TypeScript migration
+- Order or process issue: A chat wrote a hand-written .js copy of a .ts file and did not run npm run verify:agent-rules. AGENTS.md bans committing generated JS.
+- Repetition: Any fix that touches TypeScript source or build output.
+- Fix: Fix the .ts source, run npm run build, and run npm run verify:agent-rules before you push.
+- Seen: 1 chat
+- Status: open
+
+## Rebase a stacked branch after a squash merge
+- Date: 2027-01-01
+- Area: git workflow
+- Order or process issue: A squash merge of a stacked branch leaves the upper branch carrying the old commits.
+- Repetition: Any stacked branch whose lower PR was squash merged.
+- Fix: Rebase the upper branch with git rebase --onto origin/main <old-head>, not a merge.
+- Seen: 1 chat
+- Status: open
+
+## Name the real skill folders
+- Date: 2027-01-01
+- Area: agent guidance
+- Order or process issue: A brief named one aggregated skill folder that does not exist. The skills are 24 separate folders under .agents/skills, each with its own SKILL.md.
+- Repetition: Any brief or skill reference that assumes one aggregated file.
+- Fix: Run ls .agents/skills first and name real folders such as .agents/skills/principle-*/SKILL.md.
+- Seen: 1 chat
+- Status: open
+
+## Tests make their own scratch directory
+- Date: 2027-01-01
+- Area: test hygiene
+- Order or process issue: test/run_hygiene_test.ts needed a repo-level tmp/ directory that only some CI jobs create.
+- Repetition: Any test that needs a scratch directory.
+- Fix: Create the directory with fs.mkdtempSync(path.join(os.tmpdir(), ...)) inside the test.
+- Seen: 1 chat
+- Status: open
 
 ## Deploy gate
 - Date: 2026-12-30
@@ -28,22 +138,6 @@ Required fields per entry: Date, Area, Order or process issue, Repetition, Fix, 
 - Fix: Do not pass URL paths to path.resolve; test on both path separators.
 - Status: closed
 
-## Local full test hang
-- Date: 2026-12-30
-- Area: browser tests
-- Order or process issue: The full derivation matrix was run locally on Windows before the affected tests.
-- Repetition: Any broad browser or matrix run on Windows.
-- Fix: Run only affected tests first with npm run test:changed, then use CI for the full matrix.
-- Status: open
-
-## Silent long turn
-- Date: 2026-12-30
-- Area: agent runs
-- Order or process issue: A long turn produced no progress output and was interrupted by a runner restart.
-- Repetition: Any long-running check or migration left in the foreground.
-- Fix: Report a one-line status when resuming after a runner restart, keep turns short, start long checks in the background.
-- Status: open
-
 ## Workflow required compiled governance output
 - Date: 2026-12-30
 - Area: CI governance
@@ -60,100 +154,12 @@ Required fields per entry: Date, Area, Order or process issue, Repetition, Fix, 
 - Fix: Keep reusable checks in validateAgentGuidance and call it from validateSnapshot; run typecheck:node after refactoring.
 - Status: closed
 
-## Required CI check names
-- Date: 2026-12-30
-- Area: CI required checks
-- Order or process issue: Required check names were chosen from a list before confirming each check reports on every PR.
-- Repetition: Any change to required checks or branch protection.
-- Fix: Before a check becomes required, confirm on a real pull request that it has reported on the current head; prefer checks from a workflow that always runs.
-- Status: open
-
-## Governance and inventory before first push
-- Date: 2026-12-30
-- Area: strict TypeScript migration
-- Order or process issue: Governance or inventory work ran after the first push, so CI failed on a baseline that should have been refreshed first.
-- Repetition: Any migration that regenerates inventory or governance output.
-- Fix: Run build, the relevant inventory sync, and the affected test file before the first push, not after CI reports.
-- Status: open
-
-## Service worker change without harness update
-- Date: 2026-12-30
-- Area: browser harness
-- Order or process issue: A network behaviour change landed without first updating the browser harness that depends on it.
-- Repetition: Any change that alters fetch or caching.
-- Fix: When a change alters fetch or caching, update the harness and run the affected browser check in the same push.
-- Status: open
-
-## Browser scripts need python3 on Windows
-- Date: 2026-12-30
-- Area: browser tests
-- Order or process issue: verify_github_interface and verify_study_persistence spawn python3, which resolves to the Microsoft Store stub and exits 9009 on Windows.
-- Repetition: Any browser script that spawns python3 on a Windows host.
-- Fix: Put a working python3 executable first on PATH for local browser checks (the py launcher copied as python3.exe), or use a Node static server.
-- Status: open
-
-## Changed test TypeScript not selected by test:changed
-- Date: 2026-12-30
-- Area: test selection
-- Order or process issue: test:changed maps changed src/*.ts paths to generated .js but does not map test/*.ts, so modified browser test files are skipped and only run_hygiene is selected.
-- Repetition: Any change to a test/*.ts file when running test:changed before commit.
-- Fix: Run the modified test file directly until canonicalGeneratedSourcePath maps test/*.ts to *.js.
-- Status: open
-
-## Baseline drift on shared working trees
-- Date: 2026-12-31
-- Area: strict TypeScript migration
-- Order or process issue: The TypeScript migration baseline is regenerated with leftover build files from other branches, so typescript_migration_inventory_test.js fails in CI.
-- Repetition: Any baseline regeneration on a working tree that contains build output from other branches.
-- Fix: Regenerate the baseline in a clean git worktree built from origin/<branch>.
-- Status: open
-
-## PRs left behind main
-- Date: 2026-12-31
-- Area: pull request readiness
-- Order or process issue: A green PR cannot merge while its base is old, and the API only says required checks are expected.
-- Repetition: Any PR whose base is not the newest main.
-- Fix: Compare the PR base with newest main before calling a PR ready, and update or merge main first.
-- Status: open
-
-## Branches touching the same baseline JSON
-- Date: 2026-12-31
-- Area: strict TypeScript migration
-- Order or process issue: Branches that edit the same baseline JSON conflict with each other in series.
-- Repetition: Any branch that changes scripts/typescript-migration-baseline.json alongside other work.
-- Fix: Keep the baseline file change alone in a small commit so the conflict is trivial.
-- Status: open
-
-## Green PRs wait on merge despite green checks
-- Date: 2026-12-31
-- Area: PR merge
-- Order or process issue: A green PR sat unmerged because the merge call reported "4 of 4 required status checks are expected" even when all four checks were success and the base equaled main.
-- Repetition: Any PR merge where the required-checks message appears while all checks are green and the branch is current with main.
-- Fix: When that message appears with green checks, update the branch once, then merge; do not hunt for a missing check. Retry later if the update does not clear it.
-- Status: open
-
 ## Material 3 styles authored fresh per screen
 - Date: 2026-12-31
 - Area: styles
 - Order or process issue: The Problem screen's Material 3 block had to be authored fresh because styles/material3.css on main held only the Study styles.
 - Repetition: Any token rollout slice where the shared CSS file does not yet contain a prior screen's block.
 - Fix: Land one screen's token block per slice, and keep each screen's block self-contained.
-- Status: closed
-
-## Branch conflict on documentation index and baseline JSON
-- Date: 2026-12-31
-- Area: merge
-- Order or process issue: A branch conflicted with main on both docs/documentation-index.md and scripts/typescript-migration-baseline.json because the baseline is regenerated by a script.
-- Repetition: Any branch that touches a doc index or a script-regenerated baseline at the same time as main.
-- Fix: Regenerate the baseline in a clean worktree after merging main, and commit only the regenerated file.
-- Status: open
-
-## Provider error cut a response mid-stream
-- Date: 2026-12-31
-- Area: agent runs
-- Order or process issue: A provider error cut a response mid-stream, and the chat had to re-verify its own working state before committing.
-- Repetition: Any long turn or network-dependent step that can be interrupted.
-- Fix: Commit setup and each finished file as you go, so a cut response costs no rework.
 - Status: closed
 
 ## MCQ gap pick depends on reading the map
@@ -163,126 +169,3 @@ Required fields per entry: Date, Area, Order or process issue, Repetition, Fix, 
 - Repetition: Any gap-selection task that relies on a map or index document.
 - Fix: Read the map before choosing a gap.
 - Status: closed
-
-## Shared and stale git worktrees
-- Date: 2026-12-31
-- Area: worktrees
-- Order or process issue: Another process switched branches in the same worktree while a chat worked, and a stale worktree held a branch at an old main commit so the branch had to be reset before a stashed change could be reapplied.
-- Repetition: Any task that edits a branch in a worktree shared with another chat or reused from an earlier run.
-- Fix: Create one clean worktree per branch from origin/<branch> before edits, start it from newest origin/main, and remove it after merge.
-- Status: open
-
-## Build output changes the migration baseline
-- Date: 2026-12-31
-- Area: strict TypeScript migration
-- Order or process issue: The migration baseline was regenerated after npm run build emitted gitignored JS into src/, so the baseline changed again and had to be regenerated in the right order.
-- Repetition: Any baseline regeneration that runs before the build step.
-- Fix: Run npm run build first, then regenerate scripts/typescript-migration-baseline.json, then commit only the regenerated file.
-- Status: open
-
-## Chromium launched once per browser case
-- Date: 2026-12-31
-- Area: browser tests
-- Order or process issue: Browser scripts launch Chromium once per case, so a 45-case evidence run is slow.
-- Repetition: Any local run of the full browser evidence case set.
-- Fix: Run only the affected browser case locally and let CI run the full case set.
-- Status: open
-
-## Report the real pushed head SHA
-- Date: 2026-12-31
-- Area: agent reporting
-- Order or process issue: A chat said a branch was pushed while the branch had zero commits, so the reported "head" was main's SHA.
-- Repetition: Any push or handoff report.
-- Fix: Run git rev-parse HEAD on the branch after the push and report that exact value.
-- Status: open
-
-## Hand-written JavaScript copy of a TypeScript source
-- Date: 2026-12-31
-- Area: strict TypeScript migration
-- Order or process issue: A chat wrote a hand-written .js copy of a .ts file to make a fix land and did not run npm run verify:agent-rules; AGENTS.md line 84 bans committing generated JS and line 99 lists the machine checks.
-- Repetition: Any fix that touches TypeScript source or build output.
-- Fix: Fix the .ts source, build with npm run build, and run npm run verify:agent-rules before you push.
-- Status: open
-
-## Whole test suite run locally
-- Date: 2026-12-31
-- Area: test selection
-- Order or process issue: A chat ran the full test runner twice to check one change, and both runs timed out; scripts/ci/run_tests.js with a name filter still starts every test file.
-- Repetition: Any local test run for a single changed file.
-- Fix: Run one test file directly with node --import ./scripts/ci/alias_loader.mjs test/<name>.js and let CI run the full suite.
-- Status: open
-
-## Shared worktree and stash use
-- Date: 2026-12-31
-- Area: worktrees
-- Order or process issue: git worktree and git stash were used in a shared folder where other chats run, so other chats lost work.
-- Repetition: Any task in a folder shared with other chats.
-- Fix: Make your own worktree from origin/<branch> and keep git worktree and git stash out of the shared folder.
-- Status: open
-
-## Polling loops and short wakeups
-- Date: 2026-12-31
-- Area: agent runs
-- Order or process issue: A chat polled in a loop with ScheduleWakeup, including a 1-second wakeup, instead of waiting once.
-- Repetition: Any wait for a long-running command or background job.
-- Fix: Do not poll; use one wakeup for a real wait, never a wakeup loop or a 1-second wakeup.
-- Status: open
-
-## Large terminal output dumps
-- Date: 2026-12-31
-- Area: tool output
-- Order or process issue: A chat dumped tens of thousands of lines of test output and wasted its own context.
-- Repetition: Any command that can print a large log.
-- Fix: Print counts and failures only, not full logs.
-- Status: open
-
-## Unverified bug report before a fix
-- Date: 2026-12-31
-- Area: issue verification
-- Order or process issue: A task said a duplicate topic id was on main, but it was not; the duplicate lived in unmerged PR #1142. A fix was written before checking newest origin/main.
-- Repetition: Any task that reports a bug or failure on main.
-- Fix: Check the claimed bug on newest origin/main before you write a fix, and record where it really lives.
-- Status: open
-
-## Batch 5 — 2027-01-01
-- Date: 2027-01-01
-- Area: agent guidance
-- Order or process issue: Briefs naming a single aggregated skill folder send agents to a non-existent path; the real skills are 24 separate skill folders under **.agents/skills**, each with its own SKILL.md file. Agents lose a step finding out.
-- Repetition: Any brief or skill reference that assumes a single aggregated file rather than checking the **.agents/skills** directory structure.
-- Fix: Always verify the real path exists under **.agents/skills** before relying on a skill reference; list the 24 concrete skill folders when referencing agent skills.
-- Status: open
-
-- Date: 2027-01-01
-- Area: worktrees
-- Order or process issue: A shared checkout with a dirty worktree makes parallel work collide. Two turns lost edits or worked from the wrong branch. Use a fresh `git worktree` per task and link `node_modules`.
-- Repetition: Any task that edits a branch in a worktree shared with other chats or reused from an earlier run.
-- Fix: Create one clean worktree per branch from origin/<branch> before edits, start it from newest origin/main, and remove it after merge. Link node_modules in each worktree to avoid hoisting conflicts.
-- Status: open
-
-- Date: 2027-01-01
-- Area: agent reporting
-- Order or process issue: An agent can report a pushed head SHA that never reached the remote. Check `git ls-remote origin <branch>` against the claimed SHA before you report done.
-- Repetition: Any push or handoff report where the claimed HEAD SHA is not verified against the remote.
-- Fix: Run `git rev-parse HEAD` on the branch after the push and run `git ls-remote origin <branch>` to confirm the SHA was actually pushed before reporting.
-- Status: open
-
-- Date: 2027-01-01
-- Area: test hygiene
-- Order or process issue: `test/run_hygiene_test.ts` needed a repo-level `tmp/` directory that only some CI jobs create. Tests that need a scratch directory must make their own with `fs.mkdtempSync(os.tmpdir())`.
-- Repetition: Any test that relies on a scratch directory that CI may or may not provide.
-- Fix: Tests that need a scratch directory must create their own with `fs.mkdtempSync(os.tmpdir())` rather than relying on a repo-level `tmp/` directory.
-- Status: open
-
-- Date: 2027-01-01
-- Area: browser workflows
-- Order or process issue: A learner-screen change can break browser workflows on `main` and then block the deploy, because the release gate needs every required workflow green on the exact head. Run the browser journey checks for the changed flow before the PR, or expect a red main.
-- Repetition: Any UI or screen change merged into main without first running the browser journey checks.
-- Fix: Run the browser journey checks for the changed flow before the PR, or expect a red main. Guard the release gate to fail closed when browser checks are skipped.
-- Status: open
-
-- Date: 2027-01-01
-- Area: git workflow
-- Order or process issue: A squash merge of a stacked branch leaves the upper branch carrying the old commits. Rebase the upper branch with `git rebase --onto origin/main <old-head>`, not a merge.
-- Repetition: Any stacked branch merge where the upper branch retains old commits after a squash merge.
-- Fix: Rebase the upper branch with `git rebase --onto origin/main <old-head>` instead of a merge, ensuring the upper branch starts fresh from origin/main.
-- Status: open
