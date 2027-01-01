@@ -447,11 +447,6 @@
 #view-problem .answer-feedback {
   border-color: var(--md-sys-color-outline-variant);
   border-left-color: var(--warning);
-  background: color-mix(in srgb, var(--warning) 8
-/* Material 3: answer feedback (warning fix preserved from main) */
-#view-problem .answer-feedback {
-  border-color: var(--md-sys-color-outline-variant);
-  border-left-color: var(--warning);
   background: color-mix(in srgb, var(--warning) 8%, var(--md-sys-color-surface-container));
   color: var(--md-sys-color-on-surface);
 }
@@ -464,4 +459,77 @@
   border-left-color: var(--md-sys-color-success);
   color: var(--md-sys-color-success);
   background: color-mix(in srgb, var(--md-sys-color-success) 8%, var(--md-sys-color-surface-container));
+}
+
+/* Spatial screen styles from feat/material3-rollout-remaining (#view-spatial) */
+/* Spatial and other learner screen styles from origin/main */
+.spatial-polygon,
+.spatial-circle {
+  fill: var(--md-sys-color-surface-container-high);
+  stroke: var(--md-sys-color-outline-variant);
+}
+
+#view-spatial .spatial-header {
+  background: var(--md-sys-color-surface-container);
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: var(--md-sys-shape-large);
+  color: var(--md-sys-color-on-surface);
+}
+
+#view-spatial .spatial-controls button {
+  background: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+  border: 0;
+  border-radius: var(--md-sys-shape-full);
+}
+
+#view-spatial .spatial-controls button:hover {
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+}
+
+#view-spatial .spatial-toolbar {
+  background: var(--md-sys-color-surface-container-high);
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: var(--md-sys-shape-medium);
+}
+
+#view-spatial .spatial-toolbar button {
+  background: transparent;
+  color: var(--md-sys-color-on-surface);
+}
+
+#view-spatial .spatial-toolbar button:hover {
+  background: var(--md-sys-color-surface-container-highest);
+  color: var(--md-sys-color-on-surface);
+}
+
+#view-spatial .spatial-action-btn {
+  background: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+  border: 0;
+  border-radius: var(--md-sys-shape-full);
+}
+
+#view-spatial .spatial-action-btn:hover {
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+}
+
+#view-spatial .spatial-negative {
+  color: var(--md-sys-color-error);
+}
+
+#view-spatial .spatial-positive {
+  color: var(--md-sys-color-success);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #view-spatial *,
+  #view-spatial *::before,
+  #view-spatial *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

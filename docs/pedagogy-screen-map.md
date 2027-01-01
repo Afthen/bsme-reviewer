@@ -61,11 +61,11 @@ Add a settings entry or toggle for hint timing and worked-example frequency so t
 
 ### Gap
 
-E8 (concept inventories show stable misconceptions) applies to MCQ distractors, not to numeric problem answers. The problem screen does not claim E8.
+None. E8 (concept inventories show stable misconceptions) applies to MCQ distractors authored in `src/mcq/*`, not to numeric problem answers. The problem screen does not claim E8. This scope note is documented in [Multiple-choice review](multiple-choice.md).
 
 ### Next step
 
-Document that E8 misconception patterns apply to MCQ distractors authored in `src/mcq/*`, so the problem screen does not imply E8 coverage for numeric answers.
+None.
 
 ---
 
@@ -82,11 +82,11 @@ Document that E8 misconception patterns apply to MCQ distractors authored in `sr
 
 ### Gap
 
-`docs/learning-ux-evidence.md`'s "Evidence to screen table" does not list an MCQ Review row, so the screen-level citation mapping is not yet in the evidence doc.
+None. The evidence-to-screen table in `docs/learning-ux-evidence.md` now lists an MCQ Review row (E2, E3, E4, E8), added by #1113.
 
 ### Next step
 
-Add an MCQ Review row to the evidence-to-screen table in `docs/learning-ux-evidence.md` citing E2, E3, E4, E8, or note there that MCQ Review inherits from "Review later" (E3, E4) plus E8.
+None.
 
 ---
 
