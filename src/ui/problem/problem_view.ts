@@ -46,6 +46,8 @@ import {
   projectLearnerKnowledge
 } from "@core/study/learner_knowledge.js";
 import { renderWrongAnswerPanel } from "@ui/study/wrong_answer_view.js";
+import { applyHintTimingAvailability } from "@ui/study/study_support_controls.js";
+import { loadStudySupportSettings } from "@core/study/study_preferences.js";
 
 
 type ProblemVariableMetadata = VariableMetadata & {
@@ -295,6 +297,10 @@ export function renderProblemView(activeProblem: ProblemViewModel, relations: re
   // The faded steps are literally hidden from solution steps.
   // Only active (non-faded) steps are presented to the learner.
   const activeSteps = activeProblem.solution.filter(s => !s.isFaded);
+  applyHintTimingAvailability(
+    document,
+    activeProblem.solution.some(step => (step.wrongAttempts ?? 0) > 0)
+  );
 
   activeSteps.forEach((step, idx) => {
     const item = document.createElement("div");
@@ -1135,6 +1141,7 @@ function checkStepAnswer(idx: number, inputEl: HTMLInputElement, activeProblem: 
     step.draftStatus = "wrong";
     delete step.draftFeedback;
     step.wrongAttempts = (step.wrongAttempts ?? 0) + 1;
+    applyHintTimingAvailability(document, true);
     inputEl.classList.add("state-wrong", "shake-trigger");
     inputEl.parentElement?.querySelector(".answer-feedback")?.remove();
     const quantityName = meta.name || step.targetVar;
@@ -1150,7 +1157,10 @@ function checkStepAnswer(idx: number, inputEl: HTMLInputElement, activeProblem: 
         principle: `Governing relation for ${quantityName}`,
         explanation
       },
-      context: { wrongAttemptCount: step.wrongAttempts },
+      context: {
+        wrongAttemptCount: step.wrongAttempts,
+        workedExampleFrequency: loadStudySupportSettings().workedExampleFrequency
+      },
       onRetry: () => {
         inputEl.classList.remove("state-wrong", "shake-trigger");
         panel?.element.remove();

@@ -305,6 +305,14 @@ test("no-dead-ends keeps retry, worked example, and skip/next available after a 
   assert.equal(buildWrongAnswerFlow("Check the units.", { wrongAttemptCount: 1 }).nextAction.kind, "retry");
   assert.equal(buildWrongAnswerFlow("Check the units.", { wrongAttemptCount: 2 }).nextAction.kind, "worked-example");
   assert.equal(buildWrongAnswerFlow("Check the units.", {
+    wrongAttemptCount: 1,
+    workedExampleFrequency: "every-wrong-answer"
+  }).nextAction.kind, "worked-example");
+  assert.equal(buildWrongAnswerFlow("Check the units.", {
+    wrongAttemptCount: 1,
+    workedExampleFrequency: "repeated-wrong-answer"
+  }).nextAction.kind, "retry");
+  assert.equal(buildWrongAnswerFlow("Check the units.", {
     wrongAttemptCount: 2,
     workedExampleShown: true
   }).nextAction.kind, "skip-next");

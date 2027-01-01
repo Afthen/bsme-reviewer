@@ -2,7 +2,8 @@ import { createOcticon } from "@ui/octicons.js";
 import { renderStudySecondarySurfaces } from "./study_secondary_surfaces.js";
 import { renderMcqLauncherTimerControl } from "@ui/mcq/mcq_setup_view.js";
 import type { StudyActivityType, StudyLaunchMode } from "@core/study/study_types.js";
-import type { StudyPreferenceResult, StudySessionSettings } from "@core/study/study_preferences.js";
+import { DEFAULT_STUDY_SUPPORT_SETTINGS } from "@core/study/study_preferences.js";
+import type { StudyPreferenceResult, StudySessionSettings, StudySupportSettings } from "@core/study/study_preferences.js";
 import { STUDY_ACTIVITY_DEFINITIONS } from "./study_activity_definitions.js";
 import type { StudyActivityDefinition } from "./study_activity_definitions.js";
 import { getCurrentStudyActivity } from "@core/study/study_session.js";
@@ -43,8 +44,10 @@ export interface StudyLauncherOptions {
   selectedActivityTypes?: readonly StudyActivityType[];
   launchMode?: StudyLaunchMode;
   sessionSettings?: StudySessionSettings;
+  supportSettings?: StudySupportSettings;
   onLaunchModeChange?: (mode: StudyLaunchMode) => void;
   onSessionSettingsChange?: (patch: Partial<StudySessionSettings>) => StudyPreferenceResult<StudySessionSettings> | void;
+  onSupportSettingsChange?: (patch: Partial<StudySupportSettings>) => StudyPreferenceResult<StudySupportSettings> | void;
   onStart?: (request: { activityTypes: StudyActivityType[]; questionQuota: number }) => void;
   onOpenLesson?: () => void;
   onOpenActivities?: () => void;
@@ -61,6 +64,7 @@ export interface StudyLauncherSummary {
   eligibleActivityTypes: StudyActivityType[];
   selectedActivityTypes: StudyActivityType[];
   sessionSettings: StudySessionSettings;
+  supportSettings: StudySupportSettings;
 }
 
 function element<K extends keyof HTMLElementTagNameMap>(
@@ -140,10 +144,68 @@ function renderQuestionCountControl(
   return wrap;
 }
 
+function renderSupportSelect<T extends string>(
+  labelText: string,
+  className: string,
+  value: T,
+  options: readonly { readonly value: T; readonly label: string }[],
+  onChange: (value: T) => StudyPreferenceResult<StudySupportSettings> | void
+): HTMLLabelElement {
+  const wrap = element("label", `study-launcher-setting ${className}`);
+  wrap.appendChild(element("span", "study-launcher-setting-label", labelText));
+  const select = element("select", "study-launcher-select");
+  select.setAttribute("aria-label", labelText);
+  for (const option of options) {
+    const node = element("option", undefined, option.label);
+    node.value = option.value;
+    select.appendChild(node);
+  }
+  select.value = value;
+  select.addEventListener("change", () => {
+    const next = options.find(option => option.value === select.value)?.value;
+    if (next === undefined) return;
+    const saved = onChange(next);
+    if (saved?.success === false) select.value = value;
+  });
+  wrap.appendChild(select);
+  return wrap;
+}
+
+function renderSupportSettings(
+  settings: StudySupportSettings,
+  onChange: (patch: Partial<StudySupportSettings>) => StudyPreferenceResult<StudySupportSettings> | void
+): HTMLElement {
+  const wrap = element("section", "study-launcher-support-settings");
+  wrap.setAttribute("aria-label", "Hint and worked example settings");
+  wrap.appendChild(renderSupportSelect(
+    "Hint timing",
+    "study-launcher-hint-timing-setting",
+    settings.hintTiming,
+    [
+      { value: "on-request", label: "On request" },
+      { value: "after-wrong-answer", label: "After a wrong answer" }
+    ],
+    value => onChange({ hintTiming: value })
+  ));
+  wrap.appendChild(renderSupportSelect(
+    "Worked example frequency",
+    "study-launcher-worked-example-setting",
+    settings.workedExampleFrequency,
+    [
+      { value: "repeated-wrong-answer", label: "After repeated wrong answers" },
+      { value: "every-wrong-answer", label: "After every wrong answer" }
+    ],
+    value => onChange({ workedExampleFrequency: value })
+  ));
+  return wrap;
+}
+
 function renderSessionSettings(
   launchMode: StudyLaunchMode,
   settings: StudySessionSettings,
-  onChange: (patch: Partial<StudySessionSettings>) => StudyPreferenceResult<StudySessionSettings> | void
+  supportSettings: StudySupportSettings,
+  onChange: (patch: Partial<StudySessionSettings>) => StudyPreferenceResult<StudySessionSettings> | void,
+  onSupportSettingsChange: (patch: Partial<StudySupportSettings>) => StudyPreferenceResult<StudySupportSettings> | void
 ): HTMLElement {
   const wrap = element("section", "study-launcher-session-settings");
   wrap.setAttribute("aria-label", "Session settings");
@@ -159,6 +221,7 @@ function renderSessionSettings(
     ));
     wrap.appendChild(timer);
   }
+  wrap.appendChild(renderSupportSettings(supportSettings, onSupportSettingsChange));
   return wrap;
 }
 
@@ -247,8 +310,10 @@ export function renderStudyLauncherView(
     selectedActivityTypes = [],
     launchMode = "study",
     sessionSettings = { questionCount: FLOW_SHORT_SESSION_QUESTION_COUNT, testTimerSeconds: 0 },
+    supportSettings = DEFAULT_STUDY_SUPPORT_SETTINGS,
     onLaunchModeChange = () => {},
     onSessionSettingsChange = () => {},
+    onSupportSettingsChange = () => {},
     onStart = () => {},
     onOpenLesson,
     onOpenActivities = () => {},
@@ -505,7 +570,7 @@ export function renderStudyLauncherView(
     flowSessionShapeNode.textContent = `Session shape: ${recommendSessionShape(sessionSettings.questionCount).guidance}`;
     return saved;
   };
-  sessionControls.appendChild(renderSessionSettings(launchMode, sessionSettings, onSettingsChange));
+  sessionControls.appendChild(renderSessionSettings(launchMode, sessionSettings, supportSettings, onSettingsChange, onSupportSettingsChange));
   summary = element("p", "study-launcher-session-summary",
     buildSessionSummaryText(available, eligible, mcqQuestionCountMax, sessionSettings.questionCount));
   sessionControls.appendChild(summary);
@@ -553,7 +618,8 @@ export function renderStudyLauncherView(
     availableActivityTypes: available.map(activity => activity.id),
     eligibleActivityTypes: eligible.map(activity => activity.id),
     selectedActivityTypes: [...selectedActivityTypes],
-    sessionSettings: { ...sessionSettings }
+    sessionSettings: { ...sessionSettings },
+    supportSettings: { ...supportSettings }
   };
 }
 
