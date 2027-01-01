@@ -1,10 +1,11 @@
 export interface StudySecondarySurfacesOptions {
   readonly onOpenReviewLater?: () => void;
+  readonly onOpenLearningCheck?: () => void;
   readonly onOpenMastery?: () => void;
   readonly onOpenAtlas?: () => void;
   readonly onChangeTopicScope?: () => void;
   readonly scopeSummaryId?: string;
-  readonly current?: "study" | "review-later" | "mastery" | "atlas";
+  readonly current?: "study" | "review-later" | "learning-check" | "mastery" | "atlas";
 }
 
 function button(
@@ -32,6 +33,7 @@ export function renderStudySecondarySurfaces(
   root: HTMLElement | null,
   {
     onOpenReviewLater,
+    onOpenLearningCheck,
     onOpenMastery,
     onOpenAtlas,
     onChangeTopicScope,
@@ -44,6 +46,7 @@ export function renderStudySecondarySurfaces(
   nav.className = "study-secondary-surfaces";
   nav.setAttribute("aria-label", "Secondary surfaces");
   nav.appendChild(button("Review later", "study-open-review-later", "review-later-open", onOpenReviewLater, current === "review-later"));
+  nav.appendChild(button("Learning check", "study-open-learning-check", "learning-check-open", onOpenLearningCheck, current === "learning-check"));
   nav.appendChild(button("Mastery", "study-open-mastery", "mastery-open", onOpenMastery, current === "mastery"));
   nav.appendChild(button("Atlas", "study-open-atlas", "atlas-open", onOpenAtlas, current === "atlas"));
   const change = button("Change topic scope", "study-change-topic-scope", "study-launcher-change-scope", onChangeTopicScope, false);
