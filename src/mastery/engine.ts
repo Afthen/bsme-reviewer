@@ -616,6 +616,8 @@ export function saveMastery(): void {
   writeMasteryWorkVector(masteryWorkVector);
 }
 
+export { mergeProgressRecords, mergeStudyData, unionStudyData, mergeProgress, mergeStudyProgress, validateProgressRecords } from "./progress_merge.js";
+
 export function exportMasteryJSON(): string {
   mcqReplicas = readMcqMasteryReplicas();
   return serializeMasteryPayload(masteryState, masteryWork, {

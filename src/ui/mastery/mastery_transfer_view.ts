@@ -38,6 +38,9 @@ function isButton(element: HTMLElement | null): element is HTMLButtonElement {
   return element?.tagName === "BUTTON";
 }
 
+function isInput(element: HTMLElement | null): element is HTMLInputElement {
+  return element?.tagName === "INPUT";
+}
 function isFileInput(element: HTMLElement | null): element is HTMLInputElement {
   return element?.tagName === "INPUT";
 }
@@ -56,6 +59,9 @@ export function initMasteryTransfer(services: MasteryTransferServices): void {
   const mergeButton = document.getElementById("btn-confirm-mastery-merge");
   const cancelButton = document.getElementById("btn-cancel-mastery-merge");
   const status = document.getElementById("mastery-transfer-status");
+  const copyCodeButton = document.getElementById("btn-copy-code");
+  const codeInput = document.getElementById("transfer-code-input");
+  const importCodeButton = document.getElementById("btn-import-code");
   if (
     !isButton(exportButton) ||
     !isButton(importButton) ||
@@ -152,7 +158,7 @@ export function initMasteryTransfer(services: MasteryTransferServices): void {
         return;
       }
       closeImportDialog();
-      announce(status, "Progress merged. Existing local progress was preserved; repeated imports of the same file will not add it again.", "success");
+      announce(status, "Progress merged. Existing local progress was preserved; repeated imports of the same data will not add it again.", "success");
       void services.onImported().catch(error => {
         announce(
           status,
@@ -165,4 +171,76 @@ export function initMasteryTransfer(services: MasteryTransferServices): void {
       closeImportDialog();
     }
   });
+
+  // Optional device-to-device transfer without a file manager: copy a compact
+  // code on one device and paste it on the other. Both steps are offline.
+  if (isButton(copyCodeButton)) {
+    copyCodeButton.addEventListener("click", async () => {
+      try {
+        const code = btoa(services.exportMasteryJSON());
+        if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
+          await navigator.clipboard.writeText(code);
+          announce(status, "Transfer code copied. Paste it on the other device, then import.", "success");
+        } else {
+          announce(status, `Transfer code (copy it): ${code}`, "success");
+        }
+      } catch (error) {
+        announce(status, `Copy failed: ${error instanceof Error ? error.message : String(error)}`, "error");
+      }
+    });
+  }
+
+  const runCodeImport = (code: string): void => {
+    if (!code.trim()) {
+      announce(status, "Paste a transfer code first.", "error");
+      return;
+    }
+    let payload: string;
+    try {
+      payload = atob(code.trim());
+    } catch {
+      announce(status, "This transfer code could not be read.", "error");
+      return;
+    }
+    try {
+      const parsed = services.parseMasteryPayload(payload);
+      if (!parsed.success) {
+        announce(status, `This transfer code could not be imported: ${parsed.reason}`, "error");
+        return;
+      }
+      pendingPayload = payload;
+      const dialog = document.getElementById("mastery-import-dialog");
+      const summary = document.getElementById("mastery-import-summary");
+      if (isDialog(dialog) && summary) {
+        summary.textContent = previewSummary("transfer code", parsed);
+        dialog.showModal();
+        mergeButton.focus();
+      } else {
+        const result = services.importMasteryJSON(payload);
+        if (!result.success) {
+          announce(status, `Import failed: ${result.reason}`, "error");
+          return;
+        }
+        announce(status, "Progress merged. Existing local progress was preserved; repeated imports of the same data will not add it again.", "success");
+        void services.onImported().catch(() => {});
+      }
+    } catch (error) {
+      announce(status, `This transfer code could not be imported: ${error instanceof Error ? error.message : String(error)}`, "error");
+    }
+  };
+
+  if (isButton(importCodeButton)) {
+    importCodeButton.addEventListener("click", () => {
+      const code = isInput(codeInput) ? codeInput.value : "";
+      runCodeImport(code);
+    });
+  }
+  if (isInput(codeInput)) {
+    codeInput.addEventListener("keydown", event => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        runCodeImport(codeInput.value);
+      }
+    });
+  }
 }

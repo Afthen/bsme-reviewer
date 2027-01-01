@@ -215,6 +215,9 @@ export function setUnitConversionFactorFlag(flag: unknown, active = true): boole
   return writeUnitConversionFlags(store);
 }
 
+// Re-export timestamped progress merge so callers importing from storage get it.
+export { mergeProgressRecords, mergeStudyData, unionStudyData, mergeProgress, mergeStudyProgress, validateProgressRecords } from "./progress_merge.js";
+
 export function getUnitConversionFactorFlags(context: UnitConversionContext | null = null): UnitConversionFlag[] {
   const flags = Object.values(readUnitConversionFlags().flags).filter(record => record.active);
   if (!context) return flags;
