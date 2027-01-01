@@ -113,8 +113,11 @@ Machine-enforced (see `npm run verify:agent-rules`): no hand-written JS outside 
 - One patch per file edit.
 - Do not re-read a file you already read.
 - Run only the tests for your change. CI runs the full suite.
+- `scripts/ci/run_tests.js` with a name filter still starts every test file. Run one test file directly instead: `node --import ./scripts/ci/alias_loader.mjs test/<name>.js`.
 - Never poll a running command. Start it once, wait once.
 - On a BYOK route, commit and push work in progress before a long run, so a restart continues from `git log` and `git status`.
+- Use your own `git worktree` for your branch. Never run `git stash`, `git checkout`, or `git commit` in a folder that another agent shares.
+- Run `npm run verify:agent-rules` after you edit source. It fails on hand-written JS and committed generated output before you push.
 
 ## Path aliases
 
