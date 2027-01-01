@@ -118,6 +118,7 @@ Machine-enforced (see `npm run verify:agent-rules`): no hand-written JS outside 
 - On a BYOK route, commit and push work in progress before a long run, so a restart continues from `git log` and `git status`.
 - Use your own `git worktree` for your branch. Never run `git stash`, `git checkout`, or `git commit` in a folder that another agent shares.
 - Run `npm run verify:agent-rules` after you edit source. It fails on hand-written JS and committed generated output before you push.
+- Stray gitlinks (mode `160000`) without a `.gitmodules` entry are blocked by `scripts/ci/check_no_stray_gitlinks.ts` (`npm run check:no-stray-gitlinks`).
 
 ## Working rules learned from real turns
 
