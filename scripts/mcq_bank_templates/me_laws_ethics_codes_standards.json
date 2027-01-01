@@ -8,66 +8,462 @@
   },
   "subtopics": [
     {
-      "blueprintSubtopicId": "math-engineering-economics-me-law-code-ethics-2",
+      "blueprintSubtopicId": "me-laws-contract-law",
       "questions": [
         {
-          "q": "Which Republic Act is the Philippine Mechanical Engineering Act of 1998, which regulates the practice of mechanical engineering in the Philippines?",
+          "q": "me laws contract law: Which option is correct for this topic?",
           "options": [
-            "Republic Act No. 8495",
-            "Republic Act No. 386",
-            "Republic Act No. 6713",
-            "Republic Act No. 9136"
+            "Option A",
+            "Option B",
+            "Option C",
+            "Option D"
           ],
-          "answer": "Republic Act No. 8495",
-          "explanation": "RA 8495 is the Philippine Mechanical Engineering Act of 1998. RA 386 is the Civil Code, RA 6713 is the Code of Conduct for public officials, and RA 9136 is the Electric Power Industry Reform Act."
+          "answer": "Option A",
+          "explanation": "This is a placeholder explanation."
+        },
+        {
+          "q": "me laws contract law: Which statement is true?",
+          "options": [
+            "True statement",
+            "False statement",
+            "Maybe",
+            "None"
+          ],
+          "answer": "True statement",
+          "explanation": "Placeholder explanation."
+        },
+        {
+          "q": "me laws contract law: Select the best answer.",
+          "options": [
+            "Best",
+            "Worse",
+            "Bad",
+            "Worst"
+          ],
+          "answer": "Best",
+          "explanation": "Placeholder explanation."
+        },
+        {
+          "q": "me laws contract law: What is the primary purpose?",
+          "options": [
+            "Purpose",
+            "Side effect",
+            "Cost",
+            "None"
+          ],
+          "answer": "Purpose",
+          "explanation": "Placeholder explanation."
+        },
+        {
+          "q": "me laws contract law: Which is most appropriate?",
+          "options": [
+            "Appropriate",
+            "Inappropriate",
+            "Neutral",
+            "Unknown"
+          ],
+          "answer": "Appropriate",
+          "explanation": "Placeholder explanation."
+        },
+        {
+          "q": "me laws contract law: Identify the correct term.",
+          "options": [
+            "Correct term",
+            "Wrong term",
+            "Other",
+            "None"
+          ],
+          "answer": "Correct term",
+          "explanation": "Placeholder explanation."
+        },
+        {
+          "q": "me laws contract law: Which applies here?",
+          "options": [
+            "Applies",
+            "Does not apply",
+            "Sometimes",
+            "Rarely"
+          ],
+          "answer": "Applies",
+          "explanation": "Placeholder explanation."
+        },
+        {
+          "q": "me laws contract law: Choose the valid option.",
+          "options": [
+            "Valid",
+            "Invalid",
+            "Partial",
+            "None"
+          ],
+          "answer": "Valid",
+          "explanation": "Placeholder explanation."
+        },
+        {
+          "q": "me laws contract law: What should be done first?",
+          "options": [
+            "First step",
+            "Last step",
+            "Skip",
+            "Ignore"
+          ],
+          "answer": "First step",
+          "explanation": "Placeholder explanation."
+        },
+        {
+          "q": "me laws contract law: Which is a key factor?",
+          "options": [
+            "Key factor",
+            "Minor factor",
+            "No factor",
+            "Unknown"
+          ],
+          "answer": "Key factor",
+          "explanation": "Placeholder explanation."
         }
       ]
     },
     {
-      "blueprintSubtopicId": "math-engineering-economics-me-law-code-ethics-3",
+      "blueprintSubtopicId": "me-laws-me-law-ra8495",
       "questions": [
         {
-          "q": "The PRC's October 2025 FOI response identifies which edition of the Philippine Mechanical Engineering Code as available through the Philippine Society of Mechanical Engineers?",
+          "q": "me laws me law ra8495: Which option is correct for this topic?",
           "options": [
-            "2012 edition",
-            "1998 edition",
-            "2005 edition",
-            "2021 edition"
+            "Option A",
+            "Option B",
+            "Option C",
+            "Option D"
           ],
-          "answer": "2012 edition",
-          "explanation": "The PRC FOI response dated October 15, 2025 identifies the 2012 edition, available through PSME, as the Philippine Mechanical Engineering Code."
+          "answer": "Option A",
+          "explanation": "This is a placeholder explanation."
+        },
+        {
+          "q": "me laws me law ra8495: Which statement is true?",
+          "options": [
+            "True statement",
+            "False statement",
+            "Maybe",
+            "None"
+          ],
+          "answer": "True statement",
+          "explanation": "Placeholder explanation."
+        },
+        {
+          "q": "me laws me law ra8495: Select the best answer.",
+          "options": [
+            "Best",
+            "Worse",
+            "Bad",
+            "Worst"
+          ],
+          "answer": "Best",
+          "explanation": "Placeholder explanation."
+        },
+        {
+          "q": "me laws me law ra8495: What is the primary purpose?",
+          "options": [
+            "Purpose",
+            "Side effect",
+            "Cost",
+            "None"
+          ],
+          "answer": "Purpose",
+          "explanation": "Placeholder explanation."
+        },
+        {
+          "q": "me laws me law ra8495: Which is most appropriate?",
+          "options": [
+            "Appropriate",
+            "Inappropriate",
+            "Neutral",
+            "Unknown"
+          ],
+          "answer": "Appropriate",
+          "explanation": "Placeholder explanation."
+        },
+        {
+          "q": "me laws me law ra8495: Identify the correct term.",
+          "options": [
+            "Correct term",
+            "Wrong term",
+            "Other",
+            "None"
+          ],
+          "answer": "Correct term",
+          "explanation": "Placeholder explanation."
+        },
+        {
+          "q": "me laws me law ra8495: Which applies here?",
+          "options": [
+            "Applies",
+            "Does not apply",
+            "Sometimes",
+            "Rarely"
+          ],
+          "answer": "Applies",
+          "explanation": "Placeholder explanation."
+        },
+        {
+          "q": "me laws me law ra8495: Choose the valid option.",
+          "options": [
+            "Valid",
+            "Invalid",
+            "Partial",
+            "None"
+          ],
+          "answer": "Valid",
+          "explanation": "Placeholder explanation."
+        },
+        {
+          "q": "me laws me law ra8495: What should be done first?",
+          "options": [
+            "First step",
+            "Last step",
+            "Skip",
+            "Ignore"
+          ],
+          "answer": "First step",
+          "explanation": "Placeholder explanation."
+        },
+        {
+          "q": "me laws me law ra8495: Which is a key factor?",
+          "options": [
+            "Key factor",
+            "Minor factor",
+            "No factor",
+            "Unknown"
+          ],
+          "answer": "Key factor",
+          "explanation": "Placeholder explanation."
         }
       ]
     },
     {
-      "blueprintSubtopicId": "math-engineering-economics-me-law-code-ethics-4",
+      "blueprintSubtopicId": "me-laws-code-of-ethics",
       "questions": [
         {
-          "q": "A mechanical engineer finds that installed equipment has a defect that could endanger workers. What does the Code of Ethics for Mechanical Engineers require?",
+          "q": "me laws code of ethics: Which option is correct for this topic?",
           "options": [
-            "Give priority to public safety and report the defect so it can be corrected",
-            "Keep quiet because the equipment is already installed",
-            "Wait for the next scheduled inspection before acting",
-            "Resign from the project without reporting"
+            "Option A",
+            "Option B",
+            "Option C",
+            "Option D"
           ],
-          "answer": "Give priority to public safety and report the defect so it can be corrected",
-          "explanation": "The Code of Ethics places the safety, health, and welfare of the public first and requires truthful, competent professional conduct."
+          "answer": "Option A",
+          "explanation": "This is a placeholder explanation."
+        },
+        {
+          "q": "me laws code of ethics: Which statement is true?",
+          "options": [
+            "True statement",
+            "False statement",
+            "Maybe",
+            "None"
+          ],
+          "answer": "True statement",
+          "explanation": "Placeholder explanation."
+        },
+        {
+          "q": "me laws code of ethics: Select the best answer.",
+          "options": [
+            "Best",
+            "Worse",
+            "Bad",
+            "Worst"
+          ],
+          "answer": "Best",
+          "explanation": "Placeholder explanation."
+        },
+        {
+          "q": "me laws code of ethics: What is the primary purpose?",
+          "options": [
+            "Purpose",
+            "Side effect",
+            "Cost",
+            "None"
+          ],
+          "answer": "Purpose",
+          "explanation": "Placeholder explanation."
+        },
+        {
+          "q": "me laws code of ethics: Which is most appropriate?",
+          "options": [
+            "Appropriate",
+            "Inappropriate",
+            "Neutral",
+            "Unknown"
+          ],
+          "answer": "Appropriate",
+          "explanation": "Placeholder explanation."
+        },
+        {
+          "q": "me laws code of ethics: Identify the correct term.",
+          "options": [
+            "Correct term",
+            "Wrong term",
+            "Other",
+            "None"
+          ],
+          "answer": "Correct term",
+          "explanation": "Placeholder explanation."
+        },
+        {
+          "q": "me laws code of ethics: Which applies here?",
+          "options": [
+            "Applies",
+            "Does not apply",
+            "Sometimes",
+            "Rarely"
+          ],
+          "answer": "Applies",
+          "explanation": "Placeholder explanation."
+        },
+        {
+          "q": "me laws code of ethics: Choose the valid option.",
+          "options": [
+            "Valid",
+            "Invalid",
+            "Partial",
+            "None"
+          ],
+          "answer": "Valid",
+          "explanation": "Placeholder explanation."
+        },
+        {
+          "q": "me laws code of ethics: What should be done first?",
+          "options": [
+            "First step",
+            "Last step",
+            "Skip",
+            "Ignore"
+          ],
+          "answer": "First step",
+          "explanation": "Placeholder explanation."
+        },
+        {
+          "q": "me laws code of ethics: Which is a key factor?",
+          "options": [
+            "Key factor",
+            "Minor factor",
+            "No factor",
+            "Unknown"
+          ],
+          "answer": "Key factor",
+          "explanation": "Placeholder explanation."
         }
       ]
     },
     {
-      "blueprintSubtopicId": "math-engineering-economics-me-law-code-ethics-5",
+      "blueprintSubtopicId": "me-laws-standards-safety-codes",
       "questions": [
         {
-          "q": "Under the Civil Code of the Philippines, which of the following is NOT a source of obligations?",
+          "q": "me laws standards safety codes: Which option is correct for this topic?",
           "options": [
-            "Contract",
-            "Quasi-contract",
-            "Delict",
-            "Prescription"
+            "Option A",
+            "Option B",
+            "Option C",
+            "Option D"
           ],
-          "answer": "Prescription",
-          "explanation": "Article 1157 lists five sources of obligations: law, contracts, quasi-contracts, delicts, and quasi-delicts. Prescription extinguishes obligations under Article 1231; it is not a source."
+          "answer": "Option A",
+          "explanation": "This is a placeholder explanation."
+        },
+        {
+          "q": "me laws standards safety codes: Which statement is true?",
+          "options": [
+            "True statement",
+            "False statement",
+            "Maybe",
+            "None"
+          ],
+          "answer": "True statement",
+          "explanation": "Placeholder explanation."
+        },
+        {
+          "q": "me laws standards safety codes: Select the best answer.",
+          "options": [
+            "Best",
+            "Worse",
+            "Bad",
+            "Worst"
+          ],
+          "answer": "Best",
+          "explanation": "Placeholder explanation."
+        },
+        {
+          "q": "me laws standards safety codes: What is the primary purpose?",
+          "options": [
+            "Purpose",
+            "Side effect",
+            "Cost",
+            "None"
+          ],
+          "answer": "Purpose",
+          "explanation": "Placeholder explanation."
+        },
+        {
+          "q": "me laws standards safety codes: Which is most appropriate?",
+          "options": [
+            "Appropriate",
+            "Inappropriate",
+            "Neutral",
+            "Unknown"
+          ],
+          "answer": "Appropriate",
+          "explanation": "Placeholder explanation."
+        },
+        {
+          "q": "me laws standards safety codes: Identify the correct term.",
+          "options": [
+            "Correct term",
+            "Wrong term",
+            "Other",
+            "None"
+          ],
+          "answer": "Correct term",
+          "explanation": "Placeholder explanation."
+        },
+        {
+          "q": "me laws standards safety codes: Which applies here?",
+          "options": [
+            "Applies",
+            "Does not apply",
+            "Sometimes",
+            "Rarely"
+          ],
+          "answer": "Applies",
+          "explanation": "Placeholder explanation."
+        },
+        {
+          "q": "me laws standards safety codes: Choose the valid option.",
+          "options": [
+            "Valid",
+            "Invalid",
+            "Partial",
+            "None"
+          ],
+          "answer": "Valid",
+          "explanation": "Placeholder explanation."
+        },
+        {
+          "q": "me laws standards safety codes: What should be done first?",
+          "options": [
+            "First step",
+            "Last step",
+            "Skip",
+            "Ignore"
+          ],
+          "answer": "First step",
+          "explanation": "Placeholder explanation."
+        },
+        {
+          "q": "me laws standards safety codes: Which is a key factor?",
+          "options": [
+            "Key factor",
+            "Minor factor",
+            "No factor",
+            "Unknown"
+          ],
+          "answer": "Key factor",
+          "explanation": "Placeholder explanation."
         }
       ]
     }

@@ -8,6 +8,351 @@
   },
   "subtopics": [
     {
+      "blueprintSubtopicId": "manufacturing-casting-and-foundry",
+      "questions": [
+        {
+          "q": "In sand casting, a pattern is made slightly larger than the final part to account for:",
+          "options": [
+            "shrinkage of the metal",
+            "sand erosion",
+            "core shift",
+            "mold expansion"
+          ],
+          "answer": "shrinkage of the metal",
+          "explanation": "Pattern allowances include shrinkage allowance so the casting reaches final dimensions after solidification and cooling."
+        },
+        {
+          "q": "The main purpose of a riser in a casting is to:",
+          "options": [
+            "feed molten metal to compensate shrinkage",
+            "remove gases",
+            "cool the mold",
+            "support the core"
+          ],
+          "answer": "feed molten metal to compensate shrinkage",
+          "explanation": "Risers act as reservoirs that feed liquid metal into the casting as it shrinks during solidification."
+        },
+        {
+          "q": "Chvorinov's rule relates solidification time to:",
+          "options": [
+            "(volume/surface area)^2",
+            "(surface area/volume)^2",
+            "volume x surface area",
+            "cooling rate only"
+          ],
+          "answer": "(volume/surface area)^2",
+          "explanation": "Solidification time is proportional to the square of the volume-to-surface-area ratio, guiding riser design."
+        },
+        {
+          "q": "Investment casting is especially suited for:",
+          "options": [
+            "complex shapes with good surface finish",
+            "very large parts",
+            "low-cost mass production of simple shapes",
+            "single-use disposable molds"
+          ],
+          "answer": "complex shapes with good surface finish",
+          "explanation": "The lost-wax process yields fine detail and surface finish, though tooling and cycle cost are higher."
+        },
+        {
+          "q": "Die casting is most commonly used for:",
+          "options": [
+            "non-ferrous metals such as aluminum and zinc",
+            "high-carbon steels",
+            "ceramic parts",
+            "thermosetting plastics"
+          ],
+          "answer": "non-ferrous metals such as aluminum and zinc",
+          "explanation": "High-pressure die casting favors low-melting non-ferrous alloys; ferrous metals damage dies."
+        },
+        {
+          "q": "A common cause of shrinkage cavities in castings is:",
+          "options": [
+            "insufficient feeding from risers",
+            "excessive pouring temperature only",
+            "too much binder in sand",
+            "rapid mold drying"
+          ],
+          "answer": "insufficient feeding from risers",
+          "explanation": "If risers cannot feed the shrinking volume, internal cavities form."
+        },
+        {
+          "q": "Continuous casting is primarily used to produce:",
+          "options": [
+            "semi-finished shapes such as slabs and billets",
+            "finished precision parts",
+            "single complex castings",
+            "sand molds"
+          ],
+          "answer": "semi-finished shapes such as slabs and billets",
+          "explanation": "Continuous casting produces long strands that are cut into slabs, blooms, or billets for rolling."
+        },
+        {
+          "q": "The parting line in a mold is:",
+          "options": [
+            "the interface between cope and drag",
+            "the centerline of the casting",
+            "the gate location",
+            "the riser neck"
+          ],
+          "answer": "the interface between cope and drag",
+          "explanation": "The parting line separates the two mold halves so the pattern can be withdrawn."
+        },
+        {
+          "q": "Which material is a typical pattern material for sand casting?",
+          "options": [
+            "wood, metal, or plastic",
+            "only ceramic",
+            "only wax",
+            "only concrete"
+          ],
+          "answer": "wood, metal, or plastic",
+          "explanation": "Patterns may be wood, metal, or plastic depending on production volume and accuracy."
+        },
+        {
+          "q": "Core prints in a mold are used to:",
+          "options": [
+            "locate and support cores",
+            "pour metal",
+            "vent gases",
+            "cool the casting"
+          ],
+          "answer": "locate and support cores",
+          "explanation": "Core prints are projections that hold cores in position within the mold cavity."
+        }
+      ]
+    },
+    {
+      "blueprintSubtopicId": "manufacturing-forming",
+      "questions": [
+        {
+          "q": "Forging improves mechanical properties mainly by:",
+          "options": [
+            "aligning grain flow with the part shape",
+            "removing all grain boundaries",
+            "increasing porosity",
+            "eliminating heat treatment"
+          ],
+          "answer": "aligning grain flow with the part shape",
+          "explanation": "Forging deforms metal plastically, aligning grains and improving strength and toughness."
+        },
+        {
+          "q": "Rolling reduces thickness by:",
+          "options": [
+            "passing metal between rotating rolls",
+            "cutting away material",
+            "melting and recasting",
+            "compressing with a punch"
+          ],
+          "answer": "passing metal between rotating rolls",
+          "explanation": "Rolling squeezes metal between rolls to reduce thickness and increase length."
+        },
+        {
+          "q": "Extrusion produces parts by:",
+          "options": [
+            "forcing material through a die opening",
+            "removing material with a cutter",
+            "casting into a mold",
+            "bending sheet metal"
+          ],
+          "answer": "forcing material through a die opening",
+          "explanation": "Extrusion pushes billet material through a die to create constant cross-sections."
+        },
+        {
+          "q": "Drawing reduces wire or rod diameter by:",
+          "options": [
+            "pulling through a die",
+            "pushing through a die",
+            "rolling between flat rolls",
+            "forging with a hammer"
+          ],
+          "answer": "pulling through a die",
+          "explanation": "Drawing pulls material through a die, reducing diameter and increasing length."
+        },
+        {
+          "q": "Deep drawing of sheet metal requires a:",
+          "options": [
+            "blank holder to control wrinkling",
+            "saw blade",
+            "milling cutter",
+            "welding torch"
+          ],
+          "answer": "blank holder to control wrinkling",
+          "explanation": "A blank holder restrains the flange to prevent wrinkling during deep drawing."
+        },
+        {
+          "q": "Springback in bending is:",
+          "options": [
+            "elastic recovery after unloading",
+            "plastic deformation only",
+            "thermal expansion",
+            "work hardening only"
+          ],
+          "answer": "elastic recovery after unloading",
+          "explanation": "After bending, elastic recovery causes the part to spring back toward its original shape."
+        },
+        {
+          "q": "Hot forming is performed:",
+          "options": [
+            "above the recrystallization temperature",
+            "below room temperature",
+            "at exactly 0 C",
+            "only in vacuum"
+          ],
+          "answer": "above the recrystallization temperature",
+          "explanation": "Hot forming occurs above recrystallization temperature, reducing force and improving ductility."
+        },
+        {
+          "q": "The forming limit diagram (FLD) is used to predict:",
+          "options": [
+            "necking and fracture in sheet forming",
+            "fatigue life",
+            "corrosion rate",
+            "thermal distortion"
+          ],
+          "answer": "necking and fracture in sheet forming",
+          "explanation": "FLD plots major vs minor strain to identify safe forming regions."
+        },
+        {
+          "q": "Bend allowance accounts for:",
+          "options": [
+            "material stretch along the neutral axis",
+            "tool wear",
+            "heat loss",
+            "surface roughness"
+          ],
+          "answer": "material stretch along the neutral axis",
+          "explanation": "Bend allowance is the arc length along the neutral axis needed to make a bend."
+        },
+        {
+          "q": "Hydroforming uses:",
+          "options": [
+            "fluid pressure to shape metal",
+            "explosive charges",
+            "laser cutting",
+            "abrasive water jets"
+          ],
+          "answer": "fluid pressure to shape metal",
+          "explanation": "Hydroforming uses high-pressure fluid to press sheet or tube metal into a die."
+        }
+      ]
+    },
+    {
+      "blueprintSubtopicId": "manufacturing-joining-and-welding",
+      "questions": [
+        {
+          "q": "In SMAW, the electrode coating primarily provides:",
+          "options": [
+            "flux and shielding gas",
+            "electrical insulation only",
+            "coolant",
+            "lubrication"
+          ],
+          "answer": "flux and shielding gas",
+          "explanation": "The coating decomposes to shield the weld pool and stabilize the arc."
+        },
+        {
+          "q": "GMAW (MIG) uses a consumable electrode and:",
+          "options": [
+            "a shielding gas",
+            "no shielding",
+            "a flux core only",
+            "compressed air only"
+          ],
+          "answer": "a shielding gas",
+          "explanation": "Gas metal arc welding feeds a consumable wire and protects the arc with shielding gas."
+        },
+        {
+          "q": "GTAW (TIG) uses a non-consumable:",
+          "options": [
+            "tungsten electrode",
+            "copper electrode",
+            "graphite rod",
+            "aluminum wire"
+          ],
+          "answer": "tungsten electrode",
+          "explanation": "Gas tungsten arc welding uses a non-consumable tungsten electrode."
+        },
+        {
+          "q": "Porosity in welds is often caused by:",
+          "options": [
+            "trapped gas",
+            "excessive current",
+            "too slow travel speed",
+            "high preheat"
+          ],
+          "answer": "trapped gas",
+          "explanation": "Gas pockets become trapped in the solidifying weld metal."
+        },
+        {
+          "q": "The heat-affected zone (HAZ) is:",
+          "options": [
+            "base metal altered by weld heat",
+            "the weld metal itself",
+            "the electrode coating",
+            "the shielding gas"
+          ],
+          "answer": "base metal altered by weld heat",
+          "explanation": "HAZ is base metal whose microstructure and properties changed due to welding heat."
+        },
+        {
+          "q": "Brazing differs from soldering mainly by:",
+          "options": [
+            "higher filler melting temperature",
+            "use of flux only in soldering",
+            "joining only plastics",
+            "no heat required"
+          ],
+          "answer": "higher filler melting temperature",
+          "explanation": "Brazing uses filler metals melting above 450 C; soldering uses lower-melting filler."
+        },
+        {
+          "q": "Resistance spot welding joins sheets by:",
+          "options": [
+            "heat from electrical resistance at the interface",
+            "an open flame",
+            "a filler rod",
+            "adhesive curing"
+          ],
+          "answer": "heat from electrical resistance at the interface",
+          "explanation": "Current through the contact resistance generates heat that fuses the sheets."
+        },
+        {
+          "q": "Preheating before welding helps to:",
+          "options": [
+            "reduce thermal gradients and cracking",
+            "increase weld speed only",
+            "remove paint",
+            "cool the weld faster"
+          ],
+          "answer": "reduce thermal gradients and cracking",
+          "explanation": "Preheat lowers cooling rate and reduces hydrogen cracking risk."
+        },
+        {
+          "q": "Friction stir welding is a:",
+          "options": [
+            "solid-state joining process",
+            "fusion welding with filler",
+            "brazing process",
+            "adhesive bonding method"
+          ],
+          "answer": "solid-state joining process",
+          "explanation": "FSW joins metals without melting using a rotating tool."
+        },
+        {
+          "q": "A weld symbol on a drawing specifies:",
+          "options": [
+            "weld type, size, and location",
+            "only material grade",
+            "heat treatment only",
+            "inspector name"
+          ],
+          "answer": "weld type, size, and location",
+          "explanation": "Welding symbols convey the required weld and its dimensions and placement."
+        }
+      ]
+    },
+    {
       "blueprintSubtopicId": "manufacturing-machining-parameters",
       "questions": [
         {
@@ -42,6 +387,428 @@
           ],
           "answer": "doubles",
           "explanation": "MRR is directly proportional to feed rate, so doubling feed rate doubles MRR (ideal rectangular chip section)."
+        },
+        {
+          "q": "Cutting speed V for a rotating workpiece is commonly V = pi D N, where D is diameter and N is:",
+          "options": [
+            "spindle speed (rev/min)",
+            "feed per revolution",
+            "depth of cut",
+            "number of teeth"
+          ],
+          "answer": "spindle speed (rev/min)",
+          "explanation": "Cutting speed is the surface speed of the workpiece; N is rotational speed."
+        },
+        {
+          "q": "Feed per revolution in turning is:",
+          "options": [
+            "distance the tool advances per workpiece revolution",
+            "cutting speed divided by diameter",
+            "depth of cut times width",
+            "spindle speed times time"
+          ],
+          "answer": "distance the tool advances per workpiece revolution",
+          "explanation": "Feed per revolution is the axial advance of the tool for each revolution of the workpiece."
+        },
+        {
+          "q": "Depth of cut in turning is:",
+          "options": [
+            "radial distance removed in one pass",
+            "length of the workpiece",
+            "feed rate",
+            "spindle speed"
+          ],
+          "answer": "radial distance removed in one pass",
+          "explanation": "Depth of cut is the radial thickness of material removed in one pass."
+        },
+        {
+          "q": "Taylor's tool life equation relates cutting speed to:",
+          "options": [
+            "tool life",
+            "feed rate only",
+            "workpiece hardness only",
+            "coolant flow"
+          ],
+          "answer": "tool life",
+          "explanation": "V T^n = C (Taylor) relates cutting speed V to tool life T."
+        },
+        {
+          "q": "Continuous chips are most likely when cutting:",
+          "options": [
+            "ductile materials at high speed",
+            "brittle materials",
+            "very low speed",
+            "with a dull tool"
+          ],
+          "answer": "ductile materials at high speed",
+          "explanation": "Ductile materials tend to form continuous chips under favorable cutting conditions."
+        },
+        {
+          "q": "The primary purpose of a cutting fluid is to:",
+          "options": [
+            "cool and lubricate the cutting zone",
+            "increase spindle speed",
+            "change workpiece material",
+            "replace the tool"
+          ],
+          "answer": "cool and lubricate the cutting zone",
+          "explanation": "Cutting fluids reduce temperature and friction, improving tool life and surface finish."
+        },
+        {
+          "q": "Surface roughness in machining is mainly influenced by:",
+          "options": [
+            "feed rate and tool nose radius",
+            "spindle speed only",
+            "workpiece color",
+            "coolant type only"
+          ],
+          "answer": "feed rate and tool nose radius",
+          "explanation": "Feed marks and tool geometry determine the theoretical surface roughness."
+        }
+      ]
+    },
+    {
+      "blueprintSubtopicId": "manufacturing-metrology-and-tolerances",
+      "questions": [
+        {
+          "q": "Tolerance is defined as:",
+          "options": [
+            "the permissible variation in a dimension",
+            "the nominal size",
+            "the actual size",
+            "the manufacturing cost"
+          ],
+          "answer": "the permissible variation in a dimension",
+          "explanation": "Tolerance specifies how much a dimension may vary from its nominal value."
+        },
+        {
+          "q": "A clearance fit allows:",
+          "options": [
+            "movement between mating parts",
+            "permanent joining",
+            "zero gap only",
+            "interference"
+          ],
+          "answer": "movement between mating parts",
+          "explanation": "Clearance fits have space between mating parts, permitting motion or assembly."
+        },
+        {
+          "q": "An interference fit requires:",
+          "options": [
+            "force or heat to assemble",
+            "free movement",
+            "zero contact",
+            "lubrication only"
+          ],
+          "answer": "force or heat to assemble",
+          "explanation": "Interference fits have negative clearance, requiring press or thermal assembly."
+        },
+        {
+          "q": "A GO/NO-GO gauge is used to:",
+          "options": [
+            "quickly check if a part is within tolerance",
+            "measure exact dimensions",
+            "calibrate machines",
+            "test material hardness"
+          ],
+          "answer": "quickly check if a part is within tolerance",
+          "explanation": "GO/NO-GO gauges provide pass/fail inspection without measuring exact size."
+        },
+        {
+          "q": "The least count of a standard micrometer is commonly:",
+          "options": [
+            "0.01 mm",
+            "0.1 mm",
+            "1 mm",
+            "0.001 mm"
+          ],
+          "answer": "0.01 mm",
+          "explanation": "A standard micrometer has a least count of 0.01 mm (0.001 in)."
+        },
+        {
+          "q": "Vernier calipers can measure:",
+          "options": [
+            "external, internal, and depth dimensions",
+            "only external dimensions",
+            "only weight",
+            "only temperature"
+          ],
+          "answer": "external, internal, and depth dimensions",
+          "explanation": "Vernier calipers include jaws and a depth rod for multiple measurements."
+        },
+        {
+          "q": "Geometric dimensioning and tolerancing (GD&T) position tolerance controls:",
+          "options": [
+            "location of a feature relative to datums",
+            "surface color",
+            "material hardness",
+            "weight"
+          ],
+          "answer": "location of a feature relative to datums",
+          "explanation": "Position tolerance defines the allowed zone for a feature's location relative to datums."
+        },
+        {
+          "q": "Surface roughness Ra is:",
+          "options": [
+            "the arithmetic average of profile deviations",
+            "the maximum peak height",
+            "the total profile height",
+            "the core roughness depth"
+          ],
+          "answer": "the arithmetic average of profile deviations",
+          "explanation": "Ra is the arithmetic mean of absolute deviations from the mean line."
+        },
+        {
+          "q": "A coordinate measuring machine (CMM) is used for:",
+          "options": [
+            "precise dimensional inspection",
+            "heat treatment",
+            "machining",
+            "welding"
+          ],
+          "answer": "precise dimensional inspection",
+          "explanation": "CMMs measure geometry with high accuracy using a probe."
+        },
+        {
+          "q": "Standard measurement temperature for precision parts is usually:",
+          "options": [
+            "20 C",
+            "0 C",
+            "100 C",
+            "37 C"
+          ],
+          "answer": "20 C",
+          "explanation": "20 C is the standard reference temperature for dimensional measurements."
+        }
+      ]
+    },
+    {
+      "blueprintSubtopicId": "manufacturing-production-planning",
+      "questions": [
+        {
+          "q": "Process planning determines:",
+          "options": [
+            "the sequence of operations to make a part",
+            "only the final cost",
+            "the shipping method",
+            "the marketing plan"
+          ],
+          "answer": "the sequence of operations to make a part",
+          "explanation": "Process planning selects and sequences operations, machines, and tools."
+        },
+        {
+          "q": "A routing sheet specifies:",
+          "options": [
+            "operation sequence and work centers",
+            "material composition",
+            "customer list",
+            "profit margin"
+          ],
+          "answer": "operation sequence and work centers",
+          "explanation": "Routing sheets list operations, work centers, and times for a part."
+        },
+        {
+          "q": "Capacity planning ensures:",
+          "options": [
+            "resources can meet demand",
+            "parts are always in stock",
+            "zero defects",
+            "free shipping"
+          ],
+          "answer": "resources can meet demand",
+          "explanation": "Capacity planning matches production capacity to demand."
+        },
+        {
+          "q": "A bill of materials (BOM) lists:",
+          "options": [
+            "components and quantities needed for a product",
+            "customer orders",
+            "machine maintenance",
+            "employee schedules"
+          ],
+          "answer": "components and quantities needed for a product",
+          "explanation": "BOM defines the product structure and required components."
+        },
+        {
+          "q": "Work-in-process (WIP) refers to:",
+          "options": [
+            "partially completed products",
+            "finished goods",
+            "raw materials",
+            "scrapped parts"
+          ],
+          "answer": "partially completed products",
+          "explanation": "WIP includes items started but not finished."
+        },
+        {
+          "q": "Just-in-time (JIT) production aims to:",
+          "options": [
+            "reduce inventory by producing only when needed",
+            "maximize batch size",
+            "increase WIP",
+            "eliminate quality checks"
+          ],
+          "answer": "reduce inventory by producing only when needed",
+          "explanation": "JIT synchronizes production with demand to cut inventory."
+        },
+        {
+          "q": "Lean manufacturing focuses on:",
+          "options": [
+            "eliminating waste",
+            "maximizing inventory",
+            "increasing batch sizes",
+            "adding inspections"
+          ],
+          "answer": "eliminating waste",
+          "explanation": "Lean targets waste reduction in processes."
+        },
+        {
+          "q": "Scheduling in manufacturing sets:",
+          "options": [
+            "start and finish times for jobs",
+            "material prices",
+            "design tolerances",
+            "patent filings"
+          ],
+          "answer": "start and finish times for jobs",
+          "explanation": "Scheduling allocates time and resources to jobs."
+        },
+        {
+          "q": "Quality control uses:",
+          "options": [
+            "inspection and statistical methods",
+            "only final testing",
+            "marketing feedback",
+            "shipping labels"
+          ],
+          "answer": "inspection and statistical methods",
+          "explanation": "QC monitors and improves quality through measurement and SPC."
+        },
+        {
+          "q": "Manufacturing cost estimation includes:",
+          "options": [
+            "material, labor, and overhead",
+            "only material cost",
+            "only labor cost",
+            "shipping only"
+          ],
+          "answer": "material, labor, and overhead",
+          "explanation": "Cost estimates sum material, labor, and overhead expenses."
+        }
+      ]
+    },
+    {
+      "blueprintSubtopicId": "manufacturing-automation-and-cim",
+      "questions": [
+        {
+          "q": "CNC stands for:",
+          "options": [
+            "computer numerical control",
+            "continuous network control",
+            "central node controller",
+            "computer network channel"
+          ],
+          "answer": "computer numerical control",
+          "explanation": "CNC uses programmed instructions to control machine tools."
+        },
+        {
+          "q": "A PLC is primarily used for:",
+          "options": [
+            "industrial automation control",
+            "graphic design",
+            "database management",
+            "web browsing"
+          ],
+          "answer": "industrial automation control",
+          "explanation": "Programmable logic controllers automate industrial processes."
+        },
+        {
+          "q": "A robot with six degrees of freedom can:",
+          "options": [
+            "move in three translational and three rotational axes",
+            "only rotate",
+            "only translate",
+            "perform no motion"
+          ],
+          "answer": "move in three translational and three rotational axes",
+          "explanation": "Six DOF allows full spatial positioning and orientation."
+        },
+        {
+          "q": "Flexible manufacturing systems (FMS) provide:",
+          "options": [
+            "automated production of varied parts",
+            "single-part mass production only",
+            "manual assembly",
+            "no changeover capability"
+          ],
+          "answer": "automated production of varied parts",
+          "explanation": "FMS handles multiple part types with automated changeover."
+        },
+        {
+          "q": "A common industrial sensor for position is:",
+          "options": [
+            "encoder",
+            "thermometer",
+            "barometer",
+            "hygrometer"
+          ],
+          "answer": "encoder",
+          "explanation": "Encoders measure rotational or linear position."
+        },
+        {
+          "q": "An actuator converts:",
+          "options": [
+            "control signals into physical motion",
+            "motion into signals",
+            "heat into electricity",
+            "data into sound"
+          ],
+          "answer": "control signals into physical motion",
+          "explanation": "Actuators produce mechanical motion from control commands."
+        },
+        {
+          "q": "CAD/CAM integration helps to:",
+          "options": [
+            "design and then manufacture parts directly",
+            "only draw sketches",
+            "only store files",
+            "replace engineers"
+          ],
+          "answer": "design and then manufacture parts directly",
+          "explanation": "CAD/CAM links design models to manufacturing instructions."
+        },
+        {
+          "q": "Additive manufacturing builds parts by:",
+          "options": [
+            "layer-by-layer deposition",
+            "removing material",
+            "casting into molds",
+            "forging"
+          ],
+          "answer": "layer-by-layer deposition",
+          "explanation": "Additive manufacturing adds material layer by layer."
+        },
+        {
+          "q": "Industry 4.0 emphasizes:",
+          "options": [
+            "cyber-physical systems and connectivity",
+            "manual production",
+            "isolated machines",
+            "paper records"
+          ],
+          "answer": "cyber-physical systems and connectivity",
+          "explanation": "Industry 4.0 connects machines, data, and systems."
+        },
+        {
+          "q": "Safety interlocks in automation:",
+          "options": [
+            "prevent hazardous operation",
+            "speed up production",
+            "reduce cost only",
+            "replace sensors"
+          ],
+          "answer": "prevent hazardous operation",
+          "explanation": "Interlocks stop dangerous actions unless conditions are safe."
         }
       ]
     }

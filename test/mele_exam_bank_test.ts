@@ -59,7 +59,7 @@ const SCOPED_BANKS: readonly ScopedBank[] = [
     label: "ME integrative",
     bankId: ME_INTEGRATIVE_BANK_ID,
     subtopics: ME_INTEGRATIVE_BLUEPRINT_SUBTOPICS,
-    expectedSubtopicCount: 1,
+    expectedSubtopicCount: 8,
     blueprintWeight: ME_INTEGRATIVE_BLUEPRINT_WEIGHT,
     templatePath: "../scripts/mcq_bank_templates/me_integrative_basics.json",
     setPath: "../src/mcq/me_integrative/basics/set.json"
@@ -77,7 +77,7 @@ const SCOPED_BANKS: readonly ScopedBank[] = [
     label: "manufacturing",
     bankId: MANUFACTURING_BANK_ID,
     subtopics: MANUFACTURING_BLUEPRINT_SUBTOPICS,
-    expectedSubtopicCount: 1,
+    expectedSubtopicCount: 7,
     blueprintWeight: MANUFACTURING_BLUEPRINT_WEIGHT,
     templatePath: "../scripts/mcq_bank_templates/manufacturing_machining_parameters.json",
     setPath: "../src/mcq/manufacturing/machining_parameters/set.json"
@@ -114,6 +114,7 @@ for (const bank of SCOPED_BANKS) {
     const { loadMcqSet } = await import("@mcq/index.js");
     const set = await loadMcqSet(bank.bankId);
     assert.ok(set);
+    assert.ok(bank.blueprintWeight >= 25, bank.label + " bank must reach at least 25 items");
     assert.equal(set.questions?.length, bank.blueprintWeight,
       `${bank.label} bank must hold exactly its blueprint weight`);
     const ids = new Set((set.questions ?? []).map(q => String(q.id)));
