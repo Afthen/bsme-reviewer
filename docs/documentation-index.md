@@ -17,7 +17,6 @@
 | [Engineering Assurance Assessment](docs/engineering-assurance-assessment.md) | Evidence-backed engineering assurance findings and limits. |
 | [Development Throughput](docs/development-throughput.md) | Measured CI and test costs, fan-out observations, and verification design principles. |
 | [Agent Evaluation Results](docs/agent-evaluation-results.md) | Three runs of the agent evaluation case set, per-rule verdicts, and proposed removals. |
-| [PR Size Budget](docs/pr-size-budget.md) | Size budget for pull requests, measured data, and the override and outcome lines. |
 | [Playbooks](docs/playbooks/) | Assessment integrity, security, physical domain, and release playbooks. |
 | [Learning Check](docs/learning-check.md) | Design contract for delayed independent retrieval measurement. |
 | [MESL Integration Pilot](docs/mesl-integration-pilot.md) | Plan for the second lesson pilot: cantilever beam deflection on the MESL Strength of Materials topic. |

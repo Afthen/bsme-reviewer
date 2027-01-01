@@ -29,6 +29,7 @@ export interface StudyHomeViewServices {
   readonly onOpenActivities: () => void;
   readonly onOpenTopics: () => void;
   readonly onOpenReviewLater?: () => void;
+  readonly onOpenLearningCheck?: () => void;
   readonly onOpenMastery?: () => void;
   readonly onOpenAtlas?: () => void;
   readonly renderLauncher: (root: HTMLElement, options: StudyLauncherOptions) => void;
@@ -54,6 +55,8 @@ export function renderStudyHomeView(services: StudyHomeViewServices): void {
     "study-activity-error",
     "study-launcher",
     "study-lesson",
+    "learning-check",
+    "learning-check-screen",
     "equation-selection-activity",
     "unit-conversion-activity"
   );
@@ -77,6 +80,7 @@ export function renderStudyHomeView(services: StudyHomeViewServices): void {
     onOpenActivities: services.onOpenActivities,
     onOpenTopics: services.onOpenTopics,
     ...(services.onOpenReviewLater ? { onOpenReviewLater: services.onOpenReviewLater } : {}),
+    ...(services.onOpenLearningCheck ? { onOpenLearningCheck: services.onOpenLearningCheck } : {}),
     ...(services.onOpenMastery ? { onOpenMastery: services.onOpenMastery } : {}),
     ...(services.onOpenAtlas ? { onOpenAtlas: services.onOpenAtlas } : {})
   });

@@ -53,6 +53,7 @@ export interface StudyLauncherOptions {
   onOpenActivities?: () => void;
   onOpenTopics?: () => void;
   onOpenReviewLater?: () => void;
+  onOpenLearningCheck?: () => void;
   onOpenMastery?: () => void;
   onOpenAtlas?: () => void;
 }
@@ -314,12 +315,13 @@ export function renderStudyLauncherView(
     onSessionSettingsChange = () => {},
     onSupportSettingsChange = () => {},
     onStart = () => {},
+    onOpenLesson,
     onOpenActivities = () => {},
     onOpenTopics = () => {},
     onOpenReviewLater = () => {},
+    onOpenLearningCheck = () => {},
     onOpenMastery = () => {},
-    onOpenAtlas = () => {},
-    onOpenLesson = () => {}
+    onOpenAtlas = () => {}
   }: StudyLauncherOptions = {}
 ): StudyLauncherSummary {
   if (!root) throw new TypeError("A Study activity launcher root element is required.");
@@ -593,7 +595,7 @@ export function renderStudyLauncherView(
   if (typeof onOpenLesson === "function") {
     const learn = element("button", "study-launcher-learn btn", "Learn");
     learn.type = "button";
-    learn.setAttribute("aria-label", "Open the lesson for this topic");
+    learn.setAttribute("aria-label", "Learn");
     learn.addEventListener("click", onOpenLesson);
     sessionControls.appendChild(learn);
   }
@@ -604,6 +606,7 @@ export function renderStudyLauncherView(
 
   renderStudySecondarySurfaces(root, {
     onOpenReviewLater,
+    onOpenLearningCheck,
     onOpenMastery,
     onOpenAtlas,
     onChangeTopicScope: onOpenTopics,

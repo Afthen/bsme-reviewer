@@ -52,6 +52,12 @@ import { buildEquationSelectionExercise } from "./src/core/knowledge/equation_pa
 import { renderEquationSelectionView } from "./src/ui/equations/equation_selection_view.js";
 import { renderStudyLauncherView, renderStudySessionBar as renderStudySessionBarView, renderStudySummaryView } from "./src/ui/study/study_launcher_view.js";
 import { renderStudySecondarySurfaces } from "./src/ui/study/study_secondary_surfaces.js";
+import { renderLearningCheckView } from "./src/ui/study/learning_check_view.js";
+import { computeLearningCheck, buildLearningCheckViewModel } from "./src/core/learning/learning_check.js";
+import { renderStudyLessonView } from "./src/ui/study/study_lesson_view.js";
+import { dieselCycleLesson } from "./src/topics/powerplant_design/internal_combustion_engines/diesel_cycle/lesson.js";
+import { lessonTopicPending } from "./src/core/study/lesson_gate.js";
+import { loadLessonSeen, markLessonSeen } from "./src/core/study/lesson_storage.js";
 import { renderReviewLaterView } from "./src/ui/study/review_later_view.js";
 import { renderMasteryView } from "./src/ui/mastery/mastery_view.js";
 import { buildMasteryViewModel } from "./src/ui/mastery/mastery_view.js";
@@ -385,6 +391,7 @@ let studyActivePanel: "view-study" | "view-problem" | "view-mcq" | null = null;
 let reviewLaterOpen = false;
 let masteryOpen = false;
 let atlasOpen = false;
+let learningCheckOpen = false;
 let lastSkippedProblemKey: string | null = null;
 
 export { TOPIC_MANIFEST, loadTopic };
@@ -622,6 +629,14 @@ function buildStudyHomeFlowData(): {
   return { topicMastery, reviewItems };
 }
 
+function setStudySurface(surface: "home" | "review-later" | "learning-check" | "mastery" | "atlas"): void {
+  reviewLaterOpen = surface === "review-later";
+  masteryOpen = surface === "mastery";
+  atlasOpen = surface === "atlas";
+  learningCheckOpen = surface === "learning-check";
+  renderStudyHome();
+}
+
 function renderReviewLaterSurface(flowState: LearnerFlowState, topicMastery: readonly FlowTopicMasteryInput[]): void {
   const topicTitleById = new Map(topicMastery.map(topic => [topic.id, topic.title]));
   const items = flowState.review.items.map(item => ({
@@ -650,9 +665,10 @@ function renderReviewLaterSurface(flowState: LearnerFlowState, topicMastery: rea
   });
   renderStudySecondarySurfaces(document.getElementById("view-study"), {
     current: "review-later",
-    onOpenReviewLater: () => { reviewLaterOpen = true; masteryOpen = false; atlasOpen = false; renderStudyHome(); },
-    onOpenMastery: () => { reviewLaterOpen = false; masteryOpen = true; atlasOpen = false; renderStudyHome(); },
-    onOpenAtlas: () => { reviewLaterOpen = false; masteryOpen = false; atlasOpen = true; renderStudyHome(); },
+    onOpenReviewLater: () => setStudySurface("review-later"),
+    onOpenLearningCheck: () => setStudySurface("learning-check"),
+    onOpenMastery: () => setStudySurface("mastery"),
+    onOpenAtlas: () => setStudySurface("atlas"),
     onChangeTopicScope: openCurriculumSelector
   });
   setActivePanel("view-study");
@@ -680,9 +696,10 @@ function renderMasterySurface(flowState: LearnerFlowState, topicMastery: readonl
   });
   renderStudySecondarySurfaces(document.getElementById("view-study"), {
     current: "mastery",
-    onOpenReviewLater: () => { reviewLaterOpen = true; masteryOpen = false; atlasOpen = false; renderStudyHome(); },
-    onOpenMastery: () => { reviewLaterOpen = false; masteryOpen = true; atlasOpen = false; renderStudyHome(); },
-    onOpenAtlas: () => { reviewLaterOpen = false; masteryOpen = false; atlasOpen = true; renderStudyHome(); },
+    onOpenReviewLater: () => setStudySurface("review-later"),
+    onOpenLearningCheck: () => setStudySurface("learning-check"),
+    onOpenMastery: () => setStudySurface("mastery"),
+    onOpenAtlas: () => setStudySurface("atlas"),
     onChangeTopicScope: openCurriculumSelector
   });
   setActivePanel("view-study");
@@ -755,9 +772,39 @@ function renderAtlasSurface(flowState: LearnerFlowState, topicMastery: readonly 
   });
   renderStudySecondarySurfaces(document.getElementById("view-study"), {
     current: "atlas",
-    onOpenReviewLater: () => { reviewLaterOpen = true; masteryOpen = false; atlasOpen = false; renderStudyHome(); },
-    onOpenMastery: () => { reviewLaterOpen = false; masteryOpen = true; atlasOpen = false; renderStudyHome(); },
-    onOpenAtlas: () => { reviewLaterOpen = false; masteryOpen = false; atlasOpen = true; renderStudyHome(); },
+    onOpenReviewLater: () => setStudySurface("review-later"),
+    onOpenLearningCheck: () => setStudySurface("learning-check"),
+    onOpenMastery: () => setStudySurface("mastery"),
+    onOpenAtlas: () => setStudySurface("atlas"),
+    onChangeTopicScope: openCurriculumSelector
+  });
+  setActivePanel("view-study");
+  studyActivePanel = "view-study";
+}
+
+function renderLearningCheckSurface(flowState: LearnerFlowState): void {
+  const result = computeLearningCheck([]);
+  renderLearningCheckView(document.getElementById("view-study"), {
+    viewModel: buildLearningCheckViewModel(result, flowState.nextAction.label, flowState.nextAction.detail),
+    onNextAction: () => {
+      learningCheckOpen = false;
+      void studyCommands.dispatch("start", {
+        activityTypes: (selectedStudyActivityTypes.filter(type => type === "problem" || type === "mcq" || type === "equation-selection" || type === "unit-conversion").length > 0
+          ? selectedStudyActivityTypes.filter(type => type === "problem" || type === "mcq" || type === "equation-selection" || type === "unit-conversion")
+          : ["problem"]),
+        questionQuota: studySessionSettings.questionCount
+      });
+    },
+    onBack: () => { learningCheckOpen = false; renderStudyHome(); },
+    onEmptyAction: () => { learningCheckOpen = false; renderStudyHome(); },
+    emptyActionLabel: "Back to study activities"
+  });
+  renderStudySecondarySurfaces(document.getElementById("view-study"), {
+    current: "learning-check",
+    onOpenReviewLater: () => setStudySurface("review-later"),
+    onOpenLearningCheck: () => setStudySurface("learning-check"),
+    onOpenMastery: () => setStudySurface("mastery"),
+    onOpenAtlas: () => setStudySurface("atlas"),
     onChangeTopicScope: openCurriculumSelector
   });
   setActivePanel("view-study");
@@ -799,6 +846,10 @@ function renderStudyHome(): void {
     renderReviewLaterSurface(flowState, topicMastery);
     return;
   }
+  if (learningCheckOpen) {
+    renderLearningCheckSurface(flowState);
+    return;
+  }
   renderStudyHomeView({
     root: document.getElementById("view-study"),
     sessionBar: document.getElementById("study-session-bar"),
@@ -824,12 +875,16 @@ function renderStudyHome(): void {
     onLaunchModeChange: mode => studyCommands.dispatch("launch-mode", { mode }),
     onSessionSettingsChange: patch => studyCommands.dispatch("settings", patch),
     onSupportSettingsChange: patch => updateStudySupportSettings(patch),
+    ...(selectedTopicIds.includes(dieselCycleLesson.topicId)
+      ? { onOpenLesson: () => openLesson(dieselCycleLesson.topicId) }
+      : {}),
     onStart: config => studyCommands.dispatch("start", config),
     onOpenActivities: openStudyActivitiesSelector,
     onOpenTopics: openCurriculumSelector,
-    onOpenReviewLater: () => { reviewLaterOpen = true; masteryOpen = false; atlasOpen = false; renderStudyHome(); },
-    onOpenMastery: () => { reviewLaterOpen = false; masteryOpen = true; atlasOpen = false; renderStudyHome(); },
-    onOpenAtlas: () => { reviewLaterOpen = false; masteryOpen = false; atlasOpen = true; renderStudyHome(); },
+    onOpenReviewLater: () => setStudySurface("review-later"),
+    onOpenLearningCheck: () => setStudySurface("learning-check"),
+    onOpenMastery: () => setStudySurface("mastery"),
+    onOpenAtlas: () => setStudySurface("atlas"),
     setSidebarNavSelection,
     setActivePanel
   });
@@ -944,13 +999,80 @@ const studySessionLauncherServices = {
   random: () => Math.random()
 } satisfies StudySessionLauncherServices;
 
+function renderLessonGate({
+  topicId,
+  launchInput
+}: {
+  readonly topicId: string;
+  readonly launchInput: {
+    readonly activityTypes: readonly StudyActivityType[];
+    readonly selectedActivityTypes: readonly StudyActivityType[];
+    readonly topicIds: readonly string[];
+    readonly selectedMcqIds: readonly string[];
+    readonly launchMode: StudyLaunchMode;
+    readonly questionQuota: number;
+    readonly testTimerSeconds: number;
+  };
+}): void {
+  const view = document.getElementById("view-study");
+  if (!view) return;
+  view.replaceChildren();
+  view.classList.remove("study-launcher", "study-summary", "study-activity-error");
+  const go = (): void => {
+    void launchStudySession(launchInput, studySessionLauncherServices);
+  };
+  renderStudyLessonView(view, {
+    topicId,
+    title: dieselCycleLesson.title,
+    parts: dieselCycleLesson.parts,
+    onComplete: () => {
+      markLessonSeen(localStorage, topicId);
+      go();
+    },
+    onSkip: () => {
+      markLessonSeen(localStorage, topicId);
+      go();
+    },
+    onBack: () => {
+      renderStudyHome();
+    }
+  });
+  setActivePanel("view-study");
+  studyActivePanel = "view-study";
+}
+
+function openLesson(topicId: string): void {
+  const view = document.getElementById("view-study");
+  if (!view) return;
+  view.replaceChildren();
+  view.classList.remove("study-launcher", "study-summary", "study-activity-error");
+  renderStudyLessonView(view, {
+    topicId: dieselCycleLesson.topicId,
+    title: dieselCycleLesson.title,
+    parts: dieselCycleLesson.parts,
+    onComplete: () => {
+      markLessonSeen(localStorage, dieselCycleLesson.topicId);
+      renderStudyHome();
+    },
+    onSkip: () => {
+      markLessonSeen(localStorage, dieselCycleLesson.topicId);
+      renderStudyHome();
+    },
+    onBack: () => {
+      renderStudyHome();
+    }
+  });
+  setActivePanel("view-study");
+  studyActivePanel = "view-study";
+}
+
 async function startStudySession(input: unknown = {}): Promise<unknown> {
   const config = isRecord(input) ? input : {};
   const activityTypes = Array.isArray(config.activityTypes) ? config.activityTypes.filter((item): item is StudyActivityType => item === "problem" || item === "mcq" || item === "equation-selection" || item === "unit-conversion") : [];
   const questionQuota = typeof config.questionQuota === "number" ? config.questionQuota : studySessionSettings.questionCount;
   // The activity workspace is the primary learning surface; hide next-session controls.
   closeSidebar();
-  return launchStudySession({
+  const launchInput = {
     activityTypes,
     selectedActivityTypes: selectedStudyActivityTypes,
     topicIds: selectedTopicIds,
@@ -958,7 +1080,16 @@ async function startStudySession(input: unknown = {}): Promise<unknown> {
     launchMode: studyLaunchMode,
     questionQuota,
     testTimerSeconds: studySessionSettings.testTimerSeconds
-  }, studySessionLauncherServices);
+  };
+  // Lesson soft gate: the first session on a new topic opens with the lesson.
+  // Skip is always visible and records no credit. Completion marks it seen.
+  const seen = loadLessonSeen(localStorage);
+  const pending = lessonTopicPending(selectedTopicIds, seen, [dieselCycleLesson.topicId]);
+  if (pending) {
+    renderLessonGate({ topicId: pending, launchInput });
+    return;
+  }
+  return launchStudySession(launchInput, studySessionLauncherServices);
 }
 function skipCurrentStudyActivity(activityId: string) {
   if (!studyState) return { success: false, reason: "no_session" };
@@ -1026,9 +1157,10 @@ function renderStudySummary(): void {
     onChangeTopic: () => returnToStudyActivities(true)
   });
   renderStudySecondarySurfaces(document.getElementById("view-study"), {
-    onOpenReviewLater: () => { reviewLaterOpen = true; masteryOpen = false; atlasOpen = false; renderStudyHome(); },
-    onOpenMastery: () => { reviewLaterOpen = false; masteryOpen = true; atlasOpen = false; renderStudyHome(); },
-    onOpenAtlas: () => { reviewLaterOpen = false; masteryOpen = false; atlasOpen = true; renderStudyHome(); },
+    onOpenReviewLater: () => setStudySurface("review-later"),
+    onOpenLearningCheck: () => setStudySurface("learning-check"),
+    onOpenMastery: () => setStudySurface("mastery"),
+    onOpenAtlas: () => setStudySurface("atlas"),
     onChangeTopicScope: () => returnToStudyActivities(true)
   });
   stopStudySessionTimer();
