@@ -338,7 +338,8 @@ function migrateLegacyMasteryEvidence(): number {
       attempts: old.attempts + history.length,
       partialAttempts: old.partialAttempts,
       lastWorkVector: { ...masteryWorkVector },
-      lastReviewTimestamp: Date.now()
+      lastReviewTimestamp: Date.now(),
+      earnedAt: Date.now()
     };
     migratedRecords++;
   }
@@ -472,6 +473,7 @@ function decayAndRecord(key: string, target: MasteryTarget, success: boolean, on
     lastReviewedAt: Date.now(),
     lastReviewAt: Date.now(),
     lastReviewTimestamp: Date.now(),
+    earnedAt: Date.now(),
     reviewStage: success ? nextStage : priorRecord?.reviewStage,
     spacedReviewStage: success ? nextStage : priorRecord?.spacedReviewStage
   };
@@ -590,7 +592,8 @@ export function loadMastery(): MasteryState {
         attempts: Math.max(0, Math.trunc(Number(record.attempts) || 0)),
         partialAttempts: Math.max(0, Math.trunc(Number(record.partialAttempts) || 0)),
         lastWorkVector: { "legacy-v4-local": Math.max(0, Math.min(oldWork, Number(record.lastWork) || 0)) },
-        lastReviewTimestamp: Date.now()
+        lastReviewTimestamp: Date.now(),
+        earnedAt: Date.now()
       };
     }
     if (Object.keys(records).length) {
@@ -646,12 +649,14 @@ function mergeLegacyV4Payload(result: LegacyV4Import): void {
       attempts: Math.max(prior.attempts, record.attempts),
       partialAttempts: Math.max(prior.partialAttempts, record.partialAttempts),
       lastWorkVector: { [sourceId]: Math.max(prior.lastWorkVector?.[sourceId] || 0, record.lastWork) },
-      lastReviewTimestamp: Math.max(prior.lastReviewTimestamp, record.lastWork || (result.exportedAt ? Date.parse(result.exportedAt) : Date.now()))
+      lastReviewTimestamp: Math.max(prior.lastReviewTimestamp, record.lastWork || (result.exportedAt ? Date.parse(result.exportedAt) : Date.now())),
+      earnedAt: Math.max(prior.earnedAt || 0, result.exportedAt ? Date.parse(result.exportedAt) : Date.now())
     } : {
       successes: record.successes, failures: record.failures,
       attempts: record.attempts, partialAttempts: record.partialAttempts,
       lastWorkVector: { [sourceId]: record.lastWork },
-      lastReviewTimestamp: result.exportedAt ? Date.parse(result.exportedAt) : Date.now()
+      lastReviewTimestamp: result.exportedAt ? Date.parse(result.exportedAt) : Date.now(),
+      earnedAt: result.exportedAt ? Date.parse(result.exportedAt) : Date.now()
     };
     if (JSON.stringify(next) !== JSON.stringify(prior)) {
       records[key] = next;

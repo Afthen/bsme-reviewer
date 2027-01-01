@@ -60,6 +60,7 @@ export interface MasteryEvidenceRecord {
   measurement?: MeasurementMetadata;
   lastWorkVector: WorkVector;
   lastWork?: number;
+  earnedAt?: number;
   lastReviewedAt?: number | undefined;
   lastReviewAt?: number | undefined;
   lastReviewTimestamp: number;
