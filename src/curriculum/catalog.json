@@ -8447,6 +8447,18 @@
         "classification": "external-supplemental-bank"
       },
       {
+        "contentId": "mcq_machine_design_basics_01",
+        "title": "Machine Design — Stress, Strain and Shafts",
+        "primaryCourseId": "machine-design-1",
+        "secondaryCourseIds": [
+          "machine-elements"
+        ],
+        "prcGroupIds": [
+          "prc-machine-design-materials-shop-practice"
+        ],
+        "classification": "repository-mcq-bank"
+      },
+      {
         "contentId": "mcq_pipe_cns_01_hydropower",
         "title": "Hydropower & Hydraulic Turbines",
         "primaryCourseId": "fluid-mechanics",
