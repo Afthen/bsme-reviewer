@@ -11,6 +11,24 @@ const API = "https://api.github.com";
 const ISSUE_PR_GRACE_WINDOW_MS = 15 * 60 * 1000;
 const GRACE_WINDOW_MS = ISSUE_PR_GRACE_WINDOW_MS;
 
+// Labels that mark an open issue as intentionally parked in the queue with no
+// owning PR yet. The agent adds one of these labels when parking an issue and
+// removes it when the issue is claimed (a PR opens that closes it).
+const PARKED_ISSUE_LABELS = new Set(["parked", "queue"]);
+
+function issueLabels(issue) {
+  const raw = issue && (issue.labels || issue.label || issue.tags || []);
+  const list = Array.isArray(raw) ? raw : [raw];
+  return list
+    .map(item => (typeof item === "string" ? item : (item && (item.name || item.label || item.value))))
+    .filter(item => item != null)
+    .map(item => String(item));
+}
+
+function isParkedIssue(issue) {
+  return issueLabels(issue).some(name => PARKED_ISSUE_LABELS.has(String(name).trim().toLowerCase()));
+}
+
 function closingReferences(body) {
   const matches = [...String(body || "").matchAll(/\b(close[sd]?|fix(?:es|ed)?|resolve[sd]?)\s+#(\d+)\b/gi)];
   return matches.map(match => ({ keyword: match[1].toLowerCase(), issueNumber: Number(match[2]) }));
@@ -48,9 +66,14 @@ function validateIssuePrBijection(input) {
     }
   }
 
+  const parkedIssues = [];
   const gracedIssues = [];
   const openIssues = [];
   for (const issue of nonExternalCandidates) {
+    if (isParkedIssue(issue)) {
+      parkedIssues.push(issue.number);
+      continue;
+    }
     if (referencedByPr.has(issue.number)) {
       openIssues.push(issue);
       continue;
@@ -113,6 +136,8 @@ function validateIssuePrBijection(input) {
     openImplementationIssueCount: openIssues.length,
     externalPrerequisiteIssueCount: externalPrerequisiteIssues.length,
     externalPrerequisiteIssues: externalPrerequisiteIssues.map(item => item.number),
+    parkedIssueCount: parkedIssues.length,
+    parkedIssues: parkedIssues,
     gracedIssueCount: gracedIssues.length,
     gracedIssues: gracedIssues,
     graceWindowMs: graceWindowMs,
@@ -144,4 +169,4 @@ async function main() {
 }
 
 if (require.main === module) main().catch(error => { process.stderr.write(error.stack + "\n"); process.exitCode = 2; });
-module.exports = { closingReferences, validateIssuePrBijection, ISSUE_PR_GRACE_WINDOW_MS, GRACE_WINDOW_MS };
+module.exports = { closingReferences, validateIssuePrBijection, ISSUE_PR_GRACE_WINDOW_MS, GRACE_WINDOW_MS, PARKED_ISSUE_LABELS, isParkedIssue };
