@@ -1,12 +1,12 @@
 {
   "schemaVersion": 2,
   "counts": {
-    "applicationJavaScript": 554,
-    "typescriptFiles": 565,
-    "runtimeTypeScriptImplementations": 500,
+    "applicationJavaScript": 556,
+    "typescriptFiles": 567,
+    "runtimeTypeScriptImplementations": 502,
     "typeOnlySourceModules": 0,
     "declarationFiles": 65,
-    "pairedJavaScript": 500,
+    "pairedJavaScript": 502,
     "legacyUnpairedJavaScript": 0,
     "vendoredJavaScript": 52,
     "generatedManifestOutputs": 2,
@@ -23,9 +23,9 @@
     "typeSupportTypeScriptSources": 2,
     "outsideSrcJavaScriptSources": 312,
     "outsideSrcTypeScriptSources": 367,
-    "wholeRepositoryJavaScriptSources": 866,
-    "wholeRepositoryTypeScriptSources": 932,
-    "firstPartyJavaScriptSources": 812,
+    "wholeRepositoryJavaScriptSources": 868,
+    "wholeRepositoryTypeScriptSources": 934,
+    "firstPartyJavaScriptSources": 814,
     "firstPartyUnpairedJavaScriptSources": 3,
     "outsideSrcJavaScriptByExtension": {
       ".js": 291,
@@ -33,7 +33,7 @@
       ".mjs": 8
     },
     "wholeRepositoryJavaScriptByExtension": {
-      ".js": 845,
+      ".js": 847,
       ".cjs": 13,
       ".mjs": 8
     },
