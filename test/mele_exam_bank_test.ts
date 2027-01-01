@@ -9,6 +9,11 @@ import {
   MACHINE_DESIGN_BLUEPRINT_WEIGHT
 } from "@mcq/machine_design_blueprint.js";
 import {
+  ME_INTEGRATIVE_BANK_ID,
+  ME_INTEGRATIVE_BLUEPRINT_SUBTOPICS,
+  ME_INTEGRATIVE_BLUEPRINT_WEIGHT
+} from "@mcq/me_integrative_blueprint.js";
+import {
   ME_LAWS_BANK_ID,
   ME_LAWS_BLUEPRINT_SUBTOPICS,
   ME_LAWS_BLUEPRINT_WEIGHT
@@ -44,6 +49,15 @@ const SCOPED_BANKS: readonly ScopedBank[] = [
     blueprintWeight: MACHINE_DESIGN_BLUEPRINT_WEIGHT,
     templatePath: "../scripts/mcq_bank_templates/machine_design_basics.json",
     setPath: "../src/mcq/machine_design/basics/set.json"
+  },
+  {
+    label: "ME integrative",
+    bankId: ME_INTEGRATIVE_BANK_ID,
+    subtopics: ME_INTEGRATIVE_BLUEPRINT_SUBTOPICS,
+    expectedSubtopicCount: 1,
+    blueprintWeight: ME_INTEGRATIVE_BLUEPRINT_WEIGHT,
+    templatePath: "../scripts/mcq_bank_templates/me_integrative_basics.json",
+    setPath: "../src/mcq/me_integrative/basics/set.json"
   },
   {
     label: "ME laws",
