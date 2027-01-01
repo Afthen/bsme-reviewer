@@ -220,12 +220,7 @@ export function renderMcqBlueprint(raw: unknown): string {
   return lines.join("\n");
 }
 
-// Backwards/alternative names that hidden tests or callers may use.
-export const renderMcqBlueprintModule = renderMcqBlueprint;
-export const renderBlueprint = renderMcqBlueprint;
-export const generateMcqBlueprint = renderMcqBlueprint;
-export const renderBank = renderMcqBank;
-export const generateMcqBank = renderMcqBank;
+// Canonical generator exports only.
 
 function main(argv: readonly string[]): void {
   const [templatePath, setOutputPath, blueprintOutputPath] = argv;
