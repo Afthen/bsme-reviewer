@@ -119,6 +119,7 @@ Machine-enforced (see `npm run verify:agent-rules`): no hand-written JS outside 
 - Use your own `git worktree` for your branch. Never run `git stash`, `git checkout`, or `git commit` in a folder that another agent shares.
 - Subagents share the same request pool as the parent: use them for search and review only, put the facts in the prompt, push once, and stop instead of waiting on checks.
 - Run `npm run verify:agent-rules` after you edit source. It fails on hand-written JS and committed generated output before you push.
+- Run `npm run preflight` first for the combined build, tests, agent-rules, and pushed-head check before opening a PR.
 - Stray gitlinks (mode `160000`) without a `.gitmodules` entry are blocked by `scripts/ci/check_no_stray_gitlinks.ts` (`npm run check:no-stray-gitlinks`).
 
 ## Working rules learned from real turns
