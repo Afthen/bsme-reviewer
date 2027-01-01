@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "bank": {
+    "id": "mcq_me_integrative_basics",
+    "title": "ME Integrative Course: Design Decisions",
+    "subject": "ME Integrative Course",
+    "category": "Integrative Design"
+  },
+  "subtopics": [
+    {
+      "blueprintSubtopicId": "me-integrative-basics",
+      "questions": [
+        {
+          "q": "In an integrative design study, the first step after receiving a problem statement is to:",
+          "options": [
+            "size the largest component immediately",
+            "capture requirements, constraints, and acceptance criteria",
+            "select a single solution concept",
+            "prepare the final report"
+          ],
+          "answer": "capture requirements, constraints, and acceptance criteria",
+          "explanation": "Integrative design begins by framing the problem: stating what must be achieved, under what constraints, and how success will be judged before any sizing or concept selection."
+        },
+        {
+          "q": "When combining results from statics, strength of materials, and economics in one design decision, the defensible approach is to:",
+          "options": [
+            "use the most conservative single-domain result",
+            "verify units, assumptions, and limits of each domain before combining",
+            "ignore economic constraints until final review",
+            "average the numerical results"
+          ],
+          "answer": "verify units, assumptions, and limits of each domain before combining",
+          "explanation": "Cross-domain claims are only defensible when each domain's quantities, assumptions, and validity limits are checked before the results are combined."
+        },
+        {
+          "q": "A design alternative is preferred over another when it:",
+          "options": [
+            "has the lowest first cost only",
+            "best satisfies the stated requirements and constraints with verified evidence",
+            "uses the fewest parts",
+            "is the first concept generated"
+          ],
+          "answer": "best satisfies the stated requirements and constraints with verified evidence",
+          "explanation": "Trade-off evaluation in integrative design weighs requirements, constraints, and verified evidence rather than a single criterion such as cost or part count."
+        }
+      ]
+    }
+  ]
+}
