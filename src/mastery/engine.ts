@@ -36,7 +36,7 @@ import {
   readMcqMasteryStore, readMasteryReplicas, writeMasteryReplicas,
   readMasteryWorkVector, writeMasteryWorkVector, getMasteryDeviceId,
   readMcqMasteryReplicas, writeMcqMasterySnapshot,
-  migrateFlatMcqStore, mergeReplicaSnapshots, mergeWorkVectors,
+  migrateFlatMcqStore, mergeReplicaSnapshots, mergeMasteryReplicasByTimestamp, mergeWorkVectors,
   readUnitConversionReplicas, writeUnitConversionReplicas,
   writeUnitConversionMasteryStore, flattenUnitConversionReplicas,
   mergeUnitConversionReplicas,
@@ -684,7 +684,7 @@ export function importMasteryJSON(jsonStr: string): { success: true } | { succes
   if (result.version === 4) {
     mergeLegacyV4Payload(result);
   } else {
-    const masteryMerge = mergeReplicaSnapshots(masteryReplicas, result.masteryReplicas);
+    const masteryMerge = mergeMasteryReplicasByTimestamp(masteryReplicas, result.masteryReplicas);
     if (!masteryMerge.success) return masteryMerge;
     const mcqMerge = mergeReplicaSnapshots(mcqReplicas, result.mcqReplicas);
     if (!mcqMerge.success) return mcqMerge;

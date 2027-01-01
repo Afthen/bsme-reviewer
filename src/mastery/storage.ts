@@ -769,3 +769,37 @@ export function parseMasteryPayload(jsonStr: string): MasteryImportResult {
     return { success: false, reason: error instanceof Error ? error.message : String(error) };
   }
 }
+
+/** Merge two mastery replica maps by per-record timestamp (latest wins per key),
+ *  never dropping a device shard or a record present on only one side. */
+export function mergeMasteryReplicasByTimestamp(
+  current: MasteryReplicaMap = {},
+  incoming: MasteryReplicaMap = {}
+): MergeResult<MasteryReplicaMap> {
+  if (!validateMasteryReplicas(current) || !validateMasteryReplicas(incoming)) {
+    return { success: false, reason: "Invalid mastery replica data" };
+  }
+  const merged: MasteryReplicaMap = { ...current };
+  for (const [deviceId, shard] of Object.entries(incoming)) {
+    const prior = merged[deviceId];
+    if (!prior) {
+      merged[deviceId] = { revision: shard.revision, records: { ...shard.records } };
+      continue;
+    }
+    const records = { ...prior.records };
+    for (const [key, record] of Object.entries(shard.records)) {
+      const priorRecord = records[key];
+      const incomingTs = record.lastReviewTimestamp ?? record.lastReviewedAt ?? 0;
+      const priorTs = priorRecord ? (priorRecord.lastReviewTimestamp ?? priorRecord.lastReviewedAt ?? 0) : -1;
+      if (!priorRecord || incomingTs > priorTs) {
+        records[key] = record;
+      }
+      // tie or older: keep prior (stable, idempotent)
+    }
+    merged[deviceId] = {
+      revision: Math.max(prior.revision, shard.revision),
+      records
+    };
+  }
+  return { success: true, value: merged };
+}
