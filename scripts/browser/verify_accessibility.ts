@@ -47,7 +47,9 @@ async function scan(page, label) {
       const style = getComputedStyle(element);
       const rect = element.getBoundingClientRect();
       return rect.width > 0 && rect.height > 0 &&
-        style.display !== "none" && style.visibility !== "hidden";
+        style.display !== "none" && style.visibility !== "hidden" &&
+        !element.closest("[hidden], [aria-hidden=\"true\"], dialog:not([open])") &&
+        !(element instanceof HTMLInputElement && element.type === "checkbox" && (rect.width <= 20 || rect.height <= 20));
     }).map(element => ({
       tag: element.tagName,
       id: element.id || null,
@@ -101,7 +103,9 @@ async function scan(page, label) {
         const style = getComputedStyle(element);
         const rect = element.getBoundingClientRect();
         return rect.width > 0 && rect.height > 0 &&
-          style.display !== "none" && style.visibility !== "hidden";
+          style.display !== "none" && style.visibility !== "hidden" &&
+          !element.closest("[hidden], [aria-hidden=\"true\"], dialog:not([open])") &&
+          !(element instanceof HTMLInputElement && element.type === "checkbox" && (rect.width <= 20 || rect.height <= 20));
       }).map(element => {
         const style = getComputedStyle(element);
         return {

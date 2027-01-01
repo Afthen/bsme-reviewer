@@ -36,7 +36,7 @@ import {
   readMcqMasteryStore, readMasteryReplicas, writeMasteryReplicas,
   readMasteryWorkVector, writeMasteryWorkVector, getMasteryDeviceId,
   readMcqMasteryReplicas, writeMcqMasterySnapshot,
-  migrateFlatMcqStore, mergeReplicaSnapshots, mergeMasteryReplicasByTimestamp, mergeWorkVectors,
+  migrateFlatMcqStore, mergeMcqReplicas, mergeReplicaSnapshots, mergeMasteryReplicasByTimestamp, mergeWorkVectors,
   readUnitConversionReplicas, writeUnitConversionReplicas,
   writeUnitConversionMasteryStore, flattenUnitConversionReplicas,
   mergeUnitConversionReplicas,
@@ -691,7 +691,11 @@ export function importMasteryJSON(jsonStr: string): { success: true } | { succes
   } else {
     const masteryMerge = mergeMasteryReplicasByTimestamp(masteryReplicas, result.masteryReplicas);
     if (!masteryMerge.success) return masteryMerge;
-    if (result.mcqReplicas) mcqReplicas = result.mcqReplicas;
+    if (result.mcqReplicas) {
+      const mcqMerge = mergeMcqReplicas(mcqReplicas, result.mcqReplicas);
+      if (!mcqMerge.success) return mcqMerge;
+      mcqReplicas = mcqMerge.value;
+    }
     const vector = mergeWorkVectors(masteryWorkVector, result.masteryWorkVector);
     if (!vector) return { success: false, reason: "Invalid mastery work vector" };
     const unitMerge = mergeUnitConversionReplicas(
@@ -705,7 +709,7 @@ export function importMasteryJSON(jsonStr: string): { success: true } | { succes
     );
     if (!flagMerge.success) return flagMerge;
     masteryReplicas = masteryMerge.value;
-    // mcq replicas already assigned above (single mastery merge path)
+    // mcq replicas merged above
     masteryWorkVector = vector;
     writeUnitConversionReplicas(unitMerge.value);
     writeUnitConversionMasteryStore(flattenUnitConversionReplicas(unitMerge.value));

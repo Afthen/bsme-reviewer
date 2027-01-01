@@ -391,6 +391,50 @@ function mergeReplicaShard<T extends { revision: number }>(prior: T, incoming: T
 
 /** Merge source snapshots per record inside each device shard, never by adding
  *  their aggregate counters or dropping records from either side. */
+/** Merge MCQ replica shards by question key, preserving existing questions and
+ *  merging events by id, so a higher-revision partial shard cannot drop
+ *  questions already present on that device. */
+export function mergeMcqReplicas(
+  current: McqReplicaMap = {},
+  incoming: McqReplicaMap = {}
+): MergeResult<McqReplicaMap> {
+  if (!validateMcqReplicas(current) || !validateMcqReplicas(incoming)) {
+    return { success: false, reason: "Invalid MCQ replica data" };
+  }
+  const merged: McqReplicaMap = { ...current };
+  for (const [deviceId, shard] of Object.entries(incoming)) {
+    const prior = merged[deviceId];
+    if (!prior) {
+      merged[deviceId] = { revision: shard.revision, questions: { ...shard.questions } };
+      continue;
+    }
+    const questions = { ...prior.questions };
+    for (const [key, incomingRecord] of Object.entries(shard.questions)) {
+      const priorRecord = questions[key];
+      if (!priorRecord) {
+        questions[key] = { seenBase: incomingRecord.seenBase ?? 0, events: [...incomingRecord.events] };
+        continue;
+      }
+      const eventsById = new Map(priorRecord.events.map(event => [event.id, event]));
+      for (const event of incomingRecord.events) {
+        const priorEvent = eventsById.get(event.id);
+        if (!priorEvent || event.timestamp > priorEvent.timestamp || (!priorEvent.causal && event.causal)) {
+          eventsById.set(event.id, event);
+        }
+      }
+      questions[key] = {
+        seenBase: Math.max(priorRecord.seenBase ?? 0, incomingRecord.seenBase ?? 0),
+        events: [...eventsById.values()]
+      };
+    }
+    merged[deviceId] = {
+      revision: Math.max(prior.revision, shard.revision),
+      questions
+    };
+  }
+  return { success: true, value: merged };
+}
+
 export function mergeReplicaSnapshots<T extends { revision: number }>(current: Record<string, T> = {}, incoming: Record<string, T> = {}): MergeResult<Record<string, T>> {
   const merged = { ...current };
   for (const [deviceId, shard] of Object.entries(incoming)) {
