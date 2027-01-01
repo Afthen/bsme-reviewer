@@ -3395,7 +3395,14 @@ async function runMeleMockExamJourney() {
     await page.getByRole("button", { name: "Mock exam", exact: true }).click();
     await page.locator(".mele-exam-view").waitFor({ state: "visible", timeout: 15000 });
     await page.locator(".mele-exam-report").waitFor({ state: "visible", timeout: 15000 });
-    return { examShown: true };
+    await page.getByRole("button", { name: "Submit exam" }).click();
+    await page.waitForFunction(() => {
+      const text = document.querySelector(".mele-exam-report")?.textContent ?? "";
+      return /Readiness predicted/.test(text);
+    }, null, { timeout: 15000 });
+    const reportText = (await page.locator(".mele-exam-report").innerText()).trim();
+    assert.match(reportText, /Readiness predicted/);
+    return { examShown: true, readinessCompared: true };
   });
 }
 

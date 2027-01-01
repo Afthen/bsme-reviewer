@@ -93,19 +93,21 @@ test("seeded demo case: readiness prediction is recorded and compared", async ()
   const seed = await buildDemoSeed({ now: FIXED_NOW });
   const replicas = JSON.parse(seed["me_mastery_replicas_v5"]);
   const records = replicas["device-see-demo-01"].records;
-  const topicIds = JSON.parse(seed["bsme.selectedTopicIds"]) as string[];
-  const topics = topicIds.map(topicId => {
+  const topicIds = new Set(JSON.parse(seed["bsme.selectedTopicIds"]) as string[]);
+  const topics = Object.keys(MELE_TOPIC_SUBJECTS).map(topicId => {
     const topic = TOPIC_EQUATION_MANIFEST.find(entry => entry.id === topicId);
     const equations = (topic?.equations ?? []).filter(equation => masteryKeyFor(equation) !== null);
     let sum = 0;
     let count = 0;
     let assessed = false;
-    for (const equation of equations) {
-      const record = records[masteryKeyFor(equation) as string];
-      if (!record) continue;
-      sum += record.successes / (record.successes + record.failures);
-      count += 1;
-      assessed = true;
+    if (topicIds.has(topicId)) {
+      for (const equation of equations) {
+        const record = records[masteryKeyFor(equation) as string];
+        if (!record) continue;
+        sum += record.successes / (record.successes + record.failures);
+        count += 1;
+        assessed = true;
+      }
     }
     return {
       id: topicId,
@@ -114,6 +116,7 @@ test("seeded demo case: readiness prediction is recorded and compared", async ()
       hasEvidence: assessed
     };
   });
+  const masteryByTopic = new Map(topics.map(topic => [topic.id, topic.mastery]));
   const predicted = computeMeleReadiness(topics).readiness;
   assert.ok(predicted > 0);
 
@@ -121,14 +124,16 @@ test("seeded demo case: readiness prediction is recorded and compared", async ()
   const form = buildMeleExam(bank, { totalItems: 10, seed: "mele-real-exam" });
   let session = createMeleExamSession(form, 30 * 60, predicted);
   session = { ...session, status: "running" };
+  // Deterministic answer key tied to mastery bands: mastered topics (>=0.8) answered
+  // correctly, weaker topics answered incorrectly.
   for (const item of form.items) {
-    session = answerMeleExamItem(session, item.id, item.correctIndex);
+    const mastery = item.topicId ? (masteryByTopic.get(item.topicId) ?? 0) : 0;
+    const choice = mastery >= 0.8 ? item.correctIndex : (item.correctIndex + 1) % item.choices.length;
+    session = answerMeleExamItem(session, item.id, choice);
   }
   session = submitMeleExam(session);
   const report = scoreMeleExam(session);
   assert.equal(report.predictedReadiness, predicted);
   assert.equal(typeof report.readinessDelta, "number");
   assert.ok(report.readinessDelta! <= 1 && report.readinessDelta! >= -1);
-  // all correct => exam score 1, so delta positive when predicted < 1
-  assert.ok(report.weightedScore >= report.predictedReadiness || report.predictedReadiness === 1);
 });
