@@ -42,3 +42,24 @@
 - `retentionDecayMultiplier(complexity, elapsedExposure) = Math.exp(-complexity * elapsedExposure)` is a named plain-default retention rule; `Math.exp` remains untouched in genuine engineering, physical, color-science, CAS, and vendor code.
 
 `MASTERY_POLICY_VERSION` and `FLOW_POLICY_VERSION` must change whenever any of these named constants, rules, or defaults changes.
+
+## Skip-streak limit decision (2026-12-31)
+
+**1. What the limit does to a learner.** After a learner skips a problem, the session records a skip event with no credit and moves to the next item. Mastery, success count, and streak do not change. If the learner skips four items in a row, the session ends with reason `skip-limit` and shows a summary that skipped items gave no mastery credit. The summary offers "Change topic scope" and "Back to study activities". Fewer than four skips does not end the session.
+
+**2. The honest default.** The evidence record cites no skip count. E7 (Hattie & Timperley 2007), E10 (Ericsson et al. 1993), E11 (Zimmerman 2002), and E12 (W3C WCAG 2.2) support the skip loop, neutral feedback, clear next actions, and keyboard access, not a number. `docs/learning-ux-flows.md:42` calls the limit of 4 a plain default. `docs/adaptive-learning-evidence.md:45` warns that round-robin is not interleaving. The honest default is 3 consecutive skips. The value 4 exists only so the mixed-mode round-robin (one problem, one MCQ, one equation selection) can skip all three activities without ending the session early. That tunes the default to a journey and a test, not to evidence.
+
+**3. What currently depends on the value 4, by file and line.**
+- `src/core/study/flow_state.ts:23` — definition `FLOW_SKIP_STREAK_LIMIT = 4`.
+- `src/core/study/flow_state.ts:715` — `consecutiveSkips >= FLOW_SKIP_STREAK_LIMIT` decides whether the guard fired.
+- `src/core/study/flow_state.ts:719` — `limit: FLOW_SKIP_STREAK_LIMIT` in the skip flow result.
+- `src/core/study/study_session_completion.ts:57` — ends the active session with reason `skip-limit` when consecutive skips reach the limit.
+- `test/flow_state_test.ts:324` — `assert.equal(FLOW_SKIP_STREAK_LIMIT, 4)`.
+- `scripts/browser/verify_learner_journeys_browser.ts:1791` — `questionCount: FLOW_SKIP_STREAK_LIMIT + 1`.
+- `scripts/browser/verify_learner_journeys_browser.ts:1890` — `const additionalSkips = FLOW_SKIP_STREAK_LIMIT - 1`.
+- `scripts/browser/verify_learner_journeys_browser.ts:1894` — `const isLastSkip = skipNumber === FLOW_SKIP_STREAK_LIMIT`.
+- `scripts/browser/verify_learner_journeys_browser.ts:1923` — `assert.equal(summary.outcomes, FLOW_SKIP_STREAK_LIMIT)`.
+- `scripts/browser/verify_learner_journeys_browser.ts:1924` — `assert.equal(summary.skipEventCount, FLOW_SKIP_STREAK_LIMIT)`.
+- `test/study_skip_test.ts:138-158` — skips four times and expects a `skip-limit` end after four.
+
+**4. Smallest follow-up change.** Change `FLOW_SKIP_STREAK_LIMIT` from 4 to 3 in `src/core/study/flow_state.ts:23`. Do not change the mixed-mode journey in the same commit; fix its cross-mode streak handling separately so its three round-robin skips do not share one streak. Tests that must change: `test/flow_state_test.ts:324` (expect 3 instead of 4) and `test/study_skip_test.ts` (expect the session to end after three skips instead of four). The browser journey reads the constant at lines 1791, 1890, 1894, 1923, and 1924, so its math follows the constant automatically. Bump `FLOW_POLICY_VERSION` and this record when the value changes.
