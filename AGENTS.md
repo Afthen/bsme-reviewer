@@ -90,6 +90,14 @@ Before changing equation reasoning, cross-subject discovery, generated problems,
 
 - **Governance bootstrap mode:** When explicitly implementing, repairing, migrating, or simplifying repository governance itself, incomplete governance rules/audits under construction are implementation targets—not blockers. Use the direct branch/PR path and working application CI while keeping the folded universal invariants, least privilege, privacy, and exact-head verification intact.
 
+## Agent-aware queue protocol
+
+- The queue is the open GitHub issues plus the stacked PRs that close them, in stack order. GitHub's live state is authoritative (see Authority and artifact map; never substitute chat summaries or stale indexes).
+- Claim before any edit: add a comment `claimed by <chat title> at <time>` plus an assignee or label the repo can show. Never take an issue another agent holds; release the claim when you stop.
+- One worktree and one branch per issue. Never edit in another issue's worktree, and never in the shared folder (see Working under a request limit).
+- Two agents never touch the same files at once. If the next issue needs a file another open PR edits, stack it on that PR's branch and say so, or pick a different issue.
+- End of a turn: push, set auto-merge (squash) on green checks, release claims for anything not finished, and state which claims this chat still holds.
+
 ## Strict TypeScript migration
 
 - Keep TypeScript pinned in the lockfile with `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `noImplicitOverride`, and `noFallthroughCasesInSwitch`.
