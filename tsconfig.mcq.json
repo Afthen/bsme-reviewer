@@ -13,6 +13,7 @@
     "src/mcq/machine_design_blueprint.ts",
     "src/mcq/me_integrative_blueprint.ts",
     "src/mcq/me_laws_blueprint.ts",
+    "src/mcq/manufacturing_blueprint.ts",
     "src/mcq/power_plant_blueprint.ts",
     "src/mcq/pipe_cns_blueprint.ts",
     "src/mcq/mele_mcq_subject_tags.ts",
