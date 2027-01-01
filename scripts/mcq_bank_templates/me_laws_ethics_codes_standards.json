@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "bank": {
+    "id": "mcq_me_laws_ethics_codes_standards_01",
+    "title": "ME Laws, Ethics, Contracts, Codes and Standards",
+    "subject": "ME Laws",
+    "category": "Ethics, Contracts, Codes and Standards"
+  },
+  "subtopics": [
+    {
+      "blueprintSubtopicId": "math-engineering-economics-me-law-code-ethics-2",
+      "questions": [
+        {
+          "q": "Which Republic Act is the Philippine Mechanical Engineering Act of 1998, which regulates the practice of mechanical engineering in the Philippines?",
+          "options": [
+            "Republic Act No. 8495",
+            "Republic Act No. 386",
+            "Republic Act No. 6713",
+            "Republic Act No. 9136"
+          ],
+          "answer": "Republic Act No. 8495",
+          "explanation": "RA 8495 is the Philippine Mechanical Engineering Act of 1998. RA 386 is the Civil Code, RA 6713 is the Code of Conduct for public officials, and RA 9136 is the Electric Power Industry Reform Act."
+        }
+      ]
+    },
+    {
+      "blueprintSubtopicId": "math-engineering-economics-me-law-code-ethics-3",
+      "questions": [
+        {
+          "q": "The PRC's October 2025 FOI response identifies which edition of the Philippine Mechanical Engineering Code as available through the Philippine Society of Mechanical Engineers?",
+          "options": [
+            "2012 edition",
+            "1998 edition",
+            "2005 edition",
+            "2021 edition"
+          ],
+          "answer": "2012 edition",
+          "explanation": "The PRC FOI response dated October 15, 2025 identifies the 2012 edition, available through PSME, as the Philippine Mechanical Engineering Code."
+        }
+      ]
+    },
+    {
+      "blueprintSubtopicId": "math-engineering-economics-me-law-code-ethics-4",
+      "questions": [
+        {
+          "q": "A mechanical engineer finds that installed equipment has a defect that could endanger workers. What does the Code of Ethics for Mechanical Engineers require?",
+          "options": [
+            "Give priority to public safety and report the defect so it can be corrected",
+            "Keep quiet because the equipment is already installed",
+            "Wait for the next scheduled inspection before acting",
+            "Resign from the project without reporting"
+          ],
+          "answer": "Give priority to public safety and report the defect so it can be corrected",
+          "explanation": "The Code of Ethics places the safety, health, and welfare of the public first and requires truthful, competent professional conduct."
+        }
+      ]
+    },
+    {
+      "blueprintSubtopicId": "math-engineering-economics-me-law-code-ethics-5",
+      "questions": [
+        {
+          "q": "Under the Civil Code of the Philippines, which of the following is NOT a source of obligations?",
+          "options": [
+            "Contract",
+            "Quasi-contract",
+            "Delict",
+            "Prescription"
+          ],
+          "answer": "Prescription",
+          "explanation": "Article 1157 lists five sources of obligations: law, contracts, quasi-contracts, delicts, and quasi-delicts. Prescription extinguishes obligations under Article 1231; it is not a source."
+        }
+      ]
+    }
+  ]
+}

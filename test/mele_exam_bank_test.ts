@@ -8,7 +8,43 @@ import {
   MACHINE_DESIGN_BLUEPRINT_SUBTOPICS,
   MACHINE_DESIGN_BLUEPRINT_WEIGHT
 } from "@mcq/machine_design_blueprint.js";
+import {
+  ME_LAWS_BANK_ID,
+  ME_LAWS_BLUEPRINT_SUBTOPICS,
+  ME_LAWS_BLUEPRINT_WEIGHT
+} from "@mcq/me_laws_blueprint.js";
 import { renderMcqBank } from "@scripts/dev/generate_mcq_bank.js";
+
+interface ScopedBank {
+  readonly label: string;
+  readonly bankId: string;
+  readonly subtopics: readonly { readonly id: string; readonly itemCount: number }[];
+  readonly expectedSubtopicCount: number;
+  readonly blueprintWeight: number;
+  readonly templatePath: string;
+  readonly setPath: string;
+}
+
+const SCOPED_BANKS: readonly ScopedBank[] = [
+  {
+    label: "machine design",
+    bankId: MACHINE_DESIGN_BANK_ID,
+    subtopics: MACHINE_DESIGN_BLUEPRINT_SUBTOPICS,
+    expectedSubtopicCount: 30,
+    blueprintWeight: MACHINE_DESIGN_BLUEPRINT_WEIGHT,
+    templatePath: "../scripts/mcq_bank_templates/machine_design_basics.json",
+    setPath: "../src/mcq/machine_design/basics/set.json"
+  },
+  {
+    label: "ME laws",
+    bankId: ME_LAWS_BANK_ID,
+    subtopics: ME_LAWS_BLUEPRINT_SUBTOPICS,
+    expectedSubtopicCount: 4,
+    blueprintWeight: ME_LAWS_BLUEPRINT_WEIGHT,
+    templatePath: "../scripts/mcq_bank_templates/me_laws_ethics_codes_standards.json",
+    setPath: "../src/mcq/me_laws/ethics_codes_standards/set.json"
+  }
+];
 
 test("every exam-eligible MCQ set is tagged to a blueprint subject", () => {
   const eligible = MCQ_MANIFEST.filter(set => set.subject !== "Civil Service Exam");
@@ -17,52 +53,49 @@ test("every exam-eligible MCQ set is tagged to a blueprint subject", () => {
   }
 });
 
-test("machine design bank reaches blueprint weight", async () => {
-  const { loadMcqSet } = await import("@mcq/index.js");
-  const set = await loadMcqSet(MACHINE_DESIGN_BANK_ID);
-  assert.ok(set);
-  assert.equal(set.questions?.length, MACHINE_DESIGN_BLUEPRINT_WEIGHT,
-    "machine design bank must hold exactly its blueprint weight");
-  const ids = new Set((set.questions ?? []).map(q => String(q.id)));
-  assert.equal(ids.size, set.questions?.length, "machine design question ids must be unique");
-  for (const question of set.questions ?? []) {
-    assert.ok((question.options?.length ?? 0) >= 2, `too few options for ${question.id}`);
-    assert.ok(question.options?.includes(String(question.answer)), `answer missing from options for ${question.id}`);
-    assert.ok(typeof question.explanation === "string" && question.explanation.trim(), `missing explanation for ${question.id}`);
-  }
-  assert.ok(MELE_MCQ_SUBJECT_TAGS[MACHINE_DESIGN_BANK_ID]);
-});
+for (const bank of SCOPED_BANKS) {
+  test(`${bank.label} bank reaches blueprint weight`, async () => {
+    const { loadMcqSet } = await import("@mcq/index.js");
+    const set = await loadMcqSet(bank.bankId);
+    assert.ok(set);
+    assert.equal(set.questions?.length, bank.blueprintWeight,
+      `${bank.label} bank must hold exactly its blueprint weight`);
+    const ids = new Set((set.questions ?? []).map(q => String(q.id)));
+    assert.equal(ids.size, set.questions?.length, `${bank.label} question ids must be unique`);
+    for (const question of set.questions ?? []) {
+      assert.ok((question.options?.length ?? 0) >= 2, `too few options for ${question.id}`);
+      assert.ok(question.options?.includes(String(question.answer)), `answer missing from options for ${question.id}`);
+      assert.ok(typeof question.explanation === "string" && question.explanation.trim(), `missing explanation for ${question.id}`);
+    }
+    assert.ok(MELE_MCQ_SUBJECT_TAGS[bank.bankId]);
+  });
 
-test("machine design bank covers each scoped blueprint subtopic share", async () => {
-  const { loadMcqSet } = await import("@mcq/index.js");
-  const set = await loadMcqSet(MACHINE_DESIGN_BANK_ID);
-  assert.ok(set);
-  assert.equal(MACHINE_DESIGN_BLUEPRINT_SUBTOPICS.length, 30, "machine design blueprint must hold 30 subtopics");
-  const expected = new Map(MACHINE_DESIGN_BLUEPRINT_SUBTOPICS.map(row => [row.id, row.itemCount]));
-  const counts = new Map<string, number>();
-  for (const question of set.questions ?? []) {
-    const subtopicId = question.blueprintSubtopicId;
-    assert.ok(typeof subtopicId === "string" && subtopicId.length > 0,
-      `question ${question.id} is missing its blueprintSubtopicId tag`);
-    assert.ok(expected.has(subtopicId), `question ${question.id} is tagged to unknown subtopic ${subtopicId}`);
-    counts.set(subtopicId, (counts.get(subtopicId) ?? 0) + 1);
-  }
-  for (const row of MACHINE_DESIGN_BLUEPRINT_SUBTOPICS) {
-    const count = counts.get(row.id) ?? 0;
-    assert.equal(count, row.itemCount,
-      `subtopic ${row.id} has ${count} items, must equal blueprint share ${row.itemCount}`);
-  }
-});
+  test(`${bank.label} bank covers each scoped blueprint subtopic share`, async () => {
+    const { loadMcqSet } = await import("@mcq/index.js");
+    const set = await loadMcqSet(bank.bankId);
+    assert.ok(set);
+    assert.equal(bank.subtopics.length, bank.expectedSubtopicCount,
+      `${bank.label} blueprint must hold ${bank.expectedSubtopicCount} subtopics`);
+    const expected = new Map(bank.subtopics.map(row => [row.id, row.itemCount]));
+    const counts = new Map<string, number>();
+    for (const question of set.questions ?? []) {
+      const subtopicId = question.blueprintSubtopicId;
+      assert.ok(typeof subtopicId === "string" && subtopicId.length > 0,
+        `question ${question.id} is missing its blueprintSubtopicId tag`);
+      assert.ok(expected.has(subtopicId), `question ${question.id} is tagged to unknown subtopic ${subtopicId}`);
+      counts.set(subtopicId, (counts.get(subtopicId) ?? 0) + 1);
+    }
+    for (const row of bank.subtopics) {
+      const count = counts.get(row.id) ?? 0;
+      assert.equal(count, row.itemCount,
+        `subtopic ${row.id} has ${count} items, must equal blueprint share ${row.itemCount}`);
+    }
+  });
 
-test("machine design bank is generated from its per-subtopic template", () => {
-  const template: unknown = JSON.parse(readFileSync(
-    new URL("../scripts/mcq_bank_templates/machine_design_basics.json", import.meta.url),
-    "utf8"
-  ));
-  const committed = readFileSync(
-    new URL("../src/mcq/machine_design/basics/set.json", import.meta.url),
-    "utf8"
-  );
-  assert.equal(renderMcqBank(template), committed,
-    "machine design set.json must match its per-subtopic template");
-});
+  test(`${bank.label} bank is generated from its per-subtopic template`, () => {
+    const template: unknown = JSON.parse(readFileSync(new URL(bank.templatePath, import.meta.url), "utf8"));
+    const committed = readFileSync(new URL(bank.setPath, import.meta.url), "utf8");
+    assert.equal(renderMcqBank(template), committed,
+      `${bank.label} set.json must match its per-subtopic template`);
+  });
+}

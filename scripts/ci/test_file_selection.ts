@@ -110,7 +110,7 @@ const EXACT_TEST_RULES = Object.freeze([
   { paths: ["src/curriculum/knowledge_graph.js", "src/curriculum/mesl/courses/engineering_economics.js"], tests: ["test/mesl_engineering_economics_knowledge_test.js", "test/knowledge_graph_projection_test.js"] },
   { paths: ["src/ui/topic/topic_mastery_tree.js", "src/mastery/aggregation.js"], tests: ["test/topic_mastery_tree_test.js"] },
   { paths: ["src/mcq/assessment_adapter.js"], tests: ["test/assessment_generation_test.js", ...TEST_GROUPS.mcq] },
-  { paths: ["src/mcq/machine_design/basics/set.json", "src/mcq/machine_design_blueprint.js", "src/mcq/mele_mcq_subject_tags.js"], tests: ["test/mele_exam_bank_test.js"] },
+  { paths: ["src/mcq/machine_design/basics/set.json", "src/mcq/machine_design_blueprint.js", "src/mcq/me_laws/ethics_codes_standards/set.json", "src/mcq/me_laws_blueprint.js", "src/mcq/mele_mcq_subject_tags.js"], tests: ["test/mele_exam_bank_test.js"] },
   { paths: ["src/mastery/engine.js"], tests: ["test/taxonomy_test.js", "test/mastery_selection_test.js"] },
   { paths: ["src/ui/problem/problem_view.js", "src/core/problem/problem_session.js"], tests: ["test/problem_session_test.js", "test/unit_catalog_test.js", "test/strict_answer_frame_test.js"] },
   { paths: ["src/core/problem/problem_gen.js"], tests: ["test/unit_catalog_test.js", "test/physical_constraints_test.js", "test/powerplant_design_topics_test.js", "test/problem_statement_test.js"] },
@@ -253,7 +253,7 @@ export function selectTestsForChangedPaths(
 
     if (file.startsWith("scripts/")) {
       add(["test/typescript_migration_inventory_test.js"]);
-      if (file === "scripts/dev/generate_mcq_bank.js" || file === "scripts/mcq_bank_templates/machine_design_basics.json") {
+      if (file === "scripts/dev/generate_mcq_bank.js" || file === "scripts/mcq_bank_templates/machine_design_basics.json" || file === "scripts/mcq_bank_templates/me_laws_ethics_codes_standards.json") {
         add(["test/mele_exam_bank_test.js"]);
       } else if (file === "scripts/build/gen_registry.js") {
         add(["test/mcq_test.js", "test/topic_system_contract_test.js", "test/run_test.js"]);
