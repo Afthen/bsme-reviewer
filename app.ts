@@ -58,6 +58,10 @@ import { computeLearningCheck, buildLearningCheckViewModel } from "./src/core/le
 import { dieselCycleLesson } from "./src/topics/powerplant_design/internal_combustion_engines/diesel_cycle/lesson.js";
 import { measurementUncertaintyLesson } from "./src/topics/mathematics/engineering_data_analysis/measurement_uncertainty/lesson.js";
 import { cantileverEndLoadDeflectionLesson } from "./src/topics/machine_design/beams/cantilever_end_load_deflection/lesson.js";
+import { axialMembersLesson } from "./src/topics/machine_design/stress/axial_members/lesson.js";
+import { torsionLesson } from "./src/topics/machine_design/stress/torsion/lesson.js";
+import { beamBendingShearLesson } from "./src/topics/machine_design/stress/beam_bending_shear/lesson.js";
+import { combinedLoadingLesson } from "./src/topics/machine_design/stress/combined_loading/lesson.js";
 import { lessonTopicPending, type Lesson } from "./src/core/study/lesson_gate.js";
 import { loadLessonSeen, markLessonSeen } from "./src/core/study/lesson_storage.js";
 import { renderReviewLaterView } from "./src/ui/study/review_later_view.js";
@@ -901,6 +905,18 @@ function renderStudyHome(): void {
     ...(selectedTopicIds.includes(cantileverEndLoadDeflectionLesson.topicId)
       ? { onOpenLesson: () => openLesson(cantileverEndLoadDeflectionLesson.topicId) }
       : {}),
+    ...(selectedTopicIds.includes(axialMembersLesson.topicId)
+      ? { onOpenLesson: () => openLesson(axialMembersLesson.topicId) }
+      : {}),
+    ...(selectedTopicIds.includes(torsionLesson.topicId)
+      ? { onOpenLesson: () => openLesson(torsionLesson.topicId) }
+      : {}),
+    ...(selectedTopicIds.includes(beamBendingShearLesson.topicId)
+      ? { onOpenLesson: () => openLesson(beamBendingShearLesson.topicId) }
+      : {}),
+    ...(selectedTopicIds.includes(combinedLoadingLesson.topicId)
+      ? { onOpenLesson: () => openLesson(combinedLoadingLesson.topicId) }
+      : {}),
     onStart: config => studyCommands.dispatch("start", config),
     onOpenActivities: openStudyActivitiesSelector,
     onOpenTopics: openCurriculumSelector,
@@ -1027,6 +1043,10 @@ function lessonForTopic(topicId: string): Lesson | null {
   if (topicId === dieselCycleLesson.topicId) return dieselCycleLesson;
   if (topicId === measurementUncertaintyLesson.topicId) return measurementUncertaintyLesson;
   if (topicId === cantileverEndLoadDeflectionLesson.topicId) return cantileverEndLoadDeflectionLesson;
+  if (topicId === axialMembersLesson.topicId) return axialMembersLesson;
+  if (topicId === torsionLesson.topicId) return torsionLesson;
+  if (topicId === beamBendingShearLesson.topicId) return beamBendingShearLesson;
+  if (topicId === combinedLoadingLesson.topicId) return combinedLoadingLesson;
   return null;
 }
 
@@ -1122,8 +1142,13 @@ async function startStudySession(input: unknown = {}): Promise<unknown> {
   const pending = lessonTopicPending(selectedTopicIds, seen, [
     dieselCycleLesson.topicId,
     measurementUncertaintyLesson.topicId,
-    cantileverEndLoadDeflectionLesson.topicId
+    cantileverEndLoadDeflectionLesson.topicId,
+    axialMembersLesson.topicId,
+    torsionLesson.topicId,
+    beamBendingShearLesson.topicId,
+    combinedLoadingLesson.topicId
   ]);
+
   if (pending) {
     renderLessonGate({ topicId: pending, launchInput });
     return;
