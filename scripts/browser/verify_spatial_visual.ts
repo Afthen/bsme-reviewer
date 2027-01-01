@@ -307,6 +307,13 @@ try{
       await page.locator("#view-study .study-launcher-start")
         .waitFor({ state: "visible", timeout: 30000 });
       await page.locator("#view-study .study-launcher-start").click();
+      if (scenario.name === "diesel-cycle") {
+        await page.locator("#view-study .study-lesson").waitFor({ state: "visible", timeout: 30000 });
+        for (let part = 0; part < 3; part += 1) {
+          await page.getByRole("button", { name: "Next part", exact: true }).click();
+        }
+        await page.getByRole("button", { name: "Finish lesson", exact: true }).click();
+      }
       // Wait for the CSS width/flex transition to settle before measuring SVGs.
       await page.waitForTimeout(250);
       const activeView=page.locator("#view-problem.active");
