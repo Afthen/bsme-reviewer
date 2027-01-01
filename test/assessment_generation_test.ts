@@ -6,7 +6,7 @@ import { withSeededRandom } from "./matrix_helpers.js";
 import { parseMathAST } from "@cas/ast.js";
 import { evaluatePhysicalAST } from "@cas/units/index.js";
 import { createAssessmentEngine } from "@core/assessment/assessment_engine.js";
-import { createAssessmentRuntime, evaluateGeneratedProblemOracle, evaluateGeneratedProblemTrace, generateAssessmentBatch } from "@core/assessment/assessment_runtime.js";
+import { createAssessmentRuntime, evaluateGeneratedProblemOracle, evaluateGeneratedProblemTrace, generateAssessmentBatch, QUICK_ANSWER_ATTEMPT_LIMIT } from "@core/assessment/assessment_runtime.js";
 import { createEngineeringKnowledgeTheory } from "@core/knowledge/engineering_theory.js";
 import { toGeneratedMcqSets, toAuthoredMcqSets } from "@mcq/assessment_adapter.js";
 import { buildAuthoredAlgebraCandidateQuestions, buildAuthoredAlgebraQuestions } from "@core/assessment/assessment_authored_algebra.js";
@@ -1862,4 +1862,24 @@ test("3D vector assessment fails closed when a required component unit is invali
   assert.equal(result.status, "unavailable");
   assert.equal(result.questions.length, 0);
   assert.ok(result.diagnostics.some(diagnostic => diagnostic.code === "CANDIDATE_REJECTED"));
+});
+
+test("quickAnswerOnly loop retries with a mocked provider", async () => {
+  const topic = await loadTopic("shafting_rigidity_deflection");
+  assert.ok(topic);
+  if (!topic) return;
+  const runtime = createAssessmentRuntime({
+    topics: [topic],
+    options: { mode: "SI", crossSubjectChance: 0, generationProfile: { quickAnswerOnly: true } }
+  });
+  const result = generateAssessmentBatch(runtime, engineRequest({
+    count: 1,
+    kinds: ["word-problem"],
+    seed: "quick-answer-only-test-seed",
+    maxCompositionDepth: 2,
+    maxCandidateEvaluations: QUICK_ANSWER_ATTEMPT_LIMIT
+  }));
+  assert.equal(result.status, "complete", JSON.stringify(result.diagnostics));
+  assert.equal(result.artifacts.length, 1);
+  assert.equal(result.artifacts[0]?.problem.quickAnswer, true);
 });
