@@ -300,8 +300,7 @@ export function validateMasteryReplicas(replicas: unknown): replicas is MasteryR
           (typeof record.lastReviewedAt !== "number" || !Number.isFinite(record.lastReviewedAt) || record.lastReviewedAt < 0)) return false;
       if (record.lastReviewAt !== undefined &&
           (typeof record.lastReviewAt !== "number" || !Number.isFinite(record.lastReviewAt) || record.lastReviewAt < 0)) return false;
-      if (record.lastReviewTimestamp !== undefined &&
-          (typeof record.lastReviewTimestamp !== "number" || !Number.isFinite(record.lastReviewTimestamp) || record.lastReviewTimestamp < 0)) return false;
+      if (typeof record.lastReviewTimestamp !== "number" || !Number.isFinite(record.lastReviewTimestamp) || record.lastReviewTimestamp < 0) return false;
       if (record.reviewStage !== undefined &&
           (typeof record.reviewStage !== "number" || !Number.isSafeInteger(record.reviewStage) || record.reviewStage < 0 || record.reviewStage > 4)) return false;
       if (record.spacedReviewStage !== undefined &&
@@ -734,6 +733,18 @@ export function parseMasteryPayload(jsonStr: string): MasteryImportResult {
     const unitConversionFlags: unknown = data.version >= 7
       ? data.unitConversionFlags
       : { version: 1, flags: {} };
+    // Stamp legacy records that predate per-record timestamps so old backups
+    // remain importable; the merge reads lastReviewTimestamp directly.
+    if (isRecord(data.masteryReplicas)) {
+      for (const shard of Object.values(data.masteryReplicas)) {
+        if (!isRecord(shard) || !isRecord(shard.records)) continue;
+        for (const record of Object.values(shard.records)) {
+          if (isRecord(record) && record.lastReviewTimestamp === undefined) {
+            record.lastReviewTimestamp = 0;
+          }
+        }
+      }
+    }
     if (!validateMasteryReplicas(data.masteryReplicas) ||
         !validateMcqReplicas(data.mcqReplicas) ||
         !validateWorkVector(data.masteryWorkVector) ||
@@ -789,8 +800,8 @@ export function mergeMasteryReplicasByTimestamp(
     const records = { ...prior.records };
     for (const [key, record] of Object.entries(shard.records)) {
       const priorRecord = records[key];
-      const incomingTs = record.lastReviewTimestamp ?? record.lastReviewedAt ?? 0;
-      const priorTs = priorRecord ? (priorRecord.lastReviewTimestamp ?? priorRecord.lastReviewedAt ?? 0) : -1;
+      const incomingTs = record.lastReviewTimestamp;
+      const priorTs = priorRecord ? priorRecord.lastReviewTimestamp : -1;
       if (!priorRecord || incomingTs > priorTs) {
         records[key] = record;
       }
