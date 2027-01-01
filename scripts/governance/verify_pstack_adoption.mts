@@ -336,7 +336,7 @@ export function validateSnapshot(snapshot: any) {
           add("stale-verifier-claim", INVENTORY_PATH, "Independent verifier gaps still claim the protocol has not been piloted.");
         }
         if (!(practice.gaps ?? []).some(gap => gap.includes("M-08"))) {
-          add("single-agent-boundary", INVENTORY_PATH, "Independent verifier must preserve the M-08 single-agent boundary.");
+          add("single-agent-boundary", INVENTORY_PATH, "Independent verifier must preserve the M-08 subagent boundary.");
         }
       }
       for (const external of practice?.externalEvidence ?? []) {

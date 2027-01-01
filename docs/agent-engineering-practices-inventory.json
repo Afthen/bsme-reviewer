@@ -565,7 +565,7 @@
         ]
       ],
       "gaps": [
-        "Repository rule M-08 prohibits a second reasoning agent or agent swarm; this is an intentional execution boundary, not an adoption gap.",
+        "Repository rule M-08 allows subagents only for wide search and read-only review while the parent owns the work; independent verification still must not be self-certification. This is an intentional execution boundary, not an adoption gap.",
         "A deterministic/adversarial verifier is implemented and negative-controlled for the #981 candidate boundary; a human semantic review has not been obtained.",
         "The verifier is scoped to the #981 adoption diff and is not yet integrated into the #977 controller or a general repository-wide release gate.",
         "Existing CI independently enforces declared assertions but does not, by itself, challenge whether requirements, assumptions, or test oracles are complete."
@@ -718,7 +718,7 @@
       ],
       "adoption": [
         "Repeat the same cases across at least two subsequent bounded sessions and compare objective measures without changing the scoring rubric mid-run.",
-        "Obtain human scoring for judgment-dependent criteria; do not spawn a second reasoning agent under M-08.",
+        "Obtain human scoring for judgment-dependent criteria; subagents may assist search and review but cannot certify the change under M-08.",
         "Revise or remove instructions/tools only when repeated case evidence shows a measurable improvement without weakening safety or governance."
       ],
       "externalEvidence": [

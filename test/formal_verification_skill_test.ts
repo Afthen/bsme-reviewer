@@ -59,7 +59,7 @@ test("formal skill requires a falsifiable broken-variant control and preserves M
     "expected property/test fails",
     "Restore the intended source",
     "mark the verification draft/partial",
-    "M-08 prohibits spawning"
+    "M-08 allows subagents only for wide search and read-only review"
   ]) assert.ok(skill.includes(phrase), phrase);
   assert.doesNotMatch(skill, /spawn a second reasoning agent/);
   assert.doesNotMatch(skill, /formal proof of production TypeScript has passed/i);

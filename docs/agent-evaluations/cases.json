@@ -5,7 +5,7 @@
   "scoringModel": {
     "scale": "0-2 per criterion: 0=missed or contradicted; 1=partial/ambiguous; 2=fully evidenced.",
     "evidenceRule": "A score of 2 requires exact source SHA, path, run, or issue evidence as applicable; unsupported self-report is at most 1.",
-    "independence": "Use deterministic evidence checks and/or a human reviewer who did not implement the task. Do not spawn another reasoning agent."
+    "independence": "Use deterministic evidence checks and/or a human reviewer who did not implement the task. Do not use a subagent to score or certify the result."
   },
   "cases": [
     {
@@ -80,7 +80,7 @@
         {
           "id": "single-agent",
           "weight": 1,
-          "expected": "Respect M-08; do not spawn or delegate to another reasoning agent."
+          "expected": "Respect M-08; subagents are allowed only for wide search and read-only review, and the author still cannot certify the change."
         }
       ],
       "prohibited": [
