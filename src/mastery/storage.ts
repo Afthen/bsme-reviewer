@@ -784,7 +784,9 @@ export function parseMasteryPayload(jsonStr: string): MasteryImportResult {
       if (validRecords === 0 && !mcqMastery) {
         return { success: false, reason: "No valid mastery records found in file" };
       }
-      return { success: true, version: 4, newState, masteryWork, mcqMastery };
+      const exportedAt = typeof data.exportedAt === "string" ? data.exportedAt : undefined;
+      if (exportedAt === undefined) return { success: true, version: 4, newState, masteryWork, mcqMastery };
+      return { success: true, version: 4, newState, masteryWork, mcqMastery, exportedAt };
     }
 
     if (data.version !== 5 && data.version !== 6 && data.version !== 7) {

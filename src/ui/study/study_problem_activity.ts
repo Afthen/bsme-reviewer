@@ -1,4 +1,5 @@
 import type { AssessmentQuestion } from "@core/assessment/assessment_types.js";
+import { QUICK_GENERATION_ATTEMPTS as SHARED_QUICK_GENERATION_ATTEMPTS } from "@core/assessment/assessment_runtime.js";
 import {
   renderStructuredAssessmentSpatialContext,
   type StructuredAssessmentSpatialView
@@ -126,7 +127,7 @@ export async function prepareStudyProblemActivity<
     activity.type
   ].join(":");
   const isQuickMode = (state.plan as { launchMode?: string } | null)?.launchMode === "quick";
-  const QUICK_GENERATION_ATTEMPTS = 5;
+  const QUICK_GENERATION_ATTEMPTS = SHARED_QUICK_GENERATION_ATTEMPTS;
   let artifact = restored
     ? null
     : activity.type === "problem"

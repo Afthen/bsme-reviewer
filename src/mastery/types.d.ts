@@ -166,6 +166,7 @@ export interface LegacyV4Import {
   readonly newState: Record<string, LegacyV4Record>;
   readonly masteryWork: number;
   readonly mcqMastery: McqMasteryStore | null;
+  readonly exportedAt?: string;
 }
 
 export type MergeResult<T> =
@@ -194,6 +195,7 @@ export type MasteryImportResult =
       readonly newState: Record<string, LegacyV4Record>;
       readonly masteryWork: number;
       readonly mcqMastery: McqMasteryStore | null;
+      readonly exportedAt?: string;
     })
   | ({
       readonly success: true;

@@ -12,6 +12,9 @@ import type { GeneratedProblem } from "@core/problem/problem_types.js";
 import { createStudySeededRandom } from "@core/study/study_session.js";
 import type { AssessmentEngine, AssessmentGenerationRequest } from "./assessment_types.js";
 
+export const QUICK_ANSWER_ATTEMPT_LIMIT = 5;
+export const QUICK_GENERATION_ATTEMPTS = QUICK_ANSWER_ATTEMPT_LIMIT;
+
 type SelectionArguments = Parameters<typeof generateSelectedProblem>;
 
 function nonEmpty(value: unknown): value is string {
@@ -143,7 +146,7 @@ function createProblemProvider(sources: AssessmentRuntimeSources): AssessmentPro
       };
       const quickAnswerOnly = sources.options?.generationProfile?.quickAnswerOnly === true;
       let selected = null;
-      for (let quickAttempt = 0; quickAttempt < (quickAnswerOnly ? 5 : 1); quickAttempt++) {
+      for (let quickAttempt = 0; quickAttempt < (quickAnswerOnly ? QUICK_ANSWER_ATTEMPT_LIMIT : 1); quickAttempt++) {
         const attemptSeed = quickAttempt === 0 ? seed : seed + ":quick:" + quickAttempt;
         const attemptRandom = createStudySeededRandom(attemptSeed);
         const candidate = withSeededRandom(attemptRandom, () => generateSelectedProblem(

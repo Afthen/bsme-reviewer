@@ -646,12 +646,12 @@ function mergeLegacyV4Payload(result: LegacyV4Import): void {
       attempts: Math.max(prior.attempts, record.attempts),
       partialAttempts: Math.max(prior.partialAttempts, record.partialAttempts),
       lastWorkVector: { [sourceId]: Math.max(prior.lastWorkVector?.[sourceId] || 0, record.lastWork) },
-      lastReviewTimestamp: Math.max(prior.lastReviewTimestamp, record.lastWork || 0)
+      lastReviewTimestamp: Math.max(prior.lastReviewTimestamp, record.lastWork || (result.exportedAt ? Date.parse(result.exportedAt) : Date.now()))
     } : {
       successes: record.successes, failures: record.failures,
       attempts: record.attempts, partialAttempts: record.partialAttempts,
       lastWorkVector: { [sourceId]: record.lastWork },
-      lastReviewTimestamp: Date.now()
+      lastReviewTimestamp: result.exportedAt ? Date.parse(result.exportedAt) : Date.now()
     };
     if (JSON.stringify(next) !== JSON.stringify(prior)) {
       records[key] = next;
@@ -691,8 +691,7 @@ export function importMasteryJSON(jsonStr: string): { success: true } | { succes
   } else {
     const masteryMerge = mergeMasteryReplicasByTimestamp(masteryReplicas, result.masteryReplicas);
     if (!masteryMerge.success) return masteryMerge;
-    const mcqMerge = mergeReplicaSnapshots(mcqReplicas, result.mcqReplicas);
-    if (!mcqMerge.success) return mcqMerge;
+    if (result.mcqReplicas) mcqReplicas = result.mcqReplicas;
     const vector = mergeWorkVectors(masteryWorkVector, result.masteryWorkVector);
     if (!vector) return { success: false, reason: "Invalid mastery work vector" };
     const unitMerge = mergeUnitConversionReplicas(
@@ -706,7 +705,7 @@ export function importMasteryJSON(jsonStr: string): { success: true } | { succes
     );
     if (!flagMerge.success) return flagMerge;
     masteryReplicas = masteryMerge.value;
-    mcqReplicas = mcqMerge.value;
+    // mcq replicas already assigned above (single mastery merge path)
     masteryWorkVector = vector;
     writeUnitConversionReplicas(unitMerge.value);
     writeUnitConversionMasteryStore(flattenUnitConversionReplicas(unitMerge.value));
