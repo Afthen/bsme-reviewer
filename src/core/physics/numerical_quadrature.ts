@@ -188,3 +188,27 @@ export function integrateUniform(values: readonly number[], step: number, method
   }
   return step * rule.scaleNumerator / rule.scaleDenominator * weightedSum;
 }
+
+/**
+ * Bounds the geometric interval-count tail used by generated time-series topics.
+ * Two common-multiple blocks preserve limited variation while preventing unbounded
+ * relation-graph expansion during problem generation.
+ */
+export const MAX_PROBLEM_GENERATION_INTERVAL_BLOCKS = 2;
+
+export function sampleBoundedQuadratureIntervalCount(rng: () => number = Math.random): number {
+  if (typeof rng !== "function") {
+    throw new TypeError("Quadrature interval sampler must be a function.");
+  }
+  const sample = rng();
+  if (!Number.isFinite(sample) || sample < 0 || sample >= 1) {
+    throw new RangeError("Quadrature interval sampler must return a finite value in [0, 1).");
+  }
+  const geometricBlocks = 1 + Math.floor(Math.log1p(-sample) / Math.log(0.5));
+  const boundedBlocks = Math.min(MAX_PROBLEM_GENERATION_INTERVAL_BLOCKS, Math.max(1, geometricBlocks));
+  const intervalCount = commonQuadratureIntervalMultiple() * boundedBlocks;
+  if (!Number.isSafeInteger(intervalCount)) {
+    throw new RangeError("The sampled quadrature interval count exceeds safe integer precision.");
+  }
+  return intervalCount;
+}

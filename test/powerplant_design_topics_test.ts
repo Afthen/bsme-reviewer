@@ -10,7 +10,7 @@ import { getUnitAtomBag, convertUnitValue, evaluatePhysicalAST } from "@cas/unit
 import { parseMathAST } from "@cas/ast.js";
 import { DIMENSIONS } from "@core/physics/dimensions.js";
 import { PLANT_ECONOMICS_RELATIONS } from "@topics/powerplant_design/common/plant_economics_relations.js";
-import { integrateUniform, QUADRATURE_RULES, commonQuadratureIntervalMultiple } from "@core/physics/numerical_quadrature.js";
+import { integrateUniform, QUADRATURE_RULES, commonQuadratureIntervalMultiple, MAX_PROBLEM_GENERATION_INTERVAL_BLOCKS } from "@core/physics/numerical_quadrature.js";
 import { BOARD_DEMAND_HIERARCHY } from "./fixtures/powerplant_board_demand_hierarchy.js";
 import { flattenDemandHierarchy } from "@topics/powerplant_design/plant_operation/variable_loads/demand_hierarchy/model.js";
 import { createDemandHierarchySystem } from "@topics/powerplant_design/plant_operation/variable_loads/demand_hierarchy/system.js";
@@ -189,6 +189,7 @@ test("Load curves instantiate arbitrary interval counts without a fixed three-pe
   for (let sample = 0; sample < 24; sample++) {
     const count = topic.countRange();
     assert.ok(count >= commonQuadratureIntervalMultiple());
+    assert.ok(count <= commonQuadratureIntervalMultiple() * MAX_PROBLEM_GENERATION_INTERVAL_BLOCKS);
     assert.equal(
       count % commonQuadratureIntervalMultiple(),
       0,
