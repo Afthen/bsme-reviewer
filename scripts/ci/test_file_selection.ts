@@ -259,6 +259,8 @@ export function selectTestsForChangedPaths(
         add(["test/mcq_test.js", "test/topic_system_contract_test.js", "test/run_test.js"]);
       } else if (file === "scripts/governance/merged_branch_cleanup.js") {
         add(["test/merged_branch_cleanup_test.js"]);
+      } else if (file === "scripts/ci/check_no_bak_files.js") {
+        add(["test/no_bak_files_check_test.js"]);
       } else if (
         file === "scripts/ci/test_file_selection.js" ||
         file === "scripts/ci/ci_verification_plan.mjs" ||

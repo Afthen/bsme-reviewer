@@ -631,6 +631,31 @@ test("MESL professional-practice sources resolve to authoritative records", () =
 });
 
 
+test("catalog mcq_ crosswalk ids match the MCQ registry manifest", () => {
+  const crosswalkEntries = [
+    ...catalog.contentCrosswalk.generatedProblemTopics,
+    ...catalog.contentCrosswalk.multipleChoiceBanks,
+  ];
+  const allCrosswalkIds = crosswalkEntries.map(item => item.contentId);
+  const crosswalkMcqIds = allCrosswalkIds.filter(id => id.startsWith("mcq_"));
+
+  for (const entry of MCQ_MANIFEST) {
+    const count = allCrosswalkIds.filter(id => id === entry.id).length;
+    assert.equal(count, 1, `manifest id ${entry.id} must have exactly one crosswalk entry`);
+  }
+
+  const manifestIds = new Set(MCQ_MANIFEST.map(entry => entry.id));
+  for (const id of crosswalkMcqIds) {
+    assert.ok(manifestIds.has(id), `crosswalk mcq_ id ${id} is not defined by the manifest`);
+  }
+
+  assert.equal(
+    new Set(crosswalkMcqIds).size,
+    crosswalkMcqIds.length,
+    "mcq_ crosswalk ids must be unique"
+  );
+});
+
 test("time-value topic-registry candidate is present in the shared knowledge graph exactly once", async () => {
   const graph = await loadCurriculumKnowledgeGraph();
   const topicNodes = graph.views.topic.nodes.filter(node => node.id === "topic:engineering_economics_cash_flow_equivalence");
