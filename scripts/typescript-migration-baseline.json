@@ -264,6 +264,7 @@
     "test/physical_constraints_test.ts",
     "test/powerplant_design_topics_test.ts",
     "test/powerplant_piping_problem_test.ts",
+    "test/prc_tos_source_test.ts",
     "test/prefix_policy_test.ts",
     "test/pressure_vessel_relations_test.ts",
     "test/pressure_vessel_schema_test.ts",
