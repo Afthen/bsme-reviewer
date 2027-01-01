@@ -134,6 +134,9 @@ Machine-enforced (see `npm run verify:agent-rules`): no hand-written JS outside 
 - Rebase a stacked branch with `git rebase --onto origin/main <old-head>` after its lower PR was squash merged.
 - Name real skill folders from `.agents/skills`; there is no aggregated skill file.
 - Tests create their own scratch directory with `fs.mkdtempSync`.
+- Read the existing test or harness that already covers the flow before the first edit (the diesel fix waited on `#view-study .study-lesson` while `verify_learner_journeys_browser.ts` showed the class sits on the `#view-study` root).
+- Push once: put the `origin/main` merge and every fix in a single push (a split push let auto-merge fire at the intermediate commit).
+- When you open an issue for a PR, open the PR in the same turn; the bijection check fails while an issue has no owning PR.
 
 ## Path aliases
 
