@@ -940,128 +940,11 @@
   }
 }
 
-/* Browser journey: home and topic screens (from branch PR 1154) */
-#view-study .study-home-target-title,
-#view-study .study-home-section-title,
-#view-study .study-launcher-title,
-#view-study .study-launcher-item-title,
-#view-study .study-launcher-goal {
-  color: var(--md-sys-color-on-surface);
-}
-
-#view-study .study-launcher-start,
-#view-study .study-flow-next-action-button {
-  background: var(--md-sys-color-primary);
-  color: var(--md-sys-color-on-primary);
-  border: 0;
-  border-radius: var(--md-sys-shape-full);
-}
-
-#view-study .study-launcher-start:hover,
-#view-study .study-flow-next-action-button:hover {
-  background: var(--md-sys-color-primary-container);
-  color: var(--md-sys-color-on-primary-container);
-}
-
-#view-study .study-launcher-change-scope,
-#view-study .tonal-button {
-  background: var(--md-sys-color-surface-container-high);
-  color: var(--md-sys-color-on-surface);
-  border: 1px solid var(--md-sys-color-outline-variant);
-  border-radius: var(--md-sys-shape-full);
-}
-
-#view-study .study-launcher-change-scope:hover,
-#view-study .tonal-button:hover {
-  background: var(--md-sys-color-surface-container-highest);
-}
-
-#view-study .study-home-mastery,
-#view-study .study-home-mastery li {
-  color: var(--md-sys-color-on-surface);
-}
-
-#view-study .pill,
-#view-study .pill.quiet {
-  border-radius: var(--md-sys-shape-medium);
-}
-
-#view-study .pill {
-  background: var(--md-sys-color-success-container);
-  color: var(--md-sys-color-success);
-}
-
-#view-study .pill.quiet {
-  background: var(--md-sys-color-surface-container-highest);
-  color: var(--md-sys-color-on-surface-variant);
-}
-
-#view-study .bar {
-  background: var(--md-sys-color-surface-container-highest);
-  border-radius: var(--md-sys-shape-full);
-}
-
-#view-study .bar > span {
-  background: var(--md-sys-color-primary);
-  border-radius: var(--md-sys-shape-full);
-}
-
-#view-study .study-secondary-surfaces button {
-  appearance: none;
-  background: var(--md-sys-color-surface-container-high);
-  color: var(--md-sys-color-on-surface);
-  border: 1px solid var(--md-sys-color-outline-variant);
-  border-radius: var(--md-sys-shape-medium);
-}
-
-#view-study .study-secondary-surfaces button:hover {
-  background: var(--md-sys-color-surface-container-highest);
-  color: var(--md-sys-color-on-surface);
-}
-
 /* Browser journey: curriculum topic screen (from branch PR 1154) */
-#view-curriculum .curriculum-page-title {
-  color: var(--md-sys-color-on-surface);
-}
-
-#view-curriculum .curriculum-page-description {
-  color: var(--md-sys-color-on-surface-variant);
-}
-
-#view-curriculum .curriculum-back {
-  appearance: none;
-  background: transparent;
-  color: var(--md-sys-color-on-surface);
-}
-
-#view-curriculum .curriculum-back:hover {
-  color: var(--md-sys-color-primary);
-}
-
-#view-curriculum .curriculum-open-topics {
+#view-curriculum #curriculum-search,
+#view-curriculum #curriculum-filter {
   appearance: none;
   background: var(--md-sys-color-surface-container);
-  color: var(--md-sys-color-on-surface);
-  border: 1px solid var(--md-sys-color-outline-variant);
-  border-radius: var(--md-sys-shape-large);
-}
-
-#view-curriculum .curriculum-open-topics:hover {
-  background: var(--md-sys-color-surface-container-high);
-  color: var(--md-sys-color-on-surface);
-}
-
-#view-curriculum .curriculum-metrics {
-  color: var(--md-sys-color-on-surface-variant);
-}
-
-#view-curriculum .curriculum-filters {
-  color: var(--md-sys-color-on-surface-variant);
-}
-
-#view-curriculum #curriculum-search {
-  appearance: none;
-  background: var(--md-sys-color surface-container);
   color: var(--md-sys-color-on-surface);
   border: 1px solid var(--md-sys-color-outline-variant);
   border-radius: var(--md-sys-shape-large);
@@ -1071,34 +954,6 @@
   color: var(--md-sys-color-on-surface-variant);
 }
 
-#view-curriculum #curriculum-filter {
-  appearance: none;
-  background: var(--md-sys-color surface-container);
-  color: var(--md-sys-color-on-surface);
-  border: 1px solid var(--md-sys-color-outline-variant);
-  border-radius: var(--md-sys-shape-large);
-}
-
-#view-curriculum .curriculum-course-group {
-  color: var(--md-sys-color-on-surface);
-}
-
-#view-curriculum .curriculum-course-group .curriculum-course-name {
-  color: var(--md-sys-color-on-surface);
-}
-
-#view-curriculum .curriculum-search-results {
-  color: var(--md-sys-color-on-surface-variant);
-}
-
-#view-curriculum .curriculum-filter-option {
-  color: var(--md-sys-color-on-surface);
-}
-
-#view-curriculum .curriculum-search-result {
-  color: var(--md-sys-color-on-surface);
-}
-
 /* Browser journey: spatial view (from branch PR 1154) */
 #view-problem #p-spatial-diagram {
   background: var(--md-sys-color-surface-container);
@@ -1106,7 +961,7 @@
 }
 
 #view-problem #p-spatial-diagram .spatial-svg-figure {
-  background: var(--md-sys-color-surface-container-high);
+  background: var(--md-sys-color-surface-container);
   color: var(--md-sys-color-on-surface);
 }
 
@@ -1120,71 +975,6 @@
 
 #view-problem #p-title {
   color: var(--md-sys-color-on-surface);
-}
-
-#view-problem .spatial-header {
-  background: var(--md-sys-color-surface-container);
-  border: 1px solid var(--md-sys-color-outline-variant);
-  border-radius: var(--md-sys-shape-large);
-  color: var(--md-sys-color-on-surface);
-}
-
-#view-problem .spatial-controls button {
-  background: var(--md-sys-color-primary);
-  color: var(--md-sys-color-on-primary);
-  border: 0;
-  border-radius: var(--md-sys-shape-full);
-}
-
-#view-problem .spatial-controls button:hover {
-  background: var(--md-sys-color-primary-container);
-  color: var(--md-sys-color-on-primary-container);
-}
-
-#view-problem .spatial-toolbar {
-  background: var(--md-sys-color-surface-container-high);
-  border: 1px solid var(--md-sys-color-outline-variant);
-  border-radius: var(--md-sys-shape-medium);
-}
-
-#view-problem .spatial-toolbar button {
-  background: transparent;
-  color: var(--md-sys-color-on-surface);
-}
-
-#view-problem .spatial-toolbar button:hover {
-  background: var(--md-sys-color-surface-container-highest);
-  color: var(--md-sys-color-on-surface);
-}
-
-#view-problem .spatial-action-btn {
-  background: var(--md-sys-color-primary);
-  color: var(--md-sys-color-on-primary);
-  border: 0;
-  border-radius: var(--md-sys-shape-full);
-}
-
-#view-problem .spatial-action-btn:hover {
-  background: var(--md-sys-color-primary-container);
-  color: var(--md-sys-color-on-primary-container);
-}
-
-#view-problem .spatial-negative {
-  color: var(--md-sys-color-error);
-}
-
-#view-problem .spatial-positive {
-  color: var(--md-sys-color-success);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  #view-problem *,
-  #view-problem *::before,
-  #view-problem *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
 }
 /* Material 3: answer feedback (warning fix preserved from main) */
 #view-problem .answer-feedback {
@@ -1277,25 +1067,10 @@
   }
 }
 
-/* Material 3: answer feedback (warning fix preserved from main) */
-#view-problem .answer-feedback {
-  border-color: var(--md-sys-color-outline-variant);
-  border-left-color: var(--warning);
-  background: color-mix(in srgb, var(--warning) 8%, var(--md-sys-color-surface-container));
   color: var(--md-sys-color-on-surface);
 }
 
-#view-problem .answer-feedback-partial {
-  border-left-color: var(--warning);
-}
-
-#view-problem .answer-feedback-inferred {
-  border-left-color: var(--md-sys-color-success);
-  color: var(--md-sys-color-success);
-  background: color-mix(in srgb, var(--md-sys-color-success) 8%, var(--md-sys-color-surface-container));
-}
-
 /* Review later title color (Material 3 token) */
-.review-later-title {
+#view-study .review-later-title {
   color: var(--md-sys-color-on-surface);
 }
