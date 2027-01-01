@@ -1074,3 +1074,8 @@
 #view-study .review-later-title {
   color: var(--md-sys-color-on-surface);
 }
+
+/* Review later description color (Material 3 token) */
+#view-study .review-later-description {
+  color: var(--md-sys-color-on-surface-variant);
+}
