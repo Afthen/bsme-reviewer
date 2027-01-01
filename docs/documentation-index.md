@@ -10,7 +10,6 @@
 | [Browser Testing](docs/browser-testing.md) | Canonical Playwright harness, isolated browser cases, local setup, interaction rules, and failure artifacts. |
 | [Agent Instructions](AGENTS.md) | Repository-specific development workflow, runtime, verification, and delivery conventions. Product behavior belongs in the README and subsystem documentation. |
 | [Agent-led Engineering](docs/agentic-engineering.md) | External reasoning-agent orchestration, deterministic CI/CD boundaries, workspace adoption gates, migration stages, and measurable simplification. |
-| [Agent Lessons](docs/agent-lessons.md) | Durable log of slowdowns, dead ends, and failures with prevention checks. |
 | [Agent Responsibility Matrix](docs/agentic-responsibility-matrix.md) | Agent/system responsibility boundaries, enforcement paths, and verified adoption status. |
 | [Repository Audit (2026-12-25)](docs/repository-audit-2026-12-25.md) | Durable audit findings, unresolved risks, historical work to re-intake, and continuation priorities. |
 | [Repository Architecture Assessment](docs/repository-architecture-assessment.md) | Preliminary evidence on language ownership, typed domain boundaries, curriculum coverage, UI, and CI/CD organization. |

@@ -22,8 +22,7 @@ const fixedPaths = [
     "package.json",
     verifierPath,
     negativeControlsPath,
-    "AGENTS.md",
-    "docs/agent-lessons.md"
+    "AGENTS.md"
 ];
 
 function readRepoFile(relative) {
@@ -201,14 +200,6 @@ test("adversarial verifier rejects inconsistent correction-ledger evidence", () 
     delete missingRunLedger.cases[1].negativeRegression.verificationRun;
     const missingRun = withFiles(base, { [ledgerPath]: JSON.stringify(missingRunLedger, null, 2) });
     assert.ok(validateSnapshot(missingRun).some(item => item.code === "ledger-verification"));
-});
-
-test("agent guidance verifier rejects lesson entries missing required fields", () => {
-    const base = createFixture();
-    const lessons = readRepoFile("docs/agent-lessons.md");
-    const broken = lessons.replace(/^- Fix:.*$/m, "");
-    const snapshot = withFiles(base, { "docs/agent-lessons.md": broken });
-    assert.ok(validateAgentGuidance(snapshot).some(item => item.code === "lesson-required-field"));
 });
 
 test("agent guidance verifier rejects an unparseable correction ledger", () => {
