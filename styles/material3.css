@@ -1079,3 +1079,10 @@
 #view-study .review-later-description {
   color: var(--md-sys-color-on-surface-variant);
 }
+
+/* Review later empty action button (Material 3 token) */
+#view-study .review-later-empty-action {
+  background: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+  border: 0;
+}
