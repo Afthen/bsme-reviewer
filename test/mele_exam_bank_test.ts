@@ -19,5 +19,15 @@ test("math and power plant have tagged sets; machine design is a documented gap"
   }
   assert.ok((counts.get("prc-mathematics-economics-basic-sciences") ?? 0) > 0);
   assert.ok((counts.get("prc-power-plant-engineering") ?? 0) > 0);
-  assert.equal(counts.get("prc-machine-design-materials-shop-practice") ?? 0, 0);
+  assert.ok((counts.get("prc-machine-design-materials-shop-practice") ?? 0) > 0);
+});
+
+test("machine design set is tagged and has consistent answer keys", async () => {
+  const { loadMcqSet } = await import("@mcq/index.js");
+  const set = await loadMcqSet("mcq_machine_design_basics_01");
+  assert.ok(set);
+  for (const question of set.questions ?? []) {
+    assert.ok((question.options ?? []).includes(question.answer), `bad answer key for ${question.id}`);
+  }
+  assert.ok(MELE_MCQ_SUBJECT_TAGS["mcq_machine_design_basics_01"]);
 });

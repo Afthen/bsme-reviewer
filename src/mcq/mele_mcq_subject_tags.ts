@@ -1,6 +1,7 @@
 export type MeleBlueprintSubject = "prc-mathematics-economics-basic-sciences" | "prc-machine-design-materials-shop-practice" | "prc-power-plant-engineering";
 export interface MeleMcqSubjectTag { readonly subject: MeleBlueprintSubject; readonly topicId: string; }
 export const MELE_MCQ_SUBJECT_TAGS: Readonly<Record<string, MeleMcqSubjectTag>> = Object.freeze({
+  "mcq_machine_design_basics_01": Object.freeze({ subject: "prc-machine-design-materials-shop-practice", topicId: "mcq_machine_design_basics_01" }),
   "authored_algebra_exponents_radicals_and_logarithms": Object.freeze({ subject: "prc-mathematics-economics-basic-sciences", topicId: "authored_algebra_exponents_radicals_and_logarithms" }),
   "authored_algebra_functions_domains_composition_inverses": Object.freeze({ subject: "prc-mathematics-economics-basic-sciences", topicId: "authored_algebra_functions_domains_composition_inverses" }),
   "authored_algebra_linear_equations_inequalities_and_absolute_value": Object.freeze({ subject: "prc-mathematics-economics-basic-sciences", topicId: "authored_algebra_linear_equations_inequalities_and_absolute_value" }),
