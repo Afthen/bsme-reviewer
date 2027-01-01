@@ -52,11 +52,12 @@ import { buildEquationSelectionExercise } from "./src/core/knowledge/equation_pa
 import { renderEquationSelectionView } from "./src/ui/equations/equation_selection_view.js";
 import { renderStudyLauncherView, renderStudySessionBar as renderStudySessionBarView, renderStudySummaryView } from "./src/ui/study/study_launcher_view.js";
 import { renderStudySecondarySurfaces } from "./src/ui/study/study_secondary_surfaces.js";
+import { renderStudyLessonView } from "./src/ui/study/study_lesson_view.js";
 import { renderLearningCheckView } from "./src/ui/study/learning_check_view.js";
 import { computeLearningCheck, buildLearningCheckViewModel } from "./src/core/learning/learning_check.js";
-import { renderStudyLessonView } from "./src/ui/study/study_lesson_view.js";
 import { dieselCycleLesson } from "./src/topics/powerplant_design/internal_combustion_engines/diesel_cycle/lesson.js";
-import { lessonTopicPending } from "./src/core/study/lesson_gate.js";
+import { measurementUncertaintyLesson } from "./src/topics/mathematics/engineering_data_analysis/measurement_uncertainty/lesson.js";
+import { lessonTopicPending, type Lesson } from "./src/core/study/lesson_gate.js";
 import { loadLessonSeen, markLessonSeen } from "./src/core/study/lesson_storage.js";
 import { renderReviewLaterView } from "./src/ui/study/review_later_view.js";
 import { renderMasteryView } from "./src/ui/mastery/mastery_view.js";
@@ -882,6 +883,9 @@ function renderStudyHome(): void {
     ...(selectedTopicIds.includes(dieselCycleLesson.topicId)
       ? { onOpenLesson: () => openLesson(dieselCycleLesson.topicId) }
       : {}),
+    ...(selectedTopicIds.includes(measurementUncertaintyLesson.topicId)
+      ? { onOpenLesson: () => openLesson(measurementUncertaintyLesson.topicId) }
+      : {}),
     onStart: config => studyCommands.dispatch("start", config),
     onOpenActivities: openStudyActivitiesSelector,
     onOpenTopics: openCurriculumSelector,
@@ -1003,6 +1007,12 @@ const studySessionLauncherServices = {
   random: () => Math.random()
 } satisfies StudySessionLauncherServices;
 
+function lessonForTopic(topicId: string): Lesson | null {
+  if (topicId === dieselCycleLesson.topicId) return dieselCycleLesson;
+  if (topicId === measurementUncertaintyLesson.topicId) return measurementUncertaintyLesson;
+  return null;
+}
+
 function renderLessonGate({
   topicId,
   launchInput
@@ -1022,19 +1032,21 @@ function renderLessonGate({
   if (!view) return;
   view.replaceChildren();
   view.classList.remove("study-launcher", "study-summary", "study-activity-error");
+  const lesson = lessonForTopic(topicId);
+  if (!lesson) return;
   const go = (): void => {
     void launchStudySession(launchInput, studySessionLauncherServices);
   };
   renderStudyLessonView(view, {
-    topicId,
-    title: dieselCycleLesson.title,
-    parts: dieselCycleLesson.parts,
+    topicId: lesson.topicId,
+    title: lesson.title,
+    parts: lesson.parts,
     onComplete: () => {
-      markLessonSeen(localStorage, topicId);
+      markLessonSeen(localStorage, lesson.topicId);
       go();
     },
     onSkip: () => {
-      markLessonSeen(localStorage, topicId);
+      markLessonSeen(localStorage, lesson.topicId);
       go();
     },
     onBack: () => {
@@ -1050,16 +1062,18 @@ function openLesson(topicId: string): void {
   if (!view) return;
   view.replaceChildren();
   view.classList.remove("study-launcher", "study-summary", "study-activity-error");
+  const lesson = lessonForTopic(topicId);
+  if (!lesson) return;
   renderStudyLessonView(view, {
-    topicId: dieselCycleLesson.topicId,
-    title: dieselCycleLesson.title,
-    parts: dieselCycleLesson.parts,
+    topicId: lesson.topicId,
+    title: lesson.title,
+    parts: lesson.parts,
     onComplete: () => {
-      markLessonSeen(localStorage, dieselCycleLesson.topicId);
+      markLessonSeen(localStorage, lesson.topicId);
       renderStudyHome();
     },
     onSkip: () => {
-      markLessonSeen(localStorage, dieselCycleLesson.topicId);
+      markLessonSeen(localStorage, lesson.topicId);
       renderStudyHome();
     },
     onBack: () => {
@@ -1088,7 +1102,10 @@ async function startStudySession(input: unknown = {}): Promise<unknown> {
   // Lesson soft gate: the first session on a new topic opens with the lesson.
   // Skip is always visible and records no credit. Completion marks it seen.
   const seen = loadLessonSeen(localStorage);
-  const pending = lessonTopicPending(selectedTopicIds, seen, [dieselCycleLesson.topicId]);
+  const pending = lessonTopicPending(selectedTopicIds, seen, [
+    dieselCycleLesson.topicId,
+    measurementUncertaintyLesson.topicId
+  ]);
   if (pending) {
     renderLessonGate({ topicId: pending, launchInput });
     return;

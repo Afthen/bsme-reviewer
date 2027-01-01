@@ -944,7 +944,7 @@
 #view-curriculum #curriculum-search,
 #view-curriculum #curriculum-filter {
   appearance: none;
-  background: var(--md-sys-color-surface-container);
+  background: var(--md-sys-color-surface-container) !important;
   color: var(--md-sys-color-on-surface);
   border: 1px solid var(--md-sys-color-outline-variant);
   border-radius: var(--md-sys-shape-large);
@@ -1072,5 +1072,78 @@
 
 /* Review later title color (Material 3 token) */
 #view-study .review-later-title {
+  color: var(--md-sys-color-on-surface);
+}
+
+/* Review later description color (Material 3 token) */
+#view-study .review-later-description {
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+/* Review later empty action button (Material 3 token) */
+#view-study .review-later-empty-action {
+  background: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+  border: 0;
+}
+
+/* Review later start button (Material 3 token) */
+#view-study .review-later-start {
+  background: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+  border: 0;
+}
+
+/* Review later item (Material 3 token) */
+#view-study .review-later-item {
+  background: var(--md-sys-color-surface-container);
+}
+
+/* Mastery title color (Material 3 token) */
+#view-study .mastery-title {
+  color: var(--md-sys-color-on-surface);
+}
+
+/* Atlas (Material 3 tokens) */
+#view-study .atlas-title,
+.atlas-title {
+  color: var(--md-sys-color-on-surface);
+}
+
+#atlas-summary {
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+#atlas-next-action {
+  background: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+  border: 0;
+}
+
+/* Mastery meaning (Material 3 token) */
+#mastery-meaning {
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+#mastery-next-action {
+  background: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+  border: 0;
+}
+
+/* Spatial diagram (Material 3 tokens) */
+#p-spatial-diagram .spatial-svg-caption {
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+#p-spatial-diagram .spatial-svg-figure {
+  background: var(--md-sys-color-surface-container);
+}
+
+#p-spatial-diagram .spatial-svg-label {
+  fill: var(--md-sys-color-on-surface-variant);
+}
+
+#p-spatial-diagram .spatial-svg-scene {
   color: var(--md-sys-color-on-surface);
 }
