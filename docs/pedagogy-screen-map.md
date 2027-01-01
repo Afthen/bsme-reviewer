@@ -61,11 +61,11 @@ Add a settings entry or toggle for hint timing and worked-example frequency so t
 
 ### Gap
 
-E8 (concept inventories show stable misconceptions) applies to MCQ distractors, not to numeric problem answers. The problem screen does not claim E8.
+None. E8 (concept inventories show stable misconceptions) applies to MCQ distractors authored in `src/mcq/*`, not to numeric problem answers. The problem screen does not claim E8. This scope note is documented in [Multiple-choice review](multiple-choice.md).
 
 ### Next step
 
-Document that E8 misconception patterns apply to MCQ distractors authored in `src/mcq/*`, so the problem screen does not imply E8 coverage for numeric answers.
+None.
 
 ---
 
