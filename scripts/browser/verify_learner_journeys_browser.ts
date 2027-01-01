@@ -2979,6 +2979,22 @@ async function checkKeyboardFocusOrder(page: Page, containerSelector: string): P
         if (element instanceof HTMLTextAreaElement && element.disabled) return false;
         if (element.closest("[inert]")) return false;
         if (element.closest("[hidden]")) return false;
+        // Closed <details> content is not tabbable; only its <summary> is.
+        {
+          let closedContent = false;
+          let node = element;
+          while (node && node.parentElement) {
+            const details = node.parentElement.closest("details");
+            if (!details) break;
+            if (details === node) { node = details.parentElement; continue; }
+            if (!details.open) {
+              const summary = details.querySelector(":scope > summary");
+              if (!(summary && (summary === node || summary.contains(node)))) { closedContent = true; break; }
+            }
+            node = details.parentElement;
+          }
+          if (closedContent) return false;
+        }
         const style = getComputedStyle(element);
         if (style.display === "none" || style.visibility === "hidden") return false;
         const rect = element.getBoundingClientRect();
@@ -3020,7 +3036,6 @@ async function checkKeyboardFocusOrder(page: Page, containerSelector: string): P
         (style.outlineStyle !== "none" && Number.parseFloat(style.outlineWidth || "0") > 0)
       ));
       return { activeIndex, visibleIndicator, expectedTag: order[expectedIndex]?.tagName.toLowerCase() ?? null };
-    }, index);
     assert.equal(state.activeIndex, index,
       `keyboard Tab order in ${containerSelector} must follow the visible control order: stop ${index} reached ${state.activeIndex}`);
     if (index > 0) {
@@ -3093,7 +3108,7 @@ async function runHomeAndTopicJourney({ name, viewport, mobile = false }: { name
     await start.waitFor({ state: "visible", timeout: 15000 });
     assert.equal(await start.isEnabled(), true, "home primary study action must be usable");
     await page.locator("#view-study .study-secondary-surfaces").waitFor({ state: "visible", timeout: 15000 });
-    assert.equal(await page.locator("#view-study .study-secondary-surfaces button").count(), 4,
+    assert.equal(await page.locator("#view-study .study-secondary-surfaces button").count(), 5,
       "home must expose its secondary surface controls");
     const home = await verifyMaterial3Screen(page, {
       label: "Study home",

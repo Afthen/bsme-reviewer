@@ -27,7 +27,7 @@ export const STUDY_ACTIVITY_STORAGE_KEY = "bsme.studyActivityTypes.v1";
 export const STUDY_LAUNCH_MODE_STORAGE_KEY = "bsme.studyLaunchMode.v1";
 export const STUDY_MCQ_SETTINGS_STORAGE_KEY = "bsme.studyMcqSettings.v1";
 export const DEFAULT_STUDY_ACTIVITY_TYPES = Object.freeze([...STUDY_ACTIVITY_TYPES]);
-export const STUDY_LAUNCH_MODES = Object.freeze(["study", "test"] as const);
+export const STUDY_LAUNCH_MODES = Object.freeze(["study", "test", "quick"] as const);
 export const DEFAULT_STUDY_LAUNCH_MODE: StudyLaunchMode = "study";
 export const DEFAULT_STUDY_MCQ_SETTINGS: Readonly<StudyMcqSettings> = Object.freeze({
   questionCount: FLOW_SHORT_SESSION_QUESTION_COUNT,

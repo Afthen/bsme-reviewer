@@ -75,7 +75,7 @@ Before changing equation reasoning, cross-subject discovery, generated problems,
 
 ## Execution protocol
 
-- **Single agent:** Use one reasoning/execution agent; do not spawn sub-agents or parallel autonomous agents. Deterministic CI jobs and read-only inspections may run concurrently.
+- **Single agent:** Use one reasoning/execution agent. Subagents are allowed only for wide search and read-only review, not for small edits; the parent owns the work, the edits, and the verification, and a subagent never certifies its own or the parent's change. Each subagent spends requests from the same hourly pool as the parent, so keep fan-out small and skip subagents when a direct read or grep suffices. Deterministic CI jobs and read-only inspections may run concurrently.
 - **Branches & integration:** `main` is the sole product line. Use short-lived feature branches and reviewable PRs; stack only for genuine technical dependencies. Reconcile exact base/head before mutations; never force-push or blind-reset. Prefer GitHub-native issues/PRs/Actions/branch protection over custom coordination databases.
 - **E-21 strict issue <-> PR <-> branch bijection (no exemptions except owner-action):** Every open implementation issue has exactly one open owning PR, and every open PR has exactly one open implementation issue with exactly one `Closes #N` and exactly one dedicated feature branch. One issue/PR/branch owns one coherent, independently verifiable outcome (including its TS source, generated JS, tests, schemas, and docs). Stale or merged feature branches must be promptly cleaned up post-merge (using branch lifecycle and cleanup automation) so that abandoned branches do not accumulate. Issues carrying the exact `<!-- external-prerequisite: owner-action -->` marker are owner-managed prerequisites excluded from bijection and must never be closed by implementation PRs. Reconcile live open inventory after every issue/PR/branch transition.
 - **Coherent batching & root-cause fixes:** Trace the full affected path and group failures by root cause before editing. Commit related source, strict TS, emitted JS, tests, schemas, docs, and workflow changes as one batch (no per-file/per-assertion/micro-fix commits).
@@ -117,6 +117,7 @@ Machine-enforced (see `npm run verify:agent-rules`): no hand-written JS outside 
 - Never poll a running command. Start it once, wait once.
 - On a BYOK route, commit and push work in progress before a long run, so a restart continues from `git log` and `git status`.
 - Use your own `git worktree` for your branch. Never run `git stash`, `git checkout`, or `git commit` in a folder that another agent shares.
+- Subagents share the same request pool as the parent: use them for search and review only, put the facts in the prompt, push once, and stop instead of waiting on checks.
 - Run `npm run verify:agent-rules` after you edit source. It fails on hand-written JS and committed generated output before you push.
 - Stray gitlinks (mode `160000`) without a `.gitmodules` entry are blocked by `scripts/ci/check_no_stray_gitlinks.ts` (`npm run check:no-stray-gitlinks`).
 
@@ -134,6 +135,9 @@ Machine-enforced (see `npm run verify:agent-rules`): no hand-written JS outside 
 - Rebase a stacked branch with `git rebase --onto origin/main <old-head>` after its lower PR was squash merged.
 - Name real skill folders from `.agents/skills`; there is no aggregated skill file.
 - Tests create their own scratch directory with `fs.mkdtempSync`.
+- Read the existing test or harness that already covers the flow before the first edit (the diesel fix waited on `#view-study .study-lesson` while `verify_learner_journeys_browser.ts` showed the class sits on the `#view-study` root).
+- Push once: put the `origin/main` merge and every fix in a single push (a split push let auto-merge fire at the intermediate commit).
+- When you open an issue for a PR, open the PR in the same turn; the bijection check fails while an issue has no owning PR.
 
 ## Path aliases
 

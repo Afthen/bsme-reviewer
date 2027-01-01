@@ -20,7 +20,7 @@ export const FLOW_SUCCESS_RATE_MAX = 0.9;
 /** Plain default: short Study session length. */
 export const FLOW_SHORT_SESSION_QUESTION_COUNT = 10;
 /** Plain default: consecutive skips before a session pauses with a summary. */
-export const FLOW_SKIP_STREAK_LIMIT = 4;
+export const FLOW_SKIP_STREAK_LIMIT = 2;
 export const FLOW_SKIP_NOTICE = "Skipped. No credit was given. Next problem is ready.";
 export const FLOW_SKIP_LIMIT_NOTICE = "Skipped items gave no credit. Choose a topic or start a new session when ready.";
 
@@ -158,7 +158,7 @@ export const FLOW_RULES: readonly FlowRule[] = Object.freeze([
     ]),
     evidenceStatus: "cited-with-plain-default",
     plainDefaultNotes: Object.freeze([
-      "The consecutive-skip limit of 4 and the exact calm notice text are plain defaults; the evidence record cites the repeat loop, clear next action, neutral actionable feedback, and keyboard access, not a specific skip count. The limit is 4 (not 3) so a mixed-mode session that skips one problem, one MCQ, and one equation in one round-robin does not pause before returning to a problem."
+      "The consecutive-skip limit of 2 and the exact calm notice text are plain defaults; the evidence record cites the repeat loop, clear next action, neutral actionable feedback, and keyboard access, not a specific skip count."
     ]),
     flows: Object.freeze(["During a problem", "Skip", "Phone", "Keyboard and screen reader"] as const),
     screens: Object.freeze(["Problem solving", "Session summary"])

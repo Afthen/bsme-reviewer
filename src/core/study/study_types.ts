@@ -38,5 +38,5 @@ export interface NormalizedStudyRecipeEntry {
   readonly sequenceGroup: string | null;
 }
 
-export type StudyLaunchMode = "study" | "test";
+export type StudyLaunchMode = "study" | "test" | "quick";
 export type StudyStrategy = "fixed" | "adaptive";

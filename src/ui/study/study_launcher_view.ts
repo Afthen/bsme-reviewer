@@ -92,7 +92,8 @@ function renderLaunchModeSelector(
 
   for (const option of [
     { id: "study", label: "Study" },
-    { id: "test", label: "Test" }
+    { id: "test", label: "Test" },
+    { id: "quick", label: "On the go" }
   ] as const) {
     const button = element("button", "study-launcher-mode-choice", option.label);
     button.type = "button";
@@ -108,7 +109,9 @@ function renderLaunchModeSelector(
   const description = element("p", "study-launcher-mode-description",
     launchMode === "test"
       ? "Test mode includes Problem solving and MCQ Review only. A total time limit is optional; selected Study-only activities remain saved for your next Study session."
-      : "Study mode supports all selected activities for practice. Set one question count for the session, then work through the selected activities at your own pace.");
+      : launchMode === "quick"
+        ? "On-the-go mode serves quick answers only: short, one- or two-step problems you can solve mentally, no scratch paper or calculator. Progress and streak still count."
+        : "Study mode supports all selected activities for practice. Set one question count for the session, then work through the selected activities at your own pace.");
   description.id = "study-launcher-mode-description";
   group.setAttribute("aria-describedby", description.id);
   section.append(label, group, description);
@@ -325,7 +328,7 @@ export function renderStudyLauncherView(
   }: StudyLauncherOptions = {}
 ): StudyLauncherSummary {
   if (!root) throw new TypeError("A Study activity launcher root element is required.");
-  if (launchMode !== "study" && launchMode !== "test") {
+  if (launchMode !== "study" && launchMode !== "test" && launchMode !== "quick") {
     throw new TypeError("Study launcher mode must be study or test.");
   }
   root.replaceChildren();
@@ -580,7 +583,7 @@ export function renderStudyLauncherView(
       `These selected activities have no available scope and will be omitted from this session: ${unavailable.map(activity => activity.title).join(", ")}.`
     ));
   }
-  const startLabel = launchMode === "test" ? "Start Test session" : "Start Study session";
+  const startLabel = launchMode === "test" ? "Start Test session" : launchMode === "quick" ? "Start Quick session" : "Start Study session";
   const start = element("button", "study-launcher-start btn btn-primary", startLabel);
   start.type = "button";
   start.setAttribute("aria-label", startLabel);

@@ -107,7 +107,7 @@ For every material formal change:
 - Check that the source functions and generated runtime outputs still match the recorded coverage.
 - Inspect proof assumptions, state bounds, fairness, dead variables, unreachable states, and vacuous properties.
 - Re-run exact-head proof/model checks and linked production tests after every material source/model change.
-- Obtain human or deterministic/adversarial independent challenge where required; repository rule M-08 prohibits spawning or depending on a second reasoning agent.
+- Obtain human or deterministic/adversarial independent challenge where required; repository rule M-08 allows subagents only for wide search and read-only review and does not make a subagent an independent certifier.
 - Keep residual risks and unverified correspondence explicit.
 
 When the implementation changes without rechecking the formal artifact, mark the coverage stale and route the update to #977. Do not update another owner's proof inventory merely to make it appear current.

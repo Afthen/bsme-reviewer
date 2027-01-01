@@ -1,7 +1,7 @@
 import { loadLessonSeen, markLessonSeen, LESSON_SEEN_STORAGE_KEY } from "./lesson_storage.js";
 export interface LessonRelation { readonly symbol: string; readonly formula: string; readonly meaning: string; }
 export interface LessonWorkedStep { readonly step: string; readonly content: string; }
-export interface LessonPart { readonly kind: "key-idea" | "relations" | "worked-example" | "when-to-use"; readonly heading: string; readonly body: readonly string[]; readonly relations?: readonly LessonRelation[]; readonly steps?: readonly LessonWorkedStep[]; }
+export interface LessonPart { readonly kind: "key-idea" | "relations" | "worked-example" | "when-to-use" | "check-question"; readonly heading: string; readonly body: readonly string[]; readonly relations?: readonly LessonRelation[]; readonly steps?: readonly LessonWorkedStep[]; }
 export interface Lesson { readonly topicId: string; readonly title: string; readonly parts: readonly LessonPart[]; }
 export function isLessonSeen(seen: Set<string>, topicId: string): boolean { return seen.has(topicId); }
 export function lessonTopicPending(selectedTopicIds: readonly string[], seen: Set<string>, lessonTopicIds: readonly string[]): string | null {
