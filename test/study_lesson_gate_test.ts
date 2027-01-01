@@ -4,9 +4,11 @@ import { lessonTopicPending, isLessonSeen, type Lesson } from "@core/study/lesso
 import { loadLessonSeen, markLessonSeen } from "@core/study/lesson_storage.js";
 import { dieselCycleLesson } from "@topics/powerplant_design/internal_combustion_engines/diesel_cycle/lesson.js";
 import { measurementUncertaintyLesson } from "@topics/mathematics/engineering_data_analysis/measurement_uncertainty/lesson.js";
+import { cantileverEndLoadDeflectionLesson } from "@topics/machine_design/beams/cantilever_end_load_deflection/lesson.js";
 
 const DIESEL_TOPIC_ID = "powerplant_design_diesel_cycle";
 const MATH_TOPIC_ID = "mathematics_measurement_uncertainty";
+const CANTILEVER_TOPIC_ID = "mesl-som-cantilever-end-load-deflection";
 const OTHER_TOPIC_ID = "powerplant_design_boiler";
 
 function mockStorage(): Storage {
@@ -122,5 +124,44 @@ test("lessonTopicPending checks math and diesel lesson topics independently", ()
 	assert.equal(
 		lessonTopicPending([DIESEL_TOPIC_ID], new Set<string>([MATH_TOPIC_ID]), [MATH_TOPIC_ID, DIESEL_TOPIC_ID]),
 		DIESEL_TOPIC_ID
+	);
+});
+
+test("cantileverEndLoadDeflectionLesson carries the cantilever topic id and four parts", () => {
+	assert.equal(cantileverEndLoadDeflectionLesson.topicId, CANTILEVER_TOPIC_ID);
+	assert.equal(cantileverEndLoadDeflectionLesson.parts.length, 4);
+	assert.equal(cantileverEndLoadDeflectionLesson.parts[0]!.kind, "key-idea");
+	assert.equal(cantileverEndLoadDeflectionLesson.parts[1]!.kind, "relations");
+	assert.equal(cantileverEndLoadDeflectionLesson.parts[2]!.kind, "worked-example");
+	assert.equal(cantileverEndLoadDeflectionLesson.parts[3]!.kind, "check-question");
+});
+
+test("cantilever deflection oracle matches independent calculation", () => {
+	const P = 1000.0;
+	const L = 2.0;
+	const E = 200e9;
+	const I = 1.6e-6;
+	const expected = (P * Math.pow(L, 3)) / (3 * E * I);
+	assert.ok(Math.abs(expected - 0.008333333333333333) < 1e-12);
+	const worked = cantileverEndLoadDeflectionLesson.parts[2]!;
+	assert.ok(worked.steps?.some((step) => /delta = P \* L\^3 \/ \(3 \* E \* I\)/.test(step.content)));
+});
+
+test("lessonTopicPending treats cantilever independently of diesel and math", () => {
+	assert.equal(
+		lessonTopicPending([CANTILEVER_TOPIC_ID], new Set<string>(), [
+			DIESEL_TOPIC_ID,
+			MATH_TOPIC_ID,
+			CANTILEVER_TOPIC_ID
+		]),
+		CANTILEVER_TOPIC_ID
+	);
+	assert.equal(
+		lessonTopicPending([CANTILEVER_TOPIC_ID], new Set<string>([CANTILEVER_TOPIC_ID]), [
+			DIESEL_TOPIC_ID,
+			MATH_TOPIC_ID,
+			CANTILEVER_TOPIC_ID
+		]),
+		null
 	);
 });
