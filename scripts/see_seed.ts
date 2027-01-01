@@ -240,3 +240,21 @@ export async function buildDemoSeed({ now = Date.now() }: DemoSeedOptions = {}):
     })
   };
 }
+
+export interface SeeTapTarget {
+  readonly hidden?: boolean;
+  readonly display?: string;
+  readonly visibility?: string;
+  readonly width?: number;
+  readonly height?: number;
+}
+
+export function filterVisibleTapTargets<T extends SeeTapTarget>(targets: readonly T[]): T[] {
+  return targets.filter(target =>
+    target.hidden !== true &&
+    target.display !== "none" &&
+    target.visibility !== "hidden" &&
+    (target.width ?? 0) > 0 &&
+    (target.height ?? 0) > 0
+  );
+}

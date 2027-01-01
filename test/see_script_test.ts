@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
-import { buildDemoSeed, DEMO_DEVICE_ID, DEMO_SCREENS } from "../scripts/see_seed.js";
+import { buildDemoSeed, DEMO_DEVICE_ID, DEMO_SCREENS, filterVisibleTapTargets } from "../scripts/see_seed.js";
 import {
   STORAGE_KEY_MASTERY_DEVICE,
   STORAGE_KEY_MASTERY_REPLICAS,
@@ -132,4 +132,16 @@ test("demo seed uses the app storage format and gives every screen real content"
 
   // Every seeded value is a string, as localStorage requires.
   assert.ok(Object.values(seed).every(value => typeof value === "string"));
+});
+
+
+test("see tap-target filter leaves hidden controls out", () => {
+  const visible = filterVisibleTapTargets([
+    { hidden: true, display: "block", visibility: "visible", width: 44, height: 44 },
+    { hidden: false, display: "none", visibility: "visible", width: 44, height: 44 },
+    { hidden: false, display: "block", visibility: "hidden", width: 44, height: 44 },
+    { hidden: false, display: "block", visibility: "visible", width: 0, height: 44 },
+    { hidden: false, display: "block", visibility: "visible", width: 44, height: 44 }
+  ]);
+  assert.equal(visible.length, 1);
 });

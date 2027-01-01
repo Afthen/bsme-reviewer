@@ -5,8 +5,8 @@ import { generateProblem } from "@core/problem/problem_gen.js";
 import { withSeededRandom } from "./matrix_helpers.js";
 import { parseMathAST } from "@cas/ast.js";
 import { evaluatePhysicalAST } from "@cas/units/index.js";
-import { createAssessmentEngine } from "@core/assessment/assessment_engine.js";
-import { createAssessmentRuntime, evaluateGeneratedProblemOracle, evaluateGeneratedProblemTrace, generateAssessmentBatch, QUICK_ANSWER_ATTEMPT_LIMIT } from "@core/assessment/assessment_runtime.js";
+import { createAssessmentEngine, type AssessmentProblemCandidate, type AssessmentProblemProvider } from "@core/assessment/assessment_engine.js";
+import { createAssessmentRuntime, evaluateGeneratedProblemOracle, evaluateGeneratedProblemTrace, generateAssessmentBatch, QUICK_ANSWER_ATTEMPT_LIMIT, createQuickAnswerFilteringProvider } from "@core/assessment/assessment_runtime.js";
 import { createEngineeringKnowledgeTheory } from "@core/knowledge/engineering_theory.js";
 import { toGeneratedMcqSets, toAuthoredMcqSets } from "@mcq/assessment_adapter.js";
 import { buildAuthoredAlgebraCandidateQuestions, buildAuthoredAlgebraQuestions } from "@core/assessment/assessment_authored_algebra.js";
@@ -1882,4 +1882,43 @@ test("quickAnswerOnly loop retries with a mocked provider", async () => {
   assert.equal(result.status, "complete", JSON.stringify(result.diagnostics));
   assert.equal(result.artifacts.length, 1);
   assert.equal(result.artifacts[0]?.problem.quickAnswer, true);
+});
+
+test("quick-answer filtering skips, accepts, and returns null with a fake provider", () => {
+  let calls = 0;
+  const skipThenAccept: AssessmentProblemProvider = {
+    generate() {
+      calls += 1;
+      if (calls === 1) return { problem: { quickAnswer: false } } as unknown as AssessmentProblemCandidate;
+      return { problem: { quickAnswer: true } } as unknown as AssessmentProblemCandidate;
+    }
+  };
+  const filtering = createQuickAnswerFilteringProvider(skipThenAccept, QUICK_ANSWER_ATTEMPT_LIMIT);
+  const accepted = filtering.generate(null as never, null as never, { seed: "quick-filter-test" } as never);
+  assert.equal(accepted?.problem?.quickAnswer, true);
+  assert.equal(calls, 2);
+
+  let acceptCalls = 0;
+  const acceptFirst: AssessmentProblemProvider = {
+    generate() {
+      acceptCalls += 1;
+      return { problem: { quickAnswer: true } } as unknown as AssessmentProblemCandidate;
+    }
+  };
+  const accepting = createQuickAnswerFilteringProvider(acceptFirst, QUICK_ANSWER_ATTEMPT_LIMIT);
+  const first = accepting.generate(null as never, null as never, { seed: "quick-filter-test" } as never);
+  assert.equal(first?.problem?.quickAnswer, true);
+  assert.equal(acceptCalls, 1);
+
+  let nullCalls = 0;
+  const neverQuick: AssessmentProblemProvider = {
+    generate() {
+      nullCalls += 1;
+      return { problem: { quickAnswer: false } } as unknown as AssessmentProblemCandidate;
+    }
+  };
+  const rejecting = createQuickAnswerFilteringProvider(neverQuick, 2);
+  const rejected = rejecting.generate(null as never, null as never, { seed: "quick-filter-test" } as never);
+  assert.equal(rejected, null);
+  assert.equal(nullCalls, 2);
 });

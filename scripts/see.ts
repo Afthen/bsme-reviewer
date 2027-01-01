@@ -2,7 +2,7 @@ import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
 import { chromium } from "playwright-core";
-import { buildDemoSeed, DEMO_SCREENS } from "./see_seed.js";
+import { buildDemoSeed, DEMO_SCREENS, filterVisibleTapTargets } from "./see_seed.js";
 import { STUDY_ACTIVITY_STORAGE_KEY } from "@core/study/study_preferences.js";
 import { SELECTED_TOPICS_KEY } from "@core/study/selection_storage.js";
 import { LESSON_SEEN_STORAGE_KEY } from "@core/study/lesson_storage.js";
@@ -137,6 +137,20 @@ const runOne = async (screen: string): Promise<void> => {
       throw new Error(`Unhandled screen: ${screen}`);
   }
 
+  const tapTargetCandidates = await pageForRun.evaluate(() => [...document.querySelectorAll("button, a, input, select, textarea, [role=\"button\"]")].map(element => {
+    const style = getComputedStyle(element);
+    const rect = element.getBoundingClientRect();
+    return {
+      hidden: (element as HTMLElement).hidden || style.display === "none" || style.visibility === "hidden" || rect.width === 0 || rect.height === 0,
+      display: style.display,
+      visibility: style.visibility,
+      width: rect.width,
+      height: rect.height
+    };
+  }));
+  const visibleTapTargets = filterVisibleTapTargets(tapTargetCandidates);
+  console.log(`${screen}: ${visibleTapTargets.length} visible tap targets`);
+
   const outDir = path.join(ROOT, "screenshots");
   fs.mkdirSync(outDir, { recursive: true });
   const outPath = path.join(outDir, `${screen}.png`);
@@ -171,3 +185,5 @@ if (failed > 0) {
   process.exit(1);
 }
 console.log(`\nAll ${targets.length} see targets passed.`);
+
+export { filterVisibleTapTargets, type SeeTapTarget } from "./see_seed.js";
