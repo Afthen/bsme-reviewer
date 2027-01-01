@@ -3359,6 +3359,22 @@ async function runMeleReadinessJourney() {
 }
 
 results.push(await runMeleReadinessJourney());
+async function runMeleMockExamJourney() {
+  return withBrowserCase({
+    name: "journey-mele-mock-exam",
+    viewport: { width: 1365, height: 900 },
+    storageSeed,
+    seed: 32100
+  }, async ({ page }) => {
+    await waitForApp(page);
+    await page.getByRole("button", { name: "Mock exam", exact: true }).click();
+    await page.locator(".mele-exam-view").waitFor({ state: "visible", timeout: 15000 });
+    await page.locator(".mele-exam-report").waitFor({ state: "visible", timeout: 15000 });
+    return { examShown: true };
+  });
+}
+
+results.push(await runMeleMockExamJourney());
 results.push(await runSecondarySurfacesJourney());
 
 console.log(JSON.stringify({ check: "real-learner-journeys", cases: results.length, results }));

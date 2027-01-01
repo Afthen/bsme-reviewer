@@ -63,6 +63,7 @@ import { loadLessonSeen, markLessonSeen } from "./src/core/study/lesson_storage.
 import { renderReviewLaterView } from "./src/ui/study/review_later_view.js";
 import { renderMasteryView } from "./src/ui/mastery/mastery_view.js";
 import { buildMasteryViewModel } from "./src/ui/mastery/mastery_view.js";
+import { renderMeleExamView } from "./src/ui/mastery/mele_exam_view.js";
 import { renderAtlasView } from "./src/ui/atlas/atlas_view.js";
 import { buildAtlasViewModel } from "./src/ui/atlas/atlas_view.js";
 import { buildSkipFlow, computeLearnerFlowState, countConsecutiveSkips } from "./src/core/study/flow_state.js";
@@ -398,6 +399,7 @@ let reviewLaterOpen = false;
 let masteryOpen = false;
 let atlasOpen = false;
 let learningCheckOpen = false;
+let mockExamOpen = false;
 let lastSkippedProblemKey: string | null = null;
 
 export { TOPIC_MANIFEST, loadTopic };
@@ -635,11 +637,12 @@ function buildStudyHomeFlowData(): {
   return { topicMastery, reviewItems };
 }
 
-function setStudySurface(surface: "home" | "review-later" | "learning-check" | "mastery" | "atlas"): void {
+function setStudySurface(surface: "home" | "review-later" | "learning-check" | "mastery" | "atlas" | "mock-exam"): void {
   reviewLaterOpen = surface === "review-later";
   masteryOpen = surface === "mastery";
   atlasOpen = surface === "atlas";
   learningCheckOpen = surface === "learning-check";
+  mockExamOpen = surface === "mock-exam";
   renderStudyHome();
 }
 
@@ -675,6 +678,7 @@ function renderReviewLaterSurface(flowState: LearnerFlowState, topicMastery: rea
     onOpenLearningCheck: () => setStudySurface("learning-check"),
     onOpenMastery: () => setStudySurface("mastery"),
     onOpenAtlas: () => setStudySurface("atlas"),
+    onOpenMockExam: () => setStudySurface("mock-exam"),
     onChangeTopicScope: openCurriculumSelector
   });
   setActivePanel("view-study");
@@ -706,6 +710,7 @@ function renderMasterySurface(flowState: LearnerFlowState, topicMastery: readonl
     onOpenLearningCheck: () => setStudySurface("learning-check"),
     onOpenMastery: () => setStudySurface("mastery"),
     onOpenAtlas: () => setStudySurface("atlas"),
+    onOpenMockExam: () => setStudySurface("mock-exam"),
     onChangeTopicScope: openCurriculumSelector
   });
   setActivePanel("view-study");
@@ -782,6 +787,7 @@ function renderAtlasSurface(flowState: LearnerFlowState, topicMastery: readonly 
     onOpenLearningCheck: () => setStudySurface("learning-check"),
     onOpenMastery: () => setStudySurface("mastery"),
     onOpenAtlas: () => setStudySurface("atlas"),
+    onOpenMockExam: () => setStudySurface("mock-exam"),
     onChangeTopicScope: openCurriculumSelector
   });
   setActivePanel("view-study");
@@ -811,6 +817,7 @@ function renderLearningCheckSurface(flowState: LearnerFlowState): void {
     onOpenLearningCheck: () => setStudySurface("learning-check"),
     onOpenMastery: () => setStudySurface("mastery"),
     onOpenAtlas: () => setStudySurface("atlas"),
+    onOpenMockExam: () => setStudySurface("mock-exam"),
     onChangeTopicScope: openCurriculumSelector
   });
   setActivePanel("view-study");
@@ -854,6 +861,10 @@ function renderStudyHome(): void {
   }
   if (learningCheckOpen) {
     renderLearningCheckSurface(flowState);
+    return;
+  }
+  if (mockExamOpen) {
+    renderMeleExamView(document.getElementById("view-study"));
     return;
   }
   renderStudyHomeView({
