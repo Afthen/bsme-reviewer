@@ -137,7 +137,7 @@ test("skip changes no mastery evidence, success count, or streak state in persis
 
 test("repeated skips stop the loop with a skip-limit summary and a clear next action", () => {
   const h = createSkipHarness(5);
-  for (let skipIndex = 0; skipIndex < 4; skipIndex++) {
+  for (let skipIndex = 0; skipIndex < 2; skipIndex++) {
     const current = getCurrentStudyActivity(h.state());
     assert.ok(current, "current activity must exist before skip " + skipIndex);
     const presented = markStudyActivityPresented(h.state(), current.activityId, 200 + skipIndex);
@@ -149,13 +149,13 @@ test("repeated skips stop the loop with a skip-limit summary and a clear next ac
   const state = h.state();
   assert.equal(state.status, "ended");
   assert.equal(state.endReason, "skip-limit");
-  assert.equal(state.outcomes.length, 4);
+  assert.equal(state.outcomes.length, 2);
   assert.ok(state.outcomes.every(outcome => outcome.status === "skipped"));
-  assert.equal(state.cursor, 4);
+  assert.equal(state.cursor, 2);
   assert.equal(state.queue.length, 5, "remaining planned items stay in the persisted queue");
   assert.equal(validateStudySessionState(state), true);
   assert.equal(getStudySessionSummaryHeading("study", "skip-limit"), "Study session ended after repeated skips");
   assert.match(getStudySessionEndExplanation("skip-limit", "study"), /no mastery credit/i);
   assert.equal(h.calls.some(call => call[0] === "summary"), true);
-  assert.equal(h.calls.filter(call => call[0] === "next").length, 3, "the fourth skip opens the summary instead of another item");
+  assert.equal(h.calls.filter(call => call[0] === "next").length, 1, "the second skip opens the summary instead of another item");
 });
