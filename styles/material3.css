@@ -1,4 +1,4 @@
-/* Material 3 Expressive tokens applied to spatial views and remaining learner screens. */
+/* Material 3 Expressive tokens applied to the Study screen. */
 @font-face {
   font-family: "Nunito";
   font-style: normal;
@@ -142,6 +142,60 @@
   }
 }
 
+/* Original problem screen styles from origin/main */
+#view-problem .conversion-factor-heading {
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+#view-problem .conversion-factor-action,
+#view-problem .conversion-factor-find,
+#view-problem .conversion-factor-restore {
+  border-color: var(--md-sys-color-outline-variant);
+  background: var(--md-sys-color-surface-container);
+  color: var(--md-sys-color-on-surface);
+}
+
+#view-problem .conversion-factor-action:hover,
+#view-problem .conversion-factor-find:hover,
+#view-problem .conversion-factor-restore:hover {
+  border-color: var(--md-sys-color-primary);
+}
+
+#view-problem .conversion-factor-note,
+#view-problem .conversion-factor-status {
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+#view-problem .topic-badge {
+  border-color: var(--md-sys-color-outline-variant);
+  background: var(--md-sys-color-surface-container-high);
+  color: var(--md-sys-color-primary);
+}
+
+#view-problem .btn {
+  border-color: var(--md-sys-color-outline-variant);
+}
+
+#view-problem .btn:hover {
+  background: var(--md-sys-color-surface-container-high);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #view-study *,
+  #view-study *::before,
+  #view-study *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  #view-problem *,
+  #view-problem *::before,
+  #view-problem *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
 /* Spatial and other learner screen styles from origin/main */
 .spatial-polygon,
 .spatial-circle {
@@ -205,13 +259,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  #view-study *,
-  #view-study *::before,
-  #view-study *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
   #view-spatial *,
   #view-spatial *::before,
   #view-spatial *::after {
@@ -220,6 +267,7 @@
     transition-duration: 0.01ms !important;
   }
 }
+
 /* Material 3: answer feedback (warning fix preserved from main) */
 #view-problem .answer-feedback {
   border-color: var(--md-sys-color-outline-variant);

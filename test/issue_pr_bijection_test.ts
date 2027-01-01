@@ -53,6 +53,11 @@ test("requires the literal Closes keyword rather than Fixes or Resolves", () => 
 });
 
 
+test("pull request template asks for the literal Closes reference required by E-21", () => {
+  const template = fs.readFileSync(new URL("../.github/PULL_REQUEST_TEMPLATE.md", import.meta.url), "utf8");
+  assert.match(template, /^Closes #/m);
+});
+
 test("issue-PR ownership does not rerun for code-only PR synchronize events", () => {
   const workflow = fs.readFileSync(new URL("../.github/workflows/issue-pr-bijection.yml", import.meta.url), "utf8");
   assert.match(workflow, /types: \[opened, edited, closed, reopened\]/);
