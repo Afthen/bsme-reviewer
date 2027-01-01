@@ -1294,3 +1294,8 @@
   color: var(--md-sys-color-success);
   background: color-mix(in srgb, var(--md-sys-color-success) 8%, var(--md-sys-color-surface-container));
 }
+
+/* Review later title color (Material 3 token) */
+.review-later-title {
+  color: var(--md-sys-color-on-surface);
+}
