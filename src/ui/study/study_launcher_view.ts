@@ -270,7 +270,10 @@ function buildSessionGoalText(nextAction: LearnerFlowState["nextAction"], questi
   const count = typeof questionCount === "number" && Number.isFinite(questionCount)
     ? Math.max(1, Math.min(10000, Math.trunc(questionCount)))
     : FLOW_SHORT_SESSION_QUESTION_COUNT;
-  return `Study goal: ${nextAction.label}. Expected length: ${count} ${count === 1 ? "question" : "questions"}.`;
+  const goalLabel = nextAction.kind === "choose-activities"
+    ? "select activities to begin"
+    : nextAction.label;
+  return `Study goal: ${goalLabel}. Expected length: ${count} ${count === 1 ? "question" : "questions"}.`;
 }
 
 function buildSessionSummaryText(
@@ -386,7 +389,7 @@ export function renderStudyLauncherView(
       `Next: ${nextAction.label}. ${nextAction.detail}`
     )
   );
-  if (nextAction.kind === "choose-activities" || nextAction.kind === "select-scope") {
+  if (nextAction.kind === "select-scope") {
     const flowAction = element("button", "study-flow-next-action-button btn btn-primary", nextAction.label);
     flowAction.type = "button";
     flowAction.setAttribute("aria-label", nextAction.label);
@@ -609,7 +612,10 @@ export function renderStudyLauncherView(
 
   root.appendChild(sessionControls);
 
-  renderStudySecondarySurfaces(root, {
+  const studySurfacesHost = typeof document.getElementById === "function"
+    ? document.getElementById("study-surfaces")
+    : null;
+  renderStudySecondarySurfaces(studySurfacesHost, {
     onOpenReviewLater,
     onOpenLearningCheck,
     onOpenMastery,

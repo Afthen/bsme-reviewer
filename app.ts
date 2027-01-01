@@ -672,7 +672,7 @@ function renderReviewLaterSurface(flowState: LearnerFlowState, topicMastery: rea
     onEmptyAction: () => { reviewLaterOpen = false; renderStudyHome(); },
     emptyActionLabel: "Back to study activities"
   });
-  renderStudySecondarySurfaces(document.getElementById("view-study"), {
+  renderStudySecondarySurfaces(document.getElementById("study-surfaces"), {
     current: "review-later",
     onOpenReviewLater: () => setStudySurface("review-later"),
     onOpenLearningCheck: () => setStudySurface("learning-check"),
@@ -704,7 +704,7 @@ function renderMasterySurface(flowState: LearnerFlowState, topicMastery: readonl
     onEmptyAction: () => { masteryOpen = false; renderStudyHome(); },
     emptyActionLabel: "Back to study activities"
   });
-  renderStudySecondarySurfaces(document.getElementById("view-study"), {
+  renderStudySecondarySurfaces(document.getElementById("study-surfaces"), {
     current: "mastery",
     onOpenReviewLater: () => setStudySurface("review-later"),
     onOpenLearningCheck: () => setStudySurface("learning-check"),
@@ -781,7 +781,7 @@ function renderAtlasSurface(flowState: LearnerFlowState, topicMastery: readonly 
     onEmptyAction: () => { atlasOpen = false; renderStudyHome(); },
     emptyActionLabel: "Back to study activities"
   });
-  renderStudySecondarySurfaces(document.getElementById("view-study"), {
+  renderStudySecondarySurfaces(document.getElementById("study-surfaces"), {
     current: "atlas",
     onOpenReviewLater: () => setStudySurface("review-later"),
     onOpenLearningCheck: () => setStudySurface("learning-check"),
@@ -811,7 +811,7 @@ function renderLearningCheckSurface(flowState: LearnerFlowState): void {
     onEmptyAction: () => { learningCheckOpen = false; renderStudyHome(); },
     emptyActionLabel: "Back to study activities"
   });
-  renderStudySecondarySurfaces(document.getElementById("view-study"), {
+  renderStudySecondarySurfaces(document.getElementById("study-surfaces"), {
     current: "learning-check",
     onOpenReviewLater: () => setStudySurface("review-later"),
     onOpenLearningCheck: () => setStudySurface("learning-check"),
@@ -1195,7 +1195,7 @@ function renderStudySummary(): void {
     onBackToActivities: () => returnToStudyActivities(false),
     onChangeTopic: () => returnToStudyActivities(true)
   });
-  renderStudySecondarySurfaces(document.getElementById("view-study"), {
+  renderStudySecondarySurfaces(document.getElementById("study-surfaces"), {
     onOpenReviewLater: () => setStudySurface("review-later"),
     onOpenLearningCheck: () => setStudySurface("learning-check"),
     onOpenMastery: () => setStudySurface("mastery"),

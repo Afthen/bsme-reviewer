@@ -642,12 +642,8 @@ test("first view shows target, mastery state, one next action, and collapsed sec
   assert.match(find(root, "study-launcher-goal").textContent, /Study goal: Practice Shafts\./);
   assert.match(find(root, "study-launcher-goal").textContent, /Expected length: 10 questions\./);
   assert.match(find(root, "study-launcher-scope-summary").textContent, /Topic scope: Shafts · 1 question bank selected\./);
-  const changeScope = find(root, "study-launcher-change-scope");
-  assert.equal(changeScope.textContent, "Change topic scope");
-  assert.equal(changeScope.getAttribute("aria-label"), "Change topic scope");
-  assert.equal(changeScope.getAttribute("aria-describedby"), "study-launcher-scope-summary");
-  changeScope.click();
-  assert.equal(openedTopics, true);
+  // Secondary surfaces (including Change topic scope) now live in the sidebar,
+  // not in the launcher body, so they are no longer duplicated here.
   const count = find(root, "study-launcher-question-setting").children[1];
   count.value = "14";
   count.change();
@@ -658,7 +654,7 @@ test("first view shows target, mastery state, one next action, and collapsed sec
   renderStudyLauncherView(defaultRoot as unknown as HTMLElement, { selectedActivityTypes: [] });
   assert.match(find(defaultRoot, "study-launcher-goal").textContent, /Expected length: 10 questions\./);
   assert.match(find(defaultRoot, "study-home-target-title").textContent, /No study target selected/);
-  assert.equal(find(defaultRoot, "study-flow-next-action-button").textContent, "Choose at least one activity");
+  // No duplicate next-action button is rendered in the empty state; the empty card handles it.
   assert.equal(find(defaultRoot, "study-launcher-start").disabled, true);
 
   const missingTopicRoot = new FakeElement();
