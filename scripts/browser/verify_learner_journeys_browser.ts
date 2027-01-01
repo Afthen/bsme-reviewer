@@ -2812,6 +2812,92 @@ async function runPhoneKeyboardA11yJourney() {
   });
 }
 
+async function runLessonPilotJourney() {
+  const dieselTopicId = "powerplant_design_diesel_cycle";
+  return withBrowserCase({
+    name: "journey-lesson-pilot-diesel-cycle-soft-gate",
+    viewport: { width: 928, height: 1000 },
+    storageSeed: {
+      "bsme.selectedTopicIds": JSON.stringify([dieselTopicId]),
+      "bsme.selectedMcqIds": JSON.stringify([]),
+      "bsme.studyActivityTypes.v1": JSON.stringify(["problem"]),
+      "bsme.studyLaunchMode.v1": "study",
+      "bsme.studySessionSettings.v1": JSON.stringify({ questionCount: 2, testTimerSeconds: 0 })
+    },
+    seed: 32050
+  }, async ({ page }) => {
+    await waitForApp(page);
+
+    const start = page.getByRole("button", { name: "Start Study session", exact: true });
+    await start.waitFor({ state: "visible", timeout: 15000 });
+    const learn = page.getByRole("button", { name: "Learn", exact: true });
+    await learn.waitFor({ state: "visible", timeout: 15000 });
+
+    await start.click();
+    const lesson = page.locator("#view-study.study-lesson");
+    await lesson.waitFor({ state: "visible", timeout: 30000 });
+    assert.equal(await page.locator("#view-study .study-launcher-start").isVisible(), false,
+      "the launcher must be replaced by the lesson on the first session");
+    await lesson.locator(".study-lesson-content").waitFor({ state: "visible", timeout: 15000 });
+    assert.equal(await lesson.locator(".study-lesson-primary").count(), 1,
+      "the lesson screen must show exactly one primary action");
+    assert.match(await lesson.locator(".study-lesson-credit-note").textContent(), /no mastery credit/i);
+
+    const skip = page.getByRole("button", { name: "Skip lesson", exact: true });
+    await skip.waitFor({ state: "visible", timeout: 15000 });
+
+    for (let part = 0; part < 3; part += 1) {
+      const next = page.getByRole("button", { name: "Next part", exact: true });
+      await next.waitFor({ state: "visible", timeout: 15000 });
+      await next.click();
+      assert.equal(await lesson.locator(".study-lesson-primary").count(), 1,
+        "each lesson part must show exactly one primary action");
+      assert.equal(await skip.isVisible(), true,
+        "Skip lesson must stay visible on every lesson part");
+      assert.equal(await page.evaluate(() => document.activeElement?.classList.contains("study-lesson-part-heading") ?? false), true,
+        "moving to the next part must focus the new part heading");
+    }
+    const finish = page.getByRole("button", { name: "Finish lesson", exact: true });
+    await finish.waitFor({ state: "visible", timeout: 15000 });
+    await finish.click();
+
+    await page.locator("#view-problem #p-title").waitFor({ state: "visible", timeout: 60000 });
+    const seenAfterFinish = await page.evaluate((topicId) => {
+      const raw = localStorage.getItem("bsme.lessonSeen.v1");
+      if (raw === null) return false;
+      try {
+        return topicId in JSON.parse(raw);
+      } catch {
+        return false;
+      }
+    }, dieselTopicId);
+    assert.equal(seenAfterFinish, true,
+      "finishing the lesson must mark it as seen in localStorage");
+
+    await page.reload({ waitUntil: "load", timeout: 60000 });
+    await waitForApp(page);
+    await page.locator("#view-problem #p-title").waitFor({ state: "visible", timeout: 60000 });
+    assert.equal(await page.locator(".study-lesson").count(), 0,
+      "a seen lesson must not re-open while the first session is active");
+    await page.getByRole("button", { name: "End session", exact: true }).click();
+    await page.locator("#view-study.study-summary h1").waitFor({ state: "visible", timeout: 30000 });
+    await page.getByRole("button", { name: "Back to study activities", exact: true }).click();
+    const startAgain = page.getByRole("button", { name: "Start Study session", exact: true });
+    await startAgain.waitFor({ state: "visible", timeout: 15000 });
+    await startAgain.click();
+    await page.locator("#view-problem #p-title").waitFor({ state: "visible", timeout: 60000 });
+    assert.equal(await page.locator(".study-lesson").count(), 0,
+      "a seen lesson must not re-open as the soft gate");
+
+    return {
+      lessonOpened: true,
+      skipVisible: true,
+      seenMarked: true,
+      nextSessionStartsWithProblems: true
+    };
+  });
+}
+
 const results = [];
 results.push(await runMeslReferenceJourney());
 results.push(await runMeslVectorAssessmentJourney());
@@ -2854,6 +2940,7 @@ results.push(await runProblemSkipJourney({
   useShortcut: false
 }));
 results.push(await runPhoneKeyboardA11yJourney());
+results.push(await runLessonPilotJourney());
 results.push(await runEarlyEndJourney());
 results.push(await runProblemPreparationRecoveryJourney());
 results.push(await runProblemJourney());
