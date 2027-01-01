@@ -118,10 +118,6 @@ export function scanStrayGitlinks(rootDir: string): StrayGitlinkFinding[] {
   return findStrayGitlinks(collectGitlinkPaths(rootDir), readGitmodulesPaths(rootDir));
 }
 
-export const scanGitlinks = scanStrayGitlinks;
-export const findGitlinks = findStrayGitlinks;
-export const findUnregisteredGitlinks = findStrayGitlinks;
-export const checkStrayGitlinks = findStrayGitlinks;
 
 function main(): void {
   const gitlinks = collectGitlinkPaths(ROOT);
