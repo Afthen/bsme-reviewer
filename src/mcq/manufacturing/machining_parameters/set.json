@@ -1,0 +1,11 @@
+{
+  "id": "mcq_manufacturing_machining_parameters",
+  "title": "Manufacturing: Machining Time and Material Removal",
+  "subject": "Manufacturing",
+  "category": "Machining Parameters",
+  "questions": [
+    {"id":1,"blueprintSubtopicId":"manufacturing-machining-parameters","q":"For a straight turning pass, the material removal rate (MRR) equals the product of which three quantities?","options":["cutting speed, feed, and depth of cut","feed rate, depth of cut, and width of cut","spindle speed, feed per revolution, and length of cut","cutting speed, depth of cut, and length of cut"],"answer":"feed rate, depth of cut, and width of cut","explanation":"MRR = (feed rate) x (depth of cut) x (width of cut) for the ideal rectangular chip cross-section; feed rate is the linear speed of the tool relative to the workpiece."},
+    {"id":2,"blueprintSubtopicId":"manufacturing-machining-parameters","q":"The machining time for a single pass along a workpiece of length L at feed rate fr is:","options":["L / fr","fr / L","L x fr","L + fr"],"answer":"L / fr","explanation":"Machining time = length of cut / feed rate (with consistent units), assuming constant feed and neglecting approach/overtravel."},
+    {"id":3,"blueprintSubtopicId":"manufacturing-machining-parameters","q":"If the feed rate is doubled while depth and width of cut stay the same, the material removal rate:","options":["stays the same","doubles","halves","quadruples"],"answer":"doubles","explanation":"MRR is directly proportional to feed rate, so doubling feed rate doubles MRR (ideal rectangular chip section)."}
+  ]
+}

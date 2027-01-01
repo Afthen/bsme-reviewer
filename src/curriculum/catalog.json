@@ -8459,6 +8459,18 @@
         "classification": "repository-mcq-bank"
       },
       {
+        "contentId": "mcq_manufacturing_machining_parameters",
+        "title": "Manufacturing: Machining Time and Material Removal",
+        "primaryCourseId": "manufacturing-industrial-processes",
+        "secondaryCourseIds": [
+          "machine-shop-theory"
+        ],
+        "prcGroupIds": [
+          "prc-machine-design-materials-shop-practice"
+        ],
+        "classification": "repository-mcq-bank"
+      },
+      {
         "contentId": "mcq_me_integrative_basics",
         "title": "ME Integrative Course: Design Decisions",
         "primaryCourseId": "industrial-plant-engineering",
