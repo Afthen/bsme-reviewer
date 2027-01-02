@@ -35,6 +35,8 @@
     "src/core/problem/problem_gen.ts",
     "src/core/problem/problem_selection.ts",
     "src/core/problem/problem_session.ts",
+    "src/core/problem/problem_code.ts",
+    "src/core/problem/problem_replay.ts",
     "src/core/problem/problem_statement.ts",
     "src/core/problem/problem_types.d.ts",
     "src/core/assessment/proportionality.ts",

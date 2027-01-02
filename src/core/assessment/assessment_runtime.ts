@@ -7,6 +7,12 @@ import type { AssessmentProblemCandidate, AssessmentProblemProvider } from "./as
 import { createEngineeringKnowledgeTheory } from "@core/knowledge/engineering_theory.js";
 import type { EngineeringKnowledgeTheory, KnowledgeTopicInput } from "@core/knowledge/engineering_theory.js";
 import { generateSelectedProblem } from "@core/problem/problem_selection.js";
+import {
+  buildReplayPlan,
+  encodeProblemCode,
+  encodeReplaySeed,
+  GENERATOR_VERSION
+} from "@core/problem/problem_code.js";
 import type { CrossSubjectProblem } from "@core/knowledge/topic_connections.js";
 import type { GeneratedProblem } from "@core/problem/problem_types.js";
 import { createStudySeededRandom } from "@core/study/study_session.js";
@@ -124,14 +130,10 @@ function createProblemProvider(sources: AssessmentRuntimeSources): AssessmentPro
   return {
     generate(_knowledge, model, request) {
       const seed = `${request.seed}|${model.topicId}`;
-      const random = createStudySeededRandom(seed);
       const structuredRequest = request.kinds.includes("structured-multi-step");
       const existingProfile = sources.options?.generationProfile ?? {};
-      const options = {
+      const baseOptions = {
         ...(sources.options ?? {}),
-        crossSubjectChance: request.maxCompositionDepth > 1
-          ? sources.options?.crossSubjectChance ?? 0.35
-          : 0,
         ...(structuredRequest ? {
           generationProfile: {
             ...existingProfile,
@@ -143,17 +145,34 @@ function createProblemProvider(sources: AssessmentRuntimeSources): AssessmentPro
         } : {}),
         statementSeed: seed
       };
-      const attemptRandom = createStudySeededRandom(seed);
-      let selected = withSeededRandom(attemptRandom, () => generateSelectedProblem(
+      const makeTrackedRandom = () => {
+        const base = createStudySeededRandom(seed);
+        let draws = 0;
+        const random = () => { draws += 1; return base(); };
+        return { random, count: () => draws };
+      };
+      const attemptTracked = makeTrackedRandom();
+      let attemptStartDraw = 0;
+      const attemptOptions = {
+        ...baseOptions,
+        crossSubjectChance: request.maxCompositionDepth > 1
+          ? sources.options?.crossSubjectChance ?? 0.35
+          : 0,
+        onAttemptStart: () => { attemptStartDraw = attemptTracked.count(); }
+      };
+      let selected = withSeededRandom(attemptTracked.random, () => generateSelectedProblem(
         sources.topics,
         sources.getMastery,
         sources.getTopicMastery,
         sources.topicManifest,
-        attemptRandom,
+        attemptTracked.random,
         sources.materialManifest,
-        { ...options, statementSeed: seed }
+        attemptOptions
       ));
       if (!selected) return null;
+      let replaySeed = seed;
+      let replayOffset = attemptStartDraw;
+      let replayOptions = attemptOptions;
 
       let crossSubject = selected.generationMode === "cross-subject";
       let composite = crossSubject ? selected.problem as CrossSubjectProblem : null;
@@ -161,16 +180,26 @@ function createProblemProvider(sources: AssessmentRuntimeSources): AssessmentPro
         ? [...new Set(composite?.sourceTopicIds ?? [])].sort()
         : [selected.problem.topicId];
       if (sourceModelIds.length > request.maxCompositionDepth) {
-        selected = withSeededRandom(random, () => generateSelectedProblem(
+        const fallbackTracked = makeTrackedRandom();
+        let fallbackStartDraw = 0;
+        const fallbackOptions = {
+          ...baseOptions,
+          crossSubjectChance: 0,
+          onAttemptStart: () => { fallbackStartDraw = fallbackTracked.count(); }
+        };
+        selected = withSeededRandom(fallbackTracked.random, () => generateSelectedProblem(
           sources.topics,
           sources.getMastery,
           sources.getTopicMastery,
           sources.topicManifest,
-          random,
+          fallbackTracked.random,
           sources.materialManifest,
-          { ...options, crossSubjectChance: 0 }
+          fallbackOptions
         ));
         if (!selected) return null;
+        replaySeed = seed;
+        replayOffset = fallbackStartDraw;
+        replayOptions = fallbackOptions;
         crossSubject = false;
         composite = null;
         sourceModelIds = [selected.problem.topicId];
@@ -182,8 +211,29 @@ function createProblemProvider(sources: AssessmentRuntimeSources): AssessmentPro
       const goalVar = selected.problem.goalVar ?? selected.problem.targets?.[0] ?? selected.problem.solution.at(-1)?.targetVar;
       const oracleExpectedValue = goalVar && oracleStepValues ? oracleStepValues[goalVar] : null;
       if (!oracleStepValues || typeof oracleExpectedValue !== "number") return null;
+      let problemWithCode = selected.problem;
+      if (!crossSubject && selected.problem.topicId === selected.topic.id) {
+        const profile = replayOptions.generationProfile as Record<string, unknown> | undefined;
+        const generationProfile = profile ? {
+          ...(typeof profile.minimumSteps === "number" ? { minimumSteps: profile.minimumSteps } : {}),
+          ...(profile.disableFading === true ? { disableFading: true } : {}),
+          ...(profile.quickAnswerOnly === true ? { quickAnswerOnly: true } : {})
+        } : undefined;
+        const problemCode = encodeProblemCode({
+          topicId: selected.problem.topicId,
+          seed: encodeReplaySeed({
+            originalSeed: replaySeed === seed ? seed : replaySeed,
+            drawOffset: replayOffset,
+            ...(generationProfile ? { generationProfile } : {}),
+            plan: buildReplayPlan(selected.problem)
+          }),
+          unitSystem: selected.problem.system.sys as "SI" | "US" | "MIXED",
+          version: GENERATOR_VERSION
+        });
+        problemWithCode = { ...selected.problem, problemCode };
+      }
       const candidate: AssessmentProblemCandidate = {
-        problem: selected.problem,
+        problem: problemWithCode,
         topic: selected.topic,
         generationMode: selected.generationMode,
         sourceModelIds,

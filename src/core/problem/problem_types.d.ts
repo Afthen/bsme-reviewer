@@ -45,6 +45,8 @@ export interface GeneratedProblem extends Record<string, unknown> {
   readonly targets?: readonly string[];
   readonly goalVar?: string;
   readonly quickAnswer?: boolean;
+  readonly problemCode?: string;
+  readonly omittedStatementConstants?: readonly string[];
 }
 
 export type ProblemTopic = Pick<MaterialTopic, "id"> & Partial<MaterialTopic>;

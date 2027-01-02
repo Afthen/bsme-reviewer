@@ -35,6 +35,7 @@ import type { EquationEntityLike } from "@core/knowledge/equation.js";
 import type { MasteryLookup, SolutionStep } from "@core/knowledge/graph_solver.js";
 import type { VariableDatabase as AlgebraVariableDatabase } from "@cas/algebra.js";
 import type { GeneratedProblem, ProblemStep, ProblemSystem, ProblemTopic } from "./problem_types.js";
+import type { ReplayPlan } from "./problem_code.js";
 import type { PhysicalConstraint, PhysicalDomain, PhysicalTopic, PhysicalRelation } from "@core/physics/physical_constraints.js";
 
 
@@ -121,6 +122,8 @@ interface ProblemGenerationOptions {
   generationProfile?: GenerationProfile;
   mode?: SystemMode | null;
   statementSeed?: string | number;
+  replayPlan?: ReplayPlan;
+  onAttemptStart?: (attempt: number) => void;
   [key: string]: unknown;
 }
 
@@ -983,6 +986,7 @@ export function generateProblem(topic: TopicRecord, getMastery: MasteryResolver 
     : 1;
   for (let i = 0; i < MAX_DRAW_ATTEMPTS; i++) {
     try {
+      options.onAttemptStart?.(i);
       const problem = buildProblemOnce(topic, getMastery, options);
       if (problem && problem.solution.length >= minimumSteps) return problem;
       // A null draw means no path met the requested hard depth (or no eligible path exists).
@@ -1067,10 +1071,19 @@ function buildProblemOnce(topic: TopicRecord, getMastery: MasteryResolver = () =
        targetRelationIds.some(id => typeof id !== "string" || !id.trim()))) {
     throw new TypeError("generationProfile.targetRelationIds must be an array of non-empty relation IDs.");
   }
-  const path = generateAutonomousProblem(relations, S_truth, varsDb, getMastery, topic, {
-    minimumSteps,
-    ...(targetRelationIds !== undefined ? { targetRelationIds } : {})
-  });
+  const replayPlan = options?.replayPlan;
+  const path = replayPlan
+    ? {
+        goalVar: replayPlan.goalVar,
+        givens: [...replayPlan.givens],
+        distractors: [...replayPlan.distractors],
+        targetEqId: replayPlan.targetEqId,
+        hopDistance: replayPlan.hopDistance
+      }
+    : generateAutonomousProblem(relations, S_truth, varsDb, getMastery, topic, {
+        minimumSteps,
+        ...(targetRelationIds !== undefined ? { targetRelationIds } : {})
+      });
   if (!path || path.hopDistance + 1 < minimumSteps) return null;
   // Snap only the independent solution givens first. Distractors stay on the
   // statement givens list but do not drive snapping or the solution state, so
@@ -1106,12 +1119,12 @@ function buildProblemOnce(topic: TopicRecord, getMastery: MasteryResolver = () =
     resolved.S_display._sciVars = sciVars;
   }
 
-  const statementGivens = path.givens.filter(g => {
-    const constants = CONSTANTS_DB as unknown as VariableDatabase;
-  const meta = varsDb[g] || constants[g] || {};
-    if (meta.isConstant && fadingMastery({ id: `const_${g}` }) >= COGNITIVE_FADING_THRESHOLD) return false;
-    return true;
+  const constants = CONSTANTS_DB as unknown as VariableDatabase;
+  const omittedStatementConstants = path.givens.filter(g => {
+    const meta = varsDb[g] || constants[g] || {};
+    return meta.isConstant === true && fadingMastery({ id: `const_${g}` }) >= COGNITIVE_FADING_THRESHOLD;
   });
+  const statementGivens = path.givens.filter(g => !omittedStatementConstants.includes(g));
 
   const visibleGoals = resolved.solution.filter(s => !s.isFaded).map(s => s.targetVar);
   const selectedPath = projectSolutionPathForStatement(resolved.solution || []);
@@ -1157,6 +1170,7 @@ function buildProblemOnce(topic: TopicRecord, getMastery: MasteryResolver = () =
     hopDistance: path.hopDistance,
     goalVar: path.goalVar,
     targets: [path.goalVar],
-    quickAnswer: (path.hopDistance ?? 0) <= 1
+    quickAnswer: (path.hopDistance ?? 0) <= 1,
+    ...(omittedStatementConstants.length > 0 ? { omittedStatementConstants } : {})
   };
 }
