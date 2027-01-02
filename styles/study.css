@@ -658,8 +658,93 @@
 
 /* Learner UX slice 6: Atlas screen controls (ID-scoped, no inline styles). */
 #study-open-atlas { min-height: 44px; }
-#atlas-next-action,
-#atlas-back { min-height: 44px; width: 100%; }
+#atlas-next-action { min-height: 44px; width: 100%; }
+.atlas-view .primer-breadcrumbs a,
+.mele-exam-view .primer-breadcrumbs a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 4px;
+}
+.atlas-view .atlas-summary {
+  margin: 0 0 1rem;
+  max-width: 60ch;
+}
+.atlas-view .atlas-groups {
+  display: grid;
+  gap: 1.25rem;
+}
+.atlas-view .atlas-topics {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.atlas-view .atlas-topic {
+  padding: 0.35rem 0;
+  border-bottom: 1px solid var(--md-sys-color-outline-variant, rgba(0, 0, 0, 0.12));
+}
+
+/* Mock MELE exam screen. */
+.mele-exam-view {
+  max-width: 720px;
+}
+.mele-exam-view .primer-breadcrumbs {
+  margin-bottom: 8px;
+}
+.mele-exam-timer {
+  margin: 0.5rem 0 1rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--md-sys-color-on-surface-variant, #49454f);
+}
+.mele-exam-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+.mele-exam-progress {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--md-sys-color-on-surface-variant, #49454f);
+}
+.mele-exam-prompt {
+  margin: 0;
+  font-weight: 600;
+}
+.mele-exam-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.mele-exam-choice {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid var(--md-sys-color-outline, #79747e);
+  border-radius: 12px;
+  background: var(--md-sys-color-surface, #ffffff);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.mele-exam-choice.is-selected {
+  border-color: var(--md-sys-color-primary, #6750a4);
+  box-shadow: inset 0 0 0 1px var(--md-sys-color-primary, #6750a4);
+}
+.mele-exam-view .mele-exam-next,
+.mele-exam-view .mele-exam-submit {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 14px;
+}
+.mele-exam-report {
+  margin-top: 1rem;
+}
 
 /* Learner UX slice 7: phone and keyboard/screen-reader gaps. */
 #study-open-review-later { min-height: 44px; }
