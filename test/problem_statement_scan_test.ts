@@ -19,8 +19,13 @@ test("100-problem scan", async () => {
     const topicId = TOPICS[i % TOPICS.length];
     const topic = await loadTopic(topicId);
     const problem: any = withSeededRandom(i + 1, () => generateProblem(topic, () => 0, { statementSeed: i + 1, generationProfile: { disableFading: true } }));
-    const sys = problem.system?.sys || "SI";
+    const sys = problem.systemMode || problem.system?.sys || "SI";
     if (sys === "SI") si++; else if (sys === "US") us++; else mixed++;
+    for (const goal of problem.targets || []) {
+      const askUnit = problem.varsDb?.[goal]?.unit || "";
+      const fieldUnit = problem.system?._u?.[goal] || "";
+      if (askUnit && fieldUnit && askUnit !== fieldUnit) mismatch++;
+    }
     const stmt = problem.statement || "";
     if (/Assume the stated values are exact|This result governs/.test(stmt)) boiler++;
     const unitsByDimension = new Map<string, Set<string>>();
