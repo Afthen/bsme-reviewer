@@ -118,6 +118,7 @@ const EXACT_TEST_RULES = Object.freeze([
   { paths: ["src/core/problem/problem_statement.js"], tests: ["test/problem_statement_test.js", "test/statement_ir_test.js"] },
   { paths: ["src/topics/powerplant_design/renewable_power_plants/solar_photovoltaic/schema.js"], tests: ["test/problem_statement_test.js"] },
   { paths: ["src/topics/powerplant_design/fuel_and_combustion/combustion/schema.js"], tests: ["test/unit_catalog_test.js", "test/physical_constraints_test.js", "test/powerplant_design_topics_test.js"] },
+  { paths: ["src/topics/powerplant_design/plant_safety/law/schema.js", "src/topics/powerplant_design/plant_safety/law/relations.js", "src/topics/powerplant_design/plant_safety/law/system.js", "src/topics/powerplant_design/plant_safety/law/index.js"], tests: ["test/plant_safety_test.js", "test/unit_catalog_test.js", "test/physical_constraints_test.js"] },
   { paths: ["src/topics/machine_design/shafting/rigidity_deflection/schema.js", "src/topics/machine_design/shafting/rigidity_deflection/relations.js"], tests: ["test/physical_constraints_test.js", "test/shafting_system_projection_test.js"] },
   { paths: ["src/core/knowledge/equation.js"], tests: ["test/equation_model_test.js"] },
   { paths: ["src/core/knowledge/equation_path.js"], tests: ["test/equation_path_test.js"] },
