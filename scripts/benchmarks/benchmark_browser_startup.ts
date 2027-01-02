@@ -373,7 +373,8 @@ async function measureInteractions(browser, device) {
     const studySkipTransitionMs = await measure(
       () => page.locator("#study-session-bar button").filter({ hasText: "Skip" }).click(),
       () => waitForInteractionState("study summary after skip", () =>
-        document.querySelector("#view-study")?.classList.contains("study-summary")
+        document.querySelector("#view-study")?.classList.contains("study-summary") ||
+        document.querySelector("#study-session-bar")?.hidden === true
       )
     );
 
