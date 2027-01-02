@@ -7740,22 +7740,22 @@
         "classification": "repository-topic"
       },
       {
-        "contentId": "mathematics_measurement_uncertainty",
-        "title": "Engineering Measurement Error and Uncertainty",
-        "primaryCourseId": "engineering-data-analysis",
-        "secondaryCourseIds": [
-          "me-laboratory-1"
-        ],
+        "contentId": "mathematics_circle_general",
+        "title": "Circle General Form",
+        "primaryCourseId": "advanced-mathematics-me",
+        "secondaryCourseIds": [],
         "prcGroupIds": [
           "prc-mathematics-economics-basic-sciences"
         ],
         "classification": "repository-topic"
       },
       {
-        "contentId": "mathematics_circle_general",
-        "title": "Circle General Form",
-        "primaryCourseId": "advanced-mathematics-me",
-        "secondaryCourseIds": [],
+        "contentId": "mathematics_measurement_uncertainty",
+        "title": "Engineering Measurement Error and Uncertainty",
+        "primaryCourseId": "engineering-data-analysis",
+        "secondaryCourseIds": [
+          "me-laboratory-1"
+        ],
         "prcGroupIds": [
           "prc-mathematics-economics-basic-sciences"
         ],
@@ -7977,6 +7977,156 @@
         "secondaryCourseIds": [],
         "prcGroupIds": [
           "prc-machine-design-materials-shop-practice"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "refrigeration_carnot_cop",
+        "title": "Carnot Refrigeration COP",
+        "primaryCourseId": "refrigeration-systems",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "refrigeration_carnot_limits",
+        "title": "Carnot Limits",
+        "primaryCourseId": "refrigeration-systems",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "refrigeration_carnot_temps",
+        "title": "Temperature Effect on COP",
+        "primaryCourseId": "refrigeration-systems",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "refrigeration_cooling_load_chill",
+        "title": "Sensible Cooling Load",
+        "primaryCourseId": "refrigeration-systems",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "refrigeration_cooling_load_ice",
+        "title": "Ice Plant Capacity",
+        "primaryCourseId": "refrigeration-systems",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "refrigeration_cooling_load_storage",
+        "title": "Cold Storage Product Load",
+        "primaryCourseId": "refrigeration-systems",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "refrigeration_cycles_actual",
+        "title": "Actual Cycle Losses",
+        "primaryCourseId": "refrigeration-systems",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "refrigeration_cycles_capacity",
+        "title": "Refrigeration Capacity and Tonnage",
+        "primaryCourseId": "refrigeration-systems",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "refrigeration_cycles_cop",
+        "title": "Vapour Compression COP",
+        "primaryCourseId": "refrigeration-systems",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "refrigeration_equipment_condensers",
+        "title": "Condensers",
+        "primaryCourseId": "refrigeration-systems",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "refrigeration_equipment_controls",
+        "title": "Refrigeration Controls",
+        "primaryCourseId": "refrigeration-systems",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "refrigeration_equipment_evaporators",
+        "title": "Evaporators",
+        "primaryCourseId": "refrigeration-systems",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "refrigeration_refrigerants_properties",
+        "title": "Refrigerant Properties",
+        "primaryCourseId": "refrigeration-systems",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "refrigeration_refrigerants_safety",
+        "title": "Refrigerant Safety Groups",
+        "primaryCourseId": "refrigeration-systems",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-power-plant-engineering"
+        ],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "refrigeration_refrigerants_tables",
+        "title": "Saturation Tables",
+        "primaryCourseId": "refrigeration-systems",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-power-plant-engineering"
         ],
         "classification": "repository-topic"
       },
