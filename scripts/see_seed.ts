@@ -23,7 +23,6 @@ import {
   STORAGE_KEY_MCQ_REPLICAS
 } from "@mastery/storage.js";
 import { MCQ_MANIFEST, loadMcqSet } from "@mcq/index.js";
-import { MELE_MCQ_SUBJECT_TAGS } from "@mcq/mele_mcq_subject_tags.js";
 import { TOPIC_EQUATION_MANIFEST } from "@topics/index.js";
 
 export const DEMO_DEVICE_ID = "device-see-demo-01";
@@ -174,7 +173,6 @@ async function buildMcqReplicas(now: number): Promise<{
   let revision = 0;
   for (const setId of DEMO_MCQ_SET_IDS) {
     if (!MCQ_MANIFEST.some(entry => entry.id === setId)) continue;
-    if (!Object.hasOwn(MELE_MCQ_SUBJECT_TAGS, setId)) continue;
     const set = await loadMcqSet(setId);
     if (!set || !Array.isArray(set.questions)) continue;
     selectedIds.push(setId);
