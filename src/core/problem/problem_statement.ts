@@ -320,18 +320,17 @@ function paragraphBlock(content: StatementInlineSegment[], sourceFactIds: string
 
 function renderSystemFact(fact: StatementSystemFact, layout: StatementLayout, hasGivens: boolean): StatementBlock {
     const noun = fact.payload.noun || fact.payload.title || "system";
-    const assumption = "Assume the stated values are exact.";
+    const article = "aeiou".includes((noun[0] || "").toLowerCase()) ? "An" : "A";
     if (!hasGivens) {
         return paragraphBlock([{
             type: "text",
-            text: "A " + noun + " is the system under study. " + assumption
+            text: article + " " + noun + " is the system under study."
         }], [fact.id], "system");
     }
-    const article = "aeiou".includes((noun[0] || "").toLowerCase()) ? "An" : "A";
     const supplied = layout === "specification"
         ? "The supplied quantities for " + article.toLowerCase() + " " + noun + " are:"
         : "The supplied specifications for " + article.toLowerCase() + " " + noun + " are:";
-    const text = "A " + noun + " is the system under study. " + assumption + " " + supplied;
+    const text = article + " " + noun + " is the system under study. " + supplied;
     return paragraphBlock([{ type: "text", text }], [fact.id], "system");
 }
 
@@ -345,13 +344,13 @@ function renderGoalsParagraph(goalFacts: StatementGoalFact[], systemFact: Statem
         content.push(...joinGoalGroups(goalGroups));
         content.push({
             type: "text",
-            text: " for " + article + " " + noun + ". This result governs the " + noun + "."
+            text: " for " + article + " " + noun + "."
         });
         return paragraphBlock(content, [systemFact.id, ...goalFacts.map(fact => fact.id)], "goals");
     }
     content.push({ type: "text", text: "Determine: " });
     content.push(...joinGoalGroups(goalGroups));
-    content.push({ type: "text", text: ". This result governs the " + noun + "." });
+    content.push({ type: "text", text: "." });
     return paragraphBlock(content, goalFacts.map(fact => fact.id), "goals");
 }
 

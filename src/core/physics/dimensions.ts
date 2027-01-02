@@ -206,9 +206,9 @@ export function formatGivenValue(
         return display;
       }
     }
-    return fmtSigFig(value, 6, isLatex, opts);
+    return fmtSigFig(value, 3, isLatex, opts);
   }
-  return fmtSigFig(value, 6, isLatex, opts);
+  return fmtSigFig(value, 3, isLatex, opts);
 }
 
 export function targetLabel(
