@@ -273,7 +273,7 @@ export function recordQuestionAttempt(setId: string, qId: string | number, succe
 
 /**
  * Summarize multiple banks from one mastery-store snapshot. Bulk callers must
- * not reparse the full localStorage projection once per question or statistic.
+ * not reparse the full globalThis.localStorage projection once per question or statistic.
  */
 export function getSetsReviewSummary(setObjects: readonly McqSet[] = []): McqSetReviewSummary[] {
   if (!Array.isArray(setObjects) || setObjects.length === 0) return [];

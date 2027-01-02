@@ -9,7 +9,7 @@ const GENERATED_MCQ_SNAPSHOT_KEY = "bsme.generatedMcqSnapshot.v1";
 
 function installEnvironment(t, restoreResult) {
   const previous = {
-    localStorage: globalThis.localStorage,
+    localStorage: Object.getOwnPropertyDescriptor(globalThis, "localStorage"),
     document: globalThis.document
   };
   const values = new Map([
@@ -20,18 +20,18 @@ function installEnvironment(t, restoreResult) {
     }])],
     [GENERATED_MCQ_SNAPSHOT_KEY, JSON.stringify({ version: 1, phase: "active" })]
   ]);
-  globalThis.localStorage = {
+  Object.defineProperty(globalThis, "localStorage", { value: {
     getItem(key) { return values.get(key) ?? null; },
     setItem(key, value) { values.set(key, String(value)); },
     removeItem(key) { values.delete(key); }
-  };
+  }, writable: true, configurable: true });
   globalThis.document = {
     addEventListener() {},
     getElementById() { return null; }
   };
   t.after(() => {
     if (previous.localStorage === undefined) delete globalThis.localStorage;
-    else globalThis.localStorage = previous.localStorage;
+    else if (previous.localStorage) Object.defineProperty(globalThis, "localStorage", previous.localStorage);
     if (previous.document === undefined) delete globalThis.document;
     else globalThis.document = previous.document;
   });
@@ -266,16 +266,16 @@ test("structured assessment evidence retains attempts beyond the former 200-reco
     restoreLatestPersistedAssessmentAttempt
   } = await import("@ui/assessment/structured_assessment_view.js");
   const key = "bsme.assessmentEvidence.v1";
-  const previous = globalThis.localStorage;
+  const previous = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
   const values = new Map();
-  globalThis.localStorage = {
+  Object.defineProperty(globalThis, "localStorage", { value: {
     getItem(name) { return values.get(name) ?? null; },
     setItem(name, value) { values.set(name, String(value)); },
     removeItem(name) { values.delete(name); }
-  };
+  }, writable: true, configurable: true });
   t.after(() => {
     if (previous === undefined) delete globalThis.localStorage;
-    else globalThis.localStorage = previous;
+    else Object.defineProperty(globalThis, "localStorage", previous);
   });
 
   const question = {
@@ -330,15 +330,15 @@ test("structured assessment evidence retains attempts beyond the former 200-reco
 
 function installMeslAssessmentEnvironment(t) {
   const previous = {
-    localStorage: globalThis.localStorage,
+    localStorage: Object.getOwnPropertyDescriptor(globalThis, "localStorage"),
     document: globalThis.document
   };
   const values = new Map();
-  globalThis.localStorage = {
+  Object.defineProperty(globalThis, "localStorage", { value: {
     getItem(key) { return values.get(key) ?? null; },
     setItem(key, value) { values.set(key, String(value)); },
     removeItem(key) { values.delete(key); }
-  };
+  }, writable: true, configurable: true });
   const view = {
     querySelector() { return null; },
     prepend() {}
@@ -359,7 +359,7 @@ function installMeslAssessmentEnvironment(t) {
   };
   t.after(() => {
     if (previous.localStorage === undefined) delete globalThis.localStorage;
-    else globalThis.localStorage = previous.localStorage;
+    else if (previous.localStorage) Object.defineProperty(globalThis, "localStorage", previous.localStorage);
     if (previous.document === undefined) delete globalThis.document;
     else globalThis.document = previous.document;
   });

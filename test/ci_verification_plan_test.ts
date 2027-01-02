@@ -7,7 +7,7 @@ import { selectTestsForChangedPaths } from "@scripts/ci/test_file_selection.js";
 test("test files run in isolated processes with the largest suite serialized first", () => {
   const runner = fs.readFileSync(new URL("../scripts/ci/run_tests.js", import.meta.url), "utf8");
   assert.ok(runner.includes("const TEST_CONCURRENCY = 4"));
-  assert.ok(runner.includes('spawn(process.execPath, ['));
+  assert.ok(runner.includes('spawn("deno", ['));
   assert.ok(runner.includes('orderedFiles[0] === "test/run_test.js"'));
 });
 

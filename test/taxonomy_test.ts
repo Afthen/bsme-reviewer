@@ -58,7 +58,7 @@ const easy = { id: "eq_easy", baseFormula: "x = a" };
 const hard = { id: "eq_hard", baseFormula: "y = (a + b) * (c + d)" };
 
 function reset(topics = [{ id: "test_topic", equations: [easy, hard] }]) {
-  localStorage.clear();
+  globalThis.localStorage.clear();
   configureMasteryModel(topics);
   configureMasteryPool(topics);
   loadMastery();
@@ -190,12 +190,12 @@ test("lazy topic loading extends identity resolution without invalidating existi
 test("legacy browser mastery histories migrate into v4 once without erasing v4 evidence", () => {
   const legacyFormula = { id: "eq_legacy_storage_migration", baseFormula: "x = a" };
   const topic = { id: "legacy_storage_migration_topic", equations: [legacyFormula] };
-  localStorage.clear();
+  globalThis.localStorage.clear();
   configureMasteryModel([topic]);
   configureMasteryPool([topic]);
 
   const priorV4Work = 0.25;
-  localStorage.setItem(STORAGE_KEY_MASTERY, JSON.stringify({
+  globalThis.localStorage.setItem(STORAGE_KEY_MASTERY, JSON.stringify({
     [legacyFormula.id]: {
       successes: 1,
       failures: 0,
@@ -203,8 +203,8 @@ test("legacy browser mastery histories migrate into v4 once without erasing v4 e
       lastWork: 0
     }
   }));
-  localStorage.setItem(STORAGE_KEY_MASTERY_WORK, String(priorV4Work));
-  localStorage.setItem(STORAGE_KEY_LEGACY_MASTERY, JSON.stringify({
+  globalThis.localStorage.setItem(STORAGE_KEY_MASTERY_WORK, String(priorV4Work));
+  globalThis.localStorage.setItem(STORAGE_KEY_LEGACY_MASTERY, JSON.stringify({
     [legacyFormula.id]: {
       attempts: [true, false, true],
       lastTick: 17
@@ -221,7 +221,7 @@ test("legacy browser mastery histories migrate into v4 once without erasing v4 e
     "legacy successes and existing v4 successes are expressed at the current work coordinate");
   assert.ok(Math.abs(migrated.failures - retention) < 1e-12);
   assert.equal(readMasteryStore()[legacyFormula.id].lastWork, priorV4Work);
-  assert.ok(localStorage.getItem(STORAGE_KEY_LEGACY_MASTERY),
+  assert.ok(globalThis.localStorage.getItem(STORAGE_KEY_LEGACY_MASTERY),
     "the previous browser store remains intact as an archive");
 
   loadMastery();
@@ -272,14 +272,14 @@ test("the same correct observation moves an easy formula more than a hard formul
 
 test("hard formulas lose retained evidence faster under identical curriculum work", () => {
   const topic = { id: "forgetting_topic", equations: [easy, hard] };
-  localStorage.clear();
+  globalThis.localStorage.clear();
   configureMasteryModel([topic]);
   const scale = configureMasteryPool([topic]);
-  localStorage.setItem(STORAGE_KEY_MASTERY, JSON.stringify({
+  globalThis.localStorage.setItem(STORAGE_KEY_MASTERY, JSON.stringify({
     eq_easy: { successes: 10, failures: 0, attempts: 10, lastWork: 0 },
     eq_hard: { successes: 10, failures: 0, attempts: 10, lastWork: 0 }
   }));
-  localStorage.setItem(
+  globalThis.localStorage.setItem(
     STORAGE_KEY_MASTERY_WORK,
     String(scale.materialCount / scale.materialMass)
   );
@@ -296,7 +296,7 @@ test("an attempt ages other formulas but never ages its own newly recorded evide
   const topic = { id: "self_exclusion_topic", equations: [easy, other] };
   const scale = configureMasteryModel([topic]);
   configureMasteryPool([topic]);
-  localStorage.clear();
+  globalThis.localStorage.clear();
   loadMastery();
 
   recordAttempt(easy, true, topic.id);
@@ -324,11 +324,11 @@ test("fully forgotten evidence converges to the same neutral estimate as unseen 
   const topic = { id: "forget_to_prior_topic", equations: [easy] };
   configureMasteryModel([topic]);
   const scale = configureMasteryPool([topic]);
-  localStorage.clear();
-  localStorage.setItem(STORAGE_KEY_MASTERY, JSON.stringify({
+  globalThis.localStorage.clear();
+  globalThis.localStorage.setItem(STORAGE_KEY_MASTERY, JSON.stringify({
     eq_easy: { successes: 10, failures: 0, attempts: 10, lastWork: 0 }
   }));
-  localStorage.setItem(
+  globalThis.localStorage.setItem(
     STORAGE_KEY_MASTERY_WORK,
     String(1000 / scale.meanComplexity)
   );
@@ -379,7 +379,7 @@ test("changing the active review pool changes only future exposure increments", 
   const second = { id: "pool_second", equations: [secondEquation] };
   configureMasteryModel([first, second]);
   configureMasteryPool([first]);
-  localStorage.clear();
+  globalThis.localStorage.clear();
   loadMastery();
 
   recordAttempt(easy, true, first.id);
@@ -402,7 +402,7 @@ test("one formula attempt advances the scalar exposure coordinate by its pool-no
   const topic = { id: "work_clock_topic", equations: [easy, hard] };
   configureMasteryModel([topic]);
   const scale = configureMasteryPool([topic]);
-  localStorage.clear();
+  globalThis.localStorage.clear();
   loadMastery();
 
   assert.equal(getMasteryWorkClock(), 0);
@@ -518,7 +518,7 @@ test("versioned export/import preserves sufficient statistics and rejects tick-h
   const payload = exportMasteryJSON();
   assert.equal(JSON.parse(payload).version, 7);
 
-  localStorage.clear();
+  globalThis.localStorage.clear();
   loadMastery();
   assert.equal(getMasteryDetails(easy, topic).hasAttempts, false);
   assert.equal(importMasteryJSON(payload).success, true);
@@ -546,7 +546,7 @@ test("portable mastery imports merge idempotently across devices, including MCQ"
   const firstDeviceExport = exportMasteryJSON();
 
   // Device B imports A, adds independent work, and exports the combined profile.
-  localStorage.clear();
+  globalThis.localStorage.clear();
   loadMastery();
   assert.equal(importMasteryJSON(firstDeviceExport).success, true);
   assert.equal(importMasteryJSON(firstDeviceExport).success, true);
@@ -557,7 +557,7 @@ test("portable mastery imports merge idempotently across devices, including MCQ"
   const secondDeviceExport = exportMasteryJSON();
 
   // Device C receives B's merged snapshot more than once.
-  localStorage.clear();
+  globalThis.localStorage.clear();
   loadMastery();
   assert.equal(importMasteryJSON(secondDeviceExport).success, true);
   assert.equal(importMasteryJSON(secondDeviceExport).success, true);
@@ -578,7 +578,7 @@ test("newer device snapshots supersede stale imports without losing newer progre
   recordAttempt(easy, false, topic.id);
   const newer = exportMasteryJSON();
 
-  localStorage.clear();
+  globalThis.localStorage.clear();
   loadMastery();
   assert.equal(importMasteryJSON(newer).success, true);
   assert.equal(importMasteryJSON(older).success, true);
@@ -605,7 +605,7 @@ test("pre-equation-selection version-5 snapshots import without optional source 
     }
   }
 
-  localStorage.clear();
+  globalThis.localStorage.clear();
   loadMastery();
   assert.equal(importMasteryJSON(JSON.stringify(legacyV5)).success, true);
   const restored = getMasteryDetails(easy, topic);
@@ -640,7 +640,7 @@ test("equivalent-unit mistakes count as attempts with half failure evidence and 
   const topic = { id: "partial_work_clock_topic", equations: [easy, hard] };
   configureMasteryModel([topic]);
   const scale = configureMasteryPool([topic]);
-  localStorage.clear();
+  globalThis.localStorage.clear();
   loadMastery();
 
   recordAttempt(easy, false, topic.id, { partial: true });
@@ -660,12 +660,12 @@ test("partial-attempt classification survives mastery export and import", () => 
   const topic = { id: "partial_export_topic", equations: [easy, hard] };
   configureMasteryModel([topic]);
   configureMasteryPool([topic]);
-  localStorage.clear();
+  globalThis.localStorage.clear();
   loadMastery();
 
   recordAttempt(easy, false, topic.id, { partial: true });
   const exported = exportMasteryJSON();
-  localStorage.clear();
+  globalThis.localStorage.clear();
   loadMastery();
 
   assert.equal(importMasteryJSON(exported).success, true);
@@ -680,7 +680,7 @@ test("equation-selection evidence and material-work exposure both use EQUATION_S
   const topic = { id: "equation_selection_weight_topic", equations: [easy, hard] };
   configureMasteryModel([topic]);
   const scale = configureMasteryPool([topic]);
-  localStorage.clear();
+  globalThis.localStorage.clear();
   loadMastery();
 
   const expectedFullExposure = formulaComplexity(easy) /
@@ -758,7 +758,7 @@ test("unit conversion mastery is independent, idempotent, and portable", () => {
   assert.ok(exported.unitConversionReplicas);
   assert.equal(exported.unitConversionMastery[skillId].attempts, 2);
 
-  localStorage.clear();
+  globalThis.localStorage.clear();
   loadMastery();
   assert.equal(importMasteryJSON(JSON.stringify(exported)).success, true);
   assert.equal(getUnitConversionMastery(skillId).attempts, 2);
@@ -772,13 +772,13 @@ test("unit conversion mastery replica snapshots merge idempotently across device
   recordUnitConversionAttempt(skillId, true, { eventId: "unit-sync:event-a" });
   const first = exportMasteryJSON();
 
-  localStorage.clear();
+  globalThis.localStorage.clear();
   loadMastery();
   assert.equal(importMasteryJSON(first).success, true);
   recordUnitConversionAttempt(skillId, false, { eventId: "unit-sync:event-b" });
   const second = exportMasteryJSON();
 
-  localStorage.clear();
+  globalThis.localStorage.clear();
   loadMastery();
   assert.equal(importMasteryJSON(second).success, true);
   assert.equal(importMasteryJSON(first).success, true);
@@ -919,24 +919,33 @@ test("formula replica validation rejects malformed measurement counters", () => 
 test("loading reconciles a replica committed before an interrupted work-vector write", () => {
   const topic = { id: "measurement_recovery_topic", equations: [easy] };
   reset([topic]);
-  const originalSetItem = localStorage.setItem;
+  const originalStorage = globalThis.localStorage;
+  const originalSetItem = originalStorage.setItem.bind(originalStorage);
   let interrupted = false;
-  localStorage.setItem = function(key, value) {
-    if (key === STORAGE_KEY_MASTERY_VECTOR && !interrupted) {
-      interrupted = true;
-      throw new Error("simulated interrupted work-vector write");
-    }
-    return originalSetItem.call(this, key, value);
+  const wrapped = {
+    getItem(key: string) { return originalStorage.getItem(key); },
+    setItem(key: string, value: string) {
+      if (key === STORAGE_KEY_MASTERY_VECTOR && !interrupted) {
+        interrupted = true;
+        throw new Error("simulated interrupted work-vector write");
+      }
+      return originalSetItem(key, value);
+    },
+    removeItem(key: string) { return originalStorage.removeItem(key); },
+    clear() { return originalStorage.clear(); }
   };
+  globalThis.__storageOverride = wrapped as any;
 
   assert.throws(() => recordAttempt(easy, true, topic.id, {
     eventId: "measurement:crash-window",
     measurement: { source: "direct-numerical" }
   }), /simulated interrupted work-vector write/);
-  localStorage.setItem = originalSetItem;
+  delete globalThis.__storageOverride;
+
+
 
   const persistedVectorBeforeRecovery = JSON.parse(
-    localStorage.getItem(STORAGE_KEY_MASTERY_VECTOR) || "{}"
+    globalThis.localStorage.getItem(STORAGE_KEY_MASTERY_VECTOR) || "{}"
   );
   assert.equal(Object.values(persistedVectorBeforeRecovery).reduce((sum, value) => sum + value, 0), 0);
   loadMastery();

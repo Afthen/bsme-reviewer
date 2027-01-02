@@ -24,7 +24,7 @@ function runWithQuietReporter(testCode: string, { timings = false }: { readonly 
   try {
     const testFile = path.join(dir, "sample_test.js");
     fs.writeFileSync(testFile, testCode, "utf8");
-    return spawnSync(process.execPath, ["--test", `--test-reporter=${REPORTER}`, testFile], {
+    return spawnSync("node", ["--test", `--test-reporter=${REPORTER}`, testFile], {
       encoding: "utf8",
       env
     });
