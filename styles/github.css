@@ -1285,9 +1285,10 @@ dialog {
   gap: 6px;
 }
 .topic-mastery-actions .menu-mini-btn {
-  min-height: 28px;
+  min-height: 44px;
+  min-width: 44px;
   flex: 0 0 auto;
-  padding: 3px 8px;
+  padding: 10px 12px;
   white-space: nowrap;
   font-size: 12px;
 }
@@ -1402,8 +1403,9 @@ dialog {
 .study-activity-scope-summary { margin: 8px 2px 0; color: var(--fgColor-muted); font-size: 12px; line-height: 1.45; }
 .study-modes-actions { display: flex; justify-content: flex-end; gap: 12px; padding: 6px 2px 0; }
 .study-modes-action {
-  min-height: 24px;
-  padding: 2px 0;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 10px 12px;
   border: 0;
   background: transparent;
   color: var(--fgColor-default);
@@ -1740,9 +1742,9 @@ pre {
 #btn-close-sidebar {
   position: relative;
   display: inline-grid;
-  width: 32px;
-  min-width: 32px;
-  height: 32px;
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
   place-items: center;
   padding: 0;
   font-size: 0;
@@ -1754,9 +1756,9 @@ pre {
 }
 .topic-mastery-disclosure {
   display: inline-grid;
-  width: 24px;
-  min-width: 24px;
-  height: 24px;
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
   place-items: center;
   padding: 0;
   font-size: 0;
@@ -1778,6 +1780,7 @@ a > .octicon + span { margin-left: 6px; }
 button[data-octicon] > .octicon { margin-right: 6px; }
 .app-sidebar-toggle > .octicon,
 .sidebar-close > .octicon { width: 16px; height: 16px; }
+#btn-hamburger { min-width: 44px; min-height: 44px; }
 
 .app-brand {
   display: inline-flex;
@@ -1798,9 +1801,9 @@ button[data-octicon] > .octicon { margin-right: 6px; }
 }
 .sidebar-close {
   display: inline-grid;
-  width: 32px;
-  min-width: 32px;
-  height: 32px;
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
   place-items: center;
   padding: 0;
   border: 1px solid var(--borderColor-default);
@@ -1987,9 +1990,9 @@ button[data-octicon] > .octicon { margin-right: 6px; }
 .topic-mastery-row:hover { background: var(--bgColor-muted); }
 .topic-mastery-disclosure {
   display: inline-grid;
-  width: 20px;
-  min-width: 20px;
-  height: 24px;
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
   place-items: center;
   padding: 0;
   border: 0;
@@ -2006,19 +2009,37 @@ button[data-octicon] > .octicon { margin-right: 6px; }
   width: 16px;
   min-width: 16px;
   height: 16px;
+  padding: 14px;
   place-content: center;
   margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  cursor: pointer;
+  position: relative;
+  box-sizing: content-box;
+}
+.topic-mastery-checkbox::before {
+  content: "";
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  width: 16px;
+  height: 16px;
   border: 1px solid var(--control-borderColor-rest);
   border-radius: 4px;
   background: var(--bgColor-default);
-  cursor: pointer;
+  box-sizing: border-box;
 }
-.topic-mastery-checkbox:checked {
+.topic-mastery-checkbox:checked::before {
   border-color: var(--fgColor-accent);
   background: var(--fgColor-accent);
 }
 .topic-mastery-checkbox:checked::after {
   content: "";
+  position: absolute;
+  top: 17px;
+  left: 19px;
   width: 5px;
   height: 9px;
   margin-top: -2px;
@@ -2026,12 +2047,15 @@ button[data-octicon] > .octicon { margin-right: 6px; }
   border-width: 0 2px 2px 0;
   transform: rotate(45deg);
 }
-.topic-mastery-checkbox:indeterminate {
+.topic-mastery-checkbox:indeterminate::before {
   border-color: var(--fgColor-muted);
   background: var(--fgColor-muted);
 }
 .topic-mastery-checkbox:indeterminate::after {
   content: "";
+  position: absolute;
+  top: 21px;
+  left: 18px;
   width: 8px;
   height: 2px;
   background: #ffffff;
@@ -2216,7 +2240,7 @@ button[data-octicon] > .octicon { margin-right: 6px; }
 /* Keep curriculum names readable and give evidence counts their own line. */
 .topic-mastery-row {
   display: grid;
-  grid-template-columns: 20px 16px minmax(0, 1fr);
+  grid-template-columns: 44px 44px minmax(0, 1fr);
   grid-template-rows: auto auto;
   align-items: center;
   column-gap: 6px;
