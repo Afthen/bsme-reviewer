@@ -1,46 +1,46 @@
 {
   "schemaVersion": 2,
   "counts": {
-    "applicationJavaScript": 624,
+    "applicationJavaScript": 52,
     "typescriptFiles": 635,
     "runtimeTypeScriptImplementations": 570,
     "typeOnlySourceModules": 0,
     "declarationFiles": 65,
-    "pairedJavaScript": 570,
+    "pairedJavaScript": -2,
     "legacyUnpairedJavaScript": 0,
     "vendoredJavaScript": 52,
     "generatedManifestOutputs": 2,
-    "rootJavaScriptSources": 1,
+    "rootJavaScriptSources": 0,
     "rootTypeScriptSources": 1,
     "githubScriptJavaScriptSources": 1,
     "githubScriptTypeScriptSources": 0,
-    "scriptJavaScriptSources": 102,
-    "scriptTypeScriptSources": 100,
+    "scriptJavaScriptSources": 2,
+    "scriptTypeScriptSources": 101,
     "bombadilJavaScriptSources": 0,
     "bombadilTypeScriptSources": 1,
-    "testJavaScriptSources": 218,
+    "testJavaScriptSources": 0,
     "testTypeScriptSources": 273,
     "typeSupportTypeScriptSources": 2,
-    "outsideSrcJavaScriptSources": 322,
-    "outsideSrcTypeScriptSources": 377,
-    "wholeRepositoryJavaScriptSources": 946,
-    "wholeRepositoryTypeScriptSources": 1012,
-    "firstPartyJavaScriptSources": 892,
+    "outsideSrcJavaScriptSources": 3,
+    "outsideSrcTypeScriptSources": 378,
+    "wholeRepositoryJavaScriptSources": 55,
+    "wholeRepositoryTypeScriptSources": 1013,
+    "firstPartyJavaScriptSources": 1,
     "firstPartyUnpairedJavaScriptSources": 3,
     "outsideSrcJavaScriptByExtension": {
-      ".js": 301,
-      ".cjs": 13,
-      ".mjs": 8
+      ".js": 0,
+      ".cjs": 0,
+      ".mjs": 3
     },
     "wholeRepositoryJavaScriptByExtension": {
-      ".js": 925,
-      ".cjs": 13,
-      ".mjs": 8
+      ".js": 52,
+      ".cjs": 0,
+      ".mjs": 3
     },
     "scriptJavaScriptByExtension": {
-      ".js": 82,
-      ".cjs": 13,
-      ".mjs": 7
+      ".js": 0,
+      ".cjs": 0,
+      ".mjs": 2
     }
   },
   "excluded": {
@@ -108,6 +108,7 @@
     "scripts/ci/check_relative_imports.ts",
     "scripts/ci/check_worktrees.ts",
     "scripts/ci/ci_verification_plan.mts",
+    "scripts/ci/deno_require_alias.ts",
     "scripts/ci/filter_existing_changed_paths.ts",
     "scripts/ci/preflight.ts",
     "scripts/ci/quiet_reporter.ts",
