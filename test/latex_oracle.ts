@@ -477,8 +477,12 @@ function evalLatexNode(tex, inTrigArg = false) {
 }
 
 export function evalLatexMathToNumber(tex, inTrigArg = false) {
-  const res = evalLatexNode(tex, inTrigArg);
-  return (res.pureUnit || !Number.isFinite(res.val)) ? NaN : res.val;
+  // Strip unit tokens (value 1) and thinspace so compound units like A*Omega cancel numerically.
+  let cleaned = (tex || "").replace(/\\[,; ]/g, " ").replace(/\\text\{[^}]*\}/g, " ").replace(/\\Omega/g, " ").replace(/\s+/g, " ").trim();
+  // Insert implicit multiplication between a number and a following open paren.
+  cleaned = cleaned.replace(/(\d)(\s*\()/g, "$1 * $2");
+  const res = evalLatexNode(cleaned, inTrigArg);
+  return Number.isFinite(res.val) ? res.val : NaN;
 }
 
 function parseLeadingLatexNumber(str) {
