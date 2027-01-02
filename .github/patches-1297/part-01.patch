@@ -1,0 +1,237 @@
+diff --git a/app.ts b/app.ts
+index 9127484..de9763b 100644
+--- a/app.ts
++++ b/app.ts
+@@ -10,6 +10,8 @@ import {
+ } from "./src/mcq/custom_store.js";
+ import { getMcqManifestReviewSummary, selectBatch } from "./src/mcq/engine.js";
+ import { generateProblem } from "./src/core/problem/problem_gen.js";
++import { encodeProblemCode, parseProblemCodeFromUrl } from "./src/core/problem/problem_code.js";
++import { replayProblemFromCode } from "./src/core/problem/problem_replay.js";
+ import { createAssessmentSessionController } from "./src/ui/assessment/assessment_sessions.js";
+ import { formatStudySessionTime } from "./src/core/study/study_session_format.js";
+ import { StudySessionTimer } from "./src/core/study/study_session_timer.js";
+@@ -386,6 +388,7 @@ let customMcqManifests: CustomMcqManifest[] = [];
+ const liveMcqMastery = new Map<string, McqManifestReviewSummary>();
+ let currentTopic: CurrentTopic | null = null;
+ let currentProblem: CurrentProblem | null = null;
++let linkedProblemView = false;
+ let selectionSeq = 0;
+ let studyState: StudySessionState | null = null;
+ const studySessionTimer = new StudySessionTimer({
+@@ -1504,7 +1507,18 @@ function clearSelectionPrompt(): void {
+   clearProblemSelectionPrompt(document.getElementById("view-problem"));
+ }
+ 
++function setProblemQuery(code: string | null): void {
++  if (typeof window === "undefined" || !window.history || typeof window.history.replaceState !== "function") return;
++  try {
++    const url = new URL(window.location.href);
++    if (code) url.searchParams.set("problem", code);
++    else url.searchParams.delete("problem");
++    if (url.href !== window.location.href) window.history.replaceState(null, "", url.href);
++  } catch (_) {}
++}
++
+ function renderSelectionPrompt(): void {
++  setProblemQuery(null);
+   renderProblemSelectionPrompt(document.getElementById("view-problem"), openCurriculumSelector);
+ }
+ 
+@@ -1518,6 +1532,7 @@ function renderTopicBadge(topic: CurrentTopic): void {
+ }
+ 
+ function renderCurrentProblem(): void {
++  setProblemQuery(currentProblem?.problemCode ?? null);
+   renderCurrentProblemView({
+     getTopic: () => currentTopic,
+     getProblem: () => currentProblem,
+@@ -1608,6 +1623,7 @@ function applyAppMode(): void {
+     renderStudyHome,
+     refreshCurriculumSelector
+   });
++  if (appMode !== "problems") setProblemQuery(null);
+ }
+ 
+ document.addEventListener("DOMContentLoaded", async () => {
+@@ -1626,6 +1642,9 @@ document.addEventListener("DOMContentLoaded", async () => {
+     onStudySelected: applyAppMode,
+     onCurriculumSelected: () => { void openCurriculumExplorer(); }
+   });
++  document.querySelectorAll("[data-sidebar-nav]").forEach(item => {
++    item.addEventListener("click", () => setProblemQuery(null));
++  });
+   document.querySelector('[data-sidebar-nav="mcq"]')?.addEventListener("click", event => {
+     event.preventDefault();
+     if (studyState?.status === "active") {
+@@ -1648,7 +1667,9 @@ document.addEventListener("DOMContentLoaded", async () => {
+ 
+   document.addEventListener(PROBLEM_SESSION_CHANGED_EVENT, rawEvent => {
+     const event = rawEvent as CustomEvent<{ persisted?: boolean }>;
+-    if (appMode === "problems" && currentTopic && currentProblem) {
++    if (linkedProblemView) {
++      event.detail.persisted = false;
++    } else if (appMode === "problems" && currentTopic && currentProblem) {
+       event.detail.persisted = saveProblemSession(currentTopic.id, currentProblem);
+     } else if (appMode === "study" && studyCurrentActivity &&
+         ["problem", "equation-selection"].includes(studyCurrentActivity.type) && currentTopic && currentProblem) {
+@@ -1690,7 +1711,38 @@ document.addEventListener("DOMContentLoaded", async () => {
+     });
+   }
+ 
++  const initialLinkedCode = parseProblemCodeFromUrl(window.location.search);
+   applyAppMode();
++  if (initialLinkedCode) {
++    try {
++      const replayed = await replayProblemFromCode(
++        encodeProblemCode(initialLinkedCode),
++        async id => (await loadTopic(id)) as Parameters<typeof generateProblem>[0] | null
++      );
++      const linkedTopic = await loadTopic(initialLinkedCode.topicId);
++      const normalizedTopic = linkedTopic ? normalizeCurrentTopic(linkedTopic) : null;
++      const normalizedProblem = normalizedTopic ? normalizeCurrentProblem(replayed.problem, normalizedTopic) : null;
++      if (normalizedTopic && normalizedProblem) {
++        currentTopic = normalizedTopic;
++        currentProblem = normalizedProblem;
++        appMode = "problems";
++        studyActivePanel = null;
++        linkedProblemView = true;
++        clearSelectionPrompt();
++        setSidebarNavSelection("study");
++        setActivePanel("view-problem");
++        renderCurrentProblem();
++        if ("serviceWorker" in navigator && localStorage.getItem("bsme.disableServiceWorker") !== "1") {
++          navigator.serviceWorker.register("./sw.js").catch(() => undefined);
++        }
++        markAppPerformance("app-ready");
++        document.dispatchEvent(new Event("bsme:app-ready"));
++        return;
++      }
++    } catch (error) {
++      console.error("Could not replay the linked problem:", error);
++    }
++  }
+   if (assessmentSessionController.hasSavedMcqSession()) {
+     activateWorkspacePanel("mcq", "view-mcq");
+     void refreshMcqMode();
+@@ -1809,6 +1861,7 @@ function setupHeaderActions(): void {
+   });
+ 
+ async function restoreOrGenerateProblem(): Promise<void> {
++  linkedProblemView = false;
+   if (selectedTopicIds.length === 0) {
+     await generateNewProblem();
+     return;
+@@ -1839,6 +1892,7 @@ async function restoreOrGenerateProblem(): Promise<void> {
+ }
+ 
+ async function generateNewProblem(): Promise<void> {
++  linkedProblemView = false;
+   if (selectedTopicIds.length === 0) {
+     selectionSeq++;
+     currentTopic = null;
+diff --git a/package.json b/package.json
+index f708c03..688818f 100644
+--- a/package.json
++++ b/package.json
+@@ -56,6 +56,7 @@
+     "verify:agent-rules": "npm run check:no-handwritten-js && npm run check:committed-generated && npm run check:committed-generated-matches-ts && npm run check:folder-direction && npm run check:no-stray-gitlinks && npm run check:no-bak-files && npm run check:ast-engine && npm run verify:imports && npm run typecheck:node",
+     "test:changed": "npm run build && node --import ./scripts/ci/alias_loader.mjs scripts/ci/run_changed_tests.js",
+     "see": "npm run build && node --experimental-strip-types --import ./scripts/ci/alias_loader.mjs scripts/see.ts",
++    "problem": "node --experimental-strip-types --import ./scripts/ci/alias_loader.mjs scripts/problem.ts",
+     "preflight": "npm run build && node --import ./scripts/ci/alias_loader.mjs scripts/ci/preflight.js"
+   },
+   "devDependencies": {
+diff --git a/scripts/problem.ts b/scripts/problem.ts
+new file mode 100644
+index 0000000..7d478d2
+--- /dev/null
++++ b/scripts/problem.ts
+@@ -0,0 +1,87 @@
++import { loadTopic } from "@topics/index.js";
++import { replayProblemFromCode } from "@core/problem/problem_replay.js";
++import type { ReplayTopic } from "@core/problem/problem_replay.js";
++import { decodeReplaySeed, extractProblemCode } from "@core/problem/problem_code.js";
++import { fmtSigFig } from "@core/physics/dimensions.js";
++
++function stripHtml(text: string): string {
++  return text
++    .replace(/<br\s*\/?>/gi, "\n")
++    .replace(/<\/p>/gi, "\n\n")
++    .replace(/<[^>]+>/g, "")
++    .replace(/&nbsp;/g, " ")
++    .replace(/&amp;/g, "&")
++    .replace(/&lt;/g, "<")
++    .replace(/&gt;/g, ">")
++    .replace(/\n{3,}/g, "\n\n")
++    .trim();
++}
++
++export async function runProblemCli(args: readonly string[]): Promise<number> {
++  const input = args.join(" ").trim();
++  if (!input) {
++    console.error("Usage: npm run problem -- <code or link>");
++    return 1;
++  }
++  try {
++    const { code, problem, versionNote } = await replayProblemFromCode(
++      input,
++      async id => (await loadTopic(id)) as ReplayTopic | null
++    );
++    if (versionNote) console.log(versionNote);
++    console.log(`Problem code: ${input.trim()}`);
++    console.log(`Topic: ${problem.topicId}`);
++    console.log(`Title: ${problem.title}`);
++    console.log(`Unit system: ${problem.system.sys || code.unitSystem}`);
++    console.log(`Generator version: ${code.version}`);
++    const decoded = extractProblemCode(input);
++    const payload = decoded ? decodeReplaySeed(decoded.seed) : null;
++    console.log("Seed data");
++    console.log(`  original seed: ${payload?.originalSeed ?? code.seed}`);
++    console.log(`  draw offset: ${payload?.drawOffset ?? 0}`);
++    if (payload?.generationProfile) {
++      console.log(`  generation profile: ${JSON.stringify(payload.generationProfile)}`);
++    }
++    if (payload?.plan) {
++      console.log(`  goal: ${payload.plan.goalVar}`);
++      console.log(`  target equation: ${payload.plan.targetEqId}`);
++      console.log(`  givens: ${payload.plan.givens.join(", ")}`);
++      console.log(`  distractors: ${payload.plan.distractors.join(", ") || "none"}`);
++      console.log(`  faded equations: ${payload.plan.fadedEqIds.join(", ") || "none"}`);
++    }
++    console.log("\nStatement");
++    console.log(stripHtml(problem.statement));
++    console.log("\nGivens");
++    for (const key of problem.givens ?? []) {
++      const meta = problem.varsDb?.[key] || {};
++      const unit = problem.system?._u?.[key] || meta.unit || "";
++      const unitText = unit && unit !== "dimless" && unit !== "ratio" ? ` ${unit}` : "";
++      const value = problem.system?.[key];
++      const shown = typeof value === "number" ? fmtSigFig(value, 6) : String(value ?? "");
++      console.log(`  ${key} = ${shown}${unitText}`);
++    }
++    console.log("\nSteps");
++    for (const [index, step] of (problem.solution ?? []).entries()) {
++      const unit = problem.system?._u?.[step.targetVar] || problem.varsDb?.[step.targetVar]?.unit || "";
++      const unitText = unit && unit !== "dimless" && unit !== "ratio" ? ` ${unit}` : "";
++      const formula = step.baseFormula || step.rhsExpr || "";
++      console.log(`  ${index + 1}. ${step.targetVar} = ${fmtSigFig(step.expectedVal, 6)}${unitText}${step.isFaded ? " [faded]" : ""}`);
++      console.log(`     ${formula}`);
++    }
++    const answer = problem.solution?.at(-1);
++    if (answer) {
++      const unit = problem.system?._u?.[answer.targetVar] || problem.varsDb?.[answer.targetVar]?.unit || "";
++      const unitText = unit && unit !== "dimless" && unit !== "ratio" ? ` ${unit}` : "";
++      console.log("\nAnswer");
++      console.log(`  ${answer.targetVar} = ${fmtSigFig(answer.expectedVal, 6)}${unitText}`);
++    }
++    return 0;
++  } catch (error) {
++    console.error(error instanceof Error ? error.message : String(error));
++    return 1;
++  }
++}
++
++if (process.argv[1]?.endsWith("problem.ts") || process.argv[1]?.endsWith("problem.js")) {
++  runProblemCli(process.argv.slice(2)).then(code => { process.exitCode = code; });
++}
