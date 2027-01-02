@@ -343,6 +343,7 @@ export function applyProblemUnitSampling(
     siKeys = new Set(dimensionalKeys);
   }
 
+  const chosenUnitByDimension = new Map<string, string>();
   dimensionalKeys.forEach(k => {
     const meta = varsDb[k] || {};
     if (!meta.dimension) return;
@@ -372,13 +373,18 @@ export function applyProblemUnitSampling(
 
     const shuffledCandidates = weightedCandidateOrder(validCandidates);
     let chosenUnit = null;
+    const priorUnit = chosenUnitByDimension.get(meta.dimension);
+    const orderedCandidates = priorUnit
+      ? [...validCandidates.filter(c => c.unit === priorUnit), ...shuffledCandidates.filter(c => c.unit !== priorUnit)]
+      : shuffledCandidates;
 
-    for (const cand of shuffledCandidates) {
+    for (const cand of orderedCandidates) {
       const candVal = formatValueInUnit(coherentVal, cand.unit, meta.dimension);
       if (retainsSufficientSigFigs(candVal)) {
         chosenUnit = cand.unit;
-        S[k] = candVal;
+        S[k] = snapClean(candVal);
         units[k] = cand.unit;
+        chosenUnitByDimension.set(meta.dimension, cand.unit);
         break;
       }
     }
