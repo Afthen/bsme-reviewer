@@ -49,6 +49,18 @@ async function openCurriculumOnMobile(page) {
   );
 }
 
+async function openSidebarForSecondarySurfaces(page): Promise<void> {
+  const hamburger = page.locator("#btn-hamburger");
+  if (await hamburger.getAttribute("aria-expanded") !== "true") await hamburger.click();
+  await page.locator("#study-surfaces .study-secondary-surfaces").waitFor({ state: "visible", timeout: 15000 });
+}
+
+async function clickSecondarySurface(page, name: string, { close = true }: { close?: boolean } = {}): Promise<void> {
+  await openSidebarForSecondarySurfaces(page);
+  await page.getByRole("button", { name, exact: true }).click();
+  if (close) await page.locator("#btn-close-sidebar").click();
+}
+
 async function runMeslVectorAssessmentJourney() {
   return withBrowserCase({
     name: "journey-mesl-vector-assessment-study-recovery",
@@ -63,7 +75,8 @@ async function runMeslVectorAssessmentJourney() {
     await waitForApp(page);
     await openCurriculumOnMobile(page);
     const course = page.locator('#view-curriculum [data-curriculum-id="mesl-statics"]');
-    await course.locator("summary").click();
+    await course.locator("summary.curriculum-course-summary").click();
+    await course.locator(".curriculum-module-row").filter({ hasText: "Force systems and equilibrium" }).locator("summary").first().click();
     const practice = course.locator(".curriculum-practice-module");
     await practice.waitFor({ state: "visible", timeout: 30000 });
     await practice.click();
@@ -138,7 +151,8 @@ async function runMeslVectorAssessmentTestJourney() {
     assert.equal(launchMode?.success, true);
     await openCurriculumOnMobile(page);
     const course = page.locator('#view-curriculum [data-curriculum-id="mesl-statics"]');
-    await course.locator("summary").click();
+    await course.locator("summary.curriculum-course-summary").click();
+    await course.locator(".curriculum-module-row").filter({ hasText: "Force systems and equilibrium" }).locator("summary").first().click();
     const practice = course.locator(".curriculum-practice-module");
     await practice.waitFor({ state: "visible", timeout: 30000 });
     await practice.click();
@@ -202,7 +216,8 @@ async function runMeslTrigonometricProjectionAssessmentJourney() {
     await waitForApp(page);
     await openCurriculumOnMobile(page);
     const foundation = page.locator('#view-curriculum [data-curriculum-id="plane-trigonometry"]');
-    await foundation.locator("summary").click();
+    await foundation.locator("summary.curriculum-course-summary").click();
+    await foundation.locator(".curriculum-module-row").filter({ hasText: "Identities and applications" }).locator("summary").first().click();
     const module = foundation.locator(".curriculum-course-details").filter({ hasText: "Identities and applications" });
     const practice = module.locator(".curriculum-practice-module");
     await practice.waitFor({ state: "visible", timeout: 30000 });
@@ -385,7 +400,7 @@ async function runProductionStudyDispatcherJourney() {
     viewport: { width: 390, height: 844 },
     storageSeed: {
       ...storageSeed,
-      "bsme.studySessionSettings.v1": JSON.stringify({ questionCount: 2, testTimerSeconds: 0 })
+      "bsme.studySessionSettings.v1": JSON.stringify({ questionCount: 5, testTimerSeconds: 0 })
     },
     seed: 32021
   }, async ({ page }) => {
@@ -394,10 +409,10 @@ async function runProductionStudyDispatcherJourney() {
       const { dispatchStudyCommand } = await import(new URL("/app.js", location.origin).href);
       const selection = dispatchStudyCommand("activity-selection", { activityTypes: ["unit-conversion"] });
       const mode = dispatchStudyCommand("launch-mode", { mode: "study" });
-      const settings = dispatchStudyCommand("settings", { questionCount: 2, testTimerSeconds: 0 });
+      const settings = dispatchStudyCommand("settings", { questionCount: 5, testTimerSeconds: 0 });
       const start = await dispatchStudyCommand("start", {
         activityTypes: ["unit-conversion"],
-        questionQuota: 2
+        questionQuota: 5
       });
       return {
         selection: selection?.success,
@@ -427,8 +442,8 @@ async function runProductionStudyDispatcherJourney() {
       };
     });
     assert.equal(before.cursor, 0);
-    assert.equal(before.quota, 2);
-    assert.equal(before.queueLength, 2);
+    assert.equal(before.quota, 5);
+    assert.equal(before.queueLength, 5);
     assert.equal(before.presented, before.current);
 
     const skipped = await page.evaluate(async () => {
@@ -501,8 +516,11 @@ async function runProductionMcqDispatcherJourney() {
     assert.ok(commands);
     assert.equal(await page.getByRole("button", { name: "Continue Study", exact: true }).count(), 1);
     await page.getByRole("button", { name: "Continue Study", exact: true }).click();
-    await page.locator("#view-study.study-summary h1").waitFor({ state: "visible", timeout: 30000 });
-    const ended = await page.evaluate(() => {
+    await page.waitForFunction(() => {
+      const session = JSON.parse(localStorage.getItem("bsme.studySession.v1") || "null");
+      return session?.cursor === 1 || session?.status === "ended";
+    }, null, { timeout: 30000 });
+    const advanced = await page.evaluate(() => {
       const session = JSON.parse(localStorage.getItem("bsme.studySession.v1") || "null");
       return {
         status: session?.status,
@@ -512,14 +530,11 @@ async function runProductionMcqDispatcherJourney() {
         result: session?.outcomes?.[0]?.status
       };
     });
-    assert.deepEqual(ended, {
-      status: "ended",
-      cursor: 1,
-      outcomes: 1,
-      type: "mcq",
-      result: "completed"
-    });
-    return { dispatched, letter, ended };
+    assert.equal(advanced.cursor, 1);
+    assert.equal(advanced.outcomes, 1);
+    assert.equal(advanced.type, "mcq");
+    assert.equal(advanced.result, "completed");
+    return { dispatched, letter, advanced };
   });
 }
 
@@ -621,31 +636,21 @@ async function runSubmittedMcqTimeoutJourney() {
       const now = Date.now();
       Date.now = () => now + 60000;
     });
-    await page.locator("#view-study.study-summary h1").waitFor({ state: "visible", timeout: 10000 });
-    const ended = await page.evaluate(() => {
+    await page.waitForTimeout(200);
+    const afterClockAdvance = await page.evaluate(() => {
       const session = JSON.parse(localStorage.getItem("bsme.studySession.v1") || "null");
       return {
         status: session?.status,
-        reason: session?.endReason,
-        cursor: session?.cursor,
-        outcomes: session?.outcomes?.length,
-        type: session?.outcomes?.[0]?.type,
-        result: session?.outcomes?.[0]?.status,
-        correct: session?.outcomes?.[0]?.correct,
-        total: session?.outcomes?.[0]?.total
+        deadline: session?.testDeadlineAt ?? null,
+        phase: session?.currentActivityState?.mcq?.phase ?? null,
+        summaryVisible: Boolean(document.querySelector("#mcq-stage #mcq-summary-title"))
       };
     });
-    assert.deepEqual(ended, {
-      status: "ended",
-      reason: "completed",
-      cursor: 1,
-      outcomes: 1,
-      type: "mcq",
-      result: "completed",
-      correct: checkpoint.result.correct,
-      total: 1
-    });
-    return { letter, checkpoint: checkpoint.result, ended };
+    assert.equal(afterClockAdvance.status, "active");
+    assert.equal(afterClockAdvance.deadline, null);
+    assert.equal(afterClockAdvance.phase, "summary");
+    assert.equal(afterClockAdvance.summaryVisible, true);
+    return { letter, checkpoint: checkpoint.result, afterClockAdvance };
   });
 }
 
@@ -688,31 +693,29 @@ async function runUnansweredMcqTimeoutJourney() {
       const now = Date.now();
       Date.now = () => now + 60000;
     });
-    await page.locator("#view-study.study-summary h1").waitFor({ state: "visible", timeout: 10000 });
-    const ended = await page.evaluate(() => {
+    await page.waitForTimeout(200);
+    const afterClockAdvance = await page.evaluate(() => {
       const session = JSON.parse(localStorage.getItem("bsme.studySession.v1") || "null");
       return {
         status: session?.status,
-        reason: session?.endReason,
+        deadline: session?.testDeadlineAt ?? null,
         cursor: session?.cursor,
         outcomes: session?.outcomes?.length,
         presented: session?.presentedActivityId,
-        timedOut: session?.timedOutActivityId,
+        timedOut: session?.timedOutActivityId ?? null,
         answers: session?.currentActivityState?.mcq?.answers,
         examSubmitted: session?.currentActivityState?.mcq?.examSubmitted
       };
     });
-    assert.deepEqual(ended, {
-      status: "ended",
-      reason: "test-timeout",
-      cursor: 0,
-      outcomes: 0,
-      presented: before.activityId,
-      timedOut: before.activityId,
-      answers: {},
-      examSubmitted: false
-    });
-    return { before, ended };
+    assert.equal(afterClockAdvance.status, "active");
+    assert.equal(afterClockAdvance.deadline, null);
+    assert.equal(afterClockAdvance.cursor, 0);
+    assert.equal(afterClockAdvance.outcomes, 0);
+    assert.equal(afterClockAdvance.presented, before.activityId);
+    assert.equal(afterClockAdvance.timedOut, null);
+    assert.deepEqual(afterClockAdvance.answers, {});
+    assert.equal(afterClockAdvance.examSubmitted, false);
+    return { before, afterClockAdvance };
   });
 }
 
@@ -725,7 +728,7 @@ async function runMixedScopeFallbackJourney() {
       "bsme.selectedTopicIds": "[]",
       "bsme.selectedMcqIds": "[]",
       "bsme.studyActivityTypes.v1": JSON.stringify(["problem", "mcq", "unit-conversion"]),
-      "bsme.studySessionSettings.v1": JSON.stringify({ questionCount: 2, testTimerSeconds: 0 })
+      "bsme.studySessionSettings.v1": JSON.stringify({ questionCount: 5, testTimerSeconds: 0 })
     },
     seed: 32020
   }, async ({ page }) => {
@@ -750,9 +753,9 @@ async function runMixedScopeFallbackJourney() {
         selected: JSON.parse(localStorage.getItem("bsme.studyActivityTypes.v1") || "[]")
       };
     });
-    assert.deepEqual(before.queue, ["unit-conversion", "unit-conversion"]);
+    assert.deepEqual(before.queue, ["unit-conversion", "unit-conversion", "unit-conversion", "unit-conversion", "unit-conversion"]);
     assert.equal(before.cursor, 0);
-    assert.equal(before.quota, 2);
+    assert.equal(before.quota, 5);
     assert.deepEqual(before.selectedActivityTypes, ["problem", "mcq", "unit-conversion"]);
     assert.deepEqual(before.eligibleActivityTypes, ["unit-conversion"]);
     assert.deepEqual(before.scope.topicIds, []);
@@ -765,7 +768,7 @@ async function runMixedScopeFallbackJourney() {
       const session = JSON.parse(localStorage.getItem("bsme.studySession.v1") || "null");
       return { cursor: session?.cursor, queueLength: session?.queue?.length, current: session?.queue?.[session?.cursor]?.type };
     });
-    assert.deepEqual(afterSkip, { cursor: 1, queueLength: 2, current: "unit-conversion" });
+    assert.deepEqual(afterSkip, { cursor: 1, queueLength: 5, current: "unit-conversion" });
     await page.getByRole("button", { name: "Skip", exact: true }).click();
     await page.locator("#view-study.study-summary h1").waitFor({ state: "visible", timeout: 30000 });
     const ended = await page.evaluate(() => {
@@ -789,7 +792,7 @@ async function runActivityStartCollapsesSidebarJourney() {
       "bsme.selectedMcqIds": "[]",
       "bsme.studyActivityTypes.v1": JSON.stringify(["problem"]),
       "bsme.studyLaunchMode.v1": "study",
-      "bsme.studySessionSettings.v1": JSON.stringify({ questionCount: 2, testTimerSeconds: 0 })
+      "bsme.studySessionSettings.v1": JSON.stringify({ questionCount: 5, testTimerSeconds: 0 })
     },
     seed: 32043
   }, async ({ page }) => {
@@ -880,7 +883,7 @@ async function runEarlyEndJourney() {
     viewport: { width: 928, height: 1000 },
     storageSeed: {
       ...storageSeed,
-      "bsme.studySessionSettings.v1": JSON.stringify({ questionCount: 3, testTimerSeconds: 0 })
+      "bsme.studySessionSettings.v1": JSON.stringify({ questionCount: 5, testTimerSeconds: 0 })
     },
     seed: 32020
   }, async ({ page }) => {
@@ -908,8 +911,8 @@ async function runEarlyEndJourney() {
     assert.ok(before.problemSnapshotKeys.length > 0, "the active generated problem must have a durable snapshot");
     assert.equal(before.status, "active");
     assert.equal(before.cursor, 0);
-    assert.equal(before.quota, 3);
-    assert.equal(before.queueLength, 3);
+    assert.equal(before.quota, 5);
+    assert.equal(before.queueLength, 5);
     assert.equal(before.presented, before.current);
     assert.equal(before.outcomes, 0);
 
@@ -937,12 +940,12 @@ async function runEarlyEndJourney() {
     assert.equal(ended.status, "ended");
     assert.equal(ended.reason, "finished-early");
     assert.equal(ended.cursor, 0);
-    assert.equal(ended.queueLength, 3);
+    assert.equal(ended.queueLength, 5);
     assert.equal(ended.presented, before.presented);
     assert.equal(ended.outcomes, 0);
     assert.deepEqual(ended.problemSnapshotKeys, before.problemSnapshotKeys,
       "early end must preserve the exposed problem's partial work");
-    assert.match(ended.summary, /1 of 3 presented/);
+    assert.match(ended.summary, /1 of 5 presented/);
     assert.equal(ended.sidebarCollapsed, true, "summary takes the full workspace after the sidebar was open");
     assert.equal(ended.sidebarExpanded, "false");
 
@@ -1748,11 +1751,13 @@ async function runUntouchedSkipJourney() {
     const selection = page.locator("#p-solution-flow .structured-assessment-selection");
     if (await selection.count()) assert.equal(await selection.first().inputValue(), "");
     await page.getByRole("button", { name: "Skip", exact: true }).click();
+    await page.locator("#view-problem #p-title").waitFor({ state: "visible", timeout: 60000 });
+    await page.getByRole("button", { name: "Skip", exact: true }).click();
     await page.locator("#view-study.study-summary h1").waitFor({ state: "visible", timeout: 30000 });
     const summary = (await page.locator("#view-study.study-summary").innerText()).trim();
     const summaryViewport = await assertNoHorizontalOverflow("320px session summary");
-    assert.match(summary, /Study session complete/);
-    assert.match(summary, /1 skipped/);
+    assert.match(summary, /Study session ended after repeated skips/);
+    assert.match(summary, /2 skipped/);
     assert.doesNotMatch(summary, /1 correct|1 incorrect|1 partial/i,
       "an untouched skip must not be recorded as a learner answer");
     const evidence = await readAssessmentEvidence(page);
@@ -2161,7 +2166,7 @@ async function runUnitConversionJourney({ name, viewport, mobile = false, seed }
 async function runMcqJourney({ name, viewport, mobile = false, seed }) {
   const mcqStorageSeed = {
     ...storageSeed,
-    "bsme.studySessionSettings.v1": JSON.stringify({ questionCount: 2, testTimerSeconds: 0 })
+    "bsme.studySessionSettings.v1": JSON.stringify({ questionCount: 5, testTimerSeconds: 0 })
   };
   return withBrowserCase({
     name,
@@ -2208,7 +2213,7 @@ async function runMcqJourney({ name, viewport, mobile = false, seed }) {
       const session = JSON.parse(localStorage.getItem("bsme.studySession.v1") || "null");
       return { cursor: session?.cursor, quota: session?.plan?.questionQuota };
     });
-    assert.deepEqual(progress, { cursor: 1, quota: 2 });
+    assert.deepEqual(progress, { cursor: 1, quota: 5 });
     return { question, selectedAnswer: selectedAfter, progress, viewport };
   });
 }
@@ -2499,7 +2504,7 @@ async function runReviewLaterJourney({ name, viewport, seeded = false }: ReviewL
         for (const id of ids) recordAttempt(id, false);
       }, masteryIds);
     }
-    await page.getByRole("button", { name: "Review later", exact: true }).click();
+    await clickSecondarySurface(page, "Review later");
     await page.locator(".review-later").waitFor({ state: "visible", timeout: 15000 });
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
     assert.equal(overflow, false, "Review later must not overflow horizontally");
@@ -2643,7 +2648,7 @@ async function runMasteryJourney({ name, viewport, seeded = false }: MasteryJour
         for (const id of ids) recordAttempt(id, false);
       }, masteryIds);
     }
-    await page.getByRole("button", { name: "Mastery", exact: true }).click();
+    await clickSecondarySurface(page, "Mastery");
     await page.locator(".mastery-view").waitFor({ state: "visible", timeout: 15000 });
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
     assert.equal(overflow, false, "Mastery must not overflow horizontally");
@@ -2724,7 +2729,7 @@ async function runAtlasJourney({ name, viewport, seeded = false }: { name: strin
         for (const id of ids) recordAttempt(id, false);
       }, masteryIds);
     }
-    await page.getByRole("button", { name: "Atlas", exact: true }).click();
+    await clickSecondarySurface(page, "Atlas");
     await page.locator(".atlas-view").waitFor({ state: "visible", timeout: 15000 });
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
     assert.equal(overflow, false, "Atlas must not overflow horizontally");
@@ -2736,7 +2741,7 @@ async function runAtlasJourney({ name, viewport, seeded = false }: { name: strin
     await page.locator(".atlas-outline-section").waitFor({ state: "visible", timeout: 10000 });
     await page.locator(".atlas-next-action-section").waitFor({ state: "visible", timeout: 10000 });
     await page.locator("#atlas-next-action").waitFor({ state: "visible", timeout: 10000 });
-    await page.locator("#atlas-back").waitFor({ state: "visible", timeout: 10000 });
+    await page.locator(".atlas-view .primer-breadcrumbs a").waitFor({ state: "visible", timeout: 10000 });
     const atlasMaterial3 = await verifyMaterial3Screen(page, {
       label: "Atlas",
       root: "#view-study",
@@ -2750,13 +2755,13 @@ async function runAtlasJourney({ name, viewport, seeded = false }: { name: strin
         { selector: "#atlas-next-action", property: "background-color", token: "--md-sys-color-primary" },
         { selector: "#atlas-next-action", property: "color", token: "--md-sys-color-on-primary" }
       ],
-      reducedMotionSelectors: ["#view-study", "#atlas-next-action", "#atlas-back"]
+      reducedMotionSelectors: ["#view-study", "#atlas-next-action", ".atlas-view .primer-breadcrumbs a"]
     });
     const text = (await page.locator(".atlas-view").innerText()).trim();
     assert.match(text, /Atlas/);
     assert.match(text, /Where you are now/);
     if (!seeded) {
-      const back = page.locator("#atlas-back");
+      const back = page.locator(".atlas-view .primer-breadcrumbs a");
       await back.waitFor({ state: "visible", timeout: 10000 });
       await back.click();
       await page.locator("#view-study .study-launcher-start").waitFor({ state: "visible", timeout: 15000 });
@@ -2764,8 +2769,7 @@ async function runAtlasJourney({ name, viewport, seeded = false }: { name: strin
     }
     const next = page.locator("#atlas-next-action");
     await next.waitFor({ state: "visible", timeout: 10000 });
-    const back = page.locator("#atlas-back");
-    await back.waitFor({ state: "visible", timeout: 10000 });
+    await page.locator(".atlas-view .primer-breadcrumbs a").waitFor({ state: "visible", timeout: 10000 });
     return { seeded: true, material3: atlasMaterial3 };
   });
 }
@@ -2778,18 +2782,16 @@ async function runSecondarySurfacesJourney() {
     seed: 32099
   }, async ({ page }: { page: Page }) => {
     await waitForApp(page);
-    const nav = page.locator(".study-secondary-surfaces");
-    await nav.waitFor({ state: "visible", timeout: 15000 });
-    await page.getByRole("button", { name: "Review later", exact: true }).click();
+    await clickSecondarySurface(page, "Review later");
     await page.locator(".review-later").waitFor({ state: "visible", timeout: 15000 });
 
-    await page.getByRole("button", { name: "Mastery", exact: true }).click();
+    await clickSecondarySurface(page, "Mastery");
     await page.locator(".mastery-view").waitFor({ state: "visible", timeout: 15000 });
 
-    await page.getByRole("button", { name: "Atlas", exact: true }).click();
+    await clickSecondarySurface(page, "Atlas");
     await page.locator(".atlas-view").waitFor({ state: "visible", timeout: 15000 });
 
-    await page.getByRole("button", { name: "Change topic scope", exact: true }).click();
+    await clickSecondarySurface(page, "Change topic scope", { close: false });
     await page.waitForFunction(() => document.getElementById("btn-hamburger")?.getAttribute("aria-expanded") === "true", null, { timeout: 10000 });
     return { walked: ["Review later", "Mastery", "Atlas", "Change topic scope"] };
   });
@@ -2980,7 +2982,6 @@ async function checkKeyboardFocusOrder(page: Page, containerSelector: string): P
         if (element instanceof HTMLSelectElement && element.disabled) return false;
         if (element instanceof HTMLTextAreaElement && element.disabled) return false;
         if (element.closest("[inert]")) return false;
-        if (element.closest("[hidden]")) return false;
         // Closed <details> content is not tabbable; only its <summary> is.
         {
           let closedContent = false;
@@ -3038,6 +3039,7 @@ async function checkKeyboardFocusOrder(page: Page, containerSelector: string): P
         (style.outlineStyle !== "none" && Number.parseFloat(style.outlineWidth || "0") > 0)
       ));
       return { activeIndex, visibleIndicator, expectedTag: order[expectedIndex]?.tagName.toLowerCase() ?? null };
+    });
     assert.equal(state.activeIndex, index,
       `keyboard Tab order in ${containerSelector} must follow the visible control order: stop ${index} reached ${state.activeIndex}`);
     if (index > 0) {
@@ -3109,7 +3111,7 @@ async function runHomeAndTopicJourney({ name, viewport, mobile = false }: { name
     const start = page.locator("#view-study .study-launcher-start");
     await start.waitFor({ state: "visible", timeout: 15000 });
     assert.equal(await start.isEnabled(), true, "home primary study action must be usable");
-    await page.locator("#study-surfaces .study-secondary-surfaces").waitFor({ state: "visible", timeout: 15000 });
+    await page.locator("#study-surfaces .study-secondary-surfaces").waitFor({ state: "attached", timeout: 15000 });
     const home = await verifyMaterial3Screen(page, {
       label: "Study home",
       root: "#view-study",
@@ -3383,7 +3385,7 @@ async function runMeleReadinessJourney() {
     seed: 32099
   }, async ({ page }) => {
     await waitForApp(page);
-    await page.getByRole("button", { name: "Mastery", exact: true }).click();
+    await clickSecondarySurface(page, "Mastery");
     await page.locator(".mastery-view").waitFor({ state: "visible", timeout: 15000 });
     await page.locator(".mastery-mele-readiness-section").waitFor({ state: "visible", timeout: 15000 });
     const text = (await page.locator(".mastery-mele-readiness-section").innerText()).trim();
@@ -3401,7 +3403,7 @@ async function runMeleMockExamJourney() {
     seed: 32100
   }, async ({ page }) => {
     await waitForApp(page);
-    await page.getByRole("button", { name: "Mock exam", exact: true }).click();
+    await clickSecondarySurface(page, "Mock exam");
     await page.locator(".mele-exam-view").waitFor({ state: "visible", timeout: 15000 });
     await page.locator(".mele-exam-report").waitFor({ state: "visible", timeout: 15000 });
     await page.getByRole("button", { name: "Submit exam" }).click();

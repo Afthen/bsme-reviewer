@@ -9,7 +9,7 @@ const port = 4175;
 const url = `http://127.0.0.1:${port}/`;
 const topicId = "shafting_rigidity_deflection";
 const mcqBankId = "mcq_pipe_cns_01_psychrometrics";
-const server = spawn("python3", ["-m", "http.server", String(port), "--bind", "127.0.0.1"], { stdio: "ignore" });
+const server = spawn(process.env.PYTHON ?? "python3", ["-m", "http.server", String(port), "--bind", "127.0.0.1"], { stdio: "ignore" });
 let browser;
 
 async function waitForServer() {
@@ -96,6 +96,13 @@ async function createStudyPage({ mobile = false, selectedTopicId = topicId, widt
   await waitForApp(page);
   await openStudySidebar(page);
   return { context, page, errors };
+}
+
+async function selectLearnerMode(page, mode: "home" | "study" | "review" | "test") {
+  await openStudySidebar(page);
+  await page.locator(`[data-sidebar-nav="${mode}"]`).click();
+  await page.locator("#view-study .study-launcher-title").waitFor({ state: "visible", timeout: 15000 });
+  await closeStudySidebar(page);
 }
 
 async function startRecipe(page, recipe) {
@@ -273,8 +280,7 @@ try {
     });
     if (!selectorBeforeList) throw new Error(`${viewport.name}: Study/Test selector must precede the activity list.`);
 
-    await page.locator('[data-sidebar-nav="test"]').click();
-    await page.locator("#view-study .study-launcher-title").waitFor({ state: "visible", timeout: 15000 });
+    await selectLearnerMode(page, "test");
     const testState = await page.evaluate(() => ({
       learningMode: document.body.dataset.learningMode,
       selected: JSON.parse(localStorage.getItem("bsme.studyActivityTypes.v1") || "[]"),
@@ -298,8 +304,7 @@ try {
 
     await page.reload({ waitUntil: "load", timeout: 60000 });
     await waitForApp(page);
-    await page.locator('[data-sidebar-nav="test"]').click();
-    await page.locator("#view-study .study-launcher-title").waitFor({ state: "visible", timeout: 15000 });
+    await selectLearnerMode(page, "test");
     const restoredTest = await page.evaluate(() => ({
       learningMode: document.body.dataset.learningMode,
       selected: JSON.parse(localStorage.getItem("bsme.studyActivityTypes.v1") || "[]"),
@@ -311,8 +316,7 @@ try {
         restoredTest.visible.join(",") !== "problem,mcq") {
       throw new Error(`${viewport.name}: Test filtering or hidden selections did not restore after refresh: ${JSON.stringify(restoredTest)}`);
     }
-    await page.locator('[data-sidebar-nav="review"]').click();
-    await page.locator("#view-study .study-launcher-title").waitFor({ state: "visible", timeout: 15000 });
+    await selectLearnerMode(page, "review");
     const restoredStudy = await page.locator("#view-study .study-launcher-item").evaluateAll(
       items => items.map(item => item.dataset.activityType)
     );
@@ -361,8 +365,7 @@ try {
       try { return JSON.parse(localStorage.getItem("bsme.studySessionSettings.v1") || "null")?.questionCount === 8; }
       catch { return false; }
     });
-    await page.locator('[data-sidebar-nav="test"]').click();
-    await page.locator("#view-study .study-launcher-title").waitFor({ state: "visible", timeout: 15000 });
+    await selectLearnerMode(page, "test");
     const testQuestionCount = page.locator("#view-study .study-launcher-question-setting input");
     if (await testQuestionCount.getAttribute("min") !== "10" || await testQuestionCount.getAttribute("max") !== "20") {
       throw new Error("Test mode must offer 10 to 20 questions.");
@@ -379,8 +382,7 @@ try {
 
     await page.reload({ waitUntil: "load", timeout: 60000 });
     await waitForApp(page);
-    await page.locator('[data-sidebar-nav="test"]').click();
-    await page.locator("#view-study .study-launcher-title").waitFor({ state: "visible", timeout: 15000 });
+    await selectLearnerMode(page, "test");
     const restoredSettings = await page.evaluate(() => ({
       learningMode: document.body.dataset.learningMode,
       activityTypes: JSON.parse(localStorage.getItem("bsme.studyActivityTypes.v1") || "[]"),
@@ -473,8 +475,7 @@ try {
     });
     await page.reload({ waitUntil: "load", timeout: 60000 });
     await waitForApp(page);
-    await page.locator('[data-sidebar-nav="test"]').click();
-    await page.locator("#view-study .study-launcher-title").waitFor({ state: "visible", timeout: 15000 });
+    await selectLearnerMode(page, "test");
     await page.locator("#view-study .study-launcher-start").click();
     await page.locator("#view-problem #p-title").waitFor({ state: "visible", timeout: 60000 });
     const mixed = await page.evaluate(() => {
@@ -505,8 +506,7 @@ try {
     });
     await page.reload({ waitUntil: "load", timeout: 60000 });
     await waitForApp(page);
-    await page.locator('[data-sidebar-nav="test"]').click();
-    await page.locator("#view-study .study-launcher-title").waitFor({ state: "visible", timeout: 15000 });
+    await selectLearnerMode(page, "test");
     const notice = await page.locator("#view-study .study-launcher-session-summary").innerText();
     await page.locator("#view-study .study-launcher-start").click();
     await page.locator("#mcq-stage .mcq-exam-list .mcq-exam-item").first().waitFor({ state: "visible", timeout: 60000 });
@@ -540,8 +540,7 @@ try {
     });
     await page.reload({ waitUntil: "load", timeout: 60000 });
     await waitForApp(page);
-    await page.locator('[data-sidebar-nav="test"]').click();
-    await page.locator("#view-study .study-launcher-title").waitFor({ state: "visible", timeout: 15000 });
+    await selectLearnerMode(page, "test");
     if (await page.locator("#view-study .study-launcher-start").innerText() !== "Start Test session") {
       throw new Error("Test launcher CTA does not identify the Test session.");
     }
@@ -649,7 +648,7 @@ try {
     if (firstCard.cards !== 1 || firstCard.options < 2 ||
         firstCard.progress !== "1 / 1" || firstCard.timer !== null ||
         firstCard.sessionTimer !== null || !firstCard.mode.includes("Study") ||
-        firstCard.cursor !== 0 || firstCard.queue !== 10 ||
+        firstCard.cursor !== 0 || firstCard.queue !== 5 ||
         !selectedBanks.includes(firstCard.bankId) ||
         firstCard.questionId === null || firstCard.questionId === undefined ||
         String(firstCard.questionId).length === 0 || errors.length) {
@@ -694,8 +693,7 @@ try {
       await page.locator(`#study-activity-selector [data-activity-type="${type}"]`).click();
     }
     await closeStudySidebar(page);
-    await page.locator('[data-sidebar-nav="test"]').click();
-    await page.locator("#view-study .study-launcher-title").waitFor({ state: "visible", timeout: 15000 });
+    await selectLearnerMode(page, "test");
     const quotaInput = page.getByRole("spinbutton", { name: "Questions per Test" });
     await quotaInput.fill("10");
     await page.locator('#view-study .study-launcher-start').click();
@@ -709,7 +707,7 @@ try {
         launchMode: session?.plan?.launchMode
       };
     });
-    if (!problemTest.title.trim() || problemTest.queueTypes.join(",") !== "problem,mcq" ||
+    if (!problemTest.title.trim() || problemTest.queueTypes.join(",") !== "problem,mcq,problem,mcq,problem,mcq,problem,mcq,problem,mcq" ||
         problemTest.launchMode !== "test" ||
         problemTest.selected.join(",") !== "problem,mcq,equation-selection,unit-conversion" ||
         errors.length) {

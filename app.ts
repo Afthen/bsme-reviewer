@@ -318,7 +318,7 @@ async function ensureEquationManifest() {
 }
 
 function openStudyActivitiesSelector() {
-  setSidebarNavSelection("study");
+  setSidebarNavSelection(learnerMode);
   openSidebar();
 }
 
@@ -1297,7 +1297,7 @@ function openLesson(topicId: string): void {
 
 async function startStudySession(input: unknown = {}): Promise<unknown> {
   const config = isRecord(input) ? input : {};
-  const sessionMode: LearnerMode = learnerMode === "test" ? "test" : "review";
+  const sessionMode: LearnerMode = learnerMode === "test" || studyLaunchMode === "test" ? "test" : "review";
   const launchMode = launchModeForLearnerMode(sessionMode);
   const requestedTypes = Array.isArray(config.activityTypes) ? config.activityTypes.filter((item): item is StudyActivityType => item === "problem" || item === "mcq" || item === "equation-selection" || item === "unit-conversion") : [];
   const activityTypes = launchMode === "test"
@@ -1663,7 +1663,7 @@ function startMcqActivityForLauncher(banks: McqSet[], activity: StudyQueueItem, 
   ));
   const launchMode = savedMode === "exam" ? "test"
     : savedMode === "study" ? "study"
-      : studyLaunchMode;
+      : studyState?.plan.launchMode ?? studyLaunchMode;
   if (launchMode === "test") {
     return startMcqExamActivity(
       banks,
