@@ -46,7 +46,7 @@ import {
   projectLearnerKnowledge
 } from "@core/study/learner_knowledge.js";
 import { renderWrongAnswerPanel } from "@ui/study/wrong_answer_view.js";
-import { applyHintTimingAvailability } from "@ui/study/study_support_controls.js";
+import { applyHintTimingAvailability, isTestSupportDisabled } from "@ui/study/study_support_controls.js";
 import { loadStudySupportSettings } from "@core/study/study_preferences.js";
 
 
@@ -1185,6 +1185,31 @@ function checkStepAnswer(idx: number, inputEl: HTMLInputElement, activeProblem: 
     delete step.draftFeedback;
     step.wrongAttempts = (step.wrongAttempts ?? 0) + 1;
     applyHintTimingAvailability(document, true);
+    if (isTestSupportDisabled(document)) {
+      inputEl.parentElement?.querySelector(".answer-feedback")?.remove();
+      const recorded = document.createElement("span");
+      recorded.className = "answer-feedback answer-feedback-recorded";
+      recorded.id = `answer-feedback-${idx}`;
+      recorded.setAttribute("role", "status");
+      recorded.setAttribute("aria-live", "polite");
+      recorded.textContent = "Answer recorded. Results appear at the end of the Test.";
+      inputEl.insertAdjacentElement("afterend", recorded);
+      inputEl.setAttribute("aria-describedby", recorded.id);
+      recordProblemMeasurement(activeProblem, step, idx, {
+        targets: stepMasteryTargets(step, true, activeProblem),
+        success: false,
+        source: "direct-numerical",
+        diagnostic: [{ code: "unknown" }],
+        fingerprint: raw
+      });
+      applyAncestorFeedback(activeProblem, step.fadedAncestorFeedback || step.fadedAncestorEqIds || [], false, topicScope);
+      refreshStepDerivations(activeProblem, relations, equations);
+      renderDistractorBanner(activeProblem);
+      notifyProblemSessionChanged();
+      document.dispatchEvent(new CustomEvent(MASTERY_CHANGED_EVENT));
+      updateToggleAllButton(activeProblem);
+      return;
+    }
     inputEl.classList.add("state-wrong", "shake-trigger");
     inputEl.parentElement?.querySelector(".answer-feedback")?.remove();
     const quantityName = meta.name || step.targetVar;

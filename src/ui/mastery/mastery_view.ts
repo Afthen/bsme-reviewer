@@ -146,7 +146,19 @@ function element<K extends keyof HTMLElementTagNameMap>(
   return node;
 }
 
+export interface MasteryTestSummary {
+  readonly topicId: string;
+  readonly title: string;
+  readonly mastered: boolean;
+  readonly passedTests: number;
+  readonly totalTests: number;
+  readonly requiredPasses: number;
+  readonly criterion: number;
+  readonly requiredGapHours: number;
+}
+
 export interface MasteryViewOptions {
+  readonly testMastery?: readonly MasteryTestSummary[];
   readonly topics?: readonly FlowTopicMasteryInput[];
   readonly topicMastery?: readonly FlowTopicMasteryInput[];
   readonly reviewItems?: readonly FlowReviewItemInput[];
@@ -163,6 +175,7 @@ export interface MasteryViewOptions {
 export function renderMasteryView(
   root: HTMLElement | null,
   {
+    testMastery = [],
     topics,
     topicMastery,
     reviewItems,
@@ -237,6 +250,28 @@ export function renderMasteryView(
   }
   stateSection.appendChild(entryList);
   root.appendChild(stateSection);
+
+  if (testMastery.length > 0) {
+    const testSection = element("section", "mastery-test-mastery-section");
+    testSection.setAttribute("aria-label", "Test mastery");
+    testSection.append(
+      element("h2", "mastery-section-title", "Test mastery"),
+      element(
+        "p",
+        "mastery-summary",
+        `A topic is mastered after ${testMastery[0]?.requiredPasses ?? 2} passed Tests at least ${testMastery[0]?.requiredGapHours ?? 24} hours apart, each at ${percent(testMastery[0]?.criterion ?? 0.8)} or more.`
+      )
+    );
+    const testList = element("ul", "mastery-test-mastery-list");
+    for (const item of testMastery) {
+      const status = item.mastered
+        ? "Mastered"
+        : `${item.passedTests} of ${item.requiredPasses} passed Tests (${item.totalTests} recorded)`;
+      testList.append(element("li", "mastery-test-mastery-entry", `${item.title}: ${status}`));
+    }
+    testSection.appendChild(testList);
+    root.appendChild(testSection);
+  }
 
   const weakSection = element("section", "mastery-weak-spots-section");
   weakSection.setAttribute("aria-label", "Weak spots");

@@ -688,3 +688,87 @@ test("mixed Test selections disclose excluded Study-only activities without chan
   assert.match(find(root, "study-launcher-test-exclusions").textContent,
     /preserved for your next Study session/);
 });
+
+test("Home screen shows mode entry points, clamps Review bounds, and starts Review", t => {
+  installDom(t);
+  const root = new FakeElement();
+  const selected: string[] = [];
+  let started: unknown = null;
+  const view = renderStudyLauncherView(root as unknown as HTMLElement, {
+    topicCount: 1,
+    selectedActivityTypes: ["problem"],
+    launchMode: "study",
+    screenMode: "home",
+    sessionSettings: { questionCount: 2, testTimerSeconds: 0 },
+    supportSettings: { hintTiming: "on-request", workedExampleFrequency: "repeated-wrong-answer" },
+    onSelectMode: mode => selected.push(mode),
+    onSessionSettingsChange: patch => { started = patch; },
+    onStart: request => { started = request; }
+  });
+  const entries = all(root, "learning-mode-entry");
+  assert.deepEqual(entries.map(entry => entry.dataset.learningMode), ["study", "review", "test"]);
+  entries[2].click();
+  assert.deepEqual(selected, ["test"]);
+  assert.equal(find(root, "study-launcher-title")?.textContent, "Home");
+  const questionInput = all(root, "study-launcher-number-input")[0];
+  assert.equal(questionInput.min, "5");
+  assert.equal(questionInput.max, "10");
+  assert.equal(questionInput.value, "5");
+  const start = find(root, "study-launcher-start");
+  assert.match(start.textContent, /Start Review session/);
+  start.click();
+  assert.deepEqual(started, { activityTypes: ["problem"], questionQuota: 5 });
+});
+
+test("Test screen has no timer or support settings and shows Test mastery", t => {
+  installDom(t);
+  const root = new FakeElement();
+  let started: unknown = null;
+  renderStudyLauncherView(root as unknown as HTMLElement, {
+    topicCount: 1,
+    selectedActivityTypes: ["problem", "mcq"],
+    launchMode: "test",
+    screenMode: "test",
+    sessionSettings: { questionCount: 25, testTimerSeconds: 120 },
+    supportSettings: { hintTiming: "on-request", workedExampleFrequency: "repeated-wrong-answer" },
+    testMastery: [{ topicId: "torsion", title: "Torsion", mastered: false, passedTests: 1, totalTests: 2 }],
+    onStart: request => { started = request; }
+  });
+  assert.equal(all(root, "study-launcher-timer-setting").length, 0);
+  assert.equal(all(root, "study-launcher-support-settings").length, 0);
+  const questionInput = all(root, "study-launcher-number-input")[0];
+  assert.equal(questionInput.min, "10");
+  assert.equal(questionInput.max, "20");
+  assert.equal(questionInput.value, "20");
+  assert.match(find(root, "study-test-mastery-rule").textContent, /24 hours apart/);
+  const start = find(root, "study-launcher-start");
+  assert.match(start.textContent, /Start Test session/);
+  start.click();
+  assert.deepEqual(started, { activityTypes: ["problem"], questionQuota: 20 });
+});
+
+test("Test summary renders the score, pass state, mastery and save note", t => {
+  installDom(t);
+  const root = new FakeElement();
+  const state = {
+    id: "s1",
+    plan: { sessionId: "s1", launchMode: "test", activityTypes: ["problem"], topicIds: ["torsion"], mcqBankIds: [], questionQuota: 10, testTimerSeconds: 0 },
+    status: "ended",
+    endReason: "completed",
+    queue: ["a"],
+    presented: 1,
+    outcomes: [{ activityId: "a", type: "problem", status: "completed", correct: 1, total: 1 }],
+    currentActivityState: null
+  };
+  renderStudySummaryView(root as unknown as HTMLElement, state as unknown as never, {
+    testResult: {
+      correct: 8, total: 10, score: 0.8, passed: true,
+      mastered: false, passedTests: 1, requiredPasses: 2, criterion: 0.8,
+      requiredGapHours: 24, recorded: true
+    }
+  });
+  assert.match(find(root, "study-summary-test-score").textContent, /80%/);
+  assert.match(find(root, "study-summary-test-score").textContent, /Passed/);
+  assert.match(find(root, "study-summary-test-mastery").textContent, /1 of 2 passed Tests/);
+  assert.match(find(root, "study-summary-test-recorded").textContent, /saved on this device/);
+});

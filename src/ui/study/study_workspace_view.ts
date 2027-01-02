@@ -2,7 +2,7 @@ import type { StudyActivityType, StudyLaunchMode } from "@core/study/study_types
 import type { StudySessionSettings, StudySupportSettings } from "@core/study/study_preferences.js";
 import type { StudySessionState } from "@core/study/study_session.js";
 import type { LearnerFlowState } from "@core/study/flow_state.js";
-import type { StudyLauncherOptions, StudyLauncherProgress, StudyLauncherTopicMastery } from "./study_launcher_view.js";
+import type { StudyLauncherOptions, StudyLauncherProgress, StudyLauncherScreenMode, StudyLauncherTestMasteryTopic, StudyLauncherTopicMastery } from "./study_launcher_view.js";
 
 export interface StudyHomeViewServices {
   readonly root: HTMLElement | null;
@@ -33,8 +33,12 @@ export interface StudyHomeViewServices {
   readonly onOpenMastery?: () => void;
   readonly onOpenAtlas?: () => void;
   readonly onOpenMockExam?: () => void;
+  readonly screenMode?: StudyLauncherScreenMode;
+  readonly onSelectMode?: (mode: "study" | "review" | "test") => void;
+  readonly testMastery?: readonly StudyLauncherTestMasteryTopic[];
+  readonly sidebarSelection?: "home" | "study" | "review" | "test";
   readonly renderLauncher: (root: HTMLElement, options: StudyLauncherOptions) => void;
-  readonly setSidebarNavSelection: (selection: "study") => void;
+  readonly setSidebarNavSelection: (selection: string) => void;
   readonly setActivePanel: (panel: string) => void;
 }
 
@@ -84,13 +88,16 @@ export function renderStudyHomeView(services: StudyHomeViewServices): void {
     ...(services.onOpenLearningCheck ? { onOpenLearningCheck: services.onOpenLearningCheck } : {}),
     ...(services.onOpenMastery ? { onOpenMastery: services.onOpenMastery } : {}),
     ...(services.onOpenAtlas ? { onOpenAtlas: services.onOpenAtlas } : {}),
-    ...(services.onOpenMockExam ? { onOpenMockExam: services.onOpenMockExam } : {})
+    ...(services.onOpenMockExam ? { onOpenMockExam: services.onOpenMockExam } : {}),
+    ...(services.screenMode ? { screenMode: services.screenMode } : {}),
+    ...(services.onSelectMode ? { onSelectMode: services.onSelectMode } : {}),
+    ...(services.testMastery ? { testMastery: services.testMastery } : {})
   });
   if (services.sessionBar) {
     services.sessionBar.hidden = true;
     services.sessionBar.replaceChildren();
   }
-  services.setSidebarNavSelection("study");
+  services.setSidebarNavSelection(services.sidebarSelection ?? "study");
   services.setActivePanel("view-study");
 }
 
@@ -102,7 +109,7 @@ export interface ApplyStudyWorkspaceModeServices {
   readonly hasActiveStudyActivity: boolean;
   readonly activePanel: string | null;
   readonly setAppMode: (mode: "study") => void;
-  readonly setSidebarNavSelection: (selection: "study") => void;
+  readonly setSidebarNavSelection: (selection: string) => void;
   readonly setActivePanel: (panel: string) => void;
   readonly renderSessionBar: () => void;
   readonly renderStudyHome: () => void;
