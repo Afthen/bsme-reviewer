@@ -292,7 +292,7 @@ A migrated adapter is accepted only when:
 - desktop/mobile visual evidence passes;
 - the production consumer has one authoritative path.
 
-**Historical owner decision (2026-12-05):** the 27 static Control Engineering MCQ SVG assets were brought into the recursive spatial-model migration under [#299](https://github.com/Afthen/bsme-reviewer/issues/299) and [#292](https://github.com/Afthen/bsme-reviewer/issues/292). That migration is complete; preserve MCQ bank identity, question semantics, source-page provenance, and the independent MCQ registry. See [Control Engineering MCQ coverage](control-engineering-mcq.md) for the shipped runtime boundary.
+**Historical owner decision (2026-12-05):** the 27 static Control Engineering MCQ SVG assets were brought into the recursive spatial-model migration under [#299](https://github.com/Afthen/bsme-reviewer/issues/299) and [#292](https://github.com/Afthen/bsme-reviewer/issues/292). That migration is complete; preserve MCQ bank identity, question semantics, source-page provenance, and the independent MCQ registry. See the Control Engineering MCQ coverage doc (deleted) for the shipped runtime boundary.
 
 ## 9. Rejected alternatives and dead ends
 
