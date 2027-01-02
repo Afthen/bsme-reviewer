@@ -135,7 +135,6 @@ export function formatScientific(n: NumericInput, sigFigs = 6, isLatex = false):
   const exponentParts = expStr.split("e");
   const rawMant = exponentParts[0] ?? "0";
   const rawExp = exponentParts[1] ?? "0";
-  const mant = rawMant.includes(".") ? rawMant.replace(/0+$/, "").replace(/\.$/, "") : rawMant;
   const exp = parseInt(rawExp, 10);
   if (exp === 0) return addSeparators(mant, isLatex);
   return isLatex ? mant + " \\times 10^{" + exp + "}" : mant + "e" + exp;
@@ -188,7 +187,7 @@ export function formatGivenValue(
       const numericDisplay = typeof display === "number"
         ? display
         : typeof display === "string" && display.trim() !== ""
-          ? Number(display.replace(/,/g, ""))
+          ? Number(display.replace(/\{,\}/g, "").replace(/,/g, ""))
           : NaN;
       const numericValue = Number(value);
       const displayMatchesValue = Number.isFinite(numericDisplay) &&
@@ -206,9 +205,9 @@ export function formatGivenValue(
         return display;
       }
     }
-    return fmtSigFig(value, 3, isLatex, opts);
+    return fmtSigFig(value, 6, isLatex, opts);
   }
-  return fmtSigFig(value, 3, isLatex, opts);
+  return fmtSigFig(value, 6, isLatex, opts);
 }
 
 export function targetLabel(
