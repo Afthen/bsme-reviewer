@@ -1,12 +1,12 @@
 {
   "schemaVersion": 2,
   "counts": {
-    "applicationJavaScript": 562,
-    "typescriptFiles": 573,
-    "runtimeTypeScriptImplementations": 508,
+    "applicationJavaScript": 610,
+    "typescriptFiles": 621,
+    "runtimeTypeScriptImplementations": 556,
     "typeOnlySourceModules": 0,
     "declarationFiles": 65,
-    "pairedJavaScript": 508,
+    "pairedJavaScript": 556,
     "legacyUnpairedJavaScript": 0,
     "vendoredJavaScript": 52,
     "generatedManifestOutputs": 2,
@@ -18,22 +18,22 @@
     "scriptTypeScriptSources": 98,
     "bombadilJavaScriptSources": 0,
     "bombadilTypeScriptSources": 1,
-    "testJavaScriptSources": 215,
-    "testTypeScriptSources": 270,
+    "testJavaScriptSources": 227,
+    "testTypeScriptSources": 282,
     "typeSupportTypeScriptSources": 2,
-    "outsideSrcJavaScriptSources": 317,
-    "outsideSrcTypeScriptSources": 372,
-    "wholeRepositoryJavaScriptSources": 879,
-    "wholeRepositoryTypeScriptSources": 945,
-    "firstPartyJavaScriptSources": 825,
+    "outsideSrcJavaScriptSources": 329,
+    "outsideSrcTypeScriptSources": 384,
+    "wholeRepositoryJavaScriptSources": 939,
+    "wholeRepositoryTypeScriptSources": 1005,
+    "firstPartyJavaScriptSources": 885,
     "firstPartyUnpairedJavaScriptSources": 3,
     "outsideSrcJavaScriptByExtension": {
-      ".js": 296,
+      ".js": 308,
       ".cjs": 13,
       ".mjs": 8
     },
     "wholeRepositoryJavaScriptByExtension": {
-      ".js": 858,
+      ".js": 918,
       ".cjs": 13,
       ".mjs": 8
     },
@@ -433,6 +433,18 @@
     "test/wrong_answer_feedback_test.ts",
     "test/xmb_model_test.ts",
     "types/engineering.ts",
-    "types/topic.ts"
+    "types/topic.ts",
+    "test/economics_deferred_annuity_schema_test.ts",
+    "test/economics_alternatives_schema_test.ts",
+    "test/economics_capitalized_cost_schema_test.ts",
+    "test/economics_depreciation_schema_test.ts",
+    "test/economics_breakeven_schema_test.ts",
+    "test/me_laws_ra8495_board_schema_test.ts",
+    "test/me_laws_ra8495_exam_schema_test.ts",
+    "test/me_laws_ra8495_practice_schema_test.ts",
+    "test/ethics_code_duties_schema_test.ts",
+    "test/ethics_contracts_terms_schema_test.ts",
+    "test/code_clauses_mechanical_code_schema_test.ts",
+    "test/code_clauses_psme_code_schema_test.ts"
   ]
 }
