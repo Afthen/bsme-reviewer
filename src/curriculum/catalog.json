@@ -8430,7 +8430,263 @@
         ],
         "classification": "repository-topic"
       }
-    ],
+    ,
+      {
+            "contentId": "welding_heat_input",
+            "title": "Welding Heat Input",
+            "primaryCourseId": "manufacturing-industrial-processes",
+            "secondaryCourseIds": [
+                  "machine-shop-theory"
+            ],
+            "prcGroupIds": [
+                  "prc-machine-design-materials-shop-practice"
+            ],
+            "classification": "repository-topic"
+      },
+      {
+            "contentId": "welding_electrode",
+            "title": "Weld Metal and Electrode Mass",
+            "primaryCourseId": "manufacturing-industrial-processes",
+            "secondaryCourseIds": [
+                  "machine-shop-theory"
+            ],
+            "prcGroupIds": [
+                  "prc-machine-design-materials-shop-practice"
+            ],
+            "classification": "repository-topic"
+      },
+      {
+            "contentId": "welding_terms",
+            "title": "Welding Positions and Defects",
+            "primaryCourseId": "manufacturing-industrial-processes",
+            "secondaryCourseIds": [
+                  "machine-shop-theory"
+            ],
+            "prcGroupIds": [
+                  "prc-machine-design-materials-shop-practice"
+            ],
+            "classification": "repository-topic"
+      },
+      {
+            "contentId": "casting_shrinkage",
+            "title": "Pattern Shrink Allowance",
+            "primaryCourseId": "manufacturing-industrial-processes",
+            "secondaryCourseIds": [
+                  "machine-shop-theory"
+            ],
+            "prcGroupIds": [
+                  "prc-machine-design-materials-shop-practice"
+            ],
+            "classification": "repository-topic"
+      },
+      {
+            "contentId": "casting_solidification",
+            "title": "Chvorinov Solidification Time",
+            "primaryCourseId": "manufacturing-industrial-processes",
+            "secondaryCourseIds": [
+                  "machine-shop-theory"
+            ],
+            "prcGroupIds": [
+                  "prc-machine-design-materials-shop-practice"
+            ],
+            "classification": "repository-topic"
+      },
+      {
+            "contentId": "casting_terms",
+            "title": "Risers, Cores and Chaplets",
+            "primaryCourseId": "manufacturing-industrial-processes",
+            "secondaryCourseIds": [
+                  "machine-shop-theory"
+            ],
+            "prcGroupIds": [
+                  "prc-machine-design-materials-shop-practice"
+            ],
+            "classification": "repository-topic"
+      },
+      {
+            "contentId": "metal_forming_rolling",
+            "title": "Rolling Reduction and Strain",
+            "primaryCourseId": "manufacturing-industrial-processes",
+            "secondaryCourseIds": [
+                  "machine-shop-theory"
+            ],
+            "prcGroupIds": [
+                  "prc-machine-design-materials-shop-practice"
+            ],
+            "classification": "repository-topic"
+      },
+      {
+            "contentId": "metal_forming_forging",
+            "title": "Forging Force",
+            "primaryCourseId": "manufacturing-industrial-processes",
+            "secondaryCourseIds": [
+                  "machine-shop-theory"
+            ],
+            "prcGroupIds": [
+                  "prc-machine-design-materials-shop-practice"
+            ],
+            "classification": "repository-topic"
+      },
+      {
+            "contentId": "metal_forming_extrusion",
+            "title": "Extrusion Ratio and Force",
+            "primaryCourseId": "manufacturing-industrial-processes",
+            "secondaryCourseIds": [
+                  "machine-shop-theory"
+            ],
+            "prcGroupIds": [
+                  "prc-machine-design-materials-shop-practice"
+            ],
+            "classification": "repository-topic"
+      },
+      {
+            "contentId": "sheet_metal_bending",
+            "title": "Bend Allowance",
+            "primaryCourseId": "manufacturing-industrial-processes",
+            "secondaryCourseIds": [
+                  "machine-shop-theory"
+            ],
+            "prcGroupIds": [
+                  "prc-machine-design-materials-shop-practice"
+            ],
+            "classification": "repository-topic"
+      },
+      {
+            "contentId": "sheet_metal_blanking",
+            "title": "Blanking Force",
+            "primaryCourseId": "manufacturing-industrial-processes",
+            "secondaryCourseIds": [
+                  "workshop-theory-practice"
+            ],
+            "prcGroupIds": [
+                  "prc-machine-design-materials-shop-practice"
+            ],
+            "classification": "repository-topic"
+      },
+      {
+            "contentId": "sheet_metal_terms",
+            "title": "Press Work Terms",
+            "primaryCourseId": "manufacturing-industrial-processes",
+            "secondaryCourseIds": [
+                  "workshop-theory-practice"
+            ],
+            "prcGroupIds": [
+                  "prc-machine-design-materials-shop-practice"
+            ],
+            "classification": "repository-topic"
+      },
+      {
+            "contentId": "metrology_fits",
+            "title": "Allowance and Clearance Fits",
+            "primaryCourseId": "machine-shop-theory",
+            "secondaryCourseIds": [
+                  "manufacturing-industrial-processes"
+            ],
+            "prcGroupIds": [
+                  "prc-machine-design-materials-shop-practice"
+            ],
+            "classification": "repository-topic"
+      },
+      {
+            "contentId": "metrology_gauges",
+            "title": "Limit Gauges",
+            "primaryCourseId": "machine-shop-theory",
+            "secondaryCourseIds": [
+                  "manufacturing-industrial-processes"
+            ],
+            "prcGroupIds": [
+                  "prc-machine-design-materials-shop-practice"
+            ],
+            "classification": "repository-topic"
+      },
+      {
+            "contentId": "metrology_reading",
+            "title": "Micrometer Reading",
+            "primaryCourseId": "machine-shop-theory",
+            "secondaryCourseIds": [
+                  "manufacturing-industrial-processes"
+            ],
+            "prcGroupIds": [
+                  "prc-machine-design-materials-shop-practice"
+            ],
+            "classification": "repository-topic"
+      },
+      {
+            "contentId": "heat_treatment_hardness",
+            "title": "Brinell Hardness",
+            "primaryCourseId": "manufacturing-industrial-processes",
+            "secondaryCourseIds": [
+                  "machine-elements"
+            ],
+            "prcGroupIds": [
+                  "prc-machine-design-materials-shop-practice"
+            ],
+            "classification": "repository-topic"
+      },
+      {
+            "contentId": "heat_treatment_carbon",
+            "title": "Plain Carbon Steel Classes",
+            "primaryCourseId": "manufacturing-industrial-processes",
+            "secondaryCourseIds": [
+                  "machine-elements"
+            ],
+            "prcGroupIds": [
+                  "prc-machine-design-materials-shop-practice"
+            ],
+            "classification": "repository-topic"
+      },
+      {
+            "contentId": "heat_treatment_terms",
+            "title": "Quenching, Tempering and Annealing",
+            "primaryCourseId": "manufacturing-industrial-processes",
+            "secondaryCourseIds": [
+                  "machine-elements"
+            ],
+            "prcGroupIds": [
+                  "prc-machine-design-materials-shop-practice"
+            ],
+            "classification": "repository-topic"
+      },
+      {
+            "contentId": "shop_machinery_tools",
+            "title": "Machine Tool Types",
+            "primaryCourseId": "machine-shop-theory",
+            "secondaryCourseIds": [
+                  "manufacturing-industrial-processes",
+                  "workshop-theory-practice"
+            ],
+            "prcGroupIds": [
+                  "prc-machine-design-materials-shop-practice"
+            ],
+            "classification": "repository-topic"
+      },
+      {
+            "contentId": "shop_machinery_capacity",
+            "title": "Cutting Speed and Press Capacity",
+            "primaryCourseId": "machine-shop-theory",
+            "secondaryCourseIds": [
+                  "manufacturing-industrial-processes",
+                  "workshop-theory-practice"
+            ],
+            "prcGroupIds": [
+                  "prc-machine-design-materials-shop-practice"
+            ],
+            "classification": "repository-topic"
+      },
+      {
+            "contentId": "shop_machinery_terms",
+            "title": "Machine Tool Terms",
+            "primaryCourseId": "machine-shop-theory",
+            "secondaryCourseIds": [
+                  "manufacturing-industrial-processes",
+                  "workshop-theory-practice"
+            ],
+            "prcGroupIds": [
+                  "prc-machine-design-materials-shop-practice"
+            ],
+            "classification": "repository-topic"
+      }
+],
     "multipleChoiceBanks": [
       {
         "contentId": "authored_algebra_functions_domains_composition_inverses",

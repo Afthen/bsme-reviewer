@@ -120,7 +120,7 @@ const runOne = async (screen: string): Promise<void> => {
       await pageForRun.waitForFunction(() => (document.querySelector("#view-mcq")?.textContent ?? "").trim().length > 0, null, { timeout: 15000 });
       break;
     case "session-end":
-      await pageForRun.getByRole("button", { name: "Start Study session" }).click({ timeout: 15000 });
+      await pageForRun.getByRole("button", { name: "Start Review session" }).click({ timeout: 15000 });
       await pageForRun.getByRole("button", { name: "End session" }).click({ timeout: 30000 });
       await pageForRun.locator(".study-summary").waitFor({ state: "visible", timeout: 30000 });
       break;
