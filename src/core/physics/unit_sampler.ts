@@ -231,7 +231,7 @@ export function largerUnitsFor(currUnit: string, dimension: string, sysMode: Sys
  * state exists. Bounds {lo, hi} are canonical-unit limits, e.g. t_wb below t_db.
  */
 export function makeDraw(varsDb: VariableDatabase = {}, rng: RandomSource = Math.random): (key: string, bounds?: DrawBounds) => number {
-  return function draw(key, bounds = {}) {
+  return function draw(key: string, bounds: DrawBounds = {}) {
     const meta = varsDb[key] || {};
     if (!Array.isArray(meta.typical)) throw new Error(`draw(${key}): varsDb entry needs typical: [lo, hi]`);
     const lo = bounds.lo ?? meta.typical[0];
@@ -382,7 +382,7 @@ export function applyProblemUnitSampling(
       const candVal = formatValueInUnit(coherentVal, cand.unit, meta.dimension);
       if (retainsSufficientSigFigs(candVal)) {
         chosenUnit = cand.unit;
-        S[k] = snapClean(candVal);
+        S[k] = candVal;
         units[k] = cand.unit;
         chosenUnitByDimension.set(meta.dimension, cand.unit);
         break;
