@@ -10,6 +10,8 @@ import {
 } from "./src/mcq/custom_store.js";
 import { getMcqManifestReviewSummary, selectBatch } from "./src/mcq/engine.js";
 import { generateProblem } from "./src/core/problem/problem_gen.js";
+import { encodeProblemCode, parseProblemCodeFromUrl } from "./src/core/problem/problem_code.js";
+import { replayProblemFromCode } from "./src/core/problem/problem_replay.js";
 import { createAssessmentSessionController } from "./src/ui/assessment/assessment_sessions.js";
 import { formatStudySessionTime } from "./src/core/study/study_session_format.js";
 import { StudySessionTimer } from "./src/core/study/study_session_timer.js";
@@ -386,6 +388,7 @@ let customMcqManifests: CustomMcqManifest[] = [];
 const liveMcqMastery = new Map<string, McqManifestReviewSummary>();
 let currentTopic: CurrentTopic | null = null;
 let currentProblem: CurrentProblem | null = null;
+let linkedProblemView = false;
 let selectionSeq = 0;
 let studyState: StudySessionState | null = null;
 const studySessionTimer = new StudySessionTimer({
@@ -1504,7 +1507,18 @@ function clearSelectionPrompt(): void {
   clearProblemSelectionPrompt(document.getElementById("view-problem"));
 }
 
+function setProblemQuery(code: string | null): void {
+  if (typeof window === "undefined" || !window.history || typeof window.history.replaceState !== "function") return;
+  try {
+    const url = new URL(window.location.href);
+    if (code) url.searchParams.set("problem", code);
+    else url.searchParams.delete("problem");
+    if (url.href !== window.location.href) window.history.replaceState(null, "", url.href);
+  } catch (_) {}
+}
+
 function renderSelectionPrompt(): void {
+  setProblemQuery(null);
   renderProblemSelectionPrompt(document.getElementById("view-problem"), openCurriculumSelector);
 }
 
@@ -1518,6 +1532,7 @@ function renderTopicBadge(topic: CurrentTopic): void {
 }
 
 function renderCurrentProblem(): void {
+  setProblemQuery(currentProblem?.problemCode ?? null);
   renderCurrentProblemView({
     getTopic: () => currentTopic,
     getProblem: () => currentProblem,
@@ -1608,6 +1623,7 @@ function applyAppMode(): void {
     renderStudyHome,
     refreshCurriculumSelector
   });
+  if (appMode !== "problems") setProblemQuery(null);
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
@@ -1625,6 +1641,9 @@ document.addEventListener("DOMContentLoaded", async () => {
   initWorkspaceNavigation({
     onStudySelected: applyAppMode,
     onCurriculumSelected: () => { void openCurriculumExplorer(); }
+  });
+  document.querySelectorAll("[data-sidebar-nav]").forEach(item => {
+    item.addEventListener("click", () => setProblemQuery(null));
   });
   document.querySelector('[data-sidebar-nav="mcq"]')?.addEventListener("click", event => {
     event.preventDefault();
@@ -1648,7 +1667,9 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   document.addEventListener(PROBLEM_SESSION_CHANGED_EVENT, rawEvent => {
     const event = rawEvent as CustomEvent<{ persisted?: boolean }>;
-    if (appMode === "problems" && currentTopic && currentProblem) {
+    if (linkedProblemView) {
+      event.detail.persisted = false;
+    } else if (appMode === "problems" && currentTopic && currentProblem) {
       event.detail.persisted = saveProblemSession(currentTopic.id, currentProblem);
     } else if (appMode === "study" && studyCurrentActivity &&
         ["problem", "equation-selection"].includes(studyCurrentActivity.type) && currentTopic && currentProblem) {
@@ -1690,7 +1711,38 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
   }
 
+  const initialLinkedCode = parseProblemCodeFromUrl(window.location.search);
   applyAppMode();
+  if (initialLinkedCode) {
+    try {
+      const replayed = await replayProblemFromCode(
+        encodeProblemCode(initialLinkedCode),
+        async id => (await loadTopic(id)) as Parameters<typeof generateProblem>[0] | null
+      );
+      const linkedTopic = await loadTopic(initialLinkedCode.topicId);
+      const normalizedTopic = linkedTopic ? normalizeCurrentTopic(linkedTopic) : null;
+      const normalizedProblem = normalizedTopic ? normalizeCurrentProblem(replayed.problem, normalizedTopic) : null;
+      if (normalizedTopic && normalizedProblem) {
+        currentTopic = normalizedTopic;
+        currentProblem = normalizedProblem;
+        appMode = "problems";
+        studyActivePanel = null;
+        linkedProblemView = true;
+        clearSelectionPrompt();
+        setSidebarNavSelection("study");
+        setActivePanel("view-problem");
+        renderCurrentProblem();
+        if ("serviceWorker" in navigator && localStorage.getItem("bsme.disableServiceWorker") !== "1") {
+          navigator.serviceWorker.register("./sw.js").catch(() => undefined);
+        }
+        markAppPerformance("app-ready");
+        document.dispatchEvent(new Event("bsme:app-ready"));
+        return;
+      }
+    } catch (error) {
+      console.error("Could not replay the linked problem:", error);
+    }
+  }
   if (assessmentSessionController.hasSavedMcqSession()) {
     activateWorkspacePanel("mcq", "view-mcq");
     void refreshMcqMode();
@@ -1809,6 +1861,7 @@ function setupHeaderActions(): void {
   });
 
 async function restoreOrGenerateProblem(): Promise<void> {
+  linkedProblemView = false;
   if (selectedTopicIds.length === 0) {
     await generateNewProblem();
     return;
@@ -1839,6 +1892,7 @@ async function restoreOrGenerateProblem(): Promise<void> {
 }
 
 async function generateNewProblem(): Promise<void> {
+  linkedProblemView = false;
   if (selectedTopicIds.length === 0) {
     selectionSeq++;
     currentTopic = null;
