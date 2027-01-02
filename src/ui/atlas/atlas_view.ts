@@ -242,12 +242,9 @@ export function buildAtlasViewModel(
   const masteredCount = tracking.masteredCount;
   const isEmpty = flatTopics.length === 0;
 
-  const summaryParts = groups.map(group =>
-    `${group.label}: ${group.topics.map(topic => `${topic.title} (${topic.state})`).join(", ")}`
-  );
   const summary = isEmpty
     ? "No topics in the Atlas yet."
-    : `${flatTopics.length} topic${flatTopics.length === 1 ? "" : "s"} across ${groups.length} area${groups.length === 1 ? "" : "s"}. Current target: ${resolvedCurrentTarget}. ${summaryParts.join(" ")}`.trim();
+    : `${flatTopics.length} topic${flatTopics.length === 1 ? "" : "s"} across ${groups.length} area${groups.length === 1 ? "" : "s"}. Current target: ${resolvedCurrentTarget}.`;
 
   const resolvedNextAction = makeNextAction(nextAction, flowState, topics, selectedActivityTypes);
 
@@ -324,7 +321,6 @@ export function renderAtlasView(
     onNextAction = () => {},
     onBack = () => {},
     onEmptyAction,
-    emptyActionLabel = "Back to study activities",
     nextActionLabel
   }: AtlasViewOptions = {}
 ): AtlasViewModel {
@@ -344,7 +340,7 @@ export function renderAtlasView(
   root.classList.remove("study-launcher", "study-summary", "study-activity-error", "review-later", "mastery-view", "mastery", "mastery-screen");
   root.classList.add("atlas-view", "atlas", "atlas-screen");
 
-  const liveRegion = element("div", "atlas-live-region");
+  const liveRegion = element("div", "atlas-live-region visually-hidden");
   liveRegion.setAttribute("aria-live", "polite");
   liveRegion.setAttribute("aria-atomic", "true");
   liveRegion.textContent = model.summary;
@@ -356,6 +352,11 @@ export function renderAtlasView(
   const homeCrumb = element("li");
   const homeLink = element("a", "", "Study");
   homeLink.href = "#view-study";
+  homeLink.addEventListener("click", event => {
+    event.preventDefault();
+    if (onEmptyAction) onEmptyAction();
+    else onBack();
+  });
   homeCrumb.appendChild(homeLink);
   const currentCrumb = element("li", "", "Atlas");
   currentCrumb.setAttribute("aria-current", "page");
@@ -420,16 +421,6 @@ export function renderAtlasView(
   nextDetail.id = "atlas-next-action-detail";
   nextSection.append(nextButton, nextDetail);
   root.appendChild(nextSection);
-
-  const back = element("button", "btn atlas-back", emptyActionLabel);
-  back.type = "button";
-  back.id = "atlas-back";
-  back.setAttribute("aria-label", emptyActionLabel);
-  back.addEventListener("click", () => {
-    if (onEmptyAction) onEmptyAction();
-    else onBack();
-  });
-  root.appendChild(back);
 
   return model;
 }

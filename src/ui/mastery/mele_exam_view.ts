@@ -1,4 +1,5 @@
 import { buildMeleExam } from "@core/mastery/mele_exam.js";
+import type { MeleExamItem, MeleSubjectId } from "@core/mastery/mele_exam.js";
 import { createMeleExamSession, answerMeleExamItem, submitMeleExam } from "@core/mastery/mele_exam_session.js";
 import { scoreMeleExam } from "@core/mastery/mele_exam_report.js";
 import { loadMeleExamBank } from "@core/mastery/mele_exam_bank.js";
@@ -7,6 +8,48 @@ import { computeMeleReadiness } from "@core/mastery/mele_readiness.js";
 export interface RenderMeleExamViewOptions {
   readonly predictedReadiness?: number;
   readonly topics?: readonly { readonly id: string; readonly title: string; readonly mastery: number; readonly hasEvidence?: boolean }[];
+  readonly onBack?: () => void;
+  readonly bank?: Readonly<Record<MeleSubjectId, readonly MeleExamItem[]>>;
+  readonly totalItems?: number;
+  readonly durationSeconds?: number;
+}
+
+export function formatMeleExamTime(seconds: number): string {
+  const safe = Math.max(0, Math.floor(seconds));
+  const minutes = Math.floor(safe / 60);
+  const rest = safe % 60;
+  return `${minutes}:${rest < 10 ? "0" : ""}${rest}`;
+}
+
+export function formatMeleExamPrompt(prompt: string): string {
+  if (!prompt) return prompt;
+  return prompt.charAt(0).toUpperCase() + prompt.slice(1);
+}
+
+function makeElement(tag: string, className: string, text?: string): HTMLElement {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+function buildBreadcrumb(label: string, onBack: () => void): HTMLElement {
+  const breadcrumbs = makeElement("nav", "primer-breadcrumbs");
+  breadcrumbs.setAttribute("aria-label", "Breadcrumb");
+  const list = makeElement("ol", "");
+  const studyCrumb = makeElement("li", "");
+  const studyLink = makeElement("a", "", "Study");
+  studyLink.setAttribute("href", "#view-study");
+  studyLink.addEventListener("click", event => {
+    event.preventDefault();
+    onBack();
+  });
+  studyCrumb.appendChild(studyLink);
+  const currentCrumb = makeElement("li", "", label);
+  currentCrumb.setAttribute("aria-current", "page");
+  list.append(studyCrumb, currentCrumb);
+  breadcrumbs.appendChild(list);
+  return breadcrumbs;
 }
 
 export async function renderMeleExamView(
@@ -33,60 +76,48 @@ export async function renderMeleExamView(
         }))).readiness
       : undefined;
 
-  const bank = await loadMeleExamBank();
-  const form = buildMeleExam(bank, { totalItems: 30, seed: "mele-real-exam" });
-  let session = createMeleExamSession(form, 30 * 60, predictedReadiness);
+  const bank = options.bank ?? await loadMeleExamBank();
+  const totalItems = options.totalItems ?? 30;
+  const durationSeconds = options.durationSeconds ?? 30 * 60;
+  const form = buildMeleExam(bank, { totalItems, seed: "mele-real-exam" });
+  let session = createMeleExamSession(form, durationSeconds, predictedReadiness);
   session = { ...session, status: "running" };
 
   root.replaceChildren();
-  root.append(title);
-  const timer = document.createElement("p");
-  timer.className = "mele-exam-timer";
-  timer.textContent = `Time: ${session.remainingSeconds}s`;
-  const itemHost = document.createElement("div");
-  itemHost.className = "mele-exam-item";
-  const submit = document.createElement("button");
-  submit.type = "button";
-  submit.className = "btn btn-primary";
-  submit.textContent = "Submit exam";
-  const report = document.createElement("div");
-  report.className = "mele-exam-report";
-  root.append(timer, itemHost, submit, report);
+  const onBack = options.onBack ?? (() => {
+    if (typeof window !== "undefined") {
+      window.location.hash = "#view-study";
+      window.location.reload();
+    }
+  });
+  const header = makeElement("header", "primer-page-header");
+  header.append(buildBreadcrumb("Mock MELE exam", onBack), title);
+  const timer = makeElement("p", "mele-exam-timer");
+  timer.setAttribute("role", "timer");
+  timer.textContent = `Time left: ${formatMeleExamTime(durationSeconds)}`;
+  const itemHost = makeElement("div", "mele-exam-item");
+  const submit = makeElement("button", "btn btn-primary mele-exam-submit", "Submit exam");
+  (submit as HTMLButtonElement).type = "button";
+  const report = makeElement("div", "mele-exam-report");
+  report.setAttribute("aria-live", "polite");
+  root.append(header, timer, itemHost, submit, report);
 
   let index = 0;
-  function renderCurrent(): void {
-    itemHost.replaceChildren();
-    const item = form.items[index];
-    if (!item) {
-      itemHost.textContent = "No items available.";
-      return;
-    }
-    const prompt = document.createElement("p");
-    prompt.textContent = item.prompt;
-    itemHost.appendChild(prompt);
-    const choices = document.createElement("div");
-    for (let i = 0; i < item.choices.length; i++) {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.textContent = item.choices[i]!;
-      button.addEventListener("click", () => {
-        session = answerMeleExamItem(session, item.id, i);
-      });
-      choices.appendChild(button);
-    }
-    itemHost.appendChild(choices);
-    const next = document.createElement("button");
-    next.type = "button";
-    next.textContent = "Next";
-    next.addEventListener("click", () => {
-      index = Math.min(form.items.length - 1, index + 1);
-      renderCurrent();
-    });
-    itemHost.appendChild(next);
-  }
-  renderCurrent();
+  let remaining = durationSeconds;
+  let timerId: ReturnType<typeof setInterval> | undefined;
+  let submitted = false;
 
-  submit.addEventListener("click", () => {
+  function stopTimer(): void {
+    if (timerId !== undefined) {
+      clearInterval(timerId);
+      timerId = undefined;
+    }
+  }
+
+  function finish(): void {
+    if (submitted) return;
+    submitted = true;
+    stopTimer();
     session = submitMeleExam(session);
     const scored = scoreMeleExam(session);
     const gaps = scored.subjects.filter(subject => subject.total === 0).map(subject => subject.subject);
@@ -97,5 +128,63 @@ export async function renderMeleExamView(
       text += ` Readiness predicted ${Math.round(scored.predictedReadiness * 100)}%, exam scored ${Math.round(scored.weightedScore * 100)}% (delta ${sign}${Math.round(delta * 100)} pts).`;
     }
     report.textContent = text;
-  });
+  }
+
+  function renderCurrent(): void {
+    itemHost.replaceChildren();
+    const item = form.items[index];
+    if (!item) {
+      itemHost.textContent = "No items available.";
+      return;
+    }
+    const position = makeElement("p", "mele-exam-progress", `Question ${index + 1} of ${form.items.length}`);
+    const prompt = makeElement("p", "mele-exam-prompt", formatMeleExamPrompt(item.prompt));
+    const choices = makeElement("div", "mele-exam-choices");
+    const buttons: HTMLButtonElement[] = [];
+    const syncSelection = (): void => {
+      const answer = session.answers[item.id];
+      for (let i = 0; i < buttons.length; i++) {
+        const selected = answer === i;
+        buttons[i]!.classList.toggle("is-selected", selected);
+        buttons[i]!.setAttribute("aria-pressed", selected ? "true" : "false");
+      }
+    };
+    for (let i = 0; i < item.choices.length; i++) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "mele-exam-choice";
+      button.textContent = item.choices[i]!;
+      button.setAttribute("aria-pressed", "false");
+      button.addEventListener("click", () => {
+        session = answerMeleExamItem(session, item.id, i);
+        syncSelection();
+      });
+      buttons.push(button);
+      choices.appendChild(button);
+    }
+    itemHost.append(position, prompt, choices);
+    if (index < form.items.length - 1) {
+      const next = makeElement("button", "btn mele-exam-next", "Next");
+      (next as HTMLButtonElement).type = "button";
+      next.addEventListener("click", () => {
+        index = Math.min(form.items.length - 1, index + 1);
+        renderCurrent();
+      });
+      itemHost.appendChild(next);
+    }
+    syncSelection();
+  }
+
+  timerId = setInterval(() => {
+    if (submitted) {
+      stopTimer();
+      return;
+    }
+    remaining = Math.max(0, remaining - 1);
+    timer.textContent = `Time left: ${formatMeleExamTime(remaining)}`;
+    if (remaining === 0) finish();
+  }, 1000);
+
+  submit.addEventListener("click", finish);
+  renderCurrent();
 }
