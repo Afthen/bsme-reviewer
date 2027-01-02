@@ -1,0 +1,44 @@
+diff --git a/src/topics/powerplant_design/refrigeration_refrigerants/tables/schema.ts b/src/topics/powerplant_design/refrigeration_refrigerants/tables/schema.ts
+new file mode 100644
+index 0000000..c90f51b
+--- /dev/null
++++ b/src/topics/powerplant_design/refrigeration_refrigerants/tables/schema.ts
+@@ -0,0 +1,11 @@
++import { DIMENSIONS } from "@core/physics/dimensions.js";
++import type { TopicVariableDefinition } from "@contracts/engineering.js";
++
++export const VARS = Object.freeze({
++  T_low: { name: "Lower Saturation Temperature", symbol: "T_{low}", dimension: DIMENSIONS.TEMPERATURE, unit: "K", domain: { min: 0, minInclusive: false } },
++  T_high: { name: "Higher Saturation Temperature", symbol: "T_{high}", dimension: DIMENSIONS.TEMPERATURE, unit: "K", domain: { min: 0, minInclusive: false } },
++  dT: { name: "Saturation Temperature Difference", symbol: "\\Delta T", dimension: DIMENSIONS.TEMPERATURE, unit: "\u0394K", domain: { min: 0, minInclusive: false } },
++  P_low: { name: "Saturation Pressure at Lower Temperature", symbol: "P_{low}", dimension: DIMENSIONS.PRESSURE, unit: "kPa", domain: { min: 0, minInclusive: false } },
++  P_high: { name: "Saturation Pressure at Higher Temperature", symbol: "P_{high}", dimension: DIMENSIONS.PRESSURE, unit: "kPa", domain: { min: 0, minInclusive: false } },
++  P_ratio: { name: "Saturation Pressure Ratio", symbol: "P_{ratio}", dimension: DIMENSIONS.DIMENSIONLESS, unit: "dimless", domain: { min: 0, minInclusive: false } },
++} satisfies Readonly<Record<string, TopicVariableDefinition>>);
+diff --git a/src/topics/powerplant_design/refrigeration_refrigerants/tables/system.ts b/src/topics/powerplant_design/refrigeration_refrigerants/tables/system.ts
+new file mode 100644
+index 0000000..83bdcae
+--- /dev/null
++++ b/src/topics/powerplant_design/refrigeration_refrigerants/tables/system.ts
+@@ -0,0 +1,21 @@
++import { VARS } from "./schema.js";
++import { projectTopicSystem } from "@core/knowledge/topic_system_projection.js";
++import type { ProjectedTopicSystem, TopicSystem } from "@core/knowledge/topic_system_projection.js";
++
++const US_UNITS = Object.freeze({
++  T_low: "\u00b0R",
++  T_high: "\u00b0R",
++  dT: "\u0394\u00b0F",
++  P_low: "psi",
++  P_high: "psi",
++});
++
++export function createSystem({ sys = "SI" }: { readonly sys?: TopicSystem; readonly rng?: () => number } = {}): ProjectedTopicSystem {
++  const T_low = 263.15;
++  const T_high = 313.15;
++  const dT = 50;
++  const P_low = 200.6;
++  const P_high = 1016.6;
++  const P_ratio = 1016.6 / 200.6;
++  return projectTopicSystem(VARS, { T_low, T_high, dT, P_low, P_high, P_ratio }, sys, US_UNITS);
++}
