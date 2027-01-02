@@ -8429,6 +8429,16 @@
           "prc-machine-design-materials-shop-practice"
         ],
         "classification": "repository-topic"
+      },
+      {
+        "contentId": "engineering_economics_project_study_2",
+        "title": "Engineering Economics: Project Study 2",
+        "primaryCourseId": "engineering-economics",
+        "secondaryCourseIds": [],
+        "prcGroupIds": [
+          "prc-mathematics-economics-basic-sciences"
+        ],
+        "classification": "repository-topic"
       }
     ],
     "multipleChoiceBanks": [

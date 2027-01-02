@@ -497,3 +497,5 @@ Source: [PRC Resolution No. 57, s. 2013 — official Annex A-3 TOS PDF](https://
 
 **Blueprint rule:** do not silently normalize parent/topic differences, deduplicate source titles, move cognitive counts between columns, or sample by a fabricated normalized weight. A fully faithful exam-form generator must retain the source layers and surface unresolved discrepancies until PRC clarification or an authoritative correction is obtained.
 
+
+Project Study 2 coverage added: market demand, total project cost, equipment scaling, and financial analysis relations in `engineering_economics_project_study_2`.

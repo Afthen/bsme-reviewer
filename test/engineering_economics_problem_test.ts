@@ -20,3 +20,13 @@ test("cash-flow feasibility samples both negative and positive NPV outcomes", ()
  assert.ok(Math.abs(rejected.NPV - (rejected.PV_benefits - rejected.P)) < 1e-7);
  assert.ok(Math.abs(accepted.NPV - (accepted.PV_benefits - accepted.P)) < 1e-7);
 });
+
+import { projectStudy2Topic } from "@topics/engineering_economics/project_study_2/index.js";
+test("project-study-2 problems preserve independent oracles", () => {
+ const s=projectStudy2Topic.createSystem({rng:()=>0.5});
+ assert.ok(Math.abs(s.Dn - s.D0*(1+s.g*s.n)) < 1e-7);
+ assert.ok(Math.abs(s.TPC - (s.FCI+s.WCI)) < 1e-7);
+ assert.ok(Math.abs(s.C2 - s.C1*((s.Q2/s.Q1)**0.6)) < 1e-7);
+ assert.ok(Math.abs(s.PP - s.Inv/s.A) < 1e-7);
+ assert.ok(Math.abs(s.BEP - s.F/(s.price-s.v)) < 1e-7);
+});
