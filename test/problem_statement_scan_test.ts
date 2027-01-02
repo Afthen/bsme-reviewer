@@ -23,6 +23,18 @@ test("100-problem scan", async () => {
     if (sys === "SI") si++; else if (sys === "US") us++; else mixed++;
     const stmt = problem.statement || "";
     if (/Assume the stated values are exact|This result governs/.test(stmt)) boiler++;
+    const unitsByDimension = new Map<string, Set<string>>();
+    for (const key of problem.givens || []) {
+      const meta = problem.varsDb?.[key] || {};
+      const dimension = meta.dimension || "";
+      const unit = problem.system?._u?.[key] || "";
+      if (!dimension || !unit) continue;
+      const groupKey = dimension + (/^(Δ|delta)/.test(unit) ? ":delta" : "");
+      const units = unitsByDimension.get(groupKey) || new Set<string>();
+      units.add(unit);
+      unitsByDimension.set(groupKey, units);
+    }
+    if ([...unitsByDimension.values()].some(units => units.size > 1)) multiUnit++;
     for (const match of stmt.matchAll(/= \$([^$]+)\$/g)) {
       const mantissa = match[1].split("\\times")[0].replace(/[{},]/g, "");
       for (const raw of mantissa.match(/\d+(?:\.\d+)?/g) || []) {

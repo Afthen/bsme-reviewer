@@ -329,68 +329,214 @@ export function applyProblemUnitSampling(
       !isNaN(S[k]);
   });
 
-  let siKeys = new Set<string>();
-  let usKeys = new Set<string>();
+  const constantsRegistry = CONSTANTS_DB as Readonly<Record<string, ConstantMetadata>>;
+  const isConstantKey = (key: string): boolean => {
+    const meta = varsDb[key] || {};
+    return Boolean(meta.isConstant || constantsRegistry[key]);
+  };
+  const groupKeyFor = (key: string): string => {
+    const meta = varsDb[key] || {};
+    const dimension = meta.dimension || "";
+    let unit = units[key] || meta.unit || "";
+    if (isConstantKey(key) && !unit) {
+      const constantMeta = constantsRegistry[key];
+      unit = constantMeta?.unitSI || constantMeta?.unit || "";
+    }
+    let kind = "point";
+    try {
+      kind = getUnitAtomBag(unit, dimension).kind || "point";
+    } catch {
+      kind = "point";
+    }
+    return dimension + "|" + kind;
+  };
 
+  // Preserve the legacy random draw budget so seeded problem generation keeps
+  // the same downstream path choices.
+  let legacySiKeys = new Set<string>();
+  let legacyUsKeys = new Set<string>();
+  let legacyShuffled: string[] | null = null;
   if (mode === "MIXED") {
-    const shuffled = [...dimensionalKeys].sort(() => Math.random() - 0.5);
-    const half = Math.floor(shuffled.length / 2);
-    siKeys = new Set(shuffled.slice(0, half));
-    usKeys = new Set(shuffled.slice(half));
+    legacyShuffled = [...dimensionalKeys].sort(() => Math.random() - 0.5);
+    const half = Math.floor(legacyShuffled.length / 2);
+    legacySiKeys = new Set(legacyShuffled.slice(0, half));
+    legacyUsKeys = new Set(legacyShuffled.slice(half));
   } else if (mode === "US") {
-    usKeys = new Set(dimensionalKeys);
+    legacyUsKeys = new Set(dimensionalKeys);
   } else {
-    siKeys = new Set(dimensionalKeys);
+    legacySiKeys = new Set(dimensionalKeys);
   }
 
-  const chosenUnitByDimension = new Map<string, string>();
-  dimensionalKeys.forEach(k => {
-    const meta = varsDb[k] || {};
-    if (!meta.dimension) return;
-    const targetSys = usKeys.has(k) ? "US" : "SI";
+  dimensionalKeys.forEach(key => {
+    const meta = varsDb[key] || {};
+    if (isConstantKey(key)) return;
+    const canonUnit = units[key] || meta.unit;
+    if (!canonUnit || canonUnit === "dimless" || canonUnit === "ratio" || canonUnit === "°" || canonUnit === "deg") return;
+    const rawValue = S[key];
+    if (!meta.dimension || typeof rawValue !== "number" || isNaN(rawValue)) return;
+    const legacyTargetSys = legacyUsKeys.has(key) ? "US" : "SI";
+    const legacyCandidates = candidateUnitsFor(legacyTargetSys, meta.dimension, canonUnit);
+    if (legacyCandidates.length === 0) return;
+    weightedCandidateOrder(legacyCandidates);
+  });
 
-    // 1. Physical Constants: roll between recognizable textbook figures
-    if (meta.isConstant || (CONSTANTS_DB as Readonly<Record<string, ConstantMetadata>>)[k]) {
-      const cRes = sampleConstantUnit(k, targetSys);
-      if (cRes) {
-        units[k] = cRes.unit;
-        S[k] = cRes.value;
+  const keysByGroup = new Map<string, string[]>();
+  for (const key of dimensionalKeys) {
+    const groupKey = groupKeyFor(key);
+    const group = keysByGroup.get(groupKey);
+    if (group) group.push(key);
+    else keysByGroup.set(groupKey, [key]);
+  }
+
+  const siGroups = new Set<string>();
+  const usGroups = new Set<string>();
+  if (mode === "MIXED") {
+    const groupOrder: string[] = [];
+    const seenGroups = new Set<string>();
+    for (const key of legacyShuffled || dimensionalKeys) {
+      const groupKey = groupKeyFor(key);
+      if (!seenGroups.has(groupKey)) {
+        seenGroups.add(groupKey);
+        groupOrder.push(groupKey);
       }
-      return;
     }
-
-    const canonUnit = units[k] || meta.unit;
-    if (!canonUnit || canonUnit === "dimless" || canonUnit === "ratio" || canonUnit === "°" || canonUnit === "deg") {
-      return;
+    const half = Math.floor(dimensionalKeys.length / 2);
+    let siCount = 0;
+    for (const groupKey of groupOrder) {
+      const groupSize = keysByGroup.get(groupKey)?.length || 0;
+      if (siCount < half) {
+        siGroups.add(groupKey);
+        siCount += groupSize;
+      } else {
+        usGroups.add(groupKey);
+      }
     }
+  } else if (mode === "US") {
+    for (const groupKey of keysByGroup.keys()) usGroups.add(groupKey);
+  } else {
+    for (const groupKey of keysByGroup.keys()) siGroups.add(groupKey);
+  }
 
-    const canonVal = S[k];
-    if (typeof canonVal !== "number") return;
-    const coherentVal = valueToCoherentBase(canonVal, canonUnit, meta.dimension);
+  const convertValue = (rawValue: number, fromUnit: string, toUnit: string, dimension: string): number => {
+    const coherent = valueToCoherentBase(rawValue, fromUnit, dimension);
+    return formatValueInUnit(coherent, toUnit, dimension);
+  };
 
-    const validCandidates = candidateUnitsFor(targetSys, meta.dimension, canonUnit);
+  keysByGroup.forEach((keys, groupKey) => {
+    const dimension = groupKey.split("|")[0] || "";
+    const targetSys = usGroups.has(groupKey) ? "US" : "SI";
+    const constantKeys = keys.filter(isConstantKey);
+    const regularKeys = keys.filter(key => !isConstantKey(key));
+    const firstRegular = regularKeys[0];
+    const firstMeta = firstRegular ? (varsDb[firstRegular] || {}) : {};
+    const firstUnit = firstRegular ? (units[firstRegular] || firstMeta.unit) : "";
+    const candidateSourceUnit = firstUnit && firstUnit !== "dimless" && firstUnit !== "ratio" && firstUnit !== "°" && firstUnit !== "deg"
+      ? firstUnit
+      : (() => {
+          const constantKey = constantKeys[0];
+          if (!constantKey) return "";
+          const cRes = sampleConstantUnit(constantKey, targetSys);
+          return cRes?.unit || "";
+        })();
+    if (!candidateSourceUnit) return;
+
+    const validCandidates = candidateUnitsFor(targetSys, dimension, candidateSourceUnit);
     if (validCandidates.length === 0) return;
+    const orderedCandidates = [...validCandidates].sort((a, b) => {
+      const tokenDiff = Math.max(1, a.tokens || 1) - Math.max(1, b.tokens || 1);
+      if (tokenDiff !== 0) return tokenDiff;
+      return a.unit.length - b.unit.length;
+    });
 
-    const shuffledCandidates = weightedCandidateOrder(validCandidates);
-    let chosenUnit = null;
-    const priorUnit = chosenUnitByDimension.get(meta.dimension);
-    const orderedCandidates = priorUnit
-      ? [...validCandidates.filter(c => c.unit === priorUnit), ...shuffledCandidates.filter(c => c.unit !== priorUnit)]
-      : shuffledCandidates;
-
-    for (const cand of orderedCandidates) {
-      const candVal = formatValueInUnit(coherentVal, cand.unit, meta.dimension);
-      if (retainsSufficientSigFigs(candVal)) {
-        chosenUnit = cand.unit;
-        S[k] = candVal;
-        units[k] = cand.unit;
-        chosenUnitByDimension.set(meta.dimension, cand.unit);
+    let chosenUnit: string | null = null;
+    for (const candidate of orderedCandidates) {
+      let allFit = true;
+      for (const key of regularKeys) {
+        const meta = varsDb[key] || {};
+        const canonUnit = units[key] || meta.unit;
+        const rawValue = S[key];
+        if (!canonUnit || typeof rawValue !== "number" || isNaN(rawValue)) {
+          allFit = false;
+          break;
+        }
+        const converted = convertValue(rawValue, canonUnit, candidate.unit, dimension);
+        if (!retainsSufficientSigFigs(converted)) {
+          allFit = false;
+          break;
+        }
+      }
+      if (allFit) {
+        chosenUnit = candidate.unit;
         break;
       }
     }
+    if (!chosenUnit && regularKeys.length > 0) {
+      const extended = new Map<string, UnitCandidate>();
+      for (const candidate of validCandidates) extended.set(candidate.unit, candidate);
+      for (const sys of ["SI", "US"] as const) {
+        for (const candidate of candidateUnitsFor(sys, dimension, candidateSourceUnit)) {
+          extended.set(candidate.unit, candidate);
+        }
+      }
+      for (const candidate of [...extended.values()]) {
+        for (const smaller of smallerUnitsFor(candidate.unit, dimension, targetSys)) {
+          if (!extended.has(smaller)) extended.set(smaller, { unit: smaller, tokens: candidate.tokens + 1 });
+        }
+        for (const larger of largerUnitsFor(candidate.unit, dimension, targetSys)) {
+          if (!extended.has(larger)) extended.set(larger, { unit: larger, tokens: candidate.tokens + 1 });
+        }
+      }
+      const extendedOrdered = [...extended.values()].sort((a, b) => {
+        const tokenDiff = Math.max(1, a.tokens || 1) - Math.max(1, b.tokens || 1);
+        if (tokenDiff !== 0) return tokenDiff;
+        return a.unit.length - b.unit.length;
+      });
+      for (const candidate of extendedOrdered) {
+        let allFit = true;
+        for (const key of regularKeys) {
+          const meta = varsDb[key] || {};
+          const canonUnit = units[key] || meta.unit;
+          const rawValue = S[key];
+          if (!canonUnit || typeof rawValue !== "number" || isNaN(rawValue)) {
+            allFit = false;
+            break;
+          }
+          const converted = convertValue(rawValue, canonUnit, candidate.unit, dimension);
+          if (!retainsSufficientSigFigs(converted)) {
+            allFit = false;
+            break;
+          }
+        }
+        if (allFit) {
+          chosenUnit = candidate.unit;
+          break;
+        }
+      }
+    }
+    if (!chosenUnit) chosenUnit = orderedCandidates[0]?.unit || null;
+    if (!chosenUnit) return;
 
-    if (!chosenUnit) {
-      units[k] = canonUnit;
+    for (const key of regularKeys) {
+      const meta = varsDb[key] || {};
+      const canonUnit = units[key] || meta.unit;
+      const rawValue = S[key];
+      if (!canonUnit || typeof rawValue !== "number" || isNaN(rawValue)) continue;
+      S[key] = convertValue(rawValue, canonUnit, chosenUnit, dimension);
+      units[key] = chosenUnit;
+    }
+
+    for (const key of constantKeys) {
+      const constantMeta = varsDb[key] || {};
+      const cRes = sampleConstantUnit(key, targetSys);
+      if (!cRes) continue;
+      if (constantMeta.dimension && constantMeta.dimension !== DIMENSIONS.DIMENSIONLESS && cRes.unit &&
+          cRes.unit !== "dimless" && cRes.unit !== "ratio") {
+        S[key] = convertValue(cRes.value, cRes.unit, chosenUnit, dimension);
+        units[key] = chosenUnit;
+      } else {
+        S[key] = cRes.value;
+        units[key] = cRes.unit;
+      }
     }
   });
 
