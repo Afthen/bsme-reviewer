@@ -909,11 +909,11 @@ test("problem statement reads as a prose engineering situation", () => {
     { seed: "prose-shape" }
   );
   assert.match(html, /test system is the system under study/);
-  assert.match(html, /Assume the stated values are exact/);
+  assert.doesNotMatch(html, /Assume the stated values are exact/);
   assert.match(html, /Length.*=.*3/);
   assert.match(html, /m/);
   assert.match(html, /Determine/);
-  assert.match(html, /governs the test system/);
+  assert.doesNotMatch(html, /This result governs/);
 });
 
 test("problem statement rendering is deterministic for identical input", () => {
