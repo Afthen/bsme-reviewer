@@ -135,6 +135,7 @@ export function formatScientific(n: NumericInput, sigFigs = 6, isLatex = false):
   const exponentParts = expStr.split("e");
   const rawMant = exponentParts[0] ?? "0";
   const rawExp = exponentParts[1] ?? "0";
+  const mant = rawMant.includes(".") ? rawMant.replace(/0+$/, "").replace(/\.$/, "") : rawMant;
   const exp = parseInt(rawExp, 10);
   if (exp === 0) return addSeparators(mant, isLatex);
   return isLatex ? mant + " \\times 10^{" + exp + "}" : mant + "e" + exp;
