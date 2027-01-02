@@ -15,6 +15,8 @@ export interface CurriculumExplorerControllerServices {
   ) => unknown;
   readonly onOpenTopics: () => void;
   readonly onPracticeTopics: (topicIds: readonly string[]) => void;
+  readonly onStudyTopic?: (topicId: string) => void;
+  readonly studyTopicIds?: readonly string[];
   readonly onBack?: () => void;
   readonly logError: (error: unknown) => void;
 }
@@ -82,7 +84,9 @@ export class CurriculumExplorerController {
       this.services.render(root, catalog, {
         ...(this.services.onBack ? { onBack: this.services.onBack } : {}),
         onOpenTopics: this.services.onOpenTopics,
-        onPracticeTopics: this.services.onPracticeTopics
+        onPracticeTopics: this.services.onPracticeTopics,
+        ...(this.services.onStudyTopic ? { onStudyTopic: this.services.onStudyTopic } : {}),
+        ...(this.services.studyTopicIds ? { studyTopicIds: this.services.studyTopicIds } : {})
       });
     } catch (error) {
       root.replaceChildren();

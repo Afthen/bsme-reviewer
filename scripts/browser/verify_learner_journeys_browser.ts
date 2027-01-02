@@ -3331,7 +3331,14 @@ async function runLessonsJourney() {
     await page.getByRole("button", { name: "Skip lesson", exact: true }).waitFor({ state: "visible", timeout: 30000 });
     await page.getByRole("button", { name: "Next part", exact: true }).click();
     await page.getByRole("button", { name: "Next part", exact: true }).click();
+    await page.locator(".study-lesson-interactive-input").fill("2000");
+    await page.waitForFunction(() => (document.querySelector(".study-lesson-interactive-result")?.textContent ?? "").includes("16.7 mm"));
     await page.getByRole("button", { name: "Next part", exact: true }).click();
+    const firstCheck = page.locator(".study-lesson-check").first();
+    await firstCheck.locator(".study-lesson-check-option").first().click();
+    await page.waitForFunction(() => (document.querySelector(".study-lesson-check-feedback")?.textContent ?? "").startsWith("Try again."));
+    await firstCheck.locator(".study-lesson-check-option").nth(2).click();
+    await page.waitForFunction(() => (document.querySelector(".study-lesson-check-feedback")?.textContent ?? "").startsWith("Correct."));
     await page.getByRole("button", { name: "Finish lesson", exact: true }).click();
     await page.locator("#view-problem.active").waitFor({ state: "visible", timeout: 60000 });
     return { lessonOpened: true, practiceOpened: true };

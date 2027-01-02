@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { buildCurriculumExplorerModel, buildKnowledgeGraphExplorerModel, filterCurriculumCourses } from "@ui/curriculum/curriculum_explorer_view.js";
+import { buildCurriculumExplorerModel, buildKnowledgeGraphExplorerModel, filterCurriculumCourses, studyTopicForModule } from "@ui/curriculum/curriculum_explorer_view.js";
 import { loadCurriculumKnowledgeGraph } from "@curriculum/knowledge_graph.js";
 
 const catalog = JSON.parse(readFileSync(new URL("../src/curriculum/catalog.json", import.meta.url), "utf8"));
@@ -65,6 +65,15 @@ test("MESL, MELE, content, and search filters return the intended course sets", 
   const thermodynamics = filterCurriculumCourses(model.courses, "all", "thermodynamics");
   assert.ok(thermodynamics.some(course => course.id === "thermodynamics-1"));
   assert.ok(thermodynamics.some(course => course.id === "thermodynamics-2"));
+});
+
+test("MESL curriculum modules expose a Study target only for topics with a lesson", () => {
+  const modules = model.meslCourses.flatMap(course => course.modules);
+  const module = modules.find(item => [...(item.knowledgeTopicIds ?? []), ...item.candidateKnowledgeTopicIds].includes("mesl-som-cantilever-end-load-deflection"));
+  assert.ok(module);
+  assert.equal(studyTopicForModule(module, ["mesl-som-cantilever-end-load-deflection"]), "mesl-som-cantilever-end-load-deflection");
+  assert.equal(studyTopicForModule(module, []), null);
+  assert.equal(studyTopicForModule(module, ["stress_torsion"]), null);
 });
 
 test("MESL Statics force-equilibrium exposes stable vector assessment topic identities", () => {

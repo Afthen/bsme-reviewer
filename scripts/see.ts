@@ -4,8 +4,6 @@ import path from "node:path";
 import { chromium } from "playwright-core";
 import { buildDemoSeed, DEMO_SCREENS, filterVisibleTapTargets, findControlProblems, formatSeeDump } from "./see_seed.js";
 import { STUDY_ACTIVITY_STORAGE_KEY } from "@core/study/study_preferences.js";
-import { SELECTED_TOPICS_KEY } from "@core/study/selection_storage.js";
-import { LESSON_SEEN_STORAGE_KEY } from "@core/study/lesson_storage.js";
 
 const ROOT = process.cwd();
 const PORT = 4173;
@@ -64,7 +62,6 @@ await context.addInitScript(() => {
 const pageErrors: string[] = [];
 const runOne = async (screen: string): Promise<void> => {
   const runSeed = { ...seed };
-  if (screen === "lessons") runSeed[LESSON_SEEN_STORAGE_KEY] = JSON.stringify({});
   const runContext = await browser.newContext({ viewport: { width: 1365, height: 900 } });
   await runContext.addInitScript(({ storage }: { storage: Record<string, string> }) => {
     for (const [key, value] of Object.entries(storage)) localStorage.setItem(key, value);
@@ -128,8 +125,17 @@ const runOne = async (screen: string): Promise<void> => {
       await pageForRun.locator(".study-summary").waitFor({ state: "visible", timeout: 30000 });
       break;
     case "lessons":
-      await pageForRun.getByRole("button", { name: "Start Study session" }).click({ timeout: 15000 });
+      await click('[data-sidebar-nav="curriculum"]');
+      await pageForRun.locator("#view-curriculum").waitFor({ state: "visible", timeout: 15000 });
+      await pageForRun.locator(".curriculum-study-module").first().waitFor({ state: "attached", timeout: 30000 });
+      await pageForRun.evaluate(() => {
+        document.querySelectorAll("#view-curriculum details").forEach(details => { (details as HTMLDetailsElement).open = true; });
+      });
+      await pageForRun.locator(".curriculum-study-module").first().click({ timeout: 15000 });
       await pageForRun.locator(".study-lesson").waitFor({ state: "visible", timeout: 30000 });
+      await pageForRun.getByRole("button", { name: "Next part" }).click({ timeout: 15000 });
+      await pageForRun.getByRole("button", { name: "Next part" }).click({ timeout: 15000 });
+      await pageForRun.locator(".study-lesson-interactive").waitFor({ state: "visible", timeout: 15000 });
       break;
     case "atlas":
       await pageForRun.locator("#study-open-atlas").click({ timeout: 15000 });

@@ -138,6 +138,15 @@ test("cantileverEndLoadDeflectionLesson carries the cantilever topic id and four
 	assert.equal(cantileverEndLoadDeflectionLesson.parts[1]!.kind, "relations");
 	assert.equal(cantileverEndLoadDeflectionLesson.parts[2]!.kind, "worked-example");
 	assert.equal(cantileverEndLoadDeflectionLesson.parts[3]!.kind, "check-question");
+	assert.equal(cantileverEndLoadDeflectionLesson.parts[2]!.interactive?.label, "End load P");
+	assert.equal(cantileverEndLoadDeflectionLesson.parts[3]!.checks?.length, 3);
+	assert.equal(cantileverEndLoadDeflectionLesson.reading?.length, 1);
+});
+
+test("cantilever interactive value updates the tip deflection result", () => {
+	const interactive = cantileverEndLoadDeflectionLesson.parts[2]!.interactive!;
+	assert.ok(Math.abs(interactive.calculate(1000) - 8.333333333333334) < 1e-9);
+	assert.ok(Math.abs(interactive.calculate(2000) - 16.666666666666668) < 1e-9);
 });
 
 test("cantilever deflection oracle matches independent calculation", () => {

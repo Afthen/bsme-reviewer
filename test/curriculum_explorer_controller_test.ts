@@ -67,9 +67,13 @@ test("Curriculum explorer shows loading state, caches one fetch, and renders the
       calls.push(["render", view, loaded]);
       options.onOpenTopics();
       options.onPracticeTopics(["mesl-statics-vector-dot-product"]);
+      options.onStudyTopic?.("mesl-som-cantilever-end-load-deflection");
+      calls.push(["studyIds", ...(options.studyTopicIds ?? [])]);
     },
     onOpenTopics: () => calls.push(["topics"]),
     onPracticeTopics: topicIds => calls.push(["practice", topicIds]),
+    onStudyTopic: topicId => calls.push(["study", topicId]),
+    studyTopicIds: ["mesl-som-cantilever-end-load-deflection"],
     logError: error => calls.push(["error", error])
   });
   const first = controller.open();
@@ -81,6 +85,8 @@ test("Curriculum explorer shows loading state, caches one fetch, and renders the
   assert.equal(calls.filter(call => Array.isArray(call) && call[0] === "render").length, 2);
   assert.ok(calls.some(call => call[0] === "topics"));
   assert.ok(calls.some(call => call[0] === "practice" && call[1][0] === "mesl-statics-vector-dot-product"));
+  assert.ok(calls.some(call => call[0] === "study" && call[1] === "mesl-som-cantilever-end-load-deflection"));
+  assert.ok(calls.some(call => call[0] === "studyIds" && call[1] === "mesl-som-cantilever-end-load-deflection"));
 });
 
 test("failed Curriculum fetch displays a retry action and retries with a fresh request", async () => {

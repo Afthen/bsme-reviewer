@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { renderStudyLessonView } from "@ui/study/study_lesson_view.js";
-import type { LessonPart } from "@core/study/lesson_gate.js";
+import type { LessonPart, LessonReadingLink } from "@core/study/lesson_gate.js";
+import { cantileverEndLoadDeflectionLesson } from "@topics/machine_design/beams/cantilever_end_load_deflection/lesson.js";
 
 type Listener = (event?: unknown) => void;
 
@@ -25,6 +26,14 @@ class MockElement {
   id = "";
   type = "";
   tabIndex = 0;
+  value = "";
+  min = "";
+  max = "";
+  step = "";
+  href = "";
+  target = "";
+  rel = "";
+  htmlFor = "";
   constructor(tag: string) {
     this.tagName = tag.toUpperCase();
   }
@@ -112,6 +121,7 @@ function buttons(root: MockElement): MockElement[] {
 interface RenderOverrides {
   title?: string;
   parts?: readonly LessonPart[];
+  reading?: readonly LessonReadingLink[];
   onComplete?: () => void;
   onSkip?: () => void;
   onBack?: () => void;
@@ -190,6 +200,38 @@ test("Learn lesson view moves to the next part, focuses its heading, and finishe
     buttons(root).find(button => button.textContent === "Finish lesson")!.click();
     assert.deepEqual(calls, ["back", "complete"]);
     assert.match(first(root, "study-lesson-skip-notice").textContent, /Lesson seen/);
+  });
+});
+
+test("Learn lesson view updates the interactive value live and gives instant check feedback", () => {
+  withDocument(() => {
+    const { root } = render({
+      topicId: cantileverEndLoadDeflectionLesson.topicId,
+      title: cantileverEndLoadDeflectionLesson.title,
+      parts: cantileverEndLoadDeflectionLesson.parts,
+      reading: cantileverEndLoadDeflectionLesson.reading
+    });
+    buttons(root).find(button => button.textContent === "Next part")!.click();
+    buttons(root).find(button => button.textContent === "Next part")!.click();
+    const input = first(root, "study-lesson-interactive-input");
+    assert.equal(input.value, "1000");
+    const result = first(root, "study-lesson-interactive-result");
+    assert.equal(result.textContent, "Tip deflection delta: 8.33 mm");
+    input.value = "2000";
+    input.listeners.input![0]!({ target: input });
+    assert.equal(result.textContent, "Tip deflection delta: 16.7 mm");
+    buttons(root).find(button => button.textContent === "Next part")!.click();
+    const options = all(root, "study-lesson-check-option");
+    assert.equal(options.length, 9);
+    const firstCheck = all(root, "study-lesson-check")[0]!;
+    const firstFeedback = firstCheck.children.find(child => child.className === "study-lesson-check-feedback")!;
+    firstCheck.children[1]!.children[0]!.click();
+    assert.match(firstFeedback.textContent, /^Try again\./);
+    firstCheck.children[1]!.children[2]!.click();
+    assert.match(firstFeedback.textContent, /^Correct\./);
+    const readingLink = first(root, "study-lesson-reading-link");
+    assert.equal(readingLink.textContent, "Strength of Materials (LibreTexts)");
+    assert.match(readingLink.href, /^https:\/\/eng\.libretexts\.org\//);
   });
 });
 

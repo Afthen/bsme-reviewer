@@ -781,7 +781,8 @@
 }
 
 .study-lesson-rel-heading,
-.study-lesson-step-heading {
+.study-lesson-step-heading,
+.study-lesson-check-heading {
   margin: 1rem 0 0.5rem;
   font-size: 0.95rem;
   color: var(--text-muted, #777);
@@ -815,6 +816,91 @@
 
 .study-lesson-step-label {
   font-weight: 650;
+}
+
+.study-lesson-interactive {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 1rem 0 0.75rem;
+  padding: 0.9rem;
+  border: 1px solid var(--border-color, #d0d7de);
+  border-radius: 0.75rem;
+  background: var(--surface, #f6f8fa);
+}
+
+.study-lesson-interactive-label { font-weight: 650; }
+
+.study-lesson-interactive-input {
+  max-width: 10rem;
+  min-height: 44px;
+  padding: 0.45rem 0.6rem;
+  color: inherit;
+  font: inherit;
+  border: 1px solid var(--border-color, #d0d7de);
+  border-radius: 0.5rem;
+  background: var(--bg, transparent);
+}
+
+.study-lesson-interactive-result {
+  display: block;
+  font-weight: 650;
+  color: var(--success-color, #1a7f37);
+}
+
+.study-lesson-checks {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.study-lesson-check {
+  padding: 0.8rem;
+  border: 1px solid var(--border-color, #d0d7de);
+  border-radius: 0.75rem;
+  background: var(--surface, #f6f8fa);
+}
+
+.study-lesson-check-question {
+  margin: 0 0 0.5rem;
+  font-weight: 600;
+}
+
+.study-lesson-check-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.study-lesson-check-option { min-height: 44px; }
+
+.study-lesson-check-option.is-correct {
+  border-color: var(--success-color, #1a7f37);
+  background: var(--success-surface, #dafbe1);
+}
+
+.study-lesson-check-option.is-incorrect {
+  border-color: var(--danger-color, #cf222e);
+}
+
+.study-lesson-check-feedback {
+  margin: 0.5rem 0 0;
+  min-height: 1.3em;
+  color: var(--text-muted, #777);
+}
+
+.study-lesson-reading {
+  margin-top: 0.5rem;
+}
+
+.study-lesson-reading-heading {
+  margin: 0 0 0.35rem;
+  font-size: 0.95rem;
+}
+
+.study-lesson-reading-list {
+  margin: 0;
+  padding-left: 1.25rem;
 }
 
 .study-lesson-progress {

@@ -1,20 +1,28 @@
-import type { LessonPart } from "@core/study/lesson_gate.js";
+import type { LessonPart, LessonReadingLink } from "@core/study/lesson_gate.js";
 function element<K extends keyof HTMLElementTagNameMap>(tag: K, className?: string, text?: string): HTMLElementTagNameMap[K] {
 	const node = document.createElement(tag);
 	if (className) node.className = className;
 	if (text !== undefined) node.textContent = text;
 	return node;
 }
+function formatLessonNumber(value: number): string {
+	if (!Number.isFinite(value)) return "Not a number";
+	if (value === 0) return "0";
+	const abs = Math.abs(value);
+	if (abs >= 100000 || abs < 0.001) return value.toExponential(3).replace(/\.?0+e/, "e");
+	return String(Number(value.toPrecision(3)));
+}
 const CREDIT_NOTE_ID = "study-lesson-credit-note";
 export interface StudyLessonViewOptions {
 	readonly topicId: string;
 	readonly title: string;
 	readonly parts: readonly LessonPart[];
+	readonly reading?: readonly LessonReadingLink[];
 	readonly onComplete: () => void;
 	readonly onSkip: () => void;
 	readonly onBack: () => void;
 }
-export function renderStudyLessonView(root: HTMLElement | null, { title, parts, onComplete, onSkip, onBack }: StudyLessonViewOptions): void {
+export function renderStudyLessonView(root: HTMLElement | null, { title, parts, reading, onComplete, onSkip, onBack }: StudyLessonViewOptions): void {
 	if (!root) return;
 	if (!Array.isArray(parts) || parts.length === 0) return;
 	root.replaceChildren();
@@ -46,6 +54,22 @@ export function renderStudyLessonView(root: HTMLElement | null, { title, parts, 
 	);
 	creditNote.id = CREDIT_NOTE_ID;
 	root.appendChild(creditNote);
+	if (reading && reading.length > 0) {
+		const readingSection = element("section", "study-lesson-reading");
+		const readingHeading = element("h2", "study-lesson-reading-heading", "Related reading");
+		const readingList = element("ul", "study-lesson-reading-list");
+		for (const link of reading) {
+			const item = element("li", "study-lesson-reading-item");
+			const anchor = element("a", "study-lesson-reading-link", link.label);
+			anchor.href = link.url;
+			anchor.target = "_blank";
+			anchor.rel = "noopener noreferrer";
+			item.appendChild(anchor);
+			readingList.appendChild(item);
+		}
+		readingSection.append(readingHeading, readingList);
+		root.appendChild(readingSection);
+	}
 	const controls = element("div", "study-lesson-controls");
 	controls.setAttribute("role", "group");
 	controls.setAttribute("aria-label", "Lesson controls");
@@ -92,6 +116,66 @@ export function renderStudyLessonView(root: HTMLElement | null, { title, parts, 
 				list.appendChild(item);
 			}
 			content.appendChild(list);
+		}
+		if (part.interactive) {
+			const interactive = part.interactive;
+			const wrap = element("div", "study-lesson-interactive");
+			const label = element("label", "study-lesson-interactive-label", `${interactive.label} (${interactive.unit})`);
+			label.htmlFor = "study-lesson-interactive-input";
+			const input = element("input", "study-lesson-interactive-input");
+			input.id = "study-lesson-interactive-input";
+			input.type = "number";
+			input.min = String(interactive.min);
+			input.max = String(interactive.max);
+			input.step = String(interactive.step);
+			input.value = String(interactive.initial);
+			input.setAttribute("aria-label", `${interactive.label} in ${interactive.unit}`);
+			const result = element("output", "study-lesson-interactive-result");
+			result.setAttribute("role", "status");
+			result.setAttribute("aria-live", "polite");
+			const update = (): void => {
+				const value = Number(input.value);
+				if (!Number.isFinite(value)) {
+					result.textContent = "Enter a number.";
+					return;
+				}
+				const calculated = interactive.calculate(value);
+				result.textContent = `${interactive.resultLabel}: ${formatLessonNumber(calculated)} ${interactive.resultUnit}`;
+			};
+			input.addEventListener("input", update);
+			update();
+			wrap.append(label, input, result);
+			content.appendChild(wrap);
+		}
+		if (part.checks && part.checks.length > 0) {
+			const checkHeading = element("h3", "study-lesson-check-heading", "Self-check");
+			content.appendChild(checkHeading);
+			const checks = element("div", "study-lesson-checks");
+			for (const check of part.checks) {
+				const item = element("div", "study-lesson-check");
+				const question = element("p", "study-lesson-check-question", check.question);
+				const options = element("div", "study-lesson-check-options");
+				const feedback = element("p", "study-lesson-check-feedback");
+				feedback.setAttribute("aria-live", "polite");
+				check.options.forEach((option, optionIndex) => {
+					const button = element("button", "btn study-lesson-check-option", option);
+					button.type = "button";
+					button.setAttribute("aria-label", option);
+					button.addEventListener("click", () => {
+						if (optionIndex === check.answerIndex) {
+							button.classList.add("is-correct");
+							feedback.textContent = `Correct. ${check.explanation}`;
+						} else {
+							button.classList.add("is-incorrect");
+							feedback.textContent = `Try again. ${check.explanation}`;
+						}
+					});
+					options.appendChild(button);
+				});
+				item.append(question, options, feedback);
+				checks.appendChild(item);
+			}
+			content.appendChild(checks);
 		}
 	}
 	function updateControls(): void {
