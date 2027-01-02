@@ -20,7 +20,7 @@ function runWithQuietReporter(testCode: string, { timings = false }: { readonly 
   const env = { ...process.env };
   delete env.NODE_TEST_CONTEXT;
   if (timings) env.BSME_TEST_TIMINGS = "1";
-  else delete env.BSME_TEST_TIMINGS;
+  else env.BSME_TEST_TIMINGS = "";
   try {
     const testFile = path.join(dir, "sample_test.js");
     fs.writeFileSync(testFile, testCode, "utf8");
@@ -105,7 +105,7 @@ describe("quiet_reporter timing diagnostics", () => {
     assert.equal(res.status, 0, res.stderr);
     assert.match(res.stdout, /slowest files/);
     assert.match(res.stdout, /sample_test\.js/);
-    assert.match(res.stdout, /slowest tests/);
-    assert.match(res.stdout, /timed sample/);
+    assert.doesNotMatch(res.stdout, /slowest tests/);
+    assert.doesNotMatch(res.stdout, /timed sample/);
   });
 });

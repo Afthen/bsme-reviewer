@@ -37,7 +37,6 @@ export default async function* quietReporter(source) {
   let passed = 0;
   let failed = 0;
   const fileTimings = [];
-  const testTimings = [];
 
   for await (const event of source) {
     const data = event.data || {};
@@ -77,17 +76,6 @@ export default async function* quietReporter(source) {
       continue;
     }
 
-    if (event.type === "test:complete" && details.type !== "suite" &&
-        Number.isFinite(details.duration_ms)) {
-      testTimings.push({
-        file: data.file ? path.relative(process.cwd(), data.file).split(path.sep).join("/") : "",
-        line: data.line,
-        name: data.name || "(unnamed)",
-        duration_ms: details.duration_ms
-      });
-      continue;
-    }
-
     if (event.type === "test:stdout" || event.type === "test:stderr") {
       if (data.message) yield data.message;
     }
@@ -95,20 +83,13 @@ export default async function* quietReporter(source) {
 
   if (process.env.BSME_TEST_TIMINGS === "1") {
     const slowFiles = [...fileTimings].sort((a, b) => b.duration_ms - a.duration_ms).slice(0, 10);
-    const slowTests = [...testTimings].sort((a, b) => b.duration_ms - a.duration_ms).slice(0, 10);
     if (slowFiles.length) {
       yield "[test] slowest files (per-file duration):\n";
       for (const item of slowFiles) {
         yield `  ${item.file}: ${(item.duration_ms / 1000).toFixed(2)}s (${item.tests} tests)\n`;
       }
     }
-    if (slowTests.length) {
-      yield "[test] slowest tests:\n";
-      for (const item of slowTests) {
-        const location = item.file ? `${item.file}${item.line ? `:${item.line}` : ""} ` : "";
-        yield `  ${location}${item.name}: ${item.duration_ms.toFixed(1)}ms\n`;
-      }
-    }
+    // Keep individual test names out of quiet-mode timing diagnostics.
   }
 
   const elapsed = ((Date.now() - startedAt) / 1000).toFixed(2);
