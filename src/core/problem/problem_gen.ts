@@ -1132,9 +1132,25 @@ function buildProblemOnce(topic: TopicRecord, getMastery: MasteryResolver = () =
     selectedPath,
     ...(options.statementSeed !== undefined ? { seed: options.statementSeed } : {})
   });
+  // Keep authored metadata units aligned with the sampled display units so the
+  // statement ask and the input field can never disagree on a unit (e.g. K vs degC).
+  // Use a copy so the shared topic varsDb is not mutated across problems.
+  const statementVarsDb = { ...varsDb };
+  for (const [unitKey, sampledUnit] of Object.entries(resolved.S_display?._u || {})) {
+    if (statementVarsDb[unitKey]) {
+      statementVarsDb[unitKey] = { ...statementVarsDb[unitKey], unit: sampledUnit };
+    }
+  }
   const statement = buildProblemStatement(
-    statementGivens, visibleGoals, resolved.S_display, varsDb, topic as unknown as import("./statement_types.js").StatementTopicConfig, statementContext
+    statementGivens, visibleGoals, resolved.S_display, statementVarsDb, topic as unknown as import("./statement_types.js").StatementTopicConfig, statementContext
   );
+
+  // Keep the high-precision system's display units aligned with the statement's
+  // sampled units so the ask and the input field agree.
+  (resolved.S_truth as { _u?: Record<string, string> })._u = {
+    ...(resolved.S_truth as { _u?: Record<string, string> })._u,
+    ...(resolved.S_display?._u || {})
+  };
   const spatialView = typeof createSpatialView === "function"
     ? (() => {
         const view = createSpatialView(resolved.S_truth, varsDb);
@@ -1162,7 +1178,7 @@ function buildProblemOnce(topic: TopicRecord, getMastery: MasteryResolver = () =
     givens: path.givens,
     distractors: path.distractors,
     system: resolved.S_truth, // Return high-precision truth to solve "Alien Scale" issue
-    varsDb,
+    varsDb: statementVarsDb,
     equations,
     solverRelations: relations,
     sciVars,
@@ -1170,6 +1186,7 @@ function buildProblemOnce(topic: TopicRecord, getMastery: MasteryResolver = () =
     hopDistance: path.hopDistance,
     goalVar: path.goalVar,
     targets: [path.goalVar],
+    systemMode: targetMode,
     quickAnswer: (path.hopDistance ?? 0) <= 1,
     ...(omittedStatementConstants.length > 0 ? { omittedStatementConstants } : {})
   };

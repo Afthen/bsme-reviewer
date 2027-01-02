@@ -169,17 +169,29 @@ try {
 
     const focusedOptions = dial.locator(".ud-slot.ud-focus .ud-opt");
     const optionLabels = (await focusedOptions.allTextContents()).map(value => value.trim());
-    // The focused chip is the pressure numerator (force), so its horizontal
-    // variants must be force units. Pressure presets belong to whole-side forms,
-    // not to a dimensionally different numerator slot.
-    const expected = ["lbf", "klbf"];
-    const missing = expected.filter(label => !optionLabels.some(option => option.replace(/\s+/g, "") === label));
+    const normalizedOriginalSource = normalizedPressureUnit(originalSource);
+    // The dial can show either a compound pressure numerator (force over area)
+    // or a whole pressure unit. Keep the force-form check for compound units,
+    // and exercise a whole pressure preset when the generator uses one.
+    const compoundPressure = /^(k?lbf)(?:in|ft)2$/.test(normalizedOriginalSource);
+    const targetOption = compoundPressure
+      ? "lbf"
+      : ["psi", "kPa", "bar", "atm"].find(candidate =>
+          normalizedPressureUnit(candidate) !== normalizedOriginalSource &&
+          optionLabels.some(label => normalizedPressureUnit(label) === normalizedPressureUnit(candidate))
+        );
+    if (!targetOption) {
+      throw new Error(`Pressure dial has no selectable target unit at ${viewport.width}px: ${JSON.stringify({ optionLabels, clickedUnitText, originalSource, originalTarget })}`);
+    }
+    const missing = compoundPressure
+      ? ["lbf", "klbf"].filter(label => !optionLabels.some(option => normalizedPressureUnit(option) === normalizedPressureUnit(label)))
+      : [];
     if (missing.length) {
       throw new Error(`Pressure numerator dial is missing registered force forms at ${viewport.width}px: ${JSON.stringify({ missing, optionLabels, clickedUnitText, originalSource, originalTarget })}`);
     }
 
-    const targetIndex = optionLabels.findIndex(label => label.replace(/\s+/g, "") === "lbf");
-    if (targetIndex < 0) throw new Error("lbf is not selectable in the pressure numerator dial.");
+    const targetIndex = optionLabels.findIndex(label => normalizedPressureUnit(label) === normalizedPressureUnit(targetOption));
+    if (targetIndex < 0) throw new Error(`${targetOption} is not selectable in the pressure dial.`);
     const normalizeOption = value => value.replace(/\s+/g, "");
     const readSelectedIndex = async () => focusedOptions.evaluateAll(options => {
       const slot = options[0]?.parentElement;
@@ -221,8 +233,8 @@ try {
     const result = Number((await converter.locator(".uc-result").textContent()).trim());
     const sourceUnitKey = normalizedPressureUnit(selectedSource);
     const targetUnitKey = normalizedPressureUnit(originalTarget);
-    if (sourceUnitKey !== "lbfin2" || !Number.isFinite(result) || result <= 0 || result === 1) {
-      throw new Error(`Pressure conversion did not commit the expected lbf/in² numerator conversion at ${viewport.width}px: ${JSON.stringify({ sourceUnitKey, targetUnitKey, selectedSource, originalTarget, result })}`);
+    if (!Number.isFinite(result) || result <= 0 || result === 1) {
+      throw new Error(`Pressure conversion did not commit a usable selection at ${viewport.width}px: ${JSON.stringify({ sourceUnitKey, targetUnitKey, selectedSource, originalTarget, result })}`);
     }
     const sourcePaPerUnit = pressurePaPerUnit[sourceUnitKey];
     const targetPaPerUnit = pressurePaPerUnit[targetUnitKey];

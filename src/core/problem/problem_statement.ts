@@ -6,7 +6,7 @@
   * Topics do not author HTML or fixed page positions.
   */
 import { CONSTANTS_DB } from "@core/physics/constants_registry.js";
-import { formatGivenValue } from "@core/physics/dimensions.js";
+import { formatGivenValue, fmtSigFig } from "@core/physics/dimensions.js";
 import { unitToTex } from "@cas/units/definitions.js";
 import {
     buildStatementIR,
@@ -214,6 +214,15 @@ export function composeProblemStatementBlocks(openingBlock: StatementBlock, cont
     return blocks;
 }
 
+function formatRoundedGivenValue(value: number, scientific: boolean): string {
+    const text = String(value);
+    if (/^[-+]?\d+\.\d$/.test(text)) {
+        const digits = text.replace(/^[-+]?/, "").replace(/^0*\.?/, "").replace(".", "").replace(/^0+/, "");
+        if (digits.length <= 4) return fmtSigFig(value, digits.length, true, { scientific });
+    }
+    return fmtSigFig(Number(value.toPrecision(3)), 3, true, { scientific });
+}
+
 function formatGivenFactContent(fact: StatementGivenFact, includeName = true): StatementInlineSegment[] {
     if (!fact || fact.kind !== "given") {
         throw new TypeError("Only explicit given facts can be formatted as supplied quantities.");
@@ -226,13 +235,12 @@ function formatGivenFactContent(fact: StatementGivenFact, includeName = true): S
         dimension: payload.dimension
     };
     if (typeof payload.value !== "number") throw new TypeError("A given fact must contain a numeric value.");
-    const formattedValue = formatGivenValue(
-        payload.value,
-        meta,
-        true,
-        payload.unit,
-        { scientific: payload.scientific }
-    );
+    const display = payload.display;
+    const nonNumericDisplay = typeof display === "string" && display.trim() !== "" &&
+        !Number.isFinite(Number(display.replace(/\{,\}/g, "").replace(/,/g, "")));
+    const formattedValue = payload.isConstant && nonNumericDisplay
+        ? formatGivenValue(payload.value, meta, true, payload.unit, { scientific: payload.scientific })
+        : formatRoundedGivenValue(payload.value, payload.scientific === true);
     const assignment: StatementInlineSegment[] = [{
         type: "variable",
         variable: payload.variable,
@@ -320,18 +328,17 @@ function paragraphBlock(content: StatementInlineSegment[], sourceFactIds: string
 
 function renderSystemFact(fact: StatementSystemFact, layout: StatementLayout, hasGivens: boolean): StatementBlock {
     const noun = fact.payload.noun || fact.payload.title || "system";
-    const assumption = "Assume the stated values are exact.";
+    const article = "aeiou".includes((noun[0] || "").toLowerCase()) ? "An" : "A";
     if (!hasGivens) {
         return paragraphBlock([{
             type: "text",
-            text: "A " + noun + " is the system under study. " + assumption
+            text: article + " " + noun + " is the system under study."
         }], [fact.id], "system");
     }
-    const article = "aeiou".includes((noun[0] || "").toLowerCase()) ? "An" : "A";
     const supplied = layout === "specification"
         ? "The supplied quantities for " + article.toLowerCase() + " " + noun + " are:"
         : "The supplied specifications for " + article.toLowerCase() + " " + noun + " are:";
-    const text = "A " + noun + " is the system under study. " + assumption + " " + supplied;
+    const text = article + " " + noun + " is the system under study. " + supplied;
     return paragraphBlock([{ type: "text", text }], [fact.id], "system");
 }
 
@@ -345,13 +352,13 @@ function renderGoalsParagraph(goalFacts: StatementGoalFact[], systemFact: Statem
         content.push(...joinGoalGroups(goalGroups));
         content.push({
             type: "text",
-            text: " for " + article + " " + noun + ". This result governs the " + noun + "."
+            text: " for " + article + " " + noun + "."
         });
         return paragraphBlock(content, [systemFact.id, ...goalFacts.map(fact => fact.id)], "goals");
     }
     content.push({ type: "text", text: "Determine: " });
     content.push(...joinGoalGroups(goalGroups));
-    content.push({ type: "text", text: ". This result governs the " + noun + "." });
+    content.push({ type: "text", text: "." });
     return paragraphBlock(content, goalFacts.map(fact => fact.id), "goals");
 }
 

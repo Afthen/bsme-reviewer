@@ -188,7 +188,7 @@ export function formatGivenValue(
       const numericDisplay = typeof display === "number"
         ? display
         : typeof display === "string" && display.trim() !== ""
-          ? Number(display.replace(/,/g, ""))
+          ? Number(display.replace(/\{,\}/g, "").replace(/,/g, ""))
           : NaN;
       const numericValue = Number(value);
       const displayMatchesValue = Number.isFinite(numericDisplay) &&
