@@ -6,14 +6,14 @@ const US_UNITS = Object.freeze({
   t0: "mm",
   tf: "mm",
   r: "%",
-  eps: "1",
+  eps: "dimless",
 });
 
 export function createSystem({ sys = "SI" }: { readonly sys?: TopicSystem; readonly rng?: () => number } = {}): ProjectedTopicSystem {
   const t0 = 25;
   const tf = 18;
   const r = 28.0;
-  const eps = 0.329;
+  const eps = 0.3285;
   return projectTopicSystem(VARS, {
     t0,
     tf,

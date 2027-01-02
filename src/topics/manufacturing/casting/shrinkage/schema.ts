@@ -14,7 +14,7 @@ export const VARS = Object.freeze({
     name: "Shrink Allowance",
     symbol: "s",
     dimension: DIMENSIONS.DIMENSIONLESS,
-    unit: "1",
+    unit: "dimless",
     typical: [0.01, 0.02],
   },
   L_p: {

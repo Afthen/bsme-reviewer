@@ -3,11 +3,11 @@ export const RELS = Object.freeze([
 defineRelation({
   id: "eq_micrometer_reading",
   name: "Micrometer Reading",
-  canonicalTex: "reading = sleeve + thimble * 0.01",
-  formula: "reading = sleeve + thimble * 0.01",
+  canonicalTex: "reading = sleeve + thimble * pitch",
+  formula: "reading = sleeve + thimble * pitch",
   variants: {
-    SI: { formula: "reading = sleeve + thimble * 0.01" },
-    US: { formula: "reading = sleeve + thimble * 0.01" }
+    SI: { formula: "reading = sleeve + thimble * pitch" },
+    US: { formula: "reading = sleeve + thimble * pitch" }
   }
 }),
 ]);

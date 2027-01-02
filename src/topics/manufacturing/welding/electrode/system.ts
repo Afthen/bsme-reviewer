@@ -7,7 +7,7 @@ const US_UNITS = Object.freeze({
   L: "mm",
   rho: "g/cm^3",
   m: "g",
-  eta: "1",
+  eta: "dimless",
   m_e: "g",
 });
 

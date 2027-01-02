@@ -22,7 +22,7 @@ export const VARS = Object.freeze({
     name: "Solidification Time Ratio",
     symbol: "t_2/t_1",
     dimension: DIMENSIONS.DIMENSIONLESS,
-    unit: "1",
+    unit: "dimless",
     typical: [1, 1.3],
   },
 } satisfies Readonly<Record<string, TopicVariableDefinition>>);

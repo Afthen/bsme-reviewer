@@ -36,7 +36,7 @@ export const VARS = Object.freeze({
     name: "Deposition Efficiency",
     symbol: "eta",
     dimension: DIMENSIONS.DIMENSIONLESS,
-    unit: "1",
+    unit: "dimless",
     typical: [0.6, 0.7],
     domain: { min: 0.01, max: 1 },
   },

@@ -6,7 +6,7 @@ const US_UNITS = Object.freeze({
   theta: "deg",
   R: "mm",
   t: "mm",
-  K: "1",
+  K: "dimless",
   BA: "mm",
 });
 

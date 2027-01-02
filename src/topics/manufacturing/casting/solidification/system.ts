@@ -5,13 +5,13 @@ import type { ProjectedTopicSystem, TopicSystem } from "@core/knowledge/topic_sy
 const US_UNITS = Object.freeze({
   r1: "cm",
   r2: "cm",
-  ratio: "1",
+  ratio: "dimless",
 });
 
 export function createSystem({ sys = "SI" }: { readonly sys?: TopicSystem; readonly rng?: () => number } = {}): ProjectedTopicSystem {
   const r1 = 0.3;
-  const r2 = 0.333;
-  const ratio = 1.23;
+  const r2 = 0.33;
+  const ratio = 1.21;
   return projectTopicSystem(VARS, {
     r1,
     r2,

@@ -29,7 +29,7 @@ export const VARS = Object.freeze({
     name: "True Strain",
     symbol: "epsilon",
     dimension: DIMENSIONS.DIMENSIONLESS,
-    unit: "1",
+    unit: "dimless",
     typical: [0.3, 0.35],
   },
 } satisfies Readonly<Record<string, TopicVariableDefinition>>);

@@ -14,8 +14,16 @@ export const VARS = Object.freeze({
     name: "Thimble Mark",
     symbol: "t",
     dimension: DIMENSIONS.DIMENSIONLESS,
-    unit: "1",
+    unit: "dimless",
     typical: [15, 20],
+    domain: { min: 0 },
+  },
+  pitch: {
+    name: "Thimble Least Count",
+    symbol: "p",
+    dimension: DIMENSIONS.LENGTH,
+    unit: "mm",
+    typical: [0.01, 0.01],
     domain: { min: 0 },
   },
   reading: {

@@ -30,7 +30,7 @@ export const VARS = Object.freeze({
     name: "K Factor",
     symbol: "K",
     dimension: DIMENSIONS.DIMENSIONLESS,
-    unit: "1",
+    unit: "dimless",
     typical: [0.3, 0.35],
   },
   BA: {

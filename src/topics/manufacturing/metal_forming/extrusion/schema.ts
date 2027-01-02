@@ -22,7 +22,7 @@ export const VARS = Object.freeze({
     name: "Extrusion Ratio",
     symbol: "R",
     dimension: DIMENSIONS.DIMENSIONLESS,
-    unit: "1",
+    unit: "dimless",
     typical: [6, 7],
   },
   k: {

@@ -17,4 +17,12 @@ export const VARS = Object.freeze({
     unit: "%",
     typical: [0.6, 0.6],
   },
+  k: {
+    name: "Limit Scale",
+    symbol: "k",
+    dimension: DIMENSIONS.DIMENSIONLESS,
+    unit: "dimless",
+    typical: [1, 1],
+    domain: { min: 0 },
+  },
 } satisfies Readonly<Record<string, TopicVariableDefinition>>);

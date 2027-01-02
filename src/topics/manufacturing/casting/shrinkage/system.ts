@@ -4,7 +4,7 @@ import type { ProjectedTopicSystem, TopicSystem } from "@core/knowledge/topic_sy
 
 const US_UNITS = Object.freeze({
   L_part: "mm",
-  s: "1",
+  s: "dimless",
   L_p: "mm",
 });
 

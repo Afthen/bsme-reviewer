@@ -3,11 +3,11 @@ export const RELS = Object.freeze([
 defineRelation({
   id: "eq_rolling_reduction",
   name: "Percent Reduction",
-  canonicalTex: "r = (t0 - tf) / t0 * 100",
-  formula: "r = (t0 - tf) / t0 * 100",
+  canonicalTex: "r = (t0 - tf) / t0",
+  formula: "r = (t0 - tf) / t0",
   variants: {
-    SI: { formula: "r = (t0 - tf) / t0 * 100" },
-    US: { formula: "r = (t0 - tf) / t0 * 100" }
+    SI: { formula: "r = (t0 - tf) / t0" },
+    US: { formula: "r = (t0 - tf) / t0" }
   }
 }),
 defineRelation({

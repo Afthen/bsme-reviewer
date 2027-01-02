@@ -6,6 +6,14 @@ export const VARS = Object.freeze({
     name: "Machine Tool Term Count",
     symbol: "n",
     dimension: DIMENSIONS.DIMENSIONLESS,
-    unit: "1",
+    unit: "dimless",
+  },
+  k: {
+    name: "Term Scale",
+    symbol: "k",
+    dimension: DIMENSIONS.DIMENSIONLESS,
+    unit: "dimless",
+    typical: [1, 1],
+    domain: { min: 0 },
   },
 } satisfies Readonly<Record<string, TopicVariableDefinition>>);
