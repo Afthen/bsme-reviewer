@@ -261,13 +261,15 @@ function renderMeslCurriculumSection(model: ExplorerModel, options: CurriculumEx
   const referenceById = new Map(model.meslStudyReferences.map(reference => [reference.id, reference] as const));
   const renderModules = (container: HTMLElement, modules: CurriculumModule[], includeAssessment: boolean): void => {
     for (const module of modules) {
-      container.append(el("h4", "curriculum-detail-heading", module.title));
-      list(container, module.topics);
-      container.append(el("p", "curriculum-detail-heading", "Learning outcomes"));
-      list(container, module.learningOutcomes);
+      const moduleRow = el("details", "curriculum-module-row");
+      moduleRow.append(el("summary", "curriculum-detail-heading", module.title));
+      const moduleBody = el("div", "curriculum-module-details");
+      list(moduleBody, module.topics);
+      moduleBody.append(el("p", "curriculum-detail-heading", "Learning outcomes"));
+      list(moduleBody, module.learningOutcomes);
       if (includeAssessment) {
-        container.append(el("p", "curriculum-detail-heading", "Assessment patterns"));
-        list(container, module.assessmentPatterns);
+        moduleBody.append(el("p", "curriculum-detail-heading", "Assessment patterns"));
+        list(moduleBody, module.assessmentPatterns);
       }
       const practiceLabel = module.id === "force-equilibrium"
         ? "Practice vector operations"
@@ -275,17 +277,17 @@ function renderMeslCurriculumSection(model: ExplorerModel, options: CurriculumEx
           ? "Practice inclined-member projections"
           : null;
       if (practiceLabel && (module.knowledgeTopicIds?.length || module.candidateKnowledgeTopicIds?.length) && options.onPracticeTopics) {
-        const practice = el("button", "btn curriculum-practice-module", practiceLabel);
+        const practice = el("button", "btn btn-primary curriculum-practice-module", practiceLabel);
         practice.type = "button";
         practice.addEventListener("click", () => options.onPracticeTopics?.(module.knowledgeTopicIds ?? module.candidateKnowledgeTopicIds ?? []));
-        container.append(practice);
+        moduleBody.append(practice);
       }
       const references = (module.referenceIds ?? []).flatMap(id => {
         const reference = referenceById.get(id);
         return reference ? [reference] : [];
       });
       if (references.length) {
-        container.append(el("p", "curriculum-detail-heading", "Recommended study references"));
+        moduleBody.append(el("p", "curriculum-detail-heading", "Recommended study references"));
         const referenceList = el("ul", "curriculum-detail-list");
         for (const reference of references) {
           const item = el("li");
@@ -296,8 +298,10 @@ function renderMeslCurriculumSection(model: ExplorerModel, options: CurriculumEx
           item.append(anchor);
           referenceList.append(item);
         }
-        container.append(referenceList);
+        moduleBody.append(referenceList);
       }
+      moduleRow.append(moduleBody);
+      container.append(moduleRow);
     }
   };
   const foundationCard = el("article", "curriculum-reference-card");
@@ -362,11 +366,11 @@ function courseRow(course: CourseModel): HTMLDetailsElement {
   const body = el("div", "curriculum-course-details");
   body.append(el("p", "curriculum-course-content-count", course.topicItems.length + " generated-problem topics · " + course.mcqItems.length + " BSME MCQ banks"));
   if (course.topicItems.length) {
-    body.append(el("h4", "curriculum-detail-heading", "Generated problems"));
+    body.append(el("p", "curriculum-detail-heading", "Generated problems"));
     list(body, course.topicItems.map(item => item.title));
   }
   if (course.mcqItems.length) {
-    body.append(el("h4", "curriculum-detail-heading", "Multiple-choice banks"));
+    body.append(el("p", "curriculum-detail-heading", "Multiple-choice banks"));
     list(body, course.mcqItems.map(item => item.title));
   }
   body.append(el("p", "curriculum-course-prc-note", (course.prcGroupTitles.length ? course.prcGroupTitles.join(" · ") + ". " : "") + course.prcNotes));

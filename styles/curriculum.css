@@ -247,6 +247,38 @@
   line-height: 1.5;
 }
 
+.curriculum-module-row {
+  margin-top: 0.5rem;
+  border: 1px solid var(--borderColor-muted);
+  border-radius: 0.5rem;
+  background: var(--bgColor-default);
+  overflow: clip;
+}
+
+.curriculum-module-row + .curriculum-module-row {
+  margin-top: 0.5rem;
+}
+
+.curriculum-module-row > summary.curriculum-detail-heading {
+  margin: 0;
+  padding: 0.5rem 0.7rem;
+  cursor: pointer;
+  list-style: none;
+  font-weight: 600;
+}
+
+.curriculum-module-row > summary.curriculum-detail-heading::-webkit-details-marker,
+.curriculum-module-row > summary.curriculum-detail-heading::marker {
+  display: none;
+  content: "";
+}
+
+.curriculum-module-details {
+  padding: 0.2rem 0.7rem 0.7rem;
+  border-top: 1px solid var(--borderColor-muted);
+  background: var(--bgColor-muted);
+}
+
 .curriculum-detail-heading {
   margin: 0.8rem 0 0.25rem;
   font-size: 0.82rem;
