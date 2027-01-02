@@ -1,0 +1,99 @@
+diff --git a/app.ts b/app.ts
+index de9763b..74deb99 100644
+--- a/app.ts
++++ b/app.ts
+@@ -68,2 +68,11 @@ import { lessonTopicPending, type Lesson } from "./src/core/study/lesson_gate.js" import { loadLessonSeen, markLessonSeen } from "./src/core/study/lesson_storage.js";
++const lessonTopicIds = [
++  dieselCycleLesson.topicId,
++  measurementUncertaintyLesson.topicId,
++  cantileverEndLoadDeflectionLesson.topicId,
++  axialMembersLesson.topicId,
++  torsionLesson.topicId,
++  beamBendingShearLesson.topicId,
++  combinedLoadingLesson.topicId
++] as const;
+ import { renderReviewLaterView } from "./src/ui/study/review_later_view.js";
+@@ -335,2 +344,4 @@ const curriculumExplorerController = new CurriculumExplorerController({
+   onPracticeTopics: startMeslKnowledgeAssessment,
++  onStudyTopic: openLesson,
++  studyTopicIds: lessonTopicIds,
+   logError: error => console.error("Could not load BSME curriculum catalog:", error)
+@@ -1112,2 +1123,3 @@ function renderLessonGate({
+     parts: lesson.parts,
++    ...(lesson.reading ? { reading: lesson.reading } : {}),
+     onComplete: () => {
+@@ -1139,2 +1151,3 @@ function openLesson(topicId: string): void {
+     parts: lesson.parts,
++    ...(lesson.reading ? { reading: lesson.reading } : {}),
+     onComplete: () => {
+@@ -1173,11 +1186,3 @@ async function startStudySession(input: unknown = {}): Promise<unknown> {
+   const seen = loadLessonSeen(localStorage);
+-  const pending = lessonTopicPending(selectedTopicIds, seen, [
+-    dieselCycleLesson.topicId,
+-    measurementUncertaintyLesson.topicId,
+-    cantileverEndLoadDeflectionLesson.topicId,
+-    axialMembersLesson.topicId,
+-    torsionLesson.topicId,
+-    beamBendingShearLesson.topicId,
+-    combinedLoadingLesson.topicId
+-  ]);
++  const pending = lessonTopicPending(selectedTopicIds, seen, lessonTopicIds);
+ 
+diff --git a/scripts/browser/verify_learner_journeys_browser.ts b/scripts/browser/verify_learner_journeys_browser.ts
+index aac3bfa..d7b86c1 100644
+--- a/scripts/browser/verify_learner_journeys_browser.ts
++++ b/scripts/browser/verify_learner_journeys_browser.ts
+@@ -3333,3 +3333,10 @@ async function runLessonsJourney() {
+     await page.getByRole("button", { name: "Next part", exact: true }).click();
++    await page.locator(".study-lesson-interactive-input").fill("2000");
++    await page.waitForFunction(() => (document.querySelector(".study-lesson-interactive-result")?.textContent ?? "").includes("16.7 mm"));
+     await page.getByRole("button", { name: "Next part", exact: true }).click();
++    const firstCheck = page.locator(".study-lesson-check").first();
++    await firstCheck.locator(".study-lesson-check-option").first().click();
++    await page.waitForFunction(() => (document.querySelector(".study-lesson-check-feedback")?.textContent ?? "").startsWith("Try again."));
++    await firstCheck.locator(".study-lesson-check-option").nth(2).click();
++    await page.waitForFunction(() => (document.querySelector(".study-lesson-check-feedback")?.textContent ?? "").startsWith("Correct."));
+     await page.getByRole("button", { name: "Finish lesson", exact: true }).click();
+diff --git a/scripts/see.ts b/scripts/see.ts
+index dc5959e..b435d68 100644
+--- a/scripts/see.ts
++++ b/scripts/see.ts
+@@ -6,4 +6,2 @@ import { buildDemoSeed, DEMO_SCREENS, filterVisibleTapTargets, findControlProble
+ import { STUDY_ACTIVITY_STORAGE_KEY } from "@core/study/study_preferences.js";
+-import { SELECTED_TOPICS_KEY } from "@core/study/selection_storage.js";
+-import { LESSON_SEEN_STORAGE_KEY } from "@core/study/lesson_storage.js";
+ 
+@@ -66,3 +64,2 @@ const runOne = async (screen: string): Promise<void> => {
+   const runSeed = { ...seed };
+-  if (screen === "lessons") runSeed[LESSON_SEEN_STORAGE_KEY] = JSON.stringify({});
+   const runContext = await browser.newContext({ viewport: { width: 1365, height: 900 } });
+@@ -130,4 +127,13 @@ const runOne = async (screen: string): Promise<void> => {
+     case "lessons":
+-      await pageForRun.getByRole("button", { name: "Start Study session" }).click({ timeout: 15000 });
++      await click('[data-sidebar-nav="curriculum"]');
++      await pageForRun.locator("#view-curriculum").waitFor({ state: "visible", timeout: 15000 });
++      await pageForRun.locator(".curriculum-study-module").first().waitFor({ state: "attached", timeout: 30000 });
++      await pageForRun.evaluate(() => {
++        document.querySelectorAll("#view-curriculum details").forEach(details => { (details as HTMLDetailsElement).open = true; });
++      });
++      await pageForRun.locator(".curriculum-study-module").first().click({ timeout: 15000 });
+       await pageForRun.locator(".study-lesson").waitFor({ state: "visible", timeout: 30000 });
++      await pageForRun.getByRole("button", { name: "Next part" }).click({ timeout: 15000 });
++      await pageForRun.getByRole("button", { name: "Next part" }).click({ timeout: 15000 });
++      await pageForRun.locator(".study-lesson-interactive").waitFor({ state: "visible", timeout: 15000 });
+       break;
+diff --git a/src/core/study/lesson_gate.ts b/src/core/study/lesson_gate.ts
+index efdb65e..c49b2e2 100644
+--- a/src/core/study/lesson_gate.ts
++++ b/src/core/study/lesson_gate.ts
+@@ -3,4 +3,7 @@ export interface LessonRelation { readonly symbol: string; readonly formula: str
+ export interface LessonWorkedStep { readonly step: string; readonly content: string; }
+-export interface LessonPart { readonly kind: "key-idea" | "relations" | "worked-example" | "when-to-use" | "check-question"; readonly heading: string; readonly body: readonly string[]; readonly relations?: readonly LessonRelation[]; readonly steps?: readonly LessonWorkedStep[]; }
+-export interface Lesson { readonly topicId: string; readonly title: string; readonly parts: readonly LessonPart[]; }
++export interface LessonInteractive { readonly label: string; readonly unit: string; readonly min: number; readonly max: number; readonly step: number; readonly initial: number; readonly resultLabel: string; readonly resultUnit: string; readonly calculate: (value: number) => number; }
++export interface LessonCheck { readonly question: string; readonly options: readonly string[]; readonly answerIndex: number; readonly explanation: string; }
++export interface LessonReadingLink { readonly label: string; readonly url: string; }
++export interface LessonPart { readonly kind: "key-idea" | "relations" | "worked-example" | "when-to-use" | "check-question"; readonly heading: string; readonly body: readonly string[]; readonly relations?: readonly LessonRelation[]; readonly steps?: readonly LessonWorkedStep[]; readonly interactive?: LessonInteractive; readonly checks?: readonly LessonCheck[]; }
++export interface Lesson { readonly topicId: string; readonly title: string; readonly parts: readonly LessonPart[]; readonly reading?: readonly LessonReadingLink[]; }
+ export function isLessonSeen(seen: Set<string>, topicId: string): boolean { return seen.has(topicId); }
+diff --git a/src/topics/machine_design/beams/cantilever_end_load_deflection/lesson.ts 
