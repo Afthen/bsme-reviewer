@@ -1,0 +1,32 @@
+name: tmp-apply-1312
+on:
+  push:
+    paths:
+      - '.github/workflows/tmp-apply-1312.yml'
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feat/issue-1312-refrigeration
+          fetch-depth: 0
+      - name: Apply staged patches
+        shell: bash
+        run: |
+          set -euo pipefail
+          for p in $(ls .github/patches-1312/*.patch .github/patches-1312b/*.patch | sort); do
+            echo "applying $p"
+            git apply --whitespace=nowarn "$p"
+          done
+      - name: Commit applied patches
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "feat: #1312 add refrigeration topic coverage"
+          git push origin HEAD:feat/issue-1312-refrigeration
