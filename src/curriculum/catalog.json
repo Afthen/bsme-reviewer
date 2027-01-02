@@ -7728,6 +7728,126 @@
         "classification": "repository-topic"
       },
       {
+        "contentId": "bearings_rating_life",
+        "title": "Bearing Rating Life",
+        "primaryCourseId": "machine-design-2",
+        "secondaryCourseIds": ["machine-elements"],
+        "prcGroupIds": ["prc-machine-design-materials-shop-practice"],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "bearings_backward_sizing",
+        "title": "Bearing Selection from Target Life",
+        "primaryCourseId": "machine-design-2",
+        "secondaryCourseIds": ["machine-elements"],
+        "prcGroupIds": ["prc-machine-design-materials-shop-practice"],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "bearings_journal_pressure",
+        "title": "Journal Bearing Pressure",
+        "primaryCourseId": "machine-design-2",
+        "secondaryCourseIds": ["machine-elements"],
+        "prcGroupIds": ["prc-machine-design-materials-shop-practice"],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "belts_chains_belt_drive",
+        "title": "Flat and V-Belt Drive Power",
+        "primaryCourseId": "machine-design-2",
+        "secondaryCourseIds": ["machine-elements"],
+        "prcGroupIds": ["prc-machine-design-materials-shop-practice"],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "belts_chains_belt_length",
+        "title": "Belt Length and Contact Angle",
+        "primaryCourseId": "machine-design-2",
+        "secondaryCourseIds": ["machine-elements"],
+        "prcGroupIds": ["prc-machine-design-materials-shop-practice"],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "belts_chains_chain_drive",
+        "title": "Chain Drives and Lubrication",
+        "primaryCourseId": "machine-design-2",
+        "secondaryCourseIds": ["machine-elements"],
+        "prcGroupIds": ["prc-machine-design-materials-shop-practice"],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "brakes_clutches_brake_torque",
+        "title": "Brake Lining Torque",
+        "primaryCourseId": "machine-design-2",
+        "secondaryCourseIds": ["machine-elements"],
+        "prcGroupIds": ["prc-machine-design-materials-shop-practice"],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "brakes_clutches_clutch_torque",
+        "title": "Clutch Torque Capacity",
+        "primaryCourseId": "machine-design-2",
+        "secondaryCourseIds": ["machine-elements"],
+        "prcGroupIds": ["prc-machine-design-materials-shop-practice"],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "brakes_clutches_heat",
+        "title": "Brake Energy and Heat Rate",
+        "primaryCourseId": "machine-design-2",
+        "secondaryCourseIds": ["machine-elements"],
+        "prcGroupIds": ["prc-machine-design-materials-shop-practice"],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "worm_gears_ratio",
+        "title": "Worm Gear Ratio",
+        "primaryCourseId": "machine-design-2",
+        "secondaryCourseIds": ["machine-elements"],
+        "prcGroupIds": ["prc-machine-design-materials-shop-practice"],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "worm_gears_lead_angle",
+        "title": "Worm Lead Angle",
+        "primaryCourseId": "machine-design-2",
+        "secondaryCourseIds": ["machine-elements"],
+        "prcGroupIds": ["prc-machine-design-materials-shop-practice"],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "worm_gears_efficiency",
+        "title": "Worm Gear Efficiency",
+        "primaryCourseId": "machine-design-2",
+        "secondaryCourseIds": ["machine-elements"],
+        "prcGroupIds": ["prc-machine-design-materials-shop-practice"],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "rivets_shear",
+        "title": "Rivet Shear",
+        "primaryCourseId": "machine-design-2",
+        "secondaryCourseIds": ["machine-elements"],
+        "prcGroupIds": ["prc-machine-design-materials-shop-practice"],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "rivets_bearing",
+        "title": "Rivet Bearing Stress",
+        "primaryCourseId": "machine-design-2",
+        "secondaryCourseIds": ["machine-elements"],
+        "prcGroupIds": ["prc-machine-design-materials-shop-practice"],
+        "classification": "repository-topic"
+      },
+      {
+        "contentId": "rivets_joint_terms",
+        "title": "Riveted Joint Terms and Efficiency",
+        "primaryCourseId": "machine-design-2",
+        "secondaryCourseIds": ["machine-elements"],
+        "prcGroupIds": ["prc-machine-design-materials-shop-practice"],
+        "classification": "repository-topic"
+      },
+      {
         "contentId": "manufacturing_machining_parameters",
         "title": "Machining Time and Material Removal",
         "primaryCourseId": "machine-shop-theory",
