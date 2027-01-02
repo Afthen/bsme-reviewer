@@ -485,3 +485,5 @@ Source: [PRC Resolution No. 57, s. 2013 — official Annex A-3 TOS PDF](https://
 
 **Blueprint rule:** do not silently normalize parent/topic differences, deduplicate source titles, move cognitive counts between columns, or sample by a fabricated normalized weight. A fully faithful exam-form generator must retain the source layers and surface unresolved discrepancies until PRC clarification or an authoritative correction is obtained.
 
+
+- ME Laws, Ethics, Contracts, Codes and Standards (12 topics): RA 8495 board/exam/practice; code of ethics duties; contracts and obligations; mechanical and PSME code clauses; deferred annuity; alternatives by present worth; capitalized cost; depreciation; break-even analysis.
