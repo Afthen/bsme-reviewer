@@ -1,0 +1,70 @@
+diff --git a/src/ui/problem/problem_view.ts b/src/ui/problem/problem_view.ts
+index 95aab11..10a65da 100644
+--- a/src/ui/problem/problem_view.ts
++++ b/src/ui/problem/problem_view.ts
+@@ -103,6 +103,7 @@ interface ProblemViewModel extends GeneratedProblem {
+   readonly system: ProblemSystemView;
+   readonly sciVars?: ReadonlySet<string>;
+   readonly distractors?: readonly string[];
++  readonly versionNote?: string;
+   _pendingMeasurementEvents?: ProblemMeasurementEvent[];
+   _masteryFeedbackIds?: Set<string>;
+   spatialView?: ProblemSpatialView;
+@@ -243,6 +244,47 @@ function applyAncestorFeedback(activeProblem: ProblemViewModel, ancestorFeedback
+   else penalizeAncestors(unseen, null);
+ }
+ 
++function renderProblemCode(referenceSlot: HTMLElement, code: string | undefined, versionNote?: string): void {
++  let codeSlot = document.getElementById("p-problem-code");
++  if (!codeSlot) {
++    codeSlot = document.createElement("div");
++    codeSlot.id = "p-problem-code";
++    codeSlot.className = "problem-code-line";
++    referenceSlot.after(codeSlot);
++  }
++  codeSlot.replaceChildren();
++  if (!code) return;
++  const label = document.createElement("span");
++  label.textContent = "Problem code: ";
++  const codeText = document.createElement("code");
++  codeText.id = "p-problem-code-text";
++  codeText.textContent = code;
++  codeText.style.userSelect = "all";
++  const copyButton = document.createElement("button");
++  copyButton.type = "button";
++  copyButton.className = "btn problem-code-copy";
++  copyButton.textContent = "Copy link";
++  copyButton.setAttribute("aria-label", "Copy the link to this exact problem");
++  copyButton.addEventListener("click", () => {
++    const link = `${location.origin}${location.pathname}?problem=${encodeURIComponent(code)}`;
++    const clipboard = typeof navigator !== "undefined" ? navigator.clipboard : undefined;
++    if (clipboard && typeof clipboard.writeText === "function") {
++      void clipboard.writeText(link).then(() => {
++        copyButton.textContent = "Link copied";
++      }).catch(() => {
++        copyButton.textContent = "Copy failed";
++      });
++    }
++  });
++  codeSlot.append(label, codeText, document.createTextNode(" "), copyButton);
++  if (versionNote) {
++    const note = document.createElement("div");
++    note.className = "problem-code-note";
++    note.textContent = versionNote;
++    codeSlot.appendChild(note);
++  }
++}
++
+ export function renderProblemView(activeProblem: ProblemViewModel, relations: readonly EquationEntityLike[] = [], topicId = "spur_gears", equations: readonly EquationEntityLike[] = [], topicReference: unknown = null): void {
+   if (!activeProblem) return;
+   replayPendingMeasurementEvents(activeProblem);
+@@ -275,6 +317,7 @@ export function renderProblemView(activeProblem: ProblemViewModel, relations: re
+   } else {
+     referenceSlot.replaceChildren();
+   }
++  renderProblemCode(referenceSlot, activeProblem.problemCode, activeProblem.versionNote);
+   const spatialSlot = document.getElementById("p-spatial-diagram");
+   if (spatialSlot) {
+     spatialSlot.replaceChildren();
+@@ -275,6 +317,7 @@ export function renderProblemView(activeProblem: ProblemViewModel, relations: re
+ ...

@@ -1,0 +1,190 @@
+diff --git a/src/core/problem/problem_gen.ts b/src/core/problem/problem_gen.ts
+index f8d9917..aa63d39 100644
+--- a/src/core/problem/problem_gen.ts
++++ b/src/core/problem/problem_gen.ts
+@@ -35,6 +35,7 @@ import type { EquationEntityLike } from "@core/knowledge/equation.js";
+ import type { MasteryLookup, SolutionStep } from "@core/knowledge/graph_solver.js";
+ import type { VariableDatabase as AlgebraVariableDatabase } from "@cas/algebra.js";
+ import type { GeneratedProblem, ProblemStep, ProblemSystem, ProblemTopic } from "./problem_types.js";
++import type { ReplayPlan } from "./problem_code.js";
+ import type { PhysicalConstraint, PhysicalDomain, PhysicalTopic, PhysicalRelation } from "@core/physics/physical_constraints.js";
+ 
+ 
+@@ -121,6 +122,8 @@ interface ProblemGenerationOptions {
+   generationProfile?: GenerationProfile;
+   mode?: SystemMode | null;
+   statementSeed?: string | number;
++  replayPlan?: ReplayPlan;
++  onAttemptStart?: (attempt: number) => void;
+   [key: string]: unknown;
+ }
+ 
+@@ -983,6 +986,7 @@ export function generateProblem(topic: TopicRecord, getMastery: MasteryResolver
+     : 1;
+   for (let i = 0; i < MAX_DRAW_ATTEMPTS; i++) {
+     try {
++      options.onAttemptStart?.(i);
+       const problem = buildProblemOnce(topic, getMastery, options);
+       if (problem && problem.solution.length >= minimumSteps) return problem;
+       // A null draw means no path met the requested hard depth (or no eligible path exists).
+@@ -1067,10 +1071,19 @@ function buildProblemOnce(topic: TopicRecord, getMastery: MasteryResolver = () =
+        targetRelationIds.some(id => typeof id !== "string" || !id.trim()))) {
+     throw new TypeError("generationProfile.targetRelationIds must be an array of non-empty relation IDs.");
+   }
+-  const path = generateAutonomousProblem(relations, S_truth, varsDb, getMastery, topic, {
+-    minimumSteps,
+-    ...(targetRelationIds !== undefined ? { targetRelationIds } : {})
+-  });
++  const replayPlan = options?.replayPlan;
++  const path = replayPlan
++    ? {
++        goalVar: replayPlan.goalVar,
++        givens: [...replayPlan.givens],
++        distractors: [...replayPlan.distractors],
++        targetEqId: replayPlan.targetEqId,
++        hopDistance: replayPlan.hopDistance
++      }
++    : generateAutonomousProblem(relations, S_truth, varsDb, getMastery, topic, {
++        minimumSteps,
++        ...(targetRelationIds !== undefined ? { targetRelationIds } : {})
++      });
+   if (!path || path.hopDistance + 1 < minimumSteps) return null;
+   // Snap only the independent solution givens first. Distractors stay on the
+   // statement givens list but do not drive snapping or the solution state, so
+@@ -1106,12 +1119,12 @@ function buildProblemOnce(topic: TopicRecord, getMastery: MasteryResolver = () =
+     resolved.S_display._sciVars = sciVars;
+   }
+ 
+-  const statementGivens = path.givens.filter(g => {
+-    const constants = CONSTANTS_DB as unknown as VariableDatabase;
+-  const meta = varsDb[g] || constants[g] || {};
+-    if (meta.isConstant && fadingMastery({ id: `const_${g}` }) >= COGNITIVE_FADING_THRESHOLD) return false;
+-    return true;
++  const constants = CONSTANTS_DB as unknown as VariableDatabase;
++  const omittedStatementConstants = path.givens.filter(g => {
++    const meta = varsDb[g] || constants[g] || {};
++    return meta.isConstant === true && fadingMastery({ id: `const_${g}` }) >= COGNITIVE_FADING_THRESHOLD;
+   });
++  const statementGivens = path.givens.filter(g => !omittedStatementConstants.includes(g));
+ 
+   const visibleGoals = resolved.solution.filter(s => !s.isFaded).map(s => s.targetVar);
+   const selectedPath = projectSolutionPathForStatement(resolved.solution || []);
+@@ -1157,6 +1170,7 @@ function buildProblemOnce(topic: TopicRecord, getMastery: MasteryResolver = () =
+     hopDistance: path.hopDistance,
+     goalVar: path.goalVar,
+     targets: [path.goalVar],
+-    quickAnswer: (path.hopDistance ?? 0) <= 1
++    quickAnswer: (path.hopDistance ?? 0) <= 1,
++    ...(omittedStatementConstants.length > 0 ? { omittedStatementConstants } : {})
+   };
+ }
+diff --git a/src/core/problem/problem_replay.ts b/src/core/problem/problem_replay.ts
+new file mode 100644
+index 0000000..b0fe5f6
+--- /dev/null
++++ b/src/core/problem/problem_replay.ts
+@@ -0,0 +1,91 @@
++import { generateProblem } from "./problem_gen.js";
++import { createStudySeededRandom } from "@core/study/study_session.js";
++import {
++  decodeReplaySeed,
++  encodeProblemCode,
++  extractProblemCode,
++  GENERATOR_VERSION
++} from "./problem_code.js";
++import type { ProblemCode, ReplayGenerationProfile } from "./problem_code.js";
++import type { GeneratedProblem } from "./problem_types.js";
++import type { MasteryLookup } from "@core/knowledge/graph_solver.js";
++
++export type ReplayTopic = Parameters<typeof generateProblem>[0];
++export type ReplayTopicLoader = (topicId: string) => Promise<ReplayTopic | null>;
++
++export interface ReplayedProblem {
++  readonly code: ProblemCode;
++  readonly problem: GeneratedProblem;
++  readonly versionNote?: string;
++}
++
++function replayProfile(profile: ReplayGenerationProfile): {
++  minimumSteps?: number;
++  disableFading?: boolean;
++  quickAnswerOnly?: boolean;
++} {
++  return {
++    ...(profile.minimumSteps !== undefined ? { minimumSteps: profile.minimumSteps } : {}),
++    ...(profile.disableFading === true ? { disableFading: true } : {}),
++    ...(profile.quickAnswerOnly === true ? { quickAnswerOnly: true } : {})
++  };
++}
++
++/**
++ * Rebuild the exact generated problem from its code alone.
++ * No app session, selected topics, mastery state or local storage is read.
++ */
++export async function replayProblemFromCode(
++  input: string,
++  loadTopic: ReplayTopicLoader
++): Promise<ReplayedProblem> {
++  const code = extractProblemCode(input);
++  if (!code) throw new Error("Invalid problem code.");
++  const topic = await loadTopic(code.topicId);
++  if (!topic) throw new Error(`Unknown topic "${code.topicId}".`);
++
++  const payload = decodeReplaySeed(code.seed);
++  const originalRandom = Math.random;
++  let problem: GeneratedProblem;
++  try {
++    if (payload) {
++      const random = createStudySeededRandom(payload.originalSeed);
++      for (let index = 0; index < payload.drawOffset; index += 1) random();
++      Math.random = random;
++      const fadedEqIds = new Set(payload.plan.fadedEqIds);
++      const mastery: MasteryLookup = (node) => {
++        const id = String(node?.masteryId || node?.id || "");
++        return fadedEqIds.has(id) ? 1 : 0;
++      };
++      const generationProfile = payload.generationProfile ? replayProfile(payload.generationProfile) : null;
++      problem = generateProblem(topic, mastery, {
++        statementSeed: payload.originalSeed,
++        ...(generationProfile ? { generationProfile } : {}),
++        replayPlan: payload.plan
++      });
++    } else {
++      const random = createStudySeededRandom(code.seed);
++      Math.random = random;
++      const mode = code.unitSystem === "English" ? "US" : code.unitSystem;
++      problem = generateProblem(topic, () => 0, {
++        statementSeed: code.seed,
++        mode
++      });
++    }
++  } finally {
++    Math.random = originalRandom;
++  }
++
++  const versionNote = code.version !== GENERATOR_VERSION
++    ? `This code came from generator version ${code.version}. This app runs ${GENERATOR_VERSION}. Closest match below.`
++    : undefined;
++  return {
++    code,
++    problem: {
++      ...problem,
++      problemCode: encodeProblemCode(code),
++      ...(versionNote ? { versionNote } : {})
++    },
++    ...(versionNote ? { versionNote } : {})
++  };
++}
+diff --git a/src/core/problem/problem_types.d.ts b/src/core/problem/problem_types.d.ts
+index 9e0f2ca..7c20c14 100644
+--- a/src/core/problem/problem_types.d.ts
++++ b/src/core/problem/problem_types.d.ts
+@@ -45,6 +45,8 @@ export interface GeneratedProblem extends Record<string, unknown> {
+   readonly targets?: readonly string[];
+   readonly goalVar?: string;
+   readonly quickAnswer?: boolean;
++  readonly problemCode?: string;
++  readonly omittedStatementConstants?: readonly string[];
+ }
+ 
+ export type ProblemTopic = Pick<MaterialTopic, "id"> & Partial<MaterialTopic>;

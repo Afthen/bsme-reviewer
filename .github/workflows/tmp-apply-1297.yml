@@ -1,0 +1,27 @@
+name: Apply 1297 wiring patch
+
+on:
+  push:
+    branches:
+      - feat/issue-1297-problem-code
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    if: contains(github.event.head_commit.message, 'Apply #1297 wiring patch')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feat/issue-1297-problem-code
+          fetch-depth: 0
+      - name: Apply patch parts
+        run: |
+          for p in .github/patches-1297/*.patch; do git apply --whitespace=nowarn "$p"; done
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Wire reproducible problem link and CLI (#1297)"
+          git push origin HEAD:feat/issue-1297-problem-code
